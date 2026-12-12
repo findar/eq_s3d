@@ -18,9 +18,8 @@ script, inside one transaction:
   indoor (``time_type`` 0, no outdoor casting) with a dungeon's fog, and an outdoor
   dungeon is outdoor (its interior isn't a zone of its own). The rest of the row
   (names, ids, rules, weather) stays stock. An outdoor Spawn is lifted
-  :data:`SPAWN_LIFT` off the ground. The server's x and y are the build's own
-  (no swap; checked with ``/loc`` in the client, 2026-11-28). No zone id is used or
-  changed (A1); rows are found by short name.
+  :data:`SPAWN_LIFT` off the ground. No zone id is used or changed (A1); rows are
+  found by short name.
 * ``DELETE FROM doors`` for the short name's version 0, then the ``INSERT`` rows
   of each Gate's door: the stock door model that fits the corridor's doorway
   nearest the lock (:func:`generators.doors.pick`, step 55), one leaf or two,
@@ -33,6 +32,17 @@ script, inside one transaction:
   from the ``zone`` row by short name; without spawn cleanup those tables are
   never named.
 
+**The server's frame** (step 420). The server's x is the build mesh's y and its y the
+mesh's x: stock EQG zones' server maps (``maps/base/<z>.map``, written by azone) span their
+``ter_*.ter`` terrain's Y range on X and its X range on Y (freeportarena, brellsarena,
+arena2, bazaar, guildhall). So every position written goes through :func:`to_server`,
+``(x, y) -> (y, x)``. That swap is a mirror across ``y = x``, which reverses a turn: EQ's
+heading (0-512) faces the server's +y at 0 and its +x at 128 (EQEmu
+``CalculateHeadingAngleBetweenPositions``), so in the mesh it is a counter-clockwise turn
+from +x. Everything below is worked out in the build's frame, where a door's turn is
+clockwise (``-heading``), and :func:`to_server` writes it as ``(512 - heading) % 512``.
+The old note "the server's x/y are the build's own" read ``/loc``, which prints y first.
+
 Only finite numbers and a short name from the Known_Zone_List reach a
 statement; anything else raises :class:`SqlExportError` naming the field, and
 there is no script.
@@ -44,8 +54,9 @@ test can build those tables.
 Door placement. Every catalogued door model is a slab with its hinge edge at the
 model origin, running along local -y once turned by its ``turn`` (``BBDOOR1``: 1 x 10
 x 10.05, turn 0; RESEARCH "Step 17", section 2). EQEmu turns a door by
-``-heading`` about Z, heading in 0-512 units (clockwise seen from above), so (the
-model's ``turn`` added):
+``-heading`` about Z in the build's frame, heading in 0-512 units (clockwise seen from
+above; :func:`to_server` mirrors it into the server's frame), so (the model's ``turn``
+added):
 
 * a doorway in an E/W wall (the corridor runs along X there) gets heading 0
   and the row sits on the wall plane at the doorway's +y jamb
@@ -173,6 +184,16 @@ FULL_TURN = 512.0
 
 _NAME_RE = re.compile(r"[a-z0-9_]{1,32}")
 _MODEL_RE = re.compile(r"[A-Za-z0-9_]{1,32}")
+
+
+def to_server(x: float, y: float,
+              heading: Optional[float] = None) -> Tuple[float, ...]:
+    """A build-frame point (and heading) in the server's frame: ``(y, x)``, and the heading
+    mirrored, ``(512 - heading) % 512`` (module docstring, "The server's frame"). Its own
+    inverse."""
+    if heading is None:
+        return (y, x)
+    return (y, x, (FULL_TURN - heading) % FULL_TURN)
 
 
 class SqlExportError(ValueError):
@@ -323,7 +344,8 @@ def zone_row_values(zone_type: str) -> Dict[str, object]:
 def door_leaves(op: Opening, width: float, height: float,
                 p: Pick) -> List[Tuple[float, float, float, float]]:
     """(x, y, z, heading) of each leaf of door ``p`` in doorway ``op`` (``width`` x
-    ``height``): the first hinged on the +cross jamb, a second on the -cross jamb."""
+    ``height``), in the build's frame (:func:`to_server` turns it into the server's): the
+    first hinged on the +cross jamb, a second on the -cross jamb."""
     hw = width / 2
     if op.along_x:
         gate_heading, plus, minus = 0.0, (op.plane, op.cross + hw), (op.plane, op.cross - hw)
@@ -376,7 +398,8 @@ def _door_rows(spec: ZoneSpec, short: str, door_model: Optional[str],
         else:                                          # one leaf of door_width, on the floor
             size = min(max(int(round(100.0 * width / door_width)), 1), 65535)   # uint16_t
             p = Pick("", door_model, 1, size, top=height * 100.0 / size)
-        for px, py, pz, heading in door_leaves(op, width, height, p):
+        for bx, by, pz, bh in door_leaves(op, width, height, p):
+            px, py, heading = to_server(bx, by, bh)          # the server's frame
             row = {name: default for name, default in DOORS_COLUMNS if name != "id"}
             row.update(
                 doorid=len(rows) + 1, zone=short, version=0, name=p.model,
@@ -423,7 +446,8 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     sp = tuple(spec.safe_point)
     if len(sp) != 3:
         raise SqlExportError("safe_point", f"safe_point needs 3 values: {sp!r}")
-    sx, sy, sz = (_num(f"safe_point[{i}]", v) for i, v in enumerate(sp))
+    bx, by, sz = (_num(f"safe_point[{i}]", v) for i, v in enumerate(sp))
+    sx, sy = to_server(bx, by)                                # the server's frame
     if spec.zone_type in GROUND_SPAWN_TYPES:
         sz += SPAWN_LIFT
     underworld = _num("bounds_min_z", bounds_min_z) - UNDERWORLD_MARGIN
