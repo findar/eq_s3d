@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Frames only for doors, in a doorway material
+- [x] 1. Frames only for doors, in a doorway material
   - Card: [cards/01-frames.md](cards/01-frames.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/transitions.py` (`finish_transitions` and the frame choice), `rules/rooms/transitions.toml`, a doorway material per theme in the rules (`rules/walls/` or `rules/doors/themes.toml`; name it in the commit), the frame pieces in `generators/geometry.py` only if their material is set there, their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-428-doorway-frames.md, its row in docs/acceptance/README.md
