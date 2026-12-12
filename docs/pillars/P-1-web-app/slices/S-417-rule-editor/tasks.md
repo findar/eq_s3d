@@ -13,7 +13,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 - [ ] 2. Rule editor page
   - Card: [cards/02-page.md](cards/02-page.md)
-  - Type: agent · Size: M · Depends: —
+  - Type: agent · Size: M · Depends: 1
   - Owns: `web/` (a new rule editor page and its entry), no change to the main page's controls
 
 - [ ] 3. Acceptance section
