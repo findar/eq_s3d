@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [Look triage](docs/acceptance/triage-2026-12-11.md) | Approve the triage of the looks below by the user's rule of 2026-12-11 (only look and feel, or what we're unsure of): 51 retire (24 a test proves, 27 a later look covered), 13 split, 37 kept (step 417 among them) | P-9 |
 | [S-417 task 4](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | (Deferred by the user to a deeper test, 2026-12-11.) Look at step 417's rule editor (`web/rules.html`): the room recipes open as a form, a bad number shows the loader's message, a changed storeroom dais saves and shows in a build ([acceptance](docs/acceptance/S-417-rule-editor.md)) | P-1 |
 | [S-420 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | Step 420's server axes: 420.1 passed 2026-12-11 (`#zone arena` lands in the entryway); 420.2, a locked door standing in its doorway in the RoF2 test client, is blocked: the zone has no door model ([P-3-33](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-33)) ([acceptance](docs/acceptance/S-420-server-axes.md)) | P-3 |
 | [S-412 task 3](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | Look at step 412's tile rounding: kobold seed 8 (small rooms small again, floors whole tiles wall to wall) and giant seed 9 (hall and small rooms kept) ([acceptance](docs/acceptance/S-412-tile-rounding.md)) | P-5 |
