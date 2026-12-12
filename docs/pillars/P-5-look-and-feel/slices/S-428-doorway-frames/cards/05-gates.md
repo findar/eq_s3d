@@ -13,4 +13,4 @@ Batch `d805aa45`'s full run failed `test_locks_do_not_touch_geometry` (s=0, dung
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks, no seed swaps without proof, root causes.
 
 ## Result
-✔ b68d73c8 · quick ✔ 5597 passed; gate and full: lead batch
+✔ b68d73c8 · quick ✔ 5597 passed; gate and full: lead batch; batch `2dce522f` gate ✔ 855 passed, full ✔ 7827 passed

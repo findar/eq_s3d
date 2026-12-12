@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Don't touch the liquid sections of `generators/textures/` or `rules/` (another session owns liquids).
 
 ## Result
-✔ be4b8dd2 · quick ✔ 5603 passed; gate and full: lead batch
+✔ be4b8dd2 · quick ✔ 5603 passed; gate and full: lead batch; batch `2dce522f` gate ✔ 855 passed, full ✔ 7827 passed
