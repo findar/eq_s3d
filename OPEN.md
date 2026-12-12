@@ -43,7 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-420 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | In the RoF2 test client on the local server: the lava zone exported after step 420 (`#zone arena` lands in the entryway; 420.2 a door stands in its doorway) ([acceptance](docs/acceptance/S-420-server-axes.md)) | P-3 |
+| [S-420 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | Step 420's server axes: 420.1 passed 2026-12-11 (`#zone arena` lands in the entryway); 420.2, a locked door standing in its doorway in the RoF2 test client, still waits ([acceptance](docs/acceptance/S-420-server-axes.md)) | P-3 |
 | [S-418 task 3](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | Look at step 418's roofs: froglok seed 33 room_7, froglok seed 40 and sarnak seed 1 room_2, no blocks or thin walls hanging from the roof (re-asks 413.2) ([acceptance](docs/acceptance/S-418-no-block-roofs.md)) | P-5 |
 | [S-415 task 3](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md) | Look at step 415's great halls: lizardman seed 7 room_6 and kobold seed 36 room_4, the biggest room with three or more ways out ([acceptance](docs/acceptance/S-415-hub-links.md)) | P-5 |
 | [S-416 task 3](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) | Look at step 416's unraced clashes: cave seed 6 (room_1 to room_5's stair kept) and temple seed 39 (room_6 to room_4's stair kept), every planned link built and walkable ([acceptance](docs/acceptance/S-416-unraced-clashes.md)) | P-5 |
