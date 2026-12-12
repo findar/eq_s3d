@@ -685,8 +685,13 @@ def _plane_z_at(tri: np.ndarray, px: float, py: float) -> float:
 # contact point and height is bitwise the scalar one, and ties go the same way
 # (the scalar code keeps the FIRST strict minimum; ``argmin`` returns the first).
 
-def _in_tri_xy_batch(px, py, T):
-    """``_point_in_tri_xy`` per row: points (N,) against triangles ``T`` (N, 3, >=2)."""
+def _in_tri_xy_batch(px, py, T, f32: bool = False):
+    """``_point_in_tri_xy`` per row: points (N,) against triangles ``T`` (N, 3, >=2).
+
+    ``f32`` widens the edge slack to the float32 rounding of the coordinates
+    (``_bary_tol``), for a point looked up on the floor: a point on an edge two
+    triangles share is then in at least one. The contact tests keep the scalar test's
+    fixed 1e-9, which their parity with ``_tri_tri_xy_contact`` depends on."""
     ax, ay = T[:, 0, 0], T[:, 0, 1]
     bx, by = T[:, 1, 0], T[:, 1, 1]
     cx, cy = T[:, 2, 0], T[:, 2, 1]
@@ -696,11 +701,13 @@ def _in_tri_xy_batch(px, py, T):
     l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / det
     l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / det
     l3 = 1.0 - l1 - l2
-    mag = np.abs(px)
-    for v in (py, ax, ay, bx, by, cx, cy):
-        mag = np.maximum(mag, np.abs(v))
-    per = np.hypot(ax - bx, ay - by) + np.hypot(bx - cx, by - cy) + np.hypot(cx - ax, cy - ay)
-    tol = _bary_tol(det, mag, per)
+    tol = 1e-9
+    if f32:
+        mag = np.abs(px)
+        for v in (py, ax, ay, bx, by, cx, cy):
+            mag = np.maximum(mag, np.abs(v))
+        per = np.hypot(ax - bx, ay - by) + np.hypot(bx - cx, by - cy) + np.hypot(cx - ax, cy - ay)
+        tol = _bary_tol(det, mag, per)
     return ok & (l1 >= -tol) & (l2 >= -tol) & (l3 >= -tol)
 
 
@@ -3493,7 +3500,7 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
 
     def stands_at(x, y, z) -> bool:
         """Any reached face under (x, y) within a step of z: every face at once (step 163)."""
-        return bool((_in_tri_xy_batch(x, y, on_tri)
+        return bool((_in_tri_xy_batch(x, y, on_tri, f32=True)
                      & (np.abs(_plane_z_at_batch(on_tri, x, y) - z) <= agent.max_step_up)).any())
 
     # A dais is walked onto when any reached floor is on its top: inside its plan, at its
