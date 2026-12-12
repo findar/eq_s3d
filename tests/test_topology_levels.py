@@ -168,16 +168,20 @@ def _spec_hash(spec) -> str:
 # plinths for a 5.1 u dais; shrine room_4, whose dais finds no floor, keeps its altar plinth at
 # its far end. ogre: barracks room_1 is drawn a dais room, 55.62 -> 78.66 u tall, a 10.37 u dais
 # for one row's pillar (its doors don't line up for an aisle). Nothing else moves.
+# Three recaptured by S-428 task 1: a frame stands only where a door is meant (a Gate's door, a
+# vault's Door_Spot), in a doorway material. classic_eq: corr_2's frame is a seam. temple: corr_0's
+# frame is a plain opening. ogre: corr_0's and corr_8's frames are seams, and corr_6 (the Gate's)
+# is framed in doorway_wall_wood_trimsheet_wall. warren and every room unchanged.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "8cd40488c846183245c6dc9cd05bc942ca3b5278761e36231533bb13d172901a"),
+                   "3676912d12c41131d016eb4a06284b7f148481af5b8304247391677efebe29a7"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                "afccc6052c5825b3d21c6ff4a95331e0b2f1fd0ce7a7b33e5d26d9a9c22ad13f"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "dbef934c7e99e674b2909be5a26325ab3634701052d2e819e139152d7b84aecc"),
+               "c563f1067c2d12657fd5121e27f50d9f24b2e22dd36b0de6ac2f55d770c3079f"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -193,7 +197,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "c8370bbfad82a67ad68e322a3e875d48b933fb507c1b87da7cb6e6d431939cb7"),
+             "ed8685b8ba4237dddbe41f7b5477600e6f983cbde79ade57504a24aeaf3dd26c"),
 }
 
 

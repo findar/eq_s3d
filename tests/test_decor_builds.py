@@ -121,8 +121,11 @@ DECORATED = {
 # Recaptured by S-426 task 1 (a dais room draws its dais first and takes the top of its race's
 # bands): room_2 84.3 x 56.2 x 23.4 -> 112.4 x 84.3 x 46.8 with a 5.1 u stage wall to wall on its
 # north side, steps south; the rooms beside it shift about 2 u, and the decor on them.
+# Recaptured by S-428 task 1 (a frame stands only where a door is meant, in a doorway material):
+# corr_1's frame (room_1 to room_2, no door) is a plain opening; corr_3's (into room_4, a vault,
+# which keeps its Door_Spot) stands in doorway_floor_stone_sand_trimsheet_wall, not tomb_wall.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "dc7d236ad8bea6b66f0927c883630c3567b736b9fc2fcf96275da96c35e7937d")
+        "0de546d371f6a501bd8e223e0238607460e215419ed8cf7f0d3f7fb5fb731abb")
 
 
 def _spec(fields, seed, decor, name="dec"):

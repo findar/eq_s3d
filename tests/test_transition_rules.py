@@ -20,9 +20,9 @@ from generators.layout import room_links
 AGENT = AgentModel()
 
 
-def _plan(walls="", rooms=16, theme="", verticality="flat", race=""):
+def _plan(walls="", rooms=16, theme="", verticality="flat", race="", locks=0):
     return ZonePlan(name="tr", zone_type="dungeon", room_count=rooms, layout="graph", walls=walls, features="none",
-                    dungeon_theme=theme, dungeon_race=race, verticality=verticality).validate()
+                    dungeon_theme=theme, dungeon_race=race, verticality=verticality, locks=locks).validate()
 
 
 def _load(tmp_path, text):
@@ -83,12 +83,15 @@ class _Only:
     def weights(self, *_):
         return {f: float(f == self.form) for f in ("none", "seam", "frame", "breach")}
 
+    def wants_door(self, *_):
+        return False
+
 
 @pytest.mark.parametrize("form", ["frame", "breach"])
 def test_what_cannot_fit_becomes_a_seam_and_says_so(form):
     styles = load_styles()
     cor, rooms = _corridor(width=13.0)
-    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only(form), 1, 6.0)
+    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only(form), 1, 6.0, door=True)
     assert rec["form"] == "seam" and rec["asked"] == form
     assert cor.transition.form == "seam"
 
@@ -96,7 +99,7 @@ def test_what_cannot_fit_becomes_a_seam_and_says_so(form):
 def test_between_one_style_what_cannot_fit_is_nothing():
     styles = load_styles()
     cor, rooms = _corridor(width=12.0)
-    rec = draw_transition(cor, rooms, styles["built"], styles["built"], [], _Only("frame"), 1, 6.0)
+    rec = draw_transition(cor, rooms, styles["built"], styles["built"], [], _Only("frame"), 1, 6.0, door=True)
     assert rec == {"corridor": "c", "form": "none", "asked": "frame"} and cor.transition is None
 
 
@@ -107,14 +110,14 @@ def test_pieces_that_would_reach_a_room_alongside_become_a_seam(form):
     styles = load_styles()
     cor, rooms = _corridor()
     rooms["c"] = RoomSpec("c", 100.0, 9.5 + 20.0, width=90.0, depth=40.0, height=40.0)   # the whole leg long, its wall where a jamb reaches
-    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only(form), 1, 6.0)
+    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only(form), 1, 6.0, door=True)
     assert rec["form"] == "seam" and rec["asked"] == form
 
 
 def test_a_low_corridor_takes_no_lintel():
     styles = load_styles()
     cor, rooms = _corridor(height=12.0)
-    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only("frame"), 1, 6.0)
+    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only("frame"), 1, 6.0, door=True)
     assert rec["form"] == "seam"
 
 
@@ -122,7 +125,7 @@ def test_a_seam_at_a_stair_is_nothing_and_a_frame_stands_at_a_door():
     styles = load_styles()
     cor, rooms = _corridor(steps=-1)
     assert draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only("seam"), 1, 6.0)["form"] == "none"
-    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only("frame"), 1, 6.0)
+    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only("frame"), 1, 6.0, door=True)
     assert rec["form"] == "frame" and rec["x"] < 57.0
 
 
@@ -133,7 +136,7 @@ def _mixed(seed, **kw):
 def test_every_frame_has_a_door_spot_on_the_sidecar_and_the_map():
     seen = 0
     for seed in range(8):
-        spec = _mixed(seed)
+        spec = _mixed(seed, locks=3)       # a frame stands at a Gate's door (S-428)
         written = {w["corridor"]: w for w in spec.layout["transitions"]}
         frames = [c for c in spec.corridors if c.transition is not None and c.transition.form == "frame"]
         for cor in frames:
@@ -147,7 +150,7 @@ def test_every_frame_has_a_door_spot_on_the_sidecar_and_the_map():
 
 
 def test_a_zone_of_mixed_styles_takes_every_form():
-    forms = Counter(w["form"] for seed in range(10) for w in _mixed(seed).layout["transitions"])
+    forms = Counter(w["form"] for seed in range(10) for w in _mixed(seed, locks=3).layout["transitions"])
     assert {"none", "seam", "frame", "breach"} <= set(forms)
     assert forms["seam"] >= forms["breach"]
 
@@ -177,7 +180,7 @@ def test_a_seams_textures_change_at_the_finer_rooms_door():
     room's, so its floor and walls change at a door; a frame's line is a doorway and keeps both."""
     seen = Counter()
     for seed in range(10):
-        spec = _mixed(seed)
+        spec = _mixed(seed, locks=3)       # a frame stands at a Gate's door (S-428)
         for cor in spec.corridors:
             t = cor.transition
             if t is None or not t.floor_material:
@@ -516,3 +519,77 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
         t = c.transition
         assert t is None or t.form == "breach", (c.id, t.form)
         assert t is None or (t.material == c.wall_material and not t.floor_material), c.id
+
+
+# Step 428 (S-428): a frame stands only where a door is meant, in a doorway material.
+
+def test_a_frame_with_no_door_is_the_walls_own_opening():
+    """S-428-Req-1 (the user at step 414: "the entry doorway from room 1 to room 5 should blend
+    in with the wall, unless the goal is to put an actual door here"): a frame the weights draw
+    where no door is meant is a plain opening between one style, a seam between two."""
+    styles = load_styles()
+    cor, rooms = _corridor()
+    rec = draw_transition(cor, rooms, styles["built"], styles["built"], [], _Only("frame"), 1, 6.0)
+    assert rec == {"corridor": "c", "form": "none", "asked": "frame"} and cor.transition is None
+    cor, rooms = _corridor()
+    rec = draw_transition(cor, rooms, styles["built"], styles["rough"], [], _Only("frame"), 1, 6.0)
+    assert rec["form"] == "seam" and rec["asked"] == "frame"
+
+
+@pytest.mark.parametrize("end", ["from", "to"])
+def test_a_gates_corridor_is_framed_at_its_door(end):
+    """S-428-Req-2: whatever the weights draw, a Gate's corridor is framed at the end its door
+    hangs in."""
+    styles = load_styles()
+    cor, rooms = _corridor()
+    rec = draw_transition(cor, rooms, styles["built"], styles["built"], [], _Only("none"), 1, 6.0, gate_end=end)
+    assert rec["form"] == "frame" and (rec["x"] < 100.0) == (end == "from")
+
+
+def test_the_rules_keep_a_vaults_door():
+    rules = load_transitions()
+    assert rules.wants_door([("vault", "lair"), ("", "")])
+    assert not rules.wants_door([("", "lair"), ("", "hall")])
+
+
+def test_a_bad_door_flag_is_named(tmp_path):
+    with pytest.raises(RuleSetError) as exc:
+        _load(tmp_path, GOOD.replace("door = true", "door = 2"))
+    assert any(e.field.endswith("door") for e in exc.value.errors), str(exc.value)
+
+
+def test_every_theme_has_doorway_pictures():
+    from ai.schema import VALID_DUNGEON_THEMES
+    from generators.transitions import load_doorways
+    table = load_doorways()
+    assert set(VALID_DUNGEON_THEMES) <= set(table) and "default" in table
+
+
+@pytest.mark.parametrize("theme, race", [("", "goblin"), ("", "giant"), ("temple", ""), ("cave", ""),
+                                         ("ice_keep", ""), ("fortress", "")])
+def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
+    """S-428-Req-2: every frame stands where a door is meant (a Gate's door or a Door_Spot the
+    rules keep) and is drawn in a pack picture neither room's wall draws, a built one."""
+    from generators.textures.library import kind, pick
+    from generators.transitions import gate_door_ends
+    seen = 0
+    for seed in range(1, 6):
+        plan = ZonePlan(name="tr", zone_type="dungeon", room_count=12, dungeon_theme=theme, dungeon_race=race,
+                        locks=3, verticality="moderate").validate()
+        spec = plan_to_spec(plan, seed=seed)
+        rules = load_transitions()
+        rooms = {r.id: r for r in spec.rooms}
+        records = spec.layout["rooms"]
+        gates = gate_door_ends(spec)
+        for cor in spec.corridors:
+            t = cor.transition
+            if t is None or t.form != "frame":
+                continue
+            seen += 1
+            ends = [(rooms[i].semantic_type, records.get(i, {}).get("kind", rooms[i].kind))
+                    for i in (cor.from_room, cor.to_room)]
+            assert cor.id in gates or rules.wants_door(ends), cor.id
+            walls = {pick(rooms[i].wall_material, "wall") for i in (cor.from_room, cor.to_room)}
+            assert pick(t.material, "wall") not in walls, (seed, cor.id, t.material)
+            assert kind(t.material, "wall") == "built" and t.material in spec.materials
+    assert seen

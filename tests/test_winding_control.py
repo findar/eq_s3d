@@ -29,10 +29,12 @@ TOL = 0.05
 
 
 @functools.lru_cache(maxsize=None)
-def _cave(seed, winding=None, run=None):
+def _cave(seed, winding=None, run=None, locks=0):
     controls = {"zone_type": "dungeon", "dungeon_theme": "cave", "layout": "graph", "room_count": 12}
     if winding is not None:
         controls["winding"] = winding
+    if locks:
+        controls["locks"] = locks
     plan = ZonePlan.from_controls(controls, [])
     plan.name = "windc"
     saved = layout.PROFILE_RUN_FACTOR["cave"], layout.WINDING_RUN
@@ -269,12 +271,17 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: Seed 26 for 19 since S-427 (a drawn dais room is typed to a kind with a dais): seed 19's
 #: straight Seam (corr_11) is gone with the cave rooms' types, and 26 is the first from 20 with
 #: a straight Seam holding a path (corr_12).
+#: Seed 9 built with 3 locks since S-428 (a frame stands only where a door is meant): its framed Z
+#: corridor was a frame the weights drew with no door, now a plain opening, and no cave seed
+#: 10-119 without locks has a framed Z corridor holding a path. With 3 locks seed 9's corr_10 is
+#: one, framed at its Gate's door.
 FRAMED_SEEDS = (3, 9, 26, 114)
+FRAMED_LOCKS = {9: 3}
 
 
 @functools.lru_cache(maxsize=None)
 def _framed(seed):
-    spec = _cave(seed)
+    spec = _cave(seed, locks=FRAMED_LOCKS.get(seed, 0))
     return spec, backend_for(spec.zone_type).build(spec, f"ter_framed{seed}", 2)
 
 

@@ -79,6 +79,11 @@ TINT = 0.5
 ROOM_SURFACES = ("floor", "wall", "ceiling")
 VARIANTS = ("abandoned", "ruined")
 
+#: A doorway frame's material (S-428-Req-2, ``transitions.doorway_material``):
+#: ``doorway_<stem>_wall`` draws pack picture ``<stem>`` itself, as the rules name it per
+#: theme (``rules/doors/themes.toml`` [doorways]), whatever the zone's theme draws on walls.
+DOORWAY_PREFIX = "doorway_"
+
 #: The one hidden material (S-326): a zone's invisible walls, lid and floor. Stock bounds
 #: every Classic-Velious outdoor zone with one solid material the client never draws
 #: (``M0000_MDF``, render method 0, no bitmap); an ``.eqg`` names such a material
@@ -310,6 +315,9 @@ def pick(name: str, surface_class: str = "") -> Optional[str]:
         return pick(covered[0], "floor")
     if name in ROOM_SURFACES:
         return SURFACE_DEFAULTS[name]
+    if tail == "wall" and head.startswith(DOORWAY_PREFIX):
+        stem = head[len(DOORWAY_PREFIX):]
+        return stem if stem and _png_path(stem).is_file() else None
     if tail in ROOM_SURFACES and head:
         return _room_pick(head, tail)
     return None

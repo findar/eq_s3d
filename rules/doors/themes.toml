@@ -49,3 +49,26 @@ cave = { zones = ["blackburrow", "crushbone", "runnyeye", "kerraridge", "warrens
 # doorway open (`open = true`).
 [wide]
 models = ["DKTEMPLEDRB400", "DNDOOR202", "HPCDRIN400", "SOLTEMPDOOR101"]
+
+# Doorway frames (step 428, S-428-Req-2): the pack pictures (assets/textures/kenney-retro-fantasy,
+# Kenney's CC0 pack; nothing from the client) a frame's jambs and lintel stand in, for each
+# theme, best first. A frame stands only where a door is meant (a Gate's door, a Door_Spot the
+# rules keep: rules/rooms/transitions.toml `door`), and takes the first picture neither room's
+# wall draws, then `default`'s, so a doorway never matches its wall. Timber where the builders
+# shore and frame in wood (a cave, a mine, a warren, a fort, a city); dressed stone trim where
+# they build in stone, in the other stone's colour so it stands out: warm sandstone trim in
+# grey-stone walls, grey trim in the sand-brick temples and in a forge's dark rock.
+[doorways]
+default = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
+fortress = ["wall_wood_trimsheet", "floor_stone_sand_trimsheet"]
+war_city = ["wall_wood_trimsheet", "floor_stone_sand_trimsheet"]
+warren = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
+mine_delve = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
+cave = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
+temple = ["floor_stone_trimsheet", "wall_wood_trimsheet"]
+corrupted_sanctum = ["floor_stone_trimsheet", "wall_wood_trimsheet"]
+tomb = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]
+wizard_lair = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]
+sunken_ruin = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]
+lava_forge = ["floor_stone_trimsheet", "wall_wood_trimsheet"]
+ice_keep = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]

@@ -83,7 +83,9 @@ from generators.layout import room_links
 # the nearest whole tile, and a lizardman temple may end on a half tile: room_0 and room_12
 # 56.2 -> 84.3 u square, room_7 112.4 -> 98.35 u wide, room_10 84.3 x 56.2 -> 98.35 x 84.3,
 # room_15 84.3 -> 112.4 u wide. Centres and the graph unchanged.
-NAMED = {"rough": "5bcea1e0c34350e165937d1b6b9860fd5dcacb0c8aebc1884ef05d0c91e41ca2", "hewn": "39fae75c532e1ed9eec469a76ea48a650f6f1f8769480585107a576a8d13d48b", "built": "16fcd533f6f7167a2c1a0be9ba7e2d8889d5e64fb6c5959fb88d00c890009138"}
+# All three recaptured by S-428 task 1: a frame stands only where a door is meant, so corr_5,
+# corr_11 and corr_13's frames (in the temple's wall) are plain openings. Rooms unchanged.
+NAMED = {"rough": "26c9219df26361b93c3ecdf8170013a481bb06ee3ca93ff67a0d7e1422db5fef", "hewn": "b6ac5e881b1479e2cc653e1575b2645309b8e5bb415c6ef0b4b95ec2aab77e03", "built": "ac1479881275d3897d7cf7c0005034f2c1bd79a27e5351361a516ef4bb220f44"}
 
 
 def _plan(**fields):
