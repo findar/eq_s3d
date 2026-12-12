@@ -395,10 +395,6 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
         box = (x0, y0, x1, y1)
         extra = (extra_doors or {}).get(room.id)
         fall, dome, relief_scale = _race_roof(room_race(spec, room), seed, room.id)
-        if fall is not None:
-            # A varied roof falls in flat panels, drawn at the build once the room's
-            # Features are known (``geometry.outline_roof``, S-409-Req-1): no sloped fall here.
-            fall = 0.0
         room.outline = style.draw(box, room_doors(room, spec, extra), _bridge_slots(room, spec),
                                   shape, height, rng, room_height=room.height, fall=fall, dome=dome,
                                   relief_scale_h=relief_scale)
