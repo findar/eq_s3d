@@ -15,5 +15,5 @@
 
 ## Follow-ups
 
-1. **Raced conflict drops rose from 103 to 115** (task 1): the straight-link rule and the door-first order cost some raced pairs a U-route they took under step 414. Fidelity stays in the noise band.
-2. **135 unraced drops remain** (task 1), mostly stairs with no clear way and links that would cross another (P-5-334).
+1. **Raced conflict drops rose from 103 to 115** (task 1): the straight-link rule and the door-first order cost some raced pairs a U-route they took under step 414. Fidelity stays in the noise band ([P-5-342](../../OPEN.md#p-5-342)).
+2. **135 unraced drops remain** (task 1), mostly stairs with no clear way and links that would cross another ([P-5-343](../../OPEN.md#p-5-343); raced: [P-5-334](../../OPEN.md#p-5-334)).

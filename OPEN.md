@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 180 | 41 | 12 | 5 | 238 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 182 | 41 | 12 | 5 | 240 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **408** | **52** | **24** | **27** | **511** | **434** |
+| **All** | **410** | **52** | **24** | **27** | **513** | **434** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-416 task 3](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) | Look at step 416's unraced clashes: cave seed 6 (room_1 to room_5's stair kept) and temple seed 39 (room_6 to room_4's stair kept), every planned link built and walkable ([acceptance](docs/acceptance/S-416-unraced-clashes.md)) | P-5 |
 | [S-412 task 3](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | Look at step 412's tile rounding: kobold seed 8 (small rooms small again, floors whole tiles wall to wall) and giant seed 9 (hall and small rooms kept) ([acceptance](docs/acceptance/S-412-tile-rounding.md)) | P-5 |
 | [S-413 task 3](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) | Step 413's hub corridors: 413.1 passed and 413.3 passed 2026-12-11; 413.2 **failed** (thin walls in every room of froglok seed 40, and in seed 33's room_7), [P-5-337](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-337) ([acceptance](docs/acceptance/S-413-hub-corridors.md)) | P-5 |
 | [S-411 task 3](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md) | Look at step 411's hub halls: lizardman seed 6 room_4 and ogre seed 8 room_4, the great hall near the middle with several ways out to the rooms round it ([acceptance](docs/acceptance/S-411-hub-hall.md)) | P-5 |
@@ -543,6 +544,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-339](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-339) | Wall-to-wall stage dais | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-340](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-340) | Sunken central thoroughfare | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-341](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-341) | Remove block roofs | in flight ([step 418](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md)) | [the user's 409 look](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/cards/03-look.md#result) |
+| [P-5-342](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-342) | Raced drops 103 to 115 | open | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
+| [P-5-343](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-343) | Unraced drops 135 left | open | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
