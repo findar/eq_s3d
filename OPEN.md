@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 46 | 12 | 5 | 252 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 179 | 46 | 22 | 5 | 252 | 123 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **422** | **57** | **24** | **27** | **530** | **444** |
+| **All** | **412** | **57** | **34** | **27** | **530** | **444** |
 
 ## Waiting on the user
 
@@ -551,23 +551,23 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-342](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-342) | Raced drops 103 to 115 | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
 | [P-5-343](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-343) | Unraced drops 135 left | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
 | [P-5-344](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-344) | Halls short of 3 links | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
-| [P-5-345](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-345) | Hall ratio under master | open | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
-| [P-5-346](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-346) | Hub not biggest in 5 zones | open | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
+| [P-5-345](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-345) | Hall ratio under master | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
+| [P-5-346](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-346) | Hub not biggest in 5 zones | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-347](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-347) | Roof fall's low wall strips | open | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
 | [P-5-348](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-348) | Varied roofs short again | in flight ([step 429](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md)) | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
 | [P-5-349](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-349) | Crossing links: junction or dip | in flight ([step 430](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md)) | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
 | [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Straight link beside a stair: a ruling | open | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
 | [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Temple daises everywhere: a ruling | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
 | [P-5-352](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-352) | Dais rooms that end bare | in flight ([step 427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md)) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
-| [P-5-353](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-353) | Outdoor dungeon dais odds ignore Features | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
-| [P-5-354](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-354) | Seam beside a flood | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
-| [P-5-355](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-355) | Unraced pair moves rare | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
-| [P-5-356](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-356) | Few stages in warren halls | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
-| [P-5-357](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-357) | Colonnade along a sunken aisle | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
-| [P-5-358](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-358) | Few aisles in warren thrones | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
-| [P-5-359](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-359) | Aisle side pieces uneven | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
+| [P-5-353](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-353) | Outdoor dungeon dais odds ignore Features | parked (low value) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
+| [P-5-354](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-354) | Seam beside a flood | parked (low value) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
+| [P-5-355](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-355) | Unraced pair moves rare | parked (low value) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
+| [P-5-356](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-356) | Few stages in warren halls | parked (low value) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
+| [P-5-357](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-357) | Colonnade along a sunken aisle | parked (low value) | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
+| [P-5-358](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-358) | Few aisles in warren thrones | parked (low value) | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
+| [P-5-359](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-359) | Aisle side pieces uneven | parked (low value) | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
 | [P-5-360](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-360) | Cave wall material in a ramp's floor seam | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
-| [P-5-363](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-363) | Doorway material scale and painter | open | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
+| [P-5-363](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-363) | Doorway material scale and painter | parked (low value) | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
