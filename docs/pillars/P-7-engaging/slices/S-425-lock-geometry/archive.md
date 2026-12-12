@@ -18,4 +18,4 @@
 ## Follow-ups
 
 1. The edit `add_lock` (`generators/edits.py`) doesn't read shafts: it can lock a water column, or key a
-   room reached only by a swim, which the layout's gating no longer does (advisory only; no geometry).
+   room reached only by a swim, which the layout's gating no longer does (advisory only; no geometry). ([P-7-181](../../OPEN.md#p-7-181))

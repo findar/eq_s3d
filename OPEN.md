@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 183 | 41 | 12 | 5 | 241 | 121 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 9 | 2 | 6 | 105 | 83 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 9 | 2 | 6 | 106 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **415** | **54** | **24** | **27** | **520** | **440** |
+| **All** | **416** | **54** | **24** | **27** | **521** | **440** |
 
 ## Waiting on the user
 
@@ -697,6 +697,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-178](docs/pillars/P-7-engaging/OPEN.md#p-7-178) | Seat count misses later breaches | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-179](docs/pillars/P-7-engaging/OPEN.md#p-7-179) | Cave graph halls long | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-180](docs/pillars/P-7-engaging/OPEN.md#p-7-180) | A lock changes the geometry | in flight ([step 425](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/tasks.md)) | [step 423 archive](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/archive.md#follow-ups) |
+| [P-7-181](docs/pillars/P-7-engaging/OPEN.md#p-7-181) | add_lock ignores water columns | open | [step 425 archive](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/archive.md#follow-ups) |
 
 ### P-8 World
 
