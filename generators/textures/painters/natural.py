@@ -2,12 +2,13 @@
 generators/textures/painters/natural.py
 ---------------------------------------
 The remaining dungeon and city families (interesting textures spec
-Requirement 4): ``planks``, ``plaster``, ``ice`` and ``sky``; and ``earth``,
-the packed dirt a covered floor's ground is painted as (S-289).
+Requirement 4): ``planks``, ``plaster``, ``ice`` and ``sky``; ``earth``,
+the packed dirt a covered floor's ground is painted as (S-289); and ``lava``,
+the molten surface the texture pack has no picture for (S-419, P-5-85).
 
 Same contract as the stone families: ``paint(params, base_color, seed)`` gives
 a seamless, pure 256x256 RGB image shaded around the base colour. Importing
-this module registers the five families.
+this module registers the six families.
 """
 
 from __future__ import annotations
@@ -149,3 +150,52 @@ def earth(params, base_color, seed):
     tone = tone + stone * per_cell(owner, rng, 0.3) + stone * 0.08 - rim * 0.2
     tone = tone + speckle(rng) * 0.1
     return to_uint8(shade(np.clip(tone, 0, 1), base_color, 0.8))
+
+
+@register("lava")
+def lava(params, base_color, seed):
+    """Molten lava (S-419): cooled crust broken into plates, with the melt showing
+    through. The melt is a tileable noise field: the hottest ``1 - crust`` of the surface
+    flows open in winding pools and runs, its own swirls brighter and dimmer, and the crust
+    beside it glows at the rim. Over the crust, the plates' edges (tileable cells) crack
+    open thinly, hotter where the noise runs hot, and fade out where it runs cool.
+    Colour runs on one ramp from the base colour burnt near black, through a deep red and
+    the base colour driven bright, to a yellow-white core. ``plates`` is the plate count,
+    ``crust`` the share of the surface crusted over, ``crack`` the cracks' half-width in
+    pixels and ``heat`` how strongly the noise moves the glow."""
+    rng = np.random.default_rng(seed)
+    melt = fbm(rng, base_period=3, octaves=5)
+    swirl = fbm(rng, base_period=6, octaves=4)
+    heat = fbm(rng, base_period=4, octaves=3)
+    # Open melt: the hottest share of the surface, with a soft glowing rim on the crust.
+    level = float(np.quantile(melt, params["crust"]))
+    open_melt = np.clip((melt - level) / 0.05 + 0.5, 0, 1)
+    rim = np.clip(1 - (level - melt) / 0.08, 0, 1) * (1 - open_melt)
+    # Cracks between plates: thin, wider and brighter where it runs hot, gone where cool.
+    f1, f2, owner = cells(int(params["plates"]), rng, relax=1)
+    hot = np.clip((heat - 0.5) * 2 * params["heat"] + 0.5, 0, 1)
+    width = params["crack"] * (0.4 + 1.2 * hot)
+    crack = np.clip(1 - (f2 - f1) / np.maximum(width, 0.3), 0, 1) * np.clip(hot * 1.6 - 0.25, 0, 1)
+    glow = np.maximum.reduce([
+        open_melt * (0.45 + 0.5 * swirl ** 1.5),
+        crack * 0.85 * (1 - open_melt),
+        rim * 0.45,
+    ])
+    # Crust: each plate its own shade of burnt rock, mottled, with grit.
+    grit = 0.5 + (fbm(rng, base_period=32, octaves=3) - 0.5) * 0.7 + per_cell(owner, rng, 0.1)
+    grit = np.clip(grit + speckle(rng) * 0.25, 0, 1)
+    glow = np.clip(glow, 0, 1)
+    base = np.array(base_color, dtype=np.float32)
+    stops = np.array([
+        base * 0.2,                                             # crust
+        base * np.array([0.85, 0.32, 0.2]),                     # deep red
+        np.clip(base * 1.12 + np.array([30.0, 10.0, 0.0]), 0, 255),   # the base, bright
+        np.array([255.0, 205.0, 80.0]),                         # yellow-white core
+    ], dtype=np.float32)
+    t = glow * (len(stops) - 1)
+    k = np.minimum(t.astype(int), len(stops) - 2)
+    f = (t - k)[..., None]
+    rgb = stops[k] * (1 - f) + stops[k + 1] * f
+    # Grit shows on the crust and fades out as the glow rises.
+    rgb = rgb * (1 + (grit[..., None] - 0.5) * 1.3 * (1 - glow[..., None]))
+    return to_uint8(rgb)

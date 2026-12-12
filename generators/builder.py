@@ -382,11 +382,13 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     if dds_by_name:
         from core.eqg import dds_to_rgb
         from .textures.conformance import look_stats
-        from .textures.recipes import covered_recipes, resolve
+        from .textures.recipes import covered_recipes, painted as painted_recipe, resolve
         for name, e in entries.items():
-            # A covered floor's family is its floor's, the recipe its bare pixels are (S-285).
+            # A covered floor's family is its floor's, the recipe its bare pixels are (S-285);
+            # lava's is its painted one (S-419).
             painted = covered_recipes(name)
-            recipe = resolve(painted[0] if painted else (hidden_base(name) or name))
+            recipe = (painted_recipe(name)
+                      or resolve(painted[0] if painted else (hidden_base(name) or name)))
             if e["texture_mode"] == "procedural" and recipe and name in dds_by_name:
                 e["texture_family"] = recipe.family
                 stats = look_stats(dds_to_rgb(dds_by_name[name]))

@@ -106,7 +106,7 @@ GROUND: Dict[str, Optional[str]] = {
     "cliff": "wall_rock",
     "rim": "wall_rock",                    # the land's own edge: rock, as its kind (S-281)
     "water": "floor_ground_sand",          # wild_water is the river bed
-    "lava": None,                          # no lava in the pack
+    "lava": None,                          # no lava in the pack: painted (S-419)
 }
 LIQUIDS: Dict[str, Optional[str]] = {
     "water": "floor_ground_water",

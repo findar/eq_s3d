@@ -63,19 +63,37 @@ class RecipeProvider(TextureProvider):
     classic look. A name with no recipe (wilderness ground, water, trees, a
     hand-built ``floor``) falls back to the layered-noise provider. A covered
     floor (S-285) is its floor's recipe with its ground's drawn over it
-    (``covered_recipe_rgb``)."""
+    (``covered_recipe_rgb``). Lava (S-419) is painted by its own recipe
+    (``painted_rgb``)."""
 
     name = "procedural"
 
     def generate(self, spec: TextureSpec) -> bytes:
         from .recipes import covered_recipes
 
+        lava = painted_rgb(spec.name, spec.base_color)
+        if lava is not None:
+            return rgba_to_dds(lava)
         if covered_recipes(spec.name) is not None:
             return rgba_to_dds(covered_recipe_rgb(spec.name, spec.base_color, spec.seed))
         rgb = recipe_rgb(spec.name, spec.base_color)
         if rgb is None:
             return ProceduralProvider().generate(spec)
         return rgba_to_dds(rgb)
+
+
+def painted_rgb(name: str, base_color) -> Optional[np.ndarray]:
+    """Non-room material *name*'s painter recipe (``recipes.painted``: lava, S-419) in
+    *base_color*, seeded by its name, or ``None`` when it has none. Ungraded: no theme's
+    classic band fits molten rock."""
+    from .painters import paint, seed_for
+    from .painters import natural  # noqa: F401  (the lava family)
+    from .recipes import painted
+
+    recipe = painted(name)
+    if recipe is None:
+        return None
+    return paint(recipe.family, recipe.params, base_color, seed_for(name))
 
 
 def recipe_rgb(name: str, base_color, seed_name: str = "",
