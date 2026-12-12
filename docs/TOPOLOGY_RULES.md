@@ -557,6 +557,7 @@ features = [ { kind = "dais", at = "far_end", poi = "boss" },
 | `share` | a dais's floor, as a share of the room's |
 | `chance` | how likely this line is at all |
 | `stage` | a dais: how likely it's a stage, wall to wall across the end of the room furthest from its doors, its steps across its whole front, as a playhouse's; where no end holds one (its floor not one piece, a door's way in it), a dais as before |
+| `aisle` | a dais: how likely it's a sunken aisle, tried before a stage: the room's middle walkway, through the doors on the end walls holding the most, stays at the floor, at least a third of the room across, and the floor along both its sides rises as the dais, wall to wall, steps down into the walkway along each side's whole front, as a nave's; a door in a side wall keeps its way down to the walkway, cutting that side in two; where a side has no floor deep enough (an end door near a corner), a stage or a dais as before |
 | `poi` | a point of interest it carries: `boss`, `treasure`, `altar`, `guard`, `ambush`, `view` |
 | `by` | the Scale that moves this line (`structure` unless named, or `clutter`): a room's value of 5 is the line as written, 0 nothing, 10 twice as much |
 | `from` | the line is there only from this value of its Scale up |
@@ -564,8 +565,10 @@ features = [ { kind = "dais", at = "far_end", poi = "boss" },
 A dais says a room matters, so it is decided before the room's size: the layout draws each
 room a dais room at its likeliest dais line's odds (over every recipe it may take once typed),
 at the top of its race's bands (at least a large room's footprint, the band's top height; the
-great hall stays the biggest). A dais line then holds in a dais room at its `chance` over
-those odds, so it keeps its chance as written, and never in another room.
+great hall stays the biggest). A dais room is then typed to the type nearest its depth's
+whose recipe has a dais line, and puts its dais up: in the form its line draws, else any other
+form the line may take (a stage, an aisle, a smaller dais), so it never stands big and bare. No
+other room puts one up.
 
 Lines in a top-level `[clutter]` table go on every room's recipe. That's how a fresh dig gets loose
 boulders and a temple doesn't, with no change to either's own recipe.

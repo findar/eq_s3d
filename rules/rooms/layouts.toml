@@ -14,6 +14,10 @@
 #   stage    a dais: how likely it's a stage, wall to wall across the end of the room furthest
 #            from its doors with its steps across its whole front, as a playhouse's (S-426);
 #            where no end's floor is a rectangle clear of the doors' ways, a dais as before
+#   aisle    a dais: how likely it's a sunken aisle, tried before a stage (S-427): the middle
+#            walkway, door to door, stays at the floor and both sides along it rise as the dais,
+#            wall to wall, steps down into the walkway along their whole fronts, as a nave's;
+#            only where the doors stand at the walkway's ends, else a stage or a dais as before
 #   poi      a point of interest this Feature carries: boss, treasure, altar, guard, ambush, view
 #   by       the Scale that moves this line, structure unless named, or clutter (scales.toml):
 #            a room's value of 5 is the line as written, 0 nothing, 10 twice as much
@@ -27,9 +31,9 @@
 # nearest clear floor its box fits.
 #
 # A room that may put up a dais is drawn as a dais room before its size, at its likeliest dais
-# line's odds: big and tall, the top of its race's bands (S-426). Each dais line then holds in a
-# dais room at its chance over those odds, so it keeps its chance as written, and never in
-# another room.
+# line's odds: big and tall, the top of its race's bands (S-426). A dais room then takes a room
+# type with a dais line, the nearest its depth's, and its dais (in the form its line draws, else
+# any other its line may take), and no other room takes one (S-427).
 #
 # What doesn't fit is dropped and recorded: the way through always stays clear. Stock zones
 # keep most rooms bare of solids and put about a quarter of a room's floor up as a low dais
@@ -56,7 +60,7 @@ features = [ { kind = "dais", at = "far_end", chance = 0.25 },
              { kind = "boulder", at = "scatter", count = [1, 2], side_h = 2, height_h = 1, chance = 0.25, by = "clutter" } ]
 
 [kinds.deep]
-features = [ { kind = "dais", at = "far_end", poi = "boss", stage = 0.5 },
+features = [ { kind = "dais", at = "far_end", poi = "boss", aisle = 0.4, stage = 0.5 },
              { kind = "pillar", at = "corners", count = 4, chance = 0.5 } ]
 
 [kinds.chamber]
@@ -78,8 +82,10 @@ features = [ { kind = "plinth", at = "along_wall", count = 1, height_h = 1, poi 
 [types.warren]
 features = [ { kind = "boulder", at = "scatter", count = [1, 2], side_h = 2, height_h = 1, chance = 0.4 } ]
 
+# A barracks hall may raise its sleeping floor along both sides of a sunken aisle (S-427).
 [types.barracks]
-features = [ { kind = "pillar", at = "rows", spacing_h = 7 } ]
+features = [ { kind = "dais", at = "far_end", share = 0.2, chance = 0.3, aisle = 1 },
+             { kind = "pillar", at = "rows", spacing_h = 7 } ]
 
 [types.armory]
 features = [ { kind = "plinth", at = "along_wall", count = [1, 3], side_h = 2, height_h = 1 } ]
@@ -100,7 +106,7 @@ features = [ { kind = "plinth", at = "centre", side_h = 2, height_h = 0.7, poi =
              { kind = "pillar", at = "corners", count = 4, chance = 0.4 } ]
 
 [types.ritual_chamber]
-features = [ { kind = "dais", at = "far_end", poi = "altar", stage = 0.4 },
+features = [ { kind = "dais", at = "far_end", poi = "altar", aisle = 0.3, stage = 0.4 },
              { kind = "pillar", at = "ring", count = [4, 6], radius = 0.4, chance = 0.5 },
              { kind = "sunken", at = "centre", chance = 0.3 } ]
 
@@ -131,7 +137,7 @@ features = [ { kind = "boulder", at = "scatter", count = [2, 4], side_h = 2, hei
 features = [ { kind = "dais", at = "far_end", share = 0.2, poi = "treasure" } ]
 
 [types.throne]
-features = [ { kind = "dais", at = "far_end", poi = "boss", stage = 0.5 },
+features = [ { kind = "dais", at = "far_end", poi = "boss", aisle = 0.4, stage = 0.5 },
              { kind = "plinth", at = "on_dais", height_h = 1 },
              { kind = "pillar", at = "rows", spacing_h = 8 } ]
 

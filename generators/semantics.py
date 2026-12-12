@@ -30,7 +30,7 @@ import random
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from core.ter import SHADER_ALPHA, SHADER_OPAQUE
 
@@ -818,7 +818,8 @@ def label_rooms(spec: ZoneSpec,
                 race: str = "",
                 tint: Optional[str] = None,
                 overrides: Optional[Dict[str, str]] = None,
-                districts: Optional[Sequence[DistrictSpec]] = None) -> None:
+                districts: Optional[Sequence[DistrictSpec]] = None,
+                dais_rooms: Optional[Set[str]] = None) -> None:
     """
     Phase 1 — assign each room a semantic type + theme and realise the parts
     that affect GEOMETRY (shape / proportion / ceiling / floor-height) plus the suggestion fields. Call AFTER _apply_pacing (rooms must have
@@ -842,7 +843,7 @@ def label_rooms(spec: ZoneSpec,
     if not rooms:
         return
     if districts is not None and len(districts) >= 2:
-        _label_districted(spec, rooms, rng, districts, race, tint, overrides or {})
+        _label_districted(spec, rooms, rng, districts, race, tint, overrides or {}, dais_rooms or set())
         return
 
     arch =ARCHETYPES.get((archetype or "").lower(), ARCHETYPES[DEFAULT_ARCHETYPE])
@@ -864,8 +865,12 @@ def label_rooms(spec: ZoneSpec,
             type_name = overrides[r.id]
         elif r.kind and r.kind in kmap:
             type_name = _pick_by_depth(kmap[r.kind], r, max_depth, rng)
+            if r.id in (dais_rooms or ()):
+                type_name = _dais_typed(kmap[r.kind], type_name, r.kind)
         else:
             type_name = _type_for_room(arch, r, max_depth, rng)
+            if r.id in (dais_rooms or ()) and r.role not in ("entrance", "climax", "hub"):
+                type_name = _dais_typed(arch.arc, type_name, r.kind)
         rt = ROOM_TYPES.get(type_name, ROOM_TYPES["passage"])
 
         r.semantic_type = type_name
@@ -973,6 +978,26 @@ def _pick_at(arc: Tuple[str, ...], depth: int, max_depth: int,
     jitter = rng.choice([-1, 0, 0, 1])
     idx = max(0, min(len(arc) - 1, idx + jitter))
     return arc[idx]
+
+
+def _dais_typed(options: Sequence[str], picked: str, kind: Optional[str]) -> str:
+    """The type a room the layout drew a dais room takes (S-427-Req-2): ``picked`` (the depth
+    pick from ``options``) when its recipe puts up a dais (``room_layouts``: its type's, else
+    its ``kind``'s), else the nearest of ``options`` to it whose recipe does (the deeper on a
+    tie), else ``picked``. It draws nothing, so no other room's type moves. The layout drew the
+    room for a dais at the odds its kind's types put one up (``room_layouts.dais_odds``), and
+    sized it so: typed after, it would otherwise take a type with none about as often."""
+    from .room_layouts import DAIS, load_layouts
+    layouts = load_layouts()
+
+    def has(t: str) -> bool:
+        return any(a.kind == DAIS and a.chance > 0 for a in layouts.recipe_for(t, kind or "")[1])
+
+    if has(picked) or picked not in options:
+        return picked
+    at = list(options).index(picked)
+    best = sorted((abs(i - at), -i) for i, t in enumerate(options) if has(t))
+    return options[-best[0][1]] if best else picked
 
 
 def _apply_shape(room: RoomSpec, rt: RoomType, race: str) -> None:
@@ -3071,9 +3096,11 @@ def _district_light(rgb: Tuple[float, float, float], level: int) -> Tuple[float,
 
 def _label_districted(spec: ZoneSpec, rooms: List[RoomSpec], rng: random.Random,
                       districts: Sequence[DistrictSpec], race: str,
-                      tint: Optional[str], overrides: Dict[str, str]) -> None:
+                      tint: Optional[str], overrides: Dict[str, str],
+                      dais_rooms: Set[str] = frozenset()) -> None:
     """``label_rooms`` with Districts: each room's arc is its District's
-    Purpose, sampled by in-District depth.
+    Purpose, sampled by in-District depth; a room the layout drew a dais room
+    takes the nearest type with a dais (``_dais_typed``), as there.
 
     A District's entrance is its shallowest room (ties to the lowest index):
     the zone entrance for District 0, else the child side of its Threshold,
@@ -3125,14 +3152,20 @@ def _label_districted(spec: ZoneSpec, rooms: List[RoomSpec], rng: random.Random,
             # depth (no jitter, no draw), never a second boss room such as a stray
             # crystal grotto (seed 1840275513).
             type_name = _arc_at(arch, depth[i], md)
+            if r.id in dais_rooms:
+                type_name = _dais_typed(arch.arc or ("passage",), type_name, r.kind)
         elif r.kind and r.kind in kmap:
             type_name = _pick_at(kmap[r.kind], depth[i], md, rng)
+            if r.id in dais_rooms:
+                type_name = _dais_typed(kmap[r.kind], type_name, r.kind)
         elif i == start[d] or r.role == "entrance":
             type_name = arch.entrance_type
         elif r.role == "hub":
             type_name = arch.hub_type
         elif arch.arc:
             type_name = _pick_at(arch.arc, depth[i], md, rng)
+            if r.id in dais_rooms:
+                type_name = _dais_typed(arch.arc, type_name, r.kind)
         else:
             type_name = "passage"
         rt = ROOM_TYPES.get(type_name, ROOM_TYPES["passage"])

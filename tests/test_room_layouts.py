@@ -106,8 +106,9 @@ def test_rows_with_no_count_fill_their_length():
     """A throne room's rows came out as one pillar: a recipe gives no count, and it meant 1."""
     rl = load_layouts()
     room = RoomSpec("r", 0.0, 0.0, width=200.0, depth=100.0, height=40.0)
-    placed = place(room, [("E", -9.0, 9.0), ("W", -9.0, 9.0)], [], [a for a in rl.types["barracks"]], 6.0, SQUARE,
-                   random.Random(1))
+    # The barracks' pillar line alone: its sunken aisle (S-427) raises the sides the rows stand on.
+    placed = place(room, [("E", -9.0, 9.0), ("W", -9.0, 9.0)], [], [a for a in rl.types["barracks"] if a.kind == PILLAR],
+                   6.0, SQUARE, random.Random(1))
     assert len(placed.features) >= 4
 
 
@@ -214,3 +215,65 @@ def test_what_stands_on_a_stage_stands_on_its_floor():
     stage, altar = room.features[:2]
     assert spans_walls(stage, room) and altar.kind == "plinth"
     assert room.outline.contains(np.array(altar.plan)).all()
+
+
+def _aisle_room(doors):
+    from generators.room_layouts import Ask
+    room = RoomSpec("r", 0.0, 0.0, width=200.0, depth=100.0, height=40.0)
+    placed = place(room, doors, [], [Ask(DAIS, "far_end", aisle=1.0, poi="boss")], 6.0, SQUARE, random.Random(1))
+    return room, placed
+
+
+def test_a_sunken_aisle_raises_both_long_sides_wall_to_wall():
+    """A sunken aisle (S-427-Req-1): the walkway between the end doors stays at the floor, at
+    least a third of the room across, and both sides along it rise as raised floor, wall to
+    wall, their steps facing the walkway; the boss stands on the walkway's floor."""
+    from generators.geometry import spans_walls
+    room, placed = _aisle_room([("E", -9.0, 9.0), ("W", -9.0, 9.0)])
+    sides = sorted((f for f in placed.features if f.kind == DAIS), key=lambda f: f.steps_side)
+    assert [f.steps_side for f in sides] == ["N", "S"]
+    assert all(spans_walls(f, room) and f.height > 0 for f in sides)
+    south_top = max(p[1] for p in sides[0].plan)
+    north_foot = min(p[1] for p in sides[1].plan)
+    assert north_foot - south_top >= room.depth / 3
+    boss = next(p for p in placed.pois if p.purpose == "boss")
+    assert south_top < boss.y < north_foot and boss.z == room.floor_z
+
+
+def test_a_side_door_keeps_its_way_through_the_raised_side():
+    """A door in a side wall keeps its way down to the walkway at the floor: that side stands
+    in two pieces either side of it, a cross passage (S-427-Req-1)."""
+    room, placed = _aisle_room([("E", -9.0, 9.0), ("W", -9.0, 9.0), ("N", -9.0, 9.0)])
+    north = [f for f in placed.features if f.kind == DAIS and f.steps_side == "S"]
+    assert len(north) == 2
+    west, east = sorted(north, key=lambda f: min(p[0] for p in f.plan))
+    assert max(p[0] for p in west.plan) < -9.0 and min(p[0] for p in east.plan) > 9.0
+
+
+def test_doors_on_every_wall_of_an_end_take_no_aisle():
+    """The end doors' ways leave no side deep enough: a stage or a dais instead, never one side."""
+    room, placed = _aisle_room([("E", -45.0, -27.0), ("W", 27.0, 45.0)])
+    assert sum(f.kind == DAIS for f in placed.features) <= 1
+
+
+def test_a_room_drawn_a_dais_room_takes_its_dais():
+    """A room the layout drew a dais room (and sized for one) puts it up: its line's chance was
+    the draw, so it rolls no second time (S-427-Req-2); a room drawn none takes none."""
+    from generators.room_layouts import Ask
+    room = RoomSpec("r", 0.0, 0.0, width=120.0, depth=120.0, height=40.0)
+    line = [Ask(DAIS, "far_end", chance=0.3)]
+    for seed in range(12):
+        drawn = place(room, [("S", -9.0, 9.0)], [], line, 6.0, SQUARE, random.Random(seed), dais_room=(True, 0.1))
+        bare = place(room, [("S", -9.0, 9.0)], [], line, 6.0, SQUARE, random.Random(seed), dais_room=(False, 0.1))
+        assert [f.kind for f in drawn.features] == [DAIS] and bare.features == []
+
+
+def test_a_dais_room_is_typed_to_a_kind_with_a_dais():
+    """A drawn dais room whose depth pick has no dais line takes the nearest type that has one,
+    the deeper on a tie; a pick with one stays (S-427-Req-2)."""
+    from generators.semantics import _dais_typed
+    temple = ("shrine", "sacrifice_chamber", "ossuary")
+    assert _dais_typed(temple, "sacrifice_chamber", "chamber") == "ossuary"
+    assert _dais_typed(temple, "shrine", "chamber") == "shrine"
+    assert _dais_typed(("warren", "storeroom", "collapsed_gallery"), "warren", "chamber") == "storeroom"
+    assert _dais_typed(("passage", "warren"), "warren", "passage") == "warren"

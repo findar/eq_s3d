@@ -1168,12 +1168,15 @@ LAVA_FORTRESS = [{"purpose": "lava_forge", "race": "dwarf"}, {"purpose": "fortre
 ICE_TEMPLE = [{"purpose": "ice_keep", "race": "human"}, {"purpose": "temple", "race": "human"}]
 
 
-@pytest.mark.parametrize("plan, seed", [(TOMB_WARREN, 2004), (TOMB_WARREN, 2007), (TOMB_WARREN, 2009),
-                                        (LAVA_FORTRESS, 2003), (ICE_TEMPLE, 2003)])
+# TOMB_WARREN 2017 for 2009 and LAVA_FORTRESS 2021 for 2003 since S-427 (a drawn dais room is typed
+# to a kind with a dais): their galleries were drawn dais rooms, now a ritual chamber and storerooms; 2017 is the first from 2010 with
+# a built gallery and a natural one, 2021 the first from 2004 with a built one.
+@pytest.mark.parametrize("plan, seed", [(TOMB_WARREN, 2004), (TOMB_WARREN, 2007), (TOMB_WARREN, 2017),
+                                        (LAVA_FORTRESS, 2021), (ICE_TEMPLE, 2003)])
 def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(plan, seed, monkeypatch):
     """S-284 task 1: each ``boulder`` of a built-floored ``collapsed_gallery`` has a rubble
     patch on the tile grid round it; no other room has one (a warren's natural gallery,
-    seed 2009's, keeps its rock); every rubble face of a gallery lies in its patches; the
+    seed 2017's, keeps its rock); every rubble face of a gallery lies in its patches; the
     walk gate reads the build as before."""
     from analyzer.traverse import report_with_props, shell_report
     from generators.covered import COLLAPSE, COLLAPSED, PATCH_REACH
@@ -1204,7 +1207,7 @@ def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(pla
                 if abs(edge - wall) > 1e-6:          # an edge in the room is a grid line past the reach
                     assert abs((edge - o) / tile - round((edge - o) / tile)) < 1e-6
                     assert abs(edge - inner) >= PATCH_REACH - 1e-6
-    if seed == 2009:
+    if seed == 2017:
         assert any(r.semantic_type == COLLAPSED and kind(r.floor_material) == "natural"
                    and any(f.kind == "boulder" for f in r.features) for r in spec.rooms)
     mb = _mesh(spec)

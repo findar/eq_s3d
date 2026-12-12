@@ -266,7 +266,10 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: stands 2 u past the shore of room_9's water (a flooded gallery's water runs up its corridor,
 #: S-318), so the floor before its line is water, and no cave seed 0-113 has a straight Breach
 #: holding a path; 114 is the first.
-FRAMED_SEEDS = (3, 9, 19, 114)
+#: Seed 26 for 19 since S-427 (a drawn dais room is typed to a kind with a dais): seed 19's
+#: straight Seam (corr_11) is gone with the cave rooms' types, and 26 is the first from 20 with
+#: a straight Seam holding a path (corr_12).
+FRAMED_SEEDS = (3, 9, 26, 114)
 
 
 @functools.lru_cache(maxsize=None)
