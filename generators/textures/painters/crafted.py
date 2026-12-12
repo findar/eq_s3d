@@ -1,0 +1,554 @@
+"""
+generators/textures/painters/crafted.py
+---------------------------------------
+Dungeon craft families (S-430; docs/RESEARCH.md "Dungeon materials by
+civilization, trim, raw materials and gems"):
+
+* ``bones``  — ossuary walls: ``stack`` (Paris), ``garland`` (Sedlec),
+  ``pattern`` (Capuchin crypt);
+* ``relief`` — carved stone: ``glyph``, ``serpent``, ``figures``, ``leaf`` and
+  ``niches`` (tiered burial niches, some sealed);
+* ``vault``  — ceilings: ``barrel``, ``rib``, ``corbel``, ``coffered``;
+* ``trim``   — edging strips: ``moulding``, ``dentil``, ``rope``, ``strap``;
+* ``timber`` — raw wood: ``deck``, ``beam``, ``pole``. One neutral picture per
+  form; the species (oak, pine, ebony...) is the material's base colour;
+* ``metal``  — ``plate`` and ``sheet``, with rust, verdigris or tarnish; the
+  metal (iron, bronze, copper, gold) is the base colour;
+* ``gem``    — ``cluster`` (crystal wall), ``inlay`` (gems set in stone),
+  ``polished`` (jade, obsidian, marble); the stone is the base colour.
+
+Carved shapes are drawn as a height field and lit from the top left
+(``_emboss``), which is how classic textures paint relief in: there are no
+normal maps. Every pattern wraps at the tile edge.
+
+These families are not yet named by any recipe (``DEFAULTS`` holds their
+parameters); a recipe entry wires one into a theme.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from . import SIZE, ashlar, cells, fbm, per_cell, register, shade, speckle, to_uint8
+
+DEFAULTS = {
+    "bones": {"layout": "stack", "skull_every": 4},
+    "relief": {"motif": "glyph", "depth": 1.0, "grain": 0.35},
+    "vault": {"layout": "barrel", "grain": 0.35},
+    "trim": {"profile": "moulding"},
+    "timber": {"form": "deck", "width": 32, "wear": 0.4},
+    "metal": {"form": "plate", "panel": 64, "patina": 0.35, "patina_kind": "rust"},
+    "gem": {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84]},
+}
+
+Y, X = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+BONE = np.array([212, 198, 168], dtype=np.float32)
+PATINA = {"rust": (138, 70, 34), "verdigris": (70, 140, 112), "tarnish": (40, 38, 36)}
+
+
+def _p(family, params):
+    return {**DEFAULTS[family], **(params or {})}
+
+
+def _wrap(d):
+    return (d + SIZE / 2) % SIZE - SIZE / 2
+
+
+def _ellipse(cy, cx, ry, rx, angle=0.0):
+    """Squared normalised distance to an ellipse centre (< 1 inside), wrapped."""
+    dy, dx = _wrap(Y - cy), _wrap(X - cx)
+    if angle:
+        c, s = np.cos(angle), np.sin(angle)
+        dx, dy = dx * c + dy * s, -dx * s + dy * c
+    return (dy / ry) ** 2 + (dx / rx) ** 2
+
+
+def _dome(d2):
+    """A rounded bump from an ellipse distance: 1 at the centre, 0 outside."""
+    return np.sqrt(np.clip(1 - d2, 0, 1))
+
+
+def _grad(h):
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5
+    return gy, gx
+
+
+def _emboss(h, strength=1.0):
+    """Light a height field from the top left: faces turned up-left brighten."""
+    gy, gx = _grad(h)
+    return -(gy + gx) * strength
+
+
+def _stone(rng, grain=0.35):
+    """A plain carved-stone ground in tone space (0.5 = base colour)."""
+    return 0.5 + (fbm(rng, base_period=8, octaves=4) - 0.5) * 0.25 * (0.5 + grain)
+
+
+def _finish(tone, rng, base_color, grit=0.07, spread=0.55):
+    tone = tone + speckle(rng) * grit
+    return to_uint8(shade(np.clip(tone, 0, 1), base_color, spread))
+
+
+def _box(cy, cx, hy, hx):
+    """Inside an axis box of half sizes hy, hx (wrapped): signed inset in px."""
+    return np.minimum(hy - np.abs(_wrap(Y - cy)), hx - np.abs(_wrap(X - cx)))
+
+
+# ---------------------------------------------------------------------------
+# Bones
+# ---------------------------------------------------------------------------
+
+def _skull(h, cy, cx, s=1.0):
+    """Stamp a skull's height into *h* (max) and return its socket mask."""
+    head = _dome(_ellipse(cy, cx, 11 * s, 10 * s)) * 1.0
+    jaw = _dome(_ellipse(cy + 9 * s, cx, 5 * s, 7 * s)) * 0.7
+    np.maximum(h, np.maximum(head, jaw), out=h)
+    eyes = (_ellipse(cy + 1 * s, cx - 4.2 * s, 2.8 * s, 2.6 * s) < 1) | \
+           (_ellipse(cy + 1 * s, cx + 4.2 * s, 2.8 * s, 2.6 * s) < 1)
+    nose = _ellipse(cy + 5.5 * s, cx, 2.0 * s, 1.2 * s) < 1
+    teeth = (_ellipse(cy + 9 * s, cx, 1.0 * s, 5 * s) < 1) & (np.sin(X * 1.6) > 0.3)
+    return eyes | nose | teeth
+
+
+def _long_bone(h, cy, cx, length, angle, s=1.0):
+    """A long bone: a shaft with a knob at each end."""
+    np.maximum(h, _dome(_ellipse(cy, cx, 2.6 * s, length / 2, angle)) * 0.75, out=h)
+    for sign in (-1, 1):
+        ky = cy + sign * np.sin(angle) * length / 2
+        kx = cx + sign * np.cos(angle) * length / 2
+        np.maximum(h, _dome(_ellipse(ky, kx, 4.2 * s, 4.2 * s)) * 0.9, out=h)
+
+
+def _bone_tone(h, holes, rng, ground):
+    """Bone where *h* > 0 (ivory, lit), *ground* elsewhere, dark in sockets."""
+    lit = 0.62 + h * 0.18 + _emboss(h, 2.4) + (fbm(rng, 16, 3) - 0.5) * 0.12
+    tone = np.where(h > 0.02, lit, ground)
+    shadow = np.clip(0.25 - h, 0, 0.25)                  # ambient shadow round each bone
+    tone = tone - np.where(h <= 0.02, shadow * 0.0, 0)
+    return np.where(holes & (h > 0.02), 0.08, tone)
+
+
+@register("bones")
+def bones(params, base_color, seed):
+    p = _p("bones", params)
+    rng = np.random.default_rng(seed)
+    h = np.zeros((SIZE, SIZE), np.float32)
+    holes = np.zeros((SIZE, SIZE), bool)
+    layout = p["layout"]
+    if layout == "stack":
+        # Courses of long-bone ends, with a band of skulls every few courses.
+        rows, every = 16, int(p["skull_every"])
+        for r in range(rows):
+            cy = r * SIZE / rows + SIZE / rows / 2
+            if every and r % every == every - 1:
+                for k in range(9):
+                    holes |= _skull(h, cy, k * SIZE / 9 + rng.uniform(-2, 2) + (r % 2) * 14, 0.62)
+            else:
+                cx = rng.uniform(0, 8)
+                while cx < SIZE - 4:
+                    r_ = rng.uniform(3.8, 5.6)
+                    np.maximum(h, _dome(_ellipse(cy + rng.uniform(-1.5, 1.5), cx, r_, r_ * 1.15)), out=h)
+                    cx += r_ * 2.1
+        ground = np.full((SIZE, SIZE), 0.1, np.float32)
+    elif layout == "garland":
+        # Swags of skulls and small bones hung on pale plaster (two per tile).
+        for band in range(2):
+            y0 = 40 + band * 128
+            for k in range(26):
+                x = k * SIZE / 26
+                y = y0 + 34 * np.sin(np.pi * ((x % 128) / 128))
+                if k % 13 == 0:
+                    holes |= _skull(h, y0 - 8, x, 1.15)
+                elif k % 2:
+                    np.maximum(h, _dome(_ellipse(y, x, 6.5, 6.5)), out=h)
+                else:
+                    _long_bone(h, y, x, 12, 0.0, 1.1)
+        ground = 0.55 + (fbm(rng, 8, 4) - 0.5) * 0.2
+    elif layout == "pattern":
+        # Rosettes: a skull ringed by eight long bones, on dark plaster.
+        for cy in (64, 192):
+            for cx in (64, 192):
+                ox = 64 if cy == 192 else 0
+                holes |= _skull(h, cy, cx + ox, 1.05)
+                for i in range(8):
+                    a = i * np.pi / 4
+                    _long_bone(h, cy + np.sin(a) * 38, cx + ox + np.cos(a) * 38, 26, a, 1.0)
+        ground = 0.28 + (fbm(rng, 8, 4) - 0.5) * 0.15
+    else:
+        raise KeyError(f"bones layout {layout!r}")
+    tone = _bone_tone(h, holes, rng, ground)
+    base = np.array(base_color, np.float32)
+    colour = BONE * 0.75 + base * 0.25
+    return _finish(tone, rng, colour, grit=0.06)
+
+
+# ---------------------------------------------------------------------------
+# Relief
+# ---------------------------------------------------------------------------
+
+def _glyphs(rng):
+    h = np.zeros((SIZE, SIZE), np.float32)
+    for gy in range(4):
+        for gx in range(4):
+            cy, cx = gy * 64 + 32, gx * 64 + 32
+            inset = _box(cy, cx, 27, 27)
+            block = np.clip(inset / 3, 0, 1) * 0.6
+            h = np.maximum(h, block)
+            inside = inset > 5
+            for _ in range(rng.integers(3, 6)):
+                kind = rng.integers(0, 3)
+                oy, ox = rng.uniform(-14, 14, 2)
+                if kind == 0:
+                    m = _ellipse(cy + oy, cx + ox, rng.uniform(4, 8), rng.uniform(4, 8)) < 1
+                elif kind == 1:
+                    m = _box(cy + oy, cx + ox, rng.uniform(1.5, 3), rng.uniform(6, 14)) > 0
+                else:
+                    m = _box(cy + oy, cx + ox, rng.uniform(6, 14), rng.uniform(1.5, 3)) > 0
+                h = np.where(m & inside, 0.25 if rng.random() < 0.5 else 0.9, h)
+    return h
+
+
+def _serpent(rng):
+    k = 2
+    centre = 128 + 46 * np.sin(2 * np.pi * k * X / SIZE)
+    slope = 46 * 2 * np.pi * k / SIZE * np.cos(2 * np.pi * k * X / SIZE)
+    d = np.abs(Y - centre) / np.sqrt(1 + slope ** 2)
+    body = np.clip(1 - (d / 20) ** 2, 0, 1)
+    f1, f2, _ = cells(220, rng, relax=1)
+    scales = np.clip((f2 - f1) / 5, 0, 1)
+    h = np.sqrt(body) * (0.7 + 0.3 * scales)
+    # Border bands top and bottom.
+    band = np.clip(1 - np.abs(np.abs(Y - 128) - 116) / 6, 0, 1) * 0.8
+    return np.maximum(h, band)
+
+
+def _figures(rng):
+    """A procession of robed figures with staffs, in two registers."""
+    h = np.zeros((SIZE, SIZE), np.float32)
+    for row in range(2):
+        top = row * 128
+        h = np.maximum(h, np.clip(1 - np.abs(Y - (top + 5)) / 4, 0, 1) * 0.8)
+        h = np.maximum(h, np.clip(1 - np.abs(Y - (top + 123)) / 4, 0, 1) * 0.8)
+        for i in range(4):
+            cx = i * 64 + 32 + row * 32
+            y = Y - top
+            dx = np.abs(_wrap(X - cx))
+            robe = (y > 36) & (y < 116) & (dx < 7 + (y - 36) * 0.16)
+            shoulders = _dome(_ellipse(top + 40, cx, 6, 12))
+            head = _dome(_ellipse(top + 26, cx, 8, 7))
+            hat = (y > 10) & (y < 22) & (dx < 4 + (y - 10) * 0.3)
+            staff = (np.abs(_wrap(X - (cx + 15))) < 1.6) & (y > 14) & (y < 116)
+            knob = _dome(_ellipse(top + 14, cx + 15, 4, 4))
+            fold = 0.08 * np.cos(_wrap(X - cx) * 0.9) * robe
+            fig = np.maximum.reduce([robe * (0.7 + fold), shoulders * 0.8, head * 0.9,
+                                     hat * 0.75, staff * 0.7, knob * 0.8])
+            h = np.maximum(h, fig.astype(np.float32))
+    return h
+
+
+def _leaf(rng):
+    stem_y = 128 + 40 * np.sin(2 * np.pi * 2 * X / SIZE)
+    h = np.clip(1 - np.abs(Y - stem_y) / 5, 0, 1) * 0.8
+    for i in range(8):
+        x = i * 32 + 16
+        y = 128 + 40 * np.sin(2 * np.pi * 2 * x / SIZE)
+        side = 1 if i % 2 else -1
+        leaf = _dome(_ellipse(y + side * 22, x + 6, 18, 7, 0.6 * side))
+        vein = np.abs(_ellipse(y + side * 22, x + 6, 18, 1.2, 0.6 * side)) < 1
+        h = np.maximum(h, np.where(vein & (leaf > 0), leaf * 0.6, leaf))
+        curl = _dome(_ellipse(y - side * 20, x - 10, 7, 7))
+        h = np.maximum(h, curl * 0.7 - (_ellipse(y - side * 20, x - 10, 3, 3) < 1) * 0.5)
+    return np.clip(h, 0, 1)
+
+
+def _niches(rng):
+    """Tiers of arched burial niches cut into the rock; some are sealed."""
+    h = np.full((SIZE, SIZE), 0.7, np.float32)
+    sealed = np.zeros((SIZE, SIZE), bool)
+    for row in range(4):
+        cy = row * 64 + 30
+        for i in range(4):
+            cx = i * 64 + 32 + (row % 2) * 32
+            rect = _box(cy + 10, cx, 14, 22) > 0
+            arch = _ellipse(cy - 2, cx, 16, 22) < 1
+            hole = rect | (arch & (_wrap(Y - cy) < 10))
+            if rng.random() < 0.3:
+                h = np.where(hole, 0.55, h)
+                sealed |= hole
+            else:
+                # Deeper toward the top: the arch casts its shadow inside.
+                inner = np.clip((_wrap(Y - (cy - 18)) / 42), 0, 1)
+                h = np.where(hole, 0.0 + inner * 0.12, h)
+    return h, sealed
+
+
+@register("relief")
+def relief(params, base_color, seed):
+    p = _p("relief", params)
+    rng = np.random.default_rng(seed)
+    motif = p["motif"]
+    sealed = None
+    if motif == "glyph":
+        h = _glyphs(rng)
+    elif motif == "serpent":
+        h = _serpent(rng)
+    elif motif == "figures":
+        h = _figures(rng)
+    elif motif == "leaf":
+        h = _leaf(rng)
+    elif motif == "niches":
+        h, sealed = _niches(rng)
+    else:
+        raise KeyError(f"relief motif {motif!r}")
+    depth = float(p["depth"])
+    tone = _stone(rng, p["grain"]) + _emboss(h * 8, 0.11 * depth)
+    tone = tone - (1 - np.clip(h / 0.3, 0, 1)) * 0.22 * depth      # recesses fall dark
+    if sealed is not None:
+        tone = np.where(sealed, tone + 0.18 + (fbm(rng, 32, 2) - 0.5) * 0.1, tone)
+    return _finish(tone, rng, base_color)
+
+
+# ---------------------------------------------------------------------------
+# Vault
+# ---------------------------------------------------------------------------
+
+@register("vault")
+def vault(params, base_color, seed):
+    p = _p("vault", params)
+    rng = np.random.default_rng(seed)
+    layout = p["layout"]
+    if layout in ("barrel", "corbel"):
+        bh = 32 if layout == "barrel" else 32
+        block_id, dx, dy, edge, width, hh = ashlar(72, bh, 0.25, rng, bond=True)
+        tone = 0.5 + per_cell(block_id, rng, 0.1)
+        tone = np.where(edge < 2.5, 0.16, tone)
+        if layout == "barrel":
+            # The curve: lit along the crown, falling off toward the springing.
+            tone = tone + np.cos(2 * np.pi * Y / SIZE) * 0.12
+        else:
+            # Each course steps out over the one below: a lit top, a shadowed lip.
+            course = dy / hh
+            tone = tone + (0.5 - course) * 0.22
+            tone = np.where(course > 0.86, tone - 0.25, tone)
+    elif layout == "rib":
+        u, v = (X % 128) - 64, (Y % 128) - 64
+        diag = np.minimum(np.abs(u - v), np.abs(u + v)) / np.sqrt(2)
+        trans = np.minimum(64 - np.abs(u), 64 - np.abs(v))
+        rib = np.minimum(diag, trans)
+        h = np.clip(1 - rib / 7, 0, 1) ** 0.6
+        web = 0.55 + (fbm(rng, 8, 4) - 0.5) * 0.18
+        # Webbing in small courses, joints faint.
+        course = (Y % 12) < 1.2
+        web = np.where(course & (rib > 8), web - 0.12, web)
+        tone = np.where(rib < 7, 0.5 + _emboss(h * 10, 0.08) + h * 0.12, web - np.clip(1 - rib / 14, 0, 1) * 0.1)
+        boss = _dome(_ellipse(64, 64, 9, 9))
+        boss = np.maximum(boss, _dome(_ellipse(192, 192, 9, 9)))
+        boss = np.maximum(boss, _dome(_ellipse(64, 192, 9, 9)))
+        boss = np.maximum(boss, _dome(_ellipse(192, 64, 9, 9)))
+        tone = np.where(boss > 0, 0.55 + _emboss(boss * 10, 0.1), tone)
+    elif layout == "coffered":
+        u, v = (X % 64) - 32, (Y % 64) - 32
+        inset = 32 - np.maximum(np.abs(u), np.abs(v))
+        h = np.select([inset < 5, inset < 9, inset < 13], [1.0, 0.66, 0.33], 0.0)
+        tone = _stone(rng, p["grain"]) + _emboss(h * 6, 0.12) - (1 - h) * 0.1
+        rose = _dome(_ellipse(32, 32, 7, 7)) + 0 * Y
+        for oy in (0, 64, 128, 192):
+            for ox in (0, 64, 128, 192):
+                r = _dome(_ellipse(32 + oy, 32 + ox, 6, 6))
+                tone = np.where(r > 0, 0.6 + _emboss(r * 8, 0.12), tone)
+        del rose
+    else:
+        raise KeyError(f"vault layout {layout!r}")
+    tone = tone + (fbm(rng, 16, 4) - 0.5) * 0.3 * p["grain"]
+    return _finish(tone, rng, base_color)
+
+
+# ---------------------------------------------------------------------------
+# Trim
+# ---------------------------------------------------------------------------
+
+def _profile(y, steps):
+    """A moulding profile: a sum of rounded bands ``(centre, half, height)``."""
+    h = np.zeros_like(y)
+    for c, half, height in steps:
+        h = np.maximum(h, np.sqrt(np.clip(1 - ((y - c) / half) ** 2, 0, 1)) * height)
+    return h
+
+
+@register("trim")
+def trim(params, base_color, seed):
+    p = _p("trim", params)
+    rng = np.random.default_rng(seed)
+    prof = p["profile"]
+    if prof == "moulding":
+        h = _profile(Y, [(20, 20, 0.5), (60, 18, 0.9), (96, 10, 0.6), (128, 26, 1.0),
+                         (168, 12, 0.6), (200, 22, 0.85), (240, 16, 0.5)])
+        tone = 0.42 + _emboss(h * 40, 0.16) + h * 0.16
+    elif prof == "dentil":
+        h = _profile(Y, [(24, 24, 0.7), (232, 24, 0.7)])
+        teeth = (Y > 64) & (Y < 192) & ((X % 32) < 22)
+        h = np.where(teeth, 0.9, np.where((Y > 64) & (Y < 192), 0.2, h))
+        tone = 0.5 + _emboss(h * 20, 0.12) + (h - 0.5) * 0.5
+    elif prof == "rope":
+        band = np.clip(1 - ((Y - 128) / 96) ** 2, 0, 1)
+        s_ = ((X + Y * 0.6) % 40) / 40
+        strand = np.sqrt(np.clip(1 - (2 * s_ - 1) ** 2, 0, 1))
+        h = np.sqrt(band) * (0.45 + 0.55 * strand)
+        fibre = np.sin(2 * np.pi * (X - Y * 1.4) / 6) * 0.03 * (band > 0)
+        tone = np.where(band > 0, 0.3 + h * 0.35 + _emboss(h * 30, 0.05) + fibre, 0.12)
+    elif prof == "strap":
+        face = (Y > 24) & (Y < 232)
+        h = np.where(face, 0.6, 0.0) + np.where(np.abs(Y - 128) > 96, 0.2, 0)
+        for cx in range(16, SIZE, 32):
+            for cy in (52, 204):
+                h = np.maximum(h, 0.6 + _dome(_ellipse(cy, cx, 7, 7)) * 0.4)
+        tone = 0.5 + _emboss(h * 30, 0.07) + (fbm(rng, 32, 3) - 0.5) * 0.12
+        scratches = np.sin((X * 3.1 + fbm(rng, 4, 2) * 40)) > 0.995
+        tone = np.where(scratches, tone + 0.15, tone)
+        return _finish(tone, rng, base_color, grit=0.04, spread=0.7)
+    else:
+        raise KeyError(f"trim profile {prof!r}")
+    tone = tone + (fbm(rng, 16, 4) - 0.5) * 0.12
+    return _finish(tone, rng, base_color)
+
+
+# ---------------------------------------------------------------------------
+# Timber
+# ---------------------------------------------------------------------------
+
+def _grain(rng, y_scale=1.0, rings=14):
+    """Wood grain running along x: warped ring lines."""
+    warp = fbm(rng, base_period=2, octaves=3) * 14 + fbm(rng, 8, 3) * 3
+    lines = np.sin(2 * np.pi * (Y * y_scale / SIZE * rings + warp / SIZE * rings))
+    streak = fbm(rng, base_period=4, octaves=3)
+    return 0.5 + 0.11 * lines + (streak - 0.5) * 0.14
+
+
+@register("timber")
+def timber(params, base_color, seed):
+    p = _p("timber", params)
+    rng = np.random.default_rng(seed)
+    form, wear = p["form"], float(p["wear"])
+    if form == "deck":
+        w = int(p["width"])
+        plank = (Y // w).astype(int)
+        offs = rng.uniform(0, SIZE, plank.max() + 1)
+        tone = _grain(rng, rings=26) + per_cell(plank, rng, 0.08)
+        joint_x = (X + offs[plank]) % 128
+        gap = ((Y % w) < 2) | (joint_x < 1.5)
+        nail = ((_wrap(joint_x - 6) ** 2 + ((Y % w) - w * 0.3) ** 2) < 3) | \
+               ((_wrap(joint_x - 6) ** 2 + ((Y % w) - w * 0.7) ** 2) < 3)
+        worn = np.sin(np.pi * (Y % w) / w) * wear * 0.12
+        tone = tone + worn
+        tone = np.where(nail, 0.12, tone)
+        tone = np.where(gap, 0.06, tone)
+    elif form == "beam":
+        tone = _grain(rng, rings=22)
+        adze = np.cos(2 * np.pi * X / 48) * 0.035
+        checks = np.abs(np.sin(2 * np.pi * (Y + fbm(rng, 2, 3) * 30) / SIZE * 3)) < 0.02
+        tone = np.where(checks & (fbm(rng, 4, 2) > 0.5), tone - 0.3, tone)
+        for cx in (64, 192):
+            bolt = _ellipse(128, cx, 6, 6) < 1
+            tone = np.where(bolt, 0.18 + _dome(_ellipse(126, cx - 2, 5, 5)) * 0.25, tone)
+        tone = tone + np.sin(np.pi * Y / SIZE) * 0.06 - 0.03
+    elif form == "pole":
+        tone = _grain(rng, rings=30)
+        tone = tone + np.where((X % 128) < 3, -0.2, 0)                # bark-split joint
+        tone = tone + (np.cos(2 * np.pi * (Y - 96) / SIZE) * 0.18)   # round: lit along one side
+    else:
+        raise KeyError(f"timber form {form!r}")
+    return _finish(tone, rng, base_color, grit=0.05)
+
+
+# ---------------------------------------------------------------------------
+# Metal
+# ---------------------------------------------------------------------------
+
+@register("metal")
+def metal(params, base_color, seed):
+    p = _p("metal", params)
+    rng = np.random.default_rng(seed)
+    form = p["form"]
+    if form == "plate":
+        n = int(p["panel"])
+        u, v = X % n, Y % n
+        edge = np.minimum.reduce([u, n - u, v, n - v])
+        h = np.clip(edge / 4, 0, 1) * 0.5
+        rivet = np.zeros_like(h)
+        for k in range(8, n, 16):
+            for (ry, rx) in ((6, k), (n - 6, k), (k, 6), (k, n - 6)):
+                rivet = np.maximum(rivet, _dome(((v - ry) / 3.2) ** 2 + ((u - rx) / 3.2) ** 2))
+        h = h + rivet * 0.6 + (fbm(rng, 8, 3) - 0.5) * 0.08
+        tone = 0.5 + _emboss(h * 12, 0.09) + (fbm(rng, 4, 3) - 0.5) * 0.12
+        tone = np.where(edge < 1.2, 0.08, tone)
+        tone = tone + np.where(rivet > 0.6, 0.15, 0)
+    elif form == "sheet":
+        f1, f2, _ = cells(90, rng, relax=1)
+        dimple = np.clip(f1 / 14, 0, 1)
+        tone = 0.5 + _emboss(dimple * 10, 0.08) + (dimple - 0.5) * 0.12
+        tone = tone + (fbm(rng, 2, 3) - 0.5) * 0.2
+    else:
+        raise KeyError(f"metal form {form!r}")
+    rgb = shade(np.clip(tone + speckle(rng) * 0.03, 0, 1), base_color, 0.75)
+    amount = float(p["patina"])
+    if amount > 0:
+        streak = fbm(rng, 4, 4)
+        drip = np.clip((fbm(rng, 16, 3) * 0.6 + streak * 0.6 - (1 - amount)), 0, 1) ** 0.8
+        drip = drip * (0.6 + 0.4 * np.sin(2 * np.pi * X / 9 + fbm(rng, 2, 2) * 6) ** 2)
+        colour = np.array(PATINA[p["patina_kind"]], np.float32)
+        rgb = rgb * (1 - drip[..., None]) + colour * (0.6 + 0.4 * streak[..., None]) * drip[..., None]
+    return to_uint8(rgb)
+
+
+# ---------------------------------------------------------------------------
+# Gems
+# ---------------------------------------------------------------------------
+
+@register("gem")
+def gem(params, base_color, seed):
+    p = _p("gem", params)
+    rng = np.random.default_rng(seed)
+    form, glint = p["form"], float(p["glint"])
+    base = np.array(base_color, np.float32)
+    if form == "cluster":
+        f1, f2, owner = cells(int(p["facets"]), rng, relax=1)
+        # Each facet a flat plane at its own angle; long prisms lean together.
+        ang = rng.uniform(0, 2 * np.pi, owner.max() + 1)
+        slope = rng.uniform(0.2, 1.0, owner.max() + 1)
+        face = 0.5 + np.cos(ang[owner] - 3 * np.pi / 4) * slope[owner] * 0.35
+        face = face + (f1 / 18) * np.cos(ang[owner]) * 0.12
+        edge = np.clip(1 - (f2 - f1) / 3, 0, 1)
+        tone = np.clip(face + edge * 0.45 - np.clip(1 - (f2 - f1) / 1.2, 0, 1) * 0.6, 0, 1)
+        rgb = shade(tone, base, 0.8)
+    elif form == "inlay":
+        stones = np.zeros((SIZE, SIZE), bool)
+        setting = np.array(p["setting"], np.float32)
+        rgb = shade(np.clip(_stone(rng, 0.5), 0, 1), setting, 0.5)
+        for row in range(4):
+            for i in range(4):
+                cy, cx = row * 64 + 32, i * 64 + 32 + (row % 2) * 32
+                d2 = _ellipse(cy, cx, 14, 14)
+                bezel = (d2 < 1.35) & (d2 >= 1.0)
+                stone = d2 < 1.0
+                a = np.arctan2(_wrap(Y - cy), _wrap(X - cx))
+                facet = 0.5 + 0.22 * np.cos(np.round(a / (np.pi / 4)) * (np.pi / 4) + np.pi / 4) \
+                    + (1 - d2) * 0.25
+                rgb = np.where(bezel[..., None], shade(0.5 + _emboss(_dome(d2 / 1.35) * 6, 0.1),
+                                                       (196, 160, 72), 0.6), rgb)
+                rgb = np.where(stone[..., None], shade(np.clip(facet, 0, 1), base, 0.85), rgb)
+                stones |= stone
+    elif form == "polished":
+        ridge = np.abs(fbm(rng, 3, 5) - 0.5)
+        vein = np.clip(1 - ridge / 0.025, 0, 1)
+        tone = 0.5 + (fbm(rng, 4, 5) - 0.5) * 0.3 - vein * 0.25
+        rgb = shade(np.clip(tone, 0, 1), base, 0.6)
+    else:
+        raise KeyError(f"gem form {form!r}")
+    if glint > 0:
+        spark = (rng.random((SIZE, SIZE)) > 1 - 0.0015 * glint)
+        if form == "inlay":
+            spark &= stones
+        spark = spark | np.roll(spark, 1, 0) | np.roll(spark, 1, 1)
+        rgb = np.where(spark[..., None], np.minimum(255, rgb * 0.3 + 230), rgb)
+    return to_uint8(rgb)
