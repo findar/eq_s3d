@@ -20,7 +20,7 @@ from core.eqg import (BLEND_ATTRIBUTE, NEAREST_SAMPLER, PREVIEW_HIDDEN, PREVIEW_
                       EqgZone, blend_textures, dds_to_rgb, is_preview_lava)
 from core.pfs import PfsArchive
 from core.ter import TerFile
-from generators.builder import ZoneBuilder, pixel_art
+from generators.builder import ZoneBuilder, _diffuse_of, pixel_art
 from generators.textures.procedural import painted_frames
 from generators.textures.recipes import FRAME_MS, FRAMES
 
@@ -109,7 +109,8 @@ def test_x7_each_material_carries_its_packed_texture(built):
             continue
         _, _, image, has_colour = prims[mat.name]
         # A blend's base colour is its first texture (step 268)
-        first = blend_textures(mat)[0] if blend_textures(mat) else f"{mat.name}.dds"
+        # (a painted liquid's is the liquid it is drawn as, step 421)
+        first = blend_textures(mat)[0] if blend_textures(mat) else _diffuse_of(mat)
         expected = dds_to_rgb(arc.get(first))
         assert image is not None and image.shape == expected.shape
         assert np.abs(image.astype(int) - expected.astype(int)).max() <= 2
@@ -195,7 +196,7 @@ def test_library_textures_take_the_nearest_sampler(built):
     result, arc, ter, doc, blob = built
     side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
     library = {e["material"] for e in side["textures"]
-               if pixel_art(e["material"], e["texture_mode"])}
+               if pixel_art(e["material"], e["texture_mode"], e["texture"])}
     # Step 268: a blend samples as the material whose texture is its first
     library |= {m.name for m in ter.materials
                 if blend_textures(m) and blend_textures(m)[0] in {f"{n}.dds" for n in library}}

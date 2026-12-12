@@ -340,32 +340,46 @@ def painted_flips(materials, modes: Dict[str, str]) -> Dict[str, dict]:
     material's own), as the community EQGZI tool writes it."""
     from .textures.dds import rgba_to_dds
     from .textures.procedural import painted_frames
-    from .textures.recipes import FRAME_MS
+    from .textures.recipes import frame_ms
 
     out: Dict[str, dict] = {}
     for name, mat in materials.items():
         if modes.get(name) != "procedural":
             continue
-        frames = painted_frames(name, mat.color)
+        drawn = paint_name(name, mat.texture)
+        frames = painted_frames(drawn, mat.color)
         if frames is None:
             continue
+        ms = frame_ms(drawn)
         stem = mat.texture.lower()
         stem = stem[:-4] if stem.endswith(".dds") else stem
         files = [f"{stem}.dds"] + [f"{stem}_f{k:02d}.dds" for k in range(1, len(frames))]
         entries = {f: rgba_to_dds(rgb) for f, rgb in zip(files[1:], frames[1:])}
-        entries[f"{stem}.txt"] = ("\r\n".join([str(len(frames)), str(FRAME_MS), *files])
+        entries[f"{stem}.txt"] = ("\r\n".join([str(len(frames)), str(ms), *files])
                                   + "\r\n").encode("ascii")
-        out[name] = {"frames": frames, "ms": FRAME_MS, "files": entries}
+        out[name] = {"frames": frames, "ms": ms, "files": entries}
     return out
 
 
-def pixel_art(name: str, mode: str) -> bool:
-    """Whether material *name*'s texture, drawn in Texture_Mode *mode*, is pixel art
-    that the preview magnifies nearest (S-224): a ``library`` picture, or lava painted
-    in the pack's style (S-419, ``recipes.painted``)."""
+def paint_name(name: str, texture: str = "") -> str:
+    """The name material *name* is painted by: its texture's stem when that names a painted
+    liquid (step 421: a zone's water drawn as ``liquid_swamp_water.dds``), else its own."""
     from .textures.recipes import painted
 
-    return mode == "library" or (mode == "procedural" and painted(name) is not None)
+    stem = texture.lower()
+    stem = stem[:-4] if stem.endswith(".dds") else stem
+    return stem if stem and stem != name and painted(stem) is not None else name
+
+
+def pixel_art(name: str, mode: str, texture: str = "") -> bool:
+    """Whether material *name*'s texture (*texture*, its file), drawn in Texture_Mode
+    *mode*, is pixel art that the preview magnifies nearest (S-224): a ``library``
+    picture, or lava or a liquid painted in the pack's style (S-419, step 421,
+    ``recipes.painted``)."""
+    from .textures.recipes import painted
+
+    return mode == "library" or (mode == "procedural"
+                                 and painted(paint_name(name, texture)) is not None)
 
 
 def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
@@ -422,9 +436,9 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
         from .textures.recipes import covered_recipes, painted as painted_recipe, resolve
         for name, e in entries.items():
             # A covered floor's family is its floor's, the recipe its bare pixels are (S-285);
-            # lava's is its painted one (S-419).
+            # lava's is its painted one (S-419), as is a painted liquid's (step 421).
             painted = covered_recipes(name)
-            recipe = (painted_recipe(name)
+            recipe = (painted_recipe(paint_name(name, e["texture"]))
                       or resolve(painted[0] if painted else (hidden_base(name) or name)))
             if e["texture_mode"] == "procedural" and recipe and name in dds_by_name:
                 e["texture_family"] = recipe.family
@@ -1518,6 +1532,8 @@ class ZoneBuilder:
         #    Route through the backend registry by zone type. First record
         #    each surface material's texel density in the spec (it decides
         #    the UVs), from the texture mode that will draw it.
+        from .liquid_looks import apply_liquid_looks
+        apply_liquid_looks(self.spec)          # step 421: the zone's water and slime
         assign_texel_densities(self.spec)
         ter, backend_name, warnings = self._build_geometry(name, ter_version)
         ter_bytes = ter.to_bytes()
@@ -1595,7 +1611,7 @@ class ZoneBuilder:
                 mat_spec.description,
                 mat_spec.color,
                 size=256,
-                name=mat_name,
+                name=paint_name(mat_name, mat_spec.texture),
                 seed=_stable_seed(self._base_seed(name), mat_name),
                 surface_class=surface_of(mat_name)[2] or "",
             )
@@ -1760,8 +1776,9 @@ class ZoneBuilder:
                                    textures={m.index: dds_by_name[m.name]
                                              for m in ter.materials
                                              if m.name in dds_by_name},
-                                   nearest=sorted(n for n, m in modes.items()
-                                                  if pixel_art(n, m)),
+                                   nearest=sorted(
+                                       n for n, m in modes.items()
+                                       if pixel_art(n, m, self.spec.materials[n].texture)),
                                    frames={n: (f["frames"], f["ms"])
                                            for n, f in flips.items()})
             if result is None:

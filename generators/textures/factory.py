@@ -90,6 +90,10 @@ def get_provider(prefer_ai: bool = True, surface_class: str = "",
     if override == "ai":
         return AIProvider()
     if surface_class:
+        # A painted liquid (lava S-419, step 421) is its own animated loop, before any
+        # library picture of water that its name would otherwise pick.
+        if override != "placeholder" and _painted(name) is not None:
+            return RecipeProvider()
         if override != "placeholder" and _library_pick(name, surface_class):
             return LibraryProvider()
         if override != "placeholder" and _has_recipe(name, surface_class):

@@ -45,7 +45,8 @@ def images():
 
 def test_lava_is_a_registered_painter_and_both_lavas_use_it():
     assert "lava" in PAINTERS
-    assert set(PAINTED) == set(LAVA)
+    # Besides the two lavas, only the painted liquids (step 421) have painter recipes.
+    assert {n for n in PAINTED if painted(n).family != "liquid"} == set(LAVA)
     assert {painted(n).family for n in LAVA} == {"lava"}
     assert painted("liquid_water") is None and painted("gnoll_temple_wall") is None
 

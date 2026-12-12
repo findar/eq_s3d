@@ -24,7 +24,7 @@ from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.eqg import dds_to_rgb
 from core.pfs import PfsArchive
-from generators.builder import ZoneBuilder
+from generators.builder import ZoneBuilder, paint_name
 from generators.textures.base import TextureSpec
 from generators.textures.conformance import (
     EXEMPT, LOOK_KEYS, grade, look_band, look_stats, out_of_band, theme_for)
@@ -168,6 +168,11 @@ def test_wilderness_surfaces_and_trees_are_as_in_step_3(tmp_path, no_api_keys, m
         if e["surface_class"]:
             # S-219: the texture library draws what it has a texture for.
             colour = spec.materials[e["material"]].color
+            # Step 420: open water is painted as its zone's liquid, before any library water.
+            drawn = paint_name(e["material"], e["texture"])
+            if drawn != e["material"]:
+                assert e["texture_mode"] == "procedural" and e["texture_family"] == "liquid"
+                continue
             if library_pick(e["material"], e["surface_class"]):
                 assert e["texture_mode"] == "library" and "texture_family" not in e
                 continue

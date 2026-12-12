@@ -5048,9 +5048,18 @@ class MeshBuilder:
             return (None, cor.ladder, ladder_race(spec, cor))
         if not getattr(cor, "shaft", False):
             return None
+        from .liquid_looks import fall_material
         from .semantics import FLOOD_MATERIAL
         water = spec.materials.get(FLOOD_MATERIAL)
-        return (self.material_id(water) if water is not None else None,)
+        if water is None:
+            return (None,)
+        wid = self.material_id(water)
+        # Step 420: the column's falling water is its liquid's falling form.
+        fall = fall_material(spec)
+        if fall is not None:
+            self._fall_of = getattr(self, "_fall_of", {})
+            self._fall_of[wid] = self.material_id(fall)
+        return (wid,)
 
     @staticmethod
     def _ladder_leg(cor: CorridorSpec, spec: ZoneSpec, rooms):

@@ -17,7 +17,8 @@ from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
-from generators.builder import ZoneBuilder, surface_of
+from generators.builder import ZoneBuilder, paint_name, surface_of
+from generators.textures.procedural import painted_rgb
 from generators.textures.dds import rgba_to_dds
 from generators.textures.library import library_rgb, pick as library_pick, recolour_of
 from generators.textures.placeholder import placeholder_dds
@@ -51,7 +52,12 @@ def test_default_mode_draws_surfaces_from_the_library_or_as_placeholders(tmp_pat
     for e in surfaces:
         colour = spec.materials[e["material"]].color
         stem = library_pick(e["material"], e["surface_class"])
-        if stem:
+        drawn = paint_name(e["material"], e["texture"])
+        if drawn != e["material"]:
+            # Step 420: open water is painted as its zone's liquid (frame 0 of its loop).
+            assert e["texture_mode"] == "procedural"
+            assert arc.get(e["texture"]) == rgba_to_dds(painted_rgb(drawn, colour))
+        elif stem:
             assert e["texture_mode"] == "library"
             recol = recolour_of(e["material"], e["surface_class"])          # S-257 dry grass
             assert arc.get(e["texture"]) == rgba_to_dds(library_rgb(stem, colour, recolour_by=recol))
