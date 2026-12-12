@@ -88,8 +88,8 @@ To swap in a newer export, repeat steps 2 to 4. The stock files only need moving
 | Command | Does |
 |---|---|
 | `#zone <short>` | Go to a zone's safe point. The only way in or out of a Takeover: it has no zone lines, and the stock zone's `zone_points` rows don't fit the new ground |
-| `#loc` | Your position. The server's x, y and z are the build's own, with no swap |
-| `#goto <x> <y> <z>` | Jump to a point. Aim about 5 above the ground |
+| `#loc` | Your position, printed y first. The server's x is the build's y and its y the build's x (step 420); z is the build's own |
+| `#goto <x> <y> <z>` | Jump to a point, in the server's x and y (the build's y, then its x). Aim about 5 above the ground |
 | `#reload zone <short>` | Re-read the zone row after SQL changes |
 | `#gmspeed on` (or `#set gm_speed on`) | Run fast |
 | `#flymode 1` | Fly, to look over the terrain |

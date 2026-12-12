@@ -28,14 +28,14 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 2 | 19 | 37 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 15 | 0 | 1 | 9 | 25 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 187 | 41 | 12 | 5 | 245 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **415** | **52** | **24** | **27** | **518** | **434** |
+| **All** | **416** | **52** | **24** | **27** | **519** | **434** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-420 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | In the RoF2 test client on the local server: the lava zone exported after step 420 (`#zone arena` lands in the entryway; 420.2 a door stands in its doorway) ([acceptance](docs/acceptance/S-420-server-axes.md)) | P-3 |
 | [S-418 task 3](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | Look at step 418's roofs: froglok seed 33 room_7, froglok seed 40 and sarnak seed 1 room_2, no blocks or thin walls hanging from the roof (re-asks 413.2) ([acceptance](docs/acceptance/S-418-no-block-roofs.md)) | P-5 |
 | [S-415 task 3](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md) | Look at step 415's great halls: lizardman seed 7 room_6 and kobold seed 36 room_4, the biggest room with three or more ways out ([acceptance](docs/acceptance/S-415-hub-links.md)) | P-5 |
 | [S-416 task 3](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) | Look at step 416's unraced clashes: cave seed 6 (room_1 to room_5's stair kept) and temple seed 39 (room_6 to room_4's stair kept), every planned link built and walkable ([acceptance](docs/acceptance/S-416-unraced-clashes.md)) | P-5 |
@@ -283,6 +284,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29) | One-way wall's solid back in the client | waiting | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 90, 346, 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 | [P-3-31](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-31) | GLB extra meshes load as metal | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
+| [P-3-32](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-32) | Ladder test zone's goto spots | open | [step 420 archive](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
