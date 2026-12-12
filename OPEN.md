@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 184 | 37 | 12 | 5 | 238 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 180 | 41 | 12 | 5 | 238 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **412** | **48** | **24** | **27** | **511** | **434** |
+| **All** | **408** | **52** | **24** | **27** | **511** | **434** |
 
 ## Waiting on the user
 
@@ -523,8 +523,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-319](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-319) | Gnoll and kobold link fidelity | open | [step 408 archive](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/archive.md#follow-ups) |
 | [P-5-320](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-320) | Froglok roofs short of 0.4 | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-321](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-321) | Varied roofs lost their domes | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
-| [P-5-322](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-322) | Deep roof panels hang low | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
-| [P-5-323](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-323) | Roof panels add triangles | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
+| [P-5-322](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-322) | Deep roof panels hang low | in flight ([step 418](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md)) | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
+| [P-5-323](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-323) | Roof panels add triangles | in flight ([step 418](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md)) | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-324](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-324) | One hall in ten short of links | in flight ([step 415](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md)) | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
 | [P-5-325](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-325) | Corridor clashes round a hub hall | in flight ([step 413](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md)) | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
 | [P-5-326](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-326) | Conflict drops left after step 413 | in flight ([step 414](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md)) | [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups) |
@@ -538,11 +538,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-334](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-334) | Raced conflict drops left (103) | open | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-335](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-335) | Narrow water column no swim join | open | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-336](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-336) | Doorway frame matches the wall | open | [the user's 414 look](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/cards/03-look.md#result) |
-| [P-5-337](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-337) | Thin walls in froglok rooms | open | [the user's 413 look](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/cards/03-look.md#result) |
+| [P-5-337](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-337) | Thin walls in froglok rooms | in flight ([step 418](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md)) | [the user's 413 look](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/cards/03-look.md#result) |
 | [P-5-338](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-338) | Dais rooms taller | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-339](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-339) | Wall-to-wall stage dais | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-340](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-340) | Sunken central thoroughfare | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
-| [P-5-341](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-341) | Remove block roofs | open | [the user's 409 look](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/cards/03-look.md#result) |
+| [P-5-341](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-341) | Remove block roofs | in flight ([step 418](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md)) | [the user's 409 look](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/cards/03-look.md#result) |
 
 ### P-6 Iterative feedback
 
