@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 // Build identity: the commit this frontend was built (or served) from, so the
 // UI can warn when it doesn't match the commit the backend loaded. 7 chars to
@@ -33,5 +34,12 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    // Two pages: the viewer, and the rule editor (step 417) at /rules.html.
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        rules: fileURLToPath(new URL("./rules.html", import.meta.url)),
+      },
+    },
   },
 });

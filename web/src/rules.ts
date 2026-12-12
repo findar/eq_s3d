@@ -1,0 +1,547 @@
+// rules.ts: the rule editor page (step 417, S-417-Req-1).
+//
+// Lists the rule files (GET /api/rules), opens one (GET /api/rules/file/<path>) and shows it
+// as a form built from its schema when it has one, else as text. Every closed list in a form
+// (room kinds and types, Feature kinds, arrangements, races, themes, Scales) comes from the
+// schema, which the server reads from the loaders' own constants, so nothing the loader
+// refuses can be picked from a list. A number is sent as typed: the loader, not the page,
+// says what's wrong with it. Every change is checked by the file's own loader
+// (POST /api/rules/check); Save (POST /api/rules/save) writes it only if the loader takes it.
+//
+// This page has no 3D view, so there are no movement keys to suppress while typing.
+
+type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
+type Table = { [k: string]: Json };
+
+interface Field {
+  key: string;
+  type: "enum" | "number" | "int" | "count" | "multi" | "weights";
+  values?: string[] | number;
+  required?: boolean;
+  empty?: boolean;
+  default?: string;
+  min?: number;
+  max?: number;
+}
+interface Section {
+  key: string;
+  label: string;
+  type: "single" | "named";
+  required?: boolean;
+  names?: string[] | null;
+  required_names?: string[];
+  coherence?: boolean;
+}
+interface Schema {
+  name: string;
+  title: string;
+  item: { type: "recipe" | "layer"; list?: string; line: Field[] };
+  coherence?: { key: string; scales: string[]; min: number; max: number };
+  sections: Section[];
+}
+interface Family { name: string; title: string; form: string | null; files: string[] }
+interface Checked { path: string; ok: boolean; errors: string[]; text: string; data: Table | null }
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+let schemas: Record<string, Schema> = {};
+let current: { path: string; form: string | null; original: string; text: string; data: Table | null } | null = null;
+let view: "form" | "text" = "form";
+let checkTimer = 0;
+let checkSeq = 0;
+let lastOk = false;
+
+// ---------------------------------------------------------------------------
+// Server
+// ---------------------------------------------------------------------------
+
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.detail ?? `${res.status}`);
+  return body as T;
+}
+
+async function post(url: string, body: object): Promise<{ status: number; body: Checked & { detail?: string } }> {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                                 body: JSON.stringify(body) });
+  return { status: res.status, body: await res.json() };
+}
+
+function editBody(): object {
+  if (!current) return {};
+  return view === "form" && current.form && current.data
+    ? { path: current.path, data: current.data }
+    : { path: current.path, text: current.text };
+}
+
+function showStatus(ok: boolean, lines: string[]) {
+  const el = $("status");
+  el.className = ok ? "ok" : "bad";
+  el.textContent = lines.join("\n");
+}
+
+function changed(): boolean {
+  return !!current && current.text !== current.original;
+}
+
+function syncButtons() {
+  $<HTMLButtonElement>("save").disabled = !current || !lastOk;
+  $<HTMLButtonElement>("revert").disabled = !changed();
+}
+
+/** Check the edit by the file's own loader, a moment after the last change. */
+function scheduleCheck() {
+  window.clearTimeout(checkTimer);
+  lastOk = false;
+  syncButtons();
+  checkTimer = window.setTimeout(runCheck, 250);
+}
+
+async function runCheck() {
+  if (!current) return;
+  const seq = ++checkSeq;
+  const { status, body } = await post("/api/rules/check", editBody());
+  if (seq !== checkSeq || !current) return;
+  if (status !== 200) {
+    lastOk = false;
+    showStatus(false, [String(body.detail ?? status)]);
+  } else {
+    current.text = body.text;
+    if (view === "form") $<HTMLTextAreaElement>("text").value = body.text;
+    if (view === "text" && body.data) current.data = body.data;
+    lastOk = body.ok;
+    showStatus(body.ok, body.ok
+      ? [changed() ? "The loader takes it. Not saved yet." : "The loader takes it. No changes."]
+      : body.errors);
+  }
+  syncButtons();
+}
+
+async function save() {
+  if (!current) return;
+  const { status, body } = await post("/api/rules/save", editBody());
+  if (status === 200) {
+    current.original = current.text = body.text;
+    showStatus(true, [`Saved ${body.path}. A build now uses it.`]);
+  } else {
+    showStatus(false, body.errors ?? [String(body.detail ?? status)]);
+  }
+  syncButtons();
+}
+
+// ---------------------------------------------------------------------------
+// File list
+// ---------------------------------------------------------------------------
+
+async function loadList() {
+  const body = await getJson<{ families: Family[]; schemas: Record<string, Schema> }>("/api/rules");
+  schemas = body.schemas;
+  const nav = $("files");
+  nav.replaceChildren();
+  for (const fam of body.families) {
+    const h = document.createElement("h3");
+    h.textContent = fam.title;
+    nav.append(h);
+    for (const path of fam.files) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.path = path;
+      b.textContent = path;
+      if (fam.form) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "form";
+        b.append(tag);
+      }
+      b.addEventListener("click", () => void open(path));
+      nav.append(b);
+    }
+  }
+  const races = (schemas.room_scales?.sections.find((s) => s.key === "races")?.names) ?? [];
+  const sel = $<HTMLSelectElement>("build-race");
+  sel.replaceChildren(new Option("(any)", ""), ...races.map((r) => new Option(r, r)));
+  const want = new URLSearchParams(location.search).get("file");
+  if (want) await open(want);
+}
+
+async function open(path: string) {
+  if (changed() && !confirm("Drop the unsaved changes to " + current!.path + "?")) return;
+  const body = await getJson<{ path: string; form: string | null; text: string; data: Table | null;
+                               errors: string[] }>("/api/rules/file/" + path);
+  current = { path: body.path, form: body.form, original: body.text, text: body.text, data: body.data };
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#files button")) {
+    b.classList.toggle("current", b.dataset.path === path);
+  }
+  const url = new URL(location.href);
+  url.searchParams.set("file", path);
+  history.replaceState(null, "", url);
+  $("empty").hidden = true;
+  $("file-bar").hidden = false;
+  $("file-name").textContent = body.path;
+  $<HTMLTextAreaElement>("text").value = body.text;
+  lastOk = body.errors.length === 0;
+  showStatus(lastOk, lastOk ? ["The loader takes it. No changes."] : body.errors);
+  setView(body.form && body.data ? "form" : "text");
+  syncButtons();
+}
+
+function setView(v: "form" | "text") {
+  if (!current) return;
+  const canForm = !!current.form && !!current.data;
+  view = v === "form" && canForm ? "form" : "text";
+  $<HTMLButtonElement>("view-form").disabled = !canForm;
+  $("view-form").setAttribute("aria-selected", String(view === "form"));
+  $("view-text").setAttribute("aria-selected", String(view === "text"));
+  $("text").hidden = view !== "text";
+  $("form").hidden = view !== "form";
+  if (view === "form") renderForm();
+}
+
+// ---------------------------------------------------------------------------
+// The form
+// ---------------------------------------------------------------------------
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function field(label: string, control: HTMLElement, cls = ""): HTMLElement {
+  const f = el("label", "field" + (cls ? " " + cls : ""), label);
+  f.append(control);
+  return f;
+}
+
+function isTable(v: Json | undefined): v is Table {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function changedForm() {
+  scheduleCheck();
+}
+
+/** A number box: empty removes the key; anything typed goes to the loader as typed. */
+function numberInput(obj: Table, key: string, f: Field, int = false): HTMLInputElement {
+  const i = el("input");
+  i.type = "number";
+  if (f.min !== undefined) i.min = String(f.min);
+  if (f.max !== undefined) i.max = String(f.max);
+  i.step = int ? "1" : "any";
+  const v = obj[key];
+  i.value = typeof v === "number" ? String(v) : "";
+  i.title = f.min !== undefined ? `${f.min} to ${f.max}` : "";
+  i.addEventListener("input", () => {
+    if (i.value.trim() === "") delete obj[key];
+    else if (!Number.isNaN(i.valueAsNumber)) obj[key] = i.valueAsNumber;
+    changedForm();
+  });
+  return i;
+}
+
+/** A drop-down of the schema's list only. A value already in the file that isn't on it is shown
+ *  (marked) so the loader's message about it can be read, but it can't be picked again. */
+function enumSelect(obj: Table, key: string, f: Field): HTMLSelectElement {
+  const s = el("select");
+  const values = (f.values as string[]) ?? [];
+  const v = obj[key];
+  if (!f.required) s.append(new Option(f.default ? `(${f.default})` : "(none)", ""));
+  for (const x of values) s.append(new Option(x, x));
+  if (typeof v === "string" && v !== "" && !values.includes(v)) {
+    const bad = new Option(`${v} (not allowed)`, v);
+    bad.disabled = true;
+    s.append(bad);
+  }
+  s.value = typeof v === "string" ? v : "";
+  s.addEventListener("change", () => {
+    if (s.value === "" && !f.required) delete obj[key];
+    else obj[key] = s.value;
+    changedForm();
+  });
+  return s;
+}
+
+function countInputs(obj: Table, f: Field): HTMLElement {
+  const wrap = el("span");
+  const v = obj.count;
+  const [lo, hi] = Array.isArray(v) ? v : typeof v === "number" ? [v, v] : ["", ""];
+  const a = el("input"), b = el("input");
+  for (const [i, x] of [[a, lo], [b, hi]] as [HTMLInputElement, Json][]) {
+    i.type = "number"; i.step = "1"; i.min = String(f.min); i.max = String(f.max);
+    i.value = x === "" || x === null ? "" : String(x);
+    i.title = `${f.min} to ${f.max}`;
+  }
+  const update = () => {
+    const x = a.value.trim(), y = b.value.trim();
+    if (x === "" && y === "") delete obj.count;
+    else if (y === "" || x === y) obj.count = Number(x || y);
+    else obj.count = [Number(x || 0), Number(y)];
+    changedForm();
+  };
+  a.addEventListener("input", update);
+  b.addEventListener("input", update);
+  wrap.append(a, " – ", b);
+  return wrap;
+}
+
+function multiPick(obj: Table, key: string, f: Field): HTMLElement {
+  const d = el("details", "multi");
+  const sum = el("summary");
+  const have = (): string[] => (Array.isArray(obj[key]) ? (obj[key] as Json[]).map(String) : []);
+  const label = () => { sum.textContent = have().length ? have().join(", ") : "(any)"; };
+  label();
+  const box = el("div", "options");
+  const values = [...((f.values as string[]) ?? [])];
+  for (const x of have()) if (!values.includes(x)) values.push(x);   // kept as written
+  for (const x of values) {
+    const c = el("input");
+    c.type = "checkbox";
+    c.checked = have().includes(x);
+    c.addEventListener("change", () => {
+      const now = values.filter((y) => (y === x ? c.checked : have().includes(y)));
+      if (now.length) obj[key] = now; else delete obj[key];
+      label();
+      changedForm();
+    });
+    const l = el("label");
+    l.append(c, " " + x);
+    box.append(l);
+  }
+  d.append(sum, box);
+  return d;
+}
+
+function weightsEditor(obj: Table, f: Field): HTMLElement {
+  const wrap = el("div", "line");
+  const n = f.values as number;
+  const v = obj[f.key];
+  const mode = Array.isArray(v) || (isTable(v) && "weights" in v) ? "weights" : isTable(v) ? "peak" : "";
+  const sel = el("select");
+  sel.append(new Option("(not set)", ""), new Option("peak and spread", "peak"), new Option("weights", "weights"));
+  sel.value = mode;
+  wrap.append(field(f.key, sel));
+  sel.addEventListener("change", () => {
+    if (sel.value === "") delete obj[f.key];
+    else if (sel.value === "peak") obj[f.key] = { peak: 5, spread: 3 };
+    else obj[f.key] = Array.from({ length: n }, () => 1);
+    changedForm();
+    renderForm();
+  });
+  if (mode === "peak") {
+    const t = v as Table;
+    const range = { key: "", type: "number", min: f.min, max: f.max } as Field;
+    wrap.append(field("peak", numberInput(t, "peak", range)), field("spread", numberInput(t, "spread", range)));
+  } else if (mode === "weights") {
+    const arr: Json[] = Array.isArray(v) ? v : ((v as Table).weights as Json[]);
+    arr.forEach((_, k) => {
+      const i = el("input");
+      i.type = "number"; i.step = "any"; i.min = "0";
+      i.value = String(arr[k]);
+      i.addEventListener("input", () => {
+        if (!Number.isNaN(i.valueAsNumber)) arr[k] = i.valueAsNumber;
+        changedForm();
+      });
+      wrap.append(field(String(k), i, "wide"));
+    });
+  }
+  if (mode) {
+    const c = el("input");
+    c.type = "checkbox";
+    const t = isTable(v) ? v : null;
+    c.checked = !!t && t.override === true;
+    c.addEventListener("change", () => {
+      let cur = obj[f.key];
+      if (Array.isArray(cur)) cur = obj[f.key] = { weights: cur };
+      const tt = cur as Table;
+      if (c.checked) tt.override = true; else delete tt.override;
+      changedForm();
+    });
+    wrap.append(field("override", c));
+  }
+  return wrap;
+}
+
+function lineEditor(schema: Schema, line: Table, onRemove: () => void): HTMLElement {
+  const row = el("div", "line");
+  for (const f of schema.item.line) {
+    let c: HTMLElement;
+    if (f.type === "enum") c = enumSelect(line, f.key, f);
+    else if (f.type === "count") c = countInputs(line, f);
+    else if (f.type === "multi") c = multiPick(line, f.key, f);
+    else c = numberInput(line, f.key, f, f.type === "int");
+    row.append(field(f.key, c));
+  }
+  const rm = el("button", "", "Remove");
+  rm.type = "button";
+  rm.addEventListener("click", onRemove);
+  row.append(rm);
+  return row;
+}
+
+function recipeEditor(schema: Schema, recipe: Table): HTMLElement {
+  const box = el("div");
+  const list = schema.item.list ?? "features";
+  if (!Array.isArray(recipe[list])) recipe[list] = [];
+  const lines = recipe[list] as Json[];
+  lines.forEach((ln, k) => {
+    if (isTable(ln)) box.append(lineEditor(schema, ln, () => { lines.splice(k, 1); changedForm(); renderForm(); }));
+  });
+  const add = el("button", "", "Add a line");
+  add.type = "button";
+  add.addEventListener("click", () => {
+    const first = (key: string) => ((schema.item.line.find((f) => f.key === key)?.values as string[]) ?? [""])[0];
+    lines.push({ kind: first("kind"), at: first("at") });
+    changedForm();
+    renderForm();
+  });
+  box.append(add);
+  return box;
+}
+
+function layerEditor(schema: Schema, layer: Table, coherence: boolean): HTMLElement {
+  const box = el("div");
+  for (const f of schema.item.line) box.append(weightsEditor(layer, f));
+  if (coherence && schema.coherence) {
+    const c = schema.coherence;
+    if (!isTable(layer[c.key])) layer[c.key] = {};
+    const t = layer[c.key] as Table;
+    const row = el("div", "line");
+    for (const s of c.scales) {
+      row.append(field(`coherence ${s}`, numberInput(t, s, { key: s, type: "number", min: c.min, max: c.max })));
+    }
+    box.append(row);
+  }
+  return box;
+}
+
+function itemEditor(schema: Schema, obj: Table, coherence = false): HTMLElement {
+  return schema.item.type === "recipe" ? recipeEditor(schema, obj) : layerEditor(schema, obj, coherence);
+}
+
+const openSections = new Set<string>();
+
+function renderForm() {
+  if (!current || !current.data || !current.form) return;
+  const schema = schemas[current.form];
+  const data = current.data;
+  const root = $("form");
+  root.replaceChildren();
+  for (const sec of schema.sections) {
+    const d = el("details", "section");
+    d.open = openSections.has(sec.key);
+    d.addEventListener("toggle", () => { if (d.open) openSections.add(sec.key); else openSections.delete(sec.key); });
+    d.append(el("summary", "", sec.label));
+    const body = el("div", "section-body");
+    if (sec.type === "single") {
+      if (isTable(data[sec.key])) {
+        body.append(itemEditor(schema, data[sec.key] as Table, !!sec.coherence));
+        if (!sec.required) {
+          const rm = el("button", "", `Remove [${sec.key}]`);
+          rm.type = "button";
+          rm.addEventListener("click", () => { delete data[sec.key]; changedForm(); renderForm(); });
+          body.append(rm);
+        }
+      } else {
+        const add = el("button", "", `Add [${sec.key}]`);
+        add.type = "button";
+        add.addEventListener("click", () => {
+          data[sec.key] = schema.item.type === "recipe" ? { [schema.item.list ?? "features"]: [] } : {};
+          changedForm(); renderForm();
+        });
+        body.append(add);
+      }
+    } else {
+      if (!isTable(data[sec.key])) data[sec.key] = {};
+      const named = data[sec.key] as Table;
+      const required = new Set(sec.required_names ?? []);
+      for (const name of Object.keys(named)) {
+        const entry = el("div", "entry");
+        const head = el("div", "entry-head");
+        head.append(el("strong", "", name));
+        if (sec.names && !sec.names.includes(name)) head.append(el("span", "muted", "(not a known name)"));
+        if (!required.has(name)) {
+          const rm = el("button", "", "Remove");
+          rm.type = "button";
+          rm.addEventListener("click", () => { delete named[name]; changedForm(); renderForm(); });
+          head.append(rm);
+        }
+        entry.append(head);
+        if (isTable(named[name])) entry.append(itemEditor(schema, named[name] as Table));
+        body.append(entry);
+      }
+      const addRow = el("div", "add-row");
+      let pick: HTMLInputElement | HTMLSelectElement;
+      if (sec.names) {
+        const s = el("select");
+        const left = sec.names.filter((n) => !(n in named));
+        s.append(...left.map((n) => new Option(n, n)));
+        s.disabled = left.length === 0;
+        pick = s;
+      } else {
+        const i = el("input");
+        i.placeholder = "name";
+        pick = i;
+      }
+      const add = el("button", "", "Add");
+      add.type = "button";
+      add.addEventListener("click", () => {
+        const name = pick.value.trim();
+        if (!name || name in named) return;
+        named[name] = schema.item.type === "recipe" ? { [schema.item.list ?? "features"]: [] } : {};
+        changedForm(); renderForm();
+      });
+      addRow.append(pick, add);
+      body.append(addRow);
+    }
+    d.append(body);
+    root.append(d);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Build link
+// ---------------------------------------------------------------------------
+
+function syncBuildLink() {
+  const q = new URLSearchParams({ mode: "controls", zone_type: "dungeon" });
+  const race = $<HTMLSelectElement>("build-race").value;
+  if (race) q.set("dungeon_race", race);
+  q.set("layout", "graph");
+  q.set("room_count", $<HTMLInputElement>("build-rooms").value || "12");
+  q.set("seed", $<HTMLInputElement>("build-seed").value || "1");
+  q.set("generate", "1");
+  $<HTMLAnchorElement>("build-link").href = "/?" + q.toString();
+}
+
+// ---------------------------------------------------------------------------
+// Wiring
+// ---------------------------------------------------------------------------
+
+$("view-form").addEventListener("click", async () => {
+  if (view === "text" && current) {
+    await runCheck();                      // the form follows what was typed
+    if (!current.data) return;
+  }
+  setView("form");
+});
+$("view-text").addEventListener("click", () => setView("text"));
+$("text").addEventListener("input", () => {
+  if (!current) return;
+  current.text = $<HTMLTextAreaElement>("text").value;
+  scheduleCheck();
+});
+$("save").addEventListener("click", () => void save());
+$("revert").addEventListener("click", () => {
+  if (!current) return;
+  const path = current.path;
+  current.original = current.text;          // nothing to drop
+  void open(path);
+});
+for (const id of ["build-race", "build-rooms", "build-seed"]) {
+  $(id).addEventListener("input", syncBuildLink);
+}
+window.addEventListener("beforeunload", (e) => { if (changed()) e.preventDefault(); });
+syncBuildLink();
+loadList().catch((e) => showStatus(false, [`Couldn't list the rule files: ${e}`]));
