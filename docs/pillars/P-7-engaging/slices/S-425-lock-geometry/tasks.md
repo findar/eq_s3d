@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Find and fix the leak
+- [x] 1. Find and fix the leak
   - Card: [cards/01-leak.md](cards/01-leak.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the code the leak runs through (first find it: likely `ai/` or `generators/` gating feeding the RNG or the room graph before geometry), `generators/routing.py`, `generators/shafts.py`, `tests/test_properties_build.py` (an `@example` for seed 1835 only)
