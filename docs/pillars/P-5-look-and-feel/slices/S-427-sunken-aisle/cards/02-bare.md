@@ -1,0 +1,15 @@
+# 2 — Dais rooms get their dais
+
+Index entry: [`tasks.md`](../tasks.md) task 2.
+
+## Goal
+[S-427-Req-2](../requirements.md#s-427-req-2). Find why 1629 of 4270 drawn dais rooms end bare (step 426's archive follow-up 2): type the room to a kind whose recipe has a dais line, or place the dais where the recipe's spot fails, or give the room back its drawn size; root cause first.
+
+## Done when
+- [ ] Bare dais rooms before and after over seeds 1-160 (after: under 5%), in the commit; walk 200/200 and 720/720; fidelity in band.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+
+## Result
