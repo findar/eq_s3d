@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 1 | 1 | 9 | 27 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 183 | 39 | 12 | 5 | 239 | 121 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 185 | 39 | 12 | 5 | 241 | 121 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 9 | 2 | 6 | 105 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **415** | **52** | **24** | **27** | **518** | **440** |
+| **All** | **417** | **52** | **24** | **27** | **520** | **440** |
 
 ## Waiting on the user
 
@@ -44,6 +44,7 @@ These need a decision or a look; nothing else unblocks them.
 | ID | Item | Pillar |
 |---|---|---|
 | [Look triage](docs/acceptance/triage-2026-12-11.md) | Approve the triage of the looks below by the user's rule of 2026-12-11 (only look and feel, or what we're unsure of): 51 retire (24 a test proves, 27 a later look covered), 13 split, 37 kept (step 417 among them) | P-9 |
+| [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Decide: may a straight link beside a stair shift its doors out of line or take a U-route (about 40 dropped links over seeds 1-160 come back), or do facing rooms always keep a straight corridor (step 416's ruling)? | P-5 |
 | [S-417 task 4](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | (Deferred by the user to a deeper test, 2026-12-11.) Look at step 417's rule editor (`web/rules.html`): the room recipes open as a form, a bad number shows the loader's message, a changed storeroom dais saves and shows in a build ([acceptance](docs/acceptance/S-417-rule-editor.md)) | P-1 |
 | [S-423 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md) | In the RoF2 test client (installed 2026-12-12, the lava forge with 2 locks): apply `F:\Dev Projects\eq_s3d-scratch\arena_lavadoor423.sql` to `peq`, then `#reload doors` (or restart the zone; `#reload zone` does not load doors), then `#zone arena`: each door drawn in its doorway; this also answers 420.2 ([acceptance](docs/acceptance/S-423-own-door-model.md)) | P-3 |
 | [S-420 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | Step 420's server axes: 420.1 passed 2026-12-11 (`#zone arena` lands in the entryway); 420.2, a locked door standing in its doorway in the RoF2 test client, is blocked: the zone has no door model ([P-3-33](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-33)) ([acceptance](docs/acceptance/S-420-server-axes.md)) | P-3 |
@@ -553,6 +554,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-346](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-346) | Hub not biggest in 5 zones | open | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-347](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-347) | Roof fall's low wall strips | open | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
 | [P-5-348](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-348) | Varied roofs short again | open | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
+| [P-5-349](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-349) | Crossing links: junction or dip | open | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
+| [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Straight link beside a stair: a ruling | open | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
