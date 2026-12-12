@@ -13,5 +13,5 @@
 
 ## Follow-ups
 
-1. Step 406's fall still meets a wall low in a narrow strip in some rooms (froglok 33 room_11: 5 u wide, 11.5 u under the top; others 3-4 u wide, 5-7 u down), and leaves shallow dips off the walls (4-6 u wide, 3 u down). Not blocks; a look (418.1-2) says whether it reads as a thin wall.
-2. Froglok's and sarnak's ceiling spread is short of stock again (.36 vs .51, .27 vs .69), as after step 406; any new way to vary their roofs must not be blocks.
+1. Step 406's fall still meets a wall low in a narrow strip in some rooms (froglok 33 room_11: 5 u wide, 11.5 u under the top; others 3-4 u wide, 5-7 u down), and leaves shallow dips off the walls (4-6 u wide, 3 u down). Not blocks; a look (418.1-2) says whether it reads as a thin wall ([P-5-347](../../OPEN.md#p-5-347)).
+2. Froglok's and sarnak's ceiling spread is short of stock again (.36 vs .51, .27 vs .69), as after step 406; any new way to vary their roofs must not be blocks ([P-5-348](../../OPEN.md#p-5-348)).

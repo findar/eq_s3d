@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 185 | 41 | 12 | 5 | 243 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 187 | 41 | 12 | 5 | 245 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **413** | **52** | **24** | **27** | **516** | **434** |
+| **All** | **415** | **52** | **24** | **27** | **518** | **434** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-418 task 3](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | Look at step 418's roofs: froglok seed 33 room_7, froglok seed 40 and sarnak seed 1 room_2, no blocks or thin walls hanging from the roof (re-asks 413.2) ([acceptance](docs/acceptance/S-418-no-block-roofs.md)) | P-5 |
 | [S-415 task 3](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md) | Look at step 415's great halls: lizardman seed 7 room_6 and kobold seed 36 room_4, the biggest room with three or more ways out ([acceptance](docs/acceptance/S-415-hub-links.md)) | P-5 |
 | [S-416 task 3](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) | Look at step 416's unraced clashes: cave seed 6 (room_1 to room_5's stair kept) and temple seed 39 (room_6 to room_4's stair kept), every planned link built and walkable ([acceptance](docs/acceptance/S-416-unraced-clashes.md)) | P-5 |
 | [S-412 task 3](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | Look at step 412's tile rounding: kobold seed 8 (small rooms small again, floors whole tiles wall to wall) and giant seed 9 (hall and small rooms kept) ([acceptance](docs/acceptance/S-412-tile-rounding.md)) | P-5 |
@@ -550,6 +551,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-344](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-344) | Halls short of 3 links | open | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-345](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-345) | Hall ratio under master | open | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-346](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-346) | Hub not biggest in 5 zones | open | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
+| [P-5-347](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-347) | Roof fall's low wall strips | open | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
+| [P-5-348](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-348) | Varied roofs short again | open | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
