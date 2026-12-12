@@ -170,10 +170,13 @@ GOLDENS = {
     # grows as a hub (``deep_hub_large`` and ``cave_hub`` fire), so the graph and every room move.
     # Recaptured by S-415 task 1: ``deep_hub`` is drawn first (``first = true``) and the most-linked
     # huge room is drawn the biggest (``embed.crown_hall``), so the graph and every room move.
+    # Recaptured again by S-415 task 1: the great hall squared to its longer side, room_3
+    # 228.52 x 234.0 -> 234.0 x 234.0, so the rooms east of it shift up to 8.3 u (their
+    # sizes, features and the graph unchanged).
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "37b0a733fd77007f0d2fdf1389e9730b84eb756a891ce07acbaa2c5ac7fb3001"),
+             "a89046487727117568cfa4f69a73661a3ee9070cc787211828e40eee1c700a6e"),
 }
 
 

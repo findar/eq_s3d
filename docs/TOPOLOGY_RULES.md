@@ -272,8 +272,8 @@ with a door on every wall lost more of its links to the corridor router).
 Step 415 writes both `deep_hub` rules (and warren's) `first = true`: drawn by weight alone, the
 rule now and then lost the draw until the stage's budget was spent, and the hall kept one or two
 ways. And the hall is the biggest room: the engine gives the huge room with the most links the
-biggest drawn footprint and keeps every other room to `HALL_LEAD` (0.64, 0.8 a side) of its floor
-(`embed.crown_hall`).
+biggest drawn footprint, squared to its longer side (a room can't grow past its race's band top),
+and keeps every other room to `HALL_LEAD` (0.64, 0.8 a side) of its floor (`embed.crown_hall`).
 
 A rule a `when` turns off is left out before the driver draws, so a build without a race grows
 exactly the graph it grew before.

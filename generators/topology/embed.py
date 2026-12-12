@@ -124,7 +124,10 @@ def cap_halls(sizes: Dict[str, Tuple[float, float, float]], race: str, top: floa
 #: rooms are rounded to whole tiles (``layout.TILE_TOWARD``: a huge room rounds up, a stair's
 #: rooms to the nearest, and a big race's tile is up to a sixth of a hall's side). At 0.8 of
 #: the floor a capped cave rounded up past a hall rounded down (troll seed 68), and the hub
-#: was strictly the biggest room in 1259 of 1440 zones (seeds 1-160, nine races); at 0.64 in 1429.
+#: was strictly the biggest room in 1259 of 1440 zones (seeds 1-160, nine races); at 0.64 in 1429,
+#: and 1435 with the hall squared. The hall can't grow instead: the layout keeps a room to its
+#: race's band top (``room_bands``), where the size mix draws a huge room already, and a hall
+#: drawn past it came out smaller than the rooms it was to lead (hub biggest in 1236 of 1440).
 HALL_LEAD = 0.64
 
 
@@ -133,8 +136,9 @@ def crown_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]
     """A raced zone's great hall is its biggest room (step 415): the huge room with the most
     links in the grown graph (the hub the hall rules grew; ties to the deep end, then the
     bigger drawn floor, then the id) takes the biggest drawn footprint (its width and depth
-    swapped with that room's, so the zone's sizes stay the ones drawn), and every other
-    room's floor is kept to :data:`HALL_LEAD` of the hall's (its short side cut, not under
+    swapped with that room's, so the zone's sizes stay the ones drawn), squared to its longer
+    side (as big as the band lets it grow), and every other room's floor is kept to
+    :data:`HALL_LEAD` of the hall's (its short side cut, not under
     the race's footprint floor). A race with no ``SIZE_MIX`` row, or a graph with no huge
     room, keeps every size. Changes ``sizes`` in place; returns the hall."""
     from generators import semantics
@@ -150,7 +154,9 @@ def crown_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]
     if top != hall:
         (wh, dh, hh), (wt, dt, ht) = sizes[hall], sizes[top]
         sizes[hall], sizes[top] = (wt, dt, hh), (wh, dh, ht)
-    hw, hd, _ = sizes[hall]
+    hw, hd, hh = sizes[hall]
+    hw = hd = max(hw, hd)
+    sizes[hall] = (hw, hd, hh)
     cap = HALL_LEAD * hw * hd
     floor = semantics.room_bands(race)[0][0]
     for r, (w, d, h) in list(sizes.items()):
