@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The dais is drawn before the room's size; a dais room takes the large footprint and the huge height of its race's bands, under the great hall; a stage form across one end, wall to wall, steps along its whole front; odds scale with Features | 307f61e7, 171811f7, 6c311d30, 7f52333c (merge 38bb4f4d) |
+| 2 | Acceptance file: goblin 3 room_6, sarnak 1 room_5 stage | e0631141 |
 
 ## Decisions
 
@@ -15,6 +17,7 @@
 6. **A District's room counts every theme only when the zone splits** (task 1): `LayoutContext.districted` is set only when `_districts.district_count` gives 2 or more, so a plan with districts under 8 rooms (one district) draws as before and its bytes hold. `LayoutContext.themed` is set in `_layout_context` (a semantic zone type with a theme or race), so the dais pre-draw knows which recipes apply before the rooms are typed.
 7. **Owns widened again** (task 1): `ai/expand.py` (the one `feature_density` line), and tests outside the card's own whose seeds lost their case once dais rooms grew (re-pinned under the bar, old seed's loss and new seed's proof in commit 171811f7 and the fix commit): test_bridges, test_edits_rooms, test_rough_corridors, test_intrusion, test_resize, test_ladders_build, test_edits_outdoor, test_survey_sky, test_transition_rules, test_winding_control, test_corridor_clearance, test_floor_seams; goldens recaptured with what moved: test_topology_levels, test_decor_builds (tomb).
 8. **Measured** (task 1; seeds 1-160, nine races at home theme, 12 rooms, moderate; probe `F:\Dev Projects\eq_s3d-scratch\s426\probe426.py`; top third: fewer than a third of the zone's rooms strictly bigger). Master to after: dais rooms in their zone's top third by floor area 54% to 79%, by height 49% to 85%, both 44% to 69%; a dais room over its zone's median room 1.00-3.33 to 1.00-4.10 by area and 0.90-2.75 to 1.00-3.16 by height (per race); none over its great hall either way; 3243 daises to 2641, 323 of them stages (12%). Link fidelity per race, master to after: goblin .9877 .9877, gnoll .9893 .9899, kobold .9902 .9894, troll .9882 .9886, ogre .9872 .9873, froglok .9893 .9915, lizardman .9930 .9930, sarnak .9852 .9868, giant .9902 .9906, every one inside the 0.0035 band. Walk and quality on seeds 1-20 200/200; walk on seeds 21-80 720/720.
+9. **A Throat's side near the Core's lies on it** (task 1, Owns widened to `generators/outline.py`): `_snap_to_doors` also snaps a Throat side `SNAP` to `THROAT_SNAP` off a Core side onto it. The final walk (seeds 21-80) found temple seed 62's room_4, a hub drawn bigger as a dais room, whose slot side sat 0.01008 u past the Core's, just over `SNAP`: the two lines left a hairline Cell folded back on itself and an open seam at the ceiling (719/720). The bug predates this step; this step's draw exposed it. With the fix: 720/720, and `record_rooms`/`record_worlds --check` are unchanged.
 
 ## Follow-ups
 

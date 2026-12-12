@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Decide the dais first; dais rooms large and tall; the stage form
+- [x] 1. Decide the dais first; dais rooms large and tall; the stage form
   - Card: [cards/01-dais.md](cards/01-dais.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml`, the room-size and height draw that must know about the dais (find it: `generators/layout_engine.py`, `generators/topology/embed.py` or `generators/layout.py`; name it in the commit), `docs/ROOM_RULES.md` if it documents the keys, their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-426-dais-halls.md, its row in docs/acceptance/README.md
