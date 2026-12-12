@@ -176,3 +176,41 @@ def test_a_rooms_draw_is_on_the_sidecar_for_step_11():
     from ai.schema import ZonePlan
     spec = plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=8, layout="graph").validate(), seed=2)
     assert all("clutter" in spec.layout["rooms"][r.id]["scales"] for r in spec.rooms)
+
+
+@pytest.mark.parametrize("race, seed", [("goblin", 3), ("giant", 3), ("", 2)])
+def test_a_room_with_a_dais_was_drawn_a_dais_room_at_the_top_of_its_bands(race, seed):
+    """The dais is decided before a room's size (S-426-Req-1): every room that holds one was
+    drawn a dais room, at least a large room's class, its height at its race's band top before
+    the room types' ceilings; a recipe that may put one up sets its odds."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.room_layouts import dais_odds
+    spec = plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=12, dungeon_race=race,
+                                 verticality="moderate").validate(), seed=seed)
+    recs = spec.layout["rooms"]
+    holding = [r for r in spec.rooms if any(f.kind == DAIS for f in r.features)]
+    assert holding
+    for r in holding:
+        rec = recs[r.id]
+        assert rec["dais_room"] and rec["drawn"] in ("large", "huge")
+        assert rec["dais_odds"] == pytest.approx(dais_odds(rec["kind"], spec.dungeon_theme, bool(race)), abs=1e-6)
+    # An unthemed chamber takes its kind's recipe: the line's own chance.
+    assert dais_odds("chamber", "", False) == pytest.approx(0.25)
+    assert dais_odds("deep", "", False) == 1.0
+
+
+def test_what_stands_on_a_stage_stands_on_its_floor():
+    """An altar on a stage stands by the middle of the stage's floor, not by its corners' mean:
+    a stage's corners crowd along a wandering wall, and lizardman seed 13's shrine altar stood
+    through that wall, the gate finding an open seam at its foot (S-426)."""
+    import numpy as np
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.geometry import spans_walls
+    spec = plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=12, dungeon_race="lizardman",
+                                 verticality="moderate").validate(), seed=13)
+    room = next(r for r in spec.rooms if r.id == "room_4")
+    stage, altar = room.features[:2]
+    assert spans_walls(stage, room) and altar.kind == "plinth"
+    assert room.outline.contains(np.array(altar.plan)).all()

@@ -91,6 +91,33 @@ def room_size(size: Optional[str], race: str, rng,
     return w, d, semantics.room_height(race, th)
 
 
+#: The least Size_Class a dais room is drawn at (S-426-Req-1): a dais says the room matters,
+#: so its footprint is drawn from the top of its race's class band (one below the great
+#: hall's, which ``crown_hall`` still keeps the biggest), its height at the band's top.
+DAIS_CLASS = "large"
+
+
+def dais_class(size: Optional[str]) -> str:
+    """The Size_Class a dais room of class ``size`` is drawn at: ``size``, at least
+    :data:`DAIS_CLASS`."""
+    from generators import semantics
+    pos = semantics.CLASS_POSITION
+    size = size if size in pos else "medium"
+    return size if pos[size] >= pos[DAIS_CLASS] else DAIS_CLASS
+
+
+def dais_size(size: Optional[str], race: str, rng, shift: float = 0.0,
+              height_shift: Optional[float] = None) -> Tuple[float, float, float]:
+    """(width, depth, height) of a dais room of Size_Class ``size`` (S-426-Req-1): its
+    footprint as :func:`room_size` draws a :func:`dais_class` room's, its height at the huge
+    class's place in the race's height band (``semantics.room_height``, after the shift), so
+    never past the band. The same three rng draws as :func:`room_size`."""
+    from generators import semantics
+    w, d, _h = room_size(dais_class(size), race, rng, shift, height_shift)
+    th = semantics.band_position("huge", shift if height_shift is None else height_shift)
+    return w, d, semantics.room_height(race, th)
+
+
 # ---------------------------------------------------------------------------
 # Levels and the plan predicate (step 7, design "Levels", "Stacking")
 # ---------------------------------------------------------------------------

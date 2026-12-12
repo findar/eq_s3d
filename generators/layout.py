@@ -1181,6 +1181,13 @@ class _Shape(NamedTuple):
 # (Cave/wilderness backends are organic/heightfield and out of scope here.)
 _SEMANTIC_ZONE_TYPES = {"dungeon", "city"}
 
+
+def _dais_scale(density: str) -> float:
+    """A Features control's scale on a dais line's chance (``room_layouts.DENSITIES``; an
+    unknown control as ``normal``)."""
+    from .room_layouts import DENSITIES, DEFAULT_DENSITY
+    return DENSITIES.get(density or DEFAULT_DENSITY, DENSITIES[DEFAULT_DENSITY])[0]
+
 #: The classic engine's footprint spread round the medium side in a
 #: room-graph zone: the split log-normal's ln sd below and above it and its
 #: ln offset (``semantics.room_footprint``; random placement task 11). The
@@ -1502,6 +1509,9 @@ class LayoutGenerator:
         self._throats: set = set()
         # The plan's Hidden walls control (step 329, ``HIDDEN_LEVELS``): none by default.
         self.hidden_walls = "none"
+        # The plan's Features control (``room_layouts.DENSITIES``): it scales the odds a room is
+        # drawn a dais room before its size as it scales a dais line's chance (S-426).
+        self.feature_density = "normal"
         if profile:
             import math
             base_area = _profile_mean(self.profile, ["geometry", "floor_area"], 2_000_000.0)
@@ -1889,6 +1899,16 @@ class LayoutGenerator:
         # loop edges). Then Job B: pacing, elevation over the graph,
         # wall-to-wall corridors.
         ctx = self._layout_context(room_count, dungeon_theme, dungeon_race)
+        if self.corridor_clearance:
+            # Which recipes the rooms may take, so the engine draws its dais rooms before their
+            # sizes (S-426): themed as the semantic layer below themes them, and a District's
+            # room by any theme (its Purpose is drawn after the layout).
+            # A zone too small to split keeps its one theme (``district_count``, Req 3.4).
+            split = _districts.district_count(room_count, districts is not None) >= 2
+            ctx.themed = self.zone_type in _SEMANTIC_ZONE_TYPES and bool(
+                dungeon_theme or dungeon_race or elemental_tint is not None
+                or room_type_overrides or split)
+            ctx.districted = self.zone_type in _SEMANTIC_ZONE_TYPES and split
         if envelope is not None:
             # An Envelope build (an outdoor dungeon) leaves the lattice too,
             # whatever its walls (random placement task 3).
@@ -4622,7 +4642,13 @@ class LayoutGenerator:
             size_shift=self.size_shift,
             height_shift=self.size_shift - self.profile_shift,
             run_factor=run_factor, jitter=self.jitter, seed=self.seed,
-            bearing=self.jitter, hall_spread=spread)
+            bearing=self.jitter, hall_spread=spread,
+            # Which recipes the rooms may take, so the engine draws its dais rooms before
+            # their sizes (S-426); ``generate`` adds what only it knows (a tint, overrides,
+            # Districts).
+            themed=(self.zone_type in _SEMANTIC_ZONE_TYPES and bool(theme or race))
+            if self.corridor_clearance else None,
+            dais_scale=_dais_scale(self.feature_density))
 
     # ------------------------------------------------------------------
     # Gating — solvability-guaranteed lock & key placement
@@ -4907,7 +4933,9 @@ class LayoutGenerator:
                     hi = min(hi, max(side, self.entrance_side))
                     lo = max(lo, self.entrance_side)
             tile = laid_tile(spec, floor)
-            size = (sizes.get(room.id) or {}).get("size")
+            # A dais room rounds as the class it was drawn at (S-426, ``embed.dais_size``).
+            rec = sizes.get(room.id) or {}
+            size = rec.get("drawn") or rec.get("size")
             if not self.corridor_clearance or size not in semantics.CLASS_POSITION or i in stair_rooms:
                 room.width = whole_tiles(room.width, tile, lo, hi)
                 room.depth = whole_tiles(room.depth, tile, lo, hi)

@@ -40,7 +40,7 @@ def _doors(w, d, picks):
 
 ASKS = [Ask(DAIS, "far_end", poi="boss"), Ask(PLINTH, "centre", height_h=1.0), Ask(PILLAR, "ring", count=(4, 8)),
         Ask(PILLAR, "rows"), Ask(PILLAR, "corners", count=(4, 4)), Ask(PILLAR, "along_wall"),
-        Ask(PLINTH, "scatter", count=(1, 4), height_h=1.0)]
+        Ask(PLINTH, "scatter", count=(1, 4), height_h=1.0), Ask(DAIS, "far_end", stage=1.0)]
 
 
 @settings(max_examples=scaled(60), deadline=None)
@@ -55,8 +55,13 @@ def test_f4_placement_keeps_the_way_clear_and_never_fails(w, d, complex, seed, p
     placed = place(room, doors, [], asks, H, SQUARE, random.Random(seed))
     grid = RoomGrid(room, doors, [], H)
     solid = np.zeros(grid.floor.shape, bool)
+    from generators.geometry import spans_walls
     for f in placed.features:
         cells = grid.footprint(f.plan)
+        if spans_walls(f, room) and room.outline is not None:
+            # A stage follows its walls: its plan is on the floor, its box's corners needn't be.
+            assert room.outline.contains(np.array(f.plan), tol=1e-3).all(), "on the floor"
+            cells &= grid.floor
         assert not (cells & grid.spine).any(), "off the Spine"
         assert (cells <= grid.floor).all(), "on the floor"
         solid |= cells
@@ -198,6 +203,58 @@ def test_a_low_rooms_wall_dais_reads_the_head_room_over_itself():
     on = [(x, y) for x in xs for y in ys if o.contains(np.array([[x, y]]))[0]]
     assert min(15.0 - ceiling.rise_at(x, y) - dais.height for x, y in on) >= MIN_HEAD_H * H - 1e-6
     assert dais.height >= max(o.rise_at(x, y) for x, y in on) + DAIS_LOW_H * H - 1e-6
+
+
+def test_a_stage_runs_wall_to_wall_with_its_steps_across_its_front():
+    """A stage (S-426-Req-2) is the whole far end of the room, wall to wall, its steps across its
+    whole front: the mesh's steps read it so (``spans_walls``), a plain dais's don't."""
+    from generators.geometry import dais_steps, spans_walls, step_plans
+    room = _room(120.0, 90.0)
+    placed = place(room, [("S", -9.0, 9.0)], [], [Ask(DAIS, "far_end", stage=1.0)], H, SQUARE, random.Random(1))
+    (stage,) = placed.features
+    p = np.array(stage.plan)
+    assert stage.steps_side == "S"
+    assert p[:, 0].min() == pytest.approx(-60.0) and p[:, 0].max() == pytest.approx(60.0), "wall to wall"
+    assert p[:, 1].max() == pytest.approx(45.0), "against the end wall"
+    assert spans_walls(stage, room)
+    for step in step_plans(stage, dais_steps(stage.height), across=spans_walls(stage, room)):
+        s = np.array(step)
+        assert s[:, 0].min() == pytest.approx(-60.0) and s[:, 0].max() == pytest.approx(60.0)
+    plain = place(room, [("S", -9.0, 9.0)], [], [Ask(DAIS, "far_end")], H, SQUARE, random.Random(1)).features[0]
+    assert not spans_walls(plain, room)
+
+
+@pytest.mark.parametrize("complex, seed", [("grid", s) for s in range(1, 9)] + [("facet", s) for s in range(1, 9)])
+def test_a_shaped_rooms_stage_follows_its_walls(complex, seed):
+    """In a shaped room a stage is the floor beyond its front: every corner on the floor's edge or
+    in it, its front meeting the walls at both ends; where no end holds one, a dais as before."""
+    from generators.geometry import spans_walls
+    doors = [("S", -9.0, 9.0)]
+    room = _room(130.0, 110.0, complex, doors, seed)
+    placed = place(room, doors, [], [Ask(DAIS, "far_end", stage=1.0)], H, SQUARE, random.Random(seed))
+    for f in placed.features:
+        if spans_walls(f, room):
+            assert room.outline.contains(np.array(f.plan), tol=1e-3).all()
+            grid = RoomGrid(room, doors, [], H)
+            cells = grid.footprint(f.plan) & grid.floor
+            assert not (cells & grid.spine).any()
+
+
+def test_a_dais_rooms_draw_decides_the_dais():
+    """A room the layout drew no dais room takes no dais; a dais room takes a dais line at its
+    chance over the odds it was drawn at (S-426-Req-1)."""
+    room = _room(120.0, 120.0)
+    asks = [Ask(DAIS, "far_end", chance=0.25)]
+    assert not place(room, [("S", -9.0, 9.0)], [], asks, H, SQUARE, random.Random(1), dais_room=(False, 0.25)).features
+    # What stood on its dais (a shrine's altar) stands at the far end instead.
+    shrine = [Ask(DAIS, "far_end"), Ask(PLINTH, "on_dais", height_h=0.7, poi="altar")]
+    placed = place(room, [("S", -9.0, 9.0)], [], shrine, H, SQUARE, random.Random(1), dais_room=(False, 0.5))
+    (altar,) = placed.features
+    assert altar.kind == PLINTH and np.mean(altar.plan, axis=0)[1] > 20.0, "away from the door"
+    assert [p.purpose for p in placed.pois] == ["altar"]
+    for seed in range(20):
+        placed = place(room, [("S", -9.0, 9.0)], [], asks, H, SQUARE, random.Random(seed), dais_room=(True, 0.25))
+        assert [f.kind for f in placed.features] == [DAIS]
 
 
 def test_on_dais_stands_on_it():

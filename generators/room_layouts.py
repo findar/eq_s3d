@@ -55,6 +55,7 @@ class Ask:
     radius: float = 0.35            # a ring, as a share of the room's short side
     share: float = 0.25             # a dais's floor, as a share of the room's
     chance: float = 1.0             # how likely this line is at all
+    stage: float = 0.0              # a dais: how likely it's a stage across one end (S-426)
     poi: str = ""                   # a POI this Feature carries
     by: str = "structure"           # the Scale that moves this line
     at_least: int = 0               # the line is there only from this value of it up
@@ -681,6 +682,167 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random,
     return None
 
 
+#: A stage runs at least this deep (in H), so a player stands on it with room round him, and at
+#: most this share of the room's length on its axis, so the hall in front stays the room (S-426).
+STAGE_MIN_DEEP_H = 2.0
+STAGE_MOST = 0.4
+#: A stage's front runs at least this share of the room across: it reads as the room's end.
+STAGE_FRONT_MIN = 0.5
+
+
+def _floor_ring(room) -> Optional[List[Tuple[float, float]]]:
+    """The room's floor edge as one ring, counter-clockwise from above: its Box, or its
+    Outline's wall edges chained; None when they don't close into one ring."""
+    o = room.outline
+    if o is None:
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    from .outline import _wall_edges
+    edges = _wall_edges(o.cells)
+    if not edges:
+        return None
+    nxt: Dict[int, int] = {}
+    for i, j in edges:
+        if i in nxt:
+            return None             # a pinch: two rings meet at a corner
+        nxt[i] = j
+    start = edges[0][0]
+    ring, k = [], start
+    while k is not None and len(ring) <= len(edges):
+        ring.append(k)
+        k = nxt.get(k)
+        if k == start:
+            break
+    if k != start or len(ring) != len(edges):
+        return None                 # more than one ring (an island), or an open one
+    return [(float(o.verts[i][0]), float(o.verts[i][1])) for i in ring]
+
+
+def _end_piece(ring: Sequence[Tuple[float, float]], far: str, deep: float
+               ) -> Optional[Tuple[List[Tuple[float, float]], float, float]]:
+    """The floor ``deep`` in from its ``far`` end (``ring``: the floor's edge), cut off by one
+    straight front across the room: (its plan, counter-clockwise, and where the front meets the
+    walls, low and high along it). None when the front meets the walls other than twice (the
+    end isn't one piece)."""
+    axis = 1 if far in "NS" else 0
+    sign = 1.0 if far in "NE" else -1.0
+    end = max(sign * p[axis] for p in ring)
+    line = sign * (end - deep)              # the front's coordinate
+    inside = [sign * (p[axis] - line) >= 0 for p in ring]
+    out: List[Tuple[float, float]] = []
+    cuts: List[float] = []
+    n = len(ring)
+    for k in range(n):
+        pa, pb = ring[k], ring[(k + 1) % n]
+        ia, ib = inside[k], inside[(k + 1) % n]
+        if ia:
+            out.append(pa)
+        if ia != ib:
+            t = (pa[axis] - line) / (pa[axis] - pb[axis])
+            q = (pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t)
+            q = (q[0], line) if axis == 1 else (line, q[1])
+            out.append(q)
+            cuts.append(q[1 - axis])
+    # No corner twice (a wall's corner on the front itself).
+    out = [q for k, q in enumerate(out) if math.hypot(q[0] - out[k - 1][0], q[1] - out[k - 1][1]) > 1e-6]
+    if len(cuts) != 2 or len(out) < 3:
+        return None
+    return out, min(cuts), max(cuts)
+
+
+def _fans(plan) -> bool:
+    """Does ``plan``'s top fan from its middle as the mesh builds a solid's
+    (``geometry._add_solid``), every triangle facing up?"""
+    from .geometry import _solid_ring
+    pts = _solid_ring(plan)
+    cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    return all((a[0] - cx) * (b[1] - cy) - (a[1] - cy) * (b[0] - cx) > 1e-9
+               for a, b in zip(pts, pts[1:] + pts[:1]))
+
+
+def _stage(grid: RoomGrid, ask: Ask,
+           axes: Sequence[Tuple[float, float]] = ()) -> Optional[Feature]:
+    """A stage (S-426-Req-2): a dais across the whole of one end of the room, wall to wall,
+    its steps across its whole front, as a playhouse's. It is the room's own floor beyond a
+    straight front, so it meets the walls however they run; it takes ``ask.share`` of the floor
+    (at least ``STAGE_MIN_DEEP_H`` deep, at most ``STAGE_MOST`` of the room's length), at the
+    end furthest from the doors that holds one: one piece, its front at least
+    ``STAGE_FRONT_MIN`` of the room across, its steps on floor, no door's way, nothing placed,
+    no cut's way in and no lava on it or its steps, and the doors still joined. None when no
+    end holds one; a room with a basin set square in it (``axes``) takes none, as its dais
+    lines up on the basin instead."""
+    from .geometry import dais_steps, step_plans
+    if axes:
+        return None
+    ring = _floor_ring(grid.room)
+    if ring is None:
+        return None
+    rise = (ask.height_h or DAIS_RISE_H) * grid.h
+    cx, cy = (grid.x0 + grid.x1) / 2, (grid.y0 + grid.y1) / 2
+    door_x = [grid.xs[c[0]] for c in grid.door_cells] or [cx]
+    door_y = [grid.ys[c[1]] for c in grid.door_cells] or [cy]
+
+    def clearance(side: str) -> float:
+        if side in "NS":
+            y = grid.y1 if side == "N" else grid.y0
+            return float(min(abs(y - v) for v in door_y))
+        x = grid.x1 if side == "E" else grid.x0
+        return float(min(abs(x - v) for v in door_x))
+
+    floor_area = float(grid.floor.sum()) * CELL * CELL
+    o = grid.room.outline
+    for far in sorted("NSEW", key=lambda f: (-clearance(f), f)):
+        toward = {"N": "S", "S": "N", "E": "W", "W": "E"}[far]
+        length = (grid.y1 - grid.y0) if far in "NS" else (grid.x1 - grid.x0)
+        across = (grid.x1 - grid.x0) if far in "NS" else (grid.y1 - grid.y0)
+        deep = max(STAGE_MIN_DEEP_H * grid.h, ask.share * floor_area / max(across, 1e-6))
+        if deep > STAGE_MOST * length:
+            continue
+        piece = _end_piece(ring, far, deep)
+        if piece is None:
+            continue
+        plan, lo, hi = piece
+        if hi - lo < STAGE_FRONT_MIN * across or not _fans(plan):
+            continue
+        xs, ys = [p[0] for p in plan], [p[1] for p in plan]
+        box = (min(xs), min(ys), max(xs), max(ys))
+        # Its height as a dais's: over the floor's highest lift under it, the headroom kept.
+        lift = _over(grid.room, o.lift if o is not None else (), box)
+        room_rise = grid.room.height - _over(grid.room, o.drop if o is not None else (), box) - lift \
+            - MIN_HEAD_H * grid.h
+        if room_rise < min(rise, DAIS_LOW_H * grid.h):
+            continue
+        height = lift + min(rise, room_rise)
+        feat = Feature(DAIS, plan, height=round(height, 3), steps_side=toward)
+        steps = step_plans(feat, dais_steps(feat.height), across=True)
+        # The steps stand on floor: each one's corners, a hair in from their ends.
+        if o is not None and steps:
+            k = 0 if far in "NS" else 1
+            corners = []
+            for st in steps:
+                for q in st:
+                    q = list(q)
+                    q[k] = min(max(q[k], lo + 0.01), hi - 0.01)
+                    corners.append(q)
+            if not o.contains(np.array(corners)).all():
+                continue
+        run = _steps_run(height)
+        grown = (box[0] - (run if toward == "W" else 0), box[1] - (run if toward == "S" else 0),
+                 box[2] + (run if toward == "E" else 0), box[3] + (run if toward == "N" else 0))
+        cells = grid.rect(grown) & grid.outline_floor
+        if not cells.any() or (cells & ~grid.floor).any() \
+                or (cells & (grid.spine | grid.taken | grid.keep)).any():
+            continue
+        walk = height > max(o.lift if o is not None and o.lift else (0.0,)) + 0.5
+        if not grid.doors_stay_joined(cells, raised=walk):
+            continue
+        grid.taken |= cells
+        if walk:
+            grid.raised |= cells
+        return feat
+    return None
+
+
 def _covers_poi(plan, pois: Sequence[POI]) -> bool:
     """Does the solid ``plan``, grown by a body's radius, hold any of ``pois``?"""
     pts = np.array(plan)
@@ -688,13 +850,26 @@ def _covers_poi(plan, pois: Sequence[POI]) -> bool:
     return any(lo[0] <= p.x <= hi[0] and lo[1] <= p.y <= hi[1] for p in pois)
 
 
-def _before_solid(poi: POI, dais: Feature, plan) -> POI:
+def _middle(plan) -> Tuple[float, float]:
+    """The middle of ``plan``'s floor (its area's centroid)."""
+    pts = np.asarray(plan, dtype=np.float64)
+    x, y = pts[:, 0], pts[:, 1]
+    xn, yn = np.roll(x, -1), np.roll(y, -1)
+    cross = x * yn - xn * y
+    a = cross.sum() / 2
+    if abs(a) < 1e-9:
+        return float(x.mean()), float(y.mean())
+    return float(((x + xn) * cross).sum() / (6 * a)), float(((y + yn) * cross).sum() / (6 * a))
+
+
+def _before_solid(poi: POI, dais: Feature, plan, centre=None) -> POI:
     """``poi`` moved onto ``dais``'s top between the solid ``plan`` standing on it and the
-    dais's edge on its steps side, halfway, along the line from the dais's centre."""
+    dais's edge on its steps side, halfway, along the line from the dais's centre (``centre``,
+    else its plan's corners' mean)."""
     d = {"N": (0.0, 1.0), "S": (0.0, -1.0), "E": (1.0, 0.0), "W": (-1.0, 0.0)}.get(dais.steps_side)
     if d is None:
         return poi
-    c = np.array(dais.plan).mean(axis=0)
+    c = np.array(dais.plan).mean(axis=0) if centre is None else np.asarray(centre, dtype=np.float64)
     reach = lambda pts: float(max((np.array(pts) - c) @ np.array(d)))
     t = (reach(plan) + reach(dais.plan)) / 2
     return replace(poi, x=float(c[0] + d[0] * t), y=float(c[1] + d[1] * t))
@@ -851,13 +1026,18 @@ def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None,
 
 def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_height: float,
           form: str, rng: random.Random, lava: Sequence = (), below=None, theme: str = "",
-          cut_ok: bool = True, axes: Sequence[Tuple[float, float]] = ()) -> Placed:
+          cut_ok: bool = True, axes: Sequence[Tuple[float, float]] = (),
+          dais_room: Optional[Tuple[bool, float]] = None) -> Placed:
     """Stand a recipe's Features in a finished room. Touches nothing else about it.
     ``below(box)``: the lowest a cut's bed may go there (``semantics._below_limit``);
     ``theme``: the room's, which a line's ``themes`` name; ``cut_ok``: whether the room may
     take a floor cut (a room with a floor feature pool takes no other, step 328); ``axes``:
     the middles of the basins that sit square in it (``basin_axes``), whose axes a dais keeps
-    off unless it lines up on one (S-407)."""
+    off unless it lines up on one (S-407); ``dais_room``: whether the layout drew the room as a
+    dais room before its size, and the odds it drew it at (``dais_odds``; None: a room no
+    engine drew so, whose dais lines roll their own chance as before). A dais room takes each
+    dais line at its chance (after the Features control) over those odds (after it too), so a
+    line keeps its chance overall; any other room takes none (S-426-Req-1)."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
@@ -898,19 +1078,29 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
             carve()
         if ask.themes and theme not in ask.themes:
             continue
-        if ask.chance < 1.0 and rng.random() >= ask.chance:
+        chance = ask.chance
+        if ask.kind == DAIS and dais_room is not None:
+            if not dais_room[0]:
+                continue
+            chance = min(1.0, chance / dais_room[1]) if dais_room[1] > 0 else 1.0
+        if chance < 1.0 and rng.random() >= chance:
             continue
         count = rng.randint(*ask.count)
         if count <= 0:
             continue
         if ask.kind == DAIS:
-            feat = _dais(grid, ask, form, rng, axes)
+            # A stage across one end, as its line's ``stage`` odds draw, else (or where no end
+            # holds one) a dais against a wall.
+            feat = _stage(grid, ask, axes) if ask.stage > 0 and rng.random() < ask.stage else None
+            stage = feat is not None
+            if feat is None:
+                feat = _dais(grid, ask, form, rng, axes)
             if feat is None:
                 out.dropped.append(f"{ask.kind} at {ask.at}")
                 continue
             out.features.append(feat)
-            pts = np.array(feat.plan)
-            mx, my = pts.mean(axis=0)
+            # A stage's middle is its floor's (its plan's corners crowd along a wandering wall).
+            mx, my = _middle(feat.plan) if stage else np.array(feat.plan).mean(axis=0)
             dais_at = (float(mx), float(my), feat.height, len(out.features) - 1)
             if ask.poi:
                 out.pois.append(POI(ask.poi, float(mx), float(my), grid.z0 + feat.height,
@@ -918,6 +1108,10 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
             continue
         side = ask.side_h * body_height
         placed = 0
+        if ask.at == "on_dais" and dais_at is None and dais_room is not None and not dais_room[0]:
+            # A room the layout drew no dais room (S-426) keeps what stood on its dais (a
+            # shrine's altar), at the far end on its floor.
+            ask = replace(ask, at="far_end")
         if ask.at == "on_dais":
             spots = [] if dais_at is None else [(dais_at[0], dais_at[1])]
         else:
@@ -935,13 +1129,13 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
                 # The dais's POI stood at its centre, now inside this solid: it stands on the
                 # dais top in front of it, toward the steps (step 103).
                 dais = out.features[dais_at[3]]
-                out.pois = [_before_solid(p, dais, plan) if p.feature == dais_at[3] else p
+                out.pois = [_before_solid(p, dais, plan, dais_at[:2]) if p.feature == dais_at[3] else p
                             for p in out.pois]
                 if ask.poi:
                     # Its own POI (a shrine's altar) stands there too: on the dais top, in
                     # front of it (step 111).
                     at = POI(ask.poi, dais_at[0], dais_at[1], grid.z0 + base, feature=len(out.features) - 1)
-                    out.pois.append(_before_solid(at, dais, plan))
+                    out.pois.append(_before_solid(at, dais, plan, dais_at[:2]))
                 continue
             # Nothing stands on a POI already placed, with a body's room round it (step 103).
             if _covers_poi(plan, out.pois):
@@ -980,7 +1174,7 @@ LAYOUTS_FILE = Path(__file__).resolve().parent.parent / "rules" / "rooms" / "lay
 AS_MANY_AS_FIT = 24
 POI_PURPOSES: Tuple[str, ...] = ("boss", "treasure", "altar", "guard", "ambush", "view")
 _NUMBERS = {"side_h": (0.5, 8.0), "height_h": (0.0, 4.0), "spacing_h": (2.0, 30.0), "radius": (0.05, 0.5),
-            "share": (0.05, 0.5), "chance": (0.0, 1.0)}
+            "share": (0.05, 0.5), "chance": (0.0, 1.0), "stage": (0.0, 1.0)}
 
 
 @dataclass(frozen=True)
@@ -1076,6 +1270,38 @@ def load_layouts(path=LAYOUTS_FILE) -> RoomLayouts:
     clutter = _asks(chk, data["clutter"], "clutter") if "clutter" in data else ()
     chk.raise_if_failed()
     return RoomLayouts(types, kinds, default, clutter)
+
+
+def _dais_line_odds(asks: Sequence[Ask]) -> float:
+    """How likely a recipe's lines put up a dais at all: its likeliest dais line's chance."""
+    return max((a.chance for a in asks if a.kind == DAIS), default=0.0)
+
+
+def dais_odds(kind: str, theme: str = "", themed: bool = True, any_theme: bool = False,
+              layouts: Optional["RoomLayouts"] = None) -> float:
+    """The odds a room of graph ``kind`` is drawn a dais room before its size (S-426-Req-1):
+    the mean, over the recipes the room may take once it's typed, of each one's likeliest dais
+    line. A themed room takes a type of its ``theme``'s for its kind (``semantics.kind_types``),
+    else one of the theme's role types or its arc; ``any_theme`` (a District's room, whose
+    Purpose is drawn later) reads every theme; an unthemed room takes its kind's recipe, or the
+    default. A dais room takes each dais line at its chance over these odds (``place``, at
+    most every time), and no other room takes one: a room that puts up a dais is always one
+    drawn as a dais room, a line under the odds keeps its chance, and a line over them (a
+    shrine's, among a theme's chambers that mostly have none) holds in the dais rooms only, so
+    a dais stays the mark of the zone's few important rooms."""
+    from .semantics import ARCHETYPES, DEFAULT_ARCHETYPE, kind_types
+    layouts = layouts or load_layouts()
+    recipes = [layouts.recipe_for("", kind or "")[1]]
+    if themed:
+        names = list(ARCHETYPES) if any_theme else [theme if theme in ARCHETYPES else DEFAULT_ARCHETYPE]
+        types: List[str] = []
+        for name in names:
+            arch = ARCHETYPES[name]
+            kmap = kind_types(name)
+            types += kmap[kind] if kind in kmap else \
+                [arch.entrance_type, arch.climax_type, arch.hub_type, *arch.arc]
+        recipes = [layouts.recipe_for(t, kind or "")[1] for t in types]
+    return sum(_dais_line_odds(r) for r in recipes) / len(recipes) if recipes else 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -1197,7 +1423,9 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         placed = place(room, doors, slots, _scaled(asks, density, record.get("scales")), height, form, rng,
                        lava, below=lambda box, room=room: _below_limit(spec, room, box),
                        theme=room.room_theme or spec.dungeon_theme or "", cut_ok=cut_ok,
-                       axes=basin_axes(room, spec))
+                       axes=basin_axes(room, spec),
+                       dais_room=((bool(record["dais_room"]), float(record.get("dais_odds", 1.0)))
+                                  if "dais_room" in record else None))
         room.features, room.pois = placed.features, placed.pois
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):
