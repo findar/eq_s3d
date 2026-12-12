@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Root cause only: do not loosen the byte-equality assertion or skip the seed.
 
 ## Result
-✔ 53d3dde6 · quick ✔ 5561 passed; gate and full: lead batch
+✔ 53d3dde6 · quick ✔ 5561 passed; gate and full: lead batch; batch 0698ed93 gate ✔ 855 passed, full ✔ 7794 passed

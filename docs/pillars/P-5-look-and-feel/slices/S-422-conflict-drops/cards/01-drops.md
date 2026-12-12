@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 413-416 archives (facing rooms keep a straight corridor; a door move before a U-route; caves take no U-route); never loosen a check or swap a seed without proof.
 
 ## Result
-✔ 150bf81a · quick ✔ 5551 passed; gate and full: lead batch
+✔ 150bf81a · quick ✔ 5551 passed; gate and full: lead batch; batch 0698ed93 gate ✔ 855 passed, full ✔ 7794 passed
