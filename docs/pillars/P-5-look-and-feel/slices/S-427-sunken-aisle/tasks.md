@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The sunken aisle form
+- [x] 1. The sunken aisle form
   - Card: [cards/01-aisle.md](cards/01-aisle.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml`, `docs/ROOM_RULES.md` if it documents the keys, their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. Dais rooms get their dais
+- [x] 2. Dais rooms get their dais
   - Card: [cards/02-bare.md](cards/02-bare.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `generators/room_layouts.py`, `generators/layout.py` or wherever step 426's dais draw lives (`_dais_rooms`), their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-427-sunken-aisle.md, its row in docs/acceptance/README.md
