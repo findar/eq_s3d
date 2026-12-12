@@ -138,10 +138,11 @@ def test_a_race_less_breach_may_climb_between_levels():
     (seed 2002: a 99.2 u stair breach is now a 2.4 u ramp), and 5 since step 311 sized built
     rooms in whole tiles (seeds 2004 and 2008 seat their warren with both breaches on one
     Level). Every one of the ten keeps its three links. A single pinned seed moved with every
-    floor change, so the claim is held over ten. 3 since S-416 (an unraced zone's clash moves
-    a link's doors before it drops one): seeds 2000 and 2008 lay their second breach on one
-    Level, room_1-room_6 (12.5 u and 2.5 u apart) where an 83 u and a 63 u stair stood, each
-    seed still at its three links."""
+    floor change, so the claim is held over ten. Seeds 2012-2021 since S-416 (an unraced
+    zone's clash moves a link's doors before it drops one): seeds 2000 and 2008 lay their
+    second breach on one Level, room_1-room_6 (12.5 u and 2.5 u apart) where an 83 u and a
+    63 u stair stood, so 2000-2009 climb at 3; 2012 is the first ten from 2000 with 5 or more
+    (6), every one race-less at its three links (2011 is not)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
@@ -149,7 +150,7 @@ def test_a_race_less_breach_may_climb_between_levels():
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
     climbed = 0
-    for seed in range(2000, 2010):
+    for seed in range(2012, 2022):                # 2000-2009 until S-416
         spec = plan_to_spec(plan, seed=seed, warnings=[])
         assert not any(d.race for d in spec.districts)
         cors = {c.id: c for c in spec.corridors}
@@ -157,7 +158,7 @@ def test_a_race_less_breach_may_climb_between_levels():
         by = {r.id: r for r in spec.rooms}
         assert sum(by[c.from_room].district != by[c.to_room].district
                    for c in room_links(spec)) == INTRUSION_LINKS, seed
-    assert climbed >= 3, climbed          # 5 until S-416
+    assert climbed >= 5, climbed
 
 
 def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):

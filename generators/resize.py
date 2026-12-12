@@ -37,8 +37,8 @@ redraw what hangs off it, built in full.
    Transition look where its form is the same. Every room draws from its own stream, so a room
    whose doors and Bridge slots didn't move draws exactly what it had.
 5. Works out the Affected_Set from the spec alone: the room, its corridors, every room whose
-   ``geometry._door_openings`` or ``_bridge_slots`` changed, and every corridor whose
-   ``bridge_layout`` or ``stair_layout`` changed. Task 2 measured that prediction against the
+   ``geometry._door_openings``, ``_bridge_slots`` or ``room_mouths`` changed, and every corridor
+   whose ``bridge_layout``, ``stair_layout`` or mouth changed. Task 2 measured that prediction against the
    built triangles of 162 resizes.
 6. Carries the room's regions with it (step 250, ``_carry``): a flood is fitted to the room
    again as ``semantics`` floods one, any other region in the room keeps its place in the
@@ -614,15 +614,20 @@ def redress(spec: ZoneSpec) -> None:
 
 def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
     rooms_new = {r.id: r for r in new.rooms}
+    # A rough passage's mouth splays into its room's wall (S-392-Req-1): where a room's new
+    # walls change it, the passage is rebuilt with them, and where a passage's new form gives
+    # or takes one (S-416: graph16 seed 2, widening room_9 shortens corr_6 past its Seam, and
+    # the passage, rough end to end now, splays into room_6's wall), the room is too.
+    room_mouths_old = {r.id: geo.room_mouths(r, old) for r in old.rooms}
+    room_mouths_new = {r.id: geo.room_mouths(r, new) for r in new.rooms}
     rooms = [r.id for r in old.rooms
              if r.id == rid
              or geo._door_openings(r, old) != geo._door_openings(rooms_new[r.id], new)
-             or geo._bridge_slots(r, old) != geo._bridge_slots(rooms_new[r.id], new)]
+             or geo._bridge_slots(r, old) != geo._bridge_slots(rooms_new[r.id], new)
+             or room_mouths_old[r.id] != room_mouths_new[r.id]]
     before, after = _layouts(old), _layouts(new)
-    # A rough passage's mouth splays into its room's wall (S-392-Req-1): where a room's new
-    # walls change it, the passage is rebuilt with them.
-    mouths_old, mouths_new = ({k: v for r in s.rooms for k, v in geo.room_mouths(r, s).items()}
-                              for s in (old, new))
+    mouths_old, mouths_new = ({k: v for m in ms.values() for k, v in m.items()}
+                              for ms in (room_mouths_old, room_mouths_new))
     corridors = [c.id for c in old.corridors
                  if rid in (c.from_room, c.to_room) or before[c.id] != after[c.id]
                  or any(mouths_old.get((c.id, e)) != mouths_new.get((c.id, e)) for e in ("from", "to"))]
