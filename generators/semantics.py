@@ -635,6 +635,15 @@ VARIED_SCALE_H = 5.0
 #: over the room's height.
 DOME_CHANCE = 0.5
 DOME_FALL: Tuple[float, float] = (0.4, 0.55)
+#: The varied races whose roof falls in stock's shape (roof variety step 429, S-429-Req-1;
+#: stock Upper Guk and Chardok measured in the step 429 commit): highest near the room's
+#: middle, falling smoothly to its ends and leaning to one side (``outline.shaped_fall``), by
+#: a share of the room's height drawn from this band (headroom still keeps
+#: ``wall_styles.MIN_HEAD_H``, which stops most of a sarnak's falls first). A varied race not
+#: named (gnoll) keeps the noise's fall.
+SHAPED_FALL: Dict[str, Tuple[float, float]] = {
+    "froglok": (0.45, 0.6), "sarnak": (0.9, 1.0),
+}
 
 
 def ceiling_profile(race: str) -> str:

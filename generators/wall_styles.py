@@ -13,6 +13,7 @@ be written by a prompt; a wrong value must say what was expected. The guide is
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -21,8 +22,8 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
 from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
-                      draw_outline)
-from .semantics import DOME_CHANCE, DOME_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile, room_race
+                      ceiling_keeps, draw_outline)
+from .semantics import DOME_CHANCE, DOME_FALL, SHAPED_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile, room_race
 from .shape_templates import ShapeTemplate
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
@@ -97,13 +98,15 @@ class WallStyle:
     def draw(self, box: Rect, doors: List[Door], slots: List[Rect], shape: Union[str, ShapeTemplate],
              body_height: float, rng: random.Random, room_height: float = 0.0,
              fall: Optional[float] = None, dome: float = 0.0,
-             relief_scale_h: Optional[float] = None) -> Optional[Outline]:
+             relief_scale_h: Optional[float] = None, lean: Optional[float] = None) -> Optional[Outline]:
         """The room's Outline, or None for a plain Box. ``shape`` names a template, or is one
         (a rule file's own, ``shape_templates.load_templates``). With a ``room_height`` its
         floor and ceiling move as the style says, or by the race's roof (S-406-Req-2,
         ``semantics.CEILING``): ``fall`` (over the room's height) in place of the style's
         ceiling spread, ``dome`` (over the room's height) a roof higher over its middle, and
-        ``relief_scale_h`` (in H) in place of the style's spacing of rises and falls."""
+        ``relief_scale_h`` (in H) in place of the style's spacing of rises and falls; with a
+        ``lean`` the fall takes stock's shape, leaning that way (``outline.shaped_fall``,
+        S-429-Req-1)."""
         if shape == RECT:
             return None
         outline = draw_outline(box, doors, slots, complex=self.complex,
@@ -118,7 +121,8 @@ class WallStyle:
                        ceiling_fall=(spread if fall is None else fall) * room_height,
                        min_head=max(MIN_HEAD_H * body_height, MIN_HEAD),
                        scale=(self.relief_scale_h if relief_scale_h is None else relief_scale_h) * body_height,
-                       rng=rng, dome=dome * room_height)
+                       rng=rng, dome=dome * room_height, lean=lean,
+                       keep=ceiling_keeps(box, doors, slots) if lean is not None else ())
         return outline
 
 
@@ -356,18 +360,24 @@ def apply_walls_by_finish(spec: ZoneSpec, seed: int,
                 seed, extra_doors, PLAN_RULES)
 
 
-def _race_roof(race: str, seed: int, room_id: str) -> Tuple[Optional[float], float, Optional[float]]:
-    """A room's roof by its race (S-406-Req-2, ``semantics.CEILING``): ``(fall, dome, scale)``
-    for ``WallStyle.draw``, the first two over the room's height, the last in H. A flat race,
-    or none, keeps the style's ceiling: ``(None, 0, None)``. Drawn from the room's own stream, apart from its Outline's, so a
-    flat race's rooms keep their draws."""
+def _race_roof(race: str, seed: int, room_id: str
+               ) -> Tuple[Optional[float], float, Optional[float], Optional[float]]:
+    """A room's roof by its race (S-406-Req-2, ``semantics.CEILING``): ``(fall, dome, scale,
+    lean)`` for ``WallStyle.draw``, the first two over the room's height, the third in H, the
+    last the way a shaped fall leans (radians; S-429-Req-1, ``semantics.SHAPED_FALL``,
+    ``outline.shaped_fall``), None for the noise's fall. A flat race, or none, keeps the style's
+    ceiling: ``(None, 0, None, None)``. Drawn from the room's own stream, apart from its
+    Outline's, so a flat race's rooms keep their draws."""
     profile = ceiling_profile(race)
     if profile == "flat":
-        return None, 0.0, None
+        return None, 0.0, None, None
     rng = random.Random(f"{seed}:{room_id}:roof")
     if profile == "varied":
-        return rng.uniform(*VARIED_FALL), 0.0, VARIED_SCALE_H
-    return None, (rng.uniform(*DOME_FALL) if rng.random() < DOME_CHANCE else 0.0), None
+        shaped = SHAPED_FALL.get((race or "").lower())
+        if shaped is not None:
+            return rng.uniform(*shaped), 0.0, VARIED_SCALE_H, rng.uniform(0.0, 2.0 * math.pi)
+        return rng.uniform(*VARIED_FALL), 0.0, VARIED_SCALE_H, None
+    return None, (rng.uniform(*DOME_FALL) if rng.random() < DOME_CHANCE else 0.0), None, None
 
 
 def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
@@ -394,10 +404,10 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
         (x0, y0, _), (x1, y1, _) = room.bounds
         box = (x0, y0, x1, y1)
         extra = (extra_doors or {}).get(room.id)
-        fall, dome, relief_scale = _race_roof(room_race(spec, room), seed, room.id)
+        fall, dome, relief_scale, lean = _race_roof(room_race(spec, room), seed, room.id)
         room.outline = style.draw(box, room_doors(room, spec, extra), _bridge_slots(room, spec),
                                   shape, height, rng, room_height=room.height, fall=fall, dome=dome,
-                                  relief_scale_h=relief_scale)
+                                  relief_scale_h=relief_scale, lean=lean)
         if room.outline is not None and extra:
             room.outline.extra_doors = [(side, c0, c1) for side, cuts in sorted(extra.items())
                                         for c0, c1, _top in cuts]

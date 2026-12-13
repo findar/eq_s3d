@@ -3015,8 +3015,70 @@ def _wall_distance(outline: Outline, pts: np.ndarray) -> np.ndarray:
     return d.min(axis=1)
 
 
+#: Roof variety step 429 (S-429-Req-1): a shaped fall's share of its depth that leans to one
+#: side (the rest falls to the room's ends), and the share of the ends' fall along the room's
+#: long axis (the rest across it). Stock Guk's and Chardok's rooms, fitted in their own axes:
+#: a plane takes about 0.3 of the roof's variance and the bowl to the ends about 0.3 more, the
+#: long axis's curve twice the cross axis's (Chardok -0.31 and -0.17, Upper Guk -0.33 and -0.26).
+#: These values build that fit once the doors hold the roof up (step 429's commit).
+SHAPE_LEAN = 0.7
+SHAPE_LONG = 0.8
+#: The shape's stretch: where the plain shape is under the first the roof stays at full height
+#: (stock's p90 is its top), and past the second it lies at the full fall.
+SHAPE_SPAN = (0.1, 0.8)
+
+
+def _room_axes(outline: Outline, pts: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Each point in the room's own frame, ``(u, v)``: u along its long axis and v across, from
+    its floor's middle (Cells weighted by area), each scaled so the farthest point is at 1."""
+    cen, area = [], []
+    for cell in outline.cells:
+        p = pts[cell]
+        q = np.roll(p, -1, axis=0)
+        cross = p[:, 0] * q[:, 1] - q[:, 0] * p[:, 1]
+        a = cross.sum() / 2.0
+        if abs(a) < 1e-9:
+            continue
+        cen.append(((p + q) * cross[:, None]).sum(0) / (6.0 * a))
+        area.append(abs(a))
+    if not area:
+        cen, area = [pts.mean(0)], [1.0]
+    c = np.array(cen)
+    w = np.array(area) / sum(area)
+    mid = (c * w[:, None]).sum(0)
+    d = c - mid
+    cov = (d * w[:, None]).T @ d
+    _ev, evec = np.linalg.eigh(cov)
+    loc = (pts - mid) @ evec[:, ::-1]
+    half = np.maximum(np.abs(loc).max(0), 1e-6)
+    return loc[:, 0] / half[0], loc[:, 1] / half[1]
+
+
+def shaped_fall(outline: Outline, pts: np.ndarray, lean: float) -> np.ndarray:
+    """A roof's fall over each point, 0 to 1, in stock's shape (S-429-Req-1): highest near the
+    room's middle, falling smoothly to its ends (``SHAPE_LONG`` of it along the long axis) and
+    leaning down toward one side, the way ``lean`` (radians) points in the room's own frame
+    (``SHAPE_LEAN`` of the fall), stretched by ``SHAPE_SPAN``. A quadratic and a plane, read at
+    the Outline's own vertices: no vertex is added, and nothing in it steps."""
+    u, v = _room_axes(outline, pts)
+    side = (1.0 + math.cos(lean) * u + math.sin(lean) * v) / 2.0
+    ends = SHAPE_LONG * u * u + (1.0 - SHAPE_LONG) * v * v
+    f = SHAPE_LEAN * side + (1.0 - SHAPE_LEAN) * ends
+    top, full = SHAPE_SPAN
+    return np.clip((f - top) / (full - top), 0.0, 1.0)
+
+
+def ceiling_keeps(box: Rect, doors: Sequence[Door], slots: Sequence[Rect]) -> List[Rect]:
+    """Where a shaped fall's ceiling stays at full height (S-429-Req-2): each door's collar
+    (``_door_collar``: the door, ``DOOR_COLLAR`` past each end and as deep in), so the lintel
+    meets the roof and the roof climbs from there to the doorway; and each Bridge's slot whole,
+    so its shaft meets the roof. The rest of a door's way to the Core falls with the room."""
+    return [_door_collar(box, door) for door in doors] + [tuple(s) for s in slots]
+
+
 def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall: float,
-               min_head: float, scale: float, rng: random.Random, dome: float = 0.0) -> None:
+               min_head: float, scale: float, rng: random.Random, dome: float = 0.0,
+               lean: Optional[float] = None, keep: Sequence[Rect] = ()) -> None:
     """Set the Outline's ``lift`` and ``drop``. A floor only rises and a ceiling only
     falls, so a stacked room's Slab stands. Floors stay at their height in the Core
     (the spawn stands there) and every Throat; ceilings stay in Throats, so lintels and
@@ -3026,7 +3088,13 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
     ``dome`` (u; door width and ceiling step 406, S-406-Req-2): the ceiling also falls this
     far at the walls, less with the distance in, none past ``DOME_REACH`` of the way to the
     room's deepest point: a roof higher over its middle. 0 (every room but a domed race's)
-    draws nothing more."""
+    draws nothing more.
+
+    ``lean`` (roof variety step 429, S-429-Req-1): the ceiling falls ``ceiling_fall`` in
+    stock's shape (``shaped_fall``) in place of the noise's rises and falls, and stays up only
+    over ``keep`` (``ceiling_keeps``: the doors and the Bridges' slots) in place of every
+    Throat. None (every room but a froglok's or a sarnak's) keeps the noise and every Throat's
+    full height."""
     if floor_rise <= 0 and ceiling_fall <= 0 and dome <= 0:
         return
     pts = np.array(outline.verts, dtype=np.float64)
@@ -3044,11 +3112,15 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
     lift = _noise_01(pts, scale, rng.randrange(1 << 30)).astype(np.float64) * floor_rise
     lift[in_throat | within([outline.core])] = 0.0
     drop = _noise_01(pts, scale, rng.randrange(1 << 30)).astype(np.float64) * ceiling_fall
+    pinned = in_throat
+    if lean is not None:
+        drop = shaped_fall(outline, pts, lean) * ceiling_fall
+        pinned = within(list(keep))
     if dome > 0:
         dist = _wall_distance(outline, pts)
         reach = max(DOME_REACH * float(dist.max()), 1e-6)
         drop += dome * np.clip(1.0 - dist / reach, 0.0, 1.0)
-    drop[in_throat] = 0.0
+    drop[pinned] = 0.0
 
     # The steepest a floor may climb, along each edge of the mesh: relax to the bound.
     edges = {(min(a, b), max(a, b)) for c in outline.cells for a, b in zip(c, c[1:] + c[:1])}
