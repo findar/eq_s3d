@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 183 | 46 | 24 | 5 | 258 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 46 | 24 | 5 | 265 | 123 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **416** | **57** | **36** | **27** | **536** | **444** |
+| **All** | **423** | **57** | **36** | **27** | **543** | **444** |
 
 ## Waiting on the user
 
@@ -61,10 +61,9 @@ These need a decision or a look; nothing else unblocks them.
 | [S-406 task 4](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | Look at step 406's door width and roofs: seed 1 warrens; the ogre's rooms domed, the goblin's doorways flared wider than their halls, the gnoll's roofs uneven ([acceptance](docs/acceptance/S-406-door-width-ceiling.md)) | P-5 |
 | [S-404 task 3](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | Look at step 404's hewn raised floor: seed 9 hewn, some rooms have a raised part of the floor you can walk up onto; room_6's dais sits on it with no gap ([acceptance](docs/acceptance/S-404-hewn-raised-floor.md)) | P-5 |
 | [S-401 task 3](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | Look at step 401's size mix and door places: an ogre warren and a goblin warren at seed 1, a great hall among small rooms in the ogre's, doors mostly off their walls' middles ([acceptance](docs/acceptance/S-401-size-mix-doors.md)) | P-5 |
-| [S-402 task 4](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | Look at step 402's new shapes: a dog bone hall, a T and a clover hub in rough, hewn and built rooms; each reads as its shape, two dog bones differ, every door and floor walkable ([acceptance](docs/acceptance/S-402-new-shapes.md)) | P-5 |
-| [S-397 task 3](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | Look at step 397's race heights: seed 1 goblin warren, human fortress and gnoll warren rooms are lower and read the race's size; goblin walls rough ([acceptance](docs/acceptance/S-397-race-height-finish.md)) | P-5 |
+| [S-402 task 4](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | Step 402's new shapes: **failed in part** 2026-12-12 (402.2 hewn dog bone passed; clovers have no distinct leaves, dog bones' middles too wide, the T doesn't read), fixes in [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370), [371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371), [372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372) ([acceptance](docs/acceptance/S-402-new-shapes.md)) | P-5 |
+| [S-397 task 3](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | Step 397's race heights: **failed in part** 2026-12-12 (heights, walls and access fine; a pillared room too low, [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373); fortress wall and ceiling textures differ, [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374); too many small objects, [P-5-375](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-375)) ([acceptance](docs/acceptance/S-397-race-height-finish.md)) | P-5 |
 | [S-399 task 3](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | Look at step 399's contract fixes: seed 2002's rooms look as before, no lip or narrow squeeze beside any door (room_0, room_2 and room_11 cut a corner by a door at 45 degrees) ([acceptance](docs/acceptance/S-399-contract-fixes.md)) | P-5 |
-| [S-393 task 3](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md) | Look at step 393's hall lengths: seed 2009 dramatic room_1's halls to room_0 and room_2 no longer read as long strips ([acceptance](docs/acceptance/S-393-hall-lengths.md)) | P-7 |
 | [S-392 task 3](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) | Look at step 392's dug mouths: seed 2002 room_11 to room_10 reads dug out of the wall; room_11's south breach has no dark line at its top ([acceptance](docs/acceptance/S-392-dug-mouths.md)) | P-5 |
 | [S-391 task 3](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md) | Look at step 391's door places: seed 2009 dramatic room_1's goblin holes sit clear of the corners, no strip ([acceptance](docs/acceptance/S-391-door-places.md)) | P-7 |
 | [S-388 task 3](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) | Step 388's door wander: **failed** 2026-12-09 (goblin doorways read boxy: dig an archway), [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) ([acceptance](docs/acceptance/S-388-door-wander.md)) | P-5 |
@@ -576,6 +575,13 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-367](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-367) | Signs in the material zone | open | [step 431 archive](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/archive.md#follow-ups) |
 | [P-5-368](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-368) | Merge, T and over-under joints | open | [step 430 archive](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/archive.md#follow-ups) |
 | [P-5-369](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-369) | Junction floor check after corridors | open | [step 430 archive](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/archive.md#follow-ups) |
+| [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370) | Clover leaves not distinct | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
+| [P-5-371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371) | Dog bone waist too wide | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
+| [P-5-372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372) | T rooms don't read as T | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
+| [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373) | Pillared rooms need taller ceilings | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374) | Fortress wall and ceiling textures differ | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-5-375](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-375) | Too many small objects in rooms | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376) | Wall texture strip misaligned | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
