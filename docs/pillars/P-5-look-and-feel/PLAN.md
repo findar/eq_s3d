@@ -204,6 +204,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 429 | [`S-429-roof-variety`](slices/S-429-roof-variety/tasks.md) | in flight | — | Froglok and sarnak roofs fall like stock, smooth, no blocks (P-5-348) |
 | 430 | [`S-430-junctions`](slices/S-430-junctions/tasks.md) | in flight | — | A crossing link builds as a junction, not a drop (P-5-349) |
 | 431 | [`S-431-material-test-zone`](slices/S-431-material-test-zone/tasks.md) | in flight | — | One zone showing every wall, floor, ceiling and doorway material, for looks (the user, 2026-12-12) |
+| 433 | [`S-433-shapes-that-read`](slices/S-433-shapes-that-read/tasks.md) | in flight | — | Clovers with distinct leaves, dog bones with a narrow middle, Ts that read (P-5-370 to 372) |
+| 435 | [`S-435-wall-strip`](slices/S-435-wall-strip/tasks.md) | in flight | — | No wall strip at another texture scale (P-5-376) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

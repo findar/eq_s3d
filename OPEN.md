@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 46 | 24 | 5 | 265 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 186 | 50 | 24 | 5 | 265 | 123 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **423** | **57** | **36** | **27** | **543** | **444** |
+| **All** | **419** | **61** | **36** | **27** | **543** | **444** |
 
 ## Waiting on the user
 
@@ -575,13 +575,13 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-367](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-367) | Signs in the material zone | open | [step 431 archive](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/archive.md#follow-ups) |
 | [P-5-368](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-368) | Merge, T and over-under joints | open | [step 430 archive](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/archive.md#follow-ups) |
 | [P-5-369](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-369) | Junction floor check after corridors | open | [step 430 archive](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/archive.md#follow-ups) |
-| [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370) | Clover leaves not distinct | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
-| [P-5-371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371) | Dog bone waist too wide | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
-| [P-5-372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372) | T rooms don't read as T | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
+| [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370) | Clover leaves not distinct | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
+| [P-5-371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371) | Dog bone waist too wide | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
+| [P-5-372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372) | T rooms don't read as T | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
 | [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373) | Pillared rooms need taller ceilings | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374) | Fortress wall and ceiling textures differ | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-375](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-375) | Too many small objects in rooms | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
-| [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376) | Wall texture strip misaligned | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
+| [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376) | Wall texture strip misaligned | in flight ([step 435](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md)) | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
