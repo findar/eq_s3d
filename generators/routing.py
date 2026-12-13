@@ -1028,3 +1028,161 @@ def strip_corners(line: Sequence[Point], hw: float) -> Optional[List[Tuple[Point
             if (b[0] - a[0]) * dirs[j][0] + (b[1] - a[1]) * dirs[j][1] <= 1e-6:
                 return None
     return corners
+
+
+# --- Junctions (step 430, S-430-Req-1) --------------------------------------------------
+
+#: How far (u) a junction's floor may stand off where either passage's floor would be at its
+#: square: a step (the stair riser cap, ``geometry.RISER_CAP``). Each passage's legs then
+#: meet the square flush, regraded to it.
+JUNCTION_STEP = 2.0
+#: How far (u) each arm of a junction runs on past its square to the leg's built end (a bend
+#: square's edge, or a door's wall plane): no stub of an arm a sliver.
+JUNCTION_ARM = 4.0
+#: The steepest an arm is regraded to meet the square (rise / run): the layout's
+#: ``max_grade``.
+JUNCTION_GRADE = 0.5
+#: Heights this close (u) are one: no lintel.
+JUNCTION_FLUSH = 0.01
+
+
+@dataclass(frozen=True)
+class Junction:
+    """Two corridors' legs crossing square through each other (S-430-Req-1): one passage
+    through the other, built as a joint (``geometry.MeshBuilder.add_junction``) with one
+    floor and one roof over the square where they meet.
+
+    ``square`` is the crossing (x0, y0, x1, y1): the one leg's width by the other's. ``z`` is
+    its floor, which every arm meets flush. ``legs`` is, per corridor (``ids``), the leg of
+    its route that crosses, and ``axes`` whether that leg runs along X."""
+    ids: Tuple[str, str]
+    square: Rect
+    z: float
+    legs: Tuple[int, int]
+    axes: Tuple[bool, bool]
+
+
+def _overlap(a: Rect, b: Rect, eps: float = 1e-6) -> bool:
+    return min(a[2], b[2]) - max(a[0], b[0]) > eps and min(a[3], b[3]) - max(a[1], b[1]) > eps
+
+
+def _leg_span(cor: CorridorSpec, rooms: Mapping[str, RoomSpec], route: Route, k: int):
+    """Leg ``k`` as the mesh lays its floor, along its axis: ``(u0, z0, u1, z1, pa, pb)``, its
+    built ends (``MeshBuilder._leg_ends``) at their heights in leg order, and where its rise
+    runs, from ``pa`` to ``pb``: between the wall planes of the doors its ends stand inside
+    (``geometry.slope_share``, step 256), else its ends. None for a leg the bend squares
+    cover."""
+    from .geometry import MeshBuilder       # geometry imports this module
+    wps = list(route.waypoints)
+    zs, _carry = MeshBuilder._waypoint_zs(wps, None if route.carry < 0 else route.carry,
+                                          cor.from_z, cor.to_z)
+    ends = MeshBuilder._leg_ends(wps, k, cor.width / 2, zs)
+    if ends is None:
+        return None
+    axis = 0 if route.axes[k] else 1
+    u0, u1 = ends[0][axis], ends[1][axis]
+    if abs(u1 - u0) < 1e-6:
+        return None
+    n = len(wps) - 1
+    planes = [u0, u1]
+    for side, end, rid in ((0, k, cor.from_room), (1, k + 1, cor.to_room)):
+        if end != (0 if side == 0 else n):
+            continue
+        room = rooms.get(rid)
+        if room is None:
+            continue
+        (bx0, by0, _), (bx1, by1, _) = room.bounds
+        here, there = (u0, u1) if side == 0 else (u1, u0)
+        plane = (bx1 if axis == 0 else by1) if there > here else (bx0 if axis == 0 else by0)
+        if (there - plane) * (here - plane) < 0:
+            planes[side] = plane
+    return u0, zs[k], u1, zs[k + 1], planes[0], planes[1]
+
+
+def junction(a: CorridorSpec, b: CorridorSpec, rooms: Mapping[str, RoomSpec]) -> Optional[Junction]:
+    """The junction corridors ``a`` and ``b`` make, or None (S-430-Req-1): two links of no
+    room in common, each a plain passage (no stair, Bridge, drop, U-route side, entryway,
+    route line, angle, nor winding on the crossing leg), whose footprints
+    (``route_footprint``) meet in one place only, a leg of each crossing the other square
+    through, both running on at least ``JUNCTION_ARM`` past the square, and their floors
+    within ``JUNCTION_STEP`` of each other at its middle. The square's floor is a level
+    passage's own height there (else halfway between the two), within ``JUNCTION_STEP`` of
+    each passage's floor at its edges, and each arm reaches it within ``JUNCTION_GRADE``. A straight cross; a T (one leg ending in the other) or legs running
+    along each other are none."""
+    if {a.from_room, a.to_room} & {b.from_room, b.to_room}:
+        return None
+    for c in (a, b):
+        if (not c.from_room or not c.to_room or c.steps != 0 or c.bridge or c.drop or c.side
+                or getattr(c, "entryway", "") or len(c.path or ()) >= 2 or angled(c)
+                or c.shaft or c.ladder):
+            return None
+    ra, rb = corridor_route(a, rooms), corridor_route(b, rooms)
+    fa, fb = route_footprint(ra, a.width / 2), route_footprint(rb, b.width / 2)
+    hits = [(i, j) for i, p in enumerate(fa) for j, q in enumerate(fb) if _overlap(p, q)]
+    na, nb = len(ra.waypoints) - 1, len(rb.waypoints) - 1
+    if len(hits) != 1 or hits[0][0] >= na or hits[0][1] >= nb:
+        return None                 # more than one meeting, or a bend square in it
+    ka, kb = hits[0]
+    if ra.axes[ka] == rb.axes[kb]:
+        return None                 # legs along each other
+    sq = (max(fa[ka][0], fb[kb][0]), max(fa[ka][1], fb[kb][1]),
+          min(fa[ka][2], fb[kb][2]), min(fa[ka][3], fb[kb][3]))
+    arms = []                       # per arm: (the square's edge, its anchor, the anchor's z)
+    at_edges = []                   # each passage's floor at the square's edges, as it was
+    mids = []                       # and at its middle
+    flat = []
+    for cor, route, k in ((a, ra, ka), (b, rb, kb)):
+        if any(cor.wind[k:k + 1]):
+            return None
+        span = _leg_span(cor, rooms, route, k)
+        if span is None:
+            return None
+        u0, z0, u1, z1, pa, pb = span
+        axis = 0 if route.axes[k] else 1
+        s0, s1 = sq[axis], sq[axis + 2]
+        if u0 > u1:
+            u0, z0, u1, z1, pa, pb = u1, z1, u0, z0, pb, pa
+        # The arms run to the wall plane of a door, else to the leg's built end.
+        lo, hi = min(pa, pb), max(pa, pb)
+        if s0 - lo < JUNCTION_ARM - 1e-6 or hi - s1 < JUNCTION_ARM - 1e-6:
+            return None
+
+        def floor(u, pa=pa, pb=pb, z0=z0, z1=z1):
+            t = (u - pa) / (pb - pa) if abs(pb - pa) > 1e-9 else 0.0
+            return z0 + (z1 - z0) * min(max(t, 0.0), 1.0)
+        at_edges += [floor(s0), floor(s1)]
+        mids.append(floor((s0 + s1) / 2))
+        arms += [(s0, lo, z0), (s1, hi, z1)]
+        if abs(z1 - z0) <= JUNCTION_FLUSH:
+            flat.append(z0)
+    if abs(mids[0] - mids[1]) > JUNCTION_STEP + 1e-9:
+        return None                 # the floors don't meet within a step where they cross
+    lo_z, hi_z = min(at_edges), max(at_edges)
+    for z in flat + [(mids[0] + mids[1]) / 2, (lo_z + hi_z) / 2]:
+        if (max(abs(v - z) for v in at_edges) <= JUNCTION_STEP + 1e-9
+                and all(abs(z - za) <= JUNCTION_GRADE * abs(edge - anchor) + 1e-6
+                        for edge, anchor, za in arms)):
+            return Junction(ids=(a.id, b.id), square=sq, z=z, legs=(ka, kb),
+                            axes=(ra.axes[ka], rb.axes[kb]))
+    return None
+
+
+def junctions(spec) -> List[Junction]:
+    """Every junction of ``spec``'s corridors (:func:`junction`), in corridor order."""
+    rooms = {r.id: r for r in spec.rooms}
+    cors = [c for c in spec.corridors if c.from_room and c.to_room]
+    boxes = []
+    for c in cors:
+        wps = corridor_route(c, rooms).waypoints
+        xs, ys = [p[0] for p in wps], [p[1] for p in wps]
+        hw = c.width / 2
+        boxes.append((min(xs) - hw, min(ys) - hw, max(xs) + hw, max(ys) + hw))
+    out = []
+    for i, a in enumerate(cors):
+        for m in range(i + 1, len(cors)):
+            if not _overlap(boxes[i], boxes[m]):
+                continue
+            j = junction(a, cors[m], rooms)
+            if j is not None:
+                out.append(j)
+    return out

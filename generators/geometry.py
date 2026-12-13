@@ -24,8 +24,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TERRAIN
 from .zone_spec import ZoneSpec, RoomSpec, CorridorSpec, MaterialSpec
 from .room_features import PIT, SUNKEN
-from .routing import (angled, built_line, corridor_route, line_run, path_zs, split_path, strip_corners,
-                      tunnel_for, winding_legs)
+from .routing import (JUNCTION_FLUSH, angled, built_line, corridor_route, junctions, line_run, path_zs,
+                      split_path, strip_corners, tunnel_for, winding_legs)
 
 
 # A sloped corridor floor is subdivided so each segment rises at most this much
@@ -4789,6 +4789,8 @@ class MeshBuilder:
         self._mouths = self._corridor_mouths(cor, spec)
         self._mouths_done = set()
         self._shaft_wall = self._bridged_wall(cor, spec)
+        # A junction's square (S-430-Req-2): the legs crossing there stop at its edges.
+        self._cuts = self._junction_cuts(cor, spec)
         self._emit_route(
             list(route.waypoints), list(route.axes), carry=z_carry,
             from_z=cor.from_z, to_z=cor.to_z,
@@ -4803,6 +4805,7 @@ class MeshBuilder:
         self._opening = None
         self._doors = ()
         self._shaft_wall = None
+        self._cuts = ()
         # A mouth the passage couldn't splay (too short a run out of its door) is closed on
         # the room's wall plane, where the room's wall stood back for it.
         for key, mouth in self._mouths.items():
@@ -4821,6 +4824,61 @@ class MeshBuilder:
         if cor.transition is not None and cor.transition.material:
             self._trim_breach_head(cor, spec, start)
             self._add_opening(cor, spec)
+        # The joint, once both its passages stand: with the later of the two.
+        for j in self._junctions(spec):
+            if j.ids[1] == cor.id:
+                self.add_junction(j, spec)
+
+    def _junctions(self, spec: ZoneSpec):
+        """``routing.junctions`` of ``spec``, once per build."""
+        key = (id(spec), "junctions")
+        if key not in self._mouth_cache:
+            self._mouth_cache[key] = junctions(spec)
+        return self._mouth_cache[key]
+
+    def _junction_cuts(self, cor: CorridorSpec, spec: ZoneSpec):
+        """Where ``cor``'s legs stop for a junction's square (S-430-Req-2): ``(axis, cross, lo,
+        hi, z)`` per junction it takes part in, ``axis`` its leg's, ``cross`` the leg's centre
+        line, ``lo..hi`` the square along it and ``z`` its floor, which the leg's parts either
+        side meet."""
+        out = []
+        for j in self._junctions(spec):
+            for side in (0, 1):
+                if j.ids[side] != cor.id:
+                    continue
+                x0, y0, x1, y1 = j.square
+                along_x = j.axes[side]
+                cross = (y0 + y1) / 2 if along_x else (x0 + x1) / 2
+                lo, hi = (x0, x1) if along_x else (y0, y1)
+                out.append((0 if along_x else 1, cross, lo, hi, j.z))
+        return tuple(out)
+
+    def add_junction(self, j, spec: ZoneSpec) -> None:
+        """A junction's square (S-430-Req-2, ``routing.Junction``): one floor at its height,
+        which each passage's legs either side meet flush (``_add_leg``), and one roof at the
+        higher passage's. A lower passage's arms open under a lintel down to their own roof.
+        No wall stands in the square; the arms' walls end at its corners."""
+        by_id = {c.id: c for c in spec.corridors}
+        a, b = by_id[j.ids[0]], by_id[j.ids[1]]
+        floor_mat = self.material_id(spec.materials[a.floor_material])
+        ceiling_mat = self.material_id(spec.materials[a.ceiling_material])
+        x0, y0, x1, y1 = j.square
+        z = j.z
+        top = z + max(a.height, b.height)
+        self.add_quad((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z),
+                      normal=(0, 0, 1), material=floor_mat)
+        self.add_quad((x0, y1, top), (x1, y1, top), (x1, y0, top), (x0, y0, top),
+                      normal=(0, 0, -1), material=ceiling_mat)
+        for cor, along_x in ((a, j.axes[0]), (b, j.axes[1])):
+            if z + cor.height >= top - JUNCTION_FLUSH:
+                continue
+            wall_mat = self.material_id(spec.materials[cor.wall_material])
+            if along_x:
+                sides = ((((x0, y0), (x0, y1)), (1.0, 0.0)), (((x1, y0), (x1, y1)), (-1.0, 0.0)))
+            else:
+                sides = ((((x0, y0), (x1, y0)), (0.0, 1.0)), (((x0, y1), (x1, y1)), (0.0, -1.0)))
+            for (p, q), inward in sides:
+                self._vwall(p, q, z + cor.height, top, inward, wall_mat)
 
     def _trim_breach_head(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
         """End a breach's passage ceiling at its rim's face (S-392-Req-2). The rim's rock stands
@@ -5588,7 +5646,24 @@ class MeshBuilder:
 
     def _add_leg(self, x0, y0, z0, x1, y1, z1, along_x, hw, height, steps, rough,
                  floor_mat, wall_mat, ceiling_mat):
-        """One leg, or one part of a leg split at a Seam: broken if it has a break."""
+        """One leg, or one part of a leg split at a Seam: broken if it has a break. A leg
+        through a junction's square (``_junction_cuts``) is built either side of it, each part
+        ending square at its edge."""
+        axis = 0 if along_x else 1
+        a, b = (x0, y0)[axis], (x1, y1)[axis]
+        cross = y0 if along_x else x0
+        for c_axis, c_cross, lo, hi, z in getattr(self, "_cuts", ()):
+            if c_axis != axis or abs(c_cross - cross) > 1e-6 or not min(a, b) < lo < hi < max(a, b):
+                continue
+            near, far = ((lo, z), (hi, z)) if a < b else ((hi, z), (lo, z))
+
+            def at(u):
+                return (u, y0) if along_x else (x0, u)
+            self._add_leg(x0, y0, z0, *at(near[0]), near[1], along_x, hw, height, steps, rough,
+                          floor_mat, wall_mat, ceiling_mat)
+            self._add_leg(*at(far[0]), far[1], x1, y1, z1, along_x, hw, height, steps, rough,
+                          floor_mat, wall_mat, ceiling_mat)
+            return
         if rough > 0 or (steps == 0 and self._leg_mouthed(x0, y0, x1, y1, along_x)):
             # A raced passage's square leg splays at its mouth too (S-406-Req-1), built as a
             # rough leg that comes in nowhere.
