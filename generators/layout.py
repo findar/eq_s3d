@@ -40,8 +40,8 @@ from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
                             LayoutContext, LayoutEngine)
 from .geometry import (AUTO_STAIRS, HIDDEN_BACK_DOORS, LEG_TOUCH, MIN_LANE, MeshBuilder,
                        _overlap_depth, digs, bridge_layout, stair_layout)
-from .routing import (corridor_route, entryway_line, exit_axis_x, plan_route, plan_u_route,
-                      route_footprint, strip_corners)
+from .routing import (corridor_route, entryway_line, exit_axis_x, junction, plan_route,
+                      plan_u_route, route_footprint, strip_corners)
 from .zone_types import STYLE_PROFILE
 
 # Overlap below this (u) is two faces touching, not one inside the other.
@@ -8663,8 +8663,13 @@ class LayoutGenerator:
         # Two doors on one wall of a room both leave keep a width and a pier apart: the
         # pieces may touch there, and two stairs' doors abutting on one wall left the floor
         # an edge across both (S-38 task 2: seed 1752055716, room_24's east wall, open seam).
-        return (self._pieces_clash(sa.pieces, sb.pieces, shared)
-                or any(self._doors_clash(sa.cor, sb.cor, rooms[m]) for m in shared))
+        if any(self._doors_clash(sa.cor, sb.cor, rooms[m]) for m in shared):
+            return True
+        if not self._pieces_clash(sa.pieces, sb.pieces, shared):
+            return False
+        # Two links crossing square through each other on one floor are a junction (S-430),
+        # built as one joint, not a clash; the gate lets them meet (``routing.junction``).
+        return bool(shared) or junction(sa.cor, sb.cor, {r.id: r for r in rooms}) is None
 
     # ------------------------------------------------------------------
     # Helpers

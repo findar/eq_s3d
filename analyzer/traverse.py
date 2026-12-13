@@ -4613,13 +4613,20 @@ def corridor_conflicts(surf: WalkSurface, spec: ZoneSpec,
     corridor at a separated height is exempt by construction,
     not by a special case.
 
+    A junction (``generators.routing.junction``, S-430): two links crossing square through
+    each other on one floor, built as one joint, meet there as two corridors from one room do.
+
     Returns a sorted list of conflicting ``(corridor_id, corridor_id)`` pairs
     (ids ordered within each pair).
     """
+    from generators.routing import junctions
     corridors = list(spec.corridors)
     rooms = {r.id: r for r in spec.rooms}
     buckets = [_corridor_floor_z(surf, c, agent, rooms, spec) for c in corridors]
     pairs: List[Tuple[str, str]] = []
+    # Two links crossing square through each other on one floor are a junction (S-430),
+    # built as one joint: they meet there, as corridors from one room do.
+    joined = {frozenset(j.ids) for j in junctions(spec)}
 
     for i in range(len(corridors)):
         ci = corridors[i]
@@ -4627,6 +4634,8 @@ def corridor_conflicts(surf: WalkSurface, spec: ZoneSpec,
             cj = corridors[j]
             # Corridors that share a room are allowed to meet (they join there).
             if {ci.from_room, ci.to_room} & {cj.from_room, cj.to_room}:
+                continue
+            if frozenset((ci.id, cj.id)) in joined:
                 continue
             bi, bj = buckets[i], buckets[j]
             # Clearance: the lower corridor's clearance height + 1 u, floored at
