@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 179 | 46 | 22 | 5 | 252 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 179 | 46 | 24 | 5 | 254 | 123 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **412** | **57** | **34** | **27** | **530** | **444** |
+| **All** | **412** | **57** | **36** | **27** | **532** | **444** |
 
 ## Waiting on the user
 
@@ -45,6 +45,7 @@ These need a decision or a look; nothing else unblocks them.
 |---|---|---|
 | [Look triage](docs/acceptance/triage-2026-12-11.md) | Approve the triage of the looks below by the user's rule of 2026-12-11 (only look and feel, or what we're unsure of): 51 retire (24 a test proves, 27 a later look covered), 13 split, 37 kept (step 417 among them) | P-9 |
 | [S-428 task 3](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) | Look at step 428's doorways: goblin and kobold seed 59 room_1's doorways blend into the wall (no frame); a vault's doorway framed in its own timber or stone (after task 5: no frame by a Gate) ([acceptance](docs/acceptance/S-428-doorway-frames.md)) | P-5 |
+| [S-429 task 3](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) | Look at step 429's roofs: froglok seed 8 room_2, seed 33 room_7 and room_11, sarnak seed 1 room_2 and room_6, seed 3 room_6: do the roofs lean and fall to the ends like a hand-made Guk or Chardok, smooth and without blocks; does a sloping roof suit sarnak's 90 u stone hall ([acceptance](docs/acceptance/S-429-roof-variety.md)) | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: sarnak seed 1 room_5 (a throne room) and seed 6 room_6 (a barracks), ogre seed 8 room_4, goblin seed 3: the middle walkway below raised sides reads like a nave or a sunken thoroughfare; watch uneven side heights and narrow steps ([acceptance](docs/acceptance/S-427-sunken-aisle.md)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms: goblin seed 3 room_6, a dais room big and tall, reads important; sarnak seed 1 room_5, a stage across one end reads like a playhouse stage ([acceptance](docs/acceptance/S-426-dais-halls.md)) | P-5 |
 | [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Decide: in temples and tombs nearly every shrine and ritual chamber has a dais; make those daises rarer so a dais marks the few important rooms? | P-5 |
@@ -567,6 +568,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-359](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-359) | Aisle side pieces uneven | parked (low value) | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
 | [P-5-360](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-360) | Cave wall material in a ramp's floor seam | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
 | [P-5-363](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-363) | Doorway material scale and painter | parked (low value) | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
+| [P-5-364](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-364) | Sarnak flat Box roofs | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
+| [P-5-365](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-365) | Shaped fall lowers headroom | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 

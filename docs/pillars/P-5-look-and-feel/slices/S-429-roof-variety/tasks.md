@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Froglok and sarnak roofs fall like stock
+- [x] 1. Froglok and sarnak roofs fall like stock
   - Card: [cards/01-roofs.md](cards/01-roofs.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/outline.py` (the roof fall), the roof parts of `generators/geometry.py` only if the fall is set there, the froglok and sarnak wall styles in `rules/` (name the file in the commit), their tests; goldens and room fixtures re-recorded
