@@ -204,6 +204,7 @@ The slice files keep their text as written.
 | [Step 427: Sunken aisle and bare dais rooms](S-427-sunken-aisle.md) | [step 427](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 428: Doorway frames](S-428-doorway-frames.md) | [step 428](../pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 429: Roof variety](S-429-roof-variety.md) | [step 429](../pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 431: Material test zone](S-431-material-test-zone.md) | [step 431](../pillars/P-5-look-and-feel/slices/S-431-material-test-zone/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
