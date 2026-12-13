@@ -91,13 +91,18 @@ def geometry_wall_distance(o, pts):
 
 @pytest.mark.parametrize("race", sorted(semantics.CEILING))
 def test_race_roofs_follow_the_profile(race):
-    """Flat races draw no roof of their own; varied ones a fall in VARIED_FALL; domed ones a
-    dome on about DOME_CHANCE of rooms."""
+    """Flat races draw no roof of their own; varied ones a fall in VARIED_FALL, or in their
+    SHAPED_FALL with a lean (step 429); domed ones a dome on about DOME_CHANCE of rooms."""
     from generators.wall_styles import _race_roof
-    roofs = [_race_roof(race, 7, f"room_{i}")[:2] for i in range(200)]
+    full = [_race_roof(race, 7, f"room_{i}") for i in range(200)]
+    roofs = [r[:2] for r in full]
     profile = semantics.ceiling_profile(race)
+    shaped = semantics.SHAPED_FALL.get(race)
+    assert all((lean is not None) == (shaped is not None) for *_r, lean in full)
     if profile == "flat":
         assert set(roofs) == {(None, 0.0)}
+    elif shaped is not None:
+        assert all(shaped[0] <= f <= shaped[1] and d == 0 for f, d in roofs)
     elif profile == "varied":
         assert all(semantics.VARIED_FALL[0] <= f <= semantics.VARIED_FALL[1] and d == 0 for f, d in roofs)
     else:
@@ -119,3 +124,75 @@ def test_a_ladder_keeps_the_door_its_outline_was_drawn_round():
     picked = ladders.choose(spec)
     assert any(c.ladder and c.steps == 0 for c in spec.corridors if c.id in picked)
     assert {room.id: geometry.door_flares(room, spec) for room in spec.rooms} == before
+
+
+@pytest.mark.parametrize("race", ["", "gnoll", "goblin", "troll"])
+def test_only_froglok_and_sarnak_draw_the_shaped_fall(race, monkeypatch):
+    """Step 429 (S-429-Req-1): the shaped fall is the only new roof, and no other race, nor an
+    un-raced zone, ever draws it, so their rooms build as before (step 429's commit: their
+    meshes byte-identical to master's, seeds 1-20)."""
+    from generators import outline
+
+    def never(*_a, **_k):
+        raise AssertionError("a shaped fall drawn for " + (race or "an un-raced zone"))
+
+    monkeypatch.setattr(outline, "shaped_fall", never)
+    assert set(semantics.SHAPED_FALL) == {"froglok", "sarnak"}
+    spec = _spec(race, 3)
+    assert any(r.outline is not None for r in spec.rooms)
+
+
+@pytest.mark.parametrize("race,seed", [("froglok", 3), ("sarnak", 3)])
+def test_a_shaped_roof_is_high_in_the_middle_and_leans(race, seed):
+    """Step 429 (S-429-Req-1, Req-2): a froglok's or sarnak's Outline room falls in stock's
+    shape: its fall is the shaped one (a plane and a bowl, no noise) wherever the throats and
+    the headroom leave it, and never deeper; its headroom at least the race's least; and no
+    ceiling edge steeper than CEILING_GRADE (no step)."""
+    import random as _random
+    from generators.outline import CEILING_GRADE, shaped_fall
+    from generators.wall_styles import MIN_HEAD, MIN_HEAD_H, _race_roof
+    spec = _spec(race, seed)
+    h = semantics.body_height(race)
+    shaped = 0
+    for room in spec.rooms:
+        o = room.outline
+        if o is None or not o.drop or max(o.drop) == 0:
+            continue
+        fall, _dome, _scale, lean = _race_roof(race, seed, room.id)
+        pts = np.array(o.verts, dtype=np.float64)
+        want = shaped_fall(o, pts, lean) * fall * room.height
+        drop, lift = np.array(o.drop), np.array(o.lift or [0.0] * len(pts))
+        head = room.height - lift - drop
+        assert head.min() >= min(max(MIN_HEAD_H * h, MIN_HEAD), room.height - lift.max()) - 1e-2
+        assert (drop <= want + 1e-2).all()
+        for cell in o.cells:
+            for a, b in zip(cell, cell[1:] + cell[:1]):
+                run = float(np.hypot(*(pts[a] - pts[b])))
+                assert abs(drop[a] - drop[b]) <= run * CEILING_GRADE + 1e-2
+        free = drop >= want - 1e-2
+        if free.sum() >= 4 and np.ptp(want[free]) > 1.0:
+            shaped += 1
+    assert shaped >= 3
+
+
+def test_a_shaped_roof_stays_up_over_a_bridge_slot_at_the_wall():
+    """Step 429: froglok seed 19's room_9 has a Bridge's slot against its N wall. A shaped fall
+    keeps the roof at full height over every slot and door (``outline.ceiling_keeps``); kept
+    only near the walls, the slot's edge hung under the roof's top and the walk gate found an
+    open seam at it."""
+    from generators.geometry import _bridge_slots, room_doors
+    from generators.outline import _door_collar
+    spec = _spec("froglok", 19)
+    room = {r.id: r for r in spec.rooms}["room_9"]
+    o = room.outline
+    slots = _bridge_slots(room, spec)
+    assert slots and max(o.drop) > 0
+    pts = np.array(o.verts)
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    assert any(abs(s[3] - y1) < 1e-6 for s in slots)
+    for rect in slots + [_door_collar((x0, y0, x1, y1), d)
+                         for d in room_doors(room, spec)]:
+        inside = ((pts[:, 0] >= rect[0] - 0.01) & (pts[:, 0] <= rect[2] + 0.01)
+                  & (pts[:, 1] >= rect[1] - 0.01) & (pts[:, 1] <= rect[3] + 0.01))
+        assert inside.any()
+        assert np.array(o.drop)[inside].max() == 0.0

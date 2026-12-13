@@ -9,4 +9,9 @@
 
 1. **Roof variety is step 429** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
 
+2. **Froglok and sarnak roofs fall in stock's shape, and only doors and slots hold them up** (task 1, `00cd6041`). Stock Guk and Chardok roofs lean to one side and fall to the room's ends (a plane and a bowl, centre over edge about 1.05), not a dome; `outline.shaped_fall` draws that for the races in `semantics.SHAPED_FALL`, and `outline.ceiling_keeps` holds the roof at full height only at each door's collar and over each Bridge slot (every Throat to the Core held about half of each room up). Task 1 widened its Owns to `generators/semantics.py` and `generators/wall_styles.py`, where the race roofs live (no froglok or sarnak wall style exists in `rules/`). Seeds 1-160: froglok spread .45 -> .51 (stock .51, band .42-.59), sarnak .25 -> .45 (stock .69, band .59-.86); thin strips 1116 -> 432 and 520 -> 87; other races byte-identical.
+
 ## Follow-ups
+
+1. Sarnak's ceiling spread is still under Chardok's band (.45 against .59-.86): 37% of its rooms are Box rooms (the built style's plain rectangles) with one flat roof, and its low Outline rooms reach `wall_styles.MIN_HEAD_H` first. Its shaped rooms read like Chardok's (p10 and p90 over p50 .66 and 1.32 against .67 and 1.31). A smooth fall in a Box room needs `generators/geometry.py`'s Box ceiling and walls.
+2. The shaped fall lowers the median room's headroom: sarnak h50 4.40 -> 3.75 H (Chardok 4.4 H), froglok 5.94 -> 5.12 H (Upper Guk 3.5 H; froglok has stood over stock since step 426's tall dais rooms).
