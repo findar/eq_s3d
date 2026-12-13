@@ -88,3 +88,17 @@ def test_pale_marble_stays_pale_and_black_marble_dark():
         return look_stats(paint("polished", {"look": look, "accent": list(accent), **extra}, base, 5))["lum_mean"]
     assert lum("statuary_white") > 0.7
     assert lum("black_marble") < 0.25
+
+
+@pytest.mark.parametrize("slab", [64, 128])
+def test_slabbed_stone_repeats_and_shows_its_joints(slab):
+    a = paint("polished", {"look": "veined", "accent": [172, 172, 178], "slab": slab},
+              (218, 216, 210), 5)
+    assert _seam_ratio(a) < 2.5
+    lum = a.astype(float).mean(axis=2)
+    assert lum[:, 0].mean() < lum[:, slab // 2].mean() * 0.7     # a dark joint line
+
+
+def test_slab_must_divide_the_tile():
+    with pytest.raises(ValueError):
+        paint("polished", {"slab": 100}, (200, 200, 200), 1)

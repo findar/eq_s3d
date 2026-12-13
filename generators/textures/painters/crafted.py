@@ -39,7 +39,7 @@ DEFAULTS = {
     "trim": {"profile": "moulding"},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
     "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust"},
-    "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8},
+    "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0},
     "gem": {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84]},
 }
 
@@ -727,7 +727,9 @@ def polished(params, base_color, seed):
     """Dressed and polished stone for temples, tombs and palaces. ``look``
     picks the stone's pattern; the stone's colours are the base colour and
     ``accent`` (veins, bands, grains or flecks). Pale stones stay pale: the
-    family keeps its own brightness when graded (see conformance.EXEMPT)."""
+    family keeps its own brightness when graded (see conformance.EXEMPT).
+    ``slab`` (a divisor of the tile, 0 for none) cuts it into square floor
+    slabs with thin joints, each slab a shade lighter or darker."""
     p = _p("polished", params)
     rng = np.random.default_rng(seed)
     look = p["look"]
@@ -757,6 +759,19 @@ def polished(params, base_color, seed):
         rgb = _mix(body, acc, net * 0.75 + (fbm(rng, 4, 4) - 0.6).clip(0) * 1.5)
     else:
         raise KeyError(f"polished look {look!r}")
+    slab = int(p["slab"])
+    if slab:                                # cut into floor slabs
+        if SIZE % slab:
+            raise ValueError(f"polished slab {slab} must divide {SIZE}")
+        n = SIZE // slab
+        ids = ((Y // slab) * n + (X // slab)).astype(int)
+        tone = 1 + (rng.random(n * n) - 0.5) * 0.12
+        rgb = rgb * tone[ids][..., None]
+        dx, dy = X % slab, Y % slab
+        edge = np.minimum(np.minimum(dx, slab - 1 - dx), np.minimum(dy, slab - 1 - dy))
+        rgb = np.where((edge < 1)[..., None], rgb * 0.45, rgb)                 # the joint
+        lit = ((dx == 1) | (dy == 1)) & (edge == 1)
+        rgb = np.where(lit[..., None], rgb * 1.12, np.where((edge == 1)[..., None], rgb * 0.8, rgb))
     # The same painted grit as every other classic texture, so a polished
     # floor sits beside rough stone without looking airbrushed.
     rgb = rgb * (1 + speckle(rng)[..., None] * 0.05)
