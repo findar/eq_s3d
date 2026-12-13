@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/outline.py` (the roof fall), the roof parts of `generators/geometry.py` only if the fall is set there, the froglok and sarnak wall styles in `rules/` (name the file in the commit), their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-429-roof-variety.md, its row in docs/acceptance/README.md

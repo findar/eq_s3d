@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Keep low poly and smooth ceilings. Don't touch the liquid sections of `generators/textures/` or `rules/` (another session owns liquids). Step 428 owns `generators/transitions.py`.
 
 ## Result
+✘ `00cd6041` · froglok .51 in band, sarnak .45 under its band (.59-.86; follow-up 1); thin strips down, others byte-identical, walk 200/200 and 720/720 · quick ✔ 5610 passed; gate and full: lead batch
