@@ -14,3 +14,4 @@ The lead, looking at `/?gallery=material_test`: each tile showed a whole 80 u ro
 - [LESSONS](../../../../../LESSONS.md). The swatch is cut from the built GLB, not redrawn, so it shows the texture exactly as the zone draws it.
 
 ## Result
+✔ 994b6be1 · quick ✔ 5610 passed; gate and full: lead batch
