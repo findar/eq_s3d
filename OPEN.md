@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 186 | 50 | 24 | 5 | 265 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 188 | 50 | 23 | 5 | 266 | 123 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **419** | **61** | **36** | **27** | **543** | **444** |
+| **All** | **421** | **61** | **35** | **27** | **544** | **444** |
 
 ## Waiting on the user
 
@@ -64,9 +64,7 @@ These need a decision or a look; nothing else unblocks them.
 | [S-402 task 4](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | Step 402's new shapes: **failed in part** 2026-12-12 (402.2 hewn dog bone passed; clovers have no distinct leaves, dog bones' middles too wide, the T doesn't read), fixes in [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370), [371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371), [372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372) ([acceptance](docs/acceptance/S-402-new-shapes.md)) | P-5 |
 | [S-397 task 3](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | Step 397's race heights: **failed in part** 2026-12-12 (heights, walls and access fine; a pillared room too low, [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373); fortress wall and ceiling textures differ, [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374); too many small objects, [P-5-375](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-375)) ([acceptance](docs/acceptance/S-397-race-height-finish.md)) | P-5 |
 | [S-399 task 3](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | Look at step 399's contract fixes: seed 2002's rooms look as before, no lip or narrow squeeze beside any door (room_0, room_2 and room_11 cut a corner by a door at 45 degrees) ([acceptance](docs/acceptance/S-399-contract-fixes.md)) | P-5 |
-| [S-392 task 3](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) | Look at step 392's dug mouths: seed 2002 room_11 to room_10 reads dug out of the wall; room_11's south breach has no dark line at its top ([acceptance](docs/acceptance/S-392-dug-mouths.md)) | P-5 |
 | [S-391 task 3](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md) | Look at step 391's door places: seed 2009 dramatic room_1's goblin holes sit clear of the corners, no strip ([acceptance](docs/acceptance/S-391-door-places.md)) | P-7 |
-| [S-388 task 3](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) | Step 388's door wander: **failed** 2026-12-09 (goblin doorways read boxy: dig an archway), [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) ([acceptance](docs/acceptance/S-388-door-wander.md)) | P-5 |
 | [S-389 task 3](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | Step 389's intruder links: 389.1 passed 2026-12-09; 389.2 **failed** (the strips by room_1, [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174); breaches read as clean cuts, [P-7-175](docs/pillars/P-7-engaging/OPEN.md#p-7-175)) ([acceptance](docs/acceptance/S-389-intruder-links.md)) | P-7 |
 | [S-387 task 3](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md) | Step 387's hewn door cuts: 387.2 passed 2026-12-09; 387.1 **failed** (the passage to room_10 reads broken in, sharp breaks, a gap at the top), [P-5-272](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-272), fix in [step 392](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) ([acceptance](docs/acceptance/S-387-hewn-door-cuts.md)) | P-5 |
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Pick the texture library path from the materials research ([RESEARCH](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity)) | P-5 |
@@ -74,7 +72,7 @@ These need a decision or a look; nothing else unblocks them.
 | [S-384 task 3](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md) | Step 384's set tidy: 384.2 passed 2026-12-09; 384.1 **failed in part** (items in the lava pour's path; the pour clips the ground), [P-5-265](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-265) ([acceptance](docs/acceptance/S-384-set-tidy.md)) | P-5 |
 | [S-381 task 3](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | Step 381's typed room sets: 381.2 passed 2026-12-09; 381.1 **failed** (lava forge room_3's forge in the lava), [P-5-265](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-265) ([acceptance](docs/acceptance/S-381-typed-room-sets.md)) | P-5 |
 | [S-366 task 3](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) | Step 366's stalactites: passed 2026-12-09 but 366.2's room_3 has no stalactite, [P-5-267](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-267) ([acceptance](docs/acceptance/S-366-hanging-stalactites.md)) | P-5 |
-| [S-365 task 3](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md) | Step 365's seat spots: 365.1 and 365.3 passed 2026-12-09; 365.2 **failed in part** (the braziers don't read as a set) as [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) ([acceptance](docs/acceptance/S-365-seat-spots.md)) | P-5 |
+| [S-365 task 3](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md) | Step 365's seat spots: **failed in part** again 2026-12-12 (365.1 fine; things stand in front of and beside the throne, banners not symmetric), [P-5-377](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-377), [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) ([acceptance](docs/acceptance/S-365-seat-spots.md)) | P-5 |
 | [S-355 task 3](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | Step 355's door shape: 355.2's lip passed 2026-12-09; 355.1 **failed** (seed 2009 room_1 still shows the strip) and the room_1 to room_4 link takes the giants' style, not the goblins'; fix in [step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) ([acceptance](docs/acceptance/S-355-door-shape.md)) | P-5 |
 | [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill: rooms filled by their District's colour, labels readable, the Districts toggle brings back the plain fill ([acceptance](docs/acceptance/S-378-district-fill.md)) | P-4 |
 | [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |
@@ -481,7 +479,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Texture library path | open (waiting on the user) | [RESEARCH "Dungeon materials"](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity) |
 | [P-5-264](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-264) | Door hold too boxy; lava corner seam | in flight ([step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md)) | [step 386 archive](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/archive.md#follow-ups), [step 387 archive](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/archive.md#follow-ups) |
 | [P-5-265](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-265) | Props in liquid; lava fall clips ground | parked (top down) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
-| [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) | Throne focus and brazier symmetry | parked (top down) | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
+| [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) | Throne focus and brazier symmetry | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 | [P-5-267](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-267) | Missing stalactite, cave seed 7 room_3 | parked (top down) | [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups) |
 | [P-5-268](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-268) | Slime props look weird | parked (top down) | [step 382 archive](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/archive.md#follow-ups) |
 | [P-5-269](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-269) | Liquids carve their path | parked (top down) | [step 384 archive](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/archive.md#follow-ups) |
@@ -582,6 +580,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374) | Fortress wall and ceiling textures differ | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-375](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-375) | Too many small objects in rooms | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376) | Wall texture strip misaligned | in flight ([step 435](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md)) | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
+| [P-5-377](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-377) | Clear space around a throne; banners symmetric | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
