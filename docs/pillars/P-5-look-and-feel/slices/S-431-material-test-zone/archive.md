@@ -15,6 +15,6 @@
 
 ## Follow-ups
 
-1. Wilderness ground (`wild_*`) is not in the zone: it is drawn on the heightfield at its own scale, not in box rooms; a ground kind would need a terrain patch.
-2. A doorway frame has no recipe, so `--textures procedural` draws it as the fallback dressed stone (as a generated zone does).
-3. In-world signs for the client: a sign model per room, placed by the ZON, if the map labels are not enough.
+1. Wilderness ground (`wild_*`) is not in the zone: it is drawn on the heightfield at its own scale, not in box rooms; a ground kind would need a terrain patch. ([P-5-366](../../OPEN.md#p-5-366))
+2. A doorway frame has no recipe, so `--textures procedural` draws it as the fallback dressed stone (as a generated zone does). (already [P-5-363](../../OPEN.md#p-5-363))
+3. In-world signs for the client: a sign model per room, placed by the ZON, if the map labels are not enough. ([P-5-367](../../OPEN.md#p-5-367))
