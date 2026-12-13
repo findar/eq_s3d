@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | Links crossing square on one floor within a step build a junction (`routing.junction`, `MeshBuilder.add_junction`): conflict drops 212 to 210, 2 junctions over seeds 1-160 | `b3d8eab8` |
-| 2 | Acceptance file, tests 430.1 and 430.2 | (task 2 commit) |
+| 2 | Acceptance file, tests 430.1 and 430.2 | `509228f8` |
 
 ## Decisions
 
