@@ -73,6 +73,9 @@ These need a decision or a look; nothing else unblocks them.
 | [S-381 task 3](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | Step 381's typed room sets: 381.2 passed 2026-12-09; 381.1 **failed** (lava forge room_3's forge in the lava), [P-5-265](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-265) ([acceptance](docs/acceptance/S-381-typed-room-sets.md)) | P-5 |
 | [S-366 task 3](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) | Step 366's stalactites: passed 2026-12-09 but 366.2's room_3 has no stalactite, [P-5-267](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-267) ([acceptance](docs/acceptance/S-366-hanging-stalactites.md)) | P-5 |
 | [S-365 task 3](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md) | Step 365's seat spots: **failed in part** again 2026-12-12 (365.1 fine; things stand in front of and beside the throne, banners not symmetric), [P-5-377](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-377), [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) ([acceptance](docs/acceptance/S-365-seat-spots.md)) | P-5 |
+| [P-5-378](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-378) | Doorway roof hole at the wall | open | [S-406-door-width-ceiling look](docs/acceptance/S-406-door-width-ceiling.md) |
+| [P-5-379](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-379) | Kobold throne floor uses fortress paving | open | [S-46-cli-planner look](docs/acceptance/S-46-cli-planner.md) |
+| [P-5-380](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-380) | Covered dirt blurry, misses walls | open | [S-281-covered-floors look](docs/acceptance/S-281-covered-floors.md) |
 | [S-355 task 3](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | Step 355's door shape: 355.2's lip passed 2026-12-09; 355.1 **failed** (seed 2009 room_1 still shows the strip) and the room_1 to room_4 link takes the giants' style, not the goblins'; fix in [step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) ([acceptance](docs/acceptance/S-355-door-shape.md)) | P-5 |
 | [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill: rooms filled by their District's colour, labels readable, the Districts toggle brings back the plain fill ([acceptance](docs/acceptance/S-378-district-fill.md)) | P-4 |
 | [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |
@@ -190,6 +193,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-53](docs/pillars/P-1-web-app/OPEN.md#p-1-53) | Vista edges in words | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 | [P-1-54](docs/pillars/P-1-web-app/OPEN.md#p-1-54) | Rule editor forms for every family | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-55](docs/pillars/P-1-web-app/OPEN.md#p-1-55) | Door and light rules unchecked | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
+| [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56) | Linear crypt seed 58 fails | open | [S-58-prompt-words look](docs/acceptance/S-58-prompt-words.md) |
 
 ### P-2 Traversable
 
@@ -609,6 +613,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-49](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-49) | Resize slides doors onto corners | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
 | [P-6-50](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-50) | Resize U-stair coverage lost | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
 | [P-6-51](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-51) | Lower-room edit refuses floor rooms | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-6-52](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-52) | Flood water leaks past doors | open | [S-61-edit-ops look](docs/acceptance/S-61-edit-ops.md) |
 
 ### P-7 Engaging every time
 
@@ -722,6 +727,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-178](docs/pillars/P-7-engaging/OPEN.md#p-7-178) | Seat count misses later breaches | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-179](docs/pillars/P-7-engaging/OPEN.md#p-7-179) | Cave graph halls long | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-181](docs/pillars/P-7-engaging/OPEN.md#p-7-181) | add_lock ignores water columns | open | [step 425 archive](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/archive.md#follow-ups) |
+| [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182) | L entry cut corner reads crooked | open | [S-369-entry-turns look](docs/acceptance/S-369-entry-turns.md) |
 
 ### P-8 World
 
