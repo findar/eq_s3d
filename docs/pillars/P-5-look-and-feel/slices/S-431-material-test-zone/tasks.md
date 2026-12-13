@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Material test zone
+- [x] 1. Material test zone
   - Card: [cards/01-zone.md](cards/01-zone.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/material_test_zone.py` (new), a small module under `generators/` for the zone's plan if it needs one (name it in the commit), its tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-431-material-test-zone.md, its row in docs/acceptance/README.md
