@@ -21,9 +21,10 @@ test client. The page does not build this zone: run the script first.
 1. **Make the zone.** In the repo, run `python scripts/material_test_zone.py`. It takes under a minute and prints
    where it wrote the zone. `--theme temple` makes just one theme's rooms; `--material wall_rock` just the rooms
    that show one picture.
-2. **On the page**, open the gallery link in each test. Each tile is one room seen from above with its ceiling
-   off. Its label is the room's name, then the picture on its floor, walls and ceiling. Drag a tile to turn it.
-   The last tiles are the ceilings, turned face up so you can see them.
+2. **On the page**, open the gallery link in each test. Each tile is one material, cut from the zone and shown
+   face on, evenly lit, at its real size: a piece of wall two players tall, a square of floor or ceiling, or a
+   doorway frame. The orange bar beside it is one player tall. Its label is the material's name, the picture it
+   draws, and the room it is in.
 3. **The whole zone** is the file `output\gallery\material_test\zone.glb` (click any tile's label to download it).
    Open it in any 3D viewer, such as Windows' 3D Viewer. Each room is named on the in-game map too.
 4. **In the client** (optional): the files are in `output\material_test\material_test\v1\export\arena\`. Follow

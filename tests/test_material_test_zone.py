@@ -104,14 +104,35 @@ def test_full_zone_builds_walks_and_exports(full):
               (res.build_dir / "maps" / f"{name}.txt").read_text(encoding="ascii").splitlines()
               if line.startswith("P ")}
     gallery = json.loads((res.gallery / "gallery.json").read_text(encoding="utf-8"))
-    tiles = {t["room"]: t for t in gallery["tiles"] if not t["glb"].startswith("ceiling_")}
+    tiles = {t["material"]: t for t in gallery["tiles"]}
     for e in entries:
         assert e.key in labels, e.key                 # named on the in-game map
         assert f"  {e.key} " in install, e.key
-        assert tiles[e.key]["label"].startswith(e.key) and tiles[e.key]["triangles"] > 0
-        assert (res.gallery / tiles[e.key]["glb"]).is_file()
-    ceilings = {e.materials[2] for e in entries}
-    assert {t["glb"] for t in gallery["tiles"]} >= {f"ceiling_{c}.glb" for c in ceilings}
+    # A face-on swatch per material (task 4), each a file the page loads.
+    assert sorted(tiles) == mz.expected_materials(entries)
+    for m, t in tiles.items():
+        assert t["view"] == "face" and t["label"].startswith(m)
+        assert (res.gallery / t["glb"]).is_file(), m
+
+
+def test_swatches_face_the_camera_at_real_scale():
+    """Every material has a swatch cut from where it is drawn; the turn brings its face
+    to -Y, a proper rotation; a clip keeps the UVs on the cut edge (real scale)."""
+    import numpy as np
+    spec = mz.build_spec(mz.catalogue())
+    sws = mz.swatches(spec)
+    assert sorted(s.material for s in sws) == sorted(spec.materials)
+    for s in sws:
+        turn = np.array(s.turn, float)
+        assert np.allclose(turn @ np.array(s.normal, float), (0, -1, 0))
+        assert np.isclose(np.linalg.det(turn), 1.0)
+    tri = np.array([[[0, 0, 0, 0, 0], [10, 0, 0, 1, 0], [0, 10, 0, 0, 1]]], float)
+    cut = mtz.clip_to_box(tri, (0, 0, -1, 5, 5, 1))
+    pts = cut.reshape(-1, 5)
+    assert pts[:, :2].max() <= 5 + 1e-9
+    assert np.allclose(pts[:, 3], pts[:, 0] / 10) and np.allclose(pts[:, 4], pts[:, 1] / 10)
+    area = sum(0.5 * abs(np.cross(t[1, :3] - t[0, :3], t[2, :3] - t[0, :3])[2]) for t in cut)
+    assert np.isclose(area, 0.5 * 5 * 5 + 0.5 * 5 * 5)        # the 5 x 5 square under it
 
 
 def test_a_set_added_to_the_library_shows_up(tmp_path, monkeypatch):

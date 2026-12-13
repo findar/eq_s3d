@@ -375,6 +375,122 @@ def build_spec(entries: Sequence[Entry], name: str = "material_test",
     return spec
 
 
+# ---------------------------------------------------------------------------
+# Swatches: where each material is cut out for the gallery (step 431 task 4)
+# ---------------------------------------------------------------------------
+
+#: A swatch's size (u): a wall panel 4 H wide and 2 H tall, a floor or ceiling patch 4 H
+#: square, at a human's H; how far it stands in from a wall's end (clear of any door).
+SWATCH_W, SWATCH_H, SWATCH_IN = 24.0, 12.0, 4.0
+#: How thick a cut is either side of its surface (u).
+SWATCH_T = 0.5
+
+#: The turn that brings a face whose normal is the key to face -Y (the gallery's camera
+#: looks along +Y), rows of a 3 x 3 matrix. A wall keeps Z up; a floor and a ceiling are
+#: stood up with the room's +Y (floor) or -Y (ceiling) up.
+FACE_TURNS: Dict[Tuple[int, int, int], Tuple[Tuple[float, ...], ...]] = {
+    (0, -1, 0): ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+    (0, 1, 0): ((-1, 0, 0), (0, -1, 0), (0, 0, 1)),
+    (-1, 0, 0): ((0, -1, 0), (1, 0, 0), (0, 0, 1)),
+    (1, 0, 0): ((0, 1, 0), (-1, 0, 0), (0, 0, 1)),
+    (0, 0, 1): ((1, 0, 0), (0, 0, -1), (0, 1, 0)),
+    (0, 0, -1): ((1, 0, 0), (0, 0, 1), (0, -1, 0)),
+}
+
+
+@dataclass(frozen=True)
+class Swatch:
+    """One material's swatch: the box (x0, y0, z0, x1, y1, z1) its faces are clipped to,
+    the normal a kept face looks along, the room it is cut from and what it is (``wall``,
+    ``floor``, ``ceiling`` or ``frame``)."""
+    material: str
+    surface: str
+    room: str
+    box: Tuple[float, float, float, float, float, float]
+    normal: Tuple[int, int, int]
+
+    @property
+    def turn(self):
+        return FACE_TURNS[self.normal]
+
+
+def _wall_swatch(room: RoomSpec, name: str) -> Swatch:
+    """A panel of *room*'s wall on a side no corridor opens (else the first side), at one
+    end, so no doorway cuts it: the panel faces into the room."""
+    (x0, y0, z0), (x1, y1, _) = room.bounds
+    side = next((s for s in "NSEW" if s not in room.open_walls), "N")
+    h0, h1 = z0, z0 + SWATCH_H
+    if side in "NS":
+        y = y1 if side == "N" else y0
+        a = x0 + SWATCH_IN
+        box = (a, y - SWATCH_T, h0, a + SWATCH_W, y + SWATCH_T, h1)
+        normal = (0, -1, 0) if side == "N" else (0, 1, 0)
+    else:
+        x = x1 if side == "E" else x0
+        a = y0 + SWATCH_IN
+        box = (x - SWATCH_T, a, h0, x + SWATCH_T, a + SWATCH_W, h1)
+        normal = (-1, 0, 0) if side == "E" else (1, 0, 0)
+    return Swatch(name, "wall", room.id, box, normal)
+
+
+def _flat_swatch(room: RoomSpec, name: str, surface: str) -> Swatch:
+    z = room.floor_z + (room.height if surface == "ceiling" else 0.0)
+    h = SWATCH_W / 2
+    box = (room.center_x - h, room.center_y - h, z - SWATCH_T,
+           room.center_x + h, room.center_y + h, z + SWATCH_T)
+    return Swatch(name, surface, room.id, box, (0, 0, 1) if surface == "floor" else (0, 0, -1))
+
+
+def _frame_swatch(cor: CorridorSpec, room_id: str) -> Swatch:
+    """A frame seen down its corridor from the side away from its room's door: its jambs'
+    and lintel's front faces."""
+    t = cor.transition
+    reach = t.depth + 1.0
+    hw = cor.width / 2 + 1.0
+    at, mid = ((t.x, (cor.from_x + cor.to_x) / 2) if t.along_x
+               else (t.y, (cor.from_y + cor.to_y) / 2))
+    toward = 1 if at > mid else -1          # the frame's way from the corridor's middle
+    if t.along_x:
+        box = (t.x - reach, t.y - hw, t.z - 1.0, t.x + reach, t.y + hw, t.z + cor.height + 1.0)
+        normal = (-toward, 0, 0)
+    else:
+        box = (t.x - hw, t.y - reach, t.z - 1.0, t.x + hw, t.y + reach, t.z + cor.height + 1.0)
+        normal = (0, -toward, 0)
+    return Swatch(t.material, "frame", room_id, box, normal)
+
+
+def swatches(spec: ZoneSpec) -> List[Swatch]:
+    """One swatch per material of *spec*, in room order: each room's wall, floor and ceiling
+    the first time a room shows it, and each frame."""
+    out: List[Swatch] = []
+    seen = set()
+    frames = {c.transition.material: c for c in spec.corridors
+              if c.transition is not None and c.transition.form == "frame"}
+    for room in spec.rooms:
+        for surface in SURFACES:
+            name = getattr(room, f"{surface}_material")
+            if name in seen:
+                continue
+            seen.add(name)
+            out.append(_wall_swatch(room, name) if surface == "wall"
+                       else _flat_swatch(room, name, surface))
+        for name, cor in frames.items():
+            if room.id in (cor.from_room, cor.to_room) and name not in seen and                     room.id == _framed_room(cor):
+                seen.add(name)
+                out.append(_frame_swatch(cor, room.id))
+    return out
+
+
+def _framed_room(cor: CorridorSpec) -> str:
+    """The room whose door a corridor's frame stands at (the nearer end)."""
+    t = cor.transition
+    a = (cor.from_x, cor.from_y)
+    b = (cor.to_x, cor.to_y)
+    da = math.hypot(t.x - a[0], t.y - a[1])
+    db = math.hypot(t.x - b[0], t.y - b[1])
+    return cor.from_room if da < db else cor.to_room
+
+
 def expected_materials(entries: Sequence[Entry]) -> List[str]:
     """Every Material_Name the zone of *entries* is made of: their own, and nothing else."""
     return sorted({m for e in entries for m in e.materials})
