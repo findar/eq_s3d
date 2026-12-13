@@ -17,5 +17,5 @@
 
 ## Follow-ups
 
-1. 42 crossing drops over seeds 1-160 remain: 33 are two links running along each other for a stretch or meeting at a bend (a merge or a T: one passage's leg shared, or ending in the other's side), and about 30 cross with floors more than 6 u apart (a route over or under on another Level, a corridor that dips). Neither is a straight cross; each is its own joint ([P-5-349](../../OPEN.md#p-5-349)).
-2. A kept junction is judged on the floors the settle passes leave; a later floor move (`_fit_floors` in an Envelope, a drop) could break it into a gate conflict. None did in the sweeps (walk 720/720, 200/200); a final check after the corridors are built would make it certain.
+1. 42 crossing drops over seeds 1-160 remain: 33 are two links running along each other for a stretch or meeting at a bend (a merge or a T: one passage's leg shared, or ending in the other's side), and about 30 cross with floors more than 6 u apart (a route over or under on another Level, a corridor that dips). Neither is a straight cross; each is its own joint ([P-5-349](../../OPEN.md#p-5-349)). ([P-5-368](../../OPEN.md#p-5-368))
+2. A kept junction is judged on the floors the settle passes leave; a later floor move (`_fit_floors` in an Envelope, a drop) could break it into a gate conflict. None did in the sweeps (walk 720/720, 200/200); a final check after the corridors are built would make it certain. ([P-5-369](../../OPEN.md#p-5-369))
