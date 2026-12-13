@@ -6,3 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [ ] `docs/acceptance/S-429-roof-variety.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): froglok and sarnak, a few seeds each (size small is not needed: dungeons): do the roofs vary like a hand-made froglok or sarnak dungeon, smooth and without blocks Its row in `docs/acceptance/README.md`.
 
 ## Result
+✔ `0cf59273` · check_links clean; quick ✔ 5610 passed (task 1's); gate and full: lead batch
