@@ -57,8 +57,6 @@ from generators import material_zone as mz  # noqa: E402
 DEFAULT_SEED = 431
 DEFAULT_OUT = ROOT / "output" / "material_test"
 GALLERY_ROOT = ROOT / "output" / "gallery"
-#: A tile's box past the room's walls (u), to take in its doorways.
-TILE_PAD = 24.0
 #: Map labels: their colour (a pale gold, apart from the walls' black) and size.
 MAP_LABEL_RGB = (200, 150, 30)
 MAP_LABEL_SIZE = 2
@@ -144,48 +142,127 @@ def install_rooms(spec, entries: Sequence[mz.Entry], drawn: Dict[str, str]) -> s
 # The gallery
 # ---------------------------------------------------------------------------
 
-def _room_box(room, pad: float = TILE_PAD):
-    (x0, y0, z0), (x1, y1, z1) = room.bounds
-    return [x0 - pad, y0 - pad, z0 - 2.0, x1 + pad, y1 + pad, z1 + 2.0]
+#: The scale bar beside every swatch: one player tall (a human's H), a bright orange.
+BAR_H, BAR_W = 6.0, 0.8
+BAR_RGBA = (255, 120, 20, 255)
 
 
-def ceiling_tile(glb: Path, room, out: Path) -> int:
-    """The room's ceiling, turned face up so the tile (seen from above) shows it. Returns the
-    triangles kept (0 writes nothing)."""
+def _clip(poly, axis: int, value: float, keep_above: bool):
+    """Sutherland-Hodgman: the part of polygon *poly* (rows of x, y, z, u, v) on one side
+    of the plane ``coord[axis] = value``, its UVs carried along each cut edge."""
+    import numpy as np
+    out = []
+    n = len(poly)
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        dp = (p[axis] - value) * (1 if keep_above else -1)
+        dq = (q[axis] - value) * (1 if keep_above else -1)
+        if dp >= 0:
+            out.append(p)
+        if (dp >= 0) != (dq >= 0):
+            out.append(p + (q - p) * (dp / (dp - dq)))
+    return np.array(out) if out else np.zeros((0, 5))
+
+
+def clip_to_box(tris, box):
+    """Triangles (n, 3, 5: x, y, z, u, v) cut to *box*, fanned back into triangles."""
+    import numpy as np
+    out = []
+    for tri in tris:
+        poly = tri
+        for axis in range(3):
+            poly = _clip(poly, axis, box[axis], True)
+            if len(poly):
+                poly = _clip(poly, axis, box[axis + 3], False)
+            if len(poly) < 3:
+                break
+        if len(poly) >= 3:
+            out += [np.stack([poly[0], poly[k], poly[k + 1]]) for k in range(1, len(poly) - 1)]
+    return np.array(out) if out else np.zeros((0, 3, 5))
+
+
+def _glb_json(data: bytes):
+    import struct
+    n = struct.unpack("<I", data[12:16])[0]
+    return json.loads(data[20:20 + n]), data[20 + n:]
+
+
+def _with_json(doc, rest: bytes) -> bytes:
+    import struct
+    j = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    j += b" " * (-len(j) % 4)
+    body = struct.pack("<II", len(j), 0x4E4F534A) + j + rest
+    return struct.pack("<III", 0x46546C67, 2, 12 + len(body)) + body
+
+
+def _samplers(glb: Path) -> Dict[str, dict]:
+    """Each material's texture sampler in the build's GLB (pixel-art ones draw nearest)."""
+    doc, _ = _glb_json(glb.read_bytes())
+    out = {}
+    for m in doc.get("materials", []):
+        tex = (m.get("pbrMetallicRoughness") or {}).get("baseColorTexture")
+        if tex is None:
+            continue
+        s = doc["textures"][tex["index"]].get("sampler")
+        if s is not None:
+            out[m["name"]] = doc["samplers"][s]
+    return out
+
+
+def swatch_glb(scene, sw: mz.Swatch, sampler: Optional[dict]) -> Optional[bytes]:
+    """The swatch: its material's faces of the build (``scene``, trimesh) clipped to its box,
+    turned to face the camera (-Y) and centred, with the one-player scale bar at its left.
+    None when the build has no such face there."""
     import numpy as np
     import trimesh
 
-    (x0, y0, _), (x1, y1, z1) = room.bounds
-    scene = trimesh.load(str(glb), force="scene")
-    cut = trimesh.Scene()
-    kept = 0
+    geom = scene.geometry.get(sw.material)
+    if geom is None or not len(geom.faces):
+        return None
+    mesh = geom.copy()
     for node in scene.graph.nodes_geometry:
         transform, gname = scene.graph[node]
-        mesh = scene.geometry[gname].copy()
-        mesh.apply_transform(transform)
-        if not len(mesh.faces):
-            continue
-        mid = mesh.triangles_center
-        keep = ((mid[:, 0] > x0) & (mid[:, 0] < x1) & (mid[:, 1] > y0) & (mid[:, 1] < y1)
-                & (np.abs(mid[:, 2] - z1) < 0.5) & (mesh.face_normals[:, 2] < -0.5))
-        if not keep.any():
-            continue
-        mesh.update_faces(keep)
-        mesh.remove_unreferenced_vertices()
-        mesh.invert()
-        cut.add_geometry(mesh, node_name=node, geom_name=gname)
-        kept += int(keep.sum())
-    if kept:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(cut.export(file_type="glb"))
-    return kept
+        if gname == sw.material:
+            mesh.apply_transform(transform)
+            break
+    facing = mesh.face_normals @ np.array(sw.normal, float) > 0.5
+    uv = np.asarray(mesh.visual.uv)
+    tris = np.concatenate([mesh.vertices[mesh.faces[facing]], uv[mesh.faces[facing]]], axis=2)
+    tris = clip_to_box(tris, sw.box)
+    if not len(tris):
+        return None
+    turn = np.array(sw.turn, float)
+    box = np.array(sw.box, float)
+    mid = (box[:3] + box[3:]) / 2
+    pts = (tris[:, :, :3].reshape(-1, 3) - mid) @ turn.T
+    face = trimesh.Trimesh(pts, np.arange(len(pts)).reshape(-1, 3), process=False,
+                           visual=trimesh.visual.TextureVisuals(
+                               uv=tris[:, :, 3:].reshape(-1, 2), material=mesh.visual.material))
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    bar = trimesh.creation.box(extents=(BAR_W, BAR_W, BAR_H))
+    bar.apply_translation((lo[0] - 1.5 - BAR_W / 2, lo[1] - BAR_W, lo[2] + BAR_H / 2))
+    bar.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
+        name="player_height", baseColorFactor=BAR_RGBA, metallicFactor=0.0, roughnessFactor=1.0))
+    out = trimesh.Scene()
+    out.add_geometry(face, geom_name=sw.material)
+    out.add_geometry(bar, geom_name="player_height")
+    data = out.export(file_type="glb")
+    if sampler is None:
+        return data
+    doc, rest = _glb_json(data)
+    doc["samplers"] = [sampler]
+    for t in doc.get("textures", []):
+        t["sampler"] = 0
+    return _with_json(doc, rest)
 
 
 def write_gallery(gallery_dir: Path, name: str, spec, entries: Sequence[mz.Entry],
                   glb: Path, drawn: Dict[str, str], seed: int, filt: str) -> Path:
-    """``gallery_dir/<name>/``: a tile per room and per ceiling material, ``zone.glb`` and
-    ``gallery.json`` (``web/src/gallery.ts``'s manifest)."""
-    from scripts.feature_gallery import cut_glb
+    """``gallery_dir/<name>/``: a face-on swatch per material (``material_zone.swatches``):
+    a wall panel 2 H tall, a floor or ceiling patch 4 H square, a doorway frame from its
+    corridor, each at real scale beside a one-player bar; ``zone.glb``, the whole build,
+    and ``gallery.json`` (``web/src/gallery.ts``'s manifest, ``view: "face"``)."""
+    import trimesh
 
     out = gallery_dir / name
     if out.exists():
@@ -193,25 +270,22 @@ def write_gallery(gallery_dir: Path, name: str, spec, entries: Sequence[mz.Entry
     out.mkdir(parents=True)
     shutil.copyfile(glb, out / "zone.glb")
     link = f"/api/gallery/{name}/zone.glb"
+    scene = trimesh.load(str(glb), force="scene")
+    samplers = _samplers(glb)
     tiles = []
-    for e, room in zip(entries, spec.rooms):
-        file = f"{room.id}.glb"
-        kept = cut_glb(glb, _room_box(room), room.floor_z, out / file)
-        tiles.append({"seed": seed, "focus": room.id, "room": room.id,
-                      "label": tile_label(e, drawn), "glb": file, "triangles": kept,
-                      "zone": name, "link": link})
-    seen = set()
-    for e, room in zip(entries, spec.rooms):
-        ceiling = room.ceiling_material
-        if ceiling in seen:
+    for sw in mz.swatches(spec):
+        data = swatch_glb(scene, sw, samplers.get(sw.material))
+        if data is None:
             continue
-        seen.add(ceiling)
-        file = f"ceiling_{ceiling}.glb"
-        kept = ceiling_tile(glb, room, out / file)
-        if kept:
-            tiles.append({"seed": seed, "focus": room.id, "room": room.id,
-                          "label": f"{ceiling} (ceiling, face up) · {drawn.get(ceiling, '?')}",
-                          "glb": file, "triangles": kept, "zone": name, "link": link})
+        file = f"{sw.material}.glb"
+        (out / file).write_bytes(data)
+        size = "2 H tall" if sw.surface == "wall" else ("4 H square" if sw.surface != "frame"
+                                                         else "its doorway")
+        tiles.append({"seed": seed, "focus": sw.room, "room": sw.room, "view": "face",
+                      "label": f"{sw.material} · {drawn.get(sw.material, '?')} · "
+                               f"{sw.surface}, {size}, room {sw.room} (bar: one player)",
+                      "glb": file, "material": sw.material, "surface": sw.surface,
+                      "zone": name, "link": link})
     manifest = {"name": name, "kind": "materials", "theme": filt, "seeds": str(seed),
                 "searched": 1, "made": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "build_commit": _commit(), "tiles": tiles}
