@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -14,7 +14,26 @@ function gitShortCommit(): string {
   }
 }
 
-export default defineConfig({
+// The GitHub Pages build (`npx vite build --mode pages`, scripts/build_pages.py):
+// the same pages with browser/boot.ts injected ahead of the page's own script,
+// so the /api/ routes are answered in the browser by the repository's Python
+// running under Pyodide. EQ_PAGES_BASE is the folder the site is served from
+// ("/eq_s3d/" on GitHub Pages).
+function inBrowserBackend(): Plugin {
+  return {
+    name: "eq-in-browser-backend",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => html.replace(
+        "</head>", '  <script type="module" src="/src/browser/boot.ts"></script>\n</head>'),
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  base: mode === "pages" ? (process.env.EQ_PAGES_BASE || "./") : "/",
+  plugins: mode === "pages" ? [inBrowserBackend()] : [],
+  worker: { format: "es" },
   define: {
     __WEB_COMMIT__: JSON.stringify(gitShortCommit()),
     __WEB_BUILT_AT__: JSON.stringify(new Date().toISOString()),
@@ -42,4 +61,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -1,0 +1,76 @@
+"""
+scripts/pages_smoke.py
+----------------------
+Open the built GitHub Pages site in headless Chromium, let it generate a dungeon in the
+browser, and save a screenshot. The Pages workflow runs it before it deploys.
+
+    python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
+
+Needs ``pip install playwright`` and ``playwright install chromium``. It fails (exit 1) when
+the in-browser Python doesn't start, the build fails, or nothing is drawn in time.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import time
+
+QUERY = "?mode=controls&zone_type=dungeon&room_count=6&seed=1&generate=1"
+BUILT = re.compile(r"^v\d+ · seed \d+ · [\d,]+ polys$")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("url", help="the site's address, e.g. http://localhost:8080/eq_s3d/")
+    ap.add_argument("--shot", default="pages-smoke.png", help="where to save the screenshot")
+    ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
+    args = ap.parse_args(argv)
+
+    from playwright.sync_api import sync_playwright
+
+    log: list[str] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                                          "--ignore-gpu-blocklist"])
+        page = browser.new_page(viewport={"width": 1400, "height": 860})
+        page.on("console", lambda m: log.append(f"[{m.type}] {m.text}"))
+        page.on("pageerror", lambda e: log.append(f"[pageerror] {e}"))
+        start = time.monotonic()
+        page.goto(args.url.rstrip("/") + "/" + QUERY)
+        status = ""
+        note_seen = ""
+        while time.monotonic() - start < args.timeout:
+            status = page.locator("#status").inner_text().strip()
+            note = page.locator("#browser-backend-note")
+            if note.count():
+                text = note.inner_text()
+                if text != note_seen:
+                    note_seen = text
+                    print(f"{time.monotonic() - start:6.1f}s  {text}", flush=True)
+                if "didn't start" in text:
+                    break
+            if BUILT.match(status) or "see console" in status:
+                break
+            time.sleep(2)
+        elapsed = time.monotonic() - start
+        # Let the frame settle, then keep the picture.
+        page.wait_for_timeout(3000)
+        page.screenshot(path=args.shot)
+        browser.close()
+
+    print(f"{elapsed:6.1f}s  status: {status!r}")
+    print("console:")
+    for line in log[-60:]:
+        print("  " + line)
+    if not BUILT.match(status):
+        print("FAILED: no dungeon was built and drawn", file=sys.stderr)
+        return 1
+    print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
+          f"screenshot {args.shot}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

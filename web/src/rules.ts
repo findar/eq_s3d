@@ -512,7 +512,7 @@ function syncBuildLink() {
   q.set("room_count", $<HTMLInputElement>("build-rooms").value || "12");
   q.set("seed", $<HTMLInputElement>("build-seed").value || "1");
   q.set("generate", "1");
-  $<HTMLAnchorElement>("build-link").href = "/?" + q.toString();
+  $<HTMLAnchorElement>("build-link").href = "./?" + q.toString();
 }
 
 // ---------------------------------------------------------------------------
