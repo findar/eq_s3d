@@ -35,12 +35,12 @@ at the south end of room_5's west wall. Step out of the hole and turn around to 
 - [ ] **[MUST]** Can you walk from the tunnel into the room and back without getting stuck?
 - [ ] **[SHOULD]** Does room_5 still look like a giants' hall, not a plain box?
 
-## 350.2 The hole into room_1 (seed 2009, dramatic)
+## 350.2 The hole into room_1 (seed 2004, dramatic)
 
-Walk the goblins' tunnel (corr_11) into the giants' room **room_1**, on its east side, and look
-back at the hole.
+Walk the goblins' tunnel (corr_11, from room_10) into the giants' room **room_1**, on its east
+side, and look back at the hole.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=dramatic&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2009&generate=1&focus=room_1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=dramatic&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2004&generate=1&focus=room_1)
 
 - [ ] **[MUST]** Does the tunnel come out straight into room_1, with no narrow, giant-tall arm of
       the room between the hole and the room?
@@ -51,7 +51,7 @@ back at the hole.
 ## Known, not this step
 
 - An ordinary door (not a goblin hole) can still reach its room through a narrow arm, as before.
-  In room_1 at seed 2009 the door on the north side does. Tell the lead if that bothers you too.
+  Tell the lead if you see one and it bothers you too.
 - The loose rock lies only on the tunnel side of the hole, not on the room's floor
   ([P-5-200](../pillars/P-5-look-and-feel/OPEN.md#p-5-200)).
 
@@ -91,6 +91,19 @@ room_7) into room_5's west wall, at y 329. 350.1 uses corr_1: room_5 is a giant 
 u, the tunnel's floor meets the room's at its wall (x 182), and the giants' wall stands on the
 door's plane either side of the 18 u hole (15 u of it to the south, to the room's corner, and the
 rest of the wall to the north), with the goblins' broken rock rim round the hole and giant wall above it.
+
+350.2 re-picked on master c26b8aec (2026-12-14): seed 2009 dramatic no longer builds a goblin
+breach. Of seeds 2001-2010 dramatic (the same other link values), 2004 has one hole into a giant
+room, corr_11 (from room_10) into room_1's east wall, the same tunnel and room as before. room_1 is
+a giant tee room (built, box 521 x 521 u, 62.7 u tall); the hole is 18 u wide, y -148.4 to
+-130.4 on the east wall (x 292.0), and the tunnel's floor meets the room's at the wall (z 6.72
+both). The room's outline reaches that wall from y -571 to -73: its floor is 498 u wide 0.5 u in
+from the wall at the hole and 521 u by 40 u in (no arm), with 57 u of the giants' wall north of
+the hole and 423 u south. In the glb, giant wall stands on the door's plane on both sides (about
+1500 to 1600 u² in each 30 u beside the hole), with the goblins' rock rim in the hole and giant
+wall over it. None of room_1's other doors (corr_2 west, corr_3 south, corr_5 north, 66 u each)
+reaches it through a narrow arm, so the Known item's old seed 2009 example has no match here. The
+build validates (its traversability gate ran and passed).
 
 Seeds 2006 and 2009 (moderate) have no breach rim. The walk gate reaches 12 of 12 rooms with every
 corridor passing at every seed, before and after.

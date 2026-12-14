@@ -32,16 +32,16 @@ each test.
 
 ## 406.1 An ogre warren's domes and doors (seed 1)
 
-Walk the ogre warren. Its throne room, **room_8**, and **room_5**, **room_6** and **room_11** have
-domed roofs: stand in the middle and look up, then walk to a wall. Look at each doorway where a
-hall comes in.
+Walk the ogre warren. Its throne room, **room_5**, and **room_2** and **room_8** have domed
+roofs: stand in the middle and look up, then walk to a wall. Look at each doorway where a level
+hall or a ramp comes in. (room_2's stair tower down to room_6 keeps its old door, as stairs do.)
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_8)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
 
-- [ ] **[MUST]** Is the roof in room_8, room_5, room_6 and room_11 higher over the middle than
-  by the walls?
-- [ ] **[MUST]** Are the doorways wider than the halls behind them, the hall's walls slanting out
-  to meet each one with no gap or step?
+- [ ] **[MUST]** Is the roof in room_5, room_2 and room_8 higher over the middle than by the
+  walls?
+- [ ] **[MUST]** Are the doorways of level halls and ramps wider than the halls behind them, the
+  hall's walls slanting out to meet each one with no gap or step?
 - [ ] **[MUST]** Can you walk every room and every hall, through every doorway?
 - [ ] **[SHOULD]** Does a dome read as a dug cavern roof, not a dent?
 
@@ -99,6 +99,18 @@ Walk the gnoll warren. Look up in **room_2** and **room_5** (the throne room).
   room_2 (48 u high) falls to about a third of its height toward its south-west corner;
   room_5 (60 u) has a lower trough across the middle and a low patch on its west side, 0.68 to
   1.0 of its height. Floor to roof is at least 13 u (two gnoll bodies) in both.
+- 406.1 re-checked on master c26b8aec (2026-12-14), the build through the server (validated in
+  one attempt), the roof read from the built mesh (the ceiling's down-facing faces over each
+  room's outline, a 4 u grid, binned by distance from the nearest wall over the farthest): the
+  throne room is room_5, not room_8. The median roof over the floor, by the walls (under 0.15 of
+  the way in) against the middle (past 0.6): room_5 55 u against 90 (0.61), room_2 46 against
+  66 (0.69), room_8 24 against 33 (0.74), each rising steadily inward. room_6 is nearly flat
+  (58 against 66, 0.88; its three doors are stairs, so none widens) and room_11's one door is a
+  pit stair, so the test looks at room_5, room_2 and room_8 instead. Doorways
+  (`door_flares` on the build's spec): room_5's three (corr_2, corr_6 ramp, corr_7) and
+  room_8's one (corr_12 ramp) are 4.6 to 4.9 H on 3 H halls; room_2's corr_4 and corr_8 4.7 and
+  4.8 H, its stair tower corr_10 3 H. room_9 (0.70) and room_11 (0.72) are domed too; room_0
+  reads flat on the mesh (0.99), though its roof draws a dome.
 - The measures are step 394's, on the built mesh, over seeds 1-20, moderate, 12 rooms, each
   race's home theme: the task commits hold the before and after tables against stock.
 
