@@ -20,6 +20,25 @@ import time
 QUERY = "?mode=controls&zone_type=dungeon&room_count=6&seed=1&generate=1"
 BUILT = re.compile(r"^v\d+ · seed \d+ · [\d,]+ polys$")
 
+# In the page: generate each enabled zone type once, with its default controls and decor.
+OTHERS_JS = """async (timeout) => {
+  const types = (await (await fetch("/api/zone_types")).json()).zone_types
+    .filter((t) => t.enabled).map((t) => t.name);
+  const out = [];
+  for (const zt of types) {
+    const t0 = performance.now();
+    const res = await fetch("/api/generate", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "controls", seed: 2, controls: { zone_type: zt } }) });
+    const text = await res.text();
+    let note = "";
+    try { const j = JSON.parse(text); note = res.ok ? `${j.polygons} polys` : String(j.detail).slice(0, 300); }
+    catch { note = text.slice(0, 300); }
+    out.push({ zone_type: zt, status: res.status, seconds: (performance.now() - t0) / 1000, note });
+  }
+  return out;
+}"""
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -58,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
         # Let the frame settle, then keep the picture.
         page.wait_for_timeout(3000)
         page.screenshot(path=args.shot)
+        # Then every enabled zone type, straight through the routes (the page's fetch goes to
+        # the in-browser Python), so a failure in any generator shows here too.
+        others = []
+        if BUILT.match(status):
+            others = page.evaluate(OTHERS_JS, args.timeout * 1000)
         browser.close()
 
     print(f"{elapsed:6.1f}s  status: {status!r}")
@@ -66,6 +90,13 @@ def main(argv: list[str] | None = None) -> int:
         print("  " + line)
     if not BUILT.match(status):
         print("FAILED: no dungeon was built and drawn", file=sys.stderr)
+        return 1
+    print("every zone type through /api/generate:")
+    for o in others:
+        print(f"  {o['zone_type']:<18} HTTP {o['status']}  {o['seconds']:6.1f}s  {o['note']}")
+    bad = [o["zone_type"] for o in others if o["status"] != 200]
+    if bad:
+        print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
           f"screenshot {args.shot}")

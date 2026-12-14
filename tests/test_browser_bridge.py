@@ -20,6 +20,7 @@ if hasattr(_thread, "start_joinable_thread"):
     _thread.start_joinable_thread = no_threads
 sys.path.insert(0, sys.argv[1])
 from server import browser
+browser.patch_numpy_intp(force=True)    # the wrappers the 32-bit page runs
 
 async def main():
     out = {}

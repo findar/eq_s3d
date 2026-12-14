@@ -15,7 +15,9 @@ Pyodide has no threads and no subprocesses, so before ``server.app`` is imported
 - runs a ``threading.Thread`` inline when it is started (the room view's warm-ups), so a later
   ``join`` or ``is_alive`` sees a finished thread;
 - answers the server's ``git`` calls from ``build.json`` (the commit the page was built from),
-  so ``/api/version`` names that commit instead of "unknown".
+  so ``/api/version`` names that commit instead of "unknown";
+- lets ``np.repeat``, ``np.bincount`` and ``np.unravel_index`` take int64 arrays, which
+  numpy refuses on WebAssembly's 32-bit ``intp`` (``patch_numpy_intp``).
 
 ``handle`` takes one request and returns its status, headers and body. It is also importable
 under CPython, which is how ``tests/test_browser_bridge.py`` checks it without a browser.
@@ -95,16 +97,54 @@ def _git_from_build_json(args, *_a, **_kw):
         out = info.get("commit", "")
     elif rest == ["rev-parse", "--abbrev-ref", "HEAD"]:
         out = info.get("branch", "")
-    elif rest[:1] == ["status"]:
-        out = ""
     else:
         out = ""
     return subprocess.CompletedProcess(args, 0 if out or rest[:1] == ["status"] else 1,
                                        stdout=out, stderr="")
 
 
+def _as_intp(x):
+    """An integer array as numpy's index type (``intp``); anything else as given."""
+    import numpy as np
+    a = np.asarray(x)
+    if a.dtype.kind in "iu" and a.dtype != np.intp:
+        return a.astype(np.intp)
+    return x
+
+
+def patch_numpy_intp(force: bool = False) -> None:
+    """On a 32-bit runtime (Pyodide's WebAssembly), let ``np.repeat``, ``np.bincount`` and
+    ``np.unravel_index`` take int64 counts and indices.
+
+    numpy casts those arguments to ``intp`` with the "safe" rule, and ``intp`` is int32 there,
+    so an int64 array (which the generators build on purpose, for keys that outgrow int32) is
+    refused with "Cannot cast array data from dtype('int64') to dtype('int32')". On a 64-bit
+    machine ``intp`` is int64 and nothing changes (``force`` wraps them anyway, for a test)."""
+    import functools
+    import numpy as np
+    if getattr(np, "_eq_intp_patched", False) or (np.dtype(np.intp).itemsize >= 8 and not force):
+        return
+    repeat, bincount, unravel_index = np.repeat, np.bincount, np.unravel_index
+
+    @functools.wraps(repeat)
+    def _repeat(a, repeats, axis=None):
+        return repeat(a, _as_intp(repeats), axis=axis)
+
+    @functools.wraps(bincount)
+    def _bincount(x, weights=None, minlength=0):
+        return bincount(_as_intp(x), weights, minlength=minlength)
+
+    @functools.wraps(unravel_index)
+    def _unravel_index(indices, shape, order="C"):
+        return unravel_index(_as_intp(indices), shape, order=order)
+
+    np.repeat, np.bincount, np.unravel_index = _repeat, _bincount, _unravel_index
+    np._eq_intp_patched = True
+
+
 def patch_runtime() -> None:
     """Make the runtime safe for ``server.app`` without threads or subprocesses."""
+    patch_numpy_intp()
     import anyio.to_thread
     anyio.to_thread.run_sync = _run_sync_inline
     threading.Thread.start = _thread_start_inline
