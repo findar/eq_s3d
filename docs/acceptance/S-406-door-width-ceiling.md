@@ -60,9 +60,9 @@ Walk the goblin warren. Look at **room_3**'s doorways and the halls behind them.
 
 ## 406.3 A gnoll warren's uneven roofs (seed 1)
 
-Walk the gnoll warren. Look up in **room_3** and **room_8** (the throne room).
+Walk the gnoll warren. Look up in **room_2** and **room_5** (the throne room).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=gnoll&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_3)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=gnoll&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_2)
 
 - [ ] **[MUST]** Does the roof rise and fall across each room, not lie flat?
 - [ ] **[MUST]** Is there still headroom everywhere you can walk?
@@ -93,6 +93,12 @@ Walk the gnoll warren. Look up in **room_3** and **room_8** (the throne room).
   2, 5, 6, 8, 9 and 11 draw a dome (0.40 to 0.54 of the room's height at the walls), the low ones
   held to two bodies of headroom. The goblin warren's doorways are 3.8 to 4.9 H (narrower ones held
   back from a corner); the gnoll warren's 3.9 to 4.2 H, every room's roof falling 0.77 to 0.98 of its height at most.
+- 406.3 re-checked on master 44c60df (2026-12-14), the roof read from the built mesh (the
+  ceiling's down-facing faces over each room's floor, a 6 u grid): room_3's roof is flat over
+  all but one edge, and the throne room is room_5, so the test looks at room_2 and room_5.
+  room_2 (48 u high) falls to about a third of its height toward its south-west corner;
+  room_5 (60 u) has a lower trough across the middle and a low patch on its west side, 0.68 to
+  1.0 of its height. Floor to roof is at least 13 u (two gnoll bodies) in both.
 - The measures are step 394's, on the built mesh, over seeds 1-20, moderate, 12 rooms, each
   race's home theme: the task commits hold the before and after tables against stock.
 

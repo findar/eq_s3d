@@ -37,17 +37,17 @@ away from its doors. Before this step it was a tenth of the room; now it is abou
 - [ ] **[SHOULD]** Does it sit against the curved wall well, with no odd thin strip of floor
       behind it?
 
-## 407.2 A built room's dais (seed 3)
+## 407.2 A built room's dais (seed 8)
 
-Go to **room_4**, a built room with a shaped outline. Its dais stands against its west wall.
-**room_9** and **room_10** are plain square built rooms with a dais too.
+Go to **room_4**, a built room with a shaped outline: an L with one corner cut off. Its dais
+stands against its south wall, away from its doors on the north and west walls. **room_7** is a
+plain square built room with a dais too.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&finish=9&seed=3&generate=1&focus=room_4)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&finish=9&seed=8&generate=1&focus=room_4)
 
 - [ ] **[MUST]** Is room_4's dais much bigger than a small platform, about a fifth to a quarter
       of the room?
-- [ ] **[MUST]** Can you walk up the steps of each dais (room_4, room_9 and room_10) and onto
-      its top?
+- [ ] **[MUST]** Can you walk up the steps of each dais (room_4 and room_7) and onto its top?
 - [ ] **[MUST]** Do the doors and the way through each room stay clear?
 - [ ] **[SHOULD]** Is there still room to stand on each dais without your head touching the
       ceiling?
@@ -73,6 +73,13 @@ Go to **room_4**, a built room with a shaped outline. Its dais stands against it
 - The look rooms as the controls build them (dais footprint as a share of the room's floor,
   before, then after): hewn seed 4 room_5 0.10 to 0.24 (west wall both); built seed 3 room_4
   0.10 to 0.20 (west), room_9 0.12 to 0.20, room_10 0.25 both.
+- As built now (2026-12-14), seed 3 at finish 9 has daises only in rect rooms (room_2 0.09,
+  room_5 0.16, room_9 0.20, room_10 0.25) and none in room_4, so 407.2 moved to seed 8, picked from
+  seeds 1-8 for one dais in a built room of a shaped outline at about a fifth or more: room_4
+  (an L, 156 x 151 u box, one corner cut, doors north corr_0 and west corr_7) has a 77 x 53 u dais
+  against its south wall, 0.20 of its floor, steps on its north side; room_7 (156 u square, door
+  south corr_4) has a 78 u square dais against its north wall, 0.25, steps on its south side.
+  Both daises are 5.1 u high with 30.9 u to the ceiling above them (read in the glb).
 - Over seeds 1-20 (moderate, 12 rooms, features normal), by wall style, the median dais as a
   share of its room's floor, before, then after: rough 0.11 to 0.16 (8 daises to 35), hewn 0.13
   to 0.19 (42 to 47), built 0.22 to 0.25 (45 to 51). Every draw passed the gate first try,

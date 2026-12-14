@@ -58,15 +58,15 @@ The same build (seed 6), `corr_2`.
 
 ## 340.3 A back door hidden at both ends
 
-Seed 7: `corr_9`, a two-way shortcut between `room_8` and `room_10`. Seed 2001 (raced): `corr_9`, a two-way back door
-into the boss room, between `room_10` and `room_11`.
+Seed 16: `corr_0`, a two-way shortcut between `room_8` and `room_9`. Seed 2002 (raced): `corr_2`, a two-way back door
+into the boss room (`room_11`), between `room_10` and `room_11`.
 
-- [Link to test (seed 7)](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&hidden_walls=many&seed=7&generate=1)
-- [Link to test (seed 2001)](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&hidden_walls=many&seed=2001&generate=1)
+- [Link to test (seed 16)](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&hidden_walls=many&seed=16&generate=1)
+- [Link to test (seed 2002)](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&hidden_walls=many&seed=2002&generate=1)
 
-- [ ] **[MUST]** Seed 7: on the **Map**, is there a gold dashed line at both ends of `corr_9`?
-- [ ] **[MUST]** Seed 7: from inside `room_8`, and from inside `room_10`, does `corr_9`'s doorway look like plain wall?
-- [ ] **[MUST]** Seed 2001: from inside the boss room, does `corr_9`'s doorway look like plain wall? And from the other room?
+- [ ] **[MUST]** Seed 16: on the **Map**, is there a gold dashed line at both ends of `corr_0`?
+- [ ] **[MUST]** Seed 16: from inside `room_8`, and from inside `room_9`, does `corr_0`'s doorway look like plain wall?
+- [ ] **[MUST]** Seed 2002: from inside the boss room, does `corr_2`'s doorway look like plain wall? And from the other room?
 - [ ] **[MUST]** Does each of these rooms still have a normal, open way in?
 - [ ] **[SHOULD]** From inside the corridor, does each end look like wall (a slab), not a hole?
 
@@ -117,8 +117,12 @@ wall's two sides alike, and a one-way wall needs another build.
 | Seed | Build | Hidden walls (sidecar, one record per panel) |
 |---|---|---|
 | 6 | graph, moderate, 12, many | `corr_2` shortcut, one way `room_9` to `room_4`, panels in `room_9` and `room_4`; `corr_9` secret, in `room_1` |
-| 7 | the same | `corr_9` shortcut, two way, panels in `room_8` and `room_10` |
-| 2001 | the same, fortress:giant + warren:goblin intrusion | `corr_9` climax, two way, panels in `room_10` and `room_11` |
+| 16 | the same | `corr_0` shortcut, two way, panels in `room_8` and `room_9` |
+| 2002 | the same, fortress:giant + warren:goblin intrusion | `corr_2` climax, two way, panels in `room_11` (the boss room) and `room_10` |
+
+Re-read on master 2026-12-14 (the server's `/api/generate`, each validated in one attempt): seed 6 is unchanged; seed 7
+now has only a one-way shortcut (`corr_8`, `room_9` to `room_7`) and seed 2001 only a `link` wall, so 340.3 moved to
+seeds 16 and 2002. Each of `room_8`, `room_9`, `room_10` and `room_11` there keeps another corridor with no hidden wall.
 
 Measured over graph moderate 12, seeds 1-40, and the raced build, seeds 2001-2010 (builds, the walk gate with corridor
 continuity, rof2check and `edits.solvable`):

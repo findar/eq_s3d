@@ -23,13 +23,14 @@ loaded. Test 102.2 is in the game client: follow the steps in that test.
 
 ## 102.1 The page's two maps agree
 
-A human dungeon of 12 rooms with three climbs: two switchback stairs and a water column. It is the same zone as
-[90.1](S-90-stair-maps.md#901-the-key-names-the-stairs).
+A human dungeon of 12 rooms with three climbs: two stair towers and a water column. It is the same zone as
+[90.1](S-90-stair-maps.md#901-the-key-names-the-stairs). (This test used to look for two switchback stairs. Master now
+builds every climb this tall as a stair tower, so the stair words are "stair tower" now.)
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=12&seed=13&generate=1)
 
-- [ ] **[MUST]** Are there three yellow stair words on the map: two "switchback" and one "water column"?
-- [ ] **[MUST]** Pick the **EQ export view** in the map's layer list. Is there a blue-green label ("Switchback" twice,
+- [ ] **[MUST]** Are there three yellow stair words on the map: two "stair tower" and one "water column"?
+- [ ] **[MUST]** Pick the **EQ export view** in the map's layer list. Is there a blue-green label ("Stair_tower" twice,
       "Water_column" once) at each place a yellow word was, and nowhere else?
 - [ ] **[SHOULD]** Does each blue-green label read cleanly, not smeared? (Each stair now has a label on both of this
       zone's layers, drawn at the same spot, so they should sit exactly on top of each other.)
@@ -78,7 +79,7 @@ files (world x, y, z):
 
 | Test | Build | Bands (file: heights) | Stair labels written |
 |---|---|---|---|
-| 102.1 | dungeon, 12 rooms, seed 13 | `s102a.txt`: below 51.5; `_1`: 51.5 and up | 3 in each file: Switchback (45, 215) at 21.0 and 85.7; Switchback (332, 108) at 27.7 and 85.7; Water_column (347, 7) at 27.7 and 78.7 |
+| 102.1 | dungeon, 12 rooms, seed 13 | `s102a.txt`: below 42.1; `_1`: 42.1 and up | 3 in each file: Stair_tower (corr_9, room_5 to room_6, 10 flights) at (-136.0, -91.9), z 16.3 and 67.8; Stair_tower (corr_1, room_5 to room_3, 8 flights) at (-121.1, -282.8), z 23.0 and 67.8; Water_column (corr_6, room_2 to room_1) at (22.8, -316.4), z 23.0 and 62.0 |
 | 102.2 | dungeon, 30 rooms, seed 11 | `s102b.txt`: -58 to 47.7; `_1`: below -58; `_2`: 47.7 and up | `s102b.txt` 7 (2 Spiral_stair, 5 Switchback); `_1` 5 (2 Spiral_stair, 3 Switchback); `_2` 2 Switchback |
 
 Before this step the same builds wrote one label per stair: 3 and 7.

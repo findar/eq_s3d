@@ -23,13 +23,15 @@ Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the
 ## 331.1 The goblins' dirt at a giant's door
 
 The giants built the fortress (room_0 to room_3, room_5 and room_6). The goblins dug the warren
-(room_4 and room_7 to room_11). In **room_2**, the goblins broke in at the west door (the hall to
-room_7) and spilled dirt on the floor there. Stand in room_2 and look at the floor by that door.
+(room_4 and room_7 to room_11). In the throne room, **room_5**, the goblins broke in through the
+west wall, at its south end (their tunnel from room_7), and spilled dirt on the floor there. The
+giants' hall from room_2 comes in on the same wall, a little to the north. Stand in room_5 and
+look at the floor by that hole.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2002&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2002&generate=1&focus=room_5)
 
-- [ ] **[MUST]** Is there a strip of dirt on the floor at room_2's west door, and nowhere else in
-      the room?
+- [ ] **[MUST]** Is there dirt on the floor at room_5's west wall, by the goblins' hole, and
+      nowhere else in the room?
 - [ ] **[MUST]** Is the strip about as deep as a goblin's dirt strip in other dungeons, and not one
       whole big stone deep?
 - [ ] **[MUST]** Does the dirt stop on a straight, hard line, with no soft fade into the clean floor?
@@ -76,9 +78,17 @@ Seed 2002 (fortress:giant, warren:goblin, intrusion, graph moderate 12):
 
 | Part | Before | After |
 |---|---|---|
-| room_2 west breach band (corr_0) | one 74.5 u tile deep | 37.25 u deep, 74.5 u along the wall |
+| room_2 west breach band (corr_0), at step 331 | one 74.5 u tile deep | 37.25 u deep, 74.5 u along the wall |
 | giant rooms' ceiling | dungeon_ceiling, 28.0 u per repeat | giant_dungeon_ceiling, 74.2 u (x 2.65) |
 | goblin rooms' ceiling | dungeon_ceiling, 28.0 u | unchanged |
+
+Seed 2002 as built now (2026-12-14): the goblins break into two giant rooms, room_1 (two holes,
+corr_0 from room_9 and corr_10 from room_4) and room_5 (one hole, corr_1 from room_7, in the west
+wall at y 329; the hall from room_2, corr_14, meets the same wall at y 416). 331.1 uses room_5, the
+one with a single hole. No goblin tunnel reaches room_2 any more. Since
+[step 336](S-336-breach-break.md) and [step 360](S-360-breach-dirt.md) a breach into a giant floor lays no band: the dirt fades from the
+hole. Its covered floor in room_5 runs from the west wall up to about 160 u in, over both west
+doors; the rest of room_5 is clean.
 
 Raced seeds 2001-2010: every giant room's breach band went from 74.5 u to 37.25 u (18 bands), and
 every giant District's ceiling from x 1.00 to x 2.65.

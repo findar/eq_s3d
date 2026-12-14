@@ -21,19 +21,19 @@ Other doors are not changed.
 
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in each test.
 
-## 350.1 The hole into room_2
+## 350.1 The hole into room_5
 
-Walk the goblins' tunnel (corr_0) from **room_7** to the giants' room **room_2**. Step out of the
-hole and turn around to look at it.
+Walk the goblins' tunnel (corr_1) from **room_7** to the giants' throne room **room_5**. The hole is
+at the south end of room_5's west wall. Step out of the hole and turn around to look at it.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2002&generate=1&focus=room_2)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2002&generate=1&focus=room_5)
 
-- [ ] **[MUST]** Does the tunnel come out straight into room_2, with no narrow, giant-tall arm of
+- [ ] **[MUST]** Does the tunnel come out straight into room_5, with no narrow, giant-tall arm of
       the room between the hole and the room?
 - [ ] **[MUST]** Is the hole in a stretch of the room's wall, with brick wall on both sides of it?
 - [ ] **[MUST]** Is there no thin wedge of brick standing at a top corner of the hole?
 - [ ] **[MUST]** Can you walk from the tunnel into the room and back without getting stuck?
-- [ ] **[SHOULD]** Does room_2 still look like a giants' hall, not a plain box?
+- [ ] **[SHOULD]** Does room_5 still look like a giants' hall, not a plain box?
 
 ## 350.2 The hole into room_1 (seed 2009, dramatic)
 
@@ -84,6 +84,13 @@ Before is `29c0960a`, after is the branch head.
 | 2008 | corr_1 (room_3 N) | 25.5 to 0 | 147.8 | 2 to 0 |
 | 2010 | corr_12 (room_1 N) | 0 to 0 | | 1 to 0 |
 | 2009 dramatic | corr_11 (room_1 E) | 54 to 0 | 104.5 | 2 to 0 |
+
+Seed 2002 as built now (2026-12-14): no goblin tunnel reaches room_2 any more. The breaches are
+corr_0 (from room_9) and corr_10 (from room_4), both into room_1's east wall, and corr_1 (from
+room_7) into room_5's west wall, at y 329. 350.1 uses corr_1: room_5 is a giant rectangle 298 by 223
+u, the tunnel's floor meets the room's at its wall (x 182), and the giants' wall stands on the
+door's plane either side of the 18 u hole (15 u of it to the south, to the room's corner, and the
+rest of the wall to the north), with the goblins' broken rock rim round the hole and giant wall above it.
 
 Seeds 2006 and 2009 (moderate) have no breach rim. The walk gate reaches 12 of 12 rooms with every
 corridor passing at every seed, before and after.

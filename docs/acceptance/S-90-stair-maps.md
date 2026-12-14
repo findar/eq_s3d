@@ -22,20 +22,21 @@ loaded. Test 90.2 is in the game client: follow the steps in that test.
 
 ## 90.1 The key names the stairs
 
-A human dungeon of 12 rooms with three climbs: two switchback stairs (room_7 down to room_6, and room_5 down to
-room_3) and a water column (room_2 down to room_1). It is the same zone as
-[38.1](S-38-vertical-travel.md#381-a-long-stair-rests-at-landings).
+A human dungeon of 12 rooms with three climbs: two stair towers (room_5 down to room_6, and room_5 down to room_3)
+and a water column (room_2 down to room_1). It is the same zone as
+[38.1](S-38-vertical-travel.md#381-a-long-stair-rests-at-landings). (This test used to look for two switchback stairs.
+Master now builds every climb this tall as a stair tower, so the stair words are "stair tower" now.)
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=12&seed=13&generate=1)
 
 - [ ] **[MUST]** In the key at the top right of the map, is there a row with a yellow square that reads
       "stair (by its shape)"?
-- [ ] **[MUST]** Are there three yellow stair words on the map: two "switchback" and one "water column"?
+- [ ] **[MUST]** Are there three yellow stair words on the map: two "stair tower" and one "water column"?
 - [ ] **[MUST]** Is each yellow word on its stair, between the two rooms it joins?
 - [ ] **[SHOULD]** Turn the **Stairs** layer off in the map's layer list. Do the yellow words and the key's stair row
       go away together, and come back when you turn it on?
 - [ ] **[SHOULD]** Pick the **EQ export view** in the map's layer list. Do you see three blue-green labels on the
-      light sheet, "Switchback" twice and "Water_column" once, where the yellow words were?
+      light sheet, "Stair_tower" twice and "Water_column" once, where the yellow words were?
 
 ## 90.2 The game's map window names the stairs
 
@@ -78,7 +79,7 @@ Builds (`python main.py generate`, validated in one attempt at the link's seed):
 
 | Test | Build | Stairs (corridor, rooms, shape) | Labels written |
 |---|---|---|---|
-| 90.1 | dungeon, 12 rooms, seed 13 | corr_3 room_7→room_6 switchback (6 flights); corr_6 room_2→room_1 water column; corr_11 room_5→room_3 switchback (5 flights) | `s90a.txt`: Switchback, Water_column; `s90a_1.txt`: Switchback |
+| 90.1 | dungeon, 12 rooms, seed 13 (re-read on master 2026-12-14) | corr_1 room_5→room_3 stair tower (8 flights); corr_6 room_2→room_1 water column; corr_9 room_5→room_6 stair tower (10 flights) | `s90a.txt` and `s90a_1.txt` each: Stair_tower twice, Water_column (one label per stair on every layer it crosses, since [step 102](S-102-stair-labels.md)) |
 | 90.2 | dungeon, 30 rooms, seed 11 | corr_3 room_7→room_10 spiral; corr_27 room_3→room_6 spiral; corr_6, corr_7, corr_10, corr_11, corr_18 switchback | 7 stair labels over `s90b.txt`, `_1`, `_2` |
 
 Tests: `tests/test_level_sidecar_maps.py::test_s90_stairs_legend_row_and_map_file_labels` (the key row, one label per

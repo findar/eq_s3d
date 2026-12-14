@@ -30,10 +30,10 @@ nowhere else. Then fly to it in 3D. The 3D view flies through walls and does not
 
 ## 346.1 A Z entryway
 
-Seed 1: the passage leaves `room_0` by its south wall, goes out, steps sideways, and goes out again (legs about 93,
-78 and 93 u).
+Seed 9: the passage leaves `room_0` by its west wall, goes out, steps sideways, and goes out again (legs about 49,
+50 and 73 u).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=9&generate=1)
 
 - [ ] **[MUST]** On the **Map**, does a corridor leave `room_0` and end in a dead end, with no other room on it?
 - [ ] **[MUST]** Is it shaped like a Z: out, a sideways step, then out again the same way?
@@ -43,21 +43,21 @@ Seed 1: the passage leaves `room_0` by its south wall, goes out, steps sideways,
 
 ## 346.2 An L entryway
 
-Seed 3: the passage leaves `room_0` by its west wall and turns once (legs about 130 and 109 u).
+Seed 1: the passage leaves `room_0` by its south wall and turns once (legs about 123 and 116 u).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1)
 
-- [ ] **[MUST]** On the **Map**, does a corridor leave `room_0`'s west side and turn once to a dead end?
+- [ ] **[MUST]** On the **Map**, does a corridor leave `room_0`'s south side and turn once to a dead end?
 - [ ] **[MUST]** In 3D, can you see down each leg, with the corner between them clear?
 - [ ] **[MUST]** Is the dead end a solid wall?
 - [ ] **[SHOULD]** Does it look like a hand-made way in, not a stray corridor?
 
 ## 346.3 A giant's entryway
 
-Seed 2001 (raced, fortress:giant + warren:goblin): a wide Z passage off `room_0`'s west wall, about 66 u wide and
-575 u long.
+Seed 2006 (raced, fortress:giant + warren:goblin): a wide Z passage off `room_0`'s west wall, about 66 u wide and
+720 u long.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2001&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2006&generate=1)
 
 - [ ] **[MUST]** On the **Map**, is there a long Z passage off `room_0` that ends in a dead end?
 - [ ] **[MUST]** In 3D, is it much wider and taller than a human passage, sized for giants?
@@ -110,9 +110,13 @@ If you land somewhere else, say where: the safe point is written in the zone's S
 
 | Seed | Build | Entryway (sidecar) |
 |---|---|---|
-| 1 | graph, moderate, 12 | Z off `room_0` S, legs 93.0, 78.4, 93.0 u (264.4 u), 18 u wide |
-| 3 | the same | L off `room_0` W, legs 129.8, 109.4 u (239.2 u), 18 u wide |
-| 2001 | the same, fortress:giant + warren:goblin intrusion | Z off `room_0` W, legs 180.7, 214.1, 180.7 u (575.5 u), 66 u wide |
+| 9 | graph, moderate, 12 | Z off `room_0` W, legs 48.6, 50.4, 73.0 u (172.0 u), 18 u wide |
+| 1 | the same | L off `room_0` S, legs 123.2, 116.0 u (239.2 u), 18 u wide |
+| 2006 | the same, fortress:giant + warren:goblin intrusion | Z off `room_0` W, legs 302.2, 267.3, 149.2 u (718.7 u), 66 u wide |
+
+Re-read on master 2026-12-14 (the server's `/api/generate`, each validated in one attempt): seeds 1, 3 and 2001 now
+build an L, a straight passage and an L, so the tests moved to seeds 9, 1 and 2006. Master also builds straight,
+winding and U passages.
 
 Measured over graph moderate 12, seeds 1-40, and the raced build, seeds 2001-2010 (`generate_validated`: the walk
 gate with corridor continuity, rof2check), before and after this step:

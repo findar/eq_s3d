@@ -25,17 +25,18 @@ Zones with no race are not changed at all.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-## 411.1 A lizardman temple's great hall (seed 6)
+## 411.1 A lizardman temple's great hall (seed 15)
 
-Go to **room_4**, the great hall (the temple's deep end). Before this step it had one door and
-sat at the far edge of the zone. Now it has three doors, and it sits near the middle of the map.
+Go to **room_6**, the great hall (the temple's deep end). A deep end like this used to have one
+door and sit at the far edge of the zone. Now it has three doors, to **room_5**, **room_7** and
+**room_8**, and it sits near the middle of the map.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=lizardman&layout=graph&verticality=moderate&room_count=12&seed=6&generate=1&focus=room_4)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=lizardman&layout=graph&verticality=moderate&room_count=12&seed=15&generate=1&focus=room_6)
 
-- [ ] **[MUST]** On the Map, is room_4 the biggest room?
-- [ ] **[MUST]** Does room_4 have three doors, each to a different room?
-- [ ] **[MUST]** On the Map, does room_4 sit near the middle, with rooms on more than one side of it?
-- [ ] **[MUST]** Can you walk from the entrance to room_4, and out through each of its doors?
+- [ ] **[MUST]** On the Map, is room_6 the biggest room?
+- [ ] **[MUST]** Does room_6 have three doors, each to a different room (room_5, room_7, room_8)?
+- [ ] **[MUST]** On the Map, does room_6 sit near the middle, with rooms on more than one side of it?
+- [ ] **[MUST]** Can you walk from the entrance to room_6, and out through each of its doors?
 - [ ] **[SHOULD]** Does it feel like a place the rest of the temple is built round, not a dead end?
 
 ## 411.2 An ogre den's great hall (seed 8)
@@ -71,6 +72,12 @@ halfway out to the edge. Now it has three doors and sits close to the middle of 
   deep end room_9, 1 link, 0.74); ogre seed 8, room_4, 3 links, 0.09 (before: room_4, 2 links,
   0.49). Both re-picked after the merge of master 60d39736 and the walk fixes (`e7c20163`):
   the same rooms, both walk and quality checks pass.
+- 411.1 re-picked on master 44c60df (2026-12-14): seed 6 now builds room_4 as a small
+  sacrifice chamber, and its great hall room_6 (inner sanctum, 3 links) sits 0.36 of the half
+  diagonal from the centre. Seed 15 instead: great hall room_6 (inner sanctum, 156 x 155 u,
+  21431 u² against 10364 for the next room), links to room_5 (west), room_7 (north) and
+  room_8 (east), 0.04 of the half diagonal of the rooms' bounding box from its centre; the
+  build validates.
 - The numbers over seeds 1-20, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md).
 
