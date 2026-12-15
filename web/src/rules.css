@@ -127,6 +127,8 @@ details.pv-rule.editing { border-color: var(--accent); box-shadow: 0 0 0 1px var
   main { display: block; height: auto; }
   nav, aside { max-height: none; }
   nav { max-height: 14rem; }
+  #file-bar { flex-wrap: wrap; }
+  #file-bar h1 { flex-basis: 100%; }
   #text { height: 60vh; }
   #work.split #text { height: 40vh; }
   .pv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
