@@ -267,7 +267,7 @@ def rules_tab_on_phone(page, shot: str) -> list[str]:
 
 def tour_steps(page) -> int:
     """How many steps the open tutorial has ("1 of 8" -> 8)."""
-    return int(page.locator(".tour-count").inner_text().split(" of ")[-1])
+    return int(page.locator(".tour-count").text_content().split(" of ")[-1])
 
 
 def finish_tour(page) -> None:
