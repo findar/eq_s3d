@@ -33,4 +33,4 @@
   its walls (seed 2009 room_1's zigzag skirt) keeps the ceiling's flat XY projection, so its rock
   runs 3 to 12 times long down those near-vertical faces (34 faces in seed 2009, `u` or `v` scale
   0.08 to 0.33 of the material's). Not a wall material, so outside `test_wall_texel`; found in
-  task 1's scan.
+  task 1's scan ([P-5-378](../../OPEN.md#p-5-378)).

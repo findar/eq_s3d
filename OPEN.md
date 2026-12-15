@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 188 | 50 | 23 | 5 | 266 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 50 | 23 | 5 | 267 | 123 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **421** | **61** | **35** | **27** | **544** | **444** |
+| **All** | **422** | **61** | **35** | **27** | **545** | **444** |
 
 ## Waiting on the user
 
@@ -48,6 +48,7 @@ These need a decision or a look; nothing else unblocks them.
 | [S-429 task 3](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) | Look at step 429's roofs: froglok seed 8 room_2, seed 33 room_7 and room_11, sarnak seed 1 room_2 and room_6, seed 3 room_6: do the roofs lean and fall to the ends like a hand-made Guk or Chardok, smooth and without blocks; does a sloping roof suit sarnak's 90 u stone hall ([acceptance](docs/acceptance/S-429-roof-variety.md)) | P-5 |
 | [S-431 task 3](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/tasks.md) | Look at the material test zone (`http://localhost:5180/?gallery=material_test`, or the client export): is each material easy to judge at a real scale, and does any read wrong ([acceptance](docs/acceptance/S-431-material-test-zone.md)) | P-5 |
 | [S-430 task 3](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md) | Look at step 430's junctions: gnoll seed 121 and ogre seed 121, room_4 to room_8 across room_1 to room_0: does the crossing read like a hand-cut joint of two passages ([acceptance](docs/acceptance/S-430-junctions.md)) | P-5 |
+| [S-435 task 3](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md) | Look at step 435's walls: seed 2009 room_1's halls (the strip you found), a spiral stair and a pit ramp: does every wall's texture run even, no strip at another scale ([acceptance](docs/acceptance/S-435-wall-strip.md)) | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: sarnak seed 1 room_5 (a throne room) and seed 6 room_6 (a barracks), ogre seed 8 room_4, goblin seed 3: the middle walkway below raised sides reads like a nave or a sunken thoroughfare; watch uneven side heights and narrow steps ([acceptance](docs/acceptance/S-427-sunken-aisle.md)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms: goblin seed 3 room_6, a dais room big and tall, reads important; sarnak seed 1 room_5, a stage across one end reads like a playhouse stage ([acceptance](docs/acceptance/S-426-dais-halls.md)) | P-5 |
 | [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Decide: in temples and tombs nearly every shrine and ritual chamber has a dais; make those daises rarer so a dais marks the few important rooms? | P-5 |
@@ -76,6 +77,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-378](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-378) | Doorway roof hole at the wall | open | [S-406-door-width-ceiling look](docs/acceptance/S-406-door-width-ceiling.md) |
 | [P-5-379](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-379) | Kobold throne floor uses fortress paving | open | [S-46-cli-planner look](docs/acceptance/S-46-cli-planner.md) |
 | [P-5-380](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-380) | Covered dirt blurry, misses walls | open | [S-281-covered-floors look](docs/acceptance/S-281-covered-floors.md) |
+| [P-5-381](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-381) | Ceiling texture stretched on steep faces | open | [step 435 archive](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/archive.md#follow-ups) |
 | [S-355 task 3](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | Step 355's door shape: 355.2's lip passed 2026-12-09; 355.1 **failed** (seed 2009 room_1 still shows the strip) and the room_1 to room_4 link takes the giants' style, not the goblins'; fix in [step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) ([acceptance](docs/acceptance/S-355-door-shape.md)) | P-5 |
 | [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill: rooms filled by their District's colour, labels readable, the Districts toggle brings back the plain fill ([acceptance](docs/acceptance/S-378-district-fill.md)) | P-4 |
 | [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |
