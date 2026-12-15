@@ -133,15 +133,26 @@ def examples(rule: Rule, fired: Sequence[_Step], rooms: int, ctx: BuildContext, 
     groups: List[Dict[str, Any]] = []
     shown = 0
     seen_samples = set()
+    seen_svgs = set()
     for st, perm in order:
         if shown >= alternatives:
             break
         if groups and st.sample in seen_samples:
             continue                                    # another sample shows more
-        perm = dict(perm, afters=perm["afters"][:alternatives - shown])
+        if perm["before"] in seen_svgs:
+            continue                                    # the same graph, grown the same way
+        afters, svgs = [], set(seen_svgs)
+        for a in perm["afters"]:                        # a match read both ways makes one graph
+            if a["svg"] not in svgs and len(afters) < alternatives - shown:
+                afters.append(a)
+                svgs.add(a["svg"])
+        if not afters:
+            continue
+        perm = dict(perm, afters=afters)
         groups.append(perm)
-        shown += len(perm["afters"])
+        shown += len(afters)
         seen_samples.add(st.sample)
+        seen_svgs = svgs | {perm["before"]}
     return groups
 
 

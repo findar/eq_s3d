@@ -209,3 +209,12 @@ def test_preview_route(client):
     assert body["preview"]["samples"][0]["seed"] == 2
     assert client.post("/api/rules/preview", json={"path": rel, "text": _text(rel), "rooms": 99}).status_code == 422
     assert client.post("/api/rules/preview", json={"path": "../x.toml", "text": ""}).status_code == 400
+
+
+def test_no_graph_is_shown_twice_on_a_card():
+    """Two samples whose rule fired on the same graph (the start graph, say) show it once."""
+    rel = "topology/classic_eq.toml"
+    for card in rule_schema.preview(rel, _text(rel))["preview"]["rules"]:
+        svgs = [g["before"] for g in card["permutations"]]
+        svgs += [a["svg"] for g in card["permutations"] for a in g["afters"]]
+        assert len(svgs) == len(set(svgs)), card["name"]

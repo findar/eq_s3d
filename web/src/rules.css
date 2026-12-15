@@ -80,7 +80,7 @@ aside h2 { font-size: 14px; }
 #pv-status { margin: 0.2rem 0 0.5rem; }
 #pv-status.bad { color: var(--bad); }
 /* draw.py's drawings, in this page's dark colours. */
-#pv-body.tg { --ink: #e6eaf0; --muted: #9aa4b2; --line: #b4bcc8; --faint: #6f7886; --bg: #11141d;
+#pv-body.tg { --ink: #e6eaf0; --muted: #a9b2bf; --line: #b4bcc8; --faint: #8b95a5; --bg: #11141d;
   --card: #11141d; --rule: #262c3a; transition: opacity 0.2s; }
 #pv-body.busy { opacity: 0.75; }
 #pv-body.stale { opacity: 0.4; }
