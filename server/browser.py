@@ -113,8 +113,8 @@ def _as_intp(x):
 
 
 def patch_numpy_intp(force: bool = False) -> None:
-    """On a 32-bit runtime (Pyodide's WebAssembly), let ``np.repeat``, ``np.bincount`` and
-    ``np.unravel_index`` take int64 counts and indices.
+    """On a 32-bit runtime (Pyodide's WebAssembly), let ``np.repeat``, ``np.bincount``,
+    ``np.unravel_index`` and ``ufunc.reduceat`` take int64 counts and indices.
 
     numpy casts those arguments to ``intp`` with the "safe" rule, and ``intp`` is int32 there,
     so an int64 array (which the generators build on purpose, for keys that outgrow int32) is
@@ -139,7 +139,33 @@ def patch_numpy_intp(force: bool = False) -> None:
         return unravel_index(_as_intp(indices), shape, order=order)
 
     np.repeat, np.bincount, np.unravel_index = _repeat, _bincount, _unravel_index
+    # ``ufunc.reduceat`` casts its indices the same way, and a ufunc's methods can't be
+    # replaced, so the ufuncs the generators call it on are swapped for a thin stand-in.
+    for name in ("add", "minimum", "maximum", "fmin", "fmax", "logical_and", "logical_or"):
+        setattr(np, name, _IntpUfunc(getattr(np, name)))
     np._eq_intp_patched = True
+
+
+class _IntpUfunc:
+    """A numpy ufunc whose ``reduceat`` takes int64 indices on a 32-bit runtime; every other
+    use (calling it, ``reduce``, ``at``, ``accumulate``, attributes) goes to the ufunc."""
+
+    def __init__(self, ufunc):
+        self._ufunc = ufunc
+        self.__name__ = ufunc.__name__
+        self.__doc__ = ufunc.__doc__
+
+    def __call__(self, *args, **kwargs):
+        return self._ufunc(*args, **kwargs)
+
+    def reduceat(self, array, indices, *args, **kwargs):
+        return self._ufunc.reduceat(array, _as_intp(indices), *args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._ufunc, name)
+
+    def __repr__(self):
+        return repr(self._ufunc)
 
 
 def patch_runtime() -> None:
