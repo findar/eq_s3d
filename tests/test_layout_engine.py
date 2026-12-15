@@ -99,7 +99,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "0afc324ab3402edd6825787d74aedd9632318c2fa039f2943ac8a2068f5ac496",
-        "d63d89079977a4d01000b5cbcf7d7846ac8c35e461f607a284e6fea56a26993b"),
+        "f4ef3aaecd454028c1067b0528a7965b5f0e8b8345f47185128c262732124f51"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -244,8 +244,10 @@ _GOLDENS = {
 # temple_locks and outdoor_dungeon (both tables) recaptured by S-423 task 1: a build with Gates
 # packs our own door (obj_eqsdoor_*.mod and eqs_door_*.dds) in place of the stock one, with or
 # without an install, and lists none in the ZON; so both tables now hold the same bytes.
+# temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by S-435 task 1: a wall's texture
+# runs on round its rough legs, winding legs, pillars and breach rims (wall UVs only).
 WITH_INSTALL = {
-    "temple_locks": "d63d89079977a4d01000b5cbcf7d7846ac8c35e461f607a284e6fea56a26993b",
+    "temple_locks": "f4ef3aaecd454028c1067b0528a7965b5f0e8b8345f47185128c262732124f51",
     "outdoor_dungeon": "c6bc43722355f523cc0f11394a2c86e599c4dbdde34704d7c86c01a9266f2112",
 }
 
