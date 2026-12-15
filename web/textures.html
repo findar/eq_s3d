@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eq_s3d — Texture gallery</title>
+  <link rel="stylesheet" href="/src/textures.css" />
+</head>
+<body>
+  <!-- The texture gallery: every texture the generator paints, as the game gets it, so a
+       rule writer can see what a set, a liquid or a wood looks like before naming it.
+       The pictures are assets/textures/generated/ (scripts/texture_gallery.py), served
+       here as textures/. -->
+  <header>
+    <span class="brand">⚔ eq_s3d · Texture gallery</span>
+    <a href="./rules.html">Rule editor</a>
+    <a href="./">Viewer</a>
+    <input id="filter" type="search" placeholder="Filter: name, theme, liquid…" aria-label="Filter" />
+    <label><input id="tiled" type="checkbox" /> Show 2 x 2 (see the repeat)</label>
+  </header>
+  <nav id="groups" aria-label="Groups"></nav>
+  <main id="gallery"><p class="muted">Loading the textures…</p></main>
+  <script type="module" src="/src/textures.ts"></script>
+</body>
+</html>
