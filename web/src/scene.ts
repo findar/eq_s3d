@@ -573,7 +573,7 @@ export class ZoneScene {
     const canvas = this.renderer.domElement;
     // A hidden window lays out at 0 x 0, where the fallbacks go negative (glViewport
     // rejects that); 1 x 1 until a resize brings a real size.
-    const w = Math.max(1, canvas.clientWidth || window.innerWidth - 240);
+    const w = Math.max(1, canvas.clientWidth || window.innerWidth);
     const h = Math.max(1, canvas.clientHeight || window.innerHeight - 52);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();

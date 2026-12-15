@@ -325,7 +325,9 @@
     <a href="#s-quality" id="quality-link">Show the quality metrics</a>
   </div>
 
-  <!-- Metrics / overlay panel -->
+  <!-- Metrics / overlay panel, and the tab that folds it away (main.ts). -->
+  <button type="button" id="panel-toggle" aria-controls="panel" aria-expanded="true"
+          title="Hide the side panel">▸</button>
   <aside id="panel">
     <div id="build-line" title="Code the server loaded vs. the frontend build">server … · web …</div>
 

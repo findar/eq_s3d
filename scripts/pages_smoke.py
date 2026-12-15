@@ -15,6 +15,7 @@ the in-browser Python doesn't start, the build fails, or nothing is drawn in tim
 from __future__ import annotations
 
 import argparse
+import base64
 import re
 import sys
 import time
@@ -90,12 +91,72 @@ def check_edits(page, url: str, shot: str) -> list[str]:
     return bad
 
 
+def wait_built(page, timeout: float) -> str:
+    """Wait for the page's status line to say a zone was drawn; the last status."""
+    start = time.monotonic()
+    status = ""
+    while time.monotonic() - start < timeout:
+        status = page.locator("#status").inner_text().strip()
+        if BUILT.match(status) or "see console" in status:
+            break
+        note = page.locator("#browser-backend-note")
+        if note.count() and "didn't start" in note.inner_text():
+            break
+        time.sleep(2)
+    return status
+
+
+def phone_shots(browser, url: str, timeout: float, folded: str, unfolded: str) -> list[str]:
+    """The page at a phone's size: the zone with the side bars folded (how a phone opens it),
+    then with the Controls and the side panel opened. Returns the failures."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                              is_mobile=True, has_touch=True)
+    page = ctx.new_page()
+    page.goto(url + QUERY)
+    status = wait_built(page, timeout)
+    bad = []
+    if not BUILT.match(status):
+        bad.append(f"no zone drawn at phone size ({status!r})")
+    page.wait_for_timeout(3000)
+    body = page.evaluate("() => document.body.className")
+    if "panel-collapsed" not in body or "controls-open" in body:
+        bad.append(f"the side bars didn't start folded at phone size ({body!r})")
+    canvas_w = page.evaluate("() => document.getElementById('viewport').clientWidth")
+    if canvas_w < 380:
+        bad.append(f"the 3D view isn't the phone's width when folded ({canvas_w}px)")
+    page.screenshot(path=folded)
+    page.locator("#controls-toggle").click()
+    page.locator("#panel-toggle").click()
+    page.wait_for_timeout(800)
+    page.screenshot(path=unfolded)
+    print(f"phone: {status!r}; folded view {canvas_w}px wide; body now "
+          f"{page.evaluate('() => document.body.className')!r}")
+    ctx.close()
+    return bad
+
+
+def print_shot(path: str) -> None:
+    """The picture as base64 in the log, between markers, for a reader without the artifact."""
+    try:
+        data = base64.b64encode(open(path, "rb").read()).decode("ascii")
+    except OSError:
+        return
+    print(f"SHOT-BEGIN {path}")
+    for i in range(0, len(data), 4000):
+        print(data[i:i + 4000])
+    print(f"SHOT-END {path}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("url", help="the site's address, e.g. http://localhost:8080/eq_s3d/")
     ap.add_argument("--shot", default="pages-smoke.png", help="where to save the screenshot")
     ap.add_argument("--edits-shot", default="pages-edits.png",
                     help="where to save the screenshot of the edits menu")
+    ap.add_argument("--phone-shots", default="pages-phone",
+                    help="file prefix of the phone-size screenshots (-folded.png, -open.png)")
+    ap.add_argument("--print-shots", action="store_true",
+                    help="also print the phone screenshots into the log as base64")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
     args = ap.parse_args(argv)
 
@@ -135,7 +196,13 @@ def main(argv: list[str] | None = None) -> int:
         if BUILT.match(status):
             others = page.evaluate(OTHERS_JS, args.timeout * 1000)
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
+        folded, unfolded = f"{args.phone_shots}-folded.png", f"{args.phone_shots}-open.png"
+        phone_failures = phone_shots(browser, args.url.rstrip("/") + "/", args.timeout,
+                                     folded, unfolded) if BUILT.match(status) else []
         browser.close()
+    if args.print_shots:
+        print_shot(folded)
+        print_shot(unfolded)
 
     print(f"{elapsed:6.1f}s  status: {status!r}")
     print("console:")
@@ -151,8 +218,8 @@ def main(argv: list[str] | None = None) -> int:
     if bad:
         print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
         return 1
-    if edit_failures:
-        print("FAILED: " + "; ".join(edit_failures), file=sys.stderr)
+    if edit_failures or phone_failures:
+        print("FAILED: " + "; ".join(edit_failures + phone_failures), file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
           f"screenshot {args.shot}")

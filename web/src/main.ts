@@ -1362,6 +1362,10 @@ watchControlWrites($("controls-panel"), syncControls);
 // data), so every access is guarded and the page works without it.
 const MODE_KEY = "eq_s3d.mode";
 const OPEN_KEY = "eq_s3d.controlsOpen";
+const PANEL_KEY = "eq_s3d.panelOpen";
+// A phone-size window (style.css's 760px break): the Controls and the side
+// panel open over the 3D view, so they start folded unless the visitor chose.
+const NARROW = window.matchMedia("(max-width: 760px)").matches;
 
 function loadPref(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -1372,7 +1376,7 @@ function savePref(key: string, value: string): void {
 
 // Controls is the default with nothing remembered (archive decision 2).
 let mode: Mode = loadPref(MODE_KEY) === "prompt" ? "prompt" : "controls";
-let controlsOpen = loadPref(OPEN_KEY) !== "false";
+let controlsOpen = (loadPref(OPEN_KEY) ?? String(!NARROW)) !== "false";
 // True while a request is in flight: Generate stays disabled.
 let generating = false;
 
@@ -1438,6 +1442,25 @@ controlsToggle.addEventListener("click", () => {
   savePref(OPEN_KEY, String(controlsOpen));
   applyMode();
 });
+
+// The side panel folds away with the tab on its edge, so the 3D view can take
+// the window's width (style.css --panel-w); remembered per browser.
+const panelToggle = $("panel-toggle") as HTMLButtonElement;
+let panelOpen = (loadPref(PANEL_KEY) ?? String(!NARROW)) !== "false";
+function applyPanel(): void {
+  const was = document.body.classList.contains("panel-collapsed");
+  document.body.classList.toggle("panel-collapsed", !panelOpen);
+  panelToggle.setAttribute("aria-expanded", String(panelOpen));
+  panelToggle.textContent = panelOpen ? "▸" : "◂";
+  panelToggle.title = panelOpen ? "Hide the side panel" : "Show the side panel";
+  if (was === panelOpen) window.dispatchEvent(new Event("resize"));   // the scene re-fits its canvas
+}
+panelToggle.addEventListener("click", () => {
+  panelOpen = !panelOpen;
+  savePref(PANEL_KEY, String(panelOpen));
+  applyPanel();
+});
+applyPanel();
 promptInput.addEventListener("input", syncGenerateButton);
 // The box beside the description sets the Controls' Textures (S-229), so the
 // link, the Controls and a switch of mode all keep the one choice.

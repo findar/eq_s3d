@@ -61,7 +61,7 @@ jobs:
           ln -s "$PWD/web/dist" "/tmp/site/${{ github.event.repository.name }}"
           python -m http.server 8080 -d /tmp/site > /tmp/http.log 2>&1 &
           sleep 2
-          python scripts/pages_smoke.py "http://localhost:8080/${{ github.event.repository.name }}/" --shot pages-smoke.png
+          python scripts/pages_smoke.py "http://localhost:8080/${{ github.event.repository.name }}/" --shot pages-smoke.png --print-shots
 
       - name: Keep the screenshot
         if: always()
@@ -71,6 +71,8 @@ jobs:
           path: |
             pages-smoke.png
             pages-edits.png
+            pages-phone-folded.png
+            pages-phone-open.png
           if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3
