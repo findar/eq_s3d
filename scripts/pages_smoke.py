@@ -106,9 +106,11 @@ def wait_built(page, timeout: float) -> str:
     return status
 
 
-def phone_shots(browser, url: str, timeout: float, folded: str, unfolded: str) -> list[str]:
+def phone_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
     """The page at a phone's size: the zone with the side bars folded (how a phone opens it),
-    then with the Controls and the side panel opened. Returns the failures."""
+    then with the Controls opened, then the side panel (which folds the Controls: one at a
+    time on a phone). Saves ``<prefix>-folded.png``, ``-controls.png`` and ``-panel.png``.
+    Returns the failures."""
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                               is_mobile=True, has_touch=True)
     page = ctx.new_page()
@@ -124,13 +126,17 @@ def phone_shots(browser, url: str, timeout: float, folded: str, unfolded: str) -
     canvas_w = page.evaluate("() => document.getElementById('viewport').clientWidth")
     if canvas_w < 380:
         bad.append(f"the 3D view isn't the phone's width when folded ({canvas_w}px)")
-    page.screenshot(path=folded)
+    page.screenshot(path=f"{prefix}-folded.png")
     page.locator("#controls-toggle").click()
+    page.wait_for_timeout(800)
+    page.screenshot(path=f"{prefix}-controls.png")
     page.locator("#panel-toggle").click()
     page.wait_for_timeout(800)
-    page.screenshot(path=unfolded)
-    print(f"phone: {status!r}; folded view {canvas_w}px wide; body now "
-          f"{page.evaluate('() => document.body.className')!r}")
+    page.screenshot(path=f"{prefix}-panel.png")
+    body = page.evaluate("() => document.body.className")
+    if "panel-collapsed" in body or "controls-open" in body:
+        bad.append(f"opening the panel on a phone didn't fold the Controls ({body!r})")
+    print(f"phone: {status!r}; folded view {canvas_w}px wide; after both taps {body!r}")
     ctx.close()
     return bad
 
@@ -154,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--edits-shot", default="pages-edits.png",
                     help="where to save the screenshot of the edits menu")
     ap.add_argument("--phone-shots", default="pages-phone",
-                    help="file prefix of the phone-size screenshots (-folded.png, -open.png)")
+                    help="file prefix of the phone-size screenshots (-folded, -controls, -panel .png)")
     ap.add_argument("--print-shots", action="store_true",
                     help="also print the phone screenshots into the log as base64")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
@@ -196,13 +202,12 @@ def main(argv: list[str] | None = None) -> int:
         if BUILT.match(status):
             others = page.evaluate(OTHERS_JS, args.timeout * 1000)
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
-        folded, unfolded = f"{args.phone_shots}-folded.png", f"{args.phone_shots}-open.png"
         phone_failures = phone_shots(browser, args.url.rstrip("/") + "/", args.timeout,
-                                     folded, unfolded) if BUILT.match(status) else []
+                                     args.phone_shots) if BUILT.match(status) else []
         browser.close()
     if args.print_shots:
-        print_shot(folded)
-        print_shot(unfolded)
+        for which in ("folded", "controls", "panel"):
+            print_shot(f"{args.phone_shots}-{which}.png")
 
     print(f"{elapsed:6.1f}s  status: {status!r}")
     print("console:")

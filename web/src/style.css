@@ -714,7 +714,8 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
 @media (max-width: 760px) {
   body.controls-open { --controls-w: 0px; }
   body { --panel-w: 0px; --panel-open-w: min(240px, 75vw); }
-  .adv-body { width: min(344px, 100vw); }
+  .adv-body { width: min(344px, 100vw); background: #0e1018; }
+  #panel { background: #0e1018; }
 }
 
 /* A narrow window: the list goes under the room. */

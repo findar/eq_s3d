@@ -1365,7 +1365,8 @@ const OPEN_KEY = "eq_s3d.controlsOpen";
 const PANEL_KEY = "eq_s3d.panelOpen";
 // A phone-size window (style.css's 760px break): the Controls and the side
 // panel open over the 3D view, so they start folded unless the visitor chose.
-const NARROW = window.matchMedia("(max-width: 760px)").matches;
+const narrowQuery = window.matchMedia("(max-width: 760px)");
+const NARROW = narrowQuery.matches;
 
 function loadPref(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -1440,6 +1441,11 @@ $("mode-switch").addEventListener("keydown", (e) => {
 controlsToggle.addEventListener("click", () => {
   controlsOpen = !controlsOpen;
   savePref(OPEN_KEY, String(controlsOpen));
+  // On a phone both open over the 3D view, so one at a time.
+  if (controlsOpen && narrowQuery.matches && panelOpen) {
+    panelOpen = false;
+    applyPanel();
+  }
   applyMode();
 });
 
@@ -1458,6 +1464,10 @@ function applyPanel(): void {
 panelToggle.addEventListener("click", () => {
   panelOpen = !panelOpen;
   savePref(PANEL_KEY, String(panelOpen));
+  if (panelOpen && narrowQuery.matches && controlsOpen && mode === "controls") {
+    controlsOpen = false;
+    applyMode();
+  }
   applyPanel();
 });
 applyPanel();

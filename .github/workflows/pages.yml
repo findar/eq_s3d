@@ -71,8 +71,7 @@ jobs:
           path: |
             pages-smoke.png
             pages-edits.png
-            pages-phone-folded.png
-            pages-phone-open.png
+            pages-phone-*.png
           if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3
