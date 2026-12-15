@@ -153,6 +153,21 @@ class Recipe:
     lines: Tuple[Line, ...]
 
 
+#: The keys a ``[[when]]`` recipe's ``when`` may test (``generators.conditions``).
+WHEN_RECIPE_KEYS = ("theme", "race", "zone_type", "element", "kind", "type", "tag", "wing")
+WHEN_MODES = ("add", "replace")
+
+
+@dataclass(frozen=True)
+class WhenRecipe:
+    """A ``[[when]]`` entry of ``rooms.toml`` (rule design change 1): a recipe a room takes
+    when every condition holds. ``add`` joins the room's own recipe; ``replace`` stands
+    instead of it."""
+    when: Tuple[Any, ...]
+    mode: str
+    recipe: Recipe
+
+
 @dataclass(frozen=True)
 class SetRules:
     races: Mapping[str, Tuple[str, ...]]
@@ -196,20 +211,32 @@ class DecorRules:
     corridors: Mapping[str, Recipe] = field(default_factory=dict)
     #: The decor layers merged onto the base, in merge order (``load_decor``'s ``layers``).
     layers: Tuple[str, ...] = ()
+    #: ``[[when]]`` recipes, in the order written (``WhenRecipe``).
+    when: Tuple[WhenRecipe, ...] = ()
 
     # -- lookup ---------------------------------------------------------------
 
     def recipe_for(self, room_type: str = "", kind: str = "", source: str = "room",
-                   zone_type: str = "") -> Tuple[Recipe, ...]:
+                   zone_type: str = "", facts: Optional[Mapping[str, Any]] = None) -> Tuple[Recipe, ...]:
         """A room's recipes, in the order they're placed: its room type's, else its kind's, else
         its zone type's, else the default, then ``every``. A Site's: its Site kind's, or none. A
-        corridor's: its zone type's corridor recipe, or none (S-377)."""
+        corridor's: its zone type's corridor recipe, or none (S-377).
+
+        With ``facts`` (``generators.conditions.room_facts``), a room's ``[[when]]`` recipes
+        join in: every ``add`` one whose conditions hold follows its own recipe, and the most
+        specific ``replace`` one that holds (the most conditions; the first written on a tie)
+        stands instead of its own recipe."""
         if source == "site":
             return (self.sites[room_type],) if room_type in self.sites else ()
         if source == "corridor":
             return (self.corridors[zone_type],) if zone_type in self.corridors else ()
         own = self.types.get(room_type) or self.kinds.get(kind) or self.zones.get(zone_type) or self.default
-        return (own, self.every)
+        if not self.when or facts is None:
+            return (own, self.every)
+        from generators.conditions import holds, most_specific
+        swap = most_specific([(w.when, w.recipe) for w in self.when if w.mode == "replace"], facts)
+        adds = tuple(w.recipe for w in self.when if w.mode == "add" and holds(w.when, facts))
+        return ((swap[0] if swap else own),) + adds + (self.every,)
 
     def which_recipe(self, room_type: str = "", kind: str = "", zone_type: str = "") -> str:
         """The name of the recipe a room of this type and kind takes (``types.X``, ``kinds.X``,
@@ -324,7 +351,8 @@ class DecorRules:
     def lines(self) -> Iterator[Line]:
         """Every recipe and Dressing line."""
         for recipe in (self.default, *self.kinds.values(), *self.types.values(), *self.zones.values(),
-                       *self.sites.values(), *self.corridors.values(), self.every):
+                       *self.sites.values(), *self.corridors.values(), self.every,
+                       *(w.recipe for w in self.when)):
             yield from recipe.lines
         for lines in self.dressing.values():
             yield from lines
@@ -678,7 +706,7 @@ def _parse_rooms(chk: _Checker, rooms: Mapping[str, Any], kinds: Mapping[str, st
     moves and once. ``origins``: entry -> each line's (file, index), for entries a layer touched."""
     origins = origins or {}
     chk.keys(rooms, "top level", ("default", "every", "kinds", "types", "zones", "sites", "corridors", "groups",
-                                  "dressing", "weights", "moves", "once"),
+                                  "dressing", "weights", "moves", "once", "when"),
              required=("default", "every", "dressing", "weights"))
     raw_groups = chk.table(rooms.get("groups", {}), "top level", "groups", "[groups.<name>]") or {}
     groups: Dict[str, Any] = {}
@@ -717,14 +745,41 @@ def _parse_rooms(chk: _Checker, rooms: Mapping[str, Any], kinds: Mapping[str, st
     weights, controls = _weights(chk, rooms.get("weights", {}), layers)
     moves = _moves(chk, rooms.get("moves", {}))
     once = _once(chk, rooms.get("once", []), kinds)
-    return default, named, every, groups, dressing, weights, controls, moves, once
+    when = _when_recipes(chk, rooms.get("when", []), kinds, groups)
+    return default, named, every, groups, dressing, weights, controls, moves, once, when
+
+
+def _when_recipes(chk: _Checker, raw: Any, kinds: Mapping[str, str],
+                  groups: Mapping[str, Any]) -> Tuple[WhenRecipe, ...]:
+    """``[[when]]`` entries: ``when = { ... }``, ``mode = "add"`` (the default) or
+    ``"replace"``, and ``props`` as any recipe's (rule design change 1)."""
+    from generators.conditions import parse_when
+    arr = chk.array(raw, "top level", "when", '[[when]] tables: when = { tag = "ice" }, props = [ ... ]')
+    out: List[WhenRecipe] = []
+    for i, body in enumerate(arr or ()):
+        where = f"when.{i + 1}"
+        if not isinstance(body, dict):
+            chk.fail("when", str(i + 1), _show(body), 'a table: when = { tag = "ice" }, props = [ ... ]', raw=True)
+            continue
+        chk.keys(body, where, ("when", "mode", "props"), required=("when", "props"))
+        conds = parse_when(chk, body.get("when", {}), where, WHEN_RECIPE_KEYS)
+        if "when" in body and not conds and isinstance(body.get("when"), dict) and not body["when"]:
+            chk.fail(where, "when", "an empty table", "at least one condition (an empty one holds for every "
+                     "room: put those lines in [every])", raw=True)
+        lines = _lines(chk, {"props": body.get("props", [])}, where, ARRANGEMENTS, kinds, groups, ROOMS_FILE)
+        mode = body.get("mode", "add")
+        if mode not in WHEN_MODES:
+            chk.fail(where, "mode", _show(mode), _one_of(WHEN_MODES), raw=True)
+            continue
+        out.append(WhenRecipe(tuple(conds), mode, Recipe(where, lines)))
+    return tuple(out)
 
 
 def _rules(parsed: Tuple[Any, ...], set_rules: SetRules, layers: Tuple[str, ...] = ()) -> DecorRules:
-    default, named, every, groups, dressing, weights, controls, moves, once = parsed
+    default, named, every, groups, dressing, weights, controls, moves, once, when = parsed
     return DecorRules(default, named["kinds"], named["types"], named["sites"], every,
                       {k: g for k, g in groups.items() if isinstance(g, Group)}, dressing, weights, controls, moves,
-                      set_rules, named["zones"], once, layers=layers, corridors=named["corridors"])
+                      set_rules, named["zones"], once, layers=layers, corridors=named["corridors"], when=when)
 
 
 def load_decor(path=DECOR_DIR, tags: Optional[Path] = None, layers: Sequence[str] = ()) -> DecorRules:

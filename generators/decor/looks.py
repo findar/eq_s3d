@@ -9,7 +9,7 @@ requires or excludes.
 
 from __future__ import annotations
 
-from typing import Dict, Iterable
+from typing import Any, Dict, Iterable, Mapping
 
 from generators.tags import Looks, default_tags, looks_for
 
@@ -28,3 +28,12 @@ def model_looks(m) -> frozenset:
     if got is None:
         got = _LOOKS[m.key] = default_tags().looks_of(m.key, (m.observed or {}).get("zones") or {})
     return got
+
+
+def room_facts(ctx) -> Mapping[str, Any]:
+    """The facts a room's ``[[when]]`` recipes test (``generators.conditions.room_facts``):
+    its theme, race, zone type, kind, room type and tags."""
+    from generators.conditions import room_facts as facts
+    return facts(theme=getattr(ctx, "theme", ""), race=getattr(ctx, "race", ""),
+                 zone_type=getattr(ctx, "zone_type", ""), kind=getattr(ctx, "kind", ""),
+                 room_type=getattr(ctx, "room_type", ""), tags=getattr(ctx, "tags", ()))

@@ -144,7 +144,7 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
 from generators.decor.catalogue import UNKNOWN, WALL_SIDES, Catalogue, Model
-from generators.decor.looks import model_looks as _model_looks, room_looks as _room_looks
+from generators.decor.looks import model_looks as _model_looks, room_facts as _room_facts, room_looks as _room_looks
 from generators.decor.rules import (BARE, DEFAULT_CONTROL, MOUNTS_FILLING, NEUTRAL, DecorRules, Group, Line,
                                     draw_count)
 from generators.room_context import STEP_UP, WALL_STEP, RoomContext, WallFace
@@ -3396,7 +3396,8 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
         p.defining(first, rules.factor(first, own, context.scales))
     if p.out.bare:
         return p.out
-    lines = [ln for recipe in rules.recipe_for(context.room_type, context.kind, context.source, context.zone_type)
+    lines = [ln for recipe in rules.recipe_for(context.room_type, context.kind, context.source, context.zone_type,
+                                               _room_facts(context))
              for ln in recipe.lines if ln is not first]
     groups = [ln for ln in lines if ln.group]
     debris = [ln for ln in lines if not ln.group and ln.category == "debris"]

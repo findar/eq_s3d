@@ -67,6 +67,7 @@ Scales (`by`) are `rules/rooms/scales.toml`'s: `finish`, `structure`, `clutter`.
 | `[weights.*]` | yes (`default`, `controls`) | the Weights by Layer, below |
 | `moves` | | Category -> the Scale that moves its lines: `{ debris = "clutter", furniture = "structure" }` |
 | `once` | | kinds a room holds at most once: `["anvil", "forge"]` |
+| `[[when]]` | | a recipe a room takes when its `when` holds, below |
 
 A recipe, `every` and a Dressing entry are each a table with one key, `props`,
 a list of lines. An empty list (`props = []`) is a recipe that adds nothing.
@@ -157,6 +158,27 @@ draws models with its look first and any other when none has it; `"require"`
 takes only models with the look, so the need drops when none has it; and
 `excludes` leaves out models with a clashing look (an ice room takes no
 fire-looked brazier). A room with no filtering tag draws as before.
+
+**Recipes by condition.** A `[[when]]` entry is a recipe for rooms that match
+its `when`: `theme`, `race`, `zone_type`, `kind`, `type` (the room type), `tag`
+and the rest of the room facts every rule file shares. With `mode = "add"`
+(the default) its lines join the room's own recipe; with `mode = "replace"`
+they stand instead of it, and the most specific matching entry (the most
+conditions, the first written on a tie) wins. A room type's defining set still
+stands. Write one only where a combination changes what a room needs; where it
+only changes how things look, a tag's filter already does that. Layers can't
+add `[[when]]` entries yet: they belong in `rooms.toml`.
+
+```toml
+[[when]]
+when = { tag = "ice" }                      # every ice room adds furs
+props = [ { kind = "fur_stack", at = "along_wall", count = [1, 2] } ]
+
+[[when]]
+when = { race = "kobold", type = "ossuary" } # a kobold ossuary is its own recipe
+mode = "replace"
+props = [ { kind = ["bone_pile", "skull"], at = "scatter", count = [3, 5] } ]
+```
 
 **The Scales.** A line's Scale (its `by`, else `moves`) at 5 leaves the line as
 written, 0 removes it, 10 doubles it, and under `from` the line isn't there.

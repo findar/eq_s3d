@@ -225,6 +225,20 @@ def default_tags() -> TagRules:
     return load_tags()
 
 
+def room_tags(spec, room, record: Optional[Mapping[str, Any]] = None, race: str = "") -> Tuple[str, ...]:
+    """A built room's tags, top down: the zone's theme, race and element, its District's
+    Purpose and race (``race``), its wing, and its graph node's own (``record["tags"]``, else
+    ``room.tags``)."""
+    record = record or {}
+    own = record.get("tags") or getattr(room, "tags", ()) or ()
+    got = default_tags().gather(
+        theme=getattr(spec, "dungeon_theme", "") or "", race=getattr(spec, "dungeon_race", "") or "",
+        element=getattr(spec, "elemental_tint", "") or "",
+        district_theme=getattr(room, "room_theme", "") or "", district_race=race,
+        wing=record.get("wing", "") or "", own=own)
+    return tuple(sorted(got))
+
+
 def tag_names() -> Tuple[str, ...]:
     """The declared tags, for other families' checks. Empty when the file can't be read."""
     try:

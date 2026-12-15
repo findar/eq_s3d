@@ -1135,13 +1135,8 @@ __all__ = ["CAPSULE_SIDES", "DIGITS", "Door", "RoomContext", "STEP_UP", "VERSION
            "contexts", "corridor_contexts", "dumps", "load", "save", "site_contexts"]
 
 
+
 def room_tags(spec, room, record: Mapping[str, Any], race: str = "") -> Tuple[str, ...]:
-    """A room's tags (rule design change 2), top down: the zone's theme, race and element, its
-    District's Purpose and race, its wing, and its graph node's own (``record["tags"]``)."""
-    from generators.tags import default_tags
-    got = default_tags().gather(
-        theme=spec.dungeon_theme or "", race=spec.dungeon_race or "",
-        element=getattr(spec, "elemental_tint", "") or "",
-        district_theme=room.room_theme or "", district_race=race,
-        wing=record.get("wing", "") or "", own=record.get("tags") or ())
-    return tuple(sorted(got))
+    """A room's tags (``generators.tags.room_tags``): its zone's, District's, wing's and node's."""
+    from generators.tags import room_tags as tags_of
+    return tags_of(spec, room, record, race)

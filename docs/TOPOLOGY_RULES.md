@@ -665,6 +665,21 @@ specific layer decides, and the build goes on. A room's finish is its wall style
 with `[set] coherence = { finish = 7 }`. Check the file with
 `python scripts/topology_rules.py check rules/rooms/scales.toml`.
 
+**Conditional layers.** A `[[when]]` table is a layer that applies only where its `when` holds.
+It tests the same room facts as any other rule file: `theme`, `race`, `zone_type`, `element`,
+`kind`, `type` (the room type), `tag` and `wing`. Matching layers stand after the named ones, fewest
+conditions first, so the most specific counts most.
+
+```toml
+[[when]]
+when = { tag = "ice" }                      # every ice room is a little tidier
+clutter = { peak = 2, spread = 2 }
+
+[[when]]
+when = { tag = "ice", type = "barracks" }   # and an ice barracks more so
+clutter = { peak = 1, spread = 1 }
+```
+
 **Wings** are how rules make a place that hangs together. A node in a rule's `replace` can name a
 table of `[wings]`, and what that placeholder grows into inherits it. Rooms lean only within their
 wing, so the edge stays hard:
