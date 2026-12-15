@@ -329,6 +329,41 @@ def without_bridges(rule_set: "RuleSet") -> "RuleSet":
     return replace(rule_set, recipe=recipe)
 
 
+def deep_to_far_end(graph) -> Optional[str]:
+    """The rules' ``deep`` room (the climax) moved to the room farthest from the entrance
+    (S-432-Req-1, step 390 design proposal 1): the rules grow side ways past it (a raced
+    deep end's hub, a crossroads' wing), so a 30-room warren's deep end sat 1-2 links in
+    against a deepest room 6-11 in. When the deep room is short of the farthest, it swaps
+    kind, size and shape with the farthest room (the biggest size class of those, then the
+    most links, then the id), so the zone's size mix and every edge stay as grown. No rng.
+    Changes ``graph`` in place; returns the room that became the deep end, or None."""
+    from collections import deque
+    from .topology.graph import SIZE_CLASSES
+    entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
+    deep = next((n.id for n in graph.rooms() if n.kind == "deep"), None)
+    if entrance is None or deep is None:
+        return None
+    hops = {entrance: 0}
+    todo = deque([entrance])
+    while todo:
+        cur = todo.popleft()
+        for nxt in graph.neighbours(cur):
+            if nxt not in hops:
+                hops[nxt] = hops[cur] + 1
+                todo.append(nxt)
+    far = max(hops.values())
+    if hops.get(deep, -1) >= far:
+        return None
+    rank = {c: k for k, c in enumerate(SIZE_CLASSES)}
+    target = max((r for r, h in hops.items() if h == far),
+                 key=lambda r: (rank.get(graph.node(r).size, -1), graph.degree(r),
+                                [-ord(c) for c in r]))
+    a, b = graph.node(deep), graph.node(target)
+    graph.replace_node(replace(a, kind=b.kind, size=b.size, shape=b.shape))
+    graph.replace_node(replace(b, kind=a.kind, size=a.size, shape=a.shape))
+    return target
+
+
 class GraphEngine:
     """Graph rewriting (design "Placement"): a rule set grows a Topology_Graph
     of exactly n rooms, its placement lays the rooms out, and each grammar
@@ -441,6 +476,9 @@ class GraphEngine:
             grown = grow(rs, room_count, rng=ctx.rng, context=ctx.build)
             if self.stacking and self.descend:
                 grown = self._descending(rs, room_count, ctx, grown)
+            # The climax at the deep end (S-432-Req-1): kept with the graph, so an Envelope
+            # build's repeat draws see the same deep room.
+            deep_to_far_end(grown.graph)
             if len(self._grown) >= self.GROWN_KEPT:
                 self._grown.pop(next(iter(self._grown)))
             self._grown[gkey] = (grown, ctx.rng.getstate())

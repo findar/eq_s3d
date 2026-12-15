@@ -43,6 +43,7 @@ METRICS: Tuple[str, ...] = (
     "room_type_diversity",
     "size_cv",
     "district_balance",
+    "climax_depth",
 )
 
 # Below this many rooms a zone is whatever it is: every band is unbounded (umbrella 24.4).
@@ -66,8 +67,13 @@ BandRow = Tuple[int, int, Dict[str, Band]]
 # the row's Draws (0.5% for the outdoor dungeon, whose Draw builds a World), so a key fails
 # a few percent at most. ``room_type_diversity`` (capped by the theme's room types over N),
 # ``branching_factor`` (repeats ``max_degree``) and ``district_balance`` (one District; districted rows below)
-# are unbounded; so is ``critical_path_ratio`` on a graph layout, whose climax sits near the
-# entrance by design. Elevation is bounded only off ``flat``. Classic dungeon and city share
+# are unbounded; so is ``critical_path_ratio`` on a graph layout, whose zones branch wide off a
+# short way through (step 6). ``climax_depth`` (S-432-Req-1) is bounded on the graph layout from 16
+# rooms, where its engine puts the climax at the deep end: stock's climax is its farthest chamber
+# (1.0), and Job B's passes, which change the graph after pacing, leave 1 % of the Draws under
+# 0.6 at 16 rooms and 3 % under 0.7 at 30 (step 432's sweep, seeds 1-160, seven graph themes and
+# races at ``moderate``). Elevation is
+# bounded only off ``flat``. Classic dungeon and city share
 # one layout generator, and verticality moves rooms up and down, not the graph, so a layout
 # has one topology table and an elevation table per verticality.
 _CLASSIC: List[BandRow] = [
@@ -85,10 +91,11 @@ _GRAPH: List[BandRow] = [
     (6, 9, {"role_diversity": (4.0, None), "size_cv": (0.2, None)}),
     (10, 15, {"size_cv": (0.3, None), "max_degree": (None, 5.0),
               "dead_end_ratio": (None, 0.65)}),
-    (16, 22, {"size_cv": (0.3, None), "dead_end_ratio": (None, 0.55)}),
+    (16, 22, {"size_cv": (0.3, None), "dead_end_ratio": (None, 0.55),
+              "climax_depth": (0.6, None)}),
     (23, 30, {"cyclomatic": (1.0, None), "role_diversity": (5.0, None),
               "size_cv": (0.35, None), "max_degree": (None, 5.0),
-              "dead_end_ratio": (None, 0.45)}),
+              "dead_end_ratio": (None, 0.45), "climax_depth": (0.7, None)}),
 ]
 _OUTDOOR_CLASSIC: List[BandRow] = [
     (4, 9, {}),
@@ -334,8 +341,47 @@ def _climax(rooms) -> object:
     return max(rooms, key=lambda r: r.graph_depth)   # max keeps the first of equals
 
 
+def climax_depth(spec) -> float:
+    """The climax's depth over the deepest room's (S-432-Req-1): links from the entrance to
+    the climax over links to the farthest room, walking the corridors either way. A zone with
+    Districts is judged per District (each District's climax against its deepest room, from
+    the District's entrance, inside the District), the least of them. 1.0 is the climax at
+    the deep end, as stock's farthest chamber is; a zone with no climax role reads its
+    deepest room (``_climax``), and a zone or District one room deep reads 1.0."""
+    from collections import deque
+    rooms = spec.rooms
+    if not rooms:
+        return 0.0
+    ids = {r.id for r in rooms}
+    adj: Dict[str, List[str]] = {r.id: [] for r in rooms}
+    for c in spec.corridors:
+        a, b = c.from_room, c.to_room
+        if a in ids and b in ids and a != b:
+            adj[a].append(b)
+            adj[b].append(a)
+
+    def ratio(start: str, peak: str, members) -> float:
+        hops = {start: 0}
+        todo = deque([start])
+        while todo:
+            cur = todo.popleft()
+            for nxt in adj[cur]:
+                if nxt not in hops and nxt in members:
+                    hops[nxt] = hops[cur] + 1
+                    todo.append(nxt)
+        far = max(hops.values())
+        return 1.0 if far == 0 else hops.get(peak, 0) / far
+
+    parts = [(d.entrance_room, d.climax_room, set(d.room_ids)) for d in spec.districts
+             if d.entrance_room in ids and d.climax_room in ids]
+    if parts:
+        return min(ratio(s, p, m) for s, p, m in parts)
+    start = next((r.id for r in rooms if r.role == "entrance"), rooms[0].id)
+    return ratio(start, _climax(rooms).id, ids)
+
+
 def compute_metrics(spec) -> Dict[str, float]:
-    """The eleven metrics (``METRICS``) of the spec, rounded to 6 places."""
+    """The twelve metrics (``METRICS``) of the spec, rounded to 6 places."""
     rooms = spec.rooms
     n = len(rooms)
     if n == 0:
@@ -362,6 +408,7 @@ def compute_metrics(spec) -> Dict[str, float]:
         "room_type_diversity": len({r.semantic_type for r in rooms if r.semantic_type}) / n,
         "size_cv": sd / mean if mean > 0 else 0.0,
         "district_balance": min(counts.values()) / max(counts.values()),
+        "climax_depth": climax_depth(spec),
     }
     return {m: round(float(out[m]), 6) for m in METRICS}
 

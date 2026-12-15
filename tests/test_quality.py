@@ -19,8 +19,9 @@ from generators.quality import (METRICS, OutOfBand, QualityReport, UNBOUNDED, ba
                                 bands_for_spec, evaluate, measure, quality_summary, spec_key)
 from generators.zone_spec import CorridorSpec, DistrictSpec, GateSpec, RoomSpec, ZoneSpec
 
-# sha256 of the k = 1 rows (step 19's table), first 16 hex digits.
-_K1_DIGEST = "4f03c70120f1b79f"
+# sha256 of the k = 1 rows (step 19's table, with step 432's ``climax_depth`` on the graph
+# rows from 16 rooms), first 16 hex digits.
+_K1_DIGEST = "99e4046e134b7e03"
 
 
 # ---------------------------------------------------------------------------
@@ -62,7 +63,7 @@ def test_line():
     assert m == {"cyclomatic": 0.0, "max_degree": 2.0, "dead_end_ratio": 0.5,
                  "critical_path_ratio": 1.0, "branching_factor": 2.0, "elevation_range": 0.0,
                  "elevation_levels": 1.0, "role_diversity": 3.0, "room_type_diversity": 0.5,
-                 "size_cv": 0.0, "district_balance": 1.0}
+                 "size_cv": 0.0, "district_balance": 1.0, "climax_depth": 1.0}
 
 
 def test_loop_counts_parallel_corridors_once_and_ignores_stubs():
@@ -99,6 +100,33 @@ def test_two_levels_and_districts():
     assert m["elevation_range"] == 50.0
     assert m["elevation_levels"] == 2.0          # bins 0, 0, 6, 6
     assert m["district_balance"] == round(1 / 3, 6)
+
+
+def test_climax_depth_over_the_deepest():
+    # S-432-Req-1: links to the climax over links to the farthest room, from the entrance.
+    rooms = [_room("a", role="entrance"), _room("b"), _room("c", role="climax"), _room("d"),
+             _room("e")]
+    spec = _spec(rooms, [("a", "b"), ("b", "c"), ("b", "d"), ("d", "e")])
+    assert measure(spec).metrics["climax_depth"] == round(2 / 3, 6)
+    rooms[2].role, rooms[4].role = "standard", "climax"
+    assert measure(spec).metrics["climax_depth"] == 1.0
+
+
+def test_climax_depth_is_judged_per_district():
+    # Each District's climax against its own deepest room, from its own entrance, inside it;
+    # the least of them. District 1's climax f is one link short of its deepest room g.
+    rooms = [_room("a", role="entrance"), _room("b"), _room("c", role="climax"),
+             _room("e", district=1), _room("f", role="climax", district=1),
+             _room("g", district=1), _room("h", district=1)]
+    spec = _spec(rooms, [("a", "b"), ("b", "c"), ("b", "e"), ("e", "f"), ("f", "g"),
+                         ("g", "h")])
+    spec.districts = [DistrictSpec(0, entrance_room="a", climax_room="c",
+                                   room_ids=["a", "b", "c"]),
+                      DistrictSpec(1, entrance_room="e", climax_room="f",
+                                   room_ids=["e", "f", "g", "h"])]
+    assert measure(spec).metrics["climax_depth"] == round(1 / 3, 6)
+    spec.districts[1].climax_room = "h"
+    assert measure(spec).metrics["climax_depth"] == 1.0
 
 
 def test_outline_area_feeds_size_cv():
@@ -158,7 +186,8 @@ def test_districted_rows_bound_district_balance_low_side_only():
 
 def test_one_district_rows_did_not_move():
     # Step 19's k = 1 rows, as calibrated there (zone-generator-quality decision 4); the
-    # District count joined the key without moving them (districts spec Req 5.2).
+    # District count joined the key without moving them (districts spec Req 5.2). Step 432
+    # added ``climax_depth``'s graph bands (S-432-Req-1), and nothing else moved.
     one = sorted((k, rows) for k, rows in quality.BAND_TABLE.items() if k[3] == 1)
     digest = hashlib.sha256(repr(one).encode()).hexdigest()[:16]
     assert digest == _K1_DIGEST
