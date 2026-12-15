@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Find and fix the strip
+- [x] 1. Find and fix the strip
   - Card: [cards/01-strip.md](cards/01-strip.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the UV code for the faces that make the strip (find them first: likely `generators/geometry.py` or `generators/outline.py`, or a transition piece; name the files in the commit), a test that measures texel scale per wall face
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-435-wall-strip.md, its row in docs/acceptance/README.md
