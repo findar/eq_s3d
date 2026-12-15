@@ -17,7 +17,7 @@ from generators.liquid_looks import (FALL_MATERIAL, SLIME_BY_THEME, WATER_BY_THE
                                      apply_liquid_looks, slime_look, water_look)
 from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL
 from generators.textures.painters.liquids import spec as liquid
-from generators.textures.recipes import (FRAME_MS, LIQUID_LOOKS, frame_count, frame_ms,
+from generators.textures.recipes import (LIQUID_LOOKS, frame_count, frame_ms,
                                          painted)
 from generators.zone_spec import ZoneSpec
 
@@ -41,9 +41,12 @@ def test_every_look_is_a_painted_liquid_in_both_forms():
     picks = {*WATER_BY_THEME.values(), *SLIME_BY_THEME.values(), "sewer_water", "lake_water",
              "dark_water", "slime"}
     assert picks <= set(LIQUID_LOOKS)
-    # The dropped ones stay out; lava keeps its own painter.
+    # The dropped ones stay out. Lava isn't a look a zone's water can take, but a lava
+    # pool is painted as the liquid ``lava`` (2026-12-15) on its own 16-frame loop.
     assert not {"harbor_water", "quicksilver", "molten_gold"} & set(LIQUID_LOOKS)
-    assert painted("liquid_lava").family == "lava" and frame_ms("liquid_lava") == FRAME_MS
+    assert "lava" not in LIQUID_LOOKS
+    assert painted("liquid_lava").family == "liquid" and frame_ms("liquid_lava") == liquid("lava").pool_ms
+    assert frame_count("liquid_lava") == 16
 
 
 @pytest.mark.parametrize("kw, water, slime", [

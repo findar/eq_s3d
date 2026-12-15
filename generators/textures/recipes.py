@@ -163,8 +163,6 @@ def covered_recipes(name: str) -> Optional[Tuple[str, str]]:
 #: lava crust") is mostly crust. Not in ``texture_recipes.json``: these aren't room
 #: surfaces, so no theme grades them.
 PAINTED: Dict[str, Recipe] = {
-    "liquid_lava": Recipe("lava", {"gamma": 0.7, "crust": 0.1, "dim": 0.6,
-                                   "mix": 0.7, "churn": 2}, "set"),
     "wild_lava": Recipe("lava", {"gamma": 1.0, "crust": 0.55, "dim": 0.7,
                                  "mix": 0.7, "churn": 2}, "set"),
 }
@@ -188,7 +186,10 @@ LIQUID_LOOKS = (
     "icy_water", "fountain_water", "venom", "mithril",
 )
 
-for _key in LIQUID_LOOKS:
+#: A zone's lava pool (``semantics.LAVA_MATERIAL``) is the painted liquid ``lava``
+#: (step 421, approved by the user 2026-12-15): S-419's heavy fire with crust spots that
+#: harden, darken and sink back at random places and times, on a 16-frame loop.
+for _key in LIQUID_LOOKS + ("lava",):
     PAINTED[f"liquid_{_key}"] = Recipe("liquid", {"kind": _key}, "set")
     PAINTED[f"liquid_{_key}_fall"] = Recipe("liquid", {"kind": _key, "form": "fall"}, "set")
 del _key

@@ -912,7 +912,8 @@ def _fall_tone(liq: Liquid, frame: int, frames: int) -> np.ndarray:
 # that fade in and out, folded through it like the dye vats' second colour
 # ---------------------------------------------------------------------------
 
-#: The accepted lava's colour and settings (``recipes.PAINTED["liquid_lava"]``).
+#: The accepted heavy fire's colour and settings (S-419's ``liquid_lava`` recipe, now the base
+#: of the painted liquid ``lava``).
 _LAVA_COLOR = (226, 92, 24)
 _LAVA_PARAMS = {"gamma": 0.7, "crust": 0.1, "dim": 0.6, "mix": 0.7, "churn": 2}
 

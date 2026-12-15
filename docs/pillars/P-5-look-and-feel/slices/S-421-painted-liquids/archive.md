@@ -43,3 +43,5 @@ The user, 2026-12-12: "everquest sometimes allows transparency in their textures
 - Blood falls as a deep red sheet like the sewer fall, solid, with dark clots carried down it. Runnels are no longer used.
 - Venom's falling highlights are half as large, darker, and fade in and out slowly and smoothly.
 - Liquid mithril's fall is a silver sheet like the sewer fall, with pale streaks carried down it in place of the pool's highlights and glints.
+
+**Approved and in zones (2026-12-15).** The user approved round 6 ("looks good, let's move forward with these"), so every painted liquid is approved. The 23 looks in `LIQUID_LOOKS` were already what zones draw. A dungeon's lava pool (`liquid_lava`) now draws the painted liquid `lava`, not S-419's `lava` recipe: the same heavy fire with crust spots that come and go, on its own 16-frame loop at 220 ms a frame. Its crust is scattered over the whole 256 px texture, so it no longer repeats at the pack's 64 px. The wilderness's lava ground (`wild_lava`) keeps S-419's recipe.

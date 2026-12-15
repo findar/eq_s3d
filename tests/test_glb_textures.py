@@ -22,7 +22,7 @@ from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, _diffuse_of, pixel_art
 from generators.textures.procedural import painted_frames
-from generators.textures.recipes import FRAME_MS, FRAMES
+from generators.textures.recipes import frame_count, frame_ms
 
 SPECS = {
     "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="glbt"), seed=7),
@@ -270,7 +270,7 @@ def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
             # S-419: its frame-flip loop, the first frame its own texture, every frame
             # on the same sampler and the picture the .eqg packs.
             loop = mat["extras"]["frames"]
-            assert loop["ms"] == FRAME_MS and len(loop["textures"]) == FRAMES
+            assert loop["ms"] == frame_ms("liquid_lava") and len(loop["textures"]) == frame_count("liquid_lava")
             assert loop["textures"][0] == mat["pbrMetallicRoughness"]["baseColorTexture"]["index"]
             frames = painted_frames("liquid_lava", spec.materials["liquid_lava"].color)
             for index, rgb in zip(loop["textures"], frames):
