@@ -677,6 +677,30 @@ edges    = [ {a = "x", b = "w"} ]
 reattach = { x = ["x"] }
 ```
 
+**Tags** mark what a part of the zone is, where a wing only says how it is finished. A node in a
+rule's `replace` can carry `tags = ["flooded"]`, names declared in `rules/tags/tags.toml`. A new node
+takes every matched node's tags, and a kept node keeps its own and adds the rule's, so a tag set on
+a placeholder spreads to everything that grows from it. A `match` node with `tags` matches only
+nodes that carry them all, so a rule can grow only inside a tagged part:
+
+```toml
+[rules.flooded_wing]
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "w", kind = "Area", tags = ["flooded"]} ]
+edges    = [ {a = "x", b = "w"} ]
+reattach = { x = ["x"] }
+
+[rules.wet_cellar]
+match    = [ {id = "x", kind = "Area", tags = ["flooded"]} ]
+replace  = [ {id = "x", kind = "lair", size = "large"} ]
+reattach = { x = ["x"] }
+```
+
+A built room's tags are its node's plus what its zone, District and wing imply (`implied_by` in
+`rules/tags/tags.toml`: an ice keep's rooms are `ice`), and a tag can imply others (`flooded`
+implies `water`). The room type still decides what a room needs; a tag with a `filter` decides
+which models may fill it (`docs/DECOR_RULES.md`, "Tags filter the models").
+
 ## Transitions
 
 `rules/rooms/transitions.toml` chooses what stands in a corridor between two rooms' wall styles.

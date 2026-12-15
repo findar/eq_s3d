@@ -420,25 +420,28 @@ class _Checker:
         if tbl is None:
             return None
         p = fld + "."
-        allowed = ("id", "kind", "size") if role == "match" else ("id", "kind", "size", "shape", "district", "wing")
+        allowed = (("id", "kind", "size", "tags") if role == "match"
+                   else ("id", "kind", "size", "shape", "district", "wing", "tags"))
         self.keys(tbl, where, allowed, prefix=p)
         nid = self.text(tbl, "id", where, prefix=p)
         kind = tbl.get("kind", _MISSING)
         if kind not in kinds:
             self.fail(where, p + "kind", kind, _one_of(kinds))
             kind = kind if isinstance(kind, str) else AREA
+        tags = self.node_tags(tbl.get("tags", []), where, p + "tags")
         if role == "match":
-            # An optional size narrows the match to rooms of that class (step 411).
+            # An optional size narrows the match to rooms of that class (step 411); optional
+            # tags to nodes that carry them all.
             msize = tbl.get("size", _MISSING)
             if msize is _MISSING:
-                return Node(nid, kind)
+                return Node(nid, kind, tags=tags)
             if kind == AREA:
                 self.fail(where, p + "size", msize, "nothing (an Area takes no size; rooms do)")
             elif msize not in SIZE_CLASSES:
                 self.fail(where, p + "size", msize, _one_of(SIZE_CLASSES))
             else:
-                return Node(nid, kind, msize)
-            return Node(nid, kind)
+                return Node(nid, kind, msize, tags=tags)
+            return Node(nid, kind, tags=tags)
         size = tbl.get("size", _MISSING)
         if kind == AREA:
             if size is not _MISSING:
@@ -463,7 +466,19 @@ class _Checker:
         if wing and wing not in _known_wings():
             self.fail(where, p + "wing", wing, _one_of(_known_wings()))
             wing = ""
-        return Node(nid, kind, size, shape, district, wing)
+        return Node(nid, kind, size, shape, district, wing, tags)
+
+    def node_tags(self, raw: Any, where: str, fld: str) -> frozenset:
+        """A node's ``tags``: names declared in ``rules/tags/tags.toml``."""
+        from generators.tags import tag_names
+        known = tag_names()
+        out = []
+        for i, t in enumerate(self.names(raw, where, fld, "tag")):
+            if known and t not in known:
+                self.fail(where, f"{fld}[{i}]", t, "a tag of rules/tags/tags.toml: " + _one_of(known))
+            else:
+                out.append(t)
+        return frozenset(out)
 
     def nodes(self, raw: Any, where: str, fld: str, kinds: Sequence[str], role: str,
               lo: int = 1, hi: Optional[int] = None) -> List[Node]:

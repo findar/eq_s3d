@@ -147,6 +147,17 @@ vault's 0.2 to 0.79. An `override = true` value replaces every less specific
 Layer (a city writes its own, not a blend with the dungeon's). The Decor control
 multiplies the result; `bare` is not moved by it.
 
+**Tags filter the models.** A recipe says what a room needs; the room's tags say
+which models may fill it. A room's tags come from its zone (theme, race,
+element), its District, its wing and its topology node (`rules/tags/tags.toml`).
+A model's looks come from the stock zones it is placed in (each tag's `zones`,
+when at least `share` of its placements are there) or its own line under
+`[models]` there. Then, within each culture Set: a tag with `filter = "prefer"`
+draws models with its look first and any other when none has it; `"require"`
+takes only models with the look, so the need drops when none has it; and
+`excludes` leaves out models with a clashing look (an ice room takes no
+fire-looked brazier). A room with no filtering tag draws as before.
+
 **The Scales.** A line's Scale (its `by`, else `moves`) at 5 leaves the line as
 written, 0 removes it, 10 doubles it, and under `from` the line isn't there.
 

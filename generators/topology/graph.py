@@ -60,6 +60,9 @@ class Node:
     shape: str = "auto"
     district: int = 0
     wing: str = ""       # a table of ``rules/rooms/scales.toml``; what it grows into inherits it
+    #: Tags of ``rules/tags/tags.toml`` (rule design change 2): what grows from the node inherits
+    #: them, and a room gathers them with its zone's, District's and wing's.
+    tags: FrozenSet[str] = frozenset()
 
     @property
     def is_room(self) -> bool:

@@ -177,7 +177,8 @@ def find_matches(graph: TopologyGraph, rule: Rule,
     ids = graph.node_ids()
     # A match node with a size matches only rooms of that Size_Class (step 411).
     candidates = [[g for g in ids if graph.node(g).kind == m.kind
-                   and (m.size is None or graph.node(g).size == m.size)] for m in match]
+                   and (m.size is None or graph.node(g).size == m.size)
+                   and m.tags <= graph.node(g).tags] for m in match]
     pattern = {frozenset((e.a, e.b)): e for e in rule.match_edges}
     hops = {frozenset((h.a, h.b)): h for h in rule.match_hops}
     dist_cache: Dict[str, Dict[str, int]] = {}
@@ -268,16 +269,21 @@ def apply_rule(graph: TopologyGraph, rule: Rule, placement: Sequence[str],
     r2g: Dict[str, str] = {}
     new_ids: List[str] = []
     inherited = next((old[g].wing for g in placement if old[g].wing), "")
+    # Tags: a new node takes every matched node's, a kept one keeps its own; both add the rule's.
+    inherited_tags = frozenset().union(*(old[g].tags for g in placement))
     for rn in rule.replace:
         if rn.id in m2g:
             gid = m2g[rn.id]
             prev = old[gid]
             node = prev if prev.kind == rn.kind else Node(gid, rn.kind, rn.size, rn.shape,
-                                                          rn.district, rn.wing or prev.wing)
+                                                          rn.district, rn.wing or prev.wing, prev.tags)
+            if rn.tags - node.tags:
+                node = dc_replace(node, tags=node.tags | rn.tags)
         else:
             gid = fresh()
             new_ids.append(gid)
-            node = Node(gid, rn.kind, rn.size, rn.shape, rn.district, rn.wing or inherited)
+            node = Node(gid, rn.kind, rn.size, rn.shape, rn.district, rn.wing or inherited,
+                        inherited_tags | rn.tags)
         graph.add_node(node)
         r2g[rn.id] = gid
     for e in rule.edges:

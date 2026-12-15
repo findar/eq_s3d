@@ -742,6 +742,8 @@ class GraphEngine:
                 rec["rooms"][rooms[idx[r]].id] = {
                     "kind": n.kind, "size": n.size, "shape": n.shape, "district": n.district, "wing": n.wing,
                     "node": r}
+                if n.tags:
+                    rec["rooms"][rooms[idx[r]].id]["tags"] = sorted(n.tags)
             rec["edges"] = [[rooms[e.i].id, rooms[e.j].id, e.rel] for e in edges]
         return rec
 
