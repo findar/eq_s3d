@@ -103,60 +103,79 @@ _add(Liquid(
 
 _add(Liquid(
     "swamp_water", "Swamp water", "outdoors", True,
-    [(22, 24, 10), (44, 46, 20), (70, 70, 32), (104, 100, 52), (150, 142, 86)],
-    ("pack_green", 1), pool_ms=260, fall_ms=200, fall_tiles=1, fall_style="rope",
-    churn=1, mix=0.5, gamma=1.3,
-    effects=_fx(("scum", {"share": 0.28, "color": (88, 104, 34), "orbit": 2}),
-                ("scatter_bubbles", {"n": 1.25, "r": (1.0, 2.2), "life": (0.3, 0.55), "rim": (150, 150, 96)})),
-    props={"thickness": "murky, a little thick", "flow": "almost still",
-           "light": "dull, no glare", "surface": "duckweed scum drifts; a marsh-gas bubble now and then",
-           "fall": "slow brown trickle in strands", "special": "opaque: you can't see the bottom"}))
+    [(20, 34, 22), (40, 58, 34), (64, 84, 48), (104, 122, 74), (168, 178, 122)],
+    ("pack_green", 1), pool_ms=240, fall_ms=100, fall_tiles=2, fall_style="sheet",
+    churn=2, mix=0.6, gamma=1.1,
+    # Round 5 (the user, 2026-12-15): falls like lake or sea water, and the pool is mostly
+    # clear with a few light chunks of scum, not murky.
+    effects=_fx(("scum", {"share": 0.09, "color": (150, 168, 92), "orbit": 2, "forms": ("pool",)}),
+                ("scatter_bubbles", {"n": 0.75, "r": (1.0, 2.0), "life": (0.3, 0.5), "rim": (170, 180, 120)})),
+    clarity=0.3, fall_clarity=0.5,
+    props={"thickness": "thin, a little green", "flow": "almost still",
+           "light": "dull, little glare", "surface": "mostly clear green water, a few pale scum chunks drift",
+           "fall": "fast sheet, like lake water", "special": "a marsh-gas bubble now and then"}))
 
 _add(Liquid(
     "icy_water", "Icy water", "outdoors", True,
     [(40, 80, 104), (76, 130, 156), (122, 178, 198), (176, 220, 232), (236, 250, 255)],
-    ("pack", 5), pool_ms=240, fall_ms=130, fall_tiles=2, fall_style="sheet",
+    ("pack", 5), pool_ms=320, fall_ms=180, fall_tiles=2, fall_style="sheet",
     churn=1, mix=0.6,
-    effects=_fx(("floes", {"n": 18, "gap": 1.5, "keep": 0.22, "color": (226, 244, 250), "orbit": 1}),
-                ("glints", {"n": 8, "color": (255, 255, 255)})),
+    # Round 5 (the user, 2026-12-15): slower, fewer floes (still some), and on the fall,
+    # ice chunks that come and go like the lava's crust.
+    effects=_fx(("floes", {"n": 18, "gap": 1.5, "keep": 0.12, "color": (226, 244, 250), "orbit": 1,
+                           "forms": ("pool",)}),
+                ("blooms", {"n": 1.25, "r": (4, 8), "life": (0.5, 0.85), "forms": ("fall",),
+                            "colors": [(220, 240, 248), (190, 224, 238)]}),
+                ("glints", {"n": 6, "color": (255, 255, 255)})),
     clarity=0.3, fall_clarity=0.5,
     props={"thickness": "cold and sluggish", "flow": "slow churn",
-           "light": "frost sparkle", "surface": "pale cyan with ice floes bobbing",
-           "fall": "sheet carrying slush chips", "special": "near freezing: floes, a frosty pale ramp"}))
+           "light": "frost sparkle", "surface": "pale cyan with a few ice floes bobbing",
+           "fall": "sheet with ice chunks that form and melt as they fall",
+           "special": "near freezing: floes, a frosty pale ramp"}))
 
 _add(Liquid(
     "bog_mud", "Bog mud", "outdoors", False,
     [(30, 20, 12), (54, 38, 22), (80, 58, 34), (108, 80, 50), (138, 108, 72)],
-    ("smooth", 4), pool_ms=320, fall_ms=350, fall_tiles=1, fall_style="slab",
+    ("smooth", 4), pool_ms=320, fall_ms=350, fall_tiles=1, fall_style="flow",
     churn=1, mix=0.4, gamma=1.2, emboss=0.6,
+    # Round 5 (the user, 2026-12-15): falls like the lava, chunks coming in and out.
     effects=_fx(("scatter_bubbles", {"n": 1.75, "r": (1.2, 2.6), "life": (0.4, 0.7), "rim": (128, 98, 66)}),
+                ("blooms", {"n": 2.0, "r": (6, 12), "life": (0.5, 0.85), "forms": ("fall",),
+                            "colors": [(42, 28, 16), (26, 18, 10), (92, 70, 44)]}),
                 ("grit", {"amount": 0.12})),
     props={"thickness": "thick, sucking", "flow": "barely moves",
            "light": "matte, no shine at all", "surface": "small slow bubbles rise at random places and times",
-           "fall": "slow sliding slab", "special": "the only matte liquid: grit, no highlights"}))
+           "fall": "the mud slides down whole, clumps forming and sinking as it goes",
+           "special": "the only matte liquid: grit, no highlights"}))
 
 _add(Liquid(
     "tar", "Tar pit", "outdoors", False,
-    [(5, 4, 3), (14, 11, 8), (26, 20, 14), (44, 34, 22), (110, 82, 46)],
-    ("smooth", 3), pool_ms=420, fall_ms=450, fall_tiles=1, fall_style="slab",
-    churn=1, mix=0.3, gamma=2.6, emboss=0.85,
-    effects=_fx(("gloss", {"n": 0, "color": (236, 190, 110), "above": 0.96}),
-                ("scatter_bubbles", {"n": 1.25, "r": (1.2, 2.6), "life": (0.5, 0.8), "rim": (96, 84, 66)})),
+    [(5, 4, 3), (14, 11, 8), (24, 19, 13), (38, 30, 20), (70, 54, 34)],
+    ("smooth", 3), pool_ms=420, fall_ms=450, fall_tiles=1, fall_style="flow",
+    churn=1, mix=0.3, gamma=2.6, emboss=0.3,
+    # Round 5 (the user, 2026-12-15): fewer highlights; bubbles at random places that pop
+    # at random times; falls like the mud, mostly black.
+    effects=_fx(("gloss", {"n": 0, "color": (150, 118, 72), "above": 0.993, "forms": ("pool",)}),
+                ("scatter_bubbles", {"n": 1.5, "r": (1.2, 2.6), "life": (0.3, 0.8), "rim": (96, 84, 66),
+                                     "pop": True}),
+                ("blooms", {"n": 2.0, "r": (6, 12), "life": (0.5, 0.85), "forms": ("fall",),
+                            "colors": [(3, 2, 2), (10, 8, 6), (26, 20, 14)]})),
     props={"thickness": "thickest of all", "flow": "slowest loop of all",
-           "light": "glossy amber highlights", "surface": "black, small dull bubbles that linger at random places and times",
-           "fall": "slow ropes that sag", "special": "gloss without colour: the shine is the detail"}))
+           "light": "a few dull amber highlights", "surface": "black; bubbles swell and pop at random places and times",
+           "fall": "black slide, clumps forming and sinking", "special": "the slowest liquid; bubbles pop with a ring"}))
 
 _add(Liquid(
     "hot_spring", "Hot spring", "outdoors", False,
     [(42, 96, 98), (76, 140, 138), (118, 182, 176), (170, 214, 206), (232, 246, 240)],
     ("pack", 6), pool_ms=170, fall_ms=110, fall_tiles=2, fall_style="sheet",
     churn=2, mix=0.5, gamma=0.9,
-    effects=_fx(("steam", {"alpha": 0.42, "color": (244, 250, 248)}),
-                ("scatter_bubbles", {"n": 3, "r": (0.9, 1.6), "life": (0.2, 0.4), "rim": (236, 250, 246)})),
+    # Round 5 (the user, 2026-12-15): no steam blobs; the water itself bubbles.
+    effects=_fx(("scatter_bubbles", {"n": 5, "r": (0.8, 1.5), "life": (0.15, 0.35), "rim": (236, 250, 246)}),
+                ("fizz", {"n": 10, "color": (230, 248, 242)})),
     clarity=0.25, fall_clarity=0.45,
     props={"thickness": "thin", "flow": "lively churn from the vent",
-           "light": "milky, soft", "surface": "milky teal, strings of small bubbles",
-           "fall": "sheet with steam rising against it", "special": "steam wisps drift up off it in every frame"}))
+           "light": "milky, soft", "surface": "milky teal, bubbling all over",
+           "fall": "clear warm sheet", "special": "constant small bubbling, no steam clouds"}))
 
 _add(Liquid(
     "moonwell", "Moonwell", "outdoors", False,
@@ -176,10 +195,14 @@ _add(Liquid(
     [(22, 26, 18), (44, 50, 34), (70, 76, 54), (100, 104, 76), (140, 140, 106)],
     ("pack_green", 7), pool_ms=200, fall_ms=130, fall_tiles=2, fall_style="sheet",
     churn=1, drift=(1, 0), mix=0.5,
+    # Round 5 (the user, 2026-12-15): the fall stays; the pool gets small dark bits of
+    # waste fading in and out, like the lava's crust.
     effects=_fx(("sludge", {"n": 6, "color": (78, 58, 30)}),
+                ("blooms", {"n": 2.5, "r": (2.5, 5), "life": (0.4, 0.8), "mode": "fade", "forms": ("pool",),
+                            "colors": [(24, 20, 12), (16, 14, 9), (40, 30, 16)]}),
                 ("scatter_bubbles", {"n": 1.25, "r": (1.0, 2.0), "life": (0.25, 0.45), "rim": (130, 132, 96)})),
     props={"thickness": "thin but dirty", "flow": "flows one way along the channel",
-           "light": "dull", "surface": "grey-green with brown sludge streaks carried along",
+           "light": "dull", "surface": "grey-green, brown sludge streaks and dark waste bits come and go",
            "fall": "spout sheet, sludge in it", "special": "the only pool that flows in one direction"}))
 
 _add(Liquid(
@@ -208,12 +231,12 @@ _add(Liquid(
 _add(Liquid(
     "dye_vat", "Dye vats", "city", False,
     [(70, 10, 18), (130, 20, 30), (180, 40, 46), (212, 90, 80), (236, 160, 140)],
-    ("smooth", 2), pool_ms=160, fall_ms=130, fall_tiles=2, fall_style="rope",
+    ("smooth", 2), pool_ms=160, fall_ms=130, fall_tiles=2, fall_style="sheet",
     churn=3, mix=0.6,
     effects=_fx(("swirl", {"second": (34, 44, 120), "share": 0.42}),),
     props={"thickness": "a little thick", "flow": "stirred: two colours swirl and never mix",
            "light": "flat, saturated", "surface": "crimson swirled with indigo (also saffron)",
-           "fall": "coloured strands", "special": "three colourways: crimson, indigo, saffron"}))
+           "fall": "the two dyes run down in streaks", "special": "three colourways: crimson, indigo, saffron"}))
 
 # ---- Dungeons ---------------------------------------------------------------
 _add(Liquid(
@@ -230,23 +253,31 @@ _add(Liquid(
 _add(Liquid(
     "slime", "Green slime", "dungeon", True,
     [(10, 40, 6), (30, 90, 12), (70, 150, 20), (140, 210, 50), (220, 255, 140)],
-    ("pack_green", 2), pool_ms=240, fall_ms=220, fall_tiles=1, fall_style="rope",
+    ("pack_green", 2), pool_ms=240, fall_ms=220, fall_tiles=1, fall_style="flow",
     churn=2, mix=0.6, gamma=1.1,
-    effects=_fx(("gloss", {"n": 8, "color": (230, 255, 170)}),
-                ("scatter_bubbles", {"n": 1.75, "r": (1.2, 2.6), "life": (0.4, 0.7), "rim": (190, 240, 110)})),
+    # Round 5 (the user, 2026-12-15): falls like the new mud, with dark and light green
+    # spots fading in and out.
+    effects=_fx(("gloss", {"n": 8, "color": (230, 255, 170), "forms": ("pool",)}),
+                ("scatter_bubbles", {"n": 1.75, "r": (1.2, 2.6), "life": (0.4, 0.7), "rim": (190, 240, 110)}),
+                ("blooms", {"n": 2.5, "r": (4, 9), "life": (0.45, 0.8), "mode": "fade", "forms": ("fall",),
+                            "colors": [(16, 56, 8), (24, 80, 10), (170, 232, 80), (206, 250, 120)]})),
     props={"thickness": "thick, gloopy", "flow": "slow churn",
            "light": "faint toxic glow, wet highlights", "surface": "glossy blobs that catch the light",
-           "fall": "slow ropes with beads", "special": "bubbles hold their shape a long time before popping"}))
+           "fall": "the slime slides down whole, dark and light green spots fading in and out",
+           "special": "bubbles hold their shape a long time before popping"}))
 
 _add(Liquid(
     "blood", "Blood pool", "dungeon", True,
     [(24, 2, 4), (64, 6, 10), (110, 12, 16), (150, 26, 28), (200, 70, 66)],
-    ("pack", 6), pool_ms=280, fall_ms=260, fall_tiles=1, fall_style="rope",
+    ("pack", 6), pool_ms=280, fall_ms=260, fall_tiles=1, fall_style="runnels",
     churn=1, mix=0.5, gamma=1.2,
-    effects=_fx(("pulse", {"amp": 0.18}), ("clots", {"n": 6, "color": (34, 2, 4)})),
-    props={"thickness": "thicker than water", "flow": "slow; fall runs a third as fast as water",
-           "light": "dark, wet sheen", "surface": "deep red with dark clots",
-           "fall": "slow heavy runnels", "special": "a heartbeat: two quick pulses of brightness per loop"}))
+    # Round 5 (the user, 2026-12-15): the fall is runnels sliding at different paces, with
+    # highlights where they catch the light.
+    effects=_fx(("pulse", {"amp": 0.18}), ("clots", {"n": 6, "color": (34, 2, 4), "forms": ("pool",)})),
+    props={"thickness": "thicker than water", "flow": "slow; the fall's runnels each slide at their own pace",
+           "light": "dark, wet sheen; light catches the runnels", "surface": "deep red with dark clots",
+           "fall": "runnels side by side, sliding at different paces, glints catching the light",
+           "special": "a heartbeat: two quick pulses of brightness per loop"}))
 
 _add(Liquid(
     "dark_water", "Dark underground water", "dungeon", True,
@@ -282,7 +313,7 @@ _add(Liquid(
 _add(Liquid(
     "mana", "Mana pool", "dungeon", False,
     [(26, 8, 52), (60, 20, 110), (100, 44, 170), (156, 100, 226), (240, 210, 255)],
-    ("pack", 5), pool_ms=120, fall_ms=100, fall_tiles=2, fall_style="glow",
+    ("pack", 5), pool_ms=150, fall_ms=125, fall_tiles=2, fall_style="glow",
     churn=2, mix=0.6, gamma=1.2,
     effects=_fx(("flashes", {"n": 5, "color": (255, 240, 255), "ring": (200, 150, 255)}),
                 ("breathe", {"amp": 0.06})),
@@ -294,27 +325,37 @@ _add(Liquid(
 _add(Liquid(
     "venom", "Venom", "dungeon", False,
     [(14, 6, 20), (40, 14, 50), (70, 26, 84), (110, 50, 120), (170, 110, 170)],
-    ("pack_green", 3), pool_ms=250, fall_ms=240, fall_tiles=1, fall_style="rope",
+    ("pack_green", 3), pool_ms=250, fall_ms=240, fall_tiles=1, fall_style="sheet",
     churn=1, mix=0.5, gamma=1.3,
-    effects=_fx(("sheen", {"alpha": 0.22, "hues": (0.24, 0.36), "sat": 0.95}),
+    effects=_fx(("sheen", {"alpha": 0.22, "hues": (0.24, 0.36), "sat": 0.95, "forms": ("pool",)}),
                 # Scattered over the whole texture, not each 64 px tile, so the bubbles
                 # don't line up in a grid where the tile repeats (the user, 2026-12-12).
                 ("scatter_bubbles", {"n": 1.75, "r": (1.2, 3.0), "life": (0.35, 0.65),
-                                     "rim": (150, 220, 120)})),
+                                     "rim": (150, 220, 120)}),
+                # Round 5 (the user, 2026-12-15): the fall drops the sheen pattern for the
+                # sheen's green as highlights coming and going at random.
+                ("blooms", {"n": 2.0, "r": (2.5, 6), "life": (0.3, 0.6), "mode": "fade", "alpha": 0.75,
+                            "forms": ("fall",), "colors": [(120, 200, 60), (160, 230, 90), (90, 170, 50)]})),
     props={"thickness": "thick, oily", "flow": "slow",
            "light": "green oily sheen", "surface": "purple-black",
-           "fall": "slow strands", "special": "sickly green bubbles of mixed sizes rise at random places and times"}))
+           "fall": "slow sheet; green glints of the sheen come and go",
+           "special": "sickly green bubbles of mixed sizes rise at random places and times"}))
 
 _add(Liquid(
     "mithril", "Liquid mithril", "dungeon", False,
-    [(34, 40, 56), (76, 88, 110), (126, 142, 166), (182, 196, 216), (236, 244, 252)],
-    ("smooth", 2), pool_ms=300, fall_ms=220, fall_tiles=1, fall_style="slab",
-    churn=2, mix=0.5, gamma=1.1, steps=7,
-    effects=_fx(("swell", {"amp": 0.06}),
-                ("sweep", {"color": (250, 252, 255), "width": 6, "alpha": 0.5})),
-    props={"thickness": "heavy, moves as one sheet", "flow": "slow broad swells, nothing small moves",
-           "light": "one soft highlight sweeps across once per loop", "surface": "pale blue-silver, smooth",
-           "fall": "slow broad silver slab", "special": "the calm metal: no beads, no ripples, no mirror bands"}))
+    [(28, 34, 48), (70, 82, 104), (130, 146, 170), (196, 208, 226), (248, 252, 255)],
+    ("pack", 1), pool_ms=280, fall_ms=200, fall_tiles=1, fall_style="sheet",
+    churn=1, mix=0.5, gamma=1.2, emboss=0.15,
+    # Round 5 (the user, 2026-12-15: "looks bad"): the flat stepped slab and its one sweep
+    # are gone. Now molten silver: a bright rippling caustic web like polished water, with
+    # soft white highlights that come and go and a few star glints.
+    effects=_fx(("blooms", {"n": 1.25, "r": (3, 6), "life": (0.35, 0.65), "mode": "fade", "alpha": 0.6,
+                            "colors": [(244, 250, 255), (210, 226, 246)]}),
+                ("glints", {"n": 5, "color": (255, 255, 255), "cross": True})),
+    props={"thickness": "heavy, moves as one", "flow": "slow rippling churn",
+           "light": "bright silver ripples, soft highlights come and go",
+           "surface": "polished blue-silver with a bright caustic web",
+           "fall": "slow silver sheet with highlights", "special": "the metal liquid: ripples like water, shine like silver"}))
 
 _add(Liquid(
     "void", "Void water", "dungeon", False,
@@ -616,7 +657,13 @@ def fx_swirl(rgb, tone, liq, p, frame, frames, rng, form):
     bands = np.sin(2 * np.pi * (field * 2.5 + wb * 0.8 - frame / frames))
     level = np.cos(np.pi * p["share"])
     mask = np.round(np.clip((bands - level) / 0.25, 0, 1) * 2) / 2
-    mask = _carry(mask, liq, frame, frames, form)
+    if form == "fall":
+        # Falling, the dyes run in streaks, not the marbling (the user, 2026-12-15).
+        lanes = _streaks(rng, 10, 1)
+        wobble = _roll(_streaks(rng, 10, 3), frame / frames * P * liq.fall_tiles, 0)
+        streak = lanes * 0.75 + wobble * 0.25
+        cut = float(np.quantile(streak, 1 - p["share"]))
+        mask = np.round(np.clip((streak - cut) / 0.06, 0, 1) * 2) / 2
     second = np.asarray(p["second"], np.float32)
     lit = second[None, None, :] * (0.7 + 0.6 * tone[..., None])
     return rgb * (1 - mask[..., None]) + lit * mask[..., None]
@@ -811,6 +858,24 @@ def _fall_tone(liq: Liquid, frame: int, frames: int) -> np.ndarray:
         beads = _streaks(rng, 6, 4)
         tone = 0.5 * ropes + 0.3 * _roll(tall, run * k, 0) + \
             0.4 * np.clip((_roll(beads, run * k, 0) - 0.62) / 0.3, 0, 1) * ropes
+    elif liq.fall_style == "flow":
+        # The pool itself run straight down, like the lava's fall: spots ride it.
+        tone = _roll(_pool_tone(liq, frame, frames), run * k, 0)
+    elif liq.fall_style == "runnels":
+        # Separate runnels side by side, each sliding down at its own pace (1 to 3 tiles
+        # a loop), with a bright crest catching the light down each one's middle.
+        cols = _streaks(rng, 5, 1)
+        lane = np.minimum((cols * 3).astype(int), 2)
+        body = np.zeros((P, P), np.float32)
+        shine = np.zeros((P, P), np.float32)
+        for pace in range(3):
+            layer = _roll(_streaks(rng, 12, 3), run * (pace + 1), 0)
+            glint = _roll(_streaks(rng, 24, 6), run * (pace + 1), 0)
+            body = np.where(lane == pace, layer, body)
+            shine = np.where(lane == pace, np.clip((glint - 0.62) / 0.25, 0, 1), shine)
+        edge = np.abs(cols * 3 - np.round(cols * 3))     # 0 at a lane's join
+        crest = np.clip(1 - np.abs(((cols * 3) % 1) - 0.5) / 0.18, 0, 1)
+        tone = 0.6 * body + 0.2 * np.clip(edge * 4, 0, 1) + 0.9 * crest * shine
     else:  # slab
         slab = _streaks(rng, 4, 2)
         tone = 0.6 * _roll(slab, run * k, 0) + 0.45 * _roll(tall, run * k, 0)
@@ -913,6 +978,50 @@ def _lava_texture(liq: Liquid, form: str, frame: int, frames: int, size: int) ->
     return _lava_crust(rgb, liq, frame, frames, form)
 
 
+def fx_blooms(rgb, liq, p, frame, frames, rng, form):
+    """Spots that come and go at random places and times over the whole texture, like the
+    lava's crust (the user, 2026-12-15: "chunks coming in and out"). Each spot has its own
+    place, size, colour (one of ``colors``) and start, and lives ``life`` of the loop. With
+    ``mode`` "grow" it grows from a speck to full size and shrinks away; with "fade" it
+    keeps its size and fades in and out in flat steps. On a fall the spots are stretched
+    down and ride the fall's run, so they move with the liquid."""
+    size = rgb.shape[0]
+    n = max(1, int(round(p["n"] * (size / P) ** 2)))
+    pts = rng.random((n, 2)) * size
+    rmax = rng.uniform(*p["r"], n)
+    life = rng.uniform(*p["life"], n)
+    born = rng.random(n)
+    lobes = rng.uniform(0, 2 * np.pi, (n, 2))
+    colors = np.asarray(p["colors"], np.float32)
+    pick = rng.integers(0, len(colors), n)
+    grain = np.tile(fbm(rng, base_period=8, octaves=2, size=P), (-(-size // P),) * 2)[:size, :size]
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    sy, run = (0.5, P * liq.fall_tiles) if form == "fall" else (1.0, 0)
+    alpha = p.get("alpha", 1.0)
+    out = rgb
+    for i in range(n):
+        age = (frame / frames - born[i]) % 1.0
+        if age >= life[i]:
+            continue
+        g = np.sin(np.pi * age / life[i]) ** 0.8
+        if p.get("mode", "grow") == "grow":
+            r, a = rmax[i] * g, alpha
+        else:
+            r, a = rmax[i], alpha * np.round(g * 3) / 3
+        if r < 0.8 or a <= 0:
+            continue
+        cy = pts[i, 0] + age * run
+        dy = ((yy - cy + size / 2) % size - size / 2) * sy
+        dx = (xx - pts[i, 1] + size / 2) % size - size / 2
+        d = np.sqrt(dy ** 2 + dx ** 2)
+        th = np.arctan2(dy, dx)
+        reach = r * (1 + 0.16 * np.sin(3 * th + lobes[i, 0]) + 0.1 * np.sin(5 * th + lobes[i, 1]))
+        inside = (d < reach).astype(np.float32)
+        col = colors[pick[i]] * (0.85 + 0.3 * np.round(grain * 2)[..., None] / 2)
+        out = out * (1 - (inside * a)[..., None]) + col * (inside * a)[..., None]
+    return out
+
+
 def fx_scatter_bubbles(rgb, liq, p, frame, frames, rng, form):
     """Bubbles placed at random over the whole texture (about ``n`` to each 64 px tile),
     each its own size and lifetime, so no grid shows where the tile repeats. Drawn on the
@@ -936,6 +1045,11 @@ def fx_scatter_bubbles(rgb, liq, p, frame, frames, rng, form):
         dy = (yy - pts[i, 0] + size / 2) % size - size / 2
         dx = (xx - pts[i, 1] + size / 2) % size - size / 2
         d = np.sqrt(dy ** 2 + dx ** 2)
+        if p.get("pop") and s > 0.85:   # popped: a wider broken ring, then gone
+            arc = np.sin(4 * np.arctan2(dy, dx) + i) > -0.3
+            ring = np.clip(1 - np.abs(d - r * 1.5) / 0.7, 0, 1) * arc
+            rgb = _over(rgb, rim, ring * 0.7)
+            continue
         rgb = _over(rgb, rim * 0.45, np.clip(r - d + 0.5, 0, 1) * 0.6)
         rgb = _over(rgb, rim, np.clip(1 - np.abs(d - r) / 0.8, 0, 1) * 0.9)
         hy, hx = int(pts[i, 0] - r * 0.4) % size, int(pts[i, 1] - r * 0.4) % size
@@ -944,7 +1058,14 @@ def fx_scatter_bubbles(rgb, liq, p, frame, frames, rng, form):
 
 
 #: Effects drawn over the whole tiled texture instead of each 64 px tile.
-WHOLE = {"scatter_bubbles": fx_scatter_bubbles}
+WHOLE = {"scatter_bubbles": fx_scatter_bubbles, "blooms": fx_blooms}
+#: The forms an effect draws on unless its params name ``forms``.
+_DEFAULT_FORMS = {"scatter_bubbles": ("pool",)}
+
+
+def applies(name: str, params: dict, form: str) -> bool:
+    """Whether effect *name* with *params* draws on *form* (``pool`` or ``fall``)."""
+    return form in params.get("forms", _DEFAULT_FORMS.get(name, ("pool", "fall")))
 
 
 def paint_liquid(key: str, form: str = "pool", frame: int = 0, size: int = SIZE) -> np.ndarray:
@@ -962,6 +1083,8 @@ def paint_liquid(key: str, form: str = "pool", frame: int = 0, size: int = SIZE)
     late = []
     for i, (name, params) in enumerate(liq.effects):
         rng = np.random.default_rng(_seed(liq.key) * 31 + i)
+        if not applies(name, params, form):
+            continue
         if name in WHOLE:
             late.append((name, params, rng))
             continue

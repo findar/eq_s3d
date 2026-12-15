@@ -129,7 +129,7 @@ CLEAR = [k for k in LIQUID_LOOKS if liquid(k).clarity > 0]
 def test_the_clear_waters_are_see_through_and_the_rest_solid():
     from generators.textures.painters.liquids import ALPHA_STEPS, liquid_alpha, paint_liquid
 
-    assert {"lake_water", "holy_water", "ectoplasm", "icy_water", "fountain_water"} <= set(CLEAR)
+    assert {"lake_water", "holy_water", "ectoplasm", "icy_water", "fountain_water", "swamp_water"} <= set(CLEAR)
     # A pool is more solid than its thin falling sheet; a waterfall is about half clear.
     for key in CLEAR:
         assert 0 < liquid(key).clarity < liquid(key).fall_clarity <= 0.55, key
