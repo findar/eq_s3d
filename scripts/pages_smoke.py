@@ -51,7 +51,7 @@ EDIT_JS = """async (mark) => {
   const text = (await (await fetch("/api/rules/file/" + rel)).json()).text;
   const res = await fetch("/api/rules/save", { method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path: rel, text: text + "\n" + mark + "\n" }) });
+    body: JSON.stringify({ path: rel, text: text + "\\n" + mark + "\\n" }) });
   if (!res.ok) throw new Error("save: HTTP " + res.status + " " + (await res.text()));
   return rel;
 }"""
