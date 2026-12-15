@@ -129,10 +129,11 @@ export function parseFocus(raw: string): string | null {
 
 // Fill the page from the address. Call once the lists are filled (/api/controls,
 // /api/zone_types): a value is checked against the options on screen.
+// ``again``: a later fill (the rule editor's Build): the page's defaults stay those it opened with.
 export function applyAddress(
-  search: string, prompt: HTMLInputElement, seed: HTMLInputElement,
+  search: string, prompt: HTMLInputElement, seed: HTMLInputElement, again = false,
 ): AddressRequest {
-  defaults = new Map(allIds().map(([id, kind]) => [id, read(id, kind)]));
+  if (!again || !defaults) defaults = new Map(allIds().map(([id, kind]) => [id, read(id, kind)]));
   const q = new URLSearchParams(search);
   const notes: string[] = [];
   const refuse = (key: string, value: string, why: string) =>

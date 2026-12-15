@@ -1,0 +1,37 @@
+/* The texture gallery page (web/textures.html). */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --bg: #0a0a12; --panel: #11141d; --line: #262c3a; --accent: #6fb3ff;
+  --text: #c8d0dc; --muted: #6a7484; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--text);
+  font: 14px "Segoe UI", "Helvetica Neue", sans-serif; }
+a { color: var(--accent); }
+header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: center; padding: 0.6rem 1rem; background: var(--bg);
+  border-bottom: 1px solid var(--line); }
+.brand { font-weight: 600; }
+#filter { flex: 1; min-width: 12rem; max-width: 24rem; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px; padding: 0.3rem 0.5rem; font: inherit; }
+nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line); }
+nav a { text-decoration: none; }
+nav .count { color: var(--muted); font-size: 12px; }
+main { padding: 0 1rem 2rem; }
+section h2 { margin: 1.4rem 0 0.2rem; font-size: 18px; }
+section > p { color: var(--muted); max-width: 60rem; margin-bottom: 0.7rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.8rem; }
+figure { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem; }
+.swatch { display: block; width: 256px; max-width: 100%; aspect-ratio: 1; margin: 0 auto 0.4rem;
+  background-color: #888; image-rendering: pixelated;
+  background-image: linear-gradient(45deg, #666 25%, transparent 25%),
+    linear-gradient(-45deg, #666 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #666 75%),
+    linear-gradient(-45deg, transparent 75%, #666 75%);
+  background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.swatch .pic { width: 100%; height: 100%; background-repeat: repeat; background-size: 100% 100%;
+  image-rendering: pixelated; }
+body.tiled .swatch .pic { background-size: 50% 50%; }
+figcaption code { color: #fff; font-size: 13px; word-break: break-all; }
+figcaption .uses { margin-top: 0.2rem; }
+figcaption .detail { color: var(--muted); font-size: 12px; margin-top: 0.2rem; }
+.muted { color: var(--muted); margin-top: 1rem; }

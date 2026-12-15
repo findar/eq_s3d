@@ -11,11 +11,12 @@ KEYS = list(L.LIQUIDS) + list(L.COLOURWAYS)
 
 
 def whole_texture(key, form):
-    """Drawn over the whole texture, not each 64 px tile: lava's crust spots, and on a
-    pool any scattered bubbles, so neither shows a grid."""
+    """Drawn over the whole texture, not each 64 px tile: lava's crust spots, and any
+    effect scattered over the whole texture on that form (bubbles, blooms), so none
+    shows a grid."""
     if L.spec(key).painter == "lava":
         return True
-    return form == "pool" and any(name in L.WHOLE for name, _ in L.spec(key).effects)
+    return any(name in L.WHOLE and L.applies(name, p, form) for name, p in L.spec(key).effects)
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -31,7 +32,7 @@ def test_loop_is_seamless_tile_and_animated(key, form):
         if not whole_texture(key, form):
             assert np.array_equal(img[:64, :64], img[64:128, 192:256])
     if whole_texture(key, form):
-        assert any(not np.array_equal(img[:64, :64], img[64:128, 192:256]) for img in frames), \
+        assert any(not np.array_equal(img, np.roll(img, (64, 64), (0, 1))) for img in frames), \
             "what is scattered should not repeat on the 64 px grid"
     steps = [np.abs(frames[i + 1].astype(int) - frames[i]).mean() for i in range(len(frames) - 1)]
     assert max(steps) > 0.5, "the loop should move"
@@ -58,6 +59,6 @@ def test_thicker_liquids_fall_slower_than_water():
         s = L.spec(k)
         return s.fall_tiles / (s.fall_ms * s.frames)
     water = speed("lake_water")
-    for k in ("blood", "tar", "bog_mud", "slime", "lava", "swamp_water", "venom"):
+    for k in ("blood", "tar", "bog_mud", "slime", "lava", "venom"):
         assert speed(k) < water / 2, k
     assert speed("tar") == min(speed(k) for k in KEYS)

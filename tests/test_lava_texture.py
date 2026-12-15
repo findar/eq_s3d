@@ -1,6 +1,8 @@
 """Painted lava (S-419, P-5-85): the texture pack has no lava picture, so a lava pool's
-sheet (``liquid_lava``) and a wilderness's lava ground (``wild_lava``) are painted by the
-``lava`` family instead of drawn as a labelled placeholder.
+sheet (``liquid_lava``) and a wilderness's lava ground (``wild_lava``) are painted instead
+of drawn as a labelled placeholder: the ground by the ``lava`` family, the pool (since
+2026-12-15, step 421) by the painted liquid ``lava``, that family's heavy fire with crust
+spots that come and go over the whole texture.
 
 The painter is held to the stone painters' contract (``tests/test_painters.py``): it
 wraps, it carries fine detail and it is the same in any process; and it reads as lava:
@@ -30,7 +32,7 @@ from generators.textures.factory import generate_with_mode, get_provider
 from generators.textures.painters import PAINTERS, paint, seed_for
 from generators.textures.placeholder import placeholder_dds
 from generators.textures.procedural import painted_frames, painted_rgb
-from generators.textures.recipes import FRAME_MS, FRAMES, PAINTED, painted
+from generators.textures.recipes import PAINTED, frame_count, frame_ms, painted
 from tests.test_painters import _lum, edge_energy
 
 #: Each painted material with the colour its build gives it (``semantics.LAVA_COLOR``,
@@ -45,9 +47,11 @@ def images():
 
 def test_lava_is_a_registered_painter_and_both_lavas_use_it():
     assert "lava" in PAINTERS
-    # Besides the two lavas, only the painted liquids (step 421) have painter recipes.
-    assert {n for n in PAINTED if painted(n).family != "liquid"} == set(LAVA)
-    assert {painted(n).family for n in LAVA} == {"lava"}
+    # Besides the lava ground, only the painted liquids (step 421) have painter recipes;
+    # the pool's lava is one of them, drawn over the lava family's heavy fire.
+    assert {n for n in PAINTED if painted(n).family != "liquid"} == {"wild_lava"}
+    assert painted("wild_lava").family == "lava"
+    assert painted("liquid_lava").family == "liquid" and painted("liquid_lava").params == {"kind": "lava"}
     assert painted("liquid_water") is None and painted("gnoll_temple_wall") is None
 
 
@@ -88,7 +92,7 @@ def test_the_pool_shows_more_melt_than_the_ground(images):
     assert skin["wild_lava"] > 0.3 > skin["liquid_lava"], skin
 
 
-@pytest.mark.parametrize("name", sorted(LAVA))
+@pytest.mark.parametrize("name", ["wild_lava"])
 def test_it_keeps_the_packs_liquid_scale(images, name):
     """Lava sits beside the pack's water and slime (``floor_ground_water``): its
     picture repeats at the water's 64 px, and the preview draws it sharp, as it does
@@ -105,7 +109,7 @@ def test_it_keeps_the_packs_liquid_scale(images, name):
 
 
 def test_colour_follows_the_base():
-    params = PAINTED["liquid_lava"].params
+    params = PAINTED["wild_lava"].params
     red = paint("lava", params, (226, 92, 24), 3).reshape(-1, 3).mean(0)
     green = paint("lava", params, (60, 200, 40), 3).reshape(-1, 3).mean(0)
     assert red[0] > green[0] and green[1] > red[1]
@@ -137,18 +141,22 @@ def test_procedural_mode_paints_lava_and_placeholder_mode_keeps_its_label(no_api
 
 @pytest.mark.parametrize("name", sorted(LAVA))
 def test_the_loop_churns_and_closes(images, name):
-    """Stock lava flips frames, so painted lava is a loop of ``FRAMES`` pictures: the
+    """Stock lava flips frames, so painted lava is a loop of ``frame_count`` pictures: the
     first is the still, each keeps the pack's 64 px repeat, each differs from the next
     a little (a churn, not a cut), and the last leads back to the first as gently."""
     frames = painted_frames(name, LAVA[name][0])
-    assert len(frames) == FRAMES >= 4
+    n = frame_count(name)
+    assert len(frames) == n >= 4
     assert np.array_equal(frames[0], images[name])
     lums = [_lum(f) for f in frames]
-    steps = [np.abs(lums[k] - lums[(k + 1) % FRAMES]).mean() for k in range(FRAMES)]
+    steps = [np.abs(lums[k] - lums[(k + 1) % n]).mean() for k in range(n)]
     assert all(0.005 < d < 0.2 for d in steps), steps
-    assert len({f.tobytes() for f in frames}) == FRAMES
+    assert len({f.tobytes() for f in frames}) == n
+    # The ground keeps the pack's 64 px repeat; the pool's crust spots are scattered over
+    # the whole texture, so it repeats only at its own edge.
+    step = 64 if name == "wild_lava" else 256
     for f in frames:
-        assert (np.roll(f, 64, axis=0) == f).all() and (np.roll(f, 64, axis=1) == f).all()
+        assert (np.roll(f, step, axis=0) == f).all() and (np.roll(f, step, axis=1) == f).all()
 
 
 def test_the_bytes_are_the_same_in_a_fresh_process(images):
@@ -164,7 +172,7 @@ def test_the_bytes_are_the_same_in_a_fresh_process(images):
 def test_a_lava_forge_packs_painted_lava_and_names_its_family(tmp_path, no_api_keys):
     """A build's lava pool (no shared build has one: ``test_glb_textures`` builds this
     plan with a GLB and compares two builds, so it can't be reused): the ``.eqg`` packs the
-    painted lava, and the sidecar lists it as ``procedural``, family ``lava``."""
+    painted lava, and the sidecar lists it as ``procedural``, family ``liquid``."""
     plan = ZonePlan(name="lavat", zone_type="dungeon", dungeon_theme="lava_forge",
                     room_count=10, layout="graph").validate()
     spec = plan_to_spec(plan, seed=1)
@@ -172,16 +180,17 @@ def test_a_lava_forge_packs_painted_lava_and_names_its_family(tmp_path, no_api_k
     side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
     lava = [e for e in side["textures"] if e["material"] == "liquid_lava"]
     assert len(lava) == 1 and lava[0]["texture_mode"] == "procedural"
-    assert lava[0]["texture_family"] == "lava"
+    assert lava[0]["texture_family"] == "liquid"
     arc = PfsArchive.from_file(result.eqg_path)
     packed = dds_to_rgb(arc.get(lava[0]["texture"]))
     colour = spec.materials["liquid_lava"].color
     assert np.array_equal(packed, painted_rgb("liquid_lava", colour))
     # The loop (S-419): the other frames beside it and the list the client reads.
-    assert lava[0]["frames"] == FRAMES and lava[0]["frame_ms"] == FRAME_MS
+    n, ms = frame_count("liquid_lava"), frame_ms("liquid_lava")
+    assert lava[0]["frames"] == n == 16 and lava[0]["frame_ms"] == ms
     stem = lava[0]["texture"][:-4]
-    files = [f"{stem}.dds"] + [f"{stem}_f{k:02d}.dds" for k in range(1, FRAMES)]
-    assert arc.get(f"{stem}.txt").decode("ascii").split() == [str(FRAMES), str(FRAME_MS), *files]
+    files = [f"{stem}.dds"] + [f"{stem}_f{k:02d}.dds" for k in range(1, n)]
+    assert arc.get(f"{stem}.txt").decode("ascii").split() == [str(n), str(ms), *files]
     for rgb, fname in zip(painted_frames("liquid_lava", colour), files):
         assert np.array_equal(dds_to_rgb(arc.get(fname)), rgb), fname
     assert not [e for e in side["textures"] if "frames" in e and e["material"] != "liquid_lava"]

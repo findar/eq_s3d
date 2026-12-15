@@ -35,8 +35,14 @@ html, body {
   /* The open Controls' column at the left of the 3D view; 0 while they are
      shut or in Describe mode (main.ts toggles body.controls-open). */
   --controls-w: 0px;
+  /* The side panel at the right of the 3D view: its width while shown
+     (--panel-open-w), and the room the 3D view leaves for it (--panel-w), 0
+     while it is folded away (main.ts toggles body.panel-collapsed). */
+  --panel-open-w: 240px;
+  --panel-w: var(--panel-open-w);
 }
 body.controls-open { --controls-w: 344px; }
+body.panel-collapsed { --panel-w: 0px; }
 
 #controls {
   position: fixed;
@@ -231,11 +237,11 @@ label.field > input[type="checkbox"] { width: auto; justify-self: start; margin:
 /* ---- Viewport ---- */
 #viewport {
   position: fixed;
-  inset: var(--header-h) 240px 0 var(--controls-w);
+  inset: var(--header-h) var(--panel-w) 0 var(--controls-w);
   display: block;
   /* A canvas doesn't stretch to its inset box: without these it keeps its 300x150 default, and
      scene.ts (which sizes the renderer from the canvas's laid-out size) stays that small. */
-  width: calc(100vw - 240px - var(--controls-w));
+  width: calc(100vw - var(--panel-w) - var(--controls-w));
   height: calc(100vh - var(--header-h));
 }
 
@@ -243,13 +249,37 @@ label.field > input[type="checkbox"] { width: auto; justify-self: start; margin:
 #panel {
   position: fixed;
   top: var(--header-h); right: 0; bottom: 0;
-  width: 240px;
+  width: var(--panel-open-w);
   padding: 16px 14px;
   background: var(--panel);
   border-left: 1px solid #1e2230;
   overflow-y: auto;
   z-index: 15;
 }
+
+body.panel-collapsed #panel { display: none; }
+
+/* The tab that folds the side panel away and brings it back: on the panel's
+   left edge while it shows, on the window's right edge while it is folded. */
+#panel-toggle {
+  position: fixed;
+  top: calc(var(--header-h) + 10px);
+  right: var(--panel-open-w);
+  z-index: 16;
+  width: 22px;
+  height: 44px;
+  padding: 0;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid #2a3040;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+#panel-toggle:hover { color: var(--text); border-color: var(--accent); }
+#panel-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+body.panel-collapsed #panel-toggle { right: 0; }
 
 #panel h3 {
   font-size: 11px;
@@ -355,7 +385,7 @@ label.field > input[type="checkbox"] { width: auto; justify-self: start; margin:
    Controls. The hint pill moves up above it while it shows. */
 #quality-banner {
   position: fixed;
-  left: var(--controls-w); right: 240px; bottom: 0;
+  left: var(--controls-w); right: var(--panel-w); bottom: 0;
   padding: 8px 18px;
   background: rgba(120, 50, 10, 0.92);
   border-top: 1px solid var(--warn);
@@ -379,7 +409,7 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
 /* ---- Hint overlay ---- */
 #hint-overlay {
   position: fixed;
-  bottom: 20px; left: calc(var(--controls-w) + (100vw - var(--controls-w) - 240px) / 2);
+  bottom: 20px; left: calc(var(--controls-w) + (100vw - var(--controls-w) - var(--panel-w)) / 2);
   transform: translateX(-50%);
   padding: 8px 16px;
   background: rgba(0,0,0,0.6);
@@ -677,8 +707,48 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
 .rv-drop { color: var(--warn); }
 .rv-note { color: var(--warn); font-size: 11px; margin: 4px 0; }
 .rv-empty { color: var(--muted); font-size: 11px; }
+/* A phone-size window: the 3D view takes the whole width, and the Controls
+   and the side panel open over it instead of beside it, each with its own
+   fold (the chevron in the bar, the tab on the panel). Folded, the zone has
+   the whole screen. */
+@media (max-width: 760px) {
+  body.controls-open { --controls-w: 0px; }
+  body { --panel-w: 0px; --panel-open-w: min(240px, 75vw); }
+  .adv-body { width: min(344px, 100vw); background: #0e1018; }
+  #panel { background: #0e1018; }
+}
+
 /* A narrow window: the list goes under the room. */
 @media (max-width: 760px) {
   .rv-body { flex-direction: column; }
   .rv-list { width: auto; height: 40%; border-left: none; border-top: 1px solid #1e2230; }
+}
+
+/* ---- The way to the rule editor (ruleslink.ts): the Rules button's dot says builds use
+   rules you edited; the note under the Rule set picker says which ---- */
+#open-rules { position: relative; }
+#open-rules.edited::after {
+  content: "";
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.field-note {
+  margin: -2px 0 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.field-note .edited { color: var(--accent); }
+button.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }

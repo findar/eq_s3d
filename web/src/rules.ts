@@ -9,6 +9,17 @@
 // (POST /api/rules/check); Save (POST /api/rules/save) writes it only if the loader takes it.
 //
 // This page has no 3D view, so there are no movement keys to suppress while typing.
+//
+// A topology rule set or layer also gets a graph preview beside the text (rulepreview.ts): what
+// the edited file grows, redrawn after each edit the loader takes.
+//
+// The viewer opens this page in a tab of its own (ruleslink.ts). "Build in the viewer" saves a
+// change the loader takes, then has that viewer tab fill its Controls and build (on the Pages
+// build it reads the saved edits back into its own Python first). A first visit gets a short
+// tutorial (tour.ts), once per browser; the ? button shows it again.
+
+import { initPreview } from "./rulepreview";
+import { maybeStartTour, RULES_TOUR, startTour } from "./tour";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Table = { [k: string]: Json };
@@ -47,6 +58,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let schemas: Record<string, Schema> = {};
 let current: { path: string; form: string | null; original: string; text: string; data: Table | null } | null = null;
 let view: "form" | "text" = "form";
+
 let checkTimer = 0;
 let checkSeq = 0;
 let lastOk = false;
@@ -74,6 +86,8 @@ function editBody(): object {
     ? { path: current.path, data: current.data }
     : { path: current.path, text: current.text };
 }
+
+const preview = initPreview({ editBody });
 
 function showStatus(ok: boolean, lines: string[]) {
   const el = $("status");
@@ -115,11 +129,12 @@ async function runCheck() {
       ? [changed() ? "The loader takes it. Not saved yet." : "The loader takes it. No changes."]
       : body.errors);
   }
+  preview.edited(status === 200 && body.ok);
   syncButtons();
 }
 
-async function save() {
-  if (!current) return;
+async function save(): Promise<boolean> {
+  if (!current) return false;
   const { status, body } = await post("/api/rules/save", editBody());
   if (status === 200) {
     current.original = current.text = body.text;
@@ -128,6 +143,7 @@ async function save() {
     showStatus(false, body.errors ?? [String(body.detail ?? status)]);
   }
   syncButtons();
+  return status === 200;
 }
 
 // ---------------------------------------------------------------------------
@@ -161,14 +177,15 @@ async function loadList() {
   const races = (schemas.room_scales?.sections.find((s) => s.key === "races")?.names) ?? [];
   const sel = $<HTMLSelectElement>("build-race");
   sel.replaceChildren(new Option("(any)", ""), ...races.map((r) => new Option(r, r)));
+  $<HTMLSelectElement>("pv-race").replaceChildren(new Option("(none)", ""), ...races.map((r) => new Option(r, r)));
   const want = new URLSearchParams(location.search).get("file");
   if (want) await open(want);
 }
 
 async function open(path: string) {
   if (changed() && !confirm("Drop the unsaved changes to " + current!.path + "?")) return;
-  const body = await getJson<{ path: string; form: string | null; text: string; data: Table | null;
-                               errors: string[] }>("/api/rules/file/" + path);
+  const body = await getJson<{ path: string; family: string; form: string | null; text: string;
+                               data: Table | null; errors: string[] }>("/api/rules/file/" + path);
   current = { path: body.path, form: body.form, original: body.text, text: body.text, data: body.data };
   for (const b of document.querySelectorAll<HTMLButtonElement>("#files button")) {
     b.classList.toggle("current", b.dataset.path === path);
@@ -184,6 +201,8 @@ async function open(path: string) {
   showStatus(lastOk, lastOk ? ["The loader takes it. No changes."] : body.errors);
   setView(body.form && body.data ? "form" : "text");
   syncButtons();
+  syncBuildLink();
+  preview.open(body.family);
 }
 
 function setView(v: "form" | "text") {
@@ -504,15 +523,73 @@ function renderForm() {
 // Build link
 // ---------------------------------------------------------------------------
 
-function syncBuildLink() {
+/** The base rule set (rules/topology/<name>.toml) the open file is, if it is one. */
+function openRuleSet(): string | null {
+  const m = current?.path.match(/^topology\/([A-Za-z0-9_-]+)\.toml$/);
+  return m && m[1] !== "themes" ? m[1] : null;
+}
+
+function buildQuery(): URLSearchParams {
   const q = new URLSearchParams({ mode: "controls", zone_type: "dungeon" });
   const race = $<HTMLSelectElement>("build-race").value;
   if (race) q.set("dungeon_race", race);
   q.set("layout", "graph");
+  // A base rule set open here is the one the build grows by, so the edit shows.
+  const set = openRuleSet();
+  if (set) q.set("rule_set", set);
   q.set("room_count", $<HTMLInputElement>("build-rooms").value || "12");
   q.set("seed", $<HTMLInputElement>("build-seed").value || "1");
   q.set("generate", "1");
-  $<HTMLAnchorElement>("build-link").href = "/?" + q.toString();
+  return q;
+}
+
+function syncBuildLink() {
+  $<HTMLAnchorElement>("build-link").href = "./?" + buildQuery().toString();
+  const set = openRuleSet();
+  $("build-note").textContent = set
+    ? `Builds a dungeon with the ${set} rule set in your viewer tab, saving your change first.`
+    : "Builds a dungeon in your viewer tab with the rules as saved, saving your change first.";
+}
+
+/** The viewer tab that opened this page (ruleslink.ts), if it is still there. */
+function viewerTab(): (Window & { eqViewerBuild?: (query: string) => Promise<void> }) | null {
+  try {
+    const v = window.opener as (Window & { eqViewerBuild?: (query: string) => Promise<void> }) | null;
+    return v && !v.closed && typeof v.eqViewerBuild === "function" ? v : null;
+  } catch {
+    return null;                             // it went to another site
+  }
+}
+
+/** Save a change the loader takes, then build: in the viewer tab that opened this page, or in
+ *  a viewer opened in a tab (it reads the saved rules as it loads). */
+async function buildInViewer() {
+  const msg = $("build-msg");
+  msg.textContent = "";
+  if (changed()) {
+    window.clearTimeout(checkTimer);
+    await runCheck();
+    if (!lastOk) {
+      showStatus(false, ["Not built: the loader doesn't take this change yet, so it can't be saved.",
+                         ...$("status").textContent!.split("\n")]);
+      return;
+    }
+    if (!(await save())) return;
+  }
+  const query = buildQuery().toString();
+  const viewer = viewerTab();
+  if (viewer) {
+    msg.textContent = "Building in your viewer tab: switch to it to see the zone.";
+    viewer.focus();
+    try {
+      await viewer.eqViewerBuild!(query);
+      return;
+    } catch {
+      /* fall through: open a viewer */
+    }
+  }
+  const tab = window.open("./?" + query, "eq_s3d-viewer");
+  msg.textContent = tab ? "Building in the viewer tab." : "Your browser blocked the new tab: press Build in the viewer again.";
 }
 
 // ---------------------------------------------------------------------------
@@ -532,6 +609,12 @@ $("text").addEventListener("input", () => {
   current.text = $<HTMLTextAreaElement>("text").value;
   scheduleCheck();
 });
+for (const ev of ["keyup", "click", "input"]) {
+  $("text").addEventListener(ev, () => {
+    const t = $<HTMLTextAreaElement>("text");
+    preview.caret(t.value, t.selectionStart);
+  });
+}
 $("save").addEventListener("click", () => void save());
 $("revert").addEventListener("click", () => {
   if (!current) return;
@@ -542,6 +625,18 @@ $("revert").addEventListener("click", () => {
 for (const id of ["build-race", "build-rooms", "build-seed"]) {
   $(id).addEventListener("input", syncBuildLink);
 }
+$("build-link").addEventListener("click", (e) => { e.preventDefault(); void buildInViewer(); });
+// The viewer's Rules and "Edit rules" (ruleslink.ts) open a file in this tab while it is open.
+Object.assign(window, {
+  eqRulesUnsaved: () => changed(),
+  eqRulesOpen: (path: string) => open(path),
+});
+// The tutorial (tour.ts): once per browser, when the file list is in; ? shows it again.
+// The tour talks about an open file, so it opens one first when none is.
+const tourFile = async () => { if (!current) await open("topology/classic_eq.toml"); };
+$("show-tour").addEventListener("click", () => { void tourFile().finally(() => startTour(RULES_TOUR)); });
 window.addEventListener("beforeunload", (e) => { if (changed()) e.preventDefault(); });
 syncBuildLink();
-loadList().catch((e) => showStatus(false, [`Couldn't list the rule files: ${e}`]));
+loadList()
+  .catch((e) => showStatus(false, [`Couldn't list the rule files: ${e}`]))
+  .finally(() => void maybeStartTour(RULES_TOUR, tourFile));

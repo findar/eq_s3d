@@ -25,6 +25,8 @@ import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
 import { applyAddress, rebuildQuery, withSeed } from "./address";
 import { openGallery } from "./gallery";
+import { initRulesLink } from "./ruleslink";
+import { maybeStartTour, startTour, VIEWER_TOUR } from "./tour";
 
 // The two generation modes, chosen explicitly by the Describe | Controls
 // switch (or which field's Enter fired) — the server no longer infers it from
@@ -1362,6 +1364,11 @@ watchControlWrites($("controls-panel"), syncControls);
 // data), so every access is guarded and the page works without it.
 const MODE_KEY = "eq_s3d.mode";
 const OPEN_KEY = "eq_s3d.controlsOpen";
+const PANEL_KEY = "eq_s3d.panelOpen";
+// A phone-size window (style.css's 760px break): the Controls and the side
+// panel open over the 3D view, so they start folded unless the visitor chose.
+const narrowQuery = window.matchMedia("(max-width: 760px)");
+const NARROW = narrowQuery.matches;
 
 function loadPref(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -1372,7 +1379,7 @@ function savePref(key: string, value: string): void {
 
 // Controls is the default with nothing remembered (archive decision 2).
 let mode: Mode = loadPref(MODE_KEY) === "prompt" ? "prompt" : "controls";
-let controlsOpen = loadPref(OPEN_KEY) !== "false";
+let controlsOpen = (loadPref(OPEN_KEY) ?? String(!NARROW)) !== "false";
 // True while a request is in flight: Generate stays disabled.
 let generating = false;
 
@@ -1436,8 +1443,36 @@ $("mode-switch").addEventListener("keydown", (e) => {
 controlsToggle.addEventListener("click", () => {
   controlsOpen = !controlsOpen;
   savePref(OPEN_KEY, String(controlsOpen));
+  // On a phone both open over the 3D view, so one at a time.
+  if (controlsOpen && narrowQuery.matches && panelOpen) {
+    panelOpen = false;
+    applyPanel();
+  }
   applyMode();
 });
+
+// The side panel folds away with the tab on its edge, so the 3D view can take
+// the window's width (style.css --panel-w); remembered per browser.
+const panelToggle = $("panel-toggle") as HTMLButtonElement;
+let panelOpen = (loadPref(PANEL_KEY) ?? String(!NARROW)) !== "false";
+function applyPanel(): void {
+  const was = document.body.classList.contains("panel-collapsed");
+  document.body.classList.toggle("panel-collapsed", !panelOpen);
+  panelToggle.setAttribute("aria-expanded", String(panelOpen));
+  panelToggle.textContent = panelOpen ? "▸" : "◂";
+  panelToggle.title = panelOpen ? "Hide the side panel" : "Show the side panel";
+  if (was === panelOpen) window.dispatchEvent(new Event("resize"));   // the scene re-fits its canvas
+}
+panelToggle.addEventListener("click", () => {
+  panelOpen = !panelOpen;
+  savePref(PANEL_KEY, String(panelOpen));
+  if (panelOpen && narrowQuery.matches && controlsOpen && mode === "controls") {
+    controlsOpen = false;
+    applyMode();
+  }
+  applyPanel();
+});
+applyPanel();
 promptInput.addEventListener("input", syncGenerateButton);
 // The box beside the description sets the Controls' Textures (S-229), so the
 // link, the Controls and a switch of mode all keep the one choice.
@@ -1647,11 +1682,30 @@ function animate() {
 }
 animate();
 
+// The rule editor in its own tab (ruleslink.ts): its Build fills the Controls from the
+// address it sends and generates; a save refreshes the lists, which come from the rules.
+const rulesLink = initRulesLink({
+  ruleSet: () => ($("rule-set") as HTMLSelectElement).value,
+  build: (query) => {
+    const req = applyAddress(query, promptInput, seedInput, true);
+    for (const n of req.notes) console.warn("[rules build]", n);
+    setMode("controls");
+    syncControls();
+    doGenerate("controls");
+  },
+  changed: () => refreshControls(),
+});
+// The tutorial (tour.ts): once per browser, from the first load (it fills the wait while the
+// in-browser Python loads); the ? button in the bar shows it again. A gallery page has none.
+$("show-tour").addEventListener("click", () => startTour(VIEWER_TOUR));
+if (!new URLSearchParams(location.search).get("gallery")) void maybeStartTour(VIEWER_TOUR);
+
 // Populate zone types and the lists, then fill the page from its address
 // (address.ts; after the lists, since a value is checked against them). With
 // generate=1, or with no address at all (so the viewport isn't empty), generate
 // one; an address without generate=1 only fills the page.
 Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
+  void rulesLink.refresh();
   // A feature gallery (S-342, gallery.ts) covers the page and builds nothing.
   const gallery = new URLSearchParams(location.search).get("gallery");
   if (gallery) { openGallery(gallery); return; }

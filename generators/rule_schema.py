@@ -205,6 +205,100 @@ def check_text(rel: str, text: str) -> List[str]:
     return []
 
 
+# ---------------------------------------------------------------------------
+# Previews: what an edited rule file grows (topology rule sets and their layers)
+# ---------------------------------------------------------------------------
+
+#: Families the page can preview, and what the page calls the preview.
+PREVIEW_FAMILIES = {"topology": "Graph preview"}
+
+
+def preview(rel: str, text: str, *, rooms: int = 12, seed: int = 1, race: Optional[str] = None,
+            theme: Optional[str] = None) -> Dict[str, Any]:
+    """What the rule file at ``rel`` grows if it held ``text``, for the page's preview.
+
+    Only a topology file has one (``generators/topology/preview.py``): a base set grows alone,
+    or with the layers of a ``theme`` that uses it; a layer is merged onto the base set of a
+    theme that takes it (the first one, unless ``theme`` names another), else onto the first
+    set it ``fits``, and only its own rules get cards; ``themes.toml`` grows the set of
+    ``theme`` (``default`` unless named), with no rule cards. ``race`` sets the build the rules'
+    ``when`` conditions read. The text is checked first: a file its loader refuses has
+    ``errors`` and no preview. Nothing is written under ``rules/``.
+    """
+    from generators import semantics
+    from generators.topology import preview as topo_preview
+    from generators.topology.rewrite import BuildContext
+
+    rule, path = resolve(rel)
+    out: Dict[str, Any] = {"path": rule.path, "family": rule.family, "kind": None, "errors": [],
+                           "themes": [], "theme": None, "race": None, "message": "", "preview": None}
+    if rule.family not in PREVIEW_FAMILIES:
+        out["message"] = "This kind of rule file has no preview yet."
+        return out
+    out["kind"] = rule.family
+    errors = check_text(rule.path, text)
+    if errors:
+        out["errors"] = errors
+        out["message"] = "The loader refuses the file, so there is nothing to grow."
+        return out
+    if race and race not in VALID_DUNGEON_RACES:
+        out["errors"] = [f"race: found {race!r}, expected one of {', '.join(VALID_DUNGEON_RACES)}"]
+        return out
+    race = race or None
+    out["race"] = race
+    name = path.name
+    with tempfile.TemporaryDirectory(prefix="rule_preview_") as tmp:
+        staged = _stage(Path(TOPOLOGY_DIR), Path(tmp))
+        target = staged / path.relative_to(Path(TOPOLOGY_DIR))
+        target.write_bytes(text.encode("utf-8"))
+        tmap = ruleset.load_theme_map(staged / "themes.toml")
+        focus: Optional[List[str]] = None
+        if path.parent.name == "layers":
+            layer = ruleset.load_layer(target)
+            themes = [t for t, e in tmap.entries.items() if layer.name in e.layers]
+            theme = theme if theme in themes else (themes[0] if themes else None)
+            bases = [b for b in layer.fits if (staged / f"{b}.toml").is_file()]
+            if theme is not None:
+                entry = tmap.entry_for(theme)
+                base_name = entry.base if entry.base in layer.fits else (bases[0] if bases else None)
+            else:
+                base_name = bases[0] if bases else None
+            if base_name is None:
+                out["message"] = (f"The layer fits {', '.join(layer.fits) or 'no set'}, and no "
+                                  "such set is in the folder, so there is nothing to merge it onto.")
+                out["themes"] = themes
+                return out
+            if theme is not None:
+                rule_set = ruleset.load_for_theme(staged, theme, rule_set=base_name)
+            else:
+                rule_set = ruleset.merge(ruleset.load_rule_set(staged / f"{base_name}.toml"), [layer])
+            focus = list(layer.rules)
+            out["message"] = (f"The layer merged onto {base_name}"
+                              + (f" as theme {theme} takes it." if theme else "."))
+        elif name == "themes.toml":
+            themes = list(tmap.entries)
+            theme = theme if theme in themes else ruleset.DEFAULT_THEME
+            rule_set = ruleset.load_for_theme(staged, theme)
+            focus = []
+            out["message"] = f"What theme {theme} grows: {tmap.entry_for(theme).base}" + (
+                f" with {', '.join(tmap.entry_for(theme).layers)}" if tmap.entry_for(theme).layers else "")
+        else:
+            stem = path.stem
+            themes = [t for t, e in tmap.entries.items() if e.base == stem and e.layers]
+            base = ruleset.load_rule_set(target)
+            if theme in themes:
+                rule_set = ruleset.load_for_theme(staged, theme, rule_set=stem)
+            else:
+                theme, rule_set = None, base
+            focus = list(base.rules)
+        out["themes"] = themes
+        out["theme"] = theme
+        ctx = BuildContext(zone_type="dungeon", theme=theme, race=race,
+                           race_scale=semantics.race_scale(race) if race else 1.0)
+        out["preview"] = topo_preview.preview(rule_set, rooms=rooms, seed=seed, context=ctx, focus=focus)
+    return out
+
+
 def parsed(text: str) -> Optional[Dict[str, Any]]:
     """``text`` as TOML data, or None when it isn't TOML."""
     try:
@@ -236,11 +330,36 @@ def save(rel: str, text: str) -> List[str]:
     errors = check_text(rule.path, text)
     if not errors:
         _write(path, text.encode("utf-8"))
+        forget_cached_reads()
     return errors
 
 
 def _write(path: Path, data: bytes) -> None:
     path.write_bytes(data)
+
+
+#: The packages whose cached reads a save clears.
+_CODE_PACKAGES = ("ai", "analyzer", "core", "generators", "server")
+
+
+def forget_cached_reads() -> int:
+    """Clear every ``functools`` cache in this repository's modules; how many were cleared.
+
+    Some loaders cache a rule file once read (the door kin, the doorway pictures, the theme
+    map). The editor and the builds share one process (the local server, and the browser's
+    Python behind the viewer with the editor inside it), so without this a build after a save
+    could still use the file as it was. The caches refill on the next build."""
+    import sys
+    cleared = 0
+    for name, module in list(sys.modules.items()):
+        if module is None or name.split(".")[0] not in _CODE_PACKAGES:
+            continue
+        for value in list(vars(module).values()):
+            clear = getattr(value, "cache_clear", None)
+            if callable(clear) and getattr(value, "__module__", None) == name:
+                clear()
+                cleared += 1
+    return cleared
 
 
 # ---------------------------------------------------------------------------

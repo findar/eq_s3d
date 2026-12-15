@@ -1,0 +1,92 @@
+# The browser-only site on GitHub Pages: the viewer and rule editor, with the
+# repository's Python running in the page under Pyodide (no server).
+# scripts/build_pages.py builds it; scripts/pages_smoke.py checks in headless
+# Chromium that a dungeon generates and draws before anything is deployed.
+#
+# One-time setting: Settings > Pages > Source: "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "ai/**"
+      - "analyzer/**"
+      - "core/**"
+      - "generators/**"
+      - "server/**"
+      - "rules/**"
+      - "styles/**"
+      - "assets/**"
+      - "web/**"
+      - "scripts/build_pages.py"
+      - "scripts/pages_smoke.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build the site
+        run: |
+          cd web && npm install --no-audit --no-fund && cd ..
+          python scripts/build_pages.py --base "/${{ github.event.repository.name }}/"
+
+      - name: Generate a dungeon in headless Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          mkdir -p /tmp/site
+          ln -s "$PWD/web/dist" "/tmp/site/${{ github.event.repository.name }}"
+          python -m http.server 8080 -d /tmp/site > /tmp/http.log 2>&1 &
+          sleep 2
+          python scripts/pages_smoke.py "http://localhost:8080/${{ github.event.repository.name }}/" --shot pages-smoke.png --print-shots
+
+      - name: Keep the screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-smoke
+          path: |
+            pages-smoke.png
+            pages-edits.png
+            pages-phone-*.png
+            pages-rules*.png
+            pages-rulestab*.png
+            pages-tour*.png
+          if-no-files-found: ignore
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

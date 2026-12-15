@@ -1,0 +1,28 @@
+/* tour.ts: the first-visit tutorial. A layer over the page that takes every click, a lit box
+   round the control the step is about (its shadow darkens the rest), and a card beside it. */
+.tour { position: fixed; inset: 0; z-index: 20000; font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+.tour.tour-dim { background: rgba(4, 6, 10, 0.6); }
+.tour-spot {
+  position: fixed; border-radius: 6px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(4, 6, 10, 0.6), 0 0 0 2px #5aa9ff inset;
+  transition: top 0.15s, left 0.15s, width 0.15s, height 0.15s;
+}
+.tour-spot[hidden] { display: none; }
+.tour-card {
+  position: fixed; box-sizing: border-box; padding: 14px 16px 12px;
+  background: #161a24; color: #e6e8ee; border: 1px solid #2d3a52; border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+.tour-card h2 { margin: 0 0 6px; font-size: 16px; color: #fff; }
+.tour-text { margin: 0 0 12px; color: #c6cbd6; }
+.tour-count { margin: 0 0 4px; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: #8b93a6; }
+.tour-buttons { display: flex; align-items: center; gap: 8px; }
+.tour-gap { flex: 1; }
+.tour-buttons button {
+  font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 5px; cursor: pointer;
+  background: #1f2636; color: #e6e8ee; border: 1px solid #34405a;
+}
+.tour-buttons button[hidden] { display: none; }
+.tour-buttons .tour-next { background: #2d6aa8; border-color: #3b7cc0; color: #fff; }
+.tour-buttons .tour-skip { background: none; border-color: transparent; color: #8b93a6; padding-left: 0; }
+.tour-buttons button:focus-visible { outline: 2px solid #5aa9ff; outline-offset: 2px; }

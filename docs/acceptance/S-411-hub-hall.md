@@ -25,28 +25,30 @@ Zones with no race are not changed at all.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-## 411.1 A lizardman temple's great hall (seed 6)
+## 411.1 A lizardman temple's great hall (seed 15)
 
-Go to **room_4**, the great hall (the temple's deep end). Before this step it had one door and
-sat at the far edge of the zone. Now it has three doors, and it sits near the middle of the map.
+Go to **room_6**, the great hall (the temple's deep end). A deep end like this used to have one
+door and sit at the far edge of the zone. Now it has three doors, to **room_5**, **room_7** and
+**room_8**, and it sits near the middle of the map.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=lizardman&layout=graph&verticality=moderate&room_count=12&seed=6&generate=1&focus=room_4)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=lizardman&layout=graph&verticality=moderate&room_count=12&seed=15&generate=1&focus=room_6)
 
-- [ ] **[MUST]** On the Map, is room_4 the biggest room?
-- [ ] **[MUST]** Does room_4 have three doors, each to a different room?
-- [ ] **[MUST]** On the Map, does room_4 sit near the middle, with rooms on more than one side of it?
-- [ ] **[MUST]** Can you walk from the entrance to room_4, and out through each of its doors?
+- [ ] **[MUST]** On the Map, is room_6 the biggest room?
+- [ ] **[MUST]** Does room_6 have three doors, each to a different room (room_5, room_7, room_8)?
+- [ ] **[MUST]** On the Map, does room_6 sit near the middle, with rooms on more than one side of it?
+- [ ] **[MUST]** Can you walk from the entrance to room_6, and out through each of its doors?
 - [ ] **[SHOULD]** Does it feel like a place the rest of the temple is built round, not a dead end?
 
-## 411.2 An ogre den's great hall (seed 8)
+## 411.2 An ogre den's great hall (seed 4)
 
-Go to **room_4**, the great hall (the den). Before this step it had two doors and sat about
-halfway out to the edge. Now it has three doors and sits close to the middle of the map.
+Go to **room_4**, the great hall (the den). Before this step it had two doors and sat out near
+the edge of the zone. Now it has three doors, to **room_1**, **room_2** and **room_6**, and it
+sits in the middle of the map.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=8&generate=1&focus=room_4)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=4&generate=1&focus=room_4)
 
 - [ ] **[MUST]** On the Map, is room_4 the biggest room?
-- [ ] **[MUST]** Does room_4 have three doors, each to a different room?
+- [ ] **[MUST]** Does room_4 have three doors, each to a different room (room_1, room_2, room_6)?
 - [ ] **[MUST]** On the Map, does room_4 sit near the middle, with rooms on more than one side of it?
 - [ ] **[MUST]** Can you walk from the entrance to room_4, and out through each of its doors?
 - [ ] **[SHOULD]** Do the burrows round it look like they belong to it?
@@ -71,6 +73,22 @@ halfway out to the edge. Now it has three doors and sits close to the middle of 
   deep end room_9, 1 link, 0.74); ogre seed 8, room_4, 3 links, 0.09 (before: room_4, 2 links,
   0.49). Both re-picked after the merge of master 60d39736 and the walk fixes (`e7c20163`):
   the same rooms, both walk and quality checks pass.
+- 411.1 re-picked on master 44c60df (2026-12-14): seed 6 now builds room_4 as a small
+  sacrifice chamber, and its great hall room_6 (inner sanctum, 3 links) sits 0.36 of the half
+  diagonal from the centre. Seed 15 instead: great hall room_6 (inner sanctum, 156 x 155 u,
+  21431 u² against 10364 for the next room), links to room_5 (west), room_7 (north) and
+  room_8 (east), 0.04 of the half diagonal of the rooms' bounding box from its centre; the
+  build validates.
+- 411.2 re-picked on master c26b8aec (2026-12-14). The measure is the probe's: the distance from
+  the centre of the bounding box of every room's box (`center_x`, `center_y`, `width`,
+  `depth` on the spec) to the great hall's box centre, over that box's half diagonal. On
+  41cfbe14 it gives seed 8's room_4 0.09, as above; on master the same room (3 links) sits
+  0.34 out, as later steps moved the layout (the zone's room outlines give 0.34 too). Seed 4
+  instead: great hall room_4 (throne, deep, huge; 46705 u² against 27455 for the next room)
+  links to room_1 (south), room_2 (west) and room_6 (north), 0.04 of the half diagonal from
+  the centre (0.04 on the built outlines too), with rooms to its north, west and south; before
+  step 411 (7bcd7c11's parent) it had 2 links and sat 0.61 out. The build validates in one
+  attempt. Seed 2 is a second choice: room_4, 3 links, 0.07.
 - The numbers over seeds 1-20, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md).
 
