@@ -175,13 +175,18 @@ def _spec_hash(spec) -> str:
 # ogre recaptured by S-428 task 5: a Gate frames nothing (locks never touch geometry), so corr_6
 # (the Gate's) is a plain opening again, and room_5's and room_7's outlines, throats and decor
 # spots by it move; its rooms and corridors are now identical to the same build with no locks.
+# All four recaptured by S-432 tasks 1, 2 and 7: the climax moves to the farthest room
+# (``layout_engine.deep_to_far_end``: the deep room swaps kind, size and shape with it; classic_eq
+# room_11, warren room_9 after both, ogre room_8) and the main path stage changes (classic_eq
+# descent-led at 0.12 of the rooms, warren 0.15 to 0.25), so the graph and every room move;
+# temple's deep end was already farthest, and moves with the stage alone.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "3676912d12c41131d016eb4a06284b7f148481af5b8304247391677efebe29a7"),
+                   "258f1dca57395b04b822cead765b59299701cb92066dc9d62a98c8a606bb1633"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "afccc6052c5825b3d21c6ff4a95331e0b2f1fd0ce7a7b33e5d26d9a9c22ad13f"),
+               "99f7a1e5a4926c8a264dccbb5ab1f8aa5cd0885a11e0a71def15872de878d486"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "c563f1067c2d12657fd5121e27f50d9f24b2e22dd36b0de6ac2f55d770c3079f"),
@@ -200,7 +205,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "32163dc08760b8525000c771910da2144f6dd4180e0f32aa69a8e7b91e3afc1b"),
+             "70d01b5e604a9479f74f9f9fbdd17c4048a60e1807156ff1ea887ebe800b0eff"),
 }
 
 
