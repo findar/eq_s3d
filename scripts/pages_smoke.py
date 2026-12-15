@@ -4,9 +4,11 @@ scripts/pages_smoke.py
 Open the built GitHub Pages site in headless Chromium, let it generate a dungeon in the
 browser, and save a screenshot. Then build every zone type, and check that an edit saved on the
 rules page is kept across a reload and goes away on reset, that the rules page draws its
-graph preview and redraws it after an edit, and that the rule editor opened inside the viewer
-shares the viewer's Python: an edit saved there is what the viewer's next build reads (on a
-wide screen and a phone). The Pages workflow runs it before it deploys.
+graph preview and redraws it after an edit, and that the rule editor the viewer opens in a new
+tab hands its saves back: an edit saved there is what the viewer tab's next build reads, and a
+reset in one tab reaches the other. Last, the first-visit tutorials: each page shows its own once,
+not again after a reload, and again from its ? button. The Pages workflow runs it before it
+deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
@@ -67,6 +69,20 @@ STATE_JS = """async (rel) => {
 }"""
 
 
+# Mark both tutorials (web/src/tour.ts) as seen, so they don't cover the pages under test.
+TOURS_SEEN_JS = """try {
+  localStorage.setItem("eq_s3d.tour.viewer.v1", "smoke");
+  localStorage.setItem("eq_s3d.tour.rules.v1", "smoke");
+} catch (e) {}"""
+
+
+def quiet_context(browser, **kw):
+    """A browser context whose pages have already seen the tutorials."""
+    ctx = browser.new_context(**kw)
+    ctx.add_init_script(TOURS_SEEN_JS)
+    return ctx
+
+
 def check_edits(page, url: str, shot: str) -> list[str]:
     """Save an edit, reload, check it came back; reset, reload, check it's gone. Returns the
     failures (none: it works)."""
@@ -113,8 +129,8 @@ def phone_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
     then with the Controls opened, then the side panel (which folds the Controls: one at a
     time on a phone). Saves ``<prefix>-folded.png``, ``-controls.png`` and ``-panel.png``.
     Returns the failures."""
-    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
-                              is_mobile=True, has_touch=True)
+    ctx = quiet_context(browser, viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                        is_mobile=True, has_touch=True)
     page = ctx.new_page()
     page.goto(url + QUERY)
     status = wait_built(page, timeout)
@@ -139,101 +155,200 @@ def phone_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
     if "panel-collapsed" in body or "controls-open" in body:
         bad.append(f"opening the panel on a phone didn't fold the Controls ({body!r})")
     print(f"phone: {status!r}; folded view {canvas_w}px wide; after both taps {body!r}")
-    bad += drawer_on_phone(page, f"{prefix}-rules.png")
+    bad += rules_tab_on_phone(page, f"{prefix}-rules.png")
     ctx.close()
     return bad
 
 
-# ---- The rule editor inside the viewer (web/src/rulesdrawer.ts) ----
+# ---- The rule editor in its own tab (web/src/ruleslink.ts) ----
 
 DEEP = '{id = "d", kind = "deep",     size = "huge"}'
 DEEP_EDITED = '{id = "d", kind = "deep",     size = "small"}'
 
-# In the editor's frame: open the classic set, make the deep end small in the text view.
-FRAME_EDIT_JS = """async ([rel, from, to]) => {
+# In the editor's tab: open the classic set, make the deep end small in the text view.
+EDITOR_EDIT_JS = """async ([rel, from, to]) => {
   await window.eqRulesOpen(rel);
   document.getElementById("view-text").click();
   const t = document.getElementById("text");
   const before = t.value;
   t.value = before.replace(from, to);
   t.dispatchEvent(new Event("input"));
-  return { changed: t.value !== before, shared: !!window.eqSharedBackend };
+  return { changed: t.value !== before };
 }"""
 
-# In the viewer: what the last build used and what the shared Python holds.
+# In the viewer: what the last build used and what its own Python holds.
 VIEWER_STATE_JS = """async (rel) => ({
   ruleSet: document.getElementById("rule-set").value,
   option: document.getElementById("rule-set").selectedOptions[0]?.textContent ?? "",
   note: document.getElementById("rules-state-text").textContent,
-  drawerHidden: document.getElementById("rules-drawer").hidden,
   text: (await (await fetch("/api/rules/file/" + rel)).json()).text,
   saved: (await window.eqBrowserEdits.list()).map((e) => e.path),
 })"""
 
-
-def editor_frame(page, timeout_ms: float = 120_000):
-    """Open the rule editor inside the viewer; its frame once the file list is drawn."""
-    page.locator("#open-rules").click()
-    page.wait_for_selector("#rules-drawer:not([hidden])", timeout=10_000)
-    frame = page.locator("#rules-frame").element_handle().content_frame()
-    frame.wait_for_selector("#files button", timeout=timeout_ms)
-    return frame
+# In any page: the rule file as that page's own Python has it.
+FILE_TEXT_JS = """async (rel) => (await (await fetch("/api/rules/file/" + rel)).json()).text"""
 
 
-def drawer_round_trip(page, timeout: float, prefix: str) -> list[str]:
-    """In the viewer: open the rule editor, edit the classic set, Build from the editor, and
-    check the viewer built with that set from the edited file, in the one Python. Saves
-    ``<prefix>.png`` (the editor open) and ``<prefix>-built.png``. Returns the failures."""
+def open_editor_tab(page, timeout_ms: float = 900_000):
+    """Press Rules in the viewer: the rule editor's new tab, once its file list is drawn."""
+    with page.context.expect_page(timeout=20_000) as info:
+        page.locator("#open-rules").click()
+    editor = info.value
+    editor.wait_for_selector("#files button", timeout=timeout_ms)
+    return editor
+
+
+def rules_tab_round_trip(page, timeout: float, prefix: str) -> list[str]:
+    """In the viewer: press Rules, edit the classic set in the editor's tab, press Build in the
+    viewer there, and check the viewer tab (no third tab) built with that set from the edited
+    file, though it runs a Python of its own. Then reset the edits in the viewer and check the
+    editor's tab follows. Saves ``<prefix>.png`` (the editor tab) and ``<prefix>-built.png``
+    (the viewer after the build). Returns the failures."""
     bad = []
-    frame = editor_frame(page)
-    got = frame.evaluate(FRAME_EDIT_JS, [RULE_FILE, DEEP, DEEP_EDITED])
+    editor = open_editor_tab(page, timeout * 1000)
+    got = editor.evaluate(EDITOR_EDIT_JS, [RULE_FILE, DEEP, DEEP_EDITED])
     if not got["changed"]:
+        editor.close()
         return [f"the smoke test's edit didn't apply to {RULE_FILE} (the start node changed?)"]
-    if not got["shared"]:
-        bad.append("the editor inside the viewer started its own Python")
-    frame.wait_for_function(
+    editor.wait_for_function(
         "() => document.getElementById('status').textContent.includes('Not saved yet')", timeout=60_000)
-    frame.locator("#build-rooms").fill("8")
-    frame.locator("#build-seed").fill("1")
-    page.wait_for_timeout(500)
-    page.screenshot(path=f"{prefix}.png")
+    editor.locator("#build-rooms").fill("8")
+    editor.locator("#build-seed").fill("1")
+    editor.wait_for_timeout(500)
+    editor.screenshot(path=f"{prefix}.png")
     page.evaluate("() => { document.getElementById('status').textContent = 'waiting for the rules build'; }")
-    frame.locator("#build-link").click()
+    editor.locator("#build-link").click()
     status = wait_built(page, timeout)
     page.wait_for_timeout(2000)
     page.screenshot(path=f"{prefix}-built.png")
     state = page.evaluate(VIEWER_STATE_JS, RULE_FILE)
-    print(f"drawer: built {status!r} with rule set {state['ruleSet']!r} ({state['option']!r}); "
-          f"note {state['note']!r}; stored {state['saved']}")
+    tabs = len(page.context.pages)
+    msg = editor.locator("#build-msg").inner_text()
+    print(f"rules tab: built {status!r} with rule set {state['ruleSet']!r} ({state['option']!r}); "
+          f"note {state['note']!r}; stored {state['saved']}; {tabs} tabs; editor says {msg!r}")
     if not BUILT.match(status):
-        bad.append(f"the editor's Build didn't build in the viewer ({status!r})")
-    if not state["drawerHidden"]:
-        bad.append("the editor stayed open after its Build")
+        bad.append(f"the editor's Build didn't build in the viewer tab ({status!r})")
+    if tabs != 2:
+        bad.append(f"the editor's Build opened another tab ({tabs} tabs) instead of using the viewer's")
     if state["ruleSet"] != "classic_eq":
         bad.append(f"the editor's Build didn't pick the edited set ({state['ruleSet']!r})")
     if DEEP_EDITED not in state["text"] or f"rules/{RULE_FILE}" not in state["saved"]:
-        bad.append("the edit saved in the editor isn't in the viewer's files")
+        bad.append("the edit saved in the editor's tab isn't in the viewer's files")
     if RULE_FILE not in state["note"] or "your edit" not in state["option"]:
         bad.append(f"the viewer doesn't say the build uses your edited rules ({state['note']!r})")
+    # A reset in the viewer reaches the editor's tab (browser/boot.ts, BroadcastChannel).
     page.evaluate("async () => window.eqBrowserEdits.reset(false)")
+    try:
+        editor.wait_for_function(
+            "async ([rel, mark]) => !(await (await fetch('/api/rules/file/' + rel)).json()).text.includes(mark)",
+            arg=[RULE_FILE, DEEP_EDITED], timeout=60_000, polling=1000)
+    except Exception:  # noqa: BLE001 - reported below
+        bad.append("a reset in the viewer didn't reach the editor's tab")
+    editor.close()
     return bad
 
 
-def drawer_on_phone(page, shot: str) -> list[str]:
-    """The rule editor opened inside the viewer at a phone's size: the whole width, no sideways
-    scroll. Saves ``shot``. Returns the failures."""
-    frame = editor_frame(page)
-    frame.evaluate("async (rel) => window.eqRulesOpen(rel)", RULE_FILE)
-    page.wait_for_timeout(1500)
-    page.screenshot(path=shot)
-    width = page.evaluate("() => document.getElementById('rules-drawer').getBoundingClientRect().width")
-    wide = frame.evaluate("() => document.documentElement.scrollWidth")
-    print(f"phone: the rule editor is {width:.0f}px wide; its page {wide}px")
-    bad = []
-    if width < 380:
-        bad.append(f"the rule editor isn't the phone's width ({width:.0f}px)")
+def rules_tab_on_phone(page, shot: str) -> list[str]:
+    """The rule editor's tab, opened from the viewer at a phone's size: no sideways scroll.
+    Saves ``shot``. Returns the failures."""
+    editor = open_editor_tab(page)
+    editor.evaluate("async (rel) => window.eqRulesOpen(rel)", RULE_FILE)
+    editor.wait_for_timeout(1500)
+    editor.screenshot(path=shot)
+    wide = editor.evaluate("() => document.documentElement.scrollWidth")
+    print(f"phone: the rule editor's tab is {wide}px wide")
+    editor.close()
     if wide > 392:
-        bad.append(f"the rule editor scrolls sideways on a phone ({wide}px)")
+        return [f"the rule editor scrolls sideways on a phone ({wide}px)"]
+    return []
+
+
+# ---- The first-visit tutorials (web/src/tour.ts) ----
+
+def tour_steps(page) -> int:
+    """How many steps the open tutorial has ("1 of 8" -> 8)."""
+    return int(page.locator(".tour-count").inner_text().split(" of ")[-1])
+
+
+def finish_tour(page) -> None:
+    for _ in range(20):
+        if not page.locator(".tour").count():
+            return
+        page.locator(".tour-next").click()
+        page.wait_for_timeout(150)
+
+
+def tour_checks(browser, url: str, timeout: float, prefix: str) -> list[str]:
+    """A browser that has seen neither tutorial: the viewer shows its own at once, not after a
+    reload, and again from ?; the rule editor shows its own (a different one) once its files
+    are in, then not after a reload. A phone shows the viewer's inside the screen. Saves
+    ``<prefix>-viewer.png``, ``-rules.png`` and ``-phone.png``. Returns the failures."""
+    bad = []
+    ctx = browser.new_context(viewport={"width": 1400, "height": 860})
+    page = ctx.new_page()
+    page.goto(url)
+    try:
+        page.wait_for_selector(".tour-card", timeout=60_000)
+    except Exception:  # noqa: BLE001 - reported below
+        ctx.close()
+        return ["the viewer showed no tutorial on a first visit"]
+    n = tour_steps(page)
+    page.locator(".tour-next").click()
+    page.wait_for_timeout(400)
+    page.screenshot(path=f"{prefix}-viewer.png")
+    finish_tour(page)
+    if page.locator(".tour").count():
+        bad.append("the viewer's tutorial didn't close at its last step")
+    page.reload()
+    page.wait_for_timeout(4000)
+    again = page.locator(".tour").count()
+    page.locator("#show-tour").click()
+    replay = page.locator(".tour-card").count()
+    page.keyboard.press("Escape")
+    print(f"tour: viewer {n} steps; after a reload {again} shown; ? shows it: {bool(replay)}")
+    if again:
+        bad.append("the viewer's tutorial showed again after a reload")
+    if not replay:
+        bad.append("the ? button didn't show the viewer's tutorial")
+
+    page.goto(url + "rules.html")
+    try:
+        page.wait_for_selector(".tour-card", timeout=timeout * 1000)
+        m = tour_steps(page)
+        title = page.locator("#tour-title").inner_text()
+        for _ in range(2):
+            page.locator(".tour-next").click()
+            page.wait_for_timeout(300)
+        page.screenshot(path=f"{prefix}-rules.png")
+        page.locator(".tour-skip").click()
+        page.reload()
+        page.wait_for_selector("#files button", timeout=timeout * 1000)
+        page.wait_for_timeout(3000)
+        again = page.locator(".tour").count()
+        print(f"tour: rule editor {m} steps, first {title!r}; after a reload {again} shown")
+        if title == "Welcome to eq_s3d":
+            bad.append("the rule editor showed the viewer's tutorial")
+        if again:
+            bad.append("the rule editor's tutorial showed again after a reload")
+    except Exception as e:  # noqa: BLE001 - reported
+        bad.append(f"the rule editor showed no tutorial on a first visit ({e})")
+    ctx.close()
+
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                              is_mobile=True, has_touch=True)
+    page = ctx.new_page()
+    page.goto(url)
+    try:
+        page.wait_for_selector(".tour-card", timeout=60_000)
+        page.locator(".tour-next").click()
+        page.wait_for_timeout(400)
+        page.screenshot(path=f"{prefix}-phone.png")
+        box = page.locator(".tour-card").bounding_box()
+        if box["x"] < 0 or box["x"] + box["width"] > 391 or box["y"] + box["height"] > 845:
+            bad.append(f"the tutorial's card runs off a phone's screen ({box})")
+    except Exception as e:  # noqa: BLE001 - reported
+        bad.append(f"the viewer showed no tutorial on a phone ({e})")
+    ctx.close()
     return bad
 
 
@@ -248,8 +363,8 @@ def preview_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
     bad = []
     for name, view, mobile in (("", {"width": 1600, "height": 1000}, False),
                                ("-phone", {"width": 390, "height": 844}, True)):
-        ctx = browser.new_context(viewport=view, device_scale_factor=2 if mobile else 1,
-                                  is_mobile=mobile, has_touch=mobile)
+        ctx = quiet_context(browser, viewport=view, device_scale_factor=2 if mobile else 1,
+                            is_mobile=mobile, has_touch=mobile)
         page = ctx.new_page()
         page.goto(url + "rules.html?file=" + RULE_FILE)
         figs = page.locator("#pv-body .pv-grid figure")
@@ -323,8 +438,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="file prefix of the phone-size screenshots (-folded, -controls, -panel .png)")
     ap.add_argument("--preview-shots", default="pages-rules",
                     help="file prefix of the rules page's graph preview screenshots")
-    ap.add_argument("--drawer-shots", default="pages-drawer",
-                    help="file prefix of the rule editor inside the viewer's screenshots")
+    ap.add_argument("--rules-tab-shots", default="pages-rulestab",
+                    help="file prefix of the rule editor tab's screenshots")
+    ap.add_argument("--tour-shots", default="pages-tour",
+                    help="file prefix of the tutorials' screenshots")
     ap.add_argument("--print-shots", action="store_true",
                     help="also print the phone screenshots into the log as base64")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
@@ -336,7 +453,8 @@ def main(argv: list[str] | None = None) -> int:
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                                           "--ignore-gpu-blocklist"])
-        page = browser.new_page(viewport={"width": 1400, "height": 860})
+        main_ctx = quiet_context(browser, viewport={"width": 1400, "height": 860})
+        page = main_ctx.new_page()
         page.on("console", lambda m: log.append(f"[{m.type}] {m.text}"))
         page.on("pageerror", lambda e: log.append(f"[pageerror] {e}"))
         start = time.monotonic()
@@ -368,11 +486,13 @@ def main(argv: list[str] | None = None) -> int:
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
             # check_edits ends on a fresh load, which builds a zone of its own first.
             wait_built(page, args.timeout)
-            edit_failures += drawer_round_trip(page, args.timeout, args.drawer_shots)
+            edit_failures += rules_tab_round_trip(page, args.timeout, args.rules_tab_shots)
         phone_failures = phone_shots(browser, args.url.rstrip("/") + "/", args.timeout,
                                      args.phone_shots) if BUILT.match(status) else []
         preview_failures = preview_shots(browser, args.url.rstrip("/") + "/", args.timeout,
                                          args.preview_shots) if BUILT.match(status) else []
+        tour_failures = tour_checks(browser, args.url.rstrip("/") + "/", args.timeout,
+                                    args.tour_shots) if BUILT.match(status) else []
         browser.close()
     if args.print_shots:
         for which in ("folded", "controls", "panel", "rules"):
@@ -380,7 +500,9 @@ def main(argv: list[str] | None = None) -> int:
         for which in ("", "-rule", "-phone"):
             print_shot(f"{args.preview_shots}{which}.png")
         for which in ("", "-built"):
-            print_shot(f"{args.drawer_shots}{which}.png")
+            print_shot(f"{args.rules_tab_shots}{which}.png")
+        for which in ("-viewer", "-rules", "-phone"):
+            print_shot(f"{args.tour_shots}{which}.png")
 
     print(f"{elapsed:6.1f}s  status: {status!r}")
     print("console:")
@@ -396,8 +518,8 @@ def main(argv: list[str] | None = None) -> int:
     if bad:
         print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
         return 1
-    if edit_failures or phone_failures or preview_failures:
-        print("FAILED: " + "; ".join(edit_failures + phone_failures + preview_failures),
+    if edit_failures or phone_failures or preview_failures or tour_failures:
+        print("FAILED: " + "; ".join(edit_failures + phone_failures + preview_failures + tour_failures),
               file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "

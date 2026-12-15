@@ -8,7 +8,9 @@
 // Edits to the config files (rules/, styles/) are kept in this browser's
 // IndexedDB: after any request that isn't a GET, the files that now differ from
 // the bundle are mirrored there (server/browser_edits.py finds them), and on the
-// next load they are written back over the bundle before the app starts.
+// next load they are written back over the bundle before the app starts. When
+// another page of the site changes them, boot.ts asks for "reload": the bundle's
+// config files go back from its zip and the stored edits are written over them.
 
 const PYODIDE_VERSION = "0.28.3";
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
@@ -22,7 +24,7 @@ const PYPI_PACKAGES = [
 
 interface ApiRequest { id: number; method: string; url: string; headers: [string, string][]; body: ArrayBuffer | null }
 
-interface EditsRequest { id: number; op: "list" | "export" | "import" | "reset"; body?: ArrayBuffer }
+interface EditsRequest { id: number; op: "list" | "export" | "import" | "reset" | "reload"; body?: ArrayBuffer }
 
 // One saved edit, as server/browser_edits.py writes it: a repo-relative path, the
 // bundle hash it was made on, and the file's bytes (base64), or deleted.
@@ -57,7 +59,7 @@ async function start(base: string): Promise<{ handle: any; py: Pyodide }> {
   progress("Loading eq_s3d's Python…");
   const res = await fetch(`${base}py/eq_s3d.zip`, { cache: "no-cache" });
   if (!res.ok) throw new Error(`py/eq_s3d.zip: HTTP ${res.status}`);
-  py.FS.writeFile("/tmp/eq_s3d.zip", new Uint8Array(await res.arrayBuffer()));
+  py.FS.writeFile(BUNDLE_ZIP, new Uint8Array(await res.arrayBuffer()));
   await py.runPythonAsync(`
 import sys, zipfile, os
 with zipfile.ZipFile("/tmp/eq_s3d.zip") as zf:
@@ -72,6 +74,7 @@ os.chdir("/home/pyodide/eq_s3d")
   return { handle: browser.handle, py };
 }
 
+const BUNDLE_ZIP = "/tmp/eq_s3d.zip";   // the repository's Python and config, as shipped
 let edits: any = null;   // server.browser_edits, once the Python is unpacked
 let editCount = 0;
 
@@ -109,7 +112,7 @@ async function syncEdits(): Promise<void> {
   if (same) return;
   await storeEdits(now);
   editCount = now.length;
-  post({ type: "edits", count: editCount });
+  post({ type: "edits", count: editCount, changed: true });
 }
 
 async function editsOp(req: EditsRequest): Promise<void> {
@@ -132,6 +135,12 @@ async function editsOp(req: EditsRequest): Promise<void> {
     } else if (req.op === "reset") {
       await storeEdits([]);
       result = 0;
+    } else if (req.op === "reload") {
+      const saved = await storedEdits();
+      const r = JSON.parse(edits.reload_edits(BUNDLE_ZIP, JSON.stringify(saved)));
+      editCount = saved.length;
+      result = editCount;
+      post({ type: "edits", count: editCount, conflicts: r.conflicts });
     }
     post({ type: "edits-result", id: req.id, ok: true, result, body }, body ? [body] : []);
   } catch (err) {
@@ -197,7 +206,8 @@ async function answer(req: ApiRequest): Promise<void> {
     result.destroy();
     const bytes: Uint8Array = data instanceof Uint8Array ? data : new Uint8Array(data);
     const copy = bytes.slice().buffer;
-    post({ type: "response", id: req.id, status, headers, body: copy }, [copy]);
+    // Mirror the edits before answering: by the time the page's fetch resolves, a save is in
+    // IndexedDB and the site's other open pages have been told (boot.ts).
     if (req.method !== "GET" && req.method !== "HEAD") {
       try {
         await syncEdits();
@@ -205,6 +215,7 @@ async function answer(req: ApiRequest): Promise<void> {
         post({ type: "edits", count: editCount, error: `couldn't save your edits: ${String((err as Error)?.message ?? err)}` });
       }
     }
+    post({ type: "response", id: req.id, status, headers, body: copy }, [copy]);
   } catch (err) {
     const text = JSON.stringify({ detail: String((err as Error)?.message ?? err) });
     post({ type: "response", id: req.id, status: 500,

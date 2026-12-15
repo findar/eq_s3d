@@ -348,22 +348,36 @@ points to the higher end of an `above` / `below` edge, a double tick marks
 `when` condition, the rooms and budget the rule adds, and notes such as
 "the size written here is ignored".
 
-### The rule editor inside the viewer
+### The rule editor from the viewer
 
-The viewer opens the rules page inside itself: **Rules** in the bar, or
-**Edit rules** under the Rule set picker (which opens the picked set). It is
-a panel on the right of a wide screen and the whole screen on a phone;
-closing it only hides it, so unsaved work stays. On the GitHub Pages site
-the panel shares the viewer's in-browser Python (`web/src/browser/share.ts`),
-so a save is in the files the viewer's next build reads, and the page loads
-the runtime once. Its **Build in the viewer** saves a change the loader
-takes, fills the viewer's Controls (a base set open in the editor becomes
-the Rule set) and builds. The note under the Rule set picker says whether
-builds use the site's own rules or the ones you saved in this browser (and
-which files); a set you edited says "(your edit)" in the list, and the Rules
-button carries a dot. A save also clears the loaders' cached reads
-(`rule_schema.forget_cached_reads`), so on the local server too the next
-build reads the file as saved. `/rules.html` still opens on its own.
+**Rules** in the viewer's bar, or **Edit rules** under the Rule set picker
+(which opens the picked set), opens the rules page in a new tab
+(`web/src/ruleslink.ts`); pressing either again while that tab is open goes
+back to it, so unsaved work stays. The editor's **Build in the viewer**
+saves a change the loader takes, then builds in the viewer tab that opened
+it: the viewer fills its Controls (a base set open in the editor becomes the
+Rule set) and generates. With no viewer tab it opens one, which reads the
+saved rules as it loads.
+
+On the GitHub Pages site each tab runs its own in-browser Python. A save in
+one tab is stored in this browser and announced to the site's other open
+tabs (a `BroadcastChannel`, `web/src/browser/boot.ts`); each reads the saved
+edits back into its own Python (`server/browser_edits.reload_edits`), so the
+viewer's next build uses a rule saved in the editor's tab with no reload. The
+note under the Rule set picker says whether builds use the site's own rules
+or the ones you saved in this browser (and which files); a set you edited
+says "(your edit)" in the list, and the Rules button carries a dot. A save
+also clears the loaders' cached reads (`rule_schema.forget_cached_reads`), so
+on the local server too the next build reads the file as saved.
+
+### The first-visit tutorials
+
+The viewer and the rules page each have a short tutorial (`web/src/tour.ts`)
+that lights up the main controls one at a time. Each shows by itself once per
+browser: a flag in `localStorage` under the page's own key
+(`eq_s3d.tour.viewer.v1`, `eq_s3d.tour.rules.v1`) remembers it. The **?**
+button on each page shows it again. Bump the key's version to show a changed
+tutorial to everyone once more.
 
 ### The graph preview on the rules page
 

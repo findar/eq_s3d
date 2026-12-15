@@ -12,8 +12,9 @@
        checked by the file's own loader (POST /api/rules/check) before it may be saved. -->
   <header>
     <span class="brand">⚔ eq_s3d · Rule editor</span>
-    <a href="./" target="_blank" rel="noopener">Open the viewer</a>
+    <a href="./" target="eq_s3d-viewer">Open the viewer</a>
     <a href="./textures.html" target="_blank" rel="noopener">Texture gallery</a>
+    <button type="button" id="show-tour" title="Show the tutorial again" aria-label="Show the tutorial">?</button>
   </header>
   <main>
     <nav id="files" aria-label="Rule files"></nav>
@@ -51,15 +52,16 @@
         </section>
       </div>
     </section>
-    <!-- Inside the viewer (?embed=1, rulesdrawer.ts) the button saves any change the loader
-         takes, fills the viewer's Controls and builds there, behind this panel. -->
+    <!-- The button saves any change the loader takes, then builds in the viewer tab this page
+         was opened from (ruleslink.ts), or opens the viewer in a tab when there is none. -->
     <aside id="build" aria-label="Build a zone">
       <h2>Build with the saved rules</h2>
       <p class="muted" id="build-note">A build reads the rule files as saved. Save first, then build in the viewer.</p>
       <label>Race <select id="build-race"></select></label>
       <label>Rooms <input id="build-rooms" type="number" min="3" max="60" value="12" /></label>
       <label>Seed <input id="build-seed" type="number" min="0" value="1" /></label>
-      <a id="build-link" href="./" target="_blank" rel="noopener" class="button">Build in the viewer</a>
+      <a id="build-link" href="./" target="eq_s3d-viewer" class="button">Build in the viewer</a>
+      <p id="build-msg" class="muted" role="status" aria-live="polite"></p>
     </aside>
   </main>
   <script type="module" src="/src/rules.ts"></script>

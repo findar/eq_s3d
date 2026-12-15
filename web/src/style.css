@@ -724,34 +724,8 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
   .rv-list { width: auto; height: 40%; border-left: none; border-top: 1px solid #1e2230; }
 }
 
-/* ---- The rule editor inside the page (rulesdrawer.ts): a panel on the right, under the bar,
-   over the 3D view and the side panel and the open Controls; the whole width on a phone ---- */
-#rules-drawer {
-  position: fixed;
-  top: var(--header-h); right: 0; bottom: 0;
-  width: min(1180px, 100vw);
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  border-left: 1px solid #1e2230;
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.45);
-  z-index: 35;
-}
-#rules-drawer[hidden] { display: none; }
-.rd-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  padding: 8px 14px;
-  background: var(--panel);
-  border-bottom: 1px solid #1e2230;
-  font-size: 13px;
-}
-.rd-bar strong { color: var(--text); }
-.rd-bar a { color: var(--accent); margin-left: auto; }
-.rd-state { color: var(--muted); }
-#rules-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }
+/* ---- The way to the rule editor (ruleslink.ts): the Rules button's dot says builds use
+   rules you edited; the note under the Rule set picker says which ---- */
 #open-rules { position: relative; }
 #open-rules.edited::after {
   content: "";

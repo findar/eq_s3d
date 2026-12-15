@@ -13,11 +13,13 @@
 // A topology rule set or layer also gets a graph preview beside the text (rulepreview.ts): what
 // the edited file grows, redrawn after each edit the loader takes.
 //
-// The viewer also opens this page inside itself (?embed=1, rulesdrawer.ts). There the page's own
-// header is hidden (the viewer's panel has its bar), a save tells the viewer, and "Build in the
-// viewer" saves a change the loader takes, then has the viewer fill its Controls and build.
+// The viewer opens this page in a tab of its own (ruleslink.ts). "Build in the viewer" saves a
+// change the loader takes, then has that viewer tab fill its Controls and build (on the Pages
+// build it reads the saved edits back into its own Python first). A first visit gets a short
+// tutorial (tour.ts), once per browser; the ? button shows it again.
 
 import { initPreview } from "./rulepreview";
+import { maybeStartTour, RULES_TOUR, startTour } from "./tour";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Table = { [k: string]: Json };
@@ -56,14 +58,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let schemas: Record<string, Schema> = {};
 let current: { path: string; form: string | null; original: string; text: string; data: Table | null } | null = null;
 let view: "form" | "text" = "form";
-/** Inside the viewer (rulesdrawer.ts): the viewer is this frame's parent, on the same origin. */
-const embedded = new URLSearchParams(location.search).has("embed") && window.parent !== window;
-if (embedded) document.body.classList.add("embedded");
-
-/** Tell the viewer holding this page (if any) what happened. */
-function tellViewer(msg: { type: string; [k: string]: unknown }) {
-  if (embedded) window.parent.postMessage(msg, location.origin);
-}
 
 let checkTimer = 0;
 let checkSeq = 0;
@@ -145,7 +139,6 @@ async function save(): Promise<boolean> {
   if (status === 200) {
     current.original = current.text = body.text;
     showStatus(true, [`Saved ${body.path}. A build now uses it.`]);
-    tellViewer({ type: "eq-rules-saved", path: body.path });
   } else {
     showStatus(false, body.errors ?? [String(body.detail ?? status)]);
   }
@@ -553,15 +546,26 @@ function buildQuery(): URLSearchParams {
 function syncBuildLink() {
   $<HTMLAnchorElement>("build-link").href = "./?" + buildQuery().toString();
   const set = openRuleSet();
-  $("build-note").textContent = embedded
-    ? (set ? `Builds a dungeon with the ${set} rule set in the viewer, saving your change first.`
-           : "Builds a dungeon in the viewer with the rules as saved, saving your change first.")
-    : (set ? `A build reads the rule files as saved. Save first, then build with the ${set} rule set in the viewer.`
-           : "A build reads the rule files as saved. Save first, then build in the viewer.");
+  $("build-note").textContent = set
+    ? `Builds a dungeon with the ${set} rule set in your viewer tab, saving your change first.`
+    : "Builds a dungeon in your viewer tab with the rules as saved, saving your change first.";
 }
 
-/** Inside the viewer: save a change the loader takes, then have the viewer build. */
+/** The viewer tab that opened this page (ruleslink.ts), if it is still there. */
+function viewerTab(): (Window & { eqViewerBuild?: (query: string) => Promise<void> }) | null {
+  try {
+    const v = window.opener as (Window & { eqViewerBuild?: (query: string) => Promise<void> }) | null;
+    return v && !v.closed && typeof v.eqViewerBuild === "function" ? v : null;
+  } catch {
+    return null;                             // it went to another site
+  }
+}
+
+/** Save a change the loader takes, then build: in the viewer tab that opened this page, or in
+ *  a viewer opened in a tab (it reads the saved rules as it loads). */
 async function buildInViewer() {
+  const msg = $("build-msg");
+  msg.textContent = "";
   if (changed()) {
     window.clearTimeout(checkTimer);
     await runCheck();
@@ -572,7 +576,20 @@ async function buildInViewer() {
     }
     if (!(await save())) return;
   }
-  tellViewer({ type: "eq-rules-build", query: buildQuery().toString() });
+  const query = buildQuery().toString();
+  const viewer = viewerTab();
+  if (viewer) {
+    msg.textContent = "Building in your viewer tab: switch to it to see the zone.";
+    viewer.focus();
+    try {
+      await viewer.eqViewerBuild!(query);
+      return;
+    } catch {
+      /* fall through: open a viewer */
+    }
+  }
+  const tab = window.open("./?" + query, "eq_s3d-viewer");
+  msg.textContent = tab ? "Building in the viewer tab." : "Your browser blocked the new tab: press Build in the viewer again.";
 }
 
 // ---------------------------------------------------------------------------
@@ -608,16 +625,18 @@ $("revert").addEventListener("click", () => {
 for (const id of ["build-race", "build-rooms", "build-seed"]) {
   $(id).addEventListener("input", syncBuildLink);
 }
-if (embedded) {
-  const link = $<HTMLAnchorElement>("build-link");
-  link.removeAttribute("target");
-  link.addEventListener("click", (e) => { e.preventDefault(); void buildInViewer(); });
-}
-// What the viewer asks of the page inside it: are there unsaved changes, open a file.
+$("build-link").addEventListener("click", (e) => { e.preventDefault(); void buildInViewer(); });
+// The viewer's Rules and "Edit rules" (ruleslink.ts) open a file in this tab while it is open.
 Object.assign(window, {
   eqRulesUnsaved: () => changed(),
   eqRulesOpen: (path: string) => open(path),
 });
+// The tutorial (tour.ts): once per browser, when the file list is in; ? shows it again.
+// The tour talks about an open file, so it opens one first when none is.
+const tourFile = async () => { if (!current) await open("topology/classic_eq.toml"); };
+$("show-tour").addEventListener("click", () => { void tourFile().finally(() => startTour(RULES_TOUR)); });
 window.addEventListener("beforeunload", (e) => { if (changed()) e.preventDefault(); });
 syncBuildLink();
-loadList().catch((e) => showStatus(false, [`Couldn't list the rule files: ${e}`]));
+loadList()
+  .catch((e) => showStatus(false, [`Couldn't list the rule files: ${e}`]))
+  .finally(() => void maybeStartTour(RULES_TOUR, tourFile));

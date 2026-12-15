@@ -93,3 +93,37 @@ def test_browser_edits_round_trip(tmp_path):
                       for p in ("core/c.py", "rules/../core/c.py", "rules/x/r.toml\n")])
     assert len(json.loads(be.apply_edits(bad, c))["skipped"]) == 3
     assert (c / "core" / "c.py").read_bytes() == b""
+
+
+def test_reload_edits_puts_the_bundle_back_then_the_edits(tmp_path):
+    """Another tab changed the saved edits: the files go back to the bundle's, then the
+    edits are written over them (a file the edits no longer touch is the bundle's again)."""
+    import io, json, zipfile
+    from server import browser_edits as be
+
+    root = tmp_path / "site"
+    (root / "rules" / "x").mkdir(parents=True)
+    (root / "styles").mkdir()
+    (root / "rules" / "x" / "r.toml").write_bytes(b"a = 1\n")
+    (root / "rules" / "x" / "q.toml").write_bytes(b"b = 1\n")
+    (root / "styles" / "s.json").write_bytes(b"{}")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        for p in ("rules/x/r.toml", "rules/x/q.toml", "styles/s.json"):
+            zf.writestr(p, (root / p).read_bytes())
+        zf.writestr("core/c.py", b"")
+    bundle = tmp_path / "bundle.zip"
+    bundle.write_bytes(buf.getvalue())
+
+    be.snapshot_config(root)
+    (root / "rules" / "x" / "r.toml").write_bytes(b"a = 2\n")     # this page's old edit
+    (root / "rules" / "x" / "new.toml").write_bytes(b"c = 1\n")
+    edits = [{"path": "rules/x/q.toml", "base": None,
+              "data": __import__("base64").b64encode(b"b = 9\n").decode()}]
+    result = json.loads(be.reload_edits(str(bundle), json.dumps(edits), root))
+    assert result["applied"] == ["rules/x/q.toml"]
+    assert (root / "rules" / "x" / "r.toml").read_bytes() == b"a = 1\n"
+    assert (root / "rules" / "x" / "q.toml").read_bytes() == b"b = 9\n"
+    assert not (root / "rules" / "x" / "new.toml").exists()
+    assert not (root / "core").exists()
+    assert [e["path"] for e in json.loads(be.changed_config(root))] == ["rules/x/q.toml"]

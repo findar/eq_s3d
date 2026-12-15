@@ -9,11 +9,12 @@
 <body>
   <!-- Control bar -->
   <header id="controls">
-    <!-- Rules opens the rule editor inside the page (rulesdrawer.ts); the dot says this
-         browser's builds use rules you edited. -->
+    <!-- Rules opens the rule editor in its own tab (ruleslink.ts); the dot says this browser's
+         builds use rules you edited. ? shows the tutorial again (tour.ts). -->
     <div class="hgroup"><span class="brand">⚔ eq_s3d</span>
-      <button type="button" id="open-rules" class="secondary" aria-controls="rules-drawer" aria-expanded="false"
-              title="Edit the rules the zones are built from">Rules</button>
+      <button type="button" id="open-rules" class="secondary"
+              title="Edit the rules the zones are built from (opens in a new tab)">Rules ↗</button>
+      <button type="button" id="show-tour" class="secondary" title="Show the tutorial again" aria-label="Show the tutorial">?</button>
     </div>
 
     <!-- Generate mode: Describe (the description box) or Controls (the
@@ -163,9 +164,9 @@
           </select>
         </label>
         <!-- Whose rules a build uses (the site's, or the ones you saved in this browser), and
-             the way into the editor, opened on the picked set (rulesdrawer.ts). -->
+             the way into the editor, opened in a new tab on the picked set (ruleslink.ts). -->
         <p class="field-note" id="rules-state"><span id="rules-state-text"></span>
-          <button type="button" id="edit-rule-set" class="linklike" aria-controls="rules-drawer">Edit rules</button></p>
+          <button type="button" id="edit-rule-set" class="linklike" title="Open this rule set in the rule editor, in a new tab">Edit rules ↗</button></p>
         <label class="field" title="How finished the rooms are, 0 raw rock to 10 dressed stone (it picks their wall style); From rules lets the rules decide"><span>Finish</span>
           <select id="finish">
             <option value="" selected>From rules</option>
@@ -480,19 +481,6 @@
   <!-- Room view: one room re-decorated and drawn alone, over the viewport and
        side panel while open. roomview.ts builds its toolbar, scene and list. -->
   <div id="room-view" hidden></div>
-
-  <!-- The rule editor (rules.html?embed=1) inside the page, over the 3D view on the right:
-       the whole width on a phone. It shares this page's Python (browser/share.ts), so a save
-       reaches the next build at once. Closing it only hides it: unsaved work stays. -->
-  <div id="rules-drawer" role="dialog" aria-label="Rule editor" hidden>
-    <div class="rd-bar">
-      <strong>Rule editor</strong>
-      <span id="rd-state" class="rd-state"></span>
-      <a href="./rules.html" target="_blank" rel="noopener" id="rd-own-tab">Open in its own tab</a>
-      <button type="button" id="rd-close" class="secondary">Close</button>
-    </div>
-    <iframe id="rules-frame" title="Rule editor"></iframe>
-  </div>
 
   <!-- Top-down map modal -->
   <div id="map-modal" class="hidden">

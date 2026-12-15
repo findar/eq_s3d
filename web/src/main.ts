@@ -25,7 +25,8 @@ import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
 import { applyAddress, rebuildQuery, withSeed } from "./address";
 import { openGallery } from "./gallery";
-import { initRulesDrawer } from "./rulesdrawer";
+import { initRulesLink } from "./ruleslink";
+import { maybeStartTour, startTour, VIEWER_TOUR } from "./tour";
 
 // The two generation modes, chosen explicitly by the Describe | Controls
 // switch (or which field's Enter fired) — the server no longer infers it from
@@ -1681,9 +1682,9 @@ function animate() {
 }
 animate();
 
-// The rule editor inside the page (rulesdrawer.ts): its Build fills the Controls from the
+// The rule editor in its own tab (ruleslink.ts): its Build fills the Controls from the
 // address it sends and generates; a save refreshes the lists, which come from the rules.
-const rulesDrawer = initRulesDrawer({
+const rulesLink = initRulesLink({
   ruleSet: () => ($("rule-set") as HTMLSelectElement).value,
   build: (query) => {
     const req = applyAddress(query, promptInput, seedInput, true);
@@ -1692,15 +1693,19 @@ const rulesDrawer = initRulesDrawer({
     syncControls();
     doGenerate("controls");
   },
-  saved: () => { void refreshControls().then(() => rulesDrawer.refresh()); },
+  changed: () => refreshControls(),
 });
+// The tutorial (tour.ts): once per browser, from the first load (it fills the wait while the
+// in-browser Python loads); the ? button in the bar shows it again. A gallery page has none.
+$("show-tour").addEventListener("click", () => startTour(VIEWER_TOUR));
+if (!new URLSearchParams(location.search).get("gallery")) void maybeStartTour(VIEWER_TOUR);
 
 // Populate zone types and the lists, then fill the page from its address
 // (address.ts; after the lists, since a value is checked against them). With
 // generate=1, or with no address at all (so the viewport isn't empty), generate
 // one; an address without generate=1 only fills the page.
 Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
-  void rulesDrawer.refresh();
+  void rulesLink.refresh();
   // A feature gallery (S-342, gallery.ts) covers the page and builds nothing.
   const gallery = new URLSearchParams(location.search).get("gallery");
   if (gallery) { openGallery(gallery); return; }

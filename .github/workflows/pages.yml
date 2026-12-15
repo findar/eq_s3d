@@ -73,7 +73,8 @@ jobs:
             pages-edits.png
             pages-phone-*.png
             pages-rules*.png
-            pages-drawer*.png
+            pages-rulestab*.png
+            pages-tour*.png
           if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3

@@ -16,11 +16,9 @@ html, body { height: 100%; background: var(--bg); color: var(--text);
 a { color: var(--accent); }
 header { display: flex; gap: 1.5rem; align-items: center; padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--line); }
+header #show-tour { margin-left: auto; padding: 0.15rem 0.55rem; }
 .brand { font-weight: 600; }
 main { display: grid; grid-template-columns: 15rem 1fr 15rem; height: calc(100% - 42px); }
-/* Inside the viewer (?embed=1): the viewer's panel has the bar, so the page has no header. */
-body.embedded > header { display: none; }
-body.embedded main { height: 100%; }
 nav, aside { overflow: auto; padding: 0.75rem; background: var(--panel); }
 nav h3 { font-size: 12px; text-transform: uppercase; color: var(--muted); margin: 0.8rem 0 0.3rem; }
 nav button { display: block; width: 100%; text-align: left; background: none; border: 0;
@@ -135,3 +133,4 @@ details.pv-rule.editing { border-color: var(--accent); box-shadow: 0 0 0 1px var
   .pv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .preview-bar { position: static; }
 }
+#build-msg { margin: 0.5rem 0 0; font-size: 12px; }

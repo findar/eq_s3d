@@ -13,6 +13,9 @@ next build uses it, but a reload starts again from the bundle. This module gives
   the worker can mirror it, whichever route wrote it;
 - ``apply_edits`` writes saved edits back over a fresh bundle before the app loads, and names
   any whose bundle copy changed since the edit was made (a newer deploy);
+- ``reload_edits`` puts the bundle's config files back from its zip and applies the saved edits
+  again, when another page of the site in the same browser changed them (the rule editor in
+  one tab, the viewer in another: each runs its own Python);
 - ``export_edits`` and ``import_edits`` turn the edits into a zip of repo-relative files and
   back, so they can move between browsers or be unzipped at the repo root and committed.
 
@@ -163,6 +166,38 @@ def apply_edits(edits_json: str, root: Path = ROOT) -> str:
             conflicts.append(rel)
         applied.append(rel)
     return json.dumps({"applied": applied, "conflicts": conflicts, "skipped": skipped})
+
+
+def reload_edits(bundle_zip: str, edits_json: str, root: Path = ROOT) -> str:
+    """Make the editable files the bundle's again (from ``bundle_zip``, the zip the page
+    unpacked) with ``edits_json`` written over them, as on a fresh load, then drop the
+    functools caches that hold rule files read before. Returns ``apply_edits``'s JSON."""
+    with zipfile.ZipFile(bundle_zip) as zf:
+        shipped = {}
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            try:
+                shipped[safe_rel(info.filename)] = info
+            except EditPathError:
+                continue
+        for rel in _files(root):
+            if rel not in shipped:
+                (root / rel).unlink()
+        for rel, info in shipped.items():
+            data = zf.read(info)
+            path = root / rel
+            if not path.is_file() or path.read_bytes() != data:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+    snapshot_config(root)
+    result = apply_edits(edits_json, root)
+    try:
+        from generators.rule_schema import forget_cached_reads
+        forget_cached_reads()
+    except ImportError:
+        pass
+    return result
 
 
 def export_edits(root: Path = ROOT) -> bytes:
