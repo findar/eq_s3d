@@ -2496,6 +2496,16 @@ def _rule_text(req: RuleEditRequest):
         raise HTTPException(422, f"can't write that into {rule.path}: {exc}")
 
 
+class RulePreviewRequest(RuleEditRequest):
+    """An edited rule file (as :class:`RuleEditRequest`) and the preview's build: the room
+    count, the first seed, the race and the theme (``rule_schema.preview``)."""
+
+    rooms: StrictInt = 12
+    seed: StrictInt = 1
+    race: Optional[StrictStr] = None
+    theme: Optional[StrictStr] = None
+
+
 @app.get("/api/rules")
 def list_rules():
     """Each rule family, its files and (where it has one) the schema its form is built from."""
@@ -2523,6 +2533,19 @@ def check_rule(req: RuleEditRequest):
     errors = rule_schema.check_text(rel, text)
     return {"path": rel, "ok": not errors, "errors": errors, "text": text,
             "data": rule_schema.parsed(text)}
+
+
+@app.post("/api/rules/preview")
+def preview_rule(req: RulePreviewRequest):
+    """What the edited file grows, unsaved (``rule_schema.preview``): for a topology rule set or
+    layer, sample graphs and each rule's diagram with the graphs it makes. ``kind`` is None for
+    a file with no preview; ``errors`` are the loader's lines when it refuses the file."""
+    from generators import rule_schema
+    rel, text = _rule_text(req)
+    if not 3 <= req.rooms <= 60 or req.seed < 0:
+        raise HTTPException(422, "rooms must be 3 to 60 and seed 0 or more")
+    return rule_schema.preview(rel, text, rooms=req.rooms, seed=req.seed, race=req.race,
+                               theme=req.theme)
 
 
 @app.post("/api/rules/save")

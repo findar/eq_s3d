@@ -3,7 +3,8 @@ scripts/pages_smoke.py
 ----------------------
 Open the built GitHub Pages site in headless Chromium, let it generate a dungeon in the
 browser, and save a screenshot. Then build every zone type, and check that an edit saved on the
-rules page is kept across a reload and goes away on reset. The Pages workflow runs it before it
+rules page is kept across a reload and goes away on reset, and that the rules page draws its
+graph preview and redraws it after an edit. The Pages workflow runs it before it
 deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
@@ -141,6 +142,70 @@ def phone_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
     return bad
 
 
+RULE_FILE = "topology/classic_eq.toml"
+
+
+def preview_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
+    """The rules page's graph preview, on a wide screen and a phone: open the classic set, wait
+    for the sample graphs, open the first rule that fired, then edit its text (unsaved) and
+    check the preview redraws. Saves ``<prefix>.png``, ``-rule.png`` and ``-phone.png``.
+    Returns the failures."""
+    bad = []
+    for name, view, mobile in (("", {"width": 1600, "height": 1000}, False),
+                               ("-phone", {"width": 390, "height": 844}, True)):
+        ctx = browser.new_context(viewport=view, device_scale_factor=2 if mobile else 1,
+                                  is_mobile=mobile, has_touch=mobile)
+        page = ctx.new_page()
+        page.goto(url + "rules.html?file=" + RULE_FILE)
+        figs = page.locator("#pv-body .pv-grid figure")
+        try:
+            figs.first.wait_for(timeout=timeout * 1000)
+        except Exception:  # noqa: BLE001 - reported below
+            pass
+        status = page.locator("#pv-status").inner_text() if page.locator("#pv-status").count() else ""
+        n = figs.count()
+        cards = page.locator("#pv-body details.pv-rule").count()
+        print(f"preview{name or ' (wide)'}: {n} sample graphs, {cards} rule cards; {status!r}")
+        if n < 6 or not cards:
+            bad.append(f"the rules page drew no graph preview{name} ({n} samples, {cards} rules, {status!r})")
+            ctx.close()
+            continue
+        page.wait_for_timeout(500)
+        if not mobile:
+            page.screenshot(path=f"{prefix}.png")
+            card = page.locator("#pv-body details.pv-rule:has(.pv-row)").first
+            card.locator("summary").click()
+            card.scroll_into_view_if_needed()
+            page.wait_for_timeout(400)
+            page.screenshot(path=f"{prefix}-rule.png")
+            # An unsaved edit redraws the preview: rename a rule's description.
+            before = page.locator("#pv-body").inner_html()
+            text = page.locator("#text")
+            value = text.input_value()
+            old = 'description = "The way through gets one placeholder longer"'
+            if old in value:
+                text.fill(value.replace(old, 'description = "Edited in the smoke test"'))
+                text.dispatch_event("input")
+                try:
+                    page.wait_for_function(
+                        "() => document.getElementById('pv-body').textContent"
+                        ".includes('Edited in the smoke test')", timeout=120_000)
+                except Exception:  # noqa: BLE001 - reported below
+                    bad.append("the preview didn't redraw after an edit")
+                if page.locator("#pv-body").inner_html() == before:
+                    bad.append("the preview stayed the same after an edit")
+        else:
+            page.locator("#pv-body details.pv-rule:has(.pv-row)").first.locator("summary").click()
+            page.wait_for_timeout(400)
+            page.locator("#preview").scroll_into_view_if_needed()
+            wide = page.evaluate("() => document.documentElement.scrollWidth")
+            if wide > view["width"] + 2:
+                bad.append(f"the rules page scrolls sideways on a phone ({wide}px)")
+            page.screenshot(path=f"{prefix}-phone.png", full_page=False)
+        ctx.close()
+    return bad
+
+
 def print_shot(path: str) -> None:
     """The picture as base64 in the log, between markers, for a reader without the artifact."""
     try:
@@ -161,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="where to save the screenshot of the edits menu")
     ap.add_argument("--phone-shots", default="pages-phone",
                     help="file prefix of the phone-size screenshots (-folded, -controls, -panel .png)")
+    ap.add_argument("--preview-shots", default="pages-rules",
+                    help="file prefix of the rules page's graph preview screenshots")
     ap.add_argument("--print-shots", action="store_true",
                     help="also print the phone screenshots into the log as base64")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
@@ -204,10 +271,14 @@ def main(argv: list[str] | None = None) -> int:
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
         phone_failures = phone_shots(browser, args.url.rstrip("/") + "/", args.timeout,
                                      args.phone_shots) if BUILT.match(status) else []
+        preview_failures = preview_shots(browser, args.url.rstrip("/") + "/", args.timeout,
+                                         args.preview_shots) if BUILT.match(status) else []
         browser.close()
     if args.print_shots:
         for which in ("folded", "controls", "panel"):
             print_shot(f"{args.phone_shots}-{which}.png")
+        for which in ("", "-rule", "-phone"):
+            print_shot(f"{args.preview_shots}{which}.png")
 
     print(f"{elapsed:6.1f}s  status: {status!r}")
     print("console:")
@@ -223,8 +294,9 @@ def main(argv: list[str] | None = None) -> int:
     if bad:
         print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
         return 1
-    if edit_failures or phone_failures:
-        print("FAILED: " + "; ".join(edit_failures + phone_failures), file=sys.stderr)
+    if edit_failures or phone_failures or preview_failures:
+        print("FAILED: " + "; ".join(edit_failures + phone_failures + preview_failures),
+              file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
           f"screenshot {args.shot}")

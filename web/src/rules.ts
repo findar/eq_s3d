@@ -9,6 +9,11 @@
 // (POST /api/rules/check); Save (POST /api/rules/save) writes it only if the loader takes it.
 //
 // This page has no 3D view, so there are no movement keys to suppress while typing.
+//
+// A topology rule set or layer also gets a graph preview beside the text (rulepreview.ts): what
+// the edited file grows, redrawn after each edit the loader takes.
+
+import { initPreview } from "./rulepreview";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Table = { [k: string]: Json };
@@ -75,6 +80,8 @@ function editBody(): object {
     : { path: current.path, text: current.text };
 }
 
+const preview = initPreview({ editBody });
+
 function showStatus(ok: boolean, lines: string[]) {
   const el = $("status");
   el.className = ok ? "ok" : "bad";
@@ -115,6 +122,7 @@ async function runCheck() {
       ? [changed() ? "The loader takes it. Not saved yet." : "The loader takes it. No changes."]
       : body.errors);
   }
+  preview.edited(status === 200 && body.ok);
   syncButtons();
 }
 
@@ -161,14 +169,15 @@ async function loadList() {
   const races = (schemas.room_scales?.sections.find((s) => s.key === "races")?.names) ?? [];
   const sel = $<HTMLSelectElement>("build-race");
   sel.replaceChildren(new Option("(any)", ""), ...races.map((r) => new Option(r, r)));
+  $<HTMLSelectElement>("pv-race").replaceChildren(new Option("(none)", ""), ...races.map((r) => new Option(r, r)));
   const want = new URLSearchParams(location.search).get("file");
   if (want) await open(want);
 }
 
 async function open(path: string) {
   if (changed() && !confirm("Drop the unsaved changes to " + current!.path + "?")) return;
-  const body = await getJson<{ path: string; form: string | null; text: string; data: Table | null;
-                               errors: string[] }>("/api/rules/file/" + path);
+  const body = await getJson<{ path: string; family: string; form: string | null; text: string;
+                               data: Table | null; errors: string[] }>("/api/rules/file/" + path);
   current = { path: body.path, form: body.form, original: body.text, text: body.text, data: body.data };
   for (const b of document.querySelectorAll<HTMLButtonElement>("#files button")) {
     b.classList.toggle("current", b.dataset.path === path);
@@ -184,6 +193,7 @@ async function open(path: string) {
   showStatus(lastOk, lastOk ? ["The loader takes it. No changes."] : body.errors);
   setView(body.form && body.data ? "form" : "text");
   syncButtons();
+  preview.open(body.family);
 }
 
 function setView(v: "form" | "text") {
@@ -532,6 +542,12 @@ $("text").addEventListener("input", () => {
   current.text = $<HTMLTextAreaElement>("text").value;
   scheduleCheck();
 });
+for (const ev of ["keyup", "click", "input"]) {
+  $("text").addEventListener(ev, () => {
+    const t = $<HTMLTextAreaElement>("text");
+    preview.caret(t.value, t.selectionStart);
+  });
+}
 $("save").addEventListener("click", () => void save());
 $("revert").addEventListener("click", () => {
   if (!current) return;

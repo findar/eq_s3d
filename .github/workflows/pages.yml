@@ -72,6 +72,7 @@ jobs:
             pages-smoke.png
             pages-edits.png
             pages-phone-*.png
+            pages-rules*.png
           if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3

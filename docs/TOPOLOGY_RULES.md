@@ -348,6 +348,30 @@ points to the higher end of an `above` / `below` edge, a double tick marks
 `when` condition, the rooms and budget the rule adds, and notes such as
 "the size written here is ignored".
 
+### The graph preview on the rules page
+
+The rules page (`/rules.html`, on the local server and on the GitHub Pages
+site) shows a **graph preview** beside a topology file's text: the same
+growth as `dry-run`, of the file as edited and not yet saved, redrawn a
+moment after each edit the loader takes. An edit the loader refuses leaves
+the last preview dimmed. The bar above it sets the room count, the first
+seed, the race (for `when` rules) and, for a base set or a layer, the theme.
+
+- **What the whole set grows**: six graphs, seeds *s* to *s*+5, each
+  captioned with its loops and dead-end share. "Next seeds" moves on six.
+- **One card per rule**: its before and after diagram, then **What it can
+  make**: the graph just before a step where the rule fired, with every
+  place it could go ringed, and up to four graphs it could make there (the
+  one the grow picked, outlined, then other places). Nodes the rule didn't
+  touch keep their places, so the ringed nodes are the change. A rule that
+  never fired shows a place it could have gone, or why it didn't: in no
+  stage, a `when` that doesn't hold for this build, or no match left.
+- Putting the text cursor in a `[rules.<name>]` table opens that rule's card.
+
+A layer is previewed merged onto its theme's base set, with cards for the
+layer's own rules; `themes.toml` previews the chosen theme's merged set. The
+route is `POST /api/rules/preview` (`generators/topology/preview.py`).
+
 ### What a check error looks like
 
 Each problem is one line: file › rule or stage › field: what was found, what

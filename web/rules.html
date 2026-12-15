@@ -27,9 +27,28 @@
         <button type="button" id="save" class="primary">Save</button>
       </div>
       <div id="status" role="status" aria-live="polite"></div>
-      <div id="form"></div>
-      <textarea id="text" spellcheck="false" hidden aria-label="The file as text"></textarea>
-      <p id="empty">Pick a rule file on the left.</p>
+      <div id="work">
+        <div id="edit-pane">
+          <div id="form"></div>
+          <textarea id="text" spellcheck="false" hidden aria-label="The file as text"></textarea>
+          <p id="empty">Pick a rule file on the left.</p>
+        </div>
+        <!-- The graph preview (POST /api/rules/preview): what the file being edited grows,
+             unsaved. Sample graphs for the whole set, then per rule its diagram and the
+             graphs it can make. Redrawn after each edit the loader takes. -->
+        <section id="preview" hidden aria-label="Graph preview">
+          <div class="preview-bar">
+            <h2>Graph preview</h2>
+            <label>Rooms <input id="pv-rooms" type="number" min="3" max="60" value="12" /></label>
+            <label>Seed <input id="pv-seed" type="number" min="0" value="1" /></label>
+            <label>Race <select id="pv-race"></select></label>
+            <label id="pv-theme-wrap" hidden>Theme <select id="pv-theme"></select></label>
+            <button type="button" id="pv-next" title="Grow the next six seeds">Next seeds</button>
+          </div>
+          <p id="pv-status" class="muted" role="status" aria-live="polite"></p>
+          <div id="pv-body" class="tg"></div>
+        </section>
+      </div>
     </section>
     <aside id="build" aria-label="Build a zone">
       <h2>Build with the saved rules</h2>
