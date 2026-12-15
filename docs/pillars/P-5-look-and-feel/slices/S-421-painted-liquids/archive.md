@@ -32,3 +32,14 @@ The user, 2026-12-12: "everquest sometimes allows transparency in their textures
 - Icy water is slower (pool 320, fall 180), with about half the floes, and ice chunks form and melt on its fall.
 - Venom's fall drops the sheen pattern for a plain sheet with the sheen's green as highlights coming and going.
 - Liquid mithril ("looks bad") was redone: the stepped smooth slab and its single sweep are gone; it is now a rippling silver caustic web with a light emboss, soft white highlights that fade in and out and a few star glints, falling as a slow silver sheet.
+
+**Round 6 (2026-12-15).** Approved as they were: swamp water, hot spring, sewer water, mana and icy water. The user's general rule: a fall should not reuse its pool's base texture, and falls read lighter than their pools. Changed:
+- New `fall_lift` on a liquid lifts its fall's tone toward the light end.
+- New fall style `ooze` gives a thick liquid its own fall: broad soft columns with lumpy mottling and a wet sheen, sliding slowly. Bog mud, tar and green slime use it in place of `flow`.
+- `blooms` can now have soft edges (`soft`), be round (`lobes` 0), fade smoothly (`smooth`) and take a set stretch on a fall.
+- Bog mud and tar falls have soft clumps that blend in. Slime's falling spots are round and fade smoothly.
+- The tar pool is near black, with a darker ramp, a higher gamma and less emboss, and its popping bubbles are rare (0.5 a tile).
+- Dye vat falls carry the second dye as smooth vertical waves that sway as they fall: indigo's yellow, saffron's red, crimson's blue.
+- Blood falls as a deep red sheet like the sewer fall, solid, with dark clots carried down it. Runnels are no longer used.
+- Venom's falling highlights are half as large, darker, and fade in and out slowly and smoothly.
+- Liquid mithril's fall is a silver sheet like the sewer fall, with pale streaks carried down it in place of the pool's highlights and glints.
