@@ -81,6 +81,10 @@ class RoomSpec:
     # "" so classic Zone_Spec JSON is unchanged.
     kind: str = ""
 
+    # Its graph node's tags (rules/tags/tags.toml, rule design change 2): what its rule set
+    # tagged it or what it grew from. Left out of the JSON when empty.
+    tags: List[str] = field(default_factory=list)
+
     # The room's real walls inside its Box (generators/outline.py, step 8).
     # None is a plain Box; left out of the JSON then, so those specs are unchanged.
     outline: Optional[Outline] = None
@@ -381,7 +385,7 @@ def _room_dict(room: RoomSpec) -> Dict[str, Any]:
     """A room's JSON; ``kind`` and ``outline`` only when set (classic rooms
     carry neither)."""
     d = asdict(room)
-    for key in ("kind", "outline", "features", "pois"):
+    for key in ("kind", "tags", "outline", "features", "pois"):
         if not d.get(key):
             d.pop(key, None)
     for key in ("lift", "drop", "extra_doors"):     # empty on most rooms

@@ -701,6 +701,27 @@ A built room's tags are its node's plus what its zone, District and wing imply (
 implies `water`). The room type still decides what a room needs; a tag with a `filter` decides
 which models may fill it (`docs/DECOR_RULES.md`, "Tags filter the models").
 
+**Room purposes** turn a kind into a room type, in `rules/rooms/purposes.toml`. Each theme's
+`[purposes.<theme>]` gives its entrance, climax and hub types, its depth `arc`, its default `tint`
+and `kinds = { chamber = ["barracks", "armory"] }`: a kind's types, sampled by depth (shallow rooms
+take the first). A `[[purpose]]` entry changes one kind's types wherever its `when` holds, for any
+theme, so a race or a tag can change what rooms become without a new theme:
+
+```toml
+[[purpose]]
+when  = { race = "kobold", kind = "lair" }
+types = ["prison_cell", "storeroom"]
+
+[[purpose]]
+when  = { tag = "flooded", kind = "chamber" }
+types = ["flooded_gallery", "sump"]
+```
+
+`when` may test `theme`, `race`, `element`, `kind` (required) and `tag` (the room's tags), each a
+name or a list of names. The entry with the most conditions wins, and a tie goes to the one written
+last. Check the file with the rules page or `python -c "from generators.purposes import
+load_purposes; load_purposes()"`.
+
 ## Transitions
 
 `rules/rooms/transitions.toml` chooses what stands in a corridor between two rooms' wall styles.

@@ -75,6 +75,30 @@ _WHEN_TEXT: Dict[str, Tuple[str, ...]] = {
     "race": tuple(VALID_DUNGEON_RACES),
     "zone_type": tuple(DEFINED_ZONE_TYPES),
 }
+#: The ``when`` keys a rule about one room may test besides the zone's (rule design change 1):
+#: its kind, room type, tags, wing and the zone's element. Their names are read when checked.
+ROOM_WHEN_KEYS: Tuple[str, ...] = ("kind", "type", "tag", "wing", "element")
+
+
+def _when_names(key: str) -> Tuple[str, ...]:
+    """The names a text ``when`` key takes."""
+    if key in _WHEN_TEXT:
+        return _WHEN_TEXT[key]
+    if key == "kind":
+        from generators.topology.graph import ROOM_KINDS
+        return tuple(ROOM_KINDS)
+    if key == "type":
+        from generators.semantics import ROOM_TYPES
+        return tuple(sorted(ROOM_TYPES))
+    if key == "tag":
+        from generators.tags import tag_names
+        return tag_names()
+    if key == "wing":
+        return _known_wings()
+    if key == "element":
+        from ai.schema import VALID_ELEMENTAL_TINTS
+        return tuple(VALID_ELEMENTAL_TINTS)
+    return ()
 _COMPARISON_RE = re.compile(r"\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)\s*")
 _SHARE_TOLERANCE = 1e-9
 
@@ -123,6 +147,13 @@ class Condition:
     def holds(self, actual: Any) -> bool:
         if actual is None:
             return False
+        if isinstance(actual, (set, frozenset, tuple, list)):
+            # A set of facts, such as a room's tags: a name is held, a list holds when any is.
+            if self.op == "in":
+                return any(v in actual for v in self.value)
+            if self.op == "!=":
+                return self.value not in actual
+            return self.value in actual
         if self.op == "in":
             return actual in self.value
         if self.op == "==":
@@ -550,14 +581,16 @@ class _Checker:
 
     # -- when ------------------------------------------------------------------
 
-    def when(self, raw: Any, where: str) -> List[Condition]:
+    def when(self, raw: Any, where: str, keys: Sequence[str] = WHEN_KEYS) -> List[Condition]:
+        """A ``when`` table: the conditions an entry applies under. ``keys`` are the ones the
+        file may test (the topology rules' by default)."""
         tbl = self.table(raw, where, "when", '{ race_scale = ">=1.5" }')
         if tbl is None:
             return []
         out = []
         for key, v in tbl.items():
-            if key not in WHEN_KEYS:
-                self.fail(where, f"when.{key}", "an unknown condition key", _one_of(WHEN_KEYS), raw=True)
+            if key not in keys:
+                self.fail(where, f"when.{key}", "an unknown condition key", _one_of(keys), raw=True)
                 continue
             c = self._condition(key, v, where)
             if c is not None:
@@ -566,8 +599,8 @@ class _Checker:
 
     def _condition(self, key: str, v: Any, where: str) -> Optional[Condition]:
         fld = f"when.{key}"
-        if key in _WHEN_TEXT:
-            allowed = _WHEN_TEXT[key]
+        if key in _WHEN_TEXT or key in ROOM_WHEN_KEYS:
+            allowed = _when_names(key)
             expected = f"a {key} or an array of them, each {_one_of(allowed)}"
             if isinstance(v, list) and v and all(x in allowed for x in v):
                 return Condition(key, "in", tuple(v))

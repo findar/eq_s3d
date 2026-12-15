@@ -31,6 +31,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
 from generators import room_layouts, room_scales, shape_templates, transitions, wall_styles
+from generators import purposes as room_purposes
 from generators import tags as room_tags
 from generators.decor import catalogue as decor_catalogue
 from generators.decor import rules as decor_rules
@@ -93,6 +94,7 @@ def _family_files() -> List[Tuple[str, str, Optional[str], List[Path]]]:
          [sites_dir / site_rules.SITES_FILE, sites_dir / site_rules.INHABITANTS_FILE,
           sites_dir / site_rules.BIOMES_FILE]),
         ("tags", "Room tags", None, [room_tags.TAGS_FILE]),
+        ("purposes", "Room purposes", None, [room_purposes.PURPOSES_FILE]),
     ]
 
 
@@ -182,6 +184,8 @@ def _checker(rel: str) -> Callable[[Path], None]:
         return lambda d: decor_rules.load_decor(d)
     if folder == _rel(site_rules.SITES_DIR):
         return lambda d: site_rules.load_sites(d)
+    if rel == _rel(room_purposes.PURPOSES_FILE):
+        return lambda d: room_purposes.load_purposes(d / name)
     if rel == _rel(room_tags.TAGS_FILE):
         return lambda d: room_tags.load_tags(d / name)
     raise RulePathError(f"no loader checks {rel!r}")

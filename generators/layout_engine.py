@@ -579,7 +579,7 @@ class GraphEngine:
             rooms.append(RoomSpec(id=f"room_{k}", center_x=x, center_y=y, floor_z=0.0,
                                   width=w, depth=d, height=h,
                                   district=graph.node(r).district,
-                                  kind=graph.node(r).kind))
+                                  kind=graph.node(r).kind, tags=sorted(graph.node(r).tags)))
         # (Separation pushes pairs symmetrically, so an Envelope layout stays
         # centred on the footprint.) Stacked, each Level separates on its own:
         # ``ctx.separate`` (Job B's ``_separate_rooms``) is a plan test, and
