@@ -21,6 +21,7 @@ from generators.outline import (COMPLEXES, EDGE_MAX, SHAPES, _blunt_spikes, _dro
                                 Outline, _fans_sound, _in_fan, _shave_fingers, contains_many,
                                 draw_outline)
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
+from generators.shape_templates import template as shape_template
 
 AGENT = AgentModel()
 BOX_SIDE = st.floats(48.0, 200.0)
@@ -100,7 +101,9 @@ def test_w1_outline_is_inside_connected_and_reaches_every_door(w, d, complex, sh
                  else np.c_[np.full(7, planes[side] + inset), at])
         assert o.contains(probe).all(), (side, c0, c1)
 
-    if complex != "facet":     # a facet room is its middle polygon, whatever that holds
+    # A facet room is its middle polygon, whatever that holds; a shape that must read (S-433)
+    # laid on its parts takes their floor, not the style's fill (the contract's own floor holds).
+    if complex != "facet" and not shape_template(shape).reads:
         assert o.fill(box) >= fill - 0.12, "doors only add floor; wandering walls take a little"
     assert o.fill(box) >= 0.45
     assert len(o.wall_loops()) == 1, "one wall round one floor, no pinholes"
@@ -362,7 +365,7 @@ def test_no_floor_hangs_off_the_core_by_a_sliver():
     cut_off = sum(_area([o.verts[i] for i in c]) for k, c in enumerate(o.cells) if k not in seen)
     assert cut_off < STRANDED_POCKET, cut_off
 
-@pytest.mark.parametrize("seed", [54, 277])
+@pytest.mark.parametrize("seed", [54, 335])
 def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     """District races task 10 (seed 1309416488, room_16, "floor walled off"): growth joined a
     Cell by a 7.4 u neck, then the wall wander moved both sides in to 5.7 u, under PASS_MIN,
@@ -370,7 +373,8 @@ def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     was open. Seeds 54 and 275 pinch the same room's box at full wander (54 was 163 until
     step 39 task 2: its fingers left out, 163's full wander pinches nothing; 275 was 283 until
     S-355: the door's Cells join whole, and 283's full wander pinches nothing; 277 was 275 until
-    S-385: a corner's cut adds a Cell, which moves the draws after it)."""
+    S-385: a corner's cut adds a Cell, which moves the draws after it; 335 was 277 until S-433:
+    the wander folds no Cell, and 277's full wander pinches nothing)."""
     import generators.outline as O
     calls = []
     real = O._wander

@@ -16,6 +16,19 @@
 #   turn         "none", or "long_side": the template's u runs along the Box's long side
 #   mirror       true: the room flips the template across u and v at random (an ell's
 #                arms point any way); stage C will set the turn and flip from ports
+#   min_side_h   (step 433) [short, long]: the smallest Box, in H, the shape reads in; a room
+#                with a smaller Box draws another shape, and the parts' min_width_h hold on
+#                this Box (on 8 H a side without it)
+#   reads        (step 433) what the shape must measure as built to read as itself, one
+#                shape's rules (shape_templates.READS): a dog bone's `waist` (its middle
+#                across over its narrower end's, at most); a T's `stem` (its stem across over
+#                its bar's length, at most) and `bar` (its bar deep over the Box, at most); a
+#                clover's `leaves` (at least), `pinch` (the floor between two leaves, from the
+#                middle, over the nearer leaf's reach, at most) and `leaf_out` (each leaf's share
+#                beyond the middle, at least). A template with reads is laid so its doors open
+#                onto its parts (turned a quarter too if it doesn't turn to the long side), and
+#                drawn only in a room where they can (outline.shape_fits); its parts are the
+#                room's floor in every finish, a rough or built room's Cells cut along them
 #   parts        one or more of
 #                  { kind = "ellipse", at = [u, v], radii = [ru, rv] }  round field
 #                  { kind = "diamond", at = [u, v], radii = [ru, rv] }  |du|/ru + |dv|/rv
@@ -79,38 +92,49 @@ parts = [
 ]
 facet = { outline = "box", cut = [0.32, 0.42] }
 
-# Step 402's shapes: their numbers are bands, drawn per room, so no two come out alike. Each
-# part reaches the Box's side at every end of its bands, or stops well short of it: a wall a
-# sliver in from a side stands a step in from a door's plane there (a lip). A neck or stem is
-# more than 4 H across even on the smallest Box (radius 0.55, 4.4 H): at exactly 4 H the
-# contract's 4 H disc cannot pass it (the `narrow` rule).
+# Step 402's shapes, redrawn by step 433 to read as themselves (the user's look, 2026-12-12).
+# Their numbers are bands, drawn per room, so no two come out alike. Each part reaches the
+# Box's side at every end of its bands, or stops well short of it: a wall a sliver in from a
+# side stands a step in from a door's plane there (a lip). Each says what it must measure as
+# built (`reads`, shape_templates.READS) and the smallest Box it reads in (`min_side_h`,
+# [short, long] in H): a room with a smaller Box, or with a door its parts can't take (a door
+# in a T's shoulder or a clover's pinch), draws another shape (outline.shape_fits). Every part
+# stays at least its min_width_h across on that smallest Box, and at every end of their bands
+# the parts read so and cover at least 0.68 of the Box (the floor's 0.65 and a margin).
 
 [bone]
-description = "A dog bone: two chambers at the ends of the long side, joined by a wide neck. Each end is drawn on its own, so one can be the larger."
+description = "A dog bone: two round ends on the long side, joined by a waist at most half as wide as either end (the user's rule). Each end is drawn on its own, so one can be the larger."
 turn = "long_side"
+min_side_h = [12, 14]
+reads = { waist = 0.5 }
 parts = [
-  { kind = "diamond", at = [[-0.7, -0.62], 0], radii = [[0.7, 0.8], [1.25, 1.6]], min_width_h = 4 },
-  { kind = "diamond", at = [[0.62, 0.7], 0], radii = [[0.7, 0.8], [1.25, 1.6]], min_width_h = 4 },
-  { kind = "capsule", from = [-0.5, 0], to = [0.5, 0], radius = [0.55, 0.62], min_width_h = 4 },
+  { kind = "ellipse", at = [-0.66, 0], radii = [[0.38, 0.44], [1.4, 1.6]], min_width_h = 4 },
+  { kind = "ellipse", at = [0.66, 0], radii = [[0.38, 0.44], [1.4, 1.6]], min_width_h = 4 },
+  { kind = "capsule", from = [-0.5, 0], to = [0.5, 0], radius = [0.38, 0.45], min_width_h = 4 },
 ]
 facet = { cut = [0.20, 0.32] }
 
 [tee]
-description = "A T: a bar along one long side and a stem from its middle to the other; the bar's depth and the stem's width vary."
+description = "A T: a bar along one long side, half the Box deep, and a stem from its middle to the other, under half the bar's length across."
 turn = "long_side"
 mirror = true
+min_side_h = [10, 15]
+reads = { stem = 0.5, bar = 0.6 }
 parts = [
-  { kind = "capsule", from = [-1, [0.45, 0.5]], to = [1, [0.45, 0.5]], radius = [0.55, 0.62], min_width_h = 4 },
-  { kind = "capsule", from = [0, [-1, -0.8]], to = [0, 0.5], radius = [0.55, 0.65], min_width_h = 4 },
+  { kind = "capsule", from = [-1, [0.54, 0.58]], to = [1, [0.54, 0.58]], radius = [0.58, 0.62], min_width_h = 4 },
+  { kind = "capsule", from = [0, -1], to = [0, 0.5], radius = [0.38, 0.43], min_width_h = 4 },
 ]
 facet = { cut = [0.20, 0.32] }
 
 [clover]
-description = "A clover: three round lobes about a middle, each drawn its own size."
+description = "A clover: three round leaves about a small middle, most of each leaf beyond it, with a clear pinch between each two. The room turns it so its doors open onto leaves."
 mirror = true
+min_side_h = [14, 14]
+reads = { leaves = 3, pinch = 0.55, leaf_out = 0.5 }
 parts = [
-  { kind = "ellipse", at = [0, [0.4, 0.5]], radii = [[0.66, 0.8], [0.66, 0.8]], min_width_h = 4 },
-  { kind = "ellipse", at = [[-0.5, -0.4], [-0.4, -0.35]], radii = [[0.66, 0.8], [0.66, 0.8]], min_width_h = 4 },
-  { kind = "ellipse", at = [[0.4, 0.5], [-0.4, -0.35]], radii = [[0.66, 0.8], [0.66, 0.8]], min_width_h = 4 },
+  { kind = "ellipse", at = [0, 0.55], radii = [[0.6, 0.63], [0.6, 0.63]], min_width_h = 4 },
+  { kind = "ellipse", at = [-0.55, -0.5], radii = [[0.56, 0.59], [0.56, 0.59]], min_width_h = 4 },
+  { kind = "ellipse", at = [0.55, -0.5], radii = [[0.56, 0.59], [0.56, 0.59]], min_width_h = 4 },
+  { kind = "ellipse", at = [0, 0], radii = [0.34, 0.34], min_width_h = 4 },
 ]
 facet = { cut = [0.20, 0.32] }

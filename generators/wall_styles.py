@@ -17,12 +17,12 @@ import math
 import random
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
 from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
-                      ceiling_keeps, draw_outline)
+                      ceiling_keeps, draw_outline, shape_fits)
 from .semantics import DOME_CHANCE, DOME_FALL, SHAPED_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile, room_race
 from .shape_templates import ShapeTemplate
 from .topology.graph import ROOM_KINDS
@@ -89,11 +89,22 @@ class WallStyle:
                                        min(self.ceiling_spread[1] * factor("ceiling_spread"), 0.75)),
                        corridor_break=min(self.corridor_break * factor("corridor_break"), 0.3))
 
-    def pick_shape(self, kind: str, rng: random.Random) -> str:
-        """A shape for a room of this kind, by the style's weights."""
+    def pick_shape(self, kind: str, rng: random.Random, fits: Optional[Callable[[str], bool]] = None,
+                   again: Optional[random.Random] = None) -> str:
+        """A shape for a room of this kind, by the style's weights. With ``fits``, a shape the
+        room can't draw so it reads (S-433: a T in a Box too small, or with a door where its
+        shoulder would be) is drawn again among those it can, by the same weights, from
+        ``again`` (a stream of the room's own, so the room's draws after its shape are the
+        same); the plain Box if none."""
         table = self.shapes.get(kind, self.shapes[DEFAULT_KIND])
         names = sorted(table)
-        return rng.choices(names, weights=[table[n] for n in names])[0]
+        got = rng.choices(names, weights=[table[n] for n in names])[0]
+        if fits is None or fits(got):
+            return got
+        names = [n for n in names if n != got and fits(n)]
+        if not names:
+            return RECT
+        return (again or random.Random(0)).choices(names, weights=[table[n] for n in names])[0]
 
     def draw(self, box: Rect, doors: List[Door], slots: List[Rect], shape: Union[str, ShapeTemplate],
              body_height: float, rng: random.Random, room_height: float = 0.0,
@@ -399,13 +410,17 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
         record = records.get(room.id, {})
         # What the rule asked for: applying a style again chooses afresh.
         shape = record.setdefault("rule_shape", record.get("shape", AUTO))
-        if shape == AUTO:
-            shape = style.pick_shape(record.get("kind", room.kind), rng)
         (x0, y0, _), (x1, y1, _) = room.bounds
         box = (x0, y0, x1, y1)
         extra = (extra_doors or {}).get(room.id)
+        doors, slots = room_doors(room, spec, extra), _bridge_slots(room, spec)
+        if shape == AUTO:
+            # A shape that must read is drawn only where it can (S-433, ``outline.shape_fits``).
+            shape = style.pick_shape(record.get("kind", room.kind), rng,
+                                     fits=lambda name: name == RECT or shape_fits(box, doors, name, height, slots),
+                                     again=random.Random(f"{seed}:{room.id}:fits"))
         fall, dome, relief_scale, lean = _race_roof(room_race(spec, room), seed, room.id)
-        room.outline = style.draw(box, room_doors(room, spec, extra), _bridge_slots(room, spec),
+        room.outline = style.draw(box, doors, slots,
                                   shape, height, rng, room_height=room.height, fall=fall, dome=dome,
                                   relief_scale_h=relief_scale, lean=lean)
         if room.outline is not None and extra:

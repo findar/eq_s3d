@@ -16,7 +16,7 @@ from __future__ import annotations
 import itertools
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
@@ -24,7 +24,7 @@ from scipy.ndimage import binary_dilation, find_objects, label
 from scipy.spatial import Voronoi, cKDTree
 
 from .field.noise import _value_noise_3d
-from .shape_templates import MIN_WIDTH_H, Placement, ShapeTemplate, template as shape_template, templates
+from .shape_templates import MIN_WIDTH_H, Placement, ShapeTemplate, reading, template as shape_template, templates
 
 Rect = Tuple[float, float, float, float]    # x0, y0, x1, y1
 
@@ -213,6 +213,7 @@ SNAP = 0.01         # points closer than this are one vertex
 SLIVER = 0.05       # a Throat's side this near the Box's lies on it
 WOBBLE_SHARE = 0.08 # a wall wanders at most this share of the Box's short side
 FILL_FLOOR = 0.65   # a room's floor never goes under this share of its Box
+READ_HAIR = 0.01    # a shape that must read (S-433) wanders to no less than the floor and this
 WANDER_TAKE = 0.12  # the wander leaves the floor at least the fill asked less this share of the Box
 COMPLEXES = ("voronoi", "grid", "facet")
 JITTER = {"voronoi": 0.25, "grid": 0.0, "facet": 0.0}   # how far growth strays from its shape
@@ -679,15 +680,24 @@ def _grid_cells(box: Rect, module: float, clear: Sequence[Rect] = (), runs: Sequ
 
 def _cut_corner(poly, corner, dx: float, dy: float):
     """``poly`` less the corner ``corner``: the kept side, and the piece cut off,
-    along the line from ``dx`` along X to ``dy`` along Y from it."""
+    along the line from ``dx`` along X to ``dy`` along Y from it. A point on the line is in
+    both: a grid's corner Cell cut along its own diagonal, legs a hair off its sides, lost its
+    outer half, the off piece only the two points on the line (S-433: a T's bar, 0.08 of
+    the Box gone from its floor)."""
     ax, ay, bx, by = corner[0] + dx, corner[1], corner[0], corner[1] + dy
-    side = lambda p: (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)  # noqa: E731
-    sign = side(corner)
+    run = math.hypot(bx - ax, by - ay) or 1.0
+    side = lambda p: ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) / run  # noqa: E731
+    sign = 1.0 if side(corner) > 0 else -1.0
     keep, off = [], []
     for k, p in enumerate(poly):
         q = poly[(k + 1) % len(poly)]
         sp, sq = side(p) * sign, side(q) * sign
-        (off if sp > 0 else keep).append(p)
+        sp = 0.0 if abs(sp) <= 1e-6 else sp
+        sq = 0.0 if abs(sq) <= 1e-6 else sq
+        if sp >= 0:
+            off.append(p)
+        if sp <= 0:
+            keep.append(p)
         if sp * sq < 0:
             t = sp / (sp - sq)
             cut = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
@@ -814,13 +824,7 @@ def _facet_parts(box: Rect, shape: ShapeTemplate, placement: Placement, rng: ran
     it stay out. The pieces off the floor are split along ``ways`` too (each door's clear way,
     ``_door_clear``), so a door whose way the floor doesn't clear takes just that way's pieces
     (``draw_outline``), not the whole side the template left empty."""
-    x0, y0, x1, y1 = box
-    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
-    parts = []
-    for poly in shape.outline(placement):
-        world, _out = _clip([(cx + u * hx, cy + v * hy) for u, v in poly], box)
-        if len(world) >= 3 and _area(world) > SNAP * SNAP:
-            parts.append(_steep_by_doors(_no_spikes_pts(world), box, reach))
+    parts = _part_polys(box, shape, placement, reach)
     usual, own = shape.facet_cut, shape.facet_bite
     # Each part's square corners no other part covers: (part, corner, leg along X, along Y).
     corners = []
@@ -871,6 +875,40 @@ def _facet_parts(box: Rect, shape: ShapeTemplate, placement: Placement, rng: ran
     # a stem's corner cut line to the next door's way, the side's whole corner its floor).
     off = [p for p, _inside in _carve([(p, False) for p in off], [_rect_poly(r) for r in ways], False)]
     return floor_pieces, off
+
+
+def _part_polys(box: Rect, shape: ShapeTemplate, placement: Placement, reach: Sequence[Rect] = ()):
+    """Each part's polygon (``ShapeTemplate.outline``) laid on the Box by ``placement`` and cut
+    to it, steepened by the doors (``_steep_by_doors``, ``reach`` their runs)."""
+    x0, y0, x1, y1 = box
+    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    parts = []
+    for poly in shape.outline(placement):
+        world, _out = _clip([(cx + u * hx, cy + v * hy) for u, v in poly], box)
+        if len(world) >= 3 and _area(world) > SNAP * SNAP:
+            parts.append(_corners_whole(_steep_by_doors(_no_spikes_pts(world), box, reach), box))
+    return parts
+
+
+def _corners_whole(poly, box: Rect):
+    """The convex ``poly`` with each nub it cuts off one of the Box's corners, both legs under a
+    body's way (``PASS_MIN``), given back: an octagon's slant off a door's wall, steepened to 45
+    degrees (``_steep_by_doors``), cut 2.4 u across a corner, a strip of floor no body fits in
+    beside it that the shave took, and the wall stepped in 3 u by the door (S-433: a dog bone's
+    end, a lip)."""
+    x0, y0, x1, y1 = box
+    out = list(poly)
+    for corner in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        n = len(out)
+        for k in range(n):
+            a, b = out[k], out[(k + 1) % n]
+            on_a = [axis for axis in (0, 1) if abs(a[axis] - corner[axis]) <= SNAP]
+            on_b = [axis for axis in (0, 1) if abs(b[axis] - corner[axis]) <= SNAP]
+            if (len(on_a) == 1 and len(on_b) == 1 and on_a != on_b
+                    and math.dist(a, corner) < PASS_MIN and math.dist(b, corner) < PASS_MIN):
+                out.insert(k + 1, corner)
+                break
+    return out
 
 
 def _carve(pieces: List[Tuple[list, bool]], regions, is_floor: bool) -> List[Tuple[list, bool]]:
@@ -1070,6 +1108,143 @@ def _core_rect(box: Rect, door_width: float) -> Rect:
     hx = min(max(0.2 * (x1 - x0), door_width / 2 + 1.0), (x1 - x0) / 2)
     hy = min(max(0.2 * (y1 - y0), door_width / 2 + 1.0), (y1 - y0) / 2)
     return (cx - hx, cy - hy, cx + hx, cy + hy)
+
+
+#: How far past its parts' polygons, in Box units, a door's way may reach before the door is a
+#: shape's misfit (S-433): a hair, for the samples' rounding. The polygons, not the field: a
+#: leaf's octagon lies inside its ellipse, and a Throat over a clover's pinch the field held
+#: 97% on its leaves filled the pinch.
+FIT_PAD = 0.01
+#: The share of a door's way (its Throats and collar) a placement may leave off the shape's
+#: parts and still keep the door on the shape (S-433).
+FIT_MISS = 0.04
+#: The share of its rule a shape's parts with the doors' ways on them must keep to fit
+#: (S-433): a clover's pinch at most 0.9 of its 0.55, a leaf at least its 0.5 over 0.9.
+READ_MARGIN = 0.9
+#: The rules read with a margin of their own: a clover's pinch is read on one ray, so the floor a
+#: grid's Cells left at its tip past a Throat's end (0.495 on the parts and ways, 0.555 drawn)
+#: moves it most.
+READ_MARGINS = {"pinch": 0.8}
+#: The samples a side the fit reads the parts and ways on (S-433).
+FIT_GRID = 64
+
+
+def _shape_core(box: Rect, door_width: float, shape: ShapeTemplate, placement: Placement) -> Rect:
+    """The Core of a room drawn as ``shape`` laid by ``placement``: ``_core_rect``'s, but for a
+    shape that must read (its ``reads``, S-433) shrunk toward the Box's centre, no smaller than a
+    door's strip, until it lies on the shape's parts' polygons: a Core wider than a T's stem or a
+    dog bone's waist filled the floor beside it, and one on a clover's leaves' ellipses but past
+    their octagons filled its pinches."""
+    core = _core_rect(box, door_width)
+    if not shape.reads:
+        return core
+    x0, y0, x1, y1 = box
+    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    lo = (min(door_width / 2 + 1.0, hx), min(door_width / 2 + 1.0, hy))
+    hi = ((core[2] - core[0]) / 2, (core[3] - core[1]) / 2)
+    edge = np.linspace(-1.0, 1.0, 9)
+
+    def on_parts(t: float) -> bool:
+        ax = lo[0] + (hi[0] - lo[0]) * t
+        ay = lo[1] + (hi[1] - lo[1]) * t
+        us = np.r_[edge * ax, edge * ax, np.full(9, -ax), np.full(9, ax)] / hx
+        vs = np.r_[np.full(9, -ay), np.full(9, ay), edge * ay, edge * ay] / hy
+        return bool(shape.on_parts(us, vs, placement).all())
+
+    if hi[0] <= lo[0] and hi[1] <= lo[1] or on_parts(1.0):
+        return core
+    t0, t1 = 0.0, 1.0
+    for _ in range(12):
+        mid = (t0 + t1) / 2
+        t0, t1 = (mid, t1) if on_parts(mid) else (t0, mid)
+    ax, ay = lo[0] + (hi[0] - lo[0]) * t0, lo[1] + (hi[1] - lo[1]) * t0
+    return (cx - ax, cy - ay, cx + ax, cy + ay)
+
+
+def _placements(shape: ShapeTemplate, wide: bool) -> List[Placement]:
+    """Every way the room may lay ``shape`` on its Box: its flips if it mirrors, turned to the
+    long side if it turns, and a quarter turn too for a shape that reads (S-433) and doesn't."""
+    flips = [(1, 1), (-1, 1), (1, -1), (-1, -1)] if shape.mirror else [(1, 1)]
+    if shape.turn == "long_side":
+        quarters = [0 if wide else 1]
+    else:
+        quarters = [0, 1] if shape.reads else [0]
+    return [Placement(q, fu, fv) for q in quarters for fu, fv in flips]
+
+
+def _door_misfit(box: Rect, doors: Sequence[Door], shape: ShapeTemplate, placement: Placement,
+                 slots: Sequence[Rect] = ()) -> float:
+    """The share of the doors' ways (each door's Throats and clear way, and each slot with its
+    link to the Core, sampled) lying off ``shape``'s parts laid by ``placement`` (S-433): a door's
+    way off them is floor the shape doesn't have, a strip across a T's shoulder or a clover's
+    pinch. A collar is no misfit, a strip along the wall a leaf's or an end's octagon rounds off
+    beside the door, but it is floor the shape must still read with (below)."""
+    if not doors and not slots:
+        return 0.0
+    x0, y0, x1, y1 = box
+    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
+    core = _snap_core(_shape_core(box, door_width, shape, placement), list(doors))
+    rects = []
+    for door in doors:
+        rects += _door_throats(box, door, core) + [_door_clear(box, door, core, door_width * DOOR_CLEAR_SHARE)]
+    for slot in slots:
+        rects += [slot] + _link(slot, core, max(door_width, 6.0))
+    collars = [_door_collar(box, door) for door in doors]
+    t = (np.arange(12) + 0.5) / 12
+    us, vs = [], []
+    for r in rects:
+        rx0, ry0, rx1, ry1 = max(r[0], x0), max(r[1], y0), min(r[2], x1), min(r[3], y1)
+        if rx1 <= rx0 or ry1 <= ry0:
+            continue
+        gx, gy = np.meshgrid(rx0 + (rx1 - rx0) * t, ry0 + (ry1 - ry0) * t)
+        us.append(((gx - cx) / hx).ravel())
+        vs.append(((gy - cy) / hy).ravel())
+    if not us:
+        return 0.0
+    worst = float(1.0 - shape.on_parts(np.concatenate(us), np.concatenate(vs), placement, FIT_PAD).mean())
+    if worst > FIT_MISS:
+        return worst
+    # And the parts with the Core and every way on them must still read, with a margin for the
+    # wander (``READ_MARGIN``): a Throat down a clover's side to the Core, 96% on its leaves,
+    # held its pinch at 0.57 of the leaf's reach.
+    n = FIT_GRID
+    c = (np.arange(n) + 0.5) / n * 2 - 1
+    mask = shape.ideal_mask(placement, n)
+    gx, gy = cx + c * hx, cy + c * hy
+    for r in rects + collars + [core]:
+        mask |= ((gx >= r[0]) & (gx <= r[2]))[:, None] & ((gy >= r[1]) & (gy <= r[3]))[None, :]
+    margin = {**{key: READ_MARGIN for key, _value in shape.reads}, **READ_MARGINS}
+    tight = tuple((key, value / margin[key] if key == "leaf_out" else value if key == "leaves"
+                   else value * margin[key]) for key, value in shape.reads)
+    if not reading(replace(shape, reads=tight), mask, x1 - x0, y1 - y0).holds:
+        return 1.0
+    return worst
+
+
+def shape_placement(box: Rect, doors: Sequence[Door], shape: ShapeTemplate,
+                    order: Optional[random.Random] = None, slots: Sequence[Rect] = ()) -> Tuple[Placement, float]:
+    """The way to lay ``shape`` on ``box`` that keeps the doors' ways on its parts best
+    (``_door_misfit``), and that misfit; ties go in ``order``'s shuffle (S-433)."""
+    cands = _placements(shape, (box[2] - box[0]) >= (box[3] - box[1]))
+    if order is not None:
+        order.shuffle(cands)
+    scored = [(_door_misfit(box, doors, shape, p, slots), k, p) for k, p in enumerate(cands)]
+    miss, _k, best = min(scored)
+    return best, miss
+
+
+def shape_fits(box: Rect, doors: Sequence[Door], shape: Union[str, ShapeTemplate], body_h: float,
+               slots: Sequence[Rect] = ()) -> bool:
+    """Can a room in ``box`` with ``doors`` (and ``slots``) draw ``shape`` so it reads (S-433):
+    its Box at least the shape's smallest (``min_side_h``) and a way to lay it with the doors
+    and slots on its parts (``FIT_MISS``)? A shape with no ``reads`` fits any room."""
+    shape = shape_template(shape)
+    if not shape.reads:
+        return True
+    if not shape.fits_box((box[2] - box[0]) / body_h, (box[3] - box[1]) / body_h):
+        return False
+    return shape_placement(box, doors, shape, slots=slots)[1] <= FIT_MISS
 
 
 def _snap_core(core: Rect, doors: List[Door]) -> Rect:
@@ -1708,6 +1883,21 @@ def _fans_sound(verts: list, cell: List[int]) -> bool:
                for a, b in zip(pts, pts[1:] + pts[:1]))
 
 
+def _folds(verts: list, moved: list, cell: List[int], i: int) -> bool:
+    """Does a side of the Cell at vertex ``i`` turn back on itself, its end now behind its
+    start? A fan sound from the Cell's mean can still fold where a long thin Cell's two near
+    points pass each other (S-433: two wall points 1.9 u apart at a clover leaf's wedge each
+    wandered toward the wedge's far middle, the second past the first, a spike of floor 4 u
+    long the shave can't cut)."""
+    k = cell.index(i)
+    for j in (cell[k - 1], cell[(k + 1) % len(cell)]):
+        was = (verts[j][0] - verts[i][0], verts[j][1] - verts[i][1])
+        now = (moved[j][0] - moved[i][0], moved[j][1] - moved[i][1])
+        if was[0] * now[0] + was[1] * now[1] <= 0.0:
+            return True
+    return False
+
+
 def _segment_enters(p, q, r: Rect, inset: float = 0.05) -> bool:
     """Does the plan segment p..q pass through the rect r, past its very edge?"""
     t0, t1 = 0.0, 1.0
@@ -1811,7 +2001,8 @@ def _wander(verts: list, cells: list, keep_still: List[Rect], wobble: float,
         for scale in (1.0, 0.5, 0.25):
             moved[i] = (round(x + to[0] / dist * step * scale, PLACES),
                         round(y + to[1] / dist * step * scale, PLACES))
-            if (all(_fans_sound(moved, c) for c in owners[i]) and not crosses_throat(i)
+            if (all(_fans_sound(moved, c) and not _folds(verts, moved, c, i) for c in owners[i])
+                    and not crosses_throat(i)
                     and not narrows(i)):
                 break
         else:
@@ -2580,7 +2771,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     join as early near it as round the Box's centre, so the room's body reaches the wall
     there. Nor does a door's floor hold the wall out by a sliver no body fits in beside it."""
     x0, y0, x1, y1 = box
-    shape = shape_template(shape)
+    shape = middle = shape_template(shape)
     if shape.banded:
         # Each band in the template's parts, drawn on its own (S-402-Req-3), from a stream of
         # the room's own: its random state, read without advancing it, so every draw the room
@@ -2588,10 +2779,22 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         shape = shape.drawn(random.Random(f"{shape.name} bands {rng.getstate()!r}"))
     # A hewn room cut from its template's parts (S-400-Req-1) lays them on the Box before it
     # cuts, so it draws its flip first; one cut from the Box (today's five) draws it after.
+    # A shape that must read (S-433) is laid the way that keeps the doors' ways on its parts,
+    # chosen from a stream of the room's own as its bands are, so its draws below are the same:
+    # its bands as drawn, else their middles (what ``shape_fits`` read the room with). Where
+    # neither fits, its Cells join in its field's order as before (a caller that drew it anyway).
+    laid = None
+    for cand in ((shape, middle) if shape.reads else ()):
+        placed, miss = shape_placement(box, doors, cand, random.Random(f"{cand.name} laid {rng.getstate()!r}"),
+                                       slots)
+        if miss <= FIT_MISS:
+            shape, laid = cand, placed
+            break
     parts_flip = ((rng.choice((-1, 1)), rng.choice((-1, 1)))
                   if complex == "facet" and shape.facet_outline == "parts" else None)
     door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
-    core = _snap_core(_core_rect(box, door_width), doors)
+    core = _snap_core(_core_rect(box, door_width) if laid is None
+                      else _shape_core(box, door_width, shape, laid), doors)
     throats: List[Rect] = []
     door_ways: List[Rect] = []    # each door's own Throats, its way to the Core
     for door in doors:
@@ -2639,15 +2842,26 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     elif complex == "facet" and parts_flip is not None:
         clears = [_door_clear(box, d, core, door_width * DOOR_CLEAR_SHARE * (1 + 2 * DOOR_CLEAR_RES))
                   for d in doors]
-        placement = Placement.today(shape, (x1 - x0) >= (y1 - y0), *parts_flip)
+        placement = laid or Placement.today(shape, (x1 - x0) >= (y1 - y0), *parts_flip)
         # A way's side under a body (``LINK_MIN``) off the Box's lies on it, as a collar's does
         # (above): the strip between would stand a wall a step in from a door's plane, a lip.
         ways = [(x0 if t[0] - x0 < LINK_MIN else t[0], y0 if t[1] - y0 < LINK_MIN else t[1],
                  x1 if x1 - t[2] < LINK_MIN else t[2], y1 if y1 - t[3] < LINK_MIN else t[3])
                 for t in in_box(clears)]
-        middles, corners = _facet_parts(box, shape, placement, rng, [core] + throats + collars, runs,
-                                        [core] + throats + collars, ways,
-                                        [_door_runs(box, door, DOOR_REACH) for door in doors])
+        state = rng.getstate()
+        # A shape that must read is cut no deeper than leaves its floor over the floor and a
+        # hair (``READ_HAIR``): its parts cover 0.68 of the Box at least, and a T's corners cut
+        # by a fifth to a third of its walls left 0.645 (S-433). Half the cut, then none.
+        for scale in ((1.0, 0.5, 0.0) if laid is not None else (1.0,)):
+            rng.setstate(state)
+            cut = shape if scale == 1.0 else replace(
+                shape, facet_cut=tuple(c * scale for c in shape.facet_cut),
+                facet_bite=None if shape.facet_bite is None else tuple(c * scale for c in shape.facet_bite))
+            middles, corners = _facet_parts(box, cut, placement, rng, [core] + throats + collars, runs,
+                                            [core] + throats + collars, ways,
+                                            [_door_runs(box, door, DOOR_REACH) for door in doors])
+            if sum(_area(m) for m in middles) >= (FILL_FLOOR + READ_HAIR) * (x1 - x0) * (y1 - y0):
+                break
         polys = middles + corners
     elif complex == "facet":
         middle, corners = _facet_cells(box, shape, rng, [core] + throats + collars, runs)
@@ -2655,6 +2869,30 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         polys = [middle] + corners
     else:
         raise ValueError(f"complex {complex!r}: expected one of {COMPLEXES}")
+    if laid is not None and complex != "facet":
+        # A shape that must read (S-433) cuts a rough or built room's Cells along its parts'
+        # outline, and the pieces inside are its floor, as a hewn room's are: Cells 4 H across
+        # joined in the field's order drew a clover's leaves and a T's shoulders as one blob.
+        middles = _part_polys(box, shape, laid, [_door_runs(box, door, DOOR_REACH) for door in doors])
+        # The door collars cut them too, as a hewn room's (``_facet_parts``): a collar reaching
+        # a hair past a T's bar took the whole Cell under it.
+        carved = [(poly, inside) for poly, inside in _carve([(poly, False) for poly in polys],
+                                                            middles + [_rect_poly(r) for r in collars], True)
+                  if len(poly) >= 3 and _area(poly) > SNAP * SNAP]
+        # The pieces off the parts join where two make one convex piece: a Cell's strip left
+        # between the parts' side and its own was a slit the slit pass filled (a T's stem
+        # grown a Cell wide each side).
+        polys = [poly for poly, inside in carved if inside]
+        off_parts = len(polys)      # the pieces from here on are off the parts
+        # Each door's clear way splits them last (as ``_facet_parts``' ways): a way that reached
+        # into one took the whole of it (a clover's notch filled beside a door by its corner).
+        ways = [_rect_poly(_door_clear(box, d, core, door_width * DOOR_CLEAR_SHARE * (1 + 2 * DOOR_CLEAR_RES)))
+                for d in doors]
+        polys += [poly for poly, _inside in _carve(
+            [(poly, False) for poly in _join_convex([poly for poly, inside in carved if not inside])], ways, False)
+            if len(poly) >= 3 and _area(poly) > SNAP * SNAP]
+    else:
+        off_parts = len(polys)
     forced_rects = [core] + throats + collars
     whole = polys       # the Cells before the forced rects cut them
     # Only the Core and Throats cut the Cells (their floor stays flat, ``add_relief``). A
@@ -2707,7 +2945,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     for r in [core] + throats:
         chosen |= ((cen[:, 0] >= r[0]) & (cen[:, 0] <= r[2]) & (cen[:, 1] >= r[1]) & (cen[:, 1] <= r[3]))
 
-    if complex == "facet":
+    if complex == "facet" or laid is not None:
         centres = [_Pt(c) for c in cen]
         chosen |= np.array([any(_in_convex(m, p) for m in middles) for p in centres])
     # A Cell the Core, a Throat or a collar reaches into is floor whole (S-355-Req-1): the
@@ -2721,7 +2959,9 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         reached = [k for k, poly in enumerate(whole)
                    if len(_clip(poly, r)[0]) >= 3 and _area(_clip(poly, r)[0]) > SNAP]
         chosen |= np.isin(owner, reached)
-    chosen |= np.isin(owner, np.unique(owner[chosen & (owner >= 0)]))
+    # A shape that must read keeps its pieces off the parts out (S-433): a Throat a hair past
+    # a T's stem took the whole shoulder.
+    chosen |= np.isin(owner, [k for k in np.unique(owner[chosen & (owner >= 0)]) if k < off_parts])
 
     wide = (x1 - x0) >= (y1 - y0)
     su, sv = parts_flip or (rng.choice((-1, 1)), rng.choice((-1, 1)))
@@ -2744,9 +2984,14 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
                  for o, (cx, cy) in zip(owner, cen)]
     # The template's field orders the Cells: 0 on its parts' cores, about 1 at the Box's side.
     field_ = shape.field((cen[:, 0] - (x0 + x1) / 2) / hx, (cen[:, 1] - (y0 + y1) / 2) / hy,
-                         Placement.today(shape, wide, su, sv))
+                         laid or Placement.today(shape, wide, su, sv))
     noise = np.array([rng.random() for _ in range(len(cells))])
     scores = (np.minimum(field_, np.asarray(reach, dtype=np.float64)) + jitter * noise).tolist()
+    # A shape that must read takes no more floor than its parts cover (S-433): the style's
+    # fill (0.7 to 0.9) grew a clover's pinches and a T's shoulders full. Never under the floor
+    # and a hair (``READ_HAIR``), for the wander and the shave after it.
+    if laid is not None:
+        fill = FILL_FLOOR + READ_HAIR
     target = 0.0 if complex == "facet" else max(fill, FILL_FLOOR) * box_area
     seeds = chosen.copy()
 
@@ -2877,6 +3122,10 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # a small full room's walls all wander in from the Box's sides, 15% of its floor), nor
     # leave it under ``FILL_FLOOR`` (S-399-Req-1: a rough room asked 0.709 wandered to 0.631).
     least = max(fill - WANDER_TAKE, FILL_FLOOR) * box_area if complex != "facet" else 0.0
+    if laid is not None and complex != "facet":
+        # A shape that must read grows to the floor alone (above), so its wander keeps a hair
+        # over it (``READ_HAIR``) for the shave after: a clover left at 0.650 shaved under.
+        least = (FILL_FLOOR + READ_HAIR) * box_area
     if wobble > 0:
         verts, keep = _door_knees(verts, keep, box, doors)
         held = set(_doors_unmet(verts, keep, box, doors, clear_w))
