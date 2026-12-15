@@ -330,11 +330,36 @@ def save(rel: str, text: str) -> List[str]:
     errors = check_text(rule.path, text)
     if not errors:
         _write(path, text.encode("utf-8"))
+        forget_cached_reads()
     return errors
 
 
 def _write(path: Path, data: bytes) -> None:
     path.write_bytes(data)
+
+
+#: The packages whose cached reads a save clears.
+_CODE_PACKAGES = ("ai", "analyzer", "core", "generators", "server")
+
+
+def forget_cached_reads() -> int:
+    """Clear every ``functools`` cache in this repository's modules; how many were cleared.
+
+    Some loaders cache a rule file once read (the door kin, the doorway pictures, the theme
+    map). The editor and the builds share one process (the local server, and the browser's
+    Python behind the viewer with the editor inside it), so without this a build after a save
+    could still use the file as it was. The caches refill on the next build."""
+    import sys
+    cleared = 0
+    for name, module in list(sys.modules.items()):
+        if module is None or name.split(".")[0] not in _CODE_PACKAGES:
+            continue
+        for value in list(vars(module).values()):
+            clear = getattr(value, "cache_clear", None)
+            if callable(clear) and getattr(value, "__module__", None) == name:
+                clear()
+                cleared += 1
+    return cleared
 
 
 # ---------------------------------------------------------------------------

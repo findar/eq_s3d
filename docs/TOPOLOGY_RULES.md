@@ -348,6 +348,23 @@ points to the higher end of an `above` / `below` edge, a double tick marks
 `when` condition, the rooms and budget the rule adds, and notes such as
 "the size written here is ignored".
 
+### The rule editor inside the viewer
+
+The viewer opens the rules page inside itself: **Rules** in the bar, or
+**Edit rules** under the Rule set picker (which opens the picked set). It is
+a panel on the right of a wide screen and the whole screen on a phone;
+closing it only hides it, so unsaved work stays. On the GitHub Pages site
+the panel shares the viewer's in-browser Python (`web/src/browser/share.ts`),
+so a save is in the files the viewer's next build reads, and the page loads
+the runtime once. Its **Build in the viewer** saves a change the loader
+takes, fills the viewer's Controls (a base set open in the editor becomes
+the Rule set) and builds. The note under the Rule set picker says whether
+builds use the site's own rules or the ones you saved in this browser (and
+which files); a set you edited says "(your edit)" in the list, and the Rules
+button carries a dot. A save also clears the loaders' cached reads
+(`rule_schema.forget_cached_reads`), so on the local server too the next
+build reads the file as saved. `/rules.html` still opens on its own.
+
 ### The graph preview on the rules page
 
 The rules page (`/rules.html`, on the local server and on the GitHub Pages

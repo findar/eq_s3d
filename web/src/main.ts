@@ -25,6 +25,7 @@ import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
 import { applyAddress, rebuildQuery, withSeed } from "./address";
 import { openGallery } from "./gallery";
+import { initRulesDrawer } from "./rulesdrawer";
 
 // The two generation modes, chosen explicitly by the Describe | Controls
 // switch (or which field's Enter fired) — the server no longer infers it from
@@ -1680,11 +1681,26 @@ function animate() {
 }
 animate();
 
+// The rule editor inside the page (rulesdrawer.ts): its Build fills the Controls from the
+// address it sends and generates; a save refreshes the lists, which come from the rules.
+const rulesDrawer = initRulesDrawer({
+  ruleSet: () => ($("rule-set") as HTMLSelectElement).value,
+  build: (query) => {
+    const req = applyAddress(query, promptInput, seedInput, true);
+    for (const n of req.notes) console.warn("[rules build]", n);
+    setMode("controls");
+    syncControls();
+    doGenerate("controls");
+  },
+  saved: () => { void refreshControls().then(() => rulesDrawer.refresh()); },
+});
+
 // Populate zone types and the lists, then fill the page from its address
 // (address.ts; after the lists, since a value is checked against them). With
 // generate=1, or with no address at all (so the viewport isn't empty), generate
 // one; an address without generate=1 only fills the page.
 Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
+  void rulesDrawer.refresh();
   // A feature gallery (S-342, gallery.ts) covers the page and builds nothing.
   const gallery = new URLSearchParams(location.search).get("gallery");
   if (gallery) { openGallery(gallery); return; }

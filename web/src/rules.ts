@@ -12,6 +12,10 @@
 //
 // A topology rule set or layer also gets a graph preview beside the text (rulepreview.ts): what
 // the edited file grows, redrawn after each edit the loader takes.
+//
+// The viewer also opens this page inside itself (?embed=1, rulesdrawer.ts). There the page's own
+// header is hidden (the viewer's panel has its bar), a save tells the viewer, and "Build in the
+// viewer" saves a change the loader takes, then has the viewer fill its Controls and build.
 
 import { initPreview } from "./rulepreview";
 
@@ -52,6 +56,15 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let schemas: Record<string, Schema> = {};
 let current: { path: string; form: string | null; original: string; text: string; data: Table | null } | null = null;
 let view: "form" | "text" = "form";
+/** Inside the viewer (rulesdrawer.ts): the viewer is this frame's parent, on the same origin. */
+const embedded = new URLSearchParams(location.search).has("embed") && window.parent !== window;
+if (embedded) document.body.classList.add("embedded");
+
+/** Tell the viewer holding this page (if any) what happened. */
+function tellViewer(msg: { type: string; [k: string]: unknown }) {
+  if (embedded) window.parent.postMessage(msg, location.origin);
+}
+
 let checkTimer = 0;
 let checkSeq = 0;
 let lastOk = false;
@@ -126,16 +139,18 @@ async function runCheck() {
   syncButtons();
 }
 
-async function save() {
-  if (!current) return;
+async function save(): Promise<boolean> {
+  if (!current) return false;
   const { status, body } = await post("/api/rules/save", editBody());
   if (status === 200) {
     current.original = current.text = body.text;
     showStatus(true, [`Saved ${body.path}. A build now uses it.`]);
+    tellViewer({ type: "eq-rules-saved", path: body.path });
   } else {
     showStatus(false, body.errors ?? [String(body.detail ?? status)]);
   }
   syncButtons();
+  return status === 200;
 }
 
 // ---------------------------------------------------------------------------
@@ -193,6 +208,7 @@ async function open(path: string) {
   showStatus(lastOk, lastOk ? ["The loader takes it. No changes."] : body.errors);
   setView(body.form && body.data ? "form" : "text");
   syncButtons();
+  syncBuildLink();
   preview.open(body.family);
 }
 
@@ -514,15 +530,49 @@ function renderForm() {
 // Build link
 // ---------------------------------------------------------------------------
 
-function syncBuildLink() {
+/** The base rule set (rules/topology/<name>.toml) the open file is, if it is one. */
+function openRuleSet(): string | null {
+  const m = current?.path.match(/^topology\/([A-Za-z0-9_-]+)\.toml$/);
+  return m && m[1] !== "themes" ? m[1] : null;
+}
+
+function buildQuery(): URLSearchParams {
   const q = new URLSearchParams({ mode: "controls", zone_type: "dungeon" });
   const race = $<HTMLSelectElement>("build-race").value;
   if (race) q.set("dungeon_race", race);
   q.set("layout", "graph");
+  // A base rule set open here is the one the build grows by, so the edit shows.
+  const set = openRuleSet();
+  if (set) q.set("rule_set", set);
   q.set("room_count", $<HTMLInputElement>("build-rooms").value || "12");
   q.set("seed", $<HTMLInputElement>("build-seed").value || "1");
   q.set("generate", "1");
-  $<HTMLAnchorElement>("build-link").href = "./?" + q.toString();
+  return q;
+}
+
+function syncBuildLink() {
+  $<HTMLAnchorElement>("build-link").href = "./?" + buildQuery().toString();
+  const set = openRuleSet();
+  $("build-note").textContent = embedded
+    ? (set ? `Builds a dungeon with the ${set} rule set in the viewer, saving your change first.`
+           : "Builds a dungeon in the viewer with the rules as saved, saving your change first.")
+    : (set ? `A build reads the rule files as saved. Save first, then build with the ${set} rule set in the viewer.`
+           : "A build reads the rule files as saved. Save first, then build in the viewer.");
+}
+
+/** Inside the viewer: save a change the loader takes, then have the viewer build. */
+async function buildInViewer() {
+  if (changed()) {
+    window.clearTimeout(checkTimer);
+    await runCheck();
+    if (!lastOk) {
+      showStatus(false, ["Not built: the loader doesn't take this change yet, so it can't be saved.",
+                         ...$("status").textContent!.split("\n")]);
+      return;
+    }
+    if (!(await save())) return;
+  }
+  tellViewer({ type: "eq-rules-build", query: buildQuery().toString() });
 }
 
 // ---------------------------------------------------------------------------
@@ -558,6 +608,16 @@ $("revert").addEventListener("click", () => {
 for (const id of ["build-race", "build-rooms", "build-seed"]) {
   $(id).addEventListener("input", syncBuildLink);
 }
+if (embedded) {
+  const link = $<HTMLAnchorElement>("build-link");
+  link.removeAttribute("target");
+  link.addEventListener("click", (e) => { e.preventDefault(); void buildInViewer(); });
+}
+// What the viewer asks of the page inside it: are there unsaved changes, open a file.
+Object.assign(window, {
+  eqRulesUnsaved: () => changed(),
+  eqRulesOpen: (path: string) => open(path),
+});
 window.addEventListener("beforeunload", (e) => { if (changed()) e.preventDefault(); });
 syncBuildLink();
 loadList().catch((e) => showStatus(false, [`Couldn't list the rule files: ${e}`]));

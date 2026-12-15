@@ -3,9 +3,10 @@ scripts/pages_smoke.py
 ----------------------
 Open the built GitHub Pages site in headless Chromium, let it generate a dungeon in the
 browser, and save a screenshot. Then build every zone type, and check that an edit saved on the
-rules page is kept across a reload and goes away on reset, and that the rules page draws its
-graph preview and redraws it after an edit. The Pages workflow runs it before it
-deploys.
+rules page is kept across a reload and goes away on reset, that the rules page draws its
+graph preview and redraws it after an edit, and that the rule editor opened inside the viewer
+shares the viewer's Python: an edit saved there is what the viewer's next build reads (on a
+wide screen and a phone). The Pages workflow runs it before it deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
@@ -138,7 +139,101 @@ def phone_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
     if "panel-collapsed" in body or "controls-open" in body:
         bad.append(f"opening the panel on a phone didn't fold the Controls ({body!r})")
     print(f"phone: {status!r}; folded view {canvas_w}px wide; after both taps {body!r}")
+    bad += drawer_on_phone(page, f"{prefix}-rules.png")
     ctx.close()
+    return bad
+
+
+# ---- The rule editor inside the viewer (web/src/rulesdrawer.ts) ----
+
+DEEP = '{id = "d", kind = "deep",     size = "huge"}'
+DEEP_EDITED = '{id = "d", kind = "deep",     size = "small"}'
+
+# In the editor's frame: open the classic set, make the deep end small in the text view.
+FRAME_EDIT_JS = """async ([rel, from, to]) => {
+  await window.eqRulesOpen(rel);
+  document.getElementById("view-text").click();
+  const t = document.getElementById("text");
+  const before = t.value;
+  t.value = before.replace(from, to);
+  t.dispatchEvent(new Event("input"));
+  return { changed: t.value !== before, shared: !!window.eqSharedBackend };
+}"""
+
+# In the viewer: what the last build used and what the shared Python holds.
+VIEWER_STATE_JS = """async (rel) => ({
+  ruleSet: document.getElementById("rule-set").value,
+  option: document.getElementById("rule-set").selectedOptions[0]?.textContent ?? "",
+  note: document.getElementById("rules-state-text").textContent,
+  drawerHidden: document.getElementById("rules-drawer").hidden,
+  text: (await (await fetch("/api/rules/file/" + rel)).json()).text,
+  saved: (await window.eqBrowserEdits.list()).map((e) => e.path),
+})"""
+
+
+def editor_frame(page, timeout_ms: float = 120_000):
+    """Open the rule editor inside the viewer; its frame once the file list is drawn."""
+    page.locator("#open-rules").click()
+    page.wait_for_selector("#rules-drawer:not([hidden])", timeout=10_000)
+    frame = page.locator("#rules-frame").element_handle().content_frame()
+    frame.wait_for_selector("#files button", timeout=timeout_ms)
+    return frame
+
+
+def drawer_round_trip(page, timeout: float, prefix: str) -> list[str]:
+    """In the viewer: open the rule editor, edit the classic set, Build from the editor, and
+    check the viewer built with that set from the edited file, in the one Python. Saves
+    ``<prefix>.png`` (the editor open) and ``<prefix>-built.png``. Returns the failures."""
+    bad = []
+    frame = editor_frame(page)
+    got = frame.evaluate(FRAME_EDIT_JS, [RULE_FILE, DEEP, DEEP_EDITED])
+    if not got["changed"]:
+        return [f"the smoke test's edit didn't apply to {RULE_FILE} (the start node changed?)"]
+    if not got["shared"]:
+        bad.append("the editor inside the viewer started its own Python")
+    frame.wait_for_function(
+        "() => document.getElementById('status').textContent.includes('Not saved yet')", timeout=60_000)
+    frame.locator("#build-rooms").fill("8")
+    frame.locator("#build-seed").fill("1")
+    page.wait_for_timeout(500)
+    page.screenshot(path=f"{prefix}.png")
+    page.evaluate("() => { document.getElementById('status').textContent = 'waiting for the rules build'; }")
+    frame.locator("#build-link").click()
+    status = wait_built(page, timeout)
+    page.wait_for_timeout(2000)
+    page.screenshot(path=f"{prefix}-built.png")
+    state = page.evaluate(VIEWER_STATE_JS, RULE_FILE)
+    print(f"drawer: built {status!r} with rule set {state['ruleSet']!r} ({state['option']!r}); "
+          f"note {state['note']!r}; stored {state['saved']}")
+    if not BUILT.match(status):
+        bad.append(f"the editor's Build didn't build in the viewer ({status!r})")
+    if not state["drawerHidden"]:
+        bad.append("the editor stayed open after its Build")
+    if state["ruleSet"] != "classic_eq":
+        bad.append(f"the editor's Build didn't pick the edited set ({state['ruleSet']!r})")
+    if DEEP_EDITED not in state["text"] or f"rules/{RULE_FILE}" not in state["saved"]:
+        bad.append("the edit saved in the editor isn't in the viewer's files")
+    if RULE_FILE not in state["note"] or "your edit" not in state["option"]:
+        bad.append(f"the viewer doesn't say the build uses your edited rules ({state['note']!r})")
+    page.evaluate("async () => window.eqBrowserEdits.reset(false)")
+    return bad
+
+
+def drawer_on_phone(page, shot: str) -> list[str]:
+    """The rule editor opened inside the viewer at a phone's size: the whole width, no sideways
+    scroll. Saves ``shot``. Returns the failures."""
+    frame = editor_frame(page)
+    frame.evaluate("async (rel) => window.eqRulesOpen(rel)", RULE_FILE)
+    page.wait_for_timeout(1500)
+    page.screenshot(path=shot)
+    width = page.evaluate("() => document.getElementById('rules-drawer').getBoundingClientRect().width")
+    wide = frame.evaluate("() => document.documentElement.scrollWidth")
+    print(f"phone: the rule editor is {width:.0f}px wide; its page {wide}px")
+    bad = []
+    if width < 380:
+        bad.append(f"the rule editor isn't the phone's width ({width:.0f}px)")
+    if wide > 392:
+        bad.append(f"the rule editor scrolls sideways on a phone ({wide}px)")
     return bad
 
 
@@ -228,6 +323,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="file prefix of the phone-size screenshots (-folded, -controls, -panel .png)")
     ap.add_argument("--preview-shots", default="pages-rules",
                     help="file prefix of the rules page's graph preview screenshots")
+    ap.add_argument("--drawer-shots", default="pages-drawer",
+                    help="file prefix of the rule editor inside the viewer's screenshots")
     ap.add_argument("--print-shots", action="store_true",
                     help="also print the phone screenshots into the log as base64")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
@@ -269,16 +366,21 @@ def main(argv: list[str] | None = None) -> int:
         if BUILT.match(status):
             others = page.evaluate(OTHERS_JS, args.timeout * 1000)
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
+            # check_edits ends on a fresh load, which builds a zone of its own first.
+            wait_built(page, args.timeout)
+            edit_failures += drawer_round_trip(page, args.timeout, args.drawer_shots)
         phone_failures = phone_shots(browser, args.url.rstrip("/") + "/", args.timeout,
                                      args.phone_shots) if BUILT.match(status) else []
         preview_failures = preview_shots(browser, args.url.rstrip("/") + "/", args.timeout,
                                          args.preview_shots) if BUILT.match(status) else []
         browser.close()
     if args.print_shots:
-        for which in ("folded", "controls", "panel"):
+        for which in ("folded", "controls", "panel", "rules"):
             print_shot(f"{args.phone_shots}-{which}.png")
         for which in ("", "-rule", "-phone"):
             print_shot(f"{args.preview_shots}{which}.png")
+        for which in ("", "-built"):
+            print_shot(f"{args.drawer_shots}{which}.png")
 
     print(f"{elapsed:6.1f}s  status: {status!r}")
     print("console:")

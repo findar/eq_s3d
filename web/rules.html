@@ -51,9 +51,11 @@
         </section>
       </div>
     </section>
+    <!-- Inside the viewer (?embed=1, rulesdrawer.ts) the button saves any change the loader
+         takes, fills the viewer's Controls and builds there, behind this panel. -->
     <aside id="build" aria-label="Build a zone">
       <h2>Build with the saved rules</h2>
-      <p class="muted">A build reads the rule files as saved. Save first, then build in the viewer.</p>
+      <p class="muted" id="build-note">A build reads the rule files as saved. Save first, then build in the viewer.</p>
       <label>Race <select id="build-race"></select></label>
       <label>Rooms <input id="build-rooms" type="number" min="3" max="60" value="12" /></label>
       <label>Seed <input id="build-seed" type="number" min="0" value="1" /></label>
