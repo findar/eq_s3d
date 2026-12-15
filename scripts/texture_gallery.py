@@ -234,6 +234,8 @@ def _liquid_items() -> List[Item]:
     for name in sorted(PAINTED):
         frames = painted_frames(name, colours.get(name, semantics.FLOOD_COLOR))
         alphas = [painted_alpha(name, f) for f in frames]
+        if all(a is not None and (a == 255).all() for a in alphas):
+            alphas = [None] * len(frames)           # opaque: no alpha to keep
         if alphas[0] is not None:
             frames = [np.dstack([f, a]) for f, a in zip(frames, alphas)]
         recipe = PAINTED[name]
@@ -337,9 +339,10 @@ def encode(item: Item) -> bytes:
     images = [Image.fromarray(f) for f in item.frames]
     if item.animated:
         images[0].save(buf, "WEBP", save_all=True, append_images=images[1:],
-                       duration=item.ms, loop=0, lossless=True, quality=100, method=6)
+                       duration=item.ms, loop=0, lossless=True, quality=100, method=6,
+                       exact=True)
     else:
-        images[0].save(buf, "WEBP", lossless=True, quality=100, method=6)
+        images[0].save(buf, "WEBP", lossless=True, quality=100, method=6, exact=True)
     return buf.getvalue()
 
 
@@ -353,11 +356,19 @@ def decode(data: bytes) -> List[np.ndarray]:
     return frames
 
 
+def _opaque_rgb(a: np.ndarray) -> np.ndarray:
+    """An RGBA frame whose alpha is all 255, as RGB; anything else unchanged."""
+    if a.ndim == 3 and a.shape[2] == 4 and (a[..., 3] == 255).all():
+        return a[..., :3]
+    return a
+
+
 def same_pixels(a: Sequence[np.ndarray], b: Sequence[np.ndarray]) -> bool:
     """Whether two loops are the same picture, within float rounding (module docstring)."""
     if len(a) != len(b):
         return False
     for x, y in zip(a, b):
+        x, y = _opaque_rgb(x), _opaque_rgb(y)   # animated WebP decodes opaque frames as RGBA
         if x.shape != y.shape:
             return False
         d = np.abs(x.astype(np.int16) - y.astype(np.int16))
