@@ -121,6 +121,13 @@ first load fetches the Python runtime (a minute or so), and builds run slower th
 on the local server. No EverQuest install or API key is used, so the features that
 need one (the room view's stock models, AI textures, the LLM planner) are off.
 
+Edits saved to the config files there (the rules page today) are kept in that
+browser and come back on the next visit. The **Your edits** button at the bottom
+left downloads them as a zip of repo-relative files (unzip it at the repo root to
+commit them), loads such a zip, or resets to the site's own files. If a later
+deploy changed a file you edited, the page says so and keeps your edit
+(`server/browser_edits.py`).
+
 The site is rebuilt on every push to `master` that touches the code
 (`.github/workflows/pages.yml`), and only deployed after headless Chromium has
 generated and drawn a dungeon on it. To build and try it locally:

@@ -50,3 +50,46 @@ def test_generate_and_fetch_glb_without_threads():
     assert out["health"] == 200
     assert out["generate"] == 200, out.get("error")
     assert out["glb"] == [200, "model/gltf-binary", "glTF"]
+
+
+def test_browser_edits_round_trip(tmp_path):
+    """An edited config file is found, exported, imported into a fresh bundle and written
+    back; a bundle that changed since is named as a conflict; other paths are refused."""
+    import json
+    from server import browser_edits as be
+
+    def bundle(root, rule=b"a = 1\n"):
+        (root / "rules" / "x").mkdir(parents=True)
+        (root / "styles").mkdir()
+        (root / "rules" / "x" / "r.toml").write_bytes(rule)
+        (root / "styles" / "s.json").write_bytes(b"{}")
+        (root / "core").mkdir()
+        (root / "core" / "c.py").write_bytes(b"")
+        return root
+
+    a = bundle(tmp_path / "a")
+    assert be.snapshot_config(a) == 2
+    assert json.loads(be.changed_config(a)) == []
+    (a / "rules" / "x" / "r.toml").write_bytes(b"a = 2\n")
+    (a / "styles" / "s.json").unlink()
+    changed = {e["path"]: e for e in json.loads(be.changed_config(a))}
+    assert set(changed) == {"rules/x/r.toml", "styles/s.json"} and changed["styles/s.json"]["deleted"]
+    zipped = be.export_edits(a)
+
+    b = bundle(tmp_path / "b")
+    be.snapshot_config(b)
+    result = json.loads(be.apply_edits(be.import_edits(zipped), b))
+    assert sorted(result["applied"]) == ["rules/x/r.toml", "styles/s.json"]
+    assert result["conflicts"] == [] and result["skipped"] == []
+    assert (b / "rules" / "x" / "r.toml").read_bytes() == b"a = 2\n"
+    assert not (b / "styles" / "s.json").exists()
+
+    c = bundle(tmp_path / "c", rule=b"a = 3\n")        # a newer deploy changed the file
+    be.snapshot_config(c)
+    result = json.loads(be.apply_edits(be.import_edits(zipped), c))
+    assert result["conflicts"] == ["rules/x/r.toml"]
+
+    bad = json.dumps([{"path": p, "data": "", "base": None}
+                      for p in ("core/c.py", "rules/../core/c.py", "rules/x/r.toml\n")])
+    assert len(json.loads(be.apply_edits(bad, c))["skipped"]) == 3
+    assert (c / "core" / "c.py").read_bytes() == b""

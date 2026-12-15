@@ -16,8 +16,10 @@ Pyodide has no threads and no subprocesses, so before ``server.app`` is imported
   ``join`` or ``is_alive`` sees a finished thread;
 - answers the server's ``git`` calls from ``build.json`` (the commit the page was built from),
   so ``/api/version`` names that commit instead of "unknown";
-- lets ``np.repeat``, ``np.bincount`` and ``np.unravel_index`` take int64 arrays, which
-  numpy refuses on WebAssembly's 32-bit ``intp`` (``patch_numpy_intp``).
+- lets ``np.repeat``, ``np.bincount``, ``np.unravel_index`` and ``ufunc.reduceat`` take int64
+  arrays, which numpy refuses on WebAssembly's 32-bit ``intp`` (``patch_numpy_intp``).
+
+A visitor's saved edits to ``rules/`` and ``styles/`` are kept by ``server/browser_edits.py``.
 
 ``handle`` takes one request and returns its status, headers and body. It is also importable
 under CPython, which is how ``tests/test_browser_bridge.py`` checks it without a browser.

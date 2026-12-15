@@ -5,6 +5,10 @@
 // Pyodide, and routes every /api/ request the page makes (fetch, and the
 // download links that point at /api/) to it. The rest of the page is unchanged:
 // it talks to the same routes, answered by the same server/app.py.
+//
+// Edits saved to the config files (the rules page, and any editor after it) are
+// kept in this browser and restored on the next visit (worker.ts). A small
+// "Your edits" button exports them as a zip, loads a zip, or resets them.
 
 interface WorkerResponse { type: "response"; id: number; status: number; headers: [string, string][]; body: ArrayBuffer }
 
@@ -34,11 +38,25 @@ else document.addEventListener("DOMContentLoaded", () => showNote(note.textConte
 
 worker.onmessage = (ev: MessageEvent) => {
   const msg = ev.data;
-  if (msg.type === "progress") {
+  if (msg.type === "edits") {
+    onEdits(msg);
+  } else if (msg.type === "edits-result") {
+    const done = editsPending.get(msg.id);
+    if (done) {
+      editsPending.delete(msg.id);
+      done(msg);
+    }
+  } else if (msg.type === "progress") {
     showNote(`Running in your browser: ${msg.text} (first load takes a minute)`);
   } else if (msg.type === "ready") {
-    showNote("Running entirely in your browser. Builds are slower than the local server.");
-    setTimeout(() => note.remove(), 6000);
+    if (conflictText) {
+      showNote(conflictText, true);
+      setTimeout(() => note.remove(), 15000);
+    } else {
+      showNote("Running entirely in your browser. Builds are slower than the local server.");
+      setTimeout(() => note.remove(), 6000);
+    }
+    editsButton.disabled = false;
   } else if (msg.type === "failed") {
     failed = msg.text;
     showNote(`The in-browser Python didn't start: ${msg.text}`, true);
@@ -136,3 +154,142 @@ document.addEventListener("click", async (ev) => {
   }
   setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
 }, true);
+
+// ---- Saved edits: the count, and export, import and reset ----
+
+interface EditsResult { id: number; ok: boolean; result?: unknown; body?: ArrayBuffer; error?: string }
+
+const editsPending = new Map<number, (r: EditsResult) => void>();
+let conflictText = "";
+
+function editsOp(op: "list" | "export" | "import" | "reset", body?: ArrayBuffer): Promise<EditsResult> {
+  const id = nextId++;
+  return new Promise<EditsResult>((resolve, reject) => {
+    editsPending.set(id, (r) => (r.ok ? resolve(r) : reject(new Error(r.error))));
+    worker.postMessage({ type: "edits", id, op, body }, body ? [body] : []);
+  });
+}
+
+function onEdits(msg: { count: number; conflicts?: string[]; error?: string }) {
+  setCount(msg.count);
+  if (msg.error) showNote(msg.error, true);
+  if (msg.conflicts?.length) {
+    conflictText = `Your saved edits to ${msg.conflicts.join(", ")} were made on an older version ` +
+      "of the site, which has changed those files since. Your edits are in use.";
+  }
+}
+
+/** What the page (and the smoke test) can call. */
+const api = {
+  /** The saved edits' paths. */
+  async list(): Promise<{ path: string; deleted: boolean }[]> {
+    return (await editsOp("list")).result as { path: string; deleted: boolean }[];
+  },
+  /** The saved edits as a zip of repo-relative files. */
+  async exportZip(): Promise<Blob> {
+    const r = await editsOp("export");
+    return new Blob([r.body!], { type: "application/zip" });
+  },
+  /** Add the edits in ``zip`` to the saved ones, then reload so they take effect. */
+  async importZip(zip: Blob, reload = true): Promise<number> {
+    const n = (await editsOp("import", await zip.arrayBuffer())).result as number;
+    if (reload) location.reload();
+    return n;
+  },
+  /** Forget every saved edit, then reload to the site's own files. */
+  async reset(reload = true): Promise<void> {
+    await editsOp("reset");
+    if (reload) location.reload();
+  },
+};
+(window as unknown as { eqBrowserEdits: typeof api }).eqBrowserEdits = api;
+
+const editsBox = document.createElement("div");
+editsBox.id = "browser-edits";
+editsBox.style.cssText = [
+  "position:fixed", "left:8px", "bottom:8px", "z-index:9999", "font:12px/1.4 system-ui,sans-serif",
+  "color:#e8e8e8",
+].join(";");
+const editsButton = document.createElement("button");
+editsButton.type = "button";
+editsButton.disabled = true;
+editsButton.title = "Edits you save to the rules and other config files are kept in this browser";
+const buttonStyle = [
+  "background:rgba(20,22,28,0.92)", "color:#e8e8e8", "border:1px solid #3a4050", "border-radius:5px",
+  "padding:3px 9px", "font:inherit", "cursor:pointer",
+].join(";");
+editsButton.style.cssText = buttonStyle;
+const menu = document.createElement("div");
+menu.style.cssText = [
+  "display:none", "flex-direction:column", "gap:4px", "margin-bottom:4px", "padding:6px",
+  "background:rgba(20,22,28,0.95)", "border:1px solid #3a4050", "border-radius:6px",
+].join(";");
+const fileInput = document.createElement("input");
+fileInput.type = "file";
+fileInput.accept = ".zip,application/zip";
+fileInput.style.display = "none";
+
+function menuItem(label: string, onClick: () => void): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.style.cssText = buttonStyle + ";text-align:left";
+  b.addEventListener("click", () => { menu.style.display = "none"; onClick(); });
+  menu.appendChild(b);
+  return b;
+}
+
+const exportItem = menuItem("Download my edits (.zip)", async () => {
+  try {
+    const url = URL.createObjectURL(await api.exportZip());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "eq_s3d-edits.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (err) {
+    showNote(`Couldn't export your edits: ${(err as Error).message}`, true);
+  }
+});
+menuItem("Load edits from a .zip…", () => fileInput.click());
+const resetItem = menuItem("Reset to the site's files", async () => {
+  if (!confirm("Forget every edit saved in this browser and reload?")) return;
+  try {
+    await api.reset();
+  } catch (err) {
+    showNote(`Couldn't reset your edits: ${(err as Error).message}`, true);
+  }
+});
+
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+  fileInput.value = "";
+  if (!file) return;
+  try {
+    showNote("Loading your edits…");
+    await api.importZip(file);
+  } catch (err) {
+    showNote(`Couldn't load that zip: ${(err as Error).message}`, true);
+  }
+});
+
+function setCount(n: number) {
+  editsButton.textContent = n === 1 ? "Your edits: 1 file" : `Your edits: ${n} files`;
+  exportItem.disabled = resetItem.disabled = n === 0;
+  exportItem.style.opacity = resetItem.style.opacity = n === 0 ? "0.5" : "1";
+}
+setCount(0);
+editsButton.textContent = "Your edits";
+
+editsButton.addEventListener("click", () => {
+  menu.style.display = menu.style.display === "none" ? "flex" : "none";
+});
+document.addEventListener("click", (ev) => {
+  if (!editsBox.contains(ev.target as Node)) menu.style.display = "none";
+});
+
+editsBox.append(menu, editsButton, fileInput);
+if (document.body) document.body.appendChild(editsBox);
+else document.addEventListener("DOMContentLoaded", () => document.body.appendChild(editsBox));

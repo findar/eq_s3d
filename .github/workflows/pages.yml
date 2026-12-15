@@ -68,7 +68,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pages-smoke
-          path: pages-smoke.png
+          path: |
+            pages-smoke.png
+            pages-edits.png
           if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3

@@ -2,7 +2,9 @@
 scripts/pages_smoke.py
 ----------------------
 Open the built GitHub Pages site in headless Chromium, let it generate a dungeon in the
-browser, and save a screenshot. The Pages workflow runs it before it deploys.
+browser, and save a screenshot. Then build every zone type, and check that an edit saved on the
+rules page is kept across a reload and goes away on reset. The Pages workflow runs it before it
+deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
@@ -40,10 +42,60 @@ OTHERS_JS = """async (timeout) => {
 }"""
 
 
+MARK = "# pages smoke edit"
+
+# In the page: save a small edit to the first TOML rule file; return its path.
+EDIT_JS = """async (mark) => {
+  const fams = (await (await fetch("/api/rules")).json()).families;
+  const rel = fams.flatMap((f) => f.files).find((f) => f.endsWith(".toml"));
+  const text = (await (await fetch("/api/rules/file/" + rel)).json()).text;
+  const res = await fetch("/api/rules/save", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path: rel, text: text + "\n" + mark + "\n" }) });
+  if (!res.ok) throw new Error("save: HTTP " + res.status + " " + (await res.text()));
+  return rel;
+}"""
+
+# In the page: what the rule file holds now, and the saved edits' paths.
+STATE_JS = """async (rel) => {
+  const text = (await (await fetch("/api/rules/file/" + rel)).json()).text;
+  return { text, saved: (await window.eqBrowserEdits.list()).map((e) => e.path),
+           zip: (await window.eqBrowserEdits.exportZip()).size };
+}"""
+
+
+def check_edits(page, url: str, shot: str) -> list[str]:
+    """Save an edit, reload, check it came back; reset, reload, check it's gone. Returns the
+    failures (none: it works)."""
+    rel = page.evaluate(EDIT_JS, MARK)
+    page.wait_for_timeout(500)
+    saved = page.evaluate(STATE_JS, rel)
+    print(f"edits: saved rules/{rel}; stored {saved['saved']}, zip {saved['zip']} bytes")
+    page.locator("#browser-edits button").last.click()
+    page.wait_for_timeout(300)
+    page.screenshot(path=shot)
+    page.goto(url)
+    after = page.evaluate(STATE_JS, rel)
+    page.evaluate("async () => window.eqBrowserEdits.reset(false)")
+    page.goto(url)
+    reset = page.evaluate(STATE_JS, rel)
+    print(f"edits: after reload stored {after['saved']}; after reset stored {reset['saved']}")
+    bad = []
+    if f"rules/{rel}" not in saved["saved"] or saved["zip"] <= 22:
+        bad.append("the saved edit wasn't stored")
+    if MARK not in after["text"]:
+        bad.append("the saved edit didn't come back after a reload")
+    if MARK in reset["text"] or reset["saved"]:
+        bad.append("reset didn't restore the site's file")
+    return bad
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("url", help="the site's address, e.g. http://localhost:8080/eq_s3d/")
     ap.add_argument("--shot", default="pages-smoke.png", help="where to save the screenshot")
+    ap.add_argument("--edits-shot", default="pages-edits.png",
+                    help="where to save the screenshot of the edits menu")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
     args = ap.parse_args(argv)
 
@@ -79,9 +131,10 @@ def main(argv: list[str] | None = None) -> int:
         page.screenshot(path=args.shot)
         # Then every enabled zone type, straight through the routes (the page's fetch goes to
         # the in-browser Python), so a failure in any generator shows here too.
-        others = []
+        others, edit_failures = [], []
         if BUILT.match(status):
             others = page.evaluate(OTHERS_JS, args.timeout * 1000)
+            edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
         browser.close()
 
     print(f"{elapsed:6.1f}s  status: {status!r}")
@@ -97,6 +150,9 @@ def main(argv: list[str] | None = None) -> int:
     bad = [o["zone_type"] for o in others if o["status"] != 200]
     if bad:
         print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
+        return 1
+    if edit_failures:
+        print("FAILED: " + "; ".join(edit_failures), file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
           f"screenshot {args.shot}")

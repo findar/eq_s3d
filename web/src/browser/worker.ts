@@ -4,6 +4,11 @@
 // scripts/build_pages.py) and its packages, then answers each /api/ request
 // that boot.ts forwards by calling server/app.py's FastAPI app through
 // server/browser.py. The Python is the same code the local server runs.
+//
+// Edits to the config files (rules/, styles/) are kept in this browser's
+// IndexedDB: after any request that isn't a GET, the files that now differ from
+// the bundle are mirrored there (server/browser_edits.py finds them), and on the
+// next load they are written back over the bundle before the app starts.
 
 const PYODIDE_VERSION = "0.28.3";
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
@@ -16,6 +21,12 @@ const PYPI_PACKAGES = [
 ];
 
 interface ApiRequest { id: number; method: string; url: string; headers: [string, string][]; body: ArrayBuffer | null }
+
+interface EditsRequest { id: number; op: "list" | "export" | "import" | "reset"; body?: ArrayBuffer }
+
+// One saved edit, as server/browser_edits.py writes it: a repo-relative path, the
+// bundle hash it was made on, and the file's bytes (base64), or deleted.
+interface Edit { path: string; base: string | null; data?: string; deleted?: boolean }
 
 type Pyodide = {
   loadPackage(names: string[]): Promise<void>;
@@ -54,10 +65,123 @@ with zipfile.ZipFile("/tmp/eq_s3d.zip") as zf:
 sys.path.insert(0, "/home/pyodide/eq_s3d")
 os.chdir("/home/pyodide/eq_s3d")
 `);
+  await restoreEdits(py);
   progress("Starting the zone server…");
   const browser = py.pyimport("server.browser");
   browser.load_app();
   return { handle: browser.handle, py };
+}
+
+let edits: any = null;   // server.browser_edits, once the Python is unpacked
+let editCount = 0;
+
+/** Note the bundle's config files, then write this browser's saved edits back over them. */
+async function restoreEdits(py: Pyodide): Promise<void> {
+  edits = py.pyimport("server.browser_edits");
+  edits.snapshot_config();
+  let saved: Edit[] = [];
+  try {
+    saved = await storedEdits();
+  } catch (err) {
+    post({ type: "edits", count: 0, error: `couldn't read saved edits: ${String((err as Error)?.message ?? err)}` });
+    return;
+  }
+  editCount = saved.length;
+  if (!saved.length) {
+    post({ type: "edits", count: 0 });
+    return;
+  }
+  progress("Restoring your saved edits…");
+  const result = JSON.parse(edits.apply_edits(JSON.stringify(saved)));
+  post({ type: "edits", count: saved.length, restored: result.applied, conflicts: result.conflicts,
+         skipped: result.skipped });
+}
+
+/** Mirror the config files that now differ from the bundle into IndexedDB. */
+async function syncEdits(): Promise<void> {
+  if (!edits) return;
+  const now: Edit[] = JSON.parse(edits.changed_config());
+  const before = await storedEdits();
+  const same = before.length === now.length && now.every((e) => {
+    const b = before.find((x) => x.path === e.path);
+    return b && b.data === e.data && !!b.deleted === !!e.deleted && b.base === e.base;
+  });
+  if (same) return;
+  await storeEdits(now);
+  editCount = now.length;
+  post({ type: "edits", count: editCount });
+}
+
+async function editsOp(req: EditsRequest): Promise<void> {
+  try {
+    await ready!;
+    let result: unknown = null;
+    let body: ArrayBuffer | null = null;
+    if (req.op === "list") {
+      result = (await storedEdits()).map((e) => ({ path: e.path, deleted: !!e.deleted }));
+    } else if (req.op === "export") {
+      const zip = edits.export_edits();
+      const data = zip.toJs();
+      zip.destroy();
+      const bytes: Uint8Array = data instanceof Uint8Array ? data : new Uint8Array(data);
+      body = bytes.slice().buffer;
+    } else if (req.op === "import") {
+      const incoming: Edit[] = JSON.parse(edits.import_edits(new Uint8Array(req.body!)));
+      await storeEdits(incoming, true);
+      result = incoming.length;
+    } else if (req.op === "reset") {
+      await storeEdits([]);
+      result = 0;
+    }
+    post({ type: "edits-result", id: req.id, ok: true, result, body }, body ? [body] : []);
+  } catch (err) {
+    post({ type: "edits-result", id: req.id, ok: false, error: String((err as Error)?.message ?? err) });
+  }
+}
+
+// ---- IndexedDB: one store of edits, keyed by path ----
+
+const DB_NAME = "eq_s3d-edits";
+const STORE = "files";
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "path" });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function storedEdits(): Promise<Edit[]> {
+  const db = await openDb();
+  try {
+    return await new Promise<Edit[]>((resolve, reject) => {
+      const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+      req.onsuccess = () => resolve(req.result as Edit[]);
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+/** Replace the store's contents with ``edits`` (``merge``: add them over what's there). */
+async function storeEdits(edits: Edit[], merge = false): Promise<void> {
+  const db = await openDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      const store = tx.objectStore(STORE);
+      if (!merge) store.clear();
+      for (const e of edits) store.put(e);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 let ready: Promise<{ handle: any; py: Pyodide }> | null = null;
@@ -74,6 +198,13 @@ async function answer(req: ApiRequest): Promise<void> {
     const bytes: Uint8Array = data instanceof Uint8Array ? data : new Uint8Array(data);
     const copy = bytes.slice().buffer;
     post({ type: "response", id: req.id, status, headers, body: copy }, [copy]);
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      try {
+        await syncEdits();
+      } catch (err) {
+        post({ type: "edits", count: editCount, error: `couldn't save your edits: ${String((err as Error)?.message ?? err)}` });
+      }
+    }
   } catch (err) {
     const text = JSON.stringify({ detail: String((err as Error)?.message ?? err) });
     post({ type: "response", id: req.id, status: 500,
@@ -90,6 +221,8 @@ scope.onmessage = (ev: MessageEvent) => {
                (err) => post({ type: "failed", text: String(err?.message ?? err) }));
   } else if (msg.type === "request") {
     queue = queue.then(() => answer(msg as ApiRequest));
+  } else if (msg.type === "edits") {
+    queue = queue.then(() => editsOp(msg as EditsRequest));
   }
 };
 
