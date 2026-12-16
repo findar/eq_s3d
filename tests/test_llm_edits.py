@@ -28,7 +28,7 @@ def _doc():
     return plan_to_spec(plan, seed=2).to_dict()
 
 
-#: Tomb rooms at seed 2 (as in test_edit_interpreter): room_5 is the climax vault.
+#: Tomb rooms at seed 2 (as in test_edit_interpreter): room_11 is the climax vault.
 TOMB = _doc()
 TEXT = "make the boss room bigger and lock the way into the crypt"
 
@@ -56,12 +56,12 @@ def test_good_json_gives_validated_clamped_ops():
     client = _client(reply)
     ops, notes, name = LLMEditInterpreter(client=client).interpret(TEXT, TOMB)
     assert name == LLM
-    assert ops == [{"op": "widen_room", "target": "room_5", "by": 1.0},
+    assert ops == [{"op": "widen_room", "target": "room_11", "by": 1.0},
                    {"op": "add_lock", "target": "room_1"}, {"op": "reroll_decor"}]
     assert notes == []
     system, user, timeout = client.calls[0]
     assert user == TEXT and timeout == 15.0
-    assert "widen_room" in system and "room_5" in system and "climax" in system
+    assert "widen_room" in system and "room_11" in system and "climax" in system
 
 
 def test_fenced_json_is_accepted():
@@ -72,10 +72,10 @@ def test_fenced_json_is_accepted():
 
 def test_unknown_target_is_a_note_and_the_rest_apply():
     reply = ('{"ops": [{"op": "add_lock", "target": "kitchen"},'
-             ' {"op": "taller_room", "target": "room_5"}]}')
+             ' {"op": "taller_room", "target": "room_11"}]}')
     ops, notes, name = LLMEditInterpreter(client=_client(reply)).interpret("x", TOMB)
     assert name == LLM
-    assert ops == [{"op": "taller_room", "target": "room_5", "by": 0.25}]
+    assert ops == [{"op": "taller_room", "target": "room_11", "by": 0.25}]
     assert len(notes) == 1 and "kitchen" in notes[0]
 
 
@@ -89,8 +89,8 @@ def test_empty_ops_are_accepted():
     '{"edits": []}',
     '{"ops": {"op": "reroll_decor"}}',
     '{"ops": [{"op": "fly_away"}]}',
-    '{"ops": [{"op": "widen_room", "target": "room_5", "by": "lots"}]}',
-    '{"ops": [{"op": "reroll_decor"}, {"op": "add_region", "target": "room_5"}]}',
+    '{"ops": [{"op": "widen_room", "target": "room_11", "by": "lots"}]}',
+    '{"ops": [{"op": "reroll_decor"}, {"op": "add_region", "target": "room_11"}]}',
     None,
 ])
 def test_bad_json_or_schema_failure_falls_back_to_rule(reply):
