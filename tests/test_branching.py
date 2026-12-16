@@ -1,10 +1,10 @@
 """`branching` makes branches (S-432-Req-3, step 390 design proposal 8).
 
 Step 390's review found the `branching` topology drew the same graph as "as drawn" in every one
-of its Draws. It now asks for more dead ends and hubs: the graph engine takes its base rule set's
-branch rules (side rooms, dens, crossroads) at ``layout_engine.BRANCH_WEIGHT`` times their weight
-(``scale_branching``), and the classic layout forks a branch's rooms in line into dead ends off a
-neighbour (``layout.shape_topology``), toward Sebilis's 0.39 dead ends. Measured here over step
+of its Draws. It now asks for more dead ends and hubs, toward Sebilis's 0.39 dead ends: the graph
+engine forks its grown graph's side ways into dead ends before placing it
+(``layout_engine.fork_branches``), and the classic layout forks a branch's rooms in line into dead
+ends off a neighbour (``layout.shape_topology``). Both move only links no loop runs through. Measured here over step
 390's Draws (its "base" set: six themes, both layouts, 5, 16 and 30 rooms, seeds 1-8, moderate),
 spec only, as a controls generate plans them.
 """
@@ -14,7 +14,8 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.layout_engine import GraphEngine, scale_branching
+from generators.layout_engine import fork_branches
+from generators.topology.graph import Edge, Node, TopologyGraph
 
 THEMES = ("fortress", "warren", "temple", "cave", "mine_delve", "sunken_ruin")
 SIZES = (5, 16, 30)
@@ -66,18 +67,25 @@ def test_branching_draws_more_dead_ends_and_hubs(layout, theme):
     assert dead1 > dead0 and hubs1 > hubs0, (dead0, dead1, hubs0, hubs1)
 
 
-def test_branching_scales_the_branch_rules_only():
-    # The base set's branch rules weigh BRANCH_WEIGHT times more; the loop rules, the vertical
-    # rules, a raced zone's first-drawn great hall and a layer's wing keep their weights.
-    rs = GraphEngine().rules_for("fortress")
-    scaled = scale_branching(rs, 4.0)
-    changed = {k for st, st0 in zip(scaled.recipe, rs.recipe) for k in st.apply
-               if st.apply[k] != st0.apply[k]}
-    assert changed == {"branch", "side_wing", "crossroads", "great_hall", "annex"}
-    for st, st0 in zip(scaled.recipe, rs.recipe):
-        for k in changed & set(st.apply):
-            assert st.apply[k] == 4.0 * st0.apply[k]
-    warren = GraphEngine().rules_for("warren")
-    changed = {k for st, st0 in zip(scale_branching(warren, 4.0).recipe, warren.recipe)
-               for k in st.apply if st.apply[k] != st0.apply[k]}
-    assert changed == {"hub", "den", "annex"}
+def test_fork_branches_forks_side_ways_and_keeps_the_main_way():
+    # e - a - b - d is the main way (entrance to the deep end); a - s1 - s2 - s3 - s4, then a
+    # stair down to s5, a side way off it. 3 of 9 rooms are dead ends; the smallest side forks
+    # first: s5 hangs off s3 (down the same stair, so on its Level), and s4 is a dead end.
+    rooms = [("e", "entrance", "medium"), ("a", "chamber", "large"), ("b", "chamber", "medium"),
+             ("d", "deep", "huge"), ("s1", "chamber", "medium"), ("s2", "chamber", "small"),
+             ("s3", "chamber", "small"), ("s4", "chamber", "small"), ("s5", "lair", "small")]
+    links = [("e", "a"), ("a", "b"), ("b", "d"), ("a", "s1"), ("s1", "s2"), ("s2", "s3"),
+             ("s3", "s4")]
+    g = TopologyGraph([Node(*r) for r in rooms], [Edge(*e) for e in links])
+    g.add_edge("s4", "s5", "below")
+    assert g.dead_end_share() == 3 / 9
+    assert fork_branches(g) == [("s4", "s3", "s5")]
+    assert g.dead_end_share() == 4 / 9
+    assert g.edge("s3", "s5").rel == "below" and not g.has_edge("s4", "s5")
+    assert g.cycle_rank() == 0 and g.connected() and len(g.edges()) == 8
+    assert all(g.has_edge(*e) for e in (("e", "a"), ("a", "b"), ("b", "d")))   # the main way
+    # Already at the share: nothing forks; at a higher one it forks on, never the main way.
+    assert fork_branches(g) == []
+    more = fork_branches(g, share=0.6)
+    assert more and all(m not in ("e", "a", "b", "d") for m, _a, _b in more)
+    assert max(g.degree(n) for n in g.node_ids()) <= 4 and g.cycle_rank() == 0
