@@ -119,6 +119,17 @@ is cut at 45 degrees on the shorter of its legs along the Box's sides, held off 
 three corners pinned against the wall's wander (`_voronoi_corners`, [step 385](slices/S-385-blob-notches/tasks.md)):
 no shaped room draws as a plain Box, and lips by a door went 188 to 116.
 
+A rough wall holds still by a door only to the door's collar (`DOOR_RUN` 6 u), takes a knee there and a free step
+`DOOR_STEP` 3 u on, and goes back on the wall's plane only where it would leave a lip (`_door_steps`); a Core side
+under `SLIVER` off a door's jamb moves onto it (`_snap_core`), so no hairline Cell is left
+([step 388](slices/S-388-door-wander/tasks.md)): over step 355's sweep the rough door sides on the plane went 0.534
+to 0.450, with lips held at 13. A plain rough passage's mouth is dug out of its wall (`room_mouths`): each end
+splays `MOUTH_SPLAY` 2.5 to 4 u along the wall each side and `MOUTH_HEAD` 1.5 to 3 u over the top, back to the
+passage's own section over `MOUTH_DEPTH` 2.5 to 4 u, and the room's wall opening widens to match. A side stays square
+where it would cross another door, the wall's end, a collar or raised relief, or where the room is too low; a framed,
+breached, stepped or shared door keeps a square mouth. A breach passage's ceiling ends at the rim's face
+(`_trim_breach_head`), so no gap shows under the broken wall ([step 392](slices/S-392-dug-mouths/tasks.md)).
+
 Every room Outline is held to one **shape contract** ([`generators/outline_contract.py`](../../../generators/outline_contract.py),
 [step 396](slices/S-396-shape-contract/tasks.md)): the walk gate's verdict (`gate`), every door reaching the main floor
 (`doors`), no lip beside a door (`lip`), no sliver a body can't enter (`sliver`), the narrowest floor at least the

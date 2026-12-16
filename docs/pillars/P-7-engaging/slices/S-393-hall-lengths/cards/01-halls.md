@@ -6,8 +6,8 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 [S-393-Req-1](../requirements.md#s-393-req-1). Find what sets the gap between linked rooms (separation, the embed's spacing, the gate's bounds) and why a giant pair's hall runs 16 H. Bring hall lengths in H to stock's spread (step 390's `F:\Dev Projects\eq_s3d-scratch\s390\` scripts measure both), keeping room sizes, loops, the walk gate and the quality gate's bands. Rooms opening straight into each other is NOT in scope (an open question to the user).
 
 ## Done when
-- [ ] Hall length in H (median, 90th percentile, longest) by race and theme, ours before and after and stock's, in the commit; seed 2009 dramatic corr_0 and corr_3 named with their new lengths; the quality metrics before and after; the layout, topology and intrusion tests in full; goldens recaptured with what moved named.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [x] Hall length in H (median, 90th percentile, longest) by race and theme, ours before and after and stock's, in the commit; seed 2009 dramatic corr_0 and corr_3 named with their new lengths; the quality metrics before and after; the layout, topology and intrusion tests in full; goldens recaptured with what moved named.
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.

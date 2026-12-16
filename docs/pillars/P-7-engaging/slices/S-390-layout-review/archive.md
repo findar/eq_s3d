@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Layout review: our room graphs measured against stock Classic to PoP dungeons, eight proposals ranked ([design](design.md)); the user took all eight and answered the open questions (Decisions 2 and 3), run from step 432 | `56da6557`, `c30be07f` |
 
 ## Decisions
 

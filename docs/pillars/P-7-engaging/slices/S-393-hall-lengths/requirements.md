@@ -1,6 +1,6 @@
 # Requirements — S-393 Hall lengths (roadmap step 393)
 
-> **STATUS: roadmap step 393, ready.** Drafted 2026-12-08 at master `c27bff9e` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 393, done 2026-12-15.** Drafted 2026-12-08 at master `c27bff9e` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

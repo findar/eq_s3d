@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 50 | 23 | 6 | 269 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 48 | 23 | 6 | 267 | 125 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 7 | 2 | 6 | 104 | 85 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **423** | **61** | **35** | **28** | **547** | **444** |
+| **All** | **423** | **58** | **35** | **28** | **544** | **447** |
 
 ## Waiting on the user
 
@@ -486,7 +486,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-261](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-261) | Voronoi wander lips by doors | in flight ([step 386](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md)) | [step 385 archive](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/archive.md#follow-ups) |
 | [P-5-262](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-262) | Hewn corner lips by doors | in flight ([step 387](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md)) | [step 386 archive](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/archive.md#follow-ups) |
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Texture library path | open (waiting on the user) | [RESEARCH "Dungeon materials"](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity) |
-| [P-5-264](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-264) | Door hold too boxy; lava corner seam | in flight ([step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md)) | [step 386 archive](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/archive.md#follow-ups), [step 387 archive](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/archive.md#follow-ups) |
 | [P-5-265](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-265) | Props in liquid; lava fall clips ground | parked (top down) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
 | [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) | Throne focus and brazier symmetry | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 | [P-5-267](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-267) | Missing stalactite, cave seed 7 room_3 | parked (top down) | [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups) |
@@ -494,7 +493,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-269](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-269) | Liquids carve their path | parked (top down) | [step 384 archive](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/archive.md#follow-ups) |
 | [P-5-270](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-270) | Small rough rooms straighter by doors | parked (top down) | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
 | [P-5-271](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-271) | Sliver Throats in Outlines | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
-| [P-5-272](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-272) | Hewn door mouth reads broken in; gap | in flight ([step 392](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md)) | [step 387 archive](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/archive.md#follow-ups) |
 | [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) | Goblin doorways as hand-dug arches | open | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
 | [P-5-274](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-274) | Race build profiles (shape, symmetry, ceiling, doorway by race) | in flight ([step 397](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md), [401](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md), [402](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md), [406](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md)) | the user, 2026-12-09 |
 | [P-5-275](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-275) | Dug mouths held square by relief | parked (top down) | [step 392 archive](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/archive.md#follow-ups) |
@@ -725,7 +723,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-171](docs/pillars/P-7-engaging/OPEN.md#p-7-171) | Climax near the entrance | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-172](docs/pillars/P-7-engaging/OPEN.md#p-7-172) | Branching topology does nothing | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-173](docs/pillars/P-7-engaging/OPEN.md#p-7-173) | Breach seat climbs a giant storey | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
-| [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174) | Overlong straight giant halls read as strips | in flight ([step 393](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md)) | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 | [P-7-175](docs/pillars/P-7-engaging/OPEN.md#p-7-175) | Breaches read as clean cuts | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 | [P-7-176](docs/pillars/P-7-engaging/OPEN.md#p-7-176) | Rooms that adjoin | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-177](docs/pillars/P-7-engaging/OPEN.md#p-7-177) | Long giant-goblin links | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
@@ -777,11 +774,14 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-436 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+439 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174): Overlong straight giant halls read as strips | `ee39ed04` ([step 393](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md) task 1: giant halls at the giants' own length, seed 2009's corr_3 and corr_0 145 u and 119 u; filed from the [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups)) | P-7 |
+| [P-5-272](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-272): Hewn door mouth reads broken in; gap | `411f3bdb` ([step 392](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) task 1: the mouth splays out of the wall, the breach's ceiling ends at its rim; filed from the [step 387 archive](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/archive.md#follow-ups)) | P-5 |
+| [P-5-264](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-264): Door hold too boxy; lava corner seam | `b9b9efa3` ([step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) task 1: the wall wanders past the collar, the Core snaps onto a jamb) | P-5 |
 | [P-5-362](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-362): Gates without a frame | `195fc19a` ([step 428](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) void: task 5 took frames off Gates; filed from the [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups)) | P-5 |
 | [P-5-361](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-361): Door frame inset from the door | `195fc19a` ([step 428](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) void: task 5 took frames off Gates; filed from the [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups)) | P-5 |
 | [P-3-33](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-33): Door model missing in the zone | `5d43958d` ([step 423](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md) task 1: the export ships its own door model in the `.eqg`) | P-3 |

@@ -20,6 +20,12 @@ saved before [step 6](slices/S-6-graph-layout/tasks.md) use Classic.
 | Levels | one | whole-number Levels from `above` / `below` / `level` relations; `may_overlap_in_plan` stacks rooms; Verticality scales the vertical rules (flat one Level, moderate as written, dramatic double) |
 | Climax | pacing's deepest room | the rules' `deep` room |
 
+How the Graph layouts sit next to stock Classic to PoP dungeons was measured in
+[step 390's review](slices/S-390-layout-review/design.md): loops, dead ends, hubs and depth fall inside stock's
+spread at 16 to 30 rooms, but zones are smaller, the climax often sits near the entrance, the way in rarely changes
+height, twelve themes draw three graph shapes and Districts flatten the graph. The user took all eight of its
+proposals (its archive's Decisions 2 and 3); they land from [step 432](slices/S-432-deep-climax/tasks.md) on.
+
 ## Scale
 
 Rooms and corridors are sized from the resident race's body height H: rooms 2.5–10 H tall and
@@ -47,7 +53,9 @@ has a Purpose (by relationship: `sequential`, `factional`, `abandoned_vs_active`
 pinned), palette, light mood, race and Threshold corridor. Since [step 22](slices/S-22-district-looks/tasks.md) a room's wall style and
 decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 
-- **Race per District**: sizes its rooms, corridors and decor; a giant District's halls run 3×;
+- **Race per District**: sizes its rooms, corridors and decor; a giant District's halls run at the base length, as
+  every race's do (`semantics.RACE_HALL_LENGTH` 1; the giant's old 3× ran its halls p50 20-22 H against a giant
+  zone's own 6.8-8.5 H, now 7.4-7.5 H, [step 393](slices/S-393-hall-lengths/tasks.md));
   a link between Districts is sized in the smaller race (capped at 164 H).
 - **A link between two races of different sizes is the smaller race's, end to end**
   ([step 389](slices/S-389-intruder-links/tasks.md)): in an intrusion zone a Threshold between them is a breach too, and

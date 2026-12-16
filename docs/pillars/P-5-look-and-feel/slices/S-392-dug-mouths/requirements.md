@@ -1,6 +1,6 @@
 # Requirements — S-392 Dug mouths (roadmap step 392)
 
-> **STATUS: roadmap step 392, ready.** Drafted 2026-12-08 at master `3ed9afc9` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 392, done 2026-12-15.** Drafted 2026-12-08 at master `3ed9afc9` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

@@ -172,8 +172,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 385 | [`S-385-blob-notches`](slices/S-385-blob-notches/tasks.md) | done 2026-12-10 | 4 | Voronoi rooms keep their shape by doors (P-5-259) |
 | 386 | [`S-386-door-lips`](slices/S-386-door-lips/tasks.md) | in flight | — | No lip beside a door: the wall leaves the door straight (P-5-261) |
 | 387 | [`S-387-hewn-door-cuts`](slices/S-387-hewn-door-cuts/tasks.md) | in flight | — | Hewn corners cut clear of doors at 45 degrees (P-5-262) |
-| 388 | [`S-388-door-wander`](slices/S-388-door-wander/tasks.md) | in flight | — | Rough walls wander again soon after a door; lava corner seam (P-5-264) |
-| 392 | [`S-392-dug-mouths`](slices/S-392-dug-mouths/tasks.md) | in flight | — | A passage's mouth reads dug out of its wall; no gap (P-5-272) |
+| 388 | [`S-388-door-wander`](slices/S-388-door-wander/tasks.md) | done 2026-12-15 | 4 | Rough walls wander again soon after a door; lava corner seam (P-5-264) |
+| 392 | [`S-392-dug-mouths`](slices/S-392-dug-mouths/tasks.md) | done 2026-12-15 | 4 | A passage's mouth reads dug out of its wall; no gap (P-5-272) |
 | 394 | [`S-394-race-homes`](slices/S-394-race-homes/tasks.md) | done 2026-12-10 | 3 | Survey how stock race homes shape their rooms; propose a race build profile (P-5-274, design) |
 | 395 | [`S-395-race-baselines`](slices/S-395-race-baselines/tasks.md) | done 2026-12-10 | 2 | Race profile values from named baselines (Thurgadin, Najena, Permafrost, Sol B); P-5-274 |
 | 396 | [`S-396-shape-contract`](slices/S-396-shape-contract/tasks.md) | done 2026-12-10 | 2 | One contract and a property test for every room Outline (stage A of P-5-274's shapes) |
