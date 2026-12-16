@@ -27,8 +27,11 @@ from generators.zone_spec import CorridorSpec, RoomSpec
 # Seed 121's gnoll home zone (dungeon, moderate, 12 rooms): its room_4-room_8 link, a ramp
 # east, crosses room_0-room_1 square, a level passage north. Dropped before step 430 (the
 # conflict probe over seeds 1-160); a gnoll's and an ogre's seed 121 are the two junctions the
-# straight cross builds there.
-SEED, RACE = 121, "gnoll"
+# straight cross builds there. A goblin's since S-432 (the climax at the deep end, the way down
+# on the main path): the gnoll's and the ogre's seed 121 are laid anew with no junction (none in
+# ogre or troll seeds 1-199), and the goblin's seed 121, the first goblin seed from 1 with one,
+# crosses the same two links.
+SEED, RACE = 121, "goblin"                                  # "gnoll" until S-432
 LINKS = (frozenset(("room_4", "room_8")), frozenset(("room_0", "room_1")))
 
 
