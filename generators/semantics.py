@@ -643,6 +643,110 @@ def room_bands(race: str) -> Tuple[Tuple[float, float], Tuple[float, float]]:
 
 
 # ---------------------------------------------------------------------------
+# Pillared rooms stand taller (step 436, S-436-Req-1). The user, 2026-12-12, of goblin warren
+# seed 1 room_8: "room8 height is insufficient. if we have any kind of pillar we should have
+# taller ceilings." A room's Features are stood in it last (``room_layouts.apply_features``),
+# after its size and walls, so the lift comes then: its plain height (what the room had
+# without the lift) is kept in its layout record, so dressing the room again starts from it
+# and the walls' relief is drawn by it (``plain_height``).
+# ---------------------------------------------------------------------------
+
+#: A pillared room's height over the same room's without its pillars: one Size_Class step of
+#: the height band (``ROOM_HEIGHT_RATIO`` to the quarter, x1.41), so a medium room with pillars
+#: stands as a large one does. Stock gives no lift of its own: over 18 Classic-PoP dungeons
+#: (``room_feature_survey``'s free-standing solids reaching 0.75 of their chamber's headroom,
+#: ``race_size_survey``'s headroom p50) a pillared chamber's headroom over its zone's plain
+#: chambers' is 0.4-1.7, median about 1 (step 436's commit), where stock's few pillars stand in
+#: rooms already tall for other reasons; the user asked for the lift (2026-12-12).
+PILLAR_LIFT = ROOM_HEIGHT_RATIO ** 0.25
+#: A boulder reads as a pillar's stump when its top stands this share of the room's plain
+#: height over the floor or higher (goblin warren seed 1 room_8's two boulders stood 0.64 of its
+#: 15 u); under the lift it is a rock on the floor again (0.64 / 1.41 = 0.45).
+STUMP_SHARE = 0.5
+
+
+def plain_height(room: RoomSpec, record: Optional[Mapping]) -> float:
+    """``room``'s height without its pillar lift: the height its layout record keeps
+    (``record["pillar_lift"]``: ``[plain, lifted]``) while the room still stands at the lifted
+    height; a room sized again since (a resize) by the same ratio; else its height."""
+    kept = (record or {}).get("pillar_lift")
+    if not kept:
+        return room.height
+    plain, lifted = kept
+    return plain if room.height == lifted else room.height * plain / lifted
+
+
+def pillared(room: RoomSpec, plain: float) -> bool:
+    """Whether ``room`` stands a pillar: a pillar Feature, or a boulder whose top reaches
+    ``STUMP_SHARE`` of the room's ``plain`` height (it reads as a pillar's stump)."""
+    return any(f.kind == "pillar" or (f.kind == "boulder" and f.height >= STUMP_SHARE * plain)
+               for f in room.features)
+
+
+def _above_limit(spec: ZoneSpec, room: RoomSpec, top: float) -> float:
+    """The highest ``room``'s ceiling may stand: a ``SLAB`` under every room over its footprint
+    whose floor is at or over ``top`` (its ceiling now), and under every corridor leg over it
+    there (a stair's upper leg, a Bridge, a hall on the Level above), so each keeps its slab
+    (``topology.embed.SLAB``). A leg's floor is the route's (flat at either end's height, the
+    climb on its carry leg: ``geometry.MeshBuilder._waypoint_zs``); a leg under the room's floor
+    is left out, and one climbing past ``top`` over the footprint holds the ceiling where it is.
+    The leg out of a door of this room is left out."""
+    from .geometry import MeshBuilder
+    from .routing import corridor_route
+    from .topology.embed import SLAB
+    limit = float("inf")
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    for r in spec.rooms:
+        if r.id == room.id:
+            continue
+        (rx0, ry0, _), (rx1, ry1, _) = r.bounds
+        if min(x1, rx1) <= max(x0, rx0) or min(y1, ry1) <= max(y0, ry0):
+            continue
+        if r.floor_z >= top - 1e-6:
+            limit = min(limit, r.floor_z - SLAB)
+    by_id = {r.id: r for r in spec.rooms}
+    for c in spec.corridors:
+        if c.from_room not in by_id or c.to_room not in by_id:
+            continue
+        try:
+            route = corridor_route(c, by_id)
+        except Exception:       # a corridor the router can't read: no lift under it
+            return top
+        pts = list(route.waypoints)
+        zs, _carry = MeshBuilder._waypoint_zs(pts, None if route.carry < 0 else route.carry,
+                                              c.from_z, c.to_z)
+        legs = list(range(len(pts) - 1))
+        if c.from_room == room.id:
+            legs = legs[1:]
+        if c.to_room == room.id:
+            legs = legs[:-1]
+        side = c.width / 2
+        for k in legs:
+            (ax, ay), (bx, by) = pts[k], pts[k + 1]
+            cx0, cx1 = min(ax, bx) - side, max(ax, bx) + side
+            cy0, cy1 = min(ay, by) - side, max(ay, by) + side
+            if not (min(x1, cx1) > max(x0, cx0) and min(y1, cy1) > max(y0, cy0)):
+                continue
+            lo, hi = min(zs[k], zs[k + 1]), max(zs[k], zs[k + 1])
+            if hi + c.height <= room.floor_z + 1e-6:
+                continue                        # under the room
+            limit = min(limit, lo - SLAB if lo >= top - 1e-6 else top)
+    return limit
+
+
+def pillar_lift(spec: ZoneSpec, room: RoomSpec, plain: float) -> float:
+    """How far (u) ``room``, ``plain`` tall without a lift, stands taller for its pillars
+    (S-436-Req-1): to ``PILLAR_LIFT`` times ``plain``, no higher than its race's band
+    (``ROOM_HEIGHT_BAND``) or a ``SLAB`` under what stands over it (``_above_limit``). None
+    in an outdoor dungeon, whose rooms stand as high as the hill's cover allows."""
+    if spec.zone_type == "outdoor_dungeon" or not pillared(room, plain):
+        return 0.0
+    want = min(plain * PILLAR_LIFT, ROOM_HEIGHT_BAND[1] * body_height(room_race(spec, room)))
+    top = room.floor_z + plain
+    return max(0.0, min(room.floor_z + want, _above_limit(spec, room, top)) - top)
+
+
+# ---------------------------------------------------------------------------
 # Room footprints in stock's proportions (random placement task 11, Req 8)
 #
 # Stock chambers (48 zones; archive decision 5) agree across built, cave and
