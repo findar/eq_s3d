@@ -1,6 +1,6 @@
 # Requirements — S-435 Wall texture strip (roadmap step 435)
 
-> **STATUS: roadmap step 435, ready.** Drafted 2026-12-12 at master `774bf51e` by the lead, on the user's look, 2026-12-12.
+> **STATUS: roadmap step 435, done 2026-12-16.** Drafted 2026-12-12 at master `774bf51e` by the lead, on the user's look, 2026-12-12.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

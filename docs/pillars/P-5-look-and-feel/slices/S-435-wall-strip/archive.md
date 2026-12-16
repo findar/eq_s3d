@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A wall's texture runs on across its pieces, curves and rims: no floor-to-roof strip at another scale (seeds 1-40 x 10 plans: 88 off-scale faces and 12794 seams to 0 and 0); `tests/test_wall_texel.py` | `70079deb`, `2b8f0400` |
+| 2 | Acceptance (its look passed 2026-12-15) | `2862534a` |
 
 ## Decisions
 

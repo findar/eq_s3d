@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 47 | 23 | 8 | 268 | 128 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 43 | 23 | 8 | 264 | 132 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 93 | 7 | 2 | 8 | 110 | 85 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **427** | **57** | **35** | **32** | **551** | **450** |
+| **All** | **427** | **53** | **35** | **32** | **547** | **454** |
 
 ## Waiting on the user
 
@@ -509,13 +509,9 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-367](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-367) | Signs in the material zone | open | [step 431 archive](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/archive.md#follow-ups) |
 | [P-5-368](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-368) | Merge, T and over-under joints | open | [step 430 archive](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/archive.md#follow-ups) |
 | [P-5-369](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-369) | Junction floor check after corridors | open | [step 430 archive](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/archive.md#follow-ups) |
-| [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370) | Clover leaves not distinct | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
-| [P-5-371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371) | Dog bone waist too wide | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
-| [P-5-372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372) | T rooms don't read as T | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
 | [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373) | Pillared rooms need taller ceilings | in flight ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374) | Fortress rooms' walls don't match the dungeon's | in flight ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-375](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-375) | Too many small objects in rooms | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
-| [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376) | Wall texture strip misaligned | in flight ([step 435](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md)) | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-5-377](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-377) | Clear space around a throne; banners symmetric | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 | [P-5-378](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-378) | Doorway roof hole at the wall | open | [step 406 look](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) |
 | [P-5-379](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-379) | Kobold throne floor uses fortress paving | open | [step 46 look](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) |
@@ -719,11 +715,15 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-442 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+446 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376): Wall texture strip misaligned | `70079deb` ([step 435](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md) task 1: a wall's texture runs on across its pieces; filed from the [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups)) | P-5 |
+| [P-5-372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372): T rooms don't read as T | `5d54f594` ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md) task 1: bone, T and clover drawn only where they read; filed from the [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups)) | P-5 |
+| [P-5-371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371): Dog bone waist too wide | `5d54f594` ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md) task 1: bone, T and clover drawn only where they read; filed from the [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups)) | P-5 |
+| [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370): Clover leaves not distinct | `5d54f594` ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md) task 1: bone, T and clover drawn only where they read; filed from the [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups)) | P-5 |
 | [P-5-349](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-349): Crossing links: junction or dip | `b3d8eab8` ([step 430](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md) task 1: a square crossing on one floor builds a junction; merges, Ts and over-unders are P-5-368; filed from the [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups)) | P-5 |
 | [P-5-348](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-348): Varied roofs short again | `00cd6041` ([step 429](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) task 1: froglok and sarnak roofs fall in stock's shape, no blocks; filed from the [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups)) | P-5 |
 | [P-5-336](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-336): Doorway frame matches the wall | `be4b8dd2` ([step 428](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) tasks 1 and 5: a frame only where the rules mean a door, in a doorway material) | P-5 |

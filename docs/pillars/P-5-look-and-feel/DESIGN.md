@@ -60,6 +60,13 @@ not a bug.
 - Diffuse only: [`core/ter.py`](../../../core/ter.py) can write `e_TextureNormal0`, but nothing calls `add_normal`.
 - The GLB preview carries each material's DDS and the TER's UVs; lava glows (emissive, [step 251](slices/S-251-glowing-lava/tasks.md)).
 
+A wall's texture runs on across its pieces ([step 435](slices/S-435-wall-strip/tasks.md)): a passage's wall pieces
+carry the run from one to the next and straight halls start world-aligned; curved walls (a spiral stair's newel and
+well, a pit ramp's wall and ledge) take `u` from the distance along them; an Outline wall loop closes its run at its
+sharpest corner; a rough leg's side counts from both ends toward its sharpest bend; a pillar restarts world-aligned at
+a turn over 10 degrees; and a broken opening's rim strip is unfolded triangle by triangle. `tests/test_wall_texel.py`
+holds every wall face to its material's texel scale and every shared edge to a whole repeat.
+
 A built (laid-tile) room is sized in whole tiles across, so covered bands on both opposite walls end in whole tiles
 ([step 311](slices/S-311-whole-tile-rooms/tasks.md)). Library floors vary per tile (wear, stain, size and colour jitter),
 so their repeat is hard to spot ([step 317](slices/S-317-floor-variety/tasks.md)); the variety is seeded by the pack picture, so two materials drawing
@@ -166,6 +173,17 @@ only its own way; a part's wall leaving the Box's side under 45 degrees near a d
 pieces off the floor split side by side join again (`_join_convex`), and a notch under `PASS_MIN` along a side is
 floor. Today's five say `box` and keep their shares. The topology rules' shapes are `auto`, `rect` and the template
 names (`topology.graph.SHAPES`), read from the rule files, so a template added only as data is a shape everywhere.
+
+A dog bone, a T and a clover say what they must measure as built (`reads` in the template, read by
+`shape_templates.reading` on the floor's grid): a bone's waist at most 0.5 of its narrower end; a T's stem at most
+0.5 of its bar's length and its bar at most 0.6 of the Box deep; a clover's three leaves pinched to at most 0.55 of
+the nearer leaf's reach, each leaf at least half outside the circle through its wider pinch. Such a shape is drawn
+only where it reads (`outline.shape_fits`, from `wall_styles.pick_shape`): its Box at least the template's
+`min_side_h`, and a way to lay it (flips, a clover's quarter turn) with the doors' Throats, clear ways and slot links
+on its parts, still reading with a margin; a room where none fits draws another shape by the style's weights. Its
+floor is its parts in every finish: the Core shrinks onto them and a rough or built room's Cells are cut along them
+([step 433](slices/S-433-shapes-that-read/tasks.md)). Over seeds 1-160, 176 such rooms drew and all read; they are
+rarer than before ([P-5-382](OPEN.md#p-5-382)).
 
 ## Winding and clumps
 
