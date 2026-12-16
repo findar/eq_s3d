@@ -19,7 +19,7 @@
 
 ## Follow-ups
 
-- The notch's top edge is still the straight terrain row above the cut; a ragged top edge would finish the look.
-- The jambs and the terrain cells beside the cut are still big planes at res 40.
-- No full look in the live 3D viewer: only software renders (flat shaded) and one partial in-browser view into the notch.
-- Faces near the way in were not compared with stock's (stock p10/p50/p90 within one width: 6/72/476; ours not measured, the heavy lock was busy).
+- The notch's top edge is still the straight terrain row above the cut; a ragged top edge would finish the look ([P-5-238](../../OPEN.md#p-5-238)).
+- The jambs and the terrain cells beside the cut are still big planes at res 40 ([P-5-238](../../OPEN.md#p-5-238)).
+- (Void: the look passed 2026-12-15.) No full look in the live 3D viewer: only software renders (flat shaded) and one partial in-browser view into the notch.
+- Faces near the way in were not compared with stock's (stock p10/p50/p90 within one width: 6/72/476; ours not measured, the heavy lock was busy) ([P-5-239](../../OPEN.md#p-5-239)).

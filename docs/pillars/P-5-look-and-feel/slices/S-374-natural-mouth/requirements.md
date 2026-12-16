@@ -1,6 +1,6 @@
 # Requirements — S-374 Natural mouth (roadmap step 374)
 
-> **STATUS: roadmap step 374, ready.** Drafted 2026-12-08 at master `2c473b37` by the lead.
+> **STATUS: roadmap step 374, done 2026-12-16.** Drafted 2026-12-08 at master `2c473b37` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 80's tint (`drawTint`, the edit sidecar's strips); step 370 also edits `scene.ts` (merge master first).
 
 ## Result
-✔ ac33f985 · quick ✔ 5157 passed; gate and full: lead batch
+✔ ac33f985 · quick ✔ 5157 passed; gate and full: lead batch; full ✔ 7367 passed (lead batch `95e10a91`)

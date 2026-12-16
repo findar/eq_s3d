@@ -1,6 +1,6 @@
 # Requirements — S-373 Edit flash (roadmap step 373)
 
-> **STATUS: roadmap step 373, ready.** Drafted 2026-12-08 at master `4a531796` by the lead.
+> **STATUS: roadmap step 373, done 2026-12-16.** Drafted 2026-12-08 at master `4a531796` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-6 Iterative feedback](../../PLAN.md).
 
 ## Introduction

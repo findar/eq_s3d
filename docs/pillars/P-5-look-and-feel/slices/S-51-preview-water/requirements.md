@@ -1,6 +1,6 @@
 # Requirements — S-51 Water in the preview (roadmap step 51)
 
-> **STATUS: roadmap step 51, ready.** Drafted 2026-11-30 at master `e911e88` by the lead.
+> **STATUS: roadmap step 51, done 2026-12-16.** Drafted 2026-11-30 at master `e911e88` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

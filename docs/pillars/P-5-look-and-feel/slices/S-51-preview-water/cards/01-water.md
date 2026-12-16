@@ -7,9 +7,9 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 a slight sheen; the `.eqg` is unchanged unless the card's commit says why.
 
 ## Done when
-- [ ] A flooded-room build and a wilderness lake build looked at in the in-app browser on the session's own port
+- [x] A flooded-room build and a wilderness lake build looked at in the in-app browser on the session's own port
       (say which, and send a screenshot to the lead).
-- [ ] `.eqg` bytes unchanged over the pinned builds; quick tier; `cd web; npx vite build` clean.
+- [x] `.eqg` bytes unchanged over the pinned builds; quick tier; `cd web; npx vite build` clean.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.

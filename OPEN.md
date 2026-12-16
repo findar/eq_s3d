@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 43 | 23 | 8 | 264 | 132 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 42 | 23 | 8 | 262 | 134 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 93 | 7 | 2 | 8 | 110 | 85 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 93 | 6 | 2 | 8 | 109 | 86 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **427** | **53** | **35** | **32** | **547** | **454** |
+| **All** | **426** | **51** | **35** | **32** | **544** | **457** |
 
 ## Waiting on the user
 
@@ -263,7 +263,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-9](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-9) | Warrens and short, Z and U corridors barely wind | open | steps [25](docs/pillars/P-5-look-and-feel/slices/S-25-winding-routes/archive.md) and [26](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) archives |
 | [P-5-10](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-10) | Seam lines at the hewn doorway | open | [step 26 archive](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) |
 | [P-5-11](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-11) | No water in an outdoor cave's flooded galleries | open | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
-| [P-5-12](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-12) | Water a flat colour in the preview | open | [step 24 archive](docs/pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/archive.md) |
 | [P-5-13](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-13) | Shoreline below water; 150 u vs 160 u position drift (size half fixed, `a21413f`) | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-5-14](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-14) | One biome only (plains) | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-5-15](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-15) | City style profile thin (6 zones) | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
@@ -395,7 +394,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-232](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-232) | Sparse dungeon lights vs stock | open | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 | [P-5-233](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-233) | Column skirt and pool piece counts | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
 | [P-5-234](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-234) | No surface at a column's swim top | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
-| [P-5-235](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-235) | Cave mouth looks cut, not natural | in flight ([step 374](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md)) | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
 | [P-5-236](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-236) | Road, dirt and mud seam at the river mouth | open | [step 367 archive](docs/pillars/P-5-look-and-feel/slices/S-367-green-dirt-corner/archive.md#follow-ups) |
 | [P-5-237](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-237) | Open-source EQ-like tree textures | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
 | [P-5-238](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-238) | Mouth's straight top edge and flat jambs | open | [step 374 archive](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/archive.md#follow-ups) |
@@ -641,7 +639,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-148](docs/pillars/P-7-engaging/OPEN.md#p-7-148) | NPCs can't path one-way walls | open | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
 | [P-7-154](docs/pillars/P-7-engaging/OPEN.md#p-7-154) | Zone line box not on the maps | open | [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups) |
 | [P-7-155](docs/pillars/P-7-engaging/OPEN.md#p-7-155) | Entryway turns always the same | in flight ([step 369](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md)) | [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups) |
-| [P-7-157](docs/pillars/P-7-engaging/OPEN.md#p-7-157) | Edit highlight always on, unclear | in flight ([step 373](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/tasks.md)) | [step 361 archive](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/archive.md#follow-ups) |
 | [P-7-158](docs/pillars/P-7-engaging/OPEN.md#p-7-158) | Prison cells and torture rooms | open | [step 333 archive](docs/pillars/P-7-engaging/slices/S-333-cut-fit/archive.md#follow-ups) |
 | [P-7-159](docs/pillars/P-7-engaging/OPEN.md#p-7-159) | Ice keep pit uninteresting | open | [step 333 archive](docs/pillars/P-7-engaging/slices/S-333-cut-fit/archive.md#follow-ups) |
 | [P-7-160](docs/pillars/P-7-engaging/OPEN.md#p-7-160) | Basin not symmetric | in flight ([step 371](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md)) | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
@@ -715,11 +712,14 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-446 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+449 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-157](docs/pillars/P-7-engaging/OPEN.md#p-7-157): Edit highlight always on, unclear | `ac33f985` ([step 373](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/tasks.md) task 1: the tint flashes and fades, on floors only; filed from the [step 361 archive](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/archive.md#follow-ups)) | P-7 |
+| [P-5-12](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-12): Water a flat colour in the preview | `aa9f37d9` ([step 51](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) task 1: the preview's water is see-through, rippled and moving; filed from the [step 24 archive](docs/pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/archive.md)) | P-5 |
+| [P-5-235](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-235): Cave mouth looks cut, not natural | `f1655770` ([step 374](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md) task 1: a flared Mouth is an irregular cave arch; filed from the [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups)) | P-5 |
 | [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376): Wall texture strip misaligned | `70079deb` ([step 435](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md) task 1: a wall's texture runs on across its pieces; filed from the [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups)) | P-5 |
 | [P-5-372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372): T rooms don't read as T | `5d54f594` ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md) task 1: bone, T and clover drawn only where they read; filed from the [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups)) | P-5 |
 | [P-5-371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371): Dog bone waist too wide | `5d54f594` ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md) task 1: bone, T and clover drawn only where they read; filed from the [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups)) | P-5 |

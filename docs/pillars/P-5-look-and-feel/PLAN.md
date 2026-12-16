@@ -67,7 +67,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 29 | [`zone-generator-cave-clumps`](slices/S-29-cave-clumps/tasks.md) | done 2026-11-25, look skipped | 19 | Cave rooms open into each other through throats and clump |
 | 34 | [`zone-generator-decor-off`](slices/S-34-decor-off/tasks.md) | done 2026-11-28 | 6 | A generate builds no decor unless a Decor level is chosen (decor was 44% of generate time); median generate 27.3 s to 6.3 s |
 | 43 | [`S-43-feature-tops`](slices/S-43-feature-tops/tasks.md) | queued | — | Short pillars, plinths and boulders get a top that draws from above, still not floor ([P-5-41](OPEN.md#p-5-41)) |
-| 51 | [`S-51-preview-water`](slices/S-51-preview-water/tasks.md) | in flight | — | Water looks like water in the preview ([P-5-12](OPEN.md#p-5-12)) |
+| 51 | [`S-51-preview-water`](slices/S-51-preview-water/tasks.md) | done 2026-12-16 | 4 | Water looks like water in the preview ([P-5-12](OPEN.md#p-5-12)) |
 | 57 | [`S-57-room-tools`](slices/S-57-room-tools/tasks.md) | in flight | — | Rooms staged as built; schematic stand-ins; inspector side view ([P-5-29](OPEN.md#p-5-29), [P-5-30](OPEN.md#p-5-30), [P-5-43](OPEN.md#p-5-43), [P-7-51](../P-7-engaging/OPEN.md#p-7-51), [P-9-13](../P-9-engineering/OPEN.md#p-9-13)) |
 | 59 | [`S-59-room-view`](slices/S-59-room-view/tasks.md) | in flight | — | One room redraw with the cut check; Sites in the room list ([P-5-44](OPEN.md#p-5-44), [P-5-45](OPEN.md#p-5-45), [P-5-46](OPEN.md#p-5-46)) |
 | 65 | [`S-65-reroll-speed`](slices/S-65-reroll-speed/tasks.md) | done 2026-12-01 | 2 | A quick cut check for a room view reroll ([P-5-47](OPEN.md#p-5-47)) |
@@ -140,7 +140,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 321 | [`S-321-mountain-blend`](slices/S-321-mountain-blend/tasks.md) | done 2026-12-08 | 4 | Grass and dirt against mountain rock (268.1) |
 | 327 | [`S-327-race-scale-build`](slices/S-327-race-scale-build/tasks.md) | done 2026-12-08 | 4 | Textures scaled to the builder race (S-315 design) |
 | 331 | [`S-331-giant-bands`](slices/S-331-giant-bands/tasks.md) | in flight | — | Giant breach bands and ceilings (P-5-177, P-5-178) |
-| 334 | [`S-334-rock-edge-fade`](slices/S-334-rock-edge-fade/tasks.md) | in flight | — | Dirt and grass fade into mountain rock (321 failed look) |
+| 334 | [`S-334-rock-edge-fade`](slices/S-334-rock-edge-fade/tasks.md) | done 2026-12-16 | 4 | Dirt and grass fade into mountain rock (321 failed look) |
 | 335 | [`S-335-water-column-shape`](slices/S-335-water-column-shape/tasks.md) | in flight | — | A water column looks like falling water (323 failed look) |
 | 336 | [`S-336-breach-break`](slices/S-336-breach-break/tasks.md) | done 2026-12-08 | 4 | A breach hole looks broken (314 failed look) |
 | 337 | [`S-337-floor-seam`](slices/S-337-floor-seam/tasks.md) | done 2026-12-08 | 4 | No seam between floors of one material (317 failed look) |
@@ -162,7 +162,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 366 | [`S-366-hanging-stalactites`](slices/S-366-hanging-stalactites/tasks.md) | in flight | — | Stalactites hang from the roof, under 75% of the room; fewer rocks at normal decor (357, 359 looks) |
 | 367 | [`S-367-green-dirt-corner`](slices/S-367-green-dirt-corner/tasks.md) | done 2026-12-09 | 4 | Dirt fades into green grass at every corner (358 look) |
 | 368 | [`S-368-seep-arc`](slices/S-368-seep-arc/tasks.md) | done 2026-12-09 | 4 | The seep arcs from its lip into the column; low poly (354 look) |
-| 374 | [`S-374-natural-mouth`](slices/S-374-natural-mouth/tasks.md) | in flight | — | An outdoor dungeon's cave mouth looks natural (72 look) |
+| 374 | [`S-374-natural-mouth`](slices/S-374-natural-mouth/tasks.md) | done 2026-12-16 | 4 | An outdoor dungeon's cave mouth looks natural (72 look) |
 | 377 | [`S-377-light-balance`](slices/S-377-light-balance/tasks.md) | done 2026-12-10 | 4 | Room lights cut to stock's share, corridors given stock's Props (349.3) |
 | 380 | [`S-380-typed-room-swap`](slices/S-380-typed-room-swap/tasks.md) | done 2026-12-10 | 4 | Typed rooms get theme Props where lights were cut (P-5-243) |
 | 381 | [`S-381-typed-room-sets`](slices/S-381-typed-room-sets/tasks.md) | in flight | — | A typed room's defining set always stands (P-5-251, P-5-252) |

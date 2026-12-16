@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 268, 272, 248 and 321 archives; the user's screenshot is described in the requirements.
 
 ## Result
-✔ 8df67921, beb777d0 · quick ✔ 5040 passed; gate and full: lead batch
+✔ 8df67921, beb777d0 · quick ✔ 5040 passed; gate and full: lead batch; full ✔ 7333 passed (lead batch `2db70742`)

@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Ground fades into a scenic cliff's and the rim's rock (`ROCK_REGIONS`); the rock's edge wanders off the grid and stands on dirt (`rock_edge`); hard meetings under 75 degrees 98 to 0 (seed 31337) | `8df67921`, `beb777d0` |
+| 2 | Acceptance (334.1 passed 2026-12-08; the whole look passed 2026-12-15) | `05d5c634` |
 
 ## Decisions
 
@@ -16,4 +18,7 @@
 
 ## Follow-ups
 
-- **A wall's hard line turns with the wall's cells.** The cut at a wall (over 75 degrees) sits on the wall quads' bottom edge, the crease; where a wall turns a corner on the grid, that line turns with it (8 stepping meetings per rim, its corners). A diagonal wall would step all along; that is the rim's shape (`generators/wilderness/bowl.py`), not its paint.
+- **A wall's hard line turns with the wall's cells.** The cut at a wall (over 75 degrees) sits on the wall quads' bottom edge, the crease; where a wall turns a corner on the grid, that line turns with it (8 stepping meetings per rim, its corners). A diagonal wall would step all along; that is the rim's shape (`generators/wilderness/bowl.py`), not its paint ([P-5-181](../../OPEN.md#p-5-181)).
+- **The rock edge is too steep and even.** Where a mountain wall meets the ground (334.2, seed 224) it rises too
+  steeply and as one even surface the whole way; stock breaks it with a toe, a scree slope or broken ground. Parked
+  as less critical than the rooms work ([P-5-231](../../OPEN.md#p-5-231)).

@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The edit tint flashes and fades, on floors only, each pixel once; a hall's tint is trimmed off every box room's floor; a name in the notes flashes it again | `ac33f985` |
+| 2 | Acceptance (its look passed 2026-12-15) | `e0b0d4a0` |
 
 ## Decisions
 
@@ -14,5 +16,5 @@
 
 ## Follow-ups
 
-- A graph layout's hall tint still runs along its full route, up to a few units past a doorway into the room it joins: only box rooms trim it (`edit_tint._room_boxes`). Trim by the traced rings too.
-- A hall that is only a door in a shared wall (seed 80's `corr_6`, rooms that touch) has no floor of its own, so its name in the notes flashes nothing.
+- A graph layout's hall tint still runs along its full route, up to a few units past a doorway into the room it joins: only box rooms trim it (`edit_tint._room_boxes`). Trim by the traced rings too ([P-6-47](../../OPEN.md#p-6-47)).
+- A hall that is only a door in a shared wall (seed 80's `corr_6`, rooms that touch) has no floor of its own, so its name in the notes flashes nothing ([P-6-48](../../OPEN.md#p-6-48)).

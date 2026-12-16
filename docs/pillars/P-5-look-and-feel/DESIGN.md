@@ -59,6 +59,8 @@ not a bug.
   (`MaterialSpec.texel_density`), in EQ's Direct3D UV convention.
 - Diffuse only: [`core/ter.py`](../../../core/ter.py) can write `e_TextureNormal0`, but nothing calls `add_normal`.
 - The GLB preview carries each material's DDS and the TER's UVs; lava glows (emissive, [step 251](slices/S-251-glowing-lava/tasks.md)).
+  Water is see-through with a sheen in the GLB (alpha blend, two-sided), and the viewer swaps in a drifting procedural
+  ripple and normal map (`web/src/water.ts`); the `.eqg` is unchanged ([step 51](slices/S-51-preview-water/tasks.md)).
 
 A wall's texture runs on across its pieces ([step 435](slices/S-435-wall-strip/tasks.md)): a passage's wall pieces
 carry the run from one to the next and straight halls start world-aligned; curved walls (a spiral stair's newel and
@@ -324,9 +326,21 @@ canopy), placed in groves on ground no steeper than 30°, clear of water, rim, S
 A mountain rim's rock is laid in the plane each triangle faces (UV stretch 10 to 1.01), with a dirt strip where grass
 met the wall's foot ([step 321](slices/S-321-mountain-blend/tasks.md)).
 
+A scenic cliff's and the mountain rim's regions are rock layers in the ground blend (`ROCK_REGIONS`, ranked after the
+path and before the ground's layers), so ground beside them fades into their rock unless either quad is a wall; water,
+river bed and lava keep their hard line. The soft-to-rock line wanders up to `EDGE_WANDER` quads off the grid, never
+across a wall (`rock_edge`), and stands on dirt, so grass fades into dirt and dirt into rock
+([step 334](slices/S-334-rock-edge-fade/tasks.md)).
+
 The dirt band at a wall's foot wanders: past `FOOT_REACH[0]` a quad reads its wall distance from a quad up to
 `EDGE_WANDER` away, so the band's outer line leaves the grid (`generators/wilderness/build.py`,
 [step 358](slices/S-358-dry-dirt-edge/tasks.md)).
+
+An outdoor dungeon's Mouth with a flare (a hill mouth or a cliff opening) is an irregular cave arch, not a square cut
+(`outdoor_dungeon._rim`): leaning sides, a dropped roof with lips, a rock brow and jambs folded into the notch, each
+drawn in its `RIM_*` range and seeded per Entrance. The flare's inner half stays square (`RIM_SQUARE` 0.5), which
+keeps it low poly; a one-cell Mouth or one with no flare keeps the square cut
+([step 374](slices/S-374-natural-mouth/tasks.md)).
 
 ## Notes from the removed cave pipeline
 

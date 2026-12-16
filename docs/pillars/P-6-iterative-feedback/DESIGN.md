@@ -77,8 +77,12 @@ a time; a second request gets HTTP 429 (too many requests). An edit outside the 
 ## On the page
 
 [`web/src/feedback.ts`](../../../web/src/feedback.ts): the Feedback box, the ops it got, notes, and a tint over the affected
-rooms (graph rooms fill their outline; classic and city rooms get a disc; corridors aren't
-tinted).
+rooms and halls (graph rooms fill their outline; classic and city rooms get a disc; a hall's tint lies on its floor,
+trimmed off every box room's floor on its level by [`generators/edit_tint.py`](../../../generators/edit_tint.py)). The
+tint flashes: full for 0.3 s from the first frame drawn after the edit opens, fading to nothing over 1.7 s, then
+dropped (`scene.ts` `flashLevel`); a name in the notes' "Changed" line flashes that room or hall again
+(`flashEdited`). It tints floors only, depth-tested, each pixel once through a stencil
+([step 373](slices/S-373-edit-flash/tasks.md)).
 
 Looks ([step 342](slices/S-342-look-focus/tasks.md)): a link's `focus=` names a room, corridor, region or point; the
 page builds the real zone, flies the camera to it and clips every drawn material to its box (a room's outline bounds,

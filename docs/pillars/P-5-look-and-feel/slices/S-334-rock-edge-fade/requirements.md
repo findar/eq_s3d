@@ -1,6 +1,6 @@
 # Requirements — S-334 Rock edge fade (roadmap step 334)
 
-> **STATUS: roadmap step 334, ready.** Drafted 2026-12-07 at master `1b49a8d5` by the lead.
+> **STATUS: roadmap step 334, done 2026-12-16.** Drafted 2026-12-07 at master `1b49a8d5` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
