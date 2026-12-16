@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Pillared rooms stand taller
+- [x] 1. Pillared rooms stand taller
   - Card: [cards/01-pillar-height.md](cards/01-pillar-height.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the room height code (find it first: likely `generators/wall_styles.py` or the room's ceiling pick), the rule data that sets heights, their tests; goldens and room fixtures re-recorded
