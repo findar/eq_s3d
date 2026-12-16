@@ -74,6 +74,10 @@ def _palette_colours(family):
                 out.append((key, colour))
     if family == "sky":
         out.append(("city", (120, 140, 170)))    # layout's city ceiling palette
+    for e in load_recipes().entries:             # a recipe that sets its own colour
+        colour = dict(e.params).get("color")     # (the kept marbles) keeps it
+        if e.family == family and colour is not None:
+            out.append((e.value, tuple(colour)))
     return out
 
 

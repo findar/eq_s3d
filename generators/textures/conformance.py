@@ -31,6 +31,9 @@ INSET = 0.05      # keep this fraction of the band clear at each end
 # bright and pale by nature; sky is bright, pale and smooth.
 EXEMPT: Dict[str, Tuple[str, ...]] = {
     "ice": ("lum_mean", "saturation"),
+    # Polished stone keeps its own brightness and colour: a white marble is white
+    # and a malachite green (the user kept both, 2026-12-12).
+    "polished": ("lum_mean", "saturation"),
     "sky": ("lum_mean", "lum_std", "saturation", "edge_energy"),
 }
 

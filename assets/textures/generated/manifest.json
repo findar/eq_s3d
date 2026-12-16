@@ -152,6 +152,276 @@
      "alpha": false
     },
     {
+     "name": "craft_beam_wall",
+     "file": "rooms/craft_beam_wall.webp",
+     "uses": "craft_beam (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_black_marble_floor",
+     "file": "rooms/craft_black_marble_floor.webp",
+     "uses": "craft_black_marble (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_bone_garland_wall",
+     "file": "rooms/craft_bone_garland_wall.webp",
+     "uses": "craft_bone_garland (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_bronze_verdigris_wall",
+     "file": "rooms/craft_bronze_verdigris_wall.webp",
+     "uses": "craft_bronze_verdigris (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_deck_floor",
+     "file": "rooms/craft_deck_floor.webp",
+     "uses": "craft_deck (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_gem_wall",
+     "file": "rooms/craft_gem_wall.webp",
+     "uses": "craft_gem (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_gold_band_wall",
+     "file": "rooms/craft_gold_band_wall.webp",
+     "uses": "craft_gold_band (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_gold_veined_white_floor",
+     "file": "rooms/craft_gold_veined_white_floor.webp",
+     "uses": "craft_gold_veined_white (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_iron_grate_floor",
+     "file": "rooms/craft_iron_grate_floor.webp",
+     "uses": "craft_iron_grate (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_iron_rust_wall",
+     "file": "rooms/craft_iron_rust_wall.webp",
+     "uses": "craft_iron_rust (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_malachite_floor",
+     "file": "rooms/craft_malachite_floor.webp",
+     "uses": "craft_malachite (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_ossuary_wall",
+     "file": "rooms/craft_ossuary_wall.webp",
+     "uses": "craft_ossuary (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_pale_grey_marble_floor",
+     "file": "rooms/craft_pale_grey_marble_floor.webp",
+     "uses": "craft_pale_grey_marble (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_figures_wall",
+     "file": "rooms/craft_relief_figures_wall.webp",
+     "uses": "craft_relief_figures (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_glyph_wall",
+     "file": "rooms/craft_relief_glyph_wall.webp",
+     "uses": "craft_relief_glyph (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_leaf_wall",
+     "file": "rooms/craft_relief_leaf_wall.webp",
+     "uses": "craft_relief_leaf (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_niches_wall",
+     "file": "rooms/craft_relief_niches_wall.webp",
+     "uses": "craft_relief_niches (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_serpent_wall",
+     "file": "rooms/craft_relief_serpent_wall.webp",
+     "uses": "craft_relief_serpent (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_sandstone_floor",
+     "file": "rooms/craft_sandstone_floor.webp",
+     "uses": "craft_sandstone (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_serpentine_floor",
+     "file": "rooms/craft_serpentine_floor.webp",
+     "uses": "craft_serpentine (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_statuary_white_floor",
+     "file": "rooms/craft_statuary_white_floor.webp",
+     "uses": "craft_statuary_white (set)",
+     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_dentil_wall",
+     "file": "rooms/craft_trim_dentil_wall.webp",
+     "uses": "craft_trim_dentil (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_moulding_wall",
+     "file": "rooms/craft_trim_moulding_wall.webp",
+     "uses": "craft_trim_moulding (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_rope_wall",
+     "file": "rooms/craft_trim_rope_wall.webp",
+     "uses": "craft_trim_rope (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_strap_wall",
+     "file": "rooms/craft_trim_strap_wall.webp",
+     "uses": "craft_trim_strap (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_coffered_ceiling",
+     "file": "rooms/craft_vault_coffered_ceiling.webp",
+     "uses": "craft_vault_coffered (set)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_corbel_ceiling",
+     "file": "rooms/craft_vault_corbel_ceiling.webp",
+     "uses": "craft_vault_corbel (set)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_herringbone_ceiling",
+     "file": "rooms/craft_vault_herringbone_ceiling.webp",
+     "uses": "craft_vault_herringbone (set)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_rib_ceiling",
+     "file": "rooms/craft_vault_rib_ceiling.webp",
+     "uses": "craft_vault_rib (set)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_running_ceiling",
+     "file": "rooms/craft_vault_running_ceiling.webp",
+     "uses": "craft_vault_running (set)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "dungeon_ceiling",
      "file": "rooms/dungeon_ceiling.webp",
      "uses": "dungeon; any set with no ceiling of its own",
@@ -964,6 +1234,276 @@
      "file": "rooms-painted/corrupted_sanctum_wall.webp",
      "uses": "corrupted_sanctum (dungeon theme)",
      "detail": "recipe dressed_stone (by fallback), in rgb(98, 74, 88)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_beam_wall",
+     "file": "rooms-painted/craft_beam_wall.webp",
+     "uses": "craft_beam (set)",
+     "detail": "recipe timber (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_black_marble_floor",
+     "file": "rooms-painted/craft_black_marble_floor.webp",
+     "uses": "craft_black_marble (set)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_bone_garland_wall",
+     "file": "rooms-painted/craft_bone_garland_wall.webp",
+     "uses": "craft_bone_garland (set)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_bronze_verdigris_wall",
+     "file": "rooms-painted/craft_bronze_verdigris_wall.webp",
+     "uses": "craft_bronze_verdigris (set)",
+     "detail": "recipe metal (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_deck_floor",
+     "file": "rooms-painted/craft_deck_floor.webp",
+     "uses": "craft_deck (set)",
+     "detail": "recipe timber (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_gem_wall",
+     "file": "rooms-painted/craft_gem_wall.webp",
+     "uses": "craft_gem (set)",
+     "detail": "recipe gem (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_gold_band_wall",
+     "file": "rooms-painted/craft_gold_band_wall.webp",
+     "uses": "craft_gold_band (set)",
+     "detail": "recipe metal (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_gold_veined_white_floor",
+     "file": "rooms-painted/craft_gold_veined_white_floor.webp",
+     "uses": "craft_gold_veined_white (set)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_iron_grate_floor",
+     "file": "rooms-painted/craft_iron_grate_floor.webp",
+     "uses": "craft_iron_grate (set)",
+     "detail": "recipe metal (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_iron_rust_wall",
+     "file": "rooms-painted/craft_iron_rust_wall.webp",
+     "uses": "craft_iron_rust (set)",
+     "detail": "recipe metal (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_malachite_floor",
+     "file": "rooms-painted/craft_malachite_floor.webp",
+     "uses": "craft_malachite (set)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_ossuary_wall",
+     "file": "rooms-painted/craft_ossuary_wall.webp",
+     "uses": "craft_ossuary (set)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_pale_grey_marble_floor",
+     "file": "rooms-painted/craft_pale_grey_marble_floor.webp",
+     "uses": "craft_pale_grey_marble (set)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_figures_wall",
+     "file": "rooms-painted/craft_relief_figures_wall.webp",
+     "uses": "craft_relief_figures (set)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_glyph_wall",
+     "file": "rooms-painted/craft_relief_glyph_wall.webp",
+     "uses": "craft_relief_glyph (set)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_leaf_wall",
+     "file": "rooms-painted/craft_relief_leaf_wall.webp",
+     "uses": "craft_relief_leaf (set)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_niches_wall",
+     "file": "rooms-painted/craft_relief_niches_wall.webp",
+     "uses": "craft_relief_niches (set)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_relief_serpent_wall",
+     "file": "rooms-painted/craft_relief_serpent_wall.webp",
+     "uses": "craft_relief_serpent (set)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_sandstone_floor",
+     "file": "rooms-painted/craft_sandstone_floor.webp",
+     "uses": "craft_sandstone (set)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_serpentine_floor",
+     "file": "rooms-painted/craft_serpentine_floor.webp",
+     "uses": "craft_serpentine (set)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_statuary_white_floor",
+     "file": "rooms-painted/craft_statuary_white_floor.webp",
+     "uses": "craft_statuary_white (set)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_dentil_wall",
+     "file": "rooms-painted/craft_trim_dentil_wall.webp",
+     "uses": "craft_trim_dentil (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_moulding_wall",
+     "file": "rooms-painted/craft_trim_moulding_wall.webp",
+     "uses": "craft_trim_moulding (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_rope_wall",
+     "file": "rooms-painted/craft_trim_rope_wall.webp",
+     "uses": "craft_trim_rope (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_strap_wall",
+     "file": "rooms-painted/craft_trim_strap_wall.webp",
+     "uses": "craft_trim_strap (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_coffered_ceiling",
+     "file": "rooms-painted/craft_vault_coffered_ceiling.webp",
+     "uses": "craft_vault_coffered (set)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_corbel_ceiling",
+     "file": "rooms-painted/craft_vault_corbel_ceiling.webp",
+     "uses": "craft_vault_corbel (set)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_herringbone_ceiling",
+     "file": "rooms-painted/craft_vault_herringbone_ceiling.webp",
+     "uses": "craft_vault_herringbone (set)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_rib_ceiling",
+     "file": "rooms-painted/craft_vault_rib_ceiling.webp",
+     "uses": "craft_vault_rib (set)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_vault_running_ceiling",
+     "file": "rooms-painted/craft_vault_running_ceiling.webp",
+     "uses": "craft_vault_running (set)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
