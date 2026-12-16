@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the room height code (find it first: likely `generators/wall_styles.py` or the room's ceiling pick), the rule data that sets heights, their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. One dungeon, one wall
+- [x] 2. One dungeon, one wall
   - Card: [cards/02-one-wall.md](cards/02-one-wall.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the wall material pick (find it first: likely `generators/textures/library.py` or the room's look), its tests
