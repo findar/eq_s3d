@@ -2725,8 +2725,7 @@ types and room features out of code and into rule files, so a rule can say "this
 temple", and a lava dungeon's big open room can roll for a crack or a lava floor with a bridge.
 Questions 2 to 6 are answered
 ([step 372 decision 4](../pillars/P-7-engaging/slices/S-372-rule-features/archive.md#decisions)).
-One question is left ([task 3](../pillars/P-7-engaging/slices/S-372-rule-features/cards/03-look.md)).
-Nothing is built until it is answered ([P-7-162](../pillars/P-7-engaging/OPEN.md#p-7-162)).
+Question 1 was answered 2026-12-16 ([decision 5](../pillars/P-7-engaging/slices/S-372-rule-features/archive.md#decisions)), so building can start ([P-7-162](../pillars/P-7-engaging/OPEN.md#p-7-162)).
 
 #### 372.1 Who decides what
 
@@ -2741,7 +2740,10 @@ So a forge is a forge because the map rules said so, and it has a lava pool beca
 own list rolled one. Decor (the small props) still comes last, after both.
 
 - Read: [In short](../pillars/P-7-engaging/slices/S-372-rule-features/design.md#in-short)
-- [ ] [MUST] Is this the way you want the choices split? (yes, or what should decide what)
+- [x] [MUST] Is this the way you want the choices split? (yes, or what should decide what)
+  Answered 2026-12-16: the Dec 15 rule design. The map rules pick how rooms join and each
+  room's kind and tags; the purposes file turns those into its type; the type's own list
+  picks what is inside.
 
 <details>
 <summary>Reference</summary>

@@ -19,13 +19,19 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Mapping, Optional, Tuple
 
+from generators.textures.painters.foliage import BARK_LOOKS, LEAF_LOOKS
+
 VEGETATION_PATH = Path(__file__).resolve().parents[2] / "styles" / "vegetation.json"
 
 #: The Density_Levels, sparsest first. ``none`` has no density entry.
 DENSITY_LEVELS: Tuple[str, ...] = ("none", "sparse", "normal", "dense")
 
 #: The tree forms the model generator can build.
-FORMS: frozenset = frozenset({"broadleaf", "conifer"})
+FORMS: frozenset = frozenset({"broadleaf", "conifer", "dead", "willow", "bush", "palm"})
+
+#: The bark painted for a form unless the Species names a ``bark_look``.
+DEFAULT_BARK_LOOK = {"broadleaf": "furrowed", "conifer": "plated", "dead": "dead",
+                     "willow": "furrowed", "bush": "smooth", "palm": "palm"}
 
 Color = Tuple[int, int, int]
 Range = Tuple[float, float]
@@ -46,6 +52,21 @@ class Species:
     leaf: Color
     bark_description: str
     leaf_description: str
+    #: Painted looks (generators/textures/painters/foliage.py); "" = the form's.
+    bark_look: str = ""
+    leaf_look: str = ""
+    #: Berries or flowers on a bush, moss hanging from a dead tree.
+    accent: Optional[Color] = None
+    #: Snow on the tops of a conifer's tiers.
+    snow: bool = False
+
+    @property
+    def bark_style(self) -> str:
+        return self.bark_look or DEFAULT_BARK_LOOK.get(self.form, "furrowed")
+
+    @property
+    def leaf_style(self) -> str:
+        return self.leaf_look or self.form
 
 
 @dataclass(frozen=True)
@@ -127,7 +148,18 @@ def _species(name: str, d: Mapping, where: str) -> Species:
         leaf=_color(d, "leaf", where),
         bark_description=str(d.get("bark_description", "tree bark")),
         leaf_description=str(d.get("leaf_description", "leaves")),
+        bark_look=_look(d, "bark_look", where, BARK_LOOKS),
+        leaf_look=_look(d, "leaf_look", where, LEAF_LOOKS),
+        accent=_color(d, "accent", where) if "accent" in d else None,
+        snow=bool(d.get("snow", False)),
     )
+
+
+def _look(d: Mapping, key: str, where: str, allowed) -> str:
+    v = str(d.get(key, ""))
+    if v and v not in allowed:
+        raise KitError(f"{where}.{key}: {v!r} is not one of {', '.join(allowed)}")
+    return v
 
 
 def _groves(d: Mapping, where: str) -> Groves:

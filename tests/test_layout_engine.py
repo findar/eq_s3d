@@ -81,6 +81,8 @@ def _spec_hash(spec) -> str:
 # takes no Tunnel is tried lower (outdoor_dungeon.plan_dungeon); seed 3's layout and Tunnel move.
 # dungeon (Zone_Spec and .eqg) recaptured by S-416 task 1: its clash moves room_3-room_5's doors
 # along their walls and keeps the planned room_0-room_5, where the pass swapped it for room_0-room_3.
+# The wilderness and outdoor_dungeon .eqg (here and in WITH_INSTALL) recaptured for the
+# EverQuest-style foliage (Dec 2026): the plains trees' bark and leaf .dds alone.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -137,7 +139,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "b4d3d944cd185241f62af0b6ec26acbc2e179346c248fae86eeaab0b3c5e2f16"),
+        "5b8c24c5952cbca12e6162e847742872a3bc6d5ee773367929da28f2914b7ff8"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -188,7 +190,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "bdd3ce551e516b7780feaedc882377b63d3746c9d8ca2e31f841f4150a6ed1a3",
-        "c6bc43722355f523cc0f11394a2c86e599c4dbdde34704d7c86c01a9266f2112"),
+        "0755950777e153682ed51ff7b5f8489cd51550453a519ca5e20a5b22c738d970"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -248,7 +250,7 @@ _GOLDENS = {
 # runs on round its rough legs, winding legs, pillars and breach rims (wall UVs only).
 WITH_INSTALL = {
     "temple_locks": "52dd823591598b9a4a211510032cbea59d9ff7f62b4fea4a841570035903afe1",
-    "outdoor_dungeon": "c6bc43722355f523cc0f11394a2c86e599c4dbdde34704d7c86c01a9266f2112",
+    "outdoor_dungeon": "0755950777e153682ed51ff7b5f8489cd51550453a519ca5e20a5b22c738d970",
 }
 
 

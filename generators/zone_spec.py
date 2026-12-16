@@ -297,6 +297,21 @@ class LightSpec:
 
 
 @dataclass
+class PlantSpec:
+    """A tree or bush stood in a room (``generators.vegetation.planted``): the Species
+    ``species`` of the vegetation kit ``kit`` (``styles/vegetation.json``), its model's
+    origin (``x``, ``y``, ``z``: the ground under the trunk), ``yaw`` (radians) and
+    ``scale``. The material test zone stands one of each Species in a room."""
+    kit: str
+    species: str
+    x: float
+    y: float
+    z: float
+    yaw: float = 0.0
+    scale: float = 1.0
+
+
+@dataclass
 class LadderSpec:
     """A placed ladder (step 308, ``generators.ladders``): advisory record of the ladder a
     corridor is climbed by, as the builder places it. ``foot`` is the model's origin (the foot's
@@ -547,6 +562,8 @@ class ZoneSpec:
     # (a spec from before step 308, or fresh from the layout), then the ladders placed, one
     # per corridor whose ``ladder`` is set. Left out of ``to_dict()`` while ``None``.
     ladders: Optional[List[LadderSpec]] = None
+    # Trees and bushes stood in rooms (``PlantSpec``); left out of ``to_dict()`` while empty.
+    plants: List[PlantSpec] = field(default_factory=list)
 
     # ------------------------------------------------------------------
     # Serialisation
@@ -584,6 +601,7 @@ class ZoneSpec:
             **({"districts": [_district_dict(x) for x in self.districts]} if self.districts else {}),
             **({"notes": list(self.notes)} if self.notes else {}),
             **({"ladders": [asdict(x) for x in self.ladders]} if self.ladders is not None else {}),
+            **({"plants": [asdict(x) for x in self.plants]} if self.plants else {}),
         }
 
     def save(self, path: str | Path) -> Path:
@@ -654,6 +672,8 @@ class ZoneSpec:
             spec.gates.append(GateSpec(**g))
         if d.get("ladders") is not None:
             spec.ladders = [LadderSpec.from_dict(x) for x in d["ladders"]]
+        for x in d.get("plants") or []:
+            spec.plants.append(PlantSpec(**x))
         for x in d.get("districts") or []:
             x = dict(x)
             x["room_ids"] = [str(r) for r in x.get("room_ids", [])]

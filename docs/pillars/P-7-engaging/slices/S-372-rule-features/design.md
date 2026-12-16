@@ -16,6 +16,12 @@ the user approves this.
 
 ## In short
 
+> **Answered 2026-12-16** ([archive Decision 5](archive.md#decisions)): a room's type comes from
+> `rules/rooms/purposes.toml` (kind, theme, race and the node's tags), not from a `type` or
+> `types` on the rewrite node, and `purposes.toml` takes the place of `rules/rooms/types.toml`
+> below. A rule that wants a particular room tags its node; a purpose entry keyed on that tag
+> names the type. Read `type`/`types` below as that tag and purpose pair.
+
 - **Two layers, split by what a feature changes.** This is the lead's proposal; the user is
   weighing it (open question 1).
   - **The graph rewrite** decides how rooms connect and how you move between them: node kinds,
@@ -486,6 +492,9 @@ the spread tests.
   joined by the deck alone, and the gate passes it.
 
 ## Open questions for the user
+
+All six answered: 2 to 6 on 2026-12-15 ([archive Decision 4](archive.md#decisions)), 1 on
+2026-12-16 ([archive Decision 5](archive.md#decisions)).
 
 1. **The split.** Graph rules decide how rooms connect and their types; recipes decide what is
    in each room; decor comes after both. Is that the line you want? (The lead's proposal,

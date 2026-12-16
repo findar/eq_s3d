@@ -231,3 +231,4 @@ def per_cell(ids: np.ndarray, rng: np.random.Generator, amount: float) -> np.nda
 # Families register themselves on import.
 from . import stone  # noqa: E402,F401
 from . import crafted  # noqa: E402,F401
+from . import foliage  # noqa: E402,F401

@@ -380,13 +380,41 @@ Each dungeon theme's wood for doors and ladders (generators/ladder.py LADDER_WOO
 
 ## Trees
 
-Each vegetation kit's bark and leaf card (styles/vegetation.json).
+Each vegetation kit's bark and leaf card (styles/vegetation.json), painted in the EverQuest manner by generators/textures/painters/foliage.py.
 
 | Picture | Material | Used by | How it's drawn |
 |---|---|---|---|
-| <img src="trees/veg_broadleaf_bark.webp" width="96" alt="veg_broadleaf_bark"> | `veg_broadleaf_bark` | plains_grassland broadleaf | layered noise in rgb(92, 74, 52) |
-| <img src="trees/veg_broadleaf_leaf.webp" width="96" alt="veg_broadleaf_leaf"> | `veg_broadleaf_leaf` | plains_grassland broadleaf | layered noise in rgb(86, 118, 54), cut out by its alpha |
-| <img src="trees/veg_conifer_bark.webp" width="96" alt="veg_conifer_bark"> | `veg_conifer_bark` | plains_grassland conifer | layered noise in rgb(84, 66, 50) |
-| <img src="trees/veg_conifer_leaf.webp" width="96" alt="veg_conifer_leaf"> | `veg_conifer_leaf` | plains_grassland conifer | layered noise in rgb(52, 88, 58), cut out by its alpha |
-| <img src="trees/veg_sapling_bark.webp" width="96" alt="veg_sapling_bark"> | `veg_sapling_bark` | plains_grassland broadleaf | layered noise in rgb(96, 80, 58) |
-| <img src="trees/veg_sapling_leaf.webp" width="96" alt="veg_sapling_leaf"> | `veg_sapling_leaf` | plains_grassland broadleaf | layered noise in rgb(104, 132, 62), cut out by its alpha |
+| <img src="trees/veg_birch_bark.webp" width="96" alt="veg_birch_bark"> | `veg_birch_bark` | winter_taiga broadleaf | painted smooth bark in rgb(204, 200, 190) |
+| <img src="trees/veg_birch_leaf.webp" width="96" alt="veg_birch_leaf"> | `veg_birch_leaf` | winter_taiga broadleaf | painted broadleaf leaf in rgb(150, 150, 70), cut out by its alpha |
+| <img src="trees/veg_broadleaf_bark.webp" width="96" alt="veg_broadleaf_bark"> | `veg_broadleaf_bark` | plains_grassland broadleaf | painted furrowed bark in rgb(92, 74, 52) |
+| <img src="trees/veg_broadleaf_leaf.webp" width="96" alt="veg_broadleaf_leaf"> | `veg_broadleaf_leaf` | plains_grassland broadleaf | painted broadleaf leaf in rgb(86, 118, 54), cut out by its alpha |
+| <img src="trees/veg_charred_snag_bark.webp" width="96" alt="veg_charred_snag_bark"> | `veg_charred_snag_bark` | burnt_woods dead | painted charred bark in rgb(58, 50, 46) |
+| <img src="trees/veg_charred_snag_leaf.webp" width="96" alt="veg_charred_snag_leaf"> | `veg_charred_snag_leaf` | burnt_woods dead | painted dead leaf in rgb(60, 52, 46), cut out by its alpha |
+| <img src="trees/veg_conifer_bark.webp" width="96" alt="veg_conifer_bark"> | `veg_conifer_bark` | plains_grassland conifer | painted plated bark in rgb(84, 66, 50) |
+| <img src="trees/veg_conifer_leaf.webp" width="96" alt="veg_conifer_leaf"> | `veg_conifer_leaf` | plains_grassland conifer | painted conifer leaf in rgb(52, 88, 58), cut out by its alpha |
+| <img src="trees/veg_dry_scrub_bark.webp" width="96" alt="veg_dry_scrub_bark"> | `veg_dry_scrub_bark` | burnt_woods bush | painted smooth bark in rgb(90, 74, 56) |
+| <img src="trees/veg_dry_scrub_leaf.webp" width="96" alt="veg_dry_scrub_leaf"> | `veg_dry_scrub_leaf` | burnt_woods bush | painted bush leaf in rgb(128, 116, 64), cut out by its alpha |
+| <img src="trees/veg_fern_bush_bark.webp" width="96" alt="veg_fern_bush_bark"> | `veg_fern_bush_bark` | deep_forest bush | painted smooth bark in rgb(80, 66, 50) |
+| <img src="trees/veg_fern_bush_leaf.webp" width="96" alt="veg_fern_bush_leaf"> | `veg_fern_bush_leaf` | deep_forest bush | painted bush leaf in rgb(78, 116, 52), cut out by its alpha |
+| <img src="trees/veg_flower_bush_bark.webp" width="96" alt="veg_flower_bush_bark"> | `veg_flower_bush_bark` | jungle bush | painted smooth bark in rgb(80, 66, 50) |
+| <img src="trees/veg_flower_bush_leaf.webp" width="96" alt="veg_flower_bush_leaf"> | `veg_flower_bush_leaf` | jungle bush | painted bush leaf in rgb(60, 108, 46), cut out by its alpha |
+| <img src="trees/veg_forest_pine_bark.webp" width="96" alt="veg_forest_pine_bark"> | `veg_forest_pine_bark` | deep_forest conifer | painted plated bark in rgb(112, 70, 50) |
+| <img src="trees/veg_forest_pine_leaf.webp" width="96" alt="veg_forest_pine_leaf"> | `veg_forest_pine_leaf` | deep_forest conifer | painted conifer leaf in rgb(44, 76, 52), cut out by its alpha |
+| <img src="trees/veg_frost_snag_bark.webp" width="96" alt="veg_frost_snag_bark"> | `veg_frost_snag_bark` | winter_taiga dead | painted dead bark in rgb(150, 144, 134) |
+| <img src="trees/veg_frost_snag_leaf.webp" width="96" alt="veg_frost_snag_leaf"> | `veg_frost_snag_leaf` | winter_taiga dead | painted dead leaf in rgb(150, 150, 140), cut out by its alpha |
+| <img src="trees/veg_giant_oak_bark.webp" width="96" alt="veg_giant_oak_bark"> | `veg_giant_oak_bark` | deep_forest broadleaf | painted furrowed bark in rgb(78, 62, 46) |
+| <img src="trees/veg_giant_oak_leaf.webp" width="96" alt="veg_giant_oak_leaf"> | `veg_giant_oak_leaf` | deep_forest broadleaf | painted broadleaf leaf in rgb(70, 104, 46), cut out by its alpha |
+| <img src="trees/veg_jungle_palm_bark.webp" width="96" alt="veg_jungle_palm_bark"> | `veg_jungle_palm_bark` | jungle palm | painted palm bark in rgb(132, 110, 78) |
+| <img src="trees/veg_jungle_palm_leaf.webp" width="96" alt="veg_jungle_palm_leaf"> | `veg_jungle_palm_leaf` | jungle palm | painted palm leaf in rgb(92, 132, 50), cut out by its alpha |
+| <img src="trees/veg_kapok_bark.webp" width="96" alt="veg_kapok_bark"> | `veg_kapok_bark` | jungle broadleaf | painted smooth bark in rgb(110, 98, 80) |
+| <img src="trees/veg_kapok_leaf.webp" width="96" alt="veg_kapok_leaf"> | `veg_kapok_leaf` | jungle broadleaf | painted broadleaf leaf in rgb(50, 96, 40), cut out by its alpha |
+| <img src="trees/veg_marsh_bush_bark.webp" width="96" alt="veg_marsh_bush_bark"> | `veg_marsh_bush_bark` | swamp_marsh bush | painted smooth bark in rgb(76, 66, 50) |
+| <img src="trees/veg_marsh_bush_leaf.webp" width="96" alt="veg_marsh_bush_leaf"> | `veg_marsh_bush_leaf` | swamp_marsh bush | painted bush leaf in rgb(88, 108, 50), cut out by its alpha |
+| <img src="trees/veg_sapling_bark.webp" width="96" alt="veg_sapling_bark"> | `veg_sapling_bark` | plains_grassland broadleaf | painted smooth bark in rgb(96, 80, 58) |
+| <img src="trees/veg_sapling_leaf.webp" width="96" alt="veg_sapling_leaf"> | `veg_sapling_leaf` | plains_grassland broadleaf | painted broadleaf leaf in rgb(104, 132, 62), cut out by its alpha |
+| <img src="trees/veg_snow_pine_bark.webp" width="96" alt="veg_snow_pine_bark"> | `veg_snow_pine_bark` | winter_taiga conifer | painted plated bark in rgb(96, 70, 54) |
+| <img src="trees/veg_snow_pine_leaf.webp" width="96" alt="veg_snow_pine_leaf"> | `veg_snow_pine_leaf` | winter_taiga conifer | painted conifer leaf in rgb(46, 80, 62), cut out by its alpha |
+| <img src="trees/veg_swamp_snag_bark.webp" width="96" alt="veg_swamp_snag_bark"> | `veg_swamp_snag_bark` | swamp_marsh dead | painted dead bark in rgb(104, 98, 86) |
+| <img src="trees/veg_swamp_snag_leaf.webp" width="96" alt="veg_swamp_snag_leaf"> | `veg_swamp_snag_leaf` | swamp_marsh dead | painted dead leaf in rgb(96, 110, 70), cut out by its alpha |
+| <img src="trees/veg_swamp_willow_bark.webp" width="96" alt="veg_swamp_willow_bark"> | `veg_swamp_willow_bark` | swamp_marsh willow | painted mossy bark in rgb(82, 72, 56) |
+| <img src="trees/veg_swamp_willow_leaf.webp" width="96" alt="veg_swamp_willow_leaf"> | `veg_swamp_willow_leaf` | swamp_marsh willow | painted willow leaf in rgb(104, 126, 58), cut out by its alpha |

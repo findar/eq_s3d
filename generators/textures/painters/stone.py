@@ -18,10 +18,47 @@ from . import ashlar, bond_layout, cells, fbm, per_cell, register, shade, speckl
 
 
 def _finish(tone, rng, grain, base_color, grit=0.09, spread=0.55):
-    """Add mid-frequency grain and per-pixel grit, then shade."""
+    """Add grain in clumps a few pixels across, then a little grit, then shade.
+    Kenney's retro stone (and the classic textures it follows) mottles in
+    clumps; per-pixel grit alone reads as noise, so it is kept faint."""
     tone = tone + (fbm(rng, base_period=16, octaves=4) - 0.5) * 0.35 * grain
-    tone = tone + speckle(rng) * grit
+    tone = tone + (fbm(rng, base_period=48, octaves=2) - 0.5) * 0.12
+    tone = tone + speckle(rng) * grit * 0.5
     return to_uint8(shade(np.clip(tone, 0, 1), base_color, spread))
+
+
+def _stone_tones(ids, rng, jitter):
+    """A tone per stone: most within a few percent of each other, as Kenney's
+    are, and about one in eight noticeably lighter or darker."""
+    n = int(ids.max()) + 1
+    t = rng.uniform(-1, 1, n) * (0.04 + jitter * 0.3)
+    odd = rng.random(n) < 0.12
+    t = np.where(odd, t + rng.choice([-1.0, 1.0], n) * (0.07 + jitter * 0.3), t)
+    return t.astype(np.float32)[ids]
+
+
+def _relief(ids, dx, dy, width, height, rng, amount, bevel):
+    """Depth by shading, lit from the upper left as Kenney's ``_depth``
+    textures are: every stone has a lit top and left lip and a shaded bottom
+    and right one; a share of stones (``amount``) stand proud, with a wider
+    lip and a shadow cast below and to the right, or sit back, shaded along
+    their top and left where the wall above hangs over them."""
+    n = int(ids.max()) + 1
+    roll = rng.random(n)
+    proud = (roll < amount / 2)[ids]
+    sunk = ((roll >= amount / 2) & (roll < amount))[ids]
+    lip = np.where(proud, bevel * 2.0, bevel)
+    t = np.zeros(ids.shape, np.float32)
+    t += np.where(dy < lip, 0.2, 0) + np.where(dx < lip, 0.08, 0)
+    t -= np.where(height - dy < lip, 0.18, 0) + np.where(width - dx < lip, 0.08, 0)
+    t += np.where(proud, 0.04, 0)
+    hang = bevel * 3
+    t -= np.where(sunk & ((dy < hang) | (dx < hang * 0.6)), 0.16, 0)
+    # A proud stone throws a shadow down and to the right onto its neighbours.
+    sh = int(round(bevel * 2.5)) or 2
+    cast = np.roll(np.roll(proud, sh, axis=0), max(1, sh // 2), axis=1) & ~proud
+    t -= np.where(cast, 0.2, 0)
+    return t
 
 
 def _blocks(params, base_color, seed, bond):
@@ -30,17 +67,17 @@ def _blocks(params, base_color, seed, bond):
     joint, bevel = float(params["joint"]), float(params["bevel"])
     block_id, dx, dy, edge, width, h = ashlar(bw, bh, params["jitter"], rng,
                                               bond=params.get("bond") or bond)
-    tone = 0.5 + per_cell(block_id, rng, 0.12 + params["jitter"])
-    # Bevel: light catches the top/left edge, the bottom/right falls in shadow.
-    rim = (edge >= joint) & (edge < joint + bevel)
-    lit = np.minimum(dx, dy) < np.minimum(width - dx, h - dy)
-    tone = np.where(rim & lit, tone + 0.14, tone)
-    tone = np.where(rim & ~lit, tone - 0.14, tone)
+    tone = 0.5 + _stone_tones(block_id, rng, params["jitter"])
+    # Measure from inside the joint so the lips sit on the stone's face.
+    fx, fy = dx - joint / 2, dy - joint / 2
+    fw, fh = width - joint, h - joint
+    tone = tone + _relief(block_id, fx, fy, fw, fh, rng, float(params.get("relief", 0.2)),
+                          max(bevel + 1, 2.0))
     # Chipped block faces: a little low-frequency relief inside each block.
-    tone = tone + (fbm(rng, base_period=8, octaves=3) - 0.5) * 0.18
-    # Mortar joints, darker and rough.
-    mortar = 0.18 + (fbm(rng, base_period=32, octaves=2) - 0.5) * 0.12
-    tone = np.where(edge < joint, mortar, tone)
+    tone = tone + (fbm(rng, base_period=8, octaves=3) - 0.5) * 0.14
+    # Mortar joints: darker than the stone but not black, as in Kenney's.
+    mortar = 0.27 + (fbm(rng, base_period=32, octaves=2) - 0.5) * 0.08
+    tone = np.where(edge < joint / 2 + 0.5, mortar, tone)
     return tone, rng
 
 
@@ -78,12 +115,18 @@ def _slabs(params, rng):
 def flagstone(params, base_color, seed):
     rng = np.random.default_rng(seed)
     owner, gap, _ = _slabs(params, rng)
-    tone = 0.5 + per_cell(owner, rng, 0.1 + params["jitter"])
+    tone = 0.5 + _stone_tones(owner, rng, params["jitter"])
+    if params.get("layout", "natural") != "natural":
+        sw, sh = params["slab"]
+        _, dx, dy, _, width, height = bond_layout(params["layout"], sw, sh)
+        j = float(params["joint"]) / 2
+        tone = tone + _relief(owner, dx - j, dy - j, width - 2 * j, height - 2 * j, rng,
+                              float(params.get("relief", 0.15)), 2.0) * 0.8
     # Slab faces dip slightly toward their joints (worn edges).
-    tone = tone - np.clip(1 - gap / 7.0, 0, 1) * 0.12
+    tone = tone - np.clip(1 - gap / 7.0, 0, 1) * 0.08
     tone = tone + (fbm(rng, base_period=8, octaves=3) - 0.5) * 0.2
-    tone = np.where(gap < float(params["joint"]) / 2, 0.16, tone)
-    return _finish(tone, rng, params["grain"], base_color)
+    tone = np.where(gap < float(params["joint"]) / 2, 0.24, tone)
+    return _finish(tone, rng, params["grain"], base_color, grit=0.12)
 
 
 @register("cobble")

@@ -26,6 +26,11 @@ What it shows (the catalogue)
     * **Doorway frames** (kind ``doorway``): every pack picture ``rules/doors/themes.toml``
       [doorways] lists, as ``doorway_<stem>_wall`` on a frame at the room's door, the frame
       a generated zone stands where it keeps a Door_Spot (S-428-Req-2).
+    * **Trees** (kind ``foliage``): every Species of every kit ``styles/vegetation.json``
+      holds, one tree (a ``PlantSpec``) stood just north of the middle of a room of the shared look,
+      ``FOLIAGE_H`` tall and scaled down to fit under it where it is taller. The tree's own
+      bark and leaf materials are its model's, not the zone's: ``Entry.materials`` and
+      ``expected_materials`` stay the zone's surfaces, and ``Entry.models`` names them.
 
     Colours are the zone's own: a Purpose's palette, an elemental tint's
     (``semantics._TINT_PALETTES``), a zone type's shared palette
@@ -72,6 +77,10 @@ SAFE_LIFT = 5.0
 #: A room's light: neutral warm-white, so a texture's own colour reads true.
 LIGHT_RGB = (1.0, 0.95, 0.85)
 LIGHT_DROP = 8.0           # under the ceiling
+#: A tree room's ceiling (u), and the headroom a tree keeps under it.
+FOLIAGE_H, FOLIAGE_ROOM = 170.0, 14.0
+#: How far north of the room's middle the tree stands (u).
+PLANT_OFF = 16.0
 
 
 @dataclass(frozen=True)
@@ -84,6 +93,8 @@ class Entry:
     themes: Tuple[str, ...]
     materials: Tuple[str, ...]
     note: str = ""
+    #: Materials a model in the room brings (a tree's bark and leaves), not the zone's own.
+    models: Tuple[str, ...] = ()
 
 
 # ---------------------------------------------------------------------------
@@ -217,8 +228,46 @@ class DoorwayKind:
         _frame(spec, corridors[0], room.id, doorway_name(stem))
 
 
+class FoliageKind:
+    """Trees and bushes: a tall room of the shared look with one tree of a Species in its
+    middle (module docstring)."""
+    name = "foliage"
+    prefix = "tree_"
+
+    def entries(self) -> List[Entry]:
+        from .vegetation.kit import kit_ids, load_vegetation_kit
+        shared = tuple(f"{SHARED_SET}_{s}" for s in SURFACES)
+        out: List[Entry] = []
+        for kit_id in kit_ids():
+            for sp in load_vegetation_kit(kit_id).species.values():
+                out.append(Entry(f"{self.prefix}{sp.name}", self.name, (kit_id,), shared,
+                                 f"{kit_id} {sp.form}",
+                                 models=(f"veg_{sp.name}_bark", f"veg_{sp.name}_leaf")))
+        return out
+
+    def dress(self, spec: ZoneSpec, room: RoomSpec, entry: Entry) -> None:
+        room.height = FOLIAGE_H
+        _dress(spec, room, entry)
+
+    def furnish(self, spec: ZoneSpec, room: RoomSpec, entry: Entry,
+                corridors: Sequence[CorridorSpec]) -> None:
+        from .vegetation.kit import load_vegetation_kit
+        from .zone_spec import PlantSpec
+        kit_id, name = entry.themes[0], entry.key[len(self.prefix):]
+        sp = load_vegetation_kit(kit_id).species[name]
+        tallest = sp.height[1]
+        if sp.form == "palm":
+            tallest *= 1.25            # the fronds reach over the trunk's top
+        scale = min(1.0, (room.height - FOLIAGE_ROOM) / tallest)
+        # Off the room's middle, where the safe point and the walk between doors run.
+        spec.plants.append(PlantSpec(kit_id, name, room.center_x, room.center_y + PLANT_OFF,
+                                     room.floor_z,
+                                     yaw=0.6, scale=round(scale, 3)))
+
+
 #: The kinds, in the order their rooms are laid.
-KINDS: Dict[str, object] = {"surface": SurfaceKind(), "doorway": DoorwayKind()}
+KINDS: Dict[str, object] = {"surface": SurfaceKind(), "doorway": DoorwayKind(),
+                            "foliage": FoliageKind()}
 
 
 def catalogue() -> List[Entry]:
@@ -368,8 +417,8 @@ def build_spec(entries: Sequence[Entry], name: str = "material_test",
         KINDS[e.kind].furnish(spec, room, e, into + out)
     for k, room in enumerate(rooms):
         spec.lights.append(LightSpec(f"light_{k}", room.center_x, room.center_y,
-                                     ROOM_H - LIGHT_DROP, *LIGHT_RGB,
-                                     radius=ROOM_W * 1.2))
+                                     room.height - LIGHT_DROP, *LIGHT_RGB,
+                                     radius=max(ROOM_W * 1.2, room.height * 1.4)))
     first = rooms[0]
     spec.safe_point = (first.center_x, first.center_y, first.floor_z + SAFE_LIFT)
     return spec

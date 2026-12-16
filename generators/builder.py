@@ -491,14 +491,14 @@ def _vegetation_meshes(veg) -> Optional[list]:
     import numpy as np
     from generators.vegetation.kit import load_vegetation_kit
 
-    kit = load_vegetation_kit(veg.report["kit"])
+    lookup = veg.species if veg.species is not None else load_vegetation_kit(veg.report["kit"]).species
     parts = {}
     for species, fname in veg.model_index.items():
         model = veg.models[fname]
         v = np.array([[p.x, p.y, p.z] for p in model.vertices], dtype=np.float64)
         n = np.array([[p.nx, p.ny, p.nz] for p in model.vertices], dtype=np.float64)
         f = np.array([[q.v1, q.v2, q.v3] for q in model.polygons], dtype=np.int64)
-        sp = kit.species[species]
+        sp = lookup[species]
         rgba = {0: (*sp.bark, 255), 1: (*sp.leaf, 255)}
         col = np.full((len(v), 4), 255, dtype=np.uint8)
         for q in model.polygons:
@@ -1568,6 +1568,12 @@ class ZoneBuilder:
             sites = sites_for(self.spec, ter)
             veg = vegetation_for(self.spec, ter)
             warnings.extend(veg.warnings)
+        elif self.spec.plants:
+            # Trees stood in rooms by hand (the material test zone's foliage rooms).
+            from generators.vegetation.planted import planted_vegetation
+            veg = planted_vegetation(self.spec)
+            if veg is not None:
+                warnings.extend(veg.warnings)
         attachments = stages.build_attachments(
             self.spec, world, None if sites is None else sites.placement)
         # Props in rooms (room-decor task 9): on top of the built TER too.
