@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The climax room fits its role
+- [x] 1. The climax room fits its role
   - Card: [cards/01-climax-room.md](cards/01-climax-room.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the climax re-pick and pacing's room shapes in `generators/layout.py` (`_climax_to_far_end`, the size bias, the floor shape pass) and the later passes that shorten the way (the through-room splits, the conflict pass), their tests; goldens and room fixtures re-recorded
