@@ -124,13 +124,26 @@ def test_nothing_outside_the_affected_set_moves(label):
     # widens 24% now.
     # S-426 (dais rooms drawn big and tall before their sizes): graph16_s2's room_14 and
     # graph12_dramatic_s7's room_9 are dais rooms now, tall enough to lower.
+    # S-432 (the climax in the deepest room, descents on the main path): graph16_s2 lays anew,
+    # and room_5 and room_14 are as low as their halls, room_15 no longer (task 10 found it; the
+    # corr_3 move above had hidden it).
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
-    want = {"graph16_s2": low(1, 3, 6, 8, 9, 10, 15),
+    want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10, 14),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_4", "widen_room")]
             + low(4, 5, 6, 8, 11),
             "tomb_s4": low(3),
             "classic8_s3": []}.get(label, [])
     assert refused == want
+
+
+def test_a_moved_junction_affects_the_corridor_it_crosses():
+    # S-432 task 10: narrowing graph16 seed 2's room_2 moves corr_14 6 u south, and the
+    # junction where corr_3 (room_11 to room_10, its spec unchanged) crosses it moves with it:
+    # corr_3's legs stop at the square's edges, so corr_3 is rebuilt and in the Affected_Set.
+    res = resize_room(_doc("graph16_s2"), "room_2", "narrow_room", 0.25)
+    assert res.applied
+    assert {"corr_14", "corr_3"} <= set(res.affected["corridors"])
+    assert "room_11" not in res.affected["rooms"] and "room_10" not in res.affected["rooms"]
 
 
 def test_re_dressing_an_unchanged_spec_changes_nothing():
