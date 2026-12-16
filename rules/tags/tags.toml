@@ -1,0 +1,71 @@
+# rules/tags/tags.toml -- the tags a room can carry, and what each one does (rule design change 2).
+#
+# A room gathers tags from the top down: the zone (its theme, race and element), then its
+# District (the District's Purpose and race), then its wing, then the room itself (a topology
+# rule's `tags = [...]` on a node, which what grows from that node inherits). The room type
+# still decides what the room needs (a bed, a table, two wall lights); the gathered tags then
+# filter which models may fill each need, so an ice keep's barracks takes beds that suit ice
+# without an ice recipe of its own. Rule files can also test a tag in a `when` table.
+#
+# [tags.<name>]
+#   about      what the tag means (required)
+#   implied_by where a room gets it without a rule saying so:
+#              { themes = [...], races = [...], elements = [...], wings = [...] }
+#              themes and races count the zone's and the room's own District's
+#   implies    other tags a room with this one also carries (flooded implies water)
+#   filter     how the tag filters models of the decor catalogue:
+#                "none"    (default) the tag only marks the room, for `when` tables
+#                "prefer"  models with this look come first, then any other that fits
+#                "require" only models with this look fill a need; with none, the need drops
+#   excludes   looks a room with this tag never takes (an ice room takes no fire-looked brazier)
+#   zones      stock zones whose models take this look (catalogue.json observed.zones)
+#   share      the part (0-1) of a model's stock placements that must be in those zones
+#              for it to take the look; 0.5 when left out
+#
+# [models]
+#   "NAME" = ["ice"]   a model's looks, in place of what the zones give it; [] clears them
+#
+# Tag names are lower case words joined by underscores. A tag no rule file names is fine;
+# a tag a rule file names that is not declared here is an error.
+
+[tags.ice]
+about = "frozen: ice, snow and frost"
+implied_by = { themes = ["ice_keep"], elements = ["ice"] }
+filter = "prefer"
+excludes = ["fire"]
+zones = ["permafrost", "velketor", "kael", "iceclad", "eastwastes", "cobaltscar", "westwastes",
+         "everfrost", "sirens", "frozenshadow"]
+
+[tags.fire]
+about = "hot: lava, flame and forge"
+implied_by = { themes = ["lava_forge"], elements = ["lava"] }
+filter = "prefer"
+excludes = ["ice"]
+zones = ["soldunga", "soldungb", "soldungc", "lavastorm", "soltemple", "pofire"]
+
+[tags.water]
+about = "wet: standing or running water, sea and river growth"
+implied_by = { themes = ["sunken_ruin"], elements = ["water"] }
+filter = "prefer"
+zones = ["kedge", "powater", "sirens"]
+
+[tags.flooded]
+about = "a flooded part of the zone: rooms under or beside water"
+implies = ["water"]
+
+[tags.fungus]
+about = "overgrown with fungus and cave growth"
+filter = "prefer"
+zones = ["fungusgrove", "akheva"]
+
+[tags.bone]
+about = "a place of the dead: bones, tombs and remains"
+implied_by = { themes = ["tomb"] }
+
+[tags.prison]
+about = "a cell block: rooms for holding captives"
+
+[tags.boss_approach]
+about = "the way into the zone's climax"
+
+[models]

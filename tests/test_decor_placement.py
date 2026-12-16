@@ -1499,7 +1499,8 @@ def test_wall_props_follow_a_rough_walls_own_height(rules, fixture):
 
 # --- P13: placement reads only a RoomContext -----------------------------------------------------------
 
-ALLOWED = {"generators.room_context", "generators.decor.rules", "generators.decor.catalogue"}
+ALLOWED = {"generators.room_context", "generators.decor.rules", "generators.decor.catalogue",
+           "generators.decor.looks"}
 
 
 def test_placement_imports_nothing_from_the_room_stage_but_room_context():

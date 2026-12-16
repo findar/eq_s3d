@@ -665,6 +665,21 @@ specific layer decides, and the build goes on. A room's finish is its wall style
 with `[set] coherence = { finish = 7 }`. Check the file with
 `python scripts/topology_rules.py check rules/rooms/scales.toml`.
 
+**Conditional layers.** A `[[when]]` table is a layer that applies only where its `when` holds.
+It tests the same room facts as any other rule file: `theme`, `race`, `zone_type`, `element`,
+`kind`, `type` (the room type), `tag` and `wing`. Matching layers stand after the named ones, fewest
+conditions first, so the most specific counts most.
+
+```toml
+[[when]]
+when = { tag = "ice" }                      # every ice room is a little tidier
+clutter = { peak = 2, spread = 2 }
+
+[[when]]
+when = { tag = "ice", type = "barracks" }   # and an ice barracks more so
+clutter = { peak = 1, spread = 1 }
+```
+
 **Wings** are how rules make a place that hangs together. A node in a rule's `replace` can name a
 table of `[wings]`, and what that placeholder grows into inherits it. Rooms lean only within their
 wing, so the edge stays hard:
@@ -676,6 +691,51 @@ replace  = [ {id = "x", kind = "Area"}, {id = "w", kind = "Area", wing = "masonr
 edges    = [ {a = "x", b = "w"} ]
 reattach = { x = ["x"] }
 ```
+
+**Tags** mark what a part of the zone is, where a wing only says how it is finished. A node in a
+rule's `replace` can carry `tags = ["flooded"]`, names declared in `rules/tags/tags.toml`. A new node
+takes every matched node's tags, and a kept node keeps its own and adds the rule's, so a tag set on
+a placeholder spreads to everything that grows from it. A `match` node with `tags` matches only
+nodes that carry them all, so a rule can grow only inside a tagged part:
+
+```toml
+[rules.flooded_wing]
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "w", kind = "Area", tags = ["flooded"]} ]
+edges    = [ {a = "x", b = "w"} ]
+reattach = { x = ["x"] }
+
+[rules.wet_cellar]
+match    = [ {id = "x", kind = "Area", tags = ["flooded"]} ]
+replace  = [ {id = "x", kind = "lair", size = "large"} ]
+reattach = { x = ["x"] }
+```
+
+A built room's tags are its node's plus what its zone, District and wing imply (`implied_by` in
+`rules/tags/tags.toml`: an ice keep's rooms are `ice`), and a tag can imply others (`flooded`
+implies `water`). The room type still decides what a room needs; a tag with a `filter` decides
+which models may fill it (`docs/DECOR_RULES.md`, "Tags filter the models").
+
+**Room purposes** turn a kind into a room type, in `rules/rooms/purposes.toml`. Each theme's
+`[purposes.<theme>]` gives its entrance, climax and hub types, its depth `arc`, its default `tint`
+and `kinds = { chamber = ["barracks", "armory"] }`: a kind's types, sampled by depth (shallow rooms
+take the first). A `[[purpose]]` entry changes one kind's types wherever its `when` holds, for any
+theme, so a race or a tag can change what rooms become without a new theme:
+
+```toml
+[[purpose]]
+when  = { race = "kobold", kind = "lair" }
+types = ["prison_cell", "storeroom"]
+
+[[purpose]]
+when  = { tag = "flooded", kind = "chamber" }
+types = ["flooded_gallery", "sump"]
+```
+
+`when` may test `theme`, `race`, `element`, `kind` (required) and `tag` (the room's tags), each a
+name or a list of names. The entry with the most conditions wins, and a tie goes to the one written
+last. Check the file with the rules page or `python -c "from generators.purposes import
+load_purposes; load_purposes()"`.
 
 ## Transitions
 

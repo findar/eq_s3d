@@ -30,7 +30,7 @@ import random
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from core.ter import SHADER_ALPHA, SHADER_OPAQUE
 
@@ -207,43 +207,35 @@ class Archetype:
     tint: str = ""
 
 
+def _purpose_tables():
+    """``rules/rooms/purposes.toml``'s theme tables, read plainly at import: other modules read
+    ``ARCHETYPES`` while ``ai`` is still importing, before the rule checker can load. Every
+    use that matters checks the file in full through :func:`purposes`."""
+    path = Path(__file__).resolve().parent.parent / "rules" / "rooms" / "purposes.toml"
+    with open(path, "rb") as f:
+        return tomllib.load(f).get("purposes", {})
+
+
+_PURPOSE_TABLES = _purpose_tables()
+
+_PURPOSES = None
+
+
+def purposes():
+    """``rules/rooms/purposes.toml`` (rule design change 3): every Purpose's entrance, climax and
+    hub types, arc, tint and kind map, and the ``[[purpose]]`` entries that change a kind's
+    types by race, tag or theme. Read once."""
+    global _PURPOSES
+    if _PURPOSES is None:
+        from generators.purposes import load_purposes
+        _PURPOSES = load_purposes(room_types=tuple(ROOM_TYPES))
+    return _PURPOSES
+
+
 ARCHETYPES: Dict[str, Archetype] = {
-    "fortress": Archetype(
-        "fortress", entrance_type="gatehouse", climax_type="throne", hub_type="guard_post",
-        arc=("guard_post", "barracks", "armory", "storeroom", "prison_cell", "battle_arena")),
-    "war_city": Archetype(
-        "war_city", entrance_type="gatehouse", climax_type="throne", hub_type="battle_arena",
-        arc=("guard_post", "barracks", "armory", "shrine", "battle_arena")),
-    "warren": Archetype(
-        "warren", entrance_type="entry_hall", climax_type="throne", hub_type="warren",
-        arc=("warren", "storeroom", "warren", "collapsed_gallery")),
-    "temple": Archetype(
-        "temple", entrance_type="entry_hall", climax_type="inner_sanctum", hub_type="shrine",
-        arc=("passage", "shrine", "sacrifice_chamber", "ossuary", "ritual_chamber")),
-    "tomb": Archetype(
-        "tomb", entrance_type="entry_hall", climax_type="vault", hub_type="ossuary",
-        arc=("passage", "ossuary", "ossuary", "ritual_chamber", "collapsed_gallery")),
-    "wizard_lair": Archetype(
-        "wizard_lair", entrance_type="entry_hall", climax_type="inner_sanctum", hub_type="laboratory",
-        arc=("passage", "laboratory", "prison_cell", "summoning_hall", "storeroom")),
-    "corrupted_sanctum": Archetype(
-        "corrupted_sanctum", entrance_type="entry_hall", climax_type="inner_sanctum", hub_type="shrine",
-        arc=("shrine", "ossuary", "sacrifice_chamber", "summoning_hall")),
-    "mine_delve": Archetype(
-        "mine_delve", entrance_type="entry_hall", climax_type="vault", hub_type="collapsed_gallery",
-        arc=("passage", "storeroom", "collapsed_gallery", "sump", "forge")),
-    "sunken_ruin": Archetype(
-        "sunken_ruin", entrance_type="entry_hall", climax_type="inner_sanctum", hub_type="flooded_gallery",
-        arc=("passage", "flooded_gallery", "ossuary", "sump", "ritual_chamber"), tint="water"),
-    "lava_forge": Archetype(
-        "lava_forge", entrance_type="entry_hall", climax_type="vault", hub_type="forge",
-        arc=("passage", "forge", "storeroom", "armory", "collapsed_gallery"), tint="lava"),
-    "ice_keep": Archetype(
-        "ice_keep", entrance_type="gatehouse", climax_type="dragon_lair", hub_type="guard_post",
-        arc=("guard_post", "barracks", "warren", "ossuary", "collapsed_gallery"), tint="ice"),
-    "cave": Archetype(
-        "cave", entrance_type="cave_mouth", climax_type="crystal_grotto", hub_type="cavern",
-        arc=("passage", "grotto", "flooded_gallery", "sump", "collapsed_gallery", "warren")),
+    name: Archetype(name, entrance_type=t.get("entrance", "passage"), climax_type=t.get("climax", "passage"),
+                    hub_type=t.get("hub", "passage"), arc=tuple(t.get("arc", ())), tint=t.get("tint", ""))
+    for name, t in _PURPOSE_TABLES.items()
 }
 
 DEFAULT_ARCHETYPE = "fortress"
@@ -264,90 +256,28 @@ DEFAULT_ARCHETYPE = "fortress"
 # ---------------------------------------------------------------------------
 
 _THEME_KIND_TYPES: Dict[str, Dict[str, Tuple[str, ...]]] = {
-    "fortress": {
-        "passage": ("guard_post",),
-        "chamber": ("barracks", "armory", "storeroom"),
-        "lair":    ("prison_cell", "storeroom"),
-        "hall":    ("barracks", "battle_arena"),
-    },
-    "war_city": {
-        "passage": ("guard_post",),
-        "chamber": ("barracks", "armory", "shrine"),
-        "lair":    ("storeroom", "prison_cell"),
-        "hall":    ("battle_arena",),
-    },
-    "warren": {
-        "passage": ("warren",),
-        "chamber": ("warren", "storeroom", "collapsed_gallery"),
-        "lair":    ("warren", "storeroom"),
-        "hall":    ("collapsed_gallery",),
-    },
-    "temple": {
-        "passage": ("passage",),
-        "chamber": ("shrine", "sacrifice_chamber", "ossuary"),
-        "lair":    ("shrine",),                                 # the nave's side chapels
-        "hall":    ("sacrifice_chamber", "ritual_chamber"),     # the nave
-    },
-    "tomb": {
-        "passage": ("passage",),
-        "chamber": ("ossuary", "ritual_chamber", "collapsed_gallery"),
-        "lair":    ("ossuary",),
-        "hall":    ("ritual_chamber",),
-    },
-    "wizard_lair": {
-        "passage": ("passage",),
-        "chamber": ("laboratory", "storeroom", "summoning_hall"),
-        "lair":    ("prison_cell", "storeroom"),
-        "hall":    ("summoning_hall",),
-    },
-    "corrupted_sanctum": {
-        "passage": ("passage",),
-        "chamber": ("shrine", "ossuary", "sacrifice_chamber"),
-        "lair":    ("ossuary", "shrine"),
-        "hall":    ("summoning_hall",),
-    },
-    "mine_delve": {
-        "passage": ("passage",),
-        "chamber": ("storeroom", "collapsed_gallery", "forge"),
-        "lair":    ("sump", "storeroom"),
-        "hall":    ("collapsed_gallery", "forge"),
-    },
-    "sunken_ruin": {
-        "passage": ("passage",),
-        "chamber": ("flooded_gallery", "ossuary", "ritual_chamber"),
-        "lair":    ("sump",),
-        "hall":    ("flooded_gallery",),
-    },
-    "lava_forge": {
-        "passage": ("passage",),
-        "chamber": ("forge", "storeroom", "armory"),
-        "lair":    ("storeroom", "collapsed_gallery"),
-        "hall":    ("forge",),
-    },
-    "ice_keep": {
-        "passage": ("guard_post",),
-        "chamber": ("barracks", "warren", "ossuary"),
-        "lair":    ("warren", "collapsed_gallery"),
-        "hall":    ("barracks",),
-    },
-    "cave": {
-        "passage": ("passage", "grotto"),
-        "chamber": ("grotto", "flooded_gallery", "collapsed_gallery"),
-        "lair":    ("grotto", "sump", "warren"),
-        "hall":    ("cavern",),
-    },
-}
+    name: {k: tuple(v) for k, v in (t.get("kinds") or {}).items()} for name, t in _PURPOSE_TABLES.items()}
 
 
-def kind_types(archetype: str) -> Dict[str, Tuple[str, ...]]:
-    """The theme's kind -> room types map (an unknown theme is the default's)."""
+def kind_types(archetype: str, race: str = "", tags=(), element: str = "") -> Dict[str, Tuple[str, ...]]:
+    """The theme's kind -> room types map (an unknown theme is the default's), with the
+    ``[[purpose]]`` entries of ``rules/rooms/purposes.toml`` that hold for ``race``, ``tags``
+    and ``element`` applied."""
     arch = ARCHETYPES.get((archetype or "").lower(), ARCHETYPES[DEFAULT_ARCHETYPE])
-    return {
-        "entrance": (arch.entrance_type,),
-        "hub": (arch.hub_type,),
-        "deep": (arch.climax_type,),
-        **_THEME_KIND_TYPES.get(arch.name, {}),
-    }
+    return purposes().kind_types(arch.name, race=race if race != "default" else "",
+                               tags=tags, element=element)
+
+
+def _room_kind_types(theme: str, race: str, room: RoomSpec, element: str = "",
+                     district_theme: str = "", base: Optional[Dict[str, Tuple[str, ...]]] = None):
+    """A room's kind map: its theme's, changed by the ``[[purpose]]`` entries that hold for its
+    race and tags (zone, District and its graph node's). ``base`` when no entry could apply."""
+    if not purposes().entries and base is not None:
+        return base
+    from generators.tags import default_tags
+    tags = default_tags().gather(theme=theme, race=race if race != "default" else "", element=element,
+                                 district_theme=district_theme, own=getattr(room, "tags", ()) or ())
+    return kind_types(theme, race, tags, element)
 
 
 def unmapped_kinds(archetype: str, kinds) -> List[str]:
@@ -865,9 +795,10 @@ def label_rooms(spec: ZoneSpec,
     overrides = overrides or {}
     max_depth = max((r.graph_depth for r in rooms), default=0)
 
-    kmap = kind_types(arch.name)
+    base_kmap = kind_types(arch.name)
 
     for r in rooms:
+        kmap = _room_kind_types(arch.name, spec.dungeon_race, r, effective_tint, base=base_kmap)
         # Choose the semantic type: planner override wins, then the theme's
         # map of the room's kind (graph layouts), else the arc by role/depth.
         if r.id in overrides and overrides[r.id] in ROOM_TYPES:
@@ -3144,9 +3075,12 @@ def _label_districted(spec: ZoneSpec, rooms: List[RoomSpec], rng: random.Random,
         max_depth[d] = max(max_depth.get(d, 0), depth[i])
     kmaps = {d: kind_types(a.name) for d, a in archs.items()}
 
+    races = {d.id: (d.race or spec.dungeon_race) for d in districts}
     for i, r in enumerate(rooms):
         d = home(r)
-        arch, kmap, md = archs[d], kmaps[d], max_depth[d]
+        arch, md = archs[d], max_depth[d]
+        kmap = _room_kind_types(arch.name, races[d], r, spec.elemental_tint,
+                                district_theme=arch.name, base=kmaps[d])
         if r.id in overrides and overrides[r.id] in ROOM_TYPES:
             type_name = overrides[r.id]
         elif r.role == "climax":

@@ -153,6 +153,9 @@ class RoomContext:
     #: middles, so a slit in a wall narrower than a cell is in these alone (district-looks
     #: task 5). Not recorded: a context loaded from a recording has none.
     wall_lines: List[tuple] = field(default_factory=list)
+    #: The room's tags (``generators.tags``, rule design change 2): its zone's, District's,
+    #: wing's and graph node's, which filter the models that fill its needs.
+    tags: Tuple[str, ...] = ()
 
     # -- JSON ---------------------------------------------------------------
 
@@ -173,6 +176,7 @@ class RoomContext:
             "features": [_clean(f) for f in self.features],
             "pois": [_clean(p) for p in self.pois],
             "clear": [_clean(c) for c in self.clear],
+            **({"tags": list(self.tags)} if self.tags else {}),
         }
 
     @classmethod
@@ -193,7 +197,7 @@ class RoomContext:
             walls=[WallFace(*w) for w in d["walls"]],
             doors=[Door.from_dict(x) for x in d["doors"]],
             features=[dict(f) for f in d["features"]], pois=[dict(p) for p in d["pois"]],
-            clear=[dict(c) for c in d["clear"]])
+            clear=[dict(c) for c in d["clear"]], tags=tuple(d.get("tags", ())))
 
     def to_json(self) -> str:
         return dumps(self.to_dict())
@@ -690,6 +694,7 @@ def contexts(spec, mesh) -> List[RoomContext]:
             floor=floor, reached=reached, ceiling=ceiling, spine=grid.spine.copy(),
             walls=walls, doors=ctx_doors,
             wall_lines=_wall_lines(room) if room.outline is not None else [],
+            tags=room_tags(spec, room, record, race or ""),
             features=[_clean({"kind": f.kind, "plan": f.plan, "height": f.height, "steps_side": f.steps_side})
                       for f in room.features],
             pois=[_clean({"purpose": p.purpose, "name": p.name, "x": p.x, "y": p.y, "z": p.z,
@@ -1128,3 +1133,10 @@ def load(path) -> Tuple[dict, List[RoomContext]]:
 
 __all__ = ["CAPSULE_SIDES", "DIGITS", "Door", "RoomContext", "STEP_UP", "VERSION", "WALL_STEP", "WallFace",
            "contexts", "corridor_contexts", "dumps", "load", "save", "site_contexts"]
+
+
+
+def room_tags(spec, room, record: Mapping[str, Any], race: str = "") -> Tuple[str, ...]:
+    """A room's tags (``generators.tags.room_tags``): its zone's, District's, wing's and node's."""
+    from generators.tags import room_tags as tags_of
+    return tags_of(spec, room, record, race)

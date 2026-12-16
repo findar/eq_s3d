@@ -617,7 +617,7 @@ class GraphEngine:
             rooms.append(RoomSpec(id=f"room_{k}", center_x=x, center_y=y, floor_z=0.0,
                                   width=w, depth=d, height=h,
                                   district=graph.node(r).district,
-                                  kind=graph.node(r).kind))
+                                  kind=graph.node(r).kind, tags=sorted(graph.node(r).tags)))
         # (Separation pushes pairs symmetrically, so an Envelope layout stays
         # centred on the footprint.) Stacked, each Level separates on its own:
         # ``ctx.separate`` (Job B's ``_separate_rooms``) is a plan test, and
@@ -780,6 +780,8 @@ class GraphEngine:
                 rec["rooms"][rooms[idx[r]].id] = {
                     "kind": n.kind, "size": n.size, "shape": n.shape, "district": n.district, "wing": n.wing,
                     "node": r}
+                if n.tags:
+                    rec["rooms"][rooms[idx[r]].id]["tags"] = sorted(n.tags)
             rec["edges"] = [[rooms[e.i].id, rooms[e.j].id, e.rel] for e in edges]
         return rec
 
