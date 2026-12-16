@@ -13,5 +13,5 @@
 
 ## Follow-ups
 
-- An outdoor dungeon's pillared rooms take no lift: its rooms stand as high as the hill's cover allows, and the cover isn't on the spec when the Features stand (step 436 task 1).
-- A waterfall pillar in a stairwell (`shafts.py`) is a corridor's, not a room's; its shaft's ceiling is unchanged (step 436 task 1).
+- An outdoor dungeon's pillared rooms take no lift: its rooms stand as high as the hill's cover allows, and the cover isn't on the spec when the Features stand (step 436 task 1; [P-5-384](../../OPEN.md#p-5-384), parked).
+- A waterfall pillar in a stairwell (`shafts.py`) is a corridor's, not a room's; its shaft's ceiling is unchanged (step 436 task 1; [P-5-385](../../OPEN.md#p-5-385), parked).
