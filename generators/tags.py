@@ -270,7 +270,7 @@ RULE_FAMILY = _RuleFamily(
                           "help": "How the tag filters models: not at all, ranks its look first, or only its look"},
         "tags.*.excludes": {"kind": "tag", "help": "Tags that can't be on the same room"},
         "tags.*.zones": {"help": "EverQuest zones whose models count as this tag's look"},
-        "tags.*.share": {"type": "number",
+        "tags.*.share": {"type": "number", "min": 0, "max": 1, "step": 0.05,
                          "help": "How much of a model's use must be in those zones (0 to 1)"},
     },
 )

@@ -3456,5 +3456,9 @@ RULE_FAMILY = _RuleFamily(
         "margin.grey": {"type": "number", "help": "Below this saturation a light has no hue"},
         "purpose": {"label": "Each Purpose's light", "kind": "purpose"},
         "purpose.*": {"keys": ["hue", "saturation", "value"], "new": {"hue": 0, "saturation": 0.3, "value": 1.0}},
+        "purpose.*.hue": {"type": "number", "min": 0, "max": 360, "step": 1, "help": "Hue in degrees"},
+        "purpose.*.saturation": {"type": "number", "min": 0, "max": 1, "step": 0.01},
+        "purpose.*.value": {"type": "number", "min": 0, "max": 1, "step": 0.01,
+                            "help": "How bright, times the room type's own level"},
     },
 )

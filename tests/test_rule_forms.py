@@ -109,3 +109,49 @@ def test_named_entries_added_to_each_family():
     _edit(PURPOSES, lambda d: d["purposes"]["fortress"]["kinds"]["chamber"].append("shrine"))
     _edit(TAGS, lambda d: d["tags"].update(moss={"about": "mossy", "filter": "prefer"}))
     _edit(MATERIALS, lambda d: d["roles"].update(mossy={"about": "moss", "looks": ["water"]}))
+
+
+# --- What the form shows about each field (the form rework) ---------------------------------
+
+
+def test_a_fields_comment_is_its_description():
+    d = rule_schema.describe('[a]\n# what x does\nx = 1   # not this\ny = 2  # what y does\n')
+    assert d["notes"]["a.x"] == "what x does" and d["notes"]["a.y"] == "what y does"
+
+
+def test_the_files_own_header_is_no_fields_description():
+    d = rule_schema.describe("# the file's header\nx = 1\n")
+    assert "x" not in d["notes"]
+
+
+def test_the_field_lists_in_comments_are_a_glossary():
+    g = rule_schema.describe(_text(TAGS))["glossary"]
+    assert g["about"].startswith("what the tag means")
+    assert '"prefer"' in g["filter"] and "\n" in g["filter"]
+
+
+def test_array_elements_share_a_description():
+    d = rule_schema.describe('x = 1\n\n# the asks\n[[ask]]\n# who asks\nrole = "a"\n\n[[ask]]\nrole = "b"\n')
+    assert d["notes"]["ask[].role"] == "who asks" and d["notes"]["ask[]"] == "the asks"
+
+
+@pytest.mark.parametrize("line, path", [
+    ('materials.toml › ask.1 › role: found "x", expected y', ["ask", 0, "role"]),
+    ("tags.toml › [tags.ice] › filter: found", ["tags", "ice", "filter"]),
+    ("purposes.toml › [[purpose]] 2 › when.kind: bad", ["purpose", 1, "when", "kind"]),
+    ("tags.toml › top level › foo: bad", ["foo"]),
+])
+def test_a_loader_error_names_the_field_it_is_about(line, path):
+    (f,) = rule_schema.error_fields([line])
+    assert f["path"] == path and f["message"]
+
+
+def test_a_real_error_lands_on_its_field():
+    text = _text(MATERIALS).replace('role = "frozen"', 'role = "frozn"', 1)
+    (f,) = rule_schema.error_fields(rule_schema.check_text(MATERIALS, text))
+    assert f["path"] == ["ask", 0, "role"]
+
+
+def test_the_read_route_sends_descriptions_and_error_fields():
+    body = rule_schema.read(TAGS)
+    assert body["glossary"] and body["fields"] == [] and "notes" in body
