@@ -1249,3 +1249,13 @@ __all__ = ["BREACH", "FORMS", "FRAME", "NONE", "ROUGH_STYLE", "SAME", "SEAM", "T
            "TransitionRules", "WallSeam", "breach_hosts", "doorway_material", "load_doorways", "smaller_end", "draw_transition", "draw_transitions",
            "finish_transitions", "leg_clearance", "load_transitions", "measure_routes", "measure_winds",
            "path_pieces", "poly_gap", "route_clear", "strip_clear", "wall_seams"]
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+RULE_FAMILY = _RuleFamily(
+    name="transitions", title="Corridor transitions", order=30,
+    files=lambda: [TRANSITIONS_FILE],
+    check=lambda folder, name: load_transitions(folder / name, walls_dir=WALLS_DIR),
+)

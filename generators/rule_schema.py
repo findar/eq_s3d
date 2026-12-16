@@ -30,15 +30,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
-from generators import room_layouts, room_scales, shape_templates, transitions, wall_styles
-from generators import materials as room_materials
-from generators import purposes as room_purposes
-from generators import tags as room_tags
-from generators.decor import catalogue as decor_catalogue
-from generators.decor import rules as decor_rules
+from generators import room_layouts, room_scales, rule_registry
 from generators.layout_engine import RULES_DIR as TOPOLOGY_DIR
 from generators.semantics import ROOM_TYPES
-from generators.sites import rules as site_rules
 from generators.topology import ruleset
 from generators.topology.graph import ROOM_KINDS
 from generators.topology.ruleset import RuleSetError
@@ -76,28 +70,9 @@ def _tomls(folder: Path) -> List[Path]:
 
 
 def _family_files() -> List[Tuple[str, str, Optional[str], List[Path]]]:
-    """(family, its title, its form, its files) from each loader's own paths."""
-    decor_dir = Path(decor_rules.DECOR_DIR)
-    sites_dir = Path(site_rules.SITES_DIR)
-    return [
-        ("room_recipes", "Room recipes (Features)", "room_recipes", [room_layouts.LAYOUTS_FILE]),
-        ("room_scales", "Room Scales", "room_scales", [room_scales.SCALES_FILE]),
-        ("transitions", "Corridor transitions", None, [transitions.TRANSITIONS_FILE]),
-        ("walls", "Wall styles", None, _tomls(wall_styles.WALLS_DIR)),
-        ("shapes", "Shape templates", None, _tomls(shape_templates.SHAPES_DIR)),
-        ("topology", "Topology rule sets", None,
-         _tomls(TOPOLOGY_DIR) + _tomls(TOPOLOGY_DIR / "layers")),
-        ("decor", "Decor", None,
-         [decor_dir / decor_rules.ROOMS_FILE, decor_dir / decor_rules.SETS_FILE,
-          decor_dir / decor_rules.THEMES_FILE, decor_dir / decor_catalogue.TAGS_FILE]
-         + _tomls(decor_dir / decor_rules.LAYERS_DIR)),
-        ("sites", "Sites", None,
-         [sites_dir / site_rules.SITES_FILE, sites_dir / site_rules.INHABITANTS_FILE,
-          sites_dir / site_rules.BIOMES_FILE]),
-        ("tags", "Room tags", None, [room_tags.TAGS_FILE]),
-        ("purposes", "Room purposes", None, [room_purposes.PURPOSES_FILE]),
-        ("materials", "Materials by tag", None, [room_materials.MATERIALS_FILE]),
-    ]
+    """(family, its title, its form, its files): every family that registered itself
+    (``generators/rule_registry.py``), with the files its loader reads."""
+    return [(f.name, f.title, f.form, [Path(p) for p in f.files()]) for f in rule_registry.families()]
 
 
 def rule_files() -> List[RuleFile]:
@@ -153,45 +128,12 @@ def _stage(src_dir: Path, dst: Path) -> Path:
 
 
 def _checker(rel: str) -> Callable[[Path], None]:
-    """How to check the file at ``rel``: a function of its staged folder."""
-    folder, _, name = rel.rpartition("/")
-    stem = Path(name).stem
-    top = folder.split("/")[0]
-    if rel == _rel(room_layouts.LAYOUTS_FILE):
-        return lambda d: room_layouts.load_layouts(d / name)
-    if rel == _rel(room_scales.SCALES_FILE):
-        return lambda d: room_scales.load_scales(d / name)
-    if rel == _rel(transitions.TRANSITIONS_FILE):
-        return lambda d: transitions.load_transitions(d / name, walls_dir=wall_styles.WALLS_DIR)
-    if folder == _rel(wall_styles.WALLS_DIR):
-        # The styles together, then the transitions that must name every pair of them.
-        return lambda d: (wall_styles.load_styles(d),
-                          transitions.load_transitions(transitions.TRANSITIONS_FILE, walls_dir=d))
-    if folder == _rel(shape_templates.SHAPES_DIR):
-        return lambda d: shape_templates.load_templates(d)
-    if top == _rel(TOPOLOGY_DIR):
-        if folder.endswith("/layers"):
-            return lambda d: ruleset.load_layer(d / name)
-        if name == "themes.toml":
-            return lambda d: ruleset.load_theme_map(d / name)
-        return lambda d: ruleset.load_rule_set(d / name)
-    if top == _rel(decor_rules.DECOR_DIR):
-        if folder.endswith("/" + decor_rules.LAYERS_DIR):
-            return lambda d: decor_rules.load_decor(d.parent, layers=(stem,))
-        if name == decor_rules.THEMES_FILE:
-            return lambda d: decor_rules.load_decor_themes(d)
-        if name == decor_catalogue.TAGS_FILE:
-            return lambda d: (decor_catalogue.load(Path(decor_rules.DECOR_DIR) / decor_catalogue.CATALOGUE_FILE,
-                                                   d / name), decor_rules.load_decor(d))
-        return lambda d: decor_rules.load_decor(d)
-    if folder == _rel(site_rules.SITES_DIR):
-        return lambda d: site_rules.load_sites(d)
-    if rel == _rel(room_purposes.PURPOSES_FILE):
-        return lambda d: room_purposes.load_purposes(d / name)
-    if rel == _rel(room_materials.MATERIALS_FILE):
-        return lambda d: room_materials.load_materials(d / name)
-    if rel == _rel(room_tags.TAGS_FILE):
-        return lambda d: room_tags.load_tags(d / name)
+    """How to check the file at ``rel``: its family's own check, on its staged folder."""
+    for f in rule_files():
+        if f.path == rel:
+            check = rule_registry.family(f.family).check
+            name = rel.rpartition("/")[2]
+            return lambda d: check(d, name)
     raise RulePathError(f"no loader checks {rel!r}")
 
 
@@ -436,6 +378,12 @@ def room_scales_schema() -> Dict[str, Any]:
             {"key": "wings", "label": "By wing", "type": "named", "names": None, "required_names": []},
         ],
     }
+
+
+def vocabulary() -> Dict[str, Any]:
+    """The names the page suggests as you type, and which keys take them
+    (``rule_registry.vocabulary``)."""
+    return rule_registry.vocabulary()
 
 
 def schemas() -> Dict[str, Dict[str, Any]]:

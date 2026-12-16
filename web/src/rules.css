@@ -134,3 +134,9 @@ details.pv-rule.editing { border-color: var(--accent); box-shadow: 0 0 0 1px var
   .preview-bar { position: static; }
 }
 #build-msg { margin: 0.5rem 0 0; font-size: 12px; }
+
+/* Known names for the value being typed (rulenames.ts). */
+#suggest { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 0; font-size: 13px; }
+#suggest .muted { margin-right: 4px; }
+#suggest button { padding: 2px 8px; border-radius: 10px; font: inherit; font-family: ui-monospace, monospace; cursor: pointer; }
+#suggest button:first-of-type { outline: 1px solid var(--accent, #6aa0ff); }

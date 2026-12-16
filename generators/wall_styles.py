@@ -450,3 +450,23 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     _apply_look([(room, styles[room.id]) for room in spec.rooms] + corridors, spec)
     finish_transitions(spec, styles)
 
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+
+def _check_walls(folder, name):
+    """The styles together, then the transitions that must name every pair of them."""
+    from generators.transitions import TRANSITIONS_FILE, load_transitions
+    load_styles(folder)
+    load_transitions(TRANSITIONS_FILE, walls_dir=folder)
+
+
+RULE_FAMILY = _RuleFamily(
+    name="walls", title="Wall styles", order=40,
+    files=lambda: sorted(Path(WALLS_DIR).glob("*.toml")),
+    check=_check_walls,
+    names=lambda: {"wall_style": tuple(sorted(load_styles()))},
+    keys={"style": "wall_style", "styles": "wall_style"},
+)
