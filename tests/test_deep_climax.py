@@ -89,26 +89,66 @@ BUILT = [("classic", "fortress", "", ""), ("graph", "cave", "", ""),
          ("graph", "fortress", "", "intrusion"), ("classic", "fortress", "", "intrusion")]
 
 
+def _short_with_cause(spec):
+    """The Districts (or the zone) whose climax is short of the farthest room as built, each
+    with whether every farthest room but the entrance holds water or lava (a room the climax
+    never trades with, ``_climax_to_far_end``)."""
+    from generators import semantics
+    by_id = {r.id: r for r in spec.rooms}
+    adj = {r.id: [] for r in spec.rooms}
+    for c in spec.corridors:
+        if c.from_room in adj and c.to_room in adj and c.from_room != c.to_room:
+            adj[c.from_room].append(c.to_room)
+            adj[c.to_room].append(c.from_room)
+    if spec.districts:
+        parts = [(d.entrance_room, d.climax_room, set(d.room_ids)) for d in spec.districts]
+    else:
+        parts = [(next(r.id for r in spec.rooms if r.role == "entrance"),
+                  next(r.id for r in spec.rooms if r.role == "climax"), set(adj))]
+    out = []
+    for start, peak, members in parts:
+        hops, todo = {start: 0}, deque([start])
+        while todo:
+            cur = todo.popleft()
+            for nxt in adj[cur]:
+                if nxt in members and nxt not in hops:
+                    hops[nxt] = hops[cur] + 1
+                    todo.append(nxt)
+        far = max(hops.values())
+        if hops.get(peak, -1) < far:
+            ends = [k for k, h in hops.items() if h == far and by_id[k].role != "entrance"]
+            wet = all(getattr(semantics.ROOM_TYPES.get(by_id[k].semantic_type), "region", "")
+                      for k in ends)
+            out.append((peak, wet))
+    return out
+
+
 @pytest.mark.slow
-@pytest.mark.parametrize("seed", SEEDS)
 @pytest.mark.parametrize("layout, theme, race, rel", BUILT)
-def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, seed):
+def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel):
     # Through Job B (task 8): the built zone's climax is as far from the entrance as any room,
-    # and each District's as far from its entrance as any of its rooms (climax depth 1.0).
-    ctl = {"zone_type": "dungeon", "room_count": 30 if seed % 2 else 16, "layout": layout,
-           "dungeon_theme": theme, "verticality": "moderate"}
-    if race:
-        ctl["dungeon_race"] = race
-    if rel:
-        ctl["districts"] = True
-        if rel != "sequential":
-            ctl["district_relationship"] = rel
-    plan = ZonePlan.from_controls(ctl, [])
-    plan.name = f"deep_{seed}"
-    spec = plan_to_spec(plan, seed=seed, warnings=[])
-    assert climax_depth(spec) == 1.0
-    assert sum(r.role == "climax" for r in spec.rooms) == max(1, len(spec.districts))
-    assert all(r.boss == (r.role == "climax") for r in spec.rooms if r.semantic_type)
+    # and each District's as far from its entrance as any of its rooms (climax depth 1.0), in
+    # 0.9 of zones at least; a climax short of the far end is one whose farthest rooms all hold
+    # water or lava.
+    deepest = 0
+    for seed in SEEDS:
+        ctl = {"zone_type": "dungeon", "room_count": 30 if seed % 2 else 16, "layout": layout,
+               "dungeon_theme": theme, "verticality": "moderate"}
+        if race:
+            ctl["dungeon_race"] = race
+        if rel:
+            ctl["districts"] = True
+            if rel != "sequential":
+                ctl["district_relationship"] = rel
+        plan = ZonePlan.from_controls(ctl, [])
+        plan.name = f"deep_{seed}"
+        spec = plan_to_spec(plan, seed=seed, warnings=[])
+        short = _short_with_cause(spec)
+        assert all(wet for _peak, wet in short), (seed, short)
+        deepest += climax_depth(spec) == 1.0 and not short
+        assert sum(r.role == "climax" for r in spec.rooms) == max(1, len(spec.districts))
+        assert all(r.boss == (r.role == "climax") for r in spec.rooms if r.semantic_type)
+    assert deepest >= 0.9 * len(SEEDS)
 
 
 def test_a_short_climax_moves_to_the_far_end():
