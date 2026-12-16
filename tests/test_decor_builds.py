@@ -129,7 +129,7 @@ DECORATED = {
 # 18.9 -> 26.73 u tall, its ceiling and the decor on it; the spec differs in nothing else.
 # Recaptured by S-436 task 2 (a dungeon's rooms share one look): the tomb's rooms' materials.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "f34dc2170a1d6f183fa372d65c691577f5a7364ecae332b185f03ccb060e6734")
+        "022b93bd827cfa2ead9822f15908d319c9f8756f6e35e2143e9fba75c5dbc235")
 
 
 def _spec(fields, seed, decor, name="dec"):

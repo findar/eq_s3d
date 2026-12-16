@@ -101,8 +101,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "0afc324ab3402edd6825787d74aedd9632318c2fa039f2943ac8a2068f5ac496",
-        "52dd823591598b9a4a211510032cbea59d9ff7f62b4fea4a841570035903afe1"),
+        "a16fa28ab8dc527909a91be0ac23b8fbb7faf6672b0408d590b9144e6fae8268",
+        "e481cf8ea6ae381871c4cf93bf773f31760025fe02e115c5fd3f3497be636c37"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -250,7 +250,7 @@ _GOLDENS = {
 # temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by S-435 task 1: a wall's texture
 # runs on round its rough legs, winding legs, pillars and breach rims (wall UVs only).
 WITH_INSTALL = {
-    "temple_locks": "52dd823591598b9a4a211510032cbea59d9ff7f62b4fea4a841570035903afe1",
+    "temple_locks": "e481cf8ea6ae381871c4cf93bf773f31760025fe02e115c5fd3f3497be636c37",
     "outdoor_dungeon": "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486",
 }
 

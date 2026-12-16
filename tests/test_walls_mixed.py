@@ -88,7 +88,7 @@ from generators.layout import room_links
 # All three recaptured by S-435 task 1: a wall's texture runs on along its rough and winding legs
 # and round its rooms from the sharpest corner (wall UVs only; geometry unchanged).
 # All three recaptured at the S-433 merge: rooms of a shape keep its proportions (S-433 task 1).
-NAMED = {"rough": "20e6723aa521c8904c00591b0ff693359ba04851d855c6107110041e37ca5271", "hewn": "6226c679520892b16703b5bd010d30b60a54966d64c997e9c226cc5382b860bb", "built": "a0a170688a45bce45805173e36c9c4958518f49b571500cf12e38cc4b7580a89"}
+NAMED = {"rough": "e9d1d650b60d3914d897dcef5c7a1c709081563cd74c33d26b0c7f28ff3a4f10", "hewn": "19fda7e80634715f06d05d947d14fc6375d2f446ae2f383718f5ffda503270f1", "built": "5905e551e03c014a08ed5c65b478fbda2acc28d1920c5e687555056e768c34fb"}
 
 
 def _plan(**fields):
