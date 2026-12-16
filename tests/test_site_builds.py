@@ -67,8 +67,8 @@ import generators.wilderness.build as wb
 # Every wild entry and od 3 recaptured by S-358 task 1 (a quad's corners never show three layers
 # it can't fade between; the wall's dirt band wanders): the TER alone; every other entry identical.
 STEP9 = {
-    ("wild", 1955208177): "a13e5c0db9f1b5c137d8736d0173d2daa7dad21d67e8fd61f1ae3bad3a308d16",
-    ("wild", 31337): "8f9aa97637bae9ffc1b6cf9e569d0de4ea04dae000a302c46beb3985c283b4b4",
+    ("wild", 1955208177): "62ac6fad8f44e09bbe6072c4c0278f3074764aff347c158897c6e5ff19964a34",
+    ("wild", 31337): "69ae44ca98b350c4ff54cf868d120580273f419f902133ead700efb488e31d33",
 # Every entry of STEP9 and STEP10 recaptured by S-281 task 1 (the rim draws the pack's rock,
 # not masonry): wild_rim.dds alone; every other archive entry identical (the old picture
 # rebuilds the old bytes).
@@ -92,7 +92,7 @@ STEP9 = {
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
     # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
-    ("od", 3): "3f328080a99d266d9cd53412afcedab28bea4cfbef54a8a25a45767d1d0d20eb",
+    ("od", 3): "0d9156a523087ce7507e3681f3b33c682a614dd28f296abc3f731093148ddd7b",
 }
 
 
@@ -142,9 +142,11 @@ STEP9 = {
 # od 1001 dense recaptured by S-374 task 1 (the natural Mouth), as STEP9's od 3: the TER alone.
 # Every entry of STEP9 and STEP10 recaptured for the EverQuest-style foliage (Dec 2026): the
 # trees' bark and leaf .dds alone (painted by generators/textures/painters/foliage.py).
+# Again when the leaf cards' clear pixels took the nearest leaf's colour, not a dark fill: the
+# leaf .dds alone.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "b376739c5746b51a19856684da1ad35fa1a49ff131def921aefb436bb08ec8b6",
-    ("wild", 31337, "dense"): "3e27b07d93aaf0e70c27522d88fdcb64872895ba6dc11ef19ad002e4cfccc34f",
+    ("wild", 1955208177, "normal"): "4079fc66549f6085b89e3a0fb5dfc7966d191589357e589ade0c0afa4cbd3b47",
+    ("wild", 31337, "dense"): "b8d09c640346f203380ec263539e64db554f8fbed186065b9747ecc323b8b1c0",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -161,7 +163,7 @@ STEP10 = {
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
-    ("od", 1001, "dense"): "95beaf57e77ea667062d920ddbe5c1d18c57427d49534e08673c2644830028ee",
+    ("od", 1001, "dense"): "6d9591f20d22b6beecdecf373117d2850dd2a618385d724624249e916f8be80f",
 }
 
 

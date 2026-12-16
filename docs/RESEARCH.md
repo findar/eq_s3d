@@ -892,8 +892,8 @@ repository's own measurements of the stock client (trees spec, design "Research 
   walk-through and double-sided.
 - Bark and leaves are painted in that manner (`generators/textures/painters/foliage.py`):
   tileable bark in seven looks and leaf cards in six, with stepped tones like a palettised
-  texture and a binary alpha for the Chroma shader. Clear pixels carry a dark leaf colour so a
-  filtered edge shows no halo.
+  texture and a binary alpha for the Chroma shader. Clear pixels are fully transparent and carry
+  the nearest leaf's colour, not black, so a filtered edge shows no dark halo.
 - Each kit keeps two or three species, as a stock zone keeps two or three tree textures:
   `styles/vegetation.json` holds the Karana plains, a Faydark-like deep forest, a swamp, snowy
   northern woods, a jungle and burnt ground. Only the plains biome uses a kit so far.
