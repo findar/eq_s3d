@@ -1298,7 +1298,8 @@ LOOP_DEGREE = 4
 #: change of floor.
 FLAT_RANGE = 8.0
 #: A ``branching`` zone's dead-end share (S-432-Req-3): stock's branchiest, Sebilis, 0.39 (step
-#: 390 design, "Stock bands"); ``shape_topology`` forks branches until this many are dead ends.
+#: 390 design, "Stock bands"); ``shape_topology`` forks branches until this many are dead ends,
+#: judged again on the zone as built (``LayoutGenerator._branched``, S-438-Req-2).
 BRANCHING_DEAD = 0.39
 #: A fork's new hall is no longer than this times the graph's longest edge, centre to centre:
 #: its two rooms were two links apart, round the room between them.
@@ -1328,6 +1329,27 @@ def cycle_rank(n: int, edges: Sequence[Sequence[int]]) -> int:
             parent[ra] = rb
             parts -= 1
     return len(pairs) - n + parts
+
+
+def spec_dead_end_share(spec: Any) -> float:
+    """The share of a built zone's rooms with one corridor to another room (``ZoneSpec`` or
+    its dict), as the quality meter counts dead ends (``quality.compute_metrics``)."""
+    def get(x, key):
+        return x.get(key) if isinstance(x, Mapping) else getattr(x, key, None)
+    rooms = get(spec, "rooms") or ()
+    if not rooms:
+        return 0.0
+    ids = {get(r, "id") for r in rooms}
+    pairs = set()
+    for c in get(spec, "corridors") or ():
+        a, b = get(c, "from_room"), get(c, "to_room")
+        if a in ids and b in ids and a != b:
+            pairs.add(frozenset((a, b)))
+    degree = {rid: 0 for rid in ids}
+    for p in pairs:
+        for rid in p:
+            degree[rid] += 1
+    return sum(d == 1 for d in degree.values()) / len(rooms)
 
 
 def spec_cycle_rank(spec: Any) -> int:
@@ -1370,7 +1392,7 @@ def looped_target(n: int, rank: int) -> int:
 def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tuple],
                    levels: Optional[Sequence[int]] = None,
                    keep: Sequence[Tuple[int, int]] = (), spare: int = 1,
-                   reach: float = LOOP_REACH) -> List[tuple]:
+                   reach: float = LOOP_REACH, forks: Optional[int] = None) -> List[tuple]:
     """The engine's room graph (``edges``: ``(i, j[, relation])`` room index pairs) shaped to
     a plan's ``topology``, before Job B reads it. ``linear``: a spanning tree, the edges in
     ``keep`` (a placement's throats) first, then the rest in the engine's order; every loop
@@ -1379,8 +1401,8 @@ def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tup
     ``reach`` times the graph's longest edge, nearest first, up to ``spare`` times the
     loops ``looped_target`` asks for: Job B's conflict pass drops a loop whose corridor would
     clash, so the spares stand in, and ``trim_topology`` takes off any left over.
-    ``branching``: the loops as drawn, branches forked into dead ends (``_branch_out``).
-    Anything else: ``edges`` as they are. No rng: the same rooms and graph give the same
+    ``branching``: the loops as drawn, branches forked into dead ends (``_branch_out``), at
+    most ``forks`` of them when it is given. Anything else: ``edges`` as they are. No rng: the same rooms and graph give the same
     result. The kept edges keep their order; new ones follow."""
     edges = [tuple(e) for e in edges]
     n = len(rooms)
@@ -1404,7 +1426,7 @@ def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tup
                 tree.add(k)
         return [e for k, e in enumerate(edges) if k in tree]
     if topology == "branching":
-        return _branch_out(rooms, edges, levels, keep)
+        return _branch_out(rooms, edges, levels, keep, forks=forks)
     if topology != "looped" or n < 3:
         return edges
 
@@ -1444,7 +1466,7 @@ def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tup
 
 def _branch_out(rooms: Sequence[RoomSpec], edges: List[tuple],
                 levels: Optional[Sequence[int]], keep: Sequence[Tuple[int, int]],
-                reach: float = BRANCH_REACH) -> List[tuple]:
+                reach: float = BRANCH_REACH, forks: Optional[int] = None) -> List[tuple]:
     """``shape_topology``'s ``branching`` (S-432-Req-3, step 390 design proposal 8): a room in
     line on a branch becomes a dead end off a fork. For a room ``m`` with two corridors, where
     the one to ``b`` is the only way to ``b``'s side (a bridge, so no loop changes), ``b``'s
@@ -1455,7 +1477,8 @@ def _branch_out(rooms: Sequence[RoomSpec], edges: List[tuple],
     times the longest edge, and the line between them clear of every other room's floor (a
     hall through a room would be split back into it). A placement's throats (``keep``) stay.
     Nearest pair first, while one more dead end keeps the share at or under ``BRANCHING_DEAD``,
-    or until no pair is left.
+    until ``forks`` forks are made (when given; ``LayoutGenerator._branched`` forks less when
+    the zone as built has more dead ends than its graph), or until no pair is left.
     No rng; the kept edges keep their order and the new ones follow."""
     n = len(rooms)
     out = list(edges)
@@ -1468,7 +1491,8 @@ def _branch_out(rooms: Sequence[RoomSpec], edges: List[tuple],
 
     reach = reach * max((length(e[0], e[1]) for e in out), default=0.0)
     held = {frozenset(p) for p in keep}
-    while True:
+    made = 0
+    while forks is None or made < forks:
         adj: Dict[int, List[int]] = {i: [] for i in range(n)}
         for e in out:
             adj[e[0]].append(e[1])
@@ -1509,6 +1533,7 @@ def _branch_out(rooms: Sequence[RoomSpec], edges: List[tuple],
             rel = {"above": "below", "below": "above"}.get(rel, rel)
         out = [e for e in out if frozenset(e[:2]) != frozenset((m, b))] + [
             (c, b) if rel is None else (c, b, rel)]
+        made += 1
     return out
 
 
@@ -1608,6 +1633,10 @@ class LayoutGenerator:
     topology: str = ""
     # A looped pass's spare loops and reach (one of ``LOOP_SPARES``; ``_looped`` sets it).
     _loop_try: Tuple[int, float] = (1, LOOP_REACH)
+    # A branching pass's fork cap (None: forks up to ``BRANCHING_DEAD``; ``_branched`` sets
+    # it), and the forks the last pass made.
+    _fork_cap: Optional[int] = None
+    _forked: int = 0
 
     def __init__(self, zone_type: str = "dungeon", seed: Optional[int] = None,
                  engine: Union[LayoutEngine, str, None] = None,
@@ -1931,6 +1960,8 @@ class LayoutGenerator:
         when it fits (``fits``; a pass that misses, ``_DrawMissed``, counts as none): a draw
         that misses as drawn misses here too, and the best fitting pass is the one laid out
         again (any pass, when none fits: the attempt then misses as it would)."""
+        if self.topology == "branching" and self.engine.name != "graph":
+            return self._branched(run, envelope)
         if self.topology != "looped":
             return run()
         state = self.rng.getstate()
@@ -1963,6 +1994,49 @@ class LayoutGenerator:
         spec, _ = once("looped", best[0])
         self.warnings.append(f"topology_unchanged: no more loops fit these rooms "
                              f"({drawn} as drawn)")
+        return spec
+
+    def _branched(self, run: Callable[[], ZoneSpec],
+                  envelope: Optional[Envelope] = None) -> ZoneSpec:
+        """``run()`` for a classic ``branching`` topology, its dead-end share judged on the
+        zone as built (S-438-Req-2). The fork counts on the room graph before Job B, whose
+        passes can add a dead end or two (a loop the conflict pass drops leaves a room in
+        line with one corridor), so a zone forked to ``BRANCHING_DEAD`` could build over its
+        quality band. When the built zone's share (``spec_dead_end_share``) is over
+        ``BRANCHING_DEAD``, the same draw is laid out again with one fork fewer, the rng as it
+        was before the first each time, until it is at or under or no fork is left. The fork
+        is greedy, so a pass with fewer forks makes the first of the same forks. A zone built
+        at or under the share on its first pass is laid out once, as before.
+
+        With an ``envelope``, a pass with fewer forks counts only when it fits (``fits``; a
+        miss, ``_DrawMissed``, counts as none): the first that doesn't ends the search, and
+        the last that did is laid out once more."""
+        state = self.rng.getstate()
+        kept = len(self.warnings)
+
+        def once(cap: Optional[int]) -> ZoneSpec:
+            self.rng.setstate(state)
+            del self.warnings[kept:]
+            self._fork_cap = cap
+            try:
+                return run()
+            finally:
+                self._fork_cap = None
+
+        spec = run()
+        if envelope is not None and not self.fits(spec, envelope):
+            return spec
+        good: Optional[int] = None
+        cap = self._forked
+        while cap > 0 and spec_dead_end_share(spec) > BRANCHING_DEAD + 1e-9:
+            cap -= 1
+            try:
+                trial = once(cap)
+            except _DrawMissed:
+                trial = None
+            if trial is None or (envelope is not None and not self.fits(trial, envelope)):
+                return once(good)      # the last pass that fit (None: the first, uncapped)
+            spec, good = trial, cap
         return spec
 
     def _widest_fit(self, top: float, count: int, args: tuple,
@@ -2082,9 +2156,11 @@ class LayoutGenerator:
             before = {frozenset(e[:2]) for e in result.edges}
             shaped = shape_topology(self.topology, result.rooms, result.edges, result.levels,
                                     keep=result.throats, spare=self._loop_try[0],
-                                    reach=self._loop_try[1])
+                                    reach=self._loop_try[1], forks=self._fork_cap)
             joined = {frozenset(e[:2]) for e in shaped}
             loops_added = joined - before
+            # Each fork is one new edge (its far side hung off a room it had no link to).
+            self._forked = len(loops_added) if self.topology == "branching" else 0
             if self.topology == "looped":
                 loops_target = looped_target(len(result.rooms),
                                              cycle_rank(len(result.rooms), result.edges))
