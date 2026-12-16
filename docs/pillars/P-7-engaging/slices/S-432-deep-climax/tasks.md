@@ -26,6 +26,11 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: L (one commit per test file group) · Depends: 1, 2, step 430 merged
   - Owns: the tests that pin a seed's layout and fail under tasks 1 and 2 (about 59 in the quick tier, listed in the card), the slow ones the same way, goldens and room fixtures
 
+- [ ] 9. Walk faults the new layouts reach
+  - Card: [cards/09-walk-faults.md](cards/09-walk-faults.md)
+  - Type: agent · Size: M · Depends: 1, 2
+  - Owns: the geometry code the three faults come from (`generators/geometry.py`, `generators/outline.py`, `generators/routing.py`; name them in the commit), their tests
+
 - [ ] 8. The climax stays deepest through Job B
   - Card: [cards/08-job-b.md](cards/08-job-b.md)
   - Type: agent · Size: M · Depends: 7
