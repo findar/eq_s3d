@@ -89,3 +89,23 @@ def test_fork_branches_forks_side_ways_and_keeps_the_main_way():
     more = fork_branches(g, share=0.6)
     assert more and all(m not in ("e", "a", "b", "d") for m, _a, _b in more)
     assert max(g.degree(n) for n in g.node_ids()) <= 4 and g.cycle_rank() == 0
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("theme,rooms,seed", [("fortress", 16, 6), ("fortress", 30, 6),
+                                              ("fortress", 30, 25), ("", 22, 25)])
+def test_classic_branching_judges_its_share_as_built(theme, rooms, seed):
+    # The classic fork counts on the room graph before Job B, whose passes can leave a dead end
+    # or two more (a dropped loop): these Draws built 0.5, 0.43, 0.43 and 0.455, over their
+    # bands. The share is judged on the zone as built and the draw forked less, so it builds at
+    # or under BRANCHING_DEAD and inside its band (S-438-Req-2).
+    from generators import quality
+    from generators.layout import BRANCHING_DEAD
+    ctl = {"zone_type": "dungeon", "room_count": rooms, "layout": "classic",
+           "verticality": "moderate", "topology": "branching"}
+    if theme:
+        ctl["dungeon_theme"] = theme
+    spec = plan_to_spec(ZonePlan.from_controls(ctl, []), seed=seed, warnings=[])
+    share = quality.compute_metrics(spec)["dead_end_ratio"]
+    assert share <= BRANCHING_DEAD + 1e-9
+    assert share <= quality.bands_for_spec(spec, "moderate")["dead_end_ratio"][1]
