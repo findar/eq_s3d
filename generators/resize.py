@@ -38,8 +38,8 @@ redraw what hangs off it, built in full.
    whose doors and Bridge slots didn't move draws exactly what it had.
 5. Works out the Affected_Set from the spec alone: the room, its corridors, every room whose
    ``geometry._door_openings``, ``_bridge_slots`` or ``room_mouths`` changed, and every corridor
-   whose ``bridge_layout``, ``stair_layout`` or mouth changed. Task 2 measured that prediction against the
-   built triangles of 162 resizes.
+   whose ``bridge_layout``, ``stair_layout``, mouth or junction (``routing.junctions``, S-430)
+   changed. Task 2 measured that prediction against the built triangles of 162 resizes.
 6. Carries the room's regions with it (step 250, ``_carry``): a flood is fitted to the room
    again as ``semantics`` floods one, any other region in the room keeps its place in the
    room's box, and a lava pool is seated again (``semantics.place_lava``, after the walls and
@@ -63,7 +63,7 @@ from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 from generators import geometry as geo
-from generators.routing import corridor_route, route_footprint
+from generators.routing import corridor_route, junctions, route_footprint
 from generators.zone_spec import ZoneSpec
 
 __all__ = ["OPS", "ResizeResult", "factor", "fit", "redress", "resize_room"]
@@ -628,10 +628,26 @@ def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
     before, after = _layouts(old), _layouts(new)
     mouths_old, mouths_new = ({k: v for m in ms.values() for k, v in m.items()}
                               for ms in (room_mouths_old, room_mouths_new))
+    # A junction (S-430-Req-2) is built from both its passages: where one moves, the square
+    # moves on the other too, whose legs stop at its edges (S-432 task 10: narrowing graph16
+    # seed 2's room_2 moved corr_14, and with it the square where corr_3 crosses it).
+    joints_old, joints_new = _joints(old), _joints(new)
     corridors = [c.id for c in old.corridors
                  if rid in (c.from_room, c.to_room) or before[c.id] != after[c.id]
-                 or any(mouths_old.get((c.id, e)) != mouths_new.get((c.id, e)) for e in ("from", "to"))]
+                 or any(mouths_old.get((c.id, e)) != mouths_new.get((c.id, e)) for e in ("from", "to"))
+                 or joints_old.get(c.id) != joints_new.get(c.id)]
     return {"rooms": rooms, "corridors": corridors}
+
+
+def _joints(spec: ZoneSpec) -> Dict[str, List[Any]]:
+    """Each corridor's junctions in ``spec`` (``routing.junctions``): corridor id -> the
+    junctions it takes part in, as built (partner, square, floor, legs, axes)."""
+    out: Dict[str, List[Any]] = {}
+    for j in junctions(spec):
+        for cid in j.ids:
+            out.setdefault(cid, []).append((j.ids, tuple(round(v, 6) for v in j.square),
+                                            round(j.z, 6), j.legs, j.axes))
+    return out
 
 
 # ---------------------------------------------------------------------------

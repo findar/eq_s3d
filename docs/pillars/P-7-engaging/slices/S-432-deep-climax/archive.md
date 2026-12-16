@@ -19,6 +19,8 @@
 
 6. **Task 9's three walk faults were Outline and placer bugs** (task 9, `f5b75000`; Owns widened to `generators/room_layouts.py`, the dais placer). goblin 67: `_close_holes` collapsed a pinhole onto a vertex that folded a Cell's fan, and a slime pool cut across it left an open seam (`_pinhole_target` now takes a sound target). gnoll 44: two link Throats' sides 0.0104 u apart left hairline Cells (`_snap_to_doors` snaps a side onto an earlier Throat's). temple 34: a dais took a slot link Throat whole and its fanned top held no face there (`RoomGrid.keeps_throats`). Walk 720/720 on seeds 21-80; the room corpus is unchanged.
 
+7. **Task 10's moved ceiling was a junction the Affected_Set missed** (task 10; Owns widened to `generators/resize.py`, the resize path's `_affected`). Narrowing graph16 seed 2's room_2 moves corr_14 6 u south, and the S-430 junction where corr_3 crosses it moves with it; corr_3's legs stop at the square's edges, so its floor, walls and ceiling dip move. A crossing must move both passages, so the fix is not in the ceiling: a corridor whose junctions changed is now in the Affected_Set. graph16_s2's refused-resize list was stale since step 432's layouts (the same with and without the fix): room_5 and room_14 refuse to lower, room_15 no longer.
+
 ## Follow-ups
 
 - Classic's Level per depth band (S-432-Req-2): the classic layout has no Levels (1 per zone, no Level change on any route), so it needs the classic engine to stack (task 2).
