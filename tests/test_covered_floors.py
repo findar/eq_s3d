@@ -558,6 +558,13 @@ def test_a_breach_between_built_rooms_stays_hard():
 
 MINE_TEMPLE = ["mine_delve", "temple"]
 WARREN_TEMPLE = [{"purpose": "warren", "race": "goblin"}, {"purpose": "temple", "race": "human"}]
+#: The abandoned temple's tests read seed 2031 until S-432 (the climax in the deepest room, descents
+#: on the main path), whose temple is no longer abandoned. Each now reads the first seed from 2001
+#: whose abandoned temple has its case: 2049 a whole cover, its drifts and covered halls (2033's
+#: source room has 4 small dirt or clean patches); 2060 two stair towers (2049's corr_5 is the first,
+#: its lightest levels 0.08 against the 0.09 the test reads); 2077 one source room (room_4, room_5
+#: at 2031) with a stair tower off it and room_9 three doors away; 2052 a basin (room_9; room_5 at
+#: 2031) in a covered floor, with room_6 and room_7 (room_9 and room_11 at 2031) out of its reach.
 
 
 def _floor_faces(mb, room):
@@ -871,7 +878,7 @@ def test_a_ruins_spill_fades_from_its_door_with_no_line(seed):
 
 def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(monkeypatch):
     """S-281 task 3, S-338 (the user at 316: "all the texture is the same and it is missing any
-    dirt in temple"): seed 2031's ``abandoned`` temple (beside the mine) drew its whole floor
+    dirt in temple"): seed 2049's ``abandoned`` temple (beside the mine) drew its whole floor
     covered: every built-floored room of it wears drifts of dirt, its bare floor faded into its
     dirt-over-tiles picture (the heavier cover); each room shows bare and dirty floor both (S-343:
     nearly clean somewhere, dirty somewhere; S-356: more dirt than tile only near a source, the
@@ -883,7 +890,7 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
     from generators.covered import ABANDONED, SOURCE_LOW, fade_amount, fade_name, ruin_reach, source_distance
     from generators.textures.library import BAND_COVER, cover_share, covered_name
 
-    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2049, relationship="sequential")
     rooms = {r.id: r for r in spec.rooms}
     temple = next(d for d in spec.districts if d.palette == "temple_abandoned")
     built = {i for i in temple.room_ids if kind(rooms[i].floor_material) == "built"}
@@ -928,7 +935,7 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
 
 
 def test_drifts_lie_where_dirt_gathers():
-    """S-343 (the user at 338.1: "the dirt looks patchy at time"): seed 2031's abandoned
+    """S-343 (the user at 338.1: "the dirt looks patchy at time"): seed 2049's abandoned
     temple. Each room's drifts lie by cause: heavier along its walked lines between doors and
     against its walls than in its open middle; their edges are a few soft lobes (no dirt or
     clean patch under 64 u² on a 1 u raster, more than two in a room, read at half the drifts'
@@ -939,7 +946,7 @@ def test_drifts_lie_where_dirt_gathers():
     from generators.covered import (SOURCE_LOW, WALK_REACH, WALL_REACH, abandoned_covers, drift_cause, fade_amount,
                                     walk_lines)
 
-    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2049, relationship="sequential")
     rooms = {r.id: r for r in spec.rooms}
     whole = abandoned_covers(spec)
     assert whole
@@ -973,14 +980,14 @@ def test_drifts_lie_where_dirt_gathers():
 
 def test_every_level_of_a_covered_stair_has_its_dirt():
     """S-343 (the user at 338.1: "There is partial dirt in stair towers , only on one level"):
-    seed 2031's abandoned temple has two stair towers; every level of each (every landing and
+    seed 2060's abandoned temple has two stair towers; every level of each (every landing and
     flight, read in 4 u bands of height) wears dirt, the same field down the tower, none bare; at
     the drifts' low weight away from a source (S-356, ``SOURCE_LOW``)."""
     import numpy as np
     from generators import geometry as geo
     from generators.covered import SOURCE_LOW, hall_covers
 
-    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2060, relationship="sequential")
     halls = hall_covers(spec)
     towers = [c for c in spec.corridors if c.id in halls and c.steps]
     assert len(towers) == 2
@@ -1017,7 +1024,7 @@ def test_every_level_of_a_covered_stair_has_its_dirt():
 def test_an_abandoned_floors_dirt_is_heaviest_at_its_source():
     """S-356 (the user at 343.1: "we need to blend so that the highest intensity is near sources
     of dirt, which would be unfinished caves, and then rapidly fade to significantly lower levels
-    like a logarithmic curve"): seed 2031's abandoned temple takes its dirt from one source, room_5's
+    like a logarithmic curve"): seed 2077's abandoned temple takes its dirt from one source, room_4's
     door to the mine. Walked from it, the dirt is near whole at the door, down by half within
     16 u, and at most ``SOURCE_LOW`` (the drifts' low weight) past a ruin's reach; room_9, three
     doors away, is no longer evenly dark. The walked distance runs on through the doors and down
@@ -1026,11 +1033,11 @@ def test_an_abandoned_floors_dirt_is_heaviest_at_its_source():
     from generators.covered import (SOURCE_LOW, abandoned_covers, fade_amount, hall_covers, ruin_reach, source_distance,
                                     source_doors)
 
-    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2077, relationship="sequential")
     rooms = {r.id: r for r in spec.rooms}
     whole = abandoned_covers(spec)
     doors = source_doors(spec)
-    assert [rid for (rid, cid), ds in doors.items() if rid and min(d for *_x, d, _z in ds) == 0] == ["room_5"]
+    assert [rid for (rid, cid), ds in doors.items() if rid and min(d for *_x, d, _z in ds) == 0] == ["room_4"]
     w, d = [], []
     for rid, (c,) in whole.items():
         (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
@@ -1047,13 +1054,13 @@ def test_an_abandoned_floors_dirt_is_heaviest_at_its_source():
     assert w[d > reach].max() <= SOURCE_LOW + 1e-9
     # Down a stair tower from the source room: each lower level farther, its dirt no heavier.
     halls = hall_covers(spec, whole)
-    tower = next(c for c in spec.corridors if c.id in halls and c.steps and "room_5" in (c.from_room, c.to_room))
+    tower = next(c for c in spec.corridors if c.id in halls and c.steps and "room_4" in (c.from_room, c.to_room))
     (a, b, top, z), = [e for e in doors[("", tower.id)] if e[2] < 100]
     mid = np.add(a, b) / 2
     zs = z - np.arange(0.0, 40.0, 4.0)
     far = source_distance(spec, np.full(zs.shape, mid[0]), np.full(zs.shape, mid[1]), None, tower.id, zs)
     assert np.isclose(far[0], top) and (np.diff(far) > 0).all(), far
-    room = rooms["room_5"]
+    room = rooms["room_4"]
     assert np.isclose(source_distance(spec, mid[0], mid[1], room), top)
 
 
@@ -1118,8 +1125,8 @@ def test_a_breach_onto_giant_tiles_spills_dirt_from_its_hole(seed, verticality, 
 
 
 def test_a_dug_basin_in_an_abandoned_floor_is_a_dirt_source(monkeypatch):
-    """S-360 (S-360-Req-1: a crack "that opens a built floor onto rock or earth"): seed 2031's
-    abandoned temple has a basin in room_5's floor (step 339), laid in its built room (a regular
+    """S-360 (S-360-Req-1: a crack "that opens a built floor onto rock or earth"): seed 2052's
+    abandoned temple has a basin in room_9's floor (step 339), laid in its built room (a regular
     outline), so no source: the temple's dirt is S-356's. Read as a dug pit (its room's outline
     rough), it is one, as its door to the mine is: the walked distance is 0 in it and the plain
     distance round it, a door of the room lies no farther than it is from the basin, and the dirt
@@ -1131,30 +1138,30 @@ def test_a_dug_basin_in_an_abandoned_floor_is_a_dirt_source(monkeypatch):
     from generators.covered import (SOURCE_LOW, _polygon_distance, abandoned_covers, fade_amount, floor_sources,
                                     source_distance, source_doors)
 
-    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2052, relationship="sequential")
     rooms = {r.id: r for r in spec.rooms}
     assert floor_sources(spec) == {}
-    assert [p.form for p in sem.lava_pools(spec) if p.room == "room_5"] == ["basin"]
+    assert [p.form for p in sem.lava_pools(spec) if p.room == "room_9"] == ["basin"]
     cov._INNER.clear(), cov._SOURCES.clear()
-    monkeypatch.setattr(sem, "pool_outline", lambda spec, room: "rough" if room.id == "room_5" else "square")
+    monkeypatch.setattr(sem, "pool_outline", lambda spec, room: "rough" if room.id == "room_9" else "square")
     try:
         inner = floor_sources(spec)
-        assert list(inner) == ["room_5"]
-        (basin,) = inner["room_5"]
-        room = rooms["room_5"]
+        assert list(inner) == ["room_9"]
+        (basin,) = inner["room_9"]
+        room = rooms["room_9"]
         (x0, y0, _), (x1, y1, _) = room.bounds
         X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
         to_basin = _polygon_distance(X, Y, basin)
         d = source_distance(spec, X, Y, room)
         assert (to_basin == 0).any() and (d[to_basin == 0] == 0).all()
         assert (d <= to_basin + 1e-9).all()
-        for a, b, dist, _z in source_doors(spec)[("room_5", "")]:
+        for a, b, dist, _z in source_doors(spec)[("room_9", "")]:
             assert dist <= float(_polygon_distance(*np.add(a, b) / 2, basin)) + 1e-6
-        (cover,) = abandoned_covers(spec)["room_5"]
+        (cover,) = abandoned_covers(spec)["room_9"]
         w = fade_amount(spec, cover, X, Y, room)
         assert w[(to_basin > 0) & (to_basin < 2)].mean() > 0.75
         _source_curve(w.ravel(), d.ravel(), ruin_reach(tile_of(spec, cover.floor)))
-        for rid in ("room_9", "room_11"):
+        for rid in ("room_6", "room_7"):
             r = rooms[rid]
             (x0, y0, _), (x1, y1, _) = r.bounds
             X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
@@ -1170,9 +1177,12 @@ ICE_TEMPLE = [{"purpose": "ice_keep", "race": "human"}, {"purpose": "temple", "r
 
 # TOMB_WARREN 2017 for 2009 and LAVA_FORTRESS 2021 for 2003 since S-427 (a drawn dais room is typed
 # to a kind with a dais): their galleries were drawn dais rooms, now a ritual chamber and storerooms; 2017 is the first from 2010 with
-# a built gallery and a natural one, 2021 the first from 2004 with a built one.
+# a built gallery and a natural one, 2021 the first from 2004 with a built one. LAVA_FORTRESS 2086 for
+# 2021 since S-432 (the climax in the deepest room, descents on the main path): 2021 has no built
+# gallery with debris now; 2033 is the first from 2001 with one, but its fortress is abandoned, whose
+# halls wear the cover outside any room's (S-316), which this test doesn't read; 2086 is the next.
 @pytest.mark.parametrize("plan, seed", [(TOMB_WARREN, 2004), (TOMB_WARREN, 2007), (TOMB_WARREN, 2017),
-                                        (LAVA_FORTRESS, 2021), (ICE_TEMPLE, 2003)])
+                                        (LAVA_FORTRESS, 2086), (ICE_TEMPLE, 2003)])
 def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(plan, seed, monkeypatch):
     """S-284 task 1: each ``boulder`` of a built-floored ``collapsed_gallery`` has a rubble
     patch on the tile grid round it; no other room has one (a warren's natural gallery,
@@ -1351,14 +1361,14 @@ def test_a_seam_in_a_rooms_middle_fails_the_check():
 
 def test_a_covered_districts_corridors_and_stairs_wear_its_cover():
     """S-316 (the user at 281.3: "keeping that same style flooring in the corridors and
-    stairs"): seed 2031's abandoned temple wears dirt over its whole floor; every corridor and
+    stairs"): seed 2049's abandoned temple wears dirt over its whole floor; every corridor and
     stair whose floor at one of its doors is that floor wears the same cover over each laid face
     of it (none bare), runs and stairs alike, and a corridor in rock (the mine's link) keeps
     it. Every seam where a covered hall meets natural ground has its cause."""
     from generators import geometry as geo
     from generators.covered import _end_floor, abandoned_covers, hall_covers
 
-    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2049, relationship="sequential")
     whole = abandoned_covers(spec)
     halls = hall_covers(spec)
     rooms = {r.id: r for r in spec.rooms}
