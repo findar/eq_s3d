@@ -84,13 +84,25 @@ class RoomScales:
     kinds: Mapping[str, Layer]
     types: Mapping[str, Layer]
     wings: Mapping[str, Layer] = field(default_factory=dict)
+    #: ``[[when]]`` Layers (rule design change 1): each applies where its conditions hold, after
+    #: the named Layers, fewest conditions first.
+    when: Tuple[Tuple[tuple, Layer], ...] = ()
 
     def layers_for(self, race: str = "", theme: str = "", overlay: str = "", kind: str = "",
-                   room_type: str = "", wing: str = "") -> Tuple[Layer, ...]:
+                   room_type: str = "", wing: str = "", tags=(), element: str = "",
+                   zone_type: str = "") -> Tuple[Layer, ...]:
         """A room's Layers from the rules, least specific first. A name with no table has none."""
         found = (self.races.get(race), self.themes.get(theme), self.overlays.get(overlay),
                  self.kinds.get(kind), self.types.get(room_type), self.wings.get(wing))
-        return (self.default,) + tuple(x for x in found if x is not None)
+        out = (self.default,) + tuple(x for x in found if x is not None)
+        if self.when:
+            from generators.conditions import holds, room_facts
+            facts = room_facts(theme=theme, race=race, kind=kind, room_type=room_type, wing=wing,
+                               tags=tags, element=element, zone_type=zone_type)
+            hit = sorted(((len(c), i, layer) for i, (c, layer) in enumerate(self.when) if holds(c, facts)),
+                         key=lambda x: (x[0], x[1]))
+            out += tuple(layer for _n, _i, layer in hit)
+        return out
 
 
 def lean(weights: Weights, neighbours: Sequence[int], coherence: float) -> Weights:
@@ -127,9 +139,16 @@ def draw_room_scales(spec, seed: int, overlay: str = "", rules: Optional[RoomSca
     for room in sorted(spec.rooms, key=lambda r: r.graph_depth):    # stable: the spec's order within a depth
         record = records.setdefault(room.id, {})
         wing = record.get("wing", "")
+        tags = ()
+        if rules.when:
+            from generators.semantics import room_race
+            from generators.tags import room_tags
+            tags = room_tags(spec, room, record, room_race(spec, room) or "")
         # Its own District's Purpose: in a one-District zone that is the zone's theme.
         layers = rules.layers_for(spec.dungeon_race, room.room_theme or spec.dungeon_theme, overlay,
-                                  record.get("kind", room.kind), room.semantic_type, wing)
+                                  record.get("kind", room.kind), room.semantic_type, wing,
+                                  tags=tags, element=getattr(spec, "elemental_tint", "") or "",
+                                  zone_type=getattr(spec, "zone_type", "") or "")
         values = {}
         for scale in SCALES:
             # A room leans only within its wing and its District: that's what gives either its hard edge.
@@ -238,7 +257,7 @@ def load_scales(path=SCALES_FILE) -> RoomScales:
     chk = _Checker(path.name)
     data = _read_toml(path, chk)
     chk.raise_if_failed()
-    chk.keys(data, "top level", ("default", "races", "themes", "overlays", "kinds", "types", "wings"),
+    chk.keys(data, "top level", ("default", "races", "themes", "overlays", "kinds", "types", "wings", "when"),
              required=("default",))
     raw_default = data.get("default", {})
     default = _layer(chk, raw_default, "default")
@@ -257,5 +276,26 @@ def load_scales(path=SCALES_FILE) -> RoomScales:
     kinds = _named(chk, data, "kinds", ROOM_KINDS)
     types = _named(chk, data, "types", sorted(ROOM_TYPES))
     wings = _named(chk, data, "wings", None)
+    when = _when_layers(chk, data.get("when", []))
     chk.raise_if_failed()
-    return RoomScales(default, coherence, races, themes, overlays, kinds, types, wings)
+    return RoomScales(default, coherence, races, themes, overlays, kinds, types, wings, when)
+
+
+def _when_layers(chk: _Checker, raw) -> Tuple[Tuple[tuple, Layer], ...]:
+    """``[[when]]``: a Layer with a ``when`` table, which applies where it holds."""
+    from generators.conditions import parse_when
+    if not isinstance(raw, list):
+        chk.fail("top level", "when", raw, "an array of [[when]] tables")
+        return ()
+    out = []
+    for i, tbl in enumerate(raw):
+        where = f"when.{i + 1}"
+        if not isinstance(tbl, dict):
+            chk.fail(where, "", tbl, "a table")
+            continue
+        if "when" not in tbl:
+            chk.fail(where, "when", "nothing", "the conditions this Layer applies under", raw=True)
+        conds = parse_when(chk, tbl.get("when", {}), where)
+        body = {k: v for k, v in tbl.items() if k != "when"}
+        out.append((conds, _layer(chk, body, where)))
+    return tuple(out)

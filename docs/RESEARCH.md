@@ -736,3 +736,113 @@ Ruby, sapphire, emerald, amethyst, topaz, diamond and quartz are colours of the 
 Sources: World History Encyclopedia, "Maya Architecture"; Wikipedia, "Khmer architecture",
 "Ancient Egyptian architecture" and "Capuchin Crypt"; National Geographic, "Sedlec Ossuary".
 Content rephrased.
+
+---
+
+## Rule system design: how the generation layers hand off (Dec 2026)
+
+The question: before writing a large, fleshed-out rule set, does the design of the rule files
+hold up, and what should change first? Reviewed against the repository at af1bba1 and against
+how other procedural generation tools let people write rules. The full write-up, with the
+editor and tooling proposals, is the "eq_s3d rule writing" evaluation doc; this records what
+was decided and why.
+
+### Verdict: keep the layers, fix the hand-offs — ADOPTED (changes 1 to 3)
+
+Kept as designed, each for a reason other tools bear out:
+
+- **Top-down order** (graph, then rooms, then decor and materials). This is the split between a
+  mission graph and the space built for it in Dormans' graph grammars, and Dungeon Architect's
+  split between a layout and the theme that dresses it.
+- **Abstract room kinds in the graph, concrete content later.** Topology says lair or hall; the
+  theme decides what it becomes. This is Dungeon Architect's marker idea: the layout emits named
+  markers and a theme file maps markers to meshes, so one layout set serves many themes.
+- **Separate axes** for purpose (theme), builder (race), element and zone type, much as Caves of
+  Qud keeps culture separate from biome in its population tables.
+- **Rules as checked data, measured against stock zones.** Few of the tools surveyed check their
+  rule files this strictly.
+- **Generate, then test and redraw** within the time budget, rather than a constraint solver.
+
+What needed changing is how a later layer learns about an earlier one. A later layer could only
+ask a room one thing at a time (its theme, race, kind or room type), and the step that turns a
+graph kind into a room type was Python reading only the theme and the room's depth. Seven
+changes were ranked by how much they matter for a large rule set and how costly they'd be to
+make later; the user adopted the first three:
+
+1. **One condition model for every family.** Any entry can say when it applies (`when`, the
+   topology rules' existing condition table, widened), and more conditions means more specific,
+   as in CSS. Lets a rule target a combination, such as a kobold tomb's lair.
+2. **Tags on graph rooms, carried down** (`rules/tags/tags.toml`). Topology rules tag nodes; a
+   room gathers tags from its zone, District, wing and node. The room type still says what the
+   room needs, and the tags filter which models fit (prefer, require or exclude a look). This was
+   the user's own framing: "an ice theme might filter the furniture, but the room determines
+   which specific furniture it can use". It generalises what decor already did for culture
+   (Sets by race, then theme, then zone type) to any tag, as Caves of Qud fills population
+   pools by tag rather than by listing every case. Model looks are seeded from the stock zones a
+   model is placed in, as door models already take their themes from zones.
+3. **Room purposes as rule data.** The kind-to-room-type step moves from Python into a rule file
+   that can also read race and tags.
+
+Ranked but not yet adopted: a materials and textures rule family (4), shared rule fragments and
+one add/replace/remove merge model for every layer file (5, as RimWorld's XML patches name each
+operation), themes, races and room type properties as data (6), and locks, keys and set pieces
+in the graph rules (7, Dormans-style mission rules; least pressing, since EverQuest treats them
+as advisory).
+
+### Surveyed approaches
+
+| Tool | How rules are written | What carries over to eq_s3d |
+|---|---|---|
+| Ludoscope / Unexplored | Subgraph rewrite rules in modules, run by an ordered recipe | Our topology method already; a step-through of which rule fired where |
+| WaveFunctionCollapse, DeBroglie, MarkovJunior | Tile adjacencies or rules learned from an example; constraint lists | Not for a room graph (rejected below); a lint for pieces with no neighbour |
+| Tracery | JSON symbols with lists of alternatives | Write the literal case first, then abstract it |
+| Houdini digital assets | Node networks packaged with a short list of exposed parameters | A few knobs per layer for most writers, the full body for experts |
+| Dungeon Architect | Layouts emit markers; theme files map markers to meshes | Markers (our kinds and now tags) as the contract between layers |
+| Edgar | Level graph plus room templates with typed door sockets | Defaults, then shared sets, then per-room overrides |
+| Caves of Qud | XML blueprints with inheritance and tag-built population tables | Tags select content; sample a table many times to see its spread |
+| RimWorld Defs | XML with abstract parents and named patch operations | One written-down merge word per operation |
+| Taplo, Tombi, CUE | TOML or config checked against a schema | A schema per family, generated from the loaders, for editor help |
+| CityEngine CGA, Spelunky | Shape grammars; character-grid room templates | Re-roll only the layer being edited |
+
+Two gaps run through nearly all of them: explaining why a rule didn't fire, and checking that
+every marker one layer emits is handled by the next. eq_s3d's topology preview already shows
+why-not notes.
+
+### Evaluated and not adopted
+
+- **Wave function collapse for topology.** It suits tile adjacency; a room graph with sizes,
+  levels and reattachment is a better fit for graph rewriting.
+- **A constraint solver (answer set programming).** Smith's work shows it can express design
+  constraints declaratively, but our test-and-redraw loop already fits the time budget and keeps
+  rules readable.
+- **Leaving TOML.** The format stays; each family's loader does the checks.
+
+### Sources
+
+- Boris the Brave, Dungeon generation in Unexplored:
+  https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/
+- Dormans, Adventures in level design (2010): https://pcgworkshop.com/archive/dormans2010adventures.pdf
+- WaveFunctionCollapse README: https://github.com/mxgmn/WaveFunctionCollapse
+- MarkovJunior syntax: https://github.com/mxgmn/MarkovJunior/blob/main/syntax.md
+- DeBroglie config files: https://boristhebrave.github.io/DeBroglie/articles/config_files.html
+- How Townscaper works:
+  https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making
+- Tracery: https://github.com/galaxykate/tracery
+- Houdini asset parameters: https://www.sidefx.com/docs/houdini/assets/asset_ui.html
+- Dungeon Architect themes and Grid Flow graph: https://github.com/coderespawn/docs.dungeonarchitect.dev
+- Edgar room templates and level graphs: https://ondrejnepozitek.github.io/Edgar-Unity/docs/basics/room-templates,
+  https://ondrejnepozitek.github.io/Edgar-Unity/docs/basics/level-graphs
+- Caves of Qud populations and objects: https://wiki.cavesofqud.com/wiki/Modding:Populations,
+  https://wiki.cavesofqud.com/wiki/Modding:Objects
+- RimWorld XML patches and abstract Defs: https://rimworldwiki.com/wiki/Modding_Tutorials/Xml_Patches,
+  https://spdskatr.github.io/RWModdingResources/abstracts
+- Tombi JSON Schema and Taplo schema: https://tombi-toml.github.io/tombi/main/docs/json-schema/,
+  https://www.schemastore.org/taplo.json
+- CUE defaults: https://cuelang.org/docs/tour/types/defaults
+- CityEngine shape grammar tutorial:
+  https://doc.arcgis.com/en/cityengine/latest/tutorials/tutorial-6-basic-shape-grammar.htm
+- Spelunky level generator explainer: https://tinysubversions.com/spelunkyGen2/
+- Smith, Answer Set Programming for PCG: https://course.ccs.neu.edu/cs5150f14/readings/smith_asp4pcg.pdf
+
+Not checked against a page: Ludoscope Lite's interface, Tracery's editor features and
+Houdini's live update.

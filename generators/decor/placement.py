@@ -144,6 +144,7 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
 from generators.decor.catalogue import UNKNOWN, WALL_SIDES, Catalogue, Model
+from generators.decor.looks import model_looks as _model_looks, room_facts as _room_facts, room_looks as _room_looks
 from generators.decor.rules import (BARE, DEFAULT_CONTROL, MOUNTS_FILLING, NEUTRAL, DecorRules, Group, Line,
                                     draw_count)
 from generators.room_context import STEP_UP, WALL_STEP, RoomContext, WallFace
@@ -1936,6 +1937,7 @@ class Room:
 # Choosing a model
 # ---------------------------------------------------------------------------
 
+
 class _Chooser:
     """Models by (kind, Mount filled, Set), and the room's culture and condition as they bind.
 
@@ -1948,6 +1950,10 @@ class _Chooser:
         self.rules = rules
         self.rng = rng
         self.sets = rules.sets.sets_for(ctx.zone_type, ctx.race, ctx.theme)
+        # The room's tags filter which models fill a need (rule design change 2): a model whose
+        # look the room excludes, or that lacks a look the room requires, is left out; one with
+        # a look the room prefers is drawn before the rest of its Set's.
+        self.looks = _room_looks(getattr(ctx, "tags", ()))
         self.used: List[str] = []
         self.condition: Optional[str] = None
         #: Kinds a room holds at most once (rules ``once``, task 22) and those it holds.
@@ -1968,6 +1974,8 @@ class _Chooser:
             if site and m.open_ground is not True:
                 continue
             if roofed and t.mount == "floor" and _blunt_column(m):
+                continue
+            if self.looks.active and not self.looks.ok(_model_looks(m)):
                 continue
             self.by.setdefault((t.kind, t.mount, t.set), []).append(m)
 
@@ -1995,6 +2003,7 @@ class _Chooser:
                     pool = [m for m in pool if not _sunk(m)] or pool
                 if fit is not None:
                     pool = [m for m in pool if fit(m)] or pool
+                pool = self.looks.preferred_of(pool, _model_looks)
                 if pool:
                     wts = [1.0 + math.log1p(m.placed_total) for m in pool]
                     return self.rng.choices(pool, weights=wts)[0]
@@ -3387,7 +3396,8 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
         p.defining(first, rules.factor(first, own, context.scales))
     if p.out.bare:
         return p.out
-    lines = [ln for recipe in rules.recipe_for(context.room_type, context.kind, context.source, context.zone_type)
+    lines = [ln for recipe in rules.recipe_for(context.room_type, context.kind, context.source, context.zone_type,
+                                               _room_facts(context))
              for ln in recipe.lines if ln is not first]
     groups = [ln for ln in lines if ln.group]
     debris = [ln for ln in lines if not ln.group and ln.category == "debris"]

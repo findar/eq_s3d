@@ -1,0 +1,168 @@
+# rules/rooms/purposes.toml -- what each Purpose (dungeon theme) makes of the graph's rooms
+# (rule design change 3): the step that turns a topology kind into a room type.
+#
+# Rules set kinds, Purposes set room types. Each [purposes.<theme>] gives:
+#   entrance   the type of the zone's (or a District's) entrance room
+#   climax     the type of the boss room, and of the graph's `deep` room
+#   hub        the type of a hub room
+#   arc        types by depth for rooms with no kind (classic layouts), shallow first
+#   tint       its default elemental tint: "", "lava", "ice" or "water"
+#   kinds      { <kind> = [types...] }: a kind's types, sampled by depth (shallow rooms take
+#              the first). entrance, hub and deep come from entrance, hub and climax unless
+#              written here.
+#
+# [[purpose]] entries change a kind's types where conditions hold, for any theme:
+#   when   { theme = ..., race = ..., tag = ..., kind = ... }: each a name or a list of names
+#          (any of them). tag tests the room's tags (rules/tags/tags.toml): its zone's,
+#          District's, wing's and graph node's. kind is required.
+#   types  [types...], sampled by depth as above
+# Where several entries hold for a room, the one with the most conditions wins; a tie goes
+# to the one written last. With none, the theme's own `kinds` decide.
+#
+# Room types are those of generators/semantics.py ROOM_TYPES.
+
+[purposes.fortress]
+entrance = "gatehouse"
+climax = "throne"
+hub = "guard_post"
+arc = ["guard_post", "barracks", "armory", "storeroom", "prison_cell", "battle_arena"]
+[purposes.fortress.kinds]
+passage = ["guard_post"]
+chamber = ["barracks", "armory", "storeroom"]
+lair = ["prison_cell", "storeroom"]
+hall = ["barracks", "battle_arena"]
+
+[purposes.war_city]
+entrance = "gatehouse"
+climax = "throne"
+hub = "battle_arena"
+arc = ["guard_post", "barracks", "armory", "shrine", "battle_arena"]
+[purposes.war_city.kinds]
+passage = ["guard_post"]
+chamber = ["barracks", "armory", "shrine"]
+lair = ["storeroom", "prison_cell"]
+hall = ["battle_arena"]
+
+[purposes.warren]
+entrance = "entry_hall"
+climax = "throne"
+hub = "warren"
+arc = ["warren", "storeroom", "warren", "collapsed_gallery"]
+[purposes.warren.kinds]
+passage = ["warren"]
+chamber = ["warren", "storeroom", "collapsed_gallery"]
+lair = ["warren", "storeroom"]
+hall = ["collapsed_gallery"]
+
+[purposes.temple]
+entrance = "entry_hall"
+climax = "inner_sanctum"
+hub = "shrine"
+arc = ["passage", "shrine", "sacrifice_chamber", "ossuary", "ritual_chamber"]
+[purposes.temple.kinds]
+passage = ["passage"]
+chamber = ["shrine", "sacrifice_chamber", "ossuary"]
+lair = ["shrine"]
+hall = ["sacrifice_chamber", "ritual_chamber"]
+
+[purposes.tomb]
+entrance = "entry_hall"
+climax = "vault"
+hub = "ossuary"
+arc = ["passage", "ossuary", "ossuary", "ritual_chamber", "collapsed_gallery"]
+[purposes.tomb.kinds]
+passage = ["passage"]
+chamber = ["ossuary", "ritual_chamber", "collapsed_gallery"]
+lair = ["ossuary"]
+hall = ["ritual_chamber"]
+
+[purposes.wizard_lair]
+entrance = "entry_hall"
+climax = "inner_sanctum"
+hub = "laboratory"
+arc = ["passage", "laboratory", "prison_cell", "summoning_hall", "storeroom"]
+[purposes.wizard_lair.kinds]
+passage = ["passage"]
+chamber = ["laboratory", "storeroom", "summoning_hall"]
+lair = ["prison_cell", "storeroom"]
+hall = ["summoning_hall"]
+
+[purposes.corrupted_sanctum]
+entrance = "entry_hall"
+climax = "inner_sanctum"
+hub = "shrine"
+arc = ["shrine", "ossuary", "sacrifice_chamber", "summoning_hall"]
+[purposes.corrupted_sanctum.kinds]
+passage = ["passage"]
+chamber = ["shrine", "ossuary", "sacrifice_chamber"]
+lair = ["ossuary", "shrine"]
+hall = ["summoning_hall"]
+
+[purposes.mine_delve]
+entrance = "entry_hall"
+climax = "vault"
+hub = "collapsed_gallery"
+arc = ["passage", "storeroom", "collapsed_gallery", "sump", "forge"]
+[purposes.mine_delve.kinds]
+passage = ["passage"]
+chamber = ["storeroom", "collapsed_gallery", "forge"]
+lair = ["sump", "storeroom"]
+hall = ["collapsed_gallery", "forge"]
+
+[purposes.sunken_ruin]
+entrance = "entry_hall"
+climax = "inner_sanctum"
+hub = "flooded_gallery"
+arc = ["passage", "flooded_gallery", "ossuary", "sump", "ritual_chamber"]
+tint = "water"
+[purposes.sunken_ruin.kinds]
+passage = ["passage"]
+chamber = ["flooded_gallery", "ossuary", "ritual_chamber"]
+lair = ["sump"]
+hall = ["flooded_gallery"]
+
+[purposes.lava_forge]
+entrance = "entry_hall"
+climax = "vault"
+hub = "forge"
+arc = ["passage", "forge", "storeroom", "armory", "collapsed_gallery"]
+tint = "lava"
+[purposes.lava_forge.kinds]
+passage = ["passage"]
+chamber = ["forge", "storeroom", "armory"]
+lair = ["storeroom", "collapsed_gallery"]
+hall = ["forge"]
+
+[purposes.ice_keep]
+entrance = "gatehouse"
+climax = "dragon_lair"
+hub = "guard_post"
+arc = ["guard_post", "barracks", "warren", "ossuary", "collapsed_gallery"]
+tint = "ice"
+[purposes.ice_keep.kinds]
+passage = ["guard_post"]
+chamber = ["barracks", "warren", "ossuary"]
+lair = ["warren", "collapsed_gallery"]
+hall = ["barracks"]
+
+[purposes.cave]
+entrance = "cave_mouth"
+climax = "crystal_grotto"
+hub = "cavern"
+arc = ["passage", "grotto", "flooded_gallery", "sump", "collapsed_gallery", "warren"]
+[purposes.cave.kinds]
+passage = ["passage", "grotto"]
+chamber = ["grotto", "flooded_gallery", "collapsed_gallery"]
+lair = ["grotto", "sump", "warren"]
+hall = ["cavern"]
+
+# Example, off: a kobold warren's lairs are its prisons, and a flooded part of any zone
+# turns its chambers into flooded galleries.
+#
+# [[purpose]]
+# when  = { race = "kobold", kind = "lair" }
+# types = ["prison_cell", "storeroom"]
+#
+# [[purpose]]
+# when  = { tag = "flooded", kind = "chamber" }
+# types = ["flooded_gallery", "sump"]

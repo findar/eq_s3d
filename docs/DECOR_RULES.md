@@ -67,6 +67,7 @@ Scales (`by`) are `rules/rooms/scales.toml`'s: `finish`, `structure`, `clutter`.
 | `[weights.*]` | yes (`default`, `controls`) | the Weights by Layer, below |
 | `moves` | | Category -> the Scale that moves its lines: `{ debris = "clutter", furniture = "structure" }` |
 | `once` | | kinds a room holds at most once: `["anvil", "forge"]` |
+| `[[when]]` | | a recipe a room takes when its `when` holds, below |
 
 A recipe, `every` and a Dressing entry are each a table with one key, `props`,
 a list of lines. An empty list (`props = []`) is a recipe that adds nothing.
@@ -146,6 +147,38 @@ room 1.58; a vault in a tomb blends the default's 1, the tomb's 2.5 and the
 vault's 0.2 to 0.79. An `override = true` value replaces every less specific
 Layer (a city writes its own, not a blend with the dungeon's). The Decor control
 multiplies the result; `bare` is not moved by it.
+
+**Tags filter the models.** A recipe says what a room needs; the room's tags say
+which models may fill it. A room's tags come from its zone (theme, race,
+element), its District, its wing and its topology node (`rules/tags/tags.toml`).
+A model's looks come from the stock zones it is placed in (each tag's `zones`,
+when at least `share` of its placements are there) or its own line under
+`[models]` there. Then, within each culture Set: a tag with `filter = "prefer"`
+draws models with its look first and any other when none has it; `"require"`
+takes only models with the look, so the need drops when none has it; and
+`excludes` leaves out models with a clashing look (an ice room takes no
+fire-looked brazier). A room with no filtering tag draws as before.
+
+**Recipes by condition.** A `[[when]]` entry is a recipe for rooms that match
+its `when`: `theme`, `race`, `zone_type`, `kind`, `type` (the room type), `tag`
+and the rest of the room facts every rule file shares. With `mode = "add"`
+(the default) its lines join the room's own recipe; with `mode = "replace"`
+they stand instead of it, and the most specific matching entry (the most
+conditions, the first written on a tie) wins. A room type's defining set still
+stands. Write one only where a combination changes what a room needs; where it
+only changes how things look, a tag's filter already does that. Layers can't
+add `[[when]]` entries yet: they belong in `rooms.toml`.
+
+```toml
+[[when]]
+when = { tag = "ice" }                      # every ice room adds furs
+props = [ { kind = "fur_stack", at = "along_wall", count = [1, 2] } ]
+
+[[when]]
+when = { race = "kobold", type = "ossuary" } # a kobold ossuary is its own recipe
+mode = "replace"
+props = [ { kind = ["bone_pile", "skull"], at = "scatter", count = [3, 5] } ]
+```
 
 **The Scales.** A line's Scale (its `by`, else `moves`) at 5 leaves the line as
 written, 0 removes it, 10 doubles it, and under `from` the line isn't there.
