@@ -326,14 +326,16 @@ def test_a_dais_tops_edge_is_no_way_through(tmp_path):
     stands on a dais, and decor read a strip of the dais top 0.5 u from its edge as the one
     way from the steps past the boss's crystals; the gate's 2 u samples had none there, so
     it cut 748 u^2 of the top and the boss off. ``walk`` now keeps a half-width off a drop
-    edge (``placement._near_drop``)."""
+    edge (``placement._near_drop``). Re-pinned by S-432 (the climax at the deep end: the boss
+    moved off room_11): seed 1752055717's room_27, the first seed from 1752055716 whose boss
+    stands in a dais room."""
     from generators.pipeline import _traversal_report, _with_decor
 
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 28, "verticality": "dramatic",
                                    "layout": "graph", "dungeon_theme": "cave", "decor": "normal"}, [])
     plan.name = "dais"
-    spec = _with_decor(plan_to_spec(plan, seed=1752055716, warnings=[]))
-    room = next(r for r in spec.rooms if r.id == "room_11")
+    spec = _with_decor(plan_to_spec(plan, seed=1752055717, warnings=[]))
+    room = next(r for r in spec.rooms if r.id == "room_27")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert any(p.purpose == "boss" for p in room.pois), "the layout moved: re-pin"
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
@@ -371,10 +373,13 @@ def test_a_diagonal_lane_is_a_way_through(tmp_path, monkeypatch):
     has the same shape, floor joined to the doors only corner to corner (64 cells), 35 of them
     within 6 u of the dais. Of seeds 0-200 it has the most such cells beside a dais. Built with
     no floor feature pools (step 328), as the room was found: its crystal grotto's mirror pool
-    takes the far end the dais stood on."""
+    takes the far end the dais stood on. Re-pinned by S-432 (the climax at the deep end, the
+    way down on the main path; seed 191 has no dais in room_7 now): seed 6's room_6, the most
+    such cells beside a dais of seeds 0-200 (69, all 69 joined only corner to corner within
+    6 u of the dais)."""
     monkeypatch.setattr("generators.layout.JITTER_PROFILES", frozenset())
     monkeypatch.setattr("generators.semantics.FLOOR_POOLS", {})
-    room, report, failures = _cave_graph(tmp_path, "flat", 19, 191, "room_7")
+    room, report, failures = _cave_graph(tmp_path, "flat", 19, 6, "room_6")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
@@ -385,8 +390,11 @@ def test_a_hollow_prop_over_the_core_keeps_the_doors_wide(tmp_path):
     """Cave graph dramatic 26 rooms, seed 770923935, Winding 2: a rock over room_7's middle is
     hollow at head height, and the gate took a 10-sample hole in it for the core, which no door
     reaches. Decor's clear-width reading now counts cells deep inside a Prop's plan as maybe
-    free (``Room._wide_doors``)."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 26, 770923935, "room_7")
+    free (``Room._wide_doors``). Re-pinned by S-432 (its layouts moved; room_7 has no two
+    throats now): seed 770923937's room_25, the first room from 770923935 with two throats
+    where a Prop's plan holds wide cells nearer the middle than any free one (the case
+    ``_wide_doors`` reads as maybe free)."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 26, 770923937, "room_25")
     assert room.outline is not None and len(room.outline.throats) == 2, "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
@@ -409,8 +417,10 @@ def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
     where it runs. Re-pinned by S-385 task 1 (a voronoi room's corner cut by its doors' floor; seed
     0's room_16 has no dais now): seed 0's room_13, the first seed's dais room where it runs.
     Re-pinned by S-397 task 1 (each race's own room height: lower rooms leave less headroom for a
-    dais, and seed 0 has none now): seed 16's room_3, the first seed's dais room where it runs."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 16, "room_3")
+    dais, and seed 0 has none now): seed 16's room_3, the first seed's dais room where it runs.
+    Re-pinned by S-432 (the climax at the deep end; seed 16's room_3 has no dais now): seed 0's
+    room_8, the first seed's dais room where it runs."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 0, "room_8")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
