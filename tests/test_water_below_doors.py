@@ -89,13 +89,16 @@ def test_every_water_room_keeps_its_water(build, seed):
     assert dry_water_rooms(_spec(build, seed)) == []
 
 
-def test_seed_2031_room_4_is_entered_by_water():
+def test_seed_2082_room_3_is_entered_by_water():
     """The user's room (2026-12-06, mine_delve then temple, sequential, graph moderate 12, seed
     2031): its sump's water ran 3.6 u up the ramp from room_2 and stopped in a wall at the door.
-    Now its corridor is flooded to the room's line, which stands under room_2's door."""
-    spec = _spec("mine_temple", 2031)
-    room = next(r for r in spec.rooms if r.id == "room_4")
-    cor = next(c for c in spec.corridors if c.id == "corr_2")
+    Now its corridor is flooded to the room's line, which stands under room_2's door. Seed 2031's
+    room_4 and corr_2 until S-432 (the climax in the deepest room, descents on the main path): its
+    mine has no sump now (no mine_temple seed from 2001 to 2081 has one); seed 2082's sump room_3,
+    entered by corr_4, is the first."""
+    spec = _spec("mine_temple", 2082)
+    room = next(r for r in spec.rooms if r.id == "room_3")
+    cor = next(c for c in spec.corridors if c.id == "corr_4")
     level = room_water_line(room, spec)
     assert level is not None and level > room.floor_z
     assert corridor_water_line(cor, spec) == pytest.approx(level)
@@ -110,4 +113,4 @@ def test_seed_2031_room_4_is_entered_by_water():
                if np.isclose(V[[p.v1, p.v2, p.v3], 2], level, atol=1e-3).all()
                and not all(x0 - 0.01 <= V[i, 0] <= x1 + 0.01 and y0 - 0.01 <= V[i, 1] <= y1 + 0.01
                            for i in (p.v1, p.v2, p.v3))]
-    assert outside, "the corridor into room_4 has no water"
+    assert outside, "the corridor into room_3 has no water"
