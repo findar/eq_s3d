@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the climax re-pick and pacing's room shapes in `generators/layout.py` (`_climax_to_far_end`, the size bias, the floor shape pass) and the later passes that shorten the way (the through-room splits, the conflict pass), their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. Branching inside its band
+- [x] 2. Branching inside its band
   - Card: [cards/02-branch-band.md](cards/02-branch-band.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `shape_topology`'s fork in `generators/layout.py` (`BRANCHING_DEAD`), the graph fork in `generators/layout_engine.py` (`fork_branches`), `tests/test_branching.py`
