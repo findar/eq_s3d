@@ -92,7 +92,8 @@ GROUPS: Tuple[Tuple[str, str, str], ...] = (
     ("wood", "Door and ladder wood",
      "Each dungeon theme's wood for doors and ladders (generators/ladder.py LADDER_WOOD)."),
     ("trees", "Trees",
-     "Each vegetation kit's bark and leaf card (styles/vegetation.json)."),
+     "Each vegetation kit's bark and leaf card (styles/vegetation.json), painted in the "
+     "EverQuest manner by generators/textures/painters/foliage.py."),
 )
 
 
@@ -309,10 +310,11 @@ def _tree_items() -> List[Item]:
         for kit_id in kit_ids():
             kit = load_vegetation_kit(kit_id)
             for sp in kit.species.values():
-                for part, fn, colour in (("bark", vt.bark_texture, sp.bark),
-                                         ("leaf", vt.leaf_texture, sp.leaf)):
+                for part, fn, colour, look in (
+                        ("bark", vt.bark_texture, sp.bark, sp.bark_style),
+                        ("leaf", vt.leaf_texture, sp.leaf, sp.leaf_style)):
                     out.append(Item("trees", f"veg_{sp.name}_{part}", f"{kit_id} {sp.form}",
-                                    f"layered noise in rgb{tuple(colour)}"
+                                    f"painted {look} {part} in rgb{tuple(colour)}"
                                     + (", cut out by its alpha" if part == "leaf" else ""),
                                     [_rgba_from_dds(fn(sp, SAMPLE_SEED))]))
     finally:

@@ -102,6 +102,8 @@ def _shows(entry: mz.Entry, drawn: Dict[str, str]) -> List[str]:
     bits = [f"{s} {drawn.get(m, '?')}" for s, m in zip(mz.SURFACES, entry.materials)]
     if entry.kind == "doorway":
         bits = [f"frame {drawn.get(entry.materials[3], '?')}"] + bits[1:2]
+    if entry.kind == "foliage":
+        bits = [f"tree {entry.note}"] + bits[:1]
     return bits
 
 
@@ -345,7 +347,9 @@ def write(out: Optional[Path] = None, theme: str = "", material: str = "",
     seconds = time.monotonic() - t0
     rep = vb.report
     res = Result(name=name, build_dir=build_dir, export_dir=exp.dir, entries=entries,
-                 materials=sorted({m["material"] for m in sidecar.get("textures") or []}),
+                 # The zone's own materials; a tree's bark and leaves are its model's.
+                 materials=sorted({m["material"] for m in sidecar.get("textures") or []
+                                   if m.get("texture_mode") != "vegetation"}),
                  seconds=seconds, validated=vb.validated,
                  reachable=f"{rep.reachable_rooms}/{rep.total_rooms}" if rep else "?",
                  files=sorted(p for p in build_dir.rglob("*") if p.is_file()))

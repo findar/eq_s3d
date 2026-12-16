@@ -1205,6 +1205,9 @@ class Vegetation:
     model_index: Mapping[str, str]     # Species name -> model filename
     report: Mapping[str, object]
     warnings: Tuple[str, ...] = ()
+    #: Species name -> Species, where the trees' kits differ (planted trees); else the
+    #: report's kit holds them.
+    species: Optional[Mapping[str, object]] = None
 
 
 class _TerRef:

@@ -14,6 +14,14 @@ about 15 solid trunk triangles and 16 walk-through canopy triangles.
   each double-sided: 16 triangles.
 - **Conifer canopy:** 3 stacked tiers of 2 crossed double-sided cards,
   narrowing upward: 24 triangles.
+- **Willow canopy:** 4 crossed cards reaching from near the ground to the top;
+  the leaf picture hangs its strands down them: 16 triangles.
+- **Dead tree:** a taller trunk and 3 crossed cards of bare branches (the
+  burnt and swamp snags of the classic zones): 12 triangles.
+- **Bush:** a stub of trunk under 3 crossed cards that stand on the ground:
+  12 triangles.
+- **Palm:** a tall, more leaning trunk with 3 crossed frond cards and one level
+  frond card at its top: 16 triangles.
 
 Canopy triangles carry ``FLAG_PASSABLE`` and use the chroma shader with the
 leaf texture's alpha silhouette. Z is up and the origin is ground level. The
@@ -48,8 +56,11 @@ TRUNK_SINK = 12.0
 TRUNK_TOP = 0.45
 #: Trunk sides.
 TRUNK_SIDES = 6
-#: Largest lean from vertical, degrees.
+#: Largest lean from vertical, degrees (palms lean further).
 MAX_LEAN_DEG = 3.0
+PALM_LEAN_DEG = 9.0
+#: Trunk top as a share of the height, per form (TRUNK_TOP where not named).
+FORM_TRUNK_TOP = {"dead": 0.6, "bush": 0.1, "palm": 0.84, "willow": 0.4}
 
 MAT_BARK = 0
 MAT_LEAF = 1
@@ -134,6 +145,22 @@ def _card(m: _Mesh, angle: float, width: float, z0: float, z1: float) -> None:
             m.tri(a, c, d, MAT_LEAF, FLAG_PASSABLE)
 
 
+def _flat_card(m: _Mesh, size: float, z: float, spin: float) -> None:
+    """A level double-sided card centred on the axis at height ``z``."""
+    c, s = math.cos(spin) * size / 2, math.sin(spin) * size / 2
+    # Corners going counter-clockwise seen from above.
+    pts = [(-c + s, -s - c), (c + s, s - c), (c - s, s + c), (-c - s, -s + c)]
+    uvs = [(0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0)]
+    for sign in (1.0, -1.0):
+        a, b, cc, d = [m.vert((px, py, z), (0.0, 0.0, sign), uv) for (px, py), uv in zip(pts, uvs)]
+        if sign > 0:
+            m.tri(a, b, cc, MAT_LEAF, FLAG_PASSABLE)
+            m.tri(a, cc, d, MAT_LEAF, FLAG_PASSABLE)
+        else:
+            m.tri(a, cc, b, MAT_LEAF, FLAG_PASSABLE)
+            m.tri(a, d, cc, MAT_LEAF, FLAG_PASSABLE)
+
+
 def _broadleaf_canopy(m: _Mesh, height: float, crown: float) -> None:
     crown_h = min(max(0.9 * crown, 0.6 * height), 0.95 * height)
     for k in range(4):
@@ -152,21 +179,46 @@ def _conifer_canopy(m: _Mesh, height: float, crown: float, rng: np.random.Genera
             _card(m, spin + k * math.pi / 6 + j * math.pi / 2, width, z0, z0 + tier_h)
 
 
+def _crossed(m: _Mesh, n: int, width: float, z0: float, z1: float, spin: float) -> None:
+    for k in range(n):
+        _card(m, spin + k * math.pi / n, width, z0, z1)
+
+
+def _canopy(m: _Mesh, form: str, height: float, crown: float, top: float,
+            rng: np.random.Generator) -> None:
+    if form == "conifer":
+        _conifer_canopy(m, height, crown, rng)
+    elif form == "willow":
+        _crossed(m, 4, crown, 0.08 * height, height, 0.0)
+    elif form == "dead":
+        # The card's own drawn trunk stands on the ground over the model's.
+        _crossed(m, 3, crown, 0.0, height, rng.uniform(0, math.pi))
+    elif form == "bush":
+        # Stands a little into the ground so a slope shows no gap under it.
+        _crossed(m, 3, crown, -2.0, height, rng.uniform(0, math.pi))
+    elif form == "palm":
+        span = 0.9 * crown
+        z1 = top + 0.42 * span                     # the fronds' centre is at the trunk top
+        _crossed(m, 3, span, z1 - span, z1, rng.uniform(0, math.pi))
+        _flat_card(m, span, top + 0.5, rng.uniform(0, math.pi))
+    else:
+        _broadleaf_canopy(m, height, crown)
+
+
 def tree_model(species: Species, seed: int) -> TerFile:
     """The ``EQGM`` model for ``species``. Pure in (species, seed)."""
     rng = np.random.default_rng(seed)
     height = float(rng.uniform(*species.height))
     crown = float(rng.uniform(*species.canopy))
-    lean = math.radians(float(rng.uniform(0.0, MAX_LEAN_DEG)))
+    max_lean = PALM_LEAN_DEG if species.form == "palm" else MAX_LEAN_DEG
+    lean = math.radians(float(rng.uniform(0.0, max_lean)))
     lean_dir = float(rng.uniform(0.0, 2 * math.pi))
     t = math.tan(lean)
     m = _Mesh(shear=(t * math.cos(lean_dir), t * math.sin(lean_dir)))
 
-    _trunk(m, species.trunk_radius, TRUNK_TOP * height)
-    if species.form == "conifer":
-        _conifer_canopy(m, height, crown, rng)
-    else:
-        _broadleaf_canopy(m, height, crown)
+    top = FORM_TRUNK_TOP.get(species.form, TRUNK_TOP) * height
+    _trunk(m, species.trunk_radius, top)
+    _canopy(m, species.form, height, crown, top, rng)
 
     bark = Material(index=MAT_BARK, name=f"veg_{species.name}_bark", shader=SHADER_OPAQUE)
     bark.add_diffuse(bark_texture_name(species))

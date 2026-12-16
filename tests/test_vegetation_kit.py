@@ -58,7 +58,7 @@ def test_unknown_kit_is_none_and_unknown_level_raises():
     (lambda d: d.pop("density"), "density"),
     (lambda d: d["density"].pop("dense"), "density.dense"),
     (lambda d: d["species"].clear(), "species"),
-    (lambda d: d["species"]["conifer"].update(form="palm"), "conifer.form"),
+    (lambda d: d["species"]["conifer"].update(form="cactus"), "conifer.form"),
     (lambda d: d["species"]["broadleaf"].update(height=[110, 70]), "broadleaf.height"),
     (lambda d: d["species"]["sapling"].update(leaf=[0, 300, 0]), "sapling.leaf"),
     (lambda d: d["species"]["sapling"].update(weight=0), "sapling.weight"),

@@ -849,3 +849,55 @@ why-not notes.
 
 Not checked against a page: Ludoscope Lite's interface, Tracery's editor features and
 Houdini's live update.
+
+## Trees and foliage in EverQuest (Dec 2026)
+
+The question: how does EverQuest build and texture its trees, so the generator's foliage can
+look like it belongs? Answered from community texture and zone-editing write-ups and from this
+repository's own measurements of the stock client (trees spec, design "Research findings").
+
+### What the game does
+
+- **Classic and Kunark trees are flat cards, not modelled canopies.** A tree is a handful of
+  solid trunk faces wrapped in bark and two to six flat pictures of foliage crossed through the
+  crown, "2D bitmaps that fake 3D by using perpendicular angles". Turning round one shows it is
+  made of planes. Velious kept the method; Luclin and later zones moved to modelled 3D foliage
+  with DDS textures.
+- **The leaves are masked, not blended.** A leaf picture's background is palette index 0 (or
+  magic pink) in an 8-bit BMP, drawn fully clear; the rest is fully opaque. The material's
+  masked flag is what tells the client to cut it out. Our stock reading (`decor/stock.py`) maps
+  that render method to the Chroma shader, and the EQG trees use `Chroma_*`/`Alpha_*` shaders
+  for leaves and `Opaque_*` for trunks.
+- **A zone shares very few tree textures.** A classic zone's `_obj.s3d` usually holds two or
+  three tree textures that every tree in it uses, so a zone's woods read as one kind of place.
+- **Measured shape** (the Karanas' TREE5, TREETRY, TREE71, TREE10, BPINE1): 31 to 40 triangles,
+  about 15 solid trunk and 16 walk-through (WLD flag 0x10) double-sided canopy triangles; 35 to
+  90 u wide, 46 to 130 u tall (a tall pine 304), sunk 2 to 6 u into the ground; 3 to 6 species a
+  zone at scales 0.10 to 2.25. Burnt trees (the Bloodfields' OBJ_ snags) are fully solid.
+  Density runs from about 12 trees per million square units (East Karana) to 77 (the Faydarks).
+- **The pictures are hand painted**: clumps of leaves lit from above, dark gaps between them,
+  a few branches showing through, a hard ragged edge, in a 256-colour palette.
+
+### What the generator does with it
+
+- Trees stay cards on a sunk trunk (`generators/vegetation/models.py`), now in six forms:
+  broadleaf, conifer, willow (cards reaching low for hanging strands), dead (bare-branch cards
+  over a taller trunk), bush (a trunk stub under cards standing on the ground) and palm (frond
+  cards and one level card on a tall leaning trunk). All within 24 to 96 triangles, canopies
+  walk-through and double-sided.
+- Bark and leaves are painted in that manner (`generators/textures/painters/foliage.py`):
+  tileable bark in seven looks and leaf cards in six, with stepped tones like a palettised
+  texture and a binary alpha for the Chroma shader. Clear pixels carry a dark leaf colour so a
+  filtered edge shows no halo.
+- Each kit keeps two or three species, as a stock zone keeps two or three tree textures:
+  `styles/vegetation.json` holds the Karana plains, a Faydark-like deep forest, a swamp, snowy
+  northern woods, a jungle and burnt ground. Only the plains biome uses a kit so far.
+
+### Sources
+
+- Shards of Dalaya forum, "Adventures in texture editing" (tree textures, masking, how trees
+  are built): https://forum.shardsofdalaya.com/threads/adventures-in-texture-editing.28215/page-9
+- EQEmulator forums, OpenZone thread (masked textures, palette index 0, placeable objects):
+  https://www.eqemulator.org/forums/showthread.php?p=109193
+- This repository: the trees spec's design "Research findings" (stock measurements) and
+  `decor/stock.py` (the masked render method read as Chroma).
