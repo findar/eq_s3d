@@ -397,8 +397,13 @@ def test_a_hollow_prop_over_the_core_keeps_the_doors_wide(tmp_path):
     free (``Room._wide_doors``). Re-pinned by S-432 (its layouts moved; room_7 has no two
     throats now): seed 770923937's room_25, the first room from 770923935 with two throats
     where a Prop's plan holds wide cells nearer the middle than any free one (the case
-    ``_wide_doors`` reads as maybe free)."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 26, 770923937, "room_25")
+    ``_wide_doors`` reads as maybe free). Re-pinned by S-438 (the climax laid out again where it
+    had to move; room_25 has three throats now): seed 770923955's room_20, the first room from
+    770923937 with two throats where ``_wide_doors``, checking a Prop, takes a cell inside a
+    Prop's plan (by ``WIDE_RADIUS``) as maybe free nearer the middle than any wide cell the
+    Props may leave free. (770923937's room_25 never reached that reading: its doors were only
+    read with no Prop down.)"""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 26, 770923955, "room_20")   # 770923937 room_25 until S-438
     assert room.outline is not None and len(room.outline.throats) == 2, "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
