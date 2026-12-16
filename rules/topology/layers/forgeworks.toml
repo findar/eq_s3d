@@ -1,0 +1,34 @@
+# rules/topology/layers/forgeworks.toml -- a workshop wing off the way
+#
+# A wing layer (rule design change 2): one rule lays out a small wing off the way, every room
+# of it tagged `workshop` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
+# forges, stores and armouries, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's [[when]]
+# recipes say what they hold. themes.toml says which themes take it. Inside it, a great forge hall with stores off it.
+# The wing is built as rooms, not left as a tagged placeholder: the base set's rules grow any
+# placeholder, and a tagged one spreads its tag to everything grown from it, so a wing left as
+# one took up to two thirds of a zone. Built whole, it stays the size written here. A base rule
+# that grows off one of its rooms (an annex, a deeper room) still makes a room of the wing.
+# The bigger wings close on a loop of four rooms and the smaller ones run on as a line, so a
+# zone with wings keeps its loops and dead ends near the base set's.
+
+[layer]
+name        = "forgeworks"
+description = "A workshop wing off the way: a great forge with its stores"
+fits        = ["classic_eq"]
+
+# The wing, laid out whole off a placeholder on the way (which stays, to grow on). It is drawn first in its stage (`first`), once, so every zone with room for it gets the wing.
+[rules.works_wing]
+description = "A workshop wing off the way: a forge hall, a smithy past it and a store past that"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "f", kind = "hall", size = "large", tags = ["workshop"]},
+             {id = "s", kind = "lair", size = "small", tags = ["workshop"]},
+             {id = "m", kind = "chamber", size = "medium", tags = ["workshop"]} ]
+edges    = [ {a = "x", b = "f"}, {a = "f", b = "m"}, {a = "m", b = "s"} ]
+reattach = { x = ["x"] }
+once     = true
+first    = true
+
+# Weight in the base set's "Side rooms" stage.
+[stages."Side rooms"]
+apply = { works_wing = 1 }

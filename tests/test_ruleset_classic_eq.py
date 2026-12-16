@@ -122,9 +122,10 @@ def test_files_are_commented():
 def test_theme_map():
     default = load_for_theme(RULES, None)
     assert default.name == "classic_eq" and default.layers == ()
-    assert load_for_theme(RULES, "tomb").layers == ()           # unlisted: default
+    assert load_for_theme(RULES, "no_such_theme").layers == ()  # unlisted: default
+    assert load_for_theme(RULES, "tomb").layers == ("treasury",)   # wing layers
     temple = load_for_theme(RULES, "temple")
-    assert temple.name == "classic_eq" and temple.layers == ("temple",)
+    assert temple.name == "classic_eq" and temple.layers == ("temple", "crypt")
     assert "nave" in temple.rules
     assert [s.name for s in temple.recipe] == ["Main path", "Nave", "Side rooms", "Loops",
                                                "Finish"]

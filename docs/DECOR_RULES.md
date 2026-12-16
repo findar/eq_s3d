@@ -167,7 +167,12 @@ they stand instead of it, and the most specific matching entry (the most
 conditions, the first written on a tie) wins. A room type's defining set still
 stands. Write one only where a combination changes what a room needs; where it
 only changes how things look, a tag's filter already does that. Layers can't
-add `[[when]]` entries yet: they belong in `rooms.toml`.
+add `[[when]]` entries yet: they belong in `rooms.toml`, after every other table.
+The shipped entries add a wing's things by its tag (a crypt's urns, a garrison's
+racks), replace a few rooms with a people's own way of keeping them (a kobold
+warren, a lizardman ossuary, a dragon's hoard) and change a few rooms in a theme
+(a drowned shrine, a mine's storeroom). Every kind they ask for has a usable
+model at its Mount (`unmet` finds none).
 
 ```toml
 [[when]]

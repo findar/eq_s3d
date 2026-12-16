@@ -348,12 +348,16 @@ def test_raced_clash_moves_a_door_instead_of_dropping_the_link():
     room_7-room_3. Now one of them moves its doors along the facing walls (or takes a
     detour) and both links are built, clear of every room. Since S-415 (the great hall's
     ways grow first) seed 33 grows another graph with the same clash: room_1-room_4 against
-    room_4-room_6, and with the moves turned off the pass drops room_1-room_4."""
+    room_4-room_6, and with the moves turned off the pass drops room_1-room_4. The froglok home's
+    wing layers (drowned and crypt) moved seed 33's graph; of seeds 0-119, seed 28 is the first
+    (seed 2 until the wings were laid out whole) whose pass drops a link (room_7-room_10) with the
+    moves (``_shift_ways``, ``_detour_ways``) turned off and builds every link with them."""
     plan = ZonePlan(name="m", zone_type="dungeon", dungeon_race="froglok", room_count=12,
                     verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=33)
+    spec = plan_to_spec(plan, seed=28)
     built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
-    assert {frozenset(("room_1", "room_4")), frozenset(("room_4", "room_6"))} <= built
+    assert frozenset(("room_7", "room_10")) in built
+    assert spec.layout["edge_fidelity"] == 1.0
     assert clearance_violations(spec) == []
 
 
@@ -395,7 +399,7 @@ def test_unraced_clash_moves_a_stair_round_the_links_in_its_way():
 
 @pytest.mark.parametrize("race, theme, seed, link", [
     ("kobold", "", 51, ("room_0", "room_1")),
-    ("", "fortress", 572, ("room_1", "room_4"))])          # 319 until S-432
+    ("", "fortress", 173, ("room_1", "room_3"))])          # 319 until S-432, then 572
 def test_clashing_pair_moves_through_the_corridors_in_its_way(race, theme, seed, link):
     """S-422 (P-5-334, P-5-343): a stair and a link out of one room clashed, and every
     place for the pair clear of each other met a third corridor, so the conflict pass
@@ -412,7 +416,10 @@ def test_clashing_pair_moves_through_the_corridors_in_its_way(race, theme, seed,
     319's pair no longer moves through a corridor. Of unraced fortress seeds 0-699 a pair moves
     through one in 6 (178, 277, 432, 466, 572, 662), 2 with every link built, 572 the first:
     room_1-room_4 out of the room the stair room_1-room_2 (95.8 u up) leaves, moved with it
-    through room_1-room_0."""
+    through room_1-room_0. Unraced fortress 173 since the fortress's wing (garrison) was laid
+    out whole: seed 572's pair no longer moves. Of unraced fortress seeds 0-699 a pair moves
+    through a corridor in 16, 10 with every link built, 173 the first: room_1-room_3 out of the
+    room the stair room_1-room_2 (97.8 u up) leaves."""
     plan = ZonePlan(name="m", zone_type="dungeon", dungeon_race=race, dungeon_theme=theme,
                     room_count=12, verticality="moderate").validate()
     spec = plan_to_spec(plan, seed=seed)

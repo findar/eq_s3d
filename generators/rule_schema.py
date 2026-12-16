@@ -643,6 +643,25 @@ def _scan(text: str) -> Dict[Tuple[str, ...], _Table]:
     return tables
 
 
+def _array_tail(text: str) -> str:
+    """The file's end from its first array-of-tables header (``[[when]]``) on, with the
+    comment lines just above that header, or "" when it has none. Only plain arrays may
+    follow: a ``[table]`` after them can't be edited in place."""
+    m = re.search(r"^[ \t]*\[\[", text, re.M)
+    if not m:
+        return ""
+    start = m.start()
+    while start > 0:                        # the header's own comments go with it
+        prev = text.rfind("\n", 0, start - 1) + 1
+        if not text[prev:start].lstrip().startswith("#"):
+            break
+        start = prev
+    tail = text[start:]
+    if re.search(r"^[ \t]*\[(?!\[)", tail, re.M):
+        raise EditError("a table after an array of tables ([[...]]): edit this file as text")
+    return tail
+
+
 def apply_data(text: str, data: Dict[str, Any]) -> str:
     """``text`` with its values changed to ``data``'s, each written in place: a value that
     didn't change keeps its bytes (and its comments), so equal data gives ``text`` back.
@@ -651,6 +670,16 @@ def apply_data(text: str, data: Dict[str, Any]) -> str:
     old = tomllib.loads(text)
     if same(old, data):
         return text
+    tail = _array_tail(text)
+    if tail:
+        # The file ends in arrays of tables ([[when]] layers): the form doesn't edit them,
+        # so they keep their text and the tables above take the edit.
+        head = text[:len(text) - len(tail)]
+        arrays = set(old) - set(tomllib.loads(head))
+        if any(k not in data or not same(old[k], data[k]) for k in arrays):
+            raise EditError("an array of tables ([[...]]) changed: edit this file as text")
+        rest = {k: v for k, v in data.items() if k not in arrays}
+        return apply_data(head, rest) + tail
     tables = _scan(text)
     nl = "\r\n" if "\r\n" in text else "\n"
     edits: List[Tuple[int, int, str]] = []

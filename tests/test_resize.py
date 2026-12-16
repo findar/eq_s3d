@@ -521,7 +521,7 @@ CARRIES = [
     ("ruin_s4", "room_6", "widen_room", "W"),
     ("ruin_s4", "room_4", "taller_room", None),
     ("forge_s2", "room_1", "widen_room", None),
-    ("forge_s2", "room_6", "narrow_room", None),
+    ("forge_s2", "room_3", "narrow_room", None),     # room_6 until the wings were laid out whole
     ("forge_s2", "room_1", "widen_room", "S"),
     ("forge_s2", "room_1", "lower_room", None),
 ]
@@ -570,8 +570,11 @@ def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
 #: drawn big before their sizes): room_4 is as it was (56.2 x 84.3 u), but its neighbours moved
 #: corr_8's door, so the pool lets it narrow further before it stops it. 24% with corr_8's door slid
 #: 5 u until S-432 (the climax in the deepest room, descents on the main path, the zone laid anew):
-#: room_4 is as it was, but its pool now stops it at 7%, before any door needs to slide.
-POOL_CLAMP = ("narrowed room_4 by 7% of the 25% asked; any more and room_4's lava pool would no "
+#: room_4 is as it was, but its pool now stops it at 7%, before any door needs to slide. room_2
+#: at 12% since the lava forge's wings (forgeworks, workings) were laid out whole: room_4 has no
+#: pool now, and room_2 is seed 4's pool room that stops short.
+POOL_CLAMP_ROOM, POOL_CLAMP_BY = "room_2", 0.12
+POOL_CLAMP = ("narrowed room_2 by 12% of the 25% asked; any more and room_2's lava pool would no "
               "longer fit")
 
 
@@ -580,20 +583,20 @@ def test_a_pool_that_no_longer_fits_clamps_the_narrow():
     # the note names the pool as what stops it.
     doc = _region_doc("forge_s4")
     before = copy.deepcopy(doc)
-    res = resize_room(doc, "room_4", "narrow_room", 0.25)
+    res = resize_room(doc, POOL_CLAMP_ROOM, "narrow_room", 0.25)
     assert doc == before
     assert res.applied and res.notes == [POOL_CLAMP]
     old, new = _spec(doc), _spec(res.doc)
-    r0 = next(r for r in old.rooms if r.id == "room_4")
-    r1 = next(r for r in new.rooms if r.id == "room_4")
-    assert r1.width == pytest.approx(r0.width * 0.93) and r1.depth == pytest.approx(r0.depth * 0.93)
+    r0 = next(r for r in old.rooms if r.id == POOL_CLAMP_ROOM)
+    r1 = next(r for r in new.rooms if r.id == POOL_CLAMP_ROOM)
+    assert r1.width == pytest.approx(r0.width * (1 - POOL_CLAMP_BY)) and r1.depth == pytest.approx(r0.depth * (1 - POOL_CLAMP_BY))
     (x0, y0, _), (x1, y1, _) = r1.bounds
-    pools = _pools(new, "room_4")
-    assert [p.stem for p in pools] == [p.stem for p in _pools(old, "room_4")]
+    pools = _pools(new, POOL_CLAMP_ROOM)
+    assert [p.stem for p in pools] == [p.stem for p in _pools(old, POOL_CLAMP_ROOM)]
     for p in pools:
         assert all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in p.rim)
         assert p.bed < p.surface < r1.floor_z
-    edit = apply_edits(doc, [{"op": "narrow_room", "target": "room_4", "by": 0.25}], 7, 1)
+    edit = apply_edits(doc, [{"op": "narrow_room", "target": POOL_CLAMP_ROOM, "by": 0.25}], 7, 1)
     assert not edit.rejected and POOL_CLAMP in edit.notes
 
 

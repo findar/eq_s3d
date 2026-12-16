@@ -220,7 +220,8 @@ def test_draws_missed_early_lay_out_as_before(monkeypatch):
     since S-411 (the great hall grows as a hub): seed 2 rejects no draw early now, and 20 is
     the first from 2 that does. Seed 41 since S-415 (the great hall's ways grow first and it
     is drawn the biggest room): seeds 20 to 40 reject no draw early, and 41 is the first from
-    20 that does."""
+    20 that does. Seed 43 since the wing layers (a fortress takes a garrison, cells and a
+    treasury): seed 41 rejects no draw early now, and 43 is the first from 41 that does."""
     from generators.layout import LayoutGenerator
     from generators.layout_engine import GraphEngine
     plan = ZonePlan(name="odearly", zone_type="outdoor_dungeon", room_count=12,
@@ -230,7 +231,7 @@ def test_draws_missed_early_lay_out_as_before(monkeypatch):
     early = LayoutGenerator._rooms_fit_envelope
     monkeypatch.setattr(LayoutGenerator, "_rooms_fit_envelope",
                         lambda self, *a: early(self, *a) or missed.append(1) or False)
-    quick = plan_to_spec(plan, seed=41).to_dict()
+    quick = plan_to_spec(plan, seed=43).to_dict()
     assert missed
     grow = GraphEngine.generate
 
@@ -240,7 +241,7 @@ def test_draws_missed_early_lay_out_as_before(monkeypatch):
 
     monkeypatch.setattr(LayoutGenerator, "_rooms_fit_envelope", lambda self, *a: True)
     monkeypatch.setattr(GraphEngine, "generate", regrow)
-    assert plan_to_spec(plan, seed=41).to_dict() == quick
+    assert plan_to_spec(plan, seed=43).to_dict() == quick
 
 
 @pytest.mark.parametrize("race,seed", [("giant", 1), ("giant", 5), ("dragon", 6)])

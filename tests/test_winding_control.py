@@ -277,8 +277,9 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: Seeds 28 and 32 for 26 and 114 since S-432 (the climax at the far end, more rooms on the main
 #: path): 26's straight Seam (corr_12) and 114's straight Breach now run Z routes; 28 is the first
 #: from 20 with a straight Seam holding a path (corr_6), 32 the first from 0 with a straight Breach
-#: (corr_3). Seed 3 keeps the Z Seam.
-FRAMED_SEEDS = (3, 28, 32)
+#: (corr_3). Seed 3 keeps the Z Seam. Seed 27 for 32 since the cave's wings were laid out whole:
+#: 32 holds no straight Breach now, and 27 is the first from 0 that does (corr_7).
+FRAMED_SEEDS = (3, 27, 28)
 
 
 @functools.lru_cache(maxsize=None)

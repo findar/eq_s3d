@@ -68,4 +68,48 @@ about = "a cell block: rooms for holding captives"
 [tags.boss_approach]
 about = "the way into the zone's climax"
 
+# --- what a part of the zone is for (set by topology rules on a wing's placeholder) ------------
+# These mark a wing's purpose. rules/rooms/purposes.toml turns its kinds into room types that
+# suit it, scales.toml says how it's kept, and decor's [[when]] recipes add what it holds. They
+# filter no models: the room type already asks for the right things.
+
+[tags.crypt]
+about = "a burial wing: niches, tombs and the rites for the dead"
+implies = ["bone"]
+
+[tags.garrison]
+about = "a soldiers' wing: bunks, racks and watch posts"
+
+[tags.mine]
+about = "worked rock: a dig, its galleries, sumps and spoil"
+implied_by = { wings = ["old_mine"] }
+
+[tags.den]
+about = "a beasts' or brutes' den: nests, gnawed bones and filth"
+
+[tags.arcane]
+about = "a wizard's wing: workrooms, binding circles and what was bound"
+
+[tags.profane]
+about = "a place given over to dark rites: altars of blood and summoning"
+
+[tags.sacred]
+about = "a holy wing kept for worship: shrines and their sanctum"
+
+[tags.treasury]
+about = "a guarded store of wealth: vaults and the rooms that keep them"
+
+[tags.workshop]
+about = "a working wing: forges, stores and the tools of a trade"
+
+[tags.ruined]
+about = "a part that has fallen in: cave-ins, rubble and broken supports"
+
+[tags.infested]
+about = "overrun by vermin: webs, nests and growth in every corner"
+
+[tags.frozen]
+about = "a wing the cold has taken: ice over the floor, frost on the walls"
+implies = ["ice"]
+
 [models]

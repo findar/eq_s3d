@@ -25,10 +25,10 @@ from ai.schema import ZonePlan
 def _doc():
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "layout": "graph",
                                    "dungeon_theme": "tomb", "locks": 1})
-    return plan_to_spec(plan, seed=2).to_dict()
+    return plan_to_spec(plan, seed=161).to_dict()
 
 
-#: Tomb rooms at seed 2 (as in test_edit_interpreter): room_11 is the climax vault.
+#: Tomb rooms at seed 161 (as in test_edit_interpreter): room_11 is the climax vault.
 TOMB = _doc()
 TEXT = "make the boss room bigger and lock the way into the crypt"
 

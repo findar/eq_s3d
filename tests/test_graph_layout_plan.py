@@ -88,9 +88,9 @@ def test_classic_spec_has_no_layout():
 
 
 @pytest.mark.parametrize("theme,base,layers", [
-    ("warren", "warren", []),
-    ("temple", "classic_eq", ["temple"]),
-    ("fortress", "classic_eq", []),
+    ("warren", "warren", ["den"]),
+    ("temple", "classic_eq", ["temple", "crypt"]),
+    ("fortress", "classic_eq", ["garrison", "cell_block", "treasury"]),
     ("", "classic_eq", []),
 ])
 def test_theme_picks_the_set(theme, base, layers):
@@ -126,12 +126,19 @@ def test_every_theme_maps_every_shipped_kind():
 
 @pytest.mark.parametrize("theme", ["fortress", "temple"])
 def test_kinds_become_the_themes_types(theme):
+    """Each room takes a type of its kind: the theme's, or a [[purpose]] entry's where the
+    room's tags (its wing's, rules/tags/tags.toml) hold one."""
+    from generators.tags import default_tags
     kmap = semantics.kind_types(theme)
     arch = semantics.ARCHETYPES[theme]
     for seed in range(4):
         spec = _graph_spec(theme, rooms=12, seed=seed)
         for r in spec.rooms:
-            assert r.semantic_type in kmap[r.kind], (seed, r.id, r.kind, r.semantic_type)
+            tags = default_tags().gather(theme=theme, own=r.tags or ())
+            types = semantics.kind_types(theme, tags=tags)[r.kind]
+            assert r.semantic_type in types, (seed, r.id, r.kind, r.semantic_type)
+            if not r.tags:
+                assert r.semantic_type in kmap[r.kind], (seed, r.id, r.kind, r.semantic_type)
         deep = [r for r in spec.rooms if r.kind == "deep"]
         assert len(deep) == 1 and deep[0].semantic_type == arch.climax_type
         assert [r.id for r in spec.rooms if r.boss] == [deep[0].id]
@@ -206,7 +213,7 @@ def test_graph_sidecar_layout_block(tmp_path):
     spec = _graph_spec("temple", rooms=10, seed=5)
     lay = _sidecar(spec, tmp_path)["layout"]
     assert lay["engine"] == "graph"
-    assert (lay["rule_set"], lay["layers"]) == ("classic_eq", ["temple"])
+    assert (lay["rule_set"], lay["layers"]) == ("classic_eq", ["temple", "crypt"])
     assert lay["applied"] == spec.layout["applied"]
     assert all(len(a) == 2 for a in lay["applied"])
     assert set(lay["rooms"]) == {r.id for r in spec.rooms}

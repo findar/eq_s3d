@@ -156,13 +156,282 @@ chamber = ["grotto", "flooded_gallery", "collapsed_gallery"]
 lair = ["grotto", "sump", "warren"]
 hall = ["cavern"]
 
-# Example, off: a kobold warren's lairs are its prisons, and a flooded part of any zone
-# turns its chambers into flooded galleries.
-#
-# [[purpose]]
-# when  = { race = "kobold", kind = "lair" }
-# types = ["prison_cell", "storeroom"]
-#
-# [[purpose]]
-# when  = { tag = "flooded", kind = "chamber" }
-# types = ["flooded_gallery", "sump"]
+# ---------------------------------------------------------------------------------------------
+# [[purpose]] entries. Order matters only on a tie (the one written last wins), so the race
+# entries come first, then the tags of a wing (a tagged wing says what that part is for, and
+# that outweighs who lives there), then the combinations, which win on their extra condition.
+# Each entry changes only the kinds it names; the theme's own map fills the rest.
+# ---------------------------------------------------------------------------------------------
+
+# --- who lives here: a race's lairs are where its people sleep and keep their things ----------
+# A lair is the dwellers' own room in any theme, so the race says what it is; chambers and halls
+# stay the theme's, so a kobold temple is still a temple. A race with a home theme of its own
+# (themes.toml [races]: kobolds a warren, frogloks a sunken ruin) takes no fortress room types
+# here, so a raced zone with no theme never reads as a fortress (step 46); only the fortress
+# races (giants, sarnak) keep barracks and armouries.
+
+[[purpose]]
+description = "Kobolds nest in their lairs and heap the bones of their meals"
+when  = { race = "kobold", kind = "lair" }
+types = ["warren", "ossuary"]
+
+[[purpose]]
+description = "Goblins pile into their lairs with their hoards"
+when  = { race = "goblin", kind = "lair" }
+types = ["warren", "storeroom"]
+
+[[purpose]]
+description = "Gnolls keep their lairs as dens and their stores beside them"
+when  = { race = "gnoll", kind = "lair" }
+types = ["warren", "storeroom"]
+
+[[purpose]]
+description = "Trolls sleep in filthy dens strewn with what they ate"
+when  = { race = "troll", kind = "lair" }
+types = ["warren", "ossuary"]
+
+[[purpose]]
+description = "Ogres sleep in heaps and keep their stores close"
+when  = { race = "ogre", kind = "lair" }
+types = ["warren", "storeroom"]
+
+[[purpose]]
+description = "Frogloks keep their lairs wet: pools and flooded burrows"
+when  = { race = "froglok", kind = "lair" }
+types = ["sump", "warren", "flooded_gallery"]
+
+[[purpose]]
+description = "Lizardmen keep the bones of the rites' victims and nest beside them"
+when  = { race = "lizardman", kind = "lair" }
+types = ["ossuary", "warren"]
+
+[[purpose]]
+description = "Sarnak keep cells and the workrooms of their alchemists"
+when  = { race = "sarnak", kind = "lair" }
+types = ["prison_cell", "laboratory", "storeroom"]
+
+[[purpose]]
+description = "Giants keep stores and armouries of giant size"
+when  = { race = "giant", kind = "lair" }
+types = ["storeroom", "armory"]
+
+[[purpose]]
+description = "A giant's great hall is a feasting barracks or a fighting pit"
+when  = { race = "giant", kind = "hall" }
+types = ["barracks", "battle_arena"]
+
+[[purpose]]
+description = "An ogre's great hall is a cave it fights and feasts in"
+when  = { race = "ogre", kind = "hall" }
+types = ["cavern"]
+
+[[purpose]]
+description = "A dragon's lairs are hollows in the rock"
+when  = { race = "dragon", kind = "lair" }
+types = ["grotto", "cavern"]
+
+[[purpose]]
+description = "A dragon's deep end is its lair, whatever else the place was"
+when  = { race = "dragon", kind = "deep" }
+types = ["dragon_lair"]
+
+# --- what a wing is for: topology rules tag a wing's placeholder, and its rooms follow --------
+# rules/tags/tags.toml declares the tags. Passages and hubs only change where a wing's purpose
+# needs it (a guard in a cell block, a gallery in a mine).
+
+[[purpose]]
+description = "A crypt's rooms hold the dead"
+when  = { tag = "crypt", kind = ["chamber", "lair"] }
+types = ["ossuary", "ossuary", "ritual_chamber"]
+
+[[purpose]]
+description = "A crypt's halls hold the rites"
+when  = { tag = "crypt", kind = ["hall", "hub"] }
+types = ["ritual_chamber", "ossuary"]
+
+[[purpose]]
+description = "A garrison's rooms are bunks, racks and posts"
+when  = { tag = "garrison", kind = "chamber" }
+types = ["guard_post", "barracks", "armory"]
+
+[[purpose]]
+description = "A garrison's lairs are its stores and bunks"
+when  = { tag = "garrison", kind = "lair" }
+types = ["storeroom", "barracks"]
+
+[[purpose]]
+description = "A garrison's halls are barracks, and its yard a drill ground"
+when  = { tag = "garrison", kind = "hall" }
+types = ["barracks", "battle_arena"]
+
+[[purpose]]
+description = "A garrison's ways in and crossings are watched"
+when  = { tag = "garrison", kind = ["passage", "hub"] }
+types = ["guard_post"]
+
+[[purpose]]
+description = "A mine's rooms are workings, stores and its smithy"
+when  = { tag = "mine", kind = "chamber" }
+types = ["storeroom", "collapsed_gallery", "forge"]
+
+[[purpose]]
+description = "A mine's dead ends flood or fall in"
+when  = { tag = "mine", kind = "lair" }
+types = ["collapsed_gallery", "sump"]
+
+[[purpose]]
+description = "A mine's halls are its great workings"
+when  = { tag = "mine", kind = "hall" }
+types = ["collapsed_gallery", "forge"]
+
+[[purpose]]
+description = "A den is nests and hollows"
+when  = { tag = "den", kind = ["chamber", "lair"] }
+types = ["warren", "grotto", "warren"]
+
+[[purpose]]
+description = "A den's big rooms are caverns"
+when  = { tag = "den", kind = ["hall", "hub"] }
+types = ["cavern"]
+
+[[purpose]]
+description = "A wizard's wing: workrooms first, then the summoning halls"
+when  = { tag = "arcane", kind = "chamber" }
+types = ["laboratory", "storeroom", "summoning_hall"]
+
+[[purpose]]
+description = "A wizard keeps specimens, and its own stores"
+when  = { tag = "arcane", kind = "lair" }
+types = ["prison_cell", "laboratory"]
+
+[[purpose]]
+description = "A wizard's halls bind what it summons"
+when  = { tag = "arcane", kind = "hall" }
+types = ["summoning_hall"]
+
+[[purpose]]
+description = "Dark rites: altars of blood, and the dead they leave"
+when  = { tag = "profane", kind = "chamber" }
+types = ["shrine", "sacrifice_chamber", "ossuary"]
+
+[[purpose]]
+description = "The victims wait in cells"
+when  = { tag = "profane", kind = "lair" }
+types = ["prison_cell", "sacrifice_chamber"]
+
+[[purpose]]
+description = "The great rites are summonings"
+when  = { tag = "profane", kind = "hall" }
+types = ["sacrifice_chamber", "summoning_hall"]
+
+[[purpose]]
+description = "A holy wing is shrines and rites"
+when  = { tag = "sacred", kind = ["chamber", "lair"] }
+types = ["shrine", "shrine", "ritual_chamber"]
+
+[[purpose]]
+description = "A holy wing's halls are for the great rites"
+when  = { tag = "sacred", kind = ["hall", "hub"] }
+types = ["shrine", "ritual_chamber"]
+
+[[purpose]]
+description = "A workshop wing: forges, stores and an armoury"
+when  = { tag = "workshop", kind = "chamber" }
+types = ["forge", "storeroom", "armory"]
+
+[[purpose]]
+description = "A workshop's dead ends are its stores"
+when  = { tag = "workshop", kind = "lair" }
+types = ["storeroom"]
+
+[[purpose]]
+description = "A workshop's halls are great forges"
+when  = { tag = "workshop", kind = "hall" }
+types = ["forge"]
+
+[[purpose]]
+description = "A flooded part's rooms stand in water"
+when  = { tag = "flooded", kind = ["chamber", "hall"] }
+types = ["flooded_gallery", "sump"]
+
+[[purpose]]
+description = "A flooded part's dead ends are sumps"
+when  = { tag = "flooded", kind = "lair" }
+types = ["sump"]
+
+[[purpose]]
+description = "A fallen part is rubble"
+when  = { tag = "ruined", kind = ["chamber", "lair", "hall"] }
+types = ["collapsed_gallery"]
+
+[[purpose]]
+description = "An overrun part's dead ends are nests"
+when  = { tag = "infested", kind = "lair" }
+types = ["warren", "grotto"]
+
+[[purpose]]
+description = "Fungus fills the dead ends of an overgrown part"
+when  = { tag = "fungus", kind = "lair" }
+types = ["grotto", "sump"]
+
+# Cells and treasuries grow inside other wings (a cell block in a wizard's wing), so their
+# entries stand after the others: on a tie the one written last wins.
+[[purpose]]
+description = "A cell block is cells, with a guard room on the way"
+when  = { tag = "prison", kind = ["chamber", "lair"] }
+types = ["guard_post", "prison_cell", "prison_cell"]
+
+[[purpose]]
+description = "A cell block's halls and crossings are guard rooms"
+when  = { tag = "prison", kind = ["hall", "hub", "passage"] }
+types = ["guard_post"]
+
+[[purpose]]
+description = "A treasury's way is guarded, its dead ends locked"
+when  = { tag = "treasury", kind = ["chamber", "passage", "hub"] }
+types = ["guard_post", "storeroom"]
+
+[[purpose]]
+description = "A treasury's dead ends are its vaults"
+when  = { tag = "treasury", kind = "lair" }
+types = ["storeroom", "vault"]
+
+# --- combinations: more conditions, so they win where they hold -------------------------------
+# A race and a theme together would also outweigh a wing's tag (three conditions to two), so a
+# combination here names a tag or a lair, never a race and a theme's chambers: a froglok ruin's
+# flooded wing must stay flooded.
+
+[[purpose]]
+description = "Kobolds nest among the dead in a tomb they took"
+when  = { race = "kobold", theme = "tomb", kind = "lair" }
+types = ["warren", "ossuary"]
+
+[[purpose]]
+description = "The crypt under a sunken ruin is half drowned"
+when  = { theme = "sunken_ruin", tag = "crypt", kind = ["chamber", "lair"] }
+types = ["ossuary", "flooded_gallery"]
+
+[[purpose]]
+description = "A cell block in a fortress has its fighting pit"
+when  = { theme = ["fortress", "war_city"], tag = "prison", kind = "hall" }
+types = ["battle_arena", "guard_post"]
+
+[[purpose]]
+description = "An ice keep's garrison sleeps in its halls"
+when  = { theme = "ice_keep", tag = "garrison", kind = "hall" }
+types = ["barracks"]
+
+[[purpose]]
+description = "A mine in the fire is all forges"
+when  = { theme = "lava_forge", tag = "mine", kind = "chamber" }
+types = ["forge", "collapsed_gallery", "storeroom"]
+
+[[purpose]]
+description = "A mine in the fire has no water to flood it: its dead ends fall in or store ore"
+when  = { theme = "lava_forge", tag = "mine", kind = "lair" }
+types = ["collapsed_gallery", "storeroom"]
+
+[[purpose]]
+description = "A cave's flooded part is pools and sumps, not built galleries"
+when  = { theme = "cave", tag = "flooded", kind = ["chamber", "lair"] }
+types = ["grotto", "sump"]

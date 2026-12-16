@@ -26,9 +26,16 @@ def test_room_facts_and_specificity():
     assert not holds((Condition("race", "==", "kobold"),), _facts())
 
 
+def _without_when(text: str) -> str:
+    """A shipped file's text without its own [[when]] tables (they stand last in the file), so
+    a test's tables are the only ones."""
+    cut = text.find("\n[[when]]")
+    return text if cut < 0 else text[:cut] + "\n"
+
+
 def _scales(tmp_path: Path, extra: str) -> Path:
     p = tmp_path / "scales.toml"
-    p.write_text(SCALES_FILE.read_text() + "\n" + extra)
+    p.write_text(_without_when(SCALES_FILE.read_text()) + "\n" + extra)
     return p
 
 
@@ -71,7 +78,7 @@ def _decor(tmp_path: Path, extra: str) -> Path:
     for f in DECOR_DIR.iterdir():
         if f.is_file():
             shutil.copy(f, d)
-    (d / "rooms.toml").write_text((DECOR_DIR / "rooms.toml").read_text() + "\n" + extra)
+    (d / "rooms.toml").write_text(_without_when((DECOR_DIR / "rooms.toml").read_text()) + "\n" + extra)
     return d
 
 
@@ -111,5 +118,10 @@ props = [ { kind = "not_a_kind", at = "along_wall" } ]
 
 
 def test_shipped_files_still_load():
-    assert load_scales().when == ()
-    assert load_decor().when == ()
+    """The shipped files load, and their [[when]] tables (each one a wing tag's or a
+    combination's) stand last, as _without_when expects."""
+    for path, rules in ((SCALES_FILE, load_scales()), (DECOR_DIR / "rooms.toml", load_decor())):
+        text = path.read_text()
+        tail = text[text.find("\n[[when]]"):] if "\n[[when]]" in text else ""
+        assert text.count("\n[[when]]") == len(rules.when)
+        assert all(not line.startswith("[") or line == "[[when]]" for line in tail.splitlines()), path

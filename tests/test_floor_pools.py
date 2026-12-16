@@ -26,7 +26,9 @@ from generators.semantics import (FISSURE_BED, FISSURE_SHEET, FISSURE_WIDTH, FLU
 #: Temple seed 1 and sunken ruin seed 5 until S-432 (the climax in the deepest room, descents on
 #: the main path): temple 1 lost its pool (basins only) and sunken ruin 5 its slime (pools and
 #: basins only); 3 is the first temple from 1 with both, 14 the first sunken ruin from 0 with slime.
-BUILDS = {"temple": 3, "corrupted_sanctum": 6, "lava_forge": 2, "sunken_ruin": 14}
+#: Sunken ruin 4 since its wings (drowned and crypt) were laid out whole: 14 lost its slime, and 4
+#: is the first from 0 with it.
+BUILDS = {"temple": 3, "corrupted_sanctum": 6, "lava_forge": 2, "sunken_ruin": 4}
 
 
 def _plan(theme: str, features: str = "normal") -> ZonePlan:

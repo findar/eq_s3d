@@ -432,16 +432,18 @@ def test_a_slot_keeps_off_a_door_on_the_bridged_rooms_wall():
     Re-pinned by S-432 (the climax at the deep end, the way down on the main path; seed 1031
     bridges nothing beside a door now): no slot of seeds 1000-1033 comes nearer a door's wall
     than 6.48 u; seed 1034 is the first within 4.5 u, corr_27's slot in room_5 4.5 u off the
-    east wall, where corr_25 has its door."""
+    east wall, where corr_25 has its door. Re-pinned by the cave's wings (den and pools, laid
+    out whole): seed 1001 is the first from 1000 within 4.5 u, corr_30's slot in room_5 reaching
+    the south wall, where corr_21 has its door."""
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 27, "verticality": "moderate",
                                    "layout": "graph", "dungeon_theme": "cave", "winding": 2}, [])
     plan.name = "slots"
-    spec = plan_to_spec(plan, seed=1034, warnings=[])         # 1031 until S-432
+    spec = plan_to_spec(plan, seed=1001, warnings=[])         # 1031 until S-432, 1034 until the wings
     rooms = {r.id: r for r in spec.rooms}
     room_5 = rooms["room_5"]
-    assert any((LayoutGenerator._door_on_wall(c, room_5) or ("",))[0] == "E" for c in spec.corridors
-               if c.id == "corr_25"), "the layout moved: re-pin"
-    assert any(c.id == "corr_27" and c.bridge == "room_5" for c in spec.corridors), "the layout moved: re-pin"
+    assert any((LayoutGenerator._door_on_wall(c, room_5) or ("",))[0] == "S" for c in spec.corridors
+               if c.id == "corr_21"), "the layout moved: re-pin"
+    assert any(c.id == "corr_30" and c.bridge == "room_5" for c in spec.corridors), "the layout moved: re-pin"
     checked = 0
     for cor in spec.corridors:
         bl = bridge_layout(cor, rooms) if cor.bridge else None

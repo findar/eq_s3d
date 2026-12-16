@@ -8,12 +8,27 @@
 # What a theme's rooms are like is in ../rooms/scales.toml.
 
 default = { base = "classic_eq" }
-warren  = { base = "warren" }
-temple  = { base = "classic_eq", layers = ["temple"] }
-mine_delve = { base = "classic_eq" }
-lava_forge = { base = "classic_eq" }
-ice_keep   = { base = "classic_eq" }
-cave       = { base = "warren" }    # wide, loopy, shallow; its kinds all map to cave Room_Types
+warren  = { base = "warren", layers = ["den"] }
+temple  = { base = "classic_eq", layers = ["temple", "crypt"] }
+mine_delve = { base = "classic_eq", layers = ["workings", "drowned"] }
+lava_forge = { base = "classic_eq", layers = ["forgeworks", "workings"] }
+ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block"] }
+cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, shallow; its kinds all map to cave Room_Types
+
+# Wing layers (rule design change 2): each grows one tagged wing off the way (layers/<name>.toml
+# says which tag), and rules/rooms/purposes.toml turns that wing's rooms into what it's for. A
+# theme takes the wings that belong in it: a fortress its garrison, cells and treasury, a temple
+# its crypt. A tomb takes no crypt: the whole zone is one already, and a crypt wing would turn
+# its galleries into more ossuaries. The layers drawn first in their stage (crypt, garrison,
+# workings, drowned, arcane, profane, forgeworks) put their wing in every zone that reaches
+# "Side rooms"; the rest (cell_block, treasury, den, pools) are a side room's chance. A wing
+# is laid out whole, two to four rooms, so it stays a wing and not half the zone.
+fortress          = { base = "classic_eq", layers = ["garrison", "cell_block", "treasury"] }
+war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"] }
+tomb              = { base = "classic_eq", layers = ["treasury"] }
+wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"] }
+corrupted_sanctum = { base = "classic_eq", layers = ["profane", "crypt"] }
+sunken_ruin       = { base = "classic_eq", layers = ["drowned", "crypt"] }
 
 # Each race's home theme (step 46, P-1-10; rule data since step 48): what a zone with that
 # race and no theme is built as (ai/expand.py built_theme), where the race has a home of
