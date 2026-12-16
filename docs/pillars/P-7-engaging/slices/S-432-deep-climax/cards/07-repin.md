@@ -21,3 +21,5 @@ The first pass's proofs and scan scripts can be reused (`F:\Dev Projects\eq_s3d-
 - [`docs/LESSONS.md`](../../../../../LESSONS.md). Batch the re-pins by file; run the quick tier under the heavy lock (the machine is shared).
 
 ## Result
+
+✔ b46c571d · quick ✔ 5795 passed on cb51a50e, the one failure (a roof fall judged by the lifted height) fixed in b46c571d, its file 24 passed; gate and full: lead batch
