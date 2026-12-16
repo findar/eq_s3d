@@ -85,7 +85,7 @@ from generators.layout import room_links
 # room_15 84.3 -> 112.4 u wide. Centres and the graph unchanged.
 # All three recaptured by S-428 task 1: a frame stands only where a door is meant, so corr_5,
 # corr_11 and corr_13's frames (in the temple's wall) are plain openings. Rooms unchanged.
-NAMED = {"rough": "26c9219df26361b93c3ecdf8170013a481bb06ee3ca93ff67a0d7e1422db5fef", "hewn": "b6ac5e881b1479e2cc653e1575b2645309b8e5bb415c6ef0b4b95ec2aab77e03", "built": "ac1479881275d3897d7cf7c0005034f2c1bd79a27e5351361a516ef4bb220f44"}
+NAMED = {"rough": "dbf4f14e7a7c132f7bf156fb393d18110292e05e38b41f3197ccd6548cd70f2b", "hewn": "327ca92e53ddbfa7da9cb9bb8485b8039c08331dc3acf169cec4bcd1d09a408e", "built": "53a124b4bc965070244c36b388b72d1064d79e08465e4e4dd1e4ba47706feb8d"}
 
 
 def _plan(**fields):

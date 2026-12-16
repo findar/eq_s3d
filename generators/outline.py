@@ -1554,8 +1554,10 @@ def _door_steps(before: list, moved: list, cells: List[List[int]], box: Rect,
                     # coming in steeply and then slanting out reads longer from the far side, and a
                     # split's point just past the window shortens the dip it reads (S-399-Req-1: a
                     # voronoi wall 0.9 u along on its way in, then 2.9 u in the band; an 82 u edge
-                    # 3.0 u in the band, read 3.7 u once split).
-                    pts = [at(p) for p in _split_path([moved[i] for i in seq])]
+                    # 3.0 u in the band, read 3.7 u once split). And back on the Box's sides
+                    # (``_on_box``), as the outline gives it: a point rounded 0.0005 u off the
+                    # plane read a 3.4989 u run the drawn wall holds at 3.5002 (S-433: bone 692).
+                    pts = [at(p) for p in _on_box(_split_path([moved[i] for i in seq]), box)]
                     return sharp(), max(_lip_run(pts, lo, hi), _lip_run(pts[::-1], lo, hi))
 
                 free = [i for i in seq if abs(at(before[i])[1]) < SNAP and moved[i] != before[i]]

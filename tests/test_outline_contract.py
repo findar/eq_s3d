@@ -226,3 +226,17 @@ def test_the_new_shapes_hold_the_contract_and_read_at_their_band_corners():
     run()
     if known:
         pytest.xfail(f"known breaches only: {known[:4]}")
+
+
+def test_a_door_step_reads_the_wall_back_on_the_box():
+    """S-433: ``_door_steps`` reads a door's lip on the wall as the outline gives it, back on
+    the Box's sides. A dog bone (seed 692) read 3.4989 u past its W door with a point rounded
+    0.0005 u off the plane, and the drawn wall held a 3.5002 u lip."""
+    from generators.shape_templates import template
+    shape = list(template("bone").corners())[15]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="voronoi", h=8.0, w_h=16.0, aspect=16.0 / 14.359375, across=True,
+        height_h=3.0, finish_t=0.0, doors=[("S", 0.46875), ("W", 0.0)],
+        slots=[(3.0, 3.0, 0.0, 0.5)], seed=692)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule == "lip"]
