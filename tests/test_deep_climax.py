@@ -12,9 +12,7 @@ District where there are Districts.
 Step 438 task 1 (S-438-Req-1): the crossing and conflict passes and an intrusion's seats keep the
 way to pacing's climax as long as they can (``LayoutGenerator._climax_short``); where the climax
 still moves, the pass is laid out again with the room it moved to as the climax, so that room is
-drawn and typed as the climax and the room it left as its own type (``_generate_once``). An
-engine that sizes its rooms gives the climax the biggest draw of its District
-(``_climax_drawn_big``).
+drawn and typed as the climax and the room it left as its own type (``_generate_once``).
 """
 from __future__ import annotations
 
@@ -151,9 +149,11 @@ def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, monkeypa
     # Through Job B (task 8): the built zone's climax is as far from the entrance as any room,
     # and each District's as far from its entrance as any of its rooms (climax depth 1.0), in
     # 0.9 of zones at least; a climax short of the far end is one whose farthest rooms all hold
-    # water or lava. Step 438 task 1: every climax that stands where pacing put it is drawn
-    # within the climax's size bias of its District's rooms (``_off_bias``); one moved to the
-    # far end once built (``_climax_to_far_end``, after the relays) is counted.
+    # water or lava. Step 438 task 1: on the classic layout, whose rooms pacing sizes, every
+    # climax that stands where pacing put it is drawn within the climax's size bias of its
+    # District's rooms (``_off_bias``); only one moved to the far end once built
+    # (``_climax_to_far_end``, after the relays) may not be. (The graph layout's rules size its
+    # rooms, the climax's among them.)
     moved: list = []
     once = LayoutGenerator._climax_to_far_end
 
@@ -181,7 +181,8 @@ def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, monkeypa
         deepest += climax_depth(spec) == 1.0 and not short
         assert sum(r.role == "climax" for r in spec.rooms) == max(1, len(spec.districts))
         assert all(r.boss == (r.role == "climax") for r in spec.rooms if r.semantic_type)
-        assert set(_off_bias(spec)) <= set(moved), (seed, _off_bias(spec), moved)
+        if layout == "classic":
+            assert set(_off_bias(spec)) <= set(moved), (seed, _off_bias(spec), moved)
     assert deepest >= 0.9 * len(SEEDS)
 
 
@@ -247,24 +248,3 @@ def test_the_passes_count_how_short_the_climax_is():
     assert gen._climax_short(5, [(e, a), (a, c), (a, b), (b, d), (e, d)]) == 0
     gen._peaks = None                   # outside a layout pass: nothing to keep
     assert gen._climax_short(5, [(e, a), (a, c), (a, b), (b, d)]) == 0
-
-
-def test_the_climax_takes_the_biggest_draw():
-    # An engine that sizes its rooms: the climax (room 1) trades its draw with the biggest
-    # room it may (room 2), keeping its kind; the entrance's draw stays only under an
-    # Envelope (``starts``).
-    from types import SimpleNamespace
-    rooms = [RoomSpec(f"room_{k}", 0.0, 0.0, width=w, depth=w, height=h, kind=kd)
-             for k, (w, h, kd) in enumerate(((300, 60, "entrance"), (100, 40, "deep"),
-                                             (200, 50, "hall"), (150, 45, "chamber")))]
-    record = {"rooms": {r.id: {"kind": r.kind, "size": s} for r, s in
-                        zip(rooms, ("huge", "small", "large", "medium"))}}
-    result = SimpleNamespace(rooms=rooms, record=record, levels=None, edges=[])
-    gen = LayoutGenerator("dungeon", seed=1, engine=GraphEngine(theme="fortress"))
-    gen._climax_drawn_big(result, 1, range(4), {0})
-    assert [(r.width, r.height, r.kind) for r in rooms[1:3]] == [(200, 50, "deep"),
-                                                                 (100, 40, "hall")]
-    assert (record["rooms"]["room_1"]["size"], record["rooms"]["room_2"]["size"]) == (
-        "large", "small")
-    gen._climax_drawn_big(result, 1, range(4), set())
-    assert (rooms[1].width, rooms[0].width, rooms[1].kind) == (300, 200, "deep")
