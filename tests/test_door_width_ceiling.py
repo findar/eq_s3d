@@ -162,7 +162,10 @@ def test_a_shaped_roof_is_high_in_the_middle_and_leans(race, seed):
             continue
         fall, _dome, _scale, lean = _race_roof(race, seed, room.id)
         pts = np.array(o.verts, dtype=np.float64)
-        want = shaped_fall(o, pts, lean) * fall * room.height
+        # The fall is drawn from the room's plain height (S-436: a pillared room's lift raises
+        # its whole roof, the fall unchanged), as wall_styles draws it.
+        plain = semantics.plain_height(room, (spec.layout.get("rooms") or {}).get(room.id))
+        want = shaped_fall(o, pts, lean) * fall * plain
         drop, lift = np.array(o.drop), np.array(o.lift or [0.0] * len(pts))
         head = room.height - lift - drop
         assert head.min() >= min(max(MIN_HEAD_H * h, MIN_HEAD), room.height - lift.max()) - 1e-2
