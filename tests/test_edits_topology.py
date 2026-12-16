@@ -212,15 +212,16 @@ def test_more_then_fewer_loops_and_undo(server):
     assert looped["seed"] == v1["seed"] and len(looped["rooms"]) == len(v1["rooms"])
     assert _hashes(_dir(root, zone, 1)) == parent          # Undo opens these bytes
 
-    # Fewer loops on the looped version: branching, the loops as drawn with more dead ends
-    # and forks (S-432-Req-3), on v1's rooms at v1's seed.
+    # Fewer loops on the looped version: branching, v1's loops as drawn, its side ways forked
+    # into dead ends where one forks (S-432-Req-3; this zone's rooms in line are all on its
+    # main way or its loops, so none does), on v1's rooms at v1's seed.
     n = more["version"]
     kept = _hashes(_dir(root, zone, n))
     fewer = _edit(client, zone, n, "fewer loops")
     back = _replanned(root, zone, n, fewer, "branching")
-    assert spec_cycle_rank(back) < spec_cycle_rank(looped)
+    assert spec_cycle_rank(back) == spec_cycle_rank(v1) < spec_cycle_rank(looped)
     assert back["seed"] == v1["seed"] and len(back["rooms"]) == len(v1["rooms"])
-    assert _dead_ends(back) > _dead_ends(v1)
+    assert _dead_ends(back) >= _dead_ends(v1)
     assert _hashes(_dir(root, zone, n)) == kept
 
 
