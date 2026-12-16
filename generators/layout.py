@@ -1561,6 +1561,16 @@ def _crosses(a: RoomSpec, b: RoomSpec, room: RoomSpec) -> bool:
     return True
 
 
+#: How many times a layout pass is laid out again with the room its climax moved to as the
+#: climax (S-438-Req-1, ``LayoutGenerator._generate_once``).
+CLIMAX_RELAYS = 2
+
+#: The climax's footprint bias (``LayoutGenerator._bias_rooms_by_role``): its sides over a
+#: standard room's. No room of a zone (or District) is more than its square times the climax's
+#: floor (S-438-Req-1).
+CLIMAX_FOOTPRINT = 1.6
+
+
 def trim_topology(topology: str, n: int, edges: List[Tuple[int, int]], target: int,
                   added: Set[frozenset]) -> bool:
     """Job B's graph (``edges``, changed in place) brought back to its topology once the
@@ -2084,13 +2094,73 @@ class LayoutGenerator:
                 hi = mid
         return once(lo)
 
-    def _generate_once(self, room_count: int, name: str, add_lights: bool,
-                       elevation: bool, locks: int, dungeon_theme: str,
-                       dungeon_race: str, elemental_tint: Optional[str],
-                       room_type_overrides: Optional[dict],
+    def _generate_once(self, room_count: int, *args,
                        envelope: Optional[Envelope] = None,
                        districts: Optional[Tuple[list, str]] = None) -> ZoneSpec:
-        """One layout pass (``generate`` without the Envelope retry loop).
+        """One layout pass (``generate`` without the Envelope retry loop), laid out again
+        where its climax had to move to the far end (S-438-Req-1). Job B's passes can
+        still leave pacing's climax short of the far end (``_climax_short`` keeps most of
+        them), and ``_climax_to_far_end`` then moves the role, the boss and the type, but
+        not the room's shape. So the pass runs again from the same rng state, with pacing
+        told to make the room the climax moved to the climax (``_climax_force``): it is
+        then sized, typed and floored as one from the start, and the room it left as its
+        own type. Up to ``CLIMAX_RELAYS`` times, until a pass's climaxes hold: Job B can
+        shorten the new way too (the new sizes change what crosses what). Where none holds,
+        the pass whose moved climaxes are fewest on a room off the climax's size bias
+        (``CLIMAX_FOOTPRINT``), then fewest, stands (the first of equals), laid out once more
+        when it isn't the last, so the generator's state is its own; so does it where a
+        relay fails the draw (``DistrictSplitError``, ``_DrawMissed``). An Envelope build is
+        laid out once: its attempts are judged on the Envelope."""
+        state = self.rng.getstate()
+        kept = len(self.warnings)
+        force: Dict[Optional[int], int] = {}
+
+        def run(f: Dict[Optional[int], int]) -> ZoneSpec:
+            self.rng.setstate(state)
+            del self.warnings[kept:]
+            self._climax_force = f
+            self._climax_moved = []
+            try:
+                return self._layout_pass(room_count, *args, envelope=envelope,
+                                         districts=districts)
+            finally:
+                self._climax_force = {}
+
+        def score() -> Tuple[int, int]:
+            # Climaxes moved onto a room off the climax's size bias, then climaxes moved.
+            return (sum(off for _d, _new, off in self._climax_moved), len(self._climax_moved))
+
+        spec = run(force)
+        if envelope is not None:
+            return spec
+        best = (score(), force)
+        for _ in range(CLIMAX_RELAYS):
+            if not self._climax_moved:
+                return spec
+            nxt = dict(force)
+            nxt.update({d: new for d, new, _off in self._climax_moved})
+            try:
+                spec = run(nxt)
+            except (DistrictSplitError, _DrawMissed):
+                return run(best[1])
+            force = nxt
+            if score() < best[0]:
+                best = (score(), force)
+        if not self._climax_moved:
+            return spec
+        # Still moved after the relays: the pass whose moved climaxes best keep the size
+        # (the first of equals), laid out once more if it isn't the last.
+        if best[1] is force and best[0] == score():
+            return spec
+        return run(best[1])
+
+    def _layout_pass(self, room_count: int, name: str, add_lights: bool,
+                     elevation: bool, locks: int, dungeon_theme: str,
+                     dungeon_race: str, elemental_tint: Optional[str],
+                     room_type_overrides: Optional[dict],
+                     envelope: Optional[Envelope] = None,
+                     districts: Optional[Tuple[list, str]] = None) -> ZoneSpec:
+        """One layout pass, as ``_generate_once`` runs it.
         *districts* is ``(district_plan, district_relationship)`` when the
         switch is on for this zone, else None."""
         spec = ZoneSpec(name=name, zone_type=self.zone_type,
@@ -2122,6 +2192,8 @@ class LayoutGenerator:
         self._breach_part = None
         self._hung = None
         self._judged_over: List[Tuple[int, int]] = []
+        # Pacing's climaxes, for the passes after it to keep at the far end (S-438-Req-1).
+        self._peaks = None
         self._capped: set = set()
 
         # --- Job A: the rooms and their graph, from the Layout_Engine ----
@@ -2231,9 +2303,33 @@ class LayoutGenerator:
                 climaxes = _districts.district_climaxes(part, part.edges, first)
             else:
                 part = None
+        climax = result.climax
+        force = getattr(self, "_climax_force", None) or {}
+        if climaxes is not None:
+            for d, new in force.items():
+                if d is not None and d < len(climaxes) and part.assign[new] == d:
+                    self._climax_room(result, climaxes[d], new)
+                    climaxes[d] = new
+            # (An Envelope's way in is capped to fit its Tunnel: it keeps its draw.)
+            starts = {first} if envelope is not None else set()
+            for d, c in enumerate(climaxes):
+                self._climax_drawn_big(result, c, [k for k in range(len(rooms))
+                                                   if part.assign[k] == d], starts)
+        else:
+            if None in force:
+                self._climax_room(result, climax, force[None])
+                climax = force[None]
+            if climax is not None and 0 <= climax < len(rooms):
+                starts = ({self._find_entrance(rooms, entry, among)} if envelope is not None
+                          else set())
+                self._climax_drawn_big(result, climax, range(len(rooms)), starts)
         entrance = self._apply_pacing(rooms, edges, entry, among=among,
                                       size_bias=not self.engine.sizes_rooms,
-                                      climax=result.climax, climaxes=climaxes)
+                                      climax=climax, climaxes=climaxes)
+        # The splits and drops below keep the way to each climax as long as they can
+        # (S-438-Req-1, :meth:`_climax_short`).
+        self._peaks = ((part, entrance, list(climaxes)) if climaxes is not None
+                       else (None, entrance, [k for k, r in enumerate(rooms) if r.role == "climax"]))
 
         # Content / semantic layer (box themes only): label rooms with a
         # semantic type + theme and apply the shape/proportion/ceiling/floor
@@ -3712,12 +3808,30 @@ class LayoutGenerator:
             deg[c] -= 1
             # A pair across Levels (a stair) only where none shares one (step 187: a seat
             # may count stairs alone).
+            k = next(x for x, e in enumerate(edges) if frozenset(e) == frozenset((p, c)))
+
+            def short(h: int, t: int) -> int:
+                """Pacing's climaxes short of their far ends with (h, t) the Threshold
+                (S-438-Req-1): its child room is the District's entrance."""
+                if not self._peaks:
+                    return 0
+                es = list(edges)
+                if frozenset((h, t)) in have:
+                    del es[k]
+                else:
+                    es[k] = (h, t)
+                ths = list(part.thresholds)
+                ths[n] = (h, t)
+                return self._climax_short(len(rooms), es, ths)
+
+            # A pair whose child room leaves pacing's climaxes less short of their far ends
+            # first, then the nearest (S-438-Req-1: a seat moved the intruder's entrance
+            # beside its climax).
             pairs = sorted((levels is not None and levels[h] != levels[t],
                             deg_cap is not None and max(deg[h], deg[t]) + 1 > deg_cap,
-                            self._link_span(rooms[h], rooms[t]), h, t)
+                            short(h, t), self._link_span(rooms[h], rooms[t]), h, t)
                            for h in hs for t in ts)
-            _, _, _, h, t = pairs[0]
-            k = next(x for x, e in enumerate(edges) if frozenset(e) == frozenset((p, c)))
+            _, _, _, _, h, t = pairs[0]
             if frozenset((h, t)) in have:
                 del edges[k]
                 part.breaches = [e for e in part.breaches if frozenset(e) != frozenset((h, t))]
@@ -5119,42 +5233,132 @@ class LayoutGenerator:
             self._bias_rooms_by_role(rooms)
         return entrance
 
-    def _climax_to_far_end(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int,
-                           part=None) -> List[str]:
-        """The climax moved to the room farthest from the entrance once Job B has built the
-        corridors (S-432-Req-1, step 432 task 8), per District where there are Districts
-        (from the District's entrance, inside it). Pacing picks the deepest room on the
-        graph as it stood; the passes after it split links through rooms, drop and swap
-        loops, add breaches and choose the Thresholds again, and left the climax a link or
-        more short in a tenth to a third of zones. Hops are walked either way, as
-        ``quality.climax_depth`` counts them. A climax short of the farthest trades places
-        with the farthest room (the biggest floor, then the most links, then the first; never
-        one whose type holds water or lava): that room takes the climax role, ``boss`` and
-        the boss room's type (with its prop hints, encounter and light mood), and the old
-        climax takes the far room's type and a role by its links, as pacing gives one.
-        Shapes, sizes, floors and every corridor stay as built: roles and types are
-        suggestions. Returns the ids of the rooms that became a climax."""
+    def _climax_short(self, n: int, edges: Sequence[Tuple[int, int]],
+                      thresholds: Optional[Sequence[Tuple[int, int]]] = None) -> int:
+        """How many links pacing's climaxes (``_peaks``) fall short of the farthest room on
+        *edges*, summed over the Districts (S-438-Req-1): each counted from its District's
+        entrance, inside the District, as ``_climax_to_far_end`` counts them once the
+        corridors are built. A District's entrance is its Threshold's child room, the
+        Threshold as ``_district_thresholds`` will choose it from *edges* (the one it was,
+        or in *thresholds* when given, else one still entering its child room, else the
+        first), so a pass that drops a Threshold for a breach counts the entrance that
+        moves. 0 with no climax to keep (outside a layout pass)."""
+        peaks = getattr(self, "_peaks", None)
+        if not peaks or not peaks[2]:
+            return 0
+        part, entrance, climaxes = peaks
+        adj: List[List[int]] = [[] for _ in range(n)]
+        for u, v in edges:
+            if u != v:
+                adj[u].append(v)
+                adj[v].append(u)
+        if part is None:
+            groups = [(entrance, None, climaxes[0])]
+        else:
+            assign = part.assign
+            starts = [entrance]
+            for p, c in (part.thresholds if thresholds is None else thresholds):
+                pair = {assign[p], assign[c]}
+                got = [e for e in edges if {assign[e[0]], assign[e[1]]} == pair]
+                e = (next((e for e in got if set(e) == {p, c}), None)
+                     or next((e for e in got if c in e), None) or (got[0] if got else None))
+                starts.append(c if e is None else
+                              e[0] if assign[e[0]] == assign[c] else e[1])
+            groups = [(starts[d], d, climaxes[d]) for d in range(min(len(starts), len(climaxes)))]
+        short = 0
+        for start, d, peak in groups:
+            hops = {start: 0}
+            todo = [start]
+            for cur in todo:
+                for nxt in adj[cur]:
+                    if nxt not in hops and (d is None or part.assign[nxt] == d):
+                        hops[nxt] = hops[cur] + 1
+                        todo.append(nxt)
+            if peak in hops:
+                short += max(hops.values()) - hops[peak]
+        return short
+
+    def _climax_room(self, result, old: Optional[int], new: int, kind: bool = True) -> None:
+        """Room *new* made the climax in place of *old* before pacing (a pass laid out again,
+        ``_generate_once``). An engine that sizes its own rooms drew *old* as its deep end
+        (the rules' ``deep`` kind at its Size_Class) or a District's climax: where *old* is
+        the bigger floor, the two trade the engine's draw (footprint, ceiling, kind, and its
+        record's kind, size, shape and dais), as ``layout_engine.deep_to_far_end`` trades
+        them on the graph, so the climax is drawn big where it now stands. Pacing's size
+        bias does the rest (an engine that doesn't size its rooms). With *kind* off the two
+        keep their kinds (a draw traded for its size alone, ``_climax_drawn_big``)."""
+        rooms = result.rooms
+        if old is None or old == new or not self.engine.sizes_rooms:
+            return
+        a, b = rooms[old], rooms[new]
+        if a.width * a.depth <= b.width * b.depth:
+            return
+        for f in ("width", "depth", "height") + (("kind",) if kind else ()):
+            va, vb = getattr(a, f), getattr(b, f)
+            setattr(a, f, vb)
+            setattr(b, f, va)
+        recs = (getattr(result, "record", None) or {}).get("rooms") or {}
+        ra, rb = recs.get(a.id), recs.get(b.id)
+        if ra is None or rb is None:
+            return
+        for key in (("kind",) if kind else ()) + ("size", "shape", "dais_room", "dais_odds",
+                                                  "drawn"):
+            va, vb = ra.pop(key, None), rb.pop(key, None)
+            if vb is not None:
+                ra[key] = vb
+            if va is not None:
+                rb[key] = va
+
+    def _climax_drawn_big(self, result, climax: int, members, starts) -> None:
+        """The climax drawn as the biggest room of its District (or zone), *members*
+        (S-438-Req-1), on an engine that sizes its own rooms: a District's climax is its
+        deepest room, whatever the rules drew there, and the rules' deep end can be smaller
+        than a hall it passes. The biggest floor of *members* (never one in *starts*, an
+        Envelope's way in, nor a stair's room the climax's draw would leave under the race's medium
+        side, which its stair was drawn to land on: ``embed.stair_floor``) trades its draw
+        with the climax where it is bigger (``_climax_room``), so the zone's size mix stays
+        as drawn. Pacing's size bias draws the climax big on an engine that doesn't size
+        its rooms."""
+        if not self.engine.sizes_rooms:
+            return
+        rooms = result.rooms
+        stairs = self._stair_rooms(result)
+        c = rooms[climax]
+        race = self._race_of(c)
+        least = (semantics.room_side(race, semantics.band_position("medium"))
+                 if race in semantics.SIZE_MIX else 0.0)
+        pool = [k for k in members if k != climax and k not in starts
+                and (k not in stairs or min(c.width, c.depth) >= least)]
+        if not pool:
+            return
+        big = max(pool, key=lambda k: (rooms[k].width * rooms[k].depth, -k))
+        self._climax_room(result, big, climax, kind=False)
+
+    @staticmethod
+    def _far_adjacency(n: int, edges: Sequence[Tuple[int, int]]) -> List[List[int]]:
+        adj: List[List[int]] = [[] for _ in range(n)]
+        for a, b in edges:
+            if a != b:
+                adj[a].append(b)
+                adj[b].append(a)
+        return adj
+
+    def _far_climax_moves(self, rooms: List[RoomSpec], adj: List[List[int]], entrance: int,
+                          part=None) -> List[Tuple[int, int, Optional[int]]]:
+        """``(old, new, District)`` (District None without Districts) for each climax short of its far end on *adj* (per District from
+        the District's entrance, inside it, as ``_climax_to_far_end`` counts): the room it
+        moves to is the farthest (the biggest floor, then the most links, then the first;
+        never the entrance or one whose type holds water or lava)."""
         from collections import deque
         n = len(rooms)
-        if n < 2:
-            return []
-        index = {r.id: k for k, r in enumerate(rooms)}
-        adj: List[List[int]] = [[] for _ in range(n)]
-        for c in spec.corridors:
-            a, b = index.get(c.from_room), index.get(c.to_room)
-            if a is None or b is None or a == b:
-                continue
-            adj[a].append(b)
-            adj[b].append(a)
         if part is not None:
             starts = _districts.district_entrances(part, entrance)
-            groups = [(starts[d], {k for k in range(n) if part.assign[k] == d})
+            groups = [(d, starts[d], {k for k in range(n) if part.assign[k] == d})
                       for d in range(len(starts))]
         else:
-            groups = [(entrance, set(range(n)))]
-        lights = {lt.id: lt for lt in spec.lights}
-        moved: List[str] = []
-        for start, members in groups:
+            groups = [(None, entrance, set(range(n)))]
+        out: List[Tuple[int, int, Optional[int]]] = []
+        for dist, start, members in groups:
             peaks = [k for k in members if rooms[k].role == "climax"]
             if len(peaks) != 1:
                 continue
@@ -5178,7 +5382,45 @@ class LayoutGenerator:
                 continue
             new = max(ends, key=lambda k: (rooms[k].width * rooms[k].depth,
                                            len(set(adj[k])), -k))
+            out.append((old, new, dist))
+        return out
+
+    def _climax_to_far_end(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int,
+                           part=None) -> List[str]:
+        """The climax moved to the room farthest from the entrance once Job B has built the
+        corridors (S-432-Req-1, step 432 task 8), per District where there are Districts
+        (from the District's entrance, inside it). Pacing picks the deepest room on the
+        graph as it stood; the passes after it split links through rooms, drop and swap
+        loops, add breaches and choose the Thresholds again, and left the climax a link or
+        more short in a tenth to a third of zones. Hops are walked either way, as
+        ``quality.climax_depth`` counts them. A climax short of the farthest trades places
+        with the farthest room (the biggest floor, then the most links, then the first; never
+        one whose type holds water or lava): that room takes the climax role, ``boss`` and
+        the boss room's type (with its prop hints, encounter and light mood), and the old
+        climax takes the far room's type and a role by its links, as pacing gives one.
+        Shapes, sizes, floors and every corridor stay as built: roles and types are
+        suggestions. Returns the ids of the rooms that became a climax."""
+        n = len(rooms)
+        if n < 2:
+            return []
+        index = {r.id: k for k, r in enumerate(rooms)}
+        pairs = []
+        for c in spec.corridors:
+            a, b = index.get(c.from_room), index.get(c.to_room)
+            if a is not None and b is not None:
+                pairs.append((a, b))
+        adj = self._far_adjacency(n, pairs)
+        lights = {lt.id: lt for lt in spec.lights}
+        moved: List[str] = []
+        for old, new, dist in self._far_climax_moves(rooms, adj, entrance, part):
             a, b = rooms[old], rooms[new]
+            # The pass is laid out again with this room the climax (``_generate_once``),
+            # noting whether a room of its District (or zone) is past the climax's size bias.
+            group = [r for r in rooms if part is None or r.district == a.district]
+            off = (max(r.width * r.depth for r in group)
+                   > CLIMAX_FOOTPRINT ** 2 * b.width * b.depth + 1e-6)
+            self._climax_moved = getattr(self, "_climax_moved", None) or []
+            self._climax_moved.append((dist, new, off))
             lit = {k: lights.get(f"light_{k}_{rooms[k].semantic_type or rooms[k].role}")
                    for k in (old, new)}
             deg = len(set(adj[old]))
@@ -5326,7 +5568,7 @@ class LayoutGenerator:
           - entrance/standard: baseline
         """
         role_scale = {
-            "climax":   (1.6, 1.5),   # (footprint, ceiling) multipliers
+            "climax":   (CLIMAX_FOOTPRINT, 1.5),   # (footprint, ceiling) multipliers
             "hub":      (1.3, 1.15),
             "entrance": (1.1, 1.0),
             "deadend":  (0.7, 0.85),
@@ -5687,6 +5929,15 @@ class LayoutGenerator:
                     changed = True
                     pending.append(swap)
                     continue
+            how = self._split_shortens(rooms, resolved + pending, i, j, c, crossed_room)
+            if how is not None:
+                # The split would leave a climax short of its far end (S-438-Req-1): the
+                # link moved round C, or a loop dropped, keeps the way as long.
+                changed = True
+                if how == "round" and key not in seen:
+                    seen.add(key)
+                    resolved.append((i, j))
+                continue
             # Split A–B into A–C and C–B; re-check both halves.
             changed = True
             pending.append((i, c))
@@ -5702,6 +5953,31 @@ class LayoutGenerator:
         if changed:
             edges[:] = resolved
         return changed
+
+    def _split_shortens(self, rooms: List[RoomSpec], rest: List[Tuple[int, int]], i: int, j: int,
+                        c: int, crossed_room) -> Optional[str]:
+        """How the crossing pass keeps link i-j, which crosses room c, off a split, or None to
+        split it: a split that leaves pacing's climaxes shorter
+        of their far ends than the link does (:meth:`_climax_short`) gives way to the link
+        moved round c (``"round"``, :meth:`_way_round`; a raced zone's tried it already),
+        else, when *rest* (the graph without the link) keeps i and j joined, to dropping the
+        link, a loop (``"drop"``), when that leaves them less short than the split. The split made a room a link
+        nearer the entrance, or a way past it a link longer: most of the climaxes Job B left
+        short (S-438-Req-1, step 432 Decision 11)."""
+        n = len(rooms)
+        split = self._climax_short(n, rest + [(i, c), (c, j)])
+        if split <= self._climax_short(n, rest + [(i, j)]):
+            return None
+        if (self.corridor_clearance and not self.race
+                and self._way_round(rooms, rest, i, j, crossed_room)):
+            return "round"
+        da = self._district_assign
+        if da is not None and da[i] != da[j] and not any(
+                {da[u], da[v]} == {da[i], da[j]} for u, v in rest):
+            return None         # a District pair's last link: never dropped here
+        if self._connected_without(n, rest, i, j) and self._climax_short(n, rest) < split:
+            return "drop"
+        return None
 
     def _way_round(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], i: int, j: int,
                    crossed_room) -> bool:
@@ -6529,9 +6805,16 @@ class LayoutGenerator:
                     safety -= 1
                     removed_any = True
                     continue
-            if is_removable(a, edges) and not (self._sole_breach(edges[a], edges)
-                                               and not self._sole_breach(edges[b], edges)
-                                               and is_removable(b, edges)):
+            if (self._peaks and is_removable(a, edges) and is_removable(b, edges)
+                    and self._sole_breach(edges[a], edges) == self._sole_breach(edges[b], edges)
+                    and self._climax_short(len(rooms), edges[:b] + edges[b + 1:])
+                    < self._climax_short(len(rooms), edges[:a] + edges[a + 1:])):
+                # Two loops, either may go: the one whose loss leaves pacing's climaxes
+                # less short of their far ends goes (S-438-Req-1), else the first as before.
+                del edges[b]
+            elif is_removable(a, edges) and not (self._sole_breach(edges[a], edges)
+                                                 and not self._sole_breach(edges[b], edges)
+                                                 and is_removable(b, edges)):
                 del edges[a]
             elif is_removable(b, edges):
                 del edges[b]
