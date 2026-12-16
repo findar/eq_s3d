@@ -1618,11 +1618,17 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
     stream, so this moves nothing about the layout, and ``none`` adds nothing at all.
     ``layout.rooms`` records what each room took and what it dropped."""
     from .geometry import _bridge_slots, room_doors
-    from .semantics import _below_limit, body_height, lava_slots, room_race
+    from .semantics import _below_limit, body_height, lava_slots, pillar_lift, plain_height, room_race
 
     layouts = load_layouts()
     records = spec.layout["rooms"]
     spec.layout["features"] = density
+    # A room stood taller for its pillars (step 436) is dressed again from its plain height.
+    for room in spec.rooms:
+        record = records.get(room.id)
+        if record is not None and "pillar_lift" in record:
+            room.height = plain_height(room, record)
+            del record["pillar_lift"]
     if density == "none":
         return
     deepest = max((r.graph_depth for r in spec.rooms if r.role == "deadend"), default=-1)
@@ -1664,6 +1670,12 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         record.update(room_layout=name, features=[f.kind for f in room.features], dropped=placed.dropped,
                       pois=[{"purpose": p.purpose, "x": round(p.x, 1), "y": round(p.y, 1), "z": round(p.z, 1),
                              "feature": p.feature} for p in room.pois])
+        # Any pillar: the room stands taller, so the pillars hold up a roof (S-436-Req-1).
+        lift = pillar_lift(spec, room, room.height)
+        if lift > 0:
+            plain = room.height
+            room.height = plain + lift
+            record["pillar_lift"] = [plain, room.height]
 
 
 __all__ = ["ARRANGEMENTS", "Ask", "DENSITIES", "DEFAULT_DENSITY", "FORM_OF_COMPLEX", "apply_features", "BOULDER", "LAYOUTS_FILE", "PILLAR", "PLINTH", "POI_PURPOSES", "Placed",

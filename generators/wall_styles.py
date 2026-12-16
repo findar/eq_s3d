@@ -23,7 +23,8 @@ from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
 from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
                       ceiling_keeps, draw_outline, shape_fits)
-from .semantics import DOME_CHANCE, DOME_FALL, SHAPED_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile, room_race
+from .semantics import (DOME_CHANCE, DOME_FALL, SHAPED_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile,
+                        plain_height, room_race)
 from .shape_templates import ShapeTemplate
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
@@ -421,7 +422,7 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                                      again=random.Random(f"{seed}:{room.id}:fits"))
         fall, dome, relief_scale, lean = _race_roof(room_race(spec, room), seed, room.id)
         room.outline = style.draw(box, doors, slots,
-                                  shape, height, rng, room_height=room.height, fall=fall, dome=dome,
+                                  shape, height, rng, room_height=plain_height(room, record), fall=fall, dome=dome,
                                   relief_scale_h=relief_scale, lean=lean)
         if room.outline is not None and extra:
             room.outline.extra_doors = [(side, c0, c1) for side, cuts in sorted(extra.items())
