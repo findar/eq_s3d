@@ -1,6 +1,6 @@
 # Requirements — S-45 Map labels and layers (roadmap step 45)
 
-> **STATUS: roadmap step 45, ready.** Drafted 2026-11-30 at master `dc85389` by the lead, on the user, 2026-11-30: "Continue working on open items, as parallel as possible".
+> **STATUS: roadmap step 45, ready.** Drafted 2026-11-30 at master `dc85389` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-4 True layout](../../PLAN.md), [P-1 Web app](../../../P-1-web-app/PLAN.md).
 
 ## Introduction

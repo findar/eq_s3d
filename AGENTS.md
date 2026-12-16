@@ -209,8 +209,8 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
 - **Full, alone, once at a task's close:** `python -m pytest tests/ -q` (~1320 s, ~13 GB).
 - **Gate, after geometry, layout or gate changes:** `python -m pytest tests/ -q -m gate`
   (~770 s, 702 tests; the same sweeps also run in full).
-- **Leave the user a fifth of the CPU.** The user, 2026-12-09: "when doing these acceptance tests
-  we should allow me to have at least 20% of the cpu so i can reliably test". `-n auto` takes 80%
+- **Leave the user a fifth of the CPU.** A heavy run that takes the whole machine makes the
+  user's looks unreliable, so tests leave at least 20% of the CPU free. `-n auto` takes 80%
   of the cores (9 of 12, `pytest_xdist_auto_num_workers` in
   [`tests/conftest.py`](tests/conftest.py)), and every test process and `heavy.py` run sits at
   below-normal priority. Don't pass a bigger `-n`. The tier times above were measured at 12
@@ -231,17 +231,17 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
 
 ### Batched gate and full runs (parallel steps)
 
-The user, 2026-11-30: "Ok then let's go the route that saves time", on merging several finished
-branches and running the gate and full suites once over all of them, since a full run needs
-~13 GB of the machine's 32 GB and two at once fail with `MemoryError`.
+A full run needs ~13 GB of the machine's 32 GB, and two at once fail with `MemoryError`. To save
+time, several finished branches are merged first and the gate and full suites run once over all
+of them.
 
 - **A branch worked in parallel stops at the quick tier** (plus any sweep or measurement its card
   names, under the lock). It does NOT run `-m gate` or the full suite itself; its card Result
   says `quick ✔ <N> passed; gate and full: lead batch`.
 - **The lead merges the ready branches into master and pushes each merge at once**, then runs
   one gate and one full run over the batch under the lock. Green: tick each task's full-run line
-  with the batch hash. A failure is fixed forward on master. The user, 2026-12-03: "make sure as
-  we progress and merge we are pushing updates to github to save progress".
+  with the batch hash. A failure is fixed forward on master. Each merge is pushed to GitHub as it lands, so
+  progress is backed up as it goes.
 - **A failure is bisected, not rerun whole:** take the failing test IDs, rerun only those with
   `-n 0` against subsets of the batch's branches (split in thirds or halves, built in a scratch
   worktree) until one branch or pair owns it, then fix it there (or take that branch back out).

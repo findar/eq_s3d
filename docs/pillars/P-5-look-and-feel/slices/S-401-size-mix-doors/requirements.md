@@ -1,11 +1,11 @@
 # Requirements — S-401 Size mix and door places (roadmap step 401)
 
-> **STATUS: roadmap step 401, ready.** Drafted 2026-12-08 at master `e00bbb39` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 401, ready.** Drafted 2026-12-08 at master `e00bbb39` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The second build step of the race build profile ([P-5-274](../../OPEN.md#p-5-274); step 394's [design](../S-394-race-homes/design.md), "Profile values (step 395)"; the user, 2026-12-09: "the recommended order is good", fields 2 and 7 after 1 and 5). Field 2, `size_mix`: how uneven a zone's rooms are, its great hall over its median room (stock: ogre and troll 15.5, lizardman 19, orc 10.5, goblin 8.3, froglok 7.7, human 6.9, sarnak 5, gnoll and kobold 4.5, giant 4.1; ours 2 to 4 for every race). Field 7, `door_centred`: the share of doors within 0.2 of their wall's middle (stock 0.17 to 0.47 by race; random is 0.2).
+The second build step of the race build profile ([P-5-274](../../OPEN.md#p-5-274); step 394's [design](../S-394-race-homes/design.md), "Profile values (step 395)"; in the recommended order, fields 2 and 7 after 1 and 5). Field 2, `size_mix`: how uneven a zone's rooms are, its great hall over its median room (stock: ogre and troll 15.5, lizardman 19, orc 10.5, goblin 8.3, froglok 7.7, human 6.9, sarnak 5, gnoll and kobold 4.5, giant 4.1; ours 2 to 4 for every race). Field 7, `door_centred`: the share of doors within 0.2 of their wall's middle (stock 0.17 to 0.47 by race; random is 0.2).
 
 ## Requirements
 

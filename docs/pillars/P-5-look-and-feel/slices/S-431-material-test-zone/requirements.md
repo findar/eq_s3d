@@ -1,11 +1,11 @@
 # Requirements — S-431 Material test zone (roadmap step 431)
 
-> **STATUS: roadmap step 431, ready.** Drafted 2026-12-12 at master `efc16ec7` by the lead, on the user, 2026-12-12: "liquids test is good, we probably will need one for also testing how other textures we add look and feel".
+> **STATUS: roadmap step 431, ready.** Drafted 2026-12-12 at master `efc16ec7` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The user, 2026-12-12, on step 424's liquid test zone: "liquids test is good, we probably will need one for also testing how other textures we add look and feel". Today a material (a wall, floor, ceiling or doorway texture, from `generators/textures/library.py` and the theme rules in `rules/`) shows only where some seed and theme happens to use it, so judging a new texture means hunting for a build. Step 424 will build the liquid zone; this step builds the harness both share.
+Step 424's liquid test zone works (2026-12-12), and the other textures need one too, to judge how each new texture looks. Today a material (a wall, floor, ceiling or doorway texture, from `generators/textures/library.py` and the theme rules in `rules/`) shows only where some seed and theme happens to use it, so judging a new texture means hunting for a build. Step 424 will build the liquid zone; this step builds the harness both share.
 
 ## Requirements
 

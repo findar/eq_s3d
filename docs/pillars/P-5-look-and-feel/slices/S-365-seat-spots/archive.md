@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Seat spots is step 365** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Seat spots is step 365**. Opened from open items whose files no step in flight owns.
 2. **A boss's flanking floor lights are its room's floor lights** (the lead's call, 2026-12-09, on the user's look at
    349.3: "too many braziers in room4"; no weight changed). Fortress seed 2's room_4 stood 4 braziers on master: its
    boss's flanking pair (chance 0.6) and two from `types.throne`'s brazier `rows` line (chance 0.7), re-rolled up by

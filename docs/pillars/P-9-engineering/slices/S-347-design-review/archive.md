@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Design review is step 347** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Design review is step 347**. Opened from open items whose files no step in flight owns.
 2. **The big files cost queueing, not conflicts** (task 1): of 683 merges 67 conflicted, 52 on `docs/acceptance/README.md`, 10 on the goldens in `tests/test_layout_engine.py`, 2 in code. Splits are judged by the `Owns` they free, and a pure move is proved by unchanged goldens.
 3. **Measurements are rerun with `scripts/design_metrics.py`** (task 1), read only; the proposals' order is the user's choice ([task 3](cards/03-look.md)).
 

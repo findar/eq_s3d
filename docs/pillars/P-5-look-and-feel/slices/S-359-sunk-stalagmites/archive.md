@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Sunk stalagmites is step 359** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Sunk stalagmites is step 359**. Opened from open items whose files no step in flight owns.
 2. **A floor Prop sinks by stock's own foot depth** (task 1): `decor_survey --write-sunk` measures `observed.foot`
    (p10/p50/p90, model units) over each model's upright floor placements in stock, and placement sinks a floor Prop by
    its p50 where that is at least `FOOT_MIN` (1 u) at its scale, never past `FOOT_SHARE` (half) of its height. Only in

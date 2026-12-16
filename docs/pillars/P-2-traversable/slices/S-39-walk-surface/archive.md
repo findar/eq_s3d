@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Run in a parallel session** (the lead, 2026-11-29, on the user's "can we run multiple sessions at once to tackle these issues in parallel?  i want to maximize as much as possible"): this slice's Owns are disjoint from steps
+1. **Run in a parallel session** (the lead, 2026-11-29, to get the most done at once): this slice's Owns are disjoint from steps
    38 and the other parallel slices'; heavy runs queue on `scripts/heavy.py`; the lead merges and integrates.
 2. **Task 1 also owns `generators/outline.py`** (the lead, 2026-11-29): seed 1020's throat wall is a voronoi void
    finger in `draw_outline`, the same family as P-2-15. The void-finger fill (`_fill_slits`) lands under task 1 with seed
@@ -27,7 +27,7 @@
    owns tests/test_room_context.py for this): a context's walls are where a wall Prop may stand, and the frame filter
    leaves none within `depth + OPENING_CLEAR` of a frame line. The consistency test excepts exactly that corridor
    (from its own box and jamb Features) and checks that a framed corridor longer than the band keeps walls.
-7. **Decor leaves out a Prop that cuts floor** (task 7, the user, 2026-11-29: "Drop the prop for now"): after
+7. **Decor leaves out a Prop that cuts floor** (task 7, 2026-11-29: drop the Prop for now): after
    placement the build runs the gate's own `check_room_props` on the built terrain and drops the last-placed Prop each
    footprint cut names, until none cuts; each drop is in its room's `decor_drops`, the warnings and `decor.cut`.
 

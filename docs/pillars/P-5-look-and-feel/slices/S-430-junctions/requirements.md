@@ -1,6 +1,6 @@
 # Requirements — S-430 Corridor junctions (roadmap step 430)
 
-> **STATUS: roadmap step 430, ready.** Drafted 2026-12-12 at master `efe0263d` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 430, ready.** Drafted 2026-12-12 at master `efe0263d` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

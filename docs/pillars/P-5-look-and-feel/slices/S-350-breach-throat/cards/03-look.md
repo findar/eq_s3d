@@ -6,4 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Result
 
-✘ failed in part, the user, 2026-12-08: 350.1 passed (the breach into room_2), 350.2 failed: "350.1 : this looks good. the connection between room4 and room1 looks unideal though 350.2: the focus shows 2 connections, one still has the problem with the thin giant strip connecting room 1 and room 11. there is another issue where the connection between room 1 and 4 seems to cause a lip in the giant room which i would not expect. a connection shouldn't modify the box shape of a room. when i unfocus the intrustion between 1 and 7 seems clear and good." Fix: [step 355](../../S-355-door-shape/tasks.md).
+✘ failed in part 2026-12-08: 350.1 passed (the breach into room_2), though the link from room_4 to room_1 is not ideal; 350.2 failed: of its two links, one still has the thin giant strip joining rooms 1 and 11, and the link between rooms 1 and 4 leaves a lip in the giant room (a link shouldn't change a room's box shape); unfocused, the intrusion between rooms 1 and 7 reads clear and good. Fix: [step 355](../../S-355-door-shape/tasks.md).

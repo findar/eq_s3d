@@ -1,7 +1,7 @@
 # Requirements — S-42 Entrance gap (roadmap step 42)
 
-> **STATUS: roadmap step 42, ready.** Drafted 2026-11-29 at master `84a4176` by the lead, on the user's "when we generate entrances they are closer to the edges of zone, this doesn't make for a good player experience.  we should consider what a reasonable gap might be" and
-> "Open step 42". Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars:
+> **STATUS: roadmap step 42, ready.** Drafted 2026-11-29 at master `84a4176` by the lead, on entrances generating too close to the zone's edges, a poor player experience that wants a reasonable gap; opened
+> the same day. Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars:
 > [P-7 Engaging](../../PLAN.md), [P-5 Look and feel](../../../P-5-look-and-feel/PLAN.md), [P-9 Engineering](../../../P-9-engineering/PLAN.md).
 
 ## Introduction

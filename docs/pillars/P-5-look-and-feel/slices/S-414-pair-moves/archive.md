@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Clashing pairs moved together is step 414** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Clashing pairs moved together is step 414**. Opened from open items whose files no step in flight owns.
 
 2. **A clash moves both corridors, or a stair round them, raced zones only** (task 1, `f3468816`, `fdd79eba`). In `_resolve_conflicts`, after the stair reroute and step 413's one-link move: `move_pair` puts each link of the pair at its place or at one of its placements (a link's doors along its walls or a detour, held as step 413 holds them; a stair's other routes of stock's lanes, clear of every room, within its caps and the Envelope), each clear of every corridor but its partner, the pairs with fewer narrow stairs and the least moved first; then `stair_through` puts a stair of the pair on another route of stock's lanes where at most two corridors not yet moved are in its way, each then moved clear of everything (a link by step 413's move, a stair by `_reroute_stair`). Only then is a link dropped or swapped. No narrow stair route: froglok 58's (lane 9.7 u, corridor 15 u) became a water column whose swim joined no floors, and walk 21-80 fell to 539/540.
 3. **Unraced zones keep drop-or-swap** (task 1, `fdd79eba`). The same moves there cut unraced conflict drops 332 to 89 with every theme's fidelity up, but changed 22 quick-tier tests pinned on unraced clashes (listed in `fdd79eba`) and the room fixture `fortress_classic`; some may be real (seed 731402518's cave link went to a U-route where the test wants facing rooms straight). Not re-pinned without per-test proof.

@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Room tools is step 57** (the user, 2026-11-30: "Ok continue doing work"). Opened from open items whose files no step in flight owns.
+1. **Room tools is step 57**. Opened from open items whose files no step in flight owns.
 2. **Staging reads the build's spec** (task 1): `stage.py decor` takes `<name>.spec.json` beside a rooms file (the rooms stage
    now writes one, equal to the build's) for the layers, room decor seeds and District record, and runs
    `builder.drop_cutting_props` itself on the TER beside it.

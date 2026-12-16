@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Water column shape is step 335** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Water column shape is step 335**. Opened from open items whose files no step in flight owns.
 
 2. **The column's shape** (task 1, `generators/shafts.py` `_Column`, `_waterfall`). The drawn fall is a 12-sided
    column inside the pillar's box, a row every 6 u: the box's rounded square at the top (so the seep's sheet and the

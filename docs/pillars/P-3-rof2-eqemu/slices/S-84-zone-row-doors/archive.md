@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Zone row and doors is step 84** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Zone row and doors is step 84**. Opened from open items whose files no step in flight owns.
 2. **Both items had already landed; this step verifies them and fills the test gaps** (tasks 1 and 2). The zone row is
    [S-47](../S-47-zone-row/archive.md) (`ef73d09`, `0e0aee23`: decision 19's code rides in `time_type`, `ztype` stays
    stock's 255) and the door models are [S-55](../S-55-door-models/archive.md) (`67e835e7` catalogue in

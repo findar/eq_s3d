@@ -205,8 +205,7 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
 - **A texture blend respects what the two materials are.** Natural ground fades into natural
   ground (grass, dirt, mud, a packed-dirt road). A built surface (tile, flagstone, planks) cuts
   hard where it meets anything else, unless a cause sits on the spot: dirt piled or spilled onto
-  it, or a broken floor (construction, a breach, a collapse, a ruin). The user, 2026-12-05: "A tile
-  wouldn't blend into dirt unless the dirt was piled into it or if it was a broke floor from
-  construction or similar." Stock agrees (step 247: built spaces cut hard at a doorway).
-- Docs live in plain folders, never a tool's folder (the user, 2026-11-27; project-docs
-  decision 3): specs are slices under `docs/pillars/`, the rules are [`AGENTS.md`](../AGENTS.md).
+  it, or a broken floor (construction, a breach, a collapse, a ruin). A tile fading into dirt
+  reads wrong unless something put the dirt there. Stock agrees (step 247: built spaces cut hard
+  at a doorway).
+- Docs live in plain folders, never a tool's folder (project-docs decision 3): specs are slices under `docs/pillars/`, the rules are [`AGENTS.md`](../AGENTS.md).

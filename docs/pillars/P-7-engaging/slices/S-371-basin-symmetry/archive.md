@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Basin symmetry is step 371** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Basin symmetry is step 371**. Opened from open items whose files no step in flight owns.
 
 2. **A built basin is seated on its room's axes only** (task 1, `semantics._axis_spots`): the
    room's middle, then the lines between facing walls, nearest the middle first; none that fits,

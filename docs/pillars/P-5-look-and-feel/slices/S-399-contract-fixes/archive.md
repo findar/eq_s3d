@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Contract fixes is step 399** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Contract fixes is step 399**. Opened from open items whose files no step in flight owns.
 2. **A door's floor is 4/3 of the door wide** (`DOOR_CLEAR_SHARE = MIN_WIDTH_H / 3`, the contract's 3 H + 1 H over the corridor's 3 H): Cells reaching into a door's way join whole, and the wander's points there go back (`_door_ways_back`). Pinned by `test_outline.py::test_a_doors_floor_is_the_contracts_narrow`.
 3. **A corner cut by a door is 45 degrees on its shorter leg** for grid and facet alike (`_door_legs`); `FACET_DOOR_RUN = DOOR_REACH - LIP_RUN` (18.5 u).
 4. **`_door_steps` reads the wall as built** (split long edges, both directions, as the contract's `_lip_run`), in up to 4 rounds.

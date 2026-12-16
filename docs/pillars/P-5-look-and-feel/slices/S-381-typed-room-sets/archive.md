@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Typed room sets is step 381** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Typed room sets is step 381**. Opened from open items whose files no step in flight owns.
 
 2. **A typed room's defining set is its own recipe's first line, a Group it always takes** (task 1): a forge's
    `forge_set`, a barracks' `bunks`, a laboratory's `reading_desk`, a storeroom's `crate_pile`

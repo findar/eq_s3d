@@ -1,11 +1,11 @@
 # Requirements — S-436 Pillar height and one wall (roadmap step 436)
 
-> **STATUS: roadmap step 436, ready.** Drafted 2026-12-15 at master `efb53848` by the lead, on the user's look at step 397, 2026-12-12: 397.1 "if we have any kind of pillar we should have taller ceilings".
+> **STATUS: roadmap step 436, ready.** Drafted 2026-12-15 at master `efb53848` by the lead, on step 397's look, 2026-12-12: 397.1, any room with a pillar wants a taller ceiling.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 397 (2026-12-12): 397.1 "room8 height is insufficient. if we have any kind of pillar we should have taller ceilings." (goblin warren seed 1 room_8, [P-5-373](../../OPEN.md#p-5-373)); 397.2 on human fortress seed 1 rooms 2, 5 and 9: "walls and ceiling should be distinct. i called out those rooms because their walls did not match the other walls in the dungeon" ([P-5-374](../../OPEN.md#p-5-374)).
+Step 397's look (2026-12-12): 397.1 room_8 is too low, and any room with a pillar wants a taller ceiling (goblin warren seed 1 room_8, [P-5-373](../../OPEN.md#p-5-373)); 397.2 on human fortress seed 1 rooms 2, 5 and 9: walls and ceilings may differ from each other; the problem is that those rooms' walls don't match the rest of the dungeon's ([P-5-374](../../OPEN.md#p-5-374)).
 
 ## Requirements
 

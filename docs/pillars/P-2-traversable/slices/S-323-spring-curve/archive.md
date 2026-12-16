@@ -5,11 +5,11 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A spring's fall curls over its lip downstream into the stream's line, no gap (20 of 20 springs kept) | `75092ded`, `60fdba36` |
-| 2 | Acceptance: [step 323](../../../../acceptance/S-323-spring-curve.md) | `ea7167c8` |
+| 2 | Acceptance: [step 323](tasks.md) | `ea7167c8` |
 
 ## Decisions
 
-1. **Spring curve is step 323** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Spring curve is step 323**. Opened from open items whose files no step in flight owns.
 
 2. **The spring curls downstream** (task 1, `generators/shafts.py` `spring_source`). The lip stays in the corridor's
    wall over the channel's head (4.5 u out, half the channel, 4.5 u along for a 9 u channel); its water runs over it

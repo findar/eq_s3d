@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Stair follow-ups is step 126** (the user, 2026-12-02: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Stair follow-ups is step 126**. Opened from open items whose files no step in flight owns.
 2. **A stair walked down has the corridor's height over every tread** (task 2, P-2-43): the lid over a planned flight
    runs the corridor's height over the upper floor at every riser, up or down; walked down it is level over the first
    tread and a lintel closes the step down to the next floor's ceiling (`_stair_flight`). A tower's need is unchanged

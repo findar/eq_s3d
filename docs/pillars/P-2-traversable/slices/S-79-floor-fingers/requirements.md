@@ -1,6 +1,6 @@
 # Requirements — S-79 Floor fingers (roadmap step 79)
 
-> **STATUS: roadmap step 79, ready.** Drafted 2026-11-30 at master `3100831` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 79, ready.** Drafted 2026-11-30 at master `3100831` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

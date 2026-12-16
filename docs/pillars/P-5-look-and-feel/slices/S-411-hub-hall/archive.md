@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Great hall as a hub is step 411** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Great hall as a hub is step 411**. Opened from open items whose files no step in flight owns.
 2. **The great hall grows as a hub through raced rules only** (task 1, `7bcd7c11`). classic_eq: `deep_hub` and `deep_hub_large` give the deep end a side room (small lair or large chamber, weighted alike so the size mix holds) and an Area that later stages grow; `cave_hub` turns a huge in-line cave into a huge hub with an Area off it (the kind change stops it matching again); `great_hall` gains an Area off the hall. warren: `deep_hub` (`once = true`, one Area off the den) and `cave_hub`. Every one has `when = { race = [the nine races with a size mix] }`, filtered before any draw, so unraced builds grow the same graphs. Engine: a match node may name a `size`, and a rule may be `once` ([`docs/TOPOLOGY_RULES.md`](../../../../TOPOLOGY_RULES.md)). Halls with 3+ links, seeds 1-80, master to after: goblin 35 to 73, gnoll 35 to 70, kobold 38 to 71, troll 37 to 75, ogre 42 to 74, froglok 28 to 74, lizardman 8 to 71, sarnak 24 to 76, giant 25 to 76; the hall's median distance from the centre 0.40-0.57 to 0.24-0.35 of the half diagonal.
 3. **Link fidelity is judged on seeds 1-160 pooled, at weights 30** (lead ruling; weight 20 not adopted). Master's 20-seed blocks swing about 0.01 per race, so about 0.0035 at 160 seeds; froglok's 1-80 fall (.965 to .955) reverses on 81-160 (.958 to .970). Master to after:
 

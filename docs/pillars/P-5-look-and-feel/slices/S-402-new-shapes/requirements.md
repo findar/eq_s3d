@@ -1,11 +1,11 @@
 # Requirements — S-402 New shapes (roadmap step 402)
 
-> **STATUS: roadmap step 402, ready.** Drafted 2026-12-10 at master `5a388f93` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 402, ready.** Drafted 2026-12-10 at master `5a388f93` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-Stage D of [P-5-274](../../OPEN.md#p-5-274): new room shapes as data only. Step 400 cut a hewn room from its template's parts and read the shape list from the rules, so a template in [`rules/shapes/templates.toml`](../../../../../rules/shapes/templates.toml) is now a shape everywhere. The user, 2026-12-09: "some rooms might be long and narrow, others open, and a variety of other possibilities including complex shapes like a dog bone" and "I want to ensure that lots of novel shapes work well". Within a shape there must be variety too (the user, 2026-12-10: "how do we ensure that the shapes we create, while conforming to the standard like a dog bone, can still have some variety? like if one end is larger than the other"): a template's numbers become bands drawn per room. This step adds three shapes: a dog bone (two chambers joined by a wide neck), a T, and a clover (three lobes round a middle), and gives them small weights in the room kinds they fit in each wall style's `[shapes]` table. The room kind already picks the shape there (the user, 2026-12-09: "that type should then determine the room shape").
+Stage D of [P-5-274](../../OPEN.md#p-5-274): new room shapes as data only. Step 400 cut a hewn room from its template's parts and read the shape list from the rules, so a template in [`rules/shapes/templates.toml`](../../../../../rules/shapes/templates.toml) is now a shape everywhere. Rooms vary: some long and narrow, others open, and compound shapes such as a dog bone, and many new shapes must work well (2026-12-09). Within a shape there must be variety too, while it still reads as its shape (one end of a dog bone larger than the other, 2026-12-10): a template's numbers become bands drawn per room. This step adds three shapes: a dog bone (two chambers joined by a wide neck), a T, and a clover (three lobes round a middle), and gives them small weights in the room kinds they fit in each wall style's `[shapes]` table. The room kind already picks the shape there (decided 2026-12-09).
 
 ## Requirements
 

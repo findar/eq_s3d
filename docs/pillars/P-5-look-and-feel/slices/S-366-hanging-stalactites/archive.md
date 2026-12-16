@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Hanging stalactites is step 366** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Hanging stalactites is step 366**. Opened from open items whose files no step in flight owns.
 2. **Nothing stands floor to ceiling; the column mode is gone** (task 1): step 348's scale-to-ceiling, 357's buried
    ends and 359's column fits and wall moves are removed. A blunt-topped column (catalogue `column` share >= 0.5,
    `column.points` top under `POINT_MIN` 1 u: KDSTALAG200, CDSTALAG101, WARRENSTALAG200) stands in no room with a

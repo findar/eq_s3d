@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Covered fades is step 338** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Covered fades is step 338**. Opened from open items whose files no step in flight owns.
 2. **No commit dropped seed 2031's cover** (task 1). The temple wore one quarter-cover picture on every tile at `faff271a` and `d2feff77`; it read as a plain pattern. The fix is drifts, not a restore.
 3. **Drifts and spills are per-vertex fades on the stock blend shader** (`Opaque_MPLBlendNoBump.fx`, weight in the second UV, TER version 3), as the wilderness does. `MeshBuilder._fade_faces` cuts the floor on a 6 u world grid where the weight changes. Blend materials are named `<second>2<floor>` and stay out of `spec.materials`; no change in `generators/textures/` was needed.
 4. **Owns widened in `generators/geometry.py`** beyond the corridor and stair floor: `add_room` (routes fades to `_fade_faces`), `_close_cuts` (a `skip` set), new `_blend_id` and `_fade_faces`, and `to_ter` (version 3 and neutral vertex colours when a blend is there).

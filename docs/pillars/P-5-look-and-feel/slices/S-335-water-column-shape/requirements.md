@@ -1,11 +1,11 @@
 # Requirements — S-335 Water column shape (roadmap step 335)
 
-> **STATUS: roadmap step 335, ready.** Drafted 2026-12-07 at master `1b49a8d5` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 335, ready.** Drafted 2026-12-07 at master `1b49a8d5` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 323 (graph seed 17, 30 rooms, 2026-12-07): "323: water flow in is interesting, but the column in the room itself doesn't seem natural as it's perfectly flat". The screenshot shows the spring's curl reading well, but the waterfall column in the shaft (`generators/shafts.py` `column_rect`) drawn as a square box of water with flat faces and hard corners, like a glass block.
+Step 323's look (graph seed 17, 30 rooms, 2026-12-07): the water flowing in works, but the column in the room is perfectly flat and doesn't look natural. The screenshot shows the spring's curl reading well, but the waterfall column in the shaft (`generators/shafts.py` `column_rect`) drawn as a square box of water with flat faces and hard corners, like a glass block.
 
 ## Requirements
 

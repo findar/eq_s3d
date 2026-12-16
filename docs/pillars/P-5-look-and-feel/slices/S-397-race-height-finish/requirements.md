@@ -1,11 +1,11 @@
 # Requirements — S-397 Race height and finish (roadmap step 397)
 
-> **STATUS: roadmap step 397, ready.** Drafted 2026-12-08 at master `436e48ce` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 397, ready.** Drafted 2026-12-08 at master `436e48ce` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The first build step of the race build profile ([P-5-274](../../OPEN.md#p-5-274); step 394's [design](../S-394-race-homes/design.md), "Profile values (step 395)"). The user, 2026-12-09: lower rooms "B is fine" (part way to stock, about 3 H, then a look) and "the recommended order is good" (fields 1 and 5 first). Today every race's rooms stand 3.2 to 5.2 H tall from one band ([`semantics.py`](../../../../../generators/semantics.py) `ROOM_HEIGHT_BAND`, `CLASS_POSITION`), and race finish bells ([`scales.toml`](../../../../../rules/rooms/scales.toml) `[races]`) were set by eye; goblin and gnoll build the same zone for a seed ([P-5-276](../../OPEN.md#p-5-276)). This step gives each of our races its own room height centre and re-peaks its finish to the measured values. New races (dwarf, dark elf, orc, human builder) are a later step.
+The first build step of the race build profile ([P-5-274](../../OPEN.md#p-5-274); step 394's [design](../S-394-race-homes/design.md), "Profile values (step 395)"). Chosen 2026-12-09: lower rooms by option B (part way to stock, about 3 H, then a look), in the recommended order (fields 1 and 5 first). Today every race's rooms stand 3.2 to 5.2 H tall from one band ([`semantics.py`](../../../../../generators/semantics.py) `ROOM_HEIGHT_BAND`, `CLASS_POSITION`), and race finish bells ([`scales.toml`](../../../../../rules/rooms/scales.toml) `[races]`) were set by eye; goblin and gnoll build the same zone for a seed ([P-5-276](../../OPEN.md#p-5-276)). This step gives each of our races its own room height centre and re-peaks its finish to the measured values. New races (dwarf, dark elf, orc, human builder) are a later step.
 
 ## Requirements
 

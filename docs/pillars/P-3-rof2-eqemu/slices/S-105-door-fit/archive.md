@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Door fit is step 105** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Door fit is step 105**. Opened from open items whose files no step in flight owns.
 2. **The door choice lives in `generators/doors.py`, not `generators/sqlexport.py`** (task 1). `sqlexport` only calls
    `doors.pick`; task 1 widened its Owns to `doors._best` and the new `doors.stretch`, plus `tests/test_door_models.py`,
    `tests/test_sqlexport.py` (corr_1 widened 30 to 70 so its no-theme door stays two leaves) and the with-install

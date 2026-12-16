@@ -1,6 +1,6 @@
 # Requirements — S-53 Wilderness sites (roadmap step 53)
 
-> **STATUS: roadmap step 53, ready.** Drafted 2026-11-30 at master `a6fb799` by the lead, on the user, 2026-11-30: "continue on, let's aim to get as much done as possible".
+> **STATUS: roadmap step 53, ready.** Drafted 2026-11-30 at master `a6fb799` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

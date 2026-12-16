@@ -1,6 +1,6 @@
 # Requirements — S-391 Door places (roadmap step 391)
 
-> **STATUS: roadmap step 391, ready.** Drafted 2026-12-08 at master `ab9a167c` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 391, ready.** Drafted 2026-12-08 at master `ab9a167c` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

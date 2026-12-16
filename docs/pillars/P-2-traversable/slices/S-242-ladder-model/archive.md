@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Ladder model is step 242** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Ladder model is step 242**. Opened from open items whose files no step in flight owns.
 
 2. **One model per length and slab, named as stock's** (task 1): `obj_ladder_<race>_<length in tenths>[_bare].mod`,
    ZON name upper case (`OBJ_LADDER_HUMAN_0201.MOD`, as freeportsewers' `OBJ_LADDER_D.MOD`), instance `<stem><nn>`.

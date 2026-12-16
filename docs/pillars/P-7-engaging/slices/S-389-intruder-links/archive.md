@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Intruder links is step 389** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Intruder links is step 389**. Opened from open items whose files no step in flight owns.
 2. **A link between two races of different sizes is the smaller race's, end to end** (task 1,
    `transitions.smaller_end`): in an intrusion zone a Threshold between them is a breach too and
    a breach's host is the larger race's room (else the lower District id, as before), so the

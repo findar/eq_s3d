@@ -9,7 +9,7 @@
 
 ## Decisions
 
-1. **Natural mouth is step 374** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Natural mouth is step 374**. Opened from open items whose files no step in flight owns.
 
 2. **Only a Mouth with a flare goes natural** (hill mouth or cliff opening; `outdoor_dungeon._rim` returns None for the one-cell Mouth and one with no flare, which keep the square cut). With `_rim` returning None every build is byte-identical to master.
 3. **Shape ranges live in the `RIM_*` constants** (lift, lean, across, drop, lip, brow, jamb, wobble), seeded per Entrance (`rim:<room>:<axis>:<outward>:<cross>:<portal>`), so the shape is stable per build and varies per zone.

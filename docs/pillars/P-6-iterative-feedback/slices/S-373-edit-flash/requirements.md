@@ -1,11 +1,11 @@
 # Requirements — S-373 Edit flash (roadmap step 373)
 
-> **STATUS: roadmap step 373, ready.** Drafted 2026-12-08 at master `4a531796` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 373, ready.** Drafted 2026-12-08 at master `4a531796` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-6 Iterative feedback](../../PLAN.md).
 
 ## Introduction
 
-The user, 2026-12-08, on the cyan tint an edit leaves on the rooms it changed: "there is also now a blue indicator that is not clear what it indicaates"; at 80.1, of the small slabs a short hall's tint draws in the doorway: "what i mean specifically is this teal box"; and "i don't think the visual indicator is good to always be on, at most flash and then fade" ([P-7-157](../../../P-7-engaging/OPEN.md#p-7-157)).
+On 2026-12-08 the cyan tint an edit leaves on the rooms it changed read badly: it isn't clear what it marks; at 80.1 the small slabs a short hall's tint draws in the doorway read as stray teal boxes; and a mark that is always on gets in the way, so at most it should flash and then fade ([P-7-157](../../../P-7-engaging/OPEN.md#p-7-157)).
 
 ## Requirements
 

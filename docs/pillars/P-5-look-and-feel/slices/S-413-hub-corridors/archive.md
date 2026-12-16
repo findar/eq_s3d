@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Corridors round a hub hall is step 413** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Corridors round a hub hall is step 413**. Opened from open items whose files no step in flight owns.
 2. **A clash moves a link before it drops one, in raced zones only** (task 1, `6455d053`, `8fb5b844`). In `_resolve_conflicts`, after a stair reroute, each edge of a clashing pair inside one Level tries its doors moved along the facing walls (`_shift_ways`: each door where it is or at a `U_DOOR_STOPS` place, the least moved first), then step 150's U-route detours (`_detour_ways`); the first kept crosses no room, keeps the grade on the route as moved, runs no longer than the zone's longest link (and its hall cap) and clashes with no corridor. Moves are kept in `_detours` (a shift as `("", a, b)`), so the crossing pass, the shapes and the built corridor all read them; `_judged_links`, `_links_sound` and `_add_return` put a trial's moves back as they put back stair routes. Gated on `self.race` and corridor clearance, so unraced builds are unchanged.
 3. **Measured on seeds 1-160 pooled** (dungeon, 12 rooms, moderate, home theme; probe `F:\Dev Projects\eq_s3d-scratch\s413\probe413.py`). Conflict drops 498 on master to 205 (pre-411 master 488); by hops from the hall (0 / 1 / 2 / 3+) 80 / 223 / 144 / 51 to 20 / 89 / 81 / 15. Per race, conflict drops within two hops (pre-411, master, after), fidelity and halls with 3+ links (master / after), and step 412 with its a3 hook on master / on this branch:
 

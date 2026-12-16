@@ -1,7 +1,7 @@
 # Requirements — S-43 Feature tops (roadmap step 43)
 
-> **STATUS: roadmap step 43, queued.** Drafted 2026-11-29 at master `f8f591a` by the lead, on the user's "in certain rooms when we have a shortened pillar which appears to be used for some kind of dais, it doesn't always have a top texture causing issues" and
-> "Yes, queue it". It starts once [step 38](../../../P-2-traversable/slices/S-38-vertical-travel/tasks.md) task 2
+> **STATUS: roadmap step 43, queued.** Drafted 2026-11-29 at master `f8f591a` by the lead, on a short pillar used as a dais that sometimes has no top texture; queued
+> the same day. It starts once [step 38](../../../P-2-traversable/slices/S-38-vertical-travel/tasks.md) task 2
 > (`generators/geometry.py`) and [step 39](../../../P-2-traversable/slices/S-39-walk-surface/tasks.md)
 > (`generators/room_context.py`) have merged. Task index: [`tasks.md`](tasks.md) (card format). Decisions:
 > [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md), [P-2 Traversable](../../../P-2-traversable/PLAN.md).

@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Great hall first is step 408** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Great hall first is step 408**. Opened from open items whose files no step in flight owns.
 2. **"Within step 401's tolerance of stock" means the mixes before the stair fix** (the lead,
    2026-12-10, confirming task 1's reading): built-mesh mix lizardman at least 2.66 and giant at
    least 2.61 (step 401's `0f6db971`), with seeds 1-20, moderate, 12 rooms, each race's home theme.

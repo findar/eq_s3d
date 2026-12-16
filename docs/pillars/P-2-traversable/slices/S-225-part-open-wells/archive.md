@@ -9,7 +9,7 @@
 
 ## Decisions
 
-1. **Part open wells is step 225** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Part open wells is step 225**. Opened from open items whose files no step in flight owns.
 2. **A partly open well opens only over the floor pairs within `SAFE_FALL` and rails the rest, and is laid only where
    that is most of its opening** (task 1, `_part_open`, `StairLayout.rail_over`): it then reads open as stock's
    wells are read (the class most of the edge takes). Where the safe stretches are under half the opening (giant and
@@ -26,4 +26,4 @@
   every floor pair; it could open the pairs within `SAFE_FALL` as a partly open well does. Not measured against
   stock's railed wells (highkeep). Not checked in 3D.
 - **Partly open wells not checked in 3D** (troll, ogre, sarnak): the rail over the deep pairs and the open stretches
-  as built ([acceptance](../../../../acceptance/S-225-part-open-wells.md)).
+  as built.

@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Outdoor edits is step 93** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Outdoor edits is step 93**. Opened from open items whose files no step in flight owns.
 2. **The topology reaches the layout under the hill, and is measured there (task 1).** `ai/expand.py` passes `plan.topology` to `outdoor_dungeon_spec`; `layout_in_envelope` sets it. Each Envelope attempt of `LayoutGenerator.generate` runs `_looped`, whose looped passes count only when they fit (before, "looped" under a hill could end with fewer loops than drawn). The plan that stands can be another shrink or turn than the version's, so `_no_loop_fits` refuses an outdoor "more loops" unless the replan has more loops than the version. Task 1's Owns widened to `ai/expand.py` (one keyword) and `generators/layout.py` (`_looped`, the Envelope loop). `TOPOLOGY_ZONE_TYPES` stays the planner's (pinned by `tests/test_planner.py`); `EDIT_TOPOLOGY_ZONE_TYPES` adds the outdoor dungeon.
 3. **A new room under a hill keeps to its Envelope (task 1).** `_Hill`: the hill's footprint, the saved Rock_Cover and floor limit, the ground as the Apron digs it, and the Tunnel and Apron capsules as plan rectangles to keep off. An outdoor redress passes the Tunnel's door (`tunnel_doors`), as `ai/expand.py` dresses it; unedited specs redress to themselves.
 4. **Depth is corridor hops after a removal (task 2).** `_true_depths` sets every room's `graph_depth` breadth first from the entrance over the corridors as walked (drops one way); `_stale_returns` keeps a `drop_return` only while the pair's other links all drop.

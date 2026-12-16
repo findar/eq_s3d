@@ -90,8 +90,14 @@ its number in the history.
 - **Other docs' sections** are named in quotes and linked to the heading: the
   [old roadmap](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md)'s
   ["Known issues"](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes).
-- **Sources** say who or what recorded an item: "[step 18 archive](pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md)", "the user, 2026-11-22",
-  "gap 2026-11-27", "found by [project-docs task 1](pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md)". Never "found here" or "this proposal".
+- **Sources** name the step or file that found an item: "[step 18 archive](pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md)", "step 397's look",
+  "gap 2026-11-27", "found by [project-docs task 1](pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md)". Never "found here" or "this proposal",
+  and never a quote of the message that raised it.
+- **Decisions are the problem and the approach.** A decision or an opinion that drives work (a
+  slice's reason, an archive Decision, an open item, a look's Result) says in our own words what
+  is wrong and what we do about it, and keeps any fact it carries (a number, a rule, a
+  threshold). It doesn't quote the user or cite them as "the user, <date>: ...". A passed look's
+  Result is "✔ passed <date>". Closed slices' archives and the history folders keep their text.
 - **Anchors** are GitHub's heading slugs: lower case, punctuation dropped, spaces turned into
   hyphens, `-1`, `-2` added for repeats. An explicit `<a id="...">` is used where a heading
   can't serve (table rows).

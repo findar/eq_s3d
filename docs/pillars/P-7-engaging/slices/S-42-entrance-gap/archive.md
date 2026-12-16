@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Entrance gap is step 42** (the user, 2026-11-29: "when we generate entrances they are closer to the edges of zone, this doesn't make for a good player experience.  we should consider what a reasonable gap might be"; then "Open step 42"). Measure stock's gap and walk first, then
+1. **Entrance gap is step 42** (2026-11-29: entrances generate too close to the zone's edges, a poor player experience that wants a reasonable gap; opened the same day). Measure stock's gap and walk first, then
    grow the area to it; the Spawn moves to the approach's far end.
 2. **Targets: gap 352 u, Spawn walk 708 u** (task 1, `entrance_gap` in `styles/outdoor.json`): the p50s of stock's 86
    faced outdoor-dungeon ways in, from the way in to the walked edge straight out, and from the safe point or zone-in to

@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Low room daises is step 410** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Low room daises is step 410**. Opened from open items whose files no step in flight owns.
 2. **A dais reads its head room over itself and a player's reach, exactly as the mesh draws it** (task 1, `440fd44b`): `_over` clips each fan triangle of the Outline to the dais's box grown by `BODY_RADIUS` (2 u) and takes the most lift and the most drop there; `_dais` uses it, `_local_drop` is gone, `_local_lift` (16 u of vertices) still sets a solid's top. A tall room's dais top falls a little too (its lift read over the dais, not round it). Low rooms keeping a dais, seeds 1-20: rough 0.35 -> 0.65, hewn 0.77 -> 0.88, built 0.92 (taller 0.90-0.93); least head room over a dais 1.45 H -> 1.50 H.
 
 ## Follow-ups

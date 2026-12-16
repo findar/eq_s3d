@@ -5,12 +5,12 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A frame stands only at a Gate's door or a vault's Door_Spot, in its theme's doorway pack picture (`rules/doors/themes.toml` [doorways]); every other frame is a plain opening | `be4b8dd2` |
-| 2 | [Acceptance file](../../../../acceptance/S-428-doorway-frames.md) | `3d0e4eb3` |
+| 2 | [Acceptance file](../../../../acceptance/LOOKS.md#step-428-doorway-frames) | `3d0e4eb3` |
 | 5 | No frame by a Gate: only the rules' `door = true` (the vault) frames, so locks 0 and 3 build byte-identical TERs; the frame tests read vault themes, the acceptance's locked door is plain and a vault's is framed | `b68d73c8` |
 
 ## Decisions
 
-1. **Doorway frames is step 428** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Doorway frames is step 428**. Opened from open items whose files no step in flight owns.
 2. **A frame stands only where a door is meant** (task 1): a Gate's corridor is always asked for a frame, at the end its door hangs in (`transitions.gate_door_ends`, the SQL export's `_sealing_opening` end, so the two never disagree); a frame the weights draw stays only where an end room's table in `rules/rooms/transitions.toml` says `door = true` (the vault, as its Door_Spot). Any other frame is none, or a seam where the look changes. The pair weights are unchanged.
 3. **The doorway material lives in `rules/doors/themes.toml` `[doorways]`** (task 1): per theme a list of pack pictures, best first, plus `default`; a frame takes the first neither room's wall (nor its corridor's) draws, as `doorway_<stem>_wall`, tinted its own picture's mean colour so the tint keeps it. Timber (`wall_wood_trimsheet`) for cave, mine, warren, fortress, war city; dressed stone trim in the other stone's colour elsewhere (grey `floor_stone_trimsheet` for the sand temples and the forge, warm `floor_stone_sand_trimsheet` for tomb, wizard's lair, sunken ruin, ice keep).
 4. **Owns widened to `generators/textures/library.py`** (task 1): `pick` draws a `doorway_<stem>_wall` material's pack picture itself (`DOORWAY_PREFIX`), so the rules name the picture. Not the liquid tables. Tests widened as their checks of a frame needed: `tests/test_drops.py` (a frame's line passes `door=True`), goldens in `tests/test_walls_mixed.py`, `tests/test_topology_levels.py`, `tests/test_decor_builds.py`, and `tests/test_winding_control.py`'s seed 9 built with 3 locks (proof in `be4b8dd2`).

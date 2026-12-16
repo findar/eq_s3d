@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Hewn raised floor is step 404** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Hewn raised floor is step 404**. Opened from open items whose files no step in flight owns.
 2. **Stock's hewn raised floor is rising floor, so ours comes from the style's relief, not the dais** (task 1). The survey's raised rooms in the five hewn stock zones are mostly one broad piece along a wall, 0.1-0.49 of the room, climbing gently. Hewn `floor_relief_h` goes to `[0.0, 0.8]` (up to 4.8 u, the top of stock's 4.9 u band); 1.0 measured higher but took the room corpus to 5.0014 MB, over P-9-88's 5.0 MB.
 
 ## Follow-ups

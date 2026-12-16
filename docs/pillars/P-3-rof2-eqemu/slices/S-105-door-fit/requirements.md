@@ -1,6 +1,6 @@
 # Requirements — S-105 Door fit (roadmap step 105)
 
-> **STATUS: roadmap step 105, ready.** Drafted 2026-11-30 at master `cc881d35` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 105, ready.** Drafted 2026-11-30 at master `cc881d35` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-3 RoF2 and EQEmu](../../PLAN.md).
 
 ## Introduction

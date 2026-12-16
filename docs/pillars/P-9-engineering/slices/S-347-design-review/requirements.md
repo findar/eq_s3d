@@ -1,11 +1,11 @@
 # Requirements — S-347 Design review (roadmap step 347)
 
-> **STATUS: roadmap step 347, ready.** Drafted 2026-12-07 at master `10dc2457` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 347, ready.** Drafted 2026-12-07 at master `10dc2457` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction
 
-The user, 2026-12-07: "also when we get a chance we should take a pass at reviewing the design and generation we currently have implemented and decide if there are any improvements we could make or modularizations to ensure long term success". The code has grown to about 89 thousand lines over 340 steps; the largest modules are `generators/layout.py` (7.9k lines), `generators/geometry.py` (7.0k), `analyzer/traverse.py` (5.9k), `generators/decor/placement.py`, `generators/outdoor_dungeon.py`, `generators/semantics.py` and `server/app.py` (2.4k to 2.9k each). Those big files are also where parallel steps collide (most steps this week waited on another's `geometry.py` or `layout.py`).
+A review of the design and generation as built (2026-12-07): find the improvements and modular splits that keep the code healthy long term. The code has grown to about 89 thousand lines over 340 steps; the largest modules are `generators/layout.py` (7.9k lines), `generators/geometry.py` (7.0k), `analyzer/traverse.py` (5.9k), `generators/decor/placement.py`, `generators/outdoor_dungeon.py`, `generators/semantics.py` and `server/app.py` (2.4k to 2.9k each). Those big files are also where parallel steps collide (most steps this week waited on another's `geometry.py` or `layout.py`).
 
 ## Requirements
 

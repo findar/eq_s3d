@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Covered floors is step 281** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Covered floors is step 281**. Opened from open items whose files no step in flight owns.
 
 2. **A covered name keeps its floor's** (task 1, `702962a8`): `<floor material>_covered_<ground>`, ground `dirt`
    (`floor_ground_dirt`) or `rubble` (`wall_rock`); the cover is a half in a band and a quarter on an `abandoned` set

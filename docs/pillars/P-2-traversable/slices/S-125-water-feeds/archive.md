@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Water feeds is step 125** (the user, 2026-12-02: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Water feeds is step 125**. Opened from open items whose files no step in flight owns.
 
 2. **The feed rule** (task 1, `generators/shafts.py` `feed_of`). A water column whose leg runs on level past its
    upper square (its stairwell at the leg's lower end) is fed by a stream down that run: a channel along the

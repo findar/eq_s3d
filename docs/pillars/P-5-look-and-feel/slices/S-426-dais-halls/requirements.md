@@ -1,11 +1,11 @@
 # Requirements — S-426 Dais rooms read important (roadmap step 426)
 
-> **STATUS: roadmap step 426, ready.** Drafted 2026-12-12 at master `7d7c87ee` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 426, ready.** Drafted 2026-12-12 at master `7d7c87ee` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 410 (2026-12-11): "i would expect if a room has a dais the room would be taller, because generally a dais indicates importance so would be a large room.  we should also consider that a dais could be from wall to wall.  consider what a stage would look like a playhouse." Today a dais is chosen per room by its recipe (`rules/rooms/layouts.toml`, mostly `chance = 0.25`) after the room's size and height are drawn, so a dais can land in a small low room, and it always covers about a quarter of the floor against one wall ([P-5-338](../../OPEN.md#p-5-338), [P-5-339](../../OPEN.md#p-5-339)).
+Step 410's look (2026-12-11): a room with a dais should be taller, as a dais marks an important, large room, and a dais could run wall to wall, like a playhouse stage. Today a dais is chosen per room by its recipe (`rules/rooms/layouts.toml`, mostly `chance = 0.25`) after the room's size and height are drawn, so a dais can land in a small low room, and it always covers about a quarter of the floor against one wall ([P-5-338](../../OPEN.md#p-5-338), [P-5-339](../../OPEN.md#p-5-339)).
 
 ## Requirements
 

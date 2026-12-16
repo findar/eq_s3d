@@ -1,6 +1,6 @@
 # Requirements — S-359 Sunk stalagmites (roadmap step 359)
 
-> **STATUS: roadmap step 359, ready.** Drafted 2026-12-08 at master `0e08928b` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 359, ready.** Drafted 2026-12-08 at master `0e08928b` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

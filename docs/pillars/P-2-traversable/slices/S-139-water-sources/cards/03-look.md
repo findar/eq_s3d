@@ -6,4 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Result
 
-The user, 2026-12-06: "the stream looks good but if possible we should curve the top of the waterfall coming down to match the stream" (139.2 passed; the curve is [step 323](../../S-323-spring-curve/tasks.md)). 139.1 (the seep) not answered yet; stays open for it.
+2026-12-06: the stream looks good, and the top of the waterfall should curve down to match it (139.2 passed; the curve is [step 323](../../S-323-spring-curve/tasks.md)). 139.1 (the seep) not answered yet; stays open for it.

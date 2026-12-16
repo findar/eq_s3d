@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Page fixes is step 63** (the user, 2026-11-30: "Keep on going maximum speed ahead"). Opened from open items whose files no step in flight owns.
+1. **Page fixes is step 63**. Opened from open items whose files no step in flight owns.
 2. **A script's write reaches the panel through wrapped setters** (task 1): `panel.ts` `watchControlWrites` wraps the value setters of inputs, selects and options once per prototype and runs `syncControls` for a write inside the panel; a MutationObserver takes only attribute and option-list changes, never the panel's own readout writes.
 
 ## Follow-ups

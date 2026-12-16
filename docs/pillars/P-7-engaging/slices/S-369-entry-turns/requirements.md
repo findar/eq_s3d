@@ -1,11 +1,11 @@
 # Requirements — S-369 Entry turns (roadmap step 369)
 
-> **STATUS: roadmap step 369, ready.** Drafted 2026-12-08 at master `58ae176f` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 369, ready.** Drafted 2026-12-08 at master `58ae176f` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 364 (2026-12-08): "364.1: zone in looks good, note we don't have to always make it the same turns, we can rearrange it." Step 346's entryway is only ever a Z or an L ([P-7-155](../../OPEN.md#p-7-155)). Its stock survey (step 346's design, "Shapes") found Z, L, straight, U and winding passages over 44 front doors.
+Step 364's look (2026-12-08): 364.1's zone-in passed; the way in needn't always take the same turns, they can be rearranged. Step 346's entryway is only ever a Z or an L ([P-7-155](../../OPEN.md#p-7-155)). Its stock survey (step 346's design, "Shapes") found Z, L, straight, U and winding passages over 44 front doors.
 
 ## Requirements
 

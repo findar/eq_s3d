@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Rule editor is step 417** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Rule editor is step 417**. Opened from open items whose files no step in flight owns.
 
 2. **A form's edit is written into the file's text in place, not re-serialised** (task 1). There's no
    comment-keeping TOML writer in the environment (no `tomlkit`, and `requirements.txt` isn't this

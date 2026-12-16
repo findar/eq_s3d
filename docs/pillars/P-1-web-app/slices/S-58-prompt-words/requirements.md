@@ -1,6 +1,6 @@
 # Requirements — S-58 Prompt words (roadmap step 58)
 
-> **STATUS: roadmap step 58, ready.** Drafted 2026-11-30 at master `a685ca5` by the lead, on the user, 2026-11-30: "Ok continue doing work".
+> **STATUS: roadmap step 58, ready.** Drafted 2026-11-30 at master `a685ca5` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

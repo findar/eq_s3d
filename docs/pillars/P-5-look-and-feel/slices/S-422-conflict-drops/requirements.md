@@ -1,6 +1,6 @@
 # Requirements — S-422 Conflict drops (roadmap step 422)
 
-> **STATUS: roadmap step 422, ready.** Drafted 2026-12-11 at master `093f10f9` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 422, ready.** Drafted 2026-12-11 at master `093f10f9` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

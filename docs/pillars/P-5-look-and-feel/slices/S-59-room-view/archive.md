@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Room view follow-ups is step 59** (the user, 2026-11-30: "Keep on going"). Opened from open items whose files no step in flight owns.
+1. **Room view follow-ups is step 59**. Opened from open items whose files no step in flight owns.
 2. **A draw other than as built runs the build's cut check on the room alone** (task 1): `room_view.CutCheck` judges the room's new Props among the build's other `decor_` objects (its ZON), on the gate's walk surface made once per build; as built reads the sidecar's drops. A Prop of another room that the build dropped stays out of the judging.
 
 ## Follow-ups

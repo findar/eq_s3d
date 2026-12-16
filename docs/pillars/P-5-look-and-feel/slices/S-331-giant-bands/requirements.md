@@ -1,6 +1,6 @@
 # Requirements — S-331 Giant bands (roadmap step 331)
 
-> **STATUS: roadmap step 331, ready.** Drafted 2026-12-07 at master `ced89350` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 331, ready.** Drafted 2026-12-07 at master `ced89350` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

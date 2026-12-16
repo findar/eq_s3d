@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Tile rounding and the size mix is step 412** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Tile rounding and the size mix is step 412**. Opened from open items whose files no step in flight owns.
 2. **Owns widened for two walk fixes** (lead ruling 4, 2026-12-10): the wall-style, geometry and ladder code
    for kobold seed 1 corr_13 and lizardman seed 19 corr_3, and `generators/layout_engine.py` for the
    size-draw hook. kobold 1: `geometry.breach_drop` lowers a climbing corridor's breach rim by the ramp's rise

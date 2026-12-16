@@ -1,6 +1,6 @@
 # Requirements — S-381 Typed room sets (roadmap step 381)
 
-> **STATUS: roadmap step 381, ready.** Drafted 2026-12-08 at master `6b748eae` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 381, ready.** Drafted 2026-12-08 at master `6b748eae` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

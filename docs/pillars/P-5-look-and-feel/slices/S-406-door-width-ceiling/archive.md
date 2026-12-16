@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Door width and ceiling is step 406** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Door width and ceiling is step 406**. Opened from open items whose files no step in flight owns.
 2. **A raced door widens at its mouth, not its corridor** (task 1). The corridor stays `CORRIDOR_WIDTH_H`; the room's door is cut the race's width and step 392's mouth splays out to it (`geometry.door_flare`, `_mouth_draws`), on plain links only. Owns widened, all in `generators/geometry.py` and tests: the Outline wall builder (splits at the flared ends), `_trim_door_ends` (trims the jamb pieces past the flare), `_add_leg` (a rough-0 leg with a mouth goes through `_add_rough_leg`); the door cut is in `geometry.room_doors`, not `layout.py` or `transitions.py`. Goldens re-pinned in `test_topology_levels`, `test_material_names`, `test_layout_engine`, `test_door_models`; `test_rough_corridors` re-pinned to seed 2000 room_10 with proof (commit `c99ab176`).
 3. **Door places stay put; the flare keeps the corner margin instead** (task 1). Widening `layout`'s corner margin for the race's door width moved door places and failed 14 tests (intrusion, mapview, transitions), so it was reverted; the flare is capped at `max(MOUTH_CLEAR, layout.corner_margin(wall))` from the corner.
 4. **Roofs ride on the wall style's relief** (task 2). Varied races draw a fall from `VARIED_FALL` at `VARIED_SCALE_H` spacing; domed races get `outline.add_relief`'s `dome` on `DOME_CHANCE` of rooms; draws come from their own `Random("<seed>:<room>:roof")`, so flat and un-raced builds are byte-identical. `rules/walls/*.toml` untouched.

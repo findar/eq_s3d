@@ -1,11 +1,11 @@
 # Requirements — S-323 Spring curve (roadmap step 323)
 
-> **STATUS: roadmap step 323, ready.** Drafted 2026-12-06 at master `b0de7921` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 323, ready.** Drafted 2026-12-06 at master `b0de7921` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 139 (139.2, 2026-12-06): "the stream looks good but if possible we should curve the top of the waterfall coming down to match the stream."
+Step 139's look (139.2, 2026-12-06): the stream looks good, and the top of the waterfall should curve down to match it.
 
 ## Requirements
 

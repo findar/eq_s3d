@@ -1,11 +1,11 @@
 # Requirements — S-427 Sunken aisle and bare dais rooms (roadmap step 427)
 
-> **STATUS: roadmap step 427, ready.** Drafted 2026-12-12 at master `9c113b03` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 427, ready.** Drafted 2026-12-12 at master `9c113b03` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 410 (2026-12-11): "alternatively consider rooms where the central thoroughfaire is below the edges" ([P-5-340](../../OPEN.md#p-5-340)). And after step 426, 38% of the rooms drawn large and tall for a dais end with none: the kind's recipe, once typed, has no dais line, or its spot is taken ([P-5-352](../../OPEN.md#p-5-352)).
+Step 410's look (2026-12-11): some rooms could have a central thoroughfare below their edges ([P-5-340](../../OPEN.md#p-5-340)). And after step 426, 38% of the rooms drawn large and tall for a dais end with none: the kind's recipe, once typed, has no dais line, or its spot is taken ([P-5-352](../../OPEN.md#p-5-352)).
 
 ## Requirements
 

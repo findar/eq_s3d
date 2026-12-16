@@ -1,11 +1,11 @@
 # Requirements — S-406 Door width and ceiling (roadmap step 406)
 
-> **STATUS: roadmap step 406, ready.** Drafted 2026-12-08 at master `9589ee1e` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 406, ready.** Drafted 2026-12-08 at master `9589ee1e` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The third build step of the race build profile ([P-5-274](../../OPEN.md#p-5-274); step 394's [design](../S-394-race-homes/design.md), "Profile values (step 395)", fields 6 and 9; the user, 2026-12-09: "the recommended order is good"). Field 6, `door_width`: a doorway's width at its room, in H (stock: human 2.7, dark elf 3.2, lizardman 3.3, giant 4.0, gnoll 4.1, kobold 4.3, froglok 4.5, goblin and ogre 4.7, sarnak 5.0; ours is every race's corridor, 3 H). Field 9, `ceiling`: the roof's profile, flat (human, goblin, kobold, lizardman), varied (ceiling spread 0.4 or more: gnoll, froglok, sarnak) or domed (a quarter of rooms or more higher over their middle third: ogre, troll, giant).
+The third build step of the race build profile ([P-5-274](../../OPEN.md#p-5-274); step 394's [design](../S-394-race-homes/design.md), "Profile values (step 395)", fields 6 and 9; in the recommended order). Field 6, `door_width`: a doorway's width at its room, in H (stock: human 2.7, dark elf 3.2, lizardman 3.3, giant 4.0, gnoll 4.1, kobold 4.3, froglok 4.5, goblin and ogre 4.7, sarnak 5.0; ours is every race's corridor, 3 H). Field 9, `ceiling`: the roof's profile, flat (human, goblin, kobold, lizardman), varied (ceiling spread 0.4 or more: gnoll, froglok, sarnak) or domed (a quarter of rooms or more higher over their middle third: ogre, troll, giant).
 
 ## Requirements
 

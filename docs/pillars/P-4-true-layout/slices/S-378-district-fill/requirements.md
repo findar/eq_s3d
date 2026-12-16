@@ -1,11 +1,11 @@
 # Requirements — S-378 District fill (roadmap step 378)
 
-> **STATUS: roadmap step 378, ready.** Drafted 2026-12-08 at master `fde48eb1` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 378, ready.** Drafted 2026-12-08 at master `fde48eb1` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-4 True-layout artifacts](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 78 (2026-12-08): "might be helpful to use a higher contrast or just replacing the base color of the rooms with the district color. the color and label coordination for things like climax, dead end, or hubs isn't as valuable and label itself is sufficient" ([P-4-17](../../OPEN.md#p-4-17)). Step 375 put the District names in the Map's key beside their colours.
+Step 78's look (2026-12-08): use a higher contrast, or fill each room's base colour with its District's colour; colours for climax, dead end or hub add little, since the label alone is enough ([P-4-17](../../OPEN.md#p-4-17)). Step 375 put the District names in the Map's key beside their colours.
 
 ## Requirements
 

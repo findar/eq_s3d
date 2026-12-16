@@ -1,6 +1,6 @@
 # Requirements — S-89 Planner follow-ups (roadmap step 89)
 
-> **STATUS: roadmap step 89, ready.** Drafted 2026-11-30 at master `54ca9d8` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 89, ready.** Drafted 2026-11-30 at master `54ca9d8` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

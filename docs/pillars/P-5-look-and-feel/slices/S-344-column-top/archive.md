@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Column top is step 344** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Column top is step 344**. Opened from open items whose files no step in flight owns.
 
 2. **Nothing square over the water** (task 1). The squares were the page's Regions overlay (every water region
    drawn as a translucent box that hid the round fall), the column's rounded-square top rows and water-line slab,

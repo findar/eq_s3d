@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Dirt drifts is step 343** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Dirt drifts is step 343**. Opened from open items whose files no step in flight owns.
 2. **Drifts are a cause field, not wave function collapse** (task 1). `covered.drift_cause`: nearness to the walked lines between a room's doors (`walk_lines`), to its walls (most in its corners), a little in the open; a hall or stair is `HALL_CAUSE` everywhere, and a room's causes ease into it within `DOOR_EASE` of a door. Domain-warped low-frequency noise (`drift_lobes`) bends the edges, less in halls (`HALL_LOBE`) so every level of a stair tower keeps its share. The 13 u octave is gone from the drifts (it made the small blobs); a ruin's ragged edge keeps `fade_noise`.
 3. **"Bare and dirty both" is read on the weights** (task 1): a small room its three walked lines cross (seed 2031 room_5) wears a little dirt nearly everywhere, so the S-338 test now asks for a corner under 0.05 and one over 0.5 in each room, not a face of each material.
 4. **A spill falls as an exponential** (task 2, `covered.spill_fall`): whole at the door, down by 1/e every `SPILL_FALL` (a fifth) of the reach, none at the reach. Its ragged edge stretches the distance (`RUIN_RAG` 0.5, none at the door or the reach), so the fall stays monotone; the S-338 test's raggedness is read where the fall is half way, now near the door.

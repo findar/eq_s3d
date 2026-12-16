@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Floor fingers is step 79** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Floor fingers is step 79**. Opened from open items whose files no step in flight owns.
 2. **A finger is measured on the floor, and cut from the floor's own samples** (task 1): floor outside its opening
    by a 2 u disc, a dead end, at least 4 u long, on a 0.25 u grid. `_shave_fingers` runs last in `draw_outline`,
    in turn with `_blunt_spikes`: it samples the floor, and cuts each finger's corners straight, square to the

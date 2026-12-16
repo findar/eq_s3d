@@ -1,6 +1,6 @@
 # Requirements — S-50 Edit follow-ups (roadmap step 50)
 
-> **STATUS: roadmap step 50, ready.** Drafted 2026-11-30 at master `e911e88` by the lead, on the user, 2026-11-30: "Continue work on other items that are unblocked.  We can merge these as is and leave acceptance as pending  for now".
+> **STATUS: roadmap step 50, ready.** Drafted 2026-11-30 at master `e911e88` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-6 Iterative feedback](../../PLAN.md).
 
 ## Introduction

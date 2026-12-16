@@ -6,4 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Result
 
-✘ failed in part, the user, 2026-12-09: 389.1 "yes, keeps the goblin style"; 389.2 "strip is there between between room 1 and 0, 1 and 3, and 1 and 2.  also the goblin corridor attachments don't read as incursions, they are clean cuts in the wall" (seen on the build before step 391). Filed as [P-7-174](../../../OPEN.md#p-7-174) and [P-7-175](../../../OPEN.md#p-7-175).
+✘ failed in part 2026-12-09: 389.1 passed, the goblin style holds; 389.2 the strip shows between room_1 and rooms 0, 2 and 3, and the goblin corridors' joins read as clean cuts in the wall, not incursions (seen on the build before step 391). Filed as [P-7-174](../../../OPEN.md#p-7-174) and [P-7-175](../../../OPEN.md#p-7-175).

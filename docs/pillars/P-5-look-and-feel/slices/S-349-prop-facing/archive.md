@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Prop facing is step 349** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Prop facing is step 349**. Opened from open items whose files no step in flight owns.
 2. **A model's front is measured, not assumed** (task 1): catalogue `front` (`scripts/prop_catalogue.py front`). A
    seat (throne, chair, couch) takes the side away from its tall back (its mesh); other facing kinds take the side away
    from the wall stock puts them by (3+ placements agreeing at 0.6+). Chairs' walls disagree with their backs (stock

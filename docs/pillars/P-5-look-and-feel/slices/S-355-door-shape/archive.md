@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Door shape is step 355** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Door shape is step 355**. Opened from open items whose files no step in flight owns.
 
 2. **Every door is drawn as step 350 drew a breach, and a Cell a door reaches is floor whole** (task 1): `draw_outline` keeps a collar (`DOOR_COLLAR`, was `BREACH_COLLAR`) at every door; a Cell (before the forced rects cut it) that the Core, a Throat or a collar reaches into is chosen whole, Cells score by the nearer of the shape's centre and any door's way to the Core, and growth takes a Cell whole; a strip under `LINK_MIN` between a Throat's side and the Box's is floor too, the Throat keeping its own side (moving it left open seams at the door's jamb). `wall_styles.breach_doors` and the `breaches` argument are gone. Nothing in geometry.py or layout.py changed.
 

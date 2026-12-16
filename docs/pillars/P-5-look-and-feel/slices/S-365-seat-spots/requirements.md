@@ -1,11 +1,11 @@
 # Requirements — S-365 Seat spots (roadmap step 365)
 
-> **STATUS: roadmap step 365, ready.** Drafted 2026-12-08 at master `2139461e` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 365, ready.** Drafted 2026-12-08 at master `2139461e` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 349 (2026-12-08, fortress seed 2, decor normal): "349.3: stool is better but now it's under a light source, we should try to avoid scenarios like that. throne isn't on the platform anymore. i would expect something like a throne to be generally on a point of interest. one other callout is we have too many braziers in room4". Step 349 turned props to face their room and moved the throne off the dais when no spot behind the boss was left ([P-5-206](../../OPEN.md#p-5-206)).
+Step 349's look (2026-12-08, fortress seed 2, decor normal): the stool is better but now stands under a light, which should be avoided; the throne is off the platform, where a throne belongs on a point of interest; room_4 has too many braziers. Step 349 turned props to face their room and moved the throne off the dais when no spot behind the boss was left ([P-5-206](../../OPEN.md#p-5-206)).
 
 ## Requirements
 

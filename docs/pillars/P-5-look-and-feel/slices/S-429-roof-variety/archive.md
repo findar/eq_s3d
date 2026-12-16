@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Roof variety is step 429** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Roof variety is step 429**. Opened from open items whose files no step in flight owns.
 
 2. **Froglok and sarnak roofs fall in stock's shape, and only doors and slots hold them up** (task 1, `00cd6041`). Stock Guk and Chardok roofs lean to one side and fall to the room's ends (a plane and a bowl, centre over edge about 1.05), not a dome; `outline.shaped_fall` draws that for the races in `semantics.SHAPED_FALL`, and `outline.ceiling_keeps` holds the roof at full height only at each door's collar and over each Bridge slot (every Throat to the Core held about half of each room up). Task 1 widened its Owns to `generators/semantics.py` and `generators/wall_styles.py`, where the race roofs live (no froglok or sarnak wall style exists in `rules/`). Seeds 1-160: froglok spread .45 -> .51 (stock .51, band .42-.59), sarnak .25 -> .45 (stock .69, band .59-.86); thin strips 1116 -> 432 and 520 -> 87; other races byte-identical.
 

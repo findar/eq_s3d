@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Door places is step 391** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Door places is step 391**. Opened from open items whose files no step in flight owns.
 2. **A door keeps 6 % of its wall off the wall's ends** (task 1, `layout.corner_margin`,
    `DOOR_CORNER_SHARE`): stock's p25 on walls 60 u or longer (16 Classic-PoP dungeons and Kael,
    404 doors; p10/p25/p50 0.013/0.062/0.163 of the wall, 1.7/6.0/14.8 u). Stock gives no floor in

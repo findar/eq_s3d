@@ -1,11 +1,11 @@
 # Requirements — S-372 Rule features (roadmap step 372)
 
-> **STATUS: roadmap step 372, ready.** Drafted 2026-12-08 at master `8438fd11` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 372, ready.** Drafted 2026-12-08 at master `8438fd11` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction
 
-The user, 2026-12-08: "i would expect us to use the graph rewrite to generate the actual nodes and the room type, like for example a temple. we could then determine that since the dungeon is lava themed, and there is an open room, it has some % chance to have different features" ([P-7-162](../../OPEN.md#p-7-162)). Today the rewrite rules (`rules/topology/`) make node kinds; a room's type comes from code (`semantics.kind_types`, `_THEME_KIND_TYPES`, the archetype arcs); `rules/rooms/layouts.toml` gives pillars, plinths, boulders, daises, sunken floors and pits by type with a chance and themes; and cracks, basins, seeps, lava channels and bridges, entryways and hidden walls are chosen in code. This step designs the move to rules; building it is the next step, once the user approves the design.
+The graph rewrite should make the nodes and their room types (a temple, say), so that, for example, a lava-themed dungeon's open room has some chance of different features (2026-12-08, [P-7-162](../../OPEN.md#p-7-162)). Today the rewrite rules (`rules/topology/`) make node kinds; a room's type comes from code (`semantics.kind_types`, `_THEME_KIND_TYPES`, the archetype arcs); `rules/rooms/layouts.toml` gives pillars, plinths, boulders, daises, sunken floors and pits by type with a chance and themes; and cracks, basins, seeps, lava channels and bridges, entryways and hidden walls are chosen in code. This step designs the move to rules; building it is the next step, once the user approves the design.
 
 ## Requirements
 

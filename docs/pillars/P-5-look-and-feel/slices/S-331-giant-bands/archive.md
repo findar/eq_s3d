@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Giant bands is step 331** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Giant bands is step 331**. Opened from open items whose files no step in flight owns.
 2. **A big tile's band is laid on its own grid of half tiles** (task 1, `covered.band_step`): a
    floor tile wider than `BAND_RANGE` is halved until a step fits (giant 74.5 u: 37.25 u; dragon
    72.0 u: 36.0 u), and the band is one row on that grid. The big-motif floors the race scale picks

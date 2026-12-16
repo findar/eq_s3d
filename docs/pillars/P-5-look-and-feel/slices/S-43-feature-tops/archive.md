@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Feature tops are step 43** (the user, 2026-11-29: "in certain rooms when we have a shortened pillar which appears to be used for some kind of dais, it doesn't always have a top texture causing issues"; then "Yes, queue it"). It waits for step 38 task 2 and
+1. **Feature tops are step 43** (2026-11-29: a short pillar used as a dais sometimes has no top texture; queued the same day). It waits for step 38 task 2 and
    step 39 to merge, since it reads and may touch `generators/geometry.py` and `generators/room_context.py`.
 2. **A short Feature keeps its down lid and gains an up-facing top; the readers leave the top out by its Feature plan**
    (task 1, `1d6bd2b`). The top is collidable, in the wall material. `geometry.feature_top_faces(tri, up, spec)` marks

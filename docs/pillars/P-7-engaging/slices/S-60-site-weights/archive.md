@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Site weights is step 60** (the user, 2026-11-30: "Keep on going"). Opened from open items whose files no step in flight owns.
+1. **Site weights is step 60**. Opened from open items whose files no step in flight owns.
 2. **Stock Sites sort into our kinds by their Structures** (task 1, `site_survey.site_kind`): tower, then fire or tent
    (camp), ruin, then barn, a corral by a building or two farmhouses (farmstead), any other building (hut), stones bar
    milestones (shrine). Plains: hut 28, farmstead 26, camp 11, shrine 11, ruin 1, watchtower 0 of 77.

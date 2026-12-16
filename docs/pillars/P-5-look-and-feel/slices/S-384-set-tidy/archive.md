@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Set tidy is step 384** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Set tidy is step 384**. Opened from open items whose files no step in flight owns.
 2. **The room tools' move is `placement.move_spots` and `group_moves`** (task 1): the build's floor-cut check
    (`builder.moved_props`) is their only caller; nothing in `server/`, `scripts/` or `web/` moves a Prop by hand. A
    mover now reads the room's other Props as placed (`_Mover.standing`), so `_by_a_light` keeps a moved seat

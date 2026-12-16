@@ -6,4 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Result
 
-✔ passed, the user, 2026-12-11: 414.1 "the entry doorway from room 1 to room 5 should blend in with the wall, unless the goal is to put an actual door here.  if that is the case we need to use distinct materials for doorways, right now it matches the wall.  otherwise everything passes"; 414.2 "the entry doorway from room 1 to room10 should blend in with the wall, unless the goal is to put an actual door here.  if that is the case we need to use distinct materials for doorways, right now it matches the wall.otherwise everything passes". The doorway is filed as [P-5-336](../../../OPEN.md#p-5-336).
+✔ passed 2026-12-11, with one comment on 414.1 (room_1 to room_5) and 414.2 (room_1 to room_10): the doorway matches the wall, so it should blend in, unless it is meant for a real door, which then wants its own material. The doorway is filed as [P-5-336](../../../OPEN.md#p-5-336).

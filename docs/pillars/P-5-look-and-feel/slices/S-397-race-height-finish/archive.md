@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Race height and finish is step 397** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Race height and finish is step 397**. Opened from open items whose files no step in flight owns.
 
 2. **A race's height centre is its medium room** (task 1): `semantics.ROOM_HEIGHT_CENTRE`
    (H), each Size_Class step the band's x1.41 about it, clamped to [2.5 H, 10 H]; the dragon

@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Water sources is step 139** (the user, 2026-12-03, on step 125's seep: "it's hard to see what the seep is"). A failed look becomes a fix step.
+1. **Water sources is step 139** (step 125's look, 2026-12-03: the seep is hard to make out). A failed look becomes a fix step.
 
 2. **The source shape** (task 1, `generators/shafts.py` `seep_source`, `spring_source`, `_source`). A seep leaves a
    slot 1.5 u under the shaft's ceiling on a stone lip jutting from the shaft's far wall (away from the leg) to the

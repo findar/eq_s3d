@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Names and labels is step 48** (the user, 2026-11-30: "Continue work on other items that are unblocked.  We can merge these as is and leave acceptance as pending  for now"). Opened from open items whose files no step in flight owns.
+1. **Names and labels is step 48**. Opened from open items whose files no step in flight owns.
 2. **The page looks plain words up; it has no rule of its own** (task 1). `/api/controls` sends `words`, every listed
    name and each District relationship through `mapview.plain_words`; the page keeps them (`setWords`) and shows a
    name by `wordsFor`. A name the server didn't send shows as typed.

@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Ground blend is step 268** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Ground blend is step 268**. Opened from open items whose files no step in flight owns.
 2. **Version 3's texture UV is the pair after the colour** (task 1, read from the install). On every stock version 3 `.ter` and `.mod` the texture UV sits right after the vertex colour and the last pair is a second UV (0, a 2UV shader's map, or a blend's weight); `core/ter.py` had them as two unknowns then u, v. It now reads and writes u, v there and the second UV as `su`, `sv`, which also stops it dropping the UVs of the version 3 stock models it re-writes. Step 247's "weight in u, tiling in the second UV" is, in these names, the weight in `su` and the tiling in `u`, `v`.
 3. **The blend material copies stock's NoBump blend** (task 1): `<low>2<high>` on `Opaque_MPLBlendNoBump.fx` (beastdomain's `beaststone2dirt`; we have no normal maps), `e_TextureDiffuse0/1`, `e_TextureFallback0` = the first texture, `e_fShininess0` 12.0; no coverage map (every stock blend has one; P-5-99 says whether the client needs it). Version 3 vertices take stock's neutral `0xFF808080`.
 4. **Which side fades** (task 1): a vertex shows the highest of rock, dirt, mud, dry grass, grass round it; the lower kind's quad at a line takes the fade, so features keep their size. Only the kit's five ground kinds blend; cliff, rim, river bed, lava and zone line keep hard lines. A quad three kinds meet at fades between its own kind and the one most of its corners show (7 to 27 quads a 64 x 64 zone).

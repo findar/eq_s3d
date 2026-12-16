@@ -1,11 +1,11 @@
 # Requirements — S-125 Water feeds (roadmap step 125)
 
-> **STATUS: roadmap step 125, ready.** Drafted 2026-12-02 at master `0bdcc51` by the lead, on the user, 2026-12-02: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 125, ready.** Drafted 2026-12-02 at master `0bdcc51` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction
 
-The user, looking at step 118 (2026-12-02): the water column "looks much better", and "we should also consider what appropriate transitions into a room at the same height would be for water (eg: a river flows into the water column.  maybe we need a rule?)": [P-2-44](../../OPEN.md#p-2-44) a water column is fed by nothing at its own height.
+Step 118's look (2026-12-02): the water column reads much better, but water needs a way into a room at the column's own height (a river flowing into the column, perhaps by a rule): [P-2-44](../../OPEN.md#p-2-44) a water column is fed by nothing at its own height.
 
 ## Requirements
 

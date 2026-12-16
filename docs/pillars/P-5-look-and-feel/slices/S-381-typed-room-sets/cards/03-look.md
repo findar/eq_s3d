@@ -6,4 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Result
 
-✘ failed in part, the user, 2026-12-09: 381.1 "the room 3 forge is in the lava, which probably should not be the case.  room 1 is ok"; 381.2 "yes, looks good". Filed as [P-5-265](../../../OPEN.md#p-5-265).
+✘ failed in part 2026-12-09: 381.1 room_3's forge stands in the lava, which it shouldn't; room_1 is fine; 381.2 passed. Filed as [P-5-265](../../../OPEN.md#p-5-265).

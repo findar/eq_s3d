@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Size mix and door places is step 401** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Size mix and door places is step 401**. Opened from open items whose files no step in flight owns.
 2. **A raced zone's size classes run from the band's floor to a great hall at its top**
    (task 1): `semantics.class_side`. The huge class is the footprint band's top (26 H) for
    every race with a `SIZE_MIX` row, drawn at full size (`room_footprint`: long side 26 H,

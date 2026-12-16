@@ -1,11 +1,11 @@
 # Requirements — S-371 Basin symmetry (roadmap step 371)
 
-> **STATUS: roadmap step 371, ready.** Drafted 2026-12-08 at master `cb237413` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 371, ready.** Drafted 2026-12-08 at master `cb237413` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 339 (2026-12-08): "339.3: dug basin looks good, would want it to be symetrical, so either equidistant from walls or aligned with the feature in center. water pit in room 6 looks great" ([P-7-160](../../OPEN.md#p-7-160)). The basin in seed 7's temple room_4 sits off the room's axes; the hand-dug pool in seed 2034's room_6 is fine as it is.
+Step 339's look (2026-12-08): 339.3's dug basin looks good but should be symmetrical, equidistant from the walls or aligned with the feature in the centre; the water pit in room_6 looks great ([P-7-160](../../OPEN.md#p-7-160)). The basin in seed 7's temple room_4 sits off the room's axes; the hand-dug pool in seed 2034's room_6 is fine as it is.
 
 ## Requirements
 

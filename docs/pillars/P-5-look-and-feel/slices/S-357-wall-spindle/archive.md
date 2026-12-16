@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Wall spindle is step 357** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Wall spindle is step 357**. Opened from open items whose files no step in flight owns.
 2. **The spindle was SLCSTALAG404, a column** (task 1): a stone spindle pointed at both ends, stood on its bottom point
    by step 348's column fit, and fitted larger after its along-wall spot was picked at stock's size, 0.3 u into the
    wall. A column now buries both its ends as deep as stock sinks its foot (`_column_sink`, from `observed.over`), and

@@ -6,4 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 
 ## Result
 
-Waiting, the user, 2026-12-11: "ill skip these for now, i want to test it more in depth tomorrow.  mark it to be done still".
+Waiting: put off on 2026-12-11 for a more thorough test; still to be done.

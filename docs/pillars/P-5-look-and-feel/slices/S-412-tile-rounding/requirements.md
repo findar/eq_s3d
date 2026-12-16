@@ -1,6 +1,6 @@
 # Requirements — S-412 Tile rounding and the size mix (roadmap step 412)
 
-> **STATUS: roadmap step 412, ready.** Drafted 2026-12-10 at master `60d39736` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 412, ready.** Drafted 2026-12-10 at master `60d39736` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

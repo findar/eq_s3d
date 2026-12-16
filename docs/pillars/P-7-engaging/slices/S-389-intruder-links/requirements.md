@@ -1,11 +1,11 @@
 # Requirements — S-389 Intruder links (roadmap step 389)
 
-> **STATUS: roadmap step 389, ready.** Drafted 2026-12-08 at master `1b4989a4` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 389, ready.** Drafted 2026-12-08 at master `1b4989a4` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction
 
-At step 355's look the user said a link from the giants' room_1 into the goblins' room_4 (seed 2002) "uses the style of room 1. would expect room 4's style to be all the way since any time you have a smaller race district attached to a larger one you would be expecting it to be because of an intrusion", and of seed 2009 room_1: "still see the strip" ([P-7-168](../../OPEN.md#p-7-168)). `semantics.corridor_race` already sizes such a link by the smaller race; its style doesn't follow.
+At step 355's look a link from the giants' room_1 into the goblins' room_4 (seed 2002) took room_1's style, where room_4's should run all the way, since a smaller race's District joined to a larger one means an intrusion; and at seed 2009 room_1 the strip still shows ([P-7-168](../../OPEN.md#p-7-168)). `semantics.corridor_race` already sizes such a link by the smaller race; its style doesn't follow.
 
 ## Requirements
 

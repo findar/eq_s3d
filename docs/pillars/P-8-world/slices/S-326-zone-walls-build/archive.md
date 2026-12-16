@@ -7,11 +7,11 @@
 | 1 | The walk gate stops at a wall standing on uncut ground (reach unchanged over step 83's 120 builds) | `f4c9b50f` |
 | 2 | A wilderness's invisible shell: a `vista` edge, side walls, lid and floor in one hidden material, the ground running on as scenery (play share 88.7-90.1%), a zone line's box a gate across its wall | `910d56a6` |
 | 3 | Maps outline the play area inside the walls, each zone line drawn on its wall; the sidecar's walls as polylines | `b111916b` |
-| 4 | Acceptance: [step 326](../../../../acceptance/S-326-zone-walls-build.md) | `c38736cd` |
+| 4 | Acceptance: [step 326](../../../../acceptance/LOOKS.md#step-326-zone-walls-build) | `c38736cd` |
 
 ## Decisions
 
-1. **Zone walls build is step 326** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Zone walls build is step 326**. Opened from open items whose files no step in flight owns.
 2. **The walk gate cuts a weld only where a wall stands free of the floor** (task 1): a solid steep face that shares no vertex with any standable face runs step 83's through-wall test on the welded joins near it. A wall welded to its floor (a room's own wall) stays with the seam rule, so dungeon reach is unchanged (120 of 120 step 83 builds).
 3. **The shell stands on the ground's grid lines** (task 2): each wall runs straight along a fine vertex line, floor to lid, on its own vertices; the ground runs on under it uncut. A river's wall stands on the water's edge (one matrix cell in), a vista's on its scenery band's inner line, a zone line's one fine cell inside its gap ring.
 4. **The vista band is inside the footprint** (task 2): up to 4 matrix cells (640 u; `matrix.VISTA_CELLS`) of the side become scenic plains past the wall, not added terrain, so the zone's drawn size is unchanged.

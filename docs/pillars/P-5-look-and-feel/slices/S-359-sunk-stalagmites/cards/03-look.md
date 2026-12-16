@@ -6,4 +6,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Result
 
-✘ failed in part, the user, 2026-12-08: "359.3: stalagmite looks good 359.4: rocks look fine, but we have too many for the size of the room unless this is dense decor" 359.1 and 359.2 (the columns) fail by the user's 357 answer: "357.1: looks fine. i think i misspoke before when we had stalactites go from floor to ceiling, they just don't look right. let's keep at a height that never exceeds 75% of a room's for now and like normal stalactites starting on the roof. 357.2: same issue, stalactites just don't look right" Fix: [step 366](../../S-366-hanging-stalactites/tasks.md).
+✘ failed in part 2026-12-08: 359.3 the stalagmite looks good; 359.4 the rocks look fine, but too many for the room unless the decor is dense. 359.1 and 359.2 (the columns) fail by the 357 answer: stalactites start on the roof and never exceed 75% of the room's height. Fix: [step 366](../../S-366-hanging-stalactites/tasks.md).

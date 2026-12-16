@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. **Pour join is step 354** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+1. **Pour join is step 354**. Opened from open items whose files no step in flight owns.
 
 2. **The pour is a closed tube from its lip's line to the column's whole top ring** (task 1). No cap on the top;
    every ring point takes the lip point beside it, so the far edge is the column's far side. A stream keeps

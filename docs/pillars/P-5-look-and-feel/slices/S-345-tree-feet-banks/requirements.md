@@ -1,11 +1,11 @@
 # Requirements — S-345 Tree feet and banks (roadmap step 345)
 
-> **STATUS: roadmap step 345, ready.** Drafted 2026-12-07 at master `3116c18f` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 345, ready.** Drafted 2026-12-07 at master `3116c18f` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
 
-The user's look at step 248 (wilderness seeds 31337 and 224, 2026-12-07): "248: grass seems ok. there's some issues where near trees the blend didn't work out right . mud on riverbank also looks ok but we may want to make riverbanks slightly steeper". Their screenshot: a young tree standing on a square patch of dirt, one ground quad, whose straight edges cut hard into the grass around it while the grass and dirt elsewhere fade.
+Step 248's look (wilderness seeds 31337 and 224, 2026-12-07): the grass is fine, but the blend fails near trees; the riverbank mud is fine, though banks could be slightly steeper. The screenshot: a young tree standing on a square patch of dirt, one ground quad, whose straight edges cut hard into the grass around it while the grass and dirt elsewhere fade.
 
 ## Requirements
 
