@@ -2294,6 +2294,8 @@ class LayoutGenerator:
         # and added corridors and chose the drops: the saved depth is the corridors' as built
         # (step 99: 10 of 30 unedited zones disagreed), so the keys below read it too.
         corridor_depths(rooms, spec.corridors, entrance)
+        # The climax at the far end of the graph as built (step 432 task 8).
+        self._climax_to_far_end(spec, rooms, entrance, part)
         if part is not None:
             self._check_link_caps(spec, rooms)
         threshold_ids: List[str] = []
@@ -4928,6 +4930,94 @@ class LayoutGenerator:
         if size_bias:
             self._bias_rooms_by_role(rooms)
         return entrance
+
+    def _climax_to_far_end(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int,
+                           part=None) -> List[str]:
+        """The climax moved to the room farthest from the entrance once Job B has built the
+        corridors (S-432-Req-1, step 432 task 8), per District where there are Districts
+        (from the District's entrance, inside it). Pacing picks the deepest room on the
+        graph as it stood; the passes after it split links through rooms, drop and swap
+        loops, add breaches and choose the Thresholds again, and left the climax a link or
+        more short in a tenth to a third of zones. Hops are walked either way, as
+        ``quality.climax_depth`` counts them. A climax short of the farthest trades places
+        with the farthest room (the biggest floor, then the most links, then the first; never
+        one whose type holds water or lava): that room takes the climax role, ``boss`` and
+        the boss room's type (with its prop hints, encounter and light mood), and the old
+        climax takes the far room's type and a role by its links, as pacing gives one.
+        Shapes, sizes, floors and every corridor stay as built: roles and types are
+        suggestions. Returns the ids of the rooms that became a climax."""
+        from collections import deque
+        n = len(rooms)
+        if n < 2:
+            return []
+        index = {r.id: k for k, r in enumerate(rooms)}
+        adj: List[List[int]] = [[] for _ in range(n)]
+        for c in spec.corridors:
+            a, b = index.get(c.from_room), index.get(c.to_room)
+            if a is None or b is None or a == b:
+                continue
+            adj[a].append(b)
+            adj[b].append(a)
+        if part is not None:
+            starts = _districts.district_entrances(part, entrance)
+            groups = [(starts[d], {k for k in range(n) if part.assign[k] == d})
+                      for d in range(len(starts))]
+        else:
+            groups = [(entrance, set(range(n)))]
+        lights = {lt.id: lt for lt in spec.lights}
+        moved: List[str] = []
+        for start, members in groups:
+            peaks = [k for k in members if rooms[k].role == "climax"]
+            if len(peaks) != 1:
+                continue
+            old = peaks[0]
+            hops = {start: 0}
+            todo = deque([start])
+            while todo:
+                cur = todo.popleft()
+                for nxt in adj[cur]:
+                    if nxt in members and nxt not in hops:
+                        hops[nxt] = hops[cur] + 1
+                        todo.append(nxt)
+            far = max(hops.values())
+            if hops.get(old, -1) >= far:
+                continue
+            # A room whose type holds water or lava keeps it: its region and its floor were
+            # made for it, so it never trades types with the climax.
+            ends = [k for k, h in hops.items() if h == far and rooms[k].role != "entrance"
+                    and not getattr(semantics.ROOM_TYPES.get(rooms[k].semantic_type), "region", "")]
+            if not ends:
+                continue
+            new = max(ends, key=lambda k: (rooms[k].width * rooms[k].depth,
+                                           len(set(adj[k])), -k))
+            a, b = rooms[old], rooms[new]
+            lit = {k: lights.get(f"light_{k}_{rooms[k].semantic_type or rooms[k].role}")
+                   for k in (old, new)}
+            deg = len(set(adj[old]))
+            a.role = "hub" if deg >= 3 else "deadend" if deg == 1 else "standard"
+            b.role = "climax"
+            a.boss, b.boss = False, a.boss
+            # The boss room's type goes with the boss (each District's boss room is its
+            # climax type, step 62); its shape, size and floor stay as built.
+            for f in ("semantic_type", "prop_hints", "encounter_intent"):
+                va, vb = getattr(a, f), getattr(b, f)
+                setattr(a, f, vb)
+                setattr(b, f, va)
+            if a.semantic_type or b.semantic_type:
+                # A themed light is its type's mood (``semantics``): the moods swap too.
+                la, lb = lit[old], lit[new]
+                if la is not None and lb is not None:
+                    (la.r, la.g, la.b), (lb.r, lb.g, lb.b) = (lb.r, lb.g, lb.b), (la.r, la.g, la.b)
+                for k, lt in lit.items():
+                    if lt is not None:
+                        lt.id = f"light_{k}_{rooms[k].semantic_type or rooms[k].role}"
+            else:
+                for k, lt in lit.items():
+                    if lt is not None:
+                        lt.id = f"light_{k}_{rooms[k].role}"
+                        lt.r, lt.g, lt.b = self._room_light_rgb(rooms[k])
+            moved.append(b.id)
+        return moved
 
     @staticmethod
     def _find_entrance(rooms: List[RoomSpec],
@@ -8757,6 +8847,16 @@ class LayoutGenerator:
         return shared
 
     def _add_room_lights(self, spec: ZoneSpec, room: RoomSpec, idx: int) -> None:
+        r, g, b = self._room_light_rgb(room)
+        spec.lights.append(LightSpec(
+            id=f"light_{idx}_{room.role}",
+            x=room.center_x, y=room.center_y, z=room.floor_z + room.height * 0.75,
+            r=r, g=g, b=b,
+            radius=max(room.width, room.depth) * 0.9,
+        ))
+
+    def _room_light_rgb(self, room: RoomSpec) -> Tuple[float, float, float]:
+        """A room's light colour by zone type, its depth and its role."""
         # Theme-appropriate base light colour
         colors = {
             "dungeon": (1.0, 0.55, 0.15),   # torch orange
@@ -8781,13 +8881,7 @@ class LayoutGenerator:
                 # charged/eerie tint so it reads as "the place".
                 intensity = 0.9
                 r, g, b = (min(1.0, r * 1.1), g * 0.8, min(1.0, b * 1.3))
-
-        spec.lights.append(LightSpec(
-            id=f"light_{idx}_{room.role}",
-            x=room.center_x, y=room.center_y, z=room.floor_z + room.height * 0.75,
-            r=r * intensity, g=g * intensity, b=b * intensity,
-            radius=max(room.width, room.depth) * 0.9,
-        ))
+        return r * intensity, g * intensity, b * intensity
 
     def _detour_cor(self, a: RoomSpec, b: RoomSpec) -> Optional[CorridorSpec]:
         """The a-b corridor as a detour (step 150): a flat U-route out of another wall

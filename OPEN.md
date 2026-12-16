@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 50 | 23 | 8 | 271 | 125 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 7 | 2 | 7 | 105 | 85 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 90 | 7 | 2 | 7 | 106 | 85 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **423** | **60** | **35** | **31** | **549** | **447** |
+| **All** | **424** | **60** | **35** | **31** | **550** | **447** |
 
 ## Waiting on the user
 
@@ -673,6 +673,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-181](docs/pillars/P-7-engaging/OPEN.md#p-7-181) | add_lock ignores water columns | open | [step 425 archive](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/archive.md#follow-ups) |
 | [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182) | L entry cut corner reads crooked | open | [S-369-entry-turns look](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) |
 | [P-7-183](docs/pillars/P-7-engaging/OPEN.md#p-7-183) | Classic layout: no Level per depth band | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
+| [P-7-184](docs/pillars/P-7-engaging/OPEN.md#p-7-184) | Moved climax keeps the old room's shape | open | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 
 ### P-8 World
 

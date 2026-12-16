@@ -170,15 +170,16 @@ def _make_zone(key: tuple) -> dict:
 
 
 def test_a_built_zones_tallest_room_is_not_sky():
-    """Step 106 (P-5-25): city seed 11's climax is its tallest room; the survey read the zone's
-    top ceiling as a sky lid, so that room's floor read uncovered and the city lost the room.
-    A built zone has no lid: its climax floor reads under its ceiling, and the survey counts
-    the room. Geometry only (no install)."""
+    """Step 106 (P-5-25): city seed 11's tallest room (pacing's climax, grown 1.5 times as tall;
+    since step 432 task 8 the climax role sits a link farther on, as built); the survey read the
+    zone's top ceiling as a sky lid, so that room's floor read uncovered and the city lost the
+    room. A built zone has no lid: the tallest room's floor reads under its ceiling, and the
+    survey counts the room. Geometry only (no install)."""
     from generators.geometry import build_mesh
     spec = plan_to_spec(ZonePlan(name="c11", zone_type="city").validate(), seed=11)
     ter = build_mesh(spec).to_ter("c11")
     surf = ds.Surfaces(ter, floors_up=True)
-    r = next(r for r in spec.rooms if r.role == "climax")
+    r = max(spec.rooms, key=lambda o: o.height)              # the first of the tallest
     assert r.height == max(o.height for o in spec.rooms)
     xs = np.linspace(r.center_x - r.width / 3, r.center_x + r.width / 3, 7)
     ys = np.linspace(r.center_y - r.depth / 3, r.center_y + r.depth / 3, 7)

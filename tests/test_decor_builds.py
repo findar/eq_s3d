@@ -331,13 +331,14 @@ def test_a_dais_tops_edge_is_no_way_through(tmp_path):
     it cut 748 u^2 of the top and the boss off. ``walk`` now keeps a half-width off a drop
     edge (``placement._near_drop``). Re-pinned by S-432 (the climax at the deep end: the boss
     moved off room_11): seed 1752055717's room_27, the first seed from 1752055716 whose boss
-    stands in a dais room."""
+    stands in a dais room; again by S-432 task 8 (the climax at the far end as built: that
+    boss moved to room_17, no dais): seed 1752055718's room_27, the first from 1752055717."""
     from generators.pipeline import _traversal_report, _with_decor
 
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 28, "verticality": "dramatic",
                                    "layout": "graph", "dungeon_theme": "cave", "decor": "normal"}, [])
     plan.name = "dais"
-    spec = _with_decor(plan_to_spec(plan, seed=1752055717, warnings=[]))
+    spec = _with_decor(plan_to_spec(plan, seed=1752055718, warnings=[]))
     room = next(r for r in spec.rooms if r.id == "room_27")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert any(p.purpose == "boss" for p in room.pois), "the layout moved: re-pin"
