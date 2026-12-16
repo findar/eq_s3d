@@ -448,10 +448,24 @@ file's own data:
   `tags`) is a card per entry, with a box to add one by name;
 - a list of tables (`[[ask]]`, `[[purpose]]`) is a card per entry, in order,
   with add, remove and move up or down;
-- a list of names is a row of chips, with a box that offers the known names;
-- a name is a text box offering the names its key takes (the same names as
-  the text view); a name nobody defines is outlined;
-- a number is a number box, true or false a tick box.
+- a list of names is a row of chips, with a pick list of the known names
+  left to add;
+- a name is a pick list of the names its key takes (the same names as the
+  text view), "(not set)" first; a name nobody defines is kept and outlined;
+- a number is a number box, with a slider where the hint gives `min` and
+  `max`; true or false is a yes, no or not set pick list;
+- every field an entry or its siblings use is shown, the ones it lacks as
+  "(not set)" rows, so what can be set is in view, as in VS Code's settings;
+- each field has a "?" tooltip: the hint's `help`, else the comment above it
+  in the file, else a sibling entry's comment, else the file's own field list
+  (`#   name   meaning`); a `when` key takes the shared line in
+  `generators/conditions.py` (`WHEN_HELP`) in every file;
+- a filter box narrows the form to matching fields and entries, fields changed
+  since the last save are marked, and the loader's error opens and outlines
+  the field it names (`rule_schema.error_fields`).
+
+The room recipes and Room Scales forms show the same "?" tooltips, from the
+schema's `help` and the file's own field list.
 
 A family's `hints` make its form read better, by path pattern (`*` any name,
 `[]` any element of a list, an optional `file.toml:` in front):
@@ -467,7 +481,12 @@ hints={
 ```
 
 A new family, file or key needs no hints to get a form; they only add
-labels, one line of help, closed lists and what new entries start as.
+labels, one line of help, closed lists, number ranges and what new entries
+start as. Every pattern that matches a field adds to its hint, the most
+specific last, so `"*.*.props[].count": {"help": ...}` can describe every
+recipe's lines while `"dressing.*.props[].at"` still sets that field's own
+values. Write `help` from what the loader does with the field, with its unit
+and range.
 `text_only` names the files a family keeps as text. The form sends the edited
 data, and `rule_schema.apply_data` writes each change into the file's text in
 place, arrays of tables included, so the comments stay
