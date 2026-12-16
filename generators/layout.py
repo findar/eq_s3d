@@ -1454,7 +1454,8 @@ def _branch_out(rooms: Sequence[RoomSpec], edges: List[tuple],
     ``LOOP_DEGREE`` corridors and not ``m``; ``c`` and ``b`` no farther apart than ``reach``
     times the longest edge, and the line between them clear of every other room's floor (a
     hall through a room would be split back into it). A placement's throats (``keep``) stay.
-    Nearest pair first, until ``BRANCHING_DEAD`` of the rooms are dead ends or no pair is left.
+    Nearest pair first, while one more dead end keeps the share at or under ``BRANCHING_DEAD``,
+    or until no pair is left.
     No rng; the kept edges keep their order and the new ones follow."""
     n = len(rooms)
     out = list(edges)
@@ -1472,7 +1473,10 @@ def _branch_out(rooms: Sequence[RoomSpec], edges: List[tuple],
         for e in out:
             adj[e[0]].append(e[1])
             adj[e[1]].append(e[0])
-        if sum(len(v) == 1 for v in adj.values()) >= BRANCHING_DEAD * n:
+        # Each fork adds one dead end: fork only while the next keeps the share at or under
+        # ``BRANCHING_DEAD`` (a fork past it left room for none of the dead ends the build adds
+        # later, and a 16-room fortress built 0.5, over its 0.45 band: seeds 1, 6, 37).
+        if sum(len(v) == 1 for v in adj.values()) + 1 > BRANCHING_DEAD * n:
             break
         best = None
         for m in range(n):

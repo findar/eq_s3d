@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 432: Deep climax and branching](#step-432-deep-climax-and-branching): 432.1, 432.2
   - [Step 369: Entry turns](#step-369-entry-turns): 369.2, 369.3, 369.4
   - [Step 42: Entrance gap](#step-42-entrance-gap): 42.1, 42.3
 - [Rooms](#rooms)
@@ -59,6 +60,65 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 432: Deep climax and branching
+
+[Step 432](../pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) is part of
+[P-7, engaging every time](../pillars/P-7-engaging/PLAN.md), for
+[S-432-Req-1](../pillars/P-7-engaging/slices/S-432-deep-climax/requirements.md#s-432-req-1),
+[S-432-Req-2](../pillars/P-7-engaging/slices/S-432-deep-climax/requirements.md#s-432-req-2) and
+[S-432-Req-3](../pillars/P-7-engaging/slices/S-432-deep-climax/requirements.md#s-432-req-3). Waiting on your look
+([task 5](../pillars/P-7-engaging/slices/S-432-deep-climax/cards/05-look.md)).
+
+#### What changed
+
+The boss room used to be wherever pacing put it, sometimes only halfway in. Now it is the room
+farthest from the way in, and the way there goes down a level about twice, so a zone feels like
+it goes deeper toward its end. The boss room takes its kind (a throne, a vault) with it.
+
+Also, the `branching` setting now gives more side rooms that end, and more rooms where several
+ways meet, than the zone as drawn. Loops stay about the same. You turn it on by typing
+**make it branch** in the edit box after the zone is built.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Open the Map to see the rooms and
+which one is the climax.
+
+#### 432.1 A temple whose way goes deep (graph, seed 2)
+
+Walk in from the entrance to **room_15**, the climax.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=graph&dungeon_theme=temple&seed=2&generate=1&focus=room_15)
+
+- [ ] **[MUST]** Does the walk to room_15 feel like it goes deeper, toward the end of the zone?
+- [ ] **[SHOULD]** Does the way down (ramps or stairs) feel like part of the journey, not random?
+- [ ] **[SHOULD]** Does room_15 read as a boss room, not an ordinary room that got the label?
+
+#### 432.2 A fortress, drawn and then branched (classic, seed 3)
+
+Look at the Map first: count the side rooms that end, and the rooms where three or more ways
+meet. Then type **make it branch** in the box under the zone ("Feedback on this version") and
+press Enter. Look at the new version's Map.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=3&generate=1)
+
+- [ ] **[MUST]** After the edit, does the fortress read as branchier: more side rooms off the way?
+- [ ] **[SHOULD]** Do the new side rooms look like places worth a detour, not leftovers?
+- [ ] **[SHOULD]** Is the zone still easy to find your way through?
+
+<details><summary>Reference</summary>
+
+- Climax at the far end (16+ rooms, seeds 1-8): classic 95/96, graph 93/96 as drawn; every
+  short graph zone is a cave.
+- `branching` over step 390's Draws, seeds 1-8: classic dead ends 0.345 -> 0.395, hubs per
+  zone 0.99 -> 1.38; graph 0.314 -> 0.341, 1.60 -> 1.87. A graph fortress gains little
+  (seeds 1-6 at 16 rooms: none), because rooms on a loop or the main way never fork
+  ([P-7-185](../pillars/P-7-engaging/OPEN.md#p-7-185)).
+- Seed 3: 4 -> 5 dead ends, 0 -> 1 hub (four or more links); in every quality band.
+- A moved climax keeps its old room's shape ([P-7-184](../pillars/P-7-engaging/OPEN.md#p-7-184)).
+
+</details>
 
 ### Step 369: Entry turns
 

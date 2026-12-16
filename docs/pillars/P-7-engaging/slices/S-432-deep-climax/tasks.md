@@ -41,7 +41,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 7
   - Owns: a climax re-pick after Job B's conflict and corridor passes in `generators/layout.py`, `generators/pacing.py` if the roles live there, their tests
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 7, 8
   - Owns: its section in docs/acceptance/LOOKS.md

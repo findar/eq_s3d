@@ -92,8 +92,10 @@ def test_branching_forks_dead_ends_and_hubs_and_keeps_the_loops():
     def degree(es):
         return [sum(i in e[:2] for e in es) for i in range(n)]
     assert cycle_rank(n, forked) == cycle_rank(n, edges) == 1 and len(forked) == len(edges)
-    assert degree(edges).count(1) == 1 and degree(forked).count(1) == 4
-    assert sum(d >= 4 for d in degree(edges)) == 0 and sum(d >= 4 for d in degree(forked)) == 2
+    # Forks stop while one more would take the share past BRANCHING_DEAD (0.39 of 8: 3.12),
+    # so 3 dead ends, not 4: a fork past it built some zones over their dead-end band.
+    assert degree(edges).count(1) == 1 and degree(forked).count(1) == 3
+    assert sum(d >= 4 for d in degree(edges)) == 0 and sum(d >= 4 for d in degree(forked)) == 1
     assert max(degree(forked)) <= 4                      # LOOP_DEGREE
     # A placement's throat stays where it is.
     held = shape_topology("branching", rooms, edges, keep=[(2, 3), (3, 4)])
