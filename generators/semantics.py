@@ -3448,4 +3448,13 @@ RULE_FAMILY = _RuleFamily(
     files=lambda: [DISTRICT_LIGHTS_FILE],
     check=lambda folder, name: load_district_lights(folder / name),
     names=lambda: {"purpose": tuple(sorted(ARCHETYPES))},
+    hints={
+        "margin": {"label": "How far apart", "keys": ["hue", "level", "grey"],
+                   "help": "Two Purposes' lights must differ by this much"},
+        "margin.hue": {"type": "number", "help": "Degrees of hue"},
+        "margin.level": {"type": "number", "help": "Times brighter or dimmer"},
+        "margin.grey": {"type": "number", "help": "Below this saturation a light has no hue"},
+        "purpose": {"label": "Each Purpose's light", "kind": "purpose"},
+        "purpose.*": {"keys": ["hue", "saturation", "value"], "new": {"hue": 0, "saturation": 0.3, "value": 1.0}},
+    },
 )

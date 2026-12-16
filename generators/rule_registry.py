@@ -57,6 +57,31 @@ class RuleFamily:
     keys: Mapping[str, str] = field(default_factory=dict)
     order: int = 100
     owns: Optional[Callable[[str], bool]] = None
+    #: How its files' forms read (``rules.ts`` builds a form from the file's own data):
+    #: a path pattern -> a hint. A pattern is the dotted path of a value with ``*`` for
+    #: any name and ``[]`` for any element of a list (``looks.*``, ``ask[]``,
+    #: ``roles.*.by[].looks``), optionally led by a file name and a colon
+    #: (``themes.toml:themes.*``). A hint may give ``label``, ``help`` (one line on what
+    #: it does), ``kind`` (the kind of name a string or list takes), ``values`` (a closed
+    #: list), ``keys`` (the fields a table may add), ``new`` (what an added entry starts as)
+    #: and ``type`` (``number``, ``int``, ``bool``, ``text``, ``names`` for a value that
+    #: may be missing).
+    hints: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    #: The files edited as text only, by name (a topology rule set is a graph rewrite).
+    text_only: Callable[[str], bool] = lambda name: False
+
+    def form_for(self, name: str) -> Optional[str]:
+        """The form a file of this family opens in: its family's own schema, ``auto`` (built
+        from the file's data and :attr:`hints`), or None for text."""
+        if self.form:
+            return self.form
+        return None if self.text_only(name) else "auto"
+
+    def hints_for(self, name: str) -> Dict[str, Mapping[str, Any]]:
+        """The hints that apply to the file called ``name``: the family's own, then the file's."""
+        out = {k: v for k, v in self.hints.items() if ":" not in k}
+        out.update({k.split(":", 1)[1]: v for k, v in self.hints.items() if k.split(":", 1)[0] == name})
+        return out
 
 
 def _modules() -> List[str]:

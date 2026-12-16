@@ -23,6 +23,7 @@
 
 import { initPreview } from "./rulepreview";
 import { initNames, type Vocabulary } from "./rulenames";
+import { renderAuto, type Hint } from "./autoform";
 import { maybeStartTour, RULES_TOUR, startTour } from "./tour";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -54,13 +55,16 @@ interface Schema {
   coherence?: { key: string; scales: string[]; min: number; max: number };
   sections: Section[];
 }
-interface Family { name: string; title: string; form: string | null; files: string[] }
+interface Family { name: string; title: string; form: string | null; files: string[];
+                  forms?: Record<string, string | null> }
 interface Checked { path: string; ok: boolean; errors: string[]; text: string; data: Table | null }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 let schemas: Record<string, Schema> = {};
-let current: { path: string; form: string | null; original: string; text: string; data: Table | null } | null = null;
+let current: { path: string; family: string; form: string | null; original: string; text: string;
+               data: Table | null; hints: Record<string, Hint> } | null = null;
+let vocab: Vocabulary | null = null;
 let view: "form" | "text" = "form";
 
 let checkTimer = 0;
@@ -164,6 +168,7 @@ async function loadList() {
                                vocabulary?: Vocabulary }>("/api/rules");
   schemas = body.schemas;
   names.setVocabulary(body.vocabulary);
+  vocab = body.vocabulary ?? null;
   const nav = $("files");
   nav.replaceChildren();
   for (const fam of body.families) {
@@ -175,7 +180,8 @@ async function loadList() {
       b.type = "button";
       b.dataset.path = path;
       b.textContent = path;
-      if (fam.form) {
+      const form = fam.forms?.[path] ?? fam.form;
+      if (form) {
         const tag = document.createElement("span");
         tag.className = "tag";
         tag.textContent = "form";
@@ -196,8 +202,10 @@ async function loadList() {
 async function open(path: string) {
   if (changed() && !confirm("Drop the unsaved changes to " + current!.path + "?")) return;
   const body = await getJson<{ path: string; family: string; form: string | null; text: string;
-                               data: Table | null; errors: string[] }>("/api/rules/file/" + path);
-  current = { path: body.path, form: body.form, original: body.text, text: body.text, data: body.data };
+                               data: Table | null; errors: string[];
+                               hints?: Record<string, Hint> }>("/api/rules/file/" + path);
+  current = { path: body.path, family: body.family, form: body.form, original: body.text, text: body.text,
+              data: body.data, hints: body.hints ?? {} };
   for (const b of document.querySelectorAll<HTMLButtonElement>("#files button")) {
     b.classList.toggle("current", b.dataset.path === path);
   }
@@ -456,6 +464,11 @@ const openSections = new Set<string>();
 
 function renderForm() {
   if (!current || !current.data || !current.form) return;
+  if (current.form === "auto" || !schemas[current.form]) {
+    renderAuto($("form"), current.data, current.hints, vocab, current.family, current.path,
+               changedForm, renderForm);
+    return;
+  }
   const schema = schemas[current.form];
   const data = current.data;
   const root = $("form");

@@ -1258,4 +1258,14 @@ RULE_FAMILY = _RuleFamily(
     name="transitions", title="Corridor transitions", order=30,
     files=lambda: [TRANSITIONS_FILE],
     check=lambda folder, name: load_transitions(folder / name, walls_dir=WALLS_DIR),
+    hints={
+        "pairs": {"label": "Style pairs", "help": "Each two wall styles: a weight for each form (none, seam, frame, breach)"},
+        "pairs.*": {"keys": ["none", "seam", "frame", "breach"], "new": {"none": 1, "seam": 1}},
+        "types": {"label": "By room type", "kind": "room_type",
+                  "help": "Weights a room type's end multiplies in"},
+        "types.*": {"keys": ["none", "seam", "frame", "breach"]},
+        "kinds": {"label": "By room kind", "kind": "room_kind",
+                  "help": "Weights a room kind's end multiplies in, when its type has none"},
+        "kinds.*": {"keys": ["none", "seam", "frame", "breach"]},
+    },
 )

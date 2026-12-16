@@ -140,3 +140,30 @@ details.pv-rule.editing { border-color: var(--accent); box-shadow: 0 0 0 1px var
 #suggest .muted { margin-right: 4px; }
 #suggest button { padding: 2px 8px; border-radius: 10px; font: inherit; font-family: ui-monospace, monospace; cursor: pointer; }
 #suggest button:first-of-type { outline: 1px solid var(--accent, #6aa0ff); }
+
+/* The form every rule family gets (autoform.ts). */
+.af-table { display: flex; flex-direction: column; gap: 0.3rem; }
+.af-top { margin-bottom: 0.6rem; }
+.af-row { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr auto; gap: 0.4rem; align-items: start; }
+.af-row > .af-table, .af-row > .af-list, .af-row > .af-chips { grid-column: 2 / 3; }
+.af-key { font-size: 0.9em; padding-top: 0.25rem; color: var(--muted, #888); }
+.af-help, .af-help-inline { font-size: 0.85em; color: var(--muted, #888); }
+.af-help { margin: 0.2rem 0 0.4rem; }
+.af-help-inline { margin-left: 0.6rem; font-weight: normal; }
+.af-text, .af-num, .af-add { min-width: 0; width: 100%; box-sizing: border-box; }
+.af-num { max-width: 9rem; }
+.af-unknown { outline: 1px dashed #c80; }
+.af-bad { outline: 1px solid #c33; }
+.af-raw { width: 100%; font-family: monospace; }
+.af-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.af-chip { border: 1px solid var(--line); border-radius: 999px; padding: 0 0.2rem 0 0.55rem; font-size: 0.9em; }
+.af-chips .af-add { width: 9rem; }
+.af-list { display: flex; flex-direction: column; gap: 0.3rem; }
+details.af-card { border: 1px solid var(--line); border-radius: 5px; }
+details.af-card > summary { padding: 0.25rem 0.5rem; cursor: pointer; display: flex; align-items: center; }
+details.af-card > .af-table { padding: 0.3rem 0.5rem 0.5rem; }
+.af-tools { margin-left: auto; display: flex; gap: 0.15rem; }
+.af-x { border: none; background: none; cursor: pointer; padding: 0 0.3rem; color: inherit; }
+.af-addrow { display: flex; gap: 0.4rem; margin-top: 0.2rem; }
+.af-addrow .af-text { max-width: 14rem; }
+.af-add-btn { align-self: flex-start; }
