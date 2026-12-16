@@ -8777,9 +8777,15 @@ class LayoutGenerator:
         hall is goblin-scaled; and where its two rooms' races differ in size, it
         takes the smaller race's room's look (S-389-Req-1), not the room it leaves.
         Rooms the layout inserted at crossings (no theme
-        of their own) then take their corridors' material. Shared materials
+        of their own) then take their corridors' material, but never a look a
+        room's own tags gave it (``materials.apply_tag_materials``): a flooded
+        wing's water-stained walls stay on the wing's rooms and their links, not
+        the dry room next door. Shared materials
         nothing uses any more are dropped, so no unused texture is packed."""
+        from generators.materials import own_tags
         rooms = {r.id: r for r in spec.rooms}
+        tagged = {r.id for r in spec.rooms if getattr(r, "tags", None) and own_tags(spec, r)}
+        from_tags = set()
 
         def themed(part) -> bool:
             return part.floor_material != shared.get("floor")
@@ -8794,10 +8800,12 @@ class LayoutGenerator:
             if src is not None:
                 cor.floor_material = semantics.race_material(spec, src.floor_material, race)
                 cor.wall_material = semantics.race_material(spec, src.wall_material, race)
+                if src.id in tagged:
+                    from_tags.add(id(cor))
         for room in spec.rooms:
             if themed(room):
                 continue
-            src = next((c for c in spec.corridors if themed(c)
+            src = next((c for c in spec.corridors if themed(c) and id(c) not in from_tags
                         and room.id in (c.from_room, c.to_room)), None)
             if src is not None:
                 room.floor_material = src.floor_material

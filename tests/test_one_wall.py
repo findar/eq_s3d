@@ -2,9 +2,10 @@
 
 A room's drawn finish shapes it (its wall style), but its walls wear the look of the finish its
 rules hold it to (``room_scales.look_finish``), so a dungeon's rooms share one wall material and a
-room stands apart only where a rule sets it apart: its District, its wing, or a room type with a
-finish of its own. The user's look 397.2, on human fortress seed 1 rooms 2, 5 and 9: "their walls
-did not match the other walls in the dungeon"; and walls and ceilings stay distinct.
+room stands apart only where a rule sets it apart: its District, its wing, a room type with a
+finish of its own, or a tag whose materials rule (``rules/materials/materials.toml``) gives it a
+wall look. Look 397.2 found human fortress seed 1 rooms 2, 5 and 9 wearing walls unlike the rest
+of the dungeon; walls and ceilings stay distinct.
 """
 
 from collections import Counter, defaultdict
@@ -13,6 +14,8 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from generators.conditions import room_facts
+from generators.materials import default_materials, own_tags
 from generators.room_scales import apart, load_scales, peak_finish
 from generators.semantics import room_race
 from generators.tags import room_tags
@@ -30,6 +33,19 @@ def _spec(seed, **case):
                                  **case).validate(), seed=seed)
 
 
+def _tag_look(spec, room) -> str:
+    """The wall look a materials rule gives the room by its own tags, as the build reads it
+    (``materials.apply_tag_materials``), or ""."""
+    extra = own_tags(spec, room)
+    if not extra:
+        return ""
+    facts = room_facts(theme=room.room_theme or spec.dungeon_theme or "", race=room_race(spec, room) or "",
+                       zone_type=spec.zone_type or "", element=spec.elemental_tint or "",
+                       kind=room.kind or "", room_type=room.semantic_type or "", tags=extra)
+    entry = default_materials().entry_for(facts)
+    return entry.look if entry and "wall" in entry.surfaces else ""
+
+
 def _group(spec, room, rules) -> tuple:
     """Which wall the rules give the room, read from the rules here, not from its record: its
     dungeon's (its District, theme and wing), or, where its own Layers (its type, its tags) move its peak
@@ -40,15 +56,16 @@ def _group(spec, room, rules) -> tuple:
     tags = room_tags(spec, room, rec, room_race(spec, room) or "")    # a wing's tags count, as in the build
     own = peak_finish(rules.layers_for(spec.dungeon_race, theme, "", rec.get("kind", room.kind),
                                        room.semantic_type, wing, tags=tags, zone_type="dungeon"))
+    look = _tag_look(spec, room)
     if apart(base, own):
-        return room.district, theme, wing, style_for_finish(own, load_styles()).name
-    return room.district, theme, wing, "dungeon"
+        return room.district, theme, wing, look, style_for_finish(own, load_styles()).name
+    return room.district, theme, wing, look, "dungeon"
 
 
 @pytest.mark.parametrize("seed", range(1, 41))
 def test_a_dungeons_rooms_share_its_wall(seed):
     """Seeds 1-40 over eight races and themes: rooms of one District, theme and wing share one
-    wall material unless their room type's finish sets them apart, and no room's walls are its
+    wall material unless their room type's finish or a tag's materials rule sets them apart, and no room's walls are its
     ceiling."""
     case = CASES[seed % len(CASES)]
     spec = _spec(seed, **case)

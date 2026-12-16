@@ -201,7 +201,7 @@ GOLDENS = {
 # All four recaptured on the merge of S-432 with S-436.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "378e44f5c3029b1b81267a1bd012f65cf91495de45c93d07e40314b1a4a2b2d7"),
+               "2e17029d7dfd8f73c1361dc3536d96ab1db93fca1bfd4432d35d7dd4e1490f1a"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -217,7 +217,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "202b5b9226d05e159331c8e4c858837ea8ee88c9e56f6bf19372c7f00bb426b6"),
+             "37397621c510c1b165a721ecaa4edfdfafcd67a00d4f4c3af9d7ecb8d63b1d45"),
 }
 
 

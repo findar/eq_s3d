@@ -59,7 +59,10 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "dungeon", "dungeon_theme": "wizard_lair", "dungeon_race": "gnoll"}},
     {"name": "corrupted_sanctum_sarnak", "seed": 107,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum", "dungeon_race": "sarnak"}},
-    {"name": "mine_delve_ogre_rough", "seed": 108,
+    # mine_delve_ogre_rough 158 since the wing layers (rules: a sump comes from a flooded wing
+    # now; sunken_ruin_lizardman draws none on seeds 110-139): 158 is the first seed from 108
+    # that holds every room type 108 did and a sump, so the corpus still covers it.
+    {"name": "mine_delve_ogre_rough", "seed": 158,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "mine_delve", "dungeon_race": "ogre", "walls": "rough"}},
     {"name": "sunken_ruin_lizardman", "seed": 110,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "sunken_ruin", "dungeon_race": "lizardman"}},

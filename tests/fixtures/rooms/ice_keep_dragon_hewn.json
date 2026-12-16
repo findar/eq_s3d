@@ -2354,8 +2354,8 @@
    "race": "dragon",
    "room_type": "dragon_lair",
    "scales": {
-    "clutter": 5,
-    "finish": 3,
+    "clutter": 6,
+    "finish": 2,
     "structure": 3
    },
    "seed": 111,
