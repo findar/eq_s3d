@@ -304,16 +304,35 @@ def is_vertical(rule) -> bool:
     return any(e.rel in ("above", "below") for e in rule.edges)
 
 
+def opens_level(rule) -> bool:
+    """A vertical rule whose ``above`` / ``below`` edge reaches an Area: rooms go on
+    growing on the other Level (``descent``, ``passage``, ``stair_hall``, ``undercroft``,
+    ``tunnel``, ``sunken_burrow``). The rest (``gallery``, ``bridge_hall``, ``crypt``)
+    hang finished rooms on the other Level, a dead end of one or two rooms."""
+    from .topology.graph import AREA
+    kinds = {n.id: n.kind for n in rule.replace}
+    return any(e.rel in ("above", "below") and AREA in (kinds.get(e.a), kinds.get(e.b))
+               for e in rule.edges)
+
+
 def scale_vertical(rule_set: "RuleSet", factor: float) -> "RuleSet":
-    """*rule_set* with every vertical rule's recipe weight times *factor*; a
-    weight of 0 takes the rule out of its stages. Factor 1 is the set as is."""
+    """*rule_set* with its vertical rules' recipe weights times *factor*. Factor 0
+    takes every vertical rule out of its stages (``flat``); factor 1 is the set as is.
+    Any other factor scales only the rules that open a Level (``opens_level``): a
+    dead-end room over a hall (``gallery``) puts a Level change in but never a tenth
+    of the floor on that Level, and each one spends a link of the Area it hangs off.
+    Doubled, they filled the Areas' four links before a ``stair_hall`` (which needs
+    its Area at two) could open a wing below, so ``dramatic`` counted fewer Levels
+    than ``moderate`` (S-432 task 7, ``tests/test_topology_levels.py`` V7)."""
     if factor == 1.0:
         return rule_set
     vertical = {name for name, r in rule_set.rules.items() if is_vertical(r)}
+    scaled = vertical if factor <= 0 else {n for n in vertical
+                                           if opens_level(rule_set.rules[n])}
     recipe = tuple(
-        replace(stage, apply={k: w * factor if k in vertical else w
+        replace(stage, apply={k: w * factor if k in scaled else w
                               for k, w in stage.apply.items()
-                              if not (k in vertical and w * factor <= 0)})
+                              if not (k in scaled and w * factor <= 0)})
         for stage in rule_set.recipe)
     return replace(rule_set, recipe=recipe)
 

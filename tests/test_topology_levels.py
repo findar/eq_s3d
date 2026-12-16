@@ -553,7 +553,7 @@ from statistics import fmean
 import numpy as np
 
 from ai.expand import VERTICAL_RULES, layout_engine
-from generators.layout_engine import is_vertical, scale_vertical
+from generators.layout_engine import is_vertical, opens_level, scale_vertical
 from generators.topology.ruleset import load_for_theme
 
 RULES = Path(__file__).resolve().parents[1] / "rules" / "topology"
@@ -579,10 +579,14 @@ def test_scale_vertical_weights():
     assert scale_vertical(rs, 1.0) is rs
     flat = scale_vertical(rs, 0.0)
     assert not any(r in vertical for s in flat.recipe for r in s.apply)
+    # Dramatic doubles the rules that open a Level, not the dead ends hung on one
+    # (S-432 task 7: doubled galleries cost dramatic its Levels).
+    opening = {n for n in vertical if opens_level(rs.rules[n])}
+    assert opening == {"passage", "descent", "stair_hall", "undercroft"}
     double = scale_vertical(rs, 2.0)
     for s0, s2 in zip(rs.recipe, double.recipe):
         for r, w in s0.apply.items():
-            assert s2.apply[r] == (2 * w if r in vertical else w)
+            assert s2.apply[r] == (2 * w if r in opening else w)
 
 
 def test_verticality_drives_stacking():
