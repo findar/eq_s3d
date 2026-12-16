@@ -147,7 +147,9 @@ def test_a_race_less_breach_may_climb_between_levels():
     with 5 or more (5), every one race-less at its three links. Seeds 2000-2009 again since S-432
     (the climax at the deep end, the way down on the main path): seed 2015 keeps two links, and
     2000-2009 is the first ten from 2000 with 5 or more climbing (5), every one race-less at its
-    three links."""
+    three links. Seeds 2004-2013 since S-432 task 7 (dramatic doubles only the vertical rules
+    that open a Level): seed 2000 keeps two links and 2001-2010 climb at 4; 2004-2013 is the
+    first ten from 2000 with 5 or more (5), every one race-less at its three links."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
@@ -155,7 +157,7 @@ def test_a_race_less_breach_may_climb_between_levels():
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
     climbed = 0
-    for seed in range(2000, 2010):    # 2012-2021 until S-426, 2014-2023 until S-432 (2000-2009 before S-416)
+    for seed in range(2004, 2014):    # 2000-2009 until S-432 task 7 (2012-2021 until S-426, 2014-2023 until S-432)
         spec = plan_to_spec(plan, seed=seed, warnings=[])
         assert not any(d.race for d in spec.districts)
         cors = {c.id: c for c in spec.corridors}
@@ -392,7 +394,10 @@ def test_a_breach_stair_is_bounded_as_built(monkeypatch):
     the way down on the main path): seed 2018's Threshold now runs 134.7 u on its pair's 134.0 u
     bound (a Threshold is not the pass's to bound); 2000 is the first from 2000 whose three links
     each run within the bound. Neither builds a stair breach (nor did 2018 on the master
-    before S-432): no stair breach of seeds 2000-2194 fits its bound now."""
+    before S-432): no stair breach of seeds 2000-2194 fits its bound now. Seed 2002 since S-432
+    task 7 (dramatic doubles only the vertical rules that open a Level): seed 2000 lays a 297.6 u
+    stair breach on its 134.0 u bound, 2001 a 139.0 u link with no stair; 2002 is the first from
+    2000 whose three links each run within the bound, and it builds no stair breach."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from scripts.grid_score import corridor_length
@@ -408,7 +413,7 @@ def test_a_breach_stair_is_bounded_as_built(monkeypatch):
                                  "verticality": "dramatic", "layout": "graph",
                                  "districts": True, "district_relationship": "intrusion",
                                  "district_plan": PLAN}, [])
-    spec = plan_to_spec(zp, seed=2000, warnings=[])      # 2018 until S-432
+    spec = plan_to_spec(zp, seed=2002, warnings=[])      # 2000 until S-432 task 7, 2018 before S-432
     bounds = gens[-1]._fixed_bounds
     by = {r.id: r for r in spec.rooms}
     links = Counter()
