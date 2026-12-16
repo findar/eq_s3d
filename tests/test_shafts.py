@@ -502,9 +502,9 @@ def test_an_outdoor_dungeons_shaft_keeps_its_water():
 
 def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
     """Step 125 (S-125-Req-1/2): dungeon, 30 rooms, seed 17 (seed 9's corr_24 until step 140's
-    stair walls moved its layout; seed 17 was the first of seeds 1-19 with a stream; since S-432 seed 16 has one too):
-    ``STREAM_CORR`` climbs 91.7 u with its
-    stairwell at the leg's lower end, so the leg runs on level past the upper square and a
+    stair walls moved its layout; seed 17 was the first of seeds 1-19 with a stream; since
+    S-432 seed 16 has one too): ``STREAM_CORR`` climbs 91.7 u with its stairwell at the leg's
+    lower end, so the leg runs on level past the upper square and a
     stream comes down it (``feed_of``). Its channel lies along the stairwell side, its water
     surface the pillar's water line and its region (``feed_<id>``) from under its floor to
     that line, its mouth the pillar's whole side; its floor a step under the walk; the walk beside it at least ``FEED_WALK_H`` player heights. The pillar falls from the water

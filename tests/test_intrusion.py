@@ -754,7 +754,12 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     race) renumbered them corr_16 and corr_10, the same pits at room_13. S-412 (tile rounding
     toward the size mix) numbered them corr_17 and corr_11 again, the same pits at room_13
     (66.0 u, room_8 at -3.1 u). S-426 (dais rooms drawn big before their sizes) numbered them
-    corr_2 and corr_8, the same case at room_13 (brought down 240.0 -> 66.0 u)."""
+    corr_2 and corr_8, the same case at room_13 (brought down 240.0 -> 66.0 u). Seed 2093 since
+    S-432 (the climax at the deep end, the way down on the main path): seed 2004's Levels are laid
+    anew and no Level brought down holds the two pits at one room; 2093 is the first from 2000
+    that does (as 2004 was the one of 2000-2059 on the master before S-432): room_12 brought down
+    1.7 -> -105.0 u, the giant breach's pit corr_18 and the warren's own corr_9 both ending at
+    it."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from analyzer.traverse import AgentModel, validate
@@ -765,15 +770,16 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
                                  "district_plan": [{"purpose": "fortress", "race": "giant"},
                                                    {"purpose": "warren", "race": "kobold"}]}, [])
     zp.name = "pitgap"
-    spec = plan_to_spec(zp, seed=2004, warnings=[])      # 2016 until S-393
+    spec = plan_to_spec(zp, seed=2093, warnings=[])      # 2016 until S-393, 2004 until S-432
     by = {r.id: r for r in spec.rooms}
     cor = {c.id: c for c in spec.corridors}
     # corr_0 and corr_18 at room_5 (over room_2) until S-393, corr_11 and corr_17 until S-401,
-    # corr_10 and corr_16 until S-412, corr_11 and corr_17 until S-426
-    assert cor["corr_8"].pit and cor["corr_2"].pit
-    assert {"room_13"} == ({cor["corr_8"].from_room, cor["corr_8"].to_room}
-                           & {cor["corr_2"].from_room, cor["corr_2"].to_room})
-    assert by["room_13"].floor_z - by["room_8"].floor_z < 100.0     # 210.1 before the Level came down
+    # corr_10 and corr_16 until S-412, corr_11 and corr_17 until S-426, seed 2004's corr_8 and
+    # corr_2 at room_13 (over room_8) until S-432
+    assert cor["corr_9"].pit and cor["corr_18"].pit
+    assert {"room_12"} == ({cor["corr_9"].from_room, cor["corr_9"].to_room}
+                           & {cor["corr_18"].from_room, cor["corr_18"].to_room})
+    assert by["room_12"].floor_z - by["room_8"].floor_z < 100.0     # 172.2 before the Level came down
     eqg = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False).eqg_path
     report = validate(eqg, spec=spec, agent=AgentModel(), check_corridors=True)
     assert report.corridors_passed, [c for c in report.corridors if not c.connected]
