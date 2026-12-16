@@ -606,7 +606,7 @@ def test_a_narrow_clamped_to_its_pool_passes_the_gate(tmp_path):
         pytest.skip("EQ_PATH is not set (no EQ install to read)")
     from generators.pipeline import generate_validated
     doc = _region_doc("forge_s4")
-    res = resize_room(doc, "room_4", "narrow_room", 0.25)
+    res = resize_room(doc, POOL_CLAMP_ROOM, "narrow_room", 0.25)
     assert res.applied and res.notes == [POOL_CLAMP], res.notes
     text = json.dumps({k: v for k, v in res.doc.items() if k != "decor_layers"})
     vb = generate_validated(lambda s: ZoneSpec.from_dict(json.loads(text)),
