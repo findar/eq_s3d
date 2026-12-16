@@ -69,12 +69,35 @@ def test_the_loop_control_shapes_the_graph():
     assert cycle_rank(8, tree) == 0 and len(tree) == 7
     more = shape_topology("looped", rooms, edges, spare=2, reach=2.0)
     assert cycle_rank(8, more) == 3 and more[:len(edges)] == edges
+    # Branching (S-432-Req-3) keeps the loop; on a line its forks would run through the room
+    # between, so it leaves the line be (the zigzag below forks).
     assert shape_topology("branching", rooms, edges) == edges
     # The spares past the loops asked for come off again, the added ones only, the last first.
     added = {frozenset(e) for e in more[len(edges):]}
     trimmed = list(more)
     assert trim_topology("looped", 8, trimmed, 2, added)
     assert cycle_rank(8, trimmed) == 2 and trimmed == more[:len(trimmed)]
+
+
+def test_branching_forks_dead_ends_and_hubs_and_keeps_the_loops():
+    """S-432-Req-3: a room in line on a branch becomes a dead end off a fork, so dead ends and
+    hubs (4 or more links) go up, the loops and the link count stay, and every room stays
+    joined. ``n`` rooms on a zigzag 40 u apart, a chain plus one loop (0-1-2-0)."""
+    n = 8
+    rooms = [RoomSpec(id=f"room_{i}", center_x=40.0 * i, center_y=30.0 * (i % 2),
+                      width=20.0, depth=20.0, height=10.0) for i in range(n)]
+    edges = [(i, i + 1) for i in range(n - 1)] + [(0, 2)]
+    forked = shape_topology("branching", rooms, edges)
+
+    def degree(es):
+        return [sum(i in e[:2] for e in es) for i in range(n)]
+    assert cycle_rank(n, forked) == cycle_rank(n, edges) == 1 and len(forked) == len(edges)
+    assert degree(edges).count(1) == 1 and degree(forked).count(1) == 4
+    assert sum(d >= 4 for d in degree(edges)) == 0 and sum(d >= 4 for d in degree(forked)) == 2
+    assert max(degree(forked)) <= 4                      # LOOP_DEGREE
+    # A placement's throat stays where it is.
+    held = shape_topology("branching", rooms, edges, keep=[(2, 3), (3, 4)])
+    assert (2, 3) in held and (3, 4) in held
 
 
 def _spec(zone_type="dungeon", loops=True):
@@ -88,7 +111,8 @@ def _spec(zone_type="dungeon", loops=True):
 
 @pytest.mark.parametrize("plan, op, why", [
     ({"topology": "looped"}, {"op": "set_topology", "delta": 1}, "already looped"),
-    ({}, {"op": "set_topology", "shape": "branching"}, "already branching"),
+    ({"topology": "branching"}, {"op": "set_topology", "shape": "branching"},
+     "already branching"),
     ({"topology": "linear"}, {"op": "set_topology", "delta": -1}, "no loops to take away"),
     (None, {"op": "set_topology", "shape": "looped"}, "no saved plan"),
 ])
@@ -128,10 +152,6 @@ def _dir(root, zone, n):
 
 def _json(root, zone, n, ext):
     return json.loads((_dir(root, zone, n) / f"{zone}.{ext}.json").read_text(encoding="utf-8"))
-
-
-def _eqg(root, zone, n):
-    return (_dir(root, zone, n) / f"{zone}.eqg").read_bytes()[:-4]
 
 
 def _hashes(folder):
@@ -192,14 +212,24 @@ def test_more_then_fewer_loops_and_undo(server):
     assert looped["seed"] == v1["seed"] and len(looped["rooms"]) == len(v1["rooms"])
     assert _hashes(_dir(root, zone, 1)) == parent          # Undo opens these bytes
 
-    # Fewer loops on the looped version: the graph as drawn, so v1's zone byte for byte.
+    # Fewer loops on the looped version: branching, v1's loops as drawn, its side ways forked
+    # into dead ends where one forks (S-432-Req-3; this zone's rooms in line are all on its
+    # main way or its loops, so none does), on v1's rooms at v1's seed.
     n = more["version"]
     kept = _hashes(_dir(root, zone, n))
     fewer = _edit(client, zone, n, "fewer loops")
     back = _replanned(root, zone, n, fewer, "branching")
-    assert spec_cycle_rank(back) < spec_cycle_rank(looped)
-    assert back == v1 and _eqg(root, zone, fewer["version"]) == _eqg(root, zone, 1)
+    assert spec_cycle_rank(back) == spec_cycle_rank(v1) < spec_cycle_rank(looped)
+    assert back["seed"] == v1["seed"] and len(back["rooms"]) == len(v1["rooms"])
+    assert _dead_ends(back) >= _dead_ends(v1)
     assert _hashes(_dir(root, zone, n)) == kept
+
+
+def _dead_ends(spec):
+    """The rooms with one link (the way in from outside is no link)."""
+    links = [c for c in spec["corridors"] if not c.get("entryway")]
+    return sum(sum(r["id"] in (c["from_room"], c["to_room"]) for c in links) == 1
+               for r in spec["rooms"])
 
 
 @pytest.mark.slow
@@ -218,7 +248,8 @@ def test_linear_and_fewer_loops_take_every_loop_out(server, text):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("ops, field, reason", [
-    ([{"op": "set_topology", "shape": "branching"}], "rejected", "the zone is already branching"),
+    ([{"op": "set_topology", "shape": "looped", "join": ["room_0", "room_1"]}], "rejected",
+     "only a hill's rooms are joined"),
     ([{"op": "set_topology", "delta": 0}], "invalid", "delta must be -1 or 1"),
     ([{"op": "set_topology", "shape": "spiral"}], "invalid",
      "is not one of: linear, branching, looped"),

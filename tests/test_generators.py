@@ -666,6 +666,31 @@ class TestElevation:
         assert rooms[1].floor_z == pytest.approx(-cap)
         assert rooms[2].floor_z == pytest.approx(0.0)
 
+    def test_a_flat_draw_gets_its_height_on_the_longest_climbable_bridge(self):
+        """S-432 task 3: a plan that asks for height and draws none (every flip missed) gets
+        one rise, down, beyond the longest climbable link no loop runs through, within its
+        run's grade cap. A zone the draw gave height is left as it is."""
+        from generators.layout import FLAT_RANGE
+        gen = LayoutGenerator(zone_type="dungeon", seed=7)
+        gen.elevation_chance = 0.0          # every flip misses
+        # 0 - 1 - 2 - 3 in a row, the 1-2 link longest; 0-1-4 a short loop near the entrance.
+        rooms = [RoomSpec("r0", 0, 0, width=100, depth=100),
+                 RoomSpec("r1", 200, 0, width=100, depth=100),
+                 RoomSpec("r2", 600, 0, width=100, depth=100),
+                 RoomSpec("r3", 800, 0, width=100, depth=100),
+                 RoomSpec("r4", 100, 200, width=100, depth=100)]
+        edges = [(0, 1), (1, 2), (2, 3), (0, 4), (4, 1)]
+        gen._assign_elevation(rooms, edges, 0)
+        run = gen._elevation_run(rooms[1], rooms[2])
+        rise = min((gen.step_rise_min + gen.step_rise_max) / 2, run * gen.max_grade)
+        assert rise >= FLAT_RANGE
+        assert [r.floor_z for r in rooms] == pytest.approx([0, 0, -rise, -rise, 0])
+        # Height already drawn: nothing moves.
+        before = [r.floor_z for r in rooms]
+        assert gen._top_up_flat(rooms, {0: [1, 4], 1: [0, 2, 4], 2: [1, 3], 3: [2],
+                                        4: [0, 1]}, 0) is None
+        assert [r.floor_z for r in rooms] == before
+
     def test_stacked_floor_folds_off_the_band_edge_and_keeps_a_stair_sink(self):
         """S-124-Req-1 (P-2-37): in a stacked build a rise that overshoots the
         Level band folds back into it instead of piling on its edge, and a room

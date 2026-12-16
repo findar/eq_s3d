@@ -327,9 +327,9 @@ class TestTopologyWords:
         plan = RulePlanner().plan(prompt, name="t")
         assert plan.zone_type == "outdoor_dungeon"
         assert (plan.topology, plan.rule_set) == (topology, rule_set)
-        # "branching" is the graph as drawn, which the spec leaves out as it does "".
-        built = "" if topology == "branching" else topology
-        assert plan_to_spec(plan, seed=7).layout.get("topology", "") == built
+        # The layout shapes the graph to each topology word and says so (branching since
+        # step 432, S-432-Req-3: more dead ends and forks).
+        assert plan_to_spec(plan, seed=7).layout.get("topology", "") == topology
 
     def test_an_outdoor_linear_word_reaches_the_build(self):
         from generators.layout import spec_cycle_rank

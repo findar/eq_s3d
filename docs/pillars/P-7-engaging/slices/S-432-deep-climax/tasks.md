@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: — (lands with 1 and 7)
   - Owns: `rules/topology/classic_eq.toml`, `rules/topology/warren.toml` and the graph rule sets (the vertical rules on the main path stage), classic's elevation by depth band in `generators/layout.py` only if needed, their tests; goldens re-recorded
 
-- [ ] 3. `branching` makes branches
+- [x] 3. `branching` makes branches
   - Card: [cards/03-branching.md](cards/03-branching.md)
   - Type: agent · Size: M · Depends: 7
   - Owns: `layout.shape_topology` in `generators/layout.py`, the branch weights in `generators/layout_engine.py` or a branching rule set in `rules/topology/`, the "fewer loops" step in `generators/edits.py`, the planner's topology words (`ai/rule_planner.py`, `ai/schema.py`), their tests

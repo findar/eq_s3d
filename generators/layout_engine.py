@@ -124,6 +124,9 @@ class LayoutContext:
     # The classic scatter ellipse's spread is multiplied by this (a plan's Hall length,
     # ``layout.hall_spread_scale``; hall length step 30). 1: as before.
     hall_spread: float = 1.0
+    # The plan's topology (step 73): a ``branching`` zone's graph engine forks its grown graph's
+    # side ways into dead ends (``fork_branches``, S-432-Req-3). "" and the others: as grown.
+    topology: str = ""
 
 
 @dataclass
@@ -337,6 +340,85 @@ def scale_vertical(rule_set: "RuleSet", factor: float) -> "RuleSet":
     return replace(rule_set, recipe=recipe)
 
 
+#: A ``branching`` zone's dead-end share (S-432-Req-3): stock's branchiest, Sebilis, 0.39 (step
+#: 390 design, "Stock bands"). ``fork_branches`` forks rooms in line until this many are dead ends.
+BRANCHING_DEAD = 0.39
+#: No fork gives a room more links than this (the grammar's degree cap, ``layout.LOOP_DEGREE``).
+FORK_DEGREE = 4
+
+
+def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, str]]:
+    """A ``branching`` zone's grown graph with its side ways forked into dead ends
+    (S-432-Req-3, step 390 design proposal 8), before it is placed. A room ``m`` in line off
+    the main way (two links, to ``a`` and ``b``), where the link to ``b`` is the only way to
+    ``b``'s side, hands that side to ``a``: ``m`` is a dead end off ``a``, and ``a`` gains a
+    way, often to a hub. Only a room on ``a``'s Level forks (the ``a``-``m`` link is ``level``
+    or ``any``), and ``a``-``b`` takes ``m``-``b``'s relation, so every room keeps its Level;
+    the link moved is a bridge, so no loop moves. ``a`` is no dead end itself (each fork adds
+    one) and has under ``FORK_DEGREE`` links; a tagged link (a bridge hall's) stays. The main
+    way (a shortest path from the entrance to the ``deep`` room) is left as grown, so the deep
+    end stays as deep. The smallest side first, until ``share`` of the rooms are dead ends or
+    no room forks; a zone already there is left alone. No rng. Changes ``graph`` in place and
+    returns the forks, ``(m, a, b)`` each."""
+    from collections import deque
+    from .topology.graph import _FLIP
+    rooms = [n.id for n in graph.rooms()]
+    kind = {n.id: n.kind for n in graph.rooms()}
+    entrance = next((r for r in rooms if kind[r] == "entrance"), None)
+    deep = next((r for r in rooms if kind[r] == "deep"), None)
+    if entrance is None or len(rooms) < 4:
+        return []
+    way = {entrance}
+    if deep is not None:
+        prev = {entrance: None}
+        todo = deque([entrance])
+        while todo:
+            cur = todo.popleft()
+            for nxt in graph.neighbours(cur):
+                if nxt not in prev:
+                    prev[nxt] = cur
+                    todo.append(nxt)
+        cur = deep if deep in prev else None
+        while cur is not None:
+            way.add(cur)
+            cur = prev[cur]
+
+    def side(start: str, cut: str) -> set:
+        """The rooms reached from ``start`` without crossing to ``cut``."""
+        seen, todo = {start}, [start]
+        for cur in todo:
+            for nxt in graph.neighbours(cur):
+                if nxt not in seen and not (cur == start and nxt == cut):
+                    seen.add(nxt)
+                    todo.append(nxt)
+        return seen
+
+    forks: List[Tuple[str, str, str]] = []
+    while graph.dead_end_share() < share - 1e-9:
+        best = None
+        for m in rooms:
+            if m in way or graph.degree(m) != 2:
+                continue
+            for a, b in (graph.neighbours(m), graph.neighbours(m)[::-1]):
+                to_b, to_m = graph.edge(m, b), graph.edge(a, m)
+                if (to_b.tags or to_m.rel not in ("level", "any") or graph.has_edge(a, b)
+                        or not 2 <= graph.degree(a) < FORK_DEGREE):
+                    continue
+                beyond = side(b, m)
+                if m in beyond:                      # m-b on a loop: not a bridge
+                    continue
+                key = (len(beyond), m, b)
+                if best is None or key < best[0]:
+                    best = (key, m, a, b, to_b.rel)
+        if best is None:
+            break
+        _key, m, a, b, rel = best
+        graph.remove_edge(m, b)
+        graph.add_edge(a, b, rel)
+        forks.append((m, a, b))
+    return forks
+
+
 def without_bridges(rule_set: "RuleSet") -> "RuleSet":
     """*rule_set* without the rules that lay a ``bridge``-tagged edge: with
     stacking off there are no Levels to bridge (step 7 task 11)."""
@@ -478,6 +560,7 @@ class GraphEngine:
         rs = scale_vertical(self.rules_for(ctx.build.theme), weight)
         if not self.stacking:
             rs = without_bridges(rs)
+        branching = ctx.topology == "branching"
         if room_count < 1:
             return EngineResult(rooms=[], edges=[], record=self._record(rs, None, [], {}, []))
         # The graph is grown from the rng alone (with the rules and the build), so the same
@@ -486,7 +569,7 @@ class GraphEngine:
         # with the same seed, and every move toward the way in again), so the engine keeps
         # what it grew and puts the rng where growing it left it (step 37 task 1).
         gkey = (id(self.rules_for(ctx.build.theme)), weight, self.stacking, self.descend,
-                self.descend_levels, room_count, ctx.build, ctx.rng.getstate())
+                self.descend_levels, room_count, ctx.build, branching, ctx.rng.getstate())
         kept = self._grown.get(gkey)
         if kept is not None:
             grown, after = kept
@@ -495,6 +578,9 @@ class GraphEngine:
             grown = grow(rs, room_count, rng=ctx.rng, context=ctx.build)
             if self.stacking and self.descend:
                 grown = self._descending(rs, room_count, ctx, grown)
+            if branching:
+                # More dead ends and forks off the way (S-432-Req-3), as grown otherwise.
+                fork_branches(grown.graph)
             # The climax at the deep end (S-432-Req-1): kept with the graph, so an Envelope
             # build's repeat draws see the same deep room.
             deep_to_far_end(grown.graph)
