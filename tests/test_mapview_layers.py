@@ -301,7 +301,10 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
     asked about as often as before (3 to 4 times in 150 seeds) and lays none, the bound or a
     clash refusing every pair. So the case is built: a pair is let take a return while it
     has all its links (``_drop_links`` one past ``INTRUSION_LINKS``), and seed 2001, the
-    first from 2000 that lays one then, lays ``corr_28``; the marking under test is the same."""
+    first from 2000 that lays one then, lays ``corr_28``; the marking under test is the same.
+    Seed 2012 since S-438 (the climax laid out again where it had to move): seed 2001 lays no
+    return now, and 2012, the first from 2001 that lays one, lays ``corr_27``. The spies read the
+    pass that is built."""
     from generators import layout as L
     from generators.districts import INTRUSION, INTRUSION_LINKS
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
@@ -329,17 +332,25 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
         return place(self, *a, **k)
 
     monkeypatch.setattr(L.LayoutGenerator, "_place_drops", any_pair)
-    gen = L.LayoutGenerator("dungeon", seed=2001, engine="classic")
+    lay = L.LayoutGenerator._layout_pass
+
+    def per_pass(self, *a, **k):
+        laid.clear()
+        refused.clear()
+        return lay(self, *a, **k)
+
+    monkeypatch.setattr(L.LayoutGenerator, "_layout_pass", per_pass)
+    gen = L.LayoutGenerator("dungeon", seed=2012, engine="classic")     # 2001 until S-438
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
-    assert [r["edge"] for r in laid] == [28] and refused
-    (cor,) = [c for c in spec.corridors if c.id == "corr_28"]
+    assert [r["edge"] for r in laid] == [27] and refused
+    (cor,) = [c for c in spec.corridors if c.id == "corr_27"]
     by = {r.id: r for r in spec.rooms}
     assert not cor.drop and by[cor.from_room].district != by[cor.to_room].district
-    assert 28 not in [r["edge"] for r in gen.drop_returns] and not cor.drop_return
-    assert "corr_28" not in [c["id"] for c in spec.to_dict()["corridors"] if "drop_return" in c]
+    assert 27 not in [r["edge"] for r in gen.drop_returns] and not cor.drop_return
+    assert "corr_27" not in [c["id"] for c in spec.to_dict()["corridors"] if "drop_return" in c]
     svg = render_map_svg(spec, outline=_outline(spec))
-    assert "return (corr_28)" not in svg
+    assert "return (corr_27)" not in svg
 
 
 def test_a_zone_without_a_return_writes_no_flag():

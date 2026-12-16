@@ -8,6 +8,11 @@ graph it hands Job B; a District's climax is already its own deepest room
 passes can still move a room's depth by a link after that, so once the corridors are built the
 climax moves to the farthest room as built (``LayoutGenerator._climax_to_far_end``, task 8), per
 District where there are Districts.
+
+Step 438 task 1 (S-438-Req-1): the crossing and conflict passes and an intrusion's seats keep the
+way to pacing's climax as long as they can (``LayoutGenerator._climax_short``); where the climax
+still moves, the pass is laid out again with the room it moved to as the climax, so that room is
+drawn and typed as the climax and the room it left as its own type (``_generate_once``).
 """
 from __future__ import annotations
 
@@ -17,7 +22,7 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.layout import LayoutGenerator
+from generators.layout import CLIMAX_FOOTPRINT, LayoutGenerator
 from generators.layout_engine import GraphEngine, deep_to_far_end
 from generators.quality import climax_depth
 from generators.topology.graph import Edge, Node, TopologyGraph
@@ -123,13 +128,41 @@ def _short_with_cause(spec):
     return out
 
 
+def _off_bias(spec):
+    """The climax rooms of *spec* that a room of their District (or zone) outgrows by more than
+    the climax's size bias: a floor over ``CLIMAX_FOOTPRINT`` squared times the climax's
+    (S-438-Req-1)."""
+    groups = ([set(d.room_ids) for d in spec.districts] if spec.districts
+              else [{r.id for r in spec.rooms}])
+    out = []
+    for g in groups:
+        rs = [r for r in spec.rooms if r.id in g]
+        for c in (r for r in rs if r.role == "climax"):
+            if max(r.width * r.depth for r in rs) > CLIMAX_FOOTPRINT ** 2 * c.width * c.depth + 1e-6:
+                out.append(c.id)
+    return out
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("layout, theme, race, rel", BUILT)
-def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel):
+def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, monkeypatch):
     # Through Job B (task 8): the built zone's climax is as far from the entrance as any room,
     # and each District's as far from its entrance as any of its rooms (climax depth 1.0), in
     # 0.9 of zones at least; a climax short of the far end is one whose farthest rooms all hold
-    # water or lava.
+    # water or lava. Step 438 task 1: on the classic layout, whose rooms pacing sizes, every
+    # climax that stands where pacing put it is drawn within the climax's size bias of its
+    # District's rooms (``_off_bias``); only one moved to the far end once built
+    # (``_climax_to_far_end``, after the relays) may not be. (The graph layout's rules size its
+    # rooms, the climax's among them.)
+    moved: list = []
+    once = LayoutGenerator._climax_to_far_end
+
+    def spy(self, *a, **k):
+        out = once(self, *a, **k)
+        moved[:] = out          # the last pass's, the one the spec is
+        return out
+
+    monkeypatch.setattr(LayoutGenerator, "_climax_to_far_end", spy)
     deepest = 0
     for seed in SEEDS:
         ctl = {"zone_type": "dungeon", "room_count": 30 if seed % 2 else 16, "layout": layout,
@@ -148,6 +181,8 @@ def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel):
         deepest += climax_depth(spec) == 1.0 and not short
         assert sum(r.role == "climax" for r in spec.rooms) == max(1, len(spec.districts))
         assert all(r.boss == (r.role == "climax") for r in spec.rooms if r.semantic_type)
+        if layout == "classic":
+            assert set(_off_bias(spec)) <= set(moved), (seed, _off_bias(spec), moved)
     assert deepest >= 0.9 * len(SEEDS)
 
 
@@ -199,3 +234,17 @@ def test_the_boss_room_type_goes_with_the_climax():
     assert rooms[5].semantic_type == "flooded_gallery" and rooms[2].width == 300
     assert [(lt.id, lt.r) for lt in spec.lights][2:5] == [
         ("light_2_armory", 0.4), ("light_3_barracks", 0.3), ("light_4_throne", 0.2)]
+
+
+def test_the_passes_count_how_short_the_climax_is():
+    # e - a - c (pacing's climax) with a - b - d past it: d is a link deeper, so the graph
+    # leaves the climax one short; the loop e - d brings d nearer, and the climax holds
+    # (S-438-Req-1, what the crossing and conflict passes weigh before they split or drop).
+    gen = LayoutGenerator("dungeon", seed=1)
+    e, a, c, b, d = range(5)
+    gen._peaks = (None, e, [c])
+    assert gen._climax_short(5, [(e, a), (a, c), (a, b)]) == 0
+    assert gen._climax_short(5, [(e, a), (a, c), (a, b), (b, d)]) == 1
+    assert gen._climax_short(5, [(e, a), (a, c), (a, b), (b, d), (e, d)]) == 0
+    gen._peaks = None                   # outside a layout pass: nothing to keep
+    assert gen._climax_short(5, [(e, a), (a, c), (a, b), (b, d)]) == 0

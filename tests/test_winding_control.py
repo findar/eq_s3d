@@ -137,15 +137,20 @@ def test_cave_run_follows_winding_above_one():
 
 @pytest.mark.slow
 def test_winding_two_strays_clearly_more_than_one():
-    """Over ten caves, the rough corridors at 2 stray clearly further than at 1: the mean and
+    """Over forty caves, the rough corridors at 2 stray clearly further than at 1: the mean and
     p90 of the largest stray per corridor (the median is 0 at both, most cave corridors being
     Z diagonals with no room to wander). Square ones only: an angled
     corridor (random placement task 10) strays off its route by its entry angle at any
     Winding. The share of corridors that wind is not checked: a leg winds wherever its
     clearance allows, so the share follows the layout, not Winding (stair towers task 1: over
-    cave seeds 0-39 it fell from 1 to 2 on master too, 0.225 to 0.213)."""
+    cave seeds 0-39 it fell from 1 to 2 on master too, 0.225 to 0.213).
+
+    Forty, not ten (step 438 task 1): Winding also sets the run, so each seed lays out a
+    different zone at 1 and at 2, and ten caves let one zone swing the mean. When the climax
+    relay re-laid seed 1 at Winding 1, seeds 0-9 read 1.31 while 10-39 read 2.02 to 2.76
+    (master: 1.60 at 0-9, 2.10 over 0-39; branch 1.99). The bars are unchanged."""
     def stats(k):
-        strays = sorted(_stray(s)[c.id] for s in (_cave(seed, k) for seed in range(10))
+        strays = sorted(_stray(s)[c.id] for s in (_cave(seed, k) for seed in range(40))
                         for c in s.corridors if c.rough > 0 and not angled(c))
         return sum(strays) / len(strays), strays[int(0.9 * (len(strays) - 1))]
     mean1, p90_1 = stats(1.0)
