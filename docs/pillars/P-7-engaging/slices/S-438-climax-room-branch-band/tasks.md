@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: `shape_topology`'s fork in `generators/layout.py` (`BRANCHING_DEAD`), the graph fork in `generators/layout_engine.py` (`fork_branches`), `tests/test_branching.py`
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: its section in docs/acceptance/LOOKS.md

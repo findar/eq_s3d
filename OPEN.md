@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 39 | 23 | 8 | 259 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 92 | 7 | 2 | 8 | 109 | 86 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 93 | 7 | 2 | 10 | 112 | 86 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **425** | **49** | **35** | **32** | **541** | **460** |
+| **All** | **426** | **49** | **35** | **34** | **544** | **460** |
 
 ## Waiting on the user
 
@@ -45,6 +45,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-438 task 4](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) | Look at step 438: a boss room that used to be small is now the big room at the end ([438.1, 438.2](docs/acceptance/LOOKS.md#step-438-climax-room-and-branch-band)) | P-7 |
 | [S-432 task 5](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) | Look at step 432: the way in goes deeper toward a climax at the far end; a fortress reads branchier after "make it branch" ([432.1, 432.2](docs/acceptance/LOOKS.md#step-432-deep-climax-and-branching)) | P-7 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: a straight and a giant's entryway read natural; the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.2 to 369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
 | [S-42 task 5](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | Look at step 42's entrance gap: the walk up to an outdoor dungeon feels like an approach ([42.1, 42.3](docs/acceptance/LOOKS.md#step-42-entrance-gap)) | P-7 |
@@ -665,6 +666,9 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-186](docs/pillars/P-7-engaging/OPEN.md#p-7-186) | Wing layers crowd out base side rooms | open | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-7-187](docs/pillars/P-7-engaging/OPEN.md#p-7-187) | Loader should refuse a boss type off the deep room | open | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-7-188](docs/pillars/P-7-engaging/OPEN.md#p-7-188) | Branching edit can build over the dead-end band | in flight ([step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md)) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
+| [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189) | Graph climaxes smaller than their District's biggest room | open | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
+| [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
+| [P-7-191](docs/pillars/P-7-engaging/OPEN.md#p-7-191) | Climax relay costs a whole layout pass | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 
 ### P-8 World
 

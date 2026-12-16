@@ -16,6 +16,6 @@
 
 ## Follow-ups
 
-- Graph zones' climaxes are often smaller than their District's biggest room (408 of 1231 past the 1.6 footprint bias over the six layouts, seeds 1-160): the rules size the rooms before pacing knows which is deepest. Approach: let the graph engine draw the deepest room of each District from the climax's sizes, or trade draws before Job A places them.
-- 32 of 960 zones still move their climax after the relays, most of them intrusion zones (13 classic, 9 graph), where the seats and breaches redraw the way after each relay. Approach: judge the seats' Threshold choice on the climax's depth, without lengthening their links.
-- A relayed pass costs a whole layout pass again (a 30-room intrusion zone can take two or three times as long). Approach: re-run only Job B from a saved state where the forced climax leaves Job A unchanged.
+- Graph zones' climaxes are often smaller than their District's biggest room (408 of 1231 past the 1.6 footprint bias over the six layouts, seeds 1-160): the rules size the rooms before pacing knows which is deepest. Approach: let the graph engine draw the deepest room of each District from the climax's sizes, or trade draws before Job A places them. Filed as [P-7-189](../../OPEN.md#p-7-189).
+- 32 of 960 zones still move their climax after the relays, most of them intrusion zones (13 classic, 9 graph), where the seats and breaches redraw the way after each relay. Approach: judge the seats' Threshold choice on the climax's depth, without lengthening their links. Filed as [P-7-190](../../OPEN.md#p-7-190).
+- A relayed pass costs a whole layout pass again (a 30-room intrusion zone can take two or three times as long). Approach: re-run only Job B from a saved state where the forced climax leaves Job A unchanged. Filed as [P-7-191](../../OPEN.md#p-7-191).

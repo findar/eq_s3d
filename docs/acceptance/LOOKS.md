@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 438: Climax room and branch band](#step-438-climax-room-and-branch-band): 438.1, 438.2
   - [Step 432: Deep climax and branching](#step-432-deep-climax-and-branching): 432.1, 432.2
   - [Step 369: Entry turns](#step-369-entry-turns): 369.2, 369.3, 369.4
   - [Step 42: Entrance gap](#step-42-entrance-gap): 42.1, 42.3
@@ -59,6 +60,61 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 438: Climax room and branch band
+
+[Step 438](../pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) is part of
+[P-7, engaging every time](../pillars/P-7-engaging/PLAN.md), for
+[S-438-Req-1](../pillars/P-7-engaging/slices/S-438-climax-room-branch-band/requirements.md#s-438-req-1).
+Waiting on your look
+([task 4](../pillars/P-7-engaging/slices/S-438-climax-room-branch-band/cards/04-look.md)).
+
+#### What changed
+
+Since [step 432](#step-432-deep-climax-and-branching) the boss room is the room farthest from
+the way in. But when a zone's corridors moved the end somewhere else, the boss went to the new
+far room and the big boss-room shape stayed behind, so a throne could be a small room. Now the
+zone is laid out again with the far room as the boss room from the start, so it gets the big
+floor, the tall roof and its raised or sunk floor. The room it left is built as a plain room
+of its own kind.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Open the Map to see which room is the
+climax, then walk there from the entrance.
+
+#### 438.1 A fortress whose throne was small (classic, seed 8)
+
+The throne used to be the 15th biggest of 16 rooms. Now it is **room_13**, the biggest.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=8&generate=1&focus=room_13)
+
+- [ ] **[MUST]** Does room_13 read as the big room at the end, the place the boss would be?
+- [ ] **[SHOULD]** Do the rooms on the way there read as ordinary rooms, not a second boss room?
+
+#### 438.2 A goblin warren (graph, seed 24)
+
+The throne, **room_10**, was the 7th biggest room. Now it is the biggest.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_race=goblin&dungeon_theme=warren&seed=24&generate=1&focus=room_10)
+
+- [ ] **[MUST]** Does room_10 read as the goblins' big room at the end?
+- [ ] **[SHOULD]** Does it still look like a goblin warren room, dug, not built?
+
+<details><summary>Reference</summary>
+
+- Zones whose climax moved after pacing (seeds 1-160, six layouts, 960 zones): 197 (20.5%)
+  before, 32 (3.3%) after; most of those left are intrusion zones
+  ([P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190)).
+- Climax size rank (0 = biggest), seeds 1-30 at 16 rooms: classic fortress seed 3 8 -> 2,
+  seed 8 14 -> 0, seed 24 8 -> 0, seed 29 4 -> 1; graph goblin warren seed 24 6 -> 0.
+- Graph zones' rooms are sized by the rules before pacing picks the climax, so a graph climax
+  can still be smaller than its District's biggest room
+  ([P-7-189](../pillars/P-7-engaging/OPEN.md#p-7-189)).
+- `branching` classic zones now stay inside their dead-end band: the zone is laid out again with
+  one fork fewer when the built zone is over it (task 2; a test proves it, so it gets no look).
+
+</details>
 
 ### Step 432: Deep climax and branching
 
