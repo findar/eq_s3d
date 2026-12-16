@@ -27,8 +27,9 @@ AGENT = AgentModel()
 #: deck doesn't fit there). Seed 5's room_7 until S-355, whose Outline change left it no island;
 #: seed 10's room_7 until S-355's fix-forward (a collar cuts no Cells), which left that one none:
 #: seed 0's room_10 until S-385 (a voronoi room's corner cut by its doors' floor left it none):
-#: seed 22 is the first with one.
-ISLAND_AT = ("lava_forge", 22, "room_7")
+#: seed 22's room_7 until S-432 (the climax in the deepest room, descents on the main path),
+#: whose layout left no room of seed 22 an island: seed 5's room_7 is the first from 0 with one.
+ISLAND_AT = ("lava_forge", 5, "room_7")
 CHANNEL_AT = ("lava_forge", 28, "room_2")
 
 
