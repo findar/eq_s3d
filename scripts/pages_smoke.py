@@ -436,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="where to save the screenshot of the edits menu")
     ap.add_argument("--phone-shots", default="pages-phone",
                     help="file prefix of the phone-size screenshots (-folded, -controls, -panel .png)")
-    ap.add_argument("--preview-shots", default="pages-rules",
+    ap.add_argument("--preview-shots", dest="rules_preview_shots", default="pages-rules",
                     help="file prefix of the rules page's graph preview screenshots")
     ap.add_argument("--rules-tab-shots", default="pages-rulestab",
                     help="file prefix of the rule editor tab's screenshots")
@@ -490,7 +490,7 @@ def main(argv: list[str] | None = None) -> int:
         phone_failures = phone_shots(browser, args.url.rstrip("/") + "/", args.timeout,
                                      args.phone_shots) if BUILT.match(status) else []
         preview_failures = preview_shots(browser, args.url.rstrip("/") + "/", args.timeout,
-                                         args.preview_shots) if BUILT.match(status) else []
+                                         args.rules_preview_shots) if BUILT.match(status) else []
         tour_failures = tour_checks(browser, args.url.rstrip("/") + "/", args.timeout,
                                     args.tour_shots) if BUILT.match(status) else []
         browser.close()
@@ -498,7 +498,7 @@ def main(argv: list[str] | None = None) -> int:
         for which in ("folded", "controls", "panel", "rules"):
             print_shot(f"{args.phone_shots}-{which}.png")
         for which in ("", "-rule", "-phone"):
-            print_shot(f"{args.preview_shots}{which}.png")
+            print_shot(f"{args.rules_preview_shots}{which}.png")
         for which in ("", "-built"):
             print_shot(f"{args.rules_tab_shots}{which}.png")
         for which in ("-viewer", "-rules", "-phone"):
