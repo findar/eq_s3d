@@ -44,7 +44,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 7, 8
-  - Owns: docs/acceptance/S-432-deep-climax.md, its row in docs/acceptance/README.md
+  - Owns: its section in docs/acceptance/LOOKS.md
 
 - [ ] 5. HUMAN: look
   - Card: [cards/05-look.md](cards/05-look.md)
