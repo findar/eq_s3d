@@ -323,8 +323,14 @@ def attach_stage(world, plan, rooms_seed: Optional[int] = None, spec=None):
             lay = att.layout
             lay.layout = layout_block(lay.layout, lay)
             if lay.layout is not None:      # a grown dungeon draws its walls, as plan_to_spec
-                _dress_rooms(lay, plan, seed, extra_doors=_tunnel_doors(world, att.entrance),
-                             overlay="" if plan.dungeon_theme else "natural_cave")
+                # The build dresses the rooms on the outdoor dungeon's spec, so they are
+                # dressed as an outdoor dungeon's here too (no pillar lift under the hill).
+                own, lay.zone_type = lay.zone_type, "outdoor_dungeon"
+                try:
+                    _dress_rooms(lay, plan, seed, extra_doors=_tunnel_doors(world, att.entrance),
+                                 overlay="" if plan.dungeon_theme else "natural_cave")
+                finally:
+                    lay.zone_type = own
             # The build opens the Tunnel's wall of the entrance room as it meshes the
             # dungeon (outdoor_dungeon._dungeon_mesh), so the file it writes has it open.
             e = att.entrance
