@@ -1163,3 +1163,32 @@ __all__ = ["ARRANGEMENTS", "AS_WRITTEN", "BARE", "CONTROLS", "DEFAULT_CONTROL", 
            "Member", "NEUTRAL", "POI_PURPOSES", "ROOMS_FILE", "Recipe", "SETS_FILE", "SetRules", "THEMES_FILE", "asks",
            "coverage", "draw_count", "layer_names", "layers_for", "load_decor", "load_decor_themes", "mount_of",
            "unmet", "usable_kinds"]
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+
+def _decor_files():
+    d = Path(DECOR_DIR)
+    from generators.decor import catalogue as _cat
+    return ([d / ROOMS_FILE, d / SETS_FILE, d / THEMES_FILE, d / _cat.TAGS_FILE]
+            + sorted((d / LAYERS_DIR).glob("*.toml")))
+
+
+def _check_decor(folder, name):
+    from generators.decor import catalogue as _cat
+    if folder.name == LAYERS_DIR:
+        return load_decor(folder.parent, layers=(Path(name).stem,))
+    if name == THEMES_FILE:
+        return load_decor_themes(folder)
+    if name == _cat.TAGS_FILE:
+        _cat.load(Path(DECOR_DIR) / _cat.CATALOGUE_FILE, folder / name)
+    return load_decor(folder)
+
+
+RULE_FAMILY = _RuleFamily(
+    name="decor", title="Decor", order=70,
+    files=_decor_files, check=_check_decor,
+    names=lambda: {"decor_layer": tuple(layer_names())},
+)

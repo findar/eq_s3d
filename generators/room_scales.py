@@ -345,3 +345,20 @@ def _when_layers(chk: _Checker, raw) -> Tuple[Tuple[tuple, Layer], ...]:
         body = {k: v for k, v in tbl.items() if k != "when"}
         out.append((conds, _layer(chk, body, where)))
     return tuple(out)
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+
+def _scale_names():
+    rules = load_scales()
+    return {"wing": tuple(sorted(rules.wings)), "overlay": tuple(sorted(rules.overlays))}
+
+
+RULE_FAMILY = _RuleFamily(
+    name="room_scales", title="Room Scales", form="room_scales", order=20,
+    files=lambda: [SCALES_FILE],
+    check=lambda folder, name: load_scales(folder / name),
+    names=_scale_names,
+)

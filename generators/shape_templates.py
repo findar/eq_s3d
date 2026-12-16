@@ -763,3 +763,15 @@ __all__: Sequence[str] = ("FACET_OUTLINES", "KINDS", "MIN_WIDTH_H", "Part", "Pla
                           "SHAPES_DIR", "SIDE_MAX_H", "SIDE_MIN_H", "reading",
                           "ShapeTemplate", "convex_hull", "hypot", "load_file", "load_templates", "names",
                           "template", "templates")
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+RULE_FAMILY = _RuleFamily(
+    name="shapes", title="Shape templates", order=50,
+    files=lambda: sorted(Path(SHAPES_DIR).glob("*.toml")),
+    check=lambda folder, name: load_templates(folder),
+    names=lambda: {"shape": tuple(names())},
+    keys={"shape": "shape", "shapes": "shape", "template": "shape"},
+)

@@ -388,3 +388,28 @@ def apply_tag_materials(spec, rules: Optional[MaterialRules] = None) -> int:
                 did = True
         changed += did
     return changed
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+
+def _material_names():
+    try:
+        with open(MATERIALS_FILE, "rb") as f:
+            data = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+    return {"look": tuple(sorted((data.get("looks") or {}).keys())),
+            "role": tuple(sorted((data.get("roles") or {}).keys())),
+            "texture_set": tuple(sorted(_texture_sets()))}
+
+
+RULE_FAMILY = _RuleFamily(
+    name="materials", title="Material roles", order=110,
+    files=lambda: [MATERIALS_FILE],
+    check=lambda folder, name: load_materials(folder / name),
+    names=_material_names,
+    keys={"look": "look", "looks": "look", "role": "role", "roles": "role",
+          "floor": "texture_set", "wall": "texture_set"},
+)

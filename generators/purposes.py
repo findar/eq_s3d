@@ -162,3 +162,14 @@ def load_purposes(path: Optional[Path] = None, room_types: Optional[Sequence[str
         rel = path.name
     with open(path, "rb") as f:
         return parse_purposes(tomllib.load(f), room_types, rel)
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+RULE_FAMILY = _RuleFamily(
+    name="purposes", title="Room purposes", order=100,
+    files=lambda: [PURPOSES_FILE],
+    check=lambda folder, name: load_purposes(folder / name),
+    keys={"entrance": "room_type", "climax": "room_type", "hub": "room_type", "arc": "room_type"},
+)

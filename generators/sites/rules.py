@@ -678,3 +678,14 @@ def load_sites(path=SITES_DIR, biomes: Optional[Sequence[str]] = None) -> SiteRu
 __all__ = ["ARRANGEMENTS", "Biome", "CENTRE", "DEFAULT_DENSITY", "DENSITIES", "ENTRANCE", "FACES", "Ground",
            "Groups", "Inhabitant", "LIKES", "Line", "POI_PURPOSES", "SITES_DIR", "SITE_KINDS", "STRUCTURE_KINDS",
            "SitePOI", "SiteRecipe", "SiteRules", "Structure", "chances", "combine_weights", "load_sites"]
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+RULE_FAMILY = _RuleFamily(
+    name="sites", title="Sites", order=80,
+    files=lambda: [SITES_DIR / SITES_FILE, SITES_DIR / INHABITANTS_FILE, SITES_DIR / BIOMES_FILE],
+    check=lambda folder, name: load_sites(folder),
+    names=lambda: {"site_kind": tuple(SITE_KINDS)},
+)

@@ -1117,3 +1117,33 @@ __all__ = [
     "RuleSet", "ThemeLayer", "ThemeEntry", "ThemeMap",
     "load_rule_set", "load_layer", "load_theme_map", "merge", "load_for_theme",
 ]
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+TOPOLOGY_DIR = Path(__file__).resolve().parents[2] / "rules" / "topology"
+
+
+def _topology_files():
+    return sorted(TOPOLOGY_DIR.glob("*.toml")) + sorted((TOPOLOGY_DIR / "layers").glob("*.toml"))
+
+
+def _check_topology(folder, name):
+    if folder.name == "layers":
+        return load_layer(folder / name)
+    if name == "themes.toml":
+        return load_theme_map(folder / name)
+    return load_rule_set(folder / name)
+
+
+def _topology_names():
+    return {"layer": tuple(p.stem for p in sorted((TOPOLOGY_DIR / "layers").glob("*.toml"))),
+            "rule_set": tuple(p.stem for p in sorted(TOPOLOGY_DIR.glob("*.toml")) if p.name != "themes.toml")}
+
+
+RULE_FAMILY = _RuleFamily(
+    name="topology", title="Topology rule sets", order=60,
+    files=_topology_files, check=_check_topology, names=_topology_names,
+    keys={"layers": "layer", "base": "rule_set"},
+)

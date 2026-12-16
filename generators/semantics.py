@@ -3398,3 +3398,54 @@ def _apply_district_materials(spec: ZoneSpec, room: RoomSpec, purpose: str,
             room.floor_material = name
         else:
             room.wall_material = name
+
+
+def load_district_lights(path: Path = DISTRICT_LIGHTS_FILE) -> Dict[str, Tuple[float, float, float]]:
+    """``rules/lights/districts.toml`` checked: [margin] ``hue`` (degrees), ``level`` (over 1)
+    and ``grey`` (0-1); [purpose] one light per District Purpose (``ARCHETYPES``), ``hue``
+    0-360 and ``saturation`` and ``value`` 0-1. Raises ``RuleSetError`` naming every failure.
+    The lights as RGB, by Purpose."""
+    from generators.topology.ruleset import _Checker, _is_number, _one_of, _read_toml
+    path = Path(path)
+    chk = _Checker(path.name)
+    data = _read_toml(path, chk) or {}
+    chk.raise_if_failed()
+    chk.keys(data, "top level", ("margin", "purpose"), required=("margin", "purpose"))
+    margin = chk.table(data.get("margin", {}), "top level", "margin", "[margin] hue = 30.0") or {}
+    chk.keys(margin, "margin", ("hue", "level", "grey"), required=("hue", "level", "grey"))
+    for k, lo, hi, what in (("hue", 0, 180, "degrees 0-180"), ("level", 1, 100, "a ratio over 1"),
+                            ("grey", 0, 1, "a saturation 0-1")):
+        v = margin.get(k)
+        if k in margin and not (_is_number(v) and lo <= v <= hi and not (k == "level" and v <= 1)):
+            chk.fail("margin", k, v, what)
+    lights: Dict[str, Tuple[float, float, float]] = {}
+    tbl = chk.table(data.get("purpose", {}), "top level", "purpose", "[purpose] temple = { hue = 292, ... }") or {}
+    for name, body in tbl.items():
+        where = f"purpose.{name}"
+        if name not in ARCHETYPES:
+            chk.fail("purpose", name, "an unknown Purpose", _one_of(sorted(ARCHETYPES)), raw=True)
+        light = chk.table(body, "purpose", name, "{ hue = 292, saturation = 0.5, value = 1.0 }")
+        if light is None:
+            continue
+        chk.keys(light, where, ("hue", "saturation", "value"), required=("hue", "saturation", "value"))
+        ok = True
+        for k, hi in (("hue", 360), ("saturation", 1), ("value", 1)):
+            v = light.get(k)
+            if k in light and not (_is_number(v) and 0 <= v <= hi):
+                chk.fail(where, k, v, f"a number 0-{hi}")
+                ok = False
+        if ok and all(k in light for k in ("hue", "saturation", "value")):
+            lights[name] = colorsys.hsv_to_rgb(light["hue"] / 360.0, light["saturation"], light["value"])
+    chk.raise_if_failed()
+    return lights
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+RULE_FAMILY = _RuleFamily(
+    name="lights", title="District lights", order=130,
+    files=lambda: [DISTRICT_LIGHTS_FILE],
+    check=lambda folder, name: load_district_lights(folder / name),
+    names=lambda: {"purpose": tuple(sorted(ARCHETYPES))},
+)
