@@ -16,10 +16,10 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the wall material pick (find it first: likely `generators/textures/library.py` or the room's look), its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
-  - Owns: docs/acceptance/S-436-pillar-height-one-wall.md, its row in docs/acceptance/README.md
+  - Owns: its section in docs/acceptance/LOOKS.md
 
 - [ ] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)

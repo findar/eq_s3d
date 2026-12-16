@@ -18,7 +18,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 369: Entry turns](#step-369-entry-turns): 369.2, 369.3, 369.4
   - [Step 42: Entrance gap](#step-42-entrance-gap): 42.1, 42.3
 - [Rooms](#rooms)
-  - [Step 436: Pillar height and one wall](#step-436-pillar-height-and-one-wall): 436 (to come)
+  - [Step 436: Pillar height and one wall](#step-436-pillar-height-and-one-wall): 436.1, 436.2
   - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.2, 427.3, 427.4
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.1, 426.2
   - [Step 406: Door width and ceiling](#step-406-door-width-and-ceiling): 406.1, 406.3
@@ -282,9 +282,57 @@ Each room's shape, roof, floor and doorways.
 
 ### Step 436: Pillar height and one wall
 
-[Step 436](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) is in flight.
-Its tests come here with its acceptance task (task 3): a room with pillars standing taller, and
-one dungeon keeping one wall material. Nothing to look at yet.
+[Step 436](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) is part of
+[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-436-Req-1](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/requirements.md#s-436-req-1) and
+[S-436-Req-2](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/requirements.md#s-436-req-2). Waiting on your look
+([task 4](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/cards/04-look.md)).
+
+#### What changed
+
+A room with pillars felt cramped: the roof sat too close over them. Now a room with a pillar,
+or a boulder tall enough to read as a pillar's stump, stands one size step taller (about 1.4
+times), as long as it still fits its race's height range and what is built above it.
+
+Also, one dungeon used to mix wall stones room to room. Now every room in a dungeon wears the
+same wall look. Only a room whose kind calls for a finer or rougher finish (a vault, a throne
+room, a dragon's lair) may differ.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
+each test.
+
+#### 436.1 A goblin warren room with pillar stumps (seed 1)
+
+Go to **room_8**. Its two tall boulders stand like pillar stumps. The roof used to sit about 15
+high; now it is about 21. Then look at **room_11** (three boulders, lifted the same way) and
+**room_10** (a dais with three pillars).
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=goblin&dungeon_theme=warren&seed=1&generate=1&focus=room_8)
+
+- [ ] **[MUST]** Does room_8's roof stand high enough over its boulders that the room no longer feels cramped?
+- [ ] **[SHOULD]** Do room_11 and room_10 also have room to breathe over their pillars?
+- [ ] **[SHOULD]** Do the taller rooms still look like they belong in a goblin warren, not like halls?
+
+#### 436.2 A human fortress keeps one wall (seed 1)
+
+Walk through the fortress from room to room. Every room should have the same wall stone.
+**room_8** (four pillars) is also one of the lifted rooms.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_8)
+
+- [ ] **[MUST]** Do all the rooms' walls match, so it reads as one building?
+- [ ] **[SHOULD]** Does room_8 stand tall enough over its four pillars?
+
+<details><summary>Reference</summary>
+
+- Lift: `semantics.PILLAR_LIFT` (x1.41, one Size_Class step); a boulder counts at half the plain height or more (`STUMP_SHARE`).
+- Warren seed 1: room_8 15 -> 21.2, room_11 15 -> 21.2, room_10 54 -> 60 (capped by its band).
+- Fortress seed 1: room_8 24.2 -> 34.2, room_11 54 -> 60; one look finish for every room.
+- Over seeds 1-40 x 8 races and themes, rooms off their dungeon's wall went from 726 to 0 of 3840 ([archive](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#decisions), Decision 4).
+
+</details>
 
 ### Step 427: Sunken aisle and bare dais rooms
 

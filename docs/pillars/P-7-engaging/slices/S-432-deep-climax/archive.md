@@ -30,4 +30,4 @@ esize`, `intr`, `floors` and `scan_*.py` are reusable). Landed: the step-6 golde
 
 ## Follow-ups
 
-- Classic's Level per depth band (S-432-Req-2): the classic layout has no Levels (1 per zone, no Level change on any route), so it needs the classic engine to stack (task 2).
+- Classic's Level per depth band (S-432-Req-2): the classic layout has no Levels (1 per zone, no Level change on any route), so it needs the classic engine to stack (task 2; [P-7-183](../../OPEN.md#p-7-183), parked).
