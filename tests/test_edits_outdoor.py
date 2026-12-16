@@ -266,9 +266,12 @@ def test_a_moved_loop_is_a_rebuild_warning():
     # Step 192 (S-192-Req-1, P-6-24): a rooms_seed rebuild that re-cuts the loop on another
     # pair (step 184's 5/5: room_2-room_3 would cross room_1 on the new rooms) says so in the
     # version's warnings, naming both pairs; one that cuts the same pair (5/2) says nothing.
+    # Seed 3 since S-432 (the climax at the deep end, the way down on the main path): seed 5's
+    # "more loops" plans the rooms again and joins no pair; 3 is the first seed from 1 whose
+    # loop moves on the rebuild (room_2-room_3 to room_1-room_4).
     import dataclasses
     from generators.rebuild import replay
-    for seed, moved in ((5, True), (2, False)):
+    for seed, moved in ((3, True), (2, False)):            # (5, True) until S-432
         plan = _plan(room_count=5)
         doc = plan_to_spec(plan, seed=seed).to_dict()
         res = apply_edits(doc, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
