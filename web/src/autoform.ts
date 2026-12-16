@@ -28,7 +28,7 @@ export interface Hint {
   values?: string[];
   keys?: string[];
   new?: Json;
-  type?: "number" | "int" | "bool" | "text" | "names";
+  type?: "number" | "int" | "bool" | "text" | "names" | "range";
   min?: number;
   max?: number;
   step?: number;
@@ -389,6 +389,9 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
     if (!set) return button(`+ Set ${what}`, "Set this field", () => put([fresh(ih, like[0]) as Table], true), "af-add-btn");
     return cardList(ctx, v as Table[], p, hint);
   }
+  if (isPair(like) || hint.type === "range") {
+    return rangePair(isPair(v) ? v : null, hint, (x) => put(x, !set));
+  }
   if (Array.isArray(like) || hint.type === "names") {
     const list: Json[] = set && Array.isArray(v) ? v : [];
     if (list.some((x) => typeof x === "object" && x !== null)) return rawBox(v, (x) => put(x));
@@ -449,6 +452,35 @@ function numberBox(v: Json | undefined, hint: Hint, like: Json | undefined,
     if (!Number.isNaN(i.valueAsNumber)) { put(i.valueAsNumber); if (range) range.value = i.value; }
   });
   wrap.append(i);
+  return wrap;
+}
+
+/** Whether a value is a [low, high] pair of numbers. */
+function isPair(v: Json | undefined): v is [number, number] {
+  return Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number");
+}
+
+/** A [low, high] pair: two number boxes, low first. Clearing either takes the field out. */
+function rangePair(v: [number, number] | null, hint: Hint, put: (x: Json | undefined) => void): HTMLElement {
+  const wrap = el("div", "af-pair");
+  const boxes = ["low", "high"].map((label, k) => {
+    const i = el("input", "af-num");
+    i.type = "number";
+    i.step = hint.step !== undefined ? String(hint.step) : "any";
+    if (hint.min !== undefined) i.min = String(hint.min);
+    if (hint.max !== undefined) i.max = String(hint.max);
+    i.value = v ? String(v[k]) : "";
+    i.placeholder = label;
+    i.setAttribute("aria-label", label);
+    return i;
+  });
+  const send = () => {
+    const [a, b] = boxes.map((i) => i.valueAsNumber);
+    if (boxes.every((i) => i.value === "")) put(undefined);
+    else if (!Number.isNaN(a) && !Number.isNaN(b)) put([a, b]);
+  };
+  for (const i of boxes) i.addEventListener("change", send);
+  wrap.append(boxes[0], el("span", "af-pair-to", "to"), boxes[1]);
   return wrap;
 }
 

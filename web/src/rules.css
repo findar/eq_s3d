@@ -213,3 +213,8 @@ details.af-card > .af-error-msg, details.section > .af-error-msg { padding: 0 0.
   .af-card-sub { display: none; }
   .af-error-msg { grid-column: 1 / 3; }
 }
+
+/* A [low, high] pair: two short number boxes with "to" between. */
+.af-pair { display: flex; align-items: center; gap: 0.4rem; }
+.af-pair .af-num { width: 5.5rem; }
+.af-pair-to { color: var(--muted); font-size: 12px; }
