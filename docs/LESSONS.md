@@ -165,6 +165,15 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   21: a .NET call such as `[System.IO.File]::WriteAllText("rel\path", ...)` resolves a relative
   path against the PROCESS's directory (the main checkout), not PowerShell's `$PWD`, so the
   edit lands in main. Pass .NET file APIs absolute paths.
+- **Orphaned pool workers fill the commit limit; a full run then dies.** A sweep's
+  `multiprocessing` workers outlive a parent that was killed (a session restart, a stopped
+  shell): 18 such `spawn_main` children from four days before held 14.3 GB of committed memory,
+  idle. Windows fails an allocation when the commit limit (RAM + pagefile, 49 GB here) is
+  spent, whatever the free RAM: full runs then failed with `MemoryError` in a worker, hung with
+  no workers left, or died with `0xC00000FD` (a thread that can't commit more stack). Free RAM
+  read 19 GB throughout. Before a full or gate run that fails this way, check
+  `Win32_OperatingSystem.FreeVirtualMemory` and kill `python.exe` processes whose parent is
+  gone (`Get-CimInstance Win32_Process`, parent not running); leave the user's servers.
 - **Parallel agents must not share a commit-message file, nor run full suites at once.**
   Worktrees share one `.git` and the session's scratchpad, so two agents writing
   `.git/COMMIT_EDITMSG_TMP` (or one scratch file) overwrite each other: in step 12 a task-6
