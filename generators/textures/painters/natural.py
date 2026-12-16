@@ -45,7 +45,8 @@ def _toroidal(dx: np.ndarray) -> np.ndarray:
 @register("planks")
 def planks(params, base_color, seed):
     rng = np.random.default_rng(seed)
-    rows = max(1, round(SIZE / params["width"]))
+    n = int(params.get("stagger", 3))
+    rows = n * max(1, round(SIZE / params["width"] / n))   # whole staggers wrap
     h = SIZE / rows
     y = np.arange(SIZE, dtype=np.float32)
     x = np.arange(SIZE, dtype=np.float32)
@@ -53,8 +54,10 @@ def planks(params, base_color, seed):
     yb = (y + h / 2) % SIZE
     board = (yb // h).astype(int) % rows
     dy = yb - (yb // h) * h
-    # Each board starts at its own butt joint, so boards get ids per segment.
-    joints = rng.uniform(0, SIZE, rows)
+    # Butt joints step along by a set fraction of a board from one row to the
+    # next (a three- or four-row stagger, ``params["stagger"]``), every joint
+    # on a joist, as boards are laid; no board is cut to a random length.
+    joints = (np.arange(rows) % n) * (SIZE / 2 / n) + SIZE / (8 * n)
     seg = ((x[None, :] - joints[board][:, None]) % SIZE < SIZE / 2).astype(int)
     ids = board[:, None] * 2 + seg
     tone = 0.5 + per_cell(ids, rng, 0.12)

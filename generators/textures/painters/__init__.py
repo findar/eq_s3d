@@ -11,7 +11,8 @@ vectorised numpy and all tileable (every pattern wraps at the tile edge):
 * ``fbm`` — fractal tileable value noise;
 * ``cells`` — tileable Worley cells (nearest and second-nearest feature
   distances and the owning cell) via a periodic KD-tree;
-* ``ashlar`` — courses of blocks of varying width (dressed stone, brick);
+* ``bond_layout`` / ``ashlar`` — blocks laid in a known bond or paving
+  pattern (running, stack, English, Flemish, basketweave, herringbone…);
 * ``shade`` — turn a 0..1 tone field into RGB around a base colour;
 * ``PAINTERS`` / ``paint(family, …)`` — the family registry.
 """
@@ -123,43 +124,86 @@ def cells(n: int, rng: np.random.Generator, size: int = SIZE,
 # Block layouts
 # ---------------------------------------------------------------------------
 
-def ashlar(block_w: int, block_h: int, jitter: float, rng: np.random.Generator,
-           bond: bool = True, size: int = SIZE):
-    """Courses of blocks: ``(block_id, dist_x, dist_y, dist_edge)``.
+# Known bonds and paving patterns. Each is a repeat of axis-aligned blocks on a
+# grid of units: ``(unit_w, unit_h)`` as fractions of the nominal block
+# ``(block_w, block_h)``, the repeat ``(period_w, period_h)`` in units, and the
+# blocks ``(x, y, w, h)`` in units, any of which may run past the repeat and
+# wrap. Every pattern is one masons and tilers actually lay: no block is cut
+# to a random length.
+BONDS = {
+    # one block per course, joints lined up (stack bond / square grid)
+    "stack": ((1, 1), (1, 1), [(0, 0, 1, 1)]),
+    # each course starts half a block along (running or stretcher bond)
+    "running": ((1 / 2, 1), (2, 2), [(0, 0, 2, 1), (1, 1, 2, 1)]),
+    # each course a third of a block along, the joints climbing in steps
+    "third": ((1 / 3, 1), (3, 3), [(0, 0, 3, 1), (1, 1, 3, 1), (2, 2, 3, 1)]),
+    # a course of stretchers, then a course of headers (half blocks)
+    "english": ((1 / 4, 1), (4, 2), [(0, 0, 4, 1), (1, 1, 2, 1), (3, 1, 2, 1)]),
+    # stretcher and header alternating in every course, centred over each other
+    "flemish": ((1 / 4, 1), (6, 2), [(0, 0, 4, 1), (4, 0, 2, 1), (3, 1, 4, 1), (1, 1, 2, 1)]),
+    # pairs of blocks, alternately along and across, as a woven basket
+    "basketweave": ((1 / 2, 1), (4, 4), [(0, 0, 2, 1), (0, 1, 2, 1), (2, 0, 1, 2), (3, 0, 1, 2),
+                                         (0, 2, 1, 2), (1, 2, 1, 2), (2, 2, 2, 1), (2, 3, 2, 1)]),
+    # blocks twice as long as wide, along and across in a zigzag (90 degree)
+    "herringbone": ((1 / 2, 1), (4, 4), [(k, k, 2, 1) for k in range(4)]
+                    + [(k, k + 1, 1, 2) for k in range(4)]),
+    # four long slabs turning round a square (pinwheel or windmill)
+    "pinwheel": ((1 / 3, 1), (4, 4), [(0, 0, 3, 1), (3, 0, 1, 3), (1, 3, 3, 1), (0, 1, 1, 3),
+                                      (1, 1, 2, 2)]),
+    # coursed ashlar: three set lengths repeating in each course
+    "coursed": ((1 / 4, 1), (12, 3), [(0, 0, 4, 1), (4, 0, 3, 1), (7, 0, 5, 1),
+                                      (2, 1, 5, 1), (7, 1, 4, 1), (11, 1, 3, 1),
+                                      (5, 2, 3, 1), (8, 2, 5, 1), (13, 2, 4, 1)]),
+}
 
-    Courses are ``block_h`` tall (rounded so they divide ``size``); within a
-    course, block widths vary by ``jitter`` around ``block_w`` and the
-    course's joints wrap round the tile. With ``bond`` alternate courses start
-    roughly half a block along (a running bond). ``dist_x``/``dist_y`` are the
-    signed offsets (pixels) to the block's left/top edge."""
-    rows = max(1, round(size / block_h))
-    h = size / rows
-    block_id = np.zeros((size, size), dtype=np.int64)
-    dx = np.zeros((size, size), dtype=np.float32)    # from the block's left edge
+
+def bond_layout(bond: str, block_w: float, block_h: float, size: int = SIZE):
+    """Blocks laid in the named ``BONDS`` pattern near ``block_w`` x
+    ``block_h``: ``(block_id, dist_x, dist_y, dist_edge, width, height)``.
+
+    The unit is stretched a little so a whole number of repeats fits the tile,
+    so the pattern wraps exactly. ``dist_x``/``dist_y`` are the offsets
+    (pixels) from the block's left/top edge; ``width``/``height`` the block's
+    size, per pixel, since blocks of one pattern can differ."""
+    (fx, fy), (pu, pv), rects = BONDS[bond]
+    nx = max(1, round(size / (block_w * fx * pu)))
+    ny = max(1, round(size / (block_h * fy * pv)))
+    ux, uy = size / (nx * pu), size / (ny * pv)
+    u = ((np.arange(size, dtype=np.float64) + 0.5) / ux)[None, :] * np.ones((size, 1))
+    v = ((np.arange(size, dtype=np.float64) + 0.5) / uy)[:, None] * np.ones((1, size))
+    block_id = np.full((size, size), -1, dtype=np.int64)
+    dx = np.zeros((size, size), dtype=np.float32)
+    dy = np.zeros((size, size), dtype=np.float32)
     width = np.ones((size, size), dtype=np.float32)
-    next_id = 0
-    x = np.arange(size, dtype=np.float64)
-    for r in range(rows):
-        y0, y1 = int(round(r * h)), int(round((r + 1) * h))
-        widths = []
-        while sum(widths) < size:
-            widths.append(max(4.0, block_w * (1 + jitter * rng.uniform(-1, 1))))
-        scale = size / sum(widths)
-        widths = np.array(widths) * scale
-        start = ((r % 2) * block_w * 0.5 if bond else 0.0) + rng.uniform(-0.15, 0.15) * block_w
-        edges = start + np.concatenate([[0.0], np.cumsum(widths)])
-        rel = (x - edges[0]) % size
-        k = np.searchsorted(edges[1:] - edges[0], rel, side="right")
-        k = np.minimum(k, len(widths) - 1)
-        left = (edges[k] - edges[0])
-        block_id[y0:y1] = (next_id + k)[None, :]
-        dx[y0:y1] = (rel - left)[None, :]
-        width[y0:y1] = widths[k][None, :]
-        next_id += len(widths)
-    yy = np.arange(size, dtype=np.float64)
-    dy = ((yy % h)[:, None] * np.ones((1, size))).astype(np.float32)
-    edge = np.minimum.reduce([dx, width - dx, dy, np.float32(h) - dy])
-    return block_id, dx, dy, edge, width, np.float32(h)
+    height = np.ones((size, size), dtype=np.float32)
+    hits = np.zeros((size, size), dtype=np.int8)
+    for r, (x0, y0, w, h) in enumerate(rects):
+        lu, lv = (u - x0) % pu, (v - y0) % pv
+        inside = (lu < w) & (lv < h)
+        ix = np.floor((u - x0) / pu).astype(np.int64) % nx
+        iy = np.floor((v - y0) / pv).astype(np.int64) % ny
+        block_id = np.where(inside, (iy * nx + ix) * len(rects) + r, block_id)
+        dx = np.where(inside, lu * ux, dx)
+        dy = np.where(inside, lv * uy, dy)
+        width = np.where(inside, w * ux, width)
+        height = np.where(inside, h * uy, height)
+        hits += inside
+    if hits.min() != 1 or hits.max() != 1:
+        raise ValueError(f"bond {bond!r} does not cover the tile exactly once")
+    dx, dy, width, height = (a.astype(np.float32) for a in (dx, dy, width, height))
+    edge = np.minimum.reduce([dx, width - dx, dy, height - dy])
+    return block_id, dx, dy, edge, width, height
+
+
+def ashlar(block_w: int, block_h: int, jitter: float, rng: np.random.Generator,
+           bond=True, size: int = SIZE):
+    """Courses of blocks, ``bond_layout``'s result. ``bond`` names a pattern in
+    ``BONDS``; ``True`` is a running bond and ``False`` a stack bond. Blocks
+    are laid to set lengths, as masons lay them; ``jitter`` and ``rng`` are
+    kept for callers that vary each block's tone, not its size."""
+    del jitter, rng
+    name = "running" if bond is True else "stack" if bond is False else bond
+    return bond_layout(name, block_w, block_h, size)
 
 
 # ---------------------------------------------------------------------------
