@@ -303,6 +303,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-383"></a>P-5-383 | A hewn and a built clover look alike: each leaf is its octagon, cut along straight walls (step 433) | [step 433 archive](slices/S-433-shapes-that-read/archive.md#follow-ups) | parked (low value) | code: [`generators/outline.py`](../../../generators/outline.py) |
 | <a id="p-5-384"></a>P-5-384 | An outdoor dungeon's pillared room takes no ceiling lift: the hill's cover over it isn't known when its Features are placed (step 436) | [step 436 archive](slices/S-436-pillar-height-one-wall/archive.md#follow-ups) | parked (low value) | code: [`generators/semantics.py`](../../../generators/semantics.py) |
 | <a id="p-5-385"></a>P-5-385 | A waterfall pillar's stairwell keeps its ceiling: the pillar lift covers rooms, not the stairwell the column falls through (step 436) | [step 436 archive](slices/S-436-pillar-height-one-wall/archive.md#follow-ups) | parked (low value) | code: [`generators/semantics.py`](../../../generators/semantics.py) |
+| <a id="p-5-386"></a>P-5-386 | A leaning or falling roof can bring its low end down too far for the room: the back of froglok seed 8 room_2 and the whole of seed 33 room_7 feel low (step 429's look). Hold a fall's lowest point to a floor tied to the room's size, so the roof still leans but the room keeps its headroom | [step 429 archive](slices/S-429-roof-variety/archive.md#follow-ups) | open | code: [`generators/wall_styles.py`](../../../generators/wall_styles.py) |
 
 ## Fixed (dropped from the list)
 
