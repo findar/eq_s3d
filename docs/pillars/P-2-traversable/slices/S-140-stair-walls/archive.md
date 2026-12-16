@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | A turning stair's lanes split by a 5 u wall at stock's 12.2 u where the leg holds it, folding to 10 u wall-less lanes where no route holds wider; three layout causes fixed for the batch run | `5a0d0b08`, `b2afb2fd`, `72179c30`, `ae73ae18` |
 | 2 | 117.3's spiral link moved to seed 42 | `00d67a7e` |
-| 3 | Acceptance: [step 140](../../../../acceptance/S-140-stair-walls.md); earlier stair tests name their moved climb | `b2891753`, `84d14a45` |
+| 3 | Acceptance: [step 140](tasks.md); earlier stair tests name their moved climb | `b2891753`, `84d14a45` |
 
 ## Decisions
 
@@ -42,9 +42,9 @@
   no symmetry (room_1, Normal), and an altar on the spine of a room with only its E and W doors got no dressing, every
   ring spot (14 u at most) on the spine (room_2). Neither room is laid now; `generators/decor/placement.py` would show
   them again on such a room.
-- **Earlier stair tests name a stair seed 13 no longer lays.** [38.1](../../../../acceptance/S-38-vertical-travel.md),
-  [117.1](../../../../acceptance/S-117-stair-shapes.md#1171-a-long-stair-with-real-flights) and
-  [118.1](../../../../acceptance/S-118-stair-towers.md#1181-a-long-stair-that-turns-at-every-landing) name room_7 to
+- **Earlier stair tests name a stair seed 13 no longer lays.** [38.1](../S-38-vertical-travel/tasks.md),
+  [117.1](../S-117-stair-shapes/tasks.md) and
+  [118.1](../S-118-stair-towers/tasks.md) name room_7 to
   room_6 at dungeon 12 rooms seed 13; that climb is now room_5 to room_6 (140.1 uses it).
 - **Open wells are unmeasured beyond six stairs.** The survey found six side-by-side turning stairs, every one walled; a
   wider survey (GoD-on `.eqg` dungeons) could find open wells to build at their share.

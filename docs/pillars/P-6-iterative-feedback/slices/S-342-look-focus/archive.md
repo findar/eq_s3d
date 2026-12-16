@@ -7,7 +7,7 @@
 | 1 | Focus links (`focus=`) frame one room, corridor, region or point and clip the rest | `e1ca57a1` |
 | 2 | A feature gallery: one feature kind across many seeds of the real pipeline, one tile a seed | `7f044bad`, `dd1d089e` |
 | 3 | Warmed look links open at once (`scripts/warm_looks.py`, `output/warm/`) | `dbbfd349` |
-| 4 | Acceptance: [step 342](../../../../acceptance/S-342-look-focus.md) | `e5da9e20` |
+| 4 | Acceptance: [step 342](tasks.md) | `e5da9e20` |
 
 ## Decisions
 
@@ -20,6 +20,6 @@
 ## Follow-ups
 
 - The warm has to be run again after every server restart on new code (the key holds the source fingerprint); nothing runs it for the lead yet, and `output/warm/` is never pruned past entries whose builds are deleted.
-- One waiting look link cannot be warmed: [S-45](../../../../acceptance/S-45-map-labels.md)'s 24-room corrupted_sanctum, sunken_ruin, tomb intrusion at seed 2002 answers 503 (its pinned seed fails the gate today), so the page fails it too.
+- One waiting look link cannot be warmed: [S-45](../../../P-4-true-layout/slices/S-45-map-labels/tasks.md)'s 24-room corrupted_sanctum, sunken_ruin, tomb intrusion at seed 2002 answers 503 (its pinned seed fails the gate today), so the page fails it too.
 - Gallery tiles are plain cut-outs: no preview water, no ground blend's second texture, the lava's glow as trimesh writes it back. A tile's link shows the real look.
 - A room focus starts the camera south of the room's middle; in an L or ring room that spot can fall in a wall (not seen on the seeds checked).

@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | Edits know the entryway: `add_room`'s gap and the relinks read the room links without it; a resize carries the passage's zone lines | `3d295f40` |
-| 2 | Acceptance: [step 361](../../../../acceptance/S-361-entryway-edits.md) | `7b18b12d` |
+| 2 | Acceptance: [step 361](tasks.md) | `7b18b12d` |
 
 ## Decisions
 

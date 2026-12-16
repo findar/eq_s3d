@@ -7,7 +7,7 @@
 | 1 | Hidden wall panels: a passable 2 u slab in the room's wall texture, placed at secret rooms, loop shortcuts, climax back ways and District links; off by default | `72460915` |
 | 2 | One-way panels (drawn one side, or over a drop), read by `gate_oneway` and `solvable`; never a trap | `9a5e5d77` |
 | 3 | The map line across a panel, the map view's Hidden walls layer, the sidecar's `hidden_walls`, prompt words and a control | `49a5d668`, `888dd16f`, `a9294715` |
-| 4 | Acceptance: [step 329](../../../../acceptance/S-329-hidden-walls-build.md) | `0fc05b70` |
+| 4 | Acceptance: [step 329](tasks.md) | `0fc05b70` |
 
 ## Decisions
 
@@ -33,4 +33,4 @@
 - An edit's `add_lock` could put a key behind a secret-room panel; `edits.solvable` reads one-way panels but not
   secret rooms.
 - Check in the client on the local EQEmu server that a one-way panel's back is culled (an open doorway from the
-  corridor) and that both kinds walk through ([acceptance 329.4](../../../../acceptance/S-329-hidden-walls-build.md#3294-walk-through-a-hidden-wall-in-the-game)).
+  corridor) and that both kinds walk through ([acceptance 329.4](tasks.md)).

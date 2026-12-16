@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A room's sunken floor or pit carved before its solids, on clear floor (`_clear_spots`): sunken 48/246 to 175/275, pits 27/103 to 61/101, the guard post's pit 2 of 5 (seeds 1-40) | `96a22f81` |
-| 2 | Acceptance: [step 333](../../../../acceptance/S-333-cut-fit.md) | `382cbd0c` |
+| 2 | Acceptance: [step 333](tasks.md) | `382cbd0c` |
 
 ## Decisions
 

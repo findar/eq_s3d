@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A well's rail is posts and a thick top rail with gaps, an invisible `RAIL_CLEAR` face across them stopping a body; the turning landing's stray rail fixed | `f3bf926c` |
-| 2 | Acceptance: [step 322](../../../../acceptance/S-322-real-rails.md) | `25617aab` |
+| 2 | Acceptance: [step 322](tasks.md) | `25617aab` |
 
 ## Decisions
 
@@ -26,7 +26,7 @@
 ## Follow-ups
 
 - **Not checked in the client**: the clear panel's look (nothing drawn between the posts) and that it stops a body
-  at the gaps, on the local EQEmu server ([acceptance 322.3](../../../../acceptance/S-322-real-rails.md)); [P-2-127](../../OPEN.md#p-2-127).
+  at the gaps, on the local EQEmu server ([acceptance 322.3](tasks.md)); [P-2-127](../../OPEN.md#p-2-127).
 - **Two byte goldens already fail on the base** (`dfb7f92d`, before this step: the same bytes with and without it,
   and neither build has a railed well): `test_decor_builds::test_a_tomb_build_keeps_its_bytes` now
   `4f5309b6…df3`, `test_door_models::test_no_install_build_is_the_build_before` now `0694718b…c0`. What moved

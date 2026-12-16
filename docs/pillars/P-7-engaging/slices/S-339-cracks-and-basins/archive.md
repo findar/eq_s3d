@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | Cracks as kinked pieces of one stem (a giant's forge one straight cut); a feature pool's outline by its room's wall style (built rectangle, dug pit); a lava channel seen past both sides of its bridge | `8f0691ee`, `fea4b266`, `29785281`, `ed53c803` |
-| 2 | Acceptance: [step 339](../../../../acceptance/S-339-cracks-and-basins.md) | `a3e3d685` |
+| 2 | Acceptance: [step 339](tasks.md) | `a3e3d685` |
 
 ## Decisions
 

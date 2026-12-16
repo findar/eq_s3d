@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A rough wall by a door holds still only to its collar, takes a knee and a free step past it, and goes back on the plane only where it would leave a lip; a Core side under `SLIVER` off a jamb moves onto it (no lava corner seam) | `b9b9efa3`, `ca5bdaf3` |
-| 2 | Acceptance: [step 388](../../../../acceptance/S-388-door-wander.md) | `9234d177` |
+| 2 | Acceptance: [step 388](tasks.md) | `9234d177` |
 
 ## Decisions
 

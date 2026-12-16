@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | District labels and plain names proven over districted seeds 1-40 (landed in steps 45 and 48) | `1b4596b2` |
 | 2 | No two District regions overlap (`mapgeom._split_shared`) | `44b63554` |
-| 3 | Acceptance: [step 67](../../../../acceptance/S-67-map-names.md) | `34c80440` |
+| 3 | Acceptance: [step 67](tasks.md) | `34c80440` |
 
 ## Decisions
 

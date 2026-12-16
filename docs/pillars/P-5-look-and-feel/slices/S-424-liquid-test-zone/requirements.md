@@ -1,6 +1,6 @@
 # Requirements — S-424 Liquid test zone and liquid rules (roadmap step 424)
 
-> **STATUS: roadmap step 424, queued until step 421 closes.** Drafted 2026-12-11 at master `89c194fb` by the lead, on the user, 2026-12-11: "it would be nice to have a test zone for all of the liquids once that is in place, so consider what we would need to do that as well as how we can incorporate rules for each new liquid type".
+> **STATUS: roadmap step 424, queued until step 421 closes.** Drafted 2026-12-11 at master `89c194fb` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

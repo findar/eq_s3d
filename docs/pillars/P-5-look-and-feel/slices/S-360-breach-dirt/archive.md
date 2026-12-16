@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A breach onto giant tiles spills a fade from its hole (`covered._breach_fade`); a crack, a dug basin, debris and a door onto a ruin are dirt sources (`covered.floor_sources`); a laid basin is none | `c45ade4d` |
-| 2 | Acceptance: [step 360](../../../../acceptance/S-360-breach-dirt.md) | `5655bc12` |
+| 2 | Acceptance: [step 360](tasks.md) | `5655bc12` |
 
 ## Decisions
 

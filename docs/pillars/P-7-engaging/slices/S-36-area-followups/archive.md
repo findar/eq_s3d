@@ -8,7 +8,7 @@
 | 2 | A giant's or dragon's scarp face stands as tall as its cliff opening needs (giant 209 u, dragon 201 u) with the hill behind rising to it as a cuesta's back (`_scarp_back`, `SCARP_BACK_GRADE`); no cliff opening is planned under 0.48 of its width, any race | `0a1c0c9` |
 | 3 | An unpinned generate whose area strands ground draws a fresh seed (`StrandedAreaError` retried) | `d1e5cae` |
 | 4 | Gate, bands and time at the base's or better; a ruin wall's fallen block lies against its low end (no 2 u pocket on a slope) | `2113cfd`, `97fff8e` |
-| 5 | [Acceptance section](../../../../acceptance/S-36-area-followups.md), rewritten 2026-11-29 as one-click cases | `8852977`, `f6ccee5` |
+| 5 | Acceptance section, rewritten 2026-11-29 as one-click cases | `8852977`, `f6ccee5` |
 | 6 | The user's look: "36 passes" (2026-11-29) | — |
 
 ## Decisions

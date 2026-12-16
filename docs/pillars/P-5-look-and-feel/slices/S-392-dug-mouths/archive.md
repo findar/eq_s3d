@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A plain rough passage's mouth dug out of its wall (splay, head and depth; the room's opening widened to match); a breach passage's ceiling ends at its rim, no gap | `411f3bdb`, `92b9bf05` |
-| 2 | Acceptance: [step 392](../../../../acceptance/S-392-dug-mouths.md) | `0ae558c2` |
+| 2 | Acceptance: [step 392](tasks.md) | `0ae558c2` |
 
 ## Decisions
 

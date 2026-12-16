@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | Stock's zone-in lights measured; an `entry_light` by the landing (`builder.entry_light`) and `decor_fill_<n>` lights over Props no light reaches | `f3b09cbb` |
-| 2 | Acceptance: [step 363](../../../../acceptance/S-363-entry-light.md) | `32b91318` |
+| 2 | Acceptance: [step 363](../../../../acceptance/LOOKS.md#step-363-entry-light) | `32b91318` |
 
 ## Decisions
 

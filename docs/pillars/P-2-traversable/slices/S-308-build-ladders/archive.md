@@ -7,7 +7,7 @@
 | 1 | Choose ladders: `generators/ladders.py`, `ZoneSpec.ladders`, the sidecar's ladder list | `6b0f43bc` |
 | 2 | Build the ladder: ledge, hatch and dry-well ends, the `OBJ_LADDER_<RACE>` model placed in the ZON | `d2e5853a` |
 | 3 | Gate climbs: `traverse.find_climbs`, ladder corridors judged by their climb | `b01eebcf` |
-| 4 | Acceptance: [step 308](../../../../acceptance/S-308-build-ladders.md) | `24e17557` |
+| 4 | Acceptance: [step 308](tasks.md) | `24e17557` |
 
 ## Decisions
 

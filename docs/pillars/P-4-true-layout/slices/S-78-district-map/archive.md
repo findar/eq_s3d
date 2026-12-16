@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | A stacked District spot goes to the upper room's District (`DistrictPiece.floors`) | `60c9536f` |
 | 2 | The extra depth band traced to a zero-area Cell from `outline._weld`; step 79 drops it, seeds 142 and 175 back to 3 bands on 3 Levels | `2bf8c22e`, `ab4f5cc3` |
-| 3 | Acceptance: [step 78](../../../../acceptance/S-78-district-map.md) | `3e51e5d3` |
+| 3 | Acceptance: [step 78](tasks.md) | `3e51e5d3` |
 
 ## Decisions
 

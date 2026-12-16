@@ -50,7 +50,7 @@ Every Material_Name the generators make, and its pack texture (file stem in `ass
 
 ## Follow-ups
 
-- **Library as the dungeon and city default?** The user's call at the look ([acceptance 219.2, 219.3](../../../../acceptance/S-219-library-textures.md)): either keep the recipe painters as the default for room surfaces, or make `library` the default there (one line in `factory.get_provider`), keeping recipes for what the pack lacks (the sky).
+- **Library as the dungeon and city default?** The user's call at the look ([acceptance 219.2, 219.3](tasks.md)): either keep the recipe painters as the default for room surfaces, or make `library` the default there (one line in `factory.get_provider`), keeping recipes for what the pack lacks (the sky).
 - **A texture-mode control on the page.** The page can't choose a Texture_Mode; a dungeon or city drawn from the library needs the server started with `EQ_S3D_TEXTURE_PROVIDER=library`. A Controls field (or a URL key) passed to the build would let any look pick it.
 - **Sharp pixels in the viewer.** The web preview samples textures with three.js's smooth (linear) filter, so a library texture softens up close; nearest-neighbour magnification for `library` materials (a GLB sampler or `web/src/scene.ts`) would keep the pixel-art look. The RoF2 client filters as it likes.
 - **Lava has no pack texture.** `wild_lava` keeps its labelled Placeholder; a lava texture (another CC0 pack, or a painter) would close it.

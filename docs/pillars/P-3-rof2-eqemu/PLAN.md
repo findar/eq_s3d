@@ -15,7 +15,7 @@ in by hand.
 - The Tier-1 format gate ([`analyzer/rof2check.py`](../../../analyzer/rof2check.py)) in every build.
 - Export ([`generators/export.py`](../../../generators/export.py)), the known short-name list ([`analyzer/zonelist.py`](../../../analyzer/zonelist.py)), the
   EQEmu SQL ([`generators/sqlexport.py`](../../../generators/sqlexport.py)), the bundle and `INSTALL.txt`.
-- Proof in the client and on a server (manual, [`docs/acceptance/S-17-export.md`](../../acceptance/S-17-export.md#step-17--export)).
+- Proof in the client and on a server (manual: step 17's acceptance file, retired in [step 437](../P-9-engineering/slices/S-437-one-look-list/tasks.md) and kept in git history).
 
 ## Non-goals
 

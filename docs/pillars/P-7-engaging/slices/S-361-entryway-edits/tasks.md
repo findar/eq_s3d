@@ -19,7 +19,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [x] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2
-  - Waiting on the user: [acceptance](../../../../acceptance/S-361-entryway-edits.md)
+  - Waiting on the user: its look (the acceptance file, retired in step 437, is in git history)
 
 - [x] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)

@@ -3,7 +3,7 @@
 Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Goal
-[S-435-Req-1](../requirements.md#s-435-req-1). Rebuild seed 2009 room_1 with the link in [step 393's acceptance](../../../../../acceptance/S-393-hall-lengths.md), find the narrow faces whose texel scale differs from the wall's (texels per unit along u and v), and say which code made them. Fix the root cause (world-aligned UVs at the material's scale), then scan seeds for other faces off scale.
+[S-435-Req-1](../requirements.md#s-435-req-1). Rebuild seed 2009 room_1 with the link in [step 393's acceptance](../../../../P-7-engaging/slices/S-393-hall-lengths/tasks.md), find the narrow faces whose texel scale differs from the wall's (texels per unit along u and v), and say which code made them. Fix the root cause (world-aligned UVs at the material's scale), then scan seeds for other faces off scale.
 
 ## Done when
 - [x] A test over seeds 1-40 (several races and themes) finds no wall face whose texel scale differs from its material's by more than 5%, before and after counts in the commit body; seed 2009 room_1 clean; walk 200/200 on seeds 1-20 under `scripts/heavy.py`; `record_rooms --check` clean.

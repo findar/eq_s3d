@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A giant District's halls at the giants' own length (`RACE_HALL_LENGTH` giant 3 to 1, p50 20-22 H to 7.4-7.5 H); two walls back to back are no seam; the seat count judges the pairs past its stop | `ee39ed04`, `f1c06173` |
-| 2 | Acceptance: [step 393](../../../../acceptance/S-393-hall-lengths.md) | `443b160f` |
+| 2 | Acceptance: [step 393](tasks.md) | `443b160f` |
 
 ## Decisions
 

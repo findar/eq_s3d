@@ -48,7 +48,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 1. **High: layouts that feel hand-made, at the graph level** (the user: "work on this soon"). Graph-level layout comes first: how rooms join, loops, junctions, hubs. In flight: [step 430](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md) (corridor junctions). The user took all eight of [step 390](docs/pillars/P-7-engaging/slices/S-390-layout-review/design.md#proposals-ranked)'s proposals (2026-12-12), in its order: 1, 3 and 8 in [step 432](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) now; then [step 372](docs/pillars/P-7-engaging/slices/S-372-rule-features/tasks.md)'s graph layer (its questions wait on the user); then 2 (a grammar per theme), 4 (Districts that keep their loops) and 6 (drops); 5 (stock-sized dungeons) after a timing run; 7 (halls that vary) last.
 2. **High: test zones for look and feel.** One zone that shows every liquid ([step 424](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md), after step 421), and one that shows every wall, floor, ceiling and doorway material we add ([step 431](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/tasks.md)).
-3. **The look queue:** the user is clearing it ([triage](docs/acceptance/triage-2026-12-11.md)). A failed look becomes a fix step at once.
+3. **The look queue:** the user is clearing it ([`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md)). A failed look becomes a fix step at once.
 4. **Low:** the prompt-to-client loop ("prompt is novel but it's very low value for now"; [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)), and room or decor tuning toward stock bands.
 5. **Not wanted:** writing Classic `.s3d`; `.eqg` "works as expected".
 

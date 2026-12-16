@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A one-way panel solid once passed (its far face `flags` 0); shortcut and climax panels hidden at both ends; one-way drawn on the Map | `bafba310` |
-| 2 | Acceptance: [step 340](../../../../acceptance/S-340-hidden-wall-ends.md) | `73dc493c` |
+| 2 | Acceptance: [step 340](../../../../acceptance/LOOKS.md#step-340-hidden-wall-ends) | `73dc493c` |
 
 ## Decisions
 

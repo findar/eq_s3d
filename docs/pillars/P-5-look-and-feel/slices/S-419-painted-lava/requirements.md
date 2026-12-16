@@ -1,6 +1,6 @@
 # Requirements — S-419 Painted lava (roadmap step 419)
 
-> **STATUS: roadmap step 419, built, look waiting.** Drafted 2026-12-12 at master `4355b050` by an agent, on the user, 2026-12-12: "can you find out everything related to the textures and appropriately work towards those tasks?". The step number may need moving at integration.
+> **STATUS: roadmap step 419, built, look waiting.** Drafted 2026-12-12 at master `4355b050` by an agent. The step number may need moving at integration.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

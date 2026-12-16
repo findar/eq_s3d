@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | The 3D view lit by the zone's 8 nearest ZON lights; materialless decor, Site and tree meshes load as non-metal (`dielectricDefaults`) | `f60bb6dc` |
-| 2 | Acceptance: [step 370](../../../../acceptance/S-370-view-lights.md) | `9789d5be` |
+| 2 | Acceptance: [step 370](tasks.md) | `9789d5be` |
 
 ## Decisions
 

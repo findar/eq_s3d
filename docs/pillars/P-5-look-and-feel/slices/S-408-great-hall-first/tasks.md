@@ -14,7 +14,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
-  - Owns: docs/acceptance/S-408-great-hall-first.md, its row in docs/acceptance/README.md
+  - Owns: its section in docs/acceptance/LOOKS.md
 
 - [ ] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)

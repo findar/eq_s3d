@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Every host's zone grows with the Size; a past-huge host's square floored at the in-range ceiling | `082d95d2`, `3f7675f4` |
 | 2 | A farmstead start on the approach gets one more off it | `43ebec1c` |
-| 3 | Acceptance: [step 72](../../../../acceptance/S-72-outdoor-sizes.md) | `063304d6` |
+| 3 | Acceptance: [step 72](tasks.md) | `063304d6` |
 
 ## Decisions
 

@@ -29,7 +29,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [x] 5. HUMAN: look
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Depends: 4
-  - Waiting on the user: walk [the acceptance file](../../../../acceptance/S-328-floor-features-build.md) (nothing of step 328 was looked at in 3D)
+  - Waiting on the user: walk the acceptance file (nothing of step 328 was looked at in 3D)
 
 - [x] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
