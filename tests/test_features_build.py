@@ -11,6 +11,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.pipeline import generate_validated
 from generators.room_layouts import apply_features
+from generators.semantics import plain_height
 from generators.wall_styles import load_styles
 
 
@@ -25,6 +26,9 @@ def _without_features(spec):
     for r in d["rooms"]:
         for key in ("features", "pois", "prop_hints"):
             r.pop(key, None)
+        # A room with a pillar stands taller (S-436-Req-1): the room as laid, its plain height.
+        r["height"] = plain_height(next(x for x in spec.rooms if x.id == r["id"]),
+                                   spec.layout["rooms"].get(r["id"]))
     d.pop("layout", None)
     return d
 

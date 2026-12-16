@@ -23,7 +23,8 @@ from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
 from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
                       ceiling_keeps, draw_outline, shape_fits)
-from .semantics import DOME_CHANCE, DOME_FALL, SHAPED_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile, room_race
+from .semantics import (DOME_CHANCE, DOME_FALL, SHAPED_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile,
+                        plain_height, room_race)
 from .shape_templates import ShapeTemplate
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
@@ -364,11 +365,22 @@ def apply_walls(spec: ZoneSpec, style: WallStyle, seed: int,
 
 def apply_walls_by_finish(spec: ZoneSpec, seed: int,
                           extra_doors: Optional[Mapping[str, Dict[str, list]]] = None) -> None:
-    """Each room in the style of the finish it drew (``room_scales.draw_room_scales``)."""
+    """Each room in the style of the finish it drew (``room_scales.draw_room_scales``), and
+    wearing the look of the finish its rules hold it to (``room_scales.look_finish``,
+    S-436-Req-2): a draw shapes a room, but doesn't give it walls unlike its dungeon's. A
+    record from before S-436 has no look finish and wears its drawn style's look."""
+    from .room_scales import LOOK_FINISH
     styles = load_styles()
     records = spec.layout["rooms"]
-    _draw_rooms(spec, {room.id: style_for_finish(records[room.id]["scales"][FINISH], styles) for room in spec.rooms},
-                seed, extra_doors, PLAN_RULES)
+    by_room = {}
+    for room in spec.rooms:
+        record = records[room.id]
+        style = style_for_finish(record["scales"][FINISH], styles)
+        look = record.get(LOOK_FINISH)
+        if look is not None:
+            style = replace(style, look=style_for_finish(look, styles).look)
+        by_room[room.id] = style
+    _draw_rooms(spec, by_room, seed, extra_doors, PLAN_RULES)
 
 
 def _race_roof(race: str, seed: int, room_id: str
@@ -421,7 +433,7 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                                      again=random.Random(f"{seed}:{room.id}:fits"))
         fall, dome, relief_scale, lean = _race_roof(room_race(spec, room), seed, room.id)
         room.outline = style.draw(box, doors, slots,
-                                  shape, height, rng, room_height=room.height, fall=fall, dome=dome,
+                                  shape, height, rng, room_height=plain_height(room, record), fall=fall, dome=dome,
                                   relief_scale_h=relief_scale, lean=lean)
         if room.outline is not None and extra:
             room.outline.extra_doors = [(side, c0, c1) for side, cuts in sorted(extra.items())

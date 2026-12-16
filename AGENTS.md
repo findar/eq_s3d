@@ -83,9 +83,8 @@ Docs:
 
 ### Validation never blocks other work
 
-The user, 2026-11-28: "add a rule to the project, at any time validation is required make note
-of it and proceed to the next item not blocked by the validation. allow me to validate while
-other work is in progress when i interact to allow asyncronous progress".
+Validation is asynchronous: work never stops for it, and the user validates whenever they like
+while other work runs.
 
 - **Note it and move on.** When a task needs the user's validation (a `Type: human` task, a look
   in 3D or the browser, a sign-off), record it as waiting on the user: in the task's index entry
@@ -95,15 +94,23 @@ other work is in progress when i interact to allow asyncronous progress".
 - **No waiting.** Never stop or idle waiting for a validation while unblocked work remains.
 - **Validate any time.** The user can validate at any point while other work runs, on the
   lead's server, which is kept on current master.
-- **Act on the answer.** When the user answers, tick the human task with their own words (in
-  its card's Result) and unblock whatever depended on it. A failed validation becomes a fix task.
+- **Act on the answer.** When the user answers, tick the human task (its card's Result: `✔ passed
+  <date>`) and unblock whatever depended on it. A failed validation becomes a fix task or an open
+  item that states the problem.
+- **Record the problem and the approach, never the prompt.** A decision or opinion that drives
+  work (a slice's reason, an archive Decision, an open item, a look's Result) is written in our
+  own words as what is wrong and what we do about it. Don't quote the user's message or cite it
+  as "the user, <date>: ...". Old archives keep their quotes as history.
+- **One running look list.** Every look waiting on the user is a section of one file,
+  [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md), not a file per step. A slice's
+  acceptance task adds its sections there. Prune it constantly: a section goes once its look
+  passes, or once other work has replaced or superseded it (a later step that redoes the same
+  thing, or a failure turned into an open item or a fix task with its own look).
 - **Keep a list.** Validations awaiting the user are kept as a short list, so the user can see
   what's waiting: the `OPEN.md` "Waiting on the user" table, and `python scripts/task_status.py`,
   which lists ready human tasks as "waiting on the user", apart from the agent tasks that can
   run now.
-- **Ask the user to look only at look and feel, or at what you're unsure of.** The user,
-  2026-12-11: "i only want acceptance testing to be done for look and feel and things you are
-  uncertain about". A fact the rules or a test already prove (a count, a link, a label, a
+- **Ask the user to look only at look and feel, or at what you're unsure of.** A fact the rules or a test already prove (a count, a link, a label, a
   flag, a walk) gets no look: it gets a test, named in the card. A slice gets a `Type: human`
   look only for how something reads (shape, texture, light, does it look hand-made), or for a
   question no test can answer (the RoF2 client's behaviour, a design choice). Each look test
@@ -112,7 +119,7 @@ other work is in progress when i interact to allow asyncronous progress".
   verified in the live 3D viewer, so the user knows to look.
 - After a **major change** (geometry backend, layout, pacing or gating, textures, viewer), walk
   the [shared acceptance checklist](docs/acceptance/README.md#shared-checklist) and the
-  slice's own acceptance file.
+  slice's sections of the running look list.
 - Prefer fixing a root cause over loosening a test. When a walkability or solvability test
   fails, that's usually a real geometry or graph bug.
 - **Don't add tests unless they're warranted** by the change (regressions, new features). The
@@ -142,11 +149,11 @@ Every slice is in **card format**:
   lists the trailed commits and a Done-row skeleton. Don't write a "write the integration note" task.
 - **Human gates are their own tasks** (`Type: human`), never subtasks of agent work. Agents
   never tick them; an agent task that needs a sign-off lists it in `Depends`.
-- **Acceptance files follow one format**
+- **Looks follow one format**
   ([`docs/acceptance/README.md`](docs/acceptance/README.md#how-to-write-an-acceptance-file)):
-  a step-named title, plain words at a 5th-grade level, one numbered section per test with what
-  it's for, a `- [Link to test](...)` bullet and yes/no checks, every reference linked, and the
-  measurements in a collapsed Reference block at the end.
+  a step-named section in the running look list, plain words at a 5th-grade level, one numbered
+  test per look with what it's for, a `- [Link to test](...)` bullet and yes/no checks, every
+  reference linked, and the measurements in a collapsed Reference block.
 - **Stay inside your task's `Owns`.** If you need another file, stop and say so; don't widen the
   task silently.
 - **Finished work goes to the slice's `archive.md`:** a "What landed" table, the key

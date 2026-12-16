@@ -184,10 +184,13 @@ def test_a_seam_looks_like_each_end():
 
 def test_a_seams_textures_change_at_the_finer_rooms_door():
     """Step 249: an unframed seam keeps its break at the line but wears one look, the rougher
-    room's, so its floor and walls change at a door; a frame's line is a doorway and keeps both."""
+    room's, so its floor and walls change at a door; a frame's line is a doorway and keeps both.
+    A goblin tomb since S-436 (a room wears its rules' look, not its draw's): a human tomb's rooms
+    now share one look, so no frame stands between two; a goblin tomb's vault is built by its
+    room type's finish among hewn rooms (seeds 4 and 6 frame it between the two looks)."""
     seen = Counter()
     for seed in range(10):
-        spec = _mixed(seed, **FRAMED)
+        spec = _mixed(seed, **FRAMED, race="goblin")
         for cor in spec.corridors:
             t = cor.transition
             if t is None or not t.floor_material:

@@ -73,8 +73,9 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
     ramp rises off it, 78 of 78 cells sloped. Seed 3101 since S-427, every drawn dais room
     holding its dais: 3010's ramps off the fortress floor (59 of 59 and 86 of 86 sloped) now take
     in `cave_wall` too, so none is a seam of the two floors alone (P-5-360), and 3101 is the first
-    seed from 3000 with one, 59 of 59.)"""
-    spec = _plan_spec(3101, rooms=20, relationship="intrusion", plan=CAVE_PLAN)      # 3010 until S-427
+    seed from 3000 with one, 59 of 59. Seed 3005 again since S-432 with S-436: 3101's seam of the
+    two floors is 41 of 66 cells sloped, and 3005 is the first seed from 3000 with one, 38 of 38.)"""
+    spec = _plan_spec(3005, rooms=20, relationship="intrusion", plan=CAVE_PLAN)      # 3101 until S-432
     seams = floor_seams(spec, build_mesh(spec))
     assert not [s for s in seams if s.kind == OFF], seams
     ramp = [s for s in seams if s.materials == ["cave_floor", "giant_fortress_floor_covered_dirt2giant_fortress_floor"]]
@@ -84,10 +85,12 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
 def test_the_meeting_filter_keeps_every_seam(monkeypatch):
     """S-300-Req-1: ``floor_seams`` rasters only the points where the two kinds can meet
     (``_ground_cells(meeting=True)``); judging every point instead gives the same seams, on a
-    real build (dungeon, graph, 12 rooms, moderate, seed 1) and the hand-made slope."""
+    real build (dungeon, graph, 12 rooms, moderate, seed 6) and the hand-made slope. (Seed 1
+    until S-436: its rooms now wear one look, the middle of their finishes (hewn, laid floors),
+    so its build has no seam; 6 is the first seed from 1 whose build has one, 2 seams.)"""
     import analyzer.floor_seams as fs
 
-    spec = _plan_spec(1)
+    spec = _plan_spec(6)
     meshes = (build_mesh(spec), _two_floors(15.0))
     kept = [fs.floor_seams(spec, mb) for mb in meshes]
     every = fs._ground_cells

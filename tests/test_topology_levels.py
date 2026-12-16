@@ -186,13 +186,22 @@ def _spec_hash(spec) -> str:
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "e2e33daedf4200b9ba6b487f8aaa64e2add72339db4807c2745352f9dc323db5"),
+                   "c4057524b7f701e2d317d3c4e05f35e7e14b35a50af8193d5ebf53bf8c4fa69d"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "8349e266f0205fdd65a4fc40711e32ebb239cd224a3296e06b81dab9d9d6eb5f"),
+               "d60253ecb69cedd5fd7ac73d60074fbb4a1b67985a1e9c26944f5cbb00fc2db3"),
+# Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
+# race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
+# Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
+# All four recaptured by S-436 task 2: each room record gains `look_finish` (the finish its look
+# comes from, the middle of its dungeon's), and materials follow it. classic_eq: room's floor
+# dungeon_floor -> dungeon_rock_floor (1 room). warren: 2 rooms' floors likewise. ogre: 4 rooms' and 8
+# corridors' walls (3 seams' far sides) ogre_fortress_rock_wall -> ogre_fortress_wall. temple: the key alone.
+# No geometry, no graph, no other field moves. warren and ogre recaptured on the merge of both tasks.
+# All four recaptured on the merge of S-432 with S-436.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "f5299a27dbfbe5f61518bfdd9dc3410a0549196b60fe125e9ea220c4d36d392c"),
+               "378e44f5c3029b1b81267a1bd012f65cf91495de45c93d07e40314b1a4a2b2d7"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -208,7 +217,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "5e7abc6557a67645a6431d30221e5ed53ecbd7990778a0639c9849df0c8b9b14"),
+             "202b5b9226d05e159331c8e4c858837ea8ee88c9e56f6bf19372c7f00bb426b6"),
 }
 
 
