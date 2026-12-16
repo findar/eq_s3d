@@ -135,3 +135,27 @@ def test_a_short_climax_moves_to_the_far_end():
     assert climax_depth(spec) == 1.0
     # At the far end already: nothing moves.
     assert gen._climax_to_far_end(spec, rooms, 0) == []
+
+
+def test_the_boss_room_type_goes_with_the_climax():
+    # Themed: the far room d takes the boss room's type, hints and light mood with the climax;
+    # the old climax takes d's. A far room whose type holds water (f) never trades.
+    rooms = [RoomSpec(rid, 0.0, 0.0, role=role, semantic_type=t, width=w) for rid, role, t, w in
+             (("e", "entrance", "gatehouse", 200), ("a", "hub", "barracks", 200),
+              ("c", "climax", "throne", 300), ("b", "standard", "barracks", 200),
+              ("d", "deadend", "armory", 100), ("f", "deadend", "flooded_gallery", 400))]
+    rooms[2].boss = True
+    rooms[2].prop_hints, rooms[4].prop_hints = ["dais"], ["racks"]
+    spec = ZoneSpec(name="t", rooms=rooms)
+    spec.corridors = [CorridorSpec(f"corr_{k}", 0, 0, 0, 0, from_room=u, to_room=v)
+                      for k, (u, v) in enumerate((("e", "a"), ("a", "c"), ("a", "b"),
+                                                  ("b", "d"), ("b", "f")))]
+    spec.lights = [LightSpec(f"light_{k}_{r.semantic_type}", 0, 0, 0, k / 10, 0, 0, 10)
+                   for k, r in enumerate(rooms)]
+    gen = LayoutGenerator("dungeon", seed=1)
+    assert gen._climax_to_far_end(spec, rooms, 0) == ["d"]
+    assert (rooms[4].role, rooms[4].boss, rooms[4].semantic_type, rooms[4].prop_hints) ==         ("climax", True, "throne", ["dais"])
+    assert (rooms[2].role, rooms[2].boss, rooms[2].semantic_type, rooms[2].prop_hints) ==         ("deadend", False, "armory", ["racks"])
+    assert rooms[5].semantic_type == "flooded_gallery" and rooms[2].width == 300
+    assert [(lt.id, lt.r) for lt in spec.lights][2:5] == [
+        ("light_2_armory", 0.4), ("light_3_barracks", 0.3), ("light_4_throne", 0.2)]

@@ -4939,10 +4939,12 @@ class LayoutGenerator:
         graph as it stood; the passes after it split links through rooms, drop and swap
         loops, add breaches and choose the Thresholds again, and left the climax a link or
         more short in a tenth to a third of zones. Hops are walked either way, as
-        ``quality.climax_depth`` counts them. A climax short of the farthest gives its role
-        and ``boss`` to the farthest room (the biggest floor, then the most links, then
-        the first), and takes a role by its links as pacing gives one; both rooms' lights
-        follow their roles. Sizes, types and every corridor stay as built: roles are
+        ``quality.climax_depth`` counts them. A climax short of the farthest trades places
+        with the farthest room (the biggest floor, then the most links, then the first; never
+        one whose type holds water or lava): that room takes the climax role, ``boss`` and
+        the boss room's type (with its prop hints, encounter and light mood), and the old
+        climax takes the far room's type and a role by its links, as pacing gives one.
+        Shapes, sizes, floors and every corridor stay as built: roles and types are
         suggestions. Returns the ids of the rooms that became a climax."""
         from collections import deque
         n = len(rooms)
@@ -4980,22 +4982,41 @@ class LayoutGenerator:
             far = max(hops.values())
             if hops.get(old, -1) >= far:
                 continue
-            ends = [k for k, h in hops.items() if h == far and rooms[k].role != "entrance"]
+            # A room whose type holds water or lava keeps it: its region and its floor were
+            # made for it, so it never trades types with the climax.
+            ends = [k for k, h in hops.items() if h == far and rooms[k].role != "entrance"
+                    and not getattr(semantics.ROOM_TYPES.get(rooms[k].semantic_type), "region", "")]
             if not ends:
                 continue
             new = max(ends, key=lambda k: (rooms[k].width * rooms[k].depth,
                                            len(set(adj[k])), -k))
-            was = {k: rooms[k].role for k in (old, new)}
+            a, b = rooms[old], rooms[new]
+            lit = {k: lights.get(f"light_{k}_{rooms[k].semantic_type or rooms[k].role}")
+                   for k in (old, new)}
             deg = len(set(adj[old]))
-            rooms[old].role = "hub" if deg >= 3 else "deadend" if deg == 1 else "standard"
-            rooms[new].role = "climax"
-            rooms[new].boss, rooms[old].boss = rooms[old].boss, False
-            for k in (old, new):
-                lt = lights.get(f"light_{k}_{was[k]}")
-                if lt is not None:
-                    lt.id = f"light_{k}_{rooms[k].role}"
-                    lt.r, lt.g, lt.b = self._room_light_rgb(rooms[k])
-            moved.append(rooms[new].id)
+            a.role = "hub" if deg >= 3 else "deadend" if deg == 1 else "standard"
+            b.role = "climax"
+            a.boss, b.boss = False, a.boss
+            # The boss room's type goes with the boss (each District's boss room is its
+            # climax type, step 62); its shape, size and floor stay as built.
+            for f in ("semantic_type", "prop_hints", "encounter_intent"):
+                va, vb = getattr(a, f), getattr(b, f)
+                setattr(a, f, vb)
+                setattr(b, f, va)
+            if a.semantic_type or b.semantic_type:
+                # A themed light is its type's mood (``semantics``): the moods swap too.
+                la, lb = lit[old], lit[new]
+                if la is not None and lb is not None:
+                    (la.r, la.g, la.b), (lb.r, lb.g, lb.b) = (lb.r, lb.g, lb.b), (la.r, la.g, la.b)
+                for k, lt in lit.items():
+                    if lt is not None:
+                        lt.id = f"light_{k}_{rooms[k].semantic_type or rooms[k].role}"
+            else:
+                for k, lt in lit.items():
+                    if lt is not None:
+                        lt.id = f"light_{k}_{rooms[k].role}"
+                        lt.r, lt.g, lt.b = self._room_light_rgb(rooms[k])
+            moved.append(b.id)
         return moved
 
     @staticmethod
