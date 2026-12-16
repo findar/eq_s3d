@@ -124,8 +124,9 @@ DECORATED = {
 # Recaptured by S-428 task 1 (a frame stands only where a door is meant, in a doorway material):
 # corr_1's frame (room_1 to room_2, no door) is a plain opening; corr_3's (into room_4, a vault,
 # which keeps its Door_Spot) stands in doorway_floor_stone_sand_trimsheet_wall, not tomb_wall.
+# Recaptured after S-435 (a wall's texture runs on round its rooms: wall UVs only) and S-433.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "0de546d371f6a501bd8e223e0238607460e215419ed8cf7f0d3f7fb5fb731abb")
+        "bab846ff008bfd95b6c59bc305861139e025ee0bfbf9a4e52bbabaeccdd06454")
 
 
 def _spec(fields, seed, decor, name="dec"):
