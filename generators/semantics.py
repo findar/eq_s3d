@@ -958,6 +958,7 @@ def realize_semantics(spec: ZoneSpec, rng: random.Random,
     for room in spec.rooms:
         rt = ROOM_TYPES.get(room.semantic_type, ROOM_TYPES["passage"])
         _apply_materials(spec, room, rt, tint)
+    _apply_tag_materials(spec)
     _apply_regions_and_lights(spec, tint)
 
 
@@ -1183,6 +1184,13 @@ def _apply_materials(spec: ZoneSpec, room: RoomSpec, rt: RoomType, tint: str) ->
             room.floor_material = name
         else:
             room.wall_material = name
+
+
+def _apply_tag_materials(spec: ZoneSpec) -> None:
+    """A room's own tags' looks (``rules/materials/materials.toml``, ``generators.materials``)
+    over its zone's or District's materials; a room with no tags of its own keeps them."""
+    from generators.materials import apply_tag_materials
+    apply_tag_materials(spec)
 
 
 def _apply_regions_and_lights(spec: ZoneSpec, tint: str) -> None:
@@ -3247,6 +3255,7 @@ def _realize_districted(spec: ZoneSpec, districts: Sequence[DistrictSpec],
     for room in spec.rooms:
         purpose, level = _district_palette(home(room))
         _apply_district_materials(spec, room, purpose, level, home(room).race)
+    _apply_tag_materials(spec)
 
     tint = spec.elemental_tint
     _, tint_rgb, tint_imult = _TINTS.get(tint, ("", None, 1.0))
