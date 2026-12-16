@@ -452,7 +452,7 @@ class _Checker:
             return None
         p = fld + "."
         allowed = (("id", "kind", "size", "tags") if role == "match"
-                   else ("id", "kind", "size", "shape", "district", "wing", "tags"))
+                   else ("id", "kind", "size", "shape", "district", "wing", "tags", "look"))
         self.keys(tbl, where, allowed, prefix=p)
         nid = self.text(tbl, "id", where, prefix=p)
         kind = tbl.get("kind", _MISSING)
@@ -497,7 +497,18 @@ class _Checker:
         if wing and wing not in _known_wings():
             self.fail(where, p + "wing", wing, _one_of(_known_wings()))
             wing = ""
-        return Node(nid, kind, size, shape, district, wing, tags)
+        look = tbl.get("look", "")
+        if look:
+            from generators.materials import look_names
+            known = look_names()
+            if not isinstance(look, str) or (known and look not in known):
+                self.fail(where, p + "look", look, "a look of rules/materials/materials.toml: "
+                          + (_one_of(known) if known else "none yet"))
+                look = ""
+            elif kind == AREA:
+                self.fail(where, p + "look", look, "nothing (an Area has no floor or walls; set it on a room)")
+                look = ""
+        return Node(nid, kind, size, shape, district, wing, tags, look)
 
     def node_tags(self, raw: Any, where: str, fld: str) -> frozenset:
         """A node's ``tags``: names declared in ``rules/tags/tags.toml``."""

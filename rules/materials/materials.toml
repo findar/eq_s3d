@@ -1,24 +1,35 @@
-# Materials by tag (rule design change 4): the floor and wall a room takes when its own
-# tags call for a look its zone and District don't already give it.
+# Material roles (rule design change 4): which floor and wall a room takes beyond its zone's
+# and District's.
 #
-# A zone's theme or element and a District's Purpose still pick a room's materials as
-# before. These entries act on the tags a room carries beyond those: the ones a topology
-# rule put on its graph node (rules/tags/tags.toml), and the tags those imply. So a flooded
-# wing in a fortress takes water-stained stone, while a whole ice keep keeps its own.
+# A zone's theme or element and a District's Purpose still give most rooms their materials,
+# one stone for the whole keep. This file changes a room only where it asks for more:
 #
-# [looks.<name>]   a palette an entry can name. The name is also the texture theme the
-#                  material resolves to (styles/texture_recipes.json): ice, lava and water
-#                  have recipes of their own; any other name takes the surface's fallback.
-#   like     = a theme's or element's own palette (ice_keep, lava_forge, ice, lava, ...)
-#   floor    = { color = [r, g, b], about = "what the texture shows" }   instead of like
-#   wall     = the same
+#   1. A graph room's own look (a topology rule's replace node: look = "pale_marble").
+#   2. Else a role its tags ask for (a flooded room asks for wet stone).
+#   3. Else a role its room type, kind or race asks for (a throne room asks for polished).
+#   4. Else its District's and zone's materials, as before.
 #
-# [[when]]         an entry: when its conditions hold for a room, the room takes the look.
-#   when     = { tag = "ice" }, and any other room fact: theme, race, zone_type, element,
-#              kind, type (room type), wing
-#   look     = a [looks] name
-#   surfaces = ["floor", "wall"] (the default); the ceiling stays the shared rock
-# The most specific entry that holds wins (the most conditions; the first written on a tie).
+# A tag counts here only when the room carries it beyond its zone and District (its graph
+# node's own and what those imply), so a whole ice keep keeps its own ice.
+#
+# [looks.<name>]   what a surface is made of. Each surface (floor, wall) is either
+#     a texture set of styles/texture_recipes.json:  floor = "craft_pale_grey_marble"
+#     or a palette:  wall = { color = [r, g, b], about = "what the texture shows" }
+#   or the look copies a theme's, element's or Purpose's palette:  like = "ice_keep"
+#   A surface a look leaves out keeps what the room had.
+#
+# [roles.<name>]   what a room needs, as the themes fill it:
+#     about  = a few words
+#     looks  = the choices, by default
+#     scope  = "zone" (default) or "district": the choice is made once there, so every room
+#              asking for the role in that zone (or District) takes the same look
+#   [[roles.<name>.by]]  other choices where `when` holds (theme, race, zone_type, element);
+#              the most specific that holds wins
+#
+# [[ask]]          a room asks for a role where `when` holds (theme, race, zone_type, element,
+#              kind, type, tag, wing):  role = "polished"  for both surfaces, or
+#              floor = "polished" and/or wall = "..." on their own.
+#              An ask that tests tag beats one that doesn't; then the most specific wins.
 
 [looks.ice]
 like = "ice"
@@ -29,14 +40,43 @@ like = "lava"
 [looks.water]
 like = "water"
 
-[[when]]
+[looks.pale_marble]
+floor = "craft_pale_grey_marble"
+
+[looks.black_marble]
+floor = "craft_black_marble"
+
+[looks.sandstone]
+floor = "craft_sandstone"
+
+[roles.frozen]
+about = "ice over the stone"
+looks = ["ice"]
+
+[roles.scorched]
+about = "heat-cracked, soot-black stone"
+looks = ["lava"]
+
+[roles.wet_stone]
+about = "stone stained by standing water"
+looks = ["water"]
+
+[roles.polished]
+about = "smooth dressed stone: a bath, a sanctum"
+looks = ["pale_marble", "black_marble"]
+
+[[roles.polished.by]]
+when = { theme = "temple" }
+looks = ["sandstone", "pale_marble"]
+
+[[ask]]
 when = { tag = "ice" }
-look = "ice"
+role = "frozen"
 
-[[when]]
+[[ask]]
 when = { tag = "fire" }
-look = "lava"
+role = "scorched"
 
-[[when]]
+[[ask]]
 when = { tag = "water" }
-look = "water"
+role = "wet_stone"

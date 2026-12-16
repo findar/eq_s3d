@@ -85,6 +85,10 @@ class RoomSpec:
     # tagged it or what it grew from. Left out of the JSON when empty.
     tags: List[str] = field(default_factory=list)
 
+    # Its graph node's own look (rules/materials/materials.toml, material roles): its floor
+    # and wall over any role. Left out of the JSON when "".
+    look: str = ""
+
     # The room's real walls inside its Box (generators/outline.py, step 8).
     # None is a plain Box; left out of the JSON then, so those specs are unchanged.
     outline: Optional[Outline] = None
@@ -400,7 +404,7 @@ def _room_dict(room: RoomSpec) -> Dict[str, Any]:
     """A room's JSON; ``kind`` and ``outline`` only when set (classic rooms
     carry neither)."""
     d = asdict(room)
-    for key in ("kind", "tags", "outline", "features", "pois"):
+    for key in ("kind", "tags", "look", "outline", "features", "pois"):
         if not d.get(key):
             d.pop(key, None)
     for key in ("lift", "drop", "extra_doors"):     # empty on most rooms
