@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Bone, T and clover say what they must measure as built (`reads`), are drawn only where their doors fit them (`shape_fits`), and their floor is their parts in every finish; seeds 1-160: 176 drawn, 176 read (before 1455, 1 read) | 5d54f594, 7b512ed5, 5f936ed1, e6830988 |
+| 2 | `docs/acceptance/S-433-shapes-that-read.md` (433.1-433.10) and its README row | ed500a19 |
 
 ## Decisions
 
