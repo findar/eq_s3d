@@ -40,6 +40,8 @@ export interface FormInfo {
   hints: Record<string, Hint>;
   notes: Record<string, string>;
   glossary: Record<string, string>;
+  /** What each `when` condition key tests, for every file. */
+  whenHelp?: Record<string, string>;
   vocab: Vocabulary | null;
   family: string;
   original: Table | null;
@@ -89,8 +91,9 @@ function parts(pattern: string): string[] {
 
 /** The hint for a value at ``h``: the pattern that matches with the fewest wildcards. */
 export function hintFor(hints: Record<string, Hint>, h: string[]): Hint {
-  let best: Hint | null = null;
-  let bestStars = Infinity;
+  // Every pattern that matches adds to the hint, the most specific last so it wins:
+  // a family can give one help line for many paths and still set a field's own values.
+  const found: [number, Hint][] = [];
   for (const [pattern, hint] of Object.entries(hints)) {
     const p = parts(pattern);
     if (p.length !== h.length) continue;
@@ -102,9 +105,10 @@ export function hintFor(hints: Record<string, Hint>, h: string[]): Hint {
       ok = false;
       break;
     }
-    if (ok && stars < bestStars) { best = hint; bestStars = stars; }
+    if (ok) found.push([stars, hint]);
   }
-  return best ?? {};
+  found.sort((a, b) => b[0] - a[0]);
+  return Object.assign({}, ...found.map(([, hint]) => hint));
 }
 
 /** A path as the server's notes name it: keys joined by dots, an element as "[]". */
@@ -135,6 +139,7 @@ function describe(ctx: Ctx, p: P, hint: Hint): string {
       if (a.every((x, i) => want[i] === "*" || x === want[i])) return v;
     }
   }
+  if (p.h.length >= 2 && p.h[p.h.length - 2] === "when" && ctx.whenHelp?.[key]) return ctx.whenHelp[key];
   return ctx.glossary[key] ?? "";
 }
 
@@ -190,7 +195,7 @@ function sameJson(a: Json | undefined, b: Json | undefined): boolean {
 
 /** Whether a table holds named entries (``looks``, ``roles``) rather than fixed fields. */
 function isNamed(ctx: Ctx, t: Table, p: P, hint: Hint): boolean {
-  if (hint.keys) return false;
+  if (hint.keys?.length) return false;
   if (Object.keys(hintFor(ctx.hints, [...p.h, "*"])).length) return true;
   const vals = Object.values(t);
   return vals.length > 0 && vals.every((v) => isTable(v));
@@ -266,6 +271,7 @@ function button(label: string, title: string, onClick: () => void, cls = "af-ico
 // One tooltip for the page: hover or focus shows it, a tap toggles it, Escape hides it.
 let tip: HTMLDivElement | null = null;
 let tipFor: HTMLElement | null = null;
+let tipSince = 0;
 
 function showTip(anchor: HTMLElement, text: string) {
   if (!tip) {
@@ -279,6 +285,7 @@ function showTip(anchor: HTMLElement, text: string) {
   }
   tip.textContent = text;
   tip.hidden = false;
+  if (tipFor !== anchor) tipSince = Date.now();
   tipFor = anchor;
   const r = anchor.getBoundingClientRect();
   const w = Math.min(380, window.innerWidth - 16);
@@ -295,7 +302,7 @@ function hideTip() {
   tipFor = null;
 }
 
-function info(text: string): HTMLElement {
+export function info(text: string): HTMLElement {
   if (!text) return el("span", "af-info-none");
   const b = el("button", "af-info", "?");
   b.type = "button";
@@ -307,7 +314,8 @@ function info(text: string): HTMLElement {
   b.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (tipFor === b) hideTip(); else showTip(b, text);
+    // A tap or click also hovers first: hide only when the tip was already up before it.
+    if (tipFor === b && Date.now() - tipSince > 400) hideTip(); else showTip(b, text);
   });
   return b;
 }

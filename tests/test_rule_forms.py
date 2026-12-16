@@ -155,3 +155,17 @@ def test_a_real_error_lands_on_its_field():
 def test_the_read_route_sends_descriptions_and_error_fields():
     body = rule_schema.read(TAGS)
     assert body["glossary"] and body["fields"] == [] and "notes" in body
+
+
+def test_condition_keys_have_one_shared_description():
+    """Every ``when`` key the matcher knows has a line the editor shows as its tooltip."""
+    from generators.conditions import ALL_KEYS, WHEN_HELP
+    assert set(WHEN_HELP) >= set(ALL_KEYS)
+    assert rule_schema.read("materials/materials.toml")["when_help"]["tag"]
+
+
+def test_wall_style_fields_are_described():
+    """The fields a wall style's tooltips name come from the family's own hints."""
+    hints = rule_registry.family("walls").hints_for("built.toml")
+    for key in ("style.complex", "style.fill", "style.ceiling_spread", "look.wall", "tunnel.max_turn"):
+        assert hints[key].get("help"), key

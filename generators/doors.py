@@ -356,5 +356,8 @@ RULE_FAMILY = _RuleFamily(
         "themes.*.open": {"type": "bool", "help": "Leave a doorway open when none of its doors fit"},
         "wide": {"label": "Wide doors"},
         "doorways": {"label": "Doorways", "help": "Each theme's doorway material"},
+        # Help for each field: the editor's tooltips.
+        "themes.*.zones": {"help": "Stock zone short names whose door models count as this theme's"},
+        "wide.models": {"help": "Stock door models a giant's or dragon's wide doorway in these themes can take"},
     },
 )

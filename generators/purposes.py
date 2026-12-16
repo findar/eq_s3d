@@ -189,7 +189,10 @@ RULE_FAMILY = _RuleFamily(
                     "help": "Room types for a kind of room when the conditions hold; the most specific wins"},
         "purpose[]": {"keys": ["when", "types", "description"],
                       "new": {"when": {"kind": "chamber"}, "types": []}},
-        "purpose[].when": {"keys": ["theme", "race", "element", "kind", "tag"]},
+        "purpose[].when": {"keys": ["theme", "race", "element", "kind", "tag"], "help": "Every condition must hold; kind is required"},
         "purpose[].types": {"kind": "room_type"},
+        # Help for each field: the editor's tooltips.
+        "purpose[].description": {"help": "A note for readers only; the generator ignores it"},
+        "purposes.*.tint": {"values": ["", "lava", "ice", "water"], "help": "The element the District's rooms take on"},
     },
 )

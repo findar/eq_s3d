@@ -266,13 +266,16 @@ def parsed(text: str) -> Optional[Dict[str, Any]]:
 
 def read(rel: str) -> Dict[str, Any]:
     """A rule file as the page opens it: its text, its data (when it parses) and its check."""
+    from generators.conditions import WHEN_HELP
     rule, path = resolve(rel)
     text = path.read_bytes().decode("utf-8")
     hints = rule_registry.family(rule.family).hints_for(path.name)
     errors = check_text(rule.path, text)
+    data = parsed(text)
+    described = describe(text)
     return {"path": rule.path, "family": rule.family, "form": rule.form, "text": text,
-            "data": parsed(text), "errors": errors, "fields": error_fields(errors), "hints": hints,
-            **describe(text)}
+            "data": data, "errors": errors, "fields": error_fields(errors), "hints": hints,
+            "when_help": dict(WHEN_HELP), **described}
 
 
 def same_endings(disk: str, text: str) -> str:
@@ -348,7 +351,7 @@ def room_recipes_schema() -> Dict[str, Any]:
         "item": {"type": "recipe", "list": "features", "line": line},
         "sections": [
             {"key": "default", "label": "Default (a room with no recipe of its own)", "type": "single",
-             "required": True},
+             "required": True, "help": "The recipe for a room whose type and kind have none"},
             {"key": "clutter", "label": "Clutter (every room takes these after its own)", "type": "single",
              "required": False},
             {"key": "kinds", "label": "By room kind", "type": "named", "names": list(ROOM_KINDS),
@@ -363,7 +366,12 @@ def room_scales_schema() -> Dict[str, Any]:
     """``rules/rooms/scales.toml``: ``room_scales.load_scales`` and its ``_layer``."""
     top = room_scales.VALUES - 1
     weights = {"type": "weights", "values": room_scales.VALUES, "min": 0, "max": top}
-    line = [{"key": s, **weights} for s in room_scales.SCALES]
+    scale_help = {
+        "finish": "How built the room is: 0 raw rock, 10 fine masonry. Set it as a bell or eleven weights",
+        "structure": "How much stands in the room (pillars, daises, plinths): 0 none, 5 as written, 10 twice as much",
+        "clutter": "How much lies about the room: 0 tidy, 5 as written, 10 twice as much",
+    }
+    line = [{"key": s, "help": scale_help.get(s, ""), **weights} for s in room_scales.SCALES]
     return {
         "name": "room_scales",
         "title": "Room Scales",
@@ -371,17 +379,19 @@ def room_scales_schema() -> Dict[str, Any]:
         "coherence": {"key": "coherence", "scales": list(room_scales.SCALES), "min": 0, "max": top},
         "sections": [
             {"key": "default", "label": "Default (every room starts here)", "type": "single", "required": True,
-             "coherence": True},
+             "coherence": True, "help": "The weights every room starts from; each layer below multiplies them"},
             {"key": "races", "label": "By race", "type": "named", "names": list(VALID_DUNGEON_RACES),
              "required_names": []},
             {"key": "themes", "label": "By theme", "type": "named", "names": list(VALID_DUNGEON_THEMES),
              "required_names": []},
-            {"key": "overlays", "label": "By overlay", "type": "named", "names": None, "required_names": []},
+            {"key": "overlays", "label": "By overlay", "type": "named", "names": None, "required_names": [],
+             "help": "Named layers a zone can ask for, such as ruined or fresh_dig"},
             {"key": "kinds", "label": "By room kind", "type": "named", "names": list(ROOM_KINDS),
              "required_names": []},
             {"key": "types", "label": "By room type", "type": "named", "names": sorted(ROOM_TYPES),
              "required_names": []},
-            {"key": "wings", "label": "By wing", "type": "named", "names": None, "required_names": []},
+            {"key": "wings", "label": "By wing", "type": "named", "names": None, "required_names": [],
+             "help": "Layers for rooms a topology rule put in this wing"},
         ],
     }
 
