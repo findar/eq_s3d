@@ -163,8 +163,9 @@ def rooms_seed(value: Any) -> Optional[int]:
 
 
 # Topology (step 73, S-73-Req-1): how a room-graph zone's rooms join, fewest loops first.
-# "branching" is the engine's graph as drawn, as "" (unset) is; "linear" keeps no loop and
-# "looped" adds some (``generators.layout.shape_topology``). A prompt's words set it (the rule
+# "" (unset) is the engine's graph as drawn; "branching" keeps its loops and draws more dead
+# ends and forks (step 432, S-432-Req-3); "linear" keeps no loop and "looped" adds some
+# (``generators.layout.shape_topology``). A prompt's words set it (the rule
 # planner's ``match_topology``, step 82) and so does an edit (``set_topology``).
 VALID_TOPOLOGIES = ("", "linear", "branching", "looped")
 

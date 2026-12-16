@@ -186,7 +186,8 @@ _HALL_LONG_PHRASE = re.compile(rf"\blong\s+{_HALL_NOUNS}\b")
 # "winding stairs" would read as a maze. "straight" and "straightforward" also straighten
 # the halls (Winding) where "straight" is said: they agree too.
 # Step 123 (P-1-9) adds the kin: a loop or circuit is looped, one way through is linear, and a
-# hub with spokes (a middle room the rest branch off) or dead ends is branching.
+# hub with spokes (a middle room the rest branch off) or dead ends is branching, which the
+# layout draws with more dead ends and forks than the graph as drawn (step 432, S-432-Req-3).
 _TOPOLOGY_WORDS = {
     "looped": ["maze", "mazes", "maze-like", "mazelike", "labyrinth", "labyrinths",
                "labyrinthine", "interconnected", "looped", "looping", "loops", "loopy",

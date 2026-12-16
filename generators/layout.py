@@ -1293,6 +1293,12 @@ LOOP_REACH = 1.25
 LOOP_SPARES = ((1, LOOP_REACH), (2, LOOP_REACH), (4, 1.5), (4, 2.0))
 #: No room takes a loop past this many corridors (the grammar's degree cap).
 LOOP_DEGREE = 4
+#: A ``branching`` zone's dead-end share (S-432-Req-3): stock's branchiest, Sebilis, 0.39 (step
+#: 390 design, "Stock bands"); ``shape_topology`` forks branches until this many are dead ends.
+BRANCHING_DEAD = 0.39
+#: A fork's new hall is no longer than this times the graph's longest edge, centre to centre:
+#: its two rooms were two links apart, round the room between them.
+BRANCH_REACH = 2.0
 
 
 def cycle_rank(n: int, edges: Sequence[Sequence[int]]) -> int:
@@ -1369,6 +1375,7 @@ def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tup
     ``reach`` times the graph's longest edge, nearest first, up to ``spare`` times the
     loops ``looped_target`` asks for: Job B's conflict pass drops a loop whose corridor would
     clash, so the spares stand in, and ``trim_topology`` takes off any left over.
+    ``branching``: the loops as drawn, branches forked into dead ends (``_branch_out``).
     Anything else: ``edges`` as they are. No rng: the same rooms and graph give the same
     result. The kept edges keep their order; new ones follow."""
     edges = [tuple(e) for e in edges]
@@ -1392,6 +1399,8 @@ def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tup
                 parent[ra] = rb
                 tree.add(k)
         return [e for k, e in enumerate(edges) if k in tree]
+    if topology == "branching":
+        return _branch_out(rooms, edges, levels, keep)
     if topology != "looped" or n < 3:
         return edges
 
@@ -1427,6 +1436,96 @@ def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tup
             break
         out.append((best[1], best[2]))
     return out
+
+
+def _branch_out(rooms: Sequence[RoomSpec], edges: List[tuple],
+                levels: Optional[Sequence[int]], keep: Sequence[Tuple[int, int]],
+                reach: float = BRANCH_REACH) -> List[tuple]:
+    """``shape_topology``'s ``branching`` (S-432-Req-3, step 390 design proposal 8): a room in
+    line on a branch becomes a dead end off a fork. For a room ``m`` with two corridors, where
+    the one to ``b`` is the only way to ``b``'s side (a bridge, so no loop changes), ``b``'s
+    side hangs off another room ``c`` on ``m``'s side instead: ``m`` is a dead end and ``c``
+    gains a way, often to a hub. ``c`` on ``m``'s Level (the new edge takes ``m``-``b``'s
+    relation, so ``b`` keeps its Level), not a dead end itself (so each fork adds one), under
+    ``LOOP_DEGREE`` corridors and not ``m``; ``c`` and ``b`` no farther apart than ``reach``
+    times the longest edge, and the line between them clear of every other room's floor (a
+    hall through a room would be split back into it). A placement's throats (``keep``) stay.
+    Nearest pair first, until ``BRANCHING_DEAD`` of the rooms are dead ends or no pair is left.
+    No rng; the kept edges keep their order and the new ones follow."""
+    n = len(rooms)
+    out = list(edges)
+    if n < 4:
+        return out
+
+    def length(i: int, j: int) -> float:
+        return math.hypot(rooms[i].center_x - rooms[j].center_x,
+                          rooms[i].center_y - rooms[j].center_y)
+
+    reach = reach * max((length(e[0], e[1]) for e in out), default=0.0)
+    held = {frozenset(p) for p in keep}
+    while True:
+        adj: Dict[int, List[int]] = {i: [] for i in range(n)}
+        for e in out:
+            adj[e[0]].append(e[1])
+            adj[e[1]].append(e[0])
+        if sum(len(v) == 1 for v in adj.values()) >= BRANCHING_DEAD * n:
+            break
+        best = None
+        for m in range(n):
+            if len(adj[m]) != 2 or len(set(adj[m])) != 2:
+                continue
+            for b in adj[m]:
+                if frozenset((m, b)) in held:
+                    continue
+                rest = [e for e in out if frozenset(e[:2]) != frozenset((m, b))]
+                side = _hops(n, rest, m)
+                if side[b] is not None:                   # m-b on a loop: not a bridge
+                    continue
+                for c in range(n):
+                    if (c == m or side[c] is None or not 2 <= len(adj[c]) < LOOP_DEGREE
+                            or (levels is not None and levels[c] != levels[m])):
+                        continue
+                    d = length(c, b)
+                    if d > reach + 1e-6 or (best is not None and (d, m, c, b) >= best):
+                        continue
+                    if any(_crosses(rooms[c], rooms[b], rooms[k])
+                           for k in range(n) if k not in (c, b)):
+                        continue
+                    best = (d, m, c, b)
+        if best is None:
+            break
+        _d, m, c, b = best
+        old = next(e for e in out if frozenset(e[:2]) == frozenset((m, b)))
+        rel = old[2] if len(old) > 2 else None
+        if rel is not None and old[0] != m:        # read from m: where b sits relative to m
+            rel = {"above": "below", "below": "above"}.get(rel, rel)
+        out = [e for e in out if frozenset(e[:2]) != frozenset((m, b))] + [
+            (c, b) if rel is None else (c, b, rel)]
+    return out
+
+
+def _crosses(a: RoomSpec, b: RoomSpec, room: RoomSpec) -> bool:
+    """Whether the straight line between ``a``'s and ``b``'s centres passes over ``room``'s
+    footprint (its rectangle, grown by a quarter of its shorter side)."""
+    pad = 0.25 * min(room.width, room.depth)
+    hx, hy = room.width / 2 + pad, room.depth / 2 + pad
+    x0, y0 = a.center_x - room.center_x, a.center_y - room.center_y
+    x1, y1 = b.center_x - room.center_x, b.center_y - room.center_y
+    lo, hi = 0.0, 1.0                       # Liang-Barsky against the box
+    for p, q in ((-(x1 - x0), x0 + hx), (x1 - x0, hx - x0),
+                 (-(y1 - y0), y0 + hy), (y1 - y0, hy - y0)):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            lo = max(lo, t)
+        else:
+            hi = min(hi, t)
+        if lo > hi:
+            return False
+    return True
 
 
 def trim_topology(topology: str, n: int, edges: List[Tuple[int, int]], target: int,
@@ -1495,8 +1594,9 @@ class LayoutGenerator:
     # (district races Req 4; set per pass), else None: every room and corridor is
     # then sized by the zone's race (``self.race``), as before.
     _room_race: Optional[Dict[str, str]] = None
-    # How the rooms join (a plan's ``topology``, step 73): "" or ``branching`` leaves the
-    # engine's graph as drawn; ``linear`` and ``looped`` shape it (``shape_topology``).
+    # How the rooms join (a plan's ``topology``, step 73): "" leaves the engine's graph as
+    # drawn; ``linear``, ``branching`` (step 432) and ``looped`` shape it (``shape_topology``;
+    # a graph engine grows a ``branching`` zone's branches itself, ``scale_branching``).
     topology: str = ""
     # A looped pass's spare loops and reach (one of ``LOOP_SPARES``; ``_looped`` sets it).
     _loop_try: Tuple[int, float] = (1, LOOP_REACH)
@@ -1962,12 +2062,15 @@ class LayoutGenerator:
             # whatever its walls (random placement task 3).
             ctx.jitter = True
         result = self.engine.generate(ctx, room_count, envelope)
-        # The plan's topology (step 73): the engine's graph shaped before anything reads it,
+        # The plan's topology (step 73): the engine's graph shaped before anything reads it
+        # (a graph engine grows a ``branching`` zone's forks itself, from its rules' branch
+        # weights, so the graph its placement laid out is kept),
         # so pacing, elevation and the corridors all see the shaped one; ``trim_topology``
         # takes off what Job B's passes leave past the loops asked for.
         loops_added: Set[frozenset] = set()
         loops_target = 0
-        if self.topology in ("linear", "looped"):
+        if self.topology in ("linear", "looped") or (
+                self.topology == "branching" and self.engine.name != "graph"):
             before = {frozenset(e[:2]) for e in result.edges}
             shaped = shape_topology(self.topology, result.rooms, result.edges, result.levels,
                                     keep=result.throats, spare=self._loop_try[0],
@@ -2307,7 +2410,7 @@ class LayoutGenerator:
             # The floor-to-floor height the floors were placed at (the
             # engine's, grown to hold the rooms as themed, plus the variation).
             self.layout_record["level_height"] = self._stack.level_height
-        if self.topology in ("linear", "looped") and self.layout_record is not None:
+        if self.topology in ("linear", "branching", "looped") and self.layout_record is not None:
             self.layout_record["topology"] = self.topology   # the graph was shaped (step 73)
 
         # Point every surface still on the bare default name at the shared
@@ -4704,7 +4807,8 @@ class LayoutGenerator:
             # Districts).
             themed=(self.zone_type in _SEMANTIC_ZONE_TYPES and bool(theme or race))
             if self.corridor_clearance else None,
-            dais_scale=_dais_scale(self.feature_density))
+            dais_scale=_dais_scale(self.feature_density),
+            topology=self.topology)
 
     # ------------------------------------------------------------------
     # Gating — solvability-guaranteed lock & key placement

@@ -598,9 +598,11 @@ def _no_loop_fits(doc: Mapping[str, Any], plan: Mapping[str, Any]) -> Optional[s
 def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random,
                   plan: Optional[Mapping[str, Any]] = None) -> _Done:
     """The zone planned again from its request at its own seeds, its rooms joined another way
-    (S-73-Req-1): ``shape`` names ``linear`` (no loops), ``branching`` (the graph as the
-    engine draws it) or ``looped`` (more loops, ``layout.shape_topology``); ``delta`` steps
-    one along them ("more loops", "fewer loops"). As ``set_verticality``, the caller replans
+    (S-73-Req-1): ``shape`` names ``linear`` (no loops), ``branching`` (the loops as the
+    engine draws them, with more dead ends and forks: S-432-Req-3) or ``looped`` (more loops,
+    ``layout.shape_topology``); ``delta`` steps one along them ("more loops", "fewer loops"), a
+    zone as drawn (no topology) standing where ``branching`` does, since its loops are the
+    same. As ``set_verticality``, the caller replans
     (``EditResult.plan``) and the version's lasting edits replay on the new rooms. A zone with
     no loop takes no fewer; the applied op names the shape. One with a ``join`` pair (the
     rooms a hall under a hill joined, ``_join_loop``) cuts that hall again as the rooms stand,
@@ -621,18 +623,18 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
     if kind not in TOPOLOGY_ZONE_TYPES:
         raise _Rejected(f"set_topology: {_a(str(kind or 'zone').replace('_', ' '))}'s rooms "
                         f"can't be joined another way yet")
-    now = plan.get("topology") or "branching"
+    now = plan.get("topology") or ""
     if now not in TOPOLOGY:
-        now = "branching"
+        now = ""
     loops = _layout.spec_cycle_rank(doc)
     if op.get("shape") is not None:
         shape = op["shape"]
     else:
-        i = TOPOLOGY.index(now) + int(op["delta"])
+        i = TOPOLOGY.index(now or "branching") + int(op["delta"])
         if i < 0 or (int(op["delta"]) < 0 and loops == 0):
             raise _Rejected("set_topology: the zone has no loops to take away")
         if i >= len(TOPOLOGY):
-            raise _Rejected(f"set_topology: the zone is already {now}")
+            raise _Rejected(f"set_topology: the zone is already {now or 'as drawn'}")
         shape = TOPOLOGY[i]
     if shape == now:
         raise _Rejected(f"set_topology: the zone is already {shape}")
@@ -646,8 +648,8 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
             return _join_loop(doc, full)
         if full is not None:
             raise _Rejected(f"set_topology: {full}; the zone is unchanged")
-    words ={"linear": "no loops", "branching": "the loops as drawn", "looped": "more loops"}
-    return _Done(["topology"], f"topology {now} -> {shape} ({words[shape]}): the rooms "
+    words = {"linear": "no loops", "branching": "more dead ends", "looped": "more loops"}
+    return _Done(["topology"], f"topology {now or 'as drawn'} -> {shape} ({words[shape]}): the rooms "
                                f"planned again",
                  rooms=_all_room_ids(doc),
                  corridors=[str(c.get("id")) for c in doc.get("corridors") or ()],

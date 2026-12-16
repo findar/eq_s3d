@@ -124,6 +124,9 @@ class LayoutContext:
     # The classic scatter ellipse's spread is multiplied by this (a plan's Hall length,
     # ``layout.hall_spread_scale``; hall length step 30). 1: as before.
     hall_spread: float = 1.0
+    # The plan's topology (step 73): a ``branching`` zone's graph engine grows more dead ends
+    # and forks (``scale_branching``, S-432-Req-3). "" and the others grow as the rules say.
+    topology: str = ""
 
 
 @dataclass
@@ -337,6 +340,56 @@ def scale_vertical(rule_set: "RuleSet", factor: float) -> "RuleSet":
     return replace(rule_set, recipe=recipe)
 
 
+#: A ``branching`` zone's graph engine takes every branch rule (``is_branch``) at this many
+#: times its weight (S-432-Req-3, step 390 design proposal 8: toward Sebilis's 0.39 dead ends).
+BRANCH_WEIGHT = 4.0
+
+
+def is_branch(rule) -> bool:
+    """Whether *rule* grows a dead end or a fork off the way: a new room (not a placeholder)
+    with one link, which no outside link reaches (a side room, a den, a wing's last room), or
+    a room it links to two placeholders (a crossroads, a hub). A rule that closes a loop (more
+    links than new rooms) is not one, nor is one that grows a dead end longer (it matches a
+    ``lair``, the dead-end room): it adds none."""
+    from .topology.graph import AREA
+    matched = {n.id for n in rule.match}
+    kind = {n.id: n.kind for n in rule.replace}
+    if (any(n.kind == "lair" for n in rule.match)
+            or len(rule.edges) > sum(i not in matched for i in kind)):
+        return False
+    inherit = {t for _m, targets in rule.reattach for t in targets}
+    degree: Dict[str, int] = {}
+    to_area: Dict[str, int] = {}
+    for e in rule.edges:
+        for a, b in ((e.a, e.b), (e.b, e.a)):
+            degree[a] = degree.get(a, 0) + 1
+            if kind.get(b) == AREA:
+                to_area[a] = to_area.get(a, 0) + 1
+    leaf = any(k != AREA and i not in matched and degree.get(i, 0) == 1 and i not in inherit
+               for i, k in kind.items())
+    fork = any(kind.get(i) != AREA and n >= 2 for i, n in to_area.items())
+    return leaf or fork
+
+
+def scale_branching(rule_set: "RuleSet", factor: float = BRANCH_WEIGHT) -> "RuleSet":
+    """*rule_set* with its base set's branch rules' (``is_branch``) recipe weights times
+    *factor*: the graph grows more side rooms and forks off the way. The loop rules keep their
+    weights, and so do the vertical rules (the Verticality control's, ``scale_vertical``), a
+    rule drawn once or first (a raced zone's great hall) and a layer's rules (how often its
+    wing comes is the layer's to say)."""
+    if factor == 1.0:
+        return rule_set
+    base = rule_set.source.split(" + ")[0]
+    branch = {name for name, r in rule_set.rules.items()
+              if r.source == base and not (r.once or r.first or is_vertical(r))
+              and is_branch(r)}
+    recipe = tuple(
+        replace(stage, apply={k: w * factor if k in branch else w
+                              for k, w in stage.apply.items()})
+        for stage in rule_set.recipe)
+    return replace(rule_set, recipe=recipe)
+
+
 def without_bridges(rule_set: "RuleSet") -> "RuleSet":
     """*rule_set* without the rules that lay a ``bridge``-tagged edge: with
     stacking off there are no Levels to bridge (step 7 task 11)."""
@@ -478,6 +531,9 @@ class GraphEngine:
         rs = scale_vertical(self.rules_for(ctx.build.theme), weight)
         if not self.stacking:
             rs = without_bridges(rs)
+        branching = ctx.topology == "branching"
+        if branching:
+            rs = scale_branching(rs)
         if room_count < 1:
             return EngineResult(rooms=[], edges=[], record=self._record(rs, None, [], {}, []))
         # The graph is grown from the rng alone (with the rules and the build), so the same
@@ -486,7 +542,7 @@ class GraphEngine:
         # with the same seed, and every move toward the way in again), so the engine keeps
         # what it grew and puts the rng where growing it left it (step 37 task 1).
         gkey = (id(self.rules_for(ctx.build.theme)), weight, self.stacking, self.descend,
-                self.descend_levels, room_count, ctx.build, ctx.rng.getstate())
+                self.descend_levels, room_count, ctx.build, branching, ctx.rng.getstate())
         kept = self._grown.get(gkey)
         if kept is not None:
             grown, after = kept
