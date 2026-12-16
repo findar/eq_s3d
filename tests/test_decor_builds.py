@@ -423,8 +423,9 @@ def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
     Re-pinned by S-397 task 1 (each race's own room height: lower rooms leave less headroom for a
     dais, and seed 0 has none now): seed 16's room_3, the first seed's dais room where it runs.
     Re-pinned by S-432 (the climax at the deep end; seed 16's room_3 has no dais now): seed 0's
-    room_8, the first seed's dais room where it runs."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 0, "room_8")
+    room_8, the first seed's dais room where it runs. Re-pinned by the wing layers (seed 0's
+    room_8 has no dais now; seeds 0-2 have no dais room where it runs): seed 3's room_20."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 3, "room_20")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
