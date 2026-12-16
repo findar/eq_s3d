@@ -392,9 +392,11 @@ when  = { tag = "treasury", kind = ["chamber", "passage", "hub"] }
 types = ["guard_post", "storeroom"]
 
 [[purpose]]
-description = "A treasury's dead ends are its vaults"
+description = "A treasury's dead ends are its locked stores of goods and arms"
 when  = { tag = "treasury", kind = "lair" }
-types = ["storeroom", "vault"]
+# Never `vault`: it is a boss room (the climax of tombs, mines and forges, its encounter a vault
+# guardian), and a boss room type stands nowhere but a boss room (step 62, P-7-13).
+types = ["storeroom", "armory"]
 
 # --- combinations: more conditions, so they win where they hold -------------------------------
 # A race and a theme together would also outweigh a wing's tag (three conditions to two), so a
