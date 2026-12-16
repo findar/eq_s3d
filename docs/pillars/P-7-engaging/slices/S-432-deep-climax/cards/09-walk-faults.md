@@ -13,3 +13,4 @@ Tasks 1 and 2 move layouts so that three seeds in the 21-80 walk sweep reach geo
 - [`docs/LESSONS.md`](../../../../../LESSONS.md), "Geometry / fields". Prefer a root cause over loosening the gate.
 
 ## Result
+✔ f5b75000 · walk 720/720 (21-80), walk+quality 200/200 (1-20); quick 5639 passed, 78 failing, all failing on 88b1f775 too; gate and full: lead batch
