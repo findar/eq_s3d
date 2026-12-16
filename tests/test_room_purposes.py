@@ -7,7 +7,7 @@ import pytest
 
 from ai.schema import VALID_DUNGEON_THEMES
 from generators import semantics
-from generators.purposes import load_purposes, parse_purposes
+from generators.purposes import PURPOSES_FILE, load_purposes, parse_purposes
 from generators.topology.ruleset import RuleSetError
 
 TYPES = tuple(semantics.ROOM_TYPES)
@@ -62,3 +62,29 @@ def test_bad_purposes_name_the_field(change, field):
     with pytest.raises(RuleSetError) as e:
         parse_purposes(data, TYPES)
     assert any(err.field == field for err in e.value.errors), [str(x) for x in e.value.errors]
+
+
+@pytest.mark.parametrize("kind", ["lair", ["deep", "chamber"]])
+def test_a_boss_type_off_the_deep_room_is_refused(kind):
+    """S-439-Req-2: a [[purpose]] entry may give a climax type (any theme's ``climax``) only to
+    the deep room; the error names the entry. The rule editor's check shows the same line."""
+    from generators import rule_schema
+    data = _base([{"description": "A hoard", "when": {"tag": "treasury", "kind": kind},
+                   "types": ["storeroom", "vault"]}])
+    with pytest.raises(RuleSetError) as e:
+        parse_purposes(data, TYPES)
+    [err] = e.value.errors
+    assert (err.where, err.field) == ('[[purpose]] 1 ("A hoard")', "types"), str(err)
+    assert "vault" in err.found
+    # The editor runs the same loader on an edited file (rule_schema.check_text).
+    shipped = PURPOSES_FILE.read_text(encoding="utf-8")
+    bad = shipped + ('\n[[purpose]]\ndescription = "A hoard"\n'
+                     'when  = { tag = "treasury", kind = "chamber" }\n'
+                     'types = ["throne"]\n')
+    errors = rule_schema.check_text("rooms/purposes.toml", bad)
+    assert len(errors) == 1 and '("A hoard") › types' in errors[0] and "throne" in errors[0], errors
+
+
+def test_a_boss_type_on_the_deep_room_loads():
+    p = parse_purposes(_base([{"when": {"race": "dragon", "kind": "deep"}, "types": ["vault"]}]), TYPES)
+    assert p.kind_types("fortress", race="dragon")["deep"] == ("vault",)
