@@ -2441,6 +2441,10 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             under_aspect = rng.uniform(*LAVA_CHANNEL_ASPECT)
 
     grid, doors, h = _lava_grid(spec, room, extra_doors, stem)
+    # The room's other pools: the grid cuts them by cell centres, which a fissure can slip
+    # between, so each try is also held clear of their rims (``_clear_of``).
+    others = [p.rim for p in lava_pools(spec) if p.room == room.id and p.stem != stem] \
+        if has_pools(spec) else []
     floor = grid.floor
     if not floor.any():
         return False
@@ -2621,6 +2625,8 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
                         if not boxes or (max(bx[k + 2] for bx in boxes) - min(bx[k] for bx in boxes)
                                          < narrow):
                             continue
+                        if not _clear_of([poly], others):
+                            continue
                         depth = depth_of(poly)
                         if depth is None or (accept is not None and not accept(cells)):
                             continue
@@ -2629,7 +2635,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
 
     if form == "fissure":
         return _seat_crack(spec, room, stem, grid, allowed, core_cells, joined, base, stays,
-                           fissure_w, fissure_l * h, h, rng)
+                           fissure_w, fissure_l * h, h, rng, others)
 
     found = None
     for bl in (decks if under_aspect is not None else ()):
@@ -2798,9 +2804,11 @@ def _axis_spots(room: RoomSpec, grid, far=None, wall: Optional[str] = None) -> L
 
 
 def _seat_crack(spec: ZoneSpec, room: RoomSpec, stem: str, grid, allowed, core_cells, joined, base,
-                stays: bool, width: float, length: float, h: float, rng: random.Random) -> bool:
+                stays: bool, width: float, length: float, h: float, rng: random.Random,
+                others: Sequence = ()) -> bool:
     """A fissure seated in ``room`` as a crack (step 339, ``crack_path``): its pieces' cells all
-    in ``allowed``, the Core kept free and the ways joined as a pool keeps them
+    in ``allowed``, clear of the room's other pools (``others``, ``_clear_of``), the Core kept
+    free and the ways joined as a pool keeps them
     (``place_lava``), tried at up to ``LAVA_TRIES`` middles at two turns, shortened by
     ``LAVA_SHRINK`` down to ``FISSURE_MIN_H``. A giant's forge cuts it straight, along one of
     the room's axes (``straight_cut``). Its regions: piece ``j``'s box ``k`` is
@@ -2849,6 +2857,8 @@ def _seat_crack(spec: ZoneSpec, room: RoomSpec, stem: str, grid, allowed, core_c
                     continue
                 if joined(cells, core_cells) != base or (stays and not grid.doors_stay_joined(cells)):
                     continue
+                if not _clear_of([rim for rim, _b in pieces], others):
+                    continue
                 depth = _fissure_depth(spec, room, [q for rim, _b in pieces for q in rim])
                 if depth is None:
                     continue
@@ -2866,6 +2876,17 @@ def _seat_crack(spec: ZoneSpec, room: RoomSpec, stem: str, grid, allowed, core_c
                 return True
         scale *= LAVA_SHRINK
     return False
+
+
+def _clear_of(rims, others) -> bool:
+    """Does each of a pool's rims stand at least a grid cell from each of the room's other
+    pools' (``others``)? The grid sees another pool only by the cell centres its rim holds,
+    and a fissure is thinner than a cell (``FISSURE_WIDTH``), so along a stretch it can hold
+    none and a later pool's cells cross it unseen: lava_forge seed 20's room_4 had fissure_14
+    across fissure_4, each pit's side walls standing in the other's lava."""
+    from .room_layouts import CELL
+    from .transitions import poly_gap
+    return all(poly_gap(r, o) >= CELL for r in rims for o in others)
 
 
 def _free_stem(spec: ZoneSpec, prefix: str, k: int) -> str:
