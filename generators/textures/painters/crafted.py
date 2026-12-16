@@ -22,8 +22,10 @@ Carved shapes are drawn as a height field and lit from the top left
 (``_emboss``), which is how classic textures paint relief in: there are no
 normal maps. Every pattern wraps at the tile edge.
 
-These families are not yet named by any recipe (``DEFAULTS`` holds their
-parameters); a recipe entry wires one into a theme.
+No theme names these families yet. ``styles/texture_recipes.json`` names each
+kept variant as a ``craft_<name>`` set of its own, so the material test zone
+shows it in a room; a ``theme`` entry would wire one into generated dungeons.
+``DEFAULTS`` holds their parameters, and the recipe file's families repeat them.
 """
 
 from __future__ import annotations

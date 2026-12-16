@@ -716,6 +716,33 @@ A built room's tags are its node's plus what its zone, District and wing imply (
 implies `water`). The room type still decides what a room needs; a tag with a `filter` decides
 which models may fill it (`docs/DECOR_RULES.md`, "Tags filter the models").
 
+**Materials by tag** (`rules/materials/materials.toml`) give a room the floor and wall its own
+tags call for. A zone's theme or element and a District's Purpose still pick materials as before;
+these entries act only on the tags a room carries beyond those, its graph node's own and what they
+imply. So a flooded wing in a fortress takes water-stained stone, while a whole ice keep keeps its
+own. A `[looks.<name>]` table is a palette, `like` an existing theme's, element's or Purpose's, or
+its own `floor` and `wall` (`{ color = [r, g, b], about = "..." }`). A `[[when]]` entry names a
+look for rooms where its `when` holds; the most specific one wins. The ceiling stays the shared
+rock.
+
+```toml
+[looks.ice]
+like = "ice"
+
+[[when]]
+when = { tag = "ice" }
+look = "ice"
+
+[[when]]
+when = { tag = "ice", type = "prison_cell" }
+look = "frosted_cell"
+surfaces = ["wall"]
+```
+
+A look's name is also the texture theme its materials resolve to (`goblin_ice_wall`), so `ice`,
+`lava` and `water` draw their own textures and a new name takes the surface's fallback until
+`styles/texture_recipes.json` gives it one.
+
 **Room purposes** turn a kind into a room type, in `rules/rooms/purposes.toml`. Each theme's
 `[purposes.<theme>]` gives its entrance, climax and hub types, its depth `arc`, its default `tint`
 and `kinds = { chamber = ["barracks", "armory"] }`: a kind's types, sampled by depth (shallow rooms

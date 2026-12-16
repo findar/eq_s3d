@@ -38,7 +38,12 @@ def register(family: str):
 
 
 def paint(family: str, params: dict, base_color, seed: int) -> np.ndarray:
-    """Draw *family* with *params* in *base_color*; ``KeyError`` if unknown."""
+    """Draw *family* with *params* in *base_color*; ``KeyError`` if unknown. A
+    ``color`` parameter, where a recipe sets one, takes the place of *base_color*:
+    a material with a colour of its own (a marble, a metal) keeps it whatever
+    palette the room's set would give."""
+    if params.get("color") is not None:
+        base_color = params["color"]
     return PAINTERS[family](params, tuple(int(c) for c in base_color), int(seed))
 
 

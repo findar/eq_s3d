@@ -782,8 +782,11 @@ make later; the user adopted the first three:
    model is placed in, as door models already take their themes from zones.
 3. **Room purposes as rule data.** The kind-to-room-type step moves from Python into a rule file
    that can also read race and tags.
+4. **Materials by tag** (adopted Dec 16). `rules/materials/materials.toml` gives a room the
+   floor and wall its own tags call for, beyond what its zone and District pick, so a flooded
+   wing reads as wet stone in a dry fortress.
 
-Ranked but not yet adopted: a materials and textures rule family (4), shared rule fragments and
+Ranked but not yet adopted: shared rule fragments and
 one add/replace/remove merge model for every layer file (5, as RimWorld's XML patches name each
 operation), themes, races and room type properties as data (6), and locks, keys and set pieces
 in the graph rules (7, Dormans-style mission rules; least pressing, since EverQuest treats them

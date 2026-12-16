@@ -1,0 +1,42 @@
+# Materials by tag (rule design change 4): the floor and wall a room takes when its own
+# tags call for a look its zone and District don't already give it.
+#
+# A zone's theme or element and a District's Purpose still pick a room's materials as
+# before. These entries act on the tags a room carries beyond those: the ones a topology
+# rule put on its graph node (rules/tags/tags.toml), and the tags those imply. So a flooded
+# wing in a fortress takes water-stained stone, while a whole ice keep keeps its own.
+#
+# [looks.<name>]   a palette an entry can name. The name is also the texture theme the
+#                  material resolves to (styles/texture_recipes.json): ice, lava and water
+#                  have recipes of their own; any other name takes the surface's fallback.
+#   like     = a theme's or element's own palette (ice_keep, lava_forge, ice, lava, ...)
+#   floor    = { color = [r, g, b], about = "what the texture shows" }   instead of like
+#   wall     = the same
+#
+# [[when]]         an entry: when its conditions hold for a room, the room takes the look.
+#   when     = { tag = "ice" }, and any other room fact: theme, race, zone_type, element,
+#              kind, type (room type), wing
+#   look     = a [looks] name
+#   surfaces = ["floor", "wall"] (the default); the ceiling stays the shared rock
+# The most specific entry that holds wins (the most conditions; the first written on a tie).
+
+[looks.ice]
+like = "ice"
+
+[looks.lava]
+like = "lava"
+
+[looks.water]
+like = "water"
+
+[[when]]
+when = { tag = "ice" }
+look = "ice"
+
+[[when]]
+when = { tag = "fire" }
+look = "lava"
+
+[[when]]
+when = { tag = "water" }
+look = "water"
