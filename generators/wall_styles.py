@@ -469,4 +469,11 @@ RULE_FAMILY = _RuleFamily(
     check=_check_walls,
     names=lambda: {"wall_style": tuple(sorted(load_styles()))},
     keys={"style": "wall_style", "styles": "wall_style"},
+    hints={
+        "style": {"label": "Style", "help": "What the style is and the walls it builds"},
+        "shapes": {"label": "Shapes", "kind": "shape", "help": "The room shapes this style uses, by weight"},
+        "look": {"label": "Look", "help": "How the walls read"},
+        "tune": {"label": "Tuning", "help": "How the numbers move across the band: a factor at each end"},
+        "tunnel": {"label": "Tunnels"},
+    },
 )

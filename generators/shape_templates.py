@@ -774,4 +774,7 @@ RULE_FAMILY = _RuleFamily(
     check=lambda folder, name: load_templates(folder),
     names=lambda: {"shape": tuple(names())},
     keys={"shape": "shape", "shapes": "shape", "template": "shape"},
+    hints={
+        "*": {"help": "A room shape: a union of simple parts in the room's own unit coordinates"},
+    },
 )

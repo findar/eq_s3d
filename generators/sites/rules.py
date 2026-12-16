@@ -688,4 +688,12 @@ RULE_FAMILY = _RuleFamily(
     files=lambda: [SITES_DIR / SITES_FILE, SITES_DIR / INHABITANTS_FILE, SITES_DIR / BIOMES_FILE],
     check=lambda folder, name: load_sites(folder),
     names=lambda: {"site_kind": tuple(SITE_KINDS)},
+    hints={
+        "sites.toml:structures": {"label": "Structures", "help": "Each Structure model a Site is built from"},
+        "sites.toml:kinds": {"label": "Site kinds", "kind": "site_kind",
+                             "help": "Each Site kind's recipe: its Structures, how they stand, its ground and POIs"},
+        "sites.toml:kinds.*.arrangement": {"values": ["ring", "row", "cluster", "lone", "perimeter"]},
+        "inhabitants.toml:inhabitants": {"label": "Inhabitants", "help": "Who builds Sites: materials, variants, swaps, weights"},
+        "biomes.toml:biomes": {"label": "Biomes", "help": "Which Sites a biome holds, how dense and how they group"},
+    },
 )

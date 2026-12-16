@@ -438,6 +438,41 @@ offered as soon as its file is saved.
 The District lights are still read once when a build starts its Python, so
 a saved change to them shows in a build after the server restarts.
 
+**A form for every family.** Every rule file opens as a form except the
+topology rule sets and layers, which rewrite a graph and read best as text
+beside the graph preview. The room recipes and the Room Scales keep their own
+forms; every other file gets the form `web/src/autoform.ts` builds from the
+file's own data:
+
+- a table is a group of fields; a table of named entries (`looks`, `roles`,
+  `tags`) is a card per entry, with a box to add one by name;
+- a list of tables (`[[ask]]`, `[[purpose]]`) is a card per entry, in order,
+  with add, remove and move up or down;
+- a list of names is a row of chips, with a box that offers the known names;
+- a name is a text box offering the names its key takes (the same names as
+  the text view); a name nobody defines is outlined;
+- a number is a number box, true or false a tick box.
+
+A family's `hints` make its form read better, by path pattern (`*` any name,
+`[]` any element of a list, an optional `file.toml:` in front):
+
+```python
+hints={
+    "roles.*": {"keys": ["about", "looks", "scope", "by"],    # fields it can add
+                "new": {"about": "", "looks": []}},            # what a new role starts as
+    "roles.*.scope": {"values": ["zone", "district"],          # a closed list
+                      "help": "Pick once per zone or once per District"},
+    "ask[].role": {"kind": "role"},                             # the names it offers
+},
+```
+
+A new family, file or key needs no hints to get a form; they only add
+labels, one line of help, closed lists and what new entries start as.
+`text_only` names the files a family keeps as text. The form sends the edited
+data, and `rule_schema.apply_data` writes each change into the file's text in
+place, arrays of tables included, so the comments stay
+(`tests/test_rule_forms.py` holds this for every rule file).
+
 ### The first-visit tutorials
 
 The viewer and the rules page each have a short tutorial (`web/src/tour.ts`)

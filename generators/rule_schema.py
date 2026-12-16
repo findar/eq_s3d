@@ -76,12 +76,13 @@ def _family_files() -> List[Tuple[str, str, Optional[str], List[Path]]]:
 
 
 def rule_files() -> List[RuleFile]:
-    """Every rule file the editor may open: each one a checking loader reads."""
+    """Every rule file the editor may open: each one a checking loader reads, with the form it
+    opens in (its family's schema, ``auto``, or None for text)."""
     out = []
-    for family, _title, form, files in _family_files():
-        for p in files:
+    for fam in rule_registry.families():
+        for p in fam.files():
             if Path(p).is_file():
-                out.append(RuleFile(_rel(p), family, form))
+                out.append(RuleFile(_rel(p), fam.name, fam.form_for(Path(p).name)))
     return out
 
 
@@ -90,7 +91,9 @@ def families() -> List[Dict[str, Any]]:
     by_family: Dict[str, List[str]] = {}
     for f in rule_files():
         by_family.setdefault(f.family, []).append(f.path)
-    return [{"name": fam, "title": title, "form": form, "files": by_family.get(fam, [])}
+    forms = {f.path: f.form for f in rule_files()}
+    return [{"name": fam, "title": title, "form": form, "files": by_family.get(fam, []),
+             "forms": {p: forms[p] for p in by_family.get(fam, [])}}
             for fam, title, form, _files in _family_files()]
 
 
@@ -265,8 +268,9 @@ def read(rel: str) -> Dict[str, Any]:
     """A rule file as the page opens it: its text, its data (when it parses) and its check."""
     rule, path = resolve(rel)
     text = path.read_bytes().decode("utf-8")
+    hints = rule_registry.family(rule.family).hints_for(path.name)
     return {"path": rule.path, "family": rule.family, "form": rule.form, "text": text,
-            "data": parsed(text), "errors": check_text(rule.path, text)}
+            "data": parsed(text), "errors": check_text(rule.path, text), "hints": hints}
 
 
 def same_endings(disk: str, text: str) -> str:
@@ -549,11 +553,24 @@ class _Table:
     entries: Dict[str, _Entry]
 
 
-def _scan(text: str) -> Dict[Tuple[str, ...], _Table]:
-    """The text's tables by path, each with its keys' positions. Arrays of tables and dotted
-    keys are refused: the forms' files have neither."""
-    tables: Dict[Tuple[str, ...], _Table] = {(): _Table(0, 0, 0, {})}
-    cur = ()
+def _scan(text: str) -> Dict[Tuple[Any, ...], _Table]:
+    """The text's tables by path, each with its keys' positions. An array of tables'
+    elements are paths ending in their index (``("ask", 0)``, ``("ask", 1)``), and a table
+    header under one (``[roles.polished]`` then ``[[roles.polished.by]]``) is placed under the
+    element it follows. Dotted keys are refused."""
+    tables: Dict[Tuple[Any, ...], _Table] = {(): _Table(0, 0, 0, {})}
+    counts: Dict[Tuple[Any, ...], int] = {}
+    cur: Tuple[Any, ...] = ()
+
+    def placed(keys: Tuple[str, ...]) -> Tuple[Any, ...]:
+        """``keys`` with each array of tables it passes through given its latest element."""
+        out: Tuple[Any, ...] = ()
+        for k in keys:
+            out = out + (k,)
+            if out in counts:
+                out = out + (counts[out] - 1,)
+        return out
+
     i = 0
     while i < len(text):
         c = text[i]
@@ -564,12 +581,17 @@ def _scan(text: str) -> Dict[Tuple[str, ...], _Table]:
             i = _line_end(text, i)
             continue
         if c == "[":
-            if text.startswith("[[", i):
-                raise EditError("an array of tables ([[...]]): edit this file as text")
-            close = text.find("]", i)
+            double = text.startswith("[[", i)
+            close = text.find("]]" if double else "]", i)
             if close == -1:
                 raise EditError("an unclosed table header")
-            cur = _key_path(text[i + 1:close])
+            keys = _key_path(text[i + (2 if double else 1):close])
+            if double:
+                arr = placed(keys[:-1]) + (keys[-1],)
+                counts[arr] = counts.get(arr, 0) + 1
+                cur = arr + (counts[arr] - 1,)
+            else:
+                cur = placed(keys)
             end = _line_end(text, close)
             tables[cur] = _Table(i, end, end, {})
             i = end
@@ -591,25 +613,6 @@ def _scan(text: str) -> Dict[Tuple[str, ...], _Table]:
     return tables
 
 
-def _array_tail(text: str) -> str:
-    """The file's end from its first array-of-tables header (``[[when]]``) on, with the
-    comment lines just above that header, or "" when it has none. Only plain arrays may
-    follow: a ``[table]`` after them can't be edited in place."""
-    m = re.search(r"^[ \t]*\[\[", text, re.M)
-    if not m:
-        return ""
-    start = m.start()
-    while start > 0:                        # the header's own comments go with it
-        prev = text.rfind("\n", 0, start - 1) + 1
-        if not text[prev:start].lstrip().startswith("#"):
-            break
-        start = prev
-    tail = text[start:]
-    if re.search(r"^[ \t]*\[(?!\[)", tail, re.M):
-        raise EditError("a table after an array of tables ([[...]]): edit this file as text")
-    return tail
-
-
 def apply_data(text: str, data: Dict[str, Any]) -> str:
     """``text`` with its values changed to ``data``'s, each written in place: a value that
     didn't change keeps its bytes (and its comments), so equal data gives ``text`` back.
@@ -618,16 +621,6 @@ def apply_data(text: str, data: Dict[str, Any]) -> str:
     old = tomllib.loads(text)
     if same(old, data):
         return text
-    tail = _array_tail(text)
-    if tail:
-        # The file ends in arrays of tables ([[when]] layers): the form doesn't edit them,
-        # so they keep their text and the tables above take the edit.
-        head = text[:len(text) - len(tail)]
-        arrays = set(old) - set(tomllib.loads(head))
-        if any(k not in data or not same(old[k], data[k]) for k in arrays):
-            raise EditError("an array of tables ([[...]]) changed: edit this file as text")
-        rest = {k: v for k, v in data.items() if k not in arrays}
-        return apply_data(head, rest) + tail
     tables = _scan(text)
     nl = "\r\n" if "\r\n" in text else "\n"
     edits: List[Tuple[int, int, str]] = []
@@ -635,6 +628,41 @@ def apply_data(text: str, data: Dict[str, Any]) -> str:
 
     def is_table(path):
         return path in tables or any(h[:len(path)] == path for h in headers)
+
+    def is_array(path):
+        """Whether ``path`` is an array of tables in the text (``[[path]]``)."""
+        return (path + (0,)) in tables
+
+    def block_end(path):
+        """Past the last line of the table at ``path`` and every table under it."""
+        return max(tables[h].end for h in headers if h[:len(path)] == path)
+
+    def header(path):
+        """``path`` as a header's dotted name (the indices of arrays left out)."""
+        return ".".join(_key(p) for p in path if not isinstance(p, int))
+
+    def element_text(path, value):
+        """A new element of the array at ``path`` as ``[[path]]`` and its keys: tables and
+        arrays of tables inside it are written inline."""
+        return f"{nl}[[{header(path)}]]{nl}" + add_lines(path, value.items())
+
+    def diff_array(path, o, n):
+        """The array of tables at ``path``: an element that changed is edited in place, a new
+        one goes after the last, one taken away goes with its header and keys."""
+        for idx in range(min(len(o), len(n))):
+            if not same(o[idx], n[idx]):
+                if not isinstance(n[idx], dict):
+                    raise EditError(f"{header(path)}[{idx}] must stay a table")
+                diff(path + (idx,), o[idx], n[idx])
+        if len(n) > len(o):
+            at = block_end(path + (len(o) - 1,)) if o else len(text)
+            lead = "" if at == 0 or text[:at].endswith("\n") else nl
+            body = "".join(element_text(path, x) for x in n[len(o):])
+            if not all(isinstance(x, dict) for x in n[len(o):]):
+                raise EditError(f"{header(path)}: an element must be a table")
+            edits.append((at, at, lead + body))
+        for idx in range(len(n), len(o)):
+            drop_table(path + (idx,))
 
     def col(pos):
         return pos - (text.rfind("\n", 0, pos) + 1)
@@ -669,12 +697,20 @@ def apply_data(text: str, data: Dict[str, Any]) -> str:
                 if is_table(sub) and isinstance(o[k], dict) and isinstance(n[k], dict):
                     diff(sub, o[k], n[k])
                     continue
+                if is_array(sub) and isinstance(n[k], list):
+                    diff_array(sub, o[k], n[k])
+                    continue
                 if t is None or k not in t.entries:
                     raise EditError(f"can't place {'.'.join(sub)}")
                 e = t.entries[k]
                 edits.append((e.value, e.value_end, render(n[k], col(e.value), nl)))
             elif k in n:
                 parent_is_header = path in tables and path != ()
+                if (isinstance(n[k], list) and n[k] and all(isinstance(x, dict) for x in n[k])
+                        and path == () ):
+                    edits.append((len(text), len(text), ("" if text.endswith("\n") else nl)
+                                  + "".join(element_text(sub, x) for x in n[k])))
+                    continue
                 if isinstance(n[k], dict) and not parent_is_header:
                     if path not in tables and not any(h[:len(path)] == path for h in headers) and path:
                         raise EditError(f"can't place {'.'.join(sub)}")
@@ -687,6 +723,10 @@ def apply_data(text: str, data: Dict[str, Any]) -> str:
                     at = 0
                 edits.append((at, at, add_lines(path, [(k, n[k])])))
             else:
+                if is_array(sub):
+                    for idx in range(len(o[k])):
+                        drop_table(sub + (idx,))
+                    continue
                 if is_table(sub) and sub not in (t.entries if t else {}):
                     drop_table(sub)
                     continue
