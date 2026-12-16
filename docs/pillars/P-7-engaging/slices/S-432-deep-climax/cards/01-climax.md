@@ -7,7 +7,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Done when
 - [ ] Climax depth over deepest, before and after, in the commit body; the climax is the deepest room in nearly every zone, and in a zone with Districts the deepest room of its District (one link short only rarely; a test over seeds 1-40 with the rate in the commit); walk and quality 200/200 on seeds 1-20, walk 720/720 on 21-80 under `scripts/heavy.py`; gating solvable; `record_rooms --check` clean.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [ ] quick tier under `scripts/heavy.py` (gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch), AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ 7be090b9 · quick ✔ 5795 passed (on the S-436 merge, cb51a50e); gate and full: lead batch
+✔ 7be090b9 · quick ✔ 5795 passed (on the S-436 merge, cb51a50e); gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch)

@@ -22,4 +22,4 @@ The first pass's proofs and scan scripts can be reused (`F:\Dev Projects\eq_s3d-
 
 ## Result
 
-✔ b46c571d · quick ✔ 5795 passed on cb51a50e, the one failure (a roof fall judged by the lifted height) fixed in b46c571d, its file 24 passed; gate and full: lead batch
+✔ b46c571d · quick ✔ 5795 passed on cb51a50e, the one failure (a roof fall judged by the lifted height) fixed in b46c571d, its file 24 passed; gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch)

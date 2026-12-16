@@ -7,11 +7,11 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Done when
 - [x] Over seeds 1-160 (nine races and the twelve unraced themes, 12 rooms, moderate), every built clover, bone and T meets its rule (a test), before and after in the commit body; the seeds in [step 402's acceptance](../../S-402-new-shapes/tasks.md) rebuilt and measured; walk and quality 200/200 on seeds 1-20, walk 720/720 on 21-80 under `scripts/heavy.py`; `record_rooms --check` clean.
-- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [x] quick tier under `scripts/heavy.py` (gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch), AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - Keep low poly. Step 432 owns `generators/layout_engine.py`, `generators/quality.py` and `rules/topology/`; don't edit them.
 
 ## Result
-✔ e6830988 · quick ✔ 5619 passed; gate and full: lead batch
+✔ e6830988 · quick ✔ 5619 passed; gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch)

@@ -7,11 +7,11 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Done when
 - [ ] `LOOKS.md` holds every waiting look (compare against `python scripts/task_status.py`'s "waiting on the user" list, named in the commit body); `docs/acceptance/` holds only README.md and LOOKS.md (or a stated reason per kept file); `python scripts/check_links.py` 0 broken; `python scripts/task_status.py --check` adds no problem.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [ ] quick tier under `scripts/heavy.py` (gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch), AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - Another session owns liquids (steps 419 and 421): keep their looks in the list, don't edit their slices beyond link repoints. Never quote the user in what you write.
 
 ## Result
-✔ 7a834a61 · quick 5795 passed (with the warm-looks fixture fix); gate and full: lead batch
+✔ 7a834a61 · quick 5795 passed (with the warm-looks fixture fix); gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch)

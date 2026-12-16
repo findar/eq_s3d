@@ -13,4 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 8.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md). Layouts are suggestions: pacing roles never alter geometry.
 
 ## Result
-✔ 30b6f110 · quick ✔ 5797 passed (1 failure on base too: test_warm_looks); gate and full: lead batch
+✔ 30b6f110 · quick ✔ 5797 passed (1 failure on base too: test_warm_looks); gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch)

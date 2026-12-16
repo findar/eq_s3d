@@ -14,4 +14,4 @@ Found by task 7a: `tests/test_resize.py::test_nothing_outside_the_affected_set_m
 
 ## Result
 
-✔ df079c78 · quick ✔ 5748 passed; walk and quality 200/200 (seeds 1-20); gate and full: lead batch
+✔ df079c78 · quick ✔ 5748 passed; walk and quality 200/200 (seeds 1-20); gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch)

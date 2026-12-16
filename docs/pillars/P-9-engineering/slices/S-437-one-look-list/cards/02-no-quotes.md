@@ -7,11 +7,11 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 
 ## Done when
 - [ ] A scan of the owned files finds no quoted user message (the scan command and before/after counts in the commit body); `python scripts/check_links.py` 0 broken; `python scripts/task_status.py --check` adds no problem.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [ ] quick tier under `scripts/heavy.py` (gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch), AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - Task 1 owns `docs/acceptance/`; do task 2's README edits after task 1, or leave them to it.
 
 ## Result
-✔ fa94be22 · quick 5795 passed (with the warm-looks fixture fix); gate and full: lead batch
+✔ fa94be22 · quick 5795 passed (with the warm-looks fixture fix); gate ✔ 855, full ✔ 8095 passed at a88fdd54 (lead batch)
