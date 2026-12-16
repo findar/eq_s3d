@@ -67,9 +67,10 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured by S-406 tasks 1-2 with that build (the trolls' doors cut 4.7 H wide; domed rooms).
 # Recaptured by S-423 task 1: the build packs our own door (obj_eqsdoor_084.mod and
 # eqs_door_temple.dds) with or without an install; every other entry identical.
+# Recaptured after S-435 (a wall's texture runs on round its rooms: wall UVs only) and S-433.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "d63d89079977a4d01000b5cbcf7d7846ac8c35e461f607a284e6fea56a26993b")
+         "f4ef3aaecd454028c1067b0528a7965b5f0e8b8345f47185128c262732124f51")
 
 
 def _gated_spec(name="door"):

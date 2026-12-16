@@ -129,9 +129,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | in flight | — | A built basin sits on the room's axis (339 look) |
 | 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | in flight | — | Design: room types from the rewrite, features from one rule table |
 | 389 | [`S-389-intruder-links`](slices/S-389-intruder-links/tasks.md) | in flight | — | A cross-race link takes the smaller race's style; 2009 strip (P-7-168) |
-| 390 | [`S-390-layout-review`](slices/S-390-layout-review/tasks.md) | in flight | — | Measure our layouts against stock and rank what would make them interesting (design) |
+| 390 | [`S-390-layout-review`](slices/S-390-layout-review/tasks.md) | done 2026-12-15 | 3 | Measure our layouts against stock and rank what would make them interesting (design) |
 | 391 | [`S-391-door-places`](slices/S-391-door-places/tasks.md) | in flight | — | Doors sit clear of their room's corners (P-7-169) |
-| 393 | [`S-393-hall-lengths`](slices/S-393-hall-lengths/tasks.md) | in flight | — | Halls at stock's length by race; no long giant strips (P-7-174) |
+| 393 | [`S-393-hall-lengths`](slices/S-393-hall-lengths/tasks.md) | done 2026-12-15 | 4 | Halls at stock's length by race; no long giant strips (P-7-174) |
 | 425 | [`S-425-lock-geometry`](slices/S-425-lock-geometry/tasks.md) | done 2026-12-12 | 2 | A lock never changes the TER (P-7-180, seed 1835) |
 | 432 | [`S-432-deep-climax`](slices/S-432-deep-climax/tasks.md) | in flight | — | Climax at the deep end, the way goes down, branching that branches (step 390 proposals 1, 3, 8) |
 
