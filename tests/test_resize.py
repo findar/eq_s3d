@@ -127,10 +127,15 @@ def test_nothing_outside_the_affected_set_moves(label):
     # S-432 (the climax in the deepest room, descents on the main path): graph16_s2 lays anew,
     # and room_5 and room_14 are as low as their halls, room_15 no longer (task 10 found it; the
     # corr_3 move above had hidden it).
+    # S-432 task 7 (dramatic doubles only the vertical rules that open a Level):
+    # graph12_dramatic_s7 lays anew: four widens across a ramp (corr_7, corr_3), four rooms as
+    # low as their halls, and room_2 can't heighten (corr_8 would overlap it).
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
     want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10, 14),
-            "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_4", "widen_room")]
-            + low(4, 5, 6, 8, 11),
+            "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_2", "widen_room"),
+                                    ("room_2", "taller_room"), ("room_3", "lower_room"),
+                                    ("room_6", "widen_room")] + low(7, 8)
+            + [("room_9", "widen_room"), ("room_10", "lower_room")],
             "tomb_s4": low(3),
             "classic8_s3": []}.get(label, [])
     assert refused == want
@@ -427,7 +432,7 @@ def test_a_resize_nothing_fits_is_rejected():
     assert doc == before
     assert [r["op"]["op"] for r in res.rejected] == ["widen_room"]
     assert res.notes[0] == ("widen_room: can't widen room_1 at all (25% asked): "
-                            "corr_3's ramp would be too steep (grade 0.95)")  # 0.80 before task 11, 0.82 before S-260
+                            "corr_7's ramp would be too steep (grade 0.64)")  # corr_3 0.95 before S-432 task 7, 0.80 before task 11, 0.82 before S-260
     assert res.changed == ["decor"]                 # the rest still apply
     alone = resize_room(doc, "room_1", "widen_room", 0.25)
     assert not alone.applied and alone.doc == before and alone.affected == {"rooms": [],
@@ -458,7 +463,8 @@ def test_rooms_under_a_hill_need_the_hills_check():
 @pytest.mark.parametrize("label, room, op", [
     ("graph16_s2", "room_3", "widen_room"),
     ("graph16_s2", "room_7", "lower_room"),     # room_6 until S-397: now as low as its halls
-    ("graph12_dramatic_s7", "room_2", "taller_room"),
+    ("graph12_dramatic_s7", "room_0", "taller_room"),  # room_2 until S-432 task 7: corr_8 now
+                                                        # would overlap it
     ("tomb_s4", "room_2", "lower_room"),        # room_3 until S-397: now as low as its halls
     ("classic8_s3", "room_3", "narrow_room"),
     ("city_s5", "room_1", "widen_room"),
