@@ -124,8 +124,10 @@ DECORATED = {
 # Recaptured by S-428 task 1 (a frame stands only where a door is meant, in a doorway material):
 # corr_1's frame (room_1 to room_2, no door) is a plain opening; corr_3's (into room_4, a vault,
 # which keeps its Door_Spot) stands in doorway_floor_stone_sand_trimsheet_wall, not tomb_wall.
+# Recaptured by S-436 task 1 (a room with a pillar stands a Size_Class step taller): room_0
+# 18.9 -> 26.73 u tall, its ceiling and the decor on it; the spec differs in nothing else.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "0de546d371f6a501bd8e223e0238607460e215419ed8cf7f0d3f7fb5fb731abb")
+        "8a9e9d88972ccae3a9bc858049696052a726e9f9f5dd0ee99724e5df9fa6d73c")
 
 
 def _spec(fields, seed, decor, name="dec"):
