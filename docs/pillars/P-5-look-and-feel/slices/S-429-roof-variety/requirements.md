@@ -1,6 +1,6 @@
 # Requirements — S-429 Roof variety (roadmap step 429)
 
-> **STATUS: roadmap step 429, ready.** Drafted 2026-12-12 at master `f103e604` by the lead.
+> **STATUS: roadmap step 429, done 2026-12-16.** Drafted 2026-12-12 at master `f103e604` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

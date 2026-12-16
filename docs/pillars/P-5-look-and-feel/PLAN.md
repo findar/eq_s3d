@@ -200,9 +200,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 424 | [`S-424-liquid-test-zone`](slices/S-424-liquid-test-zone/tasks.md) | queued | — | Every liquid a rule entry; one test zone showing every liquid |
 | 426 | [`S-426-dais-halls`](slices/S-426-dais-halls/tasks.md) | in flight | — | A dais room is large and tall; a stage dais wall to wall (P-5-338, P-5-339) |
 | 427 | [`S-427-sunken-aisle`](slices/S-427-sunken-aisle/tasks.md) | in flight | — | A sunken middle walkway between raised sides; dais rooms get their dais (P-5-340, P-5-352) |
-| 428 | [`S-428-doorway-frames`](slices/S-428-doorway-frames/tasks.md) | in flight | — | No frame without a door; a door's frame in a doorway material (P-5-336) |
-| 429 | [`S-429-roof-variety`](slices/S-429-roof-variety/tasks.md) | in flight | — | Froglok and sarnak roofs fall like stock, smooth, no blocks (P-5-348) |
-| 430 | [`S-430-junctions`](slices/S-430-junctions/tasks.md) | in flight | — | A crossing link builds as a junction, not a drop (P-5-349) |
+| 428 | [`S-428-doorway-frames`](slices/S-428-doorway-frames/tasks.md) | done 2026-12-16 | 5 | No frame without a door; a door's frame in a doorway material (P-5-336) |
+| 429 | [`S-429-roof-variety`](slices/S-429-roof-variety/tasks.md) | done 2026-12-16 | 4 | Froglok and sarnak roofs fall like stock, smooth, no blocks (P-5-348) |
+| 430 | [`S-430-junctions`](slices/S-430-junctions/tasks.md) | done 2026-12-16 | 4 | A crossing link builds as a junction, not a drop (P-5-349) |
 | 431 | [`S-431-material-test-zone`](slices/S-431-material-test-zone/tasks.md) | in flight | — | One zone showing every wall, floor, ceiling and doorway material, for looks (the user, 2026-12-12) |
 | 433 | [`S-433-shapes-that-read`](slices/S-433-shapes-that-read/tasks.md) | in flight | — | Clovers with distinct leaves, dog bones with a narrow middle, Ts that read (P-5-370 to 372) |
 | 435 | [`S-435-wall-strip`](slices/S-435-wall-strip/tasks.md) | in flight | — | No wall strip at another texture scale (P-5-376) |

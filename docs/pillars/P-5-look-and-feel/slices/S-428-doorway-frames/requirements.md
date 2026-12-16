@@ -1,6 +1,6 @@
 # Requirements — S-428 Doorway frames (roadmap step 428)
 
-> **STATUS: roadmap step 428, ready.** Drafted 2026-12-12 at master `d5f6d439` by the lead.
+> **STATUS: roadmap step 428, done 2026-12-16.** Drafted 2026-12-12 at master `d5f6d439` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

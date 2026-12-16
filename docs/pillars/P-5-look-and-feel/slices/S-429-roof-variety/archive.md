@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Froglok and sarnak roofs lean and fall to the room's ends as Guk's and Chardok's do, held up only at doors and Bridge slots (`outline.shaped_fall`, `ceiling_keeps`): froglok spread .45 to .51 (in band), sarnak .25 to .45 (under, accepted), thin strips 1116 to 432 and 520 to 87 | `00cd6041` |
+| 2 | Acceptance (its look passed 2026-12-15) | `0cf59273` |
 
 ## Decisions
 

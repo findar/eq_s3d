@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 50 | 23 | 8 | 271 | 125 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 47 | 23 | 8 | 268 | 128 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 93 | 7 | 2 | 8 | 110 | 85 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **427** | **60** | **35** | **32** | **554** | **447** |
+| **All** | **427** | **57** | **35** | **32** | **551** | **450** |
 
 ## Waiting on the user
 
@@ -482,7 +482,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-332](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-332) | Giant size mix under its bar | open | [step 412 archive](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/archive.md#follow-ups) |
 | [P-5-334](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-334) | Raced conflict drops left (103) | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-335](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-335) | Narrow water column no swim join | open | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
-| [P-5-336](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-336) | Doorway frame matches the wall | in flight ([step 428](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md)) | [the user's 414 look](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/cards/03-look.md#result) |
 | [P-5-338](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-338) | Dais rooms taller | in flight ([step 426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-339](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-339) | Wall-to-wall stage dais | in flight ([step 426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-340](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-340) | Sunken central thoroughfare | in flight ([step 427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
@@ -492,8 +491,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-345](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-345) | Hall ratio under master | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-346](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-346) | Hub not biggest in 5 zones | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-347](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-347) | Roof fall's low wall strips | open | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
-| [P-5-348](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-348) | Varied roofs short again | in flight ([step 429](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md)) | [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups) |
-| [P-5-349](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-349) | Crossing links: junction or dip | in flight ([step 430](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md)) | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
 | [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Straight link beside a stair: a ruling | open | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
 | [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Temple daises everywhere: a ruling | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
 | [P-5-352](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-352) | Dais rooms that end bare | in flight ([step 427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md)) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
@@ -722,11 +719,14 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-439 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+442 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-349](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-349): Crossing links: junction or dip | `b3d8eab8` ([step 430](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md) task 1: a square crossing on one floor builds a junction; merges, Ts and over-unders are P-5-368; filed from the [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups)) | P-5 |
+| [P-5-348](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-348): Varied roofs short again | `00cd6041` ([step 429](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) task 1: froglok and sarnak roofs fall in stock's shape, no blocks; filed from the [step 418 archive](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/archive.md#follow-ups)) | P-5 |
+| [P-5-336](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-336): Doorway frame matches the wall | `be4b8dd2` ([step 428](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) tasks 1 and 5: a frame only where the rules mean a door, in a doorway material) | P-5 |
 | [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174): Overlong straight giant halls read as strips | `ee39ed04` ([step 393](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md) task 1: giant halls at the giants' own length, seed 2009's corr_3 and corr_0 145 u and 119 u; filed from the [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups)) | P-7 |
 | [P-5-272](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-272): Hewn door mouth reads broken in; gap | `411f3bdb` ([step 392](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) task 1: the mouth splays out of the wall, the breach's ceiling ends at its rim; filed from the [step 387 archive](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/archive.md#follow-ups)) | P-5 |
 | [P-5-264](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-264): Door hold too boxy; lava corner seam | `b9b9efa3` ([step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) task 1: the wall wanders past the collar, the Core snaps onto a jamb) | P-5 |

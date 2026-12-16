@@ -130,6 +130,15 @@ where it would cross another door, the wall's end, a collar or raised relief, or
 breached, stepped or shared door keeps a square mouth. A breach passage's ceiling ends at the rim's face
 (`_trim_breach_head`), so no gap shows under the broken wall ([step 392](slices/S-392-dug-mouths/tasks.md)).
 
+A doorway frame stands only where the rules mean a door: a frame the transition weights draw is kept only where an
+end room's table in [`rules/rooms/transitions.toml`](../../../rules/rooms/transitions.toml) says `door = true` (today
+a vault's Door_Spot, in the tomb, mine delve and lava forge); any other is a plain opening, and a Gate frames nothing,
+so a lock never changes the TER. A frame takes a doorway material, not the wall's: `[doorways]` in
+[`rules/doors/themes.toml`](../../../rules/doors/themes.toml) lists each theme's pack pictures, best first, and the
+frame takes the first that neither room's wall nor its corridor's draws (`doorway_<stem>_wall`, tinted to its own
+picture's mean colour): timber in caves, mines, warrens, fortresses and war cities, dressed stone trim elsewhere
+([step 428](slices/S-428-doorway-frames/tasks.md)).
+
 Every room Outline is held to one **shape contract** ([`generators/outline_contract.py`](../../../generators/outline_contract.py),
 [step 396](slices/S-396-shape-contract/tasks.md)): the walk gate's verdict (`gate`), every door reaching the main floor
 (`doors`), no lip beside a door (`lip`), no sliver a body can't enter (`sliver`), the narrowest floor at least the
@@ -178,6 +187,20 @@ links in its way, and only then U-routes; a straight link shifts its doors only 
 its door slides only within its throat ([step 416](slices/S-416-unraced-clashes/tasks.md)). A varied race's roof
 is step 406's fall in an Outline room and flat in a Box room: step 409's stepped panels read as thin walls and
 block artifacts and were removed; no new roof variety may be blocks ([step 418](slices/S-418-no-block-roofs/tasks.md)).
+
+Froglok and sarnak roofs (`semantics.SHAPED_FALL`) lean to one side and fall to the room's ends as stock Guk's and
+Chardok's do, a plane and a bowl rather than a dome (`outline.shaped_fall`), held at full height only at each door's
+collar and over each Bridge slot (`outline.ceiling_keeps`): over seeds 1-160 froglok's ceiling spread is .51 (stock
+.51), sarnak's .45 against Chardok's .59-.86, with far fewer thin roof strips
+([step 429](slices/S-429-roof-variety/tasks.md)).
+
+Two links that cross square on one floor, within `JUNCTION_STEP` (2 u) at the crossing's middle, build a junction
+instead of a conflict drop, on stacked builds (`routing.junction`, `MeshBuilder.add_junction`): the square sits at
+the level passage's height (else halfway), each arm is regraded to it so there is no riser and runs at least
+`JUNCTION_ARM` (4 u) past it, and one roof covers it at the taller passage's height with a lintel over a lower one's
+arms. The layout, the mesh and the walk gate's `corridor_conflicts` read the one rule, so the gate lets the pair
+meet ([step 430](slices/S-430-junctions/tasks.md)). Few crossings qualify (2 over seeds 1-160); a merge, a T or a
+route over or under is still dropped ([P-5-368](OPEN.md#p-5-368)).
 
 ## The `cave` Purpose
 
