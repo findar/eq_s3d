@@ -367,7 +367,9 @@ def leaf_card(look: str, base_color, seed: int, size: int = SIZE, *,
         return _finish(rgb, alpha, base)
 
     if look == "willow":
-        centres = _crown_centres(rng, 0.32, 0.5, 0.15, 0.28, 13, 0.09, 0.15)
+        # A weeping crown sits low on the card, its strands hanging almost to
+        # the ground, so no bare trunk shows under it.
+        centres = _crown_centres(rng, 0.38, 0.5, 0.17, 0.29, 13, 0.09, 0.15)
         tone, alpha, dome = _foliage(rng, size, y, x, centres, max(16, size // 6),
                                      holes_edge=0.35)
         # Hanging strands: narrow vertical ribbons of leaf from the crown down.
@@ -375,14 +377,15 @@ def leaf_card(look: str, base_color, seed: int, size: int = SIZE, *,
         col = np.floor(x * cols).astype(int)
         fx = x * cols - col
         wid = rng.uniform(0.25, 0.45, cols + 1)[col]
-        crown_bottom = 0.30 + 0.14 * np.clip(1 - np.abs(x - 0.5) / 0.3, 0, 1)
-        lens = crown_bottom + rng.uniform(0.25, 0.55, cols + 1)[col] * (1 - 0.6 * np.abs(x - 0.5) * 2)
+        crown_bottom = 0.40 + 0.14 * np.clip(1 - np.abs(x - 0.5) / 0.3, 0, 1)
+        lens = np.minimum(0.97, 0.62 + rng.uniform(0.18, 0.35, cols + 1)[col]
+                          * (1 - 0.5 * np.abs(x - 0.5) * 2))
         wav = 0.15 * np.sin(y * 40 + rng.uniform(0, 6, cols + 1)[col])
         strand = (np.abs(fx - 0.5 - wav) < wid / 2) & (y > crown_bottom - 0.08) & (y < lens)
         strand &= (np.abs(x - 0.5) < 0.42) & (rng.random(cols + 1)[col] < 0.75)
         ticks = _noise(rng, size, size // 5) > 0.3
         strand &= ticks
-        st_tone = 0.55 - 0.25 * (y - 0.3) + 0.15 * (fx < 0.5) + rng.uniform(-0.08, 0.08, cols + 1)[col]
+        st_tone = 0.55 - 0.25 * (y - 0.4) + 0.15 * (fx < 0.5) + rng.uniform(-0.08, 0.08, cols + 1)[col]
         tone = np.where(alpha, tone, st_tone)
         alpha = alpha | strand
         return _finish(_colour(tone, base, rng, tint), alpha, base)
@@ -470,7 +473,14 @@ def leaf_card(look: str, base_color, seed: int, size: int = SIZE, *,
 
 
 def _finish(rgb, alpha, base):
-    """Clear pixels take a dark leaf colour (no halo when filtered)."""
-    dark = np.array(base, dtype=np.float64) * 0.35
-    rgb = np.where(alpha[..., None], rgb, dark)
+    """Clear pixels are fully transparent (alpha 0) and carry the colour of the
+    nearest leaf or twig, never black, so a filtered or mipmapped edge, or a
+    viewer that ignores alpha, shows no dark halo round the leaves."""
+    from scipy.ndimage import distance_transform_edt
+    rgb = np.asarray(rgb, dtype=np.float64)
+    if alpha.any() and not alpha.all():
+        _, (iy, ix) = distance_transform_edt(~alpha, return_indices=True)
+        rgb = rgb[iy, ix]
+    elif not alpha.any():
+        rgb = np.broadcast_to(np.array(base, dtype=np.float64), rgb.shape)
     return to_uint8(rgb), np.where(alpha, 255, 0).astype(np.uint8)

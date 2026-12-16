@@ -60,7 +60,7 @@ TRUNK_SIDES = 6
 MAX_LEAN_DEG = 3.0
 PALM_LEAN_DEG = 9.0
 #: Trunk top as a share of the height, per form (TRUNK_TOP where not named).
-FORM_TRUNK_TOP = {"dead": 0.6, "bush": 0.1, "palm": 0.84, "willow": 0.4}
+FORM_TRUNK_TOP = {"dead": 0.6, "bush": 0.1, "palm": 0.84, "willow": 0.55}
 
 MAT_BARK = 0
 MAT_LEAF = 1

@@ -14,8 +14,7 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.conditions import room_facts
-from generators.materials import default_materials, own_tags
+from generators.materials import wall_look
 from generators.room_scales import apart, load_scales, peak_finish
 from generators.semantics import room_race
 from generators.tags import room_tags
@@ -34,16 +33,9 @@ def _spec(seed, **case):
 
 
 def _tag_look(spec, room) -> str:
-    """The wall look a materials rule gives the room by its own tags, as the build reads it
-    (``materials.apply_tag_materials``), or ""."""
-    extra = own_tags(spec, room)
-    if not extra:
-        return ""
-    facts = room_facts(theme=room.room_theme or spec.dungeon_theme or "", race=room_race(spec, room) or "",
-                       zone_type=spec.zone_type or "", element=spec.elemental_tint or "",
-                       kind=room.kind or "", room_type=room.semantic_type or "", tags=extra)
-    entry = default_materials().entry_for(facts)
-    return entry.look if entry and "wall" in entry.surfaces else ""
+    """The wall look the materials rules give the room (its own look, else its asked-for
+    role's pick), as the build reads it (``materials.apply_tag_materials``), or ""."""
+    return wall_look(spec, room)
 
 
 def _group(spec, room, rules) -> tuple:

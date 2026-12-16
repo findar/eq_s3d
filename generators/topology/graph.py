@@ -63,6 +63,9 @@ class Node:
     #: Tags of ``rules/tags/tags.toml`` (rule design change 2): what grows from the node inherits
     #: them, and a room gathers them with its zone's, District's and wing's.
     tags: FrozenSet[str] = frozenset()
+    #: A look of ``rules/materials/materials.toml`` (material roles): this room's own floor and
+    #: wall, over any role. Set on a replace node; what grows from it doesn't inherit it.
+    look: str = ""
 
     @property
     def is_room(self) -> bool:

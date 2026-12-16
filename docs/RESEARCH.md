@@ -782,9 +782,12 @@ make later; the user adopted the first three:
    model is placed in, as door models already take their themes from zones.
 3. **Room purposes as rule data.** The kind-to-room-type step moves from Python into a rule file
    that can also read race and tags.
-4. **Materials by tag** (adopted Dec 16). `rules/materials/materials.toml` gives a room the
-   floor and wall its own tags call for, beyond what its zone and District pick, so a flooded
-   wing reads as wet stone in a dry fortress.
+4. **Material roles** (adopted Dec 16). `rules/materials/materials.toml`: a room's tags or
+   room type ask for a role (polished, wet stone), each theme fills the role with a texture, and
+   the choice is made once per zone (or District) so every room asking for it matches. A graph
+   room can set its own look for a one-off. This splits what a room needs from which texture
+   fills it, as RimWorld's stuff categories (a building asks for "stony"; the base picks granite
+   or marble), Bethesda's material swaps and Dungeon Architect's per-theme marker mappings do.
 
 Ranked but not yet adopted: shared rule fragments and
 one add/replace/remove merge model for every layer file (5, as RimWorld's XML patches name each
@@ -833,6 +836,8 @@ why-not notes.
 - Tracery: https://github.com/galaxykate/tracery
 - Houdini asset parameters: https://www.sidefx.com/docs/houdini/assets/asset_ui.html
 - Dungeon Architect themes and Grid Flow graph: https://github.com/coderespawn/docs.dungeonarchitect.dev
+- RimWorld stuff (material categories a building asks for): https://rimworldwiki.com/wiki/Stuff
+- Fallout 4 Creation Kit Material Swap form: https://falloutck.uesp.net/wiki/Material_Swap
 - Edgar room templates and level graphs: https://ondrejnepozitek.github.io/Edgar-Unity/docs/basics/room-templates,
   https://ondrejnepozitek.github.io/Edgar-Unity/docs/basics/level-graphs
 - Caves of Qud populations and objects: https://wiki.cavesofqud.com/wiki/Modding:Populations,
@@ -887,8 +892,8 @@ repository's own measurements of the stock client (trees spec, design "Research 
   walk-through and double-sided.
 - Bark and leaves are painted in that manner (`generators/textures/painters/foliage.py`):
   tileable bark in seven looks and leaf cards in six, with stepped tones like a palettised
-  texture and a binary alpha for the Chroma shader. Clear pixels carry a dark leaf colour so a
-  filtered edge shows no halo.
+  texture and a binary alpha for the Chroma shader. Clear pixels are fully transparent and carry
+  the nearest leaf's colour, not black, so a filtered edge shows no dark halo.
 - Each kit keeps two or three species, as a stock zone keeps two or three tree textures:
   `styles/vegetation.json` holds the Karana plains, a Faydark-like deep forest, a swamp, snowy
   northern woods, a jungle and burnt ground. Only the plains biome uses a kit so far.

@@ -276,14 +276,17 @@ def apply_rule(graph: TopologyGraph, rule: Rule, placement: Sequence[str],
             gid = m2g[rn.id]
             prev = old[gid]
             node = prev if prev.kind == rn.kind else Node(gid, rn.kind, rn.size, rn.shape,
-                                                          rn.district, rn.wing or prev.wing, prev.tags)
+                                                          rn.district, rn.wing or prev.wing, prev.tags,
+                                                          prev.look)
             if rn.tags - node.tags:
                 node = dc_replace(node, tags=node.tags | rn.tags)
+            if rn.look and rn.look != node.look:
+                node = dc_replace(node, look=rn.look)
         else:
             gid = fresh()
             new_ids.append(gid)
             node = Node(gid, rn.kind, rn.size, rn.shape, rn.district, rn.wing or inherited,
-                        inherited_tags | rn.tags)
+                        inherited_tags | rn.tags, rn.look)
         graph.add_node(node)
         r2g[rn.id] = gid
     for e in rule.edges:

@@ -752,32 +752,50 @@ A built room's tags are its node's plus what its zone, District and wing imply (
 implies `water`). The room type still decides what a room needs; a tag with a `filter` decides
 which models may fill it (`docs/DECOR_RULES.md`, "Tags filter the models").
 
-**Materials by tag** (`rules/materials/materials.toml`) give a room the floor and wall its own
-tags call for. A zone's theme or element and a District's Purpose still pick materials as before;
-these entries act only on the tags a room carries beyond those, its graph node's own and what they
-imply. So a flooded wing in a fortress takes water-stained stone, while a whole ice keep keeps its
-own. A `[looks.<name>]` table is a palette, `like` an existing theme's, element's or Purpose's, or
-its own `floor` and `wall` (`{ color = [r, g, b], about = "..." }`). A `[[when]]` entry names a
-look for rooms where its `when` holds; the most specific one wins. The ceiling stays the shared
-rock.
+**Material roles** (`rules/materials/materials.toml`) give a room a floor and wall of its own
+where it asks for one. A zone's theme or element and a District's Purpose still give most rooms
+their materials, one stone for the whole keep. A room changes only in this order:
+
+1. its graph node's own `look` (a replace node's `look = "pale_marble"`: a one-off; what grows
+   from it doesn't inherit it);
+2. else a role an `[[ask]]` on its tags gives it (a flooded room asks for wet stone);
+3. else a role an `[[ask]]` on its room type, kind or race gives it (a throne room asks for
+   polished stone);
+4. else its District's and zone's materials stand.
+
+A **role** says what a room needs; its `looks` are the textures that can fill it, and
+`[[roles.<name>.by]]` entries give other choices by theme, race, zone type or element. The
+choice is made **once per zone** (or once per District with `scope = "district"`) from the zone's
+seed, so every flooded room in a keep takes the same wet stone, whichever of the choices it is,
+and the next zone may take another. A **look** names a texture set of
+`styles/texture_recipes.json` for each surface (`floor = "craft_pale_grey_marble"`), or a palette
+(`{ color = [r, g, b], about = "..." }`), or copies a theme's (`like = "ice_keep"`); a surface it
+leaves out keeps what the room had. The ceiling stays the shared rock.
 
 ```toml
-[looks.ice]
-like = "ice"
+[looks.pale_marble]
+floor = "craft_pale_grey_marble"
 
-[[when]]
-when = { tag = "ice" }
-look = "ice"
+[roles.polished]
+about = "smooth dressed stone: a bath, a sanctum"
+looks = ["pale_marble", "black_marble"]
 
-[[when]]
-when = { tag = "ice", type = "prison_cell" }
-look = "frosted_cell"
-surfaces = ["wall"]
+[[roles.polished.by]]
+when = { theme = "temple" }
+looks = ["sandstone"]
+
+[[ask]]
+when = { type = "throne" }
+floor = "polished"
+
+[[ask]]
+when = { tag = "water" }
+role = "wet_stone"
 ```
 
-A look's name is also the texture theme its materials resolve to (`goblin_ice_wall`), so `ice`,
-`lava` and `water` draw their own textures and a new name takes the surface's fallback until
-`styles/texture_recipes.json` gives it one.
+A tag counts here only when a room carries it beyond its zone and District, so a whole ice keep
+keeps its own ice. Of the asks that hold, one that tests a tag beats one that doesn't, then the
+one with the most conditions, then the first written.
 
 **Room purposes** turn a kind into a room type, in `rules/rooms/purposes.toml`. Each theme's
 `[purposes.<theme>]` gives its entrance, climax and hub types, its depth `arc`, its default `tint`

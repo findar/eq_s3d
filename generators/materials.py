@@ -1,74 +1,142 @@
-"""Materials by tag (rule design change 4): ``rules/materials/materials.toml``.
+"""Material roles (rule design change 4): ``rules/materials/materials.toml``.
 
-A zone's theme or element and a District's Purpose pick a room's floor and wall
-(``generators/semantics.py``). This family acts on the tags a room carries beyond
-those, its graph node's own and what they imply (``generators/tags.py``): the most
-specific ``[[when]]`` entry that holds gives the room a look, a named palette, as
-``<race>_<look>_<surface>`` materials. A room with no such tag keeps its materials,
-so a zone whose rooms carry no tags of their own builds as before.
+A zone's theme or element and a District's Purpose give most rooms their floor and
+wall (``generators/semantics.py``). This family changes a room only where it asks for
+more, in this order:
+
+1. its graph node's own ``look`` (``RoomSpec.look``);
+2. else a role an ``[[ask]]`` that tests its tags gives it;
+3. else a role an ``[[ask]]`` on its room type, kind, race or the like gives it;
+4. else nothing: its District's and zone's materials stand.
+
+A role is what a room needs (polished stone, wet stone); the role's ``looks`` (or the
+most specific ``by`` entry's) are what fills it. The choice is made once per zone, or
+once per District with ``scope = "district"``, from the zone's seed, so every room that
+asks for a role in one place takes the same look. A look's surface is a texture set of
+``styles/texture_recipes.json`` (``<set>_<surface>``), or a palette
+(``<race>_<look>_<surface>``, named as the room's District names its own).
 """
 
 from __future__ import annotations
 
+import hashlib
+import tomllib
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, FrozenSet, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple, Union
 
 from generators.topology.ruleset import RuleSetError, _Checker, _is_number, _one_of, _read_toml, _show
 
 MATERIALS_FILE = Path(__file__).resolve().parent.parent / "rules" / "materials" / "materials.toml"
 SURFACES: Tuple[str, ...] = ("floor", "wall")
-WHEN_KEYS: Tuple[str, ...] = ("theme", "race", "zone_type", "element", "kind", "type", "tag", "wing")
+ASK_KEYS: Tuple[str, ...] = ("theme", "race", "zone_type", "element", "kind", "type", "tag", "wing")
+BY_KEYS: Tuple[str, ...] = ("theme", "race", "zone_type", "element")
+SCOPES: Tuple[str, ...] = ("zone", "district")
 
-Palette = Mapping[str, Tuple[Tuple[int, int, int], str]]
+#: A surface: a texture set's name, or a palette's (colour, description).
+Surface = Union[str, Tuple[Tuple[int, int, int], str]]
 
 
 @dataclass(frozen=True)
 class Look:
     name: str
-    palette: Palette            # surface -> (colour, description)
+    surfaces: Mapping[str, Surface]
 
 
 @dataclass(frozen=True)
-class Entry:
+class Role:
+    name: str
+    about: str
+    looks: Tuple[str, ...]
+    scope: str = "zone"
+    by: Tuple[Tuple[Tuple[Any, ...], Tuple[str, ...]], ...] = ()     # (conditions, looks)
+
+    def choices(self, facts: Mapping[str, Any]) -> Tuple[str, ...]:
+        """The looks that fill this role where ``facts`` hold: the most specific ``by``, else
+        its own."""
+        from generators.conditions import most_specific
+        got = most_specific(list(self.by), facts)
+        return got[0] if got else self.looks
+
+
+@dataclass(frozen=True)
+class Ask:
     when: Tuple[Any, ...]
-    look: str
-    surfaces: Tuple[str, ...]
+    roles: Mapping[str, str]            # surface -> role
+
+    @property
+    def by_tag(self) -> bool:
+        return any(c.key == "tag" for c in self.when)
 
 
 @dataclass(frozen=True)
 class MaterialRules:
     looks: Mapping[str, Look]
-    entries: Tuple[Entry, ...]
+    roles: Mapping[str, Role]
+    asks: Tuple[Ask, ...]
 
-    def entry_for(self, facts: Mapping[str, Any]) -> Optional[Entry]:
-        """The most specific entry that holds for a room's ``facts``, else None."""
-        from generators.conditions import most_specific
-        got = most_specific([(e.when, e) for e in self.entries], facts)
-        return got[0] if got else None
+    def ask_for(self, facts: Mapping[str, Any]) -> Optional[Ask]:
+        """The ask a room takes: of those that hold, one that tests a tag before one that
+        doesn't, then the most conditions, then the first written."""
+        from generators.conditions import holds
+        hit = [(a.by_tag, len(a.when), -i, a) for i, a in enumerate(self.asks) if holds(a.when, facts)]
+        return max(hit, key=lambda x: x[:3])[3] if hit else None
 
 
-def _palettes() -> Mapping[str, Palette]:
+# ---------------------------------------------------------------------------
+# Checking
+# ---------------------------------------------------------------------------
+
+def _palettes() -> Mapping[str, Mapping[str, Tuple[Tuple[int, int, int], str]]]:
     """The palettes a look may be ``like``: every theme's, element's and Purpose's."""
     from generators import semantics
-    out: Dict[str, Palette] = {}
+    out: Dict[str, Any] = {}
     out.update(semantics.PURPOSE_PALETTES)
     out.update(semantics._TINT_PALETTES)
     return out
 
 
-def _colour(chk: _Checker, raw: Any, where: str, fld: str) -> Optional[Tuple[int, int, int]]:
-    if (isinstance(raw, list) and len(raw) == 3 and all(_is_number(v) and not isinstance(v, bool)
-                                                         and 0 <= v <= 255 for v in raw)):
-        return tuple(int(v) for v in raw)      # type: ignore[return-value]
-    chk.fail(where, fld, raw, "three numbers 0 to 255, like [150, 165, 180]")
-    return None
+def _texture_sets() -> Mapping[str, FrozenSet[str]]:
+    """Texture set -> the surfaces ``styles/texture_recipes.json`` has an entry for."""
+    from generators.textures.recipes import RECIPES_PATH
+    import json
+    out: Dict[str, set] = {}
+    for m in json.loads(Path(RECIPES_PATH).read_text()).get("materials", []):
+        if "set" in m:
+            out.setdefault(m["set"], set()).add(m.get("surface"))
+    return {k: frozenset(v) for k, v in out.items()}
 
 
-def _look(chk: _Checker, name: str, raw: Any, palettes: Mapping[str, Palette]) -> Optional[Look]:
+def _surface(chk: _Checker, raw: Any, where: str, s: str, sets: Mapping[str, FrozenSet[str]]) -> Optional[Surface]:
+    if isinstance(raw, str):
+        if s not in sets.get(raw, ()):
+            have = sorted(k for k, v in sets.items() if s in v)
+            chk.fail(where, s, raw, f"a texture set with a {s} recipe: " + _one_of(have))
+            return None
+        return raw
+    st = chk.table(raw, where, s, f'"<texture set>" or {{ color = [r, g, b], about = "..." }}')
+    if st is None:
+        return None
+    w = f"{where}.{s}"
+    chk.keys(st, w, ("color", "about"), required=("color", "about"))
+    colour, about = st.get("color"), st.get("about")
+    ok = True
+    if "color" in st and not (isinstance(colour, list) and len(colour) == 3 and all(
+            _is_number(v) and not isinstance(v, bool) and 0 <= v <= 255 for v in colour)):
+        chk.fail(w, "color", colour, "three numbers 0 to 255, like [150, 165, 180]")
+        ok = False
+    if "about" in st and (not isinstance(about, str) or not about.strip()):
+        chk.fail(w, "about", about, "a few words on what the texture shows")
+        ok = False
+    if not ok or "color" not in st or "about" not in st:
+        return None
+    return (tuple(int(v) for v in colour), about)       # type: ignore[return-value]
+
+
+def _look(chk: _Checker, name: str, raw: Any, palettes, sets) -> Optional[Look]:
     where = f"looks.{name}"
-    tbl = chk.table(raw, "looks", name, '{ like = "ice_keep" }')
+    tbl = chk.table(raw, "looks", name, '{ floor = "craft_pale_grey_marble" }')
     if tbl is None:
         return None
     chk.keys(tbl, where, ("like",) + SURFACES)
@@ -76,65 +144,114 @@ def _look(chk: _Checker, name: str, raw: Any, palettes: Mapping[str, Palette]) -
         if any(s in tbl for s in SURFACES):
             chk.fail(where, "like", tbl["like"], "like alone, or floor and wall alone, not both")
             return None
-        like = tbl["like"]
-        if like not in palettes:
-            chk.fail(where, "like", like, _one_of(sorted(palettes)))
+        if tbl["like"] not in palettes:
+            chk.fail(where, "like", tbl["like"], _one_of(sorted(palettes)))
             return None
-        return Look(name, dict(palettes[like]))
-    pal: Dict[str, Tuple[Tuple[int, int, int], str]] = {}
-    for s in SURFACES:
-        if s not in tbl:
-            chk.fail(where, s, "nothing", f'like = "<palette>", or a {s} table: {{ color = [r, g, b], about = "..." }}',
+        return Look(name, {s: v for s, v in palettes[tbl["like"]].items() if s in SURFACES})
+    if not any(s in tbl for s in SURFACES):
+        chk.fail(where, "floor", "nothing", 'like = "<palette>", or a floor or wall (a texture set or a palette)',
+                 raw=True)
+        return None
+    got = {s: _surface(chk, tbl[s], where, s, sets) for s in SURFACES if s in tbl}
+    return Look(name, {s: v for s, v in got.items() if v is not None})
+
+
+def _looks_list(chk: _Checker, raw: Any, where: str, looks: Mapping[str, Any]) -> Tuple[str, ...]:
+    if not isinstance(raw, list) or not raw or not all(isinstance(x, str) for x in raw):
+        chk.fail(where, "looks", raw, 'a list of one or more looks, like ["pale_marble"]')
+        return ()
+    for i, x in enumerate(raw):
+        if x not in looks:
+            chk.fail(where, f"looks[{i}]", x, _one_of(sorted(looks)) if looks else "a [looks.<name>] name")
+    return tuple(raw)
+
+
+def _role(chk: _Checker, name: str, raw: Any, looks: Mapping[str, Any]) -> Optional[Role]:
+    from generators.conditions import parse_when
+    where = f"roles.{name}"
+    tbl = chk.table(raw, "roles", name, '{ about = "...", looks = ["pale_marble"] }')
+    if tbl is None:
+        return None
+    chk.keys(tbl, where, ("about", "looks", "scope", "by"), required=("about", "looks"))
+    about = tbl.get("about", "")
+    if "about" in tbl and (not isinstance(about, str) or not about.strip()):
+        chk.fail(where, "about", about, "a few words on what the role is for")
+    own = _looks_list(chk, tbl.get("looks"), where, looks) if "looks" in tbl else ()
+    scope = tbl.get("scope", "zone")
+    if scope not in SCOPES:
+        chk.fail(where, "scope", scope, _one_of(SCOPES))
+        scope = "zone"
+    by = []
+    arr = chk.array(tbl.get("by", []), where, "by", '[[roles.<name>.by]] tables: when = { theme = "temple" }, looks = [...]')
+    for i, b in enumerate(arr or ()):
+        w = f"{where}.by.{i + 1}"
+        if not isinstance(b, dict):
+            chk.fail(where, f"by[{i}]", _show(b), "a table: when = { ... }, looks = [ ... ]", raw=True)
+            continue
+        chk.keys(b, w, ("when", "looks"), required=("when", "looks"))
+        conds = parse_when(chk, b.get("when", {}), w, BY_KEYS)
+        if isinstance(b.get("when"), dict) and not b["when"]:
+            chk.fail(w, "when", "an empty table", "at least one condition (the role's own looks hold everywhere else)",
                      raw=True)
-            continue
-        st = chk.table(tbl[s], where, s, '{ color = [r, g, b], about = "..." }')
-        if st is None:
-            continue
-        chk.keys(st, f"{where}.{s}", ("color", "about"), required=("color", "about"))
-        colour = _colour(chk, st.get("color"), f"{where}.{s}", "color") if "color" in st else None
-        about = st.get("about", "")
-        if "about" in st and (not isinstance(about, str) or not about.strip()):
-            chk.fail(f"{where}.{s}", "about", about, "a few words on what the texture shows")
-            continue
-        if colour is not None and about:
-            pal[s] = (colour, about)
-    return Look(name, pal) if len(pal) == len(SURFACES) else None
+        got = _looks_list(chk, b.get("looks"), w, looks) if "looks" in b else ()
+        by.append((tuple(conds), got))
+    return Role(name, str(about), own, scope, tuple(by))
+
+
+def _ask(chk: _Checker, i: int, body: Any, roles: Mapping[str, Any]) -> Optional[Ask]:
+    from generators.conditions import parse_when
+    where = f"ask.{i + 1}"
+    if not isinstance(body, dict):
+        chk.fail("ask", str(i + 1), _show(body), 'a table: when = { tag = "water" }, role = "wet_stone"', raw=True)
+        return None
+    chk.keys(body, where, ("when", "role") + SURFACES, required=("when",))
+    conds = parse_when(chk, body.get("when", {}), where, ASK_KEYS)
+    if isinstance(body.get("when"), dict) and not body["when"]:
+        chk.fail(where, "when", "an empty table", 'at least one condition, like { type = "throne" }', raw=True)
+    picked: Dict[str, str] = {}
+    if "role" in body:
+        if any(s in body for s in SURFACES):
+            chk.fail(where, "role", body["role"], "role alone (both surfaces), or floor and wall alone, not both")
+        picked = {s: body["role"] for s in SURFACES}
+    else:
+        picked = {s: body[s] for s in SURFACES if s in body}
+        if not picked:
+            chk.fail(where, "role", "nothing", 'role = "<role>" for both surfaces, or floor = / wall = on their own',
+                     raw=True)
+    ok = True
+    named = {"role": body["role"]} if "role" in body else picked
+    for fld, r in named.items():
+        if r not in roles:
+            chk.fail(where, fld, r, _one_of(sorted(roles)) if roles else "a [roles.<name>] name")
+            ok = False
+    return Ask(tuple(conds), picked) if ok and picked else None
 
 
 def parse_materials(data: Mapping[str, Any], file: str = MATERIALS_FILE.name) -> MaterialRules:
     """Check ``materials.toml``'s tables; raises ``RuleSetError`` with every failure."""
-    from generators.conditions import parse_when
     chk = _Checker(file)
-    chk.keys(data, "top level", ("looks", "when"))
-    palettes = _palettes()
-    looks: Dict[str, Look] = {}
+    chk.keys(data, "top level", ("looks", "roles", "ask"))
+    palettes, sets = _palettes(), _texture_sets()
     raw_looks = chk.table(data.get("looks", {}), "top level", "looks", "[looks.<name>]") or {}
+    looks: Dict[str, Look] = {}
     for name, body in raw_looks.items():
-        got = _look(chk, name, body, palettes)
+        got = _look(chk, name, body, palettes, sets)
         if got is not None:
             looks[name] = got
-    entries = []
-    arr = chk.array(data.get("when", []), "top level", "when", '[[when]] tables: when = { tag = "ice" }, look = "ice"')
+    raw_roles = chk.table(data.get("roles", {}), "top level", "roles", "[roles.<name>]") or {}
+    roles: Dict[str, Role] = {}
+    for name, body in raw_roles.items():
+        got = _role(chk, name, body, raw_looks)
+        if got is not None:
+            roles[name] = got
+    asks = []
+    arr = chk.array(data.get("ask", []), "top level", "ask", '[[ask]] tables: when = { tag = "water" }, role = "wet_stone"')
     for i, body in enumerate(arr or ()):
-        where = f"when.{i + 1}"
-        if not isinstance(body, dict):
-            chk.fail("when", str(i + 1), _show(body), 'a table: when = { tag = "ice" }, look = "ice"', raw=True)
-            continue
-        chk.keys(body, where, ("when", "look", "surfaces"), required=("when", "look"))
-        conds = parse_when(chk, body.get("when", {}), where, WHEN_KEYS)
-        if isinstance(body.get("when"), dict) and not body["when"]:
-            chk.fail(where, "when", "an empty table", "at least one condition, like { tag = \"ice\" }", raw=True)
-        look = body.get("look")
-        if "look" in body and look not in raw_looks:
-            chk.fail(where, "look", look, _one_of(sorted(raw_looks)) if raw_looks else "a [looks.<name>] name")
-        surfaces = body.get("surfaces", list(SURFACES))
-        if (not isinstance(surfaces, list) or not surfaces
-                or any(s not in SURFACES for s in surfaces) or len(set(surfaces)) != len(surfaces)):
-            chk.fail(where, "surfaces", surfaces, f"a list of {', '.join(SURFACES)}, each once")
-            surfaces = list(SURFACES)
-        entries.append(Entry(tuple(conds), str(look), tuple(surfaces)))
+        got = _ask(chk, i, body, raw_roles)
+        if got is not None:
+            asks.append(got)
     chk.raise_if_failed()
-    return MaterialRules(looks, tuple(entries))
+    return MaterialRules(looks, roles, tuple(asks))
 
 
 def load_materials(path=MATERIALS_FILE) -> MaterialRules:
@@ -150,50 +267,124 @@ def default_materials() -> MaterialRules:
     return load_materials()
 
 
+def look_names() -> Tuple[str, ...]:
+    """The looks the shipped file declares, for a topology node's ``look``. Read without the
+    full check, so the topology rules don't depend on every palette loading."""
+    try:
+        with open(MATERIALS_FILE, "rb") as f:
+            return tuple(sorted((tomllib.load(f).get("looks") or {}).keys()))
+    except (OSError, tomllib.TOMLDecodeError):
+        return ()
+
+
+# ---------------------------------------------------------------------------
+# Applying
+# ---------------------------------------------------------------------------
+
 def own_tags(spec, room) -> FrozenSet[str]:
     """The tags *room* carries beyond its zone's and District's: its node's own and what they
     imply, less those its zone's theme, race and element or its District's Purpose and race
     already give it (those pick its materials already)."""
     from generators.semantics import room_race
     from generators.tags import default_tags
+    own = tuple(getattr(room, "tags", ()) or ())
+    if not own:
+        return frozenset()
     rules = default_tags()
     base = dict(theme=getattr(spec, "dungeon_theme", "") or "", race=getattr(spec, "dungeon_race", "") or "",
                 element=getattr(spec, "elemental_tint", "") or "",
                 district_theme=getattr(room, "room_theme", "") or "", district_race=room_race(spec, room) or "")
-    own = tuple(getattr(room, "tags", ()) or ())
-    if not own:
-        return frozenset()
     return rules.gather(**base, own=own) - rules.gather(**base)
 
 
-def apply_tag_materials(spec, rules: Optional[MaterialRules] = None) -> int:
-    """Give each room its tag look's floor and wall (``MaterialRules``), registering the
-    materials on first use. Returns how many rooms changed."""
+def _pick(spec, role: Role, choices: Sequence[str], scope_id: str) -> str:
+    """One of ``choices`` for ``role`` in this zone (or District), the same every time: from
+    the zone's seed (else its name), the role and the place."""
+    if len(choices) == 1:
+        return choices[0]
+    key = f"{spec.seed if spec.seed is not None else spec.name}|{role.name}|{scope_id}|{','.join(choices)}"
+    n = int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], "big")
+    return choices[n % len(choices)]
+
+
+def _material(spec, look: Look, surface: str, race: str) -> Optional[str]:
+    """The material a look gives a surface, registered on first use; None where the look
+    leaves the surface out."""
+    from generators.semantics import SHADER_OPAQUE, material_name, texture_scale, texture_set
+    got = look.surfaces.get(surface)
+    if got is None:
+        return None
+    if isinstance(got, str):
+        name = material_name(got, surface)
+        if name not in spec.materials:
+            spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=_set_colour(got, surface),
+                              description=f"{got.replace('craft_', '').replace('_', ' ')} {surface}")
+        return name
+    if texture_scale(race) == texture_scale(spec.dungeon_race):
+        race = spec.dungeon_race            # named as the zone's, as a District's are
+    name = material_name(texture_set(spec.zone_type, race, look.name), surface)
+    if name not in spec.materials:
+        colour, about = got
+        spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=colour, description=about)
+    return name
+
+
+def _set_colour(tex_set: str, surface: str) -> Tuple[int, int, int]:
+    from generators.textures.recipes import resolve
+    rec = resolve(f"{tex_set}_{surface}")
+    c = (rec.params or {}).get("color") if rec else None
+    return tuple(int(v) for v in c) if isinstance(c, (list, tuple)) and len(c) == 3 else (128, 128, 128)
+
+
+def looks_for(spec, room, rules: Optional[MaterialRules] = None) -> Dict[str, Look]:
+    """The look each surface of *room* takes from the materials rules: its own look on every
+    surface, else the looks its asked-for roles pick, else none."""
     from generators.conditions import room_facts
-    from generators.semantics import SHADER_OPAQUE, material_name, room_race, texture_scale, texture_set
+    from generators.semantics import room_race
     rules = rules or default_materials()
-    if not rules.entries:
+    own = getattr(room, "look", "") or ""
+    if own in rules.looks:
+        return {s: rules.looks[own] for s in SURFACES}
+    if not rules.asks:
+        return {}
+    facts = room_facts(theme=room.room_theme or spec.dungeon_theme or "", race=room_race(spec, room) or "",
+                       zone_type=spec.zone_type or "", element=spec.elemental_tint or "",
+                       kind=room.kind or "", room_type=room.semantic_type or "",
+                       tags=own_tags(spec, room))
+    ask = rules.ask_for(facts)
+    if ask is None:
+        return {}
+    picks: Dict[str, Look] = {}
+    for surface, role_name in ask.roles.items():
+        role = rules.roles[role_name]
+        scope_id = f"district {room.district}" if role.scope == "district" else "zone"
+        choices = role.choices(facts)
+        if choices:
+            picks[surface] = rules.looks[_pick(spec, role, choices, scope_id)]
+    return picks
+
+
+def wall_look(spec, room, rules: Optional[MaterialRules] = None) -> str:
+    """The name of the look the materials rules put on *room*'s walls, or ""."""
+    look = looks_for(spec, room, rules).get("wall")
+    return look.name if look is not None and "wall" in look.surfaces else ""
+
+
+def apply_tag_materials(spec, rules: Optional[MaterialRules] = None) -> int:
+    """Give each room its own look, else its asked-for roles' looks (``MaterialRules``),
+    registering the materials on first use. Returns how many rooms changed."""
+    from generators.semantics import room_race
+    rules = rules or default_materials()
+    if not rules.asks and not any(getattr(r, "look", "") for r in spec.rooms):
         return 0
     changed = 0
     for room in spec.rooms:
-        extra = own_tags(spec, room)
-        if not extra:
-            continue
         race = room_race(spec, room) or ""
-        facts = room_facts(theme=room.room_theme or spec.dungeon_theme or "", race=race,
-                           zone_type=spec.zone_type or "", element=spec.elemental_tint or "",
-                           kind=room.kind or "", room_type=room.semantic_type or "", tags=extra)
-        entry = rules.entry_for(facts)
-        look = rules.looks.get(entry.look) if entry else None
-        if look is None:
-            continue
-        if texture_scale(race) == texture_scale(spec.dungeon_race):
-            race = spec.dungeon_race        # named as the zone's, as a District's are
-        for surface in entry.surfaces:
-            name = material_name(texture_set(spec.zone_type, race, look.name), surface)
-            if name not in spec.materials:
-                colour, about = look.palette[surface]
-                spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=colour, description=about)
-            setattr(room, f"{surface}_material", name)
-        changed += 1
+        did = False
+        for surface, look in looks_for(spec, room, rules).items():
+            name = _material(spec, look, surface, race)
+            if name is not None:
+                setattr(room, f"{surface}_material", name)
+                did = True
+        changed += did
     return changed
