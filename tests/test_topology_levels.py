@@ -180,13 +180,16 @@ def _spec_hash(spec) -> str:
 # Cell keeps its outer half, a part's nub off a Box corner is given back). classic_eq: room_7's
 # clover is a blob. temple: room_4's clover is a cut. warren: room_3's outline moves. The graph,
 # every room's Box and every corridor unchanged; ogre unchanged.
+# Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
+# race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
+# Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
                    "e795aaa5c7d6421ea47b2b3ad27460593558c0c6cff485fe5db1edc8e086f259"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "f493b3f856541e709b9305eda1ea258aec6eb75f1b9ebef0f5ec2f7311d7ed38"),
+               "4a06fbb85434a48c98aa989a41aad32f70641f6caf07b6694a9ef7dcf9d46558"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "f5299a27dbfbe5f61518bfdd9dc3410a0549196b60fe125e9ea220c4d36d392c"),
@@ -205,7 +208,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "32163dc08760b8525000c771910da2144f6dd4180e0f32aa69a8e7b91e3afc1b"),
+             "dce1c943f6576fb6fe532122c21acddf4ed9ab583b819dbc10021ce0d1c53310"),
 }
 
 
