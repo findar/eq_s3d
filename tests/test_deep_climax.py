@@ -5,8 +5,9 @@ a district." The graph engine moves the rules' ``deep`` room to the room farthes
 entrance (``layout_engine.deep_to_far_end``), so the climax it names is the deepest room of the
 graph it hands Job B; a District's climax is already its own deepest room
 (``districts.district_climaxes``), as is the classic layout's (pacing's deepest by hops). Job B's
-passes can still move a room's depth by a link after that; keeping the climax deepest through
-them is step 432's task 8.
+passes can still move a room's depth by a link after that, so once the corridors are built the
+climax moves to the farthest room as built (``LayoutGenerator._climax_to_far_end``, task 8), per
+District where there are Districts.
 """
 from __future__ import annotations
 
@@ -14,9 +15,13 @@ from collections import deque
 
 import pytest
 
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
 from generators.layout import LayoutGenerator
 from generators.layout_engine import GraphEngine, deep_to_far_end
+from generators.quality import climax_depth
 from generators.topology.graph import Edge, Node, TopologyGraph
+from generators.zone_spec import CorridorSpec, LightSpec, RoomSpec, ZoneSpec
 
 SEEDS = range(1, 41)
 
@@ -74,3 +79,59 @@ def test_the_deep_room_moves_to_the_far_end():
     assert g.edges() == edges
     # Already at the far end: nothing moves.
     assert deep_to_far_end(g) is None
+
+
+#: (layout, theme, race, District relationship) per built case: both layouts, the graph rule set
+#: Job B left shortest (cave) and a raced one, and Districts both ways (Job B's Thresholds and
+#: breaches).
+BUILT = [("classic", "fortress", "", ""), ("graph", "cave", "", ""),
+         ("graph", "warren", "goblin", ""), ("graph", "fortress", "", "sequential"),
+         ("graph", "fortress", "", "intrusion"), ("classic", "fortress", "", "intrusion")]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("layout, theme, race, rel", BUILT)
+def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, seed):
+    # Through Job B (task 8): the built zone's climax is as far from the entrance as any room,
+    # and each District's as far from its entrance as any of its rooms (climax depth 1.0).
+    ctl = {"zone_type": "dungeon", "room_count": 30 if seed % 2 else 16, "layout": layout,
+           "dungeon_theme": theme, "verticality": "moderate"}
+    if race:
+        ctl["dungeon_race"] = race
+    if rel:
+        ctl["districts"] = True
+        if rel != "sequential":
+            ctl["district_relationship"] = rel
+    plan = ZonePlan.from_controls(ctl, [])
+    plan.name = f"deep_{seed}"
+    spec = plan_to_spec(plan, seed=seed, warnings=[])
+    assert climax_depth(spec) == 1.0
+    assert sum(r.role == "climax" for r in spec.rooms) == max(1, len(spec.districts))
+    assert all(r.boss == (r.role == "climax") for r in spec.rooms if r.semantic_type)
+
+
+def test_a_short_climax_moves_to_the_far_end():
+    # e - a - c (the climax), and a - b - d past it: c gives its role, boss and light to d,
+    # the farthest room, and takes a dead end's; sizes and corridors stay.
+    rooms = [RoomSpec(rid, 0.0, 0.0, role=role) for rid, role in
+             (("e", "entrance"), ("a", "hub"), ("c", "climax"), ("b", "standard"),
+              ("d", "deadend"))]
+    rooms[2].boss = True
+    spec = ZoneSpec(name="t", rooms=rooms)
+    spec.corridors = [CorridorSpec(f"corr_{k}", 0, 0, 0, 0, from_room=u, to_room=v)
+                      for k, (u, v) in enumerate((("e", "a"), ("a", "c"), ("a", "b"),
+                                                  ("b", "d")))]
+    spec.lights = [LightSpec(f"light_{k}_{r.role}", 0, 0, 0, 1, 1, 1, 10)
+                   for k, r in enumerate(rooms)]
+    gen = LayoutGenerator("dungeon", seed=1)
+    assert gen._climax_to_far_end(spec, rooms, 0) == ["d"]
+    assert [r.role for r in rooms] == ["entrance", "hub", "deadend", "standard", "climax"]
+    assert (rooms[4].boss, rooms[2].boss) == (True, False)
+    assert [lt.id for lt in spec.lights][2:] == ["light_2_deadend", "light_3_standard",
+                                                 "light_4_climax"]
+    lt = spec.lights[4]
+    assert (lt.r, lt.g, lt.b) == gen._room_light_rgb(rooms[4])     # the climax's charged tint
+    assert climax_depth(spec) == 1.0
+    # At the far end already: nothing moves.
+    assert gen._climax_to_far_end(spec, rooms, 0) == []
