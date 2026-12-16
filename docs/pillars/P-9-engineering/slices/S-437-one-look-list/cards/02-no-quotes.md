@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 owns `docs/acceptance/`; do task 2's README edits after task 1, or leave them to it.
 
 ## Result
+✔ fa94be22 · quick 5795 passed (with the warm-looks fixture fix); gate and full: lead batch

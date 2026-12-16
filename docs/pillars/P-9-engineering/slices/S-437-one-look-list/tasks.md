@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. One running look list
+- [x] 1. One running look list
   - Card: [cards/01-look-list.md](cards/01-look-list.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `docs/acceptance/` (LOOKS.md new; README.md; the per-step files and the triage file retired), every link to a retired file (cards, `tasks.md`, `OPEN.md` Waiting on the user), `scripts/task_status.py` and `scripts/check_links.py` only as they name acceptance files, the slice-open template's acceptance task wording
 
-- [ ] 2. Problem and approach, not quotes
+- [x] 2. Problem and approach, not quotes
   - Card: [cards/02-no-quotes.md](cards/02-no-quotes.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `AGENTS.md`, `docs/STYLE.md`, `docs/LESSONS.md`, `docs/acceptance/README.md`, `OPEN.md`, each pillar's `OPEN.md`, `PLAN.md` and `DESIGN.md`, and in-flight slices' `requirements.md`, `archive.md` and cards

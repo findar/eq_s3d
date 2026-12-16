@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Another session owns liquids (steps 419 and 421): keep their looks in the list, don't edit their slices beyond link repoints. Never quote the user in what you write.
 
 ## Result
+✔ 7a834a61 · quick 5795 passed (with the warm-looks fixture fix); gate and full: lead batch

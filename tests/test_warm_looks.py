@@ -83,11 +83,11 @@ def test_the_script_body_meets_the_page_body(monkeypatch):
 def test_the_waiting_rows_name_their_acceptance_files(tmp_path):
     open_md = tmp_path / "OPEN.md"
     open_md.write_text("# Open\n\n## Waiting on the user\n\n| ID | Item |\n|---|---|\n"
-                       "| x | a look ([acceptance](docs/acceptance/S-314-breach-entry.md)) |\n\n"
-                       "## Next\n\n([acceptance](docs/acceptance/S-317-floor-variety.md))\n",
+                       "| x | a look ([acceptance](docs/acceptance/LOOKS.md#step-436)) |\n\n"
+                       "## Next\n\n([acceptance](docs/acceptance/README.md))\n",
                        encoding="utf-8")
     files = warm_looks.waiting_files(open_md)
-    assert [f.name for f in files] == ["S-314-breach-entry.md"]
+    assert [f.name for f in files] == ["LOOKS.md"]
     assert warm_looks.look_links(files[0]) and all("generate=1" in u for u in warm_looks.look_links(files[0]))
 
 
