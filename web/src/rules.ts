@@ -10,6 +10,9 @@
 //
 // This page has no 3D view, so there are no movement keys to suppress while typing.
 //
+// In the text view, known names (tags, looks, roles, room types ...) are suggested as you type
+// inside a quoted value (rulenames.ts).
+//
 // A topology rule set or layer also gets a graph preview beside the text (rulepreview.ts): what
 // the edited file grows, redrawn after each edit the loader takes.
 //
@@ -19,6 +22,7 @@
 // tutorial (tour.ts), once per browser; the ? button shows it again.
 
 import { initPreview } from "./rulepreview";
+import { initNames, type Vocabulary } from "./rulenames";
 import { maybeStartTour, RULES_TOUR, startTour } from "./tour";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -88,6 +92,11 @@ function editBody(): object {
 }
 
 const preview = initPreview({ editBody });
+const names = initNames($<HTMLTextAreaElement>("text"), $("suggest"), () => {
+  if (!current) return;
+  current.text = $<HTMLTextAreaElement>("text").value;
+  scheduleCheck();
+});
 
 function showStatus(ok: boolean, lines: string[]) {
   const el = $("status");
@@ -151,8 +160,10 @@ async function save(): Promise<boolean> {
 // ---------------------------------------------------------------------------
 
 async function loadList() {
-  const body = await getJson<{ families: Family[]; schemas: Record<string, Schema> }>("/api/rules");
+  const body = await getJson<{ families: Family[]; schemas: Record<string, Schema>;
+                               vocabulary?: Vocabulary }>("/api/rules");
   schemas = body.schemas;
+  names.setVocabulary(body.vocabulary);
   const nav = $("files");
   nav.replaceChildren();
   for (const fam of body.families) {
@@ -203,6 +214,7 @@ async function open(path: string) {
   syncButtons();
   syncBuildLink();
   preview.open(body.family);
+  names.setFamily(body.family);
 }
 
 function setView(v: "form" | "text") {
@@ -214,6 +226,7 @@ function setView(v: "form" | "text") {
   $("view-text").setAttribute("aria-selected", String(view === "text"));
   $("text").hidden = view !== "text";
   $("form").hidden = view !== "form";
+  if (view !== "text") names.hide();
   if (view === "form") renderForm();
 }
 

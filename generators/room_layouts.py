@@ -1697,3 +1697,16 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
 
 __all__ = ["ARRANGEMENTS", "Ask", "DENSITIES", "DEFAULT_DENSITY", "FORM_OF_COMPLEX", "apply_features", "BOULDER", "LAYOUTS_FILE", "PILLAR", "PLINTH", "POI_PURPOSES", "Placed",
            "RoomGrid", "RoomLayouts", "lava_rims", "load_layouts", "place"]
+
+
+# The rule editor's entry for this module's rule files (generators/rule_registry.py).
+from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
+
+RULE_FAMILY = _RuleFamily(
+    name="room_recipes", title="Room recipes (Features)", form="room_recipes", order=10,
+    files=lambda: [LAYOUTS_FILE],
+    check=lambda folder, name: load_layouts(folder / name),
+    names=lambda: {"feature_kind": tuple(FEATURE_KINDS), "arrangement": tuple(ARRANGEMENTS),
+                   "poi": tuple(POI_PURPOSES)},
+    keys={"kind": "feature_kind", "at": "arrangement", "poi": "poi"},
+)

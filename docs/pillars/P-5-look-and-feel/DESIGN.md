@@ -187,6 +187,12 @@ floor is its parts in every finish: the Core shrinks onto them and a rough or bu
 ([step 433](slices/S-433-shapes-that-read/tasks.md)). Over seeds 1-160, 176 such rooms drew and all read; they are
 rarer than before ([P-5-382](OPEN.md#p-5-382)).
 
+A dais reads its head room over its own box grown by a player's reach (`BODY_RADIUS`), taking the most floor lift
+and ceiling drop the mesh draws there (`room_layouts._over`), not a 16 u square that takes in the wall's own ceiling
+fall; so a low room keeps a wall dais wherever 1.5 H stands over it (seeds 1-20: low rough rooms keep one .35 to .65,
+hewn .77 to .88) ([step 410](slices/S-410-low-room-daises/tasks.md)). Low rough rooms still lose more
+([P-5-317](OPEN.md#p-5-317)).
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline door to door (`CorridorSpec.path`)
@@ -203,7 +209,7 @@ rules and warren's) before the rest, and `embed.crown_hall` gives the huge room 
 footprint, squared to its longer side, every other room held to `HALL_LEAD` 0.64 of its floor; the hall can't grow
 past its race's band top ([step 415](slices/S-415-hub-links/tasks.md)). Corridor clashes are moved, not dropped, in
 every zone: `_resolve_conflicts` tries one link's doors along its walls, both links together and a stair round the
-links in its way, and only then U-routes; a straight link shifts its doors only in line, a cave takes no U-route and
+links in its way ([step 414](slices/S-414-pair-moves/tasks.md)), and only then U-routes; a straight link shifts its doors only in line, a cave takes no U-route and
 its door slides only within its throat ([step 416](slices/S-416-unraced-clashes/tasks.md)). A varied race's roof
 is step 406's fall in an Outline room and flat in a Box room: step 409's stepped panels read as thin walls and
 block artifacts and were removed; no new roof variety may be blocks ([step 418](slices/S-418-no-block-roofs/tasks.md)).

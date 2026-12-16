@@ -1,6 +1,6 @@
 # Requirements — S-414 Clashing pairs moved together (roadmap step 414)
 
-> **STATUS: roadmap step 414, ready.** Drafted 2026-12-11 at master `ff29ba11` by the lead.
+> **STATUS: roadmap step 414, done 2026-12-16.** Drafted 2026-12-11 at master `ff29ba11` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

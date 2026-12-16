@@ -2510,7 +2510,8 @@ class RulePreviewRequest(RuleEditRequest):
 def list_rules():
     """Each rule family, its files and (where it has one) the schema its form is built from."""
     from generators import rule_schema
-    return {"families": rule_schema.families(), "schemas": rule_schema.schemas()}
+    return {"families": rule_schema.families(), "schemas": rule_schema.schemas(),
+            "vocabulary": rule_schema.vocabulary()}
 
 
 @app.get("/api/rules/file/{rel:path}")

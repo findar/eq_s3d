@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - docs/TOPOLOGY_RULES.md (the rule format and its traps); LESSONS: layouts are suggestions, gates never in geometry; the user wants things top down (area map, dungeon, rooms, decor).
 
 ## Result
-✔ 0c28e31c · quick ✔ 5154 passed; gate and full: lead batch
+✔ 0c28e31c · quick ✔ 5154 passed; gate and full: lead batch; batch 95e10a91 gate ✔ 815 passed, full ✔ 7367 passed

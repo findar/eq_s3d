@@ -53,7 +53,6 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 55: Door models](#step-55-door-models): 55.1, 55.2, 55.3
   - [Step 47: The zone row](#step-47-the-zone-row): 47.1, 47.2
 - [Questions for you](#questions-for-you)
-  - [Step 372: Rule features](#step-372-rule-features): 372.1
   - [Step 347: Design review](#step-347-design-review): 347.1, 347.2, 347.3, 347.4, 347.5, 347.6
   - [Retire the looks a test proves](#retire-the-looks-a-test-proves): 30 rows
 
@@ -2777,44 +2776,6 @@ SELECT time_type, sky, castoutdoor, minclip, maxclip, fog_red, fog_green, fog_bl
 ## Questions for you
 
 Decisions only you can make. No zone to look at.
-
-### Step 372: Rule features
-
-[Step 372](../pillars/P-7-engaging/slices/S-372-rule-features/tasks.md) is a plan for moving room
-types and room features out of code and into rule files, so a rule can say "this room is a
-temple", and a lava dungeon's big open room can roll for a crack or a lava floor with a bridge.
-Questions 2 to 6 are answered
-([step 372 decision 4](../pillars/P-7-engaging/slices/S-372-rule-features/archive.md#decisions)).
-Question 1 was answered 2026-12-16 ([decision 5](../pillars/P-7-engaging/slices/S-372-rule-features/archive.md#decisions)), so building can start ([P-7-162](../pillars/P-7-engaging/OPEN.md#p-7-162)).
-
-#### 372.1 Who decides what
-
-What it's for: the plan puts each choice in one of two places.
-
-- **The map rules** pick how the rooms join and what each room is: a forge, a storeroom, a
-  throne room.
-- **Each kind of room's own list** picks what is built inside that kind of room: a lava pool, a
-  crack, a dais, pillars.
-
-So a forge is a forge because the map rules said so, and it has a lava pool because the forge's
-own list rolled one. Decor (the small props) still comes last, after both.
-
-- Read: [In short](../pillars/P-7-engaging/slices/S-372-rule-features/design.md#in-short)
-- [x] [MUST] Is this the way you want the choices split? (yes, or what should decide what)
-  Answered 2026-12-16: the Dec 15 rule design. The map rules pick how rooms join and each
-  room's kind and tags; the purposes file turns those into its type; the type's own list
-  picks what is inside.
-
-<details>
-<summary>Reference</summary>
-
-- Survey: `python scripts/rule_feature_survey.py --seeds 1-40`, output in
-  `F:\Dev Projects\eq_s3d-scratch\s372\`. 480 zones, 12 themes, 16 rooms each.
-- Open rooms (short side at least 12 H): 34 % (cave) to 41 % (warren).
-- Forge rooms: lava pool 73 %, channel 26 %, cracks 27 %, lavafall 39 %, island 2 %.
-- A bridge over lava today: 2 % of a lava forge's rooms.
-
-</details>
 
 ### Step 347: Design review
 

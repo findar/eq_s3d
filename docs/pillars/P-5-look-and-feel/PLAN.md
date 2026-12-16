@@ -188,11 +188,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 407 | [`S-407-dais-size`](slices/S-407-dais-size/tasks.md) | in flight | — | Daises keep a quarter of their room against the room's own wall (P-5-308) |
 | 408 | [`S-408-great-hall-first`](slices/S-408-great-hall-first/tasks.md) | stopped: measured, no change (P-5-318) | — | The great hall placed first; lizardman and giant mixes back (P-5-302, P-5-300) |
 | 409 | [`S-409-varied-roofs`](slices/S-409-varied-roofs/tasks.md) | in flight | — | Varied ceilings in Box rooms and low rooms (P-5-311) |
-| 410 | [`S-410-low-room-daises`](slices/S-410-low-room-daises/tasks.md) | in flight | — | A low room's wall dais judged by its own head room (P-5-313) |
+| 410 | [`S-410-low-room-daises`](slices/S-410-low-room-daises/tasks.md) | done 2026-12-16 | 4 | A low room's wall dais judged by its own head room (P-5-313) |
 | 411 | [`S-411-hub-hall`](slices/S-411-hub-hall/tasks.md) | in flight | — | The topology grows a raced zone's great hall as a hub (P-5-318, P-5-302) |
 | 412 | [`S-412-tile-rounding`](slices/S-412-tile-rounding/tasks.md) | in flight | — | Whole-tile rounding serves each race's size mix (P-5-301, P-5-300) |
 | 413 | [`S-413-hub-corridors`](slices/S-413-hub-corridors/tasks.md) | in flight | — | Corridor clashes round a hub hall rerouted, not dropped (P-5-325) |
-| 414 | [`S-414-pair-moves`](slices/S-414-pair-moves/tasks.md) | in flight | — | Clashing corridor pairs moved together, raced and unraced (P-5-326, P-5-327) |
+| 414 | [`S-414-pair-moves`](slices/S-414-pair-moves/tasks.md) | done 2026-12-16 | 4 | Clashing corridor pairs moved together, raced and unraced (P-5-326, P-5-327) |
 | 415 | [`S-415-hub-links`](slices/S-415-hub-links/tasks.md) | done 2026-12-11 | 4 | Every raced great hall a hub with 3+ links, the biggest room (P-5-324) |
 | 416 | [`S-416-unraced-clashes`](slices/S-416-unraced-clashes/tasks.md) | done 2026-12-11 | 4 | Unraced zones take the clash moves; facing rooms keep straight corridors (P-5-333) |
 | 418 | [`S-418-no-block-roofs`](slices/S-418-no-block-roofs/tasks.md) | done 2026-12-11 | 4 | Step 409's block roofs removed: they read as thin walls (P-5-337, P-5-341) |

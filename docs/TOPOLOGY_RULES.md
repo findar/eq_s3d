@@ -402,6 +402,42 @@ says "(your edit)" in the list, and the Rules button carries a dot. A save
 also clears the loaders' cached reads (`rule_schema.forget_cached_reads`), so
 on the local server too the next build reads the file as saved.
 
+### How a rule family reaches the editor
+
+Each loader declares its rule files next to itself, as a module-level
+`RULE_FAMILY` (`generators/rule_registry.py`):
+
+```python
+RULE_FAMILY = RuleFamily(
+    name="materials", title="Material roles", order=110,
+    files=lambda: [MATERIALS_FILE],
+    check=lambda folder, name: load_materials(folder / name),
+    names=_material_names,               # {"look": (...), "role": (...)}
+    keys={"look": "look", "looks": "look", "role": "role"},
+)
+```
+
+The editor finds every module under `generators/` that declares one, so a
+new kind of rule shows up in the file list, is checked by its own loader on
+every edit and can be saved, with no change to the editor.
+`tests/test_rule_registry.py` fails when a TOML file under `rules/` belongs
+to no family, which is how the door themes (`rules/doors/themes.toml`) and
+the District lights (`rules/lights/districts.toml`) were found missing and
+given checked loaders.
+
+**Names as you type.** In the text view, inside a quoted value, the editor
+offers the names that fit the key before it: `tag = "ic` offers the tags,
+`looks = ["` the looks, `type = "` the room types. Tab or a click puts the
+first one in; Escape hides the list. The names come from each family's
+`names` (tags, looks, roles, wings, texture sets, door models ...) and the
+shared ones (room types and kinds, themes, races, elements); `keys` says
+which TOML key takes which kind, and a family's own keys win in its own
+files (`kind` is a Feature kind in the room recipes). A new tag or look is
+offered as soon as its file is saved.
+
+The District lights are still read once when a build starts its Python, so
+a saved change to them shows in a build after the server restarts.
+
 ### The first-visit tutorials
 
 The viewer and the rules page each have a short tutorial (`web/src/tour.ts`)
