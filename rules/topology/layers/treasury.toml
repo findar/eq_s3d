@@ -1,0 +1,33 @@
+# rules/topology/layers/treasury.toml -- a treasury off the way
+#
+# A wing layer (rule design change 2): one rule lays out a small wing off the way, every room
+# of it tagged `treasury` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
+# guard rooms, stores and vaults, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's [[when]]
+# recipes say what they hold. themes.toml says which themes take it. Some zones get one: the wing is a side room's chance, not drawn first.
+# The wing is built as rooms, not left as a tagged placeholder: the base set's rules grow any
+# placeholder, and a tagged one spreads its tag to everything grown from it, so a wing left as
+# one took up to two thirds of a zone. Built whole, it stays the size written here. A base rule
+# that grows off one of its rooms (an annex, a deeper room) still makes a room of the wing.
+# The bigger wings close on a loop of four rooms and the smaller ones run on as a line, so a
+# zone with wings keeps its loops and dead ends near the base set's.
+
+[layer]
+name        = "treasury"
+description = "A treasury off the way: a guarded way to locked stores"
+fits        = ["classic_eq"]
+
+# The wing, laid out whole off a placeholder on the way (which stays, to grow on). A side room's chance, at most once per zone.
+[rules.treasury_wing]
+description = "A treasury off the way: a guard room with two locked stores behind it"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "g", kind = "chamber", size = "small", tags = ["treasury"]},
+             {id = "v1", kind = "lair", size = "small", tags = ["treasury"]},
+             {id = "v2", kind = "lair", size = "medium", tags = ["treasury"]} ]
+edges    = [ {a = "x", b = "g"}, {a = "g", b = "v1"}, {a = "g", b = "v2"} ]
+reattach = { x = ["x"] }
+once     = true
+
+# Weight in the base set's "Side rooms" stage.
+[stages."Side rooms"]
+apply = { treasury_wing = 0.8 }

@@ -147,7 +147,7 @@ def test_a_layer_is_previewed_merged_onto_its_themes_base():
     out = rule_schema.preview(rel, _text(rel))
     assert out["theme"] == "temple" and out["themes"] == ["temple"]
     p = out["preview"]
-    assert p["set"] == "classic_eq" and p["layers"] == ["temple"]
+    assert p["set"] == "classic_eq" and p["layers"] == ["temple", "crypt"]   # the theme's layers
     assert {c["name"] for c in p["rules"]} == {"nave", "mine_wing", "crypt"}
     assert next(c for c in p["rules"] if c["name"] == "nave")["fired_in"]
 
@@ -155,9 +155,10 @@ def test_a_layer_is_previewed_merged_onto_its_themes_base():
 def test_a_base_set_offers_the_themes_that_layer_onto_it():
     rel = "topology/classic_eq.toml"
     plain = rule_schema.preview(rel, _text(rel))
-    assert plain["themes"] == ["temple"] and plain["theme"] is None
+    assert plain["themes"][0] == "temple" and plain["theme"] is None
+    assert {"fortress", "tomb", "wizard_lair"} <= set(plain["themes"])     # wing layers
     themed = rule_schema.preview(rel, _text(rel), theme="temple")
-    assert themed["theme"] == "temple" and themed["preview"]["layers"] == ["temple"]
+    assert themed["theme"] == "temple" and themed["preview"]["layers"] == ["temple", "crypt"]
     # The cards stay the base file's own rules.
     assert [c["name"] for c in themed["preview"]["rules"]] == [c["name"] for c in plain["preview"]["rules"]]
 

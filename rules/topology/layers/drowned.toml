@@ -1,0 +1,34 @@
+# rules/topology/layers/drowned.toml -- a flooded wing off the way
+#
+# A wing layer (rule design change 2): one rule lays out a small wing off the way, every room
+# of it tagged `flooded` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
+# flooded galleries and sumps, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's [[when]]
+# recipes say what they hold. themes.toml says which themes take it. Inside it, pools: a flooded gallery with sumps off it.
+# The wing is built as rooms, not left as a tagged placeholder: the base set's rules grow any
+# placeholder, and a tagged one spreads its tag to everything grown from it, so a wing left as
+# one took up to two thirds of a zone. Built whole, it stays the size written here. A base rule
+# that grows off one of its rooms (an annex, a deeper room) still makes a room of the wing.
+# The bigger wings close on a loop of four rooms and the smaller ones run on as a line, so a
+# zone with wings keeps its loops and dead ends near the base set's.
+
+[layer]
+name        = "drowned"
+description = "A flooded wing off the way: galleries and sumps under water"
+fits        = ["classic_eq"]
+
+# The wing, laid out whole off a placeholder on the way (which stays, to grow on). It is drawn first in its stage (`first`), once, so every zone with room for it gets the wing.
+[rules.flooded_wing]
+description = "A flooded wing off the way: a drowned chamber, a deeper pool past it and a sump past that"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "g", kind = "chamber", size = "large", tags = ["flooded"]},
+             {id = "s", kind = "lair", size = "small", tags = ["flooded"]},
+             {id = "d", kind = "chamber", size = "medium", tags = ["flooded"]} ]
+edges    = [ {a = "x", b = "g"}, {a = "g", b = "d"}, {a = "d", b = "s"} ]
+reattach = { x = ["x"] }
+once     = true
+first    = true
+
+# Weight in the base set's "Side rooms" stage.
+[stages."Side rooms"]
+apply = { flooded_wing = 1 }

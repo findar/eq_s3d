@@ -71,10 +71,11 @@ def _spec(race, seed):
 
 def test_raced_doors_leave_the_middle_within_the_corner_margin():
     """An ogre warren's doors: some off their walls' middles (past DOOR_OFF_MIDDLE), each
-    corner_margin plus half its corridor in from the wall's ends."""
+    corner_margin plus half its corridor in from the wall's ends. Seed 3 since the warren's den
+    wing (laid out whole): seeds 1 and 2 put every door at its wall's middle now."""
     off = 0
     n = 0
-    for seed in (1, 2):
+    for seed in (1, 2, 3):
         for c, r, along, half in _doors(_spec("ogre", seed)):
             n += 1
             if along > 1e-6:

@@ -31,3 +31,30 @@ forms = { none = 9, frame = 1 }
 [types.vault]
 forms = { frame = 4, breach = 0.2 }
 door = true
+
+# Rooms kept behind a door (rule fleshing, Dec 2026): a cell, an armory, a sanctum and a throne
+# room are shut away, so their doorways take a frame and a Door_Spot, as the vault's does.
+[types.prison_cell]
+forms = { frame = 3, breach = 0.2 }
+door = true
+
+[types.armory]
+forms = { frame = 2 }
+door = true
+
+[types.inner_sanctum]
+forms = { frame = 2 }
+door = true
+
+[types.throne]
+forms = { frame = 1.5 }
+door = true
+
+# Rooms nobody built a door into: the way in is more often broken through. They leave a frame's
+# weight alone, since a frame stays only at a door room's doorway (a vault's off a fallen gallery
+# keeps its door).
+[types.collapsed_gallery]
+forms = { breach = 3 }
+
+[types.flooded_gallery]
+forms = { breach = 2 }

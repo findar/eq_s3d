@@ -46,6 +46,7 @@ rules/topology/
   warren.toml              base set: kobold / gnoll burrows (task 6)
   linear.toml              base set: one way through, few side rooms (step 75)
   layers/temple.toml       theme layer: a nave with side chapels
+  layers/<wing>.toml       wing layers: one tagged wing each (see "Wing layers" below)
   themes.toml              theme -> base set + layers
   README.md                points here
 rules/walls/
@@ -187,6 +188,37 @@ temple  = { base = "classic_eq", layers = ["temple"] }
 The keys are `default` (required) and dungeon theme names. A theme the file
 doesn't list uses `default`. A request can name a base set instead of the
 theme's, and the theme's layers still apply when their `fits` includes it.
+
+### Wing layers
+
+Eleven layers each grow one tagged wing, and `rules/rooms/purposes.toml`,
+`scales.toml` and `rules/decor/rooms.toml` turn the tag into what the wing's
+rooms are for, how they're kept and what they hold:
+
+| layer | tag | fits | what the wing becomes | themes |
+|---|---|---|---|---|
+| `crypt` | crypt | classic_eq | ossuaries and rite rooms | temple, corrupted_sanctum, sunken_ruin |
+| `garrison` | garrison | classic_eq | barracks, armouries, guard posts | fortress, war_city, ice_keep |
+| `cell_block` | prison | classic_eq | cells and guard rooms | fortress, war_city, wizard_lair, ice_keep |
+| `treasury` | treasury | classic_eq | guard rooms, stores, vaults | fortress, tomb, wizard_lair |
+| `workings` | mine (old_mine wing) | classic_eq | galleries, stores, a smithy | mine_delve, lava_forge |
+| `drowned` | flooded | classic_eq | flooded galleries and sumps | mine_delve, sunken_ruin |
+| `arcane` | arcane | classic_eq | laboratories, summoning halls | wizard_lair |
+| `profane` | profane | classic_eq | altars, cells, summoning halls | corrupted_sanctum |
+| `forgeworks` | workshop | classic_eq | forges, stores, armouries | lava_forge |
+| `den` | den | warren | nests and caverns | warren, cave |
+| `pools` | flooded | warren | pools and sumps | cave |
+
+Each has one wing rule, `once`, that lays the wing out whole off a placeholder on
+the way: two to four rooms, every one tagged. The rule is `first` in its stage for
+the seven layers whose wing every zone with room for it gets; the other four
+leave the wing a side room's chance. The wing is built as rooms rather than left
+as a tagged placeholder because the base set's rules grow any placeholder and a
+tagged one spreads its tag to all that grows from it: a wing left as one took up
+to two thirds of a zone. A base rule that grows off one of the wing's rooms (an
+annex, a deeper room) still makes a room of the wing. The four-room wings close
+on a loop of four and the smaller ones run on as a line, so a theme keeps near
+the base set's dead-end and loop bands (`dry-run --theme <theme>`).
 
 ## Worked example: `classic_eq`
 
@@ -669,6 +701,10 @@ with `[set] coherence = { finish = 7 }`. Check the file with
 It tests the same room facts as any other rule file: `theme`, `race`, `zone_type`, `element`,
 `kind`, `type` (the room type), `tag` and `wing`. Matching layers stand after the named ones, fewest
 conditions first, so the most specific counts most.
+The `[[when]]` tables go after every other table: the rules page's Scales form edits the tables
+above them and keeps them as written (edit them in the text box). The shipped ones set how each
+wing's rooms are kept (a crypt is built and bare, the workings rough and strewn) and a few pairings
+(a dragon's lair left raw, a troll garrison filthy).
 
 ```toml
 [[when]]
@@ -761,7 +797,11 @@ types = ["flooded_gallery", "sump"]
 
 `when` may test `theme`, `race`, `element`, `kind` (required) and `tag` (the room's tags), each a
 name or a list of names. The entry with the most conditions wins, and a tie goes to the one written
-last. Check the file with the rules page or `python -c "from generators.purposes import
+last. The shipped file has entries by race (a kobold lair is a warren, cells or stores), by
+wing tag (a crypt's chambers are ossuaries and rite rooms) and a few pairings; the cells and
+treasuries come last so a cell block inside another wing stays cells. It has no race-and-theme
+chamber entries on purpose: three conditions would outrank a wing's tag, so a froglok's flooded
+wing would turn into barracks. Check the file with the rules page or `python -c "from generators.purposes import
 load_purposes; load_purposes()"`.
 
 ## Transitions

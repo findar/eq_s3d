@@ -131,7 +131,7 @@ def test_record_names_set_layers_and_rooms():
     gen, spec = _graph_layout(3, 12, "temple")
     rec = gen.layout_record
     assert rec["engine"] == "graph" and rec["rule_set"] == "classic_eq"
-    assert rec["layers"] == ["temple"] and rec["applied"]
+    assert rec["layers"] == ["temple", "crypt"] and rec["applied"]
     assert set(rec["rooms"]) == {r.id for r in spec.rooms}
     for r in spec.rooms:
         assert r.district == rec["rooms"][r.id]["district"]

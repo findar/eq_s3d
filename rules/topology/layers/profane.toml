@@ -1,0 +1,35 @@
+# rules/topology/layers/profane.toml -- a wing of dark rites off the way
+#
+# A wing layer (rule design change 2): one rule lays out a small wing off the way, every room
+# of it tagged `profane` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
+# blood altars, cells and summoning halls, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's [[when]]
+# recipes say what they hold. themes.toml says which themes take it. Inside it, an altar room with cells for the victims.
+# The wing is built as rooms, not left as a tagged placeholder: the base set's rules grow any
+# placeholder, and a tagged one spreads its tag to everything grown from it, so a wing left as
+# one took up to two thirds of a zone. Built whole, it stays the size written here. A base rule
+# that grows off one of its rooms (an annex, a deeper room) still makes a room of the wing.
+# The bigger wings close on a loop of four rooms and the smaller ones run on as a line, so a
+# zone with wings keeps its loops and dead ends near the base set's.
+
+[layer]
+name        = "profane"
+description = "A wing of dark rites off the way: an altar with its victims' cells"
+fits        = ["classic_eq"]
+
+# The wing, laid out whole off a placeholder on the way (which stays, to grow on). It is drawn first in its stage (`first`), once, so every zone with room for it gets the wing.
+[rules.rite_wing]
+description = "A wing of dark rites off the way: a blood altar with a cell and the rite room off it, the pit behind both (a loop)"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "a", kind = "chamber", size = "medium", tags = ["profane"]},
+             {id = "c", kind = "lair", size = "tiny", tags = ["profane"]},
+             {id = "r", kind = "chamber", size = "medium", tags = ["profane"]},
+             {id = "p", kind = "lair", size = "small", tags = ["profane"]} ]
+edges    = [ {a = "x", b = "a"}, {a = "a", b = "c"}, {a = "a", b = "r"}, {a = "c", b = "p"}, {a = "r", b = "p"} ]
+reattach = { x = ["x"] }
+once     = true
+first    = true
+
+# Weight in the base set's "Side rooms" stage.
+[stages."Side rooms"]
+apply = { rite_wing = 1 }

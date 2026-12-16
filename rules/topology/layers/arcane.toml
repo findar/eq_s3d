@@ -1,0 +1,35 @@
+# rules/topology/layers/arcane.toml -- a wizard's wing off the way
+#
+# A wing layer (rule design change 2): one rule lays out a small wing off the way, every room
+# of it tagged `arcane` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
+# laboratories and summoning halls, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's [[when]]
+# recipes say what they hold. themes.toml says which themes take it. Inside it, a summoning hall with workrooms off it.
+# The wing is built as rooms, not left as a tagged placeholder: the base set's rules grow any
+# placeholder, and a tagged one spreads its tag to everything grown from it, so a wing left as
+# one took up to two thirds of a zone. Built whole, it stays the size written here. A base rule
+# that grows off one of its rooms (an annex, a deeper room) still makes a room of the wing.
+# The bigger wings close on a loop of four rooms and the smaller ones run on as a line, so a
+# zone with wings keeps its loops and dead ends near the base set's.
+
+[layer]
+name        = "arcane"
+description = "A wizard's wing off the way: workrooms round a summoning hall"
+fits        = ["classic_eq"]
+
+# The wing, laid out whole off a placeholder on the way (which stays, to grow on). It is drawn first in its stage (`first`), once, so every zone with room for it gets the wing.
+[rules.arcane_wing]
+description = "A wizard's wing off the way: a binding hall with a workroom and a study off it, the library behind both (a loop)"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "h", kind = "hall", size = "large", tags = ["arcane"]},
+             {id = "w", kind = "chamber", size = "small", tags = ["arcane"]},
+             {id = "s", kind = "chamber", size = "small", tags = ["arcane"]},
+             {id = "l", kind = "lair", size = "small", tags = ["arcane"]} ]
+edges    = [ {a = "x", b = "h"}, {a = "h", b = "w"}, {a = "h", b = "s"}, {a = "w", b = "l"}, {a = "s", b = "l"} ]
+reattach = { x = ["x"] }
+once     = true
+first    = true
+
+# Weight in the base set's "Side rooms" stage.
+[stages."Side rooms"]
+apply = { arcane_wing = 1 }

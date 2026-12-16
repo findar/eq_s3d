@@ -115,12 +115,13 @@ def test_a_breach_may_climb_between_levels():
     other Levels, so it joined the goblins by its Threshold alone): on a stacked build
     a breach between two Levels is a planned stair, as any edge across Levels. Seed 2024 since
     S-411 (a raced zone's great hall grows as a hub): seed 2023's goblin breaches all join rooms
-    on one Level now, and 2024 is the first from 2023 with one across Levels."""
+    on one Level now, and 2024 is the first from 2023 with one across Levels. Seed 2030 since the
+    fortress's wings were laid out whole: the first from 2024 with one."""
     from ai.expand import plan_to_spec
     from ai.planner import make_plan
     plan = make_plan("a towering giant fortress the goblins tunnelled into, with 16 rooms",
                      name="gf2023")
-    spec = plan_to_spec(plan, seed=2024, warnings=[])
+    spec = plan_to_spec(plan, seed=2030, warnings=[])
     by = {r.id: r for r in spec.rooms}
     race = {d.id: d.race for d in spec.districts}
     cors = {c.id: c for c in spec.corridors}

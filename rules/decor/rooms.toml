@@ -613,3 +613,201 @@ props = [ { kind = ["bench", "stool", "log"], at = "round", count = [1, 2] } ]
 
 [dressing.lookout]
 props = [ { kind = ["crate", "barrel"], at = "beside" } ]
+
+# --- Recipes by condition (rule design change 1): what a wing's tag, a race or a pairing adds -------
+#
+# Every `add` entry whose `when` holds joins the room's own recipe; the most specific `replace`
+# entry stands instead of it. A wing's tag (rules/tags/tags.toml) says what the wing is for, so its
+# rooms take that wing's things on top of their type's. Keep add lines light (a chance, a small
+# count): several can hold at once, and the Scales' clutter already sets how full a room is.
+# Only what a room needs goes here; a look (bone white, frost, rust) is a tag's filter.
+
+[[when]]
+when = { tag = "crypt" }                     # burial niches and the dead's goods
+props = [ { kind = ["urn", "vase"], at = "along_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["skull", "bones"], at = "scatter", count = [1, 2], chance = 0.4, by = "clutter" },
+          { kind = ["candle", "candelabra"], at = "corners", chance = 0.3 } ]
+
+[[when]]
+when = { tag = "garrison" }                  # kept by soldiers: gear racked, a fire by the door
+props = [ { kind = ["rack", "weapon"], at = "along_wall", chance = 0.5 },
+          { kind = ["brazier", "torch"], at = "by_door", chance = 0.5 },
+          { kind = "banner", at = "on_wall", chance = 0.3 } ]
+
+[[when]]
+when = { tag = "prison" }                    # a cell block's irons and slop
+props = [ { kind = ["shackle", "chain"], at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["bucket", "hay"], at = "corners", chance = 0.4 } ]
+
+[[when]]
+when = { tag = "mine" }                      # the workings: props, rails and spoil
+props = [ { kind = ["beam", "post"], at = "along_wall", count = [1, 3], chance = 0.6 },
+          { kind = ["cart", "tool"], at = "scatter", chance = 0.4 },
+          { kind = ["rock", "mound"], at = "corners", count = [1, 2], chance = 0.6, by = "clutter" },
+          { kind = ["lantern", "torch"], at = "on_wall", chance = 0.4 } ]
+
+[[when]]
+when = { tag = "den" }                       # a beast's den: bedding and leavings
+props = [ { kind = ["fur_stack", "hay"], at = "corners", chance = 0.5 },
+          { kind = ["bone_pile", "bones"], at = "scatter", count = [1, 2], chance = 0.6, by = "clutter" } ]
+
+[[when]]
+when = { tag = "arcane" }                    # a wizard's wing: books, glass and glowing things
+props = [ { kind = ["bookcase", "shelf"], at = "along_wall", chance = 0.5 },
+          { kind = ["crystal", "glow"], at = "corners", chance = 0.4 },
+          { kind = ["jar", "book"], at = "scatter", chance = 0.4 } ]
+
+[[when]]
+when = { tag = "profane" }                   # a defiled wing: the rites' leavings
+props = [ { kind = ["skull", "bone_pile"], at = "scatter", chance = 0.5, by = "clutter" },
+          { kind = ["brazier", "candle"], at = "corners", chance = 0.4 },
+          { kind = ["hook", "spike", "chain"], at = "ceiling", chance = 0.3 } ]
+
+[[when]]
+when = { tag = "sacred" }                    # a holy wing: kept, lit and quiet
+props = [ { kind = ["candle", "candelabra"], at = "corners", count = [1, 2], chance = 0.5 },
+          { kind = ["statue", "urn"], at = "along_wall", chance = 0.3 } ]
+
+[[when]]
+when = { tag = "treasury" }                  # the strongroom's hoard spills over
+props = [ { kind = ["chest", "box"], at = "along_wall", count = [1, 2], chance = 0.7 },
+          { kind = ["gem", "urn"], at = "scatter", chance = 0.4 } ]
+
+[[when]]
+when = { tag = "workshop" }                  # a works wing: benches, tools and stock
+props = [ { kind = ["workbench", "anvil"], at = "along_wall", chance = 0.5 },
+          { kind = ["tool", "bucket"], at = "scatter", chance = 0.4 },
+          { kind = ["crate", "barrel"], at = "along_wall", chance = 0.4 } ]
+
+[[when]]
+when = { tag = "flooded" }                   # wet rooms: rot, slime and drift
+props = [ { kind = ["slime", "reed"], at = "scatter", chance = 0.5 },
+          { kind = ["log", "plank"], at = "scatter", chance = 0.3, by = "clutter" } ]
+
+[[when]]
+when = { tag = "ruined" }                    # fallen stone over whatever was here
+props = [ { kind = ["rock", "brick", "debris"], at = "scatter", count = [1, 3], chance = 0.7, by = "clutter" },
+          { kind = ["root", "vine"], at = "on_wall", chance = 0.3 } ]
+
+[[when]]
+when = { tag = "infested" }                  # vermin have the run of it
+props = [ { kind = "web", at = "ceiling", count = [1, 3], chance = 0.6 },
+          { kind = ["web", "slime"], at = "corners", chance = 0.4 } ]
+
+[[when]]
+when = { tag = "frozen" }                    # the cold gets in: ice and furs against it
+props = [ { kind = "ice", at = "corners", count = [1, 2], chance = 0.5 },
+          { kind = "fur_stack", at = "along_wall", chance = 0.4 } ]
+
+[[when]]
+when = { tag = "fungus" }                    # mushroom beds wherever there is damp
+props = [ { kind = "mushroom", at = "scatter", count = [1, 3], chance = 0.6 } ]
+
+# --- By race and room: a people's own way with a room -----------------------------------------------
+
+[[when]]
+when = { race = "kobold", type = "warren" }  # kobold warrens: nests of rags and stolen junk
+mode = "replace"
+props = [ { kind = ["fur_stack", "rug", "sack"], at = "scatter", count = [2, 4] },
+          { kind = ["bones", "bone_pile"], at = "scatter", count = [1, 3], by = "clutter" },
+          { kind = ["crate", "barrel", "basket"], at = "along_wall", count = [1, 2], chance = 0.5 },
+          { kind = ["torch", "lantern"], at = "on_wall", chance = 0.5 } ]
+
+[[when]]
+when = { race = "goblin", type = "warren" }  # Runnyeye: barrels and stools everywhere
+mode = "replace"
+props = [ { kind = ["barrel", "keg"], at = "along_wall", count = [1, 3] },
+          { kind = ["stool", "chair"], at = "scatter", count = [1, 2], chance = 0.6 },
+          { kind = ["fur_stack", "sack"], at = "corners", count = [1, 2], chance = 0.6 },
+          { kind = "torch", at = "on_wall", count = [1, 2], chance = 0.7 } ]
+
+[[when]]
+when = { race = "gnoll", type = "barracks" } # Paw: hooks, hides and rough tables
+mode = "replace"
+props = [ { kind = ["fur_stack", "bed"], at = "rows", count = [2, 4] },
+          { kind = ["hook", "chain"], at = "ceiling", count = [1, 2], chance = 0.6 },
+          { group = "table_set", at = "centre", chance = 0.4 },
+          { kind = ["weapon", "rack"], at = "along_wall", chance = 0.5 } ]
+
+[[when]]
+when = { race = "froglok", type = "sump" }   # Guk's sumps: mushrooms and lanterns at the water
+mode = "replace"
+props = [ { kind = "mushroom", at = "scatter", count = [2, 4] },
+          { kind = ["lantern", "brazier"], at = "along_wall", count = [1, 2], chance = 0.7 },
+          { kind = ["reed", "slime"], at = "scatter", count = [1, 2], chance = 0.6 } ]
+
+[[when]]
+when = { race = "lizardman", type = "ossuary" } # skulls set out on stakes and shelves
+mode = "replace"
+props = [ { kind = ["trophy", "skull"], at = "on_wall", count = [2, 4] },
+          { kind = ["spike", "post"], at = "along_wall", count = [1, 3], chance = 0.6 },
+          { kind = ["bone_pile", "bones"], at = "scatter", count = [1, 3] },
+          { kind = ["brazier", "tiki"], at = "corners", chance = 0.5 } ]
+
+[[when]]
+when = { race = "sarnak", type = "laboratory" } # sarnak vivisection: cages and racks of jars
+mode = "replace"
+props = [ { kind = ["table", "workbench"], at = "centre" },
+          { kind = ["cage", "shackle"], at = "along_wall", count = [1, 2], chance = 0.7 },
+          { kind = ["jar", "pot"], at = "along_wall", count = [2, 3] },
+          { kind = ["bookcase", "shelf"], at = "along_wall", chance = 0.5 } ]
+
+[[when]]
+when = { race = "troll", type = "prison_cell" } # troll larders: the cell is the pantry
+mode = "replace"
+props = [ { kind = ["hook", "chain"], at = "on_wall", count = [1, 3] },
+          { kind = ["bones", "bone_pile", "corpse"], at = "scatter", count = [1, 3], by = "clutter" },
+          { kind = ["pot", "bucket"], at = "corners", chance = 0.5 } ]
+
+[[when]]
+when = { race = "ogre", type = "storeroom" } # ogre stores: big barrels and whole carcasses
+mode = "replace"
+props = [ { kind = ["barrel", "keg"], at = "along_wall", count = [2, 3] },
+          { kind = ["food", "hook"], at = "along_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["crate", "sack"], at = "corners", count = [1, 2] } ]
+
+[[when]]
+when = { race = "giant", type = "throne" }   # a giant's seat: trophies of the small folk
+props = [ { kind = ["trophy", "skull"], at = "on_wall", count = [1, 3], chance = 0.7 },
+          { kind = ["fur_stack", "rug"], at = "centre", chance = 0.5 } ]
+
+[[when]]
+when = { race = "dragon", type = "dragon_lair" } # the hoard is the room
+mode = "replace"
+props = [ { kind = ["chest", "gem", "urn"], at = "scatter", count = [3, 6] },
+          { kind = ["bone_pile", "skull", "bones"], at = "scatter", count = [2, 4], by = "clutter" },
+          { kind = ["weapon", "trophy"], at = "scatter", count = [1, 2], chance = 0.6 } ]
+
+# --- By theme and room: where a theme changes what a room is for ----------------------------------
+
+[[when]]
+when = { theme = "lava_forge", type = "forge" }  # the great forges run on lava: more anvils, less coal
+props = [ { kind = "anvil", at = "along_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["chain", "hook"], at = "ceiling", chance = 0.4 } ]
+
+[[when]]
+when = { theme = "ice_keep", type = "barracks" } # furs piled on every bunk
+props = [ { kind = "fur_stack", at = "along_wall", count = [1, 2], chance = 0.7 },
+          { kind = "brazier", at = "centre", chance = 0.5 } ]
+
+[[when]]
+when = { theme = "sunken_ruin", type = "shrine" } # a drowned shrine keeps its idol, loses its pews
+mode = "replace"
+props = [ { kind = ["statue", "urn"], at = "far_end" },
+          { kind = ["reed", "slime"], at = "scatter", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "debris"], at = "scatter", count = [1, 2], chance = 0.5, by = "clutter" } ]
+
+[[when]]
+when = { theme = "mine_delve", type = "storeroom" } # ore and powder, not food
+mode = "replace"
+props = [ { group = "crate_pile", at = "along_wall" },
+          { kind = ["mound", "rock"], at = "corners", count = [1, 2] },
+          { kind = ["cart", "tool", "barrel"], at = "along_wall", count = [1, 2], chance = 0.6 } ]
+
+[[when]]
+when = { theme = "corrupted_sanctum", type = "shrine" } # the pews smashed, the altar fouled
+mode = "replace"
+props = [ { kind = ["candle", "brazier"], at = "on_dais", count = [1, 2], chance = 0.6 },
+          { kind = ["bench", "debris"], at = "scatter", count = [1, 2], chance = 0.5, by = "clutter" },
+          { kind = ["skull", "bones", "slime"], at = "scatter", count = [1, 2], chance = 0.5 },
+          { kind = ["spike", "chain"], at = "on_wall", chance = 0.4 } ]

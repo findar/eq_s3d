@@ -224,3 +224,139 @@ clutter = { peak = 6, spread = 3 }
 
 [types.prison_cell]
 finish = { peak = 7, spread = 3 }
+
+# --- by condition (rule design change 1): [[when]] layers ---------------------------------------
+#
+# A [[when]] layer applies where its `when` holds (theme, race, zone_type, element, kind, type, tag,
+# wing), after the named layers, fewest conditions first. The tags are rules/tags/tags.toml's: a
+# topology wing layer (rules/topology/layers/) tags a wing, and its rooms carry the tag. Each wing
+# here says how its rooms are kept; a bell only leans, so the theme and race still show through.
+
+# A crypt is dressed stone, niched and laid out with care, and little lies about but bones.
+[[when]]
+when = { tag = "crypt" }
+finish = { peak = 8, spread = 3 }
+structure = { peak = 7, spread = 2 }
+clutter = { peak = 3, spread = 2 }
+
+# A garrison is kept in order: built walls, racks and posts, swept floors.
+[[when]]
+when = { tag = "garrison" }
+finish = { peak = 7, spread = 3 }
+structure = { peak = 5, spread = 3 }
+clutter = { peak = 2, spread = 2 }
+
+# Cells are plain and squalid.
+[[when]]
+when = { tag = "prison" }
+structure = { peak = 2, spread = 2 }
+clutter = { peak = 5, spread = 3 }
+
+# The workings are a mess of spoil (their walls come from the old_mine wing).
+[[when]]
+when = { tag = "mine" }
+clutter = { peak = 7, spread = 2 }
+
+# A den is raw rock and filth.
+[[when]]
+when = { tag = "den" }
+finish = { peak = 1, spread = 2 }
+structure = { peak = 1, spread = 2 }
+clutter = { peak = 7, spread = 2 }
+
+# A wizard keeps fine rooms and a lot of apparatus.
+[[when]]
+when = { tag = "arcane" }
+finish = { peak = 8, spread = 2 }
+structure = { peak = 6, spread = 2 }
+clutter = { peak = 4, spread = 3 }
+
+# Dark rites leave their mess: built rooms, defiled.
+[[when]]
+when = { tag = "profane" }
+finish = { peak = 6, spread = 3 }
+structure = { peak = 6, spread = 3 }
+clutter = { peak = 5, spread = 2 }
+
+# A holy wing is the finest and the cleanest.
+[[when]]
+when = { tag = "sacred" }
+finish = { peak = 9, spread = 2 }
+clutter = { peak = 1, spread = 1 }
+
+# A treasury is built strong and kept bare.
+[[when]]
+when = { tag = "treasury" }
+finish = { peak = 9, spread = 2 }
+structure = { peak = 6, spread = 2 }
+clutter = { peak = 1, spread = 2 }
+
+# A workshop is built for work and littered with it.
+[[when]]
+when = { tag = "workshop" }
+finish = { peak = 6, spread = 3 }
+structure = { peak = 5, spread = 3 }
+clutter = { peak = 6, spread = 2 }
+
+# A flooded part: the water has brought the walls down a little and left its wrack.
+[[when]]
+when = { tag = "flooded" }
+finish = { peak = 4, spread = 4 }
+clutter = { peak = 6, spread = 3 }
+
+# A fallen part is rubble whatever it was; the walls it had stand broken.
+[[when]]
+when = { tag = "ruined" }
+finish = { peak = 3, spread = 4 }
+structure = { peak = 2, spread = 2 }
+clutter = { peak = 9, spread = 2, override = true }
+
+# Vermin fill every corner.
+[[when]]
+when = { tag = "infested" }
+clutter = { peak = 8, spread = 2 }
+
+# The cold keeps things still: what lies about is frozen in place, and there's less of it.
+[[when]]
+when = { tag = "frozen" }
+clutter = { peak = 2, spread = 2 }
+
+# --- combinations: these hold more conditions, so they count after the single ones -------------
+
+# Kobolds keep their crypts no better than their burrows.
+[[when]]
+when = { tag = "crypt", race = ["kobold", "goblin", "gnoll"] }
+finish = { peak = 4, spread = 3 }
+clutter = { peak = 6, spread = 2 }
+
+# A troll or ogre garrison is no tidier than its masters.
+[[when]]
+when = { tag = "garrison", race = ["troll", "ogre"] }
+clutter = { peak = 7, spread = 2 }
+
+# An ice keep's barracks: furs and order.
+[[when]]
+when = { theme = "ice_keep", type = "barracks" }
+clutter = { peak = 1, spread = 1 }
+
+# A giant's throne room is built to its size: the most built of any.
+[[when]]
+when = { race = "giant", type = "throne" }
+structure = { peak = 9, spread = 2 }
+
+# A dragon's lair is its hoard: rock walls, and treasure and bones everywhere.
+[[when]]
+when = { race = "dragon", type = "dragon_lair" }
+finish = { peak = 0, spread = 2 }
+clutter = { peak = 8, spread = 2 }
+
+# A forge in a fire zone is worked hard: slag and tools everywhere.
+[[when]]
+when = { tag = "fire", type = "forge" }
+clutter = { peak = 7, spread = 2 }
+
+# A shrine the flood took is half rubble.
+[[when]]
+when = { tag = "flooded", type = "shrine" }
+finish = { peak = 5, spread = 3 }
+clutter = { peak = 7, spread = 2 }

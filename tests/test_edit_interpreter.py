@@ -22,16 +22,17 @@ from ai.expand import plan_to_spec
 from ai.schema import VALID_DECOR, ZonePlan
 
 
-def _doc(**controls):
+def _doc(seed=2, **controls):
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "layout": "graph",
                                    **controls})
-    return plan_to_spec(plan, seed=2).to_dict()
+    return plan_to_spec(plan, seed=seed).to_dict()
 
 
-#: Tomb rooms at seed 2: room_0 entrance/entry_hall, room_1 hub/ossuary, room_2 deadend,
-#: room_3 passage, room_4 hub, room_5 deadend, room_11 climax/vault/deep; checked below. The
-#: climax was room_5 until S-432 (the climax in the deepest room): it moved to room_11.
-TOMB = _doc(dungeon_theme="tomb", locks=1)
+#: Tomb rooms at seed 161: room_0 entrance/entry_hall, room_1 hub/ossuary, room_2 hub,
+#: room_7 deadend, room_10 passage, room_11 climax/vault/deep; checked below. The climax was
+#: room_5 until S-432 (the climax in the deepest room): it moved to room_11. Seed 161 since the
+#: tomb's treasury wing (laid out whole) moved seed 2's build: the first from 2 with this shape.
+TOMB = _doc(161, dungeon_theme="tomb", locks=1)
 PLAIN = _doc()   # no theme: no semantic types, kinds only
 
 
@@ -41,7 +42,7 @@ def test_fixture_is_the_shape_the_tests_read():
     assert (rooms["room_1"]["role"], rooms["room_1"]["semantic_type"]) == ("hub", "ossuary")
     assert (rooms["room_11"]["role"], rooms["room_11"]["semantic_type"], rooms["room_11"]["kind"]) \
         == ("climax", "vault", "deep")
-    assert [r["id"] for r in TOMB["rooms"] if r["role"] == "hub"] == ["room_1", "room_4"]
+    assert [r["id"] for r in TOMB["rooms"] if r["role"] == "hub"] == ["room_1", "room_2"]
     assert [r["id"] for r in TOMB["rooms"] if r["semantic_type"] == "ossuary"] == ["room_1"]
     assert all(r["semantic_type"] == "" for r in PLAIN["rooms"])
 
@@ -145,8 +146,8 @@ def test_valid_ops_validate_to_themselves():
     ("climax", ["room_11"]),
     ("the final chamber", ["room_11"]),
     ("entrance", ["room_0"]),
-    ("hub", ["room_1", "room_4"]),
-    ("the dead end", ["room_2", "room_5"]),
+    ("hub", ["room_1", "room_2"]),
+    ("the dead end", ["room_7"]),
     ("the ossuary", ["room_1"]),                  # room type, and its words
     ("crypt", ["room_1"]),
     ("the vault", ["room_11"]),
@@ -154,8 +155,8 @@ def test_valid_ops_validate_to_themselves():
     # room_2 joins since random placement task 11 (sizes vary, so the type draw moved); room_8
     # and room_9 leave since S-427 (drawn dais rooms, typed to a kind with a dais: ritual chambers);
     # since S-432 (the climax in the deepest room) room_5, the old climax, and room_9 join and
-    # room_7 and room_11 leave.
-    ("collapsed gallery", ["room_2", "room_5", "room_9", "room_10"]),
+    # room_7 and room_11 leave. Seed 161 since the tomb's treasury wing.
+    ("collapsed gallery", ["room_3", "room_4", "room_8"]),
     ("deep", ["room_11"]),                         # rule-set kind
     ("the hall", ["room_6"]),
     ("room_99", []),
@@ -167,8 +168,8 @@ def test_targets_resolve(ref, ids):
 
 
 def test_types_before_kinds_and_kinds_on_an_untyped_spec():
-    # room_3's type and kind are both "passage"; on the plain spec only the kind is there.
-    assert resolve_target("passage", TOMB) == ["room_3"]
+    # room_10's type and kind are both "passage"; on the plain spec only the kind is there.
+    assert resolve_target("passage", TOMB) == ["room_10"]
     assert resolve_target("passage", PLAIN) == ["room_3"]
     assert resolve_target("the deep room", PLAIN) == ["room_11"]
     assert resolve_target("crypt", PLAIN) == []
@@ -178,7 +179,7 @@ def test_ambiguous_target_is_rejected_listing_the_rooms():
     good, bad = validate([{"op": "widen_room", "target": "hub"}, {"op": "reroll_decor"}], TOMB)
     assert good == [{"op": "reroll_decor"}]
     assert bad[0]["why"] == "target"
-    assert bad[0]["reason"] == "widen_room: 'hub' is ambiguous, it matches 2 rooms: room_1, room_4"
+    assert bad[0]["reason"] == "widen_room: 'hub' is ambiguous, it matches 2 rooms: room_1, room_2"
 
 
 def test_no_room_is_a_note_naming_op_and_target_and_the_rest_apply():
@@ -262,7 +263,7 @@ def test_phrase_table_is_large_enough():
 def test_ambiguous_phrase_gives_a_note_and_no_op():
     ops, notes, _ = interpret("make the hub bigger", TOMB)
     assert ops == []
-    assert notes == ["widen_room: 'hub' is ambiguous, it matches 2 rooms: room_1, room_4"]
+    assert notes == ["widen_room: 'hub' is ambiguous, it matches 2 rooms: room_1, room_2"]
 
 
 def test_decor_steps_from_the_spec_level():

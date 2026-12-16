@@ -14,6 +14,8 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.room_scales import apart, load_scales, peak_finish
+from generators.semantics import room_race
+from generators.tags import room_tags
 from generators.textures.recipes import resolve
 from generators.wall_styles import load_styles, style_for_finish
 
@@ -30,13 +32,14 @@ def _spec(seed, **case):
 
 def _group(spec, room, rules) -> tuple:
     """Which wall the rules give the room, read from the rules here, not from its record: its
-    dungeon's (its District, theme and wing), or, where its own Layers (its type) move its peak
+    dungeon's (its District, theme and wing), or, where its own Layers (its type, its tags) move its peak
     finish into another style's band, that band's."""
     rec = spec.layout["rooms"][room.id]
     theme, wing = room.room_theme or spec.dungeon_theme, rec.get("wing", "")
     base = peak_finish(rules.layers_for(spec.dungeon_race, theme, "", wing=wing, zone_type="dungeon"))
+    tags = room_tags(spec, room, rec, room_race(spec, room) or "")    # a wing's tags count, as in the build
     own = peak_finish(rules.layers_for(spec.dungeon_race, theme, "", rec.get("kind", room.kind),
-                                       room.semantic_type, wing, zone_type="dungeon"))
+                                       room.semantic_type, wing, tags=tags, zone_type="dungeon"))
     if apart(base, own):
         return room.district, theme, wing, style_for_finish(own, load_styles()).name
     return room.district, theme, wing, "dungeon"

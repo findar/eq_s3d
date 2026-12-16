@@ -119,9 +119,10 @@ def test_a_ladder_keeps_the_door_its_outline_was_drawn_round():
     changes no room's flares. Seed 229 since S-415 (the great hall's ways grow first): no
     seed from 65 to 228 puts a ladder up a ramp's leg, and 229 is the first from 65 that does.
     Seed 150 since S-432 (the climax at the deep end, the way down on the main path): 229 lost
-    its ladder up a ramp's leg, and 150 is the first from 65 that has one."""
+    its ladder up a ramp's leg, and 150 was the first from 65 that had one. Seed 84 since the
+    froglok wings were laid out whole: 150 lost its ladder, and 84 is the first from 65 with one."""
     from generators import ladders
-    spec = _spec("froglok", 150)                # 229 until S-432
+    spec = _spec("froglok", 84)                 # 229 until S-432, 150 until the wings
     before = {room.id: geometry.door_flares(room, spec) for room in spec.rooms}
     picked = ladders.choose(spec)
     assert any(c.ladder and c.steps == 0 for c in spec.corridors if c.id in picked)
@@ -186,11 +187,12 @@ def test_a_shaped_roof_stays_up_over_a_bridge_slot_at_the_wall():
     only near the walls, the slot's edge hung under the roof's top and the walk gate found an
     open seam at it. Seed 45's room_1 since S-432 (the climax at the deep end, the way down on
     the main path): seed 19 has no shaped room with a slot at its N wall now, and 45 is the first
-    from 1 that does."""
+    from 1 that does. Seed 2's room_7 since the froglok home's wings were laid out whole: the
+    first from 1 that does."""
     from generators.geometry import _bridge_slots, room_doors
     from generators.outline import _door_collar
-    spec = _spec("froglok", 45)                                 # 19's room_9 until S-432
-    room = {r.id: r for r in spec.rooms}["room_1"]
+    spec = _spec("froglok", 2)                      # 19's room_9 until S-432, 45's room_1 until the wings
+    room = {r.id: r for r in spec.rooms}["room_7"]
     o = room.outline
     slots = _bridge_slots(room, spec)
     assert slots and max(o.drop) > 0

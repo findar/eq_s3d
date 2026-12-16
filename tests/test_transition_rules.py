@@ -187,9 +187,10 @@ def test_a_seams_textures_change_at_the_finer_rooms_door():
     room's, so its floor and walls change at a door; a frame's line is a doorway and keeps both.
     A goblin tomb since S-436 (a room wears its rules' look, not its draw's): a human tomb's rooms
     now share one look, so no frame stands between two; a goblin tomb's vault is built by its
-    room type's finish among hewn rooms (seeds 4 and 6 frame it between the two looks)."""
+    room type's finish among hewn rooms (seeds 4 and 6 frame it between the two looks). Seeds
+    to 15 since the tomb's treasury wing moved the vault: seeds 13 and 14 frame it so."""
     seen = Counter()
-    for seed in range(10):
+    for seed in range(15):
         spec = _mixed(seed, **FRAMED, race="goblin")
         for cor in spec.corridors:
             t = cor.transition
@@ -578,10 +579,11 @@ def test_every_theme_has_doorway_pictures():
 def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
     """S-428-Req-2: every frame stands where the rules keep a Door_Spot (never by a Gate: the
     zones have 3 locks, S-428 task 5) and is drawn in a pack picture neither room's wall draws,
-    a built one."""
+    a built one. Seeds to 12 since the mine's wings (laid out whole) moved its vault: a goblin
+    mine frames its vault's door first at seed 11."""
     from generators.textures.library import kind, pick
     seen = 0
-    for seed in range(1, 6):
+    for seed in range(1, 13):
         plan = ZonePlan(name="tr", zone_type="dungeon", room_count=12, dungeon_theme=theme, dungeon_race=race,
                         locks=3, verticality="moderate").validate()
         spec = plan_to_spec(plan, seed=seed)
