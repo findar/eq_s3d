@@ -75,6 +75,17 @@ def _has_recipe(name: str, surface_class: str) -> bool:
         _resolve_recipe(name) is not None or _covered_recipes(name) is not None)
 
 
+CRAFTED_FAMILIES = ("polished", "vault")
+
+
+def _crafted(name: str, surface_class: str) -> bool:
+    """A room surface whose own recipe (not the fallback) is a crafted family."""
+    if surface_class not in ("floor", "wall", "ceiling"):
+        return False
+    r = _resolve_recipe(name)
+    return r is not None and r.source != "fallback" and r.family in CRAFTED_FAMILIES
+
+
 def get_provider(prefer_ai: bool = True, surface_class: str = "",
                  name: str = "") -> TextureProvider:
     """
@@ -93,6 +104,11 @@ def get_provider(prefer_ai: bool = True, surface_class: str = "",
         # A painted liquid (lava S-419, step 421) is its own animated loop, before any
         # library picture of water that its name would otherwise pick.
         if override != "placeholder" and _painted(name) is not None:
+            return RecipeProvider()
+        # A crafted material the user kept (a polished marble, a vault, 2026-12-12)
+        # has no library picture of its own, so its recipe draws it, unless the
+        # build asked for the library's pictures by name.
+        if override not in ("placeholder", "library") and _crafted(name, surface_class):
             return RecipeProvider()
         if override != "placeholder" and _library_pick(name, surface_class):
             return LibraryProvider()

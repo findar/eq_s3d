@@ -17,7 +17,7 @@
     "trim":          {"profile": "moulding", "color": null},
     "timber":        {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4, "color": null},
     "metal":         {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "color": null},
-    "polished":      {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0, "color": null},
+    "polished":      {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0, "layout": "", "block": [96, 48], "color": null},
     "gem":           {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84], "color": null}
   },
   "materials": [
@@ -26,21 +26,27 @@
     {"theme": "dungeon",     "surface": "ceiling", "family": "cave_rock"},
 
     {"theme": "fortress",    "surface": "wall",    "family": "dressed_stone", "params": {"block": [64, 32]}},
-    {"theme": "fortress",    "surface": "floor",   "family": "flagstone",     "params": {"layout": "stack", "slab": [85, 85]}},
+    {"theme": "fortress",    "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [104, 106, 112], "color": [176, 176, 178], "layout": "stack", "block": [85, 85]}},
+    {"theme": "fortress",    "surface": "ceiling", "family": "vault",         "params": {"layout": "rib", "color": [140, 132, 120]}},
 
     {"theme": "temple",      "surface": "wall",    "family": "dressed_stone", "params": {"block": [48, 24], "bevel": 1, "grain": 0.25}},
-    {"theme": "temple",      "surface": "floor",   "family": "flagstone",     "params": {"layout": "pinwheel", "slab": [120, 40], "joint": 2}},
+    {"theme": "temple",      "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [172, 172, 178], "color": [218, 216, 210], "veins": 0.5, "layout": "pinwheel", "block": [120, 40]}},
+    {"theme": "temple",      "surface": "ceiling", "family": "vault",         "params": {"bond": "running", "color": [128, 120, 108]}},
 
     {"theme": "tomb",        "surface": "wall",    "family": "dressed_stone", "params": {"block": [48, 48], "bond": "third", "jitter": 0.08}},
-    {"theme": "tomb",        "surface": "floor",   "family": "flagstone",     "params": {"layout": "coursed", "slab": [72, 48], "grain": 0.4}},
+    {"theme": "tomb",        "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [168, 166, 162], "color": [38, 36, 38], "veins": 0.7, "layout": "coursed", "block": [72, 48]}},
+    {"theme": "tomb",        "surface": "ceiling", "family": "vault",         "params": {"bond": "herringbone", "color": [128, 120, 108]}},
 
     {"theme": "wizard_lair", "surface": "wall",    "family": "brick",         "params": {"bond": "flemish"}},
-    {"theme": "wizard_lair", "surface": "floor",   "family": "flagstone",     "params": {"layout": "basketweave", "slab": [48, 24], "joint": 2}},
+    {"theme": "wizard_lair", "surface": "floor",   "family": "polished",      "params": {"look": "netted", "accent": [150, 180, 140], "color": [50, 80, 54], "layout": "basketweave", "block": [48, 24]}},
+    {"theme": "wizard_lair", "surface": "ceiling", "family": "vault",         "params": {"layout": "coffered", "color": [150, 140, 124]}},
 
     {"theme": "sunken_ruin", "surface": "wall",    "family": "dressed_stone", "params": {"jitter": 0.25, "grain": 0.6}},
-    {"theme": "sunken_ruin", "surface": "floor",   "family": "cobble"},
+    {"theme": "sunken_ruin", "surface": "floor",   "family": "polished",      "params": {"look": "bedded", "accent": [146, 108, 74], "color": [172, 136, 98], "layout": "running", "block": [72, 48]}},
+    {"theme": "sunken_ruin", "surface": "ceiling", "family": "vault",         "params": {"layout": "corbel", "color": [128, 120, 108]}},
     {"theme": "water",       "surface": "wall",    "family": "dressed_stone", "params": {"jitter": 0.25, "grain": 0.6}},
-    {"theme": "water",       "surface": "floor",   "family": "cobble"},
+    {"theme": "water",       "surface": "floor",   "family": "polished",      "params": {"look": "bedded", "accent": [146, 108, 74], "color": [172, 136, 98], "layout": "running", "block": [72, 48]}},
+    {"theme": "water",       "surface": "ceiling", "family": "vault",         "params": {"layout": "corbel", "color": [128, 120, 108]}},
 
     {"theme": "ice_keep",    "surface": "wall",    "family": "ice"},
     {"theme": "ice_keep",    "surface": "floor",   "family": "flagstone",     "params": {"layout": "stack", "slab": [64, 64], "grain": 0.15}},

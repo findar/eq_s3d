@@ -32,41 +32,42 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/corrupted_sanctum_ruined_wall.webp" width="96" alt="corrupted_sanctum_ruined_wall"> | `corrupted_sanctum_ruined_wall` | corrupted_sanctum_ruined (ruined District of corrupted_sanctum) | Kenney picture wall_brick_sand_center_depth, tinted rgb(63, 58, 61) |
 | <img src="rooms/corrupted_sanctum_wall.webp" width="96" alt="corrupted_sanctum_wall"> | `corrupted_sanctum_wall` | corrupted_sanctum (dungeon theme) | Kenney picture wall_brick_sand_center_depth, tinted rgb(98, 74, 88) |
 | <img src="rooms/craft_beam_wall.webp" width="96" alt="craft_beam_wall"> | `craft_beam_wall` | craft_beam (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_black_marble_floor.webp" width="96" alt="craft_black_marble_floor"> | `craft_black_marble_floor` | craft_black_marble (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
+| <img src="rooms/craft_black_marble_floor.webp" width="96" alt="craft_black_marble_floor"> | `craft_black_marble_floor` | craft_black_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_bone_garland_wall.webp" width="96" alt="craft_bone_garland_wall"> | `craft_bone_garland_wall` | craft_bone_garland (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_bronze_verdigris_wall.webp" width="96" alt="craft_bronze_verdigris_wall"> | `craft_bronze_verdigris_wall` | craft_bronze_verdigris (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_deck_floor.webp" width="96" alt="craft_deck_floor"> | `craft_deck_floor` | craft_deck (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
 | <img src="rooms/craft_gem_wall.webp" width="96" alt="craft_gem_wall"> | `craft_gem_wall` | craft_gem (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_gold_band_wall.webp" width="96" alt="craft_gold_band_wall"> | `craft_gold_band_wall` | craft_gold_band (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_gold_veined_white_floor.webp" width="96" alt="craft_gold_veined_white_floor"> | `craft_gold_veined_white_floor` | craft_gold_veined_white (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
+| <img src="rooms/craft_gold_veined_white_floor.webp" width="96" alt="craft_gold_veined_white_floor"> | `craft_gold_veined_white_floor` | craft_gold_veined_white (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_iron_grate_floor.webp" width="96" alt="craft_iron_grate_floor"> | `craft_iron_grate_floor` | craft_iron_grate (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
 | <img src="rooms/craft_iron_rust_wall.webp" width="96" alt="craft_iron_rust_wall"> | `craft_iron_rust_wall` | craft_iron_rust (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_malachite_floor.webp" width="96" alt="craft_malachite_floor"> | `craft_malachite_floor` | craft_malachite (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
+| <img src="rooms/craft_malachite_floor.webp" width="96" alt="craft_malachite_floor"> | `craft_malachite_floor` | craft_malachite (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_ossuary_wall.webp" width="96" alt="craft_ossuary_wall"> | `craft_ossuary_wall` | craft_ossuary (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_pale_grey_marble_floor.webp" width="96" alt="craft_pale_grey_marble_floor"> | `craft_pale_grey_marble_floor` | craft_pale_grey_marble (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
+| <img src="rooms/craft_pale_grey_marble_floor.webp" width="96" alt="craft_pale_grey_marble_floor"> | `craft_pale_grey_marble_floor` | craft_pale_grey_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_relief_figures_wall.webp" width="96" alt="craft_relief_figures_wall"> | `craft_relief_figures_wall` | craft_relief_figures (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_relief_glyph_wall.webp" width="96" alt="craft_relief_glyph_wall"> | `craft_relief_glyph_wall` | craft_relief_glyph (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_relief_leaf_wall.webp" width="96" alt="craft_relief_leaf_wall"> | `craft_relief_leaf_wall` | craft_relief_leaf (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_relief_niches_wall.webp" width="96" alt="craft_relief_niches_wall"> | `craft_relief_niches_wall` | craft_relief_niches (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_relief_serpent_wall.webp" width="96" alt="craft_relief_serpent_wall"> | `craft_relief_serpent_wall` | craft_relief_serpent (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_sandstone_floor.webp" width="96" alt="craft_sandstone_floor"> | `craft_sandstone_floor` | craft_sandstone (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
-| <img src="rooms/craft_serpentine_floor.webp" width="96" alt="craft_serpentine_floor"> | `craft_serpentine_floor` | craft_serpentine (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
-| <img src="rooms/craft_statuary_white_floor.webp" width="96" alt="craft_statuary_white_floor"> | `craft_statuary_white_floor` | craft_statuary_white (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
+| <img src="rooms/craft_sandstone_floor.webp" width="96" alt="craft_sandstone_floor"> | `craft_sandstone_floor` | craft_sandstone (set) | recipe polished (by set), in rgb(95, 88, 80) |
+| <img src="rooms/craft_serpentine_floor.webp" width="96" alt="craft_serpentine_floor"> | `craft_serpentine_floor` | craft_serpentine (set) | recipe polished (by set), in rgb(95, 88, 80) |
+| <img src="rooms/craft_statuary_white_floor.webp" width="96" alt="craft_statuary_white_floor"> | `craft_statuary_white_floor` | craft_statuary_white (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_trim_dentil_wall.webp" width="96" alt="craft_trim_dentil_wall"> | `craft_trim_dentil_wall` | craft_trim_dentil (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_trim_moulding_wall.webp" width="96" alt="craft_trim_moulding_wall"> | `craft_trim_moulding_wall` | craft_trim_moulding (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_trim_rope_wall.webp" width="96" alt="craft_trim_rope_wall"> | `craft_trim_rope_wall` | craft_trim_rope (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_trim_strap_wall.webp" width="96" alt="craft_trim_strap_wall"> | `craft_trim_strap_wall` | craft_trim_strap (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_vault_coffered_ceiling.webp" width="96" alt="craft_vault_coffered_ceiling"> | `craft_vault_coffered_ceiling` | craft_vault_coffered (set) | Kenney picture wall_rock, tinted rgb(60, 56, 52) |
-| <img src="rooms/craft_vault_corbel_ceiling.webp" width="96" alt="craft_vault_corbel_ceiling"> | `craft_vault_corbel_ceiling` | craft_vault_corbel (set) | Kenney picture wall_rock, tinted rgb(60, 56, 52) |
-| <img src="rooms/craft_vault_herringbone_ceiling.webp" width="96" alt="craft_vault_herringbone_ceiling"> | `craft_vault_herringbone_ceiling` | craft_vault_herringbone (set) | Kenney picture wall_rock, tinted rgb(60, 56, 52) |
-| <img src="rooms/craft_vault_rib_ceiling.webp" width="96" alt="craft_vault_rib_ceiling"> | `craft_vault_rib_ceiling` | craft_vault_rib (set) | Kenney picture wall_rock, tinted rgb(60, 56, 52) |
-| <img src="rooms/craft_vault_running_ceiling.webp" width="96" alt="craft_vault_running_ceiling"> | `craft_vault_running_ceiling` | craft_vault_running (set) | Kenney picture wall_rock, tinted rgb(60, 56, 52) |
+| <img src="rooms/craft_vault_coffered_ceiling.webp" width="96" alt="craft_vault_coffered_ceiling"> | `craft_vault_coffered_ceiling` | craft_vault_coffered (set) | recipe vault (by set), in rgb(60, 56, 52) |
+| <img src="rooms/craft_vault_corbel_ceiling.webp" width="96" alt="craft_vault_corbel_ceiling"> | `craft_vault_corbel_ceiling` | craft_vault_corbel (set) | recipe vault (by set), in rgb(60, 56, 52) |
+| <img src="rooms/craft_vault_herringbone_ceiling.webp" width="96" alt="craft_vault_herringbone_ceiling"> | `craft_vault_herringbone_ceiling` | craft_vault_herringbone (set) | recipe vault (by set), in rgb(60, 56, 52) |
+| <img src="rooms/craft_vault_rib_ceiling.webp" width="96" alt="craft_vault_rib_ceiling"> | `craft_vault_rib_ceiling` | craft_vault_rib (set) | recipe vault (by set), in rgb(60, 56, 52) |
+| <img src="rooms/craft_vault_running_ceiling.webp" width="96" alt="craft_vault_running_ceiling"> | `craft_vault_running_ceiling` | craft_vault_running (set) | recipe vault (by set), in rgb(60, 56, 52) |
 | <img src="rooms/dungeon_ceiling.webp" width="96" alt="dungeon_ceiling"> | `dungeon_ceiling` | dungeon; any set with no ceiling of its own | Kenney picture wall_rock, tinted rgb(60, 56, 52) |
 | <img src="rooms/dungeon_floor.webp" width="96" alt="dungeon_floor"> | `dungeon_floor` | dungeon; any set with no floor of its own | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
 | <img src="rooms/dungeon_wall.webp" width="96" alt="dungeon_wall"> | `dungeon_wall` | dungeon; any set with no wall of its own | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/fortress_abandoned_floor.webp" width="96" alt="fortress_abandoned_floor"> | `fortress_abandoned_floor` | fortress_abandoned (abandoned District of fortress) | Kenney picture floor_stone_pattern_small, tinted rgb(78, 75, 71) |
 | <img src="rooms/fortress_abandoned_wall.webp" width="96" alt="fortress_abandoned_wall"> | `fortress_abandoned_wall` | fortress_abandoned (abandoned District of fortress) | Kenney picture wall_brick_stone_center, tinted rgb(91, 88, 84) |
-| <img src="rooms/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | Kenney picture floor_stone_pattern_small, tinted rgb(95, 88, 80) |
+| <img src="rooms/fortress_ceiling.webp" width="96" alt="fortress_ceiling"> | `fortress_ceiling` | fortress (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | recipe polished (by theme), in rgb(95, 88, 80) |
 | <img src="rooms/fortress_ruined_floor.webp" width="96" alt="fortress_ruined_floor"> | `fortress_ruined_floor` | fortress_ruined (ruined District of fortress) | Kenney picture floor_stone_pattern_small, tinted rgb(63, 61, 60) |
 | <img src="rooms/fortress_ruined_wall.webp" width="96" alt="fortress_ruined_wall"> | `fortress_ruined_wall` | fortress_ruined (ruined District of fortress) | Kenney picture wall_brick_stone_center, tinted rgb(74, 72, 71) |
 | <img src="rooms/fortress_wall.webp" width="96" alt="fortress_wall"> | `fortress_wall` | fortress (dungeon theme) | Kenney picture wall_brick_stone_center, tinted rgb(112, 103, 94) |
@@ -97,19 +98,22 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/rock_wall.webp" width="96" alt="rock_wall"> | `rock_wall` | rock (set) | Kenney picture wall_rock, tinted rgb(110, 100, 92) |
 | <img src="rooms/sunken_ruin_abandoned_floor.webp" width="96" alt="sunken_ruin_abandoned_floor"> | `sunken_ruin_abandoned_floor` | sunken_ruin_abandoned (abandoned District of sunken_ruin) | Kenney picture floor_stone_sand_random_depth, tinted rgb(65, 68, 66) |
 | <img src="rooms/sunken_ruin_abandoned_wall.webp" width="96" alt="sunken_ruin_abandoned_wall"> | `sunken_ruin_abandoned_wall` | sunken_ruin_abandoned (abandoned District of sunken_ruin) | Kenney picture wall_brick_stone_center_depth, tinted rgb(75, 80, 78) |
-| <img src="rooms/sunken_ruin_floor.webp" width="96" alt="sunken_ruin_floor"> | `sunken_ruin_floor` | sunken_ruin (dungeon theme) | Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78) |
+| <img src="rooms/sunken_ruin_ceiling.webp" width="96" alt="sunken_ruin_ceiling"> | `sunken_ruin_ceiling` | sunken_ruin (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms/sunken_ruin_floor.webp" width="96" alt="sunken_ruin_floor"> | `sunken_ruin_floor` | sunken_ruin (dungeon theme) | recipe polished (by theme), in rgb(74, 82, 78) |
 | <img src="rooms/sunken_ruin_ruined_floor.webp" width="96" alt="sunken_ruin_ruined_floor"> | `sunken_ruin_ruined_floor` | sunken_ruin_ruined (ruined District of sunken_ruin) | Kenney picture floor_stone_sand_random_depth, tinted rgb(54, 55, 55) |
 | <img src="rooms/sunken_ruin_ruined_wall.webp" width="96" alt="sunken_ruin_ruined_wall"> | `sunken_ruin_ruined_wall` | sunken_ruin_ruined (ruined District of sunken_ruin) | Kenney picture wall_brick_stone_center_depth, tinted rgb(63, 65, 64) |
 | <img src="rooms/sunken_ruin_wall.webp" width="96" alt="sunken_ruin_wall"> | `sunken_ruin_wall` | sunken_ruin (dungeon theme) | Kenney picture wall_brick_stone_center_depth, tinted rgb(86, 96, 92) |
 | <img src="rooms/temple_abandoned_floor.webp" width="96" alt="temple_abandoned_floor"> | `temple_abandoned_floor` | temple_abandoned (abandoned District of temple) | Kenney picture floor_tiles_tan_large, tinted rgb(97, 93, 86) |
 | <img src="rooms/temple_abandoned_wall.webp" width="96" alt="temple_abandoned_wall"> | `temple_abandoned_wall` | temple_abandoned (abandoned District of temple) | Kenney picture wall_brick_sand_center, tinted rgb(108, 102, 93) |
-| <img src="rooms/temple_floor.webp" width="96" alt="temple_floor"> | `temple_floor` | temple (dungeon theme) | Kenney picture floor_tiles_tan_large, tinted rgb(120, 110, 95) |
+| <img src="rooms/temple_ceiling.webp" width="96" alt="temple_ceiling"> | `temple_ceiling` | temple (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms/temple_floor.webp" width="96" alt="temple_floor"> | `temple_floor` | temple (dungeon theme) | recipe polished (by theme), in rgb(120, 110, 95) |
 | <img src="rooms/temple_ruined_floor.webp" width="96" alt="temple_ruined_floor"> | `temple_ruined_floor` | temple_ruined (ruined District of temple) | Kenney picture floor_tiles_tan_large, tinted rgb(78, 76, 74) |
 | <img src="rooms/temple_ruined_wall.webp" width="96" alt="temple_ruined_wall"> | `temple_ruined_wall` | temple_ruined (ruined District of temple) | Kenney picture wall_brick_sand_center, tinted rgb(86, 84, 80) |
 | <img src="rooms/temple_wall.webp" width="96" alt="temple_wall"> | `temple_wall` | temple (dungeon theme) | Kenney picture wall_brick_sand_center, tinted rgb(135, 122, 100) |
 | <img src="rooms/tomb_abandoned_floor.webp" width="96" alt="tomb_abandoned_floor"> | `tomb_abandoned_floor` | tomb_abandoned (abandoned District of tomb) | Kenney picture floor_stone, tinted rgb(71, 70, 68) |
 | <img src="rooms/tomb_abandoned_wall.webp" width="96" alt="tomb_abandoned_wall"> | `tomb_abandoned_wall` | tomb_abandoned (abandoned District of tomb) | Kenney picture wall_brick_small_stone, tinted rgb(83, 82, 80) |
-| <img src="rooms/tomb_floor.webp" width="96" alt="tomb_floor"> | `tomb_floor` | tomb (dungeon theme) | Kenney picture floor_stone, tinted rgb(85, 82, 78) |
+| <img src="rooms/tomb_ceiling.webp" width="96" alt="tomb_ceiling"> | `tomb_ceiling` | tomb (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms/tomb_floor.webp" width="96" alt="tomb_floor"> | `tomb_floor` | tomb (dungeon theme) | recipe polished (by theme), in rgb(85, 82, 78) |
 | <img src="rooms/tomb_ruined_floor.webp" width="96" alt="tomb_ruined_floor"> | `tomb_ruined_floor` | tomb_ruined (ruined District of tomb) | Kenney picture floor_stone, tinted rgb(58, 57, 57) |
 | <img src="rooms/tomb_ruined_wall.webp" width="96" alt="tomb_ruined_wall"> | `tomb_ruined_wall` | tomb_ruined (ruined District of tomb) | Kenney picture wall_brick_small_stone, tinted rgb(68, 67, 66) |
 | <img src="rooms/tomb_wall.webp" width="96" alt="tomb_wall"> | `tomb_wall` | tomb (dungeon theme) | Kenney picture wall_brick_small_stone, tinted rgb(100, 96, 92) |
@@ -125,13 +129,15 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/warren_ruined_floor.webp" width="96" alt="warren_ruined_floor"> | `warren_ruined_floor` | warren_ruined (ruined District of warren) | Kenney picture floor_ground_dirt, tinted rgb(56, 54, 51) |
 | <img src="rooms/warren_ruined_wall.webp" width="96" alt="warren_ruined_wall"> | `warren_ruined_wall` | warren_ruined (ruined District of warren) | Kenney picture floor_ground_dirt, tinted rgb(65, 62, 58) |
 | <img src="rooms/warren_wall.webp" width="96" alt="warren_wall"> | `warren_wall` | warren (dungeon theme) | Kenney picture floor_ground_dirt, tinted rgb(108, 90, 68) |
-| <img src="rooms/water_floor.webp" width="96" alt="water_floor"> | `water_floor` | water (elemental tint) | Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78) |
+| <img src="rooms/water_ceiling.webp" width="96" alt="water_ceiling"> | `water_ceiling` | water (elemental tint) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms/water_floor.webp" width="96" alt="water_floor"> | `water_floor` | water (elemental tint) | recipe polished (by theme), in rgb(74, 82, 78) |
 | <img src="rooms/water_wall.webp" width="96" alt="water_wall"> | `water_wall` | water (elemental tint) | Kenney picture wall_brick_stone_center_depth, tinted rgb(86, 96, 92) |
 | <img src="rooms/wilderness_floor.webp" width="96" alt="wilderness_floor"> | `wilderness_floor` | wilderness (set) | Kenney picture floor_ground_grass, tinted rgb(90, 110, 70) |
 | <img src="rooms/wilderness_wall.webp" width="96" alt="wilderness_wall"> | `wilderness_wall` | wilderness (set) | Kenney picture wall_rock, tinted rgb(120, 115, 100) |
 | <img src="rooms/wizard_lair_abandoned_floor.webp" width="96" alt="wizard_lair_abandoned_floor"> | `wizard_lair_abandoned_floor` | wizard_lair_abandoned (abandoned District of wizard_lair) | Kenney picture floor_tiles_blue_small_damaged, tinted rgb(66, 65, 68) |
 | <img src="rooms/wizard_lair_abandoned_wall.webp" width="96" alt="wizard_lair_abandoned_wall"> | `wizard_lair_abandoned_wall` | wizard_lair_abandoned (abandoned District of wizard_lair) | Kenney picture wall_stone_depth, tinted rgb(78, 76, 82) |
-| <img src="rooms/wizard_lair_floor.webp" width="96" alt="wizard_lair_floor"> | `wizard_lair_floor` | wizard_lair (dungeon theme) | Kenney picture floor_tiles_blue_small, tinted rgb(78, 74, 82) |
+| <img src="rooms/wizard_lair_ceiling.webp" width="96" alt="wizard_lair_ceiling"> | `wizard_lair_ceiling` | wizard_lair (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms/wizard_lair_floor.webp" width="96" alt="wizard_lair_floor"> | `wizard_lair_floor` | wizard_lair (dungeon theme) | recipe polished (by theme), in rgb(78, 74, 82) |
 | <img src="rooms/wizard_lair_ruined_floor.webp" width="96" alt="wizard_lair_ruined_floor"> | `wizard_lair_ruined_floor` | wizard_lair_ruined (ruined District of wizard_lair) | Kenney picture floor_tiles_blue_small_damaged, tinted rgb(55, 54, 55) |
 | <img src="rooms/wizard_lair_ruined_wall.webp" width="96" alt="wizard_lair_ruined_wall"> | `wizard_lair_ruined_wall` | wizard_lair_ruined (ruined District of wizard_lair) | Kenney picture wall_stone_depth, tinted rgb(65, 64, 66) |
 | <img src="rooms/wizard_lair_wall.webp" width="96" alt="wizard_lair_wall"> | `wizard_lair_wall` | wizard_lair (dungeon theme) | Kenney picture wall_stone_depth, tinted rgb(92, 86, 100) |
@@ -193,7 +199,8 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/dungeon_wall.webp" width="96" alt="dungeon_wall"> | `dungeon_wall` | dungeon; any set with no wall of its own | recipe dressed_stone (by theme), in rgb(110, 100, 92) |
 | <img src="rooms-painted/fortress_abandoned_floor.webp" width="96" alt="fortress_abandoned_floor"> | `fortress_abandoned_floor` | fortress_abandoned (abandoned District of fortress) | recipe flagstone (by fallback), in rgb(78, 75, 71) |
 | <img src="rooms-painted/fortress_abandoned_wall.webp" width="96" alt="fortress_abandoned_wall"> | `fortress_abandoned_wall` | fortress_abandoned (abandoned District of fortress) | recipe dressed_stone (by fallback), in rgb(91, 88, 84) |
-| <img src="rooms-painted/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | recipe flagstone (by theme), in rgb(95, 88, 80) |
+| <img src="rooms-painted/fortress_ceiling.webp" width="96" alt="fortress_ceiling"> | `fortress_ceiling` | fortress (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms-painted/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | recipe polished (by theme), in rgb(95, 88, 80) |
 | <img src="rooms-painted/fortress_ruined_floor.webp" width="96" alt="fortress_ruined_floor"> | `fortress_ruined_floor` | fortress_ruined (ruined District of fortress) | recipe flagstone (by fallback), in rgb(63, 61, 60) |
 | <img src="rooms-painted/fortress_ruined_wall.webp" width="96" alt="fortress_ruined_wall"> | `fortress_ruined_wall` | fortress_ruined (ruined District of fortress) | recipe dressed_stone (by fallback), in rgb(74, 72, 71) |
 | <img src="rooms-painted/fortress_wall.webp" width="96" alt="fortress_wall"> | `fortress_wall` | fortress (dungeon theme) | recipe dressed_stone (by theme), in rgb(112, 103, 94) |
@@ -224,19 +231,22 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/rock_wall.webp" width="96" alt="rock_wall"> | `rock_wall` | rock (set) | recipe cave_rock (by theme), in rgb(110, 100, 92) |
 | <img src="rooms-painted/sunken_ruin_abandoned_floor.webp" width="96" alt="sunken_ruin_abandoned_floor"> | `sunken_ruin_abandoned_floor` | sunken_ruin_abandoned (abandoned District of sunken_ruin) | recipe flagstone (by fallback), in rgb(65, 68, 66) |
 | <img src="rooms-painted/sunken_ruin_abandoned_wall.webp" width="96" alt="sunken_ruin_abandoned_wall"> | `sunken_ruin_abandoned_wall` | sunken_ruin_abandoned (abandoned District of sunken_ruin) | recipe dressed_stone (by fallback), in rgb(75, 80, 78) |
-| <img src="rooms-painted/sunken_ruin_floor.webp" width="96" alt="sunken_ruin_floor"> | `sunken_ruin_floor` | sunken_ruin (dungeon theme) | recipe cobble (by theme), in rgb(74, 82, 78) |
+| <img src="rooms-painted/sunken_ruin_ceiling.webp" width="96" alt="sunken_ruin_ceiling"> | `sunken_ruin_ceiling` | sunken_ruin (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms-painted/sunken_ruin_floor.webp" width="96" alt="sunken_ruin_floor"> | `sunken_ruin_floor` | sunken_ruin (dungeon theme) | recipe polished (by theme), in rgb(74, 82, 78) |
 | <img src="rooms-painted/sunken_ruin_ruined_floor.webp" width="96" alt="sunken_ruin_ruined_floor"> | `sunken_ruin_ruined_floor` | sunken_ruin_ruined (ruined District of sunken_ruin) | recipe flagstone (by fallback), in rgb(54, 55, 55) |
 | <img src="rooms-painted/sunken_ruin_ruined_wall.webp" width="96" alt="sunken_ruin_ruined_wall"> | `sunken_ruin_ruined_wall` | sunken_ruin_ruined (ruined District of sunken_ruin) | recipe dressed_stone (by fallback), in rgb(63, 65, 64) |
 | <img src="rooms-painted/sunken_ruin_wall.webp" width="96" alt="sunken_ruin_wall"> | `sunken_ruin_wall` | sunken_ruin (dungeon theme) | recipe dressed_stone (by theme), in rgb(86, 96, 92) |
 | <img src="rooms-painted/temple_abandoned_floor.webp" width="96" alt="temple_abandoned_floor"> | `temple_abandoned_floor` | temple_abandoned (abandoned District of temple) | recipe flagstone (by fallback), in rgb(97, 93, 86) |
 | <img src="rooms-painted/temple_abandoned_wall.webp" width="96" alt="temple_abandoned_wall"> | `temple_abandoned_wall` | temple_abandoned (abandoned District of temple) | recipe dressed_stone (by fallback), in rgb(108, 102, 93) |
-| <img src="rooms-painted/temple_floor.webp" width="96" alt="temple_floor"> | `temple_floor` | temple (dungeon theme) | recipe flagstone (by theme), in rgb(120, 110, 95) |
+| <img src="rooms-painted/temple_ceiling.webp" width="96" alt="temple_ceiling"> | `temple_ceiling` | temple (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms-painted/temple_floor.webp" width="96" alt="temple_floor"> | `temple_floor` | temple (dungeon theme) | recipe polished (by theme), in rgb(120, 110, 95) |
 | <img src="rooms-painted/temple_ruined_floor.webp" width="96" alt="temple_ruined_floor"> | `temple_ruined_floor` | temple_ruined (ruined District of temple) | recipe flagstone (by fallback), in rgb(78, 76, 74) |
 | <img src="rooms-painted/temple_ruined_wall.webp" width="96" alt="temple_ruined_wall"> | `temple_ruined_wall` | temple_ruined (ruined District of temple) | recipe dressed_stone (by fallback), in rgb(86, 84, 80) |
 | <img src="rooms-painted/temple_wall.webp" width="96" alt="temple_wall"> | `temple_wall` | temple (dungeon theme) | recipe dressed_stone (by theme), in rgb(135, 122, 100) |
 | <img src="rooms-painted/tomb_abandoned_floor.webp" width="96" alt="tomb_abandoned_floor"> | `tomb_abandoned_floor` | tomb_abandoned (abandoned District of tomb) | recipe flagstone (by fallback), in rgb(71, 70, 68) |
 | <img src="rooms-painted/tomb_abandoned_wall.webp" width="96" alt="tomb_abandoned_wall"> | `tomb_abandoned_wall` | tomb_abandoned (abandoned District of tomb) | recipe dressed_stone (by fallback), in rgb(83, 82, 80) |
-| <img src="rooms-painted/tomb_floor.webp" width="96" alt="tomb_floor"> | `tomb_floor` | tomb (dungeon theme) | recipe flagstone (by theme), in rgb(85, 82, 78) |
+| <img src="rooms-painted/tomb_ceiling.webp" width="96" alt="tomb_ceiling"> | `tomb_ceiling` | tomb (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms-painted/tomb_floor.webp" width="96" alt="tomb_floor"> | `tomb_floor` | tomb (dungeon theme) | recipe polished (by theme), in rgb(85, 82, 78) |
 | <img src="rooms-painted/tomb_ruined_floor.webp" width="96" alt="tomb_ruined_floor"> | `tomb_ruined_floor` | tomb_ruined (ruined District of tomb) | recipe flagstone (by fallback), in rgb(58, 57, 57) |
 | <img src="rooms-painted/tomb_ruined_wall.webp" width="96" alt="tomb_ruined_wall"> | `tomb_ruined_wall` | tomb_ruined (ruined District of tomb) | recipe dressed_stone (by fallback), in rgb(68, 67, 66) |
 | <img src="rooms-painted/tomb_wall.webp" width="96" alt="tomb_wall"> | `tomb_wall` | tomb (dungeon theme) | recipe dressed_stone (by theme), in rgb(100, 96, 92) |
@@ -252,13 +262,15 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/warren_ruined_floor.webp" width="96" alt="warren_ruined_floor"> | `warren_ruined_floor` | warren_ruined (ruined District of warren) | recipe flagstone (by fallback), in rgb(56, 54, 51) |
 | <img src="rooms-painted/warren_ruined_wall.webp" width="96" alt="warren_ruined_wall"> | `warren_ruined_wall` | warren_ruined (ruined District of warren) | recipe dressed_stone (by fallback), in rgb(65, 62, 58) |
 | <img src="rooms-painted/warren_wall.webp" width="96" alt="warren_wall"> | `warren_wall` | warren (dungeon theme) | recipe dressed_stone (by fallback), in rgb(108, 90, 68) |
-| <img src="rooms-painted/water_floor.webp" width="96" alt="water_floor"> | `water_floor` | water (elemental tint) | recipe cobble (by theme), in rgb(74, 82, 78) |
+| <img src="rooms-painted/water_ceiling.webp" width="96" alt="water_ceiling"> | `water_ceiling` | water (elemental tint) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms-painted/water_floor.webp" width="96" alt="water_floor"> | `water_floor` | water (elemental tint) | recipe polished (by theme), in rgb(74, 82, 78) |
 | <img src="rooms-painted/water_wall.webp" width="96" alt="water_wall"> | `water_wall` | water (elemental tint) | recipe dressed_stone (by theme), in rgb(86, 96, 92) |
 | <img src="rooms-painted/wilderness_floor.webp" width="96" alt="wilderness_floor"> | `wilderness_floor` | wilderness (set) | recipe flagstone (by fallback), in rgb(90, 110, 70) |
 | <img src="rooms-painted/wilderness_wall.webp" width="96" alt="wilderness_wall"> | `wilderness_wall` | wilderness (set) | recipe dressed_stone (by fallback), in rgb(120, 115, 100) |
 | <img src="rooms-painted/wizard_lair_abandoned_floor.webp" width="96" alt="wizard_lair_abandoned_floor"> | `wizard_lair_abandoned_floor` | wizard_lair_abandoned (abandoned District of wizard_lair) | recipe flagstone (by fallback), in rgb(66, 65, 68) |
 | <img src="rooms-painted/wizard_lair_abandoned_wall.webp" width="96" alt="wizard_lair_abandoned_wall"> | `wizard_lair_abandoned_wall` | wizard_lair_abandoned (abandoned District of wizard_lair) | recipe dressed_stone (by fallback), in rgb(78, 76, 82) |
-| <img src="rooms-painted/wizard_lair_floor.webp" width="96" alt="wizard_lair_floor"> | `wizard_lair_floor` | wizard_lair (dungeon theme) | recipe flagstone (by theme), in rgb(78, 74, 82) |
+| <img src="rooms-painted/wizard_lair_ceiling.webp" width="96" alt="wizard_lair_ceiling"> | `wizard_lair_ceiling` | wizard_lair (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
+| <img src="rooms-painted/wizard_lair_floor.webp" width="96" alt="wizard_lair_floor"> | `wizard_lair_floor` | wizard_lair (dungeon theme) | recipe polished (by theme), in rgb(78, 74, 82) |
 | <img src="rooms-painted/wizard_lair_ruined_floor.webp" width="96" alt="wizard_lair_ruined_floor"> | `wizard_lair_ruined_floor` | wizard_lair_ruined (ruined District of wizard_lair) | recipe flagstone (by fallback), in rgb(55, 54, 55) |
 | <img src="rooms-painted/wizard_lair_ruined_wall.webp" width="96" alt="wizard_lair_ruined_wall"> | `wizard_lair_ruined_wall` | wizard_lair_ruined (ruined District of wizard_lair) | recipe dressed_stone (by fallback), in rgb(65, 64, 66) |
 | <img src="rooms-painted/wizard_lair_wall.webp" width="96" alt="wizard_lair_wall"> | `wizard_lair_wall` | wizard_lair (dungeon theme) | recipe brick (by theme), in rgb(92, 86, 100) |

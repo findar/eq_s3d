@@ -1184,6 +1184,23 @@ def _apply_materials(spec: ZoneSpec, room: RoomSpec, rt: RoomType, tint: str) ->
             room.floor_material = name
         else:
             room.wall_material = name
+    _apply_theme_ceiling(spec, room, theme, tint)
+
+
+def _apply_theme_ceiling(spec: ZoneSpec, room: RoomSpec, theme: str, tint: str) -> None:
+    """A theme whose recipe names a ceiling of its own (a temple's barrel vault,
+    ``styles/texture_recipes.json``) roofs its rooms with it; any other keeps the
+    base (shared) ceiling. Its colour is the recipe's own."""
+    from .textures.recipes import resolve
+    name = _material_variant(spec, "ceiling", theme, tint)
+    recipe = resolve(name)
+    if recipe is None or recipe.source != "theme" or recipe.family != "vault":
+        return
+    if name not in spec.materials:
+        color = tuple(recipe.params.get("color") or (128, 120, 108))
+        spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=color,
+                          description=f"{theme} vaulted ceiling")
+    room.ceiling_material = name
 
 
 def _apply_tag_materials(spec: ZoneSpec) -> None:
