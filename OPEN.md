@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 50 | 23 | 5 | 267 | 123 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 50 | 23 | 6 | 269 | 123 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **422** | **61** | **35** | **27** | **545** | **444** |
+| **All** | **423** | **61** | **35** | **28** | **547** | **444** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-433 task 3](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md) | Look at step 433's dog bones, Ts and clovers: does each read as its shape (a bone's narrow waist, a T's bar and stem, a clover's three leaves) ([acceptance](docs/acceptance/S-433-shapes-that-read.md)) | P-5 |
 | [Look triage](docs/acceptance/triage-2026-12-11.md) | Approve the triage of the looks below by the user's rule of 2026-12-11 (only look and feel, or what we're unsure of): 51 retire (24 a test proves, 27 a later look covered), 13 split, 37 kept (step 417 among them) | P-9 |
 | [S-428 task 3](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) | Look at step 428's doorways: goblin and kobold seed 59 room_1's doorways blend into the wall (no frame); a vault's doorway framed in its own timber or stone (after task 5: no frame by a Gate) ([acceptance](docs/acceptance/S-428-doorway-frames.md)) | P-5 |
 | [S-429 task 3](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) | Look at step 429's roofs: froglok seed 8 room_2, seed 33 room_7 and room_11, sarnak seed 1 room_2 and room_6, seed 3 room_6: do the roofs lean and fall to the ends like a hand-made Guk or Chardok, smooth and without blocks; does a sloping roof suit sarnak's 90 u stone hall ([acceptance](docs/acceptance/S-429-roof-variety.md)) | P-5 |
@@ -78,6 +79,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-379](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-379) | Kobold throne floor uses fortress paving | open | [S-46-cli-planner look](docs/acceptance/S-46-cli-planner.md) |
 | [P-5-380](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-380) | Covered dirt blurry, misses walls | open | [S-281-covered-floors look](docs/acceptance/S-281-covered-floors.md) |
 | [P-5-381](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-381) | Ceiling texture stretched on steep faces | open | [step 435 archive](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/archive.md#follow-ups) |
+| [P-5-382](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-382) | Shapes that read are rarer | open | [step 433 archive](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/archive.md#follow-ups) |
+| [P-5-383](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-383) | Hewn and built clovers look alike | parked (low value) | [step 433 archive](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/archive.md#follow-ups) |
 | [S-355 task 3](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | Step 355's door shape: 355.2's lip passed 2026-12-09; 355.1 **failed** (seed 2009 room_1 still shows the strip) and the room_1 to room_4 link takes the giants' style, not the goblins'; fix in [step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) ([acceptance](docs/acceptance/S-355-door-shape.md)) | P-5 |
 | [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill: rooms filled by their District's colour, labels readable, the Districts toggle brings back the plain fill ([acceptance](docs/acceptance/S-378-district-fill.md)) | P-4 |
 | [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |

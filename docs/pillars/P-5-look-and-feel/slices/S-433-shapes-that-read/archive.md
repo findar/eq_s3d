@@ -19,5 +19,5 @@
 
 ## Follow-ups
 
-1. **The new shapes are rarer**: 176 bones, Ts and clovers in seeds 1-160 (nine races, twelve themes) against 1455 before (1 of which read). Most rooms' doors don't lie on a shape's parts; a layout that puts a hub's doors on a clover's leaves or a T's bar ends (stage C's ports) would draw them more often.
-2. **A hewn and a built clover look alike**: each leaf is its octagon, cut along straight walls.
+1. **The new shapes are rarer**: 176 bones, Ts and clovers in seeds 1-160 (nine races, twelve themes) against 1455 before (1 of which read). Most rooms' doors don't lie on a shape's parts; a layout that puts a hub's doors on a clover's leaves or a T's bar ends (stage C's ports) would draw them more often ([P-5-382](../../OPEN.md#p-5-382)).
+2. **A hewn and a built clover look alike**: each leaf is its octagon, cut along straight walls ([P-5-383](../../OPEN.md#p-5-383), parked).
