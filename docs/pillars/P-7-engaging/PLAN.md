@@ -127,7 +127,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 369 | [`S-369-entry-turns`](slices/S-369-entry-turns/tasks.md) | in flight | — | The entryway takes varied routes, as stock's do (364 look) |
 | 370 | [`S-370-view-lights`](slices/S-370-view-lights/tasks.md) | done 2026-12-09 | 4 | The 3D view lights a zone by its own lights (363 finding) |
 | 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | in flight | — | A built basin sits on the room's axis (339 look) |
-| 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | in flight | — | Design: room types from the rewrite, features from one rule table |
+| 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | done 2026-12-16 | 4 | Design: room types from the rewrite, features from one rule table |
 | 389 | [`S-389-intruder-links`](slices/S-389-intruder-links/tasks.md) | in flight | — | A cross-race link takes the smaller race's style; 2009 strip (P-7-168) |
 | 390 | [`S-390-layout-review`](slices/S-390-layout-review/tasks.md) | done 2026-12-15 | 3 | Measure our layouts against stock and rank what would make them interesting (design) |
 | 391 | [`S-391-door-places`](slices/S-391-door-places/tasks.md) | in flight | — | Doors sit clear of their room's corners (P-7-169) |

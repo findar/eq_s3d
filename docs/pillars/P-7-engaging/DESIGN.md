@@ -113,6 +113,13 @@ try room labels nearest first in chunks, so a label lands where it did at a frac
 - **Transitions**: where two rooms' styles meet, a corridor carries a Seam, Frame or Breach
   ([`transitions.toml`](../../../rules/rooms/transitions.toml)).
 
+Who picks what is set by [step 372's design](slices/S-372-rule-features/design.md), as its archive Decision 5 amends
+it: the graph rewrite decides how rooms join and gives each node its kind and its tags
+([`rules/tags/tags.toml`](../../../rules/tags/tags.toml)); [`rules/rooms/purposes.toml`](../../../rules/rooms/purposes.toml)
+turns kind, theme, race and tags into the room type, so a rule that wants a particular room tags its node; the type's
+recipe decides what is built inside; decor and materials come last. The recipe half is not built: cracks, basins,
+seeps, lava channels, entryways and hidden walls are still chosen in code ([P-7-162](OPEN.md#p-7-162)).
+
 Floor features beyond step 246's lava pool are designed in [step 320](slices/S-320-floor-features/design.md): pools of
 every liquid, sunken floors and pits (always with a ramp out) and a ranked lava set (steam, lavafalls, a channel under
 a Bridge, islands), built in [step 328](slices/S-328-floor-features-build/tasks.md): `semantics.pool_form` reads a

@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A dais reads its head room over itself and a player's reach, as the mesh draws it (`_over` in `room_layouts._dais`; `_local_drop` gone): low rooms keeping a dais, seeds 1-20, rough .35 to .65, hewn .77 to .88, built .92 | `440fd44b` |
+| 2 | Acceptance (its look passed 2026-12-11; its comments filed as P-5-338 to P-5-340) | `2df7bcd5` |
 
 ## Decisions
 

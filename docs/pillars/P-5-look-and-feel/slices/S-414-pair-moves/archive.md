@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A raced clash moves both corridors, or a stair round them, before a link is dropped or swapped (`move_pair`, `stair_through` in `layout._resolve_conflicts`): raced conflict drops 212 to 103 over seeds 1-160, every race's fidelity up; unraced zones kept drop-or-swap | `f3468816`, `fdd79eba` |
+| 2 | Acceptance (its look passed 2026-12-11; the doorway comment filed as P-5-336) | `1fd817cc` |
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Requirements — S-372 Rule features (roadmap step 372)
 
-> **STATUS: roadmap step 372, ready.** Drafted 2026-12-08 at master `8438fd11` by the lead.
+> **STATUS: roadmap step 372, done 2026-12-16.** Drafted 2026-12-08 at master `8438fd11` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction
