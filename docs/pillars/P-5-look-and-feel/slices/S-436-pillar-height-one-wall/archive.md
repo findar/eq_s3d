@@ -16,3 +16,4 @@
 
 - An outdoor dungeon's pillared rooms take no lift: its rooms stand as high as the hill's cover allows, and the cover isn't on the spec when the Features stand (step 436 task 1; [P-5-384](../../OPEN.md#p-5-384), parked).
 - A waterfall pillar in a stairwell (`shafts.py`) is a corridor's, not a room's; its shaft's ceiling is unchanged (step 436 task 1; [P-5-385](../../OPEN.md#p-5-385), parked).
+- The wing layers (fixed forward on master after step 436): a wing drawn first in a stage crowds out the base set's side rooms ([P-7-186](../../../P-7-engaging/OPEN.md#p-7-186)), and the rule loader doesn't refuse a boss room type off the deep room ([P-7-187](../../../P-7-engaging/OPEN.md#p-7-187)).

@@ -70,7 +70,7 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured after S-435 (a wall's texture runs on round its rooms: wall UVs only) and S-433.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "f4ef3aaecd454028c1067b0528a7965b5f0e8b8345f47185128c262732124f51")
+         "52dd823591598b9a4a211510032cbea59d9ff7f62b4fea4a841570035903afe1")
 
 
 def _gated_spec(name="door"):
