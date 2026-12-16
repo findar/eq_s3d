@@ -180,16 +180,21 @@ def _spec_hash(spec) -> str:
 # Cell keeps its outer half, a part's nub off a Box corner is given back). classic_eq: room_7's
 # clover is a blob. temple: room_4's clover is a cut. warren: room_3's outline moves. The graph,
 # every room's Box and every corridor unchanged; ogre unchanged.
+# All four recaptured by S-436 task 2: each room record gains `look_finish` (the finish its look
+# comes from, the middle of its dungeon's), and materials follow it. classic_eq: room's floor
+# dungeon_floor -> dungeon_rock_floor (1 room). warren: 2 rooms' floors likewise. ogre: 4 rooms' and 8
+# corridors' walls (3 seams' far sides) ogre_fortress_rock_wall -> ogre_fortress_wall. temple: the key alone.
+# No geometry, no graph, no other field moves.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "e795aaa5c7d6421ea47b2b3ad27460593558c0c6cff485fe5db1edc8e086f259"),
+                   "e379c987cf9287f3f8c765555943cb5f15086c3fb43899463ee3eaf43e68ab02"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "f493b3f856541e709b9305eda1ea258aec6eb75f1b9ebef0f5ec2f7311d7ed38"),
+               "b25666f8b1f3e901cbc2cdbebf97651c75f4f58943f351f6ef1172411e5a8de2"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "f5299a27dbfbe5f61518bfdd9dc3410a0549196b60fe125e9ea220c4d36d392c"),
+               "378e44f5c3029b1b81267a1bd012f65cf91495de45c93d07e40314b1a4a2b2d7"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -205,7 +210,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "32163dc08760b8525000c771910da2144f6dd4180e0f32aa69a8e7b91e3afc1b"),
+             "e44722341dfac3d047c9d126895a410ac928bc6755b3deeea5827168f6d08fae"),
 }
 
 
