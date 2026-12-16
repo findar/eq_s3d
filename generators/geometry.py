@@ -7197,11 +7197,14 @@ class MeshBuilder:
         self._vwall(p, q, z0, z0 + height, t, wall_mat)
         self._vwall(p, q, z1, z1 + height, (-t[0], -t[1]), wall_mat)
 
-    def _pit_poly(self, pts, toward, material: int, run=None) -> None:
+    def _pit_poly(self, pts, toward, material: int, run=None, chain=None) -> None:
         """A planar face over ``pts`` (3D, in order round it, one repeat at most
         dropped), its visible side toward the direction ``toward``. ``run`` (a wall's: the
         distance along the curved wall at each point) gives the texture's ``u`` from that,
-        so the shaft's facets read on as one wall (step 435)."""
+        so the shaft's facets read on as one wall (step 435). ``chain`` is ``(state, a, b)``
+        for a run of faces each leaning a little off the last: a wall-like face projects its
+        texture on its own plane, shifted so its ``u`` at point ``a`` is the one the last face
+        left in ``state`` there, and leaves its own ``u`` at ``b`` for the next."""
         out, runs = [], []
         for k, p in enumerate(pts):
             if not out or sum((a - b) ** 2 for a, b in zip(p, out[-1])) > 1e-14:
@@ -7232,6 +7235,21 @@ class MeshBuilder:
             self._add_face(out, [(sign * r * scale, -z * scale) for r, (_x, _y, z) in zip(runs, out)],
                            n, material)
             return
+        if chain is not None:
+            state, a, b = chain
+            if abs(n[2]) >= max(abs(n[0]), abs(n[1])):
+                state.clear()
+            else:
+                h = math.hypot(n[0], n[1])
+                rx, ry = -n[1] / h, n[0] / h
+
+                def u_at(p):
+                    return (p[0] * rx + p[1] * ry) * scale
+
+                shift = state["u"] - u_at(a) if state.get("at") == tuple(a) else 0.0
+                state["at"], state["u"] = tuple(b), u_at(b) + shift
+                self._add_face(out, [(u_at(p) + shift, -p[2] * scale) for p in out], n, material)
+                return
         if len(out) == 4:
             self.add_quad(*out, normal=n, material=material)
             return
@@ -7317,6 +7335,7 @@ class MeshBuilder:
             edge_run.append(edge_run[-1] + math.dist(pit_point(lay, A[0], A[2]), pit_point(lay, B[0], B[2])))
             wall_run.append(wall_run[-1] + math.dist(pit_point(lay, A[0], A[3]), pit_point(lay, B[0], B[3])))
         lipped_from = None
+        lip_chain: dict = {}
         for i in range(len(knots) - 1):
             A, B = knots[i], knots[i + 1]
             ta, tb = A[0], B[0]
@@ -7331,8 +7350,15 @@ class MeshBuilder:
                     lipped_from = i
                     self._pit_poly([P(ta, A[2], A[1]), P(ta, A[2], A[1] + A[5]),
                                     P(ta, ea, A[1])], ahead(ta, A[2], -1.0), wall_mat)
+                # Each section's lip leans a little differently from the last, so its texture,
+                # projected on its own plane, takes up the ``u`` the last one left at their
+                # shared foot (``chain``); else it broke at every joint (S-432 task 7:
+                # wall_texel seed 30, 0.134 of a repeat).
                 self._pit_poly([P(ta, ea, A[1]), P(tb, eb, B[1]), P(tb, B[2], B[1] + B[5]),
-                                P(ta, A[2], A[1] + A[5])], (0, 0, 1), wall_mat)
+                                P(ta, A[2], A[1] + A[5])], (0, 0, 1), wall_mat,
+                               chain=(lip_chain, P(ta, ea, A[1]), P(tb, eb, B[1])))
+            else:
+                lip_chain.clear()
             # Its face down the shaft: to the pit's floor under the first lap.
             if not entry:
                 below = ta >= lap - 1e-9
