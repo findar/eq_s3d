@@ -87,7 +87,8 @@ from generators.layout import room_links
 # corr_11 and corr_13's frames (in the temple's wall) are plain openings. Rooms unchanged.
 # All three recaptured by S-435 task 1: a wall's texture runs on along its rough and winding legs
 # and round its rooms from the sharpest corner (wall UVs only; geometry unchanged).
-NAMED = {"rough": "21bfaa6c362fedfdbeaa4864008fd3c31945aa1d1b0a645a6b56a8d983cb7181", "hewn": "5e050ae57d990b991e1d272988e73e214403c6065859b5f0253300bd4382571a", "built": "74f692cfbb5ba1852060fec59df6d249b276ed31202dcb73c60c073f132ef142"}
+# All three recaptured at the S-433 merge: rooms of a shape keep its proportions (S-433 task 1).
+NAMED = {"rough": "80788803d322a1ed28c97841b951a764561090542f03a0b1b71e76701969bcc0", "hewn": "1c66a8a82f3355682c09c20765ca2e013a9c3f1b11f0e0b8705137a58b0041a4", "built": "0515e902e33356822b68ee327680f6754fdcbe76b3dde621c62421b1625c9218"}
 
 
 def _plan(**fields):

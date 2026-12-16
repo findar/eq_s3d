@@ -354,3 +354,95 @@ def test_a_bad_band_names_its_template_and_field(tmp_path: Path):
     with pytest.raises(RuleSetError) as exc:
         _bone(tmp_path, slant)
     assert "bone.parts[2] › to" in str(exc.value), str(exc.value)
+
+
+# Shapes that read (step 433, S-433-Req-1 to S-433-Req-3)
+
+def test_reading_limits_are_the_layouts_and_the_floors():
+    from generators.outline import FILL_FLOOR
+    from generators.semantics import ROOM_SIDE_LIMIT
+    assert T.SIDE_MAX_H == ROOM_SIDE_LIMIT[1]
+    assert T.READ_FILL > FILL_FLOOR
+    assert {n for n in SHAPES if T.template(n).reads} == {"bone", "tee", "clover"}
+    # The user's rule for a dog bone (2026-12-12): its middle at most half either end.
+    assert T.template("bone").rule("waist") <= 0.5
+
+
+def test_the_old_shapes_do_not_read_as_themselves():
+    """S-433: the step 402 templates' own parts, the ones the user looked at, fail the rules
+    they now carry (a clover's middle held most of each lobe; a bone's neck over half its
+    end; a T's stem 0.6 of its bar), so the reading tells them apart."""
+    old = T.Part
+    def ell(u, v, ru, rv): return old("ellipse", (u, v, u, v), (ru, rv), 4.0)
+    def dia(u, v, ru, rv): return old("diamond", (u, v, u, v), (ru, rv), 4.0)
+    def cap(a, b, r): return old("capsule", (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])), (r, r), 4.0)
+    was = {
+        "bone": (dia(-0.66, 0, 0.75, 1.42), dia(0.66, 0, 0.75, 1.42), cap((-0.5, 0), (0.5, 0), 0.585)),
+        "tee": (cap((-1, 0.475), (1, 0.475), 0.585), cap((0, -0.9), (0, 0.5), 0.6)),
+        "clover": (ell(0, 0.45, 0.73, 0.73), ell(-0.45, -0.375, 0.73, 0.73), ell(0.45, -0.375, 0.73, 0.73)),
+    }
+    from dataclasses import replace
+    for name, parts in was.items():
+        t = replace(T.template(name), parts=parts)
+        assert not T.reading(t, t.ideal_mask(), 1.0, 1.0).holds, name
+        now = T.template(name)
+        assert T.reading(now, now.ideal_mask(), 1.0, 1.0).holds, name
+
+
+READ_BONE = """
+[bone]
+description = "A dog bone."
+turn = "long_side"
+min_side_h = [12, 14]
+reads = { waist = 0.5 }
+parts = [
+  { kind = "ellipse", at = [-0.66, 0], radii = [0.4, 1.5], min_width_h = 4 },
+  { kind = "ellipse", at = [0.66, 0], radii = [0.4, 1.5], min_width_h = 4 },
+  { kind = "capsule", from = [-0.5, 0], to = [0.5, 0], radius = 0.4, min_width_h = 4 },
+]
+facet = { cut = [0.20, 0.32] }
+"""
+
+
+def test_a_shape_that_does_not_read_names_its_rule(tmp_path: Path):
+    """S-433: the loader reads each template's parts at every end of their bands against its
+    own ``reads``, holds the parts' widths on its ``min_side_h`` Box, and names what fails."""
+    (tmp_path / "bone.toml").write_text(READ_BONE, encoding="utf-8")
+    assert T.load_file(tmp_path / "bone.toml")["bone"].rule("waist") == 0.5
+    cases = [
+        # A neck as wide as its ends: the waist reads over half.
+        (READ_BONE.replace("radius = 0.4,", "radius = [0.4, 0.7],"), "bone › reads", "waist"),
+        # On its own smallest Box, 0.3 of a Box unit is 3.6 H across: under its 4 H.
+        (READ_BONE.replace("radius = 0.4,", "radius = 0.3,"), "bone.parts[2] › min_width_h", "12 H"),
+        (READ_BONE.replace("waist = 0.5", "stem = 0.5"), "bone › reads", "a stem"),
+        (READ_BONE.replace("waist = 0.5", "waist = 0.5, leaves = 3"), "bone › reads", "one shape's rules"),
+        (READ_BONE.replace("waist = 0.5", "neck = 0.5"), "bone.reads › neck", "one of"),
+        (READ_BONE.replace("[12, 14]", "[14, 12]"), "bone › min_side_h", "short <= long"),
+    ]
+    for text, where, what in cases:
+        (tmp_path / "bone.toml").write_text(text, encoding="utf-8")
+        with pytest.raises(RuleSetError) as exc:
+            T.load_file(tmp_path / "bone.toml")
+        assert where in str(exc.value) and what in str(exc.value), (where, str(exc.value))
+
+
+def test_a_shape_is_drawn_only_where_it_reads():
+    """S-433: ``outline.shape_fits`` takes a T only in a Box as big as its ``min_side_h`` and
+    only where its doors open onto its parts (laid the best way round); a shape with no reads
+    fits anywhere. The pick draws again among those that fit."""
+    from generators.outline import shape_fits, shape_placement
+    from generators.wall_styles import load_styles
+    h = 6.0
+    box = (-60.0, -36.0, 60.0, 36.0)                    # 20 by 12 H
+    stem_end = [("S", -9.0, 9.0)]                       # the middle of a long side
+    shoulder = [("S", -9.0, 9.0), ("N", 30.0, 48.0), ("S", 30.0, 48.0)]   # both long sides off the middle
+    assert shape_fits(box, stem_end, "tee", h)
+    assert shape_placement(box, stem_end, T.template("tee"))[1] == 0.0     # the stem's end at the door
+    assert not shape_fits(box, shoulder, "tee", h)
+    assert not shape_fits((-40.0, -30.0, 40.0, 30.0), stem_end, "tee", h)     # 13 by 10 H: too short
+    assert shape_fits((-40.0, -30.0, 40.0, 30.0), shoulder, "cross", h)
+    style = load_styles()["hewn"]
+    fits = lambda name: name != "tee"
+    picks = {style.pick_shape("hub", random.Random(s), fits=fits, again=random.Random(s)) for s in range(300)}
+    assert "tee" not in picks and {"clover", "cross", "blob"} <= picks
+    assert style.pick_shape("hub", random.Random(1), fits=lambda n: False) == "rect"

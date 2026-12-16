@@ -30,6 +30,7 @@ import hashlib
 import io
 import json
 import re
+import time
 import zipfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -46,7 +47,8 @@ _SEGMENT = re.compile(r"[A-Za-z0-9_.-]+")
 
 _baseline: Dict[str, str] = {}                     # path -> sha256 of the bundle's copy
 _bases: Dict[str, Optional[str]] = {}              # path -> the bundle hash an edit was made on
-_stats: Dict[str, Tuple[int, int, str]] = {}       # path -> (size, mtime_ns, sha256)
+_stats: Dict[str, Tuple[int, int, str, int]] = {}  # path -> (size, mtime_ns, sha256, hashed_at_ns)
+_RACY_NS = 2_000_000_000                           # mtime this close to the hash: rehash
 
 
 class EditPathError(ValueError):
@@ -85,13 +87,19 @@ def _files(root: Path) -> List[str]:
 
 
 def _hash_now(root: Path, rel: str) -> str:
-    """The file's hash, rehashed only when its size or modification time moved."""
+    """The file's hash, rehashed only when its size or modification time moved.
+
+    A hash taken within ``_RACY_NS`` of the file's modification time isn't trusted: a same-size
+    write in the same mtime tick (coarse on some drives) would otherwise read as unchanged. This
+    is git's "racy file" rule."""
     st = (root / rel).stat()
     known = _stats.get(rel)
-    if known and known[0] == st.st_size and known[1] == st.st_mtime_ns:
+    if (known and known[0] == st.st_size and known[1] == st.st_mtime_ns
+            and known[3] - st.st_mtime_ns > _RACY_NS):
         return known[2]
+    hashed_at = time.time_ns()
     h = _sha((root / rel).read_bytes())
-    _stats[rel] = (st.st_size, st.st_mtime_ns, h)
+    _stats[rel] = (st.st_size, st.st_mtime_ns, h, hashed_at)
     return h
 
 

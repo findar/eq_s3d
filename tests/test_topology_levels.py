@@ -180,16 +180,19 @@ def _spec_hash(spec) -> str:
 # room_11, warren room_9 after both, ogre room_8) and the main path stage changes (classic_eq
 # descent-led at 0.12 of the rooms, warren 0.15 to 0.25), so the graph and every room move;
 # temple's deep end was already farthest, and moves with the stage alone.
+# All four recaptured at the master merge into S-432: S-433 task 1 draws a dog bone, T or
+# clover only where its doors fit it (classic_eq's and temple's clovers draw a blob and a cut)
+# and fixes three wall drawings, on top of S-432's moved climax.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "258f1dca57395b04b822cead765b59299701cb92066dc9d62a98c8a606bb1633"),
+                   "e2e33daedf4200b9ba6b487f8aaa64e2add72339db4807c2745352f9dc323db5"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "99f7a1e5a4926c8a264dccbb5ab1f8aa5cd0885a11e0a71def15872de878d486"),
+               "8349e266f0205fdd65a4fc40711e32ebb239cd224a3296e06b81dab9d9d6eb5f"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "c563f1067c2d12657fd5121e27f50d9f24b2e22dd36b0de6ac2f55d770c3079f"),
+               "f5299a27dbfbe5f61518bfdd9dc3410a0549196b60fe125e9ea220c4d36d392c"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -205,7 +208,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "70d01b5e604a9479f74f9f9fbdd17c4048a60e1807156ff1ea887ebe800b0eff"),
+             "5e7abc6557a67645a6431d30221e5ed53ecbd7990778a0639c9849df0c8b9b14"),
 }
 
 
