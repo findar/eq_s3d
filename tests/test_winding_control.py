@@ -274,7 +274,11 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: draws none), so no cave frames a doorway (none over seeds 0-159), and no vault theme's
 #: (tomb, mine delve, lava forge) build of this plan has a framed Z corridor holding a path over
 #: seeds 0-199. Seed 9, kept for its Z frame, holds no line now and is dropped.
-FRAMED_SEEDS = (3, 26, 114)
+#: Seeds 28 and 32 for 26 and 114 since S-432 (the climax at the far end, more rooms on the main
+#: path): 26's straight Seam (corr_12) and 114's straight Breach now run Z routes; 28 is the first
+#: from 20 with a straight Seam holding a path (corr_6), 32 the first from 0 with a straight Breach
+#: (corr_3). Seed 3 keeps the Z Seam.
+FRAMED_SEEDS = (3, 28, 32)
 
 
 @functools.lru_cache(maxsize=None)

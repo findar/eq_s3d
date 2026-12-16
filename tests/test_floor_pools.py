@@ -23,7 +23,10 @@ from generators.semantics import (FISSURE_BED, FISSURE_SHEET, FISSURE_WIDTH, FLU
 
 #: (theme, seed) builds that hold each form (graph 12 moderate): temple basins and a pool,
 #: a corrupted sanctum's slime and basins, a lava forge's fissures, a sunken ruin's slime sump.
-BUILDS = {"temple": 1, "corrupted_sanctum": 6, "lava_forge": 2, "sunken_ruin": 5}
+#: Temple seed 1 and sunken ruin seed 5 until S-432 (the climax in the deepest room, descents on
+#: the main path): temple 1 lost its pool (basins only) and sunken ruin 5 its slime (pools and
+#: basins only); 3 is the first temple from 1 with both, 14 the first sunken ruin from 0 with slime.
+BUILDS = {"temple": 3, "corrupted_sanctum": 6, "lava_forge": 2, "sunken_ruin": 14}
 
 
 def _plan(theme: str, features: str = "normal") -> ZonePlan:

@@ -29,7 +29,8 @@ def _doc(**controls):
 
 
 #: Tomb rooms at seed 2: room_0 entrance/entry_hall, room_1 hub/ossuary, room_2 deadend,
-#: room_3 passage, room_4 hub, room_5 climax/vault/deep, room_11 deadend; checked below.
+#: room_3 passage, room_4 hub, room_5 deadend, room_11 climax/vault/deep; checked below. The
+#: climax was room_5 until S-432 (the climax in the deepest room): it moved to room_11.
 TOMB = _doc(dungeon_theme="tomb", locks=1)
 PLAIN = _doc()   # no theme: no semantic types, kinds only
 
@@ -38,7 +39,7 @@ def test_fixture_is_the_shape_the_tests_read():
     rooms = {r["id"]: r for r in TOMB["rooms"]}
     assert (rooms["room_0"]["role"], rooms["room_0"]["semantic_type"]) == ("entrance", "entry_hall")
     assert (rooms["room_1"]["role"], rooms["room_1"]["semantic_type"]) == ("hub", "ossuary")
-    assert (rooms["room_5"]["role"], rooms["room_5"]["semantic_type"], rooms["room_5"]["kind"]) \
+    assert (rooms["room_11"]["role"], rooms["room_11"]["semantic_type"], rooms["room_11"]["kind"]) \
         == ("climax", "vault", "deep")
     assert [r["id"] for r in TOMB["rooms"] if r["role"] == "hub"] == ["room_1", "room_4"]
     assert [r["id"] for r in TOMB["rooms"] if r["semantic_type"] == "ossuary"] == ["room_1"]
@@ -68,10 +69,10 @@ def test_every_op_has_a_schema():
 
 
 @pytest.mark.parametrize("op, want", [
-    ({"op": "widen_room", "target": "room_5", "by": 9}, {"by": 1.0}),
-    ({"op": "widen_room", "target": "room_5", "by": -3}, {"by": 0.1}),
-    ({"op": "narrow_room", "target": "room_5", "by": 0.9}, {"by": 0.5}),
-    ({"op": "lower_room", "target": "room_5", "by": 0.0}, {"by": 0.05}),
+    ({"op": "widen_room", "target": "room_11", "by": 9}, {"by": 1.0}),
+    ({"op": "widen_room", "target": "room_11", "by": -3}, {"by": 0.1}),
+    ({"op": "narrow_room", "target": "room_11", "by": 0.9}, {"by": 0.5}),
+    ({"op": "lower_room", "target": "room_11", "by": 0.0}, {"by": 0.05}),
     ({"op": "add_room", "count": 40}, {"count": 3}),
     ({"op": "add_room", "count": 0.2}, {"count": 1}),
     ({"op": "set_verticality", "delta": -7}, {"delta": -1}),
@@ -89,7 +90,7 @@ def test_defaults_are_filled_and_names_normalised():
                           {"op": "set_purpose", "target": "room_3", "type": "Throne Room"},
                           {"op": "set_decor_level", "level": " Dense "}], TOMB)
     assert bad == []
-    assert good == [{"op": "widen_room", "target": "room_5", "by": 0.25},
+    assert good == [{"op": "widen_room", "target": "room_11", "by": 0.25},
                     {"op": "set_purpose", "target": "room_3", "type": "throne"},
                     {"op": "set_decor_level", "level": "dense"}]
 
@@ -140,20 +141,22 @@ def test_valid_ops_validate_to_themselves():
     ("room_7", ["room_7"]),                       # id
     ("room 7", ["room_7"]),
     ("Room #7", ["room_7"]),
-    ("the boss room", ["room_5"]),                # role words
-    ("climax", ["room_5"]),
-    ("the final chamber", ["room_5"]),
+    ("the boss room", ["room_11"]),                # role words
+    ("climax", ["room_11"]),
+    ("the final chamber", ["room_11"]),
     ("entrance", ["room_0"]),
     ("hub", ["room_1", "room_4"]),
-    ("the dead end", ["room_2", "room_11"]),
+    ("the dead end", ["room_2", "room_5"]),
     ("the ossuary", ["room_1"]),                  # room type, and its words
     ("crypt", ["room_1"]),
-    ("the vault", ["room_5"]),
+    ("the vault", ["room_11"]),
     ("entry hall", ["room_0"]),                   # the type, not the role word "entry"
     # room_2 joins since random placement task 11 (sizes vary, so the type draw moved); room_8
-    # and room_9 leave since S-427 (drawn dais rooms, typed to a kind with a dais: ritual chambers).
-    ("collapsed gallery", ["room_2", "room_7", "room_10", "room_11"]),
-    ("deep", ["room_5"]),                         # rule-set kind
+    # and room_9 leave since S-427 (drawn dais rooms, typed to a kind with a dais: ritual chambers);
+    # since S-432 (the climax in the deepest room) room_5, the old climax, and room_9 join and
+    # room_7 and room_11 leave.
+    ("collapsed gallery", ["room_2", "room_5", "room_9", "room_10"]),
+    ("deep", ["room_11"]),                         # rule-set kind
     ("the hall", ["room_6"]),
     ("room_99", []),
     ("the kitchen", []),
@@ -167,7 +170,7 @@ def test_types_before_kinds_and_kinds_on_an_untyped_spec():
     # room_3's type and kind are both "passage"; on the plain spec only the kind is there.
     assert resolve_target("passage", TOMB) == ["room_3"]
     assert resolve_target("passage", PLAIN) == ["room_3"]
-    assert resolve_target("the deep room", PLAIN) == ["room_5"]
+    assert resolve_target("the deep room", PLAIN) == ["room_11"]
     assert resolve_target("crypt", PLAIN) == []
 
 
@@ -181,7 +184,7 @@ def test_ambiguous_target_is_rejected_listing_the_rooms():
 def test_no_room_is_a_note_naming_op_and_target_and_the_rest_apply():
     ops, notes, name = interpret("lock the kitchen and make the boss room bigger", TOMB)
     assert name == RULE
-    assert ops == [{"op": "widen_room", "target": "room_5", "by": 0.25}]
+    assert ops == [{"op": "widen_room", "target": "room_11", "by": 0.25}]
     assert notes == ["add_lock: no room matches 'kitchen'"]
     good, bad = validate([{"op": "add_lock", "target": "the kitchen"}], TOMB)
     assert good == [] and bad[0]["reason"] == "add_lock: no room matches 'the kitchen'"
@@ -194,22 +197,22 @@ def test_no_room_is_a_note_naming_op_and_target_and_the_rest_apply():
 # ---------------------------------------------------------------------------
 
 PHRASES = [
-    ("make the boss room bigger", [{"op": "widen_room", "target": "room_5", "by": 0.25}]),
+    ("make the boss room bigger", [{"op": "widen_room", "target": "room_11", "by": 0.25}]),
     ("lock the way into the crypt", [{"op": "add_lock", "target": "room_1"}]),
     ("redecorate the entrance", [{"op": "reroll_room", "target": "room_0"}]),
     ("less decor", [{"op": "set_decor_level", "level": "sparse"}]),
     ("start over", [{"op": "regenerate"}]),
     ("make the boss room bigger and lock the way into the crypt",
-     [{"op": "widen_room", "target": "room_5", "by": 0.25}, {"op": "add_lock", "target": "room_1"}]),
+     [{"op": "widen_room", "target": "room_11", "by": 0.25}, {"op": "add_lock", "target": "room_1"}]),
     ("redecorate the entrance and the boss room",
-     [{"op": "reroll_room", "target": "room_0"}, {"op": "reroll_room", "target": "room_5"}]),
+     [{"op": "reroll_room", "target": "room_0"}, {"op": "reroll_room", "target": "room_11"}]),
     ("make the vault 50% wider, then redecorate it",
-     [{"op": "widen_room", "target": "room_5", "by": 0.5}, {"op": "reroll_room", "target": "room_5"}]),
-    ("Make the climax MUCH bigger!", [{"op": "widen_room", "target": "room_5", "by": 1.0}]),
-    ("make the boss room a bit smaller", [{"op": "narrow_room", "target": "room_5", "by": 0.05}]),
+     [{"op": "widen_room", "target": "room_11", "by": 0.5}, {"op": "reroll_room", "target": "room_11"}]),
+    ("Make the climax MUCH bigger!", [{"op": "widen_room", "target": "room_11", "by": 1.0}]),
+    ("make the boss room a bit smaller", [{"op": "narrow_room", "target": "room_11", "by": 0.05}]),
     ("raise the ceiling in room 6", [{"op": "taller_room", "target": "room_6", "by": 0.25}]),
     ("lower the ceiling in room 2", [{"op": "lower_room", "target": "room_2", "by": 0.2}]),
-    ("give the vault more room", [{"op": "widen_room", "target": "room_5", "by": 0.25}]),
+    ("give the vault more room", [{"op": "widen_room", "target": "room_11", "by": 0.25}]),
     ("make room 3 a forge", [{"op": "set_purpose", "target": "room_3", "type": "forge"}]),
     ("turn the entrance into a guard post",
      [{"op": "set_purpose", "target": "room_0", "type": "guard_post"}]),
@@ -221,15 +224,15 @@ PHRASES = [
     ("no decor", [{"op": "set_decor_level", "level": "none"}]),
     ("more decor", [{"op": "set_decor_level", "level": "dense"}]),
     ("sparse", [{"op": "set_decor_level", "level": "sparse"}]),
-    ("reroll the boss room", [{"op": "reroll_room", "target": "room_5"}]),
-    ("flood the vault", [{"op": "add_region", "target": "room_5", "kind": "water"}]),
+    ("reroll the boss room", [{"op": "reroll_room", "target": "room_11"}]),
+    ("flood the vault", [{"op": "add_region", "target": "room_11", "kind": "water"}]),
     ("add lava to room 9", [{"op": "add_region", "target": "room_9", "kind": "lava"}]),
-    ("drain the vault", [{"op": "remove_region", "target": "room_5", "kind": "water"}]),
+    ("drain the vault", [{"op": "remove_region", "target": "room_11", "kind": "water"}]),
     # Step 328's floor pools (step 332): read before water's and lava's words.
-    ("add a basin to the vault", [{"op": "add_region", "target": "room_5", "kind": "basin"}]),
+    ("add a basin to the vault", [{"op": "add_region", "target": "room_11", "kind": "basin"}]),
     ("put a slime pool in room 9", [{"op": "add_region", "target": "room_9", "kind": "slime"}]),
     ("add lava fissures to room 9", [{"op": "add_region", "target": "room_9", "kind": "fissure"}]),
-    ("remove the slime from the vault", [{"op": "remove_region", "target": "room_5", "kind": "slime"}]),
+    ("remove the slime from the vault", [{"op": "remove_region", "target": "room_11", "kind": "slime"}]),
     ("drain the basin in room 9", [{"op": "remove_region", "target": "room_9", "kind": "basin"}]),
     ("no more fissures in room 9", [{"op": "remove_region", "target": "room_9", "kind": "fissure"}]),
     ("add two rooms off the entrance", [{"op": "add_room", "target": "room_0", "count": 2}]),
@@ -284,7 +287,7 @@ def test_text_is_cleaned_then_cut():
     # Control characters go (newline and tab stay), then the text is cut at MAX_TEXT, so the
     # clause past the cut is never read.
     assert interpret("make the boss\x00 room big\x1bger", TOMB)[0] == \
-        [{"op": "widen_room", "target": "room_5", "by": 0.25}]
+        [{"op": "widen_room", "target": "room_11", "by": 0.25}]
     tail = "x" * (MAX_TEXT - len("start over") - 1) + "\nstart over"
     assert interpret(tail, TOMB)[0] == [{"op": "regenerate"}]
     assert interpret("y" + tail, TOMB)[0] == []

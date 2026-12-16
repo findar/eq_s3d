@@ -175,11 +175,21 @@ def _spec_hash(spec) -> str:
 # ogre recaptured by S-428 task 5: a Gate frames nothing (locks never touch geometry), so corr_6
 # (the Gate's) is a plain opening again, and room_5's and room_7's outlines, throats and decor
 # spots by it move; its rooms and corridors are now identical to the same build with no locks.
-# Three recaptured by S-433 task 1: a dog bone, T or clover is drawn only where its doors fit it,
-# and three drawing fixes move a wall's points (a Cell's side never folds back, a grid corner
-# Cell keeps its outer half, a part's nub off a Box corner is given back). classic_eq: room_7's
-# clover is a blob. temple: room_4's clover is a cut. warren: room_3's outline moves. The graph,
-# every room's Box and every corridor unchanged; ogre unchanged.
+# All four recaptured by S-432 tasks 1, 2 and 7: the climax moves to the farthest room
+# (``layout_engine.deep_to_far_end``: the deep room swaps kind, size and shape with it; classic_eq
+# room_11, warren room_9 after both, ogre room_8) and the main path stage changes (classic_eq
+# descent-led at 0.12 of the rooms, warren 0.15 to 0.25), so the graph and every room move;
+# temple's deep end was already farthest, and moves with the stage alone.
+# All four recaptured at the master merge into S-432: S-433 task 1 draws a dog bone, T or
+# clover only where its doors fit it (classic_eq's and temple's clovers draw a blob and a cut)
+# and fixes three wall drawings, on top of S-432's moved climax.
+GOLDENS = {
+    "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
+                        verticality="flat"), 2,
+                   "c4057524b7f701e2d317d3c4e05f35e7e14b35a50af8193d5ebf53bf8c4fa69d"),
+    "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
+                    rule_set="warren", verticality="flat"), 2,
+               "d60253ecb69cedd5fd7ac73d60074fbb4a1b67985a1e9c26944f5cbb00fc2db3"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
@@ -188,13 +198,7 @@ def _spec_hash(spec) -> str:
 # dungeon_floor -> dungeon_rock_floor (1 room). warren: 2 rooms' floors likewise. ogre: 4 rooms' and 8
 # corridors' walls (3 seams' far sides) ogre_fortress_rock_wall -> ogre_fortress_wall. temple: the key alone.
 # No geometry, no graph, no other field moves. warren and ogre recaptured on the merge of both tasks.
-GOLDENS = {
-    "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
-                        verticality="flat"), 2,
-                   "e379c987cf9287f3f8c765555943cb5f15086c3fb43899463ee3eaf43e68ab02"),
-    "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
-                    rule_set="warren", verticality="flat"), 2,
-               "0b85be225d4ec1422a1ce8ac93300679636821d9ea7c3dbac91fe67707952a12"),
+# All four recaptured on the merge of S-432 with S-436.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "378e44f5c3029b1b81267a1bd012f65cf91495de45c93d07e40314b1a4a2b2d7"),
@@ -213,7 +217,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "37635456a67fc3959cd07c917df717c4c2e11e34d832ec72144560464d9c1afe"),
+             "202b5b9226d05e159331c8e4c858837ea8ee88c9e56f6bf19372c7f00bb426b6"),
 }
 
 
@@ -558,7 +562,7 @@ from statistics import fmean
 import numpy as np
 
 from ai.expand import VERTICAL_RULES, layout_engine
-from generators.layout_engine import is_vertical, scale_vertical
+from generators.layout_engine import is_vertical, opens_level, scale_vertical
 from generators.topology.ruleset import load_for_theme
 
 RULES = Path(__file__).resolve().parents[1] / "rules" / "topology"
@@ -584,10 +588,14 @@ def test_scale_vertical_weights():
     assert scale_vertical(rs, 1.0) is rs
     flat = scale_vertical(rs, 0.0)
     assert not any(r in vertical for s in flat.recipe for r in s.apply)
+    # Dramatic doubles the rules that open a Level, not the dead ends hung on one
+    # (S-432 task 7: doubled galleries cost dramatic its Levels).
+    opening = {n for n in vertical if opens_level(rs.rules[n])}
+    assert opening == {"passage", "descent", "stair_hall", "undercroft"}
     double = scale_vertical(rs, 2.0)
     for s0, s2 in zip(rs.recipe, double.recipe):
         for r, w in s0.apply.items():
-            assert s2.apply[r] == (2 * w if r in vertical else w)
+            assert s2.apply[r] == (2 * w if r in opening else w)
 
 
 def test_verticality_drives_stacking():

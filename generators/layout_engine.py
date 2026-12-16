@@ -304,16 +304,35 @@ def is_vertical(rule) -> bool:
     return any(e.rel in ("above", "below") for e in rule.edges)
 
 
+def opens_level(rule) -> bool:
+    """A vertical rule whose ``above`` / ``below`` edge reaches an Area: rooms go on
+    growing on the other Level (``descent``, ``passage``, ``stair_hall``, ``undercroft``,
+    ``tunnel``, ``sunken_burrow``). The rest (``gallery``, ``bridge_hall``, ``crypt``)
+    hang finished rooms on the other Level, a dead end of one or two rooms."""
+    from .topology.graph import AREA
+    kinds = {n.id: n.kind for n in rule.replace}
+    return any(e.rel in ("above", "below") and AREA in (kinds.get(e.a), kinds.get(e.b))
+               for e in rule.edges)
+
+
 def scale_vertical(rule_set: "RuleSet", factor: float) -> "RuleSet":
-    """*rule_set* with every vertical rule's recipe weight times *factor*; a
-    weight of 0 takes the rule out of its stages. Factor 1 is the set as is."""
+    """*rule_set* with its vertical rules' recipe weights times *factor*. Factor 0
+    takes every vertical rule out of its stages (``flat``); factor 1 is the set as is.
+    Any other factor scales only the rules that open a Level (``opens_level``): a
+    dead-end room over a hall (``gallery``) puts a Level change in but never a tenth
+    of the floor on that Level, and each one spends a link of the Area it hangs off.
+    Doubled, they filled the Areas' four links before a ``stair_hall`` (which needs
+    its Area at two) could open a wing below, so ``dramatic`` counted fewer Levels
+    than ``moderate`` (S-432 task 7, ``tests/test_topology_levels.py`` V7)."""
     if factor == 1.0:
         return rule_set
     vertical = {name for name, r in rule_set.rules.items() if is_vertical(r)}
+    scaled = vertical if factor <= 0 else {n for n in vertical
+                                           if opens_level(rule_set.rules[n])}
     recipe = tuple(
-        replace(stage, apply={k: w * factor if k in vertical else w
+        replace(stage, apply={k: w * factor if k in scaled else w
                               for k, w in stage.apply.items()
-                              if not (k in vertical and w * factor <= 0)})
+                              if not (k in scaled and w * factor <= 0)})
         for stage in rule_set.recipe)
     return replace(rule_set, recipe=recipe)
 
@@ -327,6 +346,41 @@ def without_bridges(rule_set: "RuleSet") -> "RuleSet":
         replace(stage, apply={k: w for k, w in stage.apply.items() if k not in bridges})
         for stage in rule_set.recipe)
     return replace(rule_set, recipe=recipe)
+
+
+def deep_to_far_end(graph) -> Optional[str]:
+    """The rules' ``deep`` room (the climax) moved to the room farthest from the entrance
+    (S-432-Req-1, step 390 design proposal 1): the rules grow side ways past it (a raced
+    deep end's hub, a crossroads' wing), so a 30-room warren's deep end sat 1-2 links in
+    against a deepest room 6-11 in. When the deep room is short of the farthest, it swaps
+    kind, size and shape with the farthest room (the biggest size class of those, then the
+    most links, then the id), so the zone's size mix and every edge stay as grown. No rng.
+    Changes ``graph`` in place; returns the room that became the deep end, or None."""
+    from collections import deque
+    from .topology.graph import SIZE_CLASSES
+    entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
+    deep = next((n.id for n in graph.rooms() if n.kind == "deep"), None)
+    if entrance is None or deep is None:
+        return None
+    hops = {entrance: 0}
+    todo = deque([entrance])
+    while todo:
+        cur = todo.popleft()
+        for nxt in graph.neighbours(cur):
+            if nxt not in hops:
+                hops[nxt] = hops[cur] + 1
+                todo.append(nxt)
+    far = max(hops.values())
+    if hops.get(deep, -1) >= far:
+        return None
+    rank = {c: k for k, c in enumerate(SIZE_CLASSES)}
+    target = max((r for r, h in hops.items() if h == far),
+                 key=lambda r: (rank.get(graph.node(r).size, -1), graph.degree(r),
+                                [-ord(c) for c in r]))
+    a, b = graph.node(deep), graph.node(target)
+    graph.replace_node(replace(a, kind=b.kind, size=b.size, shape=b.shape))
+    graph.replace_node(replace(b, kind=a.kind, size=a.size, shape=a.shape))
+    return target
 
 
 class GraphEngine:
@@ -441,6 +495,9 @@ class GraphEngine:
             grown = grow(rs, room_count, rng=ctx.rng, context=ctx.build)
             if self.stacking and self.descend:
                 grown = self._descending(rs, room_count, ctx, grown)
+            # The climax at the deep end (S-432-Req-1): kept with the graph, so an Envelope
+            # build's repeat draws see the same deep room.
+            deep_to_far_end(grown.graph)
             if len(self._grown) >= self.GROWN_KEPT:
                 self._grown.pop(next(iter(self._grown)))
             self._grown[gkey] = (grown, ctx.rng.getstate())

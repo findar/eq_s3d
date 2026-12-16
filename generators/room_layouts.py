@@ -339,6 +339,22 @@ class RoomGrid:
         marks = {int(labels[c]) for c in self.door_cells} - {0}
         return free & ~np.isin(labels, list(marks))
 
+    def keeps_throats(self, cells: np.ndarray) -> bool:
+        """With these cells raised too, does every Throat keep floor of its own? The gate reads
+        a Throat's floor by the faces whose middles lie in it, and a dais's top is fanned from
+        its own middle, so a Throat a dais takes whole can hold no face at all: "no walkable
+        path from the core to throat" though the dais is walked over (S-432: temple seed 34's
+        room_9, a dais over a Bridge slot's link)."""
+        o = self.room.outline
+        if o is None:
+            return True
+        over = self.raised | cells
+        for t in o.throats:
+            own = self.rect(t) & self.floor
+            if own.any() and not (own & ~over).any():
+                return False
+        return True
+
     def doors_stay_joined(self, cells: np.ndarray, raised: bool = False) -> bool:
         """With these cells taken too, are the doors joined, and no floor cut off? As the
         gate has it: a body's radius from walls and solids. Floor behind a dais isn't cut off,
@@ -645,7 +661,8 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random,
         # solid to it, so floor behind it is walled off (step 415: kobold seed 14's room_10, a
         # 3.05 u dais in a room lifted 3.51 u, closed a strip by the east wall).
         walk = height > max(o.lift if o is not None and o.lift else (0.0,)) + 0.5
-        if not (grid.clear_for(cells) and grid.doors_stay_joined(cells, raised=walk)):
+        if not (grid.clear_for(cells) and grid.keeps_throats(cells)
+                and grid.doors_stay_joined(cells, raised=walk)):
             return None, run_out
         grid.taken |= cells
         if walk:
@@ -857,7 +874,7 @@ def _raised(grid: RoomGrid, ask: Ask, plan, lo: float, hi: float, far: str, fron
             or (cells & (way | grid.taken | grid.keep)).any():
         return None
     walk = height > max(o.lift if o is not None and o.lift else (0.0,)) + 0.5
-    if not grid.doors_stay_joined(cells, raised=walk):
+    if not grid.keeps_throats(cells) or not grid.doors_stay_joined(cells, raised=walk):
         return None
     return feat, cells, walk
 

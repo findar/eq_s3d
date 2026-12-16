@@ -159,7 +159,8 @@ def _band(z0, z1, height):
 @pytest.mark.parametrize("case", CAVES, ids=[f"{r}-{v}" for _, r, v in CAVES])
 def test_stored_paths_clear_everything(case):
     """A2: every stored path's strip keeps the player's half-width from every room box and
-    every other corridor's boxes and path beside it in Z; it reaches the two rooms it joins
+    every other corridor as built beside it in Z (its path's strip, else its route's boxes);
+    it reaches the two rooms it joins
     only along its run-outs. It starts and ends at the corridor's openings."""
     spec = _spec(*case)
     rooms = {r.id: r for r in spec.rooms}
@@ -192,9 +193,15 @@ def test_stored_paths_clear_everything(case):
         for o in spec.corridors:
             if o.id == cor.id:
                 continue
-            others += [("", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1)
-                       for _, (x0, y0, x1, y1, z0, z1) in _corridor_boxes(o, rooms)]
-            others += [("", quad, min(za, zb), max(za, zb) + o.height) for quad, za, zb in pieces.get(o.id, ())]
+            # What the mesh builds of it: a corridor with a path is ONE strip along it, with
+            # no legs and no bend squares (``MeshBuilder.add_corridor``), so its route's boxes
+            # stand for nothing there (S-432 task 7: cave 22 dramatic seed 8's corr_19 and
+            # cave 20 flat seed 3's corr_2 crossed such boxes, 3.0 u and 58 u off the strips).
+            if o.id in pieces:
+                others += [("", quad, min(za, zb), max(za, zb) + o.height) for quad, za, zb in pieces[o.id]]
+            else:
+                others += [("", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1)
+                           for _, (x0, y0, x1, y1, z0, z1) in _corridor_boxes(o, rooms)]
         # An angled corridor's entry line (random placement task 10) is unchecked, as the
         # legs it stands for are: it keeps the half-width, or no less than its legs do.
         legs = ([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]

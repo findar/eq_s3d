@@ -304,18 +304,20 @@ reattach = { x = ["x"] }
 # ---------------------------------------------------------------------------
 
 # A few first rooms off the entrance's ways: mostly forks and caves, hardly
-# any tunnel length.
+# any tunnel length. The way goes down on them (step 432, S-432-Req-2): more
+# descents and a sunken burrow, over a quarter of the rooms, so the route to
+# the deep end changes Level about twice at 30 rooms, as stock's does.
 [[recipe]]
 stage = "Tunnels"
-apply = { lengthen = 0.5, tunnel = 1, cavern = 1, hub = 2, descent = 3, stair_hall = 3, deep_hub = 30 }
-share = 0.15
+apply = { lengthen = 0.5, tunnel = 1, cavern = 1, hub = 2, descent = 5, stair_hall = 3, sunken_burrow = 2, deep_hub = 30 }
+share = 0.25
 
 # Most rooms: rings of burrows, forks and dens. Raise `burrow` for more
 # loops, `den` for more dead ends, `ring` or `lengthen` for a deeper warren.
 [[recipe]]
 stage = "Burrows"
 apply = { burrow = 5.5, ring = 0.2, hub = 1, den = 1.8, squeeze = 0.2, cavern = 0.4, stair_hall = 4, gallery = 2, sunken_burrow = 6, deep_hub = 30, cave_hub = 20 }
-share = 0.45
+share = 0.35
 
 # Finish every placeholder, mostly as small and medium chambers; keep growing
 # from finished rooms until the count is reached.

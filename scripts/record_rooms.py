@@ -45,11 +45,17 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "dungeon", "dungeon_theme": "warren", "dungeon_race": "kobold", "walls": "rough"}},
     {"name": "temple_human_hewn", "seed": 104,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "temple", "walls": "hewn"}},
-    {"name": "tomb_froglok", "seed": 105,
+    # tomb_froglok 112 since S-432 (the climax at the deep end): 105 lays no frame any more
+    # (its one frame asked stands where no door is meant, a seam), and the corpus had no other
+    # framed corridor past its frame's band (test_room_context); 112 is the first seed from
+    # 105 with one that holds every room type and wall style 105 did (111 has no hewn wall).
+    {"name": "tomb_froglok", "seed": 112,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "tomb", "dungeon_race": "froglok"}},
     # Seeds 107 and 110 since S-411 (a raced zone's great hall grows as a hub): 106 drew no
     # laboratory and 109 no sump any more; each is the first seed from its old one that does.
-    {"name": "wizard_lair_gnoll", "seed": 107,
+    # wizard_lair_gnoll 108 since S-432 (the climax moves to the farthest room): 107 drew no
+    # summoning hall any more; 108 is the first seed from it that holds every type 107 did.
+    {"name": "wizard_lair_gnoll", "seed": 108,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "wizard_lair", "dungeon_race": "gnoll"}},
     {"name": "corrupted_sanctum_sarnak", "seed": 107,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum", "dungeon_race": "sarnak"}},
@@ -93,8 +99,10 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "human"},
      "covers": {"site": ["farmstead", "watchtower"]}, "most_sites": 5},
     # The cave Purpose (step 21): graph layout, the only one that draws its rough walls; seed 125
-    # holds a cave mouth, the cavern hub, a crystal grotto and grottos.
-    {"name": "cave_graph", "seed": 125,
+    # held a cave mouth, the cavern hub, a crystal grotto and grottos. Seed 147 since S-432 (the
+    # climax moves to the farthest room): 125 drew no cavern or warren any more; 147 is the first
+    # seed from it that holds every type 125 did.
+    {"name": "cave_graph", "seed": 147,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "cave", "layout": "graph"}},
 ]
 DEFAULTS = {"room_count": 8, "size": "small"}

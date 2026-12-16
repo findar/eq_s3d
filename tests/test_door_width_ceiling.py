@@ -117,9 +117,11 @@ def test_a_ladder_keeps_the_door_its_outline_was_drawn_round():
     door's flare; the ladders are chosen at build, and a ladder up the ramp's leg then made the
     door not a plain passage's, so the wall stood unflared across it. Choosing the ladders
     changes no room's flares. Seed 229 since S-415 (the great hall's ways grow first): no
-    seed from 65 to 228 puts a ladder up a ramp's leg, and 229 is the first from 65 that does."""
+    seed from 65 to 228 puts a ladder up a ramp's leg, and 229 is the first from 65 that does.
+    Seed 150 since S-432 (the climax at the deep end, the way down on the main path): 229 lost
+    its ladder up a ramp's leg, and 150 is the first from 65 that has one."""
     from generators import ladders
-    spec = _spec("froglok", 229)
+    spec = _spec("froglok", 150)                # 229 until S-432
     before = {room.id: geometry.door_flares(room, spec) for room in spec.rooms}
     picked = ladders.choose(spec)
     assert any(c.ladder and c.steps == 0 for c in spec.corridors if c.id in picked)
@@ -160,7 +162,10 @@ def test_a_shaped_roof_is_high_in_the_middle_and_leans(race, seed):
             continue
         fall, _dome, _scale, lean = _race_roof(race, seed, room.id)
         pts = np.array(o.verts, dtype=np.float64)
-        want = shaped_fall(o, pts, lean) * fall * room.height
+        # The fall is drawn from the room's plain height (S-436: a pillared room's lift raises
+        # its whole roof, the fall unchanged), as wall_styles draws it.
+        plain = semantics.plain_height(room, (spec.layout.get("rooms") or {}).get(room.id))
+        want = shaped_fall(o, pts, lean) * fall * plain
         drop, lift = np.array(o.drop), np.array(o.lift or [0.0] * len(pts))
         head = room.height - lift - drop
         assert head.min() >= min(max(MIN_HEAD_H * h, MIN_HEAD), room.height - lift.max()) - 1e-2
@@ -179,11 +184,13 @@ def test_a_shaped_roof_stays_up_over_a_bridge_slot_at_the_wall():
     """Step 429: froglok seed 19's room_9 has a Bridge's slot against its N wall. A shaped fall
     keeps the roof at full height over every slot and door (``outline.ceiling_keeps``); kept
     only near the walls, the slot's edge hung under the roof's top and the walk gate found an
-    open seam at it."""
+    open seam at it. Seed 45's room_1 since S-432 (the climax at the deep end, the way down on
+    the main path): seed 19 has no shaped room with a slot at its N wall now, and 45 is the first
+    from 1 that does."""
     from generators.geometry import _bridge_slots, room_doors
     from generators.outline import _door_collar
-    spec = _spec("froglok", 19)
-    room = {r.id: r for r in spec.rooms}["room_9"]
+    spec = _spec("froglok", 45)                                 # 19's room_9 until S-432
+    room = {r.id: r for r in spec.rooms}["room_1"]
     o = room.outline
     slots = _bridge_slots(room, spec)
     assert slots and max(o.drop) > 0

@@ -149,7 +149,9 @@ def test_themes_name_no_style(tmp_path):
 
 
 def test_a_zone_mixes_styles_and_a_corridor_without_a_seam_is_the_rougher_rooms():
-    spec = plan_to_spec(_plan(rule_set="classic_eq", room_count=24), seed=4)
+    # Seed 5 since S-432 (the climax at the deep end, the way down on the main path): seed 4's
+    # 24 rooms are all rough now, the one seed of 0-19 that mixes no styles; 5 is the next.
+    spec = plan_to_spec(_plan(rule_set="classic_eq", room_count=24), seed=5)
     assert len(_styles(spec)) >= 2
     assert spec.layout["walls"] == "rules"
     styles = load_styles()

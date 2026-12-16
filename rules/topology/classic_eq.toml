@@ -372,11 +372,18 @@ reattach = { x = ["x"] }
 # ---------------------------------------------------------------------------
 
 # A short spine first. Kept small: most of the depth comes from the rules
-# after it, and a long spine overshoots the deep-end band.
+# after it, and a long spine overshoots the deep-end band. The way goes down
+# on it (step 432, S-432-Req-2): descent (the way on a Level down) carries
+# most of its weight, so the route to the deep end changes Level about twice
+# at 30 rooms (stock: 2, 0 to 7; step 390 design), against about once before.
+# Kept to 0.12 of the rooms with only rules that leave one Area: a longer
+# spine, or a stair_hall's or undercroft's second Area, overshoots the
+# deep-end band, thins the large rooms below their band, and leaves a
+# temple's nave no room (tests/test_ruleset_classic_eq.py).
 [[recipe]]
 stage = "Main path"
-apply = { lengthen = 2, passage = 1, cavern = 1.5, descent = 3 }
-share = 0.1
+apply = { lengthen = 2, passage = 1, cavern = 1.5, descent = 6 }
+share = 0.12
 
 # Most rooms: forks, short loops and dead ends off the way.
 [[recipe]]

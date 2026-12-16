@@ -1308,7 +1308,9 @@ def _snap_to_doors(throats: List[Rect], doors: Sequence[Door],
     is. Nearer than ``SNAP``, ``_weld`` makes the two one vertex already. A side as near the
     Core's (``core``) lies on it too: a slot's side 0.01008 u past the Core's left two lines
     and a hairline Cell between them, folded back on itself, an open seam at the ceiling
-    (S-426: temple seed 62's room_4)."""
+    (S-426: temple seed 62's room_4). Failing both, a side as near an earlier Throat's lies on
+    that: two W doors' links ending 0.0104 u apart left the same hairline Cells, a wall across
+    the S door's Throat (S-432: gnoll seed 44's room_10)."""
     xs = [c for side, c0, c1 in doors if side in ("N", "S") for c in (c0, c1)]
     ys = [c for side, c0, c1 in doors if side in ("E", "W") for c in (c0, c1)]
     if core is not None:
@@ -1319,7 +1321,17 @@ def _snap_to_doors(throats: List[Rect], doors: Sequence[Door],
         near = [e for e in ends if SNAP <= abs(e - v) < THROAT_SNAP]    # nearer, ``_weld`` joins them
         return min(near, key=lambda e: abs(e - v)) if near else v
 
-    return [(snap(t[0], xs), snap(t[1], ys), snap(t[2], xs), snap(t[3], ys)) for t in throats]
+    out: List[Rect] = []
+    for t in throats:
+        tx = [e for u in out for e in (u[0], u[2])]
+        ty = [e for u in out for e in (u[1], u[3])]
+        sides = []
+        for k, v in enumerate(t):
+            ends, earlier = (xs, tx) if k % 2 == 0 else (ys, ty)
+            w = snap(v, ends)
+            sides.append(w if w != v else snap(v, earlier))
+        out.append(tuple(sides))
+    return out
 
 
 def _door_throats(box: Rect, door: Door, core: Rect) -> List[Rect]:
@@ -1767,9 +1779,8 @@ def _pinhole_target(verts: list, cells: list, loop: List[int], rects: Sequence[R
     best = sorted((i for i in loop if i != loop[0]), key=lambda i: -_on_rects(verts[i], rects))
     first = _on_rects(verts[loop[0]], rects)
     around = [c for c in cells if set(c) & set(loop)]
-    for i in best:
-        if _on_rects(verts[i], rects) <= first:
-            break
+
+    def sound(i: int) -> bool:
         merged = []
         for c in around:
             cell = []
@@ -1780,8 +1791,20 @@ def _pinhole_target(verts: list, cells: list, loop: List[int], rects: Sequence[R
             if len(cell) > 1 and cell[0] == cell[-1]:
                 cell.pop()
             merged.append(cell)
-        if all(len(c) < 3 or _fans_sound(verts, c) for c in merged):
+        return all(len(c) < 3 or _fans_sound(verts, c) for c in merged)
+
+    for i in best:
+        if _on_rects(verts[i], rects) <= first:
+            break
+        if sound(i):
             return i
+    # The first folds a Cell round the pinhole: one on as many sides that doesn't, if any
+    # (S-432: goblin seed 67's room_1, a pinhole's first 0.16 u off a Throat's line, its
+    # Cell's fan turned over, and a slime pool cut across it an open seam in the floor).
+    if not sound(loop[0]):
+        for i in best:
+            if _on_rects(verts[i], rects) == first and sound(i):
+                return i
     return loop[0]
 
 
