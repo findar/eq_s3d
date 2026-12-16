@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 48 | 23 | 6 | 267 | 125 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 188 | 50 | 23 | 6 | 267 | 125 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 7 | 2 | 6 | 104 | 85 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **423** | **58** | **35** | **28** | **544** | **447** |
+| **All** | **421** | **60** | **35** | **28** | **544** | **447** |
 
 ## Waiting on the user
 
@@ -583,8 +583,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-370](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-370) | Clover leaves not distinct | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
 | [P-5-371](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-371) | Dog bone waist too wide | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
 | [P-5-372](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-372) | T rooms don't read as T | in flight ([step 433](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
-| [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373) | Pillared rooms need taller ceilings | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
-| [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374) | Fortress rooms' walls don't match the dungeon's | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373) | Pillared rooms need taller ceilings | in flight ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374) | Fortress rooms' walls don't match the dungeon's | in flight ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-375](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-375) | Too many small objects in rooms | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-376](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-376) | Wall texture strip misaligned | in flight ([step 435](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md)) | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-5-377](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-377) | Clear space around a throne; banners symmetric | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
