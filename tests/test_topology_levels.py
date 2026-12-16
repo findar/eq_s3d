@@ -175,16 +175,21 @@ def _spec_hash(spec) -> str:
 # ogre recaptured by S-428 task 5: a Gate frames nothing (locks never touch geometry), so corr_6
 # (the Gate's) is a plain opening again, and room_5's and room_7's outlines, throats and decor
 # spots by it move; its rooms and corridors are now identical to the same build with no locks.
+# Three recaptured by S-433 task 1: a dog bone, T or clover is drawn only where its doors fit it,
+# and three drawing fixes move a wall's points (a Cell's side never folds back, a grid corner
+# Cell keeps its outer half, a part's nub off a Box corner is given back). classic_eq: room_7's
+# clover is a blob. temple: room_4's clover is a cut. warren: room_3's outline moves. The graph,
+# every room's Box and every corridor unchanged; ogre unchanged.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "3676912d12c41131d016eb4a06284b7f148481af5b8304247391677efebe29a7"),
+                   "e795aaa5c7d6421ea47b2b3ad27460593558c0c6cff485fe5db1edc8e086f259"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "afccc6052c5825b3d21c6ff4a95331e0b2f1fd0ce7a7b33e5d26d9a9c22ad13f"),
+               "f493b3f856541e709b9305eda1ea258aec6eb75f1b9ebef0f5ec2f7311d7ed38"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "c563f1067c2d12657fd5121e27f50d9f24b2e22dd36b0de6ac2f55d770c3079f"),
+               "f5299a27dbfbe5f61518bfdd9dc3410a0549196b60fe125e9ea220c4d36d392c"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole

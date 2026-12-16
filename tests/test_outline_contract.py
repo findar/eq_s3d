@@ -20,12 +20,13 @@ from __future__ import annotations
 import random
 from typing import List, Optional, Tuple
 
+import numpy as np
 import pytest
-from hypothesis import given, settings, strategies as st
+from hypothesis import HealthCheck, assume, given, settings, strategies as st
 
 from generators import outline_contract as C
 from tests.pbt_helpers import scaled
-from generators.outline import COMPLEXES, SHAPES
+from generators.outline import COMPLEXES, SHAPES, shape_fits
 from generators.semantics import CORRIDOR_WIDTH_H, RACE_HEIGHT, ROOM_HEIGHT_BAND, ROOM_SIDE_LIMIT
 from generators.wall_styles import load_styles
 
@@ -73,6 +74,10 @@ def draw_case(shape: str, complex: str, h: float, w_h: float, aspect: float, acr
         if any(not (s[2] < o[0] or o[2] < s[0] or s[3] < o[1] or o[3] < s[1]) for o in holes):
             continue
         holes.append(s)
+    # A shape that must read is drawn only where it can (S-433): a room it doesn't fit draws
+    # another (``wall_styles``' pick), so the case is not one a build makes.
+    if not shape_fits(box, placed, shape, h, holes):
+        assume(False)
     style = STYLES[complex]
     lo, hi = style.finish
     style = style.at_finish(lo + round(finish_t * (hi - lo)))
@@ -170,7 +175,10 @@ def test_a_pair_that_does_not_line_up_breaches():
 
 # Step 402's shapes (S-402-Req-1, S-402-Req-3): each drawn with its bands per room, or at a
 # corner of its bands (``ShapeTemplate.corners``: every band at its low end or its high), in
-# every finish.
+# every finish. Step 433 (S-433-Req-1 to S-433-Req-3): each is drawn only in a Box it reads in
+# (its ``min_side_h``) with doors its parts take (``outline.shape_fits``), and there it reads
+# as itself (``shape_templates.reading``: a clover's leaves and pinches, a bone's waist, a T's
+# stem and bar).
 NEW_SHAPES = ("bone", "tee", "clover")
 
 
@@ -183,21 +191,52 @@ def _band_draws():
     return [t for tpl in _new_shapes() for t in [tpl] + list(tpl.corners())]
 
 
-def test_the_new_shapes_hold_the_contract_at_their_band_corners():
-    """S-402-Req-1: the dog bone, the T and the clover hold the contract outside ``KNOWN``,
-    drawn per room and at every corner of their bands, over the contract's own cases."""
-    known: List[str] = []
-    case = {k: v for k, v in CASE.items() if k != "shape"}
+def _sides(data, tpl):
+    """A Box the template reads in, as ``draw_case`` takes it: (w_h, aspect, across)."""
+    short, long = tpl.min_side_h
+    a = data.draw(st.floats(long, ROOM_SIDE_LIMIT[1]), label="long_h")
+    b = data.draw(st.floats(short, a), label="short_h")
+    return a, a / b, data.draw(st.booleans(), label="across")
 
-    @settings(max_examples=scaled(150), deadline=None)
-    @given(shape=st.sampled_from(_band_draws()), **case)
-    def run(shape, **c):
-        outline, box, doors, slots, h, height = draw_case(shape=shape, **c)
+
+def test_the_new_shapes_hold_the_contract_and_read_at_their_band_corners():
+    """S-402-Req-1, S-433: the dog bone, the T and the clover hold the contract outside
+    ``KNOWN`` and read as themselves, drawn per room and at every corner of their bands, in
+    every Box and door set a build draws them in."""
+    from generators.shape_templates import reading
+    known: List[str] = []
+    case = {k: v for k, v in CASE.items() if k not in ("shape", "w_h", "aspect", "across")}
+
+    @settings(max_examples=scaled(150), deadline=None, suppress_health_check=[HealthCheck.filter_too_much])
+    @given(shape=st.sampled_from(_band_draws()), data=st.data(), **case)
+    def run(shape, data, **c):
+        w_h, aspect, across = _sides(data, shape)
+        outline, box, doors, slots, h, height = draw_case(shape=shape, w_h=w_h, aspect=aspect, across=across, **c)
         got = C.check(outline, box, doors, h, slots=slots, height=height)
         new = [str(b) for b in got if b.rule not in KNOWN]
-        assert not new, (shape, c, new)
+        assert not new, (shape.name, c, new)
         known.extend(f"{c['complex']} {b} ({KNOWN[b.rule]})" for b in got)
+        w, d = box[2] - box[0], box[3] - box[1]
+        res = min(w, d) / 120
+        xs = np.arange(box[0] + res / 2, box[2], res)
+        ys = np.arange(box[1] + res / 2, box[3], res)
+        read = reading(shape, outline.contains_grid(xs, ys), w, d)
+        assert read.holds, (shape.name, c, w_h, aspect, across, read)
 
     run()
     if known:
         pytest.xfail(f"known breaches only: {known[:4]}")
+
+
+def test_a_door_step_reads_the_wall_back_on_the_box():
+    """S-433: ``_door_steps`` reads a door's lip on the wall as the outline gives it, back on
+    the Box's sides. A dog bone (seed 692) read 3.4989 u past its W door with a point rounded
+    0.0005 u off the plane, and the drawn wall held a 3.5002 u lip."""
+    from generators.shape_templates import template
+    shape = list(template("bone").corners())[15]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="voronoi", h=8.0, w_h=16.0, aspect=16.0 / 14.359375, across=True,
+        height_h=3.0, finish_t=0.0, doors=[("S", 0.46875), ("W", 0.0)],
+        slots=[(3.0, 3.0, 0.0, 0.5)], seed=692)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule == "lip"]

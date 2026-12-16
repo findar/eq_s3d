@@ -204,6 +204,7 @@
    "seed": 115,
    "source": "room",
    "style": "hewn",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [
@@ -523,6 +524,7 @@
    "seed": 115,
    "source": "room",
    "style": "hewn",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [
@@ -759,6 +761,7 @@
    "seed": 115,
    "source": "room",
    "style": "hewn",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [
@@ -1178,6 +1181,7 @@
    "seed": 115,
    "source": "room",
    "style": "built",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [
@@ -1454,6 +1458,7 @@
    "seed": 115,
    "source": "room",
    "style": "rough",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [
@@ -1662,6 +1667,7 @@
    "seed": 115,
    "source": "room",
    "style": "hewn",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [
@@ -1923,6 +1929,7 @@
    "seed": 115,
    "source": "room",
    "style": "built",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [
@@ -2310,6 +2317,7 @@
    "seed": 115,
    "source": "room",
    "style": "rough",
+   "tags": ["bone"],
    "theme": "tomb",
    "version": 2,
    "walls": [

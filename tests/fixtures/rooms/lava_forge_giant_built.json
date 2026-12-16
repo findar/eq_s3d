@@ -396,6 +396,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [
@@ -1162,6 +1163,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [
@@ -2072,6 +2074,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [
@@ -3634,6 +3637,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [
@@ -4740,6 +4744,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [
@@ -5716,6 +5721,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [
@@ -6572,6 +6578,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [
@@ -7783,6 +7790,7 @@
    "seed": 110,
    "source": "room",
    "style": "built",
+   "tags": ["fire"],
    "theme": "lava_forge",
    "version": 2,
    "walls": [

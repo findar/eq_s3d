@@ -385,6 +385,7 @@
    "seed": 111,
    "source": "room",
    "style": "hewn",
+   "tags": ["ice"],
    "theme": "ice_keep",
    "version": 2,
    "walls": [
@@ -1223,6 +1224,7 @@
    "seed": 111,
    "source": "room",
    "style": "hewn",
+   "tags": ["ice"],
    "theme": "ice_keep",
    "version": 2,
    "walls": [
@@ -2359,6 +2361,7 @@
    "seed": 111,
    "source": "room",
    "style": "hewn",
+   "tags": ["ice"],
    "theme": "ice_keep",
    "version": 2,
    "walls": [
@@ -3076,6 +3079,7 @@
    "seed": 111,
    "source": "room",
    "style": "hewn",
+   "tags": ["ice"],
    "theme": "ice_keep",
    "version": 2,
    "walls": [

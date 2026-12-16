@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Clover, dog bone and T proportions
+- [x] 1. Clover, dog bone and T proportions
   - Card: [cards/01-shapes.md](cards/01-shapes.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `rules/shapes/templates.toml` (`bone`, `tee`, `clover`), `generators/shape_templates.py` and the shape drawing in `generators/outline.py` only as the proportions need, their tests (a measured check per shape); goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-433-shapes-that-read.md, its row in docs/acceptance/README.md
