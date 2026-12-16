@@ -31,6 +31,11 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 1, 2
   - Owns: the geometry code the three faults come from (`generators/geometry.py`, `generators/outline.py`, `generators/routing.py`; name them in the commit), their tests
 
+- [ ] 10. A resize moves an unrelated corridor's ceiling
+  - Card: [cards/10-resize-ceiling.md](cards/10-resize-ceiling.md)
+  - Type: agent · Size: M · Depends: 1, 2
+  - Owns: the corridor ceiling code the fault comes from (`generators/geometry.py` or `generators/routing.py`; name it in the commit), the resize path in `generators/edits.py` only if the cause is there, `tests/test_resize.py`'s graph16_s2 case
+
 - [ ] 8. The climax stays deepest through Job B
   - Card: [cards/08-job-b.md](cards/08-job-b.md)
   - Type: agent · Size: M · Depends: 7
