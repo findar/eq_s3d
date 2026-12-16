@@ -419,8 +419,32 @@ def test_deep_room_is_the_climax_and_the_boss(label, n):
         deep = [r.id for r in grown if r.kind == "deep"]
         climax = [r.id for r in spec.rooms if r.role == "climax"]
         boss = [r.id for r in spec.rooms if r.boss]
+        hops = _hops_from_entrance(spec)
+        if len(deep) == 1 and hops.get(deep[0], -1) < max(hops.values()):
+            # Job B left the deep room short of the far end as built: the climax and the boss
+            # moved on to the farthest room (step 432 task 8).
+            assert climax == boss and hops[climax[0]] == max(hops.values()), (s, deep, climax)
+            continue
         assert len(deep) == 1 and climax == deep == boss, (s, deep, climax, boss)
         assert [r.kind for r in spec.rooms if r.role == "entrance"] == ["entrance"]
+
+
+def _hops_from_entrance(spec):
+    """Each room's links from the entrance over the built corridors, walked either way."""
+    adj = {r.id: [] for r in spec.rooms}
+    for c in spec.corridors:
+        if c.from_room in adj and c.to_room in adj and c.from_room != c.to_room:
+            adj[c.from_room].append(c.to_room)
+            adj[c.to_room].append(c.from_room)
+    start = next(r.id for r in spec.rooms if r.role == "entrance")
+    hops, todo = {start: 0}, [start]
+    while todo:
+        cur = todo.pop(0)
+        for nxt in adj[cur]:
+            if nxt not in hops:
+                hops[nxt] = hops[cur] + 1
+                todo.append(nxt)
+    return hops
 
 
 def test_one_room_has_no_climax():
