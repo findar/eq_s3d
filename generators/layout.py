@@ -1293,6 +1293,10 @@ LOOP_REACH = 1.25
 LOOP_SPARES = ((1, LOOP_REACH), (2, LOOP_REACH), (4, 1.5), (4, 2.0))
 #: No room takes a loop past this many corridors (the grammar's degree cap).
 LOOP_DEGREE = 4
+#: A room-graph zone whose floors span less than this is flat (``_top_up_flat``): one Level
+#: bin of the quality meter's (``quality.LEVEL_BIN``), the least rise a player reads as a
+#: change of floor.
+FLAT_RANGE = 8.0
 #: A ``branching`` zone's dead-end share (S-432-Req-3): stock's branchiest, Sebilis, 0.39 (step
 #: 390 design, "Stock bands"); ``shape_topology`` forks branches until this many are dead ends.
 BRANCHING_DEAD = 0.39
@@ -6595,6 +6599,56 @@ class LayoutGenerator:
         # band of ALL its neighbours until it settles, so every corridor — tree
         # or loop — ends up walkable.
         self._relax_elevation(rooms, adj, entrance)
+        self._top_up_flat(rooms, adj, entrance, relations)
+
+    def _top_up_flat(self, rooms: List[RoomSpec], adj, entrance: int,
+                     relations: Optional[Dict[Tuple[int, int], str]] = None) -> Optional[int]:
+        """A zone the elevation draw left flat gets its height (S-432 task 3). A plan that asks
+        for height draws a rise on each link with ``elevation_chance``, but most links of a small
+        room-graph zone have no run to carry one (rooms a jog apart sit level), so a zone with
+        two to four climbable links misses them all now and then, or the relax pulls its one
+        rise back over a short loop link. When the floors span less than ``FLAT_RANGE``, the
+        side beyond the longest climbable bridge (an ``any`` link no loop runs through, away
+        from the entrance) goes down by the mean rise, capped at the link's run times
+        ``max_grade``, and the relax runs again; the first bridge whose rise survives it at
+        ``FLAT_RANGE`` or more keeps it. No rng, and a zone with height is untouched. Returns
+        the room the side was reached through, or None."""
+        zs = [r.floor_z for r in rooms]
+        if not zs or max(zs) - min(zs) >= FLAT_RANGE:
+            return None
+        n = len(rooms)
+        links = sorted({(min(i, j), max(i, j)) for i in adj for j in adj[i]})
+        cands = []
+        for i, j in links:
+            if self._relation(relations, i, j) != "any":
+                continue
+            seen, todo = {j}, [j]
+            for cur in todo:
+                for nxt in adj[cur]:
+                    if nxt not in seen and not (cur == j and nxt == i):
+                        seen.add(nxt)
+                        todo.append(nxt)
+            if i in seen:                                  # on a loop
+                continue
+            near, far = (i, j) if entrance not in seen else (j, i)
+            side = seen if entrance not in seen else set(range(n)) - seen
+            run = self._elevation_run(rooms[near], rooms[far])
+            cands.append((-run, near, far, side))
+        rise_mean = (self.step_rise_min + self.step_rise_max) / 2
+        before = [r.floor_z for r in rooms]
+        for neg_run, near, far, side in sorted(cands, key=lambda c: c[:3]):
+            rise = min(rise_mean, -neg_run * self.max_grade)
+            if rise < FLAT_RANGE:
+                break                                      # the rest carry less
+            for k in side:
+                rooms[k].floor_z -= rise
+            self._relax_elevation(rooms, adj, entrance)
+            zs = [r.floor_z for r in rooms]
+            if max(zs) - min(zs) >= FLAT_RANGE:
+                return far
+            for room, z in zip(rooms, before):             # the relax undid it: next one
+                room.floor_z = z
+        return None
 
     @staticmethod
     def _relation(relations: Optional[Dict[Tuple[int, int], str]],
