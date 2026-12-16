@@ -84,10 +84,12 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
 def test_the_meeting_filter_keeps_every_seam(monkeypatch):
     """S-300-Req-1: ``floor_seams`` rasters only the points where the two kinds can meet
     (``_ground_cells(meeting=True)``); judging every point instead gives the same seams, on a
-    real build (dungeon, graph, 12 rooms, moderate, seed 1) and the hand-made slope."""
+    real build (dungeon, graph, 12 rooms, moderate, seed 6) and the hand-made slope. (Seed 1
+    until S-436: its rooms now wear one look, the middle of their finishes (hewn, laid floors),
+    so its build has no seam; 6 is the first seed from 1 whose build has one, 2 seams.)"""
     import analyzer.floor_seams as fs
 
-    spec = _plan_spec(1)
+    spec = _plan_spec(6)
     meshes = (build_mesh(spec), _two_floors(15.0))
     kept = [fs.floor_seams(spec, mb) for mb in meshes]
     every = fs._ground_cells

@@ -127,8 +127,9 @@ DECORATED = {
 # Recaptured after S-435 (a wall's texture runs on round its rooms: wall UVs only) and S-433.
 # Recaptured by S-436 task 1 (a room with a pillar stands a Size_Class step taller): room_0
 # 18.9 -> 26.73 u tall, its ceiling and the decor on it; the spec differs in nothing else.
+# Recaptured by S-436 task 2 (a dungeon's rooms share one look): the tomb's rooms' materials.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "8a9e9d88972ccae3a9bc858049696052a726e9f9f5dd0ee99724e5df9fa6d73c")
+        "f34dc2170a1d6f183fa372d65c691577f5a7364ecae332b185f03ccb060e6734")
 
 
 def _spec(fields, seed, decor, name="dec"):

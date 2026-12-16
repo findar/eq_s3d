@@ -136,6 +136,7 @@ def draw_room_scales(spec, seed: int, overlay: str = "", rules: Optional[RoomSca
             next_door[cor.to_room].append(cor.from_room)
     district = {room.id: room.district for room in spec.rooms}
     drawn: Dict[str, Dict[str, int]] = {}
+    looks: Dict[str, tuple] = {}
     for room in sorted(spec.rooms, key=lambda r: r.graph_depth):    # stable: the spec's order within a depth
         record = records.setdefault(room.id, {})
         wing = record.get("wing", "")
@@ -163,6 +164,51 @@ def draw_room_scales(spec, seed: int, overlay: str = "", rules: Optional[RoomSca
             values[scale] = rng.choices(range(VALUES), weights=weights)[0]
         drawn[room.id] = values
         record["scales"] = values
+        base = rules.layers_for(spec.dungeon_race, room.room_theme or spec.dungeon_theme, overlay, wing=wing,
+                                element=getattr(spec, "elemental_tint", "") or "",
+                                zone_type=getattr(spec, "zone_type", "") or "")
+        looks[room.id] = (room.district, room.room_theme or spec.dungeon_theme, wing,
+                          peak_finish(base, control.get(FINISH)), peak_finish(layers, control.get(FINISH)))
+    _set_look_finish(records, drawn, looks)
+
+
+LOOK_FINISH = "look_finish"     # a room record's key: the finish its surfaces' look comes from
+
+
+def peak_finish(layers: Sequence[Layer], asked: Optional[Weights] = None) -> int:
+    """The finish ``layers`` hold a room to, with no draw and no lean: their weights' peak (the
+    lower on a tie), on a control's bell where one asks."""
+    weights = combine(FINISH, layers)
+    if asked is not None:
+        weights = tuple(w * c for w, c in zip(weights, asked))
+    return max(range(VALUES), key=lambda v: (weights[v], -v))
+
+
+def apart(base_peak: int, own_peak: int) -> bool:
+    """A room's own Layers (its kind, its type) set it apart from its dungeon's when they move
+    its peak finish into another wall style's band than its dungeon's (a vault in a warren)."""
+    from generators.wall_styles import load_styles, style_for_finish
+    styles = load_styles()
+    return style_for_finish(base_peak, styles).name != style_for_finish(own_peak, styles).name
+
+
+def _set_look_finish(records, drawn: Mapping[str, Mapping[str, int]], looks: Mapping[str, tuple]) -> None:
+    """S-436-Req-2: each room's ``look_finish``, the finish its surfaces' look comes from (its
+    wall style still comes from the finish it drew). A dungeon's rooms (one District, theme and
+    wing) share one: the middle (the lower) of their drawn finishes, so the dungeon's walls
+    match and a wide or two-humped blend still draws its look afresh each zone. A room its own
+    rules set apart (``apart``) wears its own Layers' peak instead."""
+    groups: Dict[tuple, list] = {}
+    for rid, (district, theme, wing, base_peak, own_peak) in looks.items():
+        if apart(base_peak, own_peak):
+            records[rid][LOOK_FINISH] = own_peak
+        else:
+            groups.setdefault((district, theme, wing), []).append(rid)
+    for rids in groups.values():
+        finishes = sorted(drawn[r][FINISH] for r in rids)
+        middle = finishes[(len(finishes) - 1) // 2]
+        for r in rids:
+            records[r][LOOK_FINISH] = middle
 
 
 def _weights(chk: _Checker, raw, where: str, fld: str) -> Optional[Tuple[Weights, bool]]:

@@ -365,11 +365,22 @@ def apply_walls(spec: ZoneSpec, style: WallStyle, seed: int,
 
 def apply_walls_by_finish(spec: ZoneSpec, seed: int,
                           extra_doors: Optional[Mapping[str, Dict[str, list]]] = None) -> None:
-    """Each room in the style of the finish it drew (``room_scales.draw_room_scales``)."""
+    """Each room in the style of the finish it drew (``room_scales.draw_room_scales``), and
+    wearing the look of the finish its rules hold it to (``room_scales.look_finish``,
+    S-436-Req-2): a draw shapes a room, but doesn't give it walls unlike its dungeon's. A
+    record from before S-436 has no look finish and wears its drawn style's look."""
+    from .room_scales import LOOK_FINISH
     styles = load_styles()
     records = spec.layout["rooms"]
-    _draw_rooms(spec, {room.id: style_for_finish(records[room.id]["scales"][FINISH], styles) for room in spec.rooms},
-                seed, extra_doors, PLAN_RULES)
+    by_room = {}
+    for room in spec.rooms:
+        record = records[room.id]
+        style = style_for_finish(record["scales"][FINISH], styles)
+        look = record.get(LOOK_FINISH)
+        if look is not None:
+            style = replace(style, look=style_for_finish(look, styles).look)
+        by_room[room.id] = style
+    _draw_rooms(spec, by_room, seed, extra_doors, PLAN_RULES)
 
 
 def _race_roof(race: str, seed: int, room_id: str
