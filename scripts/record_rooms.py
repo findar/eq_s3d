@@ -45,7 +45,11 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "dungeon", "dungeon_theme": "warren", "dungeon_race": "kobold", "walls": "rough"}},
     {"name": "temple_human_hewn", "seed": 104,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "temple", "walls": "hewn"}},
-    {"name": "tomb_froglok", "seed": 105,
+    # tomb_froglok 112 since S-432 (the climax at the deep end): 105 lays no frame any more
+    # (its one frame asked stands where no door is meant, a seam), and the corpus had no other
+    # framed corridor past its frame's band (test_room_context); 112 is the first seed from
+    # 105 with one that holds every room type and wall style 105 did (111 has no hewn wall).
+    {"name": "tomb_froglok", "seed": 112,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "tomb", "dungeon_race": "froglok"}},
     # Seeds 107 and 110 since S-411 (a raced zone's great hall grows as a hub): 106 drew no
     # laboratory and 109 no sump any more; each is the first seed from its old one that does.
