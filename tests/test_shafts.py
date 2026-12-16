@@ -20,6 +20,10 @@ from generators.layout import corridor_drop, drop_arc, room_links
 from generators.zone_spec import CorridorSpec, ZoneSpec
 
 AGENT = T.AgentModel()
+#: The 30-room dungeon's stream-fed shaft: seed 17's corr_18 (91.7 u). corr_15 (102 u) until
+#: S-432 (the climax at the deep end, the way down on the main path), which laid the seed's
+#: corridors anew; its one shaft is still stream-fed, numbered corr_18.
+STREAM_CORR = "corr_18"
 
 
 @lru_cache(maxsize=None)
@@ -278,13 +282,13 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
 
 def test_a_column_is_drawn_as_falling_water_not_a_box():
     """Step 335 (S-335-Req-1; the user on step 323: "the column in the room itself doesn't seem
-    natural as it's perfectly flat"): dungeon, 30 rooms, seed 17, corr_15. The column's sides
+    natural as it's perfectly flat"): dungeon, 30 rooms, seed 17, ``STREAM_CORR``. The column's sides
     face ``COLUMN_SIDES`` ways round, not four; its radius wanders down the fall (its rows'
     mean radii differ); every point of it stays inside the swim region's box, which is still
     ``column_rect``; and at its foot a skirt flares out past the box onto the pool, tilted."""
     from core.ter import FLAG_PASSABLE
     spec = spec_copy(rooms=30, seed=17)
-    cor = next(c for c in spec.corridors if c.id == "corr_15")
+    cor = next(c for c in spec.corridors if c.id == STREAM_CORR)
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
     box = shafts.column_rect(lay)
     rg = next(r for r in spec.regions if r.id == f"shaft_{cor.id}")
@@ -369,10 +373,10 @@ def test_a_column_is_drawn_as_falling_water_not_a_box():
     assert edge and all(on_oval(v, ax + reach, ay + reach) <= 1 + 1e-4 for v in edge)
 
 
-@pytest.mark.parametrize("rooms, seed, cid", [(30, 17, "corr_15"), (12, 13, "corr_6")])
+@pytest.mark.parametrize("rooms, seed, cid", [(30, 17, STREAM_CORR), (12, 13, "corr_6")])
 def test_the_pour_and_the_column_are_one_sheet(rooms, seed, cid):
     """Step 354 (S-354-Req-1; the user on step 344: "the furthest edge should connect to the
-    fall"): the stream (seed 17 corr_15) or seep (seed 13 corr_6) feeding a column runs into it
+    fall"): the stream (seed 17 ``STREAM_CORR``) or seep (seed 13 corr_6) feeding a column runs into it
     as one surface. Over the column's top ring the pour is closed but for its lip's line: no
     open edge, no flat cap at the ring, and the pour's faces reach the ring's far side. Since
     step 368 a seep's lip is its source's crest, past the pillar's box: the pour is read over
@@ -498,7 +502,8 @@ def test_an_outdoor_dungeons_shaft_keeps_its_water():
 
 def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
     """Step 125 (S-125-Req-1/2): dungeon, 30 rooms, seed 17 (seed 9's corr_24 until step 140's
-    stair walls moved its layout; seed 17 is the first of seeds 1-19 with a stream): corr_15 climbs 102 u with its
+    stair walls moved its layout; seed 17 was the first of seeds 1-19 with a stream; since S-432 seed 16 has one too):
+    ``STREAM_CORR`` climbs 91.7 u with its
     stairwell at the leg's lower end, so the leg runs on level past the upper square and a
     stream comes down it (``feed_of``). Its channel lies along the stairwell side, its water
     surface the pillar's water line and its region (``feed_<id>``) from under its floor to
@@ -507,7 +512,7 @@ def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
     from core.ter import FLAG_PASSABLE
     from generators.builder import connector_record
     spec = spec_copy(rooms=30, seed=17)
-    cor = next(c for c in spec.corridors if c.id == "corr_15")
+    cor = next(c for c in spec.corridors if c.id == STREAM_CORR)
     assert cor.shaft
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
     hw = cor.width / 2
