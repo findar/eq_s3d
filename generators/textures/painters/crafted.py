@@ -85,6 +85,28 @@ def _emboss(h, strength=1.0):
     return -(gy + gx) * strength
 
 
+def _piece_tones(ids, rng, spread=0.04, odd=0.12, odd_shift=0.08):
+    """Tone per piece in the manner of the Kenney stone (S-449): most pieces
+    within a few percent of each other, about one in eight clearly lighter
+    or darker, so a run of boards, plates or stones reads as one material."""
+    n = int(ids.max()) + 1
+    t = rng.uniform(-spread, spread, n)
+    pick = rng.random(n) < odd
+    t[pick] += rng.choice([-1.0, 1.0], int(pick.sum())) * odd_shift
+    return t.astype(np.float32)[ids]
+
+
+def _lips(u, v, w, h, lit=0.12, dark=0.12, width=3.0):
+    """A lit top and left edge and a shaded bottom and right edge on a piece
+    *w* by *h*, where *u*, *v* are the position inside it: light from the top
+    left, the same as the stone walls."""
+    top = np.clip(1 - v / width, 0, 1)
+    left = np.clip(1 - u / width, 0, 1)
+    bottom = np.clip(1 - (h - v) / width, 0, 1)
+    right = np.clip(1 - (w - u) / width, 0, 1)
+    return top * lit + left * lit * 0.5 - bottom * dark - right * dark * 0.5
+
+
 def _stone(rng, grain=0.35):
     """A plain carved-stone ground in tone space (0.5 = base colour)."""
     return 0.5 + (fbm(rng, base_period=8, octaves=4) - 0.5) * 0.25 * (0.5 + grain)
@@ -181,6 +203,9 @@ def bones(params, base_color, seed):
         ground = np.full((SIZE, SIZE), 0.04, np.float32)
         tone = _bone_tone(h, holes, rng, ground) + per - ((Y % course) / course) * 0.12
         tone = tone - np.clip(0.35 - h, 0, 0.35) * 0.9          # deep shadow between bones
+        # Light from above: each bone shades the one packed under it.
+        cast = np.clip(np.roll(h, 2, 0) - h - 0.08, 0, 1)
+        tone = tone - cast * 0.55
         colour = BONE * 0.75 + np.array(base_color, np.float32) * 0.25
         return _finish(tone, rng, colour, grit=0.08)
     elif layout == "garland":
@@ -555,7 +580,8 @@ def timber(params, base_color, seed):
         knots = _knots(rng, rows, 2.5, 6.0, centres) if p["knots"] else ()
         shift = rng.uniform(0, SIZE, rows).astype(np.float32)
         tone, _ = _grain(rng, rings=26, knots=knots, phase=shift[plank])
-        tone = tone + per_cell(plank, rng, 0.07)
+        # One board per row per tile (the butt joint wraps), so a row is a board.
+        tone = tone + _piece_tones(plank, rng, 0.035, 0.12, 0.07)
         across = Y - plank * w
         # Ends weather darker than the middle; the walked-on middle wears pale.
         end = np.minimum(along, SIZE - along)
@@ -573,6 +599,7 @@ def timber(params, base_color, seed):
         for ny in nail_pos:
             nail |= ((jx - side) ** 2 + (across - ny) ** 2) < 2.6
             stain += np.exp(-(((jx - side) / 3) ** 2 + ((across - ny - 3) / 5) ** 2)) * 0.12
+        tone = tone + _lips(np.minimum(along, 60), across, SIZE, w, 0.08, 0.1, 2.5)
         tone = tone - stain
         tone = np.where(nail, 0.1, tone)
         tone = np.where((across < 1.6) | (across > w - 0.6), 0.05, tone)   # gaps between rows
@@ -641,7 +668,8 @@ def metal(params, base_color, seed):
         v = Y % ph
         ids = row * 4 + ((shifted // pw) % 4).astype(int)
         edge = np.minimum.reduce([u, pw - u, v, ph - v]) if form == "plate" else np.minimum(v, ph - v)
-        h = np.clip(edge / 5, 0, 1) * 0.5 + per_cell(ids.astype(int), rng, 0.05)
+        h = np.clip(edge / 5, 0, 1) * 0.5
+        piece = _piece_tones(ids.astype(int), rng, 0.03, 0.12, 0.07)
         seam = edge < 1.5
         rv = np.zeros_like(h)
         for r_ in range(SIZE // ph):
@@ -660,7 +688,8 @@ def metal(params, base_color, seed):
             for r_ in range(SIZE // ph):
                 rv = np.maximum(rv, _rivet_rows(r_ * ph, np.arange(8, SIZE, 16), 3.4))
         h = h + rv * 0.7
-        tone = 0.5 + _emboss(h * 14, 0.1) + rv * 0.12
+        tone = 0.5 + _emboss(h * 14, 0.1) + rv * 0.12 + piece
+        tone = tone + _lips(u, v, pw, ph, 0.07, 0.09, 3.0)
         tone = tone + (fbm(rng, 2, 4) - 0.5) * 0.22                  # big dull mottling
         tone = tone - (v / ph) * 0.14                                 # dirt pools low
         tone = np.where(seam, 0.04, tone)
