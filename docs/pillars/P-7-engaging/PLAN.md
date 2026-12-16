@@ -134,6 +134,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 393 | [`S-393-hall-lengths`](slices/S-393-hall-lengths/tasks.md) | done 2026-12-15 | 4 | Halls at stock's length by race; no long giant strips (P-7-174) |
 | 425 | [`S-425-lock-geometry`](slices/S-425-lock-geometry/tasks.md) | done 2026-12-12 | 2 | A lock never changes the TER (P-7-180, seed 1835) |
 | 432 | [`S-432-deep-climax`](slices/S-432-deep-climax/tasks.md) | in flight | — | Climax at the deep end, the way goes down, branching that branches (step 390 proposals 1, 3, 8) |
+| 438 | [`S-438-climax-room-branch-band`](slices/S-438-climax-room-branch-band/tasks.md) | in flight | — | The climax room is shaped as a climax; branching builds inside its band (P-7-184, P-7-188) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

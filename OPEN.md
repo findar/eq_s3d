@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 42 | 23 | 8 | 262 | 134 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 93 | 6 | 2 | 8 | 109 | 86 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 91 | 8 | 2 | 8 | 109 | 86 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **426** | **51** | **35** | **32** | **544** | **457** |
+| **All** | **424** | **53** | **35** | **32** | **544** | **457** |
 
 ## Waiting on the user
 
@@ -663,11 +663,11 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-181](docs/pillars/P-7-engaging/OPEN.md#p-7-181) | add_lock ignores water columns | open | [step 425 archive](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/archive.md#follow-ups) |
 | [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182) | L entry cut corner reads crooked | open | [S-369-entry-turns look](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) |
 | [P-7-183](docs/pillars/P-7-engaging/OPEN.md#p-7-183) | Classic layout: no Level per depth band | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
-| [P-7-184](docs/pillars/P-7-engaging/OPEN.md#p-7-184) | Moved climax keeps the old room's shape | open | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
+| [P-7-184](docs/pillars/P-7-engaging/OPEN.md#p-7-184) | Moved climax keeps the old room's shape | in flight ([step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md)) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 | [P-7-185](docs/pillars/P-7-engaging/OPEN.md#p-7-185) | Branching forks little in loopy zones | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 | [P-7-186](docs/pillars/P-7-engaging/OPEN.md#p-7-186) | Wing layers crowd out base side rooms | open | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-7-187](docs/pillars/P-7-engaging/OPEN.md#p-7-187) | Loader should refuse a boss type off the deep room | open | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
-| [P-7-188](docs/pillars/P-7-engaging/OPEN.md#p-7-188) | Branching edit can build over the dead-end band | open | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
+| [P-7-188](docs/pillars/P-7-engaging/OPEN.md#p-7-188) | Branching edit can build over the dead-end band | in flight ([step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md)) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 
 ### P-8 World
 
