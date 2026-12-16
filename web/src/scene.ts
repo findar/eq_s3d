@@ -3,6 +3,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { EditTint, ZoneLight, ZoneSidecar } from "./api";
+
+/** The camera's vertical field of view in degrees, for a view wider than it is tall. */
+const BASE_FOV = 75;
 import { applyPreviewWater } from "./water";
 
 const REGION_COLORS: Record<string, number> = {
@@ -537,7 +540,7 @@ export class ZoneScene {
     this.scene.background = new THREE.Color(0x0a0a12);
     this.scene.fog = new THREE.Fog(0x0a0a12, 400, 4000);
 
-    this.camera = new THREE.PerspectiveCamera(75, 1, 0.5, 20000);
+    this.camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.5, 20000);
 
     // Lighting so geometry reads well: the sky (dimmed indoors, applyOverlays) and the
     // zone's own lights nearest the camera (updateZoneLights).
@@ -573,9 +576,15 @@ export class ZoneScene {
     const canvas = this.renderer.domElement;
     // A hidden window lays out at 0 x 0, where the fallbacks go negative (glViewport
     // rejects that); 1 x 1 until a resize brings a real size.
-    const w = Math.max(1, canvas.clientWidth || window.innerWidth - 240);
+    const w = Math.max(1, canvas.clientWidth || window.innerWidth);
     const h = Math.max(1, canvas.clientHeight || window.innerHeight - 52);
     this.camera.aspect = w / h;
+    // A tall view (a phone held upright) keeps the side-to-side field of a
+    // landscape one, so a room isn't seen through a slot: the vertical field
+    // widens to match, up to 105 degrees.
+    const halfH = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
+    this.camera.fov = w >= h ? BASE_FOV
+      : Math.min(105, THREE.MathUtils.radToDeg(2 * Math.atan(halfH / (w / h))));
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Don't touch the liquid sections of `generators/textures/` or `rules/` (another session owns liquids); read them only. Steps 429 and 430 own `generators/outline.py`, `generators/layout.py`, `generators/routing.py` and `generators/geometry.py`; don't edit them.
 
 ## Result
-✔ 08572427 · quick ✔ 5602 passed; gate and full: lead batch
+✔ 08572427 · quick ✔ 5602 passed; gate and full: lead batch; batch gate ✔ 855 passed (`727298d0`), full ✔ 7847 passed (`97fdeee4`)

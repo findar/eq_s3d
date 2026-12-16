@@ -173,6 +173,18 @@ def test_a_save_with_no_change_is_the_same_bytes(client, writes, rel):
     assert list(writes.values()) == [raw]
 
 
+def test_a_save_clears_the_cached_rule_reads(client, writes):
+    """A build after a save reads the file as saved: the loaders' caches are cleared (the editor
+    and the builds share one process, on the local server and in the browser)."""
+    from ai import expand
+    expand._theme_map()
+    assert expand._theme_map.cache_info().currsize == 1
+    raw = (rule_schema.RULES_ROOT / LAYOUTS).read_bytes()
+    r = client.post("/api/rules/save", json={"path": LAYOUTS, "text": raw.decode("utf-8")})
+    assert r.status_code == 200 and r.json()["ok"]
+    assert expand._theme_map.cache_info().currsize == 0
+
+
 def test_an_edit_changes_one_value_and_keeps_every_comment(client, writes):
     text = _text(LAYOUTS)
     data = tomllib.loads(text)

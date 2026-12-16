@@ -22,31 +22,33 @@ great hall keep their ways in and out. Zones with no race are not changed.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-## 413.1 A froglok great hall gets its third way out (seed 33)
+## 413.1 A froglok great hall gets its third way out (seed 56)
 
-Go to **room_7**, the great hall (the zone's deep end). Before this step the passage from
-room_7 down to **room_3** was left out, because it ran into room_3's passage to room_8 at
-room_3's corner. Now it leaves room_7's east wall and comes round into room_3's east wall, so
-the great hall has three ways out.
+Go to **room_5**, the great hall (the zone's deep end). Its passage to **room_2** would come in
+at room_2's east wall right where the stair up from **room_3** comes in, so without this step
+it is left out. Now its doors move along the walls: the passage comes into the middle of
+room_2's east wall, and the stair's door sits to the north of it. So the great hall has three
+ways out.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=froglok&layout=graph&verticality=moderate&room_count=12&seed=33&generate=1&focus=room_7)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=froglok&layout=graph&verticality=moderate&room_count=12&seed=56&generate=1&focus=room_5)
 
-- [ ] **[MUST]** Does room_7 have three doors: to room_3, room_10 and room_11?
-- [ ] **[MUST]** Can you walk from room_7 to room_3 along that passage, and back?
-- [ ] **[MUST]** At room_3, do the passages to room_7 and to room_8 stay apart, with no passage running through another or through a wall?
-- [ ] **[SHOULD]** Does the passage round to room_3 look like a way someone dug on purpose, not a stray loop?
+- [ ] **[MUST]** Does room_5 have three doors: to room_2, room_8 and room_9?
+- [ ] **[MUST]** Can you walk from room_5 to room_2 along that passage, and back?
+- [ ] **[MUST]** At room_2, do the passage from room_5 and the stair from room_3 each come in through their own door, with no passage running through another or through a wall?
+- [ ] **[SHOULD]** Does the passage from the great hall to room_2 look like a way someone dug on purpose?
 
-## 413.2 Two rooms next to a froglok great hall stay joined (seed 40)
+## 413.2 Two rooms next to a froglok great hall stay joined (seed 11)
 
-Go to **room_8**, next to the great hall **room_5**. Before this step the passage from room_8
-to **room_9** was left out. Now its doors sit a little off the middle of the two walls, so it
-misses the other passages, and room_8 and room_9 are joined as the plan asked.
+Go to **room_8**, next to the great hall **room_6**. Without this step the passage from room_8
+to **room_9** is left out. Now its door into room_9 sits off the middle of room_9's west wall
+(to the south), so it misses the other passages, and room_8 and room_9 are joined as the plan
+asked.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=froglok&layout=graph&verticality=moderate&room_count=12&seed=40&generate=1&focus=room_8)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=froglok&layout=graph&verticality=moderate&room_count=12&seed=11&generate=1&focus=room_8)
 
 - [ ] **[MUST]** Is there a passage from room_8 to room_9?
-- [ ] **[MUST]** Can you walk from the great hall room_5 to room_8, then on to room_9?
-- [ ] **[MUST]** Do room_8's passages (to room_5, room_9 and room_10) each have their own door, with none running into another?
+- [ ] **[MUST]** Can you walk from the great hall room_6 to room_8, then on to room_9?
+- [ ] **[MUST]** Do room_8's passages (to room_6, room_9 and room_10) each have their own door, with none running into another?
 - [ ] **[SHOULD]** Does a door off the middle of its wall look natural?
 
 ## 413.3 A goblin great hall keeps all its doors (seed 12)
@@ -80,6 +82,16 @@ every passage the plan asked for is built.
 - Look zones as the probe builds them (moderate, 12 rooms, home theme): froglok 33, room_3 to
   room_7 on an east U-route (`corr_3`, side E), hall links 2 to 3; froglok 40, room_8 to room_9
   with its doors moved (`corr_9`); goblin 12, room_2 to room_4 (a hall link) kept, nothing lost.
+- 413.1 and 413.2 re-picked on master 44c60df (2026-12-14). Seed 33's great hall is now room_5
+  and none of its links moves; no froglok seed in 1-160 keeps a link on a U-route detour now
+  (goblin 16 still has one, room_10 to room_11, away from its hall), so 413.1 now shows a
+  great-hall link kept by moving its doors. Froglok 56: great hall room_5 (inner sanctum), links to room_2,
+  room_8 and room_9; room_5 to room_2 (`corr_6`) with both doors moved to the middle of the
+  facing walls (y 12). Straight, it met room_2's east wall at y 28, where `corr_9`, the spiral
+  stair up from room_3, comes in (y 29). Seed 40's moved link is room_2 to room_4, its doors
+  moved 3 u, too little to see; froglok 11 instead: room_8 (next to the great hall room_6)
+  to room_9 with its doors moved (`corr_7`), room_8's door in the middle of its east wall,
+  room_9's 11 u south of the middle of its 42 u west wall. Both builds validate.
 - The numbers over seeds 1-160, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md).
 

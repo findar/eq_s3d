@@ -36,18 +36,17 @@ landing between each, turning back and forth beside its corridor.
 
 ## 38.2 A spiral stair
 
-A human dungeon of 30 rooms. Two of its climbs had no room beside their corridors for a stair
-that turns back and forth, so they are spiral stairs: one from room_7 down to room_10, and one
-from room_3 down to room_6. Each goes most of the way round a post in a square shaft beside its
-corridor, with landings on the way.
+A human dungeon of 30 rooms. One of its climbs had no room beside its corridor for a stair that turns back and
+forth, so it is a spiral stair: from room_8 down to room_5. It goes round a post in a square shaft beside its
+corridor, with landings on the way. (This test used to have two spirals in this zone. Master now builds one; the
+other climbs are stair towers.)
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=11&generate=1)
 
-- [ ] **[MUST]** Use **Map** to find room_7 and room_10. Walk down the spiral and back up. Can
-      you do it without jumping or falling?
+- [ ] **[MUST]** Use **Map** to find room_8 and room_5 (the yellow word "spiral" is on the stair). Walk down the
+      spiral and back up. Can you do it without jumping or falling?
 - [ ] **[MUST]** Is there a ceiling over every step, and is there never a step over another step
       you could fall through to?
-- [ ] **[MUST]** Do the same for the spiral from room_3 down to room_6.
 - [ ] **[SHOULD]** Does it look like a spiral stair, not a box with a stair in it?
 
 ## 38.3 A water column
@@ -70,16 +69,16 @@ another way between room_1 and room_2 through other rooms.
 
 ## 38.4 A very long stair, and a second water column
 
-A human dungeon of 30 rooms. The stair from room_25 down to room_28 is the longest in these
-tests: 13 short flights. The climb from room_23 up to room_26 is a water column.
+A human dungeon of 30 rooms. The stair from room_0 (the first room) down to room_3 is the longest in these tests: a
+stair tower of 20 short flights. The climb from room_2 up to room_1 is a water column.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=15&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=9&generate=1)
 
-- [ ] **[MUST]** Walk the stair from room_25 down to room_28 and back up. Can you do it without
+- [ ] **[MUST]** Walk the stair from room_0 down to room_3 and back up. Can you do it without
       jumping or falling, and does it rest at a landing between every flight?
 - [ ] **[SHOULD]** Does a stair this long still feel all right to walk, or should it break into
       two stairs with a room between?
-- [ ] **[MUST]** Swim (fly) up the water column from room_23 to room_26. Can you climb out at the
+- [ ] **[MUST]** Swim (fly) up the water column from room_2 to room_1. Can you climb out at the
       top?
 
 ## Known, not this step
@@ -100,11 +99,10 @@ Human height H = 6 u; a flight rises at most 25/6 H (25 u); a landing comes ever
 | Test | Seed | Corridor | Rooms (floor z) | Shape now | Before step 38 (base `cca408a8`) |
 |---|---|---|---|---|---|
 | 38.1 | 12 rooms, 13 | corr_3 | room_7 (116) to room_6 (-13) | 6 flights of 21.6 u | 2 flights of 64.5 u |
-| 38.2 | 30 rooms, 11 | corr_3 | room_7 (-8) to room_10 (-116) | spiral, 108 u | 2 flights of 54 u |
-| 38.2 | 30 rooms, 11 | corr_27 | room_3 (0) to room_6 (-116) | spiral, 116 u | 2 flights of 58 u (corr_28) |
+| 38.2 | 30 rooms, 11 | corr_6 | room_8 (88) to room_5 (10) | spiral, 8 flights, 7 landings, 78 u (master, 2026-12-14) | |
 | 38.3 | 12 rooms, 13 | corr_6 | room_1 (0) to room_2 (102) | water column, 102 u | 2 flights of 51 u |
-| 38.4 | 30 rooms, 15 | corr_19 | room_25 (14) to room_28 (-292) | 13 flights of 23.5 u | 2 flights of 153 u |
-| 38.4 | 30 rooms, 15 | corr_20 | room_23 (-88) to room_26 (10) | water column, 98 u | 2 flights of 49 u |
+| 38.4 | 30 rooms, 9 | corr_27 | room_0 (0) to room_3 (-227) | stair tower, 20 flights, 19 landings, 227 u (master, 2026-12-14) | |
+| 38.4 | 30 rooms, 9 | corr_29 | room_1 (6) to room_2 (-72) | water column, 78 u (master, 2026-12-14) | |
 
 A water column's water stands 1 u under its upper floor; its water region runs from 2 u under its
 lower floor to that line, over the shaft. Build times through the server: 8 to 11 s.

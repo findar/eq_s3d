@@ -92,6 +92,7 @@ STYLE = """
 .tg .stub { stroke: var(--faint); stroke-width: 1.2; stroke-dasharray: 2 2; fill: var(--bg); }
 .tg .areanode { stroke: var(--line); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
 .tg .arrowpanel { stroke: var(--muted); stroke-width: 2; fill: none; }
+.tg .ring { stroke: #f39c12; stroke-width: 3; fill: rgba(243, 156, 18, 0.18); }
 """
 
 
@@ -205,6 +206,75 @@ def layout(ids: Sequence[str], edges: Iterable[Tuple[str, str]], root: Optional[
     if pos[r, 1] > 1e-6:
         pos[:, 1] *= -1
     return {n: (float(pos[i, 0]), float(pos[i, 1])) for n, i in idx.items()}
+
+
+def layout_from(ids: Sequence[str], edges: Iterable[Tuple[str, str]], fixed: Mapping[str, Point],
+                root: Optional[str] = None, iterations: int = 150) -> Dict[str, Point]:
+    """Positions for a graph that grew from one already laid out (the rule editor's preview).
+
+    Nodes in ``fixed`` keep their places, so a graph before a rule and the
+    graphs after it line up; each other node starts at the middle of its placed
+    neighbours, a little out from the drawing's centre, and spring steps move
+    only those nodes. With nothing fixed it is :func:`layout`. Deterministic.
+    """
+    ids = list(ids)
+    pos: Dict[str, Point] = {n: tuple(fixed[n]) for n in ids if n in fixed}   # type: ignore[misc]
+    if not pos:
+        return layout(ids, edges, root)
+    adj: Dict[str, List[str]] = {n: [] for n in ids}
+    pairs: List[Tuple[str, str]] = []
+    for a, b in edges:
+        if a in adj and b in adj and a != b:
+            adj[a].append(b)
+            adj[b].append(a)
+            pairs.append((a, b))
+    cx = sum(p[0] for p in pos.values()) / len(pos)
+    cy = sum(p[1] for p in pos.values()) / len(pos)
+    free = [n for n in ids if n not in pos]
+    left = list(free)
+    while left:
+        progress = False
+        for k, n in enumerate(list(left)):
+            near = [pos[m] for m in adj[n] if m in pos]
+            if not near:
+                continue
+            mx = sum(p[0] for p in near) / len(near)
+            my = sum(p[1] for p in near) / len(near)
+            dx, dy = mx - cx, my - cy
+            d = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx) if d > 1e-6 else 0.0
+            ang += 0.9 * ((free.index(n) % 5) - 2) / 2       # spread siblings apart
+            reach = 0.8 if len(near) == 1 else 0.25
+            pos[n] = (mx + reach * math.cos(ang), my + reach * math.sin(ang))
+            left.remove(n)
+            progress = True
+        if not progress:                                    # no placed neighbour: off to one side
+            n = left.pop(0)
+            pos[n] = (max(p[0] for p in pos.values()) + 1.0, cy)
+    if free:
+        order = list(pos)
+        idx = {n: i for i, n in enumerate(order)}
+        p = np.array([pos[n] for n in order], dtype=float)
+        movable = np.array([n not in fixed for n in order])
+        e = np.array([(idx[a], idx[b]) for a, b in pairs], dtype=int).reshape(-1, 2)
+        k = 1.0
+        for it in range(iterations):
+            delta = p[:, None, :] - p[None, :, :]
+            dist = np.sqrt((delta ** 2).sum(-1)) + 1e-9
+            np.fill_diagonal(dist, np.inf)
+            disp = (delta / dist[..., None] * (k * k / dist)[..., None]).sum(1)
+            if len(e):
+                d = p[e[:, 0]] - p[e[:, 1]]
+                dl = np.sqrt((d ** 2).sum(-1)) + 1e-9
+                f = d / dl[:, None] * (dl * dl / k)[:, None]
+                np.add.at(disp, e[:, 0], -f)
+                np.add.at(disp, e[:, 1], f)
+            t = 0.08 * (1 - it / iterations) + 0.004
+            ln = np.sqrt((disp ** 2).sum(-1)) + 1e-9
+            step = disp / ln[:, None] * np.minimum(ln, t)[:, None]
+            p[movable] += step[movable]
+        pos = {n: (float(p[idx[n], 0]), float(p[idx[n], 1])) for n in order}
+    return {n: pos[n] for n in ids}
 
 
 def _fit(points: Mapping[str, Point], width: float, height: float, margin: float,
@@ -324,25 +394,32 @@ def _root(graph: TopologyGraph) -> Optional[str]:
 
 def graph_svg(graph: TopologyGraph, *, title: Optional[str] = None,
               extra_kinds: Sequence[str] = (), captions: bool = True,
-              standalone: bool = True, highlight: Iterable[str] = ()) -> str:
+              standalone: bool = True, highlight: Iterable[str] = (),
+              positions: Optional[Mapping[str, Point]] = None, ring: Iterable[str] = ()) -> str:
     """One graph as an SVG string.
 
     ``captions`` puts each node's kind (and size) under it; ``highlight``
-    names nodes drawn with bold ids (e.g. the nodes a trace step touched).
+    names nodes drawn with bold ids (e.g. the nodes a trace step touched);
+    ``ring`` names nodes drawn with a coloured ring round them (the rule
+    editor's preview: where a rule matched, or what it made).
+    ``positions`` are the nodes' places in layout units (:func:`layout`,
+    :func:`layout_from`); without them the graph is laid out on its own.
     ``standalone`` embeds the stylesheet so the SVG opens on its own.
     """
     n = len(graph)
     side = max(260.0, 95.0 * math.sqrt(max(n, 1)) * 1.25)
     width, height = side * 1.5, side
     top = 22.0 if title else 0.0
-    pos = _fit(layout(graph.node_ids(), [(e.a, e.b) for e in graph.edges()], _root(graph)),
-               width, height, 38.0, max_scale=110.0)
+    if positions is None:
+        positions = layout(graph.node_ids(), [(e.a, e.b) for e in graph.edges()], _root(graph))
+    pos = _fit(positions, width, height, 38.0, max_scale=110.0)
     if pos:                                     # crop the height to the drawing
         y0 = min(y for _, y in pos.values()) - 38.0
         y1 = max(y for _, y in pos.values()) + 44.0
         pos = {k: (x, y - y0) for k, (x, y) in pos.items()}
         height = y1 - y0
     hl = set(highlight)
+    rings = set(ring)
     parts = [_svg_open(width, height + top, standalone, title or "topology graph")]
     if title:
         parts.append(f'<text class="ttl" x="10" y="16">{_esc(title)}</text>')
@@ -350,6 +427,11 @@ def graph_svg(graph: TopologyGraph, *, title: Optional[str] = None,
     for e in graph.edges():
         parts.append(_edge_svg(pos[e.a], pos[e.b], node_radius(graph.node(e.a)),
                                node_radius(graph.node(e.b)), e.rel, e.tags))
+    for node in graph.nodes():
+        if node.id in rings:
+            x, y = pos[node.id]
+            parts.append(f'<circle class="ring" cx="{_f(x)}" cy="{_f(y)}" '
+                         f'r="{_f(node_radius(node) + 6.0)}"/>')
     for node in graph.nodes():
         cap = None
         if captions:
@@ -705,7 +787,7 @@ def rule_set_html(rule_set, layers: Sequence = (), *, theme: Optional[str] = Non
 
 
 __all__ = [
-    "KIND_STYLE", "SIZE_RADIUS", "STYLE", "kind_style", "node_radius", "layout",
+    "KIND_STYLE", "SIZE_RADIUS", "STYLE", "kind_style", "node_radius", "layout", "layout_from",
     "graph_svg", "rule_svg", "rule_notes", "condition_text", "legend_svg",
     "recipe_table", "rule_card", "rule_set_html",
 ]

@@ -1,0 +1,38 @@
+# Keeps assets/textures/generated/ (the pictures of every texture the generator paints) in step
+# with the code: draws them all again and fails when any differs from the committed file.
+# Fix a failure by running `python scripts/texture_gallery.py` and committing what it writes.
+name: Textures
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "generators/**"
+      - "styles/**"
+      - "rules/**"
+      - "ai/schema.py"
+      - "assets/textures/**"
+      - "scripts/texture_gallery.py"
+      - "requirements.txt"
+      - ".github/workflows/textures.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: The committed texture pictures match the generator
+        run: python scripts/texture_gallery.py --check

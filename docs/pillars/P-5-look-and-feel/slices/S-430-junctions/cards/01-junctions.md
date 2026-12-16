@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Same-axis pairs need a Z route ([`docs/LESSONS.md`](../../../../../../docs/LESSONS.md), "Geometry / fields"). Keep low poly. Step 429 owns the roof parts of `generators/geometry.py` and `generators/outline.py`; keep to the corridor code.
 
 ## Result
-✔ b3d8eab8 · quick ✔ 5603 passed; gate and full: lead batch
+✔ b3d8eab8 · quick ✔ 5603 passed; gate and full: lead batch; batch gate ✔ 855 passed (`727298d0`), full ✔ 7847 passed (`97fdeee4`)

@@ -348,6 +348,61 @@ points to the higher end of an `above` / `below` edge, a double tick marks
 `when` condition, the rooms and budget the rule adds, and notes such as
 "the size written here is ignored".
 
+### The rule editor from the viewer
+
+**Rules** in the viewer's bar, or **Edit rules** under the Rule set picker
+(which opens the picked set), opens the rules page in a new tab
+(`web/src/ruleslink.ts`); pressing either again while that tab is open goes
+back to it, so unsaved work stays. The editor's **Build in the viewer**
+saves a change the loader takes, then builds in the viewer tab that opened
+it: the viewer fills its Controls (a base set open in the editor becomes the
+Rule set) and generates. With no viewer tab it opens one, which reads the
+saved rules as it loads.
+
+On the GitHub Pages site each tab runs its own in-browser Python. A save in
+one tab is stored in this browser and announced to the site's other open
+tabs (a `BroadcastChannel`, `web/src/browser/boot.ts`); each reads the saved
+edits back into its own Python (`server/browser_edits.reload_edits`), so the
+viewer's next build uses a rule saved in the editor's tab with no reload. The
+note under the Rule set picker says whether builds use the site's own rules
+or the ones you saved in this browser (and which files); a set you edited
+says "(your edit)" in the list, and the Rules button carries a dot. A save
+also clears the loaders' cached reads (`rule_schema.forget_cached_reads`), so
+on the local server too the next build reads the file as saved.
+
+### The first-visit tutorials
+
+The viewer and the rules page each have a short tutorial (`web/src/tour.ts`)
+that lights up the main controls one at a time. Each shows by itself once per
+browser: a flag in `localStorage` under the page's own key
+(`eq_s3d.tour.viewer.v1`, `eq_s3d.tour.rules.v1`) remembers it. The **?**
+button on each page shows it again. Bump the key's version to show a changed
+tutorial to everyone once more.
+
+### The graph preview on the rules page
+
+The rules page (`/rules.html`, on the local server and on the GitHub Pages
+site) shows a **graph preview** beside a topology file's text: the same
+growth as `dry-run`, of the file as edited and not yet saved, redrawn a
+moment after each edit the loader takes. An edit the loader refuses leaves
+the last preview dimmed. The bar above it sets the room count, the first
+seed, the race (for `when` rules) and, for a base set or a layer, the theme.
+
+- **What the whole set grows**: six graphs, seeds *s* to *s*+5, each
+  captioned with its loops and dead-end share. "Next seeds" moves on six.
+- **One card per rule**: its before and after diagram, then **What it can
+  make**: the graph just before a step where the rule fired, with every
+  place it could go ringed, and up to four graphs it could make there (the
+  one the grow picked, outlined, then other places). Nodes the rule didn't
+  touch keep their places, so the ringed nodes are the change. A rule that
+  never fired shows a place it could have gone, or why it didn't: in no
+  stage, a `when` that doesn't hold for this build, or no match left.
+- Putting the text cursor in a `[rules.<name>]` table opens that rule's card.
+
+A layer is previewed merged onto its theme's base set, with cards for the
+layer's own rules; `themes.toml` previews the chosen theme's merged set. The
+route is `POST /api/rules/preview` (`generators/topology/preview.py`).
+
 ### What a check error looks like
 
 Each problem is one line: file › rule or stage › field: what was found, what

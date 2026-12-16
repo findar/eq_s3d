@@ -9,7 +9,13 @@
 <body>
   <!-- Control bar -->
   <header id="controls">
-    <div class="hgroup"><span class="brand">⚔ eq_s3d</span></div>
+    <!-- Rules opens the rule editor in its own tab (ruleslink.ts); the dot says this browser's
+         builds use rules you edited. ? shows the tutorial again (tour.ts). -->
+    <div class="hgroup"><span class="brand">⚔ eq_s3d</span>
+      <button type="button" id="open-rules" class="secondary"
+              title="Edit the rules the zones are built from (opens in a new tab)">Rules ↗</button>
+      <button type="button" id="show-tour" class="secondary" title="Show the tutorial again" aria-label="Show the tutorial">?</button>
+    </div>
 
     <!-- Generate mode: Describe (the description box) or Controls (the
          Controls panel). Only the chosen one shows and the one Generate
@@ -157,6 +163,10 @@
             <option value="" selected>From theme</option>
           </select>
         </label>
+        <!-- Whose rules a build uses (the site's, or the ones you saved in this browser), and
+             the way into the editor, opened in a new tab on the picked set (ruleslink.ts). -->
+        <p class="field-note" id="rules-state"><span id="rules-state-text"></span>
+          <button type="button" id="edit-rule-set" class="linklike" title="Open this rule set in the rule editor, in a new tab">Edit rules ↗</button></p>
         <label class="field" title="How finished the rooms are, 0 raw rock to 10 dressed stone (it picks their wall style); From rules lets the rules decide"><span>Finish</span>
           <select id="finish">
             <option value="" selected>From rules</option>
@@ -325,7 +335,9 @@
     <a href="#s-quality" id="quality-link">Show the quality metrics</a>
   </div>
 
-  <!-- Metrics / overlay panel -->
+  <!-- Metrics / overlay panel, and the tab that folds it away (main.ts). -->
+  <button type="button" id="panel-toggle" aria-controls="panel" aria-expanded="true"
+          title="Hide the side panel">▸</button>
   <aside id="panel">
     <div id="build-line" title="Code the server loaded vs. the frontend build">server … · web …</div>
 

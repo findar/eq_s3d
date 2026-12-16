@@ -23,3 +23,5 @@
 - The viewer's flip (`applyFrameFlips`) and its test (`tests/test_frame_flip_view.py`) weren't run here: the frontend's packages aren't installed on this machine.
 
 - Integration note for the lead: P-5-85 can close on the look. While auditing, these rows read as already done or moot: P-5-88 and P-5-89 (landed in steps 224 and 285), P-5-136 (rim is `wall_rock`), P-5-137 (step 281), P-5-185 (`room_view` draws flat vertex-coloured quads, no textures).
+
+**Superseded for the pool (2026-12-15).** A lava pool's `liquid_lava` is now painted as S-421's liquid `lava`: this step's heavy fire with crust spots that come and go, 16 frames at 220 ms. `wild_lava` is unchanged. See [S-421](../S-421-painted-liquids/archive.md).

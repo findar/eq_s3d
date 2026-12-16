@@ -383,12 +383,16 @@ def _needs_area_from(rule_set: RuleSet, ctx: Context) -> List[bool]:
 
 
 def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None],
-         context: Optional[Context] = None, *, cap_factor: int = CAP_FACTOR) -> GrowResult:
+         context: Optional[Context] = None, *, cap_factor: int = CAP_FACTOR,
+         observe: Optional[Callable[[TopologyGraph, Application, TopologyGraph], None]] = None
+         ) -> GrowResult:
     """Grow a graph of exactly ``room_count`` rooms by ``rule_set``'s recipe.
 
     ``rng`` is a ``random.Random`` (or a seed for one). Raises
     :class:`TopologyError` when a stage reaches ``cap_factor x n`` steps or
-    the rest stage can't finish.
+    the rest stage can't finish. ``observe``, when given, is called after each
+    step with the graph before it, the step and the graph after it (the rule
+    editor's preview, ``preview.py``); neither graph is changed afterwards.
     """
     n = room_count
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
@@ -443,8 +447,11 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
                         f"{len(graph.areas())} Areas; {n} rooms and no Area needed")
                 ended = "no match"
                 break
+            before = graph
             graph, name, touched, counter = pick
             applied.append(Application(stage.name, name, touched))
+            if observe is not None:
+                observe(before, applied[-1], graph)
             if rule_set.rules[name].once or rule_set.rules[name].first:
                 done.add(name)
             steps += 1

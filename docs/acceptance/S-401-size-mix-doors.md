@@ -32,12 +32,14 @@ each test.
 
 ## 401.1 An ogre warren's great halls (seed 1)
 
-Walk the ogre warren. Its two great halls, **room_3** (the warren) and **room_8** (the throne
-room), should feel far bigger than the rest: most of its rooms are small.
+Walk the ogre warren. Its great hall, the throne room **room_5**, and its two next biggest rooms,
+the warrens **room_2** and **room_6**, should feel far bigger than the rest: most of its rooms are
+small.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_3)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
 
-- [ ] **[MUST]** Do room_3 and room_8 stand out as great halls, much bigger than the others?
+- [ ] **[MUST]** Does room_5 stand out as a great hall, and room_2 and room_6 as big halls, much
+  bigger than the others?
 - [ ] **[MUST]** Are most of the other rooms small, without any feeling too tight for an ogre?
 - [ ] **[MUST]** Can you walk every room and every hall, up and down every ramp and stair?
 - [ ] **[SHOULD]** Do the halls between rooms still look a sensible length next to the big rooms?
@@ -53,7 +55,7 @@ side, not in the middle, and none jammed into a corner.
 - [ ] **[MUST]** Does every door keep some wall between it and the room's corner?
 - [ ] **[MUST]** Does each hall run straight from door to door where the two rooms face each
   other?
-- [ ] **[SHOULD]** Do room_3 and room_8 stand out as the big rooms here too?
+- [ ] **[SHOULD]** Do room_5, room_2 and room_6 stand out as the big rooms here too?
 
 ## Known, not this step
 
@@ -76,9 +78,15 @@ side, not in the middle, and none jammed into a corner.
   end; one place for both ends, read off a hash of the two rooms' ids and footprints). The
   layout engine's size draw ([`generators/layout.py`](../../generators/layout.py)) is unchanged:
   the mix is the graph layout's, the default.
-- Seed 1 as built: the ogre warren's room_3 and room_8 are 21 x 25 H, its other rooms 8.5 to 17
-  H a side, 16 of its 25 doors in their wall's middle; the goblin warren's room_3 and room_8 are
-  23 H square, its others 9 to 23 H, 6 of its 25 doors in the middle.
+- Seed 1 at step 401: the ogre warren's room_3 and room_8 were 21 x 25 H, its other rooms 8.5 to
+  17 H a side, 16 of its 25 doors in their wall's middle; the goblin warren's room_3 and room_8
+  were 23 H square, its others 9 to 23 H, 6 of its 25 doors in the middle.
+- Seed 1 as built now (2026-12-14), box and floor (outline) area, H the race's height (ogre 9 u,
+  goblin 6 u). Ogre: room_5 (throne, huge) 26 x 25.4 H, 41,700 u²; room_6 and room_2 (warrens,
+  huge) 16.9 x 25.4 H, 27,900 and 25,700 u²; then room_3 18,600 and room_9 17,700 u²; the other
+  seven rooms 8.4 to 16.9 H a side, 4,900 to 12,000 u² (room_8 is now one of the smallest,
+  76 u square). Goblin: room_5 26 x 25.8 H, 19,200 u²; room_6 and room_2 18.7 x 23.3 H, 12,700
+  and 12,100 u²; the others 2,600 to 8,900 u². Door places not measured again.
 - A raced zone's huge room is drawn at the footprint band's top (26 H long, the short side 26 H
   over the root of its drawn aspect); the classes under it run from the band's floor (8 H) so a
   medium room is the race's mix under the hall in area, no deeper than 9.2 H; they draw with no

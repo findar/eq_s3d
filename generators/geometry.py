@@ -2952,6 +2952,7 @@ STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
 #: A wall's row band thinner than this (u) at a cut is no band (``MeshBuilder._edge_cut``):
 #: its float32 UVs across it drift past 1e-6 a unit of the wall's scale (S-401).
 WALL_BAND_MIN = 0.25
+SOLID_CORNER = math.cos(math.radians(10.0))   # a Feature's side turning more starts its texture world-aligned
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge), to the nearest row
 
 
@@ -4441,18 +4442,30 @@ class MeshBuilder:
         pts = _solid_ring(plan)
         rows = max(1, round((z1 - z0) / WALL_ROW))
         scale = self._uv_scale[side_mat]
+        # The texture's run round the ring, at ``pts[k]``: a face's ``u`` grows to a viewer's
+        # right, from ``pts[k]`` to ``pts[k + 1]``, so the run counts up the ring's way and
+        # every face carries on from the one before. Before step 435 it counted up but each
+        # face laid it from ``pts[k + 1]`` back, so the bricks of every piece of a long side
+        # (``_solid_ring`` splits them at ``WALL_ROW``) started off its neighbour's. At a
+        # corner (a turn over ``SOLID_CORNER``) it starts again where the world puts it, so a
+        # side lines up with any wall on its plane (two Features side by side, step 435); round
+        # a curve it runs on.
         along = 0.0
         for k in range(len(pts)):
             b, a = pts[k], pts[(k + 1) % len(pts)]      # reversed, so the floor outside is on the left
             run = math.hypot(b[0] - a[0], b[1] - a[1])
             if run < 1e-9:
                 continue
+            prev = pts[k - 1]
+            back_run = math.hypot(b[0] - prev[0], b[1] - prev[1])
+            if k == 0 or back_run < 1e-9 or ((b[0] - prev[0]) * (a[0] - b[0]) + (b[1] - prev[1]) * (a[1] - b[1]))                     < SOLID_CORNER * back_run * run:
+                along = _start_run(b, a)
             normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
             for row in range(rows):
                 lo, hi = z0 + (z1 - z0) * row / rows, z0 + (z1 - z0) * (row + 1) / rows
                 self._add_face([(a[0], a[1], lo), (a[0], a[1], hi), (b[0], b[1], hi), (b[0], b[1], lo)],
-                               [(-along * scale, -lo * scale), (-along * scale, -hi * scale),
-                                (-(along + run) * scale, -hi * scale), (-(along + run) * scale, -lo * scale)],
+                               [((along + run) * scale, -lo * scale), ((along + run) * scale, -hi * scale),
+                                (along * scale, -hi * scale), (along * scale, -lo * scale)],
                                normal, side_mat)
             along += run
         cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
@@ -4701,8 +4714,14 @@ class MeshBuilder:
                        (ha if t0 == 0.0 else hp), (hb if t1 == 1.0 else hq))
 
         for loop in outline.wall_loops():
-            along = 0.0
-            for i, i2 in zip(loop, loop[1:] + loop[:1]):
+            # The texture runs on round the loop, so it breaks only where the loop closes:
+            # start it at the sharpest corner, where the break can't show on one wall, and
+            # world-aligned there (``add_quad``'s ``u``), so the first wall lines up with any
+            # other on its plane (step 435: a loop that closed mid-wall left a seam on it).
+            # The faces still go in in the loop's own order; only the run's start moves.
+            runs_at = _loop_runs(outline.verts, loop)
+            for k, (i, i2) in enumerate(zip(loop, loop[1:] + loop[:1])):
+                along = runs_at[k]
                 for a, b, la, lb, ha, hb in pieces(outline.verts[i], outline.verts[i2],
                                                    z0 + outline.lift_at(i), z0 + outline.lift_at(i2),
                                                    z1 - outline.drop_at(i), z1 - outline.drop_at(i2)):
@@ -5424,10 +5443,9 @@ class MeshBuilder:
                           back_n, mat, slots)
         wa, wb = world(0.0, 1.0, 0.0), world(0.0, 0.0, 0.0)
         ax_a = (wa[0] - wb[0], wa[1] - wb[1], wa[2] - wb[2])
-        run = 0.0
+        strip = _RimStrip()
         for k in range(len(front) - 1):
             f0, f1, r0, r1 = front[k], front[k + 1], rear[k], rear[k + 1]
-            step = math.hypot(f1[0] - f0[0], f1[1] - f0[1])
             mid_a, mid_z = (f0[0] + f1[0] + r0[0] + r1[0]) / 4, (f0[1] + f1[1] + r0[1] + r1[1]) / 4
             # Across the hole, toward its middle: the face's normal in the wall's plane.
             na, nz = f1[1] - f0[1], -(f1[0] - f0[0])
@@ -5435,13 +5453,12 @@ class MeshBuilder:
                 na, nz = -na, -nz
             length = math.hypot(na, nz) or 1.0
             normal = (ax_a[0] * na / length, ax_a[1] * na / length, nz / length)
-            depth = abs(u_front - u_back) * scale
-            quad = [(world(u_front, *f0), (run * scale, 0.0)), (world(u_front, *f1), ((run + step) * scale, 0.0)),
-                    (world(u_back, *r1), ((run + step) * scale, depth)), (world(u_back, *r0), (run * scale, depth))]
-            for i, j, l in ((0, 1, 2), (0, 2, 3)):
-                self._put_tri([quad[i][0], quad[j][0], quad[l][0]], [quad[i][1], quad[j][1], quad[l][1]],
-                              normal, mat, slots)
-            run += step
+            quad = [world(u_front, *f0), world(u_front, *f1), world(u_back, *r1), world(u_back, *r0)]
+            uv_a, uv_b = strip.add(quad)
+            self._put_tri([quad[0], quad[1], quad[2]], [(u * scale, v * scale) for u, v in uv_a],
+                          normal, mat, slots)
+            self._put_tri([quad[0], quad[2], quad[3]], [(u * scale, v * scale) for u, v in uv_b],
+                          normal, mat, slots)
 
     def _add_breach_spill(self, world, c0: float, c1: float, floor: float, ins, mat: int,
                           rng: random.Random, line_u: Optional[float] = None) -> None:
@@ -5962,16 +5979,23 @@ class MeshBuilder:
         def point(pos, cross, z):
             return (pos, cross, z) if along_x else (cross, pos, z)
 
-        def wall(p0, q0, p1, q1, z0, z1, h0, h1, along0):
-            """One wall piece from (p0, q0) to (p1, q1), floor on its left going that way."""
+        def wall(p0, q0, p1, q1, z0, z1, h0, h1, along0, back=False):
+            """One wall piece from (p0, q0) to (p1, q1), floor on its left going that way.
+            ``along0`` is the texture's run (world units) at (p0, q0); ``back`` gives it at
+            (p1, q1) instead, for a wall whose pieces are laid against the knots' order.
+            Returns the run at the piece's other end, so the next piece carries on from it
+            (step 435: one wall's pieces counted the run the other way and every piece's
+            bricks started off its neighbour's, a strip at each knot)."""
             pa, pb = point(p0, q0, 0.0), point(p1, q1, 0.0)
             dx, dy = pb[0] - pa[0], pb[1] - pa[1]
             length = math.hypot(dx, dy)
+            if back:
+                along0 -= length
             corners = [point(p0, q0, z0), point(p0, q0, h0), point(p1, q1, h1), point(p1, q1, z1)]
             uvs = [(-along0 * scale, -z0 * scale), (-along0 * scale, -h0 * scale),
                    (-(along0 + length) * scale, -h1 * scale), (-(along0 + length) * scale, -z1 * scale)]
             self._add_face(corners, uvs, (-dy / length, dx / length, 0.0), wall_mat)
-            return length
+            return along0 if back else along0 + length
 
         # One floor, on shared vertices: the walk gate then sees it joined without
         # working out a seam between every two pieces.
@@ -5991,8 +6015,21 @@ class MeshBuilder:
             self.polygons.append(Polygon(a_, b_, c_, floor_mat, 0))
             self.polygons.append(Polygon(a_, c_, d_, floor_mat, 0))
 
-        along_a = along_b = 0.0
+        # Each wall's run is where the world puts it (``add_quad``'s ``u``, the right of a
+        # viewer facing the wall) at both ends of the leg, so its walls line up with the walls
+        # they meet there (a room's jamb, a bend's, the next leg's): the wall laid with the
+        # knots counts up from ``a_pos`` to ``b_pos``, the one laid against them down from
+        # ``-a_pos`` to ``-b_pos``. A rough wall's pieces are longer than the leg, so the two
+        # counts meet at the wall's sharpest fold (``_two_anchor_runs``), not on a flat.
+        def side(off):
+            return [(knots[i], off(i)) for i in range(len(knots))]
+
+        a_side = side(lambda i: c0 - e0[i] + s0[i])
+        b_side = side(lambda i: c1 + e1[i] - s1[i])
+        fore_runs = _two_anchor_runs(a_side if along_x else b_side, a_pos, b_pos)
+        back_runs = [-r for r in _two_anchor_runs(b_side if along_x else a_side, a_pos, b_pos)]
         for i in range(len(knots) - 1):
+            fore, back = fore_runs[i], back_runs[i]
             # The far end exactly (the last knot is ``b_pos``, not a + (b - a), which can miss
             # b by an ulp): where the next piece starts at b (a leg split at a Seam) the two
             # sections then fell either side of a 0.01 u key, an open seam to the gate (step
@@ -6007,14 +6044,14 @@ class MeshBuilder:
                 floor_quad((p0, a0, z0), (p1, a1, z1), (p1, b1, z1), (p0, b0, z0))
                 self.add_quad((p0, b0, h0), (p1, b1, h1), (p1, a1, h1), (p0, a0, h0),
                               normal=(0, 0, -1), material=ceiling_mat)
-                along_a += wall(p0, a0 + s0[i], p1, a1 + s0[i + 1], z0, z1, h0, h1, along_a)
-                along_b += wall(p1, b1 - s1[i + 1], p0, b0 - s1[i], z1, z0, h1, h0, along_b)
+                wall(p0, a0 + s0[i], p1, a1 + s0[i + 1], z0, z1, h0, h1, fore)
+                wall(p1, b1 - s1[i + 1], p0, b0 - s1[i], z1, z0, h1, h0, back, back=True)
             else:
                 floor_quad((a0, p0, z0), (b0, p0, z0), (b1, p1, z1), (a1, p1, z1))
                 self.add_quad((a0, p1, h1), (b1, p1, h1), (b0, p0, h0), (a0, p0, h0),
                               normal=(0, 0, -1), material=ceiling_mat)
-                along_a += wall(p1, a1 + s0[i + 1], p0, a0 + s0[i], z1, z0, h1, h0, along_a)
-                along_b += wall(p0, b0 - s1[i], p1, b1 - s1[i + 1], z0, z1, h0, h1, along_b)
+                wall(p1, a1 + s0[i + 1], p0, a0 + s0[i], z1, z0, h1, h0, back, back=True)
+                wall(p0, b0 - s1[i], p1, b1 - s1[i + 1], z0, z1, h0, h1, fore)
 
     def _add_winding_leg(self, line, fz, tz, hw, height, rough, floor_mat, wall_mat, ceiling_mat,
                          flat_ends=False, zs=None) -> bool:
@@ -6206,18 +6243,22 @@ class MeshBuilder:
 
         wall_scale = self._uv_scale[wall_mat]
 
-        def wall(p, q, z0, z1, h0, h1, along0):
-            """One wall piece from p to q (plan), floor on its left going that way."""
+        def wall(p, q, z0, z1, h0, h1, along0, back=False):
+            """One wall piece from p to q (plan), floor on its left going that way. ``along0``
+            is the texture's run at p (at q, ``back``: a wall laid against the sections'
+            order); returns it at the other end (``_add_rough_leg``'s ``wall``, step 435)."""
             dx, dy = q[0] - p[0], q[1] - p[1]
             length = math.hypot(dx, dy)
             if length < 1e-9:
-                return 0.0
+                return along0
+            if back:
+                along0 -= length
             pts4 = [(p[0], p[1], z0), (p[0], p[1], h0), (q[0], q[1], h1), (q[0], q[1], z1)]
             uvs = [(-along0 * wall_scale, -z0 * wall_scale), (-along0 * wall_scale, -h0 * wall_scale),
                    (-(along0 + length) * wall_scale, -h1 * wall_scale),
                    (-(along0 + length) * wall_scale, -z1 * wall_scale)]
             self._add_face(pts4, uvs, (-dy / length, dx / length, 0.0), wall_mat)
-            return length
+            return along0 if back else along0 + length
 
         # One floor on shared vertices, as the rough leg's: the walk gate sees it joined.
         floor_scale = self._uv_scale[floor_mat]
@@ -6231,9 +6272,12 @@ class MeshBuilder:
                                             u=x * floor_scale, v=-y * floor_scale))
             return k
 
-        along_l = along_r = 0.0
         walls_l = [inward(l, r, s) for (l, r, _), s in zip(sections, s_left)]
         walls_r = [inward(r, l, s) for (l, r, _), s in zip(sections, s_right)]
+        # Each wall's run starts world-aligned at the leg's start, as the rough leg's: the
+        # right wall, laid with the sections, at its first point's distance along its first
+        # piece; the left, laid against them, at its first point's distance the other way.
+        along_r, along_l = _start_run(walls_r[0], walls_r[1]), -_start_run(walls_l[0], walls_l[1])
         for i in range(count - 1):
             (la, ra, za), (lb, rb, zb) = sections[i], sections[i + 1]
             ha, hb = za + height - fall[i], zb + height - fall[i + 1]
@@ -6244,8 +6288,8 @@ class MeshBuilder:
             self.polygons.append(Polygon(a_, c_, d_, floor_mat, 0))
             self.add_quad((la[0], la[1], ha), (lb[0], lb[1], hb), (rb[0], rb[1], hb), (ra[0], ra[1], ha),
                           normal=(0, 0, -1), material=ceiling_mat)
-            along_r += wall(walls_r[i], walls_r[i + 1], za, zb, ha, hb, along_r)
-            along_l += wall(walls_l[i + 1], walls_l[i], zb, za, hb, ha, along_l)
+            along_r = wall(walls_r[i], walls_r[i + 1], za, zb, ha, hb, along_r)
+            along_l = wall(walls_l[i + 1], walls_l[i], zb, za, hb, ha, along_l, back=True)
         return True
 
     def _add_corner_fill(self, square, cz, height, floor_mat, ceiling_mat):
@@ -7029,16 +7073,25 @@ class MeshBuilder:
                       (q[0], q[1], lo), normal=(n[0], n[1], 0.0),
                       material=wall_mat)
 
-    def _vwall_sloped(self, p, q, lo, hi_p, hi_q, n, wall_mat):
+    def _vwall_sloped(self, p, q, lo, hi_p, hi_q, n, wall_mat, run=None):
         """A vertical wall from XY ``p`` to ``q``, ``lo`` up to ``hi_p`` at p and
-        ``hi_q`` at q, facing the horizontal direction ``n``."""
+        ``hi_q`` at q, facing the horizontal direction ``n``. ``run`` (the distance along a
+        curved wall at p and at q) gives its texture's ``u`` from that, so the facets of a
+        curve read on as one wall (step 435), not each projected its own way."""
         if max(hi_p, hi_q) - lo < 1e-9:
             return
         if (q[0] - p[0]) * n[1] - (q[1] - p[1]) * n[0] < 0:
             p, q, hi_p, hi_q = q, p, hi_q, hi_p
-        self.add_quad((p[0], p[1], lo), (p[0], p[1], hi_p), (q[0], q[1], hi_q),
-                      (q[0], q[1], lo), normal=(n[0], n[1], 0.0),
-                      material=wall_mat)
+            run = run and (run[1], run[0])
+        corners = [(p[0], p[1], lo), (p[0], p[1], hi_p), (q[0], q[1], hi_q), (q[0], q[1], lo)]
+        if run is None:
+            self.add_quad(*corners, normal=(n[0], n[1], 0.0), material=wall_mat)
+            return
+        scale = self._uv_scale.get(wall_mat, DEFAULT_UV_SCALE)
+        u_p, u_q = _run_u(p, q, n, *run)
+        self._add_face(corners, [(u_p * scale, -lo * scale), (u_p * scale, -hi_p * scale),
+                                 (u_q * scale, -hi_q * scale), (u_q * scale, -lo * scale)],
+                       (n[0], n[1], 0.0), wall_mat)
 
     def _add_spiral_stair(self, lay: StairLayout, hw, height, floor_mat,
                           wall_mat, ceiling_mat):
@@ -7093,6 +7146,13 @@ class MeshBuilder:
         first = _spiral_opening(lane, lay.half)
         end = 2 * math.pi * lay.turns - first
         lid = spiral_lid(lay, height)
+        # The distance round the newel and round the well at each wedge's start (step 435):
+        # each wall's texture runs on from wedge to wedge.
+        n_run, o_run = [0.0], [0.0]
+        for a, b, _z in wedges:
+            n_run.append(n_run[-1] + math.dist(spiral_point(lay, a, lay.newel),
+                                               spiral_point(lay, b, lay.newel)))
+            o_run.append(o_run[-1] + math.dist(spiral_outer(lay, a), spiral_outer(lay, b)))
         for k, (a, b, z) in enumerate(wedges):
             na, nb = spiral_point(lay, a, lay.newel), spiral_point(lay, b, lay.newel)
             oa, ob = spiral_outer(lay, a), spiral_outer(lay, b)
@@ -7109,9 +7169,11 @@ class MeshBuilder:
             self.add_quad(*[(x, y, ceil[p]) for (x, y), p in reversed(ring)],
                           normal=(0, 0, -1), material=ceiling_mat)
             if stair:
-                self._vwall_sloped(oa, ob, z, ca, cb, facing(oa, ob, centre), wall_mat)
+                self._vwall_sloped(oa, ob, z, ca, cb, facing(oa, ob, centre), wall_mat,
+                                   run=(o_run[k], o_run[k + 1]))
             mid = spiral_point(lay, (a + b) / 2, lay.half)
-            self._vwall_sloped(na, nb, z, ca, cb, facing(na, nb, mid), wall_mat)
+            self._vwall_sloped(na, nb, z, ca, cb, facing(na, nb, mid), wall_mat,
+                               run=(n_run[k], n_run[k + 1]))
             if k + 1 < len(wedges):
                 zn = wedges[k + 1][2]
                 t = tangent(b)
@@ -7135,15 +7197,19 @@ class MeshBuilder:
         self._vwall(p, q, z0, z0 + height, t, wall_mat)
         self._vwall(p, q, z1, z1 + height, (-t[0], -t[1]), wall_mat)
 
-    def _pit_poly(self, pts, toward, material: int) -> None:
+    def _pit_poly(self, pts, toward, material: int, run=None) -> None:
         """A planar face over ``pts`` (3D, in order round it, one repeat at most
-        dropped), its visible side toward the direction ``toward``."""
-        out = []
-        for p in pts:
+        dropped), its visible side toward the direction ``toward``. ``run`` (a wall's: the
+        distance along the curved wall at each point) gives the texture's ``u`` from that,
+        so the shaft's facets read on as one wall (step 435)."""
+        out, runs = [], []
+        for k, p in enumerate(pts):
             if not out or sum((a - b) ** 2 for a, b in zip(p, out[-1])) > 1e-14:
                 out.append(tuple(p))
+                runs.append(run[k] if run else 0.0)
         if len(out) > 1 and sum((a - b) ** 2 for a, b in zip(out[0], out[-1])) <= 1e-14:
             out.pop()
+            runs.pop()
         if len(out) < 3:
             return
         nx = ny = nz = 0.0
@@ -7153,15 +7219,22 @@ class MeshBuilder:
             nz += (x1 - x2) * (y1 + y2)
         if nx * toward[0] + ny * toward[1] + nz * toward[2] < 0:
             out.reverse()
+            runs.reverse()
             nx, ny, nz = -nx, -ny, -nz
         k = math.sqrt(nx * nx + ny * ny + nz * nz)
         if k < 1e-12:
             return
         n = (nx / k, ny / k, nz / k)
+        scale = self._uv_scale.get(material, DEFAULT_UV_SCALE)
+        if run and abs(n[2]) < max(abs(n[0]), abs(n[1])):
+            far = max(range(len(out)), key=lambda j: abs(runs[j] - runs[0]))
+            sign = _run_sign(out[0], out[far], n, runs[0], runs[far])
+            self._add_face(out, [(sign * r * scale, -z * scale) for r, (_x, _y, z) in zip(runs, out)],
+                           n, material)
+            return
         if len(out) == 4:
             self.add_quad(*out, normal=n, material=material)
             return
-        scale = self._uv_scale.get(material, DEFAULT_UV_SCALE)
         if abs(n[2]) >= max(abs(n[0]), abs(n[1])):
             uvs = [(x * scale, (-y if n[2] > 0 else y) * scale) for x, y, _ in out]
         else:
@@ -7237,6 +7310,12 @@ class MeshBuilder:
             j = i + n_lap
             return knots[j][1] - slab if j < len(knots) else roof
 
+        # The distance round the ledge's edge and round the wall at each knot (step 435):
+        # each one's texture runs on from section to section.
+        edge_run, wall_run = [0.0], [0.0]
+        for A, B in zip(knots, knots[1:]):
+            edge_run.append(edge_run[-1] + math.dist(pit_point(lay, A[0], A[2]), pit_point(lay, B[0], B[2])))
+            wall_run.append(wall_run[-1] + math.dist(pit_point(lay, A[0], A[3]), pit_point(lay, B[0], B[3])))
         lipped_from = None
         for i in range(len(knots) - 1):
             A, B = knots[i], knots[i + 1]
@@ -7262,7 +7341,7 @@ class MeshBuilder:
                 hb = B[1] + (B[5] if lipped else 0.0)
                 self._pit_poly([P(ta, A[2], ba), P(ta, A[2], ha), P(tb, B[2], hb),
                                 P(tb, B[2], bb)], inward((ta + tb) / 2, 0.5 * (A[2] + B[2])),
-                               wall_mat)
+                               wall_mat, run=[edge_run[i]] * 2 + [edge_run[i + 1]] * 2)
                 if below:
                     self._pit_poly([P(ta, A[2], ba), P(ta, A[3], ba), P(tb, B[3], bb),
                                     P(tb, B[2], bb)], (0, 0, -1), ceiling_mat)
@@ -7276,7 +7355,8 @@ class MeshBuilder:
             if max(ca - fa, cb - fb) > 1e-9:
                 self._pit_poly([P(ta, A[3], fa), P(ta, A[3], max(ca, fa)),
                                 P(tb, B[3], max(cb, fb)), P(tb, B[3], fb)],
-                               inward((ta + tb) / 2, 0.5 * (A[3] + B[3])), wall_mat)
+                               inward((ta + tb) / 2, 0.5 * (A[3] + B[3])), wall_mat,
+                               run=[wall_run[i]] * 2 + [wall_run[i + 1]] * 2)
         # The shaft's floor and the roof, round one lap.
         for i in range(n_lap):
             A, B = knots[i], knots[i + 1]
@@ -7998,6 +8078,160 @@ def step_plans(feat, n: int, across: bool = False) -> List[List[Tuple[float, flo
         c0, c1 = mid - width / 2, mid + width / 2
         out.append([(a0, c0), (a1, c0), (a1, c1), (a0, c1)] if not along_x
                    else [(c0, a0), (c1, a0), (c1, a1), (c0, a1)])
+    return out
+
+
+def _tri_normal(a, b, c):
+    e1 = [b[k] - a[k] for k in range(3)]
+    e2 = [c[k] - a[k] for k in range(3)]
+    return (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+
+
+class _RimStrip:
+    """UVs (in world units) for a broken piece's face round its hole (``_add_broken_piece``):
+    the strip of quads, corners front ``f0``, ``f1`` then rear ``r1``, ``r0``, laid flat as
+    one unfolded sheet. The first triangle takes ``u`` along its front edge and ``v`` in from
+    it; every later triangle is unfolded about the edge it shares with the one before, so
+    each keeps the rock's true scale in its own plane and every shared edge lines up. Before
+    step 435 ``u`` was the run along the front outline and ``v`` the wall's whole depth at
+    both rear corners, stretched or squeezed as the face slanted between the front and rear
+    outlines (up to 22% in seeds 1-40)."""
+
+    def __init__(self):
+        self.uv = {}
+        self.last = ()
+
+    def _unfold(self, p, q, x):
+        """``x``'s UV, unfolded about edge p-q of triangle (p, q, x) in its winding order, so
+        ``x`` lands on the far side of that edge from the triangle before."""
+        n = _unit(_tri_normal(p, q, x))
+        e = _unit([q[k] - p[k] for k in range(3)])
+        w = _cross(n, e)
+        (up, vp), (uq, vq) = self.uv[p], self.uv[q]
+        d = math.hypot(uq - up, vq - vp)
+        dx, dy = ((uq - up) / d, (vq - vp) / d) if d > 1e-9 else (1.0, 0.0)
+        rel = [x[k] - p[k] for k in range(3)]
+        a, b = _dot(rel, e), _dot(rel, w)
+        return (up + a * dx - b * dy, vp + a * dy + b * dx)
+
+    def _tri(self, tri):
+        known = [p for p in tri if p in self.last]
+        if len(known) < 2:   # the strip's first triangle (or one after a gap): front edge on v = 0
+            self.uv = {tri[0]: (0.0, 0.0),
+                       tri[1]: (math.sqrt(sum((tri[1][k] - tri[0][k]) ** 2 for k in range(3))), 0.0)}
+            known = tri[:2]
+        for i in range(3):
+            if tri[i] not in known:
+                self.uv[tri[i]] = self._unfold(tri[(i + 1) % 3], tri[(i + 2) % 3], tri[i])
+        self.last = tuple(tri)
+        return [self.uv[p] for p in tri]
+
+    def add(self, quad):
+        """UVs of ``quad``'s triangles (f0, f1, r1) and (f0, r1, r0), in that order. The
+        second shares its f0-r0 edge with the quad before, so it is unfolded first."""
+        f0, f1, r1, r0 = (tuple(p) for p in quad)
+        if f0 in self.last and r0 in self.last:
+            tri_b = self._tri([f0, r1, r0])
+            tri_a = self._tri([f0, f1, r1])
+        else:
+            tri_a = self._tri([f0, f1, r1])
+            tri_b = self._tri([f0, r1, r0])
+            self.last = (f0, f1, r1)   # the next quad unfolds from this one's f1-r1 edge
+        return tri_a, tri_b
+
+
+def _unit(v):
+    length = math.sqrt(sum(c * c for c in v))
+    return [c / length for c in v] if length > 1e-12 else [0.0, 0.0, 0.0]
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _dot(a, b) -> float:
+    return sum(a[k] * b[k] for k in range(3))
+
+
+def _two_anchor_runs(pts, start: float, end: float) -> List[float]:
+    """A wall's texture run at each piece's first point, ``pts`` its plan points in order:
+    counted on from ``start`` at the first point and back from ``end`` at the last, the two
+    meeting at the sharpest fold between pieces (where a break can't show on a flat), so
+    the wall starts and ends where the world puts it whatever its pieces' wobble (step 435).
+    A wall with no fold (all its pieces in line) runs from ``start`` throughout."""
+    n = len(pts) - 1
+    lens = [math.dist(pts[i], pts[i + 1]) for i in range(n)]
+    fold, best = n, 1e-6
+    for i in range(1, n):
+        if lens[i - 1] < 1e-9 or lens[i] < 1e-9:
+            continue
+        (ax, ay), (bx, by), (cx, cy) = pts[i - 1], pts[i], pts[i + 1]
+        turn = 1.0 - ((bx - ax) * (cx - bx) + (by - ay) * (cy - by)) / (lens[i - 1] * lens[i])
+        if turn > best:
+            fold, best = i, turn
+    out, run = [], start
+    for i in range(fold):
+        out.append(run)
+        run += lens[i]
+    back = [0.0] * (n - fold)
+    run = end
+    for i in range(n - 1, fold - 1, -1):
+        run -= lens[i]
+        back[i - fold] = run
+    return out + back
+
+
+def _start_run(p, q) -> float:
+    """A wall's texture run at XY ``p`` that puts it world-aligned there (``add_quad``'s
+    ``u``, ``-run * scale``) on a piece running from ``p`` toward ``q``: ``p``'s distance
+    along that way (step 435)."""
+    length = math.hypot(q[0] - p[0], q[1] - p[1])
+    return (p[0] * (q[0] - p[0]) + p[1] * (q[1] - p[1])) / length if length > 1e-9 else 0.0
+
+
+def _run_sign(p, q, n, run_p: float, run_q: float) -> float:
+    """The sign that turns a curved wall's run (the distance along it) into its texture's
+    ``u``, so ``u`` grows to the right of a viewer facing the face (normal ``n``), as
+    ``add_quad``'s does: +1 when the run grows from XY ``p`` to ``q`` the way that viewer's
+    right goes (step 435)."""
+    right = (q[0] - p[0]) * -n[1] + (q[1] - p[1]) * n[0]
+    return 1.0 if (right >= 0) == (run_q >= run_p) else -1.0
+
+
+def _run_u(p, q, n, run_p: float, run_q: float) -> Tuple[float, float]:
+    """A curved wall's ``u`` (world units) at XY ``p`` and ``q`` from its run there
+    (:func:`_run_sign`)."""
+    sign = _run_sign(p, q, n, run_p, run_q)
+    return sign * run_p, sign * run_q
+
+
+def _loop_runs(verts, loop: List[int]) -> List[float]:
+    """The texture's run (world units) at the start of each edge of a wall loop (edge ``k``
+    from ``loop[k]`` to ``loop[k + 1]``), counted on round the loop from its sharpest corner
+    (the first, on a tie), so the one break, where the run closes, stands in a corner and
+    not on a wall; it starts there world-aligned (``add_quad``'s ``u``: ``-u / scale`` is
+    the corner's distance along its wall's way), so that wall lines up with any other on
+    its plane (step 435: a loop that closed mid-wall left a seam on it)."""
+    n = len(loop)
+    pts = [verts[i] for i in loop]
+    lengths = [math.hypot(pts[(k + 1) % n][0] - pts[k][0], pts[(k + 1) % n][1] - pts[k][1])
+               for k in range(n)]
+    best, at = -1.0, 0
+    for k in range(n):
+        l1, l2 = lengths[k - 1], lengths[k]
+        if l1 < 1e-9 or l2 < 1e-9:
+            continue
+        (px, py), (qx, qy), (rx, ry) = pts[k - 1], pts[k], pts[(k + 1) % n]
+        turn = 1.0 - ((qx - px) * (rx - qx) + (qy - py) * (ry - qy)) / (l1 * l2)
+        if turn > best + 1e-9:
+            best, at = turn, k
+    (ax, ay), (bx, by) = pts[at], pts[(at + 1) % n]
+    run = (ax * (bx - ax) + ay * (by - ay)) / (lengths[at] or 1.0)
+    out = [0.0] * n
+    for j in range(n):
+        k = (at + j) % n
+        out[k] = run
+        run += lengths[k]
     return out
 
 
