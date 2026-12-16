@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A frame stands only at a Gate's door or a vault's Door_Spot, in its theme's doorway pack picture (`rules/doors/themes.toml` [doorways]); every other frame is a plain opening | `be4b8dd2` |
-| 2 | [Acceptance file](../../../../acceptance/LOOKS.md#step-428-doorway-frames) | `3d0e4eb3` |
+| 2 | Acceptance (its look passed 2026-12-15; [tasks](tasks.md)) | `3d0e4eb3` |
 | 5 | No frame by a Gate: only the rules' `door = true` (the vault) frames, so locks 0 and 3 build byte-identical TERs; the frame tests read vault themes, the acceptance's locked door is plain and a vault's is framed | `b68d73c8` |
 
 ## Decisions
@@ -25,3 +25,4 @@
 2. (Void after task 5, as 1; the lead can close P-5-362.) About 30% of Gates get no frame (their corridor is too short, low or narrow for jambs and a lintel, or a stair or bridge); a slimmer door frame could reach more of them. ([P-5-362](../../OPEN.md#p-5-362))
 3. A doorway material tiles at a human's scale for every race (no race word in `doorway_<stem>_wall`), and in Texture_Mode `procedural` it takes the wall fallback painter, not a recipe of its own. ([P-5-363](../../OPEN.md#p-5-363))
 4. `tests/test_floor_seams.py::test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break` (slow) fails on master `42df10eb` too: seed 3010's ramp seam now lists `cave_wall` among its materials, so the test's exact-materials filter finds nothing. Not this step's. Re-pinned to 3101 by the lead (`e44811d1`); the wall material in the seam is [P-5-360](../../OPEN.md#p-5-360).
+5. Every doorway frame is the same kind, standing a few steps into its corridor, while hand-made zones use different doorway types for different jobs (step 428's look). Give doorways types: a frame set in the room's wall as the room's own entrance, and a gate, a framed opening you can see into the room through, closed by a portcullis-style door raised to enter, modelled on step 428's vault frames. The gate's door stays a runtime door record (the EQEmu `doors` table), so geometry and collision don't change. ([P-5-387](../../OPEN.md#p-5-387))

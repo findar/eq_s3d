@@ -37,7 +37,7 @@ message that asked for it.
 
 **Link every reference**: a step, an open item (P-7-19), another look, a requirement. Never
 name one without linking it. Another look in the list is linked by its section's anchor
-(`#step-428-doorway-frames`); a look that has left the list is linked by its step's
+(`#step-427-sunken-aisle-and-bare-dais-rooms`); a look that has left the list is linked by its step's
 `tasks.md`.
 
 The section:

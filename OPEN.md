@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 50 | 23 | 8 | 270 | 125 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 50 | 23 | 8 | 271 | 125 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 7 | 2 | 6 | 104 | 85 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **422** | **60** | **35** | **30** | **547** | **447** |
+| **All** | **423** | **60** | **35** | **30** | **548** | **447** |
 
 ## Waiting on the user
 
@@ -47,7 +47,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 |---|---|---|
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: a straight and a giant's entryway read natural; the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.2 to 369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
 | [S-42 task 5](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | Look at step 42's entrance gap: the walk up to an outdoor dungeon feels like an approach ([42.1, 42.3](docs/acceptance/LOOKS.md#step-42-entrance-gap)) | P-7 |
-| [S-428 task 3](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) | Look at step 428's doorways: plain doorways blend into the wall; a vault's doorway framed in its own material ([428.1 to 428.4](docs/acceptance/LOOKS.md#step-428-doorway-frames)) | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave ([427.1 to 427.4](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms: a dais room big and tall reads important; a stage across one end ([426.1, 426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
 | [S-406 task 4](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | Look at step 406's roofs: an ogre's domes and a gnoll's uneven roofs read dug ([406.1, 406.3](docs/acceptance/LOOKS.md#step-406-door-width-and-ceiling)) | P-5 |
@@ -529,6 +528,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-384](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-384) | No pillar lift in outdoor dungeons | parked (low value) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-5-385](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-385) | Waterfall pillar stairwell not lifted | parked (low value) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-5-386](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-386) | Low roof ends in leaning or falling roofs | open | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
+| [P-5-387](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-387) | Doorway types: wall entrance and see-through gate | open | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
