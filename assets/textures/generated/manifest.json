@@ -164,7 +164,7 @@
      "name": "craft_black_marble_floor",
      "file": "rooms/craft_black_marble_floor.webp",
      "uses": "craft_black_marble (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -218,7 +218,7 @@
      "name": "craft_gold_veined_white_floor",
      "file": "rooms/craft_gold_veined_white_floor.webp",
      "uses": "craft_gold_veined_white (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -245,7 +245,7 @@
      "name": "craft_malachite_floor",
      "file": "rooms/craft_malachite_floor.webp",
      "uses": "craft_malachite (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -263,7 +263,7 @@
      "name": "craft_pale_grey_marble_floor",
      "file": "rooms/craft_pale_grey_marble_floor.webp",
      "uses": "craft_pale_grey_marble (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -317,7 +317,7 @@
      "name": "craft_sandstone_floor",
      "file": "rooms/craft_sandstone_floor.webp",
      "uses": "craft_sandstone (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -326,7 +326,7 @@
      "name": "craft_serpentine_floor",
      "file": "rooms/craft_serpentine_floor.webp",
      "uses": "craft_serpentine (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -335,7 +335,7 @@
      "name": "craft_statuary_white_floor",
      "file": "rooms/craft_statuary_white_floor.webp",
      "uses": "craft_statuary_white (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -380,7 +380,7 @@
      "name": "craft_vault_coffered_ceiling",
      "file": "rooms/craft_vault_coffered_ceiling.webp",
      "uses": "craft_vault_coffered (set)",
-     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -389,7 +389,7 @@
      "name": "craft_vault_corbel_ceiling",
      "file": "rooms/craft_vault_corbel_ceiling.webp",
      "uses": "craft_vault_corbel (set)",
-     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -398,7 +398,7 @@
      "name": "craft_vault_herringbone_ceiling",
      "file": "rooms/craft_vault_herringbone_ceiling.webp",
      "uses": "craft_vault_herringbone (set)",
-     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -407,7 +407,7 @@
      "name": "craft_vault_rib_ceiling",
      "file": "rooms/craft_vault_rib_ceiling.webp",
      "uses": "craft_vault_rib (set)",
-     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -416,7 +416,7 @@
      "name": "craft_vault_running_ceiling",
      "file": "rooms/craft_vault_running_ceiling.webp",
      "uses": "craft_vault_running (set)",
-     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
+     "detail": "recipe vault (by set), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -467,10 +467,19 @@
      "alpha": false
     },
     {
+     "name": "fortress_ceiling",
+     "file": "rooms/fortress_ceiling.webp",
+     "uses": "fortress (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "fortress_floor",
      "file": "rooms/fortress_floor.webp",
      "uses": "fortress (dungeon theme)",
-     "detail": "Kenney picture floor_stone_pattern_small, tinted rgb(95, 88, 80)",
+     "detail": "recipe polished (by theme), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -746,10 +755,19 @@
      "alpha": false
     },
     {
+     "name": "sunken_ruin_ceiling",
+     "file": "rooms/sunken_ruin_ceiling.webp",
+     "uses": "sunken_ruin (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "sunken_ruin_floor",
      "file": "rooms/sunken_ruin_floor.webp",
      "uses": "sunken_ruin (dungeon theme)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78)",
+     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -800,10 +818,19 @@
      "alpha": false
     },
     {
+     "name": "temple_ceiling",
+     "file": "rooms/temple_ceiling.webp",
+     "uses": "temple (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "temple_floor",
      "file": "rooms/temple_floor.webp",
      "uses": "temple (dungeon theme)",
-     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(120, 110, 95)",
+     "detail": "recipe polished (by theme), in rgb(120, 110, 95)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -854,10 +881,19 @@
      "alpha": false
     },
     {
+     "name": "tomb_ceiling",
+     "file": "rooms/tomb_ceiling.webp",
+     "uses": "tomb (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "tomb_floor",
      "file": "rooms/tomb_floor.webp",
      "uses": "tomb (dungeon theme)",
-     "detail": "Kenney picture floor_stone, tinted rgb(85, 82, 78)",
+     "detail": "recipe polished (by theme), in rgb(85, 82, 78)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -998,10 +1034,19 @@
      "alpha": false
     },
     {
+     "name": "water_ceiling",
+     "file": "rooms/water_ceiling.webp",
+     "uses": "water (elemental tint)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "water_floor",
      "file": "rooms/water_floor.webp",
      "uses": "water (elemental tint)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78)",
+     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1052,10 +1097,19 @@
      "alpha": false
     },
     {
+     "name": "wizard_lair_ceiling",
+     "file": "rooms/wizard_lair_ceiling.webp",
+     "uses": "wizard_lair (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "wizard_lair_floor",
      "file": "rooms/wizard_lair_floor.webp",
      "uses": "wizard_lair (dungeon theme)",
-     "detail": "Kenney picture floor_tiles_blue_small, tinted rgb(78, 74, 82)",
+     "detail": "recipe polished (by theme), in rgb(78, 74, 82)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1554,10 +1608,19 @@
      "alpha": false
     },
     {
+     "name": "fortress_ceiling",
+     "file": "rooms-painted/fortress_ceiling.webp",
+     "uses": "fortress (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "fortress_floor",
      "file": "rooms-painted/fortress_floor.webp",
      "uses": "fortress (dungeon theme)",
-     "detail": "recipe flagstone (by theme), in rgb(95, 88, 80)",
+     "detail": "recipe polished (by theme), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1833,10 +1896,19 @@
      "alpha": false
     },
     {
+     "name": "sunken_ruin_ceiling",
+     "file": "rooms-painted/sunken_ruin_ceiling.webp",
+     "uses": "sunken_ruin (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "sunken_ruin_floor",
      "file": "rooms-painted/sunken_ruin_floor.webp",
      "uses": "sunken_ruin (dungeon theme)",
-     "detail": "recipe cobble (by theme), in rgb(74, 82, 78)",
+     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1887,10 +1959,19 @@
      "alpha": false
     },
     {
+     "name": "temple_ceiling",
+     "file": "rooms-painted/temple_ceiling.webp",
+     "uses": "temple (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "temple_floor",
      "file": "rooms-painted/temple_floor.webp",
      "uses": "temple (dungeon theme)",
-     "detail": "recipe flagstone (by theme), in rgb(120, 110, 95)",
+     "detail": "recipe polished (by theme), in rgb(120, 110, 95)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1941,10 +2022,19 @@
      "alpha": false
     },
     {
+     "name": "tomb_ceiling",
+     "file": "rooms-painted/tomb_ceiling.webp",
+     "uses": "tomb (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "tomb_floor",
      "file": "rooms-painted/tomb_floor.webp",
      "uses": "tomb (dungeon theme)",
-     "detail": "recipe flagstone (by theme), in rgb(85, 82, 78)",
+     "detail": "recipe polished (by theme), in rgb(85, 82, 78)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2085,10 +2175,19 @@
      "alpha": false
     },
     {
+     "name": "water_ceiling",
+     "file": "rooms-painted/water_ceiling.webp",
+     "uses": "water (elemental tint)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "water_floor",
      "file": "rooms-painted/water_floor.webp",
      "uses": "water (elemental tint)",
-     "detail": "recipe cobble (by theme), in rgb(74, 82, 78)",
+     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2139,10 +2238,19 @@
      "alpha": false
     },
     {
+     "name": "wizard_lair_ceiling",
+     "file": "rooms-painted/wizard_lair_ceiling.webp",
+     "uses": "wizard_lair (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "wizard_lair_floor",
      "file": "rooms-painted/wizard_lair_floor.webp",
      "uses": "wizard_lair (dungeon theme)",
-     "detail": "recipe flagstone (by theme), in rgb(78, 74, 82)",
+     "detail": "recipe polished (by theme), in rgb(78, 74, 82)",
      "frames": 1,
      "ms": 0,
      "alpha": false

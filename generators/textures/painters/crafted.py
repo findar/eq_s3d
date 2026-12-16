@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import SIZE, ashlar, cells, fbm, per_cell, register, shade, speckle, to_uint8
+from . import SIZE, ashlar, bond_layout, cells, fbm, per_cell, register, shade, speckle, to_uint8
 
 DEFAULTS = {
     "bones": {"layout": "stack", "skull_every": 4},
@@ -41,7 +41,8 @@ DEFAULTS = {
     "trim": {"profile": "moulding"},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
     "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust"},
-    "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0},
+    "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0,
+                 "layout": "", "block": [96, 48]},
     "gem": {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84]},
 }
 
@@ -731,7 +732,8 @@ def polished(params, base_color, seed):
     ``accent`` (veins, bands, grains or flecks). Pale stones stay pale: the
     family keeps its own brightness when graded (see conformance.EXEMPT).
     ``slab`` (a divisor of the tile, 0 for none) cuts it into square floor
-    slabs with thin joints, each slab a shade lighter or darker."""
+    slabs with thin joints, each slab a shade lighter or darker; ``layout``
+    (a ``BONDS`` pattern) and ``block`` lay the slabs in that pattern instead."""
     p = _p("polished", params)
     rng = np.random.default_rng(seed)
     look = p["look"]
@@ -762,18 +764,24 @@ def polished(params, base_color, seed):
     else:
         raise KeyError(f"polished look {look!r}")
     slab = int(p["slab"])
-    if slab:                                # cut into floor slabs
+    if p["layout"]:                         # slabs laid in a known pattern
+        ids, dx, dy, edge, _, _ = bond_layout(p["layout"], *p["block"])
+    elif slab:                              # cut into square floor slabs
         if SIZE % slab:
             raise ValueError(f"polished slab {slab} must divide {SIZE}")
         n = SIZE // slab
         ids = ((Y // slab) * n + (X // slab)).astype(int)
-        tone = 1 + (rng.random(n * n) - 0.5) * 0.12
-        rgb = rgb * tone[ids][..., None]
-        dx, dy = X % slab, Y % slab
+        dx, dy = (X % slab).astype(np.float32), (Y % slab).astype(np.float32)
         edge = np.minimum(np.minimum(dx, slab - 1 - dx), np.minimum(dy, slab - 1 - dy))
+    else:
+        ids = None
+    if ids is not None:
+        tone = 1 + (rng.random(int(ids.max()) + 1) - 0.5) * 0.12
+        rgb = rgb * tone[ids][..., None]
         rgb = np.where((edge < 1)[..., None], rgb * 0.45, rgb)                 # the joint
-        lit = ((dx == 1) | (dy == 1)) & (edge == 1)
-        rgb = np.where(lit[..., None], rgb * 1.12, np.where((edge == 1)[..., None], rgb * 0.8, rgb))
+        rim = (edge >= 1) & (edge < 2)
+        lit = rim & ((dx < 2) | (dy < 2))
+        rgb = np.where(lit[..., None], rgb * 1.12, np.where(rim[..., None], rgb * 0.8, rgb))
     # The same painted grit as every other classic texture, so a polished
     # floor sits beside rough stone without looking airbrushed.
     rgb = rgb * (1 + speckle(rng)[..., None] * 0.05)
