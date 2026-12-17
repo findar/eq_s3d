@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 439: Wing budget and boss types](#step-439-wing-budget-and-boss-types): 439.1
   - [Step 438: Climax room and branch band](#step-438-climax-room-and-branch-band): 438.1, 438.2
   - [Step 432: Deep climax and branching](#step-432-deep-climax-and-branching): 432.1, 432.2
   - [Step 369: Entry turns](#step-369-entry-turns): 369.2, 369.3, 369.4
@@ -60,6 +61,46 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 439: Wing budget and boss types
+
+[Step 439](../pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) is part of
+[P-7, engaging every time](../pillars/P-7-engaging/PLAN.md), for
+[S-439-Req-1](../pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/requirements.md#s-439-req-1).
+Waiting on your look
+([task 4](../pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/cards/04-look.md)).
+
+#### What changed
+
+A wing (a giant fortress's garrison, a temple's crypt) used to be laid out on top of the
+zone, and it took its rooms from the side rooms and the great hall, since a zone has exactly
+the rooms you asked for. Now the zone grows as if it had no wings, and then each wing takes
+over one side branch of 2 to 4 rooms that grew anyway. So the side rooms and the great hall
+come back, and the wing is a small group of rooms off the way.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Open the Map to find the rooms named
+below, then walk from the great hall into the wing.
+
+#### 439.1 A giant fortress with its garrison (graph, seed 5)
+
+The garrison is **room_11, room_12 and room_14** (barracks and armories). The great hall is
+**room_10**, the biggest room.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=fortress&dungeon_race=giant&seed=5&generate=1&focus=room_12)
+
+- [ ] **[MUST]** Do the garrison rooms read as one wing of the fortress, a group off to the side?
+- [ ] **[MUST]** Does the fortress still have side rooms off its main way, not one long line?
+- [ ] **[SHOULD]** Does room_10 read as a great hall, big enough for giants?
+
+<details><summary>Reference</summary>
+
+Per 100 zones, seeds 1-60 at 16-30 rooms (no wings / before / now): a giant or ogre fortress
+draws 396 / 193 / 396 side rooms, 142 / 112 / 142 loops and 13.3 / 6.3 / 13.3 great halls. The
+garrison shows in 93 of 100 (no free branch in the rest); a wing is 2-4 rooms, where it was 4-9.
+
+</details>
 
 ### Step 438: Climax room and branch band
 

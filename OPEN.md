@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 39 | 23 | 8 | 259 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 91 | 9 | 2 | 10 | 112 | 86 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 95 | 9 | 2 | 12 | 118 | 86 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **424** | **51** | **35** | **34** | **544** | **460** |
+| **All** | **428** | **51** | **35** | **36** | **550** | **460** |
 
 ## Waiting on the user
 
@@ -45,6 +45,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-439 task 4](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) | Look at step 439: a giant fortress whose garrison is a wing of grown rooms, with its side rooms and great hall back ([439.1](docs/acceptance/LOOKS.md#step-439-wing-budget-and-boss-types)) | P-7 |
 | [S-438 task 4](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) | Look at step 438: a boss room that used to be small is now the big room at the end ([438.1, 438.2](docs/acceptance/LOOKS.md#step-438-climax-room-and-branch-band)) | P-7 |
 | [S-432 task 5](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) | Look at step 432: the way in goes deeper toward a climax at the far end; a fortress reads branchier after "make it branch" ([432.1, 432.2](docs/acceptance/LOOKS.md#step-432-deep-climax-and-branching)) | P-7 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: a straight and a giant's entryway read natural; the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.2 to 369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
@@ -669,6 +670,12 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189) | Graph climaxes smaller than their District's biggest room | open | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-191](docs/pillars/P-7-engaging/OPEN.md#p-7-191) | Climax relay costs a whole layout pass | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
+| [P-7-192](docs/pillars/P-7-engaging/OPEN.md#p-7-192) | Small zones lose their wings | open | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-193](docs/pillars/P-7-engaging/OPEN.md#p-7-193) | Topology rules doc describes old wings | open | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-194](docs/pillars/P-7-engaging/OPEN.md#p-7-194) | Rule preview shows no wings | open | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195) | Corridor clearance case no longer tested | open | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-196](docs/pillars/P-7-engaging/OPEN.md#p-7-196) | Junctions rarer after the wing claim | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-197](docs/pillars/P-7-engaging/OPEN.md#p-7-197) | Temple dead ends out of band at one attempt | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 
 ### P-8 World
 

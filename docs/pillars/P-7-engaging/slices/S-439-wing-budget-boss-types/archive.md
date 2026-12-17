@@ -17,9 +17,9 @@
 
 ## Follow-ups
 
-- Small zones seldom have a free branch, so their wings drop: at 8 rooms (seeds 1-60) a temple's crypt shows in 0 of 60, a fortress's garrison in 50, a mine delve's drowned wing in 8; at 6 rooms 14-17 of 60. Let a wing claim a lone dead end, or a branch gated at the entrance, in a small zone (step 439 task 1).
-- `docs/TOPOLOGY_RULES.md` "Wing layers" still describes the wings as laid-out rules; describe the `[wing]` claim (outside task 1's Owns) (step 439 task 1).
-- The rule editor's graph preview (`generators/topology/preview.py`) and `scripts/topology_rules.py` grow without the claim, so their drawn graphs show no wing tags (step 439 task 1).
-- `test_corridor_clearance`'s unraced fortress seed 173 still passes, but its clash is now cleared by `_reroute_stair` and never moves a pair through a corridor; re-pin it to a seed that does (step 439 task 1).
-- Crossing links that build a junction are rare after the re-layout (goblin seed 121 lost its one; the next goblin seed with one is 1059, and none in seeds 1-150 for gnoll, ogre or unraced); measure master against the claim before calling it a pin move (step 439 task 1).
-- Themed zones out of band at one attempt, seeds 1-20 (master 60/60): temple's dead-end ratio at seeds 6 and 13, wizard lair's size spread at seed 18. Without the crypt's loop of four, a temple reads more dead-ended; a generate retries Draws until quality passes (step 439 task 1).
+- Small zones seldom have a free branch, so their wings drop: at 8 rooms (seeds 1-60) a temple's crypt shows in 0 of 60, a fortress's garrison in 50, a mine delve's drowned wing in 8; at 6 rooms 14-17 of 60. Let a wing claim a lone dead end, or a branch gated at the entrance, in a small zone (step 439 task 1). Filed as [P-7-192](../../OPEN.md#p-7-192).
+- `docs/TOPOLOGY_RULES.md` "Wing layers" still describes the wings as laid-out rules; describe the `[wing]` claim (outside task 1's Owns) (step 439 task 1). Filed as [P-7-193](../../OPEN.md#p-7-193).
+- The rule editor's graph preview (`generators/topology/preview.py`) and `scripts/topology_rules.py` grow without the claim, so their drawn graphs show no wing tags (step 439 task 1). Filed as [P-7-194](../../OPEN.md#p-7-194).
+- `test_corridor_clearance`'s unraced fortress seed 173 still passes, but its clash is now cleared by `_reroute_stair` and never moves a pair through a corridor; re-pin it to a seed that does (step 439 task 1). Filed as [P-7-195](../../OPEN.md#p-7-195).
+- Crossing links that build a junction are rare after the re-layout (goblin seed 121 lost its one; the next goblin seed with one is 1059, and none in seeds 1-150 for gnoll, ogre or unraced); measure master against the claim before calling it a pin move (step 439 task 1). Filed as [P-7-196](../../OPEN.md#p-7-196).
+- Themed zones out of band at one attempt, seeds 1-20 (master 60/60): temple's dead-end ratio at seeds 6 and 13, wizard lair's size spread at seed 18. Without the crypt's loop of four, a temple reads more dead-ended; a generate retries Draws until quality passes (step 439 task 1). Filed as [P-7-197](../../OPEN.md#p-7-197).
