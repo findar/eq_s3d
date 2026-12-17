@@ -58,8 +58,11 @@ The section:
    - **What it's for**: one to three plain sentences on what the test shows and what you should
      see.
    - **The link**, as its own bullet, always labelled the same way:
-     `- [Link to test](http://localhost:5180/?mode=controls&...&generate=1)`. When a test can't
-     be a link (a page feature, the client), the bullet says what to open instead. A wilderness
+     `- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&...&generate=1)`, on the
+     GitHub Pages site. When a test can't be a link (a page feature, the client), the bullet says
+     what to open instead. A test that needs what the Pages site leaves off (an EverQuest install's
+     stock models, AI textures, the LLM planner, or a file a script writes into `output/`) links
+     the lead's local server, `http://localhost:5180/`, and says why. A wilderness
      or outdoor dungeon link always carries `size=small`, with a seed picked at that size: a big
      outdoor zone takes too long to walk. When the test looks at one room, corridor or region,
      the link ends with `&focus=<id>` (`focus=room_2`, `focus=corr_3`, `focus=lava_6`, or a
@@ -79,11 +82,14 @@ checks, the older look leaves with that step. A step's section goes when its las
 
 ### How to run a test
 
-1. Open the page: <http://localhost:5180/> on the build machine, or <http://192.168.0.16:5180/>
-   from another device on the network. If an orange banner says the page doesn't match the
-   server, stop and tell the lead.
-2. Click the test's **Link to test**. It fills in the Controls and builds the zone. From another
-   device, change `localhost` to `192.168.0.16` in the link.
+1. Open the page: <https://findar.github.io/eq_s3d/>, the GitHub Pages site, from any device.
+   It runs the whole generator in the page, so the first load takes a minute or so. Each push to
+   master that changes the code is on the site about ten minutes later, once its deploy passes; a
+   look is ready when the site has the commit that wrote it. A few looks that need the lead's
+   machine link <http://localhost:5180/> instead (or <http://192.168.0.16:5180/> from another
+   device on the network); if an orange banner there says the page doesn't match the server,
+   stop and tell the lead.
+2. Click the test's **Link to test**. It fills in the Controls and builds the zone.
 3. Wait for the zone to load (a few seconds to about a minute). You start at the **south edge
    of the zone, facing north**: east is on your right and west is on your left.
 4. Click **Map** (top bar) to see the zone from above. The green arrow is the way in. Rooms are

@@ -88,7 +88,7 @@ below, then walk from the great hall into the wing.
 The garrison is **room_11, room_12 and room_14** (barracks and armories). The great hall is
 **room_10**, the biggest room.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=fortress&dungeon_race=giant&seed=5&generate=1&focus=room_12)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=fortress&dungeon_race=giant&seed=5&generate=1&focus=room_12)
 
 - [ ] **[MUST]** Do the garrison rooms read as one wing of the fortress, a group off to the side?
 - [ ] **[MUST]** Does the fortress still have side rooms off its main way, not one long line?
@@ -128,7 +128,7 @@ climax, then walk there from the entrance.
 
 The throne used to be the 15th biggest of 16 rooms. Now it is **room_13**, the biggest.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=8&generate=1&focus=room_13)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=8&generate=1&focus=room_13)
 
 - [ ] **[MUST]** Does room_13 read as the big room at the end, the place the boss would be?
 - [ ] **[SHOULD]** Do the rooms on the way there read as ordinary rooms, not a second boss room?
@@ -137,7 +137,7 @@ The throne used to be the 15th biggest of 16 rooms. Now it is **room_13**, the b
 
 The throne, **room_10**, was the 7th biggest room. Now it is the biggest.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_race=goblin&dungeon_theme=warren&seed=24&generate=1&focus=room_10)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_race=goblin&dungeon_theme=warren&seed=24&generate=1&focus=room_10)
 
 - [ ] **[MUST]** Does room_10 read as the goblins' big room at the end?
 - [ ] **[SHOULD]** Does it still look like a goblin warren room, dug, not built?
@@ -185,7 +185,7 @@ which one is the climax.
 
 Walk in from the entrance to **room_15**, the climax.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=graph&dungeon_theme=temple&seed=2&generate=1&focus=room_15)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=graph&dungeon_theme=temple&seed=2&generate=1&focus=room_15)
 
 - [ ] **[MUST]** Does the walk to room_15 feel like it goes deeper, toward the end of the zone?
 - [ ] **[SHOULD]** Does the way down (ramps or stairs) feel like part of the journey, not random?
@@ -197,7 +197,7 @@ Look at the Map first: count the side rooms that end, and the rooms where three 
 meet. Then type **make it branch** in the box under the zone ("Feedback on this version") and
 press Enter. Look at the new version's Map.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=3&generate=1)
 
 - [ ] **[MUST]** After the edit, does the fortress read as branchier: more side rooms off the way?
 - [ ] **[SHOULD]** Do the new side rooms look like places worth a detour, not leftovers?
@@ -250,7 +250,7 @@ ends in a dead end with the **zone in** ring. Then fly into it in 3D.
 
 Seed 3: before this step an L. Now a short straight passage off `room_0`'s west wall, about 127 u long.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1)
 
 - [ ] **[MUST]** On the **Map**, is the passage straight, from `room_0` to its dead end?
 - [ ] **[MUST]** In 3D, is the dead end a solid wall?
@@ -261,7 +261,7 @@ Seed 3: before this step an L. Now a short straight passage off `room_0`'s west 
 Seed 2001 (raced, fortress:giant + warren:goblin): before this step a Z. Now a wide L off `room_0`'s west wall, out
 about 321 u, a cut corner (it eases about 19 degrees, then turns about 71), then about 273 u to the dead end.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2001&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2001&generate=1)
 
 - [ ] **[MUST]** On the **Map**, does the wide passage leave `room_0` and turn once, at a slant, to a dead end?
 - [ ] **[MUST]** In 3D, is the slanted corner as wide and tall as the rest of the passage?
@@ -352,7 +352,7 @@ A small human dungeon of 5 rooms, with dramatic height. Its way in is a small ca
 (east). Before, the cliff stood a short hop from the zone's edge and the player zoned in almost at the door. Now there
 is a wide, open field in front of the cliff, and the Spawn is out near the far side of it.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&room_count=5&verticality=dramatic&seed=1&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=outdoor_dungeon&room_count=5&verticality=dramatic&seed=1&generate=1)
 
 - [ ] **[MUST]** Stand at the Spawn (east side, near the middle, close to the edge). Can you see the cliff and its cave
       mouth from there, and walk straight to it without jumping or climbing?
@@ -367,7 +367,7 @@ A giant dungeon of 30 rooms, with normal height. This is the same zone as
 mouth in the cliff on your **left** (west). Before, the cliff stood close to the west edge and the Spawn was almost at
 its foot. Now there is a long, open approach. This build takes about half a minute.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1)
 
 - [ ] **[MUST]** From the Spawn (west side, near the middle), walk to the cave mouth. Is it a real walk across open
       ground, with the cliff in view the whole way?
@@ -465,7 +465,7 @@ Go to **room_8**. Its two tall boulders stand like pillar stumps. The roof used 
 high; now it is about 21. Then look at **room_11** (three boulders, lifted the same way) and
 **room_10** (a dais with three pillars).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=goblin&dungeon_theme=warren&seed=1&generate=1&focus=room_8)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=goblin&dungeon_theme=warren&seed=1&generate=1&focus=room_8)
 
 - [x] **[MUST]** Does room_8's roof stand high enough over its boulders that the room no longer feels cramped? (passed 2026-12-16)
 - [x] **[SHOULD]** Do room_11 and room_10 also have room to breathe over their pillars? (passed 2026-12-16)
@@ -477,7 +477,7 @@ Walk through the fortress from room to room. Every room should have the same wal
 **room_1** (four pillars) is one of the lifted rooms. **room_5** has two plinths and now stands
 taller too (it read cramped on 2026-12-16: about 15 high, now about 22).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_5)
 
 - [x] **[MUST]** Do all the rooms' walls match, so it reads as one building? (passed 2026-12-16)
 - [ ] **[SHOULD]** Does room_5 have room to breathe over its two plinths now?
@@ -524,7 +524,7 @@ Go to **room_5**, the throne room. Come in by the east or west door. The walkway
 across the room between those two doors. The floor along the north and the south walls is
 raised, with steps down to the walkway. The north door's way cuts the north side in two.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
 
 - [ ] **[MUST]** Does the middle walkway read as a sunken road through the room, lower than its sides?
 - [ ] **[MUST]** Do both raised sides meet the walls cleanly, with no gap and nothing poking through?
@@ -537,7 +537,7 @@ raised, with steps down to the walkway. The north door's way cuts the north side
 Go to **room_6**, a barracks. Its middle walkway runs east to west; the floor along both sides
 is raised like long sleeping platforms.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=6&generate=1&focus=room_6)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=6&generate=1&focus=room_6)
 
 - [ ] **[MUST]** Does the room read like a long hall with raised floor along both sides?
 - [ ] **[SHOULD]** Does it still read as a barracks, even with no rows of pillars?
@@ -548,7 +548,7 @@ Go to **room_4**, the throne room in the ogres' warren. Its walkway runs between
 west doors, with raised floor on the north and south sides and the throne standing on the
 walkway's floor.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=8&generate=1&focus=room_4)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=8&generate=1&focus=room_4)
 
 - [ ] **[MUST]** Does the walkway read as the way through the room, with the sides raised above it?
 - [ ] **[SHOULD]** Does the throne on the walkway look like a fair place for it?
@@ -558,7 +558,7 @@ walkway's floor.
 Walk the zone and look at the big, tall rooms. Each one that was made big for a dais should
 have one now (a dais, a stage across one end, or a sunken aisle).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1)
 
 - [ ] **[MUST]** Do the big, tall rooms each have a raised floor of some kind?
 - [ ] **[SHOULD]** Do the rooms with a dais still read as the zone's important rooms, not too many of them?
@@ -624,7 +624,7 @@ Go to **room_6**, a long storeroom with a dais near its north wall. Walk through
 other rooms first, then come back. This room should feel like one of the zone's important rooms:
 bigger and much taller than the plain rooms round it, with the dais standing out in it.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1&focus=room_6)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1&focus=room_6)
 
 - [ ] **[MUST]** Does room_6 read as one of the bigger, taller rooms of the zone, not a side room?
 - [ ] **[MUST]** Does the dais look like it belongs to an important room, and not squeezed in?
@@ -636,7 +636,7 @@ Go to **room_5**, the throne room and great hall. Its south end is a stage: a ra
 the west wall to the east wall, with its steps running the whole way across the front, and the
 throne on it.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
 
 - [ ] **[MUST]** Does the south end read like a stage in a playhouse, facing the room?
 - [ ] **[MUST]** Does the stage meet both side walls cleanly, with no gap and nothing poking through?
@@ -710,7 +710,7 @@ Walk the ogre warren. Its throne room, **room_5**, and **room_2** and **room_8**
 roofs: stand in the middle and look up, then walk to a wall. Look at each doorway where a level
 hall or a ramp comes in. (room_2's stair tower down to room_6 keeps its old door, as stairs do.)
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
 
 - [ ] **[MUST]** Is the roof in room_5, room_2 and room_8 higher over the middle than by the
   walls?
@@ -723,7 +723,7 @@ hall or a ramp comes in. (room_2's stair tower down to room_6 keeps its old door
 
 Walk the gnoll warren. Look up in **room_2** and **room_5** (the throne room).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=gnoll&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_2)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=gnoll&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_2)
 
 - [ ] **[MUST]** Does the roof rise and fall across each room, not lie flat?
 - [ ] **[MUST]** Is there still headroom everywhere you can walk?
@@ -803,7 +803,7 @@ Go to **room_0**, the hewn room you start in. Part of its floor, along a wall aw
 doors, rises above the middle of the room. **room_4** (a hewn hub shaped like a cross) and
 **room_11** (a hewn room with a block in it) have one too.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=flat&room_count=12&finish=5&seed=9&generate=1&focus=room_0)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=flat&room_count=12&finish=5&seed=9&generate=1&focus=room_0)
 
 - [ ] **[MUST]** Does part of room_0's floor rise up above the middle of the room, so you can see
       it is higher?
@@ -882,7 +882,7 @@ Walk the ogre warren. Its great hall, the throne room **room_5**, and its two ne
 the warrens **room_2** and **room_6**, should feel far bigger than the rest: most of its rooms are
 small.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
 
 - [ ] **[MUST]** Does room_5 stand out as a great hall, and room_2 and room_6 as big halls, much
   bigger than the others?
@@ -1026,7 +1026,7 @@ Checks:
   columns. Built at seed 431 with the default texture rules (no API key); `--textures procedural` draws every
   surface from its recipe painter instead.
 - The gallery is written to `output/gallery/<name>/` in the checkout the script runs in; the page at
-  `localhost:5180` reads the lead's checkout, so run the script there.
+  `localhost:5180` (the lead's local server, not the GitHub Pages site) reads the lead's checkout, so run the script there.
 
 </details>
 
@@ -1051,7 +1051,7 @@ Follow [How to run a test](README.md#how-to-run-a-test).
 Walk to the lava (the link starts you at one lava pool, `lava_6`). Look at it up close and from
 across the room.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=lava_forge&layout=graph&verticality=moderate&room_count=12&seed=2&generate=1&focus=lava_6)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=lava_forge&layout=graph&verticality=moderate&room_count=12&seed=2&generate=1&focus=lava_6)
 
 - [ ] **[MUST]** Does the lava read as lava, its pixels the same size as the floor's beside it?
 - [ ] **[SHOULD]** Is the glow right beside it, not so strong that the picture washes out?
@@ -1061,7 +1061,7 @@ across the room.
 A small wilderness with the Element set to lava lays a lava patch. The link has no seed, so
 each build is new: find the patch from the Map.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&elemental_tint=lava&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&elemental_tint=lava&generate=1)
 
 - [ ] **[MUST]** Does the patch read as lava against the grass and rock round it?
 - [ ] **[SHOULD]** If you take it into the game, does it read the same there?
@@ -1091,7 +1091,7 @@ A tomb (where you come in) joined to a sunken ruin. Before this step, the two ro
 them were both lit the same cool blue. Walk from the way in to the sunken ruin: on the map it's the second District,
 and the hall into it starts at room_1.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&verticality=moderate&districts=1&district_plan=tomb,sunken_ruin&seed=4&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&verticality=moderate&districts=1&district_plan=tomb,sunken_ruin&seed=4&generate=1)
 
 - [ ] **[MUST]** When you cross from room_1 into room_3, does the light change colour (green in the tomb, blue-green
       in the sunken ruin)?
@@ -1144,7 +1144,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). Click **Map** to see wh
 A temple dungeon in three Districts, all of them temple. District 0, where you come in, is as built. District 1 is
 ruined, and District 2 is abandoned. Walk from the way in to each of the other two.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&room_count=16&verticality=moderate&districts=1&district_plan=temple,temple,temple&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=16&verticality=moderate&districts=1&district_plan=temple,temple,temple&seed=3&generate=1)
 
 - [ ] **[MUST]** Do the three Districts look different from each other as you cross from one to the next?
 - [ ] **[MUST]** Is the ruined District the greyest and darkest of the three?
@@ -1198,7 +1198,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). The Sites are the build
 
 A small wilderness with one farm in the north-east: a house, a big barn and a fenced pen.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&seed=6&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=6&generate=1)
 
 - [ ] **[MUST]** Does the farm have a house, a big barn and a fenced pen?
 - [ ] **[MUST]** Do the house and the barn stand near the pen, so the farm looks like one place, not two?
@@ -1210,7 +1210,7 @@ A small wilderness with one farm in the north-east: a house, a big barn and a fe
 
 The same zone has a shrine in the north-west: a ring of standing stones with an altar stone in the middle.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&seed=6&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=6&generate=1)
 
 - [ ] **[MUST]** Is there a flat stone on two upright stones in the middle of the ring?
 - [ ] **[MUST]** Does the altar stone sit on the ground, not floating or sunk out of sight?
@@ -1270,7 +1270,7 @@ last test puts the recipe back the way it was.
 Open the room recipes. The page lists every rule file on the left; `rooms/layouts.toml` is
 open, marked "form". Open **By room type** and find **storeroom**.
 
-- Open <http://localhost:5180/rules.html?file=rooms/layouts.toml>
+- Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>
 
 - [ ] **[MUST]** Does the status line say the loader takes it, with no changes?
 - [ ] **[MUST]** Does storeroom's first line read dais, far_end, share 0.2, chance 0.3?
@@ -1282,7 +1282,7 @@ open, marked "form". Open **By room type** and find **storeroom**.
 Still on storeroom's dais line, type **1.5** in **chance**. A chance can't be more than 1, so
 the status line turns red with the build's message, and Save greys out. Then put **0.3** back.
 
-- Open <http://localhost:5180/rules.html?file=rooms/layouts.toml>
+- Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>
 
 - [ ] **[MUST]** With 1.5, does a red line say `types.storeroom › features[0].chance: found 1.5, expected a number from 0.0 to 1.0`?
 - [ ] **[MUST]** Is **Save** greyed out while it's red?
@@ -1295,8 +1295,8 @@ use the box on the right: race goblin, rooms 12, seed 3, and **Build in the view
 below is the same build). On the Map, the rooms labelled storeroom (about five of them) should
 each have a big raised dais at the far end, about two fifths of the floor.
 
-- Open <http://localhost:5180/rules.html?file=rooms/layouts.toml>, then
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&room_count=12&seed=3&generate=1)
+- Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>, then
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&room_count=12&seed=3&generate=1)
 
 - [ ] **[MUST]** Does Save say "Saved rooms/layouts.toml"?
 - [ ] **[MUST]** Does every storeroom on the Map have a dais at its far end?
@@ -1357,7 +1357,7 @@ on the **Gates and pacing** layer, which starts off: turn it on in the map's lay
 
 Three Districts and 30 rooms ([375.1](../pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=classic&room_count=30&verticality=moderate&districts=1&district_relationship=intrusion&district_plan=corrupted_sanctum,sunken_ruin,tomb&seed=2003&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=classic&room_count=30&verticality=moderate&districts=1&district_relationship=intrusion&district_plan=corrupted_sanctum,sunken_ruin,tomb&seed=2003&generate=1)
 
 - [ ] **[MUST]** Is every room filled with one District's colour, the same colour as the box beside that District's
       name in the key?
@@ -1603,7 +1603,7 @@ named in each test.
 The fortress of [106.2](../pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md). Its armory, **room_3**, has a treasure spot in
 its north-west corner with two grey stone chests by it, and two crates and a weapon rack along its walls.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&decor=normal&seed=2&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&decor=normal&seed=2&generate=1)
 
 - [ ] **[MUST]** In room_3, does the chest by the west wall have its back to the wall and its front (the side with the
       latch) to the room?
@@ -1903,7 +1903,7 @@ don't yet know which of two hidden looks the game treats as a solid, unseen wall
 A wilderness zone with a zone line to the north and a vista to the east. The ground runs on east past the
 wall as open plain.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&edges=N:zoneline,E:vista&seed=31337&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&edges=N:zoneline,E:vista&seed=31337&generate=1)
 
 - [ ] **[MUST]** Fly east. Does the plain keep going past where you could walk, with no cliff or mountain to
       close it off?
@@ -1917,7 +1917,7 @@ wall as open plain.
 
 A small wilderness zone with a river to the east and a zone line to the north.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&edges=E:river,N:zoneline&seed=7&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&edges=E:river,N:zoneline&seed=7&generate=1)
 
 - [ ] **[MUST]** Click **Map**. Does the outline stop at the river's edge on the east?
 - [ ] **[MUST]** Fly north up the road. Does the yellow zone line box sit across the road a little before the
@@ -2122,7 +2122,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). This test works on the 
 
 A small plains zone with a river on its east edge and a zone line to the north.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&edges=N:zoneline,E:river&seed=224&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&edges=N:zoneline,E:river&seed=224&generate=1)
 
 - [ ] **[MUST]** Press **Q** to sink down to the grass near the start and look at it from very close. Are the
       pixels crisp little squares, not a soft blur?
@@ -2181,7 +2181,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). Each test has its own l
 
 A human dungeon of 12 rooms. The stair from room_1 up to room_2 climbs about 17 human heights round a center post.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=12&seed=4&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&seed=4&generate=1)
 
 - [ ] **[MUST]** Use **Map** to find room_1 and room_2. Is the stair between them labelled "spiral"?
 - [ ] **[MUST]** Walk up the stair from room_1 to room_2 and back down. Can you do it without jumping or falling?
@@ -2197,7 +2197,7 @@ A human dungeon of 12 rooms. The stair from room_1 up to room_2 climbs about 17 
 A human dungeon of 12 rooms at Dramatic. The stair from room_9 up to room_8 is a tower whose flights are a little too
 short to stack straight over each other, so each one starts a step sooner than the one below.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=6&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=6&generate=1)
 
 - [ ] **[MUST]** Use **Map** to find room_9 and room_8. Is the stair between them labelled "stair tower"?
 - [ ] **[MUST]** Walk up it from room_9 to room_8 and back down. Can you do it without jumping or falling, turning at
@@ -2210,7 +2210,7 @@ short to stack straight over each other, so each one starts a step sooner than t
 
 The same dungeon as 126.2. The stair from room_5 down to room_4 is a tower walked down.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=6&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=6&generate=1)
 
 - [ ] **[MUST]** Walk down the stair from room_5 to room_4. Is there as much room over your head at the end of each
       step as at its start, as when you walk up?
@@ -2295,7 +2295,7 @@ Use the build's **Map** to find the doors: each one sits where a locked hall mee
 A fortress built for giants. Its locked doorways are huge, and each should hold one big door
 from Chardok, not a small door stretched to fit.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&dungeon_race=giant&locks=2&seed=105&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&dungeon_race=giant&locks=2&seed=105&generate=1)
 
 - [ ] **[MUST]** Do you see a door in each locked doorway (not an empty hole, and not floating
       in the room)?
@@ -2312,7 +2312,7 @@ from Chardok, not a small door stretched to fit.
 The same fortress for people. Its doorways are a person's size, and each should hold the same
 Chardok door at about its own size.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&locks=2&seed=105&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&locks=2&seed=105&generate=1)
 
 - [ ] **[MUST]** Do you see a door in each locked doorway?
 - [ ] **[MUST]** Does each door reach from one side of the doorway to the other, with no gap?
@@ -2383,7 +2383,7 @@ three map layers. Every one of those stairs climbs from one layer to the next. I
 [90.2](#step-90-stair-maps). (This test used to look for two spirals and five
 switchbacks. Master now builds one spiral here, and every other climb this tall as a stair tower.)
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=11&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=30&seed=11&generate=1)
 
 Then put it in the game, as in [step 84](#step-84-zone-row-and-doors):
 
@@ -2466,7 +2466,7 @@ A human dungeon of 30 rooms with seven climbs: one spiral stair (room_8 down to 
 the same zone as [38.2](../pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md). (This test used to look for two spirals and five
 switchbacks. Master now builds one spiral here, and every other climb this tall as a stair tower.)
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=11&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=30&seed=11&generate=1)
 
 Then put it in the game, as in [step 84](#step-84-zone-row-and-doors):
 
@@ -2555,7 +2555,7 @@ client and a GM account). Then, for each test:
 An outdoor dungeon is a fort or ruin out in the open, like Crushbone or Mistmoore. It should be
 outdoors, with a sky, but with a dark, dusky fog closer in than open land's.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&size=small&seed=84&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=outdoor_dungeon&size=small&seed=84&generate=1)
 
 - [ ] **[MUST]** Is there a sky overhead?
 - [ ] **[MUST]** Is the fog dark and a little purple, like Mistmoore's, not pale grey like the
@@ -2567,7 +2567,7 @@ outdoors, with a sky, but with a dark, dusky fog closer in than open land's.
 
 A fortress gets a single door from a classic fort. Each one should fill its locked doorway.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&locks=2&seed=84&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&locks=2&seed=84&generate=1)
 
 Use the build's **Map** to find the doors: each one sits where a locked hall meets a room.
 
@@ -2631,7 +2631,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its
 A cave-themed dungeon of 16 rooms. Its room_4, near its north-west corner, had a short dead end a little narrower
 than a player, with a flat end. Now its corners are cut, so a player standing in it touches the walls.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=cave&room_count=16&verticality=moderate&seed=12&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&room_count=16&verticality=moderate&seed=12&generate=1)
 
 - [ ] **[MUST]** Use **Map** to find room_4. Walk into the little dead end near its north-west corner. Can you
       reach its end, with no thin crack of floor past you?
@@ -2708,7 +2708,7 @@ stay shut. To see it swing, type `#gm on` and click it: a GM may open a locked d
 A tomb gets a single door from Unrest. It should fill its doorway: no gap at either side, and
 its top level with the top of the doorway.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=tomb&locks=2&seed=55&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=tomb&locks=2&seed=55&generate=1)
 
 - [ ] **[MUST]** Do you see a door in each locked doorway (not an empty hole, and not floating
       in the room)?
@@ -2723,7 +2723,7 @@ its top level with the top of the doorway.
 
 A city gets a pair of tall doors from Katta Castellum that meet in the middle.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=war_city&locks=2&seed=55&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=war_city&locks=2&seed=55&generate=1)
 
 - [ ] **[MUST]** Are there two doors in each locked doorway, one hanging from each side?
 - [ ] **[MUST]** Do the two meet in the middle, with no gap between them?
@@ -2737,7 +2737,7 @@ A city gets a pair of tall doors from Katta Castellum that meet in the middle.
 A sunken ruin gets a door from the Abysmal Sea. This model is stored turned sideways, so this
 test checks it gets turned back to fit the doorway.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=sunken_ruin&locks=2&seed=55&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=sunken_ruin&locks=2&seed=55&generate=1)
 
 - [ ] **[MUST]** Does the door stand across the doorway (not along the hall, end-on to you)?
 - [ ] **[MUST]** Does it fill the doorway side to side and floor to top?
@@ -2815,7 +2815,7 @@ dungeon, the Karanas for outdoor land.
 A dungeon exported over the Arena should look indoors: dark, brownish fog that closes in, and
 no day or night sky changes. Before this step it kept the Arena's grey outdoor fog.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&seed=47&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&seed=47&generate=1)
 
 - [ ] **[MUST]** Does the fog look dark and brownish, like Befallen's or Guk's, not grey or
       sky-coloured?
@@ -2831,7 +2831,7 @@ no day or night sky changes. Before this step it kept the Arena's grey outdoor f
 Wilderness exported over the Arena should look outdoors: an open sky, and pale fog that sits
 far away.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&seed=47&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=47&generate=1)
 
 - [ ] **[MUST]** Is there a sky overhead, with clouds?
 - [ ] **[MUST]** Is the fog pale (white or light grey) and far off, so you can see across the
