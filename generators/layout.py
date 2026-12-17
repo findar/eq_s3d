@@ -5251,34 +5251,54 @@ class LayoutGenerator:
     def _climax_room(self, result, old: Optional[int], new: int) -> None:
         """Room *new* made the climax in place of *old* before pacing (a pass laid out again,
         ``_generate_once``). An engine that sizes its own rooms drew *old* as its deep end
-        (the rules' ``deep`` kind at its Size_Class) or a District's climax: where *old* is
-        the bigger floor, *new* takes the engine's draw of *old* (footprint and ceiling, and its
-        record's size and shape), so the climax is drawn big where it now stands, and *old*
-        keeps its own (S-440, P-7-190); the two trade the kind (the rules' ``deep``, which the
-        semantic layer types as the climax's) and the record's kind and dais. Until S-440 the two traded draws, as
-        ``layout_engine.deep_to_far_end`` trades them on the graph: the room left behind came
-        out small, the new sizes moved what Job B dropped, and the climax went back to it
-        (goblin warren 16 seed 24: the great hall room_15 and room_10 traded the climax and
-        their draws each relay, and the throne stood in room_10's 56 u square). Kept big,
-        both rooms are within the size bias wherever the climax lands. Pacing's size bias
-        does the rest (an engine that doesn't size its rooms)."""
+        (the rules' ``deep`` kind at its Size_Class) or a District's climax, often a draw
+        traded big before placement (``layout_engine.climaxes_drawn_big``): where *old* is the
+        bigger floor, the two trade draws (footprint and ceiling, and the record's size and
+        shape), so the climax is drawn big where it now stands and the room it leaves has the
+        ordinary draw of the kind it takes; the two trade the kind (the rules' ``deep``, which
+        the semantic layer types as the climax's) and the record's kind and dais.
+        A raced zone's great hall (``EngineResult.hall``) with more than one link keeps its
+        own draw, the zone's biggest; *new* takes it at the hall's lead (``embed.HALL_LEAD`` of
+        its floor, as ``embed.crown_hall`` keeps every other room), so wherever the climax
+        lands it is within the size bias and no room outgrows the hall. Traded away, the hall's
+        draw left it small and the climax went back to it (goblin warren 16 seed 24: room_15
+        and room_10 traded the climax and their draws each relay, and the throne stood in
+        room_10's 56 u square). Copied whole, as from step 440 task 1 to task 7, a room the
+        climax left kept a climax-sized draw: seed 24's storeroom room_10 (156 x 154.6) over
+        the throne, lizardman 12 seed 16's dead-end ossuary room_11 (156 u square). Pacing's
+        size bias does the rest (an engine that doesn't size its rooms)."""
         rooms = result.rooms
         if old is None or old == new or not self.engine.sizes_rooms:
             return
         a, b = rooms[old], rooms[new]
         if a.width * a.depth <= b.width * b.depth:
             return
-        for f in ("width", "depth", "height"):
-            setattr(b, f, getattr(a, f))
+        links = sum(1 for e in result.edges if old in (e[0], e[1]))
+        hall = old == getattr(result, "hall", None) and links > 1
+        if hall:
+            # The great hall keeps its own draw; the climax takes it kept to the hall's lead.
+            from .topology.embed import HALL_LEAD
+            lead = math.sqrt(HALL_LEAD)
+            b.width, b.depth, b.height = a.width * lead, a.depth * lead, a.height
+        else:
+            # The climax's draw goes with it, and the room it leaves takes the new room's.
+            for f in ("width", "depth", "height"):
+                va, vb = getattr(a, f), getattr(b, f)
+                setattr(a, f, vb)
+                setattr(b, f, va)
         a.kind, b.kind = b.kind, a.kind
         recs = (getattr(result, "record", None) or {}).get("rooms") or {}
         ra, rb = recs.get(a.id), recs.get(b.id)
         if ra is None or rb is None:
             return
         for key in ("size", "shape", "drawn"):
-            rb.pop(key, None)
-            if key in ra:
-                rb[key] = ra[key]
+            va, vb = ra.pop(key, None), rb.pop(key, None)
+            if va is not None:
+                rb[key] = va
+            if hall and va is not None:
+                ra[key] = va
+            elif vb is not None:
+                ra[key] = vb
         for key in ("kind", "dais_room", "dais_odds"):
             va, vb = ra.pop(key, None), rb.pop(key, None)
             if vb is not None:
