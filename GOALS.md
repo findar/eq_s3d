@@ -1,0 +1,39 @@
+# Goals
+
+What the project is for and what to work on now. The owner sets this file; an agent reads it
+and never edits it unless the owner asks. Every new slice and every small change names what it
+serves from this page ([`AGENTS.md`](AGENTS.md#what-to-work-on)); "keep working" alone is not a
+reason to open work.
+
+## North star
+
+These hold for the life of the project. The detail is in
+[`AGENTS.md`](AGENTS.md#north-star-intent-from-the-user-dont-drift-from-these).
+
+| ID | Goal |
+|---|---|
+| <a id="g-1"></a>G-1 | **Looks hand-made.** A zone is hard to tell from a hand-built Classic to PoP zone; natural geometry over clean architecture. |
+| <a id="g-2"></a>G-2 | **Walkable.** Every build can be walked end to end, and the walk gate proves it. |
+| <a id="g-3"></a>G-3 | **Made from a prompt or controls.** No manual modelling, no API key needed, a fresh seed every build. |
+| <a id="g-4"></a>G-4 | **A starting point for a person.** The output loads and is easy to finish by hand. |
+
+## Priorities now
+
+Set 2026-12-12; the owner changes them. Work is opened only for these, highest first, top down
+([working order](docs/pillars/README.md#working-order)).
+
+| ID | Priority | Level |
+|---|---|---|
+| <a id="priority-1"></a>Priority 1 | **Layouts that feel hand-made, at the graph level:** how rooms join, loops, junctions, hubs. [Step 430](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md) (corridor junctions) is done. All eight of [step 390](docs/pillars/P-7-engaging/slices/S-390-layout-review/design.md#proposals-ranked)'s proposals were taken (2026-12-12), in its order: 1, 3 and 8 done in [step 432](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) and [step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md); then [step 372](docs/pillars/P-7-engaging/slices/S-372-rule-features/tasks.md)'s graph layer (its questions answered 2026-12-16); then 2 (a grammar per theme), 4 (Districts that keep their loops) and 6 (drops); 5 (stock-sized dungeons) after a timing run; 7 (halls that vary) last. | High |
+| <a id="priority-2"></a>Priority 2 | **Test zones for look and feel:** one zone that shows every liquid ([step 424](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md), after step 421), and one that shows every wall, floor, ceiling and doorway material we add ([step 431](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/tasks.md)). | High |
+| <a id="priority-3"></a>Priority 3 | **The look queue** in [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md). A failed look files an item; it is fixed when its layer's turn comes. | Normal |
+| <a id="priority-4"></a>Priority 4 | **Low:** the prompt-to-client loop ([P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)), and room or decor tuning toward stock bands. Opened only when nothing above has ready work, and never from a follow-up. | Low |
+
+## Not wanted
+
+- Writing Classic `.s3d`; `.eqg` is enough.
+
+## When nothing serves a priority
+
+The lead stops opening work and reports what it would do next, for the owner to pick. It does
+not open a slice from an open item that serves no priority here.
