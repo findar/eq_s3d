@@ -70,6 +70,13 @@ out again with one fork fewer (`LayoutGenerator._branched`, step 438). A loopy z
 ([P-7-185](OPEN.md#p-7-185)). A draw whose floors span under 8 u after the relax gets its height on its longest
 climbable bridge (`_top_up_flat`).
 
+A wing layer (a `[wing]` table: tag, rooms, near, chance, finish) lays out no rooms of its own: the base set grows the
+zone to exactly its room count, then, after `deep_to_far_end`, each wing claims one grown side branch of 2-4 rooms
+whose every link out goes to one gate room (never the entrance or the deep room) and tags it
+(`generators/topology/wings.py`, [step 439](slices/S-439-wing-budget-boss-types/tasks.md)). A zone whose forks made no
+hub re-hangs one side way onto a three-link neighbour (`fork_branches`). A boss type stands only on the deep room: the
+loader refuses a `[[purpose]]` entry naming one for any other kind (step 439).
+
 ## Districts ([`generators/districts.py`](../../../generators/districts.py))
 
 Off by default; on from the Controls box, `--districts`, or a prompt phrase ("fallen to the

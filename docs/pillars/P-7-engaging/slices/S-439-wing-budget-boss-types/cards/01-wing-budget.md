@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Task 2 owns the rule loader's purpose checks; keep to the budget.
 
 ## Result
-✔ 6a044d2b..c7011310 · quick ✔ 5934 passed; walk 200/200 on the 10 races; gate and full: lead batch
+✔ 6a044d2b..c7011310 · quick ✔ 5934 passed; walk 200/200 on the 10 races; gate and full: lead batch; batch d44b9a59 gate ✔ 855 passed, full 8237 passed (its 2 failures, Winding and froglok pillar height, are step 440 task 1's, S-440 task 7)
