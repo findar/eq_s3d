@@ -128,15 +128,5 @@ Three more commits are left out of both rows: one in the umbrella spec and two t
 
 ## Open items by pillar
 
-| Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
-|---|---|---|---|---|---|---|
-| P-1 | 14 | 0 | 4 | 2 | 20 | 3 |
-| P-2 | 11 | 0 | 3 | 1 | 15 | 6 |
-| P-3 | 4 | 0 | 1 | 7 | 12 | 5 |
-| P-4 | 3 | 0 | 0 | 1 | 4 | 4 |
-| P-5 | 29 | 0 | 4 | 5 | 38 | 16 |
-| P-6 | 7 | 0 | 0 | 1 | 8 | 5 |
-| P-7 | 30 | 2 | 2 | 6 | 40 | 15 |
-| P-8 | 2 | 0 | 0 | 1 | 3 | 2 |
-| P-9 | 14 | 1 | 2 | 0 | 17 | 6 |
-| **All** | **114** | **3** | **16** | **24** | **157** | **62** |
+The counts by pillar are in the generated Summary table at the top of [`OPEN.md`](../../OPEN.md#summary);
+items that serve no priority now are in [`SOMEDAY.md`](../../SOMEDAY.md).

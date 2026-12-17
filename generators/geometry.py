@@ -60,7 +60,7 @@ TREAD_DEPTH = 3.0
 #: texture down its depth, so a moulding shows whole.
 WALL_BASE_SHARE, WALL_BASE_MIN, WALL_BASE_MAX, WALL_TRIM = 1 / 3, 5.0, 12.0, 2.0
 #: How deep the cap trim along a wall's top under the ceiling runs (S-453, ``_cap_walls``).
-WALL_CAP = 2.0
+WALL_CAP = 3.0
 # The narrowest lane a switchback flight is built at. A carry leg shorter
 # than two lanes can't fold a switchback; it is built as a stretched straight
 # stair (``steps`` = the planned risers), which the gate then names.
@@ -4608,7 +4608,10 @@ class MeshBuilder:
         import numpy as np
         wall_mat = self.material_id(spec.materials[room.wall_material])
         cap_mat = self.material_id(spec.materials[cap])
-        k = self._uv_scale[cap_mat] / self._uv_scale[wall_mat]
+        # One cap tile is as wide as the cap is deep, so a patterned cornice (a course of
+        # bone ends) keeps its shapes square whatever the room's texel density; a plain
+        # profile reads the same at any width.
+        k = 1.0 / (self._uv_scale[wall_mat] * WALL_CAP)
         # The room's own wall faces, grouped by the flat wall (plane) they lie on.
         # Only faces wholly in the room's Box: a wall face that runs on past it (up a shaft,
         # into the room beside) is left whole, as the walk gate reads the room by its Box.

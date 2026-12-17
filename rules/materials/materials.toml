@@ -85,31 +85,32 @@ role = "wet_stone"
 # ways real charnel houses stack them. Each wing picks one, so one crypt's ossuaries match.
 # Each wall is several textures together on the one flat wall (S-453): the dungeon's own
 # brick on its lower part, on the courses of the walls round it ("dungeon"), a brick shelf
-# capping it, the bones above, and a moulding under the ceiling that follows its edge, as
-# real ossuary walls rise from a masonry footing to a cornice.
+# capping it, the bones above, and a cornice under the ceiling that follows its edge: a
+# plain chamfered stone lip, as a crypt's string course is, over a course of bone ends laid
+# out the way the Paris catacombs face their bone walls.
 [looks.ossuary_hague]
 wall = "craft_ossuary"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_moulding"
+cap = "craft_trim_knuckles"
 
 [looks.ossuary_cemented]
 wall = "craft_ossuary_cemented"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_moulding"
+cap = "craft_trim_knuckles"
 
 [looks.skull_wall]
 wall = "craft_skull_wall"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_moulding"
+cap = "craft_trim_knuckles"
 
 [looks.ossuary_shelves]
 wall = "craft_ossuary_shelves"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_moulding"
+cap = "craft_trim_knuckles"
 
 [roles.bone_wall]
 about = "a wall of stacked bones and skulls"

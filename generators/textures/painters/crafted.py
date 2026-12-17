@@ -722,6 +722,34 @@ def trim(params, base_color, seed):
         tone = np.where(under, 0.06 + ((Y - foot) / (SIZE - foot)) * 0.2, tone)
         tone = tone + (fbm(rng, 8, 3) - 0.5) * 0.1
         return _finish(tone, rng, base_color, grit=0.06)
+    elif prof == "knuckles":
+        # An ossuary's cornice (S-453): a plain chamfered stone lip against the ceiling, as a
+        # crypt's string course or impost is, over a course of long bones stacked ends out,
+        # the way the Paris catacombs face their bone walls with rows of femur and tibia
+        # heads. Each end shows its two knuckles; the rows are staggered and the gaps between
+        # the ends are dark, the bones running back into the wall. The tile's top is the
+        # ceiling side.
+        lip, chamfer, foot = 30, 48, 226
+        n = 4
+        w = SIZE / n
+        h = np.zeros_like(X, dtype=np.float64)
+        jitter = rng.uniform(-0.06, 0.06, (2, n))
+        for row, cy in enumerate((98, 174)):
+            for k in range(n):
+                cx = (k + 0.5 * row) * w + w / 2
+                r = 34 * (1 + jitter[row, k])
+                head = np.maximum(_dome(_ellipse(cy, cx - r * 0.3, r * 0.95, r * 0.7)),
+                                  _dome(_ellipse(cy, cx + r * 0.3, r * 0.95, r * 0.7)))
+                notch = np.exp(-((_wrap(X - cx) / (r * 0.22)) ** 2)) * np.exp(-((_wrap(Y - cy) / (r * 0.6)) ** 2))
+                h = np.maximum(h, (head - notch * 0.14 * head) * (0.9 + jitter[row, k]))
+        h = np.where((Y < chamfer) | (Y >= foot), 0, h)
+        tone = np.where(h > 0.02, 0.3 + h * 0.55 + _emboss(h * 60, 0.08), 0.1)
+        tone = np.where(Y < lip, 0.7 - (Y / lip) * 0.08, tone)
+        tone = np.where(lip - Y == 1, 0.85, tone)
+        tone = np.where((Y >= lip) & (Y < chamfer), 0.5 - (Y - lip) / (chamfer - lip) * 0.3, tone)
+        tone = np.where(Y >= foot, 0.06 + ((Y - foot) / (SIZE - foot)) * 0.22, tone)
+        tone = tone + (fbm(rng, 12, 3) - 0.5) * 0.1
+        return _finish(tone, rng, base_color, grit=0.05)
     elif prof == "strap":
         face = (Y > 24) & (Y < 232)
         h = np.where(face, 0.6, 0.0) + np.where(np.abs(Y - 128) > 96, 0.2, 0)
