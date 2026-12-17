@@ -228,6 +228,21 @@ def test_the_new_shapes_hold_the_contract_and_read_at_their_band_corners():
         pytest.xfail(f"known breaches only: {known[:4]}")
 
 
+@pytest.mark.parametrize("corner", [0, 2, 4, 6])
+def test_a_dropped_sliver_on_the_wall_leaves_no_fin_in_a_throat(corner):
+    """S-439: a dog bone's corner cut ran 0.022 u off its part's line where both met the W
+    wall; the weld dropped the 0.0058 u2 sliver between, and its two sides stood a fin of wall
+    0.52 u into the corner W door's Throat ("wall across throat"). ``outline._wall_notches`` merges
+    the notch's mouth (Hypothesis, full run of 2026-12-17)."""
+    from generators.shape_templates import template
+    shape = list(template("bone").corners())[corner]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="voronoi", h=8.0, w_h=19.0, aspect=19.0 / 13.0, across=True,
+        height_h=3.0, finish_t=0.0, doors=[("S", 0.5), ("W", 0.0)], slots=[], seed=0)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule not in KNOWN]
+
+
 def test_a_door_step_reads_the_wall_back_on_the_box():
     """S-433: ``_door_steps`` reads a door's lip on the wall as the outline gives it, back on
     the Box's sides. A dog bone (seed 692) read 3.4989 u past its W door with a point rounded

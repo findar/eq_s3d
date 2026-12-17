@@ -1813,6 +1813,40 @@ def _inside_any(p, rects: Sequence[Rect], inset: float = 0.05) -> bool:
     return any(r[0] + inset < p[0] < r[2] - inset and r[1] + inset < p[1] < r[3] - inset for r in rects)
 
 
+def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Rect],
+             keep_still: Sequence[Rect]) -> Dict[int, int]:
+    """The merges that close each notch in the outer wall ``outer``: a wall vertex whose two
+    neighbours along it lie closer to each other than half the nearer one's run to it, with
+    under a pinhole's area between, and no Cell holding both (a thin tip of floor does). The
+    mouth's two vertices merge onto ``_pinhole_target``'s pick, never one inside ``keep_still``
+    (the outer wall would move into a Throat). A notch's sides read as a wall into the floor:
+    the bone template's corner cut, 0.022 u off the part's line where it met the W wall, left
+    a 0.0058 u2 sliver the weld dropped and a fin 0.52 u into a corner door's Throat ("wall
+    across throat")."""
+    merge: Dict[int, int] = {}
+    n = len(outer)
+    if n < 4:
+        return merge
+    holding: Dict[int, set] = {}
+    for k, c in enumerate(cells):
+        for i in c:
+            holding.setdefault(i, set()).add(k)
+    for k in range(n):
+        a, s, b = outer[k - 1], outer[k], outer[(k + 1) % n]
+        if len({a, s, b}) < 3 or {a, s, b} & set(merge):
+            continue
+        pa, ps, pb = verts[a], verts[s], verts[b]
+        if math.dist(pa, pb) >= 0.5 * min(math.dist(pa, ps), math.dist(pb, ps)):
+            continue
+        if _area([pa, ps, pb]) >= 0.5 or holding.get(a, set()) & holding.get(b, set()):
+            continue
+        onto = _pinhole_target(verts, cells, [a, b], rects)
+        if keep_still and _inside_any(verts[onto], keep_still):
+            continue
+        merge.update({a: onto, b: onto})
+    return merge
+
+
 def _close_holes(verts: list, cells: list, rects: Sequence[Rect] = (),
                  keep_still: Sequence[Rect] = ()) -> list:
     """Only the outer wall stays. A dropped sliver can leave a pinhole in the floor:
@@ -1824,13 +1858,19 @@ def _close_holes(verts: list, cells: list, rects: Sequence[Rect] = (),
     with the outer wall and that target lies inside one of ``keep_still`` (the Core and
     Throats), which would pull the outer wall in after it: then it collapses onto the
     vertex on the most of their sides instead (step 91: a pair zone's Throat corner moved
-    0.58 u in, "wall across throat")."""
+    0.58 u in, "wall across throat").
+
+    A dropped sliver on the outer wall leaves no loop but a notch: the wall runs in to a
+    point and straight back out beside where it went in, a fin of wall with no thickness.
+    Its mouth's two vertices are one: they merge as a pinhole's do (``_wall_notches``)."""
     loops = Outline(verts=verts, cells=cells, core=(0, 0, 0, 0)).wall_loops()
-    if len(loops) < 2:
+    if not loops:
         return cells
     outer = max(loops, key=lambda loop: _area([verts[i] for i in loop]))
+    merge: Dict[int, int] = _wall_notches(verts, cells, outer, rects, keep_still)
+    if len(loops) < 2 and not merge:
+        return cells
     on_outer = set(outer)
-    merge: Dict[int, int] = {}
     extra = []
     for loop in loops:
         if loop is outer:
