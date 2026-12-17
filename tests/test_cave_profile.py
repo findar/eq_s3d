@@ -66,11 +66,20 @@ def test_cave_rooms_are_smaller_than_without_the_profile(layout, monkeypatch):
 def test_the_profile_shrinks_footprints_not_heights(layout, shrink, monkeypatch):
     """District-looks task 4: the shift sizes footprints only. Ten seeds with
     and without the profile: rooms still smaller (no more than step 21's
-    shrink), mean room height within 2 %, corridor heights unchanged."""
+    shrink), mean room height within 2 %, corridor heights unchanged.
+
+    The height is each room's plain height (``semantics.plain_height``), without step 436's
+    pillar lift: a room stands its pillars by its footprint, so the profile's smaller floor can
+    drop a pillar and with it the lift (x1.41). Since step 440 task 1 graph seeds 9 and 10 do
+    (one room each, 46.8 to 33.1 and 21.2 to 15.0), 2.2 % of the mean; their plain heights
+    don't move at all (graph 0.0, classic -1.5 %)."""
+    from generators.semantics import plain_height
+
     def measure():
         specs = [_spec(layout=layout, seed=s) for s in range(1, 11)]
         return (statistics.mean(_mean_area(sp) for sp in specs),
-                statistics.mean(statistics.mean(r.height for r in sp.rooms) for sp in specs),
+                statistics.mean(statistics.mean(plain_height(r, ((sp.layout or {}).get("rooms") or {}).get(r.id))
+                                                for r in sp.rooms) for sp in specs),
                 sorted({c.height for sp in specs for c in sp.corridors}))
     area, height, corridors = measure()
     monkeypatch.setattr(expand, "PURPOSE_PROFILE", {})
