@@ -1,34 +1,25 @@
 # rules/topology/layers/cell_block.toml -- a cell block off the way
 #
-# A wing layer (rule design change 2): one rule lays out a small wing off the way, every room
-# of it tagged `prison` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
+# A wing layer (rule design change 2): it claims a small wing off the way and tags every room
+# of it `prison` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
 # cells and guard rooms, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's [[when]]
-# recipes say what they hold. themes.toml says which themes take it. Some zones get one: the wing is a side room's chance, not drawn first.
-# The wing is built as rooms, not left as a tagged placeholder: the base set's rules grow any
-# placeholder, and a tagged one spreads its tag to everything grown from it, so a wing left as
-# one took up to two thirds of a zone. Built whole, it stays the size written here. A base rule
-# that grows off one of its rooms (an annex, a deeper room) still makes a room of the wing.
-# The bigger wings close on a loop of four rooms and the smaller ones run on as a line, so a
-# zone with wings keeps its loops and dead ends near the base set's.
+# recipes say what they hold. themes.toml says which themes take it. Some zones get one: the wing is a chance.
+# The wing takes no rooms of its own (step 439): the zone has the rooms the request asked for,
+# so a wing laid out on top of the base set took them from its side rooms, loops and great
+# halls. The base set grows the zone as it would with no wings; then the wing claims one side
+# branch it grew, two to four joined rooms with one way in, off the way (never the entrance's
+# or the climax's), and tags it. It takes a branch of its own size first, then the deepest
+# (or the nearest the way in, `near = "entrance"`); two wings never share one. A zone with no
+# free branch goes without the wing (generators/topology/wings.py).
 
 [layer]
 name        = "cell_block"
 description = "A cell block off the way: a guarded row of cells"
 fits        = ["classic_eq"]
 
-# The wing, laid out whole off a placeholder on the way (which stays, to grow on). A side room's chance, at most once per zone.
-[rules.cell_wing]
-description = "A cell block off the way: a guarded way with a cell off each side and the warden's room at its end"
-match    = [ {id = "x", kind = "Area"} ]
-replace  = [ {id = "x", kind = "Area"},
-             {id = "g", kind = "passage", size = "small", tags = ["prison"]},
-             {id = "c1", kind = "lair", size = "tiny", tags = ["prison"]},
-             {id = "c2", kind = "lair", size = "tiny", tags = ["prison"]},
-             {id = "w", kind = "chamber", size = "small", tags = ["prison"]} ]
-edges    = [ {a = "x", b = "g"}, {a = "g", b = "c1"}, {a = "g", b = "c2"}, {a = "g", b = "w"} ]
-reattach = { x = ["x"] }
-once     = true
-
-# Weight in the base set's "Side rooms" stage.
-[stages."Side rooms"]
-apply = { cell_wing = 1 }
+# The branch it claims. Drawn in 20 zones of 100 (a side room's chance), then claimed.
+[wing]
+tag    = "prison"
+rooms  = 4          # the branch size it takes first
+near   = "deep"
+chance = 0.2

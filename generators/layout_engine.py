@@ -584,6 +584,10 @@ class GraphEngine:
             # The climax at the deep end (S-432-Req-1): kept with the graph, so an Envelope
             # build's repeat draws see the same deep room.
             deep_to_far_end(grown.graph)
+            # The theme's wings claim branches the rules grew (S-439-Req-1): after the
+            # climax has moved, so no wing claims its branch.
+            from .topology.wings import claim_wings
+            grown.stats["wings"] = claim_wings(grown.graph, rs.wings, ctx.rng)
             if len(self._grown) >= self.GROWN_KEPT:
                 self._grown.pop(next(iter(self._grown)))
             self._grown[gkey] = (grown, ctx.rng.getstate())

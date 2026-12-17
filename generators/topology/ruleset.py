@@ -244,6 +244,8 @@ class RuleSet:
     source: str
     layers: Tuple[str, ...] = ()
     coherence: Mapping[str, float] = field(default_factory=dict)    # scale -> how far rooms lean; else the default's
+    #: The layers' wings (step 439), in layer order: each claims a grown branch (``wings.py``).
+    wings: Tuple["Wing", ...] = ()
 
     @property
     def all_kinds(self) -> Tuple[str, ...]:
@@ -264,6 +266,7 @@ class ThemeLayer:
     stage_weights: Mapping[str, Mapping[str, float]]   # base stage -> added weights
     inserts: Tuple[Insert, ...]
     source: str
+    wing: Optional["Wing"] = None       # its ``[wing]``: the branch it claims (step 439)
 
 
 @dataclass(frozen=True)
@@ -935,7 +938,7 @@ def load_layer(path: Union[str, Path]) -> ThemeLayer:
     chk = _Checker(path.name)
     data = _read_toml(path, chk)
     chk.raise_if_failed()
-    chk.keys(data, "top level", ("layer", "rules", "stages", "insert"), required=("layer",))
+    chk.keys(data, "top level", ("layer", "rules", "stages", "insert", "wing"), required=("layer",))
     ly = (chk.table(data["layer"], "top level", "layer", "[layer] with name, description, fits")
           if "layer" in data else None)
     if ly is not None:
@@ -974,8 +977,41 @@ def load_layer(path: Union[str, Path]) -> ThemeLayer:
             where = f'insert "{s.name}"' if s.name else f"insert[{i}]"
             after = chk.text(raw, "after", where, required=False)
             inserts.append(Insert(after, s))
+    wing = _layer_wing(chk, data["wing"], name) if "wing" in data else None
     chk.raise_if_failed()
-    return ThemeLayer(name, desc, fits, kinds, rules, weights, tuple(inserts), path.name)
+    return ThemeLayer(name, desc, fits, kinds, rules, weights, tuple(inserts), path.name, wing)
+
+
+def _layer_wing(chk: "_Checker", raw: Any, layer: str) -> Optional["Wing"]:
+    """A layer's ``[wing]`` (step 439): the tag it puts on a grown branch, the branch size it
+    prefers, which end of the zone it leans to, its chance and its wing finish."""
+    from generators.topology.wings import BRANCH_MAX, BRANCH_MIN, Wing
+    t = chk.table(raw, "top level", "wing", '[wing] with tag, rooms, near, chance')
+    if t is None:
+        return None
+    chk.keys(t, "wing", ("tag", "rooms", "near", "chance", "finish"), required=("tag",))
+    tags = chk.node_tags([t["tag"]], "wing", "tag") if isinstance(t.get("tag"), str) else frozenset()
+    if "tag" in t and not isinstance(t["tag"], str):
+        chk.fail("wing", "tag", t["tag"], "a tag of rules/tags/tags.toml")
+    rooms = t.get("rooms", 3)
+    if isinstance(rooms, bool) or not isinstance(rooms, int) or not BRANCH_MIN <= rooms <= BRANCH_MAX:
+        chk.fail("wing", "rooms", rooms, f"a whole number from {BRANCH_MIN} to {BRANCH_MAX}")
+        rooms = 3
+    near = t.get("near", "deep")
+    if near not in ("deep", "entrance"):
+        chk.fail("wing", "near", near, '"deep" or "entrance"')
+        near = "deep"
+    chance = t.get("chance", 1.0)
+    if not _is_number(chance) or not 0 < chance <= 1:
+        chk.fail("wing", "chance", chance, "a number in (0, 1]")
+        chance = 1.0
+    finish = t.get("finish", "")
+    if finish and finish not in _known_wings():
+        chk.fail("wing", "finish", finish, _one_of(_known_wings()))
+        finish = ""
+    if not tags:
+        return None
+    return Wing(layer, next(iter(tags)), rooms, near, float(chance), finish)
 
 
 def load_theme_map(path: Union[str, Path]) -> ThemeMap:
@@ -1083,7 +1119,8 @@ def merge(base: RuleSet, layers: Sequence[ThemeLayer]) -> RuleSet:
     chk.raise_if_failed()
     return RuleSet(base.name, base.description, base.placement, tuple(kinds),
                    base.start_nodes, base.start_edges, rules, tuple(recipe), source,
-                   base.layers + tuple(l.name for l in layers), base.coherence)
+                   base.layers + tuple(l.name for l in layers), base.coherence,
+                   base.wings + tuple(l.wing for l in layers if l.wing is not None))
 
 
 def load_for_theme(rules_dir: Union[str, Path], theme: Optional[str],
