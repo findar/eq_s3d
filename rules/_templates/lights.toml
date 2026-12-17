@@ -1,0 +1,74 @@
+# The District lights template: every field a lights rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "lights"
+
+[fields."margin"]
+label = "How far apart"
+type = "table"
+help = "How far apart two Purposes' lights must be so joined Districts light differently"
+keys = ["hue", "level", "grey"]
+
+[fields."margin.hue"]
+type = "number"
+help = "Two lights under this many degrees of hue apart can read alike"
+min = 0
+max = 180
+step = 1
+
+[fields."margin.level"]
+type = "number"
+help = "Two lights under this many times brighter or dimmer can read alike"
+min = 1
+max = 100
+step = 0.05
+
+[fields."margin.grey"]
+type = "number"
+help = "A light below this saturation has no hue to tell it apart by"
+min = 0
+max = 1
+step = 0.01
+
+[fields."purpose"]
+label = "Each Purpose's light"
+type = "map"
+help = "The light each District Purpose gives its rooms in a zone with several Districts"
+kind = "purpose"
+
+[fields."purpose.*"]
+type = "table"
+help = "One Purpose's light: every room of its Districts takes this hue"
+keys = ["hue", "saturation", "value"]
+new = { hue = 0, saturation = 0.3, value = 1.0 }
+
+[fields."purpose.*.hue"]
+type = "number"
+help = "The light's hue in degrees round the colour wheel (0 red, 120 green, 240 blue)"
+min = 0
+max = 360
+step = 1
+
+[fields."purpose.*.saturation"]
+type = "number"
+help = "How strongly coloured the light is: 0 is white, 1 is full colour"
+min = 0
+max = 1
+step = 0.01
+
+[fields."purpose.*.value"]
+type = "number"
+help = "How bright, times the room type's own light level"
+min = 0
+max = 1
+step = 0.01

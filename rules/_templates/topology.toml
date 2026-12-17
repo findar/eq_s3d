@@ -1,0 +1,45 @@
+# The Topology rule sets template: every field a topology rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "topology"
+
+[fields."themes.toml:"]
+type = "map"
+help = "Each dungeon theme's base rule set and wing layers; default covers themes not listed"
+kind = "theme"
+
+[fields."themes.toml:*"]
+type = "table"
+help = "The base rule set this theme grows from and the wing layers added on top"
+new = { base = "classic_eq", layers = [] }
+
+[fields."themes.toml:*.base"]
+type = "text"
+help = "The base rule set in rules/topology this theme's zones grow from; required"
+kind = "rule_set"
+
+[fields."themes.toml:*.layers"]
+type = "names"
+help = "Wing layers from rules/topology/layers merged onto the base, in order; each must fit it"
+kind = "layer"
+
+[fields."themes.toml:races"]
+label = "Races"
+type = "map"
+help = "Each race's home theme: what a zone with that race and no theme is built as"
+kind = "race"
+
+[fields."themes.toml:races.*"]
+type = "text"
+help = "The theme a zone of this race is built as when the request names no theme"
+kind = "theme"

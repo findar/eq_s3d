@@ -1,0 +1,210 @@
+# The Material roles template: every field a materials rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "materials"
+
+[fields.""]
+type = "table"
+keys = ["looks", "roles", "ask"]
+
+[fields."looks"]
+label = "Looks"
+type = "map"
+help = "Named looks a room can take: a palette copied by like, or a floor and wall"
+kind = "look"
+
+[fields."looks.*"]
+type = "table"
+help = "One look: like alone, or floor and/or wall alone, not both"
+keys = ["like", "floor", "wall"]
+new = { floor = "" }
+
+[fields."looks.*.like"]
+label = "like palette"
+type = "text"
+help = "Copy this theme's or element's floor and wall palette"
+values = ["cave", "corrupted_sanctum", "fortress", "ice_keep", "lava_forge", "mine_delve", "sunken_ruin", "temple", "tomb", "war_city", "warren", "wizard_lair", "ice", "lava", "water"]
+
+[fields."looks.*.floor"]
+type = "text|table"
+help = "The floor's material: a texture set by name, or a palette { color, about }; left out, the room keeps its own"
+kind = "texture_set"
+keys = ["color", "about"]
+
+[fields."looks.*.floor.color"]
+type = "numbers"
+help = "The palette's colour as [red, green, blue], each 0 to 255"
+min = 0
+max = 255
+step = 1
+
+[fields."looks.*.floor.about"]
+type = "text"
+help = "A few words on what the palette's texture shows"
+
+[fields."looks.*.wall"]
+type = "text|table"
+help = "The walls' material: a texture set by name, or a palette { color, about }; left out, the room keeps its own"
+kind = "texture_set"
+keys = ["color", "about"]
+
+[fields."looks.*.wall.color"]
+type = "numbers"
+help = "The palette's colour as [red, green, blue], each 0 to 255"
+min = 0
+max = 255
+step = 1
+
+[fields."looks.*.wall.about"]
+type = "text"
+help = "A few words on what the palette's texture shows"
+
+[fields."roles"]
+label = "Roles"
+type = "map"
+help = "What a room needs (polished, wet stone); each zone picks one look per role and every asking room shares it"
+kind = "role"
+
+[fields."roles.*"]
+type = "table"
+help = "One role: what it means, the looks that fill it, and where the pick is shared"
+keys = ["about", "looks", "scope", "by"]
+new = { about = "", looks = [] }
+
+[fields."roles.*.about"]
+type = "text"
+help = "A few words on what the role is for (required)"
+
+[fields."roles.*.looks"]
+label = "looks"
+type = "names"
+help = "The looks this role picks from by default, one chosen by the zone's seed"
+kind = "look"
+
+[fields."roles.*.scope"]
+type = "text"
+help = "Pick once per zone (every asking room alike) or once per District"
+values = ["zone", "district"]
+
+[fields."roles.*.by"]
+label = "by theme or race"
+type = "list"
+help = "Other looks to pick from where the zone matches; the most specific match wins"
+
+[fields."roles.*.by[]"]
+type = "table"
+help = "One alternative: the conditions and the looks it offers there"
+keys = ["when", "looks"]
+new = { when = { theme = "" }, looks = [] }
+
+[fields."roles.*.by[].when"]
+type = "table"
+help = "Every condition must hold; at least one is needed"
+keys = ["theme", "race", "zone_type", "element"]
+
+[fields."roles.*.by[].when.theme"]
+type = "text|names"
+help = "Holds when the zone's dungeon theme is this one (a list: any of them)"
+kind = "theme"
+
+[fields."roles.*.by[].when.race"]
+type = "text|names"
+help = "Holds when the zone's race is this one (a list: any of them)"
+kind = "race"
+
+[fields."roles.*.by[].when.zone_type"]
+type = "text|names"
+help = "Holds when the zone is of this type: dungeon, city, wilderness or outdoor_dungeon"
+kind = "zone_type"
+
+[fields."roles.*.by[].when.element"]
+type = "text|names"
+help = "Holds when the zone's elemental tint is this one: lava, ice or water"
+kind = "element"
+
+[fields."roles.*.by[].looks"]
+type = "names"
+help = "The looks this role picks from where the conditions hold"
+kind = "look"
+
+[fields."ask"]
+label = "Asks"
+type = "list"
+help = "Which rooms ask for which role; an ask testing a tag wins, then the most specific"
+
+[fields."ask[]"]
+label = "ask"
+type = "table"
+help = "One ask: the rooms it covers and the role for their floor and walls"
+keys = ["when", "role", "floor", "wall"]
+new = { when = { tag = "" }, role = "" }
+
+[fields."ask[].when"]
+type = "table"
+help = "Every condition must hold; at least one is needed"
+keys = ["theme", "race", "zone_type", "element", "kind", "type", "tag", "wing"]
+
+[fields."ask[].when.theme"]
+type = "text|names"
+help = "Holds when the zone's dungeon theme is this one (a list: any of them)"
+kind = "theme"
+
+[fields."ask[].when.race"]
+type = "text|names"
+help = "Holds when the zone's race is this one (a list: any of them)"
+kind = "race"
+
+[fields."ask[].when.zone_type"]
+type = "text|names"
+help = "Holds when the zone is of this type: dungeon, city, wilderness or outdoor_dungeon"
+kind = "zone_type"
+
+[fields."ask[].when.element"]
+type = "text|names"
+help = "Holds when the zone's elemental tint is this one: lava, ice or water"
+kind = "element"
+
+[fields."ask[].when.kind"]
+type = "text|names"
+help = "Holds when the room's graph kind is this one (entrance, chamber, hall, and so on)"
+kind = "room_kind"
+
+[fields."ask[].when.type"]
+type = "text|names"
+help = "Holds when the room's type is this one (a list: any of them)"
+kind = "room_type"
+
+[fields."ask[].when.tag"]
+type = "text|names"
+help = "Holds when the room carries this tag (rules/tags/tags.toml)"
+kind = "tag"
+
+[fields."ask[].when.wing"]
+type = "text|names"
+help = "Holds when a topology rule put the room in this wing"
+kind = "wing"
+
+[fields."ask[].role"]
+type = "text"
+help = "The role this ask gives both floor and walls"
+kind = "role"
+
+[fields."ask[].floor"]
+type = "text"
+help = "A role for the floor alone (use instead of role)"
+kind = "role"
+
+[fields."ask[].wall"]
+type = "text"
+help = "A role for the walls alone (use instead of role)"
+kind = "role"

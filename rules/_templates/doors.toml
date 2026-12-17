@@ -1,0 +1,61 @@
+# The Doors and doorways template: every field a doors rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "doors"
+
+[fields."themes"]
+label = "Themes"
+type = "map"
+help = "Which stock zones' door models each dungeon theme's doorways may take"
+kind = "theme"
+
+[fields."themes.*"]
+type = "table"
+help = "One dungeon theme's door sources: its zones, its kin, and whether it leaves doorways open"
+keys = ["zones", "kin", "open"]
+new = { zones = [] }
+
+[fields."themes.*.zones"]
+type = "names"
+help = "Stock zone short names whose swinging door models count as this theme's"
+
+[fields."themes.*.kin"]
+type = "names"
+help = "Themes whose doors suit it next best when none of its own doors fit"
+kind = "theme"
+
+[fields."themes.*.open"]
+type = "bool"
+help = "Leave a doorway open, rather than borrow another theme's door, when none of its own or kin's fit"
+
+[fields."wide"]
+label = "Wide doors"
+type = "table"
+help = "Extra stock door models wide enough for a giant's or dragon's doorway"
+keys = ["models"]
+
+[fields."wide.models"]
+type = "names"
+help = "Stock door models (from the door catalogue) a giant's or dragon's wide doorway can take"
+kind = "door_model"
+
+[fields."doorways"]
+label = "Doorway frames"
+type = "map"
+help = "Each theme's doorway frame textures, best first; default serves every theme without its own"
+kind = "theme"
+
+[fields."doorways.*"]
+type = "names"
+help = "Built pack textures a frame's jambs and lintel use, best first; the first neither wall uses wins"
+new = ["wall_wood_trimsheet"]

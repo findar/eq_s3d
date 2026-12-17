@@ -28,7 +28,8 @@ export interface Hint {
   values?: string[];
   keys?: string[];
   new?: Json;
-  type?: "number" | "int" | "bool" | "text" | "names" | "range";
+  /** text, int, number, bool, range, names, table, map or list; "int|range" takes either. */
+  type?: string;
   min?: number;
   max?: number;
   step?: number;
@@ -195,7 +196,8 @@ function sameJson(a: Json | undefined, b: Json | undefined): boolean {
 
 /** Whether a table holds named entries (``looks``, ``roles``) rather than fixed fields. */
 function isNamed(ctx: Ctx, t: Table, p: P, hint: Hint): boolean {
-  if (hint.keys?.length) return false;
+  if (hint.type === "map") return true;
+  if (hint.keys?.length || hint.type === "table") return false;
   if (Object.keys(hintFor(ctx.hints, [...p.h, "*"])).length) return true;
   const vals = Object.values(t);
   return vals.length > 0 && vals.every((v) => isTable(v));
@@ -229,12 +231,20 @@ function fieldsOf(ctx: Ctx, t: Table, p: P, hint: Hint): string[] {
   return out;
 }
 
+/** The type a field takes when it has no value yet: the first of "int|range". */
+function firstType(hint: Hint): string {
+  return (hint.type ?? "").split("|")[0];
+}
+
 /** What a new value starts as: the hint's, else the shape of a sibling's. */
 function fresh(hint: Hint, like?: Json): Json {
   if (hint.new !== undefined) return clone(hint.new);
-  if (hint.type === "names") return [];
-  if (hint.type === "number" || hint.type === "int") return hint.min ?? 0;
-  if (hint.type === "bool") return false;
+  const ty = firstType(hint);
+  if (ty === "names" || ty === "list") return [];
+  if (ty === "table" || ty === "map") return {};
+  if (ty === "range") return [hint.min ?? 0, hint.max ?? hint.min ?? 0];
+  if (ty === "number" || ty === "int") return hint.min ?? 0;
+  if (ty === "bool") return false;
   if (like === undefined || like === null) return "";
   if (Array.isArray(like)) return [];
   if (isTable(like)) {
@@ -383,32 +393,34 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
   const set = k in t;
   const like = set ? v : sample;
   const what = labelOf(k, hint).toLowerCase();
+  // A value picks its own control; a field with none yet goes by its template's type.
+  const ty = like === undefined ? firstType(hint) : "";
 
-  if (isTable(like) || (like === undefined && hint.keys)) {
+  if (isTable(like) || (like === undefined && (hint.keys || ty === "table" || ty === "map"))) {
     if (!set) return button(`+ Set ${what}`, "Set this field", () => put(fresh(hint, like), true), "af-add-btn");
     return tableBody(ctx, v as Table, p, hint);
   }
-  if (isTableList(like)) {
+  if (isTableList(like) || ty === "list") {
     const ih = hintFor(ctx.hints, [...p.h, "[]"]);
-    if (!set) return button(`+ Set ${what}`, "Set this field", () => put([fresh(ih, like[0]) as Table], true), "af-add-btn");
+    if (!set) return button(`+ Set ${what}`, "Set this field", () => put([fresh(ih, isTableList(like) ? like[0] : {}) as Table], true), "af-add-btn");
     return cardList(ctx, v as Table[], p, hint);
   }
-  if (isPair(like) || hint.type === "range") {
+  if (isPair(like) || ty === "range") {
     return rangePair(isPair(v) ? v : null, hint, (x) => put(x, !set));
   }
-  if (Array.isArray(like) || hint.type === "names") {
+  if (Array.isArray(like) || ty === "names" || ty === "numbers" || ty === "pair") {
     const list: Json[] = set && Array.isArray(v) ? v : [];
     if (list.some((x) => typeof x === "object" && x !== null)) return rawBox(v, (x) => put(x));
     return chips(ctx, list, p, hint, () => { if (!set) put(list, true); else { ctx.changed(); ctx.rerender(); } });
   }
-  if (typeof like === "boolean" || hint.type === "bool") {
+  if (typeof like === "boolean" || ty === "bool") {
     const s = el("select", "af-select af-bool");
     s.append(new Option("(not set)", ""), new Option("yes", "true"), new Option("no", "false"));
     s.value = typeof v === "boolean" ? String(v) : "";
     s.addEventListener("change", () => put(s.value === "" ? undefined : s.value === "true", s.value === "" || !set));
     return s;
   }
-  if (typeof like === "number" || hint.type === "number" || hint.type === "int") {
+  if (typeof like === "number" || ty === "number" || ty === "int") {
     return numberBox(v, hint, like, (x) => put(x));
   }
   // A string: a name from a list when the key takes names, else text.
@@ -433,7 +445,7 @@ function numberBox(v: Json | undefined, hint: Hint, like: Json | undefined,
   const wrap = el("div", "af-number");
   const i = el("input", "af-num");
   i.type = "number";
-  const whole = hint.type === "int" || (hint.type !== "number" && hint.step === undefined
+  const whole = (hint.type ?? "").split("|").includes("int") || (!(hint.type ?? "").split("|").includes("number") && hint.step === undefined
     && typeof like === "number" && Number.isInteger(like) && !(hint.max !== undefined && hint.max <= 1));
   i.step = hint.step !== undefined ? String(hint.step) : whole ? "1" : "any";
   if (hint.min !== undefined) i.min = String(hint.min);

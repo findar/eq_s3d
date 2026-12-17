@@ -1149,13 +1149,4 @@ RULE_FAMILY = _RuleFamily(
     # A rule set rewrites a graph: its rules read best as text beside the graph preview.
     # The theme table is plain data and gets a form.
     text_only=lambda name: name != "themes.toml",
-    hints={
-        "themes.toml:*": {"keys": ["base", "layers"], "new": {"base": "", "layers": []},
-                          "help": "The base rule set and the layers this theme grows with"},
-        "themes.toml:*.base": {"kind": "rule_set", "help": "The base rule set in rules/topology this theme grows from"},
-        "themes.toml:*.layers": {"kind": "layer", "type": "names", "help": "Wing layers from topology/layers grown on top, in order"},
-        # Help for each field: the editor's tooltips.
-        "themes.toml:races": {"label": "Races", "keys": [], "help": "Each race's home theme: what a zone with that race and no theme is built as"},
-        "themes.toml:races.*": {"kind": "theme"},
-    },
 )

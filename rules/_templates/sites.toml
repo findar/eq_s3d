@@ -1,0 +1,339 @@
+# The Sites template: every field a sites rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "sites"
+
+# sites.toml: the Structure models and each Site kind's recipe.
+
+[fields."sites.toml:structures"]
+label = "Structures"
+type = "map"
+help = "Each Structure model a Site is built from: hut, barn, tent, lean_to, tower, fire_ring, fence, standing_stone, altar_stone, monument, ruin_wall"
+
+[fields."sites.toml:structures.*"]
+type = "table"
+help = "One Structure model's size as placement measures it"
+keys = ["radius", "height", "enterable"]
+new = { radius = 6, height = 10, enterable = false }
+
+[fields."sites.toml:structures.*.radius"]
+type = "number"
+help = "The model's reach from its origin in world units (a fence or wall: half its run)"
+min = 0.5
+max = 100
+
+[fields."sites.toml:structures.*.height"]
+type = "number"
+help = "The model's top in world units"
+min = 0.5
+max = 200
+
+[fields."sites.toml:structures.*.enterable"]
+type = "bool"
+help = "Whether the Structure is walked into, so it can hold an interior POI"
+
+[fields."sites.toml:kinds"]
+label = "Site kinds"
+type = "map"
+help = "Each Site kind's recipe: its Structures, how they stand, its ground and POIs"
+kind = "site_kind"
+
+[fields."sites.toml:kinds.*"]
+type = "table"
+help = "One Site kind's recipe; names are lower case letters, digits and _"
+keys = ["arrangement", "structures", "ground", "likes", "pois"]
+new = { arrangement = "lone", structures = [], ground = { radius = 40, slope_deg = 8, margin = 8 }, pois = [] }
+
+[fields."sites.toml:kinds.*.arrangement"]
+type = "text"
+help = "How the Site's Structures stand by default: a ring, a row, a cluster, alone or round the edge"
+values = ["ring", "row", "cluster", "lone", "perimeter"]
+
+[fields."sites.toml:kinds.*.structures"]
+type = "list"
+help = "The Structures this Site stands, one line each; at least one"
+
+[fields."sites.toml:kinds.*.structures[]"]
+type = "table"
+help = "One line: which Structure, how many, where and facing which way"
+keys = ["kind", "count", "at", "face", "side", "chance", "instead"]
+new = { kind = "hut" }
+
+[fields."sites.toml:kinds.*.structures[].kind"]
+type = "text"
+help = "Which Structure this line stands"
+values = ["hut", "barn", "tent", "lean_to", "tower", "fire_ring", "fence", "standing_stone", "altar_stone", "monument", "ruin_wall"]
+
+[fields."sites.toml:kinds.*.structures[].count"]
+type = "int|range"
+help = "How many to stand: a number or [low, high]; 1 if unset"
+min = 0
+max = 12
+step = 1
+
+[fields."sites.toml:kinds.*.structures[].at"]
+type = "text"
+help = "Where it stands: the centre or an arrangement; left out, the kind's arrangement"
+values = ["centre", "ring", "row", "cluster", "lone", "perimeter"]
+
+[fields."sites.toml:kinds.*.structures[].face"]
+type = "text"
+help = "Where its opening looks: in (toward the centre), out, or any"
+values = ["in", "out", "any"]
+
+[fields."sites.toml:kinds.*.structures[].side"]
+type = "text"
+help = "open stands it on the Site's open side, away from the rest; empty for anywhere"
+values = ["", "open"]
+
+[fields."sites.toml:kinds.*.structures[].chance"]
+type = "number"
+help = "How likely the line is to stand at all; 1 if unset"
+min = 0
+max = 1
+step = 0.05
+
+[fields."sites.toml:kinds.*.structures[].instead"]
+type = "map"
+help = "Stand-ins: another Structure, as Enterable, stood instead with this chance; POIs follow it"
+
+[fields."sites.toml:kinds.*.structures[].instead.*"]
+type = "number"
+help = "The chance this Structure stands instead; the chances sum to at most 1"
+min = 0
+max = 1
+step = 0.05
+new = 0.1
+
+[fields."sites.toml:kinds.*.ground"]
+type = "table"
+help = "The ground the Site needs; radius and slope_deg are required"
+keys = ["radius", "slope_deg", "margin"]
+
+[fields."sites.toml:kinds.*.ground.radius"]
+type = "number"
+help = "The Site's own ground in world units"
+min = 4
+max = 400
+
+[fields."sites.toml:kinds.*.ground.slope_deg"]
+type = "number"
+help = "The steepest ground the Site stands on, in degrees"
+min = 0
+max = 40
+
+[fields."sites.toml:kinds.*.ground.margin"]
+type = "number"
+help = "The clear ring kept round the Site's edge, in world units; 0 if unset"
+min = 0
+max = 100
+
+[fields."sites.toml:kinds.*.likes"]
+type = "table"
+help = "Places this Site prefers to stand, each weighted 0 to 10"
+keys = ["near_water", "high_ground", "low_ground", "by_zoneline", "clearing"]
+
+[fields."sites.toml:kinds.*.likes.near_water"]
+type = "number"
+help = "How much the Site prefers ground near water"
+min = 0
+max = 10
+
+[fields."sites.toml:kinds.*.likes.high_ground"]
+type = "number"
+help = "How much the Site prefers high ground"
+min = 0
+max = 10
+
+[fields."sites.toml:kinds.*.likes.low_ground"]
+type = "number"
+help = "How much the Site prefers low ground"
+min = 0
+max = 10
+
+[fields."sites.toml:kinds.*.likes.by_zoneline"]
+type = "number"
+help = "How much the Site prefers ground by a zone line"
+min = 0
+max = 10
+
+[fields."sites.toml:kinds.*.likes.clearing"]
+type = "number"
+help = "How much the Site prefers a clearing, away from trees"
+min = 0
+max = 10
+
+[fields."sites.toml:kinds.*.pois"]
+type = "list"
+help = "Points of interest inside the Site, written to the sidecar; at least one"
+
+[fields."sites.toml:kinds.*.pois[]"]
+type = "table"
+help = "One point: its label, what it is for and where it stands"
+keys = ["name", "purpose", "at"]
+new = { name = "", purpose = "gathering", at = "centre" }
+
+[fields."sites.toml:kinds.*.pois[].name"]
+type = "text"
+help = "A label for the point, used in placement reports"
+
+[fields."sites.toml:kinds.*.pois[].purpose"]
+type = "text"
+help = "What the point is for; an interior must stand in an Enterable Structure"
+values = ["Light_Spot", "interior", "altar", "lookout", "gathering", "guard", "treasure"]
+
+[fields."sites.toml:kinds.*.pois[].at"]
+type = "text"
+help = "Where it stands: centre, entrance, or a Structure this recipe stands"
+values = ["centre", "entrance", "hut", "barn", "tent", "lean_to", "tower", "fire_ring", "fence", "standing_stone", "altar_stone", "monument", "ruin_wall"]
+
+# inhabitants.toml: who builds Sites.
+
+[fields."inhabitants.toml:inhabitants"]
+label = "Inhabitants"
+type = "map"
+help = "Who builds Sites: their materials, model variants, swaps and Site kind weights"
+
+[fields."inhabitants.toml:inhabitants.*"]
+type = "table"
+help = "One Inhabitant; materials and weights are required"
+keys = ["materials", "variants", "swap", "weights"]
+new = { materials = "timber_thatch", weights = {} }
+
+[fields."inhabitants.toml:inhabitants.*.materials"]
+type = "text"
+help = "The material set its Structures are textured with (walls, roofs, tents, wood, stone)"
+values = ["timber_thatch", "crude_timber", "hide", "hide_canvas"]
+
+[fields."inhabitants.toml:inhabitants.*.variants"]
+type = "map"
+help = "Structure -> model variant, where this Inhabitant's differs (a hide tent, not canvas)"
+
+[fields."inhabitants.toml:inhabitants.*.variants.*"]
+type = "text"
+help = "The model variant this Inhabitant builds that Structure as"
+values = ["timber", "wattle", "canvas", "hide", "stone", "lashed", "rail", "stake", "obelisk", "burial_mound"]
+new = "timber"
+
+[fields."inhabitants.toml:inhabitants.*.swap"]
+type = "map"
+help = "Structure -> Structure it builds instead (centaurs build lean-tos, not tents); POIs follow"
+
+[fields."inhabitants.toml:inhabitants.*.swap.*"]
+type = "text"
+help = "The Structure built in its place; an interior's must stay Enterable"
+values = ["hut", "barn", "tent", "lean_to", "tower", "fire_ring", "fence", "standing_stone", "altar_stone", "monument", "ruin_wall"]
+new = "hut"
+
+[fields."inhabitants.toml:inhabitants.*.weights"]
+type = "map"
+help = "Site kind -> weight. A kind it doesn't name it leaves alone (weight 1); 0 is never"
+kind = "site_kind"
+
+[fields."inhabitants.toml:inhabitants.*.weights.*"]
+type = "number"
+help = "How often this Inhabitant builds this Site kind, against the others"
+min = 0
+new = 1
+
+# biomes.toml: which Sites each biome holds and how they group.
+
+[fields."biomes.toml:biomes"]
+label = "Biomes"
+type = "map"
+help = "Which Sites each biome holds, how dense and how they group; every biome needs one"
+
+[fields."biomes.toml:biomes.*"]
+type = "table"
+help = "One biome's Sites; density, inhabitants and groups are required"
+keys = ["density", "inhabitants", "weights", "groups"]
+
+[fields."biomes.toml:biomes.*.density"]
+type = "range"
+help = "[low, high] Sites per 1e6 u^2 of walkable ground at Sites = Normal; the Sites control scales it"
+min = 0
+max = 100
+
+[fields."biomes.toml:biomes.*.inhabitants"]
+type = "map"
+help = "The Inhabitant mix: name -> weight, a chance its weight over the sum; the control can pin one"
+
+[fields."biomes.toml:biomes.*.inhabitants.*"]
+type = "number"
+help = "How often this Inhabitant builds the biome's Sites, against the others"
+min = 0
+new = 1
+
+[fields."biomes.toml:biomes.*.weights"]
+type = "map"
+help = "Site kind -> weight: the least specific Layer under Inhabitant and control; unnamed kinds weigh 1"
+kind = "site_kind"
+
+[fields."biomes.toml:biomes.*.weights.*"]
+type = "number"
+help = "How often this Site kind stands in the biome, against the others; 0 is never"
+min = 0
+new = 1
+
+[fields."biomes.toml:biomes.*.groups"]
+type = "table"
+help = "How the biome's Sites group and the clustering built zones must measure; every field is required"
+keys = ["gap", "sizes", "within", "spacing", "target_r", "target_in_gap", "target_nn_p10"]
+
+[fields."biomes.toml:biomes.*.groups.gap"]
+type = "number"
+help = "Sites this many units apart or closer count as one Group"
+min = 1
+max = 5000
+
+[fields."biomes.toml:biomes.*.groups.sizes"]
+type = "map"
+help = "Group size -> share of Groups; whole sizes from 1, shares summing to 1"
+
+[fields."biomes.toml:biomes.*.groups.sizes.*"]
+type = "number"
+help = "The share of Groups with this many Sites"
+min = 0
+max = 1
+step = 0.01
+new = 0.1
+
+[fields."biomes.toml:biomes.*.groups.within"]
+type = "range"
+help = "[low, high] units between a Group's Sites and their nearest neighbour"
+min = 0
+max = 5000
+
+[fields."biomes.toml:biomes.*.groups.spacing"]
+type = "number"
+help = "The least distance in units between two Groups' Sites"
+min = 0
+max = 20000
+
+[fields."biomes.toml:biomes.*.groups.target_r"]
+type = "range"
+help = "[low, high] Clark-Evans R (clumped below 1, even above) the built zones must measure inside"
+min = 0
+max = 10
+
+[fields."biomes.toml:biomes.*.groups.target_in_gap"]
+type = "range"
+help = "[low, high] share of Sites with another Site within gap, as built zones must measure"
+min = 0
+max = 1
+
+[fields."biomes.toml:biomes.*.groups.target_nn_p10"]
+type = "range"
+help = "[low, high] units: the tenth-percentile nearest-Site distance built zones must measure"
+min = 0
+max = 20000

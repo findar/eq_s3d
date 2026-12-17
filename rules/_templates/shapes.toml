@@ -1,0 +1,162 @@
+# The Shape templates template: every field a shapes rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "shapes"
+
+[fields.""]
+type = "map"
+help = "Room shape templates by name; rect and auto are taken, and a new one is a shape everywhere"
+
+[fields."*"]
+type = "table"
+help = "A room shape: a union of simple parts in the Box's own unit coordinates"
+new = { description = "", parts = [{ kind = "ellipse", at = [0, 0], radii = [1, 1], min_width_h = 4 }], facet = { cut = [0.2, 0.32] } }
+
+[fields."*.description"]
+type = "text"
+help = "One line on what the shape is and how it reads"
+
+[fields."*.turn"]
+type = "text"
+help = "How the shape is turned to fit its Box: none, or long_side to run u along the long side"
+values = ["none", "long_side"]
+
+[fields."*.mirror"]
+type = "bool"
+help = "true: each room flips the template across u and v at random (an ell's arms point any way)"
+
+[fields."*.min_side_h"]
+type = "range"
+help = "[short, long] the smallest Box in H the shape reads in, 8 to 26; smaller rooms draw another shape"
+min = 8
+max = 26
+
+[fields."*.reads"]
+type = "table"
+help = "What the built shape must measure to read as itself; one shape's rules only (bone, T or clover)"
+
+[fields."*.reads.waist"]
+type = "number"
+help = "A dog bone's waist width over its narrower end's, at most (0.1 to 0.9)"
+min = 0.1
+max = 0.9
+
+[fields."*.reads.stem"]
+type = "number"
+help = "A T's stem width over its bar's length, at most (0.1 to 0.9)"
+min = 0.1
+max = 0.9
+
+[fields."*.reads.bar"]
+type = "number"
+help = "A T's bar depth over the Box across it, at most (0.1 to 0.9)"
+min = 0.1
+max = 0.9
+
+[fields."*.reads.leaves"]
+type = "int"
+help = "The fewest leaves a clover must show (2 to 6)"
+min = 2
+max = 6
+
+[fields."*.reads.pinch"]
+type = "number"
+help = "The floor between two clover leaves over the nearer leaf's reach, at most (0.1 to 0.95)"
+min = 0.1
+max = 0.95
+
+[fields."*.reads.leaf_out"]
+type = "number"
+help = "The share of each clover leaf's floor beyond the middle, at least (0.1 to 1)"
+min = 0.1
+max = 1
+
+[fields."*.parts"]
+type = "list"
+help = "The simple parts the room's floor is the union of; at least one"
+
+[fields."*.parts[]"]
+type = "table"
+help = "One part: a point, segment or rectangle core and how far its field reaches"
+new = { kind = "ellipse", at = [0, 0], radii = [1, 1], min_width_h = 4 }
+
+[fields."*.parts[].kind"]
+type = "text"
+help = "Part shape: ellipse or diamond (at, radii), capsule (from, to, radius), rect (from, to, reach)"
+values = ["ellipse", "diamond", "capsule", "rect"]
+
+[fields."*.parts[].at"]
+type = "range|numbers"
+help = "[u, v] centre of an ellipse or diamond, each -1 to 1 or a band [low, high]"
+min = -1
+max = 1
+
+[fields."*.parts[].radii"]
+type = "pair"
+help = "[ru, rv] how far an ellipse or diamond reaches each way, 0.05 to 10, or bands drawn per room"
+min = 0.05
+max = 10
+
+[fields."*.parts[].from"]
+type = "pair"
+help = "[u, v] one end of a capsule's segment or a rect's corner, each -1 to 1 or a band"
+min = -1
+max = 1
+
+[fields."*.parts[].to"]
+type = "pair"
+help = "[u, v] the other end or corner; a capsule's two ends line up along u or v"
+min = -1
+max = 1
+
+[fields."*.parts[].radius"]
+type = "number|range"
+help = "A capsule's reach from its segment, 0.05 to 10 Box units, or a band drawn per room"
+min = 0.05
+max = 10
+
+[fields."*.parts[].reach"]
+type = "range|numbers"
+help = "[ru, rv] how far a rect's field reaches past its rectangle each way, 0.05 to 10, or bands"
+min = 0.05
+max = 10
+
+[fields."*.parts[].min_width_h"]
+type = "number"
+help = "The narrowest the part may be drawn, in H (the race's body height), 4 to 40"
+min = 4
+max = 40
+
+[fields."*.facet"]
+type = "table"
+help = "How a hewn (facet) room's corners are cut; cut is required"
+new = { cut = [0.2, 0.32] }
+
+[fields."*.facet.outline"]
+type = "text"
+help = "What the cuts take from: parts (the default, a T stays a T) or the Box's four corners"
+values = ["parts", "box"]
+
+[fields."*.facet.cut"]
+type = "range"
+help = "[low, high] share of each side cut off every corner, above 0 and under 0.6"
+min = 0
+max = 0.6
+new = [0.2, 0.32]
+
+[fields."*.facet.bite"]
+type = "range"
+help = "[low, high] extra cut at one corner drawn at random, above 0 and under 0.6"
+min = 0
+max = 0.6
+new = [0.4, 0.5]

@@ -348,16 +348,4 @@ RULE_FAMILY = _RuleFamily(
     check=lambda folder, name: load_door_themes(folder / name),
     keys={"kin": "theme", "models": "door_model"},
     names=lambda: {"door_model": tuple(sorted(load_catalogue()))},
-    hints={
-        "themes": {"label": "Themes", "kind": "theme",
-                   "help": "Which stock zones stand for each dungeon theme, for door models"},
-        "themes.*": {"keys": ["zones", "kin", "open"], "new": {"zones": []}},
-        "themes.*.kin": {"kind": "theme", "help": "Themes whose doors suit it next best"},
-        "themes.*.open": {"type": "bool", "help": "Leave a doorway open when none of its doors fit"},
-        "wide": {"label": "Wide doors"},
-        "doorways": {"label": "Doorways", "help": "Each theme's doorway material"},
-        # Help for each field: the editor's tooltips.
-        "themes.*.zones": {"help": "Stock zone short names whose door models count as this theme's"},
-        "wide.models": {"help": "Stock door models a giant's or dragon's wide doorway in these themes can take"},
-    },
 )
