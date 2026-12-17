@@ -377,6 +377,15 @@
      "alpha": false
     },
     {
+     "name": "craft_trim_knuckles_wall",
+     "file": "rooms/craft_trim_knuckles_wall.webp",
+     "uses": "craft_trim_knuckles (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "craft_trim_moulding_wall",
      "file": "rooms/craft_trim_moulding_wall.webp",
      "uses": "craft_trim_moulding (set)",
@@ -1548,6 +1557,15 @@
      "name": "craft_trim_dentil_wall",
      "file": "rooms-painted/craft_trim_dentil_wall.webp",
      "uses": "craft_trim_dentil (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_knuckles_wall",
+     "file": "rooms-painted/craft_trim_knuckles_wall.webp",
+     "uses": "craft_trim_knuckles (set)",
      "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,

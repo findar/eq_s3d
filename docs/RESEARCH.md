@@ -982,6 +982,18 @@ how game artists and procedural generators handle textures used together on one 
   follows a sloped or curved ceiling. No source found covers this case directly; it is our own
   extension of the trim-over-the-edge practice.
 
+### The ossuary's cornice — ADOPTED
+
+- What a crypt has where wall meets vault is plain: a chamfered string course or impost, the
+  Norman ornaments on it being billet (a row of short rolls) and chevron. [Looking at Buildings]
+- Real bone walls finish their faces with the bones themselves: the Paris catacombs face their
+  walls with rows of femur and tibia heads, ends out, between rows of skulls; Sedlec hangs
+  garlands and chains of bone. [Catacombes de Paris, Atlas Obscura]
+- So the bone looks' cap (`craft_trim_knuckles`, painter profile `knuckles`) is a plain stone
+  lip against the ceiling over two staggered rows of bone ends, each showing its two knuckles,
+  which reads like billet ornament made of bone. It is 3 u deep (`WALL_CAP`), and one tile of
+  it runs as far along the wall as it is deep, so the ends stay round at any texel density.
+
 ### Sources
 
 - Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):
@@ -1006,3 +1018,8 @@ how game artists and procedural generators handle textures used together on one 
   https://gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design
 - mxgmn, WaveFunctionCollapse README (simple tiled model, games that use it):
   https://raw.githubusercontent.com/mxgmn/WaveFunctionCollapse/master/README.md
+- Looking at Buildings, Norman to Gothic ornament (billet, chevron):
+  https://www.lookingatbuildings.org.uk/styles/medieval/ornament/detail-norman-to-gothic.html
+- Catacombes de Paris, the ossuary (bone walls faced with rows of long-bone ends and skulls):
+  https://catacombes.paris.fr/en/history/ossuary
+- Atlas Obscura, Sedlec Ossuary (bone chains and garlands): https://www.atlasobscura.com/places/sedlec-ossuary

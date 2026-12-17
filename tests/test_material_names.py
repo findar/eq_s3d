@@ -81,8 +81,9 @@ GOLDEN = {
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat
     # wall (the dungeon's own wall below, a brick shelf, the bones, a moulding under the
-    # ceiling); its faces are split, nothing moves.
-    "dungeon_kobold_tomb_lava": "72f85e318463ef708e28e27a",
+    # ceiling); its faces are split, nothing moves. Later the same day the cornice under the
+    # ceiling became 3 u deep (bone ends under a stone lip), so the cut line moved down.
+    "dungeon_kobold_tomb_lava": "3bb542adb4f3f6f9ad5fabcd",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "bb4c0decf177f6c73d436294",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
@@ -179,7 +180,7 @@ EXPECTED_NAMES = {
                              "gnoll_temple_wall", "gnoll_temple_ceiling"},
     "dungeon_kobold_tomb_lava": {"kobold_dungeon_ceiling", "kobold_lava_floor",
                                  "kobold_lava_wall", "craft_ossuary_cemented_wall",
-                                 "craft_trim_sill_wall", "craft_trim_moulding_wall"},
+                                 "craft_trim_sill_wall", "craft_trim_knuckles_wall"},
     "dungeon_temple_no_race": {"dungeon_ceiling", "temple_floor", "temple_wall",
                                "temple_ceiling"},
     "city": {"city_floor", "city_wall", "city_ceiling"},
