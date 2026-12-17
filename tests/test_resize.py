@@ -542,6 +542,9 @@ def _pools(spec: ZoneSpec, rid: str) -> list:
 #: Since step 439 (wings claim grown branches) ruin_s4's only flooded room is room_3 (room_1,
 #: room_4 and room_6 were; room_1 holds a pool now), and forge_s2's room_3 has no pool (room_6 has
 #: its pool back).
+#: Since step 440 (a small zone's always-on wing takes a smaller claim) forge_s2's room_1 widened
+#: kept to its S wall moves its middle where its pool, drawn again there, no longer seats; room_2,
+#: the next pool room, widens the full 25% kept to it.
 CARRIES = [
     ("ruin_s4", "room_3", "widen_room", None),
     ("ruin_s4", "room_3", "narrow_room", None),
@@ -549,7 +552,7 @@ CARRIES = [
     ("ruin_s4", "room_3", "taller_room", None),
     ("forge_s2", "room_1", "widen_room", None),
     ("forge_s2", "room_6", "narrow_room", None),     # room_3 while the wings were laid out whole
-    ("forge_s2", "room_1", "widen_room", "S"),
+    ("forge_s2", "room_2", "widen_room", "S"),      # room_1 until step 440's small-zone wings
     ("forge_s2", "room_1", "lower_room", None),
 ]
 

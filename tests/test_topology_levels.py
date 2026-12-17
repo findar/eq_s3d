@@ -206,9 +206,13 @@ GOLDENS = {
 # temple and ogre recaptured on the merge of S-439 with origin's plinth lift (5f48bd29: a
 # plinth lifts its room as a pillar does): with 5f48bd29^'s semantics.py both match S-439's
 # hashes; their plinth rooms stand taller.
+# temple and ogre recaptured by S-440 task 2: with no free branch the always-on wing takes a
+# smaller claim (temple: the crypt takes room_2 and room_3, now a ritual chamber and an
+# ossuary; ogre: the garrison takes room_4, now its barracks), the rng after the claim moves,
+# and every room's size and place with it.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "c2ebfa4a8940539788c27f988c816fad261a6e46fa91e3b190919810ad2a8ae0"),
+               "d040d11c891492b903ea8d32bc6e3c6f9e3484e9d6e26254dfea0b7668ea845b"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -227,7 +231,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "8dab766335deebc7b738ce5221a25a6143cbf1abdb11a708f248776846a42d7f"),
+             "5c7b42f979f6d35a606de20ec973b2545221769fbd973f30a95412c5238dd855"),
 }
 
 
