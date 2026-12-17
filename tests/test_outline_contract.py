@@ -232,7 +232,7 @@ def test_the_new_shapes_hold_the_contract_and_read_at_their_band_corners():
 def test_a_dropped_sliver_on_the_wall_leaves_no_fin_in_a_throat(corner):
     """S-439: a dog bone's corner cut ran 0.022 u off its part's line where both met the W
     wall; the weld dropped the 0.0058 u2 sliver between, and its two sides stood a fin of wall
-    0.52 u into the corner W door's Throat ("wall across throat"). ``outline._notches`` merges
+    0.52 u into the corner W door's Throat ("wall across throat"). ``outline._wall_notches`` merges
     the notch's mouth (Hypothesis, full run of 2026-12-17)."""
     from generators.shape_templates import template
     shape = list(template("bone").corners())[corner]

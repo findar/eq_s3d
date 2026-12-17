@@ -1813,7 +1813,7 @@ def _inside_any(p, rects: Sequence[Rect], inset: float = 0.05) -> bool:
     return any(r[0] + inset < p[0] < r[2] - inset and r[1] + inset < p[1] < r[3] - inset for r in rects)
 
 
-def _notches(verts: list, cells: list, outer: List[int], rects: Sequence[Rect],
+def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Rect],
              keep_still: Sequence[Rect]) -> Dict[int, int]:
     """The merges that close each notch in the outer wall ``outer``: a wall vertex whose two
     neighbours along it lie closer to each other than half the nearer one's run to it, with
@@ -1862,12 +1862,12 @@ def _close_holes(verts: list, cells: list, rects: Sequence[Rect] = (),
 
     A dropped sliver on the outer wall leaves no loop but a notch: the wall runs in to a
     point and straight back out beside where it went in, a fin of wall with no thickness.
-    Its mouth's two vertices are one: they merge as a pinhole's do (``_notches``)."""
+    Its mouth's two vertices are one: they merge as a pinhole's do (``_wall_notches``)."""
     loops = Outline(verts=verts, cells=cells, core=(0, 0, 0, 0)).wall_loops()
     if not loops:
         return cells
     outer = max(loops, key=lambda loop: _area([verts[i] for i in loop]))
-    merge: Dict[int, int] = _notches(verts, cells, outer, rects, keep_still)
+    merge: Dict[int, int] = _wall_notches(verts, cells, outer, rects, keep_still)
     if len(loops) < 2 and not merge:
         return cells
     on_outer = set(outer)
