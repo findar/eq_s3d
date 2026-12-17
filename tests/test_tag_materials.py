@@ -157,3 +157,21 @@ def test_an_unknown_node_look_is_an_error(tmp_path):
     with pytest.raises(RuleSetError) as e:
         _rule_set(tmp_path, LOOK.replace('look = "pale_marble"', 'look = "marbel"'))
     assert any(err.field.endswith("look") and "pale_marble" in err.expected for err in e.value.errors)
+
+
+def test_tomb_ossuaries_get_one_bone_wall_and_other_rooms_keep_theirs():
+    bones = {"craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall",
+             "craft_ossuary_shelves_wall"}
+    seen = set()
+    for seed in range(12):
+        spec = _spec(theme="tomb", seed=seed,
+                     rooms=[("ossuary", []), ("crypt", []), ("ossuary", [])])
+        apply_tag_materials(spec)
+        a, crypt, b = spec.rooms
+        assert a.wall_material in bones and a.wall_material == b.wall_material
+        assert crypt.wall_material == "goblin_fortress_wall"
+        seen.add(a.wall_material)
+    assert len(seen) > 1                                    # the seed picks among the four
+    spec = _spec(theme="fortress", rooms=[("ossuary", [])])
+    apply_tag_materials(spec)
+    assert spec.rooms[0].wall_material == "goblin_fortress_wall"   # tomb theme only

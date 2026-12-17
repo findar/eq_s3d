@@ -80,3 +80,26 @@ role = "scorched"
 [[ask]]
 when = { tag = "water" }
 role = "wet_stone"
+
+# Bone walls (S-450, S-452): an ossuary in a tomb is lined with bones, in one of the four
+# ways real charnel houses stack them. Each wing picks one, so one crypt's ossuaries match.
+[looks.ossuary_hague]
+wall = "craft_ossuary"
+
+[looks.ossuary_cemented]
+wall = "craft_ossuary_cemented"
+
+[looks.skull_wall]
+wall = "craft_skull_wall"
+
+[looks.ossuary_shelves]
+wall = "craft_ossuary_shelves"
+
+[roles.bone_wall]
+about = "a wall of stacked bones and skulls"
+looks = ["ossuary_hague", "ossuary_cemented", "skull_wall", "ossuary_shelves"]
+scope = "district"
+
+[[ask]]
+when = { theme = "tomb", type = "ossuary" }
+wall = "bone_wall"
