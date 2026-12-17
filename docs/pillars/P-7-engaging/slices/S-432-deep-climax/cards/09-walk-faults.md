@@ -7,7 +7,7 @@ Index entry: [`tasks.md`](../tasks.md) task 9.
 Tasks 1 and 2 move layouts so that three seeds in the 21-80 walk sweep reach geometry faults master's layouts never did: goblin 67 room_1 (an open seam), gnoll 44 room_10 (a wall across a throat), temple 34 room_9 (no walkable path from its core to a throat). They are geometry bugs, not layout ones: fix each at its root cause.
 
 ## Done when
-- [ ] Walk 720/720 on seeds 21-80 and 200/200 with quality on seeds 1-20 under `scripts/heavy.py`; each of the three seeds a regression test (`-n 0`) naming the fault; quick tier no worse than the branch head.
+- [x] Walk 720/720 on seeds 21-80 and 200/200 with quality on seeds 1-20 under `scripts/heavy.py`; each of the three seeds a regression test (`-n 0`) naming the fault; quick tier no worse than the branch head.
 
 ## Pitfalls
 - [`docs/LESSONS.md`](../../../../../LESSONS.md), "Geometry / fields". Prefer a root cause over loosening the gate.

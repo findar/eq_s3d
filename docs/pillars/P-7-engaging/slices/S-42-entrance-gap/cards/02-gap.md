@@ -11,11 +11,11 @@ side (the Rim's foot, not the grid's edge), whichever side the approach is on; p
 way in, on the approach, facing it.
 
 ## Done when
-- [ ] Gap and Spawn distance before/after over human/giant/dragon x 5/12/30 rooms x each Size, seeds 1-10, in the commit
+- [x] Gap and Spawn distance before/after over human/giant/dragon x 5/12/30 rooms x each Size, seeds 1-10, in the commit
       body; every case at or over the target, none of the way ins changing kind (cliff opening or Mouth) for the gap alone.
-- [ ] The Tunnel bar (380 u) and steps 36, 37 and 40's acceptance cases keep their way in; where a case changes, say why.
-- [ ] Planning and build time within the budgets (a bigger zone costs terrain: give the vertex and time change).
-- [ ] Quick tier; `-m gate` and the full suite alone at close (`scripts/heavy.py`).
+- [x] The Tunnel bar (380 u) and steps 36, 37 and 40's acceptance cases keep their way in; where a case changes, say why.
+- [x] Planning and build time within the budgets (a bigger zone costs terrain: give the vertex and time change).
+- [x] Quick tier; `-m gate` and the full suite alone at close (`scripts/heavy.py`).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened gate or bands, no seed swaps, root causes.

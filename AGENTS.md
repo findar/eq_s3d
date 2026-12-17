@@ -93,7 +93,9 @@ while other work runs.
   name it in your integration note). Then go on with the next task that doesn't depend on it.
 - **No waiting.** Never stop or idle waiting for a validation while unblocked work remains.
 - **Validate any time.** The user can validate at any point while other work runs, on the
-  lead's server, which is kept on current master.
+  GitHub Pages site (<https://findar.github.io/eq_s3d/>), which deploys every code push to
+  master; look links point there. Only a look that needs the lead's machine (stock models, AI
+  textures, a script's `output/` files) links the lead's server, kept on current master.
 - **Act on the answer.** When the user answers, tick the human task (its card's Result: `✔ passed
   <date>`) and unblock whatever depended on it. A failed validation becomes a fix task or an open
   item that states the problem.

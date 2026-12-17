@@ -4,6 +4,15 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The graph engine's climax is the deepest room (`layout_engine.deep_to_far_end`), seeds 1-40, six rule sets, 40/40 | `7be090b9` |
+| 2 | The way goes down: classic_eq's main path is descent-led at 0.12, Level changes on the route fortress 1.41/1.90, temple 1.45/2.27 (16/30 rooms) | `c57ce7e7`, `cbc96c3b` |
+| 3 | `branching` makes branches: both layouts fork side ways into dead ends up to 0.39 (`fork_branches`, `_branch_out`); "fewer loops" lands on branching; a flat draw gets its height on its longest climbable bridge (`_top_up_flat`) | `36b85bd3`, `00acd270`, `fe3058b0`, `588e66a9` |
+| 7 | The layout-pinned tests re-pinned, each with its proof; dramatic doubles only the vertical rules that open a Level (`scale_vertical`); a stored path judged against what is built; a pit ramp's lip runs its texture on | `41b71f5e`, `3fc776e7`, `ebfb6f09`, `1890155e`, `b46c571d` and the re-pin commits trailed `Task: S-432-deep-climax/7` |
+| 8 | The climax moves to the far end as built (`_climax_to_far_end`), with the boss, the boss room's type and its hints: deepest in 0.984 of zones, against 0.817 (twelve layouts, seeds 1-160) | `3607f54b`, `9f215ca3`, `18b6637b`, `30b6f110` |
+| 9 | Three walk faults the new layouts reached (goblin 67, gnoll 44, temple 34): Outline and dais placer fixes; walk 720/720 on seeds 21-80 | `f5b75000` |
+| 10 | A resize's moved junction puts the crossing corridor in the Affected_Set | `df079c78` |
+| 4 | Acceptance section in the running look list (432.1, 432.2) | `afb3fdc9`, `1d36a93b` |
+| 5 | Look passed 2026-12-17: the way feels deeper and the climax a boss's room, though not the largest (that is step 438 and [P-7-189](../../OPEN.md#p-7-189)) | `a4223f26` |
 
 ## Decisions
 

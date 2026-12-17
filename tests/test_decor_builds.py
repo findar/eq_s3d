@@ -133,8 +133,11 @@ DECORATED = {
 # out no rooms of its own before; the draw moved the rng, so the sizes moved: room_0 84.3 x 84.3
 # -> 84.3 x 140.5 (four pillars), room_1 56.2 x 112.4 -> 112.4 x 56.2, room_2 loses its dais to
 # room_3, room_4 156 x 156 -> 156 x 140.5. The graph, the types and the materials are unchanged.
+# Recaptured on the merge of step 439 with origin's plinth lift (5f48bd29) and ossuary textures
+# (a5d7270c, b05b9c4c, 398fceaf): with 5f48bd29^'s semantics.py and 828dbd95's crafted painter
+# and materials.toml on the merge, the hash is step 439's again; neither revert alone gets it.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "bcb879e594384d840c514561fe4c0da3bd83ff2220d3bd6fce34a2628be1e6ab")
+        "7c028b5dd20606cee1630a403a3c405dc303c5a64e024ef4c483f6bf4e4f0444")
 
 
 def _spec(fields, seed, decor, name="dec"):

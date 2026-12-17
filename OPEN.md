@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 39 | 23 | 8 | 259 | 137 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 191 | 39 | 23 | 8 | 261 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 90 | 14 | 2 | 12 | 118 | 86 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 11 | 2 | 12 | 113 | 91 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **423** | **56** | **35** | **36** | **550** | **460** |
+| **All** | **423** | **53** | **35** | **36** | **547** | **465** |
 
 ## Waiting on the user
 
@@ -45,14 +45,10 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-439 task 4](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) | Look at step 439: a giant fortress whose garrison is a wing of grown rooms, with its side rooms and great hall back ([439.1](docs/acceptance/LOOKS.md#step-439-wing-budget-and-boss-types)) | P-7 |
-| [S-438 task 4](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) | Look at step 438: a boss room that used to be small is now the big room at the end ([438.1, 438.2](docs/acceptance/LOOKS.md#step-438-climax-room-and-branch-band)) | P-7 |
-| [S-432 task 5](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) | Look at step 432: the way in goes deeper toward a climax at the far end; a fortress reads branchier after "make it branch" ([432.1, 432.2](docs/acceptance/LOOKS.md#step-432-deep-climax-and-branching)) | P-7 |
-| [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: a straight and a giant's entryway read natural; the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.2 to 369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
-| [S-42 task 5](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | Look at step 42's entrance gap: the walk up to an outdoor dungeon feels like an approach ([42.1, 42.3](docs/acceptance/LOOKS.md#step-42-entrance-gap)) | P-7 |
-| [S-436 task 4](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) | Look at step 436: pillared rooms stand tall enough over their pillars; one dungeon's rooms share one wall ([436.1, 436.2](docs/acceptance/LOOKS.md#step-436-pillar-height-and-one-wall)) | P-5 |
-| [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave ([427.1 to 427.4](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
-| [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms: a dais room big and tall reads important; a stage across one end ([426.1, 426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
+| [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
+| [S-436 task 4](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) | Look at step 436: pillared rooms stand tall enough over their pillars; one dungeon's rooms share one wall ([436.2](docs/acceptance/LOOKS.md#step-436-pillar-height-and-one-wall)) | P-5 |
+| [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave ([427.1 to 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
+| [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms: a dais room big and tall reads important; a stage across one end ([426.2, the throne](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
 | [S-406 task 4](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | Look at step 406's roofs: an ogre's domes and a gnoll's uneven roofs read dug ([406.1, 406.3](docs/acceptance/LOOKS.md#step-406-door-width-and-ceiling)) | P-5 |
 | [S-404 task 3](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | Look at step 404's hewn raised floor: it climbs like worn rock ([404.1](docs/acceptance/LOOKS.md#step-404-hewn-raised-floor)) | P-5 |
 | [S-401 task 3](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | Look at step 401's size mix: an ogre warren's great halls stand out among small rooms ([401.1](docs/acceptance/LOOKS.md#step-401-size-mix-and-door-places)) | P-5 |
@@ -520,6 +516,8 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-385](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-385) | Waterfall pillar stairwell not lifted | parked (low value) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-5-386](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-386) | Low roof ends in leaning or falling roofs | open | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
 | [P-5-387](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-387) | Doorway types: wall entrance and see-through gate | open | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
+| [P-5-388](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-388) | Cave mouth roof uses the dungeon's ceiling | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
+| [P-5-389](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-389) | Cliff edge reads flat | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -579,7 +577,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-41](docs/pillars/P-7-engaging/OPEN.md#p-7-41) | Sinkholes, ravines, ruin stairs and wells not built (no survey signal for wells) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-42](docs/pillars/P-7-engaging/OPEN.md#p-7-42) | Steps 5 and 10's surveys pick a flat sheet under the map as main ground | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-47](docs/pillars/P-7-engaging/OPEN.md#p-7-47) | Dramatic human 12 seed 1 now takes a Mouth: its three-Level layout can't reach the face | open | [step 40 archive](docs/pillars/P-7-engaging/slices/S-40-levels/archive.md#follow-ups) |
-| [P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48) | Outdoor dungeon entrances sit close to the zone's edge (about 340 u); no approach | in flight ([step 42](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md)) | the user, 2026-11-29 |
 | [P-7-29](docs/pillars/P-7-engaging/OPEN.md#p-7-29) | Site weights vs a stock kind survey | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-30](docs/pillars/P-7-engaging/OPEN.md#p-7-30) | Outdoor-dungeon points favour small recipes | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31) | Dense gathers less than Normal | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
@@ -651,8 +648,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-168](docs/pillars/P-7-engaging/OPEN.md#p-7-168) | Intruder links take the intruder's style; 2009 strip | in flight ([step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
 | [P-7-169](docs/pillars/P-7-engaging/OPEN.md#p-7-169) | Corner-hugging goblin doors in giant rooms | in flight ([step 391](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md)) | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 | [P-7-170](docs/pillars/P-7-engaging/OPEN.md#p-7-170) | Districts flatten the graph | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
-| [P-7-171](docs/pillars/P-7-engaging/OPEN.md#p-7-171) | Climax near the entrance | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
-| [P-7-172](docs/pillars/P-7-engaging/OPEN.md#p-7-172) | Branching topology does nothing | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-173](docs/pillars/P-7-engaging/OPEN.md#p-7-173) | Breach seat climbs a giant storey | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
 | [P-7-175](docs/pillars/P-7-engaging/OPEN.md#p-7-175) | Breaches read as clean cuts | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 | [P-7-176](docs/pillars/P-7-engaging/OPEN.md#p-7-176) | Rooms that adjoin | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
@@ -662,11 +657,9 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-181](docs/pillars/P-7-engaging/OPEN.md#p-7-181) | add_lock ignores water columns | open | [step 425 archive](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/archive.md#follow-ups) |
 | [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182) | L entry cut corner reads crooked | open | [S-369-entry-turns look](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) |
 | [P-7-183](docs/pillars/P-7-engaging/OPEN.md#p-7-183) | Classic layout: no Level per depth band | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
-| [P-7-184](docs/pillars/P-7-engaging/OPEN.md#p-7-184) | Moved climax keeps the old room's shape | in flight ([step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md)) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 | [P-7-185](docs/pillars/P-7-engaging/OPEN.md#p-7-185) | Branching forks little in loopy zones | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 | [P-7-186](docs/pillars/P-7-engaging/OPEN.md#p-7-186) | Wing layers crowd out base side rooms | in flight ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md)) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-7-187](docs/pillars/P-7-engaging/OPEN.md#p-7-187) | Loader should refuse a boss type off the deep room | in flight ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md)) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
-| [P-7-188](docs/pillars/P-7-engaging/OPEN.md#p-7-188) | Branching edit can build over the dead-end band | in flight ([step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md)) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 | [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189) | Graph climaxes smaller than their District's biggest room | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-191](docs/pillars/P-7-engaging/OPEN.md#p-7-191) | Climax relay costs a whole layout pass | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
@@ -720,11 +713,16 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-452 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+457 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48): Outdoor dungeon entrances sit close to the zone's edge (about 340 u); no approach | `cb44a471` ([step 42](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) task 2: the hill moves back until stock's 352 u gap holds, the Spawn about 708 u out on the approach) | P-7 |
+| [P-7-172](docs/pillars/P-7-engaging/OPEN.md#p-7-172): Branching topology does nothing | `36b85bd3` ([step 432](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) task 3: branching forks side ways into dead ends up to Sebilis's 0.39; filed from the [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups)) | P-7 |
+| [P-7-171](docs/pillars/P-7-engaging/OPEN.md#p-7-171): Climax near the entrance | `3607f54b` ([step 432](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) tasks 1 and 8: the engine's climax is the deepest room, and it moves to the far end as built; filed from the [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups)) | P-7 |
+| [P-7-188](docs/pillars/P-7-engaging/OPEN.md#p-7-188): Branching edit can build over the dead-end band | `07ba1afa` ([step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) task 2: a branching zone over its band is laid out again with one fork fewer; filed from the [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups)) | P-7 |
+| [P-7-184](docs/pillars/P-7-engaging/OPEN.md#p-7-184): Moved climax keeps the old room's shape | `b6aaf3e3` ([step 438](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) task 1: a pass whose climax moves is laid out again with that room the climax; what is left is P-7-190; filed from the [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups)) | P-7 |
 | [P-5-327](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-327): Unraced zones still drop clashing links | `82f38f1d` ([step 416](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) task 1: the moves run in every zone; step 414 moved raced pairs only; filed from the [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups)) | P-5 |
 | [P-5-326](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-326): Conflict drops left after step 413 | `fdd79eba` ([step 414](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md) task 1: a raced clash moves both corridors, or a stair round them; drops left are P-5-334; filed from the [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups)) | P-5 |
 | [P-5-313](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-313): Low rooms lose wall daises | `440fd44b` ([step 410](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/tasks.md) task 1: a dais reads the head room over itself; low rough rooms left are P-5-317; filed from the [step 407 archive](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/archive.md#follow-ups)) | P-5 |
