@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "walls"
 
@@ -29,6 +31,8 @@ help = "One line on what this wall style looks like"
 [fields."style.finish"]
 type = "range"
 help = "[low, high] finish values (0 to 10) whose rooms take this style; the styles cover 0 to 10 once"
+marks = [[0, "a natural cave"], [5, "a hewn cave"], [10, "fine masonry"]]
+unit = "scale"
 min = 0
 max = 10
 step = 1
@@ -41,42 +45,56 @@ values = ["voronoi", "grid", "facet"]
 [fields."style.cell_size_h"]
 type = "number"
 help = "Size of one floor Cell in H (the race's body height), 1 to 20; a facet style leaves it out"
+marks = [[1, "a fine, detailed outline"], [4, "the usual"], [20, "very coarse blocks"]]
+unit = "H"
 min = 1
 max = 20
 
 [fields."style.wobble_h"]
 type = "number"
 help = "How far a wall vertex wanders inward, in H, 0 to 5 (default 0, straight walls)"
+marks = [[0, "straight walls"], [1.3, "a natural cave"], [5, "walls wander a lot"]]
+unit = "H"
 min = 0
 max = 5
 
 [fields."style.fill"]
 type = "range"
 help = "[low, high] share of the Box that stays floor, 0.65 to 1; a facet style leaves it out"
+marks = [[0.65, "lots of rock left in the room"], [1, "the whole Box is floor"]]
+unit = "share"
 min = 0.65
 max = 1
 
 [fields."style.floor_relief_h"]
 type = "range"
 help = "[low, high] how far a floor rises, in H, 0 to 2"
+marks = [[0, "flat floor"], [0.5, "knee-high bumps"], [2, "floor rises two bodies"]]
+unit = "H"
 min = 0
 max = 2
 
 [fields."style.ceiling_spread"]
 type = "range"
 help = "[low, high] how far a ceiling falls, as a share of room height, 0 to 0.75"
+marks = [[0, "flat ceiling"], [0.75, "ceiling drops most of the way"]]
+unit = "share"
 min = 0
 max = 0.75
 
 [fields."style.relief_scale_h"]
 type = "number"
 help = "Spacing of floor and ceiling rises and falls, in H, 1 to 40 (default 5)"
+marks = [[1, "small, busy bumps"], [5, "the usual"], [40, "long, gentle swells"]]
+unit = "H"
 min = 1
 max = 40
 
 [fields."style.corridor_break"]
 type = "number"
 help = "How far corridor walls come in, as a share of width, 0 to 0.3; a tunnel needs above 0"
+marks = [[0, "smooth corridor walls"], [0.3, "walls jut in by nearly a third"]]
+unit = "share"
 min = 0
 max = 0.3
 
@@ -95,6 +113,8 @@ new = { blob = 1 }
 [fields."shapes.*.*"]
 type = "number"
 help = "Relative weight (above 0) of this shape for the room kind"
+marks = [[0, "never"]]
+unit = "weight"
 
 [fields."look"]
 label = "Look"
@@ -124,30 +144,40 @@ help = "How the numbers move across the finish band: a factor at its low end and
 [fields."tune.wobble_h"]
 type = "range"
 help = "Factors (0.1 to 3, either way round) on the wall wobble at the band's low and high ends"
+marks = [[0.1, "a tenth as much"], [1, "no change"], [3, "three times as much"]]
+unit = "x"
 min = 0.1
 max = 3
 
 [fields."tune.fill"]
 type = "range"
 help = "Factors (0.1 to 3, either way round) on the floor share at the band's low and high ends"
+marks = [[0.1, "a tenth as much"], [1, "no change"], [3, "three times as much"]]
+unit = "x"
 min = 0.1
 max = 3
 
 [fields."tune.floor_relief_h"]
 type = "range"
 help = "Factors (0.1 to 3, either way round) on the floor rise at the band's low and high ends"
+marks = [[0.1, "a tenth as much"], [1, "no change"], [3, "three times as much"]]
+unit = "x"
 min = 0.1
 max = 3
 
 [fields."tune.ceiling_spread"]
 type = "range"
 help = "Factors (0.1 to 3, either way round) on the ceiling fall at the band's low and high ends"
+marks = [[0.1, "a tenth as much"], [1, "no change"], [3, "three times as much"]]
+unit = "x"
 min = 0.1
 max = 3
 
 [fields."tune.corridor_break"]
 type = "range"
 help = "Factors (0.1 to 3, either way round) on the corridor break at the band's low and high ends"
+marks = [[0.1, "a tenth as much"], [1, "no change"], [3, "three times as much"]]
+unit = "x"
 min = 0.1
 max = 3
 
@@ -160,23 +190,31 @@ new = { segment = [20, 72], max_turn = 60, wander = 0.2, end = 20 }
 [fields."tunnel.segment"]
 type = "range"
 help = "[low, high] length of a straight run between turns, in world units, 4 to 200"
+marks = [[4, "turns every few steps"], [200, "long straight runs"]]
+unit = "u"
 min = 4
 max = 200
 
 [fields."tunnel.max_turn"]
 type = "number"
 help = "The most a turn bends, in degrees, 5 to 120"
+marks = [[5, "barely bends"], [45, "sharp bends"], [120, "doubles back"]]
+unit = "deg"
 min = 5
 max = 120
 
 [fields."tunnel.wander"]
 type = "number"
 help = "The most the centreline strays, as a share of the leg's span, 0 to 1"
+marks = [[0, "dead straight"], [0.5, "strays half its span"], [1, "wanders widely"]]
+unit = "share"
 min = 0
 max = 1
 
 [fields."tunnel.end"]
 type = "number"
 help = "Each corridor end runs straight at least this far, in world units, 0 to 200"
+marks = [[0, "turns right at the door"], [20, "a short straight end"], [200, "long straight ends"]]
+unit = "u"
 min = 0
 max = 200

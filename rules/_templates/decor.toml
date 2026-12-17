@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "decor"
 
@@ -64,11 +66,15 @@ keys = ["light", "container", "furniture", "hanging", "structure", "debris", "pl
 [fields."weights.*.light"]
 type = "number|table"
 help = "Multiplier on light props (torches, braziers, candles); 0 removes them"
+marks = [[0, "no light props"], [1, "as the recipe writes it"], [2, "twice as many light props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.light.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no light props"], [1, "as the recipe writes it"], [2, "twice as many light props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.light.override"]
@@ -78,11 +84,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.light"]
 type = "number|table"
 help = "Multiplier on light props (torches, braziers, candles); 0 removes them"
+marks = [[0, "no light props"], [1, "as the recipe writes it"], [2, "twice as many light props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.light.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no light props"], [1, "as the recipe writes it"], [2, "twice as many light props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.light.override"]
@@ -92,11 +102,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.container"]
 type = "number|table"
 help = "Multiplier on containers (barrels, crates, chests, urns)"
+marks = [[0, "no containers"], [1, "as the recipe writes it"], [2, "twice as many containers"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.container.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no containers"], [1, "as the recipe writes it"], [2, "twice as many containers"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.container.override"]
@@ -106,11 +120,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.container"]
 type = "number|table"
 help = "Multiplier on containers (barrels, crates, chests, urns)"
+marks = [[0, "no containers"], [1, "as the recipe writes it"], [2, "twice as many containers"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.container.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no containers"], [1, "as the recipe writes it"], [2, "twice as many containers"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.container.override"]
@@ -120,11 +138,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.furniture"]
 type = "number|table"
 help = "Multiplier on furniture (tables, chairs, beds, thrones)"
+marks = [[0, "no furniture"], [1, "as the recipe writes it"], [2, "twice as many furniture"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.furniture.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no furniture"], [1, "as the recipe writes it"], [2, "twice as many furniture"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.furniture.override"]
@@ -134,11 +156,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.furniture"]
 type = "number|table"
 help = "Multiplier on furniture (tables, chairs, beds, thrones)"
+marks = [[0, "no furniture"], [1, "as the recipe writes it"], [2, "twice as many furniture"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.furniture.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no furniture"], [1, "as the recipe writes it"], [2, "twice as many furniture"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.furniture.override"]
@@ -148,11 +174,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.hanging"]
 type = "number|table"
 help = "Multiplier on hanging props (banners, chains, hooks)"
+marks = [[0, "no hanging props"], [1, "as the recipe writes it"], [2, "twice as many hanging props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.hanging.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no hanging props"], [1, "as the recipe writes it"], [2, "twice as many hanging props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.hanging.override"]
@@ -162,11 +192,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.hanging"]
 type = "number|table"
 help = "Multiplier on hanging props (banners, chains, hooks)"
+marks = [[0, "no hanging props"], [1, "as the recipe writes it"], [2, "twice as many hanging props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.hanging.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no hanging props"], [1, "as the recipe writes it"], [2, "twice as many hanging props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.hanging.override"]
@@ -176,11 +210,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.structure"]
 type = "number|table"
 help = "Multiplier on built props (pillars, statues, cages, posts)"
+marks = [[0, "no built props"], [1, "as the recipe writes it"], [2, "twice as many built props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.structure.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no built props"], [1, "as the recipe writes it"], [2, "twice as many built props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.structure.override"]
@@ -190,11 +228,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.structure"]
 type = "number|table"
 help = "Multiplier on built props (pillars, statues, cages, posts)"
+marks = [[0, "no built props"], [1, "as the recipe writes it"], [2, "twice as many built props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.structure.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no built props"], [1, "as the recipe writes it"], [2, "twice as many built props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.structure.override"]
@@ -204,11 +246,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.debris"]
 type = "number|table"
 help = "Multiplier on debris (rocks, bones, skulls, webs, mushrooms)"
+marks = [[0, "no debris"], [1, "as the recipe writes it"], [2, "twice as many debris"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.debris.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no debris"], [1, "as the recipe writes it"], [2, "twice as many debris"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.debris.override"]
@@ -218,11 +264,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.debris"]
 type = "number|table"
 help = "Multiplier on debris (rocks, bones, skulls, webs, mushrooms)"
+marks = [[0, "no debris"], [1, "as the recipe writes it"], [2, "twice as many debris"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.debris.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no debris"], [1, "as the recipe writes it"], [2, "twice as many debris"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.debris.override"]
@@ -232,11 +282,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.plant"]
 type = "number|table"
 help = "Multiplier on plants (trees, bushes, vines, roots)"
+marks = [[0, "no plants"], [1, "as the recipe writes it"], [2, "twice as many plants"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.plant.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no plants"], [1, "as the recipe writes it"], [2, "twice as many plants"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.plant.override"]
@@ -246,11 +300,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.plant"]
 type = "number|table"
 help = "Multiplier on plants (trees, bushes, vines, roots)"
+marks = [[0, "no plants"], [1, "as the recipe writes it"], [2, "twice as many plants"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.plant.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no plants"], [1, "as the recipe writes it"], [2, "twice as many plants"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.plant.override"]
@@ -260,11 +318,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.other"]
 type = "number|table"
 help = "Multiplier on other props (levers, grates, effects)"
+marks = [[0, "no other props"], [1, "as the recipe writes it"], [2, "twice as many other props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.other.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no other props"], [1, "as the recipe writes it"], [2, "twice as many other props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.other.override"]
@@ -274,11 +336,15 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.other"]
 type = "number|table"
 help = "Multiplier on other props (levers, grates, effects)"
+marks = [[0, "no other props"], [1, "as the recipe writes it"], [2, "twice as many other props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.other.value"]
 type = "number"
 help = "The multiplier itself, written this way to add override"
+marks = [[0, "no other props"], [1, "as the recipe writes it"], [2, "twice as many other props"]]
+unit = "x"
 min = 0
 
 [fields."weights.*.*.other.override"]
@@ -288,12 +354,16 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.bare"]
 type = "number|table"
 help = "Chance (0 to 1) that a room takes only its Dressing and none of its recipe"
+marks = [[0, "every room takes its recipe"], [0.5, "half the rooms are bare"], [1, "every room is bare (Dressing only)"]]
+unit = "chance"
 min = 0
 max = 1
 
 [fields."weights.*.bare.value"]
 type = "number"
 help = "The chance itself (0 to 1), written this way to add override"
+marks = [[0, "every room takes its recipe"], [0.5, "half the rooms are bare"], [1, "every room is bare (Dressing only)"]]
+unit = "chance"
 min = 0
 max = 1
 
@@ -304,12 +374,16 @@ help = "Replace every less specific layer instead of blending with them"
 [fields."weights.*.*.bare"]
 type = "number|table"
 help = "Chance (0 to 1) that a room takes only its Dressing and none of its recipe"
+marks = [[0, "every room takes its recipe"], [0.5, "half the rooms are bare"], [1, "every room is bare (Dressing only)"]]
+unit = "chance"
 min = 0
 max = 1
 
 [fields."weights.*.*.bare.value"]
 type = "number"
 help = "The chance itself (0 to 1), written this way to add override"
+marks = [[0, "every room takes its recipe"], [0.5, "half the rooms are bare"], [1, "every room is bare (Dressing only)"]]
+unit = "chance"
 min = 0
 max = 1
 
@@ -362,41 +436,57 @@ keys = ["light", "container", "furniture", "hanging", "structure", "debris", "pl
 [fields."weights.controls.*.light"]
 type = "number"
 help = "Multiplier on light props (torches, braziers, candles); 0 removes them, on top of the blend"
+marks = [[0, "no light props"], [1, "as the recipe writes it"], [2, "twice as many light props"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.container"]
 type = "number"
 help = "Multiplier on containers (barrels, crates, chests, urns), on top of the blend"
+marks = [[0, "no containers"], [1, "as the recipe writes it"], [2, "twice as many containers"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.furniture"]
 type = "number"
 help = "Multiplier on furniture (tables, chairs, beds, thrones), on top of the blend"
+marks = [[0, "no furniture"], [1, "as the recipe writes it"], [2, "twice as many furniture"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.hanging"]
 type = "number"
 help = "Multiplier on hanging props (banners, chains, hooks), on top of the blend"
+marks = [[0, "no hanging props"], [1, "as the recipe writes it"], [2, "twice as many hanging props"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.structure"]
 type = "number"
 help = "Multiplier on built props (pillars, statues, cages, posts), on top of the blend"
+marks = [[0, "no built props"], [1, "as the recipe writes it"], [2, "twice as many built props"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.debris"]
 type = "number"
 help = "Multiplier on debris (rocks, bones, skulls, webs, mushrooms), on top of the blend"
+marks = [[0, "no debris"], [1, "as the recipe writes it"], [2, "twice as many debris"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.plant"]
 type = "number"
 help = "Multiplier on plants (trees, bushes, vines, roots), on top of the blend"
+marks = [[0, "no plants"], [1, "as the recipe writes it"], [2, "twice as many plants"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.other"]
 type = "number"
 help = "Multiplier on other props (levers, grates, effects), on top of the blend"
+marks = [[0, "no other props"], [1, "as the recipe writes it"], [2, "twice as many other props"]]
+unit = "x"
 min = 0
 
 [fields."weights.controls.*.mode"]
@@ -528,6 +618,8 @@ values = ["anchor", "round", "row", "beside", "stack"]
 [fields."groups.*.members[].count"]
 type = "int|range"
 help = "How many: a number or [low, high]; the anchor's must be 1"
+marks = [[0, "none"], [1, "one"], [12, "twelve"]]
+unit = "count"
 min = 0
 max = 12
 
@@ -614,12 +706,16 @@ values = ["on_wall", "along_wall", "corners", "centre", "far_end", "scatter", "r
 [fields."*.props[].count"]
 type = "int|range"
 help = "How many: a number or [low, high], 0 to 12"
+marks = [[0, "none"], [1, "one"], [12, "twelve"]]
+unit = "count"
 min = 0
 max = 12
 
 [fields."*.props[].chance"]
 type = "number"
 help = "How likely the line is at all, 0 to 1"
+marks = [[0, "never"], [0.5, "in half the rooms"], [1, "always"]]
+unit = "chance"
 min = 0
 max = 1
 
@@ -631,6 +727,8 @@ values = ["finish", "structure", "clutter"]
 [fields."*.props[].from"]
 type = "int"
 help = "The line appears only when its Scale is at least this value (0 to 10)"
+marks = [[0, "at any Scale"], [5, "only at Scale 5 or more"], [10, "only at the top Scale"]]
+unit = "scale"
 min = 0
 max = 10
 step = 1
@@ -651,12 +749,16 @@ values = ["on_wall", "along_wall", "corners", "centre", "far_end", "scatter", "r
 [fields."*.*.props[].count"]
 type = "int|range"
 help = "How many: a number or [low, high], 0 to 12"
+marks = [[0, "none"], [1, "one"], [12, "twelve"]]
+unit = "count"
 min = 0
 max = 12
 
 [fields."*.*.props[].chance"]
 type = "number"
 help = "How likely the line is at all, 0 to 1"
+marks = [[0, "never"], [0.5, "in half the rooms"], [1, "always"]]
+unit = "chance"
 min = 0
 max = 1
 
@@ -668,6 +770,8 @@ values = ["finish", "structure", "clutter"]
 [fields."*.*.props[].from"]
 type = "int"
 help = "The line appears only when its Scale is at least this value (0 to 10)"
+marks = [[0, "at any Scale"], [5, "only at Scale 5 or more"], [10, "only at the top Scale"]]
+unit = "scale"
 min = 0
 max = 10
 step = 1
@@ -909,12 +1013,16 @@ values = ["on_wall", "along_wall", "corners", "centre", "far_end", "scatter", "r
 [fields."rooms.toml:when[].props[].count"]
 type = "int|range"
 help = "How many: a number or [low, high], 0 to 12"
+marks = [[0, "none"], [1, "one"], [12, "twelve"]]
+unit = "count"
 min = 0
 max = 12
 
 [fields."rooms.toml:when[].props[].chance"]
 type = "number"
 help = "How likely the line is at all, 0 to 1"
+marks = [[0, "never"], [0.5, "in half the rooms"], [1, "always"]]
+unit = "chance"
 min = 0
 max = 1
 
@@ -926,6 +1034,8 @@ values = ["finish", "structure", "clutter"]
 [fields."rooms.toml:when[].props[].from"]
 type = "int"
 help = "The line appears only when its Scale is at least this value (0 to 10)"
+marks = [[0, "at any Scale"], [5, "only at Scale 5 or more"], [10, "only at the top Scale"]]
+unit = "scale"
 min = 0
 max = 10
 step = 1

@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "sites"
 
@@ -29,12 +31,16 @@ new = { radius = 6, height = 10, enterable = false }
 [fields."sites.toml:structures.*.radius"]
 type = "number"
 help = "The model's reach from its origin in world units (a fence or wall: half its run)"
+marks = [[0.5, "a post"], [5, "a fire ring"], [25, "a hut"], [100, "a big hall or a long wall"]]
+unit = "u"
 min = 0.5
 max = 100
 
 [fields."sites.toml:structures.*.height"]
 type = "number"
 help = "The model's top in world units"
+marks = [[0.5, "flat on the ground"], [6, "a human's height"], [30, "a hut"], [70, "a tower"], [200, "a very tall tower"]]
+unit = "u"
 min = 0.5
 max = 200
 
@@ -77,6 +83,8 @@ values = ["hut", "barn", "tent", "lean_to", "tower", "fire_ring", "fence", "stan
 [fields."sites.toml:kinds.*.structures[].count"]
 type = "int|range"
 help = "How many to stand: a number or [low, high]; 1 if unset"
+marks = [[0, "none"], [1, "one"], [12, "twelve"]]
+unit = "count"
 min = 0
 max = 12
 step = 1
@@ -99,6 +107,8 @@ values = ["", "open"]
 [fields."sites.toml:kinds.*.structures[].chance"]
 type = "number"
 help = "How likely the line is to stand at all; 1 if unset"
+marks = [[0, "never"], [0.5, "at half the Sites"], [1, "always"]]
+unit = "chance"
 min = 0
 max = 1
 step = 0.05
@@ -110,6 +120,8 @@ help = "Stand-ins: another Structure, as Enterable, stood instead with this chan
 [fields."sites.toml:kinds.*.structures[].instead.*"]
 type = "number"
 help = "The chance this Structure stands instead; the chances sum to at most 1"
+marks = [[0, "never instead"], [0.5, "instead half the time"], [1, "always instead"]]
+unit = "chance"
 min = 0
 max = 1
 step = 0.05
@@ -123,18 +135,24 @@ keys = ["radius", "slope_deg", "margin"]
 [fields."sites.toml:kinds.*.ground.radius"]
 type = "number"
 help = "The Site's own ground in world units"
+marks = [[4, "a campfire"], [40, "a hut or a camp"], [90, "a farmstead"], [400, "a town"]]
+unit = "u"
 min = 4
 max = 400
 
 [fields."sites.toml:kinds.*.ground.slope_deg"]
 type = "number"
 help = "The steepest ground the Site stands on, in degrees"
+marks = [[0, "only flat ground"], [15, "gentle hills"], [40, "steep slopes"]]
+unit = "deg"
 min = 0
 max = 40
 
 [fields."sites.toml:kinds.*.ground.margin"]
 type = "number"
 help = "The clear ring kept round the Site's edge, in world units; 0 if unset"
+marks = [[0, "no clear ring"], [8, "the usual"], [100, "a wide empty ring"]]
+unit = "u"
 min = 0
 max = 100
 
@@ -145,31 +163,36 @@ keys = ["near_water", "high_ground", "low_ground", "by_zoneline", "clearing"]
 
 [fields."sites.toml:kinds.*.likes.near_water"]
 type = "number"
-help = "How much the Site prefers ground near water"
+help = "How much the Site prefers ground near water: 0 ignores it, and a higher number counts for more against its other likes"
+marks = [[0, "doesn't care"], [5, "prefers it"], [10, "cares most about it"]]
 min = 0
 max = 10
 
 [fields."sites.toml:kinds.*.likes.high_ground"]
 type = "number"
-help = "How much the Site prefers high ground"
+help = "How much the Site prefers high ground: 0 ignores it, and a higher number counts for more against its other likes"
+marks = [[0, "doesn't care"], [5, "prefers it"], [10, "cares most about it"]]
 min = 0
 max = 10
 
 [fields."sites.toml:kinds.*.likes.low_ground"]
 type = "number"
-help = "How much the Site prefers low ground"
+help = "How much the Site prefers low ground: 0 ignores it, and a higher number counts for more against its other likes"
+marks = [[0, "doesn't care"], [5, "prefers it"], [10, "cares most about it"]]
 min = 0
 max = 10
 
 [fields."sites.toml:kinds.*.likes.by_zoneline"]
 type = "number"
-help = "How much the Site prefers ground by a zone line"
+help = "How much the Site prefers ground by a zone line: 0 ignores it, and a higher number counts for more against its other likes"
+marks = [[0, "doesn't care"], [5, "prefers it"], [10, "cares most about it"]]
 min = 0
 max = 10
 
 [fields."sites.toml:kinds.*.likes.clearing"]
 type = "number"
-help = "How much the Site prefers a clearing, away from trees"
+help = "How much the Site prefers a clearing, away from trees: 0 ignores it, and a higher number counts for more against its other likes"
+marks = [[0, "doesn't care"], [5, "prefers it"], [10, "cares most about it"]]
 min = 0
 max = 10
 
@@ -243,6 +266,8 @@ kind = "site_kind"
 [fields."inhabitants.toml:inhabitants.*.weights.*"]
 type = "number"
 help = "How often this Inhabitant builds this Site kind, against the others"
+marks = [[0, "never"]]
+unit = "weight"
 min = 0
 new = 1
 
@@ -261,6 +286,7 @@ keys = ["density", "inhabitants", "weights", "groups"]
 [fields."biomes.toml:biomes.*.density"]
 type = "range"
 help = "[low, high] Sites per 1e6 u^2 of walkable ground at Sites = Normal; the Sites control scales it"
+marks = [[0, "no Sites"], [0.4, "as on the plains"], [100, "packed"]]
 min = 0
 max = 100
 
@@ -271,6 +297,8 @@ help = "The Inhabitant mix: name -> weight, a chance its weight over the sum; th
 [fields."biomes.toml:biomes.*.inhabitants.*"]
 type = "number"
 help = "How often this Inhabitant builds the biome's Sites, against the others"
+marks = [[0, "never"]]
+unit = "weight"
 min = 0
 new = 1
 
@@ -282,6 +310,8 @@ kind = "site_kind"
 [fields."biomes.toml:biomes.*.weights.*"]
 type = "number"
 help = "How often this Site kind stands in the biome, against the others; 0 is never"
+marks = [[0, "never"]]
+unit = "weight"
 min = 0
 new = 1
 
@@ -293,6 +323,8 @@ keys = ["gap", "sizes", "within", "spacing", "target_r", "target_in_gap", "targe
 [fields."biomes.toml:biomes.*.groups.gap"]
 type = "number"
 help = "Sites this many units apart or closer count as one Group"
+marks = [[1, "only Sites touching count as a Group"], [300, "as on the plains"], [5000, "everything nearby is one Group"]]
+unit = "u"
 min = 1
 max = 5000
 
@@ -303,6 +335,8 @@ help = "Group size -> share of Groups; whole sizes from 1, shares summing to 1"
 [fields."biomes.toml:biomes.*.groups.sizes.*"]
 type = "number"
 help = "The share of Groups with this many Sites"
+marks = [[0, "no Groups this size"], [0.5, "half the Groups"], [1, "every Group"]]
+unit = "share"
 min = 0
 max = 1
 step = 0.01
@@ -311,29 +345,38 @@ new = 0.1
 [fields."biomes.toml:biomes.*.groups.within"]
 type = "range"
 help = "[low, high] units between a Group's Sites and their nearest neighbour"
+marks = [[0, "shoulder to shoulder"], [150, "as on the plains"], [5000, "far apart"]]
+unit = "u"
 min = 0
 max = 5000
 
 [fields."biomes.toml:biomes.*.groups.spacing"]
 type = "number"
 help = "The least distance in units between two Groups' Sites"
+marks = [[0, "Groups can touch"], [600, "as on the plains"], [20000, "across the zone"]]
+unit = "u"
 min = 0
 max = 20000
 
 [fields."biomes.toml:biomes.*.groups.target_r"]
 type = "range"
 help = "[low, high] Clark-Evans R (clumped below 1, even above) the built zones must measure inside"
+marks = [[0, "tightly clumped"], [1, "random"], [2, "evenly spaced"], [10, "a strict grid"]]
 min = 0
 max = 10
 
 [fields."biomes.toml:biomes.*.groups.target_in_gap"]
 type = "range"
 help = "[low, high] share of Sites with another Site within gap, as built zones must measure"
+marks = [[0, "every Site alone"], [0.5, "half in Groups"], [1, "every Site in a Group"]]
+unit = "share"
 min = 0
 max = 1
 
 [fields."biomes.toml:biomes.*.groups.target_nn_p10"]
 type = "range"
 help = "[low, high] units: the tenth-percentile nearest-Site distance built zones must measure"
+marks = [[0, "neighbours can touch"], [150, "as on the plains"], [20000, "even the closest pairs far apart"]]
+unit = "u"
 min = 0
 max = 20000

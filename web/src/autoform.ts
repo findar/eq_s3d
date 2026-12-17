@@ -33,6 +33,44 @@ export interface Hint {
   min?: number;
   max?: number;
   step?: number;
+  /** What a number counts in: H, u, box, deg, x, weight, chance, share, count or scale. */
+  unit?: string;
+  /** What values mean, low to high: [value, "what it does"]. */
+  marks?: [number, string][];
+}
+
+/** Each unit's short sign beside the box, and the sentence that explains it. */
+const UNITS: Record<string, { sign: string; about: string }> = {
+  H: { sign: "H", about: "H is the race's body height: 6 world units for a human, more for an ogre, less for a gnome, so rooms fit whoever lives in them." },
+  u: { sign: "units", about: "World units are the game's own distance: a human stands 6 units tall." },
+  box: { sign: "of Box", about: "Box units are a room shape's own space: -1 to 1 across the room's Box, so 0 is its middle and 1 its edge." },
+  deg: { sign: "°", about: "" },
+  x: { sign: "×", about: "A multiplier: 1 leaves it as it is, 2 doubles it, and 0 takes it away." },
+  weight: { sign: "", about: "A weight counts against the other weights beside it. The percent beside the box is how often this one is picked." },
+  chance: { sign: "", about: "A chance from 0 (never) to 1 (always)." },
+  share: { sign: "", about: "A share from 0 (none) to 1 (all)." },
+  count: { sign: "", about: "" },
+  scale: { sign: "of 10", about: "A Scale value: 0 is the lowest setting and 10 the highest." },
+};
+
+/** "0: straight walls · 1.3: a natural cave · 5: walls wander a lot". */
+function marksText(hint: Hint): string {
+  return (hint.marks ?? []).map(([v, t]) => `${v}${UNITS[hint.unit ?? ""]?.sign === "°" ? "°" : ""}: ${t}`).join(" · ");
+}
+
+/** The mark nearest a value, as "≈ what it does" (no ≈ when it is exactly a mark). */
+function nearestMark(hint: Hint, v: number): string {
+  const marks = hint.marks ?? [];
+  if (marks.length < 2) return "";
+  let best = marks[0];
+  for (const m of marks) if (Math.abs(m[0] - v) < Math.abs(best[0] - v)) best = m;
+  return best[0] === v ? best[1] : `≈ ${best[1]}`;
+}
+
+/** 0.45 as "45%". */
+function pct(x: number): string {
+  const p = x * 100;
+  return `${p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)}%`;
 }
 
 export interface FieldError { path: Seg[]; message: string }
@@ -128,6 +166,12 @@ function ownKey(h: string[]): string {
 /** What a field does: its hint, the file's comment on it (or on the same field of a sibling
  *  entry), else the file's field list. */
 function describe(ctx: Ctx, p: P, hint: Hint): string {
+  const base = describeBase(ctx, p, hint);
+  const extra = [marksText(hint), UNITS[hint.unit ?? ""]?.about ?? ""].filter((x) => x);
+  return [base, ...extra].filter((x) => x).join("\n\n");
+}
+
+function describeBase(ctx: Ctx, p: P, hint: Hint): string {
   if (hint.help) return hint.help;
   const own = ctx.notes[noteKey(p.h)];
   if (own) return own;
@@ -376,7 +420,7 @@ function fieldRow(ctx: Ctx, t: Table, k: string, p: P): HTMLElement {
   const put = (v: Json | undefined, redraw = false) => {
     if (v === undefined) delete t[k]; else t[k] = v;
     ctx.changed();
-    if (redraw) ctx.rerender(); else mark();
+    if (redraw) ctx.rerender(); else { mark(); refreshNotes(row); }
   };
 
   box.append(control(ctx, t, k, sub, hint, sample, put));
@@ -406,7 +450,12 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
     return cardList(ctx, v as Table[], p, hint);
   }
   if (isPair(like) || ty === "range") {
-    return rangePair(isPair(v) ? v : null, hint, (x) => put(x, !set));
+    return rangePair(isPair(v) ? v : null, hint, (x) => put(x, !set),
+      (a, b) => {
+        if (hint.unit === "chance" || hint.unit === "share") return `${pct(a)} to ${pct(b)}`;
+        const lo = nearestMark(hint, a).replace(/^≈ /, ""), hi = nearestMark(hint, b).replace(/^≈ /, "");
+        return !lo ? "" : lo === hi ? `≈ ${lo}` : `≈ ${lo} to ${hi}`;
+      });
   }
   if (Array.isArray(like) || ty === "names" || ty === "numbers" || ty === "pair") {
     const list: Json[] = set && Array.isArray(v) ? v : [];
@@ -421,7 +470,7 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
     return s;
   }
   if (typeof like === "number" || ty === "number" || ty === "int") {
-    return numberBox(v, hint, like, (x) => put(x));
+    return numberBox(v, hint, like, (x) => put(x), (x) => numberNote(t, k, hint, x));
   }
   // A string: a name from a list when the key takes names, else text.
   const kind = kindFor(ctx, p, hint);
@@ -440,8 +489,32 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
   return i;
 }
 
+/** The line beside a number saying what it does now: a weight's percent of picks, a
+ *  chance's percent, or the nearest mark's meaning. */
+function numberNote(t: Table, k: string, hint: Hint, v: number | undefined): string {
+  if (v === undefined) return "";
+  if (hint.unit === "weight") {
+    const sum = Object.values(t).reduce<number>((a, x) => a + (typeof x === "number" && x > 0 ? x : 0), 0);
+    const others = Object.entries(t).filter(([kk, x]) => kk !== k && typeof x === "number").length;
+    if (v <= 0) return "never picked";
+    return others ? `${pct(v / sum)} of picks` : "100% of picks (the only one)";
+  }
+  if (hint.unit === "chance") return v <= 0 ? "never" : v >= 1 ? "always" : `${pct(v)} of the time`;
+  if (hint.unit === "share") return pct(v);
+  return nearestMark(hint, v);
+}
+
+/** Each live note and how to redraw it, so a weight's siblings update as it changes. */
+const noteFns = new WeakMap<Element, () => void>();
+
+/** Redraw every live note among a row's siblings. */
+function refreshNotes(row: HTMLElement) {
+  for (const n of Array.from(row.parentElement?.querySelectorAll(".af-note") ?? [])) noteFns.get(n)?.();
+}
+
 function numberBox(v: Json | undefined, hint: Hint, like: Json | undefined,
-                   put: (x: Json | undefined) => void): HTMLElement {
+                   put: (x: Json | undefined) => void,
+                   note: (x: number | undefined) => string = () => ""): HTMLElement {
   const wrap = el("div", "af-number");
   const i = el("input", "af-num");
   i.type = "number";
@@ -454,20 +527,40 @@ function numberBox(v: Json | undefined, hint: Hint, like: Json | undefined,
   i.placeholder = typeof v === "number" ? "" : "not set";
   let range: HTMLInputElement | null = null;
   if (hint.min !== undefined && hint.max !== undefined) {
+    const col = el("div", "af-slider");
     const r = range = el("input", "af-range");
     r.type = "range";
     r.min = String(hint.min);
     r.max = String(hint.max);
     r.step = i.step === "any" ? String((hint.max - hint.min) / 100) : i.step;
     r.value = typeof v === "number" ? String(v) : String(hint.min);
-    r.addEventListener("input", () => { i.value = r.value; put(Number(r.value)); });
-    wrap.append(r);
+    r.addEventListener("input", () => { i.value = r.value; put(Number(r.value)); show(); });
+    col.append(r);
+    // What the two ends mean, under the slider's ends.
+    const marks = hint.marks ?? [];
+    if (marks.length >= 2) {
+      const ends = el("div", "af-ends");
+      const lo = marks[0], hi = marks[marks.length - 1];
+      if (lo[0] === hint.min && hi[0] === hint.max) {
+        ends.append(el("span", "", lo[1]), el("span", "", hi[1]));
+        col.append(ends);
+      }
+    }
+    wrap.append(col);
   }
+  const sign = UNITS[hint.unit ?? ""]?.sign;
+  const out = el("span", "af-note");
+  const show = () => { out.textContent = note(i.value === "" ? undefined : Number(i.value)); };
+  noteFns.set(out, show);
   i.addEventListener("input", () => {
-    if (i.value === "") { put(undefined); return; }
-    if (!Number.isNaN(i.valueAsNumber)) { put(i.valueAsNumber); if (range) range.value = i.value; }
+    if (i.value === "") put(undefined);
+    else if (!Number.isNaN(i.valueAsNumber)) { put(i.valueAsNumber); if (range) range.value = i.value; }
+    show();
   });
   wrap.append(i);
+  if (sign) wrap.append(el("span", "af-unit", sign));
+  wrap.append(out);
+  show();
   return wrap;
 }
 
@@ -477,7 +570,8 @@ function isPair(v: Json | undefined): v is [number, number] {
 }
 
 /** A [low, high] pair: two number boxes, low first. Clearing either takes the field out. */
-function rangePair(v: [number, number] | null, hint: Hint, put: (x: Json | undefined) => void): HTMLElement {
+function rangePair(v: [number, number] | null, hint: Hint, put: (x: Json | undefined) => void,
+                   note: (a: number, b: number) => string = () => ""): HTMLElement {
   const wrap = el("div", "af-pair");
   const boxes = ["low", "high"].map((label, k) => {
     const i = el("input", "af-num");
@@ -495,8 +589,17 @@ function rangePair(v: [number, number] | null, hint: Hint, put: (x: Json | undef
     if (boxes.every((i) => i.value === "")) put(undefined);
     else if (!Number.isNaN(a) && !Number.isNaN(b)) put([a, b]);
   };
-  for (const i of boxes) i.addEventListener("change", send);
+  const out = el("span", "af-note");
+  const show = () => {
+    const [a, b] = boxes.map((i) => i.valueAsNumber);
+    out.textContent = Number.isNaN(a) || Number.isNaN(b) ? "" : note(a, b);
+  };
+  for (const i of boxes) { i.addEventListener("change", send); i.addEventListener("input", show); }
   wrap.append(boxes[0], el("span", "af-pair-to", "to"), boxes[1]);
+  const sign = UNITS[hint.unit ?? ""]?.sign;
+  if (sign) wrap.append(el("span", "af-unit", sign));
+  wrap.append(out);
+  show();
   return wrap;
 }
 
