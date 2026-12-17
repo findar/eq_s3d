@@ -13,6 +13,11 @@ Step 438 task 1 (S-438-Req-1): the crossing and conflict passes and an intrusion
 way to pacing's climax as long as they can (``LayoutGenerator._climax_short``); where the climax
 still moves, the pass is laid out again with the room it moved to as the climax, so that room is
 drawn and typed as the climax and the room it left as its own type (``_generate_once``).
+
+Step 440 task 1 (S-440-Req-1): the graph engine reads which rooms Job B will name the climaxes
+(each District's deepest, cut as Job B cuts it) and a climax a room of its District outgrows past
+the climax's size bias trades draws with that room before placement
+(``layout_engine.climaxes_drawn_big``).
 """
 from __future__ import annotations
 
@@ -23,7 +28,7 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.layout import CLIMAX_FOOTPRINT, LayoutGenerator
-from generators.layout_engine import GraphEngine, deep_to_far_end
+from generators.layout_engine import GraphEngine, climaxes_drawn_big, deep_to_far_end
 from generators.quality import climax_depth
 from generators.topology.graph import Edge, Node, TopologyGraph
 from generators.zone_spec import CorridorSpec, LightSpec, RoomSpec, ZoneSpec
@@ -84,6 +89,31 @@ def test_the_deep_room_moves_to_the_far_end():
     assert g.edges() == edges
     # Already at the far end: nothing moves.
     assert deep_to_far_end(g) is None
+
+
+def test_the_climax_takes_a_big_draw():
+    # Step 440 task 1 (S-440-Req-1): e - a - d (the deep end, the climax) and a - b. The hall a
+    # outgrows d past the climax's size bias, so the two trade draws before placement (each
+    # keeps its kind); a room within the bias, or one kept (an Envelope's way in, a great
+    # hall), keeps its draw.
+    import random
+    from types import SimpleNamespace
+    g = TopologyGraph([Node("e", "entrance", "medium"), Node("a", "chamber", "huge"),
+                       Node("d", "deep", "small"), Node("b", "chamber", "medium")],
+                      [Edge("e", "a"), Edge("a", "d"), Edge("a", "b")])
+    order = ["e", "a", "d", "b"]
+    ctx = SimpleNamespace(districted=False, topology="", rng=random.Random(1))
+    draws = {"e": (100.0, 100.0, 30.0), "a": (300.0, 300.0, 60.0), "d": (100.0, 100.0, 30.0),
+             "b": (150.0, 150.0, 40.0)}
+    sizes = dict(draws)
+    assert climaxes_drawn_big(g, order, sizes, ctx, 4) == [("d", "a")]
+    assert (sizes["d"], sizes["a"]) == (draws["a"], draws["d"])
+    assert sorted(sizes.values()) == sorted(draws.values())          # the size mix as drawn
+    assert (g.node("d").kind, g.node("a").kind) == ("deep", "chamber")
+    sizes = dict(draws)
+    assert climaxes_drawn_big(g, order, sizes, ctx, 4, keep={"a"}) == []   # b is within 1.6
+    assert sizes == draws
+    assert ctx.rng.getstate() == random.Random(1).getstate()        # no rng
 
 
 #: (layout, theme, race, District relationship) per built case: both layouts, the graph rule set
@@ -153,8 +183,13 @@ def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, monkeypa
     # climax that stands where pacing put it is drawn within the climax's size bias of its
     # District's rooms (``_off_bias``); only one moved to the far end once built
     # (``_climax_to_far_end``, after the relays) may not be. (The graph layout's rules size its
-    # rooms, the climax's among them.)
+    # rooms, the climax's among them.) Step 440 task 1: on the graph layout, whose engine trades
+    # a climax's draw with its District's biggest room before placement
+    # (``layout_engine.climaxes_drawn_big``), fewer than 1 climax in 20 is off its bias (453 of
+    # 1262 over seeds 1-160 before, 32 after: rooms resized after the draw, and climaxes moved
+    # once built).
     moved: list = []
+    off = climaxes = 0
     once = LayoutGenerator._climax_to_far_end
 
     def spy(self, *a, **k):
@@ -183,7 +218,27 @@ def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, monkeypa
         assert all(r.boss == (r.role == "climax") for r in spec.rooms if r.semantic_type)
         if layout == "classic":
             assert set(_off_bias(spec)) <= set(moved), (seed, _off_bias(spec), moved)
+        off += len(_off_bias(spec))
+        climaxes += sum(r.role == "climax" for r in spec.rooms)
     assert deepest >= 0.9 * len(SEEDS)
+    if layout == "graph":
+        assert off <= climaxes / 20, (off, climaxes)
+
+
+@pytest.mark.slow
+def test_a_relaid_climax_keeps_its_draw():
+    # Step 440 (P-7-190): goblin warren 16 seed 24. The engine draws the great hall (room_15,
+    # 140.5 u square) as the climax; Job B leaves it a link short and the climax moved to room_10
+    # (56.2 u square, a sixth of its floor), and laid out again the two traded draws and the
+    # climax back. Laid out again, the room the climax moves to takes the climax's draw and the
+    # room it left keeps its own (``_climax_room``), so wherever the climax lands it is big.
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16, "layout": "graph",
+                                   "verticality": "moderate", "dungeon_race": "goblin",
+                                   "dungeon_theme": "warren"}, [])
+    spec = plan_to_spec(plan, seed=24, warnings=[])
+    (climax,) = [r for r in spec.rooms if r.role == "climax"]
+    assert not _off_bias(spec) and not _short_with_cause(spec)
+    assert climax.width * climax.depth >= 0.5 * max(r.width * r.depth for r in spec.rooms)
 
 
 def test_a_short_climax_moves_to_the_far_end():

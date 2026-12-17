@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The climax takes the climax's sizes
+- [x] 1. The climax takes the climax's sizes
   - Card: [cards/01-climax-size.md](cards/01-climax-size.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the graph engine's room sizes and the climax move: `generators/layout_engine.py`, `generators/embed.py` if the size trade lives there, their tests; goldens re-recorded

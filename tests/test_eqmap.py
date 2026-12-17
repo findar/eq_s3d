@@ -668,17 +668,20 @@ def test_map_records_on_floor(world):
 
 def test_s116_a_real_stair_is_labelled_on_three_layers():
     """S-116-Req-2 (P-2-33): a real build whose stair crosses three map layers.
-    Seed 30, a 12-room moderate dungeon: corr_8 (-78 to 78) crosses all three
+    Seed 53, a 12-room moderate dungeon: corr_11 (-69 to 90) crosses all three
     depth bands, and the map has its label on each, 2 u over the middle of its
     part there (``stair_layers``). The outline is read with the spec, as the
     pipeline reads it: a tower's own storeys cut no band. Seed 5's corr_4 (a
     stair tower since step 118, about -215 to -11) until S-432 (the climax at the
     deep end, the way down on the main path), when seed 5's map took four bands;
-    30 is the first seed from 1 with three bands and a stair across all three."""
-    world = BoxBuild("dungeon", 12, 30, "moderate")
+    30 is the first seed from 1 with three bands and a stair across all three. Seed 30's
+    corr_8 until S-440 (a climax trades draws with its District's biggest room before
+    placement), when no stair of seed 30 crossed all three of its bands; 53 is the first seed
+    from 30 with three bands and a stair across all three (corr_11, a tower, about -69 to 90)."""
+    world = BoxBuild("dungeon", 12, 53, "moderate")      # 30 until S-440
     outline = extract_outline(world.ter, world.safe_point, spec=world.spec)
     bands = sorted(outline.bands, key=lambda b: b.index)
-    (mark,) = [m for m in stair_marks(world.spec) if m.corridor == "corr_8"]
+    (mark,) = [m for m in stair_marks(world.spec) if m.corridor == "corr_11"]
     crossed = [b for b in bands if b.z_lo <= mark.z_hi and mark.z_lo < b.z_hi]
     assert len(crossed) == len(bands) == 3, (mark, bands)
     layers = build_map_file(outline, world.spec, "gen_1_abc").layers

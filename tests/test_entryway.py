@@ -173,7 +173,8 @@ def test_a_built_dungeon_starts_in_its_entryway():
         route = corridor_route(cor, rooms)
         line = L._entry_line(spec, cor)
         assert min(_seg_dist((sx, sy), p, q) for p, q in zip(line, line[1:])) < 1e-3
-        assert math.dist((sx, sy), (cor.to_x, cor.to_y)) >= L.ENTRY_LAND_MIN_H * h - 1e-6
+        # The landing is rounded to 4 places (``entryway_landing``): up to 7.1e-5 u off the line.
+        assert math.dist((sx, sy), (cor.to_x, cor.to_y)) >= L.ENTRY_LAND_MIN_H * h - 1e-4
         for r in spec.rooms:
             if r is e:
                 continue

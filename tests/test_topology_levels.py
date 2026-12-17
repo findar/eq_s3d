@@ -183,10 +183,14 @@ def _spec_hash(spec) -> str:
 # All four recaptured at the master merge into S-432: S-433 task 1 draws a dog bone, T or
 # clover only where its doors fit it (classic_eq's and temple's clovers draw a blob and a cut)
 # and fixes three wall drawings, on top of S-432's moved climax.
+# classic_eq recaptured by S-440 task 1: a climax trades draws with its District's biggest room
+# before placement (``layout_engine.climaxes_drawn_big``): the climax room_11, drawn 55.4 x 113.3
+# u, outgrown 3.9 x by the lair room_6's 156 x 156, so the two trade footprints and ceilings and
+# every room is placed anew. warren, temple and ogre don't move (each climax within 1.6 already).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "c4057524b7f701e2d317d3c4e05f35e7e14b35a50af8193d5ebf53bf8c4fa69d"),
+                   "f09898716694f53ca78ca4a3d4e5818a4b49f59889d28d7b3ab53550f7663742"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                "d60253ecb69cedd5fd7ac73d60074fbb4a1b67985a1e9c26944f5cbb00fc2db3"),
@@ -629,7 +633,15 @@ def test_verticality_drives_stacking():
 V7_BANDS = {"stacked": (0.02, 0.36), "levels": (1.8, 4.0), "span": (1.1, 3.7)}
 V7_SETS = {"classic_eq": dict(), "warren": dict(rule_set="warren"),
            "temple": dict(dungeon_theme="temple")}
-V7_SEEDS = range(8)
+# Seeds 0-23 since S-440 (0-7 before): over eight seeds warren's mean Levels tied (2.425 moderate
+# and dramatic) and the climax's size trade tipped it to 2.450 against 2.425, a sample too small
+# to hold the order. Over 0-23, every V7 test of every set holds on S-440's build (moderate
+# stacked / levels / span / fidelity, then dramatic's): classic_eq 0.106 / 2.483 / 1.571 / 0.969,
+# 0.120 / 2.675 / 1.867 / 0.964, built shape dead end 0.299, cycles 0.103, deep end 0.368;
+# temple 0.103 / 2.550 / 1.657 / 0.963, 0.125 / 2.725 / 1.891 / 0.965; warren 0.097 / 2.525 /
+# 1.790 / 0.953, 0.116 / 2.667 / 1.955 / 0.952, built shape 0.171, 0.218, 0.259; flat one Level
+# and nothing stacked in all 360 flat builds.
+V7_SEEDS = range(24)
 V7_NS = (10, 15, 20, 25, 30)
 CELL = 4.0
 STACK_GAP = 12.0       # a floor this far over another stacks on it (survey's CLEARANCE)

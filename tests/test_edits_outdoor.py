@@ -241,12 +241,14 @@ def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
 
 def test_a_joined_loop_survives_a_replan():
     # Step 184 (S-184-Req-1, P-6-23): the applied op names the pair it joined, so a replan
-    # (the same plan again, or "flatter") cuts the hall again; "no loops" drops it.
+    # (the same plan again, or "flatter") cuts the hall again; "no loops" drops it. Seed 2's loop
+    # joins room_2-room_3 since S-440 (a climax trades draws with its District's biggest room
+    # before placement, the rooms laid anew), room_1-room_4 before.
     plan = _plan(room_count=5)
     small = plan_to_spec(plan, seed=2).to_dict()
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     op = res.applied[0]
-    assert sorted(op["join"]) == ["room_1", "room_4"], op
+    assert sorted(op["join"]) == ["room_2", "room_3"], op
     assert replay_edits(small, res.applied).doc == res.doc
     flat = plan_to_spec(_plan(room_count=5, verticality="flat"), seed=2).to_dict()
     again = replay_edits(flat, res.applied)
@@ -273,10 +275,13 @@ def test_a_moved_loop_is_a_rebuild_warning():
     # version's warnings, naming both pairs; one that cuts the same pair (5/2) says nothing.
     # Seed 3 since S-432 (the climax at the deep end, the way down on the main path): seed 5's
     # "more loops" plans the rooms again and joins no pair; 3 is the first seed from 1 whose
-    # loop moves on the rebuild (room_2-room_3 to room_1-room_4).
+    # loop moves on the rebuild (room_2-room_3 to room_1-room_4). Seed 4 since S-440 (a climax
+    # trades draws with its District's biggest room before placement): seed 2's loop moves on the
+    # rebuild now (room_2-room_3 to room_1-room_4); 4 is the first seed from 2 whose rebuild cuts
+    # the same pair (room_3-room_4).
     import dataclasses
     from generators.rebuild import replay
-    for seed, moved in ((3, True), (2, False)):            # (5, True) until S-432
+    for seed, moved in ((3, True), (4, False)):            # (5, True) until S-432, (2, False) until S-440
         plan = _plan(room_count=5)
         doc = plan_to_spec(plan, seed=seed).to_dict()
         res = apply_edits(doc, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())

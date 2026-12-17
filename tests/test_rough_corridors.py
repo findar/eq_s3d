@@ -202,10 +202,12 @@ def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2001):
     corr_2 is the first from 2000 that splays so, both below 60 degrees (38 and 58). At S-426
     (dais rooms drawn big before their sizes) seed 2014 was laid anew and room_7 has no corr_2;
     seed 2001's room_6 door to corr_8 is the first from 2000 that splays so, both below 60
-    degrees (37 and 54)."""
+    degrees (37 and 54). At S-440 (a climax trades draws with its District's biggest room before
+    placement) seed 2001's room_6 head over corr_8 stands at 66 degrees; seed 2001's room_7 door
+    to corr_6 is the first from 2000 that splays so, both below 60 degrees (41 and 52)."""
     spec, mb = raced_2001
-    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_6", "corr_8")
-    lo, hi, depth, head = room_mouths(room, spec)[("corr_8", end)]
+    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_7", "corr_6")
+    lo, hi, depth, head = room_mouths(room, spec)[("corr_6", end)]
     assert hi > 0 and head > 0          # its c0 side rises on the room's relief and stays square
     n_in = np.zeros(3)
     n_in[axis] = inward
