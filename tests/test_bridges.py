@@ -383,7 +383,9 @@ def _bridge_doors_on_one_wall(seed):
 #: The layouts the door-clash sweep scans. Seed 84 joined in S-416: unraced clashes now move
 #: a link instead of dropping it, so seed 5's room_0-room_3 (the sweep's only case in 1-20 on
 #: master e333a689) lost its Bridge to a kept link's shaft; from 21, seed 84 is the first case.
-DOOR_SEEDS = (*range(1, 21), 84)
+#: Seed 21 in place of 84 since step 439 (wings claim grown branches): no layout of 1-20 or 84
+#: has the case any more; from 21, seed 21 is the first (room_26: Bridge corr_1 beside corr_31).
+DOOR_SEEDS = tuple(range(1, 22))
 
 
 @pytest.mark.slow
@@ -395,7 +397,7 @@ def test_straightening_keeps_off_a_door_already_on_the_wall(seed):
     seam. ``_straight_cor`` judged the new route only against corridors leaving neither
     room. It now judges every corridor and keeps two doors on one wall a width and a pier
     (``U_DOOR_MARGIN``) apart. Pinned to a seed twice and moved twice (cave clumps task 3,
-    vertical travel task 2), so it finds its own case now: over seeds 1-20 and 84 at least one
+    vertical travel task 2), so it finds its own case now: over seeds 1-21 at least one
     layout has a Bridge and another corridor leaving one room by the same wall, and in
     every layout scanned no two doors on one wall clash (``_doors_clash``: they overlap, or
     stand closer than the pier). One layout per test, so the 20 spread over the workers
