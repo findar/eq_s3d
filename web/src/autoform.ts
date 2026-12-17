@@ -345,7 +345,11 @@ function fieldRow(ctx: Ctx, t: Table, k: string, p: P): HTMLElement {
   const hint = hintFor(ctx.hints, sub.h);
   const set = k in t;
   const help = describe(ctx, sub, hint);
-  const sample = set ? t[k] : ctx.shapes.get(p.s.join("\u0001"))?.samples.get(k);
+  // An unset field takes its control from a sibling entry, else from the new entry its parent's
+  // hint starts with, so a list stays a list in an entry that has none yet.
+  const parentNew = hintFor(ctx.hints, p.h).new;
+  const sample = set ? t[k] : ctx.shapes.get(p.s.join("\u0001"))?.samples.get(k)
+    ?? (isTable(parentNew) ? parentNew[k] : undefined);
 
   const row = el("div", "af-row");
   row.dataset.path = JSON.stringify(sub.c);
