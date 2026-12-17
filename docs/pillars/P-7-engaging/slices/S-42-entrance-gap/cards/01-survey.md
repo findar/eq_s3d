@@ -11,11 +11,11 @@ point where it is outdoors) to the way in, straight-line and over walkable groun
 block, as `scripts/stair_survey.py` records `vertical`, and propose the target gap and Spawn distance in the commit body.
 
 ## Done when
-- [ ] `python scripts/entrance_gap_survey.py` prints per-zone rows and the quantiles, and writes the `styles/` block; the
+- [x] `python scripts/entrance_gap_survey.py` prints per-zone rows and the quantiles, and writes the `styles/` block; the
       zones measured, the way ins found, and how each was identified are in the commit body.
-- [ ] Where zone-in points come from (the client's files, or the local EQEmu server's `zone_points` and `zone` tables in
+- [x] Where zone-in points come from (the client's files, or the local EQEmu server's `zone_points` and `zone` tables in
       `F:\emu\server`) is stated, and the script runs without the server where it can.
-- [ ] `tests/test_entrance_gap_survey.py` covers the measuring on a synthetic zone; quick tier passes.
+- [x] `tests/test_entrance_gap_survey.py` covers the measuring on a synthetic zone; quick tier passes.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); `F:\everquest_rof2` is read-only (never write there).

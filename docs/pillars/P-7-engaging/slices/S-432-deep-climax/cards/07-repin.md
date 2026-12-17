@@ -14,8 +14,8 @@ Tasks 1 and 2 move room types, sizes and Levels in nearly every graph zone, so t
 The first pass's proofs and scan scripts can be reused (`F:\Dev Projects\eq_s3d-scratch\s432\task7_repins_against_c57ce7e7.patch`, `scan_*.py`).
 
 ## Done when
-- [ ] The quick tier, `-m gate` and the slow files that pin layouts pass, each re-pin's proof in its commit body; no assertion loosened; `record_rooms --check` and `record_worlds --check` clean.
-- [ ] Walk and quality 200/200 on seeds 1-20, walk 720/720 on 21-80 under `scripts/heavy.py`.
+- [x] The quick tier, `-m gate` and the slow files that pin layouts pass, each re-pin's proof in its commit body; no assertion loosened; `record_rooms --check` and `record_worlds --check` clean.
+- [x] Walk and quality 200/200 on seeds 1-20, walk 720/720 on 21-80 under `scripts/heavy.py`.
 
 ## Pitfalls
 - [`docs/LESSONS.md`](../../../../../LESSONS.md). Batch the re-pins by file; run the quick tier under the heavy lock (the machine is shared).

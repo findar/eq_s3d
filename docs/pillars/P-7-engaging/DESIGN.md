@@ -18,13 +18,15 @@ saved before [step 6](slices/S-6-graph-layout/tasks.md) use Classic.
 | Rules | in code | TOML under [`rules/topology/`](../../../rules/topology) ([`classic_eq.toml`](../../../rules/topology/classic_eq.toml), [`warren.toml`](../../../rules/topology/warren.toml), [`linear.toml`](../../../rules/topology/linear.toml) (step 75), layer [`temple.toml`](../../../rules/topology/layers/temple.toml), `themes.toml`), checked strictly on load |
 | Placement | scatter spread × hall length | spring layout, each neighbour on its own wall; caves at any bearing with angled entries; outdoor jitter inside the Envelope; built and hewn keep the row-and-column lattice (the user's choice) |
 | Levels | one | whole-number Levels from `above` / `below` / `level` relations; `may_overlap_in_plan` stacks rooms; Verticality scales the vertical rules (flat one Level, moderate as written, dramatic double) |
-| Climax | pacing's deepest room | the rules' `deep` room |
+| Climax | pacing's deepest room | the rules' `deep` room, moved to the deepest room (`deep_to_far_end`, [step 432](slices/S-432-deep-climax/tasks.md)) |
 
 How the Graph layouts sit next to stock Classic to PoP dungeons was measured in
 [step 390's review](slices/S-390-layout-review/design.md): loops, dead ends, hubs and depth fall inside stock's
 spread at 16 to 30 rooms, but zones are smaller, the climax often sits near the entrance, the way in rarely changes
 height, twelve themes draw three graph shapes and Districts flatten the graph. The user took all eight of its
-proposals (its archive's Decisions 2 and 3); they land from [step 432](slices/S-432-deep-climax/tasks.md) on.
+proposals (its archive's Decisions 2 and 3). Proposals 1, 3 and 8 (the climax at the deep end, the way goes
+down, `branching` that branches) landed in [step 432](slices/S-432-deep-climax/tasks.md) and
+[step 438](slices/S-438-climax-room-branch-band/tasks.md); see "The climax and branching" below.
 
 ## Scale
 
@@ -43,6 +45,30 @@ geometry; an Export turns a Gate into an EQEmu door. Gating runs after the water
 chosen (which never see the gates), and `layout.gate_bars` keeps a lock off a column, a hidden wall's corridor and the
 corridor of a room reached only by a swim, and a key out of such rooms, so a lock never changes the TER
 ([step 425](slices/S-425-lock-geometry/tasks.md)).
+
+### The climax and branching
+
+Pacing picks the climax as the deepest room (per District, from the District's entrance). Job B's passes after it can
+shorten the way there: a link through a third room makes it a waypoint, and the conflict pass drops loops. So the
+crossing pass (`_split_shortens`) and the conflict pass steer by how short they would leave the climax
+(`_climax_short`), and where the climax still moves once the corridors are built, the pass is laid out again from the
+same rng state with that room forced as the climax (`_climax_force`, up to `CLIMAX_RELAYS` = 2), so the room is sized
+(`CLIMAX_FOOTPRINT` 1.6, ceiling 1.5), typed and floored as the climax from the start
+([step 438](slices/S-438-climax-room-branch-band/tasks.md)). What still moves is handed to the farthest room as built
+(`_climax_to_far_end`: the role, the boss, the boss room's type, its hints, encounter and light; never a water or lava
+room) ([step 432](slices/S-432-deep-climax/tasks.md)). A graph zone's climax keeps the size its rules drew
+([P-7-189](OPEN.md#p-7-189)); intrusion zones move theirs most ([P-7-190](OPEN.md#p-7-190)).
+
+classic_eq's main path stage (0.12 of the rooms) is led by `descent`, so the way to the deep end goes down a Level
+about twice at 30 rooms, and dramatic doubles only the vertical rules that open a Level (`scale_vertical`) (step 432).
+The classic layout has one Level, so its route changes none ([P-7-183](OPEN.md#p-7-183)).
+
+`branching` forks side ways into dead ends, moving only links no loop runs through, until 0.39 of the rooms are dead
+ends (stock's Sebilis, `BRANCHING_DEAD`): the graph engine on the grown graph (`fork_branches`), the classic layout on
+its placed graph (`_branch_out`); "fewer loops" lands on it (step 432). A classic zone over the band as built is laid
+out again with one fork fewer (`LayoutGenerator._branched`, step 438). A loopy zone forks little
+([P-7-185](OPEN.md#p-7-185)). A draw whose floors span under 8 u after the relax gets its height on its longest
+climbable bridge (`_top_up_flat`).
 
 ## Districts ([`generators/districts.py`](../../../generators/districts.py))
 
@@ -197,6 +223,12 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   ([step 66](slices/S-66-outdoor-fixes/tasks.md), [step 72](slices/S-72-outdoor-sizes/tasks.md)). On Rim edges that
   leave the approach unbacked (no mountain behind the hill) the hill stays centred and `host_zone_size(edges=...)`
   grows the zone until the half zone in front of it keeps the entrance gap ([step 66](slices/S-66-outdoor-fixes/tasks.md)).
+- **The entrance gap and the Spawn** ([step 42](slices/S-42-entrance-gap/tasks.md)): the way in keeps at least
+  `ENTRANCE_GAP` (352 u, stock's outdoor dungeons' p50 from a way in straight out to the walkable edge) of level ground
+  before the Rim's foot on its approach side. A backed approach moves the hill back by whole built cells, as far as the
+  back mountain allows, until the gap holds (`gap_cells`), and those rows stay clear of cliff bands and lava. The Spawn
+  stands on the approach about `SPAWN_WALK` (708 u, stock's p50 walk from a safe point to a way in) out from the way
+  in's foot, never on the Rim's ring.
 - **Lava by theme**: the interior lava patch is drawn only when the plan's element is lava or its
   Purpose is `lava_forge` (`wants_lava`).
 - **The area read once** ([`outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py) `area_world`): the World `outdoor_dungeon_spec` builds rides

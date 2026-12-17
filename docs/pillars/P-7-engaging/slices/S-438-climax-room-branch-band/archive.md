@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The climax room is drawn as the climax where it ends up: Job B's crossing and conflict passes steer by how short they leave the climax (`_climax_short`, `_split_shortens`), and a pass whose climax still moves is laid out again with that room forced as the climax (`_climax_force`, up to `CLIMAX_RELAYS` = 2), so it is sized, typed and floored as the climax; zones whose climax moved after pacing 197/960 to 32/960 (six layouts, seeds 1-160) | `b6aaf3e3`, `21320165`, `19b8140f`, `86922316` |
+| 2 | A classic `branching` zone judges its dead-end share on the zone as built: one over `BRANCHING_DEAD` is laid out again with one fork fewer (`LayoutGenerator._branched`) | `07ba1afa` |
+| 3 | Acceptance section in the running look list (438.1, 438.2) | `9387f897` |
+| 4 | Look passed 2026-12-17; 438.2's small throne is [P-7-189](../../OPEN.md#p-7-189), in step 440 | `a4223f26` |
 
 ## Decisions
 

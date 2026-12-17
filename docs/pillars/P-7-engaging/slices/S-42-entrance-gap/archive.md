@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stock's entrance gap and Spawn walk measured (`scripts/entrance_gap_survey.py`, `entrance_gap` in `styles/outdoor.json`): gap p50 352 u, walk p50 708 u over 86 outdoor-dungeon ways in | `08e222f0` |
+| 2 | The hill moves back by whole cells until the gap holds in front of the way in (`ENTRANCE_GAP`, `gap_cells`); the default hill's zone 1800 u (was 1200); the Spawn stands about `SPAWN_WALK` out on the approach | `cb44a471` |
+| 3 | Gate, bands and time: the outdoor corpus re-recorded at the 1800 u host zone; bands 0% fail; generate max 30.9 s | `467178d6`, `a97c9bfb` |
+| 4 | Acceptance file for step 42 | `5f4f0714` |
+| 5 | Look passed 2026-12-17; the cave mouth's ceiling and the flat cliff edge filed as [P-5-388](../../../P-5-look-and-feel/OPEN.md#p-5-388) and [P-5-389](../../../P-5-look-and-feel/OPEN.md#p-5-389) | `a4223f26` |
 
 ## Decisions
 
@@ -23,3 +28,5 @@
 
 - An unbacked approach (no mountain behind the hill) keeps the old gap; none of the 450 measured builds had one.
 - Human Small and Medium hosts both get the 1800 u zone, so those Sizes no longer differ in zone size.
+- The look (42.3): the cave mouth roofs its way in with the dungeon's ceiling material though it is carved into earth, so it reads mixed. Filed as [P-5-388](../../../P-5-look-and-feel/OPEN.md#p-5-388).
+- The look (42.3): the cliff the way in is cut into reads as one flat edge, not a cliff. Filed as [P-5-389](../../../P-5-look-and-feel/OPEN.md#p-5-389).
