@@ -530,17 +530,27 @@ def climaxes_drawn_big(graph, order: List[str], sizes: Dict[str, Tuple[float, fl
     (S-440-Req-1): the rules size the rooms before pacing knows which one is deepest, so a
     District's deepest room (``climax_groups``) is often a small draw past a hall. Where a
     room of its group outgrows it by more than ``layout.CLIMAX_FOOTPRINT`` squared, the
-    climax trades draws (footprint and ceiling, *sizes*) with the biggest such room, so the
-    zone's size mix stays as drawn and each room keeps its kind; the record trades the two
-    rooms' size class, shape and dais draw after (``GraphEngine.generate``). Never a room in
+    climax is drawn up to the lead a great hall keeps over every room
+    (``embed.HALL_LEAD`` of the biggest such room's floor, ``climax_grown``), keeping its own
+    shape, and that room keeps its draw; the record gives the climax the bigger of the two
+    size classes after (``GraphEngine.generate``). Each room keeps its kind. Never a room in
     *keep* (an Envelope's way in, drawn to hold its Tunnel; a raced zone's great hall, the
     biggest room, ``embed.crown_hall``). Reads the graph and draws no rng; changes *sizes*
-    in place and returns the (climax, room) pairs traded."""
+    in place and returns the (climax, room) pairs grown.
+
+    Until step 440 task 7 the two traded draws, so the big room took the climax's small
+    one. That room is most often a linked room mid-zone, and drawn small its links pack
+    close (they lean to throats, ``embed.THROAT_LEAN``): the long corridors a cave winds at
+    Winding 2 went short. Over cave seeds 0-159 Winding 2's mean stray over Winding 1's
+    read 1.65 traded against 1.97 with no trade; the big room shrunk alone 1.62, the climax
+    grown alone 1.81, placed at that size. Placed at its own draw and grown in place after
+    (``GraphEngine._grow_in_place``), 1.93."""
     from .layout import CLIMAX_FOOTPRINT
+    from .topology import embed
     bias = CLIMAX_FOOTPRINT ** 2
     pos = {r: k for k, r in enumerate(order)}
     area = lambda r: sizes[r][0] * sizes[r][1]  # noqa: E731
-    traded = []
+    grown = []
     for climax, members in climax_groups(graph, order, ctx, room_count):
         if climax in keep:
             continue
@@ -550,9 +560,31 @@ def climaxes_drawn_big(graph, order: List[str], sizes: Dict[str, Tuple[float, fl
         big = max(pool, key=lambda r: (area(r), -pos[r]))
         if area(big) <= bias * area(climax) + 1e-6:
             continue
-        sizes[climax], sizes[big] = sizes[big], sizes[climax]
-        traded.append((climax, big))
-    return traded
+        sizes[climax] = climax_grown(sizes[climax], sizes[big], embed.HALL_LEAD)
+        grown.append((climax, big))
+    return grown
+
+
+def climax_grown(own: Tuple[float, float, float], big: Tuple[float, float, float],
+                 share: float = 1.0) -> Tuple[float, float, float]:
+    """A climax draw *own* (width, depth, ceiling) grown to *share* of the floor of draw
+    *big*, its shape kept where it fits: both sides scaled alike, neither past *big*'s longer
+    side (the band top the big room was drawn within), the other side taking up the rest of
+    the floor to that side too; the ceiling the higher of the two. A draw already that big
+    keeps its floor."""
+    w, d, h = own
+    bw, bd, bh = big
+    cap = max(bw, bd)
+    floor = share * bw * bd
+    if w * d >= floor:
+        return w, d, max(h, bh)
+    f = math.sqrt(floor / (w * d))
+    w, d = w * f, d * f
+    if w > cap:
+        w, d = cap, min(cap, floor / cap)
+    elif d > cap:
+        w, d = min(cap, floor / cap), cap
+    return w, d, max(h, bh)
 
 
 class GraphEngine:
@@ -705,10 +737,13 @@ class GraphEngine:
         hall = embed.crown_hall(graph, sizes, race)
         entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
         # Each climax drawn within the climax's size bias of its District's biggest room
-        # (S-440-Req-1): it trades its draw with that room before anything is placed.
-        traded = climaxes_drawn_big(
+        # (S-440-Req-1) is grown toward that room's floor. Outside an Envelope the rooms are
+        # placed at the climax's own draw and it grows in place after (``_grow_in_place``).
+        drawn = dict(sizes)
+        big_climaxes = climaxes_drawn_big(
             graph, order, sizes, ctx, room_count,
             keep={r for r in (hall, entrance if envelope is not None else None) if r})
+        in_place = envelope is None and bool(big_climaxes)
         if envelope is not None and entrance is not None and self.entrance_side > 0:
             w, d, h = sizes[entrance]
             sizes[entrance] = (max(w, self.entrance_side), max(d, self.entrance_side), h)
@@ -766,6 +801,11 @@ class GraphEngine:
             if embed.stair_floor(graph, levels, sizes, race):
                 half = {r: (w / 2, d / 2) for r, (w, d, _h) in sizes.items()}
         kw = {"storeys": storeys} if storeys is not None else {}
+        grown_half = half
+        if in_place:
+            half = dict(half)
+            for c, _b in big_climaxes:
+                half[c] = (drawn[c][0] / 2, drawn[c][1] / 2)
         # The placement reads nothing from the rng, so the same graph, sizes
         # and options always give the same centres. An Envelope build lays
         # the same graph out again and again (``plan_dungeon`` tries each
@@ -805,6 +845,10 @@ class GraphEngine:
                     self._placed.pop(next(iter(self._placed)))
                 self._placed[key] = centres
         centres = dict(centres)
+        place_half = half
+        if in_place:
+            self._grow_in_place(graph, [c for c, _b in big_climaxes], centres, half, grown_half)
+            half = grown_half
         if envelope is not None:
             # Face the rules' entrance room toward the Envelope's way in (a
             # quarter turn / mirror of the whole layout), so the pacing's
@@ -834,7 +878,7 @@ class GraphEngine:
         if bearing:
             throats = sorted(tuple(sorted((idx[a], idx[b]))) for a, b in
                              (tuple(p) for p in embed.throat_pairs(
-                                 graph, order, half, storeys, ctx.seed, ctx.corridor_width)))
+                                 graph, order, place_half, storeys, ctx.seed, ctx.corridor_width)))
             if throats:
                 sep = {"throats": {frozenset((rooms[i].id, rooms[j].id)) for i, j in throats}}
         if levels is None:
@@ -862,15 +906,17 @@ class GraphEngine:
             rec["dais_room"], rec["dais_odds"] = flag, round(odds, 6)
             if flag:
                 rec["drawn"] = embed.dais_class(graph.node(r).size)
-        for a, b in traded:
-            # The draw's size class, shape and dais go with it (``climaxes_drawn_big``).
+        from .topology.graph import SIZE_CLASSES
+        rank = {c: k for k, c in enumerate(SIZE_CLASSES)}
+        for a, b in big_climaxes:
+            # A climax grown to a big room's floor (``climaxes_drawn_big``) is recorded at the
+            # bigger size class of the two (its dais class too), so it rounds to tiles as the
+            # class it was grown to; its shape, kind and dais draw stay its own.
             ra, rb = (record["rooms"][rooms[idx[r]].id] for r in (a, b))
-            for key in ("size", "shape", "dais_room", "dais_odds", "drawn"):
-                va, vb = ra.pop(key, None), rb.pop(key, None)
-                if vb is not None:
-                    ra[key] = vb
-                if va is not None:
-                    rb[key] = va
+            to = rb.get("drawn") or rb.get("size")
+            for key in ("size", "drawn"):
+                if key in ra and rank.get(to, -1) > rank.get(ra[key], -1):
+                    ra[key] = to
         room_levels = None
         if levels is not None:
             room_levels = [levels[r] for r in order]
@@ -880,6 +926,29 @@ class GraphEngine:
                             record=record, levels=room_levels, level_height=level_h,
                             jittered=jittered, bearing=bearing, throats=throats,
                             hall=idx[hall] if hall is not None else None)
+
+    @staticmethod
+    def _grow_in_place(graph, climaxes: List[str], centres: Dict[str, Tuple[float, float]],
+                       placed: Dict[str, Tuple[float, float]],
+                       grown: Dict[str, Tuple[float, float]]) -> None:
+        """Each of *climaxes* placed at its own draw (half-extents *placed*) grows to its
+        grown draw (*grown*, ``climaxes_drawn_big``) where it stands, in place on *centres*:
+        a climax with one link grows away from that room (its centre moves out along the
+        axis it lies off its neighbour by, so the wall facing its way in stays), any other
+        about its centre; the separation after makes room. Placed at the grown draw, a
+        room's extent sets how far a placement throws its neighbours, so the climax's way in
+        ran long and every room past it moved: over cave seeds 0-39 Winding 2's mean stray
+        over Winding 1's read 1.49 placed grown, 1.67 grown in place (step 440 task 7)."""
+        for c in climaxes:
+            links = list(graph.neighbours(c))
+            if len(links) != 1:
+                continue
+            (nx, ny), (cx, cy) = centres[links[0]], centres[c]
+            if abs(cx - nx) >= abs(cy - ny):
+                cx += math.copysign(grown[c][0] - placed[c][0], cx - nx)
+            else:
+                cy += math.copysign(grown[c][1] - placed[c][1], cy - ny)
+            centres[c] = (cx, cy)
 
     @staticmethod
     def _dais_rooms(graph, order: List[str], ctx: LayoutContext) -> Dict[str, Tuple[bool, float]]:
