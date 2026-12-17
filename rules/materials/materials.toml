@@ -83,17 +83,23 @@ role = "wet_stone"
 
 # Bone walls (S-450, S-452): an ossuary in a tomb is lined with bones, in one of the four
 # ways real charnel houses stack them. Each wing picks one, so one crypt's ossuaries match.
+# The bones stand back on a waist-high ledge of English-bond brick (S-453), as real ossuary
+# walls rise from a masonry footing; `ledge = true` would build it of the room's old wall.
 [looks.ossuary_hague]
 wall = "craft_ossuary"
+ledge = "craft_ossuary_footing"
 
 [looks.ossuary_cemented]
 wall = "craft_ossuary_cemented"
+ledge = "craft_ossuary_footing"
 
 [looks.skull_wall]
 wall = "craft_skull_wall"
+ledge = "craft_ossuary_footing"
 
 [looks.ossuary_shelves]
 wall = "craft_ossuary_shelves"
+ledge = "craft_ossuary_footing"
 
 [roles.bone_wall]
 about = "a wall of stacked bones and skulls"

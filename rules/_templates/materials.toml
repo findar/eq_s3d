@@ -28,7 +28,7 @@ kind = "look"
 [fields."looks.*"]
 type = "table"
 help = "One look: like alone, or floor and/or wall alone, not both"
-keys = ["like", "floor", "wall"]
+keys = ["like", "floor", "wall", "ledge"]
 new = { floor = "" }
 
 [fields."looks.*.like"]
@@ -72,6 +72,11 @@ step = 1
 [fields."looks.*.wall.about"]
 type = "text"
 help = "A few words on what the palette's texture shows"
+
+[fields."looks.*.ledge"]
+type = "text|bool"
+help = "A waist-high step round the walls, the wall standing back on it: a texture set by name (its wall recipe), or true for the room's old wall"
+kind = "texture_set"
 
 [fields."roles"]
 label = "Roles"
