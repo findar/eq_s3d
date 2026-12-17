@@ -68,9 +68,10 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured by S-423 task 1: the build packs our own door (obj_eqsdoor_084.mod and
 # eqs_door_temple.dds) with or without an install; every other entry identical.
 # Recaptured after S-435 (a wall's texture runs on round its rooms: wall UVs only) and S-433.
+# Recaptured by step 439's texel fix with that build (a closed mouth's wall UVs only).
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "e481cf8ea6ae381871c4cf93bf773f31760025fe02e115c5fd3f3497be636c37")
+         "b0fe2a74ea3dcfd84ff9b4d9523271c71dde1febff33f29eb2b6bddf725685d5")
 
 
 def _gated_spec(name="door"):
