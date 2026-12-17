@@ -579,7 +579,11 @@ def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] =
         cause, lobe = drift_cause(spec, xs, ys, room, drift)
         drifts = _smooth(*DRIFT_LEVELS, cause + lobe * 2 * (lobes - 0.5))
         near = source_share(spec, cover, xs, ys, room, zs)
-        return near + (1.0 - near) * SOURCE_LOW * drifts
+        # The source's fall runs down TO the drifts, not over them (S-440): added on top, the
+        # drifts' full weight where a source's door meets its walked line (the drifts' heaviest
+        # place) held the dirt at 1.5 to 2 falls above half its weight at the door, and only
+        # the noise under the room decided which (seed 2077 0.54, 2092 0.46, 2071 0.41).
+        return np.maximum(near, SOURCE_LOW * drifts)
     far = ruin_reach(tile_of(spec, cover.floor))
     xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
     dist = fade_distance(cover, xs, ys, room)
