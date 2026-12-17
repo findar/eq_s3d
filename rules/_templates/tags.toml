@@ -1,0 +1,93 @@
+# The Room tags template: every field a tags rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "tags"
+
+[fields."tags"]
+label = "Tags"
+type = "map"
+help = "Facts a room carries that filter its models and that when tables can test"
+kind = "tag"
+
+[fields."tags.*"]
+type = "table"
+help = "One tag: lower case words joined by underscores; what it means and where rooms get it"
+keys = ["about", "implied_by", "implies", "filter", "excludes", "zones", "share"]
+new = { about = "", filter = "prefer" }
+
+[fields."tags.*.about"]
+type = "text"
+help = "One line on what the tag means (required)"
+
+[fields."tags.*.implied_by"]
+label = "implied by"
+type = "table"
+help = "A room gets the tag without a rule saying so when its zone, District or wing matches any of these"
+keys = ["themes", "races", "elements", "wings"]
+
+[fields."tags.*.implied_by.themes"]
+type = "names"
+help = "Dungeon themes (the zone's or the room's District's) whose rooms get this tag"
+kind = "theme"
+
+[fields."tags.*.implied_by.races"]
+type = "names"
+help = "Races (the zone's or the room's District's) whose rooms get this tag"
+kind = "race"
+
+[fields."tags.*.implied_by.elements"]
+type = "names"
+help = "Zone elemental tints (lava, ice, water) whose rooms get this tag"
+kind = "element"
+
+[fields."tags.*.implied_by.wings"]
+type = "names"
+help = "Wings (named in scales.toml) whose rooms get this tag"
+kind = "wing"
+
+[fields."tags.*.implies"]
+type = "names"
+help = "Other tags a room with this tag also carries (flooded implies water)"
+kind = "tag"
+
+[fields."tags.*.filter"]
+type = "text"
+help = "How the tag filters decor models: none only marks the room, prefer ranks its look first, require allows only its look"
+values = ["none", "prefer", "require"]
+
+[fields."tags.*.excludes"]
+type = "names"
+help = "Looks a room with this tag never takes: models with those tags are left out"
+kind = "tag"
+
+[fields."tags.*.zones"]
+type = "names"
+help = "Stock EverQuest zones whose placed models take this tag's look"
+
+[fields."tags.*.share"]
+type = "number"
+help = "The part of a model's stock placements that must be in those zones to take the look; 0.5 if unset"
+min = 0
+max = 1
+step = 0.05
+
+[fields."models"]
+label = "Model looks"
+type = "map"
+help = "A decor model's looks set by hand, in place of what its stock zones give it"
+
+[fields."models.*"]
+type = "names"
+help = "The tags this model's look counts as; an empty list clears them"
+kind = "tag"
+new = []

@@ -467,26 +467,49 @@ file's own data:
 The room recipes and Room Scales forms show the same "?" tooltips, from the
 schema's `help` and the file's own field list.
 
-A family's `hints` make its form read better, by path pattern (`*` any name,
-`[]` any element of a list, an optional `file.toml:` in front):
+**Templates: the standard for each family.** Each family's fields are
+declared once, in `rules/_templates/<family>.toml`: every field its files take,
+the ones no file uses yet included. The form reads it, so a field shows (set or
+"(not set)") with its control and tooltip whether or not a file has it, much as
+a VS Code extension declares its settings or JSON Schema describes a file. Each
+field is keyed by its path pattern (`*` any entry's name, `[]` any element of a
+list, an optional `file.toml:` in front):
 
-```python
-hints={
-    "roles.*": {"keys": ["about", "looks", "scope", "by"],    # fields it can add
-                "new": {"about": "", "looks": []}},            # what a new role starts as
-    "roles.*.scope": {"values": ["zone", "district"],          # a closed list
-                      "help": "Pick once per zone or once per District"},
-    "ask[].role": {"kind": "role"},                             # the names it offers
-},
+```toml
+[fields."roles.*"]
+type = "table"                                   # fixed fields (map: named entries)
+help = "One role: the look its rooms take"
+new = { about = "", looks = [] }                 # what a new role starts as
+
+[fields."roles.*.scope"]
+type = "text"
+help = "Pick once per zone or once per District"
+values = ["zone", "district"]                    # a closed list
+
+[fields."ask[].role"]
+type = "text"
+help = "The role the room asks for"
+kind = "role"                                    # the names it offers
 ```
 
-A new family, file or key needs no hints to get a form; they only add
-labels, one line of help, closed lists, number ranges and what new entries
-start as. Every pattern that matches a field adds to its hint, the most
-specific last, so `"*.*.props[].count": {"help": ...}` can describe every
-recipe's lines while `"dressing.*.props[].at"` still sets that field's own
-values. Write `help` from what the loader does with the field, with its unit
-and range.
+`type` is text, int, number, bool, range (`[low, high]`), names, numbers, pair
+(`[u, v]`, each a number or a band), table, map or list (of tables); `int|range`
+takes either. `kind` or `values` give the pick list, `min`, `max` and `step`
+the limits, `label` the name shown. A table's fields are the ones listed under
+it, in the template's order. Every pattern that matches a field adds to it, the
+most specific last. Write `help` as one line on what the loader does with the
+field, with its unit and range. `tests/test_rule_templates.py` fails when a rule
+file uses a field its template lacks, or one with no help or a value its type
+doesn't take, so a new key goes into the template with the loader change. (A
+family can still pass `hints` in code; the template wins.)
+
+**New files.** A template's `[[new_file]]` (a `label`, the `folder` the loader
+reads every file of, and the starting `text`, with `{name}` for the file's name)
+puts a "+ New ..." button in the editor's list. Decor layers and topology layers
+have one; a new file opens filled in, the loader already takes it, and Save
+writes it. A new wall style also needs its transitions in
+`rules/rooms/transitions.toml`, so it has none yet.
+
 `text_only` names the files a family keeps as text. The form sends the edited
 data, and `rule_schema.apply_data` writes each change into the file's text in
 place, arrays of tables included, so the comments stay

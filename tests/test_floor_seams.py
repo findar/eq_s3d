@@ -74,8 +74,10 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
     holding its dais: 3010's ramps off the fortress floor (59 of 59 and 86 of 86 sloped) now take
     in `cave_wall` too, so none is a seam of the two floors alone (P-5-360), and 3101 is the first
     seed from 3000 with one, 59 of 59. Seed 3005 again since S-432 with S-436: 3101's seam of the
-    two floors is 41 of 66 cells sloped, and 3005 is the first seed from 3000 with one, 38 of 38.)"""
-    spec = _plan_spec(3005, rooms=20, relationship="intrusion", plan=CAVE_PLAN)      # 3101 until S-432
+    two floors is 41 of 66 cells sloped, and 3005 is the first seed from 3000 with one, 38 of 38.
+    Seed 3017 since S-438, the climax relay re-laying intrusion zones: 3005's seam of the two
+    floors is 28 of 59 cells sloped, and 3017 is the first seed from 3000 with one, 59 of 59.)"""
+    spec = _plan_spec(3017, rooms=20, relationship="intrusion", plan=CAVE_PLAN)      # 3005 until S-438
     seams = floor_seams(spec, build_mesh(spec))
     assert not [s for s in seams if s.kind == OFF], seams
     ramp = [s for s in seams if s.materials == ["cave_floor", "giant_fortress_floor_covered_dirt2giant_fortress_floor"]]

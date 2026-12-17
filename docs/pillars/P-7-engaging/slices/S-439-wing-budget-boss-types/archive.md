@@ -12,6 +12,8 @@
 3. **The claim runs in the layout engine after the climax moves** (task 1): `layout_engine` calls `claim_wings` after `deep_to_far_end`, so no wing claims the climax's branch; Owns widened by that call. Chance wings: cell_block 0.2, treasury 0.1, den 0.1, pools 0.1 (master's show rates for a human fortress and a cave); the seven drawn-first wings claim in every zone with a free branch.
 4. **The room corpus's sump recording is 12 rooms, seed 160** (task 1): an 8-room ogre delve seldom has a second free branch for its flooded wing (seeds 158-399 drew no sump); 160 is the first seed from 158 at 12 rooms holding every type 158 did and a sump (`scripts/record_rooms.py`, widened for the recipe). Likewise `test_edits_outdoor`'s short dug-ramp case moved from 5 rooms (seeds 453-1499 have none) to 8 rooms, seed 198, the first from 1.
 
+2. **A boss type stands only on the deep room, checked when the rules load** (task 2). The climax types are every theme's `climax`; a `[[purpose]]` entry whose kinds include any kind but `deep` may not name one, and the error names the entry by its number and description. The theme tables' own `kinds` aren't checked: none names a climax type today.
+
 ## Follow-ups
 
 - Small zones seldom have a free branch, so their wings drop: at 8 rooms (seeds 1-60) a temple's crypt shows in 0 of 60, a fortress's garrison in 50, a mine delve's drowned wing in 8; at 6 rooms 14-17 of 60. Let a wing claim a lone dead end, or a branch gated at the entrance, in a small zone (step 439 task 1).

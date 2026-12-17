@@ -1,0 +1,116 @@
+# The Room purposes template: every field a purposes rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "purposes"
+
+[fields.""]
+type = "table"
+keys = ["purposes", "purpose"]
+
+[fields."purposes"]
+label = "Theme purposes"
+type = "map"
+help = "What each dungeon theme makes of the graph's rooms; every theme needs an entry"
+kind = "theme"
+
+[fields."purposes.*"]
+type = "table"
+help = "One theme's room types: its entrance, climax, hub, depth arc, tint and kinds"
+keys = ["entrance", "climax", "hub", "arc", "tint", "kinds"]
+new = { entrance = "entry_hall", climax = "inner_sanctum", hub = "passage", arc = [] }
+
+[fields."purposes.*.entrance"]
+type = "text"
+help = "The room type of the zone's or a District's entrance room"
+kind = "room_type"
+
+[fields."purposes.*.climax"]
+type = "text"
+help = "The room type of the boss room, the graph's deep room"
+kind = "room_type"
+
+[fields."purposes.*.hub"]
+type = "text"
+help = "The room type of a hub room the others gather round"
+kind = "room_type"
+
+[fields."purposes.*.arc"]
+type = "names"
+help = "Room types by depth for rooms with no graph kind (classic layouts), shallow first"
+kind = "room_type"
+
+[fields."purposes.*.tint"]
+type = "text"
+help = "The theme's default elemental tint for its rooms; empty for none"
+values = ["", "lava", "ice", "water"]
+
+[fields."purposes.*.kinds"]
+type = "map"
+help = "Room types for each graph kind; entrance, hub and deep default to the fields above"
+kind = "room_kind"
+
+[fields."purposes.*.kinds.*"]
+type = "names"
+help = "This kind's room types, picked by depth: shallow rooms take the first"
+kind = "room_type"
+new = ["passage"]
+
+[fields."purpose"]
+label = "Room types by condition"
+type = "list"
+help = "Room types for a kind of room, any theme, where conditions hold; the most specific wins"
+
+[fields."purpose[]"]
+type = "table"
+help = "One entry: when it applies and the room types it gives; a tie goes to the last written"
+keys = ["description", "when", "types"]
+new = { when = { kind = "chamber" }, types = [] }
+
+[fields."purpose[].description"]
+type = "text"
+help = "A note for readers only; the generator ignores it"
+
+[fields."purpose[].when"]
+type = "table"
+help = "Every condition must hold; kind is required"
+keys = ["theme", "race", "element", "kind", "tag"]
+
+[fields."purpose[].when.theme"]
+type = "text|names"
+help = "Holds when the zone's dungeon theme is this one (a list: any of them)"
+kind = "theme"
+
+[fields."purpose[].when.race"]
+type = "text|names"
+help = "Holds when the zone's race is this one (a list: any of them)"
+kind = "race"
+
+[fields."purpose[].when.element"]
+type = "text|names"
+help = "Holds when the zone's elemental tint is this one: lava, ice or water"
+kind = "element"
+
+[fields."purpose[].when.kind"]
+type = "text|names"
+help = "Holds when the room's graph kind is this one (entrance, chamber, hall, and so on)"
+kind = "room_kind"
+
+[fields."purpose[].when.tag"]
+type = "text|names"
+help = "Holds when the room carries this tag (rules/tags/tags.toml)"
+kind = "tag"
+
+[fields."purpose[].types"]
+type = "names"
+help = "The room types this entry gives the kind, picked by depth; no theme's climax type"
+kind = "room_type"

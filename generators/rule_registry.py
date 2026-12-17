@@ -77,11 +77,98 @@ class RuleFamily:
             return self.form
         return None if self.text_only(name) else "auto"
 
+    def template(self) -> Dict[str, Dict[str, Any]]:
+        """The family's template, ``rules/_templates/<name>.toml``: every field its files take,
+        by path pattern, with its type, help and pick list (see :func:`template_fields`)."""
+        return template_fields(self.name)
+
+    def new_files(self) -> List[Dict[str, str]]:
+        """What "New file" can start in this family: each ``[[new_file]]`` of its template, a
+        ``label``, the ``folder`` under ``rules/`` its loader reads every file of, and the
+        ``text`` a new file starts as (``{name}`` is the new file's name without ``.toml``)."""
+        return template_new_files(self.name)
+
     def hints_for(self, name: str) -> Dict[str, Mapping[str, Any]]:
-        """The hints that apply to the file called ``name``: the family's own, then the file's."""
-        out = {k: v for k, v in self.hints.items() if ":" not in k}
-        out.update({k.split(":", 1)[1]: v for k, v in self.hints.items() if k.split(":", 1)[0] == name})
-        return out
+        """The hints that apply to the file called ``name``: the template's fields (and any
+        ``hints`` the family still gives in code), the family-wide ones, then the file's; a
+        table's ``keys`` default to the fields the template lists under it, so the form shows
+        every field a table takes, set or not."""
+        merged: Dict[str, Dict[str, Any]] = {k: dict(v) for k, v in self.hints.items()}
+        for k, v in self.template().items():
+            merged[k] = {**merged.get(k, {}), **v}
+        out = {k: v for k, v in merged.items() if ":" not in k}
+        for k, v in merged.items():
+            if k.split(":", 1)[0] == name:
+                bare = k.split(":", 1)[1]
+                out[bare] = {**out.get(bare, {}), **v}
+        return with_keys(out)
+
+
+TEMPLATES = GENERATORS.parent / "rules" / "_templates"
+#: What a template field may say (``tests/test_rule_templates.py`` refuses anything else).
+FIELD_ATTRS = ("label", "type", "help", "kind", "values", "min", "max", "step", "keys", "new")
+#: A field's ``type``; ``a|b`` is a field that takes either (``int|range``: a count or a range).
+#: ``pair`` is ``[u, v]`` where each is a number or a ``[low, high]`` band (a shape's points).
+FIELD_TYPES = ("text", "int", "number", "bool", "range", "names", "numbers", "pair", "table", "map",
+               "list")
+
+
+@lru_cache(maxsize=None)
+def _template_data(name: str) -> str:
+    path = TEMPLATES / f"{name}.toml"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def template_new_files(name: str) -> List[Dict[str, str]]:
+    import tomllib
+    data = tomllib.loads(_template_data(name))
+    return [{"label": str(n.get("label", "file")), "folder": str(n["folder"]), "text": str(n.get("text", ""))}
+            for n in data.get("new_file", []) if isinstance(n, dict) and n.get("folder")]
+
+
+@lru_cache(maxsize=None)
+def _template(name: str) -> Tuple[Tuple[str, Tuple[Tuple[str, Any], ...]], ...]:
+    import tomllib
+    data = tomllib.loads(_template_data(name))
+    fields = data.get("fields", {})
+    return tuple((k, tuple(v.items())) for k, v in fields.items())
+
+
+def template_fields(name: str) -> Dict[str, Dict[str, Any]]:
+    """The fields of family ``name``'s template, ``rules/_templates/<name>.toml``, by path
+    pattern: ``*`` for any entry's name, ``[]`` for any element of a list, a leading
+    ``file.toml:`` for one file's own. Empty when the family has no template."""
+    import copy
+    return {k: copy.deepcopy(dict(v)) for k, v in _template(name)}
+
+
+def pattern_parts(pattern: str) -> List[str]:
+    """``roles.*.by[].looks`` as ``["roles", "*", "by", "[]", "looks"]``."""
+    out: List[str] = []
+    for seg in pattern.split(".") if pattern else ():
+        head = seg.rstrip("[]")
+        if head:
+            out.append(head)
+        out += ["[]"] * ((len(seg) - len(head)) // 2)
+    return out
+
+
+def with_keys(hints: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """Give each ``table`` (and the file's top, pattern ``""``) the ``keys`` its template lists
+    under it, in order, unless it names its own."""
+    split = {k: pattern_parts(k) for k in hints}
+    for k, h in hints.items():
+        if h.get("type") not in ("table", None) or "keys" in h:
+            continue
+        p = split[k]
+        kids = [q[-1] for q in split.values()
+                if len(q) == len(p) + 1 and q[:-1] == p and q[-1] not in ("*", "[]")]
+        if kids and h.get("type") == "table":
+            h["keys"] = list(dict.fromkeys(kids))
+    top = [q[0] for q in split.values() if len(q) == 1 and q[0] not in ("*", "[]")]
+    if top and "" not in hints and not any(q == ["*"] for q in split.values()):
+        hints[""] = {"type": "table", "keys": list(dict.fromkeys(top))}
+    return hints
 
 
 def _modules() -> List[str]:
@@ -141,13 +228,13 @@ CORE_KEYS: Mapping[str, str] = {
 
 def core_names() -> Dict[str, Tuple[str, ...]]:
     """The names every family shares: room types and kinds, themes, races, elements, zone types."""
-    from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
+    from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES, VALID_ZONE_TYPES
     from generators.semantics import ROOM_TYPES
     from generators.topology.graph import ROOM_KINDS
     out: Dict[str, Tuple[str, ...]] = {
         "room_type": tuple(sorted(ROOM_TYPES)), "room_kind": tuple(ROOM_KINDS),
         "theme": tuple(VALID_DUNGEON_THEMES), "race": tuple(VALID_DUNGEON_RACES),
-        "zone_type": ("dungeon", "outdoor"),
+        "zone_type": tuple(dict.fromkeys([*VALID_ZONE_TYPES, "outdoor"])),
     }
     try:
         from ai.schema import VALID_ELEMENTAL_TINTS

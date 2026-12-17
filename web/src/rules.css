@@ -26,6 +26,8 @@ nav button { display: block; width: 100%; text-align: left; background: none; bo
 nav button:hover { background: #1b2030; }
 nav button.current { background: #1f3550; color: #fff; }
 nav button .tag { color: var(--muted); font-size: 11px; margin-left: 0.3rem; }
+nav button.new-file { color: var(--muted); font-size: 12px; }
+nav button.new-file:hover { color: #fff; }
 #editor { overflow: auto; padding: 0.75rem 1rem; }
 #file-bar { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.5rem; }
 #file-bar h1 { font-size: 16px; margin-right: auto; }

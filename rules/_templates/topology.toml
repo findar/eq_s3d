@@ -1,0 +1,77 @@
+# The Topology rule sets template: every field a topology rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "topology"
+
+[fields."themes.toml:"]
+type = "map"
+help = "Each dungeon theme's base rule set and wing layers; default covers themes not listed"
+kind = "theme"
+
+[fields."themes.toml:*"]
+type = "table"
+help = "The base rule set this theme grows from and the wing layers added on top"
+new = { base = "classic_eq", layers = [] }
+
+[fields."themes.toml:*.base"]
+type = "text"
+help = "The base rule set in rules/topology this theme's zones grow from; required"
+kind = "rule_set"
+
+[fields."themes.toml:*.layers"]
+type = "names"
+help = "Wing layers from rules/topology/layers merged onto the base, in order; each must fit it"
+kind = "layer"
+
+[fields."themes.toml:races"]
+label = "Races"
+type = "map"
+help = "Each race's home theme: what a zone with that race and no theme is built as"
+kind = "race"
+
+[fields."themes.toml:races.*"]
+type = "text"
+help = "The theme a zone of this race is built as when the request names no theme"
+kind = "theme"
+
+# What "New file" starts a wing layer as; {name} is the file's name without .toml.
+[[new_file]]
+label = "topology layer"
+folder = "topology/layers"
+text = '''
+# rules/topology/layers/{name}.toml -- what this wing is, in a line.
+#
+# A wing layer: one rule lays out a small wing off the way, every room of it tagged (a tag from
+# rules/tags/tags.toml), so rules/rooms/purposes.toml can say what its rooms are for.
+# rules/topology/themes.toml says which themes take it. docs/TOPOLOGY_RULES.md says more.
+
+[layer]
+name        = "{name}"
+description = "What the wing is"
+fits        = ["classic_eq"]
+
+# The wing, laid out whole off a placeholder on the way (which stays, to grow on).
+[rules.{name}_wing]
+description = "A small wing off the way"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "a", kind = "chamber", size = "small"},
+             {id = "b", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "a"}, {a = "a", b = "b"} ]
+reattach = { x = ["x"] }
+once     = true
+
+# Its weight in the base set's "Side rooms" stage.
+[stages."Side rooms"]
+apply = { {name}_wing = 0.5 }
+'''

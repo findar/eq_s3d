@@ -58,7 +58,9 @@ interface Schema {
   sections: Section[];
 }
 interface Family { name: string; title: string; form: string | null; files: string[];
-                  forms?: Record<string, string | null> }
+                  forms?: Record<string, string | null>;
+                  /** What "New file" can start here, from the family's template. */
+                  new?: { label: string; folder: string }[] }
 interface Checked { path: string; ok: boolean; errors: string[]; text: string; data: Table | null;
                   fields?: FieldError[] }
 
@@ -75,7 +77,9 @@ const SCALE_HELP = {
 let current: { path: string; family: string; form: string | null; original: string; text: string;
                data: Table | null; hints: Record<string, Hint>; notes: Record<string, string>;
                glossary: Record<string, string>; whenHelp: Record<string, string>;
-               saved: Table | null; fields: FieldError[] } | null = null;
+               saved: Table | null; fields: FieldError[];
+               /** Started from the family's template and not saved yet. */
+               isNew: boolean } | null = null;
 let vocab: Vocabulary | null = null;
 let view: "form" | "text" = "form";
 
@@ -121,7 +125,7 @@ function showStatus(ok: boolean, lines: string[]) {
 }
 
 function changed(): boolean {
-  return !!current && current.text !== current.original;
+  return !!current && (current.isNew || current.text !== current.original);
 }
 
 function syncButtons() {
@@ -166,6 +170,10 @@ async function save(): Promise<boolean> {
   if (status === 200) {
     current.original = current.text = body.text;
     current.saved = current.data ? JSON.parse(JSON.stringify(current.data)) : null;
+    if (current.isNew) {
+      current.isNew = false;
+      await loadList();     // the new file joins the list
+    }
     if (view === "form") renderForm();
     showStatus(true, [`Saved ${body.path}. A build now uses it.`]);
   } else {
@@ -206,6 +214,15 @@ async function loadList() {
       b.addEventListener("click", () => void open(path));
       nav.append(b);
     }
+    for (const nf of fam.new ?? []) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "new-file";
+      b.textContent = `+ New ${nf.label}`;
+      b.title = `Start a ${nf.label} in rules/${nf.folder} from its template`;
+      b.addEventListener("click", () => void startNew(fam, nf));
+      nav.append(b);
+    }
   }
   const races = (schemas.room_scales?.sections.find((s) => s.key === "races")?.names) ?? [];
   const sel = $<HTMLSelectElement>("build-race");
@@ -215,17 +232,30 @@ async function loadList() {
   if (want) await open(want);
 }
 
+/** Ask for a name and open a new file in ``nf.folder``, started from the family's template. */
+async function startNew(fam: Family, nf: { label: string; folder: string }) {
+  const name = prompt(`Name of the new ${nf.label}: lower case letters, digits and _ (like bone_halls)`)?.trim();
+  if (!name) return;
+  if (!/^[a-z][a-z0-9_]{0,39}$/.test(name)) {
+    alert("Use lower case letters, digits and _, starting with a letter.");
+    return;
+  }
+  const path = `${nf.folder}/${name}.toml`;
+  if (!fam.files.includes(path) || confirm(`${path} already exists. Open it?`)) await open(path);
+}
+
 async function open(path: string) {
   if (changed() && !confirm("Drop the unsaved changes to " + current!.path + "?")) return;
   const body = await getJson<{ path: string; family: string; form: string | null; text: string;
                                data: Table | null; errors: string[]; fields?: FieldError[];
                                hints?: Record<string, Hint>; notes?: Record<string, string>;
                                glossary?: Record<string, string>;
-                               when_help?: Record<string, string> }>("/api/rules/file/" + path);
+                               when_help?: Record<string, string>; new?: boolean }>("/api/rules/file/" + path);
   current = { path: body.path, family: body.family, form: body.form, original: body.text, text: body.text,
               data: body.data, hints: body.hints ?? {}, notes: body.notes ?? {}, glossary: body.glossary ?? {},
               whenHelp: body.when_help ?? {},
-              saved: body.data ? JSON.parse(JSON.stringify(body.data)) : null, fields: body.fields ?? [] };
+              saved: body.data ? JSON.parse(JSON.stringify(body.data)) : null, fields: body.fields ?? [],
+              isNew: !!body.new };
   for (const b of document.querySelectorAll<HTMLButtonElement>("#files button")) {
     b.classList.toggle("current", b.dataset.path === path);
   }
@@ -237,7 +267,8 @@ async function open(path: string) {
   $("file-name").textContent = body.path;
   $<HTMLTextAreaElement>("text").value = body.text;
   lastOk = body.errors.length === 0;
-  showStatus(lastOk, lastOk ? ["The loader takes it. No changes."] : body.errors);
+  showStatus(lastOk, body.new ? [`A new file from the ${body.family} template. Save writes it.`]
+    : lastOk ? ["The loader takes it. No changes."] : body.errors);
   setView(body.form && body.data ? "form" : "text");
   syncButtons();
   syncBuildLink();
