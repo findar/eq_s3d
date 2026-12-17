@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the wing layers' share of a stage's rooms: `generators/topology/` (the stage and layer budget), `rules/topology/themes.toml` and `rules/topology/layers/`, their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. The loader refuses a boss type off the deep room
+- [x] 2. The loader refuses a boss type off the deep room
   - Card: [cards/02-boss-type-check.md](cards/02-boss-type-check.md)
   - Type: agent · Size: S · Depends: —
   - Owns: the [[purpose]] checks in `generators/rule_schema.py` (or wherever `rules/rooms/purposes.toml` is loaded), `rules/rooms/purposes.toml` if an entry breaks the new check, a test

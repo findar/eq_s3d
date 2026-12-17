@@ -134,6 +134,9 @@ def parse_purposes(data: Mapping[str, Any], room_types: Sequence[str],
         if name not in raw:
             chk.fail("top level", f"purposes.{name}", "nothing",
                      "a [purposes.<theme>] table for every dungeon theme", raw=True)
+    # A climax (boss) room type stands only on the deep room: one boss type per District (step
+    # 62, P-7-13). An entry giving one to another kind made dead-end vaults (S-439-Req-2).
+    climaxes = {t.climax for t in themes.values()}
     entries = []
     eraw = data.get("purpose", [])
     if not isinstance(eraw, list):
@@ -146,7 +149,16 @@ def parse_purposes(data: Mapping[str, Any], room_types: Sequence[str],
             continue
         chk.keys(tbl, where, _ENTRY_KEYS, required=("when", "types"))
         when = parse_when(chk, tbl.get("when", {}), where, PURPOSE_WHEN_KEYS, required=("kind",))
-        entries.append(PurposeEntry(when, type_list(tbl.get("types", []), where, "types")))
+        entry = PurposeEntry(when, type_list(tbl.get("types", []), where, "types"))
+        off_deep = [k for k in entry.kinds if k != "deep"]
+        boss = sorted({x for x in entry.types if x in climaxes})
+        if off_deep and boss:
+            desc = tbl.get("description", "")
+            named = f'{where} ("{desc}")' if isinstance(desc, str) and desc else where
+            chk.fail(named, "types", boss,
+                     f"no climax (boss) room type for kind {', '.join(off_deep)}: a theme's climax "
+                     f"type stands only on the deep room")
+        entries.append(entry)
     chk.raise_if_failed()
     return Purposes(themes, tuple(entries))
 

@@ -745,17 +745,35 @@ def metal(params, base_color, seed):
                     for x_, y_ in ring:
                         cx = (k * pw - start + x_) % SIZE
                         rv = np.maximum(rv, _dome(_ellipse(r_ * ph + y_, cx, 3.6, 3.6)))
+        lips = _lips(u, v, pw, ph, 0.07, 0.09, 3.0)
         if form == "band":
-            # A raised strap over each seam, riveted through at one even pitch.
-            strap = np.clip(1 - np.abs(_wrap((Y % ph) - 0)) / 10, 0, 1) > 0
-            h = np.where(strap, 0.75, h)
-            n = max(1, round(SIZE / pitch))
+            # Wide sheets with a raised strap laid over each seam, the way a
+            # door or chest is banded: the strap hides the seam, its rounded
+            # edges catch the light on top and drop a shadow on the sheet
+            # below, and a row of rivets runs down its middle at one even
+            # pitch (twice the plate pitch, so the strap is not all rivet).
+            sw = 7.0
+            d = np.abs(_wrap(Y - np.round(Y / ph) * ph))         # distance to the nearest seam
+            on = d < sw
+            h = np.zeros_like(h)                                   # flat sheets; edges lit below
+            seam = np.zeros_like(seam)
+            t = _wrap(Y - np.round(Y / ph) * ph) + sw              # 0 at a strap's top edge
+            below = (Y % ph) - sw                                  # just under a strap
+            lips = np.where(on,
+                            0.16 + np.clip(1 - t / 2.5, 0, 1) * 0.18
+                            - np.clip(1 - (2 * sw - t) / 2.5, 0, 1) * 0.22,
+                            -np.clip(1 - below / 4, 0, 1) * 0.22)
+            n = max(1, round(SIZE / (pitch * 2)))
             for r_ in range(SIZE // ph):
-                rv = np.maximum(rv, _rivet_rows(r_ * ph, (np.arange(n) + 0.5) * SIZE / n, 3.4))
+                rv = np.maximum(rv, _rivet_rows(r_ * ph, (np.arange(n) + 0.5) * SIZE / n, 3.2))
+            v = np.clip((Y % ph) - sw, 0, ph)                      # dirt pools from under the strap
         seam = seam & (rv < 0.05)
-        h = h + rv * 0.7
+        h = h + rv * (0.5 if form == "band" else 0.7)
         tone = 0.5 + _emboss(h * 14, 0.1) + rv * 0.12 + piece
-        tone = tone + _lips(u, v, pw, ph, 0.07, 0.09, 3.0)
+        tone = tone + lips
+        if form == "band":
+            # Tarnish reads height: the strap stands proud and stays rubbed.
+            h = np.where(on, 0.8, 0.5) + rv * 0.5
         tone = tone + (fbm(rng, 2, 4) - 0.5) * 0.22                  # big dull mottling
         tone = tone - (v / ph) * 0.14                                 # dirt pools low
         tone = np.where(seam, 0.04, tone)
