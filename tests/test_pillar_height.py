@@ -115,7 +115,7 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
     """Over seeds 1-40: every room with a pillar stands its plain height times the lift (inside
     its race's band; over seeds 1-40 no floor over one held it lower), and taller than the
     median plain room of its race and Size_Class in the plan (dais rooms, drawn at the top of
-    the band, aren't peers). Step 436 measured, over these 14 plans: 965 pillared rooms (314
+    the band, aren't peers; nor are climaxes, whose type's ceiling stands them there). Step 436 measured, over these 14 plans: 965 pillared rooms (314
     dais rooms), 611 with plain peers; 447 of them no taller than the median peer before, 0
     after."""
     plain = defaultdict(list)
@@ -134,7 +134,9 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
                     lifted.append((key, room.height, seed, room.id))
             else:
                 assert "pillar_lift" not in rec, (seed, room.id)
-                if not rec.get("dais_room"):
+                # Nor is a climax a plain peer: its type's ceiling (1.3 to 1.6, a throne's or
+                # inner sanctum's 1.5) stands it at the top of the band as a dais room's draw does.
+                if not rec.get("dais_room") and room.role != "climax":
                     plain[key].append(room.height)
     assert lifted
     short = [x for x in lifted if x[0] in plain and x[1] <= statistics.median(plain[x[0]]) + 1e-6]
