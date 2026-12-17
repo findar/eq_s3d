@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 191 | 39 | 23 | 8 | 261 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 11 | 2 | 12 | 113 | 91 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 12 | 1 | 12 | 113 | 91 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **423** | **53** | **35** | **36** | **547** | **465** |
+| **All** | **423** | **54** | **34** | **36** | **547** | **465** |
 
 ## Waiting on the user
 
@@ -661,7 +661,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-186](docs/pillars/P-7-engaging/OPEN.md#p-7-186) | Wing layers crowd out base side rooms | in flight ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md)) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-7-187](docs/pillars/P-7-engaging/OPEN.md#p-7-187) | Loader should refuse a boss type off the deep room | in flight ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md)) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189) | Graph climaxes smaller than their District's biggest room | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
-| [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
+| [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-191](docs/pillars/P-7-engaging/OPEN.md#p-7-191) | Climax relay costs a whole layout pass | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-192](docs/pillars/P-7-engaging/OPEN.md#p-7-192) | Small zones lose their wings | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-193](docs/pillars/P-7-engaging/OPEN.md#p-7-193) | Topology rules doc describes old wings | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
