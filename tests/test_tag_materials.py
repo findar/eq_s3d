@@ -177,19 +177,15 @@ def test_tomb_ossuaries_get_one_bone_wall_and_other_rooms_keep_theirs():
     assert spec.rooms[0].wall_material == "goblin_fortress_wall"   # tomb theme only
 
 
-def test_a_bone_wall_stands_back_on_a_ledge_of_the_old_wall():
+def test_a_bone_wall_is_painted_over_a_brick_base_and_trim():
     spec = _spec(theme="tomb", rooms=[("ossuary", []), ("crypt", [])])
     apply_tag_materials(spec)
     bones, crypt = spec.rooms
-    assert bones.ledge == "craft_ossuary_footing_wall" and bones.ledge in spec.materials
-    assert bones.wall_material != bones.ledge and crypt.ledge == ""
-    old = parse_materials({"looks": {"x": {"wall": "craft_ossuary", "ledge": True}},
-                           "roles": {"r": {"about": "bones", "looks": ["x"]}},
-                           "ask": [{"when": {"type": "ossuary"}, "wall": "r"}]})
-    spec = _spec(theme="tomb", rooms=[("ossuary", [])])
-    apply_tag_materials(spec, old)
-    assert spec.rooms[0].ledge == "goblin_fortress_wall"        # true: the room's old wall
-    for bad in ({"floor": "craft_black_marble", "ledge": True},
-                {"wall": "craft_ossuary", "ledge": "craft_black_marble"}):   # no wall recipe
-        with pytest.raises(RuleSetError, match="ledge"):
+    assert bones.wall_base == "craft_ossuary_footing_wall" and bones.wall_base in spec.materials
+    assert bones.wall_trim == "craft_trim_moulding_wall" and bones.wall_trim in spec.materials
+    assert crypt.wall_base == crypt.wall_trim == ""
+    for bad in ({"floor": "craft_black_marble", "base": "craft_ossuary_footing"},   # no wall
+                {"wall": "craft_ossuary", "base": "craft_black_marble"},            # no wall recipe
+                {"wall": "craft_ossuary", "trim": "craft_trim_moulding"}):          # trim, no base
+        with pytest.raises(RuleSetError, match="base|trim"):
             parse_materials({"looks": {"x": bad}})

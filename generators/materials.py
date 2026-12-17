@@ -42,9 +42,11 @@ Surface = Union[str, Tuple[Tuple[int, int, int], str]]
 class Look:
     name: str
     surfaces: Mapping[str, Surface]
-    # Its wall stands back on a ledge: True builds the ledge of the room's old wall, a texture
-    # set name builds it of that set's wall (an ossuary's bones on a brick footing).
-    ledge: Union[bool, str] = False
+    # Textures used with its wall on the same flat wall (S-453): ``base`` paints the wall's lower
+    # part in that set's wall (an ossuary's bones over a brick footing), ``trim`` caps the base
+    # with that set's trim course. "" for none.
+    base: str = ""
+    trim: str = ""
 
 
 @dataclass(frozen=True)
@@ -142,18 +144,20 @@ def _look(chk: _Checker, name: str, raw: Any, palettes, sets) -> Optional[Look]:
     tbl = chk.table(raw, "looks", name, '{ floor = "craft_pale_grey_marble" }')
     if tbl is None:
         return None
-    chk.keys(tbl, where, ("like", "ledge") + SURFACES)
-    ledge = tbl.get("ledge", False)
-    if isinstance(ledge, str):
-        if "wall" not in sets.get(ledge, ()):
+    chk.keys(tbl, where, ("like", "base", "trim") + SURFACES)
+    extra = {}
+    for key in ("base", "trim"):
+        val = tbl.get(key, "")
+        if not isinstance(val, str) or (val and "wall" not in sets.get(val, ())):
             have = sorted(k for k, v in sets.items() if "wall" in v)
-            chk.fail(where, "ledge", ledge, "true, false or a texture set with a wall recipe: " + _one_of(have))
+            chk.fail(where, key, val, "a texture set with a wall recipe: " + _one_of(have))
             return None
-    elif not isinstance(ledge, bool):
-        chk.fail(where, "ledge", ledge, "true, false or a texture set with a wall recipe")
+        extra[key] = val
+    if (extra["base"] or extra["trim"]) and "wall" not in tbl:
+        chk.fail(where, "base", extra["base"] or extra["trim"], "a wall for the base to stand under", raw=True)
         return None
-    if ledge and "wall" not in tbl:
-        chk.fail(where, "ledge", ledge, "a wall for the ledge to stand under", raw=True)
+    if extra["trim"] and not extra["base"]:
+        chk.fail(where, "trim", extra["trim"], "a base for the trim to cap", raw=True)
         return None
     if "like" in tbl:
         if any(s in tbl for s in SURFACES):
@@ -168,7 +172,7 @@ def _look(chk: _Checker, name: str, raw: Any, palettes, sets) -> Optional[Look]:
                  raw=True)
         return None
     got = {s: _surface(chk, tbl[s], where, s, sets) for s in SURFACES if s in tbl}
-    return Look(name, {s: v for s, v in got.items() if v is not None}, ledge=ledge)
+    return Look(name, {s: v for s, v in got.items() if v is not None}, **extra)
 
 
 def _looks_list(chk: _Checker, raw: Any, where: str, looks: Mapping[str, Any]) -> Tuple[str, ...]:
@@ -405,10 +409,10 @@ def apply_tag_materials(spec, rules: Optional[MaterialRules] = None) -> int:
         for surface, look in looks_for(spec, room, rules).items():
             name = _material(spec, look, surface, race)
             if name is not None:
-                if surface == "wall" and look.ledge and room.wall_material != name:
-                    # The step below: a set's wall where the look names one, else the old wall.
-                    room.ledge = (_set_material(spec, look.ledge, "wall") if isinstance(look.ledge, str)
-                                  else room.wall_material)
+                if surface == "wall":
+                    # The textures painted with it: its base band and the trim that caps it.
+                    room.wall_base = _set_material(spec, look.base, "wall") if look.base else ""
+                    room.wall_trim = _set_material(spec, look.trim, "wall") if look.trim else ""
                 setattr(room, f"{surface}_material", name)
                 did = True
         changed += did
@@ -436,5 +440,6 @@ RULE_FAMILY = _RuleFamily(
     check=lambda folder, name: load_materials(folder / name),
     names=_material_names,
     keys={"look": "look", "looks": "look", "role": "role", "roles": "role",
-          "floor": "texture_set", "wall": "texture_set", "ledge": "texture_set"},
+          "floor": "texture_set", "wall": "texture_set", "base": "texture_set",
+          "trim": "texture_set"},
 )

@@ -53,14 +53,12 @@ MAX_SEG_RISE = 2.5
 RISER_CAP = 2.0
 # The run of one tread, in world units (over the gate's 2 u minimum).
 TREAD_DEPTH = 3.0
-#: A ledge round a room's walls (S-453, ``_add_ledge``): its top over the floor and how far it
-#: stands out from the wall, in units (a 6 u player: about waist high, half a body deep).
-LEDGE_RISE, LEDGE_DEPTH = 4.0, 3.0
-#: In a tall room it rises to this share of the wall, up to ``LEDGE_TOP`` u (a little over head height).
-LEDGE_SHARE, LEDGE_TOP = 0.3, 7.0
-#: How far into a Throat a wall must stand to count as across it: the walk gate's
-#: ``analyzer.traverse.THROAT_CLEAR``, which a ledge keeps clear of (``_add_ledge``).
-THROAT_CLEAR = 0.5
+#: A wall's base band (S-453, ``_band_walls``): the lower part of a room's wall painted in a
+#: second texture (an ossuary's bones over a brick footing), on the same flat wall. It covers
+#: this share of the wall's height, at least ``WALL_BASE_MIN`` u and at most ``WALL_BASE_MAX``
+#: u over the room's floor; a trim course ``WALL_TRIM`` u deep caps it, one tile of the trim
+#: texture down its depth, so a moulding shows whole.
+WALL_BASE_SHARE, WALL_BASE_MIN, WALL_BASE_MAX, WALL_TRIM = 1 / 3, 5.0, 12.0, 1.5
 # The narrowest lane a switchback flight is built at. A carry leg shorter
 # than two lanes can't fold a switchback; it is built as a stretched straight
 # stair (``steps`` = the planned risers), which the gate then names.
@@ -2882,6 +2880,37 @@ def _det3(m) -> float:
     return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
 
 
+def _clip_z(vs, lo: float, hi: float):
+    """The part of the convex polygon *vs* (``Vertex`` corners, in order) between heights
+    *lo* and *hi*, as its corners in order; a cut corner takes its edge's lerped position,
+    normal and UVs (S-453, ``_band_walls``). Empty when nothing of it lies in the band."""
+    out = list(vs)
+    for limit, keep_below in ((hi, True), (lo, False)):
+        if not out or math.isinf(limit):
+            continue
+        inside = (lambda v: v.z <= limit + 1e-6) if keep_below else (lambda v: v.z >= limit - 1e-6)
+        nxt = []
+        for k, a in enumerate(out):
+            b = out[(k + 1) % len(out)]
+            if inside(a):
+                nxt.append(a)
+            if inside(a) != inside(b) and abs(b.z - a.z) > 1e-9:
+                t = (limit - a.z) / (b.z - a.z)
+                lerp = lambda p, q: p + (q - p) * t     # noqa: E731
+                nxt.append(replace(a, x=lerp(a.x, b.x), y=lerp(a.y, b.y), z=limit,
+                                               u=lerp(a.u, b.u), v=lerp(a.v, b.v),
+                                               su=lerp(a.su, b.su), sv=lerp(a.sv, b.sv)))
+        out = nxt
+    # Drop corners that repeat (a cut on a corner), so no sliver triangle is fanned.
+    tidy = []
+    for v in out:
+        if not tidy or abs(v.x - tidy[-1].x) + abs(v.y - tidy[-1].y) + abs(v.z - tidy[-1].z) > 1e-6:
+            tidy.append(v)
+    if len(tidy) > 1 and abs(tidy[0].x - tidy[-1].x) + abs(tidy[0].y - tidy[-1].y) + abs(tidy[0].z - tidy[-1].z) <= 1e-6:
+        tidy.pop()
+    return tidy
+
+
 def _clip_half(poly, k: int, at: float, sign: int):
     """*poly* (``(along, z)`` points) clipped to the side of ``coordinate k == at`` that
     ``sign`` points (1: at or above it, -1: at or below)."""
@@ -3084,10 +3113,10 @@ class MeshBuilder:
         (its Features) is built either way."""
         first = len(self.polygons)
         self._add_features(room, spec)
-        self._add_ledge(room, spec)
         self._add_flood(room, spec)
         start = len(self.polygons)
         self._add_room_shell(room, spec, extra_doors)
+        self._band_walls(room, spec, start)
         covers = self._covers_of(spec).get(room.id)
         floor_mat = self.material_id(spec.materials[room.floor_material]) if covers else None
         hard = [c for c in covers or () if not c.second]
@@ -4447,110 +4476,69 @@ class MeshBuilder:
             if feat.kind == "dais":
                 self._add_dais_steps(feat, room, wall_mat, floor_mat)
 
-    def _add_ledge(self, room: RoomSpec, spec: ZoneSpec) -> None:
-        """A step round the room's walls in ``room.ledge`` (S-453): ``LEDGE_RISE`` high,
-        standing ``LEDGE_DEPTH`` out from each wall with no door in it (``_wall_runs``), so the
-        walls above stand back on it, as an ossuary's bones stand on a stone footing. Each run
-        of it is one closed solid; its top is shown, as a short Feature's is."""
-        if not getattr(room, "ledge", "") or room.ledge not in spec.materials:
+    def _band_walls(self, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
+        """Paint the lower part of the room's walls in ``room.wall_base`` and cap it with a
+        ``room.wall_trim`` course (S-453): every wall face of the room's own wall material from
+        polygon ``start`` on is cut at the band's lines into pieces on the same plane, so the
+        wall stays one flat wall and only its textures change. The band's top is
+        ``WALL_BASE_SHARE`` of the wall's height over the room's floor (``WALL_BASE_MIN`` to
+        ``WALL_BASE_MAX`` u). A piece keeps its face's mapping at its own material's scale; the
+        trim's ``v`` runs one tile down the course."""
+        base = getattr(room, "wall_base", "") or ""
+        if base not in spec.materials:
             return
-        mat = self.material_id(spec.materials[room.ledge])
-        scale = self._uv_scale[mat]
-        (bx0, by0, _), (bx1, by1, _) = room.bounds
-        cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
-
-        def face(corners, normal):
-            (ax, ay, az), (bx, by, bz), (qx, qy, qz) = corners[:3]
-            ux, uy, uz, vx, vy, vz = bx - ax, by - ay, bz - az, qx - ax, qy - ay, qz - az
-            n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
-            if n[0] * normal[0] + n[1] * normal[1] + n[2] * normal[2] < 0:
-                corners = corners[::-1]
-            if normal[2] > 0.5:
-                uvs = [(x * scale, -y * scale) for x, y, _ in corners]
-            else:
-                uvs = [((x * -normal[1] + y * normal[0]) * scale, -z * scale) for x, y, z in corners]
-            self._add_face(corners, uvs, normal, mat)
-
-        # It keeps out of the Outline's Throats: a wall beside one (a corner the outline cuts
-        # by a door's way in) would stand its step out into the way, and the walk gate reads
-        # any wall at body height in a Throat as one across it (tomb graph 12 seed 8 room_1).
-        throats = [(t[0] + THROAT_CLEAR, t[1] + THROAT_CLEAR, t[2] - THROAT_CLEAR, t[3] - THROAT_CLEAR)
-                   for t in (room.outline.throats if room.outline is not None else ())
-                   if t[2] - t[0] > 2 * THROAT_CLEAR and t[3] - t[1] > 2 * THROAT_CLEAR]
-
-        def in_throat(quad) -> bool:
-            return any(_segment_enters_rect(quad[k], quad[(k + 1) % 4], t)
-                       for t in throats for k in range(4))
-
-        work = list(_wall_runs(room, spec))
-        while work:
-            run = work.pop(0)
-            # A straight stretch is one piece (a Box's sides come in ``LAVAFALL_STEP`` pieces).
-            slim = [run[0]]
-            for k in range(1, len(run) - 1):
-                (p, lo, _), (q, _l, _), (r, _r, _) = slim[-1], run[k], run[k + 1]
-                bend = (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])
-                if abs(bend) > 1e-6 or abs(_l - lo) > 1e-6 or abs(_r - lo) > 1e-6:
-                    slim.append(run[k])
-            run = slim + [run[-1]]
-            pts = [p for p, _lo, _hi in run]
-            feet = [lo for _p, lo, _hi in run]
-            tall = min(hi - lo for _p, lo, hi in run)
-            rise = min(max(LEDGE_RISE, LEDGE_SHARE * tall), 0.4 * tall, LEDGE_TOP)
-            segs = []
-            for p, q in zip(pts, pts[1:]):
-                d = math.hypot(q[0] - p[0], q[1] - p[1])
-                segs.append(((q[0] - p[0]) / d, (q[1] - p[1]) / d) if d > 1e-9 else None)
-            keep = [s for s in segs if s is not None]
-            if not keep:
+        trim = getattr(room, "wall_trim", "") or ""
+        wall_mat = self.material_id(spec.materials[room.wall_material])
+        base_mat = self.material_id(spec.materials[base])
+        trim_mat = self.material_id(spec.materials[trim]) if trim in spec.materials else None
+        (_, _, z0), (_, _, z1) = room.bounds
+        top = z0 + min(max(WALL_BASE_SHARE * (z1 - z0), WALL_BASE_MIN), WALL_BASE_MAX, 0.5 * (z1 - z0))
+        cut = top - WALL_TRIM if trim_mat is not None else top
+        s_wall = self._uv_scale[wall_mat]
+        bands = [(-math.inf, cut, base_mat)]
+        if trim_mat is not None:
+            bands.append((cut, top, trim_mat))
+        bands.append((top, math.inf, wall_mat))
+        kept: List[Polygon] = []
+        pieces = set()
+        corners = set()
+        for poly in self.polygons[start:]:
+            vs = [self.vertices[i] for i in (poly.v1, poly.v2, poly.v3)]
+            zs = [v.z for v in vs]
+            own = poly.material == wall_mat
+            # Any other wall face of the room crossing the lines (a mouth's, a jamb's) is cut on
+            # them too, its own texture kept, so every edge it shares with the bones is split
+            # alike: no T-junction, no edge with one face.
+            crosses = any(min(zs) < line - 1e-6 and max(zs) > line + 1e-6 for line in (cut, top))
+            if any(abs(v.nz) > 0.7 for v in vs) or min(zs) >= top - 1e-6 or not (own or crosses):
+                kept.append(poly)
                 continue
-            # Inward is the dirs' left unless the run as a whole turns its back on the room.
-            side = sum(-dy * (cx - (p[0] + q[0]) / 2) + dx * (cy - (p[1] + q[1]) / 2)
-                       for (dx, dy), p, q in ((sg, p, q) for sg, p, q in zip(segs, pts, pts[1:]) if sg))
-            sign = 1.0 if side >= 0 else -1.0
-            segs = [sg or keep[0] for sg in segs]
-            norms = [(-dy * sign, dx * sign) for dx, dy in segs]
-            inner = []
-            for k, p in enumerate(pts):
-                near = norms[max(0, k - 1):k + 1]
-                mx, my = sum(n[0] for n in near), sum(n[1] for n in near)
-                m = math.hypot(mx, my) or 1.0
-                mx, my = mx / m, my / m
-                cos = max(0.35, mx * norms[min(k, len(norms) - 1)][0] + my * norms[min(k, len(norms) - 1)][1])
-                inner.append((p[0] + mx * LEDGE_DEPTH / cos, p[1] + my * LEDGE_DEPTH / cos))
-            cut = {k for k in range(len(pts) - 1)
-                   if in_throat((pts[k], pts[k + 1], inner[k + 1], inner[k]))}
-            if cut:
-                # The pieces either side of a Throat stand as runs of their own, ends squared.
-                part = [run[0]]
-                for k in range(len(pts) - 1):
-                    if k in cut:
-                        if len(part) > 1:
-                            work.append(part)
-                        part = [run[k + 1]]
+            for lo, hi, mat in bands:
+                if not own:
+                    mat = poly.material
+                piece = _clip_z(vs, lo, hi)
+                if len(piece) < 3:
+                    continue
+                k = self._uv_scale[mat] / s_wall if own else 1.0
+                ids = []
+                for v in piece:
+                    if own and mat == trim_mat:
+                        u, w = v.u * k, (top - v.z) / WALL_TRIM
                     else:
-                        part.append(run[k + 1])
-                if len(part) > 1:
-                    work.append(part)
-                continue
-            for k in range(len(pts) - 1):
-                n = norms[k]
-                lo_a, lo_b = feet[k], feet[k + 1]
-                a, b, ia, ib = pts[k], pts[k + 1], inner[k], inner[k + 1]
-                face([(ia[0], ia[1], lo_a), (ia[0], ia[1], lo_a + rise), (ib[0], ib[1], lo_b + rise),
-                      (ib[0], ib[1], lo_b)], (n[0], n[1], 0.0))
-                face([(a[0], a[1], lo_a + rise), (b[0], b[1], lo_b + rise), (ib[0], ib[1], lo_b + rise),
-                      (ia[0], ia[1], lo_a + rise)], (0.0, 0.0, 1.0))
-                # Its back against the wall and its foot on the floor close it, as a Feature's
-                # solid is closed (an edge one face uses reads as an open seam to the gate).
-                face([(a[0], a[1], lo_a), (b[0], b[1], lo_b), (b[0], b[1], lo_b + rise),
-                      (a[0], a[1], lo_a + rise)], (-n[0], -n[1], 0.0))
-                face([(a[0], a[1], lo_a), (ia[0], ia[1], lo_a), (ib[0], ib[1], lo_b),
-                      (b[0], b[1], lo_b)], (0.0, 0.0, -1.0))
-            for k, dirn in ((0, (-segs[0][0], -segs[0][1])), (len(pts) - 1, segs[-1])):
-                p, i, lo = pts[k], inner[k], feet[k]
-                face([(p[0], p[1], lo), (p[0], p[1], lo + rise), (i[0], i[1], lo + rise), (i[0], i[1], lo)],
-                     (dirn[0], dirn[1], 0.0))
+                        u, w = v.u * k, v.v * k
+                    ids.append(len(self.vertices))
+                    self.vertices.append(replace(v, u=u, v=w))
+                    if min(abs(v.z - cut), abs(v.z - top)) < 1e-6:
+                        corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                for j in range(1, len(ids) - 1):
+                    kept.append(Polygon(ids[0], ids[j], ids[j + 1], mat, poly.flags))
+                    pieces.add(id(kept[-1]))
+        self.polygons[start:] = kept
+        if corners:
+            # A line's new corner on a wall's foot that runs up a ramp lies inside the edge the
+            # wall shares with that floor: the floor takes it too, so no edge is left with one
+            # face (an open seam the walk gate turns away).
+            self._close_cuts(start, -1, sorted(corners), skip=pieces)
 
     def _add_solid(self, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:
         """A closed solid over ``plan``, from z0 to z1. Its foot and head stand past a moving
@@ -7765,23 +7753,6 @@ LAVAFALL_STEP = 4.0
 
 def _poly_area_2d(poly) -> float:
     return 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, list(poly[1:]) + [poly[0]])))
-
-
-def _segment_enters_rect(p, q, r) -> bool:
-    """The plan segment ``p``..``q`` passes through the rect ``r``'s interior (Liang-Barsky,
-    as the walk gate's ``_segments_hit_rect``): touching its edge only does not count."""
-    t0, t1 = 0.0, 1.0
-    for axis, lo, hi in ((0, r[0], r[2]), (1, r[1], r[3])):
-        pa, da = p[axis], q[axis] - p[axis]
-        if abs(da) < 1e-12:
-            if pa <= lo or pa >= hi:
-                return False
-            continue
-        a, b = (lo - pa) / da, (hi - pa) / da
-        t0, t1 = max(t0, min(a, b)), min(t1, max(a, b))
-        if t0 >= t1:
-            return False
-    return True
 
 
 def _wall_runs(room: RoomSpec, spec: ZoneSpec) -> List[List[Tuple[Tuple[float, float], float, float]]]:

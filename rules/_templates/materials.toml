@@ -28,7 +28,7 @@ kind = "look"
 [fields."looks.*"]
 type = "table"
 help = "One look: like alone, or floor and/or wall alone, not both"
-keys = ["like", "floor", "wall", "ledge"]
+keys = ["like", "floor", "wall", "base", "trim"]
 new = { floor = "" }
 
 [fields."looks.*.like"]
@@ -73,9 +73,14 @@ step = 1
 type = "text"
 help = "A few words on what the palette's texture shows"
 
-[fields."looks.*.ledge"]
-type = "text|bool"
-help = "A waist-high step round the walls, the wall standing back on it: a texture set by name (its wall recipe), or true for the room's old wall"
+[fields."looks.*.base"]
+type = "text"
+help = "A second texture on the walls' lower part, the wall's own above it on the same flat wall: a texture set by name (its wall recipe)"
+kind = "texture_set"
+
+[fields."looks.*.trim"]
+type = "text"
+help = "A trim course capping the base: a texture set by name (its wall recipe), one tile of it down the course's depth"
 kind = "texture_set"
 
 [fields."roles"]
