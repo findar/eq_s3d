@@ -35,6 +35,14 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/craft_black_marble_floor.webp" width="96" alt="craft_black_marble_floor"> | `craft_black_marble_floor` | craft_black_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_bronze_verdigris_wall.webp" width="96" alt="craft_bronze_verdigris_wall"> | `craft_bronze_verdigris_wall` | craft_bronze_verdigris (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_deck_floor.webp" width="96" alt="craft_deck_floor"> | `craft_deck_floor` | craft_deck (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
+| <img src="rooms/craft_door_architrave_wall.webp" width="96" alt="craft_door_architrave_wall"> | `craft_door_architrave_wall` | craft_door_architrave (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_door_casing_wall.webp" width="96" alt="craft_door_casing_wall"> | `craft_door_casing_wall` | craft_door_casing (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_door_gauged_wall.webp" width="96" alt="craft_door_gauged_wall"> | `craft_door_gauged_wall` | craft_door_gauged (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_door_gilt_wall.webp" width="96" alt="craft_door_gilt_wall"> | `craft_door_gilt_wall` | craft_door_gilt (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_door_iron_wall.webp" width="96" alt="craft_door_iron_wall"> | `craft_door_iron_wall` | craft_door_iron (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_door_rustic_wall.webp" width="96" alt="craft_door_rustic_wall"> | `craft_door_rustic_wall` | craft_door_rustic (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_door_stucco_wall.webp" width="96" alt="craft_door_stucco_wall"> | `craft_door_stucco_wall` | craft_door_stucco (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_door_surround_wall.webp" width="96" alt="craft_door_surround_wall"> | `craft_door_surround_wall` | craft_door_surround (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_gem_wall.webp" width="96" alt="craft_gem_wall"> | `craft_gem_wall` | craft_gem (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_gold_band_wall.webp" width="96" alt="craft_gold_band_wall"> | `craft_gold_band_wall` | craft_gold_band (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_gold_veined_white_floor.webp" width="96" alt="craft_gold_veined_white_floor"> | `craft_gold_veined_white_floor` | craft_gold_veined_white (set) | recipe polished (by set), in rgb(95, 88, 80) |
@@ -173,6 +181,14 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/craft_black_marble_floor.webp" width="96" alt="craft_black_marble_floor"> | `craft_black_marble_floor` | craft_black_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms-painted/craft_bronze_verdigris_wall.webp" width="96" alt="craft_bronze_verdigris_wall"> | `craft_bronze_verdigris_wall` | craft_bronze_verdigris (set) | recipe metal (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_deck_floor.webp" width="96" alt="craft_deck_floor"> | `craft_deck_floor` | craft_deck (set) | recipe timber (by set), in rgb(95, 88, 80) |
+| <img src="rooms-painted/craft_door_architrave_wall.webp" width="96" alt="craft_door_architrave_wall"> | `craft_door_architrave_wall` | craft_door_architrave (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_door_casing_wall.webp" width="96" alt="craft_door_casing_wall"> | `craft_door_casing_wall` | craft_door_casing (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_door_gauged_wall.webp" width="96" alt="craft_door_gauged_wall"> | `craft_door_gauged_wall` | craft_door_gauged (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_door_gilt_wall.webp" width="96" alt="craft_door_gilt_wall"> | `craft_door_gilt_wall` | craft_door_gilt (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_door_iron_wall.webp" width="96" alt="craft_door_iron_wall"> | `craft_door_iron_wall` | craft_door_iron (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_door_rustic_wall.webp" width="96" alt="craft_door_rustic_wall"> | `craft_door_rustic_wall` | craft_door_rustic (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_door_stucco_wall.webp" width="96" alt="craft_door_stucco_wall"> | `craft_door_stucco_wall` | craft_door_stucco (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_door_surround_wall.webp" width="96" alt="craft_door_surround_wall"> | `craft_door_surround_wall` | craft_door_surround (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_gem_wall.webp" width="96" alt="craft_gem_wall"> | `craft_gem_wall` | craft_gem (set) | recipe gem (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_gold_band_wall.webp" width="96" alt="craft_gold_band_wall"> | `craft_gold_band_wall` | craft_gold_band (set) | recipe metal (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_gold_veined_white_floor.webp" width="96" alt="craft_gold_veined_white_floor"> | `craft_gold_veined_white_floor` | craft_gold_veined_white (set) | recipe polished (by set), in rgb(95, 88, 80) |

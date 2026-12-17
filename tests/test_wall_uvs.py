@@ -23,7 +23,12 @@ DEFAULT_UV_SCALE = 0.01   # 100 u per repeat, for a material with no texel_densi
 def uv_scale(spec, ter, material_index):
     """UV units per world unit for a TER material: 1 / its texel_density
     (interesting textures task 7), else the default."""
-    density = spec.materials[ter.materials[material_index].name].texel_density
+    name = ter.materials[material_index].name
+    from generators.textures.recipes import resolve
+    rec = resolve(name)
+    if rec is not None and rec.family == "trim":
+        return None                      # a trim maps to its band (S-453): no scale to check
+    density = spec.materials[name].texel_density
     return 1.0 / density if density else DEFAULT_UV_SCALE
 
 def _classic(plan):
@@ -83,6 +88,8 @@ def test_wall_v_runs_down_and_u_runs_right(built):
     walls = _walls(ter, spec)
     assert walls
     for P, UV, n, scale in walls:
+        if scale is None:
+            continue                     # a trim maps to its band (S-453), not the wall's scale
         area = np.linalg.norm(np.cross(P[1] - P[0], P[2] - P[0]))
         if area < 1e-6:
             continue

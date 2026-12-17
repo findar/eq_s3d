@@ -19,6 +19,7 @@ asks for a role in one place takes the same look. A look's surface is a texture 
 
 from __future__ import annotations
 
+import numpy as np
 import hashlib
 import tomllib
 from dataclasses import dataclass
@@ -371,6 +372,83 @@ def _set_colour(tex_set: str, surface: str) -> Tuple[int, int, int]:
     rec = resolve(f"{tex_set}_{surface}")
     c = (rec.params or {}).get("color") if rec else None
     return tuple(int(v) for v in c) if isinstance(c, (list, tuple)) and len(c) == 3 else (128, 128, 128)
+
+
+#: The texture set a doorway in a finished wall is framed in (S-453), and the wall texture
+#: families that count as finished: laid brick, dressed stone and plaster. Rock, timber and
+#: bone walls keep their doorways plain.
+DOOR_SURROUND = "craft_door_surround"
+#: The doorway frame each finished wall takes (S-453), by the wall's recipe family: the one a
+#: builder in that material would give an opening. Rock cut or natural walls (cave rock,
+#: ice) and bone walls take none of their own; a bone wall's base still frames its doors.
+DOOR_FRAMES = {"dressed_stone": DOOR_SURROUND, "brick": "craft_door_gauged",
+               "plaster": "craft_door_stucco", "timber": "craft_door_casing",
+               "metal": "craft_door_iron", "gem": "craft_door_gilt",
+               "relief": "craft_door_architrave"}
+#: Dressed stone by theme: a fortress rusticates its door, a temple gives it an architrave.
+STONE_DOOR_FRAMES = {"fortress": "craft_door_rustic", "temple": "craft_door_architrave"}
+FINISHED_FAMILIES = tuple(DOOR_FRAMES)
+#: Frames made of the wall's own material, so painted in the wall's colour.
+WALL_COLOURED_FRAMES = ("craft_door_gauged", "craft_door_stucco")
+
+
+def door_frame(wall: str) -> str:
+    """The frame set (``craft_door_*``) round a doorway in wall material *wall*, or ""."""
+    from generators.textures.recipes import resolve
+    if not wall:
+        return ""
+    rec = resolve(wall)
+    if rec is None or rec.family not in DOOR_FRAMES:
+        return ""
+    if rec.family == "dressed_stone":
+        tex_set = wall.rpartition("_")[0]
+        for theme, frame in STONE_DOOR_FRAMES.items():
+            if tex_set == theme or tex_set.endswith("_" + theme) or tex_set.startswith(theme + "_"):
+                return frame
+    return DOOR_FRAMES[rec.family]
+
+
+def _matched_colour(frame: str, wall: str, color) -> tuple:
+    """The colour to paint *frame* in so it shows, once painted and graded, the mean colour
+    *wall*'s texture shows (each is graded to its own theme's look, so the wall's colour
+    alone can come out another hue on the frame); the wall's own colour where either has no
+    recipe."""
+    base = tuple(int(v) for v in color)
+    try:
+        from generators.textures.procedural import recipe_rgb
+        shown, got = recipe_rgb(wall, base), recipe_rgb(frame, base)
+    except Exception:                       # no painters to hand: the material's own colour
+        return base
+    if shown is None or got is None:
+        return base
+    want = shown.reshape(-1, 3).mean(axis=0)
+    have = np.maximum(got.reshape(-1, 3).mean(axis=0), 1.0)
+    return tuple(int(np.clip(round(float(b * w / h)), 0, 255)) for b, w, h in zip(base, want, have))
+
+
+def apply_door_surrounds(spec) -> int:
+    """Give each room whose wall, or failing that the base its look stands on, is a finished
+    texture the frame that material takes round its doorways (``RoomSpec.door_surround``,
+    ``MeshBuilder._surround_doors``). Returns how many rooms have one."""
+    n = 0
+    for room in spec.rooms:
+        for wall in (room.wall_material, getattr(room, "wall_base", "") or ""):
+            frame = door_frame(wall)
+            if frame:
+                if frame in WALL_COLOURED_FRAMES and wall in spec.materials:
+                    # Gauged brick and plaster are the wall's own brick and plaster: the
+                    # frame takes the wall's colour (the first such wall in the zone), as its
+                    # texture shows it once graded to its theme's look, so a city's warm
+                    # plaster frames its doors in the same warm plaster.
+                    from generators.semantics import material_name
+                    name = material_name(frame, "wall")
+                    if name not in spec.materials:
+                        _set_material(spec, frame, "wall")
+                        spec.materials[name].color = _matched_colour(name, wall, spec.materials[wall].color)
+                room.door_surround = _set_material(spec, frame, "wall")
+                n += 1
+                break
+    return n
 
 
 def looks_for(spec, room, rules: Optional[MaterialRules] = None) -> Dict[str, Look]:

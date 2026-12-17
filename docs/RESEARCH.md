@@ -994,6 +994,73 @@ how game artists and procedural generators handle textures used together on one 
   which reads like billet ornament made of bone. It is 3 u deep (`WALL_CAP`), and one tile of
   it runs as far along the wall as it is deep, so the ends stay round at any texel density.
 
+### Doorway surrounds — ADOPTED
+
+- An opening in a finished wall is framed: a casing or architrave in joinery, and in masonry
+  dressed stone jambs and a head (or lintel) round the opening, often in a finer or paler
+  stone than the wall's own, the same way corners are quoined. It is the doorway's version of
+  the trim-over-the-edge practice above: the frame covers the line where the wall's tiling
+  meets the opening. Rough rock, timber and bone walls are left plain.
+- So a room whose wall, or the base its look stands on, is brick, dressed stone or plaster
+  (`materials.FINISHED_FAMILIES`) gets `door_surround = craft_door_surround_wall`
+  (`apply_door_surrounds`), and `MeshBuilder._surround_doors` paints it on the room's own wall
+  round each doorway: jambs beside it and a head over it, about a fifth of the opening wide
+  (2 to 4 u). The texture is one squared block to the tile (painter profile `surround`: a
+  tooled margin round a pitched face), mapped square and evened so whole blocks span the
+  head. Nothing is added to the geometry, as with the bands.
+- Not yet: rooms built from an Outline, whose doors are cut another way, and corridors'
+  own frames (a Transition's `frame`, which already stands in a doorway pack texture).
+
+### Doorway frames by wall material — ADOPTED
+
+- A builder frames a door in the wall's own trade, so the frame follows the wall:
+  - **Fortress stone:** rusticated blocks, often long and short in turn up the jambs (a
+    Gibbs surround is the best known form), the same treatment as quoins on a fort's corners.
+  - **Temple stone and carved walls:** a classical architrave, an outer moulding over two or
+    three fasciae that step back towards the opening and run round it.
+  - **Brick:** gauged (rubbed) brick, bricks cut to fit with fine joints, set on end over the
+    head as a soldier course, in the wall's own brick.
+  - **Plaster:** a plain raised plaster band with a bead along the opening.
+  - **Timber:** a planed casing, the head casing over the side casings, an edge chamfered.
+  - **Metal and gem walls:** a riveted strap frame in iron or gilt.
+  - **Rock cut, ice and bare bone walls:** no frame; a bone wall's stone base still frames
+    its doors (dressed stone, as the Paris catacombs' carved stone portals do).
+- In the generator: `materials.door_frame(wall)` picks the frame set by the wall's recipe
+  family, and for dressed stone by theme (`STONE_DOOR_FRAMES`). Brick and plaster frames
+  have no colour of their own (`WALL_COLOURED_FRAMES`): `apply_door_surrounds` paints them in
+  the colour that makes them show, once graded, the mean colour the wall's own texture shows
+  (`_matched_colour`), so a wizard's purple brick gets purple gauged brick and a city's warm
+  plaster gets warm plaster (the wall is graded to the city look, the frame to the dungeon one,
+  so the wall's colour alone came out grey on the frame).
+- Frames whose bands run along them (architrave, rustic, gauged, stucco, casing, strap) carry
+  the recipe parameter `turn`: `_surround_doors` maps the jambs turned, so each band's outer
+  edge stays outermost and the bands run round the door; the head sits over the jambs, the
+  way a head casing does. The block surround is mapped square and needs no turn.
+- Not yet: a doorway a corridor's Transition already frames in geometry (a splayed frame)
+  keeps that, and the paint stops at the wider hole it cuts.
+
+#### Fit check against the walls and the classic look (Dec 17) — ADOPTED
+
+Each frame was laid on its own wall at its real size and measured against the classic dungeon
+band (`styles/dungeon.json` `textures.look`) and the era-style retro trims in
+`assets/textures/kenney-retro-fantasy`.
+
+- All frames sat inside the band, but flatter than its median: contrast (`lum_std`) 0.045 to
+  0.065 against the median 0.069; the retro door frames run 0.12 to 0.14. The classic walls
+  carry grime, chips and dark joints, and a clean frame among them reads as new work.
+- Texel density mattered less than expected: resampled to the walls' ~10 texels a unit, the
+  frames looked much the same at play distance. Block size mattered more: one square block to
+  each frame width gave 3 u stones beside the tomb's 8 u stones and the fort's 6 u stones,
+  while jamb stones and quoins are as big as the wall's or bigger.
+- Changes: a `length` recipe parameter lays a turned frame's repeat over that many frame widths
+  (surround 2, rustic 3, iron, gilt and plaster 2), and the painter draws the tile that much
+  finer along X (`_long`, `_long_fbm`) so stones stay square-grained; `_wear` adds the walls'
+  grime and chips; gauged brick takes dark mortar joints and per-brick tones; plaster takes the
+  wall's stains and hairline cracks; iron becomes `riveted` (rivets at the wall plates' pitch,
+  rust bleeding from them); gold becomes `gilt` (bright beads with dark lines and tarnish).
+- Kept: the temple architrave, the timber casing and the carved frame on glyph walls already
+  fitted; the architrave takes light wear only.
+
 ### Sources
 
 - Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):
@@ -1006,6 +1073,19 @@ how game artists and procedural generators handle textures used together on one 
   https://www.jlconline.com/how-to/interiors/classical-proportions-revisited_o/
 - Victorian Society, plaster mouldings and dado rails (balancing dado and frieze):
   https://www.victoriansociety.org.uk/advice/plaster-mouldings-and-dado-rails
+- Wikipedia, Gibbs surround (alternating blocks round a door):
+  https://en.wikipedia.org/wiki/Gibbs_surround
+- Wikipedia, Quoin (rusticated corner and opening stones): https://en.wikipedia.org/wiki/Quoin
+- Designing Buildings, Architrave (the moulded frame round a door):
+  https://www.designingbuildings.co.uk/wiki/Architrave
+- JLC, a look at traditional trim designs (architrave and fasciae in door casings):
+  https://www.jlconline.com/how-to/interiors/a-look-at-traditional-trim-designs_o
+- Designing Buildings, gauged brickwork (rubbed brick, fine joints round openings):
+  https://www.designingbuildings.co.uk/wiki/Gauged%20brickwork
+- Building Conservation, brick arches (soldier courses and gauged heads):
+  https://buildingconservation.com/articles/brickarch/brickarch.htm
+- Fine Homebuilding, casing a door (head and side casings):
+  https://www.finehomebuilding.com/project-guides/trim/casing-a-door
 - Unreal Engine docs, texturing material functions (world-aligned textures):
   https://dev.epicgames.com/documentation/unreal-engine/texturing-material-functions-in-unreal-engine
 - Catlike Coding, triplanar mapping:

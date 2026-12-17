@@ -192,3 +192,47 @@ def test_a_bone_wall_stands_on_the_dungeons_wall_with_a_shelf_and_a_cap():
                 {"wall": "craft_ossuary", "trim": "craft_trim_moulding"}):          # trim, no base
         with pytest.raises(RuleSetError, match="base|trim|cap"):
             parse_materials({"looks": {"x": bad}})
+
+
+def test_a_finished_wall_frames_its_doorways_in_dressed_stone():
+    # S-453: a doorway in laid brick or dressed stone gets a surround; the ossuary's bones
+    # stand on the dungeon's stone, so its doorways are framed too.
+    # The test rooms' walls are a fortress's dressed stone, which takes rusticated blocks.
+    from generators.materials import apply_door_surrounds
+    spec = _spec(theme="tomb", rooms=[("ossuary", []), ("crypt", [])])
+    apply_tag_materials(spec)
+    assert apply_door_surrounds(spec) == 2
+    name = "craft_door_rustic_wall"
+    assert name in spec.materials
+    assert all(r.door_surround == name for r in spec.rooms)
+
+
+def test_each_finished_wall_takes_the_frame_its_material_would_give_a_door():
+    # S-453: a doorway is framed the way a builder in the wall's material frames it, and
+    # rock cut or natural walls keep their doorways plain.
+    from generators.materials import door_frame
+    assert door_frame("tomb_wall") == "craft_door_surround"
+    assert door_frame("fortress_wall") == "craft_door_rustic"
+    assert door_frame("temple_wall") == "craft_door_architrave"
+    assert door_frame("wizard_lair_wall") == "craft_door_gauged"
+    assert door_frame("city_wall") == "craft_door_stucco"
+    assert door_frame("craft_beam_wall") == "craft_door_casing"
+    assert door_frame("craft_iron_rust_wall") == "craft_door_iron"
+    assert door_frame("craft_relief_glyph_wall") == "craft_door_architrave"
+    assert door_frame("cave_wall") == door_frame("ice_wall") == door_frame("craft_ossuary_wall") == ""
+
+
+def test_a_brick_frame_is_painted_in_the_walls_own_colour():
+    from generators.materials import apply_door_surrounds
+    spec = _spec(theme="wizard_lair", rooms=[("library", [])])
+    spec.rooms[0].wall_material = "wizard_lair_wall"
+    spec.add_material("wizard_lair_wall", "wizard_lair_wall.dds", color=(92, 86, 100))
+    apply_door_surrounds(spec)
+    room = spec.rooms[0]
+    assert room.door_surround == "craft_door_gauged_wall"
+    # The frame is painted so it shows the colour the wall's texture shows once each is graded
+    # to its own look: the same hue, within a few levels a channel.
+    from generators.textures.procedural import recipe_rgb
+    wall = recipe_rgb("wizard_lair_wall", (92, 86, 100)).reshape(-1, 3).mean(axis=0)
+    frame = recipe_rgb(room.door_surround, spec.materials[room.door_surround].color).reshape(-1, 3).mean(axis=0)
+    assert max(abs(a - b) for a, b in zip(wall, frame)) < 8, (wall, frame)

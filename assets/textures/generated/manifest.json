@@ -188,6 +188,78 @@
      "alpha": false
     },
     {
+     "name": "craft_door_architrave_wall",
+     "file": "rooms/craft_door_architrave_wall.webp",
+     "uses": "craft_door_architrave (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_casing_wall",
+     "file": "rooms/craft_door_casing_wall.webp",
+     "uses": "craft_door_casing (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_gauged_wall",
+     "file": "rooms/craft_door_gauged_wall.webp",
+     "uses": "craft_door_gauged (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_gilt_wall",
+     "file": "rooms/craft_door_gilt_wall.webp",
+     "uses": "craft_door_gilt (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_iron_wall",
+     "file": "rooms/craft_door_iron_wall.webp",
+     "uses": "craft_door_iron (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_rustic_wall",
+     "file": "rooms/craft_door_rustic_wall.webp",
+     "uses": "craft_door_rustic (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_stucco_wall",
+     "file": "rooms/craft_door_stucco_wall.webp",
+     "uses": "craft_door_stucco (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_surround_wall",
+     "file": "rooms/craft_door_surround_wall.webp",
+     "uses": "craft_door_surround (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "craft_gem_wall",
      "file": "rooms/craft_gem_wall.webp",
      "uses": "craft_gem (set)",
@@ -1369,6 +1441,78 @@
      "file": "rooms-painted/craft_deck_floor.webp",
      "uses": "craft_deck (set)",
      "detail": "recipe timber (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_architrave_wall",
+     "file": "rooms-painted/craft_door_architrave_wall.webp",
+     "uses": "craft_door_architrave (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_casing_wall",
+     "file": "rooms-painted/craft_door_casing_wall.webp",
+     "uses": "craft_door_casing (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_gauged_wall",
+     "file": "rooms-painted/craft_door_gauged_wall.webp",
+     "uses": "craft_door_gauged (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_gilt_wall",
+     "file": "rooms-painted/craft_door_gilt_wall.webp",
+     "uses": "craft_door_gilt (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_iron_wall",
+     "file": "rooms-painted/craft_door_iron_wall.webp",
+     "uses": "craft_door_iron (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_rustic_wall",
+     "file": "rooms-painted/craft_door_rustic_wall.webp",
+     "uses": "craft_door_rustic (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_stucco_wall",
+     "file": "rooms-painted/craft_door_stucco_wall.webp",
+     "uses": "craft_door_stucco (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_surround_wall",
+     "file": "rooms-painted/craft_door_surround_wall.webp",
+     "uses": "craft_door_surround (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false

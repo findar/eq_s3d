@@ -33,6 +33,14 @@ def _build(tmp_path, spec, sub):
     return TerFile.from_bytes(PfsArchive.from_file(r.eqg_path).get(f"ter_{spec.name}.ter"))
 
 
+def _trim(name):
+    """A trim's material (S-453: a moulding, a door surround): its tiles are mapped to the
+    band it fills, not at the room's texel density."""
+    from generators.textures.recipes import resolve
+    rec = resolve(name)
+    return rec is not None and rec.family == "trim"
+
+
 def repeat_lengths(ter):
     """{material name: median world units per UV unit along its edges}."""
     per = {}
@@ -54,6 +62,8 @@ def test_y6_default_mode_repeats_at_the_profile_density(tmp_path, no_api_keys, k
     for name, length in lengths.items():
         if surface_of(name)[2] not in ("floor", "wall", "ceiling"):
             continue                     # a pool's liquid keeps its own repeat (step 328)
+        if _trim(name):
+            continue                     # a trim (a door surround, S-453) keeps its own repeat
         surface = surface_of(name)[1]
         want = texel_density(theme, surface)
         assert spec.materials[name].texel_density == want
@@ -66,7 +76,8 @@ def test_y6_placeholder_mode_keeps_100u(tmp_path, no_api_keys, monkeypatch, kind
     spec = SPECS[kind]()
     lengths = repeat_lengths(_build(tmp_path, spec, kind))
     assert all(m.texel_density is None for m in spec.materials.values())
-    assert all(length == pytest.approx(100.0, rel=1e-3) for length in lengths.values())
+    assert all(length == pytest.approx(100.0, rel=1e-3) for name, length in lengths.items()
+               if not _trim(name))
 
 
 def test_wilderness_uvs_are_untouched(tmp_path, no_api_keys, monkeypatch):
