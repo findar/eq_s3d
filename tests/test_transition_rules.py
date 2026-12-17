@@ -316,7 +316,7 @@ DISTRICT_PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren",
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("seed", [2001, 2007, 2011, 2008])      # 2006 until S-412, 2005 until S-416, 2009 until S-432
+@pytest.mark.parametrize("seed", [2005, 2015, 2011, 2008])      # 2006 until S-412, 2005 until S-416, 2009 until S-432, 2001 and 2007 until S-440
 def test_every_wall_seam_in_a_district_zone_is_on_its_door_line(seed):
     """Step 290 (S-290-Req-1): district plans (intrusion, graph 16, moderate) put 8 of 224
     wall seams off their door lines, all on Bridges. A shaft's walls wore the corridor's
@@ -331,7 +331,10 @@ def test_every_wall_seam_in_a_district_zone_is_on_its_door_line(seed):
     S-416 (a clash moves a link's doors before it drops one): seed 2005 keeps no Bridge; 2009,
     the first from 2005 with one not pinned already (corr_4), takes its place. S-432 (the climax at
     the deep end, the way down on the main path): seed 2009 keeps no Bridge; 2011, the first from
-    2005 with one not pinned already (corr_5 and corr_11), takes its place."""
+    2005 with one not pinned already (corr_5 and corr_11), takes its place. S-440 (a climax trades
+    draws with its District's biggest room before placement): seeds 2001 and 2007 keep no Bridge;
+    2005, the first from 2001 with one not pinned already (corr_6), and 2015, the first from 2007
+    with one not pinned already (corr_9), take their places."""
     from generators.transitions import wall_seams
     zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16, "verticality": "moderate",
                                  "layout": "graph", "districts": True, "district_relationship": "intrusion",

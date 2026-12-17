@@ -136,8 +136,11 @@ def test_nothing_outside_the_affected_set_moves(label):
     # low as their halls, and room_2 can't heighten (corr_8 would overlap it).
     # S-439 (wings claim grown branches, not new rooms): tomb_s4 lays anew, and room_3 is no
     # longer as low as its halls: it lowers, so the tomb refuses nothing.
+    # S-440 (a climax trades draws with its District's biggest room before placement):
+    # graph16_s2 lays anew, the same eight rooms as low as their halls, and room_11 can't widen
+    # (corr_15 would overlap it).
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
-    want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10, 14),
+    want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10) + [("room_11", "widen_room")] + low(14),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_2", "widen_room"),
                                     ("room_2", "taller_room"), ("room_3", "lower_room"),
                                     ("room_6", "widen_room")] + low(7, 8)
