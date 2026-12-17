@@ -95,6 +95,8 @@ interface P { c: Seg[]; h: string[]; s: string[] }
 interface Shape { keys: string[]; samples: Map<string, Json> }
 
 interface Ctx extends FormInfo {
+  /** The whole file, for pick lists drawn from it (a rule's node ids, the file's rule names). */
+  data: Table;
   changed: () => void;
   rerender: () => void;
   shapes: Map<string, Shape>;
@@ -195,8 +197,30 @@ function kindFor(ctx: Ctx, p: P, hint: Hint): string | undefined {
   return v?.family_keys[ctx.family]?.[key] ?? v?.keys[key];
 }
 
-function namesOf(ctx: Ctx, kind: string | undefined): string[] {
-  return kind ? ctx.vocab?.names[kind] ?? [] : [];
+/** Pick lists a file draws from itself: ``match_node``, ``replace_node`` and ``start_node`` are
+ *  the ids of the nearest enclosing rule's (or set's) nodes; ``file_rule`` the file's rule names. */
+const LOCAL_KINDS: Record<string, string> = { match_node: "match", replace_node: "replace", start_node: "start_nodes" };
+
+function namesOf(ctx: Ctx, kind: string | undefined, p?: P): string[] {
+  if (!kind) return [];
+  if (kind === "file_rule") return isTable(ctx.data.rules) ? Object.keys(ctx.data.rules) : [];
+  if (kind === "graph_kind") {
+    // A graph node's kind: a placeholder Area, a room kind, or one the file adds in its kinds list.
+    const own = [ctx.data.set, ctx.data.layer].flatMap((t) =>
+      isTable(t) && Array.isArray(t.kinds) ? (t.kinds as Json[]).filter((x): x is string => typeof x === "string") : []);
+    return ["Area", ...(ctx.vocab?.names.room_kind ?? []), ...own];
+  }
+  const list = LOCAL_KINDS[kind];
+  if (list && p) {
+    for (let n = p.c.length; n >= 0; n--) {
+      const t = at(ctx.data, p.c.slice(0, n));
+      if (isTable(t) && Array.isArray(t[list])) {
+        return (t[list] as Json[]).map((x) => (isTable(x) && typeof x.id === "string" ? x.id : "")).filter((x) => x);
+      }
+    }
+    return [];
+  }
+  return ctx.vocab?.names[kind] ?? [];
 }
 
 function kindLabel(kind: string): string {
@@ -474,7 +498,7 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
   }
   // A string: a name from a list when the key takes names, else text.
   const kind = kindFor(ctx, p, hint);
-  const names = hint.values ?? namesOf(ctx, kind);
+  const names = hint.values ?? namesOf(ctx, kind, p);
   if (names.length) {
     return namePicker(names, typeof v === "string" ? v : null, kind,
       (x) => put(x === null ? undefined : x, x === null || !set));
@@ -609,7 +633,7 @@ function chips(ctx: Ctx, list: Json[], p: P, hint: Hint, changed: () => void): H
   const numbers = list.length > 0 && list.every((x) => typeof x === "number");
   const ih = hintFor(ctx.hints, [...p.h, "[]"]);
   const kind = ih.kind ?? kindFor(ctx, p, hint);
-  const names = ih.values ?? hint.values ?? namesOf(ctx, kind);
+  const names = ih.values ?? hint.values ?? namesOf(ctx, kind, p);
   list.forEach((x, k) => {
     const known = !names.length || typeof x !== "string" || names.includes(x);
     const c = el("span", known ? "af-chip" : "af-chip af-unknown", String(x));
@@ -741,7 +765,7 @@ function addEntry(ctx: Ctx, t: Table, p: P, hint: Hint): HTMLElement {
   const row = el("div", "af-addrow");
   const star = hintFor(ctx.hints, [...p.h, "*"]);
   const kind = hint.kind;
-  const names = namesOf(ctx, kind).filter((n) => !(n in t));
+  const names = namesOf(ctx, kind, p).filter((n) => !(n in t));
   const keys = Object.keys(t);
   const like = keys.length ? t[keys[keys.length - 1]] : {};
   const add = (name: string) => {
@@ -851,7 +875,7 @@ export function markErrors(root: HTMLElement, fields: FieldError[]) {
 /** The whole file: a filter box, its plain fields, then a section for each table or list. */
 export function renderAuto(root: HTMLElement, data: Table, form: FormInfo, path: string,
                            changed: () => void, rerender: () => void) {
-  const ctx: Ctx = { ...form, changed, rerender, shapes: new Map(), builders: new Map() };
+  const ctx: Ctx = { ...form, data, changed, rerender, shapes: new Map(), builders: new Map() };
   const p0: P = { c: [], h: [], s: [] };
   learnShapes(ctx, data, p0);
   hideTip();

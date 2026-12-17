@@ -79,7 +79,7 @@ def test_every_family_with_a_built_form_has_a_template():
 
 @pytest.mark.parametrize("fam", FORM_FAMILIES, ids=lambda f: f.name)
 def test_template_fields_say_only_what_the_form_reads(fam):
-    kinds = set(rule_registry.vocabulary()["names"])
+    kinds = set(rule_registry.vocabulary()["names"]) | set(rule_registry.LOCAL_KINDS)
     for key, f in fam.template().items():
         bad = set(f) - set(FIELD_ATTRS)
         assert not bad, f"{fam.name} {key}: unknown {sorted(bad)} (a field takes {FIELD_ATTRS})"

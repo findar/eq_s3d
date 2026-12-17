@@ -54,12 +54,10 @@ def test_which_files_open_in_a_form():
     forms = {r.path: r.form for r in rule_schema.rule_files()}
     assert forms["rooms/layouts.toml"] == "room_recipes"
     assert forms["rooms/scales.toml"] == "room_scales"
-    assert forms["topology/themes.toml"] == "auto"
     for rel, form in forms.items():
-        if rel.startswith("topology/") and rel != "topology/themes.toml":
-            assert form is None, rel
-        elif not rel.startswith("topology/"):
-            assert form is not None, rel
+        assert form is not None, rel
+    assert forms["topology/themes.toml"] == forms["topology/classic_eq.toml"] == "auto"
+    assert forms["topology/layers/crypt.toml"] == "auto"
 
 
 def test_a_family_with_no_form_gets_the_built_form():

@@ -1183,7 +1183,4 @@ RULE_FAMILY = _RuleFamily(
     name="topology", title="Topology rule sets", order=60,
     files=_topology_files, check=_check_topology, names=_topology_names,
     keys={"layers": "layer", "base": "rule_set"},
-    # A rule set rewrites a graph: its rules read best as text beside the graph preview.
-    # The theme table is plain data and gets a form.
-    text_only=lambda name: name != "themes.toml",
 )

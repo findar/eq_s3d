@@ -46,6 +46,489 @@ type = "text"
 help = "The theme a zone of this race is built as when the request names no theme"
 kind = "theme"
 
+# ---------------------------------------------------------------------------
+# Base rule sets (classic_eq.toml, linear.toml, warren.toml) and wing layers
+# (layers/*.toml) share the rule fields below.
+# ---------------------------------------------------------------------------
+
+[fields."set"]
+label = "Rule set"
+type = "table"
+help = "What this base rule set is and the graph its build starts from"
+keys = ["name", "description", "placement", "kinds", "coherence", "start_nodes", "start_edges"]
+
+[fields."set.name"]
+type = "text"
+help = "The set's name; it must be the file's name without .toml"
+
+[fields."set.description"]
+type = "text"
+help = "One line saying what dungeons this set grows, shown on the drawn page"
+
+[fields."set.placement"]
+type = "text"
+help = "How the graph is laid out on the ground; spring is the only one today"
+values = ["spring"]
+
+[fields."set.kinds"]
+type = "names"
+help = "Room kinds of this set's own, beside entrance, chamber, passage, hub, lair, hall and deep"
+
+[fields."set.coherence"]
+type = "table"
+help = "How strongly a room leans toward its neighbours on each scale; a scale left out keeps rules/rooms/scales.toml's"
+keys = ["finish", "structure", "clutter"]
+
+[fields."set.coherence.finish"]
+type = "number"
+help = "How strongly a room's finish (how worked its walls are) leans toward its neighbours'"
+min = 0
+max = 10
+step = 0.5
+unit = "scale"
+marks = [[0, "each room on its own"], [5, "rooms lean toward their neighbours"], [10, "neighbouring rooms match"]]
+
+[fields."set.coherence.structure"]
+type = "number"
+help = "How strongly a room's structure (how built up it is) leans toward its neighbours'"
+min = 0
+max = 10
+step = 0.5
+unit = "scale"
+marks = [[0, "each room on its own"], [5, "rooms lean toward their neighbours"], [10, "neighbouring rooms match"]]
+
+[fields."set.coherence.clutter"]
+type = "number"
+help = "How strongly a room's clutter (how much fills it) leans toward its neighbours'"
+min = 0
+max = 10
+step = 0.5
+unit = "scale"
+marks = [[0, "each room on its own"], [5, "rooms lean toward their neighbours"], [10, "neighbouring rooms match"]]
+
+[fields."set.start_nodes"]
+type = "list"
+help = "The graph the build starts from: exactly one entrance, and Areas for the rules to grow on"
+
+[fields."set.start_nodes[]"]
+type = "table"
+help = "One node of the graph the build starts from; exactly one is the entrance"
+keys = ["id", "kind", "size", "shape", "district", "wing", "tags", "look"]
+new = { id = "r", kind = "chamber", size = "small" }
+
+[fields."set.start_nodes[].id"]
+type = "text"
+help = "The node's name in the start graph; start_edges refer to it"
+
+[fields."set.start_nodes[].kind"]
+type = "text"
+help = "Area (a placeholder later rules grow on) or a room kind; a kind of this file's own comes from its kinds list"
+kind = "graph_kind"
+
+[fields."set.start_nodes[].size"]
+type = "text"
+help = "How big the room is; required on every room and not allowed on an Area"
+values = ["tiny", "small", "medium", "large", "huge"]
+
+[fields."set.start_nodes[].shape"]
+type = "text"
+help = "The room's outline: auto (the default) lets the wall style pick by kind, rect is a plain box, and the rest are shape templates in rules/shapes"
+values = ["auto", "rect", "blob", "long", "cut", "ell", "cross", "bone", "tee", "clover"]
+
+[fields."set.start_nodes[].district"]
+type = "int"
+help = "A district label, default 0. Rooms with the same number belong to one district, which District lights and other per-district choices go by"
+min = 0
+step = 1
+unit = "count"
+marks = [[0, "the zone's main district"], [1, "a second district"], [3, "a fourth district"]]
+
+[fields."set.start_nodes[].wing"]
+type = "text"
+help = "Optional: the wing this room belongs to (cave, masonry, old_mine), which changes its walls and materials"
+kind = "wing"
+
+[fields."set.start_nodes[].look"]
+type = "text"
+help = "Optional: a look from rules/materials/materials.toml that sets this room's floor and walls. An Area takes none"
+kind = "look"
+
+[fields."set.start_nodes[].tags"]
+type = "names"
+help = "Tags the room carries (rules/tags/tags.toml); purposes, decor and materials read them"
+kind = "tag"
+
+[fields."set.start_edges"]
+type = "list"
+help = "Edges among the start nodes"
+
+[fields."set.start_edges[]"]
+type = "table"
+help = "One edge: a doorway between nodes a and b. At most one per pair, and never a node to itself"
+keys = ["a", "b", "rel", "tags"]
+new = { a = "", b = "" }
+
+[fields."set.start_edges[].a"]
+type = "text"
+help = "One end of the edge"
+kind = "start_node"
+
+[fields."set.start_edges[].b"]
+type = "text"
+help = "The other end of the edge; rel says where it sits relative to a"
+kind = "start_node"
+
+[fields."set.start_edges[].rel"]
+type = "text"
+help = "Where b sits relative to a: above or below joins them by a stair a Level apart, level keeps them on one Level, any (the default) leaves it to the build. A rule with above or below is vertical, and the Verticality control scales its weight"
+values = ["any", "level", "above", "below"]
+
+[fields."set.start_edges[].tags"]
+type = "names"
+help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to"
+values = ["threshold", "bridge"]
+
+[fields."layer"]
+label = "Wing layer"
+type = "table"
+help = "What this wing layer is and which base rule sets it can go on"
+keys = ["name", "description", "fits", "kinds"]
+
+[fields."layer.name"]
+type = "text"
+help = "The layer's name; it must be the file's name without .toml"
+
+[fields."layer.description"]
+type = "text"
+help = "One line saying what wing this layer adds"
+
+[fields."layer.fits"]
+type = "names"
+help = "The base rule sets this layer can be merged onto; at least one"
+kind = "rule_set"
+
+[fields."layer.kinds"]
+type = "names"
+help = "Room kinds of this layer's own, beside the base set's"
+
+[fields."rules"]
+label = "Rules"
+type = "map"
+help = "Each rewrite rule by name: find a few nodes (match) and put others in their place (replace)"
+new = { description = "What the rule does", match = [{ id = "x", kind = "Area" }], replace = [{ id = "x", kind = "Area" }], reattach = { x = ["x"] } }
+
+[fields."rules.*"]
+type = "table"
+help = "One rule: what it finds, what it puts in its place, and where the found nodes' outside doorways go"
+keys = ["description", "when", "once", "first", "match", "match_edges", "match_hops", "replace", "edges", "reattach"]
+new = { description = "What the rule does", match = [{ id = "x", kind = "Area" }], replace = [{ id = "x", kind = "Area" }], reattach = { x = ["x"] } }
+
+[fields."rules.*.description"]
+type = "text"
+help = "One line saying what the rule does, shown on the drawn page; required"
+
+[fields."rules.*.once"]
+type = "bool"
+help = "Yes: the rule applies at most once in a graph"
+
+[fields."rules.*.first"]
+type = "bool"
+help = "Yes: each step of a stage tries its first rules not yet applied before any other"
+
+[fields."rules.*.when"]
+type = "table"
+help = "Conditions on the build; the rule is offered only when all of them hold"
+keys = ["theme", "race", "race_scale", "zone_type", "room_count"]
+
+[fields."rules.*.when.theme"]
+type = "text|names"
+help = "Holds when the zone's dungeon theme is this one (a list: any of them)"
+kind = "theme"
+
+[fields."rules.*.when.race"]
+type = "text|names"
+help = "Holds when the zone's race is this one (a list: any of them)"
+kind = "race"
+
+[fields."rules.*.when.zone_type"]
+type = "text|names"
+help = "Holds when the zone is this type (a list: any of them)"
+kind = "zone_type"
+
+[fields."rules.*.when.race_scale"]
+type = "number|numbers|text"
+help = "Holds when the race's body scale is this (1 is human sized), one of a list, or passes a comparison such as >=1.5"
+min = 0.3
+max = 4
+step = 0.1
+unit = "x"
+marks = [[0.5, "small folk such as gnomes"], [1, "human sized"], [1.5, "big folk such as ogres"], [3, "giants"]]
+
+[fields."rules.*.when.room_count"]
+type = "int|numbers|text"
+help = "Holds when the zone asks for this many rooms, one of a list, or passes a comparison such as >=10"
+min = 1
+max = 80
+step = 1
+unit = "count"
+marks = [[5, "a small zone"], [15, "a middling zone"], [30, "a big zone"]]
+
+[fields."rules.*.match"]
+type = "list"
+help = "1 to 3 nodes the rule looks for, each by exact kind; required"
+
+[fields."rules.*.match[]"]
+type = "table"
+help = "One node the rule looks for, by exact kind"
+keys = ["id", "kind", "size", "tags"]
+new = { id = "x", kind = "Area" }
+
+[fields."rules.*.match[].id"]
+type = "text"
+help = "The node's name in this rule; match_edges, match_hops and reattach refer to it"
+
+[fields."rules.*.match[].kind"]
+type = "text"
+help = "Matches only nodes of exactly this kind: Area (a placeholder still to grow) or a room kind"
+kind = "graph_kind"
+
+[fields."rules.*.match[].size"]
+type = "text"
+help = "Optional: matches only rooms of this size class. An Area takes no size"
+values = ["tiny", "small", "medium", "large", "huge"]
+
+[fields."rules.*.match[].tags"]
+type = "names"
+help = "Optional: matches only nodes carrying all these tags"
+kind = "tag"
+
+[fields."rules.*.match_edges"]
+type = "list"
+help = "Edges that must join the matched nodes; no other edge may join them"
+
+[fields."rules.*.match_edges[]"]
+type = "table"
+help = "One edge between two matched nodes"
+keys = ["a", "b"]
+new = { a = "", b = "" }
+
+[fields."rules.*.match_edges[].a"]
+type = "text"
+help = "One matched node"
+kind = "match_node"
+
+[fields."rules.*.match_edges[].b"]
+type = "text"
+help = "The other matched node"
+kind = "match_node"
+
+[fields."rules.*.match_hops"]
+type = "map"
+help = "Matched nodes that must be some rooms apart but not adjacent. The key is the two ids joined by _, as p_q"
+
+[fields."rules.*.match_hops.*"]
+type = "range"
+help = "How many hops apart the two matched nodes are, low to high; at least 2"
+min = 2
+max = 12
+step = 1
+unit = "count"
+marks = [[2, "one room between them"], [4, "a short walk apart"], [8, "far apart"]]
+
+[fields."rules.*.replace"]
+type = "list"
+help = "The nodes that take the match's place; required"
+
+[fields."rules.*.replace[]"]
+type = "table"
+help = "One node that takes the match's place: an Area to grow on later, or a room"
+keys = ["id", "kind", "size", "shape", "district", "wing", "tags", "look"]
+new = { id = "r", kind = "chamber", size = "small" }
+
+[fields."rules.*.replace[].id"]
+type = "text"
+help = "The node's name in this rule; edges and reattach refer to it. Reusing a match id keeps that node and its edges"
+
+[fields."rules.*.replace[].kind"]
+type = "text"
+help = "Area (a placeholder later rules grow on) or a room kind; a kind of this file's own comes from its kinds list"
+kind = "graph_kind"
+
+[fields."rules.*.replace[].size"]
+type = "text"
+help = "How big the room is; required on every room and not allowed on an Area"
+values = ["tiny", "small", "medium", "large", "huge"]
+
+[fields."rules.*.replace[].shape"]
+type = "text"
+help = "The room's outline: auto (the default) lets the wall style pick by kind, rect is a plain box, and the rest are shape templates in rules/shapes"
+values = ["auto", "rect", "blob", "long", "cut", "ell", "cross", "bone", "tee", "clover"]
+
+[fields."rules.*.replace[].district"]
+type = "int"
+help = "A district label, default 0. Rooms with the same number belong to one district, which District lights and other per-district choices go by"
+min = 0
+step = 1
+unit = "count"
+marks = [[0, "the zone's main district"], [1, "a second district"], [3, "a fourth district"]]
+
+[fields."rules.*.replace[].wing"]
+type = "text"
+help = "Optional: the wing this room belongs to (cave, masonry, old_mine), which changes its walls and materials"
+kind = "wing"
+
+[fields."rules.*.replace[].look"]
+type = "text"
+help = "Optional: a look from rules/materials/materials.toml that sets this room's floor and walls. An Area takes none"
+kind = "look"
+
+[fields."rules.*.replace[].tags"]
+type = "names"
+help = "Tags the room carries (rules/tags/tags.toml); purposes, decor and materials read them"
+kind = "tag"
+
+[fields."rules.*.edges"]
+type = "list"
+help = "Edges among the replacement nodes"
+
+[fields."rules.*.edges[]"]
+type = "table"
+help = "One edge: a doorway between nodes a and b. At most one per pair, and never a node to itself"
+keys = ["a", "b", "rel", "tags"]
+new = { a = "", b = "" }
+
+[fields."rules.*.edges[].a"]
+type = "text"
+help = "One end of the edge"
+kind = "replace_node"
+
+[fields."rules.*.edges[].b"]
+type = "text"
+help = "The other end of the edge; rel says where it sits relative to a"
+kind = "replace_node"
+
+[fields."rules.*.edges[].rel"]
+type = "text"
+help = "Where b sits relative to a: above or below joins them by a stair a Level apart, level keeps them on one Level, any (the default) leaves it to the build. A rule with above or below is vertical, and the Verticality control scales its weight"
+values = ["any", "level", "above", "below"]
+
+[fields."rules.*.edges[].tags"]
+type = "names"
+help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to"
+values = ["threshold", "bridge"]
+
+[fields."rules.*.reattach"]
+type = "map"
+help = "For every matched node, the replacement nodes that take its outside doorways; required"
+kind = "match_node"
+
+[fields."rules.*.reattach.*"]
+type = "names"
+help = "The replacement nodes that take this matched node's outside doorways, split in order; earlier ones take more"
+kind = "replace_node"
+
+[fields."recipe"]
+label = "Recipe"
+type = "list"
+help = "The build's stages in order, each a part of the room steps drawing from its own rules"
+
+[fields."recipe[]"]
+type = "table"
+help = "One stage: its name, the rules it draws from and its part of the build"
+keys = ["stage", "apply", "share"]
+new = { stage = "New stage", apply = {}, share = 0.2 }
+
+[fields."recipe[].stage"]
+type = "text"
+help = "The stage's name; layers add rules to it by this name"
+
+[fields."recipe[].apply"]
+type = "map"
+help = "The rules this stage draws from, each with its weight"
+kind = "file_rule"
+
+[fields."recipe[].apply.*"]
+type = "number"
+help = "How often this rule is drawn against the stage's others; 0 never draws it"
+min = 0
+step = 0.1
+unit = "weight"
+marks = [[0, "never drawn"], [0.5, "drawn half as often as a 1"], [1, "the usual weight"], [3, "drawn three times as often as a 1"]]
+
+[fields."recipe[].share"]
+type = "number|text"
+help = "This stage's part of the build's room steps, from just above 0 to 1; the last stage takes \"rest\", whatever the others leave"
+min = 0.05
+max = 1
+step = 0.05
+unit = "share"
+marks = [[0.1, "a short stage"], [0.3, "a good part of the build"], [0.6, "most of the build"]]
+
+[fields."stages"]
+label = "Stages"
+type = "map"
+help = "Rules this layer adds to the base set's stages, by stage name"
+
+[fields."stages.*"]
+type = "table"
+help = "What this layer adds to one of the base set's stages"
+keys = ["apply"]
+new = { apply = {} }
+
+[fields."stages.*.apply"]
+type = "map"
+help = "This layer's rules added to the stage, each with its weight"
+kind = "file_rule"
+
+[fields."stages.*.apply.*"]
+type = "number"
+help = "How often this rule is drawn against the stage's others; 0 never draws it"
+min = 0
+step = 0.1
+unit = "weight"
+marks = [[0, "never drawn"], [0.5, "drawn half as often as a 1"], [1, "the usual weight"], [3, "drawn three times as often as a 1"]]
+
+[fields."insert"]
+label = "New stages"
+type = "list"
+help = "Stages this layer adds to the base set's recipe"
+
+[fields."insert[]"]
+type = "table"
+help = "One new stage, placed after a stage of the base set"
+keys = ["after", "stage", "apply", "share"]
+new = { after = "", stage = "New stage", apply = {}, share = 0.1 }
+
+[fields."insert[].after"]
+type = "text"
+help = "The base set's stage this one comes after"
+
+[fields."insert[].stage"]
+type = "text"
+help = "The new stage's name"
+
+[fields."insert[].apply"]
+type = "map"
+help = "The rules this stage draws from, each with its weight"
+kind = "file_rule"
+
+[fields."insert[].apply.*"]
+type = "number"
+help = "How often this rule is drawn against the stage's others; 0 never draws it"
+min = 0
+step = 0.1
+unit = "weight"
+marks = [[0, "never drawn"], [0.5, "drawn half as often as a 1"], [1, "the usual weight"], [3, "drawn three times as often as a 1"]]
+
+[fields."insert[].share"]
+type = "number"
+help = "This stage's part of the build's room steps; the base set's stages shrink to make room"
+min = 0.05
+max = 1
+step = 0.05
+unit = "share"
+marks = [[0.05, "a few steps"], [0.1, "a short stage"], [0.3, "a good part of the build"]]
+
 # What "New file" starts a wing layer as; {name} is the file's name without .toml.
 [[new_file]]
 label = "topology layer"
