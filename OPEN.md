@@ -45,6 +45,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-440 task 5](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | Look at step 440: the boss room reads as its District's big room; a small temple's crypt and a small fortress's one-room garrison read as wings ([440.1 to 440.3](docs/acceptance/LOOKS.md#step-440-climax-size-and-small-zone-wings)) | P-7 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
 | [S-436 task 4](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) | Look at step 436: pillared rooms stand tall enough over their pillars; one dungeon's rooms share one wall ([436.2](docs/acceptance/LOOKS.md#step-436-pillar-height-and-one-wall)) | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave ([427.1 to 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
