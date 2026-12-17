@@ -390,6 +390,7 @@ def preview_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
             page.screenshot(path=f"{prefix}-rule.png")
             # An unsaved edit redraws the preview: rename a rule's description.
             before = page.locator("#pv-body").inner_html()
+            page.locator("#view-text").click()      # a rule set opens as a form; edit its text
             text = page.locator("#text")
             value = text.input_value()
             old = 'description = "The way through gets one placeholder longer"'
