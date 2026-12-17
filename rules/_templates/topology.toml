@@ -51,27 +51,21 @@ folder = "topology/layers"
 text = '''
 # rules/topology/layers/{name}.toml -- what this wing is, in a line.
 #
-# A wing layer: one rule lays out a small wing off the way, every room of it tagged (a tag from
-# rules/tags/tags.toml), so rules/rooms/purposes.toml can say what its rooms are for.
-# rules/topology/themes.toml says which themes take it. docs/TOPOLOGY_RULES.md says more.
+# A wing layer: it claims a small wing off the way and tags every room of it (a tag from
+# rules/tags/tags.toml), so rules/rooms/purposes.toml can say what its rooms are for. The wing
+# takes no rooms of its own: the base set grows the zone, then the wing claims one side branch
+# of 2-4 rooms it grew (generators/topology/wings.py). rules/topology/themes.toml says which
+# themes take it. docs/TOPOLOGY_RULES.md says more.
 
 [layer]
 name        = "{name}"
 description = "What the wing is"
 fits        = ["classic_eq"]
 
-# The wing, laid out whole off a placeholder on the way (which stays, to grow on).
-[rules.{name}_wing]
-description = "A small wing off the way"
-match    = [ {id = "x", kind = "Area"} ]
-replace  = [ {id = "x", kind = "Area"},
-             {id = "a", kind = "chamber", size = "small"},
-             {id = "b", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "a"}, {a = "a", b = "b"} ]
-reattach = { x = ["x"] }
-once     = true
-
-# Its weight in the base set's "Side rooms" stage.
-[stages."Side rooms"]
-apply = { {name}_wing = 0.5 }
+# The branch it claims.
+[wing]
+tag    = "crypt"      # the tag its rooms take
+rooms  = 3            # the branch size it takes first (2 to 4)
+near   = "deep"       # "deep" or "entrance": which end of the zone it leans to
+chance = 0.5          # the share of zones that draw it (1: every zone with a free branch)
 '''
