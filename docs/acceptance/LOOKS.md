@@ -90,15 +90,15 @@ in the test; tick **Show neighbours** under Overlays to see the rooms around it,
 #### 440.1 A goblin warren's throne room is its great hall (seed 24)
 
 This is for whether the boss room reads as the big room of the zone. In this 16-room goblin
-warren the throne room, **room_15**, used to end up a small room, less than half as wide as it is
-now. Now it is a wide, tall hall at the deep end. One room is still bigger: **room_10**, a
-storeroom next to it (see Known, below).
+warren the throne room, **room_10**, used to end up a small room, less than half as wide as it is
+now. Now it is a wide, tall hall at the deep end. **room_15**, the warren's great hall next to it,
+is just as wide but only half as tall.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=warren&dungeon_race=goblin&seed=24&generate=1&focus=room_15)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=warren&dungeon_race=goblin&seed=24&generate=1&focus=room_10)
 
-- [ ] **[MUST]** Does room_15 feel like a great hall, much bigger than the small chambers you pass on the way?
+- [ ] **[MUST]** Does room_10 feel like a great hall, much bigger than the small chambers you pass on the way?
 - [ ] **[SHOULD]** Does it read as the place a boss would sit, not just one more big cave?
-- [ ] **[SHOULD]** Walk to room_10 next door. Does the throne room still feel like the main room, even though the storeroom is a bit bigger?
+- [ ] **[SHOULD]** Walk to room_15 next door. Does the throne room still feel like the main room, next to a hall just as wide?
 
 #### 440.2 An 8-room temple keeps its crypt (seed 1)
 
@@ -127,9 +127,6 @@ throne room (room_4). The link names no race, so the fortress is built at a huma
 
 #### Known, not this step
 
-- In 440.1, room_10 (a storeroom) holds the boss room's first size, a little bigger than the
-  great hall, so it is the zone's biggest room
-  ([step 440 follow-ups](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups)).
 - A few graph zones still have a boss room smaller than the biggest room nearby, and some zones'
   boss rooms move late on
   ([step 440 follow-ups](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups)).
@@ -152,12 +149,13 @@ throne room (room_4). The link names no race, so the fortress is built at a huma
 
 | Test | Build | Boss room | Biggest room | Wing |
 |---|---|---|---|---|
-| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 | room_15 throne, 140.5 x 140.5 (19740 u2), 43.3 high | room_10 storeroom, 156.0 x 154.6 (24110 u2), 54.0 high | none (warren's den wing is a chance) |
+| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 (re-read after task 7, `e7f3333f`) | room_10 throne, 140.5 x 140.5 (19740 u2), 60.0 high | tied: room_15 (the great hall, a hub), 140.5 x 140.5, 30.6 high | none (warren's den wing is a chance) |
 | 440.2 | temple, graph, moderate, 8 rooms, seed 1 | room_7 inner sanctum, 156.0 x 154.6 (24110 u2), 60 high | room_7 | crypt: room_3 ossuary 84.3 x 98.4, room_4 ossuary 98.4 x 98.4, both dead ends off room_1 (the gate next to room_0) |
 | 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 | room_4 throne, 140.5 x 140.5 (19740 u2), 60 high | room_4 | garrison: room_5 barracks, 84.3 x 56.2, a dead end a floor below room_2 |
 
 - 440.1's rooms on the way are mostly 56.2 to 84.3 u square chambers (3158 to 7106 u2). Before
-  this step the climax moved to room_10 at 56.2 u square.
+  this step the throne stood in room_10 at 56.2 u square; after task 1 it stood in room_15 with
+  room_10 a 156 x 154.6 storeroom, bigger than the throne, which task 7 fixed.
 - Seeds: 440.1 is the case pinned for [P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190). For 440.2 every
   seed 1-10 has a crypt (seed 6 a one-room one); seed 1 is the first. For 440.3 seeds 1-10 give a
   garrison in 8, and seed 6 is the first with one room (seeds 1, 2, 5, 7-10 take two; 3 and 4 none).
