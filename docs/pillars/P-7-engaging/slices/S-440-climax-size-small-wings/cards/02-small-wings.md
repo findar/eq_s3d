@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Depends on task 1 so the two re-pin sets don't collide; keep to the claim.
 
 ## Result
+✔ bd7fb97a, 23ab3bdb, 03209b6b · garrison, crypt and workings 41-60 of 60 at 6, 8 and 12 rooms; mine delve's drowned 29 and 27 of 60 at 6 and 8 (follow-up), 51 at 12; walk and quality 200/200; quick ✔ 5959 passed; gate and full: lead batch

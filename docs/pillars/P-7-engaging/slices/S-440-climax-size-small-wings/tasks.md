@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the graph engine's room sizes and the climax move: `generators/layout_engine.py`, `generators/embed.py` if the size trade lives there, their tests; goldens re-recorded
 
-- [ ] 2. Small zones keep their wings
+- [x] 2. Small zones keep their wings
   - Card: [cards/02-small-wings.md](cards/02-small-wings.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: the wing claim: `generators/topology/wings.py`, its tests (`tests/test_topology_wings.py`); room fixtures re-recorded
