@@ -385,7 +385,9 @@ def _bridge_doors_on_one_wall(seed):
 #: master e333a689) lost its Bridge to a kept link's shaft; from 21, seed 84 is the first case.
 #: Seed 21 in place of 84 since step 439 (wings claim grown branches): no layout of 1-20 or 84
 #: has the case any more; from 21, seed 21 is the first (room_26: Bridge corr_1 beside corr_31).
-DOOR_SEEDS = tuple(range(1, 22))
+#: Seed 39 in place of 21 since step 440 task 1 (the climax takes its District's big draw):
+#: seed 21 lost the case, and from 21, seed 39 is the first (room_17: corr_9 beside corr_14).
+DOOR_SEEDS = tuple(range(1, 21)) + (39,)
 
 
 @pytest.mark.slow
