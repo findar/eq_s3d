@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 440: Climax size and small-zone wings](#step-440-climax-size-and-small-zone-wings): 440.1, 440.2, 440.3
   - [Step 369: Entry turns](#step-369-entry-turns): 369.4
 - [Rooms](#rooms)
   - [Step 436: Pillar height and one wall](#step-436-pillar-height-and-one-wall): 436.2
@@ -57,6 +58,111 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 440: Climax size and small-zone wings
+
+[Step 440](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) is part of
+[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
+[S-440-Req-1](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/requirements.md#s-440-req-1) and
+[S-440-Req-2](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/requirements.md#s-440-req-2). It comes from
+[P-7-189](../pillars/P-7-engaging/OPEN.md#p-7-189), [P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190) and
+[P-7-192](../pillars/P-7-engaging/OPEN.md#p-7-192).
+Waiting on your look ([task 5](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/cards/05-look.md)).
+
+#### What changed
+
+- **The boss room is big again.** The rooms got their sizes before the zone knew which room was the
+  deepest, so the boss room was often smaller than a plain room near it. Now, when a room grows
+  much bigger than the boss room, the two swap sizes before the rooms are placed. When the boss
+  moves to another room late on, that room takes the boss room's size with it.
+- **Small zones keep their wings.** A wing (a temple's crypt, a fortress's garrison) used to need
+  a side branch of two to four rooms, and a small zone seldom has one, so the wing was left out.
+  Now a small zone's wing can take one lone dead end, or the side rooms off the first room past
+  the way in. It never takes the way in, the boss room, or a room behind the boss. So a wing can
+  now be just one room.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Each link starts you at the room named
+in the test; tick **Show neighbours** under Overlays to see the rooms around it, or open the
+**Map** to see the whole zone.
+
+#### 440.1 A goblin warren's throne room is its great hall (seed 24)
+
+This is for whether the boss room reads as the big room of the zone. In this 16-room goblin
+warren the throne room, **room_15**, used to end up a small room, less than half as wide as it is
+now. Now it is a wide, tall hall at the deep end. One room is still bigger: **room_10**, a
+storeroom next to it (see Known, below).
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=warren&dungeon_race=goblin&seed=24&generate=1&focus=room_15)
+
+- [ ] **[MUST]** Does room_15 feel like a great hall, much bigger than the small chambers you pass on the way?
+- [ ] **[SHOULD]** Does it read as the place a boss would sit, not just one more big cave?
+- [ ] **[SHOULD]** Walk to room_10 next door. Does the throne room still feel like the main room, even though the storeroom is a bit bigger?
+
+#### 440.2 An 8-room temple keeps its crypt (seed 1)
+
+This is for whether a small temple's crypt reads as a wing: a part of the temple set apart, off
+the way to the boss. The way runs room_0, room_1, room_2, room_5 and on to the inner sanctum,
+room_7. The crypt is the two bone rooms **room_3** and **room_4**: dead ends that both open off
+room_1, the first room past the way in.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=8&dungeon_theme=temple&seed=1&generate=1&focus=room_1)
+
+- [ ] **[MUST]** Do room_3 and room_4 feel like a side part of the temple you can skip, not part of the way on?
+- [ ] **[SHOULD]** Do the two of them read as one crypt that belongs together?
+- [ ] **[SHOULD]** Does a crypt just off the first room feel right, and not too close to the way in?
+
+#### 440.3 A 6-room fortress with a one-room garrison (seed 6)
+
+This is for whether a wing of just one room still reads as a wing. Small zones can now get one,
+and only an eye can tell whether a single room feels set apart. In this 6-room fortress the
+garrison is one barracks, **room_5**, a floor below **room_2**, the guard post just before the
+throne room (room_4). The link names no race, so the fortress is built at a human's size.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=6&dungeon_theme=fortress&seed=6&generate=1&focus=room_5)
+
+- [ ] **[MUST]** Does room_5 feel like a place set apart, off the way to the throne?
+- [ ] **[SHOULD]** Does one barracks on its own still read as the fortress's garrison, and not just a spare room?
+
+#### Known, not this step
+
+- In 440.1, room_10 (a storeroom) holds the boss room's first size, a little bigger than the
+  great hall, so it is the zone's biggest room
+  ([step 440 follow-ups](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups)).
+- A few graph zones still have a boss room smaller than the biggest room nearby, and some zones'
+  boss rooms move late on
+  ([step 440 follow-ups](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups)).
+- A small mine's drowned wing still often drops ([P-7-198](../pillars/P-7-engaging/OPEN.md#p-7-198)).
+- The rules page's sample pictures ring a wing's rooms but don't name the wing
+  ([P-1-57](../pillars/P-1-web-app/OPEN.md#p-1-57)).
+
+<details>
+<summary>Reference</summary>
+
+- The size trade: [`generators/layout_engine.py`](../../generators/layout_engine.py) `climax_groups` and
+  `climaxes_drawn_big` (task 1); a relaid climax takes the old climax's draw in
+  [`generators/layout.py`](../../generators/layout.py) `_climax_room`. Test:
+  [`tests/test_deep_climax.py`](../../tests/test_deep_climax.py) `test_a_relaid_climax_keeps_its_draw`.
+- The smaller wing claims: [`generators/topology/wings.py`](../../generators/topology/wings.py) `fallbacks`
+  (task 2). Tests: [`tests/test_topology_wings.py`](../../tests/test_topology_wings.py).
+- Built at master `2506556c` with `plan_to_spec(ZonePlan.from_controls(...))` at each link's settings;
+  the wing is the room's tag in `spec.layout["rooms"]`. Sizes are floor width x depth in units, then
+  the ceiling.
+
+| Test | Build | Boss room | Biggest room | Wing |
+|---|---|---|---|---|
+| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 | room_15 throne, 140.5 x 140.5 (19740 u2), 43.3 high | room_10 storeroom, 156.0 x 154.6 (24110 u2), 54.0 high | none (warren's den wing is a chance) |
+| 440.2 | temple, graph, moderate, 8 rooms, seed 1 | room_7 inner sanctum, 156.0 x 154.6 (24110 u2), 60 high | room_7 | crypt: room_3 ossuary 84.3 x 98.4, room_4 ossuary 98.4 x 98.4, both dead ends off room_1 (the gate next to room_0) |
+| 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 | room_4 throne, 140.5 x 140.5 (19740 u2), 60 high | room_4 | garrison: room_5 barracks, 84.3 x 56.2, a dead end a floor below room_2 |
+
+- 440.1's rooms on the way are mostly 56.2 to 84.3 u square chambers (3158 to 7106 u2). Before
+  this step the climax moved to room_10 at 56.2 u square.
+- Seeds: 440.1 is the case pinned for [P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190). For 440.2 every
+  seed 1-10 has a crypt (seed 6 a one-room one); seed 1 is the first. For 440.3 seeds 1-10 give a
+  garrison in 8, and seed 6 is the first with one room (seeds 1, 2, 5, 7-10 take two; 3 and 4 none).
+
+</details>
 
 ### Step 369: Entry turns
 

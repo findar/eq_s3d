@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: `docs/TOPOLOGY_RULES.md`, `generators/topology/preview.py`, `scripts/topology_rules.py`, `tests/test_corridor_clearance.py`, their tests
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: its section in docs/acceptance/LOOKS.md
