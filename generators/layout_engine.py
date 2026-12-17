@@ -492,6 +492,66 @@ def deep_to_far_end(graph) -> Optional[str]:
     return target
 
 
+def climax_groups(graph, order: List[str], ctx: "LayoutContext",
+                  room_count: int) -> List[Tuple[str, List[str]]]:
+    """Each climax Job B will name, with the rooms of its District (or of the zone), as
+    node ids (S-440-Req-1). A zone with Districts is cut as Job B cuts it
+    (``districts.partition_districts`` from the rules' entrance, on a copy of the rng as it
+    stands once every room is drawn: nothing in the engine draws after that), and each
+    District's climax is its deepest room (``districts.district_climaxes``). A zone without
+    is one group, its climax the rules' deep end. A districted zone whose links Job B
+    reshapes first (``linear``, ``looped``) has none: its cut can't be read here."""
+    from . import districts as _districts
+    deep = next((n.id for n in graph.rooms() if n.kind == "deep"), None)
+    entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
+    k = _districts.district_count(room_count, True) if ctx.districted else 1
+    if k < 2 or entrance is None:
+        return [(deep, list(order))] if deep is not None else []
+    if ctx.topology in ("linear", "looped"):
+        return []
+    idx = {r: i for i, r in enumerate(order)}
+    edges = [(idx[e.a], idx[e.b]) for e in graph.edges()]
+    rng = random.Random()
+    rng.setstate(ctx.rng.getstate())
+    part = _districts.partition_districts(order, edges, idx[entrance], k, rng)
+    if part.k < 2:
+        return [(deep, list(order))] if deep is not None else []
+    climaxes = _districts.district_climaxes(part, part.edges, idx[entrance])
+    return [(order[c], [order[i] for i in range(len(order)) if part.assign[i] == d])
+            for d, c in enumerate(climaxes)]
+
+
+def climaxes_drawn_big(graph, order: List[str], sizes: Dict[str, Tuple[float, float, float]],
+                       ctx: "LayoutContext", room_count: int, keep=()) -> List[Tuple[str, str]]:
+    """Each climax within the climax's size bias of its District's biggest room
+    (S-440-Req-1): the rules size the rooms before pacing knows which one is deepest, so a
+    District's deepest room (``climax_groups``) is often a small draw past a hall. Where a
+    room of its group outgrows it by more than ``layout.CLIMAX_FOOTPRINT`` squared, the
+    climax trades draws (footprint and ceiling, *sizes*) with the biggest such room, so the
+    zone's size mix stays as drawn and each room keeps its kind; the record trades the two
+    rooms' size class, shape and dais draw after (``GraphEngine.generate``). Never a room in
+    *keep* (an Envelope's way in, drawn to hold its Tunnel; a raced zone's great hall, the
+    biggest room, ``embed.crown_hall``). Reads the graph and draws no rng; changes *sizes*
+    in place and returns the (climax, room) pairs traded."""
+    from .layout import CLIMAX_FOOTPRINT
+    bias = CLIMAX_FOOTPRINT ** 2
+    pos = {r: k for k, r in enumerate(order)}
+    area = lambda r: sizes[r][0] * sizes[r][1]  # noqa: E731
+    traded = []
+    for climax, members in climax_groups(graph, order, ctx, room_count):
+        if climax in keep:
+            continue
+        pool = [r for r in members if r != climax and r not in keep]
+        if not pool:
+            continue
+        big = max(pool, key=lambda r: (area(r), -pos[r]))
+        if area(big) <= bias * area(climax) + 1e-6:
+            continue
+        sizes[climax], sizes[big] = sizes[big], sizes[climax]
+        traded.append((climax, big))
+    return traded
+
+
 class GraphEngine:
     """Graph rewriting (design "Placement"): a rule set grows a Topology_Graph
     of exactly n rooms, its placement lays the rooms out, and each grammar
@@ -639,8 +699,13 @@ class GraphEngine:
                      graph.node(r).size, race, ctx.rng, ctx.size_shift, ctx.height_shift)
                  for r in order}
         # A raced zone's great hall (its most-linked huge room) is its biggest (step 415).
-        embed.crown_hall(graph, sizes, race)
+        hall = embed.crown_hall(graph, sizes, race)
         entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
+        # Each climax drawn within the climax's size bias of its District's biggest room
+        # (S-440-Req-1): it trades its draw with that room before anything is placed.
+        traded = climaxes_drawn_big(
+            graph, order, sizes, ctx, room_count,
+            keep={r for r in (hall, entrance if envelope is not None else None) if r})
         if envelope is not None and entrance is not None and self.entrance_side > 0:
             w, d, h = sizes[entrance]
             sizes[entrance] = (max(w, self.entrance_side), max(d, self.entrance_side), h)
@@ -794,6 +859,15 @@ class GraphEngine:
             rec["dais_room"], rec["dais_odds"] = flag, round(odds, 6)
             if flag:
                 rec["drawn"] = embed.dais_class(graph.node(r).size)
+        for a, b in traded:
+            # The draw's size class, shape and dais go with it (``climaxes_drawn_big``).
+            ra, rb = (record["rooms"][rooms[idx[r]].id] for r in (a, b))
+            for key in ("size", "shape", "dais_room", "dais_odds", "drawn"):
+                va, vb = ra.pop(key, None), rb.pop(key, None)
+                if vb is not None:
+                    ra[key] = vb
+                if va is not None:
+                    rb[key] = va
         room_levels = None
         if levels is not None:
             room_levels = [levels[r] for r in order]
