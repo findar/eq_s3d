@@ -191,10 +191,13 @@ def test_a_shaped_roof_stays_up_over_a_bridge_slot_at_the_wall():
     the main path): seed 19 has no shaped room with a slot at its N wall now, and 45 is the first
     from 1 that does. Seed 2's room_7 since the froglok home's wings were laid out whole: the
     first from 1 that does. Seed 45's room_1 again since step 439 (wings claim grown branches):
-    seed 2 has no shaped room with a slot at its N wall now, and 45 is the first from 2 that does."""
+    seed 2 has no shaped room with a slot at its N wall now, and 45 is the first from 2 that does.
+    Seed 118's room_1 since step 440 (a small zone's always-on wing takes a smaller claim): seed
+    45 has no shaped room with a slot at its N wall now, and 118 is the first from 45 that does."""
     from generators.geometry import _bridge_slots, room_doors
     from generators.outline import _door_collar
-    spec = _spec("froglok", 45)    # 19's room_9 until S-432, 45's room_1 until the wings, 2's room_7 until 439
+    spec = _spec("froglok", 118)   # 19's room_9 until S-432, 45's room_1 until the wings, 2's room_7
+                                   # until 439, 45's room_1 until 440
     room = {r.id: r for r in spec.rooms}["room_1"]
     o = room.outline
     slots = _bridge_slots(room, spec)
