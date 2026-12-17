@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "transitions"
 
@@ -30,21 +32,29 @@ help = "A weight per form; a form's chance is its weight over the sum, and an un
 [fields."pairs.*.forms.none"]
 type = "number"
 help = "A plain opening: the corridor is the rougher room's all the way"
+marks = [[0, "never"]]
+unit = "weight"
 min = 0
 
 [fields."pairs.*.forms.seam"]
 type = "number"
 help = "The corridor's look and walls change at one clean line"
+marks = [[0, "never"]]
+unit = "weight"
 min = 0
 
 [fields."pairs.*.forms.frame"]
 type = "number"
 help = "A doorway with jambs and a lintel in the theme's doorway material; stays only where an end room wants a door"
+marks = [[0, "never"]]
+unit = "weight"
 min = 0
 
 [fields."pairs.*.forms.breach"]
 type = "number"
 help = "The rougher corridor runs up to the finer room, and the opening is broken"
+marks = [[0, "never"]]
+unit = "weight"
 min = 0
 
 [fields."types"]
@@ -65,21 +75,29 @@ help = "A factor per form, multiplied into the pair's weight; a form left out st
 [fields."types.*.forms.none"]
 type = "number"
 help = "Multiplies the weight of a plain opening at this room's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."types.*.forms.seam"]
 type = "number"
 help = "Multiplies the weight of a clean seam line at this room's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."types.*.forms.frame"]
 type = "number"
 help = "Multiplies the weight of a framed doorway (jambs and lintel) at this room's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."types.*.forms.breach"]
 type = "number"
 help = "Multiplies the weight of a broken-through opening at this room's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."types.*.door"]
@@ -104,21 +122,29 @@ help = "A factor per form, multiplied into the pair's weight; a form left out st
 [fields."kinds.*.forms.none"]
 type = "number"
 help = "Multiplies the weight of a plain opening at this kind's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."kinds.*.forms.seam"]
 type = "number"
 help = "Multiplies the weight of a clean seam line at this kind's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."kinds.*.forms.frame"]
 type = "number"
 help = "Multiplies the weight of a framed doorway (jambs and lintel) at this kind's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."kinds.*.forms.breach"]
 type = "number"
 help = "Multiplies the weight of a broken-through opening at this kind's corridors"
+marks = [[0, "never here"], [1, "no change"], [2, "twice as likely"]]
+unit = "x"
 min = 0
 
 [fields."kinds.*.door"]

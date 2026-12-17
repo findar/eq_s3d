@@ -490,12 +490,27 @@ values = ["zone", "district"]                    # a closed list
 type = "text"
 help = "The role the room asks for"
 kind = "role"                                    # the names it offers
+
+[fields."style.wobble_h"]
+type = "number"
+help = "How far a wall vertex wanders inward"
+unit = "H"                                       # shown beside the box
+min = 0
+max = 5
+marks = [[0, "straight walls"], [1.3, "a natural cave"], [5, "walls wander a lot"]]
 ```
 
 `type` is text, int, number, bool, range (`[low, high]`), names, numbers, pair
 (`[u, v]`, each a number or a band), table, map or list (of tables); `int|range`
 takes either. `kind` or `values` give the pick list, `min`, `max` and `step`
-the limits, `label` the name shown. A table's fields are the ones listed under
+the limits, `label` the name shown. Every number field has `marks`, what values
+along its range do, low to high: the form puts the first and last under the
+slider's ends, shows the nearest one beside the box as the value changes, and
+lists them all in the tooltip. `unit` is what it counts in: `H` (the race's body
+height, 6 world units for a human), `u` (world units), `box` (a shape's own -1 to
+1 space), `deg`, `x` (a multiplier, 1 no change), `weight` (against the weights
+beside it: the form shows each one's percent of picks as you type), `chance` and
+`share` (0 to 1, shown as a percent), `count` or `scale` (a 0 to 10 Scale value). A table's fields are the ones listed under
 it, in the template's order. Every pattern that matches a field adds to it, the
 most specific last. Write `help` as one line on what the loader does with the
 field, with its unit and range. `tests/test_rule_templates.py` fails when a rule

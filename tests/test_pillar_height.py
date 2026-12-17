@@ -49,6 +49,16 @@ def test_goblin_warren_room_5_stands_taller(warren):
     assert six.height == 15.0 and "pillar_lift" not in warren.layout["rooms"]["room_6"]
 
 
+def test_a_human_fortress_room_with_plinths_stands_taller():
+    # Fortress seed 1 room_5: two plinths (7.5 and 6 u, each carrying a statue or centrepiece)
+    # in a 15.3 u room read cramped (the user, 2026-12-16): a plinth lifts its room as a pillar does.
+    spec = _spec(1, "human", "fortress")
+    room = next(r for r in spec.rooms if r.id == "room_5")
+    assert sorted(f.kind for f in room.features) == ["plinth", "plinth"]
+    plain, lifted = spec.layout["rooms"]["room_5"]["pillar_lift"]
+    assert room.height == lifted == pytest.approx(plain * semantics.PILLAR_LIFT)
+
+
 def test_dressing_a_lifted_room_again_changes_nothing(warren):
     from generators.resize import redress
     doc = json.loads(json.dumps(warren.to_dict()))

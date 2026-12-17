@@ -4,8 +4,10 @@ generators/textures/painters/crafted.py
 Dungeon craft families (S-430; docs/RESEARCH.md "Dungeon materials by
 civilization, trim, raw materials and gems"):
 
-* ``bones``  — ossuary walls: ``stack`` (Paris), ``garland`` (Sedlec),
-  ``pattern`` (Capuchin crypt);
+* ``bones``  — ossuary walls (S-450): ``stack`` (the Paris hague, leg bones
+  end on with skull courses), ``cemented`` (Évora and Faro, bones on their
+  sides in mortar), ``skulls`` (Czermna and Rome's crypt, a wall of skulls)
+  and ``shelves`` (Hallstatt, skulls on a shelf over stacked bones);
 * ``relief`` — carved stone: ``glyph``, ``serpent``, ``figures``, ``leaf`` and
   ``niches`` (tiered burial niches, some sealed);
 * ``vault``  — ceilings: ``barrel``, ``rib``, ``corbel``, ``coffered``;
@@ -126,173 +128,321 @@ def _box(cy, cx, hy, hx):
 # Bones
 # ---------------------------------------------------------------------------
 
-def _skull(h, cy, cx, s=1.0):
-    """Stamp a skull's height into *h* (max) and return its socket mask."""
-    head = _dome(_ellipse(cy, cx, 11 * s, 10 * s)) * 1.0
-    jaw = _dome(_ellipse(cy + 9 * s, cx, 5 * s, 7 * s)) * 0.7
-    np.maximum(h, np.maximum(head, jaw), out=h)
-    eyes = (_ellipse(cy + 1 * s, cx - 4.2 * s, 2.8 * s, 2.6 * s) < 1) | \
-           (_ellipse(cy + 1 * s, cx + 4.2 * s, 2.8 * s, 2.6 * s) < 1)
-    nose = _ellipse(cy + 5.5 * s, cx, 2.0 * s, 1.2 * s) < 1
-    teeth = (_ellipse(cy + 9 * s, cx, 1.0 * s, 5 * s) < 1) & (np.sin(X * 1.6) > 0.3)
-    return eyes | nose | teeth
+def _cap(cy, cx, y0, x0, y1, x1, r):
+    """Height of a rounded rod from (y0, x0) to (y1, x1) of radius *r*
+    (wrapped), 1 on its axis and 0 at its edge."""
+    dy0, dx0 = _wrap(Y - (cy + y0)), _wrap(X - (cx + x0))
+    vy, vx = y1 - y0, x1 - x0
+    t = np.clip((dy0 * vy + dx0 * vx) / max(vy * vy + vx * vx, 1e-6), 0, 1)
+    d2 = ((dy0 - t * vy) ** 2 + (dx0 - t * vx) ** 2) / (r * r)
+    return _dome(d2)
 
 
-def _long_bone(h, cy, cx, length, angle, s=1.0):
-    """A long bone: a shaft with a knob at each end."""
-    np.maximum(h, _dome(_ellipse(cy, cx, 2.6 * s, length / 2, angle)) * 0.75, out=h)
-    for sign in (-1, 1):
-        ky = cy + sign * np.sin(angle) * length / 2
-        kx = cx + sign * np.cos(angle) * length / 2
-        np.maximum(h, _dome(_ellipse(ky, kx, 4.2 * s, 4.2 * s)) * 0.9, out=h)
+def _ball(cy, cx, r, ry=None):
+    return _dome(_ellipse(cy, cx, ry or r, r))
 
 
-def _bone_tone(h, holes, rng, ground):
-    """Bone where *h* > 0 (ivory, lit), *ground* elsewhere, dark in sockets."""
-    lit = 0.62 + h * 0.18 + _emboss(h, 2.4) + (fbm(rng, 16, 3) - 0.5) * 0.12
-    tone = np.where(h > 0.02, lit, ground)
-    shadow = np.clip(0.25 - h, 0, 0.25)                  # ambient shadow round each bone
-    tone = tone - np.where(h <= 0.02, shadow * 0.0, 0)
-    return np.where(holes & (h > 0.02), 0.08, tone)
+def _skull(cy, cx, s=1.0, jaw=True):
+    """A skull face on, drawn the way classic EverQuest paints its skeletons
+    (S-452): a big rounded cranium, two large round eye sockets set close
+    under a heavy brow, a dark upturned triangle for the nose, and a grin
+    of chunky teeth, upper and lower, with the jaw still on. Most skulls in
+    a wall keep the jaw in the EverQuest look; *jaw* False drops it.
+    Returns ``(height, holes)``; holes are the sockets, nose and mouth."""
+    dy, dx = _wrap(Y - cy), _wrap(X - cx)
+    t = np.clip((dy + 1.5 * s) / (10.0 * s), -1.5, 1.5)        # crown wide, cheeks narrower
+    rx = s * (10.2 - 3.0 * np.clip(t, 0, 1) ** 1.2)
+    h = _dome(t * t + (dx / rx) ** 2) ** 0.3
+    for side in (-1, 1):                                    # cheekbones
+        h = h + _ball(cy + 3.6 * s, cx + side * 6.2 * s, 2.6 * s, 1.8 * s) * 0.14 * (h > 0)
+    brow = _ball(cy - 1.8 * s, cx, 8.0 * s, 1.6 * s) * 0.1
+    h = np.where(h > 0, h + brow, h)
+    holes = np.zeros((SIZE, SIZE), bool)
+    for side in (-1, 1):                                    # big round sockets, a rim of shade
+        sock = _ellipse(cy + 1.4 * s, cx + side * 3.5 * s, 3.0 * s, 2.7 * s)
+        holes |= sock < 1
+        h = h - np.clip(1.5 - sock, 0, 0.5) * 0.06 * (h > 0)
+    tri = (_wrap(Y - cy) > 4.3 * s) & (_wrap(Y - cy) < 6.8 * s)
+    tri &= np.abs(dx) < (_wrap(Y - cy) - 4.3 * s) * 0.55 + 0.35 * s   # nose: a dark wedge, point up
+    holes |= tri
+    if jaw:                                                 # jaw: narrower, square-chinned
+        mt = np.clip((dy - 9.0 * s) / (3.6 * s), -1.5, 1.5)
+        mand = _dome(mt * mt + (dx / (6.0 * s - np.clip(mt, 0, 1) * 1.6 * s)) ** 2) ** 0.45 * 0.9
+        h = np.maximum(h, mand)
+    teeth = (np.abs(dx) < 4.4 * s) & (dy > 7.0 * s) & (dy < (11.0 if jaw else 9.0) * s)
+    h = np.where(teeth, np.maximum(h, 0.7), h)
+    gaps = teeth & (np.sin(dx * np.pi / (2.2 * s)) > 0.8)   # a gap between each tooth
+    gaps &= np.abs(dy - 9.0 * s) < 1.6 * s
+    mouth = teeth & (np.abs(dy - 9.0 * s) < 0.4 * s)         # the bite between the rows
+    holes |= gaps | mouth
+    if not jaw:
+        holes |= (np.abs(dy - 9.6 * s) < 0.6 * s) & (np.abs(dx) < 4.6 * s) & (h > 0)
+    return h, holes
+
+
+def _femur(cy, cx, length, s=1.0, flip=False, kind="femur"):
+    """A femur or tibia lying on its side along x, as it is cemented into a
+    chapel wall (S-450): a long shaft, and at the hip end a ball on an angled
+    neck beside the knob of the trochanter, at the knee end two knuckles.
+    A tibia has a broad flat top and a small knob at the ankle. *flip*
+    turns it end for end. Returns the height."""
+    d = -1 if flip else 1
+    half = length / 2
+    shaft = _cap(cy, cx, 0, -half * 0.8, 0, half * 0.8, 2.3 * s)
+    shaft = shaft * (0.82 + 0.06 * np.cos(np.clip(_wrap(X - cx) / half, -1, 1) * np.pi))
+    if kind == "femur":
+        hip, knee = cx - d * half, cx + d * half
+        neck = _cap(cy, hip, 0, d * 4.5 * s, -3.8 * s, d * 1.0 * s, 1.9 * s) * 0.85
+        head = _ball(cy - 4.6 * s, hip, 3.6 * s) * 0.95
+        troch = _ball(cy + 1.2 * s, hip + d * 3.6 * s, 3.0 * s, 3.4 * s) * 0.8
+        knuckles = np.maximum(_ball(cy - 2.6 * s, knee, 3.4 * s), _ball(cy + 2.6 * s, knee, 3.4 * s)) * 0.92
+        flare = _ball(cy, knee - d * 3.5 * s, 3.4 * s, 4.2 * s) * 0.8
+        return np.maximum.reduce([shaft, neck, head, troch, knuckles, flare])
+    top, ankle = cx - d * half, cx + d * half
+    plateau = _dome(np.maximum(_ellipse(cy, top, 4.8 * s, 3.0 * s) ** 3, 0)) * 0.95
+    plateau = np.maximum(plateau, _ball(cy, top + d * 3.2 * s, 2.8 * s, 3.6 * s) * 0.85)
+    foot = np.maximum(_ball(cy - 1.2 * s, ankle, 2.6 * s), _ball(cy + 1.6 * s, ankle - d * 0.6 * s, 2.0 * s)) * 0.85
+    return np.maximum.reduce([shaft, plateau, foot])
 
 
 def _bone_end(cy, cx, kind, r):
-    """The height (0..1) of one leg bone seen end on, as it faces out of an
-    ossuary wall. Real hagues show the joint ends of femurs and tibias, so the
-    ends differ: a femur head is one round ball, the femur's knee end two
-    knuckles side by side with a notch below, a tibia's top a broad flat
-    plateau, and a broken shaft a ring round a dark marrow hole."""
-    if kind == 0:                                   # femur head
-        return _dome(_ellipse(cy, cx, r * 0.85, r * 0.85)), None
-    if kind == 1:                                   # femur condyles
-        a = _dome(_ellipse(cy, cx - r * 0.45, r * 0.78, r * 0.55))
-        b = _dome(_ellipse(cy, cx + r * 0.45, r * 0.78, r * 0.55))
-        notch = _ellipse(cy + r * 0.55, cx, r * 0.35, r * 0.2) < 1
-        return np.where(notch, 0, np.maximum(a, b) * 0.95), None
-    if kind == 2:                                   # tibia plateau
-        d = _ellipse(cy, cx, r * 0.72, r * 1.0)
-        return np.clip(1 - d, 0, 1) ** 0.35 * (d < 1), None
-    d = _ellipse(cy, cx, r * 0.6, r * 0.6)          # broken shaft
-    hole = _ellipse(cy, cx, r * 0.3, r * 0.3) < 1
-    return np.where(d < 1, 0.8, 0) * 1.0, hole
+    """One leg bone seen end on, as it faces out of a hague (S-450). A femur
+    head is a ball with the small pit where its ligament held, ringed by
+    the shadow of its neck; the femur's knee end is two knuckles with a
+    deep notch between and a smooth groove over them; a tibia's top is a
+    broad oval with two shallow cups and a raised spine between; a broken
+    shaft is a ring round the dark marrow hole. Returns ``(height, holes)``."""
+    holes = None
+    if kind == 0:
+        h = _ball(cy, cx, r * 0.9)
+        h = h - np.where(_ellipse(cy - r * 0.1, cx + r * 0.22, r * 0.1, r * 0.1) < 1, 0.12, 0)
+    elif kind == 1:
+        a = _ball(cy, cx - r * 0.46, r * 0.56, r * 0.78)
+        b = _ball(cy, cx + r * 0.46, r * 0.56, r * 0.78)
+        h = np.maximum(a, b) * 0.95
+        h = np.where(_ellipse(cy + r * 0.45, cx, r * 0.4, r * 0.18) < 1, 0, h)
+        h = h + np.where(_ellipse(cy - r * 0.45, cx, r * 0.25, r * 0.55) < 1, 0.08, 0)
+    elif kind == 2:
+        d = _ellipse(cy, cx, r * 0.75, r * 1.0)
+        h = np.clip(1 - d, 0, 1) ** 0.3 * (d < 1)
+        for side in (-1, 1):
+            h = h - np.where(_ellipse(cy, cx + side * r * 0.45, r * 0.38, r * 0.34) < 1, 0.14, 0)
+        h = h + _ball(cy, cx, r * 0.12, r * 0.3) * 0.15
+    else:
+        h = np.where(_ellipse(cy, cx, r * 0.62, r * 0.62) < 1, 0.75, 0.0)
+        holes = _ellipse(cy, cx, r * 0.32, r * 0.3) < 1
+    return np.clip(h, 0, None), holes
+
+
+class _Wall:
+    """Height, bone id and hole masks for a wall of bones, stamped one bone
+    at a time; nearer (higher) surfaces win, as in a stacked wall."""
+
+    def __init__(self):
+        self.h = np.zeros((SIZE, SIZE), np.float32)
+        self.ids = np.full((SIZE, SIZE), -1, np.int64)
+        self.holes = np.zeros((SIZE, SIZE), bool)
+        self.kind = np.zeros((SIZE, SIZE), np.int8)        # 0 bone, 1 skull
+        self.z = np.zeros((SIZE, SIZE), np.float32)        # true height in pixels, for light
+        self.n = 0
+
+    def add(self, prof, depth, holes=None, skull=False, scale=0.45, px=6.0):
+        hh = np.where(prof > 0, depth + prof * scale, 0).astype(np.float32)
+        take = hh > self.h + 1e-3
+        self.h = np.where(take, hh, self.h)
+        self.z = np.where(take, prof * px, self.z).astype(np.float32)
+        self.ids[take] = self.n
+        self.kind[take] = 1 if skull else 0
+        if holes is not None:
+            self.holes = (self.holes & ~take) | (holes & take)
+        else:
+            self.holes &= ~take
+        self.n += 1
+
+
+def _even(rng, pitch, jitter=0.0, start=None):
+    """Centres along a row that tile: a whole number of equal steps."""
+    n = max(1, round(SIZE / pitch))
+    step = SIZE / n
+    x0 = rng.uniform(0, step) if start is None else start
+    return [x0 + k * step + rng.uniform(-jitter, jitter) for k in range(n)], step
+
+
+def _bone_finish(wall, rng, base_color, ground, light=0.4):
+    """Tone a bone wall: each bone its own shade of old ivory to brown, a
+    few clearly darker or paler; lit from the top left, a short shadow down
+    and right, dark in sockets and the marrow, and *ground* between."""
+    bone = wall.ids >= 0
+    pid = np.maximum(wall.ids, 0)
+    h = wall.h
+    tone = light + _piece_tones(pid, rng, 0.05, 0.16, 0.1)
+    tone = tone + (h - 0.35) * 0.3
+    gy, gx = _grad(wall.z)                                  # each bone lit as a solid
+    gy, gx = np.clip(gy, -2.5, 2.5), np.clip(gx, -2.5, 2.5)
+    lam = (gx + gy + 1.3) / np.sqrt(gx * gx + gy * gy + 1) / np.sqrt(3.69)
+    # A skull is lit softly so its face stays pale round the dark sockets.
+    tone = tone + (lam - 0.68) * np.where(wall.kind == 1, 0.35, 0.75)
+    tone = tone + (fbm(rng, 16, 3) - 0.5) * 0.07              # fine wear, no large blotches
+    cast = np.clip(np.roll(np.roll(h, 2, 0), 1, 1) - h - 0.05, 0, 1)
+    tone = tone - cast * 0.8
+    tone = tone - np.clip(0.18 - h, 0, 0.18) * 1.2
+    tone = np.where(bone, tone, ground - cast * 0.5)
+    tone = np.where(wall.holes & bone, 0.05, tone)
+    # Classic EverQuest paints a dark line round a skull and its sockets.
+    skull = (wall.kind == 1) & bone
+    edge = skull & ~(np.roll(skull, 1, 0) & np.roll(skull, -1, 0) & np.roll(skull, 1, 1) & np.roll(skull, -1, 1))
+    edge &= ~wall.holes
+    tone = np.where(edge, tone * 0.55, tone)
+    colour = BONE * 0.7 + np.array(base_color, np.float32) * 0.3
+    return _finish(tone, rng, colour, grit=0.05, spread=0.7)
 
 
 def _hague(p, rng, base_color):
-    """An ossuary wall built the way the Paris catacombs' hagues are: the
-    best leg bones dry-stacked end on in level courses, no mortar, a course
-    of skulls every few courses, broken bones and dark gaps behind (S-450).
-
-    Each bone end is its own shape, its own depth (some stand proud, some sit
-    back), and its own shade of old ivory to brown, lit from the top left
-    with a short shadow below and right; the gaps between are near black.
-    At 256 px that is a dozen pixels a bone, about the detail EverQuest's
-    own walls carry."""
+    """The Paris catacombs' hague (S-450): the best leg bones dry-stacked end
+    on in level courses, no mortar, a course of skulls every few courses,
+    broken bones and dark gaps behind. Rows wrap a whole number of bones
+    so the tile repeats without a seam."""
     every = int(p["skull_every"])
-    rows = 14
+    rows = 3 * every
     course = SIZE / rows
-    h = np.zeros((SIZE, SIZE), np.float32)
-    ids = np.full((SIZE, SIZE), -1, np.int64)
-    holes = np.zeros((SIZE, SIZE), bool)
-    nid = 0
+    wall = _Wall()
     for r_ in range(rows):
         cy = (r_ + 0.5) * course
         if every and r_ % every == every - 1:
-            # Skulls set face out, shoulder to shoulder, jaws gone.
-            x, step = rng.uniform(0, 4), SIZE / round(SIZE / 17)
-            for k in range(round(SIZE / 17)):
-                hh = np.zeros_like(h)
-                sock = _skull(hh, cy - 1.5 + rng.uniform(-0.7, 0.7), x + k * step, 0.8)
-                hh = hh * rng.uniform(0.85, 1.0) + 0.15
-                take = hh > h + 1e-3
-                h = np.where(take, hh, h)
-                ids[take] = nid
-                holes |= sock & take
-                nid += 1
+            xs, _ = _even(rng, course * 0.98, 0.6)
+            for x in xs:
+                prof, holes = _skull(cy - 1.0 + rng.uniform(-0.6, 0.6), x, course / 25.5,
+                                     jaw=rng.random() < 0.6)
+                wall.add(prof, rng.uniform(0.3, 0.5), holes, skull=True, scale=0.5, px=course * 0.35)
             continue
-        # A back layer first: broken ends deep in the wall fill the gaps, so
-        # the face reads as packed bone with dark cracks, not bone on a wall.
-        x = rng.uniform(0, 8)
-        while x < SIZE:
-            r = rng.uniform(4.0, 6.0)
-            for dy in (-course * 0.3, course * 0.3):
-                prof, _ = _bone_end(cy + dy, x, int(rng.integers(0, 4)), r)
-                hh = np.where(prof > 0, rng.uniform(0.0, 0.08) + prof * 0.12, 0)
-                take = hh > h + 1e-3
-                h = np.where(take, hh, h)
-                ids[take] = nid
-                nid += 1
-            x += r * 1.6
-        x = rng.uniform(0, 6)
-        while x < SIZE - 6:
-            r = rng.uniform(7.6, 9.6)
+        xs, _ = _even(rng, course * 0.62, 0.8)                  # the back layer
+        for x in xs:
+            for dy in (-course * 0.28, course * 0.28):
+                prof, _ = _bone_end(cy + dy, x, int(rng.integers(0, 4)), course * 0.28)
+                wall.add(prof, rng.uniform(0.0, 0.08), scale=0.12, px=course * 0.15)
+        xs, step = _even(rng, course * 0.86, 0.9)
+        for x in xs:
             kind = int(rng.choice(4, p=(0.32, 0.3, 0.26, 0.12)))
-            prof, hole = _bone_end(cy + rng.uniform(-1.2, 1.2), x + r, kind, r)
-            depth = rng.uniform(0.15, 0.55)
-            hh = np.where(prof > 0, depth + prof * 0.45, 0)
-            take = hh > h + 1e-3
-            h = np.where(take, hh, h)
-            ids[take] = nid
-            if hole is not None:
-                holes |= hole & take
-            nid += 1
-            x += 2 * r * (0.78 if kind != 1 else 0.9) + rng.uniform(0.3, 1.5)
-    bone = ids >= 0
-    pid = np.maximum(ids, 0)
-    tone = 0.4 + _piece_tones(pid, rng, 0.06, 0.18, 0.11)
-    tone = tone + (h - 0.35) * 0.55                       # proud ends catch light, deep ones sit in shade
-    tone = tone + _emboss(h * 9, 0.12)
-    tone = tone + (fbm(rng, 4, 3) - 0.5) * 0.12           # stains and wear
-    tone = tone - np.clip((Y % course) / course - 0.55, 0, 1) * 0.25   # grime settles low
-    # A short shadow down and right from every end that stands proud.
-    cast = np.clip(np.roll(np.roll(h, 2, 0), 1, 1) - h - 0.06, 0, 1)
-    tone = tone - cast * 0.9
-    tone = tone - np.clip(0.2 - h, 0, 0.2) * 1.2              # deep bones fall into shadow
-    gap = 0.05 + (fbm(rng, 16, 2) > 0.62) * 0.08          # fragments glint in the dark
-    tone = np.where(bone, tone, gap)
-    tone = np.where(holes, 0.06, tone)
-    colour = BONE * 0.7 + np.array(base_color, np.float32) * 0.3
-    return _finish(tone, rng, colour, grit=0.05, spread=0.7)
+            prof, holes = _bone_end(cy + rng.uniform(-0.8, 0.8), x, kind,
+                                    course * rng.uniform(0.4, 0.47))
+            wall.add(prof, rng.uniform(0.15, 0.55), holes, px=course * 0.35)
+    ground = 0.05 + (fbm(rng, 16, 2) > 0.62) * 0.06
+    return _bone_finish(wall, rng, base_color, ground)
+
+
+def _cemented(p, rng, base_color):
+    """Bones set in mortar, the Évora and Faro chapels' way (S-450): thigh
+    bones laid on their sides in rows, ends alternating, with pale mortar
+    showing round them, and a row of skulls set face out every third row."""
+    every = 3
+    rows = 4 * every                                        # skulls at about the Paris size
+    course = SIZE / rows
+    wall = _Wall()
+    for r_ in range(rows):
+        cy = (r_ + 0.5) * course
+        if r_ % every == every - 1:
+            xs, _ = _even(rng, course * 1.15, 0.4)
+            for x in xs:
+                prof, holes = _skull(cy - 1.0, x, course / 26, jaw=rng.random() < 0.6)
+                wall.add(prof, 0.4, holes, skull=True, scale=0.5, px=course * 0.33)
+            continue
+        length = course * 2.3
+        xs, step = _even(rng, length * 1.08, 0.0, start=(r_ % 2) * length * 0.54)
+        for i, x in enumerate(xs):
+            kind = "tibia" if rng.random() < 0.3 else "femur"
+            wall.add(_femur(cy + rng.uniform(-0.6, 0.6), x, step * 0.86, course / 13,
+                            flip=bool((i + r_) % 2), kind=kind), rng.uniform(0.3, 0.42), px=course * 0.18)
+    mortar = 0.34 + (fbm(rng, 16, 3) - 0.5) * 0.06
+    return _bone_finish(wall, rng, base_color, mortar, light=0.5)
+
+
+def _skull_wall(p, rng, base_color):
+    """A wall of skulls, as in Czermna's chapel or Rome's Crypt of the Skulls
+    (S-450): skulls packed face out in rows, each row set half a skull over
+    from the one below, with a long bone laid along under each row."""
+    rows = 10                                               # skulls at about the Paris size
+    course = SIZE / rows
+    wall = _Wall()
+    for r_ in range(rows):
+        cy = (r_ + 0.5) * course
+        length = course * 1.9
+        xs, step = _even(rng, length, 0.0, start=(r_ % 2) * length / 2)
+        for i, x in enumerate(xs):
+            wall.add(_femur(cy + course * 0.38, x, step * 0.95, course / 18, flip=bool(i % 2)), 0.12,
+                     scale=0.18, px=course * 0.13)
+        xs, _ = _even(rng, course * 0.9, 0.4, start=(r_ % 2) * course * 0.45)
+        for x in xs:
+            prof, holes = _skull(cy - course * 0.06, x, course / 29, jaw=rng.random() < 0.6)
+            wall.add(prof, rng.uniform(0.32, 0.48), holes, skull=True, scale=0.5, px=course * 0.3)
+    ground = 0.06
+    return _bone_finish(wall, rng, base_color, ground)
+
+
+def _shelves(p, rng, base_color):
+    """Hallstatt's charnel house (S-450): a shelving unit of plain boards on
+    upright posts. Skulls stand in a row on each board; under it, in the
+    shadow of the board, the long bones are stacked end on in two courses.
+    Each board shows a lit top edge, a darker front face and throws a
+    shadow on what is below it."""
+    bays = 4
+    bay = SIZE / bays                                       # 64 px: skulls, board, two courses
+    sk_h, bd = 23.0, 7.0
+    wall = _Wall()
+    board = np.zeros((SIZE, SIZE), bool)
+    lip = np.zeros((SIZE, SIZE), bool)
+    under = np.zeros((SIZE, SIZE), np.float32)
+    for b_ in range(bays):
+        top = b_ * bay
+        y0 = top + sk_h                                     # board's top surface
+        on = (_wrap(Y - y0) >= 0) & (_wrap(Y - y0) < bd)
+        board |= on
+        lip |= on & (_wrap(Y - y0) < 2)
+        below = _wrap(Y - (y0 + bd))
+        under = np.maximum(under, np.clip(1 - below / 10, 0, 1) * (below >= 0))
+        xs, _ = _even(rng, 21.5, 0.5)
+        for x in xs:
+            prof, holes = _skull(y0 - 10.4, x, 0.8, jaw=rng.random() < 0.7)
+            wall.add(prof, rng.uniform(0.35, 0.45), holes, skull=True, scale=0.5, px=7.0)
+        course = (bay - sk_h - bd) / 2
+        for c in range(2):
+            cy = y0 + bd + (c + 0.5) * course
+            xs, _ = _even(rng, course * 0.86, 0.8)
+            for x in xs:
+                prof, holes = _bone_end(cy + rng.uniform(-0.6, 0.6), x,
+                                        int(rng.choice(4, p=(0.34, 0.3, 0.26, 0.1))),
+                                        course * rng.uniform(0.4, 0.47))
+                wall.add(prof, rng.uniform(0.15, 0.45), holes, px=course * 0.35)
+    posts = np.abs(_wrap(X - SIZE / 4)) < 4                 # an upright every half tile
+    posts |= np.abs(_wrap(X - 3 * SIZE / 4)) < 4
+    rgb = _bone_finish(wall, rng, base_color, 0.05).astype(np.float32)
+    rgb = rgb * (1 - 0.55 * under[..., None])               # the board's shadow on the bones
+    wood = np.array((104, 72, 44), np.float32)
+    grain = 0.82 + 0.18 * np.sin(Y * 1.9 + fbm(rng, 16, 3) * 9) * 0.5 + (fbm(rng, 32, 2) - 0.5) * 0.12
+    face = np.where(lip, 1.3, 0.85) * grain                 # lit top edge, front face in half light
+    face = np.where(board & (_wrap(Y - np.floor(Y / bay) * bay - sk_h - bd + 1) == 0), 0.5, face)
+    post = (0.75 + 0.15 * np.sin(X * 2.3 + fbm(rng, 16, 2) * 6)) * np.where(
+        (np.abs(_wrap(X - SIZE / 4)) < 1.5) | (np.abs(_wrap(X - 3 * SIZE / 4)) < 1.5), 1.2, 1.0)
+    rgb = np.where((posts & ~board)[..., None], wood * post[..., None], rgb)
+    rgb = np.where(board[..., None], wood * face[..., None], rgb)
+    edge = posts & ~board & ~(np.roll(posts, 1, 1) & np.roll(posts, -1, 1))
+    rgb = np.where(edge[..., None], rgb * 0.5, rgb)
+    return to_uint8(rgb)
 
 
 @register("bones")
 def bones(params, base_color, seed):
     p = _p("bones", params)
     rng = np.random.default_rng(seed)
-    h = np.zeros((SIZE, SIZE), np.float32)
-    holes = np.zeros((SIZE, SIZE), bool)
     layout = p["layout"]
     if layout == "stack":
         return _hague(p, rng, base_color)
-    elif layout == "garland":
-        # Swags of skulls and small bones hung on pale plaster (two per tile).
-        for band in range(2):
-            y0 = 40 + band * 128
-            for k in range(26):
-                x = k * SIZE / 26
-                y = y0 + 34 * np.sin(np.pi * ((x % 128) / 128))
-                if k % 13 == 0:
-                    holes |= _skull(h, y0 - 8, x, 1.15)
-                elif k % 2:
-                    np.maximum(h, _dome(_ellipse(y, x, 6.5, 6.5)), out=h)
-                else:
-                    _long_bone(h, y, x, 12, 0.0, 1.1)
-        ground = 0.55 + (fbm(rng, 8, 4) - 0.5) * 0.2
-    elif layout == "pattern":
-        # Rosettes: a skull ringed by eight long bones, on dark plaster.
-        for cy in (64, 192):
-            for cx in (64, 192):
-                ox = 64 if cy == 192 else 0
-                holes |= _skull(h, cy, cx + ox, 1.05)
-                for i in range(8):
-                    a = i * np.pi / 4
-                    _long_bone(h, cy + np.sin(a) * 38, cx + ox + np.cos(a) * 38, 26, a, 1.0)
-        ground = 0.28 + (fbm(rng, 8, 4) - 0.5) * 0.15
-    else:
-        raise KeyError(f"bones layout {layout!r}")
-    tone = _bone_tone(h, holes, rng, ground)
-    base = np.array(base_color, np.float32)
-    colour = BONE * 0.75 + base * 0.25
-    return _finish(tone, rng, colour, grit=0.06)
+    if layout == "cemented":
+        return _cemented(p, rng, base_color)
+    if layout == "skulls":
+        return _skull_wall(p, rng, base_color)
+    if layout == "shelves":
+        return _shelves(p, rng, base_color)
+    raise KeyError(f"bones layout {layout!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -774,7 +924,13 @@ def metal(params, base_color, seed):
         if form == "band":
             # Tarnish reads height: the strap stands proud and stays rubbed.
             h = np.where(on, 0.8, 0.5) + rv * 0.5
-        tone = tone + (fbm(rng, 2, 4) - 0.5) * 0.22                  # big dull mottling
+        mottle = fbm(rng, 2, 4)
+        if form == "band":
+            # Big blotches show as the same stain on every repeat of the
+            # tile on a wall, so the gold keeps only a fine wear (S-451).
+            tone = tone + (fbm(rng, 16, 3) - 0.5) * 0.07
+        else:
+            tone = tone + (mottle - 0.5) * 0.22                       # big dull mottling
         tone = tone - (v / ph) * 0.14                                 # dirt pools low
         tone = np.where(seam, 0.04, tone)
         src = np.clip(rv * 1.4, 0, 1) + seam * 0.8
@@ -799,6 +955,8 @@ def metal(params, base_color, seed):
     if amount > 0:
         colour = np.array(PATINA[kind], np.float32)
         blotch = fbm(rng, 8, 4)
+        if form == "band":
+            blotch = 0.5 + (blotch - 0.5) * 0.35
         if kind == "tarnish":
             # Tarnish darkens what is not rubbed: seams, recesses, round rivets.
             w_ = np.clip((0.55 - h) * 1.6, 0, 1) * amount + (blotch - 0.5) * 0.2 * amount

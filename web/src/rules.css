@@ -180,6 +180,12 @@ details.section > summary { display: flex; align-items: center; gap: 0.45rem; }
 .af-number { display: flex; gap: 0.5rem; align-items: center; }
 .af-num { width: 7rem; padding: 0.25rem 0.4rem; }
 .af-range { width: 12rem; }
+.af-slider { display: flex; flex-direction: column; }
+.af-ends { display: flex; justify-content: space-between; gap: 0.5rem; width: 12rem; color: var(--muted);
+  font-size: 11px; line-height: 1.2; }
+.af-ends span:last-child { text-align: right; }
+.af-unit { color: var(--muted); font-size: 12px; }
+.af-note { color: #9fc4ff; font-size: 12px; }
 .af-unknown { border-color: #c88a2a !important; color: #f0c070; }
 .af-bad { border-color: var(--bad) !important; }
 .af-raw { width: 100%; font-family: Consolas, monospace; background: #0d1018; color: var(--text);

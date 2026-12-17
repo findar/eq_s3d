@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "shapes"
 
@@ -38,6 +40,8 @@ help = "true: each room flips the template across u and v at random (an ell's ar
 [fields."*.min_side_h"]
 type = "range"
 help = "[short, long] the smallest Box in H the shape reads in, 8 to 26; smaller rooms draw another shape"
+marks = [[8, "small rooms can take this shape"], [26, "only big rooms take it"]]
+unit = "H"
 min = 8
 max = 26
 
@@ -48,36 +52,44 @@ help = "What the built shape must measure to read as itself; one shape's rules o
 [fields."*.reads.waist"]
 type = "number"
 help = "A dog bone's waist width over its narrower end's, at most (0.1 to 0.9)"
+marks = [[0.1, "only a sharp dog bone counts"], [0.9, "a soft dog bone still counts"]]
 min = 0.1
 max = 0.9
 
 [fields."*.reads.stem"]
 type = "number"
 help = "A T's stem width over its bar's length, at most (0.1 to 0.9)"
+marks = [[0.1, "only a sharp T counts"], [0.9, "a soft T still counts"]]
 min = 0.1
 max = 0.9
 
 [fields."*.reads.bar"]
 type = "number"
 help = "A T's bar depth over the Box across it, at most (0.1 to 0.9)"
+marks = [[0.1, "only a sharp T counts"], [0.9, "a soft T still counts"]]
 min = 0.1
 max = 0.9
 
 [fields."*.reads.leaves"]
 type = "int"
 help = "The fewest leaves a clover must show (2 to 6)"
+marks = [[2, "two leaves are enough"], [6, "it needs six leaves"]]
+unit = "count"
 min = 2
 max = 6
 
 [fields."*.reads.pinch"]
 type = "number"
 help = "The floor between two clover leaves over the nearer leaf's reach, at most (0.1 to 0.95)"
+marks = [[0.1, "only a sharp clover counts"], [0.9, "a soft clover still counts"]]
 min = 0.1
 max = 0.95
 
 [fields."*.reads.leaf_out"]
 type = "number"
 help = "The share of each clover leaf's floor beyond the middle, at least (0.1 to 1)"
+marks = [[0.1, "stubby leaves count"], [1, "only leaves fully clear of the middle"]]
+unit = "share"
 min = 0.1
 max = 1
 
@@ -98,42 +110,56 @@ values = ["ellipse", "diamond", "capsule", "rect"]
 [fields."*.parts[].at"]
 type = "range|numbers"
 help = "[u, v] centre of an ellipse or diamond, each -1 to 1 or a band [low, high]"
+marks = [[-1, "the Box's near edge"], [0, "the Box's middle"], [1, "the Box's far edge"]]
+unit = "box"
 min = -1
 max = 1
 
 [fields."*.parts[].radii"]
 type = "pair"
 help = "[ru, rv] how far an ellipse or diamond reaches each way, 0.05 to 10, or bands drawn per room"
+marks = [[0.05, "a sliver"], [1, "out to the Box's edge from the middle"], [10, "far past the Box"]]
+unit = "box"
 min = 0.05
 max = 10
 
 [fields."*.parts[].from"]
 type = "pair"
 help = "[u, v] one end of a capsule's segment or a rect's corner, each -1 to 1 or a band"
+marks = [[-1, "the Box's near edge"], [0, "the Box's middle"], [1, "the Box's far edge"]]
+unit = "box"
 min = -1
 max = 1
 
 [fields."*.parts[].to"]
 type = "pair"
 help = "[u, v] the other end or corner; a capsule's two ends line up along u or v"
+marks = [[-1, "the Box's near edge"], [0, "the Box's middle"], [1, "the Box's far edge"]]
+unit = "box"
 min = -1
 max = 1
 
 [fields."*.parts[].radius"]
 type = "number|range"
 help = "A capsule's reach from its segment, 0.05 to 10 Box units, or a band drawn per room"
+marks = [[0.05, "a sliver"], [1, "out to the Box's edge from the middle"], [10, "far past the Box"]]
+unit = "box"
 min = 0.05
 max = 10
 
 [fields."*.parts[].reach"]
 type = "range|numbers"
 help = "[ru, rv] how far a rect's field reaches past its rectangle each way, 0.05 to 10, or bands"
+marks = [[0.05, "a sliver"], [1, "out to the Box's edge from the middle"], [10, "far past the Box"]]
+unit = "box"
 min = 0.05
 max = 10
 
 [fields."*.parts[].min_width_h"]
 type = "number"
 help = "The narrowest the part may be drawn, in H (the race's body height), 4 to 40"
+marks = [[4, "a narrow part, four bodies wide"], [40, "only a very wide part"]]
+unit = "H"
 min = 4
 max = 40
 
@@ -150,6 +176,8 @@ values = ["parts", "box"]
 [fields."*.facet.cut"]
 type = "range"
 help = "[low, high] share of each side cut off every corner, above 0 and under 0.6"
+marks = [[0, "square corners"], [0.3, "corners cut back by a third of a side"], [0.6, "nearly round"]]
+unit = "share"
 min = 0
 max = 0.6
 new = [0.2, 0.32]
@@ -157,6 +185,8 @@ new = [0.2, 0.32]
 [fields."*.facet.bite"]
 type = "range"
 help = "[low, high] extra cut at one corner drawn at random, above 0 and under 0.6"
+marks = [[0, "no extra cut"], [0.6, "one corner bitten deep"]]
+unit = "share"
 min = 0
 max = 0.6
 new = [0.4, 0.5]

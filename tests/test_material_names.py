@@ -77,7 +77,10 @@ GOLDEN = {
     # 2026-12-16: the temple roofs its rooms with its own vault (ceiling polygons
     # take that material's id; positions, normals, colours and triangles unchanged).
     "dungeon_gnoll_temple": "f55eea587df5124c224c540c",
-    "dungeon_kobold_tomb_lava": "d52a4971febcd30098cc6011",
+    # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
+    # doorway splits where the bone wall meets the passage's stone (8 new corner points,
+    # same surface and area; nothing else moved).
+    "dungeon_kobold_tomb_lava": "3a48eda4e08b4fd4110cf89d",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "bb4c0decf177f6c73d436294",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
@@ -173,7 +176,7 @@ EXPECTED_NAMES = {
     "dungeon_gnoll_temple": {"gnoll_dungeon_ceiling", "gnoll_temple_floor",
                              "gnoll_temple_wall", "gnoll_temple_ceiling"},
     "dungeon_kobold_tomb_lava": {"kobold_dungeon_ceiling", "kobold_lava_floor",
-                                 "kobold_lava_wall"},
+                                 "kobold_lava_wall", "craft_ossuary_cemented_wall"},
     "dungeon_temple_no_race": {"dungeon_ceiling", "temple_floor", "temple_wall",
                                "temple_ceiling"},
     "city": {"city_floor", "city_wall", "city_ceiling"},

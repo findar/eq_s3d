@@ -106,7 +106,12 @@ class RuleFamily:
 
 TEMPLATES = GENERATORS.parent / "rules" / "_templates"
 #: What a template field may say (``tests/test_rule_templates.py`` refuses anything else).
-FIELD_ATTRS = ("label", "type", "help", "kind", "values", "min", "max", "step", "keys", "new")
+FIELD_ATTRS = ("label", "type", "help", "kind", "values", "min", "max", "step", "keys", "new", "unit", "marks")
+#: What a number field counts in (``unit``): the editor shows it beside the box and explains it.
+#: H: the race's body height; u: world units; box: a room shape's own -1 to 1 space; deg:
+#: degrees; x: a multiplier, 1 no change; weight: against its siblings, shown as a percent;
+#: chance and share: 0 to 1, shown as a percent; count: how many; scale: a 0 to 10 Scale value.
+FIELD_UNITS = ("H", "u", "box", "deg", "x", "weight", "chance", "share", "count", "scale")
 #: A field's ``type``; ``a|b`` is a field that takes either (``int|range``: a count or a range).
 #: ``pair`` is ``[u, v]`` where each is a number or a ``[low, high]`` band (a shape's points).
 FIELD_TYPES = ("text", "int", "number", "bool", "range", "names", "numbers", "pair", "table", "map",

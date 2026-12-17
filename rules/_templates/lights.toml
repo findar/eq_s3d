@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "lights"
 
@@ -22,6 +24,8 @@ keys = ["hue", "level", "grey"]
 [fields."margin.hue"]
 type = "number"
 help = "Two lights under this many degrees of hue apart can read alike"
+marks = [[0, "any hue difference counts"], [30, "hues under 30\u00b0 apart read alike"], [180, "every hue reads alike"]]
+unit = "deg"
 min = 0
 max = 180
 step = 1
@@ -29,6 +33,8 @@ step = 1
 [fields."margin.level"]
 type = "number"
 help = "Two lights under this many times brighter or dimmer can read alike"
+marks = [[1, "any brightness difference counts"], [2, "twice as bright or less reads alike"], [100, "brightness never tells them apart"]]
+unit = "x"
 min = 1
 max = 100
 step = 0.05
@@ -36,6 +42,8 @@ step = 0.05
 [fields."margin.grey"]
 type = "number"
 help = "A light below this saturation has no hue to tell it apart by"
+marks = [[0, "every light has a hue"], [0.2, "pale lights count as white"], [1, "every light counts as white"]]
+unit = "share"
 min = 0
 max = 1
 step = 0.01
@@ -55,6 +63,8 @@ new = { hue = 0, saturation = 0.3, value = 1.0 }
 [fields."purpose.*.hue"]
 type = "number"
 help = "The light's hue in degrees round the colour wheel (0 red, 120 green, 240 blue)"
+marks = [[0, "red"], [60, "yellow"], [120, "green"], [180, "cyan"], [240, "blue"], [300, "magenta"], [360, "red again"]]
+unit = "deg"
 min = 0
 max = 360
 step = 1
@@ -62,6 +72,8 @@ step = 1
 [fields."purpose.*.saturation"]
 type = "number"
 help = "How strongly coloured the light is: 0 is white, 1 is full colour"
+marks = [[0, "white"], [0.5, "tinted"], [1, "full colour"]]
+unit = "share"
 min = 0
 max = 1
 step = 0.01
@@ -69,6 +81,8 @@ step = 0.01
 [fields."purpose.*.value"]
 type = "number"
 help = "How bright, times the room type's own light level"
+marks = [[0, "dark"], [0.5, "half the room type's light"], [1, "the room type's full light"]]
+unit = "x"
 min = 0
 max = 1
 step = 0.01

@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "materials"
 
@@ -44,6 +46,7 @@ keys = ["color", "about"]
 [fields."looks.*.floor.color"]
 type = "numbers"
 help = "The palette's colour as [red, green, blue], each 0 to 255"
+marks = [[0, "none of that channel"], [255, "full red, green or blue"]]
 min = 0
 max = 255
 step = 1
@@ -61,6 +64,7 @@ keys = ["color", "about"]
 [fields."looks.*.wall.color"]
 type = "numbers"
 help = "The palette's colour as [red, green, blue], each 0 to 255"
+marks = [[0, "none of that channel"], [255, "full red, green or blue"]]
 min = 0
 max = 255
 step = 1

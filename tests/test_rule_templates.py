@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from generators import rule_registry
-from generators.rule_registry import FIELD_ATTRS, FIELD_TYPES, pattern_parts
+from generators.rule_registry import FIELD_ATTRS, FIELD_TYPES, FIELD_UNITS, pattern_parts
 
 TEMPLATES = rule_registry.TEMPLATES
 FORM_FAMILIES = [f for f in rule_registry.families() if not f.form]
@@ -89,6 +89,22 @@ def test_template_fields_say_only_what_the_form_reads(fam):
             assert f["kind"] in kinds, f"{fam.name} {key}: no family defines names of kind {f['kind']!r}"
         if "help" in f:
             assert f["help"].strip() and "\n" not in f["help"], f"{fam.name} {key}: help is one line"
+        if "unit" in f:
+            assert f["unit"] in FIELD_UNITS, f"{fam.name} {key}: unit {f['unit']!r} isn't one of {FIELD_UNITS}"
+        marks = f.get("marks", [])
+        for mk in marks:
+            assert (isinstance(mk, list) and len(mk) == 2 and isinstance(mk[0], (int, float))
+                    and isinstance(mk[1], str) and mk[1].strip()), f"{fam.name} {key}: a mark is [value, \"what it means\"]"
+            assert f.get("min", mk[0]) <= mk[0] <= f.get("max", mk[0]), f"{fam.name} {key}: mark {mk[0]} is outside the field's range"
+        assert [mk[0] for mk in marks] == sorted({mk[0] for mk in marks}), f"{fam.name} {key}: marks go low to high"
+
+
+@pytest.mark.parametrize("fam", FORM_FAMILIES, ids=lambda f: f.name)
+def test_every_number_field_says_what_its_values_mean(fam):
+    """A bare number means nothing on its own: each one says what its low and high ends do."""
+    for key, f in fam.template().items():
+        if any(t in ("int", "number", "range", "numbers", "pair") for t in f.get("type", "").split("|")):
+            assert len(f.get("marks", [])) >= 1, f"{fam.name} {key}: say what its values mean with marks"
 
 
 @pytest.mark.parametrize("fam", FORM_FAMILIES, ids=lambda f: f.name)

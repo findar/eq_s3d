@@ -10,6 +10,8 @@
 #   table (fixed fields), map (named entries), list (a list of tables).
 # kind: the kind of name a text or names field takes (its pick list).
 # values: a closed list of choices. new: what an added entry starts as.
+# unit: what a number counts in (H, u, box, deg, x, weight, chance, share, count, scale).
+# marks: what values do, low to high, as [value, "what it does"].
 
 family = "tags"
 
@@ -77,6 +79,8 @@ help = "Stock EverQuest zones whose placed models take this tag's look"
 [fields."tags.*.share"]
 type = "number"
 help = "The part of a model's stock placements that must be in those zones to take the look; 0.5 if unset"
+marks = [[0, "one placement there is enough"], [0.5, "half its placements"], [1, "all its placements"]]
+unit = "share"
 min = 0
 max = 1
 step = 0.05
