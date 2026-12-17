@@ -416,6 +416,33 @@ def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, 
         graph.remove_edge(m, b)
         graph.add_edge(a, b, rel)
         forks.append((m, a, b))
+    if forks and any(graph.degree(a) >= FORK_DEGREE for _m, a, _b in forks):
+        return forks
+    # No fork made a hub (a zone grown at or near the share forks once or not at all): one
+    # side way re-hangs instead. ``m`` has three links; its link to ``b``, a bridge off the
+    # main way, moves to ``a``, another of ``m``'s neighbours with three links, so ``a`` is a
+    # hub and no room is a dead end that wasn't. The same Level and tag rules as a fork.
+    best = None
+    for m in rooms:
+        if graph.degree(m) != 3:
+            continue
+        for a in graph.neighbours(m):
+            if graph.degree(a) != FORK_DEGREE - 1 or graph.edge(a, m).rel not in ("level", "any"):
+                continue
+            for b in graph.neighbours(m):
+                if b == a or b in way or graph.has_edge(a, b) or graph.edge(m, b).tags:
+                    continue
+                beyond = side(b, m)
+                if m in beyond or a in beyond:
+                    continue
+                key = (len(beyond), m, a, b)
+                if best is None or key < best[0]:
+                    best = (key, m, a, b, graph.edge(m, b).rel)
+    if best is not None:
+        _key, m, a, b, rel = best
+        graph.remove_edge(m, b)
+        graph.add_edge(a, b, rel)
+        forks.append((m, a, b))
     return forks
 
 

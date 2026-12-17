@@ -91,6 +91,19 @@ def test_fork_branches_forks_side_ways_and_keeps_the_main_way():
     assert max(g.degree(n) for n in g.node_ids()) <= 4 and g.cycle_rank() == 0
 
 
+def test_a_zone_at_the_share_re_hangs_a_side_way_onto_a_hub():
+    # e - a - d is the main way; m hangs off a with two leaves, b and c. 4 of 6 rooms are dead
+    # ends, over the share, so nothing forks; with no hub made, m's link to b moves to a: a has
+    # four links (a hub), m two, and the dead ends stay 4 of 6 (step 439, temple graphs).
+    rooms = [("e", "entrance", "medium"), ("a", "chamber", "large"), ("d", "deep", "huge"),
+             ("m", "chamber", "medium"), ("b", "chamber", "small"), ("c", "chamber", "small")]
+    links = [("e", "a"), ("a", "d"), ("a", "m"), ("m", "b"), ("m", "c")]
+    g = TopologyGraph([Node(*r) for r in rooms], [Edge(*e) for e in links])
+    assert fork_branches(g) == [("m", "a", "b")]
+    assert g.degree("a") == 4 and g.degree("m") == 2 and g.dead_end_share() == 4 / 6
+    assert g.connected() and g.cycle_rank() == 0
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("theme,rooms,seed", [("fortress", 16, 6), ("fortress", 30, 6),
                                               ("fortress", 30, 25), ("", 22, 25)])
