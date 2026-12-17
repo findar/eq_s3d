@@ -32,6 +32,11 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 - [ ] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 7
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
   - Where: MAIN checkout
+
+- [ ] 7. The climax trade keeps Winding and leaves no giant plain room
+  - Card: [cards/07-trade-side-effects.md](cards/07-trade-side-effects.md)
+  - Type: agent · Size: M · Depends: 1
+  - Owns: the climax draws: `generators/layout_engine.py`, `tests/test_winding_control.py`, `tests/test_pillar_height.py`; goldens and room fixtures re-recorded
