@@ -723,6 +723,43 @@ def _in_rects(px, py, rects, grow: float = 0.0):
     return out
 
 
+def _clip_half(poly: list, axis: int, value: float, below: bool) -> list:
+    """``poly`` cut to the half-plane ``p[axis] <= value`` (``below``) or ``>= value``
+    (Sutherland-Hodgman); [] when nothing of it is left."""
+    def keep(p):
+        return p[axis] <= value + 1e-9 if below else p[axis] >= value - 1e-9
+
+    out = []
+    for k, p in enumerate(poly):
+        q = poly[(k + 1) % len(poly)]
+        if keep(p):
+            out.append(p)
+        if keep(p) != keep(q) and q[axis] != p[axis]:
+            t = (value - p[axis]) / (q[axis] - p[axis])
+            out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+    return out if len(out) >= 3 else []
+
+
+def _less_boxes(polys: List[list], rects) -> List[list]:
+    """``polys`` less every rect of ``rects``, as polygons whose union is what is left: each one
+    meeting a rect becomes its parts past the rect's four sides (those overlap, which a union
+    doesn't mind; a half-plane cut of a bent strip run may join its parts along the cut line,
+    which is the rect's edge)."""
+    for x0, y0, x1, y1 in rects:
+        nxt = []
+        for poly in polys:
+            xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+            if max(xs) <= x0 or min(xs) >= x1 or max(ys) <= y0 or min(ys) >= y1:
+                nxt.append(poly)
+                continue
+            for axis, value, below in ((0, x0, True), (0, x1, False), (1, y0, True), (1, y1, False)):
+                part = _clip_half(poly, axis, value, below)
+                if part:
+                    nxt.append(part)
+        polys = nxt
+    return polys
+
+
 def _strip_plan(line: Sequence[Tuple[float, float]], hw: float) -> List[Tuple[float, float]]:
     """A winding leg's floor in plan: its centreline ``line`` (``routing.winding_legs``) ± ``hw``,
     mitred at each turn and square at each end (its first and last runs are straight), as a
@@ -982,6 +1019,10 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
                     floor_plans.append([(rx0, ry0), (rx1, ry0), (rx1, ry1), (rx0, ry1)])
                 else:
                     floor_plans.append([tuple(q) for q in _piece_plan(piece, 0.0, plans)[0]])
+            # Less the rooms' Boxes, as its floor cells are (``inside``): a leg's piece runs on
+            # square past a slanted door line into the room (step 440: cave graph 12 seed 0's
+            # corr_5, a barrel 0.32 u past its strip's end).
+            floor_plans = _less_boxes(floor_plans, boxes)
 
         # Frames and breaches: each jamb (as far in as it reaches) a solid Feature, and the
         # walls beside them kept bare.
