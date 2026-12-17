@@ -448,6 +448,9 @@ function fieldRow(ctx: Ctx, t: Table, k: string, p: P, named = false): HTMLEleme
   };
 
   box.append(control(ctx, t, k, sub, hint, sample, put));
+  // A list of entries or a nested table takes the row's whole width under its label: squeezed
+  // into the value column, a node card's own fields were left a few pixels wide.
+  if (box.firstElementChild?.matches(".af-list, .af-table")) row.classList.add("af-wide");
   if (set) tools.append(button("×", `Take ${labelOf(k, hint).toLowerCase()} out`, () => put(undefined, true)));
   row.append(lab, box, tools);
   mark();
