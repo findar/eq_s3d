@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 10 | 3 | 0 | 1 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 194 | 39 | 23 | 9 | 265 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 12 | 1 | 12 | 113 | 91 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 12 | 1 | 12 | 114 | 91 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **429** | **54** | **34** | **37** | **554** | **465** |
+| **All** | **430** | **54** | **34** | **37** | **555** | **465** |
 
 ## Waiting on the user
 
@@ -676,6 +676,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195) | Corridor clearance case no longer tested | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-196](docs/pillars/P-7-engaging/OPEN.md#p-7-196) | Junctions rarer after the wing claim | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-197](docs/pillars/P-7-engaging/OPEN.md#p-7-197) | Temple dead ends out of band at one attempt | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-198](docs/pillars/P-7-engaging/OPEN.md#p-7-198) | Small mine delves often lack the drowned wing | open | [step 440 archive](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups) |
 
 ### P-8 World
 
