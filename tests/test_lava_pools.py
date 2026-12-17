@@ -267,13 +267,15 @@ def test_a_lava_pool_keeps_an_l_rooms_inner_throat_joined_to_its_core():
     seed 2's four-throat room now with a throat over a third under its pool (41%). Seed 2's room_4
     since S-440 (a climax trades draws with its District's biggest room before placement): room_6
     has three throats now, and room_4 is seed 2's four-throat room with a pool, a throat over a
-    third under it (38%); seed 2 is still the first from 0 with one."""
+    third under it (38%); seed 2 is still the first from 0 with one. Seed 2's room_6 again since
+    S-440 task 7 (a climax grown in place, not traded): room_4 has no pool now, and room_6 is seed
+    2's four-throat room with a pool again."""
     from analyzer.traverse import AgentModel, build_walk_surface, check_outline
 
     plan = ZonePlan(name="p7133", zone_type="dungeon", room_count=12, layout="graph",
                     dungeon_theme="mine_delve", verticality="moderate").validate()
     spec = plan_to_spec(plan, seed=2)
-    room = next(r for r in spec.rooms if r.id == "room_4")      # room_6 until S-440
+    room = next(r for r in spec.rooms if r.id == "room_6")      # room_4 at S-440 task 1 to 7
     assert room.outline is not None and len(room.outline.throats) == 4
     assert any(p.room == room.id for p in lava_pools(spec))
     agent = AgentModel()

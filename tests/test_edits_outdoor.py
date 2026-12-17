@@ -242,13 +242,14 @@ def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
 def test_a_joined_loop_survives_a_replan():
     # Step 184 (S-184-Req-1, P-6-23): the applied op names the pair it joined, so a replan
     # (the same plan again, or "flatter") cuts the hall again; "no loops" drops it. Seed 2's loop
-    # joins room_2-room_3 since S-440 (a climax trades draws with its District's biggest room
-    # before placement, the rooms laid anew), room_1-room_4 before.
+    # joins room_1-room_4 again since S-440 task 7 (a climax grown in place, not traded), as before
+    # S-440 task 1 (a climax traded draws with its District's biggest room before placement, the
+    # rooms laid anew), when it joined room_2-room_3.
     plan = _plan(room_count=5)
     small = plan_to_spec(plan, seed=2).to_dict()
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     op = res.applied[0]
-    assert sorted(op["join"]) == ["room_2", "room_3"], op
+    assert sorted(op["join"]) == ["room_1", "room_4"], op
     assert replay_edits(small, res.applied).doc == res.doc
     flat = plan_to_spec(_plan(room_count=5, verticality="flat"), seed=2).to_dict()
     again = replay_edits(flat, res.applied)

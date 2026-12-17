@@ -16,8 +16,8 @@ drawn and typed as the climax and the room it left as its own type (``_generate_
 
 Step 440 task 1 (S-440-Req-1): the graph engine reads which rooms Job B will name the climaxes
 (each District's deepest, cut as Job B cuts it) and a climax a room of its District outgrows past
-the climax's size bias trades draws with that room before placement
-(``layout_engine.climaxes_drawn_big``).
+the climax's size bias is drawn up to that room's floor before placement
+(``layout_engine.climaxes_drawn_big``; task 7: it traded draws, which left that room small).
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.layout import CLIMAX_FOOTPRINT, LayoutGenerator
-from generators.layout_engine import GraphEngine, climaxes_drawn_big, deep_to_far_end
+from generators.layout_engine import GraphEngine, climax_grown, climaxes_drawn_big, deep_to_far_end
 from generators.quality import climax_depth
 from generators.topology.graph import Edge, Node, TopologyGraph
 from generators.zone_spec import CorridorSpec, LightSpec, RoomSpec, ZoneSpec
@@ -93,9 +93,11 @@ def test_the_deep_room_moves_to_the_far_end():
 
 def test_the_climax_takes_a_big_draw():
     # Step 440 task 1 (S-440-Req-1): e - a - d (the deep end, the climax) and a - b. The hall a
-    # outgrows d past the climax's size bias, so the two trade draws before placement (each
-    # keeps its kind); a room within the bias, or one kept (an Envelope's way in, a great
-    # hall), keeps its draw.
+    # outgrows d past the climax's size bias, so d is drawn up to the hall's lead of a's floor
+    # (``HALL_LEAD``) and a's ceiling before placement, keeping its shape, and a keeps its draw
+    # (task 7: traded, the hall was left small); each keeps its kind. A room within the bias,
+    # or one kept (an Envelope's way in, a great hall), keeps its draw.
+    from generators.topology.embed import HALL_LEAD
     import random
     from types import SimpleNamespace
     g = TopologyGraph([Node("e", "entrance", "medium"), Node("a", "chamber", "huge"),
@@ -107,9 +109,14 @@ def test_the_climax_takes_a_big_draw():
              "b": (150.0, 150.0, 40.0)}
     sizes = dict(draws)
     assert climaxes_drawn_big(g, order, sizes, ctx, 4) == [("d", "a")]
-    assert (sizes["d"], sizes["a"]) == (draws["a"], draws["d"])
-    assert sorted(sizes.values()) == sorted(draws.values())          # the size mix as drawn
+    assert sizes["d"] == pytest.approx((300.0 * HALL_LEAD ** 0.5, 300.0 * HALL_LEAD ** 0.5, 60.0))
+    assert {r: s for r, s in sizes.items() if r != "d"} == {r: s for r, s in draws.items() if r != "d"}
     assert (g.node("d").kind, g.node("a").kind) == ("deep", "chamber")
+    # The climax keeps its shape at the big room's floor, no side past the big room's longer
+    # side (a long one is then cut to it, the rest of the floor on its other side).
+    w, d, h = climax_grown((60.0, 80.0, 30.0), (240.0, 150.0, 50.0))
+    assert (w * d, d / w, h) == pytest.approx((36000.0, 80.0 / 60.0, 50.0))
+    assert climax_grown((60.0, 120.0, 30.0), (200.0, 180.0, 50.0)) == pytest.approx((180.0, 200.0, 50.0))
     sizes = dict(draws)
     assert climaxes_drawn_big(g, order, sizes, ctx, 4, keep={"a"}) == []   # b is within 1.6
     assert sizes == draws

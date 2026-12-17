@@ -155,7 +155,11 @@ def test_a_race_less_breach_may_climb_between_levels():
     first ten from 2000 with 5 or more (5), every one race-less at its three links. Seeds
     2000-2009 again since S-440 (a climax trades draws with its District's biggest room before
     placement): 2004-2013 climb at 3 (2007-2009); 2000-2009 is the first ten from 2000 with 5 or
-    more (5: 2000, 2002, 2007, 2008, 2009), every one race-less at its three links."""
+    more (5: 2000, 2002, 2007, 2008, 2009), every one race-less at its three links. Seeds
+    2081-2090 since S-440 task 7 (a climax grown in place, not traded with its District's
+    biggest room): seeds 2000 and 2002 keep two links and 2000-2009 climb at 2 (2007, 2009);
+    2081-2090 is the first ten from 2000 with 5 or more (6: 2081, 2083, 2084, 2085, 2088, 2090),
+    every one race-less at its three links."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
@@ -163,7 +167,9 @@ def test_a_race_less_breach_may_climb_between_levels():
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
     climbed = 0
-    for seed in range(2000, 2010):    # 2004-2013 until S-440 (2000-2009 until S-432 task 7, 2012-2021 until S-426, 2014-2023 until S-432)
+    # 2000-2009 until S-440 task 7 (2004-2013 until S-440, 2000-2009 until S-432 task 7,
+    # 2012-2021 until S-426, 2014-2023 until S-432)
+    for seed in range(2081, 2091):
         spec = plan_to_spec(plan, seed=seed, warnings=[])
         assert not any(d.race for d in spec.districts)
         cors = {c.id: c for c in spec.corridors}
@@ -303,14 +309,18 @@ def test_a_breach_takes_another_wall():
     the first from 2000 where one takes one, corr_0 (room_1 to room_10, south). Seed 2301 since
     S-440 (a climax trades draws with its District's biggest room before placement): no pair of
     seeds 2083-2300 takes a detour; 2301 is the first from 2083 where one does, corr_13 (room_1
-    to room_9, west)."""
+    to room_9, west). Seed 2922 since S-440 task 7 (a climax grown in place, not traded with its
+    District's biggest room): seed 2301's pair gets its three links without a detour, and no pair
+    of seeds 2302-2921 takes one; 2922 is the first from 2301 where one does, corr_13 (room_1 to
+    room_9, north)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "flat", "layout": "graph",
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": PLAN}, [])
-    spec = plan_to_spec(plan, seed=2301, warnings=[])      # 2015 until S-393, 2024 until S-416, 2083 until S-440
+    # 2015 until S-393, 2024 until S-416, 2083 until S-440, 2301 until S-440 task 7
+    spec = plan_to_spec(plan, seed=2922, warnings=[])
     by = {r.id: r for r in spec.rooms}
     cors = {c.id: c for c in spec.corridors}
     detours = [cors[cid] for cid in breach_hosts(spec) if cors[cid].side]
@@ -322,7 +332,8 @@ def test_a_breach_takes_another_wall():
             assert c.side in by[rid].open_walls
 
 
-@pytest.mark.parametrize("seed,count,how", [(2377, 16, "rehang")])   # 2021 until S-438, 2152 until S-440
+# 2021 until S-438, 2152 until S-440, 2377 until S-440 task 7
+@pytest.mark.parametrize("seed,count,how", [(2487, 16, "rehang")])
 def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
     """Step 169 (P-7-80): raced graph moderate. Seed 2037's fortress hub sat at the degree
     cap on four tree halls, so its only breach in reach was refused; it now hangs one hall of
@@ -345,7 +356,9 @@ def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
     seed from 2021 where the hang gives each pair its breach. Seed 2377 since S-440 (a climax trades
     draws with its District's biggest room before placement): seed 2152 builds with no hang (pairs
     at 3 and 3), and 2377 is the first seed from 2152 where the hang gives each pair its breach
-    (2 and 3 links)."""
+    (2 and 3 links). Seed 2487 since S-440 task 7 (a climax grown in place, not traded with its
+    District's biggest room): seed 2377 builds with no hang (pairs at 3 and 3), and 2487 is the
+    first seed from 2377 where the hang gives each pair its breach (2 and 3 links)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     last, used = LayoutGenerator._last_breach, []
@@ -836,7 +849,12 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     both ending at it. Seed 2282 since S-440's relay (a relaid climax takes the old climax's draw):
     seed 2220's Levels are laid anew and no Level brought down holds the two pits at one room;
     2282 is the first from 2220 that does: room_5 brought down 227.8 -> 74.8 u (room_2 under it at
-    -12.2 u), the giant breach's pit corr_17 and the warren's own corr_5 both ending at it."""
+    -12.2 u), the giant breach's pit corr_17 and the warren's own corr_5 both ending at it. Seed
+    2283 since S-440 task 7 (a climax grown in place, not traded with its District's biggest
+    room): seed 2282's Levels are laid anew and its one pit is corr_5, so no Level brought down
+    holds two; 2283 is the first from 2282 that does: room_13 brought down 143.4 -> 89.4 u (room_7
+    under it at 2.4 u), the giant breach's pit corr_17 and the warren's own corr_13 both ending at
+    it."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from analyzer.traverse import AgentModel, validate
@@ -847,18 +865,21 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
                                  "district_plan": [{"purpose": "fortress", "race": "giant"},
                                                    {"purpose": "warren", "race": "kobold"}]}, [])
     zp.name = "pitgap"
-    spec = plan_to_spec(zp, seed=2282, warnings=[])      # 2016 until S-393, 2004 until S-432, 2093 until S-438, 2151 until S-440, 2220 until its relay
+    # 2016 until S-393, 2004 until S-432, 2093 until S-438, 2151 until S-440, 2220 until its
+    # relay, 2282 until S-440 task 7
+    spec = plan_to_spec(zp, seed=2283, warnings=[])
     by = {r.id: r for r in spec.rooms}
     cor = {c.id: c for c in spec.corridors}
     # corr_0 and corr_18 at room_5 (over room_2) until S-393, corr_11 and corr_17 until S-401,
     # corr_10 and corr_16 until S-412, corr_11 and corr_17 until S-426, seed 2004's corr_8 and
     # corr_2 at room_13 (over room_8) until S-432, seed 2093's corr_9 and corr_18 at room_12 (over
     # room_8) until S-438, seed 2151's corr_5 and corr_19 at room_6 (over room_4) until S-440, seed
-    # 2220's corr_13 and corr_19 at room_9 (over room_5) until S-440's relay
-    assert cor["corr_5"].pit and cor["corr_17"].pit
-    assert {"room_5"} == ({cor["corr_5"].from_room, cor["corr_5"].to_room}
-                          & {cor["corr_17"].from_room, cor["corr_17"].to_room})
-    assert by["room_5"].floor_z - by["room_2"].floor_z < 100.0     # 244.2 before the Level came down
+    # 2220's corr_13 and corr_19 at room_9 (over room_5) until S-440's relay, seed 2282's corr_5
+    # and corr_17 at room_5 (over room_2) until S-440 task 7
+    assert cor["corr_13"].pit and cor["corr_17"].pit
+    assert {"room_13"} == ({cor["corr_13"].from_room, cor["corr_13"].to_room}
+                           & {cor["corr_17"].from_room, cor["corr_17"].to_room})
+    assert by["room_13"].floor_z - by["room_7"].floor_z < 100.0    # 141.0 before it came down
     eqg = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False).eqg_path
     report = validate(eqg, spec=spec, agent=AgentModel(), check_corridors=True)
     assert report.corridors_passed, [c for c in report.corridors if not c.connected]
