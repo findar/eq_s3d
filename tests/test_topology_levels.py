@@ -199,9 +199,12 @@ GOLDENS = {
 # corridors' walls (3 seams' far sides) ogre_fortress_rock_wall -> ogre_fortress_wall. temple: the key alone.
 # No geometry, no graph, no other field moves. warren and ogre recaptured on the merge of both tasks.
 # All four recaptured on the merge of S-432 with S-436.
+# temple and ogre recaptured on the merge of S-439 with origin's plinth lift (5f48bd29: a
+# plinth lifts its room as a pillar does): with 5f48bd29^'s semantics.py both match S-439's
+# hashes; their plinth rooms stand taller.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "f75592a0cef27df1beded6857e61984b31bfaec5354bddcadcb2c9e9f880852d"),
+               "c2ebfa4a8940539788c27f988c816fad261a6e46fa91e3b190919810ad2a8ae0"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -220,7 +223,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "ddf7da9c81e30157a5c2a40973e70d524b3862365be25594f86301945f4d61a2"),
+             "8dab766335deebc7b738ce5221a25a6143cbf1abdb11a708f248776846a42d7f"),
 }
 
 
