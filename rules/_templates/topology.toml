@@ -211,6 +211,43 @@ kind = "rule_set"
 type = "names"
 help = "Room kinds of this layer's own, beside the base set's"
 
+[fields."wing"]
+label = "Wing"
+type = "table"
+help = "The side branch this wing claims: the base set grows the zone, then the wing tags one branch of 2-4 rooms it grew (step 439)"
+keys = ["tag", "rooms", "near", "chance", "finish"]
+
+[fields."wing.tag"]
+type = "text"
+help = "The tag every room of the claimed branch carries; rules/rooms/purposes.toml says what those rooms are for"
+kind = "tag"
+
+[fields."wing.rooms"]
+type = "int"
+help = "The branch size it takes first, in rooms (2 to 4); a branch of another size if none fits"
+marks = [[2, "a pair of rooms"], [4, "the biggest branch a wing claims"]]
+unit = "count"
+min = 2
+max = 4
+
+[fields."wing.near"]
+type = "text"
+help = "Which end of the zone it leans to: the branch deepest from the entrance, or the nearest it"
+values = ["deep", "entrance"]
+
+[fields."wing.chance"]
+type = "number"
+help = "Chance (0 to 1) a zone takes this wing at all; 1 by default, every zone with a free branch"
+marks = [[0, "never"], [0.1, "one zone in ten"], [1, "every zone with a free branch"]]
+unit = "chance"
+min = 0
+max = 1
+
+[fields."wing.finish"]
+type = "text"
+help = "Optional: a wing finish of rules/rooms/scales.toml its rooms are built as (old_mine)"
+kind = "wing"
+
 [fields."rules"]
 label = "Rules"
 type = "map"
