@@ -2533,6 +2533,7 @@ def check_rule(req: RuleEditRequest):
     rel, text = _rule_text(req)
     errors = rule_schema.check_text(rel, text)
     return {"path": rel, "ok": not errors, "errors": errors, "text": text,
+            "fields": rule_schema.error_fields(errors),
             "data": rule_schema.parsed(text)}
 
 

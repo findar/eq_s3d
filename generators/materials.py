@@ -430,13 +430,16 @@ RULE_FAMILY = _RuleFamily(
                           "help": "Pick once per zone (every room alike) or once per District"},
         "roles.*.by": {"label": "by theme or race", "help": "Other looks to pick from when the zone matches"},
         "roles.*.by[]": {"keys": ["when", "looks"], "new": {"when": {"theme": ""}, "looks": []}},
-        "roles.*.by[].when": {"keys": ["theme", "race", "zone_type", "element"]},
+        "roles.*.by[].when": {"keys": ["theme", "race", "zone_type", "element"], "help": "Conditions for these looks; the most specific match wins"},
         "roles.*.by[].looks": {"kind": "look"},
         "ask": {"label": "Asks", "help": "Which rooms ask for which role; the most specific match wins"},
         "ask[]": {"label": "ask", "keys": ["when", "role", "floor", "wall"],
                   "new": {"when": {"tag": ""}, "role": ""}},
         "ask[].when": {"keys": ["theme", "race", "zone_type", "element", "kind", "type", "tag", "wing"],
                        "help": "Every condition must hold"},
-        "ask[].role": {"kind": "role"},
+        "ask[].role": {"kind": "role", "help": "The role this ask gives both floor and wall"},
+        # Help for each field: the editor's tooltips.
+        "ask[].floor": {"help": "A role for the floor alone (use instead of role)"},
+        "ask[].wall": {"help": "A role for the walls alone (use instead of role)"},
     },
 )

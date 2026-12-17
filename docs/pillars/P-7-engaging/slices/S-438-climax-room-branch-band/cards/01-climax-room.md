@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Task 2 owns `shape_topology`'s fork; keep to the climax and its passes.
 
 ## Result
-✔ 19b8140f · quick ✔ 5834 passed; gate and full: lead batch
+✔ 19b8140f · quick ✔ 5834 passed; gate ✔ 855, full ✔ 8158 passed at 9387f897 (lead batch; one seed re-pinned with proof)

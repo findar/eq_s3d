@@ -7,11 +7,11 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 
 ## Done when
 - [x] Over seeds 1-40 for classic fortress 16 and 30, plain 22 and temple 16, and graph fortress, warren and temple: zero `branching` zones outside a band (before and after in the commit body), dead ends still up against as drawn (`tests/test_branching.py`); quick tier under `scripts/heavy.py`.
-- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch; gate ✔ 855, full ✔ 8158 at 9387f897, AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - Task 1 owns the climax passes; keep to the fork.
 
 ## Result
-✔ 07ba1afa · quick ✔ 5816 passed (6 golden failures also on master 98203c65); gate and full: lead batch
+✔ 07ba1afa · quick ✔ 5816 passed (6 golden failures also on master 98203c65); gate ✔ 855, full ✔ 8158 passed at 9387f897 (lead batch; one seed re-pinned with proof)

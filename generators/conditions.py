@@ -21,6 +21,20 @@ from generators.topology.ruleset import ROOM_WHEN_KEYS, WHEN_KEYS, Condition
 #: room_count) and the room's own.
 ALL_KEYS: Tuple[str, ...] = tuple(WHEN_KEYS) + tuple(ROOM_WHEN_KEYS)
 
+#: What each ``when`` key tests, in a line: the rule editor's tooltip for it in every rule file.
+WHEN_HELP = {
+    "theme": "Holds when the zone's dungeon theme is this one (a list: any of them)",
+    "race": "Holds when the zone's race is this one (a list: any of them)",
+    "race_scale": "The race's size: a number, a list, or a comparison like \">=1.5\"",
+    "zone_type": "Holds when the zone is of this type: dungeon, city, wilderness or outdoor_dungeon",
+    "room_count": "The zone's room count: a whole number or a comparison like \">=20\"",
+    "element": "Holds when the zone's elemental tint is this one: lava, ice or water",
+    "kind": "Holds when the room's graph kind is this one (entrance, chamber, hall, and so on)",
+    "type": "Holds when the room's type is this one (a list: any of them)",
+    "tag": "Holds when the room carries this tag (rules/tags/tags.toml)",
+    "wing": "Holds when a topology rule put the room in this wing",
+}
+
 T = TypeVar("T")
 
 

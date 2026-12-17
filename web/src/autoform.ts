@@ -1,21 +1,25 @@
-// autoform.ts: a form for any rule file, built from the file's own data (step: forms for every
-// rule family).
+// autoform.ts: the form for any rule file, built from the file's own data (rule editor:
+// forms for every family, then the form rework of Dec 16).
 //
-// Every rule family that has no hand-made form opens in this one. It walks the parsed file:
-// a table becomes a group of fields, a list of tables a list of cards, a list of names a row of
-// chips, a string a text box that offers the known names for its key, a number a number box, a
-// true/false a tick box. The family's hints (generators/rule_registry.py RuleFamily.hints)
-// add labels, one-line help, closed lists, the fields a table may add and what a new entry
-// starts as. A file with a new key or a new family needs no change here: it shows up as fields
-// at once, and its hints only make it read better.
-//
-// The page sends the edited data back; the server writes each changed value into the file's
-// text in place (rule_schema.apply_data), so comments stay, and the file's own loader checks it.
+// It reads like an inspector (Unity, Godot) or VS Code's settings editor:
+//   - every field a table can take is shown, set or not: the fields its siblings use (every
+//     [tags.*] shares one list) and its family's hints. A field not set is a faint row whose
+//     control sets it; a set field has a button that takes it out again.
+//   - a name is picked from a list of the names it can take (room types, tags, looks...),
+//     never typed; a name nobody defines is kept and marked.
+//   - each field has a "?" with what it does: its family's hint, else the file's own comment
+//     above it or after it, else the file's field list ("#   about   what the tag means").
+//   - the loader's errors show at the field they name, as well as at the foot.
+//   - a filter box finds a field or an entry by name or by what it does.
+//   - a changed field is marked until the file is saved.
+// The page sends the edited data back; the server writes each change into the file's text in
+// place (rule_schema.apply_data), so comments stay, and the file's own loader checks it.
 
 import type { Vocabulary } from "./rulenames";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Table = { [k: string]: Json };
+type Seg = string | number;
 
 export interface Hint {
   label?: string;
@@ -24,28 +28,59 @@ export interface Hint {
   values?: string[];
   keys?: string[];
   new?: Json;
-  type?: "number" | "int" | "bool" | "text" | "names";
+  type?: "number" | "int" | "bool" | "text" | "names" | "range";
+  min?: number;
+  max?: number;
+  step?: number;
 }
 
-interface Ctx {
+export interface FieldError { path: Seg[]; message: string }
+
+export interface FormInfo {
   hints: Record<string, Hint>;
+  notes: Record<string, string>;
+  glossary: Record<string, string>;
+  /** What each `when` condition key tests, for every file. */
+  whenHelp?: Record<string, string>;
   vocab: Vocabulary | null;
   family: string;
-  changed: () => void;
-  rerender: () => void;
-  datalists: Map<string, string>;
-  host: HTMLElement;
+  original: Table | null;
+  fields: FieldError[];
 }
 
-const open = new Set<string>();     // the sections and cards left open, by path
+/** A value's place: ``c`` its concrete path (names and list indices), ``h`` the same with each
+ *  list index as "[]" (how hints and notes name it), ``s`` its shape (each named entry as "*"),
+ *  which siblings share. */
+interface P { c: Seg[]; h: string[]; s: string[] }
+
+interface Shape { keys: string[]; samples: Map<string, Json> }
+
+interface Ctx extends FormInfo {
+  changed: () => void;
+  rerender: () => void;
+  shapes: Map<string, Shape>;
+  builders: Map<HTMLElement, () => void>;
+}
+
+const open = new Set<string>();          // sections and cards left open, by file and path
+let filterText = "";
 
 // ---------------------------------------------------------------------------
-// Hints
+// Paths, hints, descriptions
 // ---------------------------------------------------------------------------
+
+function child(p: P, k: string, named: boolean): P {
+  return { c: [...p.c, k], h: [...p.h, k], s: [...p.s, named ? "*" : k] };
+}
+
+function element(p: P, i: number): P {
+  return { c: [...p.c, i], h: [...p.h, "[]"], s: [...p.s, "[]"] };
+}
 
 /** "roles.*.by[].looks" as its parts: ["roles", "*", "by", "[]", "looks"]. */
 function parts(pattern: string): string[] {
   const out: string[] = [];
+  if (!pattern) return out;
   for (const seg of pattern.split(".")) {
     const m = /^(.*?)((?:\[\])*)$/.exec(seg)!;
     if (m[1]) out.push(m[1]);
@@ -54,36 +89,63 @@ function parts(pattern: string): string[] {
   return out;
 }
 
-/** The hint for a value at ``path`` (keys, and "[]" for a list's element): the pattern that
- *  matches with the fewest wildcards. */
-export function hintFor(hints: Record<string, Hint>, path: string[]): Hint {
-  let best: Hint | null = null;
-  let bestStars = Infinity;
+/** The hint for a value at ``h``: the pattern that matches with the fewest wildcards. */
+export function hintFor(hints: Record<string, Hint>, h: string[]): Hint {
+  // Every pattern that matches adds to the hint, the most specific last so it wins:
+  // a family can give one help line for many paths and still set a field's own values.
+  const found: [number, Hint][] = [];
   for (const [pattern, hint] of Object.entries(hints)) {
     const p = parts(pattern);
-    if (p.length !== path.length) continue;
+    if (p.length !== h.length) continue;
     let stars = 0;
     let ok = true;
     for (let i = 0; i < p.length; i++) {
-      if (p[i] === path[i]) continue;
-      if (p[i] === "*" && path[i] !== "[]") { stars++; continue; }
+      if (p[i] === h[i]) continue;
+      if (p[i] === "*" && h[i] !== "[]") { stars++; continue; }
       ok = false;
       break;
     }
-    if (ok && stars < bestStars) { best = hint; bestStars = stars; }
+    if (ok) found.push([stars, hint]);
   }
-  return best ?? {};
+  found.sort((a, b) => b[0] - a[0]);
+  return Object.assign({}, ...found.map(([, hint]) => hint));
+}
+
+/** A path as the server's notes name it: keys joined by dots, an element as "[]". */
+function noteKey(h: string[]): string {
+  let out = "";
+  for (const k of h) out += k === "[]" ? "[]" : (out ? "." : "") + k;
+  return out;
 }
 
 /** The key a value hangs from: its own, or its list's for a list's element. */
-function ownKey(path: string[]): string {
-  for (let i = path.length - 1; i >= 0; i--) if (path[i] !== "[]") return path[i];
+function ownKey(h: string[]): string {
+  for (let i = h.length - 1; i >= 0; i--) if (h[i] !== "[]") return h[i];
   return "";
 }
 
-function kindFor(ctx: Ctx, path: string[], hint: Hint): string | undefined {
+/** What a field does: its hint, the file's comment on it (or on the same field of a sibling
+ *  entry), else the file's field list. */
+function describe(ctx: Ctx, p: P, hint: Hint): string {
+  if (hint.help) return hint.help;
+  const own = ctx.notes[noteKey(p.h)];
+  if (own) return own;
+  const key = ownKey(p.h);
+  if (p.s.includes("*")) {
+    const want = parts(noteKey(p.s.map((x, i) => (x === "*" ? "*" : p.h[i]))));
+    for (const [k, v] of Object.entries(ctx.notes)) {
+      const a = parts(k);
+      if (a.length !== want.length || a[a.length - 1] !== key) continue;
+      if (a.every((x, i) => want[i] === "*" || x === want[i])) return v;
+    }
+  }
+  if (p.h.length >= 2 && p.h[p.h.length - 2] === "when" && ctx.whenHelp?.[key]) return ctx.whenHelp[key];
+  return ctx.glossary[key] ?? "";
+}
+
+function kindFor(ctx: Ctx, p: P, hint: Hint): string | undefined {
   if (hint.kind) return hint.kind;
-  const key = ownKey(path);
+  const key = ownKey(p.h);
   const v = ctx.vocab;
   return v?.family_keys[ctx.family]?.[key] ?? v?.keys[key];
 }
@@ -92,20 +154,98 @@ function namesOf(ctx: Ctx, kind: string | undefined): string[] {
   return kind ? ctx.vocab?.names[kind] ?? [] : [];
 }
 
-/** A <datalist> of the names of ``kind``, made once per form. */
-function datalist(ctx: Ctx, kind: string | undefined): string | null {
-  const names = namesOf(ctx, kind);
-  if (!kind || !names.length) return null;
-  let id = ctx.datalists.get(kind);
-  if (!id) {
-    id = `af-names-${kind}`;
-    const dl = document.createElement("datalist");
-    dl.id = id;
-    for (const n of names) dl.append(new Option(n, n));
-    ctx.host.append(dl);
-    ctx.datalists.set(kind, id);
+function kindLabel(kind: string): string {
+  return kind.replace(/_/g, " ");
+}
+
+function labelOf(key: string, hint: Hint): string {
+  if (hint.label) return hint.label;
+  const s = key.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// ---------------------------------------------------------------------------
+// Data helpers
+// ---------------------------------------------------------------------------
+
+function isTable(v: Json | undefined): v is Table {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function isTableList(v: Json | undefined): v is Table[] {
+  return Array.isArray(v) && v.length > 0 && v.every(isTable);
+}
+
+function clone<T extends Json>(v: T): T {
+  return JSON.parse(JSON.stringify(v));
+}
+
+function at(root: Json | null, c: Seg[]): Json | undefined {
+  let v: any = root;
+  for (const k of c) {
+    if (v === null || v === undefined || typeof v !== "object") return undefined;
+    v = v[k as any];
   }
-  return id;
+  return v;
+}
+
+function sameJson(a: Json | undefined, b: Json | undefined): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** Whether a table holds named entries (``looks``, ``roles``) rather than fixed fields. */
+function isNamed(ctx: Ctx, t: Table, p: P, hint: Hint): boolean {
+  if (hint.keys?.length) return false;
+  if (Object.keys(hintFor(ctx.hints, [...p.h, "*"])).length) return true;
+  const vals = Object.values(t);
+  return vals.length > 0 && vals.every((v) => isTable(v));
+}
+
+/** Every table's shape: the fields it and its siblings use, in order, with a sample value each,
+ *  so a field one entry lacks shows (not set) with the control its siblings use. */
+function learnShapes(ctx: Ctx, v: Json, p: P) {
+  if (isTable(v)) {
+    const hint = hintFor(ctx.hints, p.h);
+    const named = isNamed(ctx, v, p, hint);
+    if (!named) {
+      const key = p.s.join("\u0001");
+      let sh = ctx.shapes.get(key);
+      if (!sh) ctx.shapes.set(key, sh = { keys: [], samples: new Map() });
+      for (const [k, x] of Object.entries(v)) {
+        if (!sh.keys.includes(k)) sh.keys.push(k);
+        if (!sh.samples.has(k)) sh.samples.set(k, x);
+      }
+    }
+    for (const [k, x] of Object.entries(v)) learnShapes(ctx, x, child(p, k, named));
+  } else if (isTableList(v)) {
+    v.forEach((x, i) => learnShapes(ctx, x, element(p, i)));
+  }
+}
+
+function fieldsOf(ctx: Ctx, t: Table, p: P, hint: Hint): string[] {
+  const out = Object.keys(t);
+  const more = [...(hint.keys ?? []), ...(ctx.shapes.get(p.s.join("\u0001"))?.keys ?? [])];
+  for (const k of more) if (!out.includes(k)) out.push(k);
+  return out;
+}
+
+/** What a new value starts as: the hint's, else the shape of a sibling's. */
+function fresh(hint: Hint, like?: Json): Json {
+  if (hint.new !== undefined) return clone(hint.new);
+  if (hint.type === "names") return [];
+  if (hint.type === "number" || hint.type === "int") return hint.min ?? 0;
+  if (hint.type === "bool") return false;
+  if (like === undefined || like === null) return "";
+  if (Array.isArray(like)) return [];
+  if (isTable(like)) {
+    const out: Table = {};
+    for (const [k, v] of Object.entries(like)) {
+      out[k] = typeof v === "number" || typeof v === "boolean" ? v : Array.isArray(v) ? [] :
+        isTable(v) ? fresh({}, v) : "";
+    }
+    return out;
+  }
+  return typeof like === "number" ? like : typeof like === "boolean" ? false : "";
 }
 
 // ---------------------------------------------------------------------------
@@ -119,321 +259,536 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""):
   return e;
 }
 
-function button(label: string, title: string, onClick: () => void, cls = ""): HTMLButtonElement {
+function button(label: string, title: string, onClick: () => void, cls = "af-icon"): HTMLButtonElement {
   const b = el("button", cls, label);
   b.type = "button";
   b.title = title;
-  b.addEventListener("click", onClick);
+  b.setAttribute("aria-label", title);
+  b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); onClick(); });
   return b;
 }
 
-function isTable(v: Json | undefined): v is Table {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
+// One tooltip for the page: hover or focus shows it, a tap toggles it, Escape hides it.
+let tip: HTMLDivElement | null = null;
+let tipFor: HTMLElement | null = null;
+let tipSince = 0;
+
+function showTip(anchor: HTMLElement, text: string) {
+  if (!tip) {
+    tip = el("div", "af-tip");
+    tip.id = "af-tip";
+    tip.setAttribute("role", "tooltip");
+    document.body.append(tip);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+    document.addEventListener("scroll", () => hideTip(), true);
+    document.addEventListener("click", (e) => { if (tipFor && e.target !== tipFor) hideTip(); });
+  }
+  tip.textContent = text;
+  tip.hidden = false;
+  if (tipFor !== anchor) tipSince = Date.now();
+  tipFor = anchor;
+  const r = anchor.getBoundingClientRect();
+  const w = Math.min(380, window.innerWidth - 16);
+  tip.style.maxWidth = `${w}px`;
+  const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+  tip.style.left = `${left + window.scrollX}px`;
+  tip.style.top = `${r.bottom + 6 + window.scrollY}px`;
+  anchor.setAttribute("aria-describedby", "af-tip");
 }
 
-function clone<T extends Json>(v: T): T {
-  return JSON.parse(JSON.stringify(v));
+function hideTip() {
+  if (tip) tip.hidden = true;
+  tipFor?.removeAttribute("aria-describedby");
+  tipFor = null;
 }
 
-function labelOf(key: string, hint: Hint): string {
-  return hint.label ?? key.replace(/_/g, " ");
+export function info(text: string): HTMLElement {
+  if (!text) return el("span", "af-info-none");
+  const b = el("button", "af-info", "?");
+  b.type = "button";
+  b.setAttribute("aria-label", "What this does");
+  b.addEventListener("mouseenter", () => showTip(b, text));
+  b.addEventListener("mouseleave", hideTip);
+  b.addEventListener("focus", () => showTip(b, text));
+  b.addEventListener("blur", hideTip);
+  b.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // A tap or click also hovers first: hide only when the tip was already up before it.
+    if (tipFor === b && Date.now() - tipSince > 400) hideTip(); else showTip(b, text);
+  });
+  return b;
 }
 
-function helpLine(hint: Hint): HTMLElement | null {
-  return hint.help ? el("div", "af-help", hint.help) : null;
-}
-
-/** What a new value starts as: the hint's, else the shape of the value it sits beside. */
-function fresh(hint: Hint, like?: Json): Json {
-  if (hint.new !== undefined) return clone(hint.new);
-  if (hint.type === "names") return [];
-  if (hint.type === "number" || hint.type === "int") return 0;
-  if (hint.type === "bool") return false;
-  if (like !== undefined && like !== null) return clone(like);
-  return "";
+/** A pick list of names, "(not set)" first; a value no list holds is kept and marked. */
+function namePicker(names: string[], value: string | null, kind: string | undefined,
+                    onPick: (v: string | null) => void): HTMLSelectElement {
+  const s = el("select", "af-select");
+  s.append(new Option("(not set)", ""));
+  for (const n of names) s.append(new Option(n, n));
+  if (value !== null && value !== "" && !names.includes(value)) {
+    s.append(new Option(`${value} (not a known ${kind ? kindLabel(kind) : "value"})`, value));
+    s.classList.add("af-unknown");
+  }
+  s.value = value ?? "";
+  s.addEventListener("change", () => onPick(s.value === "" ? null : s.value));
+  return s;
 }
 
 // ---------------------------------------------------------------------------
-// Values
+// Rows: one field
 // ---------------------------------------------------------------------------
 
-/** The control for the value at ``holder[key]`` (``path`` ends in ``key``, or "[]"). */
-function valueControl(ctx: Ctx, holder: Table | Json[], key: string | number, path: string[]): HTMLElement {
-  const v = (holder as any)[key] as Json;
-  const hint = hintFor(ctx.hints, path);
-  const set = (x: Json) => { (holder as any)[key] = x; ctx.changed(); };
+/** The row for field ``k`` of table ``t``, set or not. */
+function fieldRow(ctx: Ctx, t: Table, k: string, p: P): HTMLElement {
+  const sub = child(p, k, false);
+  const hint = hintFor(ctx.hints, sub.h);
+  const set = k in t;
+  const help = describe(ctx, sub, hint);
+  const sample = set ? t[k] : ctx.shapes.get(p.s.join("\u0001"))?.samples.get(k);
 
-  if (isTable(v)) return tableGroup(ctx, v, path, hint);
-  if (Array.isArray(v)) {
-    if (v.length && v.every(isTable)) return cardList(ctx, v as Table[], path, hint);
-    if (v.every((x) => typeof x === "string" || typeof x === "number")) return chips(ctx, v, path, hint);
-    return rawBox(ctx, v, set);
+  const row = el("div", "af-row");
+  row.dataset.path = JSON.stringify(sub.c);
+  row.dataset.search = `${k} ${labelOf(k, hint)} ${help}`.toLowerCase();
+  const lab = el("div", "af-key");
+  lab.append(el("span", "af-key-name", labelOf(k, hint)), info(help));
+  const box = el("div", "af-value");
+  const tools = el("div", "af-tools");
+
+  const mark = () => {
+    row.classList.toggle("af-unset", !(k in t));
+    row.classList.toggle("af-modified", !!ctx.original && !sameJson(at(ctx.original, sub.c), t[k]));
+  };
+  const put = (v: Json | undefined, redraw = false) => {
+    if (v === undefined) delete t[k]; else t[k] = v;
+    ctx.changed();
+    if (redraw) ctx.rerender(); else mark();
+  };
+
+  box.append(control(ctx, t, k, sub, hint, sample, put));
+  if (set) tools.append(button("×", `Take ${labelOf(k, hint).toLowerCase()} out`, () => put(undefined, true)));
+  row.append(lab, box, tools);
+  mark();
+  return row;
+}
+
+/** The control for field ``k`` (set or not): ``put`` sets it, or with undefined takes it out. */
+function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json | undefined,
+                 put: (v: Json | undefined, redraw?: boolean) => void): HTMLElement {
+  const v = t[k];
+  const set = k in t;
+  const like = set ? v : sample;
+  const what = labelOf(k, hint).toLowerCase();
+
+  if (isTable(like) || (like === undefined && hint.keys)) {
+    if (!set) return button(`+ Set ${what}`, "Set this field", () => put(fresh(hint, like), true), "af-add-btn");
+    return tableBody(ctx, v as Table, p, hint);
   }
-  if (typeof v === "boolean" || hint.type === "bool") {
-    const c = el("input");
-    c.type = "checkbox";
-    c.checked = v === true;
-    c.addEventListener("change", () => set(c.checked));
-    return c;
+  if (isTableList(like)) {
+    const ih = hintFor(ctx.hints, [...p.h, "[]"]);
+    if (!set) return button(`+ Set ${what}`, "Set this field", () => put([fresh(ih, like[0]) as Table], true), "af-add-btn");
+    return cardList(ctx, v as Table[], p, hint);
   }
-  if (typeof v === "number" || hint.type === "number" || hint.type === "int") {
-    const i = el("input", "af-num");
-    i.type = "number";
-    i.step = hint.type === "int" || (typeof v === "number" && Number.isInteger(v) && hint.type !== "number") ? "1" : "any";
-    i.value = typeof v === "number" ? String(v) : "";
-    i.addEventListener("input", () => { if (!Number.isNaN(i.valueAsNumber)) set(i.valueAsNumber); });
-    return i;
+  if (isPair(like) || hint.type === "range") {
+    return rangePair(isPair(v) ? v : null, hint, (x) => put(x, !set));
   }
-  const kind = kindFor(ctx, path, hint);
-  if (hint.values?.length) {
-    const s = el("select");
-    for (const x of hint.values) s.append(new Option(x, x));
-    if (typeof v === "string" && !hint.values.includes(v)) s.append(new Option(`${v} (not on the list)`, v));
-    s.value = typeof v === "string" ? v : "";
-    s.addEventListener("change", () => set(s.value));
+  if (Array.isArray(like) || hint.type === "names") {
+    const list: Json[] = set && Array.isArray(v) ? v : [];
+    if (list.some((x) => typeof x === "object" && x !== null)) return rawBox(v, (x) => put(x));
+    return chips(ctx, list, p, hint, () => { if (!set) put(list, true); else { ctx.changed(); ctx.rerender(); } });
+  }
+  if (typeof like === "boolean" || hint.type === "bool") {
+    const s = el("select", "af-select af-bool");
+    s.append(new Option("(not set)", ""), new Option("yes", "true"), new Option("no", "false"));
+    s.value = typeof v === "boolean" ? String(v) : "";
+    s.addEventListener("change", () => put(s.value === "" ? undefined : s.value === "true", s.value === "" || !set));
     return s;
   }
-  const i = el("input", "af-text");
-  i.type = "text";
-  i.value = typeof v === "string" ? v : v === null ? "" : String(v);
-  const dl = datalist(ctx, kind);
-  if (dl) i.setAttribute("list", dl);
-  if (kind && typeof v === "string" && v && namesOf(ctx, kind).length && !namesOf(ctx, kind).includes(v)) {
-    i.classList.add("af-unknown");
-    i.title = `Not a known ${kind.replace(/_/g, " ")}`;
+  if (typeof like === "number" || hint.type === "number" || hint.type === "int") {
+    return numberBox(v, hint, like, (x) => put(x));
   }
-  i.addEventListener("input", () => set(i.value));
+  // A string: a name from a list when the key takes names, else text.
+  const kind = kindFor(ctx, p, hint);
+  const names = hint.values ?? namesOf(ctx, kind);
+  if (names.length) {
+    return namePicker(names, typeof v === "string" ? v : null, kind,
+      (x) => put(x === null ? undefined : x, x === null || !set));
+  }
+  const long = (typeof v === "string" && v.length > 60) || ["about", "description", "help"].includes(k);
+  const i = long ? el("textarea", "af-text af-long") : el("input", "af-text");
+  if (i instanceof HTMLInputElement) i.type = "text";
+  if (i instanceof HTMLTextAreaElement) i.rows = 2;
+  i.value = typeof v === "string" ? v : v === null || v === undefined ? "" : String(v);
+  i.placeholder = set ? "" : "not set";
+  i.addEventListener("input", () => put(i.value === "" && !set ? undefined : i.value));
   return i;
 }
 
-/** A list of names or numbers as chips, with a box to add one. */
-function chips(ctx: Ctx, list: Json[], path: string[], hint: Hint): HTMLElement {
+function numberBox(v: Json | undefined, hint: Hint, like: Json | undefined,
+                   put: (x: Json | undefined) => void): HTMLElement {
+  const wrap = el("div", "af-number");
+  const i = el("input", "af-num");
+  i.type = "number";
+  const whole = hint.type === "int" || (hint.type !== "number" && hint.step === undefined
+    && typeof like === "number" && Number.isInteger(like) && !(hint.max !== undefined && hint.max <= 1));
+  i.step = hint.step !== undefined ? String(hint.step) : whole ? "1" : "any";
+  if (hint.min !== undefined) i.min = String(hint.min);
+  if (hint.max !== undefined) i.max = String(hint.max);
+  i.value = typeof v === "number" ? String(v) : "";
+  i.placeholder = typeof v === "number" ? "" : "not set";
+  let range: HTMLInputElement | null = null;
+  if (hint.min !== undefined && hint.max !== undefined) {
+    const r = range = el("input", "af-range");
+    r.type = "range";
+    r.min = String(hint.min);
+    r.max = String(hint.max);
+    r.step = i.step === "any" ? String((hint.max - hint.min) / 100) : i.step;
+    r.value = typeof v === "number" ? String(v) : String(hint.min);
+    r.addEventListener("input", () => { i.value = r.value; put(Number(r.value)); });
+    wrap.append(r);
+  }
+  i.addEventListener("input", () => {
+    if (i.value === "") { put(undefined); return; }
+    if (!Number.isNaN(i.valueAsNumber)) { put(i.valueAsNumber); if (range) range.value = i.value; }
+  });
+  wrap.append(i);
+  return wrap;
+}
+
+/** Whether a value is a [low, high] pair of numbers. */
+function isPair(v: Json | undefined): v is [number, number] {
+  return Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number");
+}
+
+/** A [low, high] pair: two number boxes, low first. Clearing either takes the field out. */
+function rangePair(v: [number, number] | null, hint: Hint, put: (x: Json | undefined) => void): HTMLElement {
+  const wrap = el("div", "af-pair");
+  const boxes = ["low", "high"].map((label, k) => {
+    const i = el("input", "af-num");
+    i.type = "number";
+    i.step = hint.step !== undefined ? String(hint.step) : "any";
+    if (hint.min !== undefined) i.min = String(hint.min);
+    if (hint.max !== undefined) i.max = String(hint.max);
+    i.value = v ? String(v[k]) : "";
+    i.placeholder = label;
+    i.setAttribute("aria-label", label);
+    return i;
+  });
+  const send = () => {
+    const [a, b] = boxes.map((i) => i.valueAsNumber);
+    if (boxes.every((i) => i.value === "")) put(undefined);
+    else if (!Number.isNaN(a) && !Number.isNaN(b)) put([a, b]);
+  };
+  for (const i of boxes) i.addEventListener("change", send);
+  wrap.append(boxes[0], el("span", "af-pair-to", "to"), boxes[1]);
+  return wrap;
+}
+
+/** A list of names or numbers as chips, with a pick list (or a box) to add one. */
+function chips(ctx: Ctx, list: Json[], p: P, hint: Hint, changed: () => void): HTMLElement {
   const wrap = el("div", "af-chips");
   const numbers = list.length > 0 && list.every((x) => typeof x === "number");
+  const ih = hintFor(ctx.hints, [...p.h, "[]"]);
+  const kind = ih.kind ?? kindFor(ctx, p, hint);
+  const names = ih.values ?? hint.values ?? namesOf(ctx, kind);
   list.forEach((x, k) => {
-    const c = el("span", "af-chip", String(x));
-    c.append(button("×", `Take ${x} out`, () => { list.splice(k, 1); ctx.changed(); ctx.rerender(); }, "af-x"));
+    const known = !names.length || typeof x !== "string" || names.includes(x);
+    const c = el("span", known ? "af-chip" : "af-chip af-unknown", String(x));
+    if (!known) c.title = `Not a known ${kind ? kindLabel(kind) : "value"}`;
+    c.append(button("×", `Take ${x} out`, () => { list.splice(k, 1); changed(); }));
     wrap.append(c);
   });
-  const kind = kindFor(ctx, [...path, "[]"], hintFor(ctx.hints, [...path, "[]"]).kind ? hintFor(ctx.hints, [...path, "[]"]) : hint);
-  const add = el("input", "af-add");
-  add.type = "text";
-  add.placeholder = "add…";
-  const dl = datalist(ctx, kind);
-  if (dl) add.setAttribute("list", dl);
-  const put = () => {
-    const t = add.value.trim();
-    if (!t) return;
-    list.push(numbers && !Number.isNaN(Number(t)) ? Number(t) : t);
-    ctx.changed();
-    ctx.rerender();
-  };
-  add.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); put(); } });
-  add.addEventListener("change", () => { if (namesOf(ctx, kind).includes(add.value.trim())) put(); });
-  wrap.append(add);
+  if (names.length) {
+    const left = names.filter((n) => !list.includes(n));
+    const s = el("select", "af-select af-add");
+    s.append(new Option(`+ add ${kind ? kindLabel(kind) : ""}…`, ""), ...left.map((n) => new Option(n, n)));
+    s.addEventListener("change", () => { if (s.value) { list.push(s.value); changed(); } });
+    wrap.append(s);
+  } else {
+    const add = el("input", "af-text af-add");
+    add.type = "text";
+    add.placeholder = "+ add, then Enter";
+    add.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const t = add.value.trim();
+      if (!t) return;
+      list.push(numbers && !Number.isNaN(Number(t)) ? Number(t) : t);
+      changed();
+    });
+    wrap.append(add);
+  }
   return wrap;
 }
 
 /** A value no part of this form draws (a list of lists): its JSON, taken back when it parses. */
-function rawBox(ctx: Ctx, v: Json, set: (x: Json) => void): HTMLElement {
+function rawBox(v: Json | undefined, put: (x: Json) => void): HTMLElement {
   const t = el("textarea", "af-raw");
   t.value = JSON.stringify(v);
   t.rows = 1;
   t.addEventListener("change", () => {
-    try { set(JSON.parse(t.value)); t.classList.remove("af-bad"); } catch { t.classList.add("af-bad"); }
+    try { put(JSON.parse(t.value)); t.classList.remove("af-bad"); } catch { t.classList.add("af-bad"); }
   });
   return t;
 }
 
-/** Whether a table holds named entries (``looks``, ``roles``) rather than fixed fields. */
-function isNamedEntries(ctx: Ctx, t: Table, path: string[], hint: Hint): boolean {
-  if (hint.keys) return false;
-  const star = hintFor(ctx.hints, [...path, "*"]);
-  if (Object.keys(star).length) return true;
-  const vals = Object.values(t);
-  return vals.length > 0 && vals.every(isTable);
-}
+// ---------------------------------------------------------------------------
+// Tables, entries, lists
+// ---------------------------------------------------------------------------
 
-/** A table: a row for each field (or a card for each named entry), and a way to add one. */
-function tableGroup(ctx: Ctx, t: Table, path: string[], hint: Hint): HTMLElement {
+/** A table: a row for every field it can take, or a card for each named entry. */
+function tableBody(ctx: Ctx, t: Table, p: P, hint: Hint): HTMLElement {
   const box = el("div", "af-table");
-  const named = isNamedEntries(ctx, t, path, hint);
-  for (const k of Object.keys(t)) {
-    const sub = [...path, k];
-    const h = hintFor(ctx.hints, sub);
-    const remove = button("×", `Take ${k} out`, () => { delete t[k]; ctx.changed(); ctx.rerender(); }, "af-x");
-    if (isTable(t[k]) && named) {
-      box.append(card(ctx, labelOf(k, h), sub, h, () => valueControl(ctx, t, k, sub), remove));
-    } else {
-      const row = el("div", "af-row");
-      const lab = el("span", "af-key", labelOf(k, h));
-      if (h.help) lab.title = h.help;
-      row.append(lab, valueControl(ctx, t, k, sub), remove);
-      box.append(row);
-    }
+  if (isNamed(ctx, t, p, hint)) {
+    for (const k of Object.keys(t)) box.append(entryCard(ctx, t, k, p));
+    box.append(addEntry(ctx, t, p, hint));
+    return box;
   }
-  box.append(named ? addEntry(ctx, t, path, hint) : addField(ctx, t, path, hint));
+  for (const k of fieldsOf(ctx, t, p, hint)) box.append(fieldRow(ctx, t, k, p));
   return box;
 }
 
-/** A collapsible card for a named entry or a list's element. */
-function card(ctx: Ctx, title: string, path: string[], hint: Hint, body: () => HTMLElement,
-              ...tools: HTMLElement[]): HTMLElement {
+/** A short line on what a table holds, for its card's closed face. */
+function summary(t: Table): string {
+  for (const key of ["about", "description", "title"]) if (typeof t[key] === "string") return t[key] as string;
+  const bits: string[] = [];
+  if (isTable(t.when)) {
+    const w = Object.entries(t.when).map(([a, b]) => `${a} ${Array.isArray(b) ? b.join(" or ") : b}`);
+    if (w.length) bits.push("when " + w.join(", "));
+  }
+  for (const [k, v] of Object.entries(t)) {
+    if (k === "when") continue;
+    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") bits.push(`${k} ${v}`);
+    else if (Array.isArray(v) && v.length && v.every((x) => typeof x !== "object")) bits.push(`${k} ${v.join(", ")}`);
+    if (bits.join(" · ").length > 90) break;
+  }
+  const s = bits.join(" · ");
+  return s.length > 110 ? s.slice(0, 107) + "…" : s;
+}
+
+/** A collapsible card; its body is built when it first opens (or a filter needs it). */
+function card(ctx: Ctx, title: string, sub: string, help: string, p: P,
+              body: () => HTMLElement, tools: HTMLElement[]): HTMLDetailsElement {
   const d = el("details", "af-card");
-  const id = path.join(".");
+  const id = `${ctx.family}:${JSON.stringify(p.c)}`;
+  d.dataset.path = JSON.stringify(p.c);
+  d.dataset.search = `${title} ${sub}`.toLowerCase();
   d.open = open.has(id);
   const sum = el("summary");
-  sum.append(el("strong", "", title));
-  if (hint.help) sum.append(el("span", "af-help-inline", hint.help));
+  const head = el("span", "af-card-head");
+  head.append(el("strong", "", title), info(help));
   const bar = el("span", "af-tools");
   bar.append(...tools);
-  bar.addEventListener("click", (e) => e.stopPropagation());
-  sum.append(bar);
+  sum.append(head, el("span", "af-card-sub", sub), bar);
   d.append(sum);
   let built = false;
-  const build = () => { if (!built && d.open) { d.append(body()); built = true; } };
-  d.addEventListener("toggle", () => { if (d.open) open.add(id); else open.delete(id); build(); });
-  build();
+  const build = () => { if (!built) { d.append(body()); built = true; } };
+  ctx.builders.set(d, build);
+  d.addEventListener("toggle", () => { if (d.open) { open.add(id); build(); } else open.delete(id); });
+  if (d.open) build();
+  if (ctx.original && !sameJson(at(ctx.original, p.c), at(null, []))) { /* set by the caller */ }
   return d;
 }
 
-/** A short title for a list's element: its ``name`` or ``when``, else its number. */
-function cardTitle(t: Table, k: number): string {
-  for (const key of ["name", "id", "title"]) if (typeof t[key] === "string") return `${k + 1}. ${t[key]}`;
-  if (isTable(t.when)) {
-    const w = Object.entries(t.when).map(([a, b]) => `${a} ${Array.isArray(b) ? b.join("/") : b}`).join(", ");
-    if (w) return `${k + 1}. when ${w}`;
-  }
-  return `${k + 1}.`;
-}
-
-/** A list of tables: a card each, in order, with up, down and remove, and Add. */
-function cardList(ctx: Ctx, list: Table[], path: string[], hint: Hint): HTMLElement {
-  const box = el("div", "af-list");
-  const item = [...path, "[]"];
-  const ih = hintFor(ctx.hints, item);
-  list.forEach((t, k) => {
-    const tools = [
-      button("↑", "Move up", () => { if (k > 0) { [list[k - 1], list[k]] = [list[k], list[k - 1]]; ctx.changed(); ctx.rerender(); } }, "af-x"),
-      button("↓", "Move down", () => { if (k < list.length - 1) { [list[k + 1], list[k]] = [list[k], list[k + 1]]; ctx.changed(); ctx.rerender(); } }, "af-x"),
-      button("×", "Take this one out", () => { list.splice(k, 1); ctx.changed(); ctx.rerender(); }, "af-x"),
-    ];
-    box.append(card(ctx, cardTitle(t, k), [...path, String(k)], ih, () => tableGroup(ctx, t, item, ih), ...tools));
-  });
-  box.append(button(`Add ${ih.label ?? "one"}`, "Add an entry (it starts as a copy of the last one, or the family's own start)",
-    () => {
-      const like = list.length ? list[list.length - 1] : {};
-      list.push(fresh(ih, like) as Table);
-      open.add([...path, String(list.length - 1)].join("."));
+function entryCard(ctx: Ctx, t: Table, k: string, p: P): HTMLElement {
+  const sub = child(p, k, true);
+  const hint = hintFor(ctx.hints, sub.h);
+  const v = t[k] as Table;
+  const c = card(ctx, k, summary(v), describe(ctx, sub, hint), sub,
+    () => tableBody(ctx, v, sub, hint),
+    [button("⧉", `Copy ${k} as a new entry`, () => {
+      const name = prompt(`A name for the copy of ${k}:`, `${k}_copy`)?.trim();
+      if (!name || name in t) return;
+      t[name] = clone(v);
+      open.add(`${ctx.family}:${JSON.stringify([...p.c, name])}`);
       ctx.changed();
       ctx.rerender();
-    }, "af-add-btn"));
-  if (hint.help) box.prepend(helpLine(hint)!);
-  return box;
+    }),
+     button("×", `Delete ${k}`, () => {
+       if (!confirm(`Delete ${k}?`)) return;
+       delete t[k];
+       ctx.changed();
+       ctx.rerender();
+     })]);
+  if (ctx.original && !sameJson(at(ctx.original, sub.c), v)) c.classList.add("af-modified");
+  return c;
 }
 
-/** Add a named entry: a name (known names offered), starting as the family's own start or a
- *  copy of the last entry. */
-function addEntry(ctx: Ctx, t: Table, path: string[], hint: Hint): HTMLElement {
+/** Add a named entry: its name, starting as the family's own start or a sibling's shape. */
+function addEntry(ctx: Ctx, t: Table, p: P, hint: Hint): HTMLElement {
   const row = el("div", "af-addrow");
-  const star = hintFor(ctx.hints, [...path, "*"]);
-  const input = el("input", "af-text");
-  input.placeholder = "new name";
-  const dl = datalist(ctx, hint.kind ?? kindFor(ctx, path, {}));
-  if (dl) input.setAttribute("list", dl);
+  const star = hintFor(ctx.hints, [...p.h, "*"]);
+  const kind = hint.kind;
+  const names = namesOf(ctx, kind).filter((n) => !(n in t));
   const keys = Object.keys(t);
   const like = keys.length ? t[keys[keys.length - 1]] : {};
-  row.append(input, button("Add", star.new !== undefined ? "Add an entry" : `Add an entry (starts as a copy of ${keys[keys.length - 1] ?? "nothing"})`, () => {
-    const name = input.value.trim();
+  const add = (name: string) => {
     if (!name || name in t) return;
     t[name] = fresh(star, like);
-    open.add([...path, name].join("."));
-    ctx.changed();
-    ctx.rerender();
-  }, "af-add-btn"));
-  return row;
-}
-
-/** Add a field to a table: the hinted ones it lacks, or any name. */
-function addField(ctx: Ctx, t: Table, path: string[], hint: Hint): HTMLElement {
-  const row = el("div", "af-addrow");
-  const left = (hint.keys ?? []).filter((k) => !(k in t));
-  let pick: HTMLInputElement | HTMLSelectElement;
-  if (left.length) {
-    const s = el("select");
-    s.append(new Option("add a field…", ""), ...left.map((k) => new Option(k, k)));
-    pick = s;
-  } else {
-    const i = el("input", "af-text");
-    i.placeholder = "new field";
-    pick = i;
-  }
-  const add = () => {
-    const k = pick.value.trim();
-    if (!k || k in t) return;
-    t[k] = fresh(hintFor(ctx.hints, [...path, k]));
+    open.add(`${ctx.family}:${JSON.stringify([...p.c, name])}`);
     ctx.changed();
     ctx.rerender();
   };
-  if (pick instanceof HTMLSelectElement) pick.addEventListener("change", add);
-  row.append(pick);
-  if (pick instanceof HTMLInputElement) row.append(button("Add", "Add this field", add, "af-add-btn"));
+  const input = el("input", "af-text");
+  input.placeholder = `new ${kind ? kindLabel(kind) : "entry"} name`;
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(input.value.trim()); } });
+  row.append(input, button("+ Add", "Add an entry by this name", () => add(input.value.trim()), "af-add-btn"));
+  if (names.length) {
+    const s = el("select", "af-select");
+    s.append(new Option(`or pick a ${kindLabel(kind!)} not listed yet…`, ""), ...names.map((n) => new Option(n, n)));
+    s.addEventListener("change", () => add(s.value));
+    row.append(s);
+  }
   return row;
+}
+
+/** A list of tables: a card each, in order, with move, copy and delete, and Add. */
+function cardList(ctx: Ctx, list: Table[], p: P, hint: Hint): HTMLElement {
+  const box = el("div", "af-list");
+  const ih = hintFor(ctx.hints, [...p.h, "[]"]);
+  const what = (ih.label ?? hint.label ?? ownKey(p.h)).toLowerCase();
+  list.forEach((t, k) => {
+    const sub = element(p, k);
+    const move = (to: number) => {
+      if (to < 0 || to >= list.length) return;
+      [list[to], list[k]] = [list[k], list[to]];
+      ctx.changed();
+      ctx.rerender();
+    };
+    const c = card(ctx, `${k + 1}`, summary(t), describe(ctx, sub, ih), sub,
+      () => tableBody(ctx, t, sub, ih),
+      [button("↑", "Move up", () => move(k - 1)),
+       button("↓", "Move down", () => move(k + 1)),
+       button("⧉", "Copy", () => { list.splice(k + 1, 0, clone(t)); ctx.changed(); ctx.rerender(); }),
+       button("×", "Delete", () => { list.splice(k, 1); ctx.changed(); ctx.rerender(); })]);
+    if (ctx.original && !sameJson(at(ctx.original, sub.c), t)) c.classList.add("af-modified");
+    box.append(c);
+  });
+  box.append(button(`+ Add ${what}`, "Add an entry at the end", () => {
+    list.push(fresh(ih, list[list.length - 1]) as Table);
+    open.add(`${ctx.family}:${JSON.stringify([...p.c, list.length - 1])}`);
+    ctx.changed();
+    ctx.rerender();
+  }, "af-add-btn"));
+  return box;
+}
+
+// ---------------------------------------------------------------------------
+// Filter and errors
+// ---------------------------------------------------------------------------
+
+/** Show what matches the filter: a field by its name or what it does, an entry by its name or
+ *  its face, with every section and card that holds a match opened. */
+function applyFilter(ctx: Ctx, root: HTMLElement) {
+  const q = filterText.trim().toLowerCase();
+  if (q) for (const build of ctx.builders.values()) build();
+  const items = Array.from(root.querySelectorAll<HTMLElement>(".af-row, .af-card, details.section"));
+  if (!q) { for (const e of items) e.hidden = false; return; }
+  for (const e of items) e.hidden = true;
+  for (const e of items) {
+    if (!e.dataset.search?.includes(q)) continue;
+    // A match shows with all it holds and every section and card it sits in, opened.
+    e.hidden = false;
+    for (const x of Array.from(e.querySelectorAll<HTMLElement>(".af-row, .af-card"))) x.hidden = false;
+    for (let a = e.parentElement; a && a !== root; a = a.parentElement) {
+      if (a.matches(".af-row, .af-card, details.section")) a.hidden = false;
+      if (a instanceof HTMLDetailsElement) a.open = true;
+    }
+  }
+}
+
+/** The loader's errors at the fields they name (the nearest one shown, when the named field is
+ *  inside a card not built yet or a table's own). */
+export function markErrors(root: HTMLElement, fields: FieldError[]) {
+  for (const x of Array.from(root.querySelectorAll(".af-error-msg"))) x.remove();
+  for (const x of Array.from(root.querySelectorAll(".af-has-error"))) x.classList.remove("af-has-error");
+  const byPath = new Map<string, HTMLElement>();
+  for (const e of Array.from(root.querySelectorAll<HTMLElement>("[data-path]"))) byPath.set(e.dataset.path!, e);
+  for (const f of fields) {
+    const path = [...f.path];
+    let target: HTMLElement | undefined;
+    while (path.length && !target) {
+      target = byPath.get(JSON.stringify(path));
+      if (!target) path.pop();
+    }
+    if (!target) continue;
+    target.classList.add("af-has-error");
+    const msg = el("div", "af-error-msg", f.message);
+    if (target instanceof HTMLDetailsElement) target.querySelector("summary")!.after(msg);
+    else target.append(msg);
+    for (let e: HTMLElement | null = target; e && e !== root; e = e.parentElement) {
+      if (e instanceof HTMLDetailsElement && !e.open) e.open = true;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
 // The form
 // ---------------------------------------------------------------------------
 
-/** The whole file: a section for each top-level key. */
-export function renderAuto(root: HTMLElement, data: Table, hints: Record<string, Hint>,
-                           vocab: Vocabulary | null, family: string, path: string,
+/** The whole file: a filter box, its plain fields, then a section for each table or list. */
+export function renderAuto(root: HTMLElement, data: Table, form: FormInfo, path: string,
                            changed: () => void, rerender: () => void) {
-  const ctx: Ctx = { hints, vocab, family, changed, rerender, datalists: new Map(), host: root };
+  const ctx: Ctx = { ...form, changed, rerender, shapes: new Map(), builders: new Map() };
+  const p0: P = { c: [], h: [], s: [] };
+  learnShapes(ctx, data, p0);
+  hideTip();
   root.replaceChildren();
-  const top: Table = {};
-  for (const k of Object.keys(data)) {
-    const h = hintFor(hints, [k]);
-    const v = data[k];
-    if (isTable(v) || (Array.isArray(v) && v.length && v.every(isTable))) {
-      const d = el("details", "section");
-      const id = `${path}#${k}`;
-      d.open = open.has(id);
-      d.addEventListener("toggle", () => { if (d.open) open.add(id); else open.delete(id); });
-      const sum = el("summary", "", labelOf(k, h));
-      d.append(sum);
-      const body = el("div", "section-body");
-      const help = helpLine(h);
-      if (help) body.append(help);
-      body.append(valueControl(ctx, data, k, [k]));
-      d.append(body);
-      root.append(d);
-    } else {
-      top[k] = v;
-    }
-  }
-  if (Object.keys(top).length) {
-    // Plain fields at the top of the file come first, in a group of their own.
+
+  const bar = el("div", "af-filter");
+  const q = el("input", "af-text");
+  q.type = "search";
+  q.placeholder = "Filter fields and entries";
+  q.setAttribute("aria-label", "Filter fields and entries");
+  q.value = filterText;
+  q.addEventListener("input", () => { filterText = q.value; applyFilter(ctx, root); });
+  bar.append(q);
+  root.append(bar);
+
+  const topHint = hintFor(ctx.hints, []);
+  const keys = fieldsOf(ctx, data, p0, topHint);
+  const isSection = (k: string) => isTable(data[k]) || isTableList(data[k]);
+  const plain = keys.filter((k) => k in data && !isSection(k));
+  if (plain.length) {
     const box = el("div", "af-table af-top");
-    for (const k of Object.keys(top)) {
-      const h = hintFor(hints, [k]);
-      const row = el("div", "af-row");
-      const lab = el("span", "af-key", labelOf(k, h));
-      if (h.help) lab.title = h.help;
-      row.append(lab, valueControl(ctx, data, k, [k]));
-      box.append(row);
-    }
-    root.prepend(box);
+    for (const k of plain) box.append(fieldRow(ctx, data, k, p0));
+    root.append(box);
   }
-  const topHint = hintFor(hints, []);
-  const left = (topHint.keys ?? []).filter((k) => !(k in data));
-  if (left.length) {
+  keys.filter(isSection).forEach((k, n) => {
+    const sub = child(p0, k, false);
+    const h = hintFor(ctx.hints, sub.h);
+    const d = el("details", "section");
+    const id = `${path}#${k}`;
+    if (!open.has(`${path}#seen`) && n === 0) open.add(id);
+    d.open = open.has(id);
+    d.dataset.path = JSON.stringify(sub.c);
+    const help = describe(ctx, sub, h);
+    d.dataset.search = `${k} ${labelOf(k, h)}`.toLowerCase();
+    d.addEventListener("toggle", () => { if (d.open) open.add(id); else open.delete(id); });
+    const sum = el("summary");
+    const v = data[k];
+    const count = isTable(v) ? Object.keys(v).length : (v as Json[]).length;
+    sum.append(el("span", "", labelOf(k, h)), el("span", "af-count", String(count)), info(help));
+    d.append(sum);
+    const body = el("div", "section-body");
+    if (help) body.append(el("div", "af-help", help));
+    body.append(isTable(v) ? tableBody(ctx, v, sub, h) : cardList(ctx, v as Table[], sub, h));
+    d.append(body);
+    if (ctx.original && !sameJson(at(ctx.original, sub.c), v)) d.classList.add("af-modified");
+    root.append(d);
+  });
+  open.add(`${path}#seen`);
+
+  // Sections the file can take but doesn't have yet.
+  const missing = (topHint.keys ?? []).filter((k) => !(k in data));
+  if (missing.length) {
     const row = el("div", "af-addrow");
-    const s = el("select");
-    s.append(new Option("add a section…", ""), ...left.map((k) => new Option(k, k)));
+    const s = el("select", "af-select");
+    s.append(new Option("+ add a section…", ""),
+             ...missing.map((k) => new Option(labelOf(k, hintFor(ctx.hints, [k])), k)));
     s.addEventListener("change", () => {
       if (!s.value) return;
-      data[s.value] = fresh(hintFor(hints, [s.value]), {});
+      data[s.value] = fresh(hintFor(ctx.hints, [s.value]), {});
       open.add(`${path}#${s.value}`);
       changed();
       rerender();
@@ -441,4 +796,6 @@ export function renderAuto(root: HTMLElement, data: Table, hints: Record<string,
     row.append(s);
     root.append(row);
   }
+  markErrors(root, ctx.fields);
+  if (filterText) applyFilter(ctx, root);
 }
