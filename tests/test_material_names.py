@@ -82,7 +82,7 @@ GOLDEN = {
     # same surface and area). S-453: the bones stand back on a ledge of the tomb's stone
     # round that room's walls (its faces after the room's own; nothing else moved), of its own
     # brick set (craft_ossuary_footing).
-    "dungeon_kobold_tomb_lava": "9bf180778fc713a08c205d6e",
+    "dungeon_kobold_tomb_lava": "a3cd216e1845f4409605202c",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "bb4c0decf177f6c73d436294",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
@@ -179,7 +179,7 @@ EXPECTED_NAMES = {
                              "gnoll_temple_wall", "gnoll_temple_ceiling"},
     "dungeon_kobold_tomb_lava": {"kobold_dungeon_ceiling", "kobold_lava_floor",
                                  "kobold_lava_wall", "craft_ossuary_cemented_wall",
-                                 "craft_ossuary_footing_wall"},
+                                 "craft_ossuary_footing_wall", "craft_trim_moulding_wall"},
     "dungeon_temple_no_race": {"dungeon_ceiling", "temple_floor", "temple_wall",
                                "temple_ceiling"},
     "city": {"city_floor", "city_wall", "city_ceiling"},
