@@ -213,9 +213,13 @@ GOLDENS = {
 # smaller claim (temple: the crypt takes room_2 and room_3, now a ritual chamber and an
 # ossuary; ogre: the garrison takes room_4, now its barracks), the rng after the claim moves,
 # and every room's size and place with it.
+# temple and ogre recaptured after origin's S-453 doorway surrounds (4a8e2e29; the material follows
+# the wall since 2e052e2c): every room gains `door_surround` (temple craft_door_architrave_wall, ogre
+# craft_door_rustic_wall) and the spec that material; nothing else moves. With 4a8e2e29^ (3e75e3f2)
+# the hashes are d040d11c and 5c7b42f9 again.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "d040d11c891492b903ea8d32bc6e3c6f9e3484e9d6e26254dfea0b7668ea845b"),
+               "1e80d95008d39eb7f221f687b35e62614318a81333148fab4a1975ee0ed4ab9d"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -234,7 +238,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "5c7b42f979f6d35a606de20ec973b2545221769fbd973f30a95412c5238dd855"),
+             "90d3cebace722b21efd23939ad3982752b6ee453b48b5fe392c3732c34e387ee"),
 }
 
 

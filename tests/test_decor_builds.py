@@ -141,8 +141,11 @@ DECORATED = {
 # Recaptured after origin's 3562ae7b (S-453): the ledge gives way to brick, a moulding course and
 # bones painted on one flat wall; with 3562ae7b^'s geometry, materials, zone_spec and materials.toml
 # the hash is 7a1f22d7 again.
+# Recaptured after origin's 992f28e1 (the ossuary wall stands on the dungeon's own wall, a brick
+# shelf and a moulding under the ceiling), 46968036 (a bone cornice), and 4a8e2e29, 2e052e2c,
+# d2400c7d and f2df3317 (doorway surrounds and frames). With a6210c0c (992f28e1^) the hash is ef98e53c.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "ef98e53cd9ac48ff17b4717dd4ec42e63b97b0d8ee2a8c3b083a9c86e9a2e0bf")
+        "417897acd60cb1d6fc678e4886cf8d2a59875104fe328d1caab92a5ca84cd178")
 
 
 def _spec(fields, seed, decor, name="dec"):

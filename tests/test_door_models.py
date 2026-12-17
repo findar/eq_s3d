@@ -69,9 +69,12 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # eqs_door_temple.dds) with or without an install; every other entry identical.
 # Recaptured after S-435 (a wall's texture runs on round its rooms: wall UVs only) and S-433.
 # Recaptured by step 439's texel fix with that build (a closed mouth's wall UVs only).
+# Recaptured after origin's S-453 doorway surrounds and frames (4a8e2e29, then 2e052e2c, d2400c7d
+# and f2df3317) with that build: its walls cut round each doorway in craft_door_architrave_wall.
+# With 4a8e2e29^ (3e75e3f2) the hash is b0fe2a74 again.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "b0fe2a74ea3dcfd84ff9b4d9523271c71dde1febff33f29eb2b6bddf725685d5")
+         "f05b893bd46311abb02c54e75152431795d689a203d9528555364a39ba39d42f")
 
 
 def _gated_spec(name="door"):

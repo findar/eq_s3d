@@ -96,7 +96,11 @@ from generators.layout import room_links
 # material); nothing moves. Rough and hewn walls keep their doorways plain. Later that day the
 # frame followed the wall (a fortress's rusticated blocks, turned on the jambs).
 # Then its head became a lintel resting on the jambs, deeper and bearing past them.
-NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "a218c4278a3b6f321f95b1ab9c24559555b41d66d43ebfe204a1c6f320d812a9"}
+# All three recaptured on master after those commits (4a8e2e29, 2e052e2c, d2400c7d, f2df3317): every
+# room of all three, temple_rock_wall's rough and hewn rooms too, carries door_surround
+# craft_door_architrave_wall, so rough and hewn move as well; and the built pin above did not
+# reproduce here at 4a8e2e29 either. With 4a8e2e29^ (3e75e3f2) all three are the old hashes.
+NAMED = {"rough": "fa507244850b618cc09a1d7b98fa227a1afd5184bdc0a6c9d0254ea279cd6cca", "hewn": "a77530e7648a76a5264a93e2fc601093499e178031443a2d7718018104c8d961", "built": "cc060a64f67085e0c42d288b9c14505f512b1cce1ab96136c911feb324fe3e36"}
 
 
 def _plan(**fields):

@@ -387,7 +387,10 @@ def _bridge_doors_on_one_wall(seed):
 #: has the case any more; from 21, seed 21 is the first (room_26: Bridge corr_1 beside corr_31).
 #: Seed 39 in place of 21 since step 440 task 1 (the climax takes its District's big draw):
 #: seed 21 lost the case, and from 21, seed 39 is the first (room_17: corr_9 beside corr_14).
-DOOR_SEEDS = tuple(range(1, 21)) + (39,)
+#: Seed 21 in place of 39 since step 440 task 7 (b60d8e13: the climax grown in place, not
+#: traded): seed 39 lost the case (with b60d8e13's layout_engine.py undone it holds it), none
+#: of 1-20 has it, and from 21, seed 21 is the first again (room_26: Bridge corr_1 beside corr_31).
+DOOR_SEEDS = tuple(range(1, 21)) + (21,)
 
 
 @pytest.mark.slow

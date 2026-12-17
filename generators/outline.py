@@ -1302,7 +1302,7 @@ THROAT_SNAP = 2 * SNAP
 
 
 def _snap_to_doors(throats: List[Rect], doors: Sequence[Door],
-                   core: Optional[Rect] = None) -> List[Rect]:
+                   core: Optional[Rect] = None, slots: Sequence[Rect] = ()) -> List[Rect]:
     """Each Throat's side ``SNAP`` to ``THROAT_SNAP`` from a door's end on its axis moved onto
     it (a N or S door's ends are x's, an E or W door's y's): a door's end stays where the door
     is. Nearer than ``SNAP``, ``_weld`` makes the two one vertex already. A side as near the
@@ -1310,26 +1310,38 @@ def _snap_to_doors(throats: List[Rect], doors: Sequence[Door],
     and a hairline Cell between them, folded back on itself, an open seam at the ceiling
     (S-426: temple seed 62's room_4). Failing both, a side as near an earlier Throat's lies on
     that: two W doors' links ending 0.0104 u apart left the same hairline Cells, a wall across
-    the S door's Throat (S-432: gnoll seed 44's room_10)."""
+    the S door's Throat (S-432: gnoll seed 44's room_10).
+
+    A slot (``slots``, a Bridge's Rect of floor) only grows by it, never shrinks: it must lie
+    wholly on the floor, and one slot's top 0.012 u under another's bottom across the room
+    left 1% of it off the floor (a hewn T, S-400's contract). Nor does a side already within
+    ``SNAP`` of an earlier Throat's move off it to another: a slot's link moved 0.012 u off its
+    own slot's side would leave the hairline the snap is for."""
     xs = [c for side, c0, c1 in doors if side in ("N", "S") for c in (c0, c1)]
     ys = [c for side, c0, c1 in doors if side in ("E", "W") for c in (c0, c1)]
     if core is not None:
         xs += [core[0], core[2]]
         ys += [core[1], core[3]]
+    keep = {tuple(s) for s in slots}
 
-    def snap(v: float, ends: List[float]) -> float:
+    def snap(v: float, ends: List[float], k: int, grow: bool) -> float:
         near = [e for e in ends if SNAP <= abs(e - v) < THROAT_SNAP]    # nearer, ``_weld`` joins them
+        if grow:    # a slot's low sides move only down, its high sides only up
+            near = [e for e in near if (e < v if k < 2 else e > v)]
         return min(near, key=lambda e: abs(e - v)) if near else v
 
     out: List[Rect] = []
     for t in throats:
         tx = [e for u in out for e in (u[0], u[2])]
         ty = [e for u in out for e in (u[1], u[3])]
+        grow = tuple(t) in keep
         sides = []
         for k, v in enumerate(t):
             ends, earlier = (xs, tx) if k % 2 == 0 else (ys, ty)
-            w = snap(v, ends)
-            sides.append(w if w != v else snap(v, earlier))
+            w = snap(v, ends, k, grow)
+            if w == v and not any(abs(e - v) < SNAP for e in earlier):
+                w = snap(v, earlier, k, grow)
+            sides.append(w)
         out.append(tuple(sides))
     return out
 
@@ -2875,7 +2887,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         return [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
                  x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
 
-    throats = _snap_to_doors(in_box(throats), doors, core)
+    throats = _snap_to_doors(in_box(throats), doors, core, in_box(list(slots)))
     collars = in_box([_door_collar(box, door) for door in doors])
     # A strip under a body (``LINK_MIN``) between a Throat's or collar's side and the Box's is
     # floor no one walks, which growth leaves out, so the wall beside the door's floor steps in
