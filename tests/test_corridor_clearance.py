@@ -402,7 +402,7 @@ def test_unraced_clash_moves_a_stair_round_the_links_in_its_way():
 
 @pytest.mark.parametrize("race, theme, seed, link", [
     ("kobold", "", 385, ("room_3", "room_8")),             # 51 until step 439
-    ("", "fortress", 173, ("room_1", "room_3"))])          # 319 until S-432, then 572
+    ("", "fortress", 301, ("room_0", "room_1"))])          # 319 until S-432, then 572, 173
 def test_clashing_pair_moves_through_the_corridors_in_its_way(race, theme, seed, link):
     """S-422 (P-5-334, P-5-343): a stair and a link out of one room clashed, and every
     place for the pair clear of each other met a third corridor, so the conflict pass
@@ -426,7 +426,12 @@ def test_clashing_pair_moves_through_the_corridors_in_its_way(race, theme, seed,
     claim grown branches): seed 51's pair no longer moves through a corridor and it drops a link;
     385 is the first kobold seed from 51 where a stair and a link out of one room (room_3-room_6,
     room_3-room_8) move through a corridor in their way and every link is built (110, 238 and 364
-    move two stairs; 250 and 281 drop a link)."""
+    move two stairs; 250 and 281 drop a link). Unraced fortress 301 since step 439: seed 173's one
+    clash (the stair room_3-room_6 against room_6-room_8) is cleared by ``_reroute_stair`` and no
+    pair moves through a corridor. Of unraced fortress seeds 174-773 a pair moves through one in 6
+    (280, 301, 394, 432, 594, 664), 2 with every link built, 301 the first: room_0-room_1 and the
+    stair room_1-room_4 (96.0 u down) out of room_1, moved together through the stair
+    room_1-room_3. Found by logging which move of ``_resolve_conflicts`` clears each clash."""
     plan = ZonePlan(name="m", zone_type="dungeon", dungeon_race=race, dungeon_theme=theme,
                     room_count=12, verticality="moderate").validate()
     spec = plan_to_spec(plan, seed=seed)
