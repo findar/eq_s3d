@@ -529,7 +529,7 @@ def _material_names():
 
 
 RULE_FAMILY = _RuleFamily(
-    name="materials", title="Material roles", order=110,
+    name="materials", title="Material roles", order=90,
     files=lambda: [MATERIALS_FILE],
     check=lambda folder, name: load_materials(folder / name),
     names=_material_names,

@@ -278,6 +278,10 @@ export function initPreview(host: PreviewHost) {
   });
 
   return {
+    /** Whether files of this family have a preview. */
+    has(family: string | null): boolean {
+      return !!family && PREVIEW_FAMILIES.has(family);
+    },
     /** A file was opened: show the panel for a family with a preview, and draw it. */
     open(family: string | null) {
       active = !!family && PREVIEW_FAMILIES.has(family);

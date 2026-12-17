@@ -1180,7 +1180,7 @@ def _topology_names():
 
 
 RULE_FAMILY = _RuleFamily(
-    name="topology", title="Topology rule sets", order=60,
+    name="topology", title="Topology rule sets", order=10,
     files=_topology_files, check=_check_topology, names=_topology_names,
     keys={"layers": "layer", "base": "rule_set"},
 )

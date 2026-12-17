@@ -357,7 +357,7 @@ def _scale_names():
 
 
 RULE_FAMILY = _RuleFamily(
-    name="room_scales", title="Room Scales", form="room_scales", order=20,
+    name="room_scales", title="Room Scales", form="room_scales", order=40,
     files=lambda: [SCALES_FILE],
     check=lambda folder, name: load_scales(folder / name),
     names=_scale_names,

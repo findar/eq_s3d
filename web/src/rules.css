@@ -18,7 +18,7 @@ header { display: flex; gap: 1.5rem; align-items: center; padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--line); }
 header #show-tour { margin-left: auto; padding: 0.15rem 0.55rem; }
 .brand { font-weight: 600; }
-main { display: grid; grid-template-columns: 15rem 1fr 15rem; height: calc(100% - 42px); }
+main { display: grid; grid-template-columns: 16rem 1fr 18rem; height: calc(100% - 42px); }
 nav, aside { overflow: auto; padding: 0.75rem; background: var(--panel); }
 nav h3 { font-size: 12px; text-transform: uppercase; color: var(--muted); margin: 0.8rem 0 0.3rem; }
 nav button { display: block; width: 100%; text-align: left; background: none; border: 0;
@@ -236,3 +236,24 @@ details.af-card > .af-error-msg, details.section > .af-error-msg { padding: 0 0.
 .af-pair { display: flex; align-items: center; gap: 0.4rem; }
 .af-pair .af-num { width: 5.5rem; }
 .af-pair-to { color: var(--muted); font-size: 12px; }
+
+/* The file list by stage (rule_refs.STAGES): each family's stage and what it decides, each file's own line. */
+nav .stage { margin: 0.9rem 0 0.2rem; }
+nav .stage h3 { margin: 0; }
+nav .stage p { font-size: 11px; color: var(--muted); margin: 0.1rem 0 0.2rem; }
+nav .stage a { font-size: 11px; margin-right: 0.5rem; }
+nav button .file { display: block; overflow-wrap: anywhere; }
+nav button .about { display: block; font-size: 11px; color: var(--muted); }
+nav button.unused .file { color: #d9b36a; }
+/* This file (rule_refs.file_info) and the build's address. */
+#about { margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); }
+#about p { font-size: 12px; margin: 0.3rem 0; }
+#about .warn { color: #f3d39a; }
+#about details { font-size: 12px; margin: 0.4rem 0; }
+#about summary { cursor: pointer; }
+#about ul { list-style: none; margin: 0.2rem 0 0 0.4rem; }
+#about li { margin: 0.15rem 0; overflow-wrap: anywhere; }
+#about .kind { color: var(--muted); }
+button.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline;
+  font-size: 12px; cursor: pointer; }
+#build-query { display: block; font-size: 11px; overflow-wrap: anywhere; color: var(--muted); }

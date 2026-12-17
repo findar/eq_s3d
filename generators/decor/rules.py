@@ -1187,8 +1187,14 @@ def _check_decor(folder, name):
     return load_decor(folder)
 
 
+def _decor_kinds() -> Tuple[str, ...]:
+    """The kinds a prop may ask for: the catalogue's own and the ones tags.toml adds."""
+    return tuple(sorted(read_reviews(DECOR_DIR / TAGS_FILE)[1]))
+
+
 RULE_FAMILY = _RuleFamily(
-    name="decor", title="Decor", order=70,
+    name="decor", title="Decor", order=120,
     files=_decor_files, check=_check_decor,
-    names=lambda: {"decor_layer": tuple(layer_names())},
+    names=lambda: {"decor_layer": tuple(layer_names()), "decor_kind": _decor_kinds()},
+    keys={"kind": "decor_kind"},
 )

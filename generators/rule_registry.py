@@ -4,7 +4,7 @@ Each loader module that reads rule files under ``rules/`` declares its family ne
 loader, as a module-level ``RULE_FAMILY`` (or a tuple ``RULE_FAMILIES``)::
 
     RULE_FAMILY = RuleFamily(
-        name="materials", title="Material roles", order=110,
+        name="materials", title="Material roles", order=90,
         files=lambda: [MATERIALS_FILE],
         check=lambda staged, name: load_materials(staged / name),
         names=lambda: {"look": look_names(), "role": role_names()},

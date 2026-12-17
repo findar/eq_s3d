@@ -59,10 +59,29 @@ interface Schema {
 }
 interface Family { name: string; title: string; form: string | null; files: string[];
                   forms?: Record<string, string | null>;
+                  /** The stage of making a dungeon it decides, and what it decides (rule_refs.STAGES). */
+                  stage?: string; about?: string; docs?: Doc[];
+                  /** Each file's own line, and whether no build reads it. */
+                  file_info?: Record<string, { about?: string; unused?: boolean }>;
                   /** What "New file" can start here, from the family's template. */
                   new?: { label: string; folder: string }[] }
 interface Checked { path: string; ok: boolean; errors: string[]; text: string; data: Table | null;
-                  fields?: FieldError[] }
+                  fields?: FieldError[]; info?: FileInfo }
+interface Doc { label: string; path: string }
+interface Ref { file: string; where: string }
+/** How the open file joins the others (generators/rule_refs.py file_info). */
+interface FileInfo {
+  family: string; stage: string; stage_about: string; about: string;
+  defines: { kind: string; name: string; used_by: Ref[] }[];
+  uses: { kind: string; name: string; where: string; defined_in: string[]; built_in: boolean }[];
+  /** Which builds read it, and the viewer's address keys a build sets so it takes effect. */
+  effect: string; build: Record<string, string>;
+  /** Edits in it that change no build. */
+  warnings: string[];
+  docs: Doc[];
+}
+/** The repository's files on GitHub, for the guide links. */
+const REPO = "https://github.com/findar/eq_s3d/blob/master/";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -81,6 +100,7 @@ let current: { path: string; family: string; form: string | null; original: stri
                /** Started from the family's template and not saved yet. */
                isNew: boolean } | null = null;
 let vocab: Vocabulary | null = null;
+let fileInfo: FileInfo | null = null;
 let view: "form" | "text" = "form";
 
 let checkTimer = 0;
@@ -170,12 +190,13 @@ async function save(): Promise<boolean> {
   if (status === 200) {
     current.original = current.text = body.text;
     current.saved = current.data ? JSON.parse(JSON.stringify(current.data)) : null;
-    if (current.isNew) {
-      current.isNew = false;
-      await loadList();     // the new file joins the list
-    }
+    current.isNew = false;
+    // The list, its names and each file's links follow the save: a new file joins the list, a
+    // new tag or look joins the pick lists, and a name the save started using links up.
+    await loadList(false);
+    if (body.info) showInfo(body.info);
     if (view === "form") renderForm();
-    showStatus(true, [`Saved ${body.path}. A build now uses it.`]);
+    showStatus(true, [`Saved ${body.path}. ${body.info?.effect ?? ""}`.trim(), ...(body.info?.warnings ?? [])]);
   } else {
     showStatus(false, body.errors ?? [String(body.detail ?? status)]);
   }
@@ -187,7 +208,8 @@ async function save(): Promise<boolean> {
 // File list
 // ---------------------------------------------------------------------------
 
-async function loadList() {
+/** The file list, in the order a dungeon is made; ``openWanted`` opens the address's file. */
+async function loadList(openWanted = true) {
   const body = await getJson<{ families: Family[]; schemas: Record<string, Schema>;
                                vocabulary?: Vocabulary }>("/api/rules");
   schemas = body.schemas;
@@ -195,22 +217,39 @@ async function loadList() {
   vocab = body.vocabulary ?? null;
   const nav = $("files");
   nav.replaceChildren();
+  let n = 0;
   for (const fam of body.families) {
-    const h = document.createElement("h3");
-    h.textContent = fam.title;
-    nav.append(h);
+    const head = el("div", "stage");
+    const h = el("h3", "", fam.stage ? `${++n}. ${fam.stage}` : fam.title);
+    h.title = fam.title;
+    head.append(h);
+    if (fam.about) head.append(el("p", "", fam.about));
+    for (const d of fam.docs ?? []) {
+      const a = el("a", "", d.label);
+      a.href = REPO + d.path;
+      a.target = "_blank";
+      a.rel = "noopener";
+      head.append(a);
+    }
+    nav.append(head);
     for (const path of fam.files) {
       const b = document.createElement("button");
       b.type = "button";
       b.dataset.path = path;
-      b.textContent = path;
+      b.title = "rules/" + path;
+      const fi = fam.file_info?.[path] ?? {};
+      // The path below the family's folder: two themes.toml read as topology's and decor's
+      // by the stage above them, and a layer keeps its folder.
+      const label = el("span", "file", path.includes("/") ? path.slice(path.indexOf("/") + 1) : path);
       const form = fam.forms?.[path] ?? fam.form;
-      if (form) {
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = "form";
-        b.append(tag);
+      if (form) label.append(el("span", "tag", "form"));
+      b.append(label);
+      if (fi.about) b.append(el("span", "about", fi.about));
+      if (fi.unused) {
+        b.classList.add("unused");
+        b.title += ": no build reads it yet";
       }
+      if (current?.path === path) b.classList.add("current");
       b.addEventListener("click", () => void open(path));
       nav.append(b);
     }
@@ -225,11 +264,21 @@ async function loadList() {
     }
   }
   const races = (schemas.room_scales?.sections.find((s) => s.key === "races")?.names) ?? [];
-  const sel = $<HTMLSelectElement>("build-race");
-  sel.replaceChildren(new Option("(any)", ""), ...races.map((r) => new Option(r, r)));
-  $<HTMLSelectElement>("pv-race").replaceChildren(new Option("(none)", ""), ...races.map((r) => new Option(r, r)));
+  fill("build-race", "(none)", races);
+  fill("build-theme", "(none: the race's own)", vocab?.names.theme ?? []);
+  fill("build-element", "(from theme)", vocab?.names.element ?? []);
+  fill("pv-race", "(none)", races);
+  syncBuildLink();
   const want = new URLSearchParams(location.search).get("file");
-  if (want) await open(want);
+  if (openWanted && want) await open(want);
+}
+
+/** Refill a select with a blank first choice, keeping what was picked. */
+function fill(id: string, blank: string, values: string[]) {
+  const sel = $<HTMLSelectElement>(id);
+  const was = sel.value;
+  sel.replaceChildren(new Option(blank, ""), ...values.map((v) => new Option(v.replace(/_/g, " "), v)));
+  if (values.includes(was)) sel.value = was;
 }
 
 /** Ask for a name and open a new file in ``nf.folder``, started from the family's template. */
@@ -250,7 +299,8 @@ async function open(path: string) {
                                data: Table | null; errors: string[]; fields?: FieldError[];
                                hints?: Record<string, Hint>; notes?: Record<string, string>;
                                glossary?: Record<string, string>;
-                               when_help?: Record<string, string>; new?: boolean }>("/api/rules/file/" + path);
+                               when_help?: Record<string, string>; new?: boolean;
+                               info?: FileInfo }>("/api/rules/file/" + path);
   current = { path: body.path, family: body.family, form: body.form, original: body.text, text: body.text,
               data: body.data, hints: body.hints ?? {}, notes: body.notes ?? {}, glossary: body.glossary ?? {},
               whenHelp: body.when_help ?? {},
@@ -271,8 +321,15 @@ async function open(path: string) {
     : lastOk ? ["The loader takes it. No changes."] : body.errors);
   setView(body.form && body.data ? "form" : "text");
   syncButtons();
+  showInfo(body.info ?? null);
+  // The build takes the theme the file needs to run (a layer runs only in a theme that takes it).
+  const theme = body.info?.build.dungeon_theme;
+  if (theme !== undefined) $<HTMLSelectElement>("build-theme").value = theme;
   syncBuildLink();
   preview.open(body.family);
+  const note = $("preview-note");
+  note.hidden = preview.has(body.family);
+  note.textContent = "No preview for this file. Build in the viewer (right) to see what it changes.";
   names.setFamily(body.family);
 }
 
@@ -616,32 +673,105 @@ function renderForm() {
 // Build link
 // ---------------------------------------------------------------------------
 
-/** The base rule set (rules/topology/<name>.toml) the open file is, if it is one. */
-function openRuleSet(): string | null {
-  const m = current?.path.match(/^topology\/([A-Za-z0-9_-]+)\.toml$/);
-  return m && m[1] !== "themes" ? m[1] : null;
-}
-
+/** The viewer's address for a build that uses the open file. Every control the file's build
+ *  depends on is set, blank ones too, so the viewer doesn't keep a theme, rule set, element or
+ *  decor layer from an earlier build: a base rule set open here is the one the build grows by,
+ *  a layer's build takes a theme that takes it, a decor layer is picked under Decor rules. */
 function buildQuery(): URLSearchParams {
-  const q = new URLSearchParams({ mode: "controls", zone_type: "dungeon" });
-  const race = $<HTMLSelectElement>("build-race").value;
-  if (race) q.set("dungeon_race", race);
-  q.set("layout", "graph");
-  // A base rule set open here is the one the build grows by, so the edit shows.
-  const set = openRuleSet();
-  if (set) q.set("rule_set", set);
-  q.set("room_count", $<HTMLInputElement>("build-rooms").value || "12");
-  q.set("seed", $<HTMLInputElement>("build-seed").value || "1");
-  q.set("generate", "1");
-  return q;
+  const b = fileInfo?.build ?? {};
+  const pick = (id: string) => $<HTMLSelectElement>(id).value;
+  return new URLSearchParams({
+    mode: "controls", zone_type: "dungeon", layout: "graph",
+    rule_set: b.rule_set ?? "",
+    dungeon_theme: pick("build-theme"),
+    dungeon_race: pick("build-race"),
+    elemental_tint: pick("build-element"),
+    decor_layers: b.decor_layers ?? "",
+    room_count: $<HTMLInputElement>("build-rooms").value || "12",
+    seed: $<HTMLInputElement>("build-seed").value || "1",
+    generate: "1",
+  });
 }
 
 function syncBuildLink() {
-  $<HTMLAnchorElement>("build-link").href = "./?" + buildQuery().toString();
-  const set = openRuleSet();
-  $("build-note").textContent = set
-    ? `Builds a dungeon with the ${set} rule set in your viewer tab, saving your change first.`
+  const q = buildQuery();
+  $<HTMLAnchorElement>("build-link").href = "./?" + q.toString();
+  const shown = [...q.entries()].filter(([k, v]) => v && !["mode", "generate", "layout", "zone_type"].includes(k))
+    .map(([k, v]) => `${k}=${v}`);
+  $("build-query").textContent = shown.join("  ");
+  $("build-note").textContent = fileInfo?.effect
+    ? `${fileInfo.effect} Build saves your change first, then builds in your viewer tab.`
     : "Builds a dungeon in your viewer tab with the rules as saved, saving your change first.";
+}
+
+// ---------------------------------------------------------------------------
+// This file: how it joins the others
+// ---------------------------------------------------------------------------
+
+function fileButton(path: string, why = ""): HTMLButtonElement {
+  const b = el("button", "link", path);
+  b.type = "button";
+  if (why) b.title = why;
+  b.addEventListener("click", () => void open(path));
+  return b;
+}
+
+function showInfo(i: FileInfo | null) {
+  fileInfo = i;
+  const box = $("about-body");
+  box.replaceChildren();
+  $("about").hidden = !i;
+  if (!i) return;
+  const head = el("p");
+  if (i.stage) head.append(el("strong", "", i.stage + (i.about ? ": " : "")));
+  head.append(i.about);
+  box.append(head, el("p", "", i.effect));
+  for (const w of i.warnings) if (w !== i.effect) box.append(el("p", "warn", w));
+  if (i.defines.length) {
+    const d = el("details");
+    const unused = i.defines.filter((x) => !x.used_by.length).length;
+    d.append(el("summary", "", `Defines ${i.defines.length} name${i.defines.length > 1 ? "s" : ""}` +
+                               (unused ? `, ${unused} used nowhere` : "")));
+    const ul = el("ul");
+    for (const x of i.defines) {
+      const li = el("li");
+      li.append(el("strong", "", x.name), el("span", "kind", ` ${x.kind.replace(/_/g, " ")}: `));
+      const files = [...new Set(x.used_by.map((u) => u.file))];
+      if (!files.length) li.append("used nowhere");
+      files.forEach((f, k) => {
+        if (k) li.append(", ");
+        li.append(fileButton(f, x.used_by.filter((u) => u.file === f).map((u) => u.where).join("\n")));
+      });
+      ul.append(li);
+    }
+    d.append(ul);
+    box.append(d);
+  }
+  const linked = i.uses.filter((x) => x.defined_in.length || !x.built_in);
+  if (i.uses.length) {
+    const d = el("details");
+    d.append(el("summary", "", `Uses ${i.uses.length} name${i.uses.length > 1 ? "s" : ""}, ${linked.length} from other files`));
+    const ul = el("ul");
+    for (const x of [...i.uses].sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name))) {
+      const li = el("li");
+      li.title = x.where;
+      li.append(el("strong", "", x.name), el("span", "kind", ` ${x.kind.replace(/_/g, " ")}: `));
+      if (x.defined_in.length) x.defined_in.forEach((f, k) => { if (k) li.append(", "); li.append(fileButton(f)); });
+      else li.append(x.built_in ? "built in" : "defined nowhere");
+      ul.append(li);
+    }
+    d.append(ul);
+    box.append(d);
+  }
+  const docs = el("p");
+  for (const doc of i.docs) {
+    const a = el("a", "", doc.label);
+    a.href = REPO + doc.path;
+    a.target = "_blank";
+    a.rel = "noopener";
+    docs.append(a, " ");
+  }
+  box.append(docs);
 }
 
 /** The viewer tab that opened this page (ruleslink.ts), if it is still there. */
@@ -715,8 +845,9 @@ $("revert").addEventListener("click", () => {
   current.original = current.text;          // nothing to drop
   void open(path);
 });
-for (const id of ["build-race", "build-rooms", "build-seed"]) {
+for (const id of ["build-theme", "build-element", "build-race", "build-rooms", "build-seed"]) {
   $(id).addEventListener("input", syncBuildLink);
+  $(id).addEventListener("change", syncBuildLink);
 }
 $("build-link").addEventListener("click", (e) => { e.preventDefault(); void buildInViewer(); });
 // The viewer's Rules and "Edit rules" (ruleslink.ts) open a file in this tab while it is open.

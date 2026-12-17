@@ -3449,7 +3449,7 @@ def load_district_lights(path: Path = DISTRICT_LIGHTS_FILE) -> Dict[str, Tuple[f
 from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 RULE_FAMILY = _RuleFamily(
-    name="lights", title="District lights", order=130,
+    name="lights", title="District lights", order=110,
     files=lambda: [DISTRICT_LIGHTS_FILE],
     check=lambda folder, name: load_district_lights(folder / name),
     names=lambda: {"purpose": tuple(sorted(ARCHETYPES))},

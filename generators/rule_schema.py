@@ -87,16 +87,24 @@ def rule_files() -> List[RuleFile]:
 
 
 def families() -> List[Dict[str, Any]]:
-    """The listing the page shows: each family, its title, form and files."""
+    """The listing the page shows: each family, its title, form and files, in the order a
+    dungeon is made (each family's ``order``), each with its stage and what it decides
+    (``rule_refs.STAGES``), and each file's one-line ``about``."""
+    from generators import rule_refs
+    files = rule_refs.listing()
     by_family: Dict[str, List[str]] = {}
     for f in rule_files():
         by_family.setdefault(f.family, []).append(f.path)
     forms = {f.path: f.form for f in rule_files()}
     news = {f.name: [{"label": n["label"], "folder": n["folder"]} for n in f.new_files()]
             for f in rule_registry.families()}
-    return [{"name": fam, "title": title, "form": form, "files": by_family.get(fam, []),
-             "forms": {p: forms[p] for p in by_family.get(fam, [])}, "new": news.get(fam, [])}
-            for fam, title, form, _files in _family_files()]
+    out = [{"name": fam, "title": title, "form": form, "files": by_family.get(fam, []),
+            "forms": {p: forms[p] for p in by_family.get(fam, [])}, "new": news.get(fam, []),
+            "stage": rule_refs.STAGES.get(fam, ("", ""))[0], "about": rule_refs.STAGES.get(fam, ("", ""))[1],
+            "docs": [{"label": label, "path": path} for label, path in rule_refs.DOCS.get(fam, ())],
+            "file_info": {p: files.get(p, {}) for p in by_family.get(fam, [])}}
+           for fam, title, form, _files in _family_files()]
+    return out
 
 
 #: A new file's name: lower case, digits and underscores, as layer names are.
@@ -190,7 +198,9 @@ def check_text(rel: str, text: str) -> List[str]:
             return [f"{path.name} › file › toml: found {exc}, expected valid TOML 1.0"]
         except (KeyError, TypeError, ValueError, AttributeError) as exc:
             return [f"{path.name} › file › load: {type(exc).__name__}: {exc}"]
-    return []
+    # A name this file defines that other files still use can't go (each loader checks its own file).
+    from generators import rule_refs
+    return rule_refs.removed_in_use(rule.path, text) if path.exists() else []
 
 
 # ---------------------------------------------------------------------------
@@ -305,9 +315,11 @@ def read(rel: str) -> Dict[str, Any]:
     errors = check_text(rule.path, text)
     data = parsed(text)
     described = describe(text)
+    from generators import rule_refs
     return {"path": rule.path, "family": rule.family, "form": rule.form, "text": text,
             "data": data, "errors": errors, "fields": error_fields(errors), "hints": hints,
-            "when_help": dict(WHEN_HELP), "new": new, **described}
+            "when_help": dict(WHEN_HELP), "new": new, "info": rule_refs.file_info(rule.path),
+            **described}
 
 
 def same_endings(disk: str, text: str) -> str:

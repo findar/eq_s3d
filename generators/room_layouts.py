@@ -1710,7 +1710,7 @@ __all__ = ["ARRANGEMENTS", "Ask", "DENSITIES", "DEFAULT_DENSITY", "FORM_OF_COMPL
 from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 RULE_FAMILY = _RuleFamily(
-    name="room_recipes", title="Room recipes (Features)", form="room_recipes", order=10,
+    name="room_recipes", title="Room recipes (Features)", form="room_recipes", order=60,
     files=lambda: [LAYOUTS_FILE],
     check=lambda folder, name: load_layouts(folder / name),
     names=lambda: {"feature_kind": tuple(FEATURE_KINDS), "arrangement": tuple(ARRANGEMENTS),
