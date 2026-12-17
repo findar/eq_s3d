@@ -170,24 +170,6 @@
      "alpha": false
     },
     {
-     "name": "craft_bone_garland_wall",
-     "file": "rooms/craft_bone_garland_wall.webp",
-     "uses": "craft_bone_garland (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
-     "frames": 1,
-     "ms": 0,
-     "alpha": false
-    },
-    {
-     "name": "craft_bone_rosettes_wall",
-     "file": "rooms/craft_bone_rosettes_wall.webp",
-     "uses": "craft_bone_rosettes (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
-     "frames": 1,
-     "ms": 0,
-     "alpha": false
-    },
-    {
      "name": "craft_bronze_verdigris_wall",
      "file": "rooms/craft_bronze_verdigris_wall.webp",
      "uses": "craft_bronze_verdigris (set)",
@@ -1342,24 +1324,6 @@
      "file": "rooms-painted/craft_black_marble_floor.webp",
      "uses": "craft_black_marble (set)",
      "detail": "recipe polished (by set), in rgb(95, 88, 80)",
-     "frames": 1,
-     "ms": 0,
-     "alpha": false
-    },
-    {
-     "name": "craft_bone_garland_wall",
-     "file": "rooms-painted/craft_bone_garland_wall.webp",
-     "uses": "craft_bone_garland (set)",
-     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
-     "frames": 1,
-     "ms": 0,
-     "alpha": false
-    },
-    {
-     "name": "craft_bone_rosettes_wall",
-     "file": "rooms-painted/craft_bone_rosettes_wall.webp",
-     "uses": "craft_bone_rosettes (set)",
-     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false

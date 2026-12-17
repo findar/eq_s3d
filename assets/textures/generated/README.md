@@ -33,8 +33,6 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/corrupted_sanctum_wall.webp" width="96" alt="corrupted_sanctum_wall"> | `corrupted_sanctum_wall` | corrupted_sanctum (dungeon theme) | Kenney picture wall_brick_sand_center_depth, tinted rgb(98, 74, 88) |
 | <img src="rooms/craft_beam_wall.webp" width="96" alt="craft_beam_wall"> | `craft_beam_wall` | craft_beam (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_black_marble_floor.webp" width="96" alt="craft_black_marble_floor"> | `craft_black_marble_floor` | craft_black_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_bone_garland_wall.webp" width="96" alt="craft_bone_garland_wall"> | `craft_bone_garland_wall` | craft_bone_garland (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_bone_rosettes_wall.webp" width="96" alt="craft_bone_rosettes_wall"> | `craft_bone_rosettes_wall` | craft_bone_rosettes (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_bronze_verdigris_wall.webp" width="96" alt="craft_bronze_verdigris_wall"> | `craft_bronze_verdigris_wall` | craft_bronze_verdigris (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_deck_floor.webp" width="96" alt="craft_deck_floor"> | `craft_deck_floor` | craft_deck (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
 | <img src="rooms/craft_gem_wall.webp" width="96" alt="craft_gem_wall"> | `craft_gem_wall` | craft_gem (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
@@ -170,8 +168,6 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/corrupted_sanctum_wall.webp" width="96" alt="corrupted_sanctum_wall"> | `corrupted_sanctum_wall` | corrupted_sanctum (dungeon theme) | recipe dressed_stone (by fallback), in rgb(98, 74, 88) |
 | <img src="rooms-painted/craft_beam_wall.webp" width="96" alt="craft_beam_wall"> | `craft_beam_wall` | craft_beam (set) | recipe timber (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_black_marble_floor.webp" width="96" alt="craft_black_marble_floor"> | `craft_black_marble_floor` | craft_black_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms-painted/craft_bone_garland_wall.webp" width="96" alt="craft_bone_garland_wall"> | `craft_bone_garland_wall` | craft_bone_garland (set) | recipe bones (by set), in rgb(110, 100, 92) |
-| <img src="rooms-painted/craft_bone_rosettes_wall.webp" width="96" alt="craft_bone_rosettes_wall"> | `craft_bone_rosettes_wall` | craft_bone_rosettes (set) | recipe bones (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_bronze_verdigris_wall.webp" width="96" alt="craft_bronze_verdigris_wall"> | `craft_bronze_verdigris_wall` | craft_bronze_verdigris (set) | recipe metal (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_deck_floor.webp" width="96" alt="craft_deck_floor"> | `craft_deck_floor` | craft_deck (set) | recipe timber (by set), in rgb(95, 88, 80) |
 | <img src="rooms-painted/craft_gem_wall.webp" width="96" alt="craft_gem_wall"> | `craft_gem_wall` | craft_gem (set) | recipe gem (by set), in rgb(110, 100, 92) |
