@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 1
   - Owns: the wing claim: `generators/topology/wings.py`, its tests (`tests/test_topology_wings.py`); room fixtures re-recorded
 
-- [ ] 3. Docs, preview and the clearance test follow the claim
+- [x] 3. Docs, preview and the clearance test follow the claim
   - Card: [cards/03-docs-preview.md](cards/03-docs-preview.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `docs/TOPOLOGY_RULES.md`, `generators/topology/preview.py`, `scripts/topology_rules.py`, `tests/test_corridor_clearance.py`, their tests

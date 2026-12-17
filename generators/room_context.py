@@ -153,6 +153,11 @@ class RoomContext:
     #: middles, so a slit in a wall narrower than a cell is in these alone (district-looks
     #: task 5). Not recorded: a context loaded from a recording has none.
     wall_lines: List[tuple] = field(default_factory=list)
+    #: A winding or route-line corridor's floor in plan, exact: its pieces' polygons (a run of
+    #: its strip, a straight leg's rect, a bend's square), whose union is its floor. The grid
+    #: reads only cell middles, so a Prop's plan can reach most of half a cell past the strip
+    #: where the mesh's wall stands off it (a run-out's mouth). Not recorded, as ``wall_lines``.
+    floor_plans: List[list] = field(default_factory=list)
     #: The room's tags (``generators.tags``, rule design change 2): its zone's, District's,
     #: wing's and graph node's, which filter the models that fill its needs.
     tags: Tuple[str, ...] = ()
@@ -966,10 +971,17 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
         # (to the room's Box), and its walls there are the room's doorway, not the corridor's.
         walls = [w for w in walls if all(_floor_at(floor, xs, ys, w.x + w.nx * d, w.y + w.ny * d)
                                          for d in (CELL, 1.5 * CELL))]
+        floor_plans = []
         if runs is not None or any(line is not None for line in lines):
             # A winding corridor's wall faces stand on its strip: a piece leaning off it (one
             # end in, one out) is a wall the tunnel doesn't have there.
             walls = [w for w in walls if _in_pieces(w.x, w.y, pieces, 0.1, plans)]
+            for piece in pieces:
+                if piece[3] is None:
+                    rx0, ry0, rx1, ry1 = piece[0]
+                    floor_plans.append([(rx0, ry0), (rx1, ry0), (rx1, ry1), (rx0, ry1)])
+                else:
+                    floor_plans.append([tuple(q) for q in _piece_plan(piece, 0.0, plans)[0]])
 
         # Frames and breaches: each jamb (as far in as it reaches) a solid Feature, and the
         # walls beside them kept bare.
@@ -1022,7 +1034,8 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
             race=race or "", room_type="", kind="", style="", seed=int(spec.seed or 0),
             body_height=_r(h), scales={}, box=tuple(_rr((x0, y0, z0, x1, y1, z1))), cell=CELL,
             origin=(_r(xs[0]), _r(ys[0])), floor=floor, reached=reached, ceiling=ceiling,
-            spine=~np.isnan(floor), walls=walls, doors=doors, features=features))
+            spine=~np.isnan(floor), walls=walls, doors=doors, features=features,
+            floor_plans=floor_plans))
     return out
 
 

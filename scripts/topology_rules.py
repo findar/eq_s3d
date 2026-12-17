@@ -49,6 +49,7 @@ sys.path.insert(0, str(ROOT))
 from generators.outline import SHAPES as OUTLINE_SHAPES  # noqa: E402
 from generators.topology import draw  # noqa: E402
 from generators.topology.graph import SIZE_CLASSES  # noqa: E402
+from generators.topology.preview import finish  # noqa: E402
 from generators.topology.rewrite import BuildContext, TopologyError, grow  # noqa: E402
 from generators.topology.ruleset import (  # noqa: E402
     RuleSet, RuleSetError, ThemeLayer, load_for_theme, load_layer, load_rule_set,
@@ -418,6 +419,7 @@ def cmd_dry_run(name: str, theme: Optional[str], graphs: int, rooms: List[int],
     errors = Counter()
     measures = {"dead-end share": [], "cycles per room": [], "deep-end distance": []}
     mixes = {c: [] for c in SIZE_CLASSES}
+    claimed = Counter()
     for i in range(graphs):
         n = rooms[i % len(rooms)]
         rng = random.Random(seed * 100003 + i)
@@ -438,6 +440,9 @@ def cmd_dry_run(name: str, theme: Optional[str], graphs: int, rooms: List[int],
         measures["deep-end distance"].append(g.deep_end_distance())
         for c, v in g.size_mix().items():
             mixes[c].append(v)
+        # Then as the layout engine finishes it (the shape above is the grow's): the climax
+        # to the far end, then the wings' claim.
+        claimed.update(w["layer"] for w in finish(g, rule_set, rng))
     ok = graphs - sum(errors.values())
 
     layers = f" + {', '.join(rule_set.layers)}" if rule_set.layers else ""
@@ -476,6 +481,12 @@ def cmd_dry_run(name: str, theme: Optional[str], graphs: int, rooms: List[int],
     print(f"  never fired: {', '.join(never) if never else 'none'}")
     if unused:
         print(f"  in no stage: {', '.join(unused)}")
+    if rule_set.wings:
+        print("\nwings (graphs it claimed a branch in)")
+        wwidth = max(len(w.layer) for w in rule_set.wings)
+        for w in rule_set.wings:
+            print(f"  {w.layer:<{wwidth}} {w.tag:<10} {claimed[w.layer]:6d}  "
+                  f"{100 * claimed[w.layer] / max(ok, 1):5.0f}%")
 
     print("\nshape (p10 p50 p90 mean)")
     for k, v in measures.items():
@@ -497,14 +508,18 @@ def cmd_draw(name: str, theme: Optional[str], out: Path, example_rooms: int) -> 
     if example_rooms:
         ctx = BuildContext(theme=theme, race_scale=1.0, zone_type="dungeon")
         try:
-            res = grow(rule_set, example_rooms, 1, ctx)
+            rng = random.Random(1)
+            res = grow(rule_set, example_rooms, rng, ctx)
             example = res.graph
+            wings = finish(example, rule_set, rng)
             per = Counter(a.rule for a in res.applied)
             caption = (f"{example_rooms} rooms, seed 1, race scale 1: "
                        + ", ".join(f"{r} x{c}" for r, c in sorted(per.items()))
                        + f". Dead-end share {example.dead_end_share():.2f}, cycle rank "
                          f"{example.cycle_rank()}, deep-end distance "
-                         f"{example.deep_end_distance():.2f}.")
+                         f"{example.deep_end_distance():.2f}."
+                       + "".join(f" Wing {w['tag']} ({w['layer']}): {', '.join(w['rooms'])}."
+                                 for w in wings))
         except TopologyError as exc:
             caption = f"growing failed: {exc}"
     page = draw.rule_set_html(rule_set, layers, theme=theme, base_recipe=base.recipe,

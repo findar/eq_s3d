@@ -42,6 +42,7 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/craft_iron_rust_wall.webp" width="96" alt="craft_iron_rust_wall"> | `craft_iron_rust_wall` | craft_iron_rust (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_malachite_floor.webp" width="96" alt="craft_malachite_floor"> | `craft_malachite_floor` | craft_malachite (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_ossuary_cemented_wall.webp" width="96" alt="craft_ossuary_cemented_wall"> | `craft_ossuary_cemented_wall` | craft_ossuary_cemented (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_ossuary_footing_wall.webp" width="96" alt="craft_ossuary_footing_wall"> | `craft_ossuary_footing_wall` | craft_ossuary_footing (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_ossuary_shelves_wall.webp" width="96" alt="craft_ossuary_shelves_wall"> | `craft_ossuary_shelves_wall` | craft_ossuary_shelves (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_ossuary_wall.webp" width="96" alt="craft_ossuary_wall"> | `craft_ossuary_wall` | craft_ossuary (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_pale_grey_marble_floor.webp" width="96" alt="craft_pale_grey_marble_floor"> | `craft_pale_grey_marble_floor` | craft_pale_grey_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
@@ -177,6 +178,7 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/craft_iron_rust_wall.webp" width="96" alt="craft_iron_rust_wall"> | `craft_iron_rust_wall` | craft_iron_rust (set) | recipe metal (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_malachite_floor.webp" width="96" alt="craft_malachite_floor"> | `craft_malachite_floor` | craft_malachite (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms-painted/craft_ossuary_cemented_wall.webp" width="96" alt="craft_ossuary_cemented_wall"> | `craft_ossuary_cemented_wall` | craft_ossuary_cemented (set) | recipe bones (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_ossuary_footing_wall.webp" width="96" alt="craft_ossuary_footing_wall"> | `craft_ossuary_footing_wall` | craft_ossuary_footing (set) | recipe brick (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_ossuary_shelves_wall.webp" width="96" alt="craft_ossuary_shelves_wall"> | `craft_ossuary_shelves_wall` | craft_ossuary_shelves (set) | recipe bones (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_ossuary_wall.webp" width="96" alt="craft_ossuary_wall"> | `craft_ossuary_wall` | craft_ossuary (set) | recipe bones (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_pale_grey_marble_floor.webp" width="96" alt="craft_pale_grey_marble_floor"> | `craft_pale_grey_marble_floor` | craft_pale_grey_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |

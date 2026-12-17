@@ -1854,6 +1854,22 @@ class Room:
         d = np.where(off < -WALL_STEP, np.inf, d)
         return float(d.min())
 
+    def on_floor_plans(self, plan: np.ndarray) -> bool:
+        """Whether a plan polygon lies on the context's ``floor_plans`` (their union): every
+        point along its edges, ``EDGE_STEP`` apart, in one of them."""
+        plan = np.asarray(plan, dtype=np.float64)
+        pts = []
+        for a, b in zip(plan, np.roll(plan, -1, axis=0)):
+            k = max(1, int(math.ceil(float(np.hypot(*(b - a))) / EDGE_STEP)))
+            pts.append(a + (b - a) * (np.arange(k)[:, None] / k))
+        pts = np.vstack(pts)
+        on = np.zeros(len(pts), bool)
+        for fp in self.ctx.floor_plans:
+            on |= _polygon_distance(pts[:, 0], pts[:, 1], fp) <= 1e-6
+            if on.all():
+                return True
+        return bool(on.all())
+
     def plan_of(self, x: float, y: float, yaw: float, w: float, d: float, outline=None) -> np.ndarray:
         """A blocking floor Prop's plan polygon: its mesh outline when measured (task 23), else
         its rectangle's corners."""
@@ -2171,6 +2187,11 @@ class _Placer:
             # A sunk Prop stands clear of the wall, never in it; so does a corridor's: a
             # winding corridor's walls cross the grid's cells, so a plan on floor cells can
             # still reach into them (S-377: a barrel 0.45 u into a cave tunnel's wall).
+            return None
+        if r.ctx.floor_plans and not r.on_floor_plans(_SiteBounds.corners(x, y, yaw, sz.w, sz.d)):
+            # A winding corridor's floor is its strip, exact: by the cells alone a plan can
+            # reach past it where the mesh's wall stands off it (S-439: a bench at a run-out's
+            # mouth, 0.55 u off the strip, with no wall face there to stop it).
             return None
         cells = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
         if cells is None:

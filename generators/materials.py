@@ -42,6 +42,9 @@ Surface = Union[str, Tuple[Tuple[int, int, int], str]]
 class Look:
     name: str
     surfaces: Mapping[str, Surface]
+    # Its wall stands back on a ledge: True builds the ledge of the room's old wall, a texture
+    # set name builds it of that set's wall (an ossuary's bones on a brick footing).
+    ledge: Union[bool, str] = False
 
 
 @dataclass(frozen=True)
@@ -139,7 +142,19 @@ def _look(chk: _Checker, name: str, raw: Any, palettes, sets) -> Optional[Look]:
     tbl = chk.table(raw, "looks", name, '{ floor = "craft_pale_grey_marble" }')
     if tbl is None:
         return None
-    chk.keys(tbl, where, ("like",) + SURFACES)
+    chk.keys(tbl, where, ("like", "ledge") + SURFACES)
+    ledge = tbl.get("ledge", False)
+    if isinstance(ledge, str):
+        if "wall" not in sets.get(ledge, ()):
+            have = sorted(k for k, v in sets.items() if "wall" in v)
+            chk.fail(where, "ledge", ledge, "true, false or a texture set with a wall recipe: " + _one_of(have))
+            return None
+    elif not isinstance(ledge, bool):
+        chk.fail(where, "ledge", ledge, "true, false or a texture set with a wall recipe")
+        return None
+    if ledge and "wall" not in tbl:
+        chk.fail(where, "ledge", ledge, "a wall for the ledge to stand under", raw=True)
+        return None
     if "like" in tbl:
         if any(s in tbl for s in SURFACES):
             chk.fail(where, "like", tbl["like"], "like alone, or floor and wall alone, not both")
@@ -153,7 +168,7 @@ def _look(chk: _Checker, name: str, raw: Any, palettes, sets) -> Optional[Look]:
                  raw=True)
         return None
     got = {s: _surface(chk, tbl[s], where, s, sets) for s in SURFACES if s in tbl}
-    return Look(name, {s: v for s, v in got.items() if v is not None})
+    return Look(name, {s: v for s, v in got.items() if v is not None}, ledge=ledge)
 
 
 def _looks_list(chk: _Checker, raw: Any, where: str, looks: Mapping[str, Any]) -> Tuple[str, ...]:
@@ -315,17 +330,23 @@ def _material(spec, look: Look, surface: str, race: str) -> Optional[str]:
     if got is None:
         return None
     if isinstance(got, str):
-        name = material_name(got, surface)
-        if name not in spec.materials:
-            spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=_set_colour(got, surface),
-                              description=f"{got.replace('craft_', '').replace('_', ' ')} {surface}")
-        return name
+        return _set_material(spec, got, surface)
     if texture_scale(race) == texture_scale(spec.dungeon_race):
         race = spec.dungeon_race            # named as the zone's, as a District's are
     name = material_name(texture_set(spec.zone_type, race, look.name), surface)
     if name not in spec.materials:
         colour, about = got
         spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=colour, description=about)
+    return name
+
+
+def _set_material(spec, tex_set: str, surface: str) -> str:
+    """The material of a texture set's *surface* recipe, registered on first use."""
+    from generators.semantics import SHADER_OPAQUE, material_name
+    name = material_name(tex_set, surface)
+    if name not in spec.materials:
+        spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=_set_colour(tex_set, surface),
+                          description=f"{tex_set.replace('craft_', '').replace('_', ' ')} {surface}")
     return name
 
 
@@ -384,6 +405,10 @@ def apply_tag_materials(spec, rules: Optional[MaterialRules] = None) -> int:
         for surface, look in looks_for(spec, room, rules).items():
             name = _material(spec, look, surface, race)
             if name is not None:
+                if surface == "wall" and look.ledge and room.wall_material != name:
+                    # The step below: a set's wall where the look names one, else the old wall.
+                    room.ledge = (_set_material(spec, look.ledge, "wall") if isinstance(look.ledge, str)
+                                  else room.wall_material)
                 setattr(room, f"{surface}_material", name)
                 did = True
         changed += did
@@ -411,5 +436,5 @@ RULE_FAMILY = _RuleFamily(
     check=lambda folder, name: load_materials(folder / name),
     names=_material_names,
     keys={"look": "look", "looks": "look", "role": "role", "roles": "role",
-          "floor": "texture_set", "wall": "texture_set"},
+          "floor": "texture_set", "wall": "texture_set", "ledge": "texture_set"},
 )

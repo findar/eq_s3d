@@ -79,8 +79,10 @@ GOLDEN = {
     "dungeon_gnoll_temple": "f55eea587df5124c224c540c",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
-    # same surface and area; nothing else moved).
-    "dungeon_kobold_tomb_lava": "3a48eda4e08b4fd4110cf89d",
+    # same surface and area). S-453: the bones stand back on a ledge of the tomb's stone
+    # round that room's walls (its faces after the room's own; nothing else moved), of its own
+    # brick set (craft_ossuary_footing).
+    "dungeon_kobold_tomb_lava": "9bf180778fc713a08c205d6e",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "bb4c0decf177f6c73d436294",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
@@ -176,7 +178,8 @@ EXPECTED_NAMES = {
     "dungeon_gnoll_temple": {"gnoll_dungeon_ceiling", "gnoll_temple_floor",
                              "gnoll_temple_wall", "gnoll_temple_ceiling"},
     "dungeon_kobold_tomb_lava": {"kobold_dungeon_ceiling", "kobold_lava_floor",
-                                 "kobold_lava_wall", "craft_ossuary_cemented_wall"},
+                                 "kobold_lava_wall", "craft_ossuary_cemented_wall",
+                                 "craft_ossuary_footing_wall"},
     "dungeon_temple_no_race": {"dungeon_ceiling", "temple_floor", "temple_wall",
                                "temple_ceiling"},
     "city": {"city_floor", "city_wall", "city_ceiling"},

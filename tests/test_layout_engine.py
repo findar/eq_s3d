@@ -102,7 +102,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "a16fa28ab8dc527909a91be0ac23b8fbb7faf6672b0408d590b9144e6fae8268",
-        "e481cf8ea6ae381871c4cf93bf773f31760025fe02e115c5fd3f3497be636c37"),
+        "b0fe2a74ea3dcfd84ff9b4d9523271c71dde1febff33f29eb2b6bddf725685d5"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -249,8 +249,11 @@ _GOLDENS = {
 # without an install, and lists none in the ZON; so both tables now hold the same bytes.
 # temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by S-435 task 1: a wall's texture
 # runs on round its rough legs, winding legs, pillars and breach rims (wall UVs only).
+# temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by step 439's texel fix: a mouth
+# closed on a room's wall carries the wall's texture run (12 wall vertices' UVs only; with
+# 77a66b59's geometry.py the build is the old hash).
 WITH_INSTALL = {
-    "temple_locks": "e481cf8ea6ae381871c4cf93bf773f31760025fe02e115c5fd3f3497be636c37",
+    "temple_locks": "b0fe2a74ea3dcfd84ff9b4d9523271c71dde1febff33f29eb2b6bddf725685d5",
     "outdoor_dungeon": "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486",
 }
 

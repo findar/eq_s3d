@@ -53,6 +53,11 @@ MAX_SEG_RISE = 2.5
 RISER_CAP = 2.0
 # The run of one tread, in world units (over the gate's 2 u minimum).
 TREAD_DEPTH = 3.0
+#: A ledge round a room's walls (S-453, ``_add_ledge``): its top over the floor and how far it
+#: stands out from the wall, in units (a 6 u player: about waist high, half a body deep).
+LEDGE_RISE, LEDGE_DEPTH = 4.0, 3.0
+#: In a tall room it rises to this share of the wall, up to ``LEDGE_TOP`` u (a little over head height).
+LEDGE_SHARE, LEDGE_TOP = 0.3, 7.0
 # The narrowest lane a switchback flight is built at. A carry leg shorter
 # than two lanes can't fold a switchback; it is built as a stretched straight
 # stair (``steps`` = the planned risers), which the gate then names.
@@ -2976,6 +2981,11 @@ class MeshBuilder:
         self._breach_rims: Dict[str, tuple] = {}
         # Each room's rough passages' mouths (``room_mouths``), worked out once per build.
         self._mouth_cache: Dict[Tuple[int, str], Dict[Tuple[str, str], Tuple[float, ...]]] = {}
+        # Each shaped room's straight wall edges on an axis plane, with its texture's run there
+        # (``add_outline_room``), so a mouth closed on that plane (``_close_mouth``) carries the
+        # room's run on: (axis, plane, inward) -> [(a, b, along, z lo, z hi)], ``a`` and ``b``
+        # the edge's ends along the plane, ``along`` the run at ``a``.
+        self._plane_runs: Dict[Tuple[int, float, float], List[Tuple[float, float, float, float, float]]] = {}
 
     # ------------------------------------------------------------------
     # Material resolution
@@ -3071,6 +3081,7 @@ class MeshBuilder:
         (its Features) is built either way."""
         first = len(self.polygons)
         self._add_features(room, spec)
+        self._add_ledge(room, spec)
         self._add_flood(room, spec)
         start = len(self.polygons)
         self._add_room_shell(room, spec, extra_doors)
@@ -4433,6 +4444,83 @@ class MeshBuilder:
             if feat.kind == "dais":
                 self._add_dais_steps(feat, room, wall_mat, floor_mat)
 
+    def _add_ledge(self, room: RoomSpec, spec: ZoneSpec) -> None:
+        """A step round the room's walls in ``room.ledge`` (S-453): ``LEDGE_RISE`` high,
+        standing ``LEDGE_DEPTH`` out from each wall with no door in it (``_wall_runs``), so the
+        walls above stand back on it, as an ossuary's bones stand on a stone footing. Each run
+        of it is one closed solid; its top is shown, as a short Feature's is."""
+        if not getattr(room, "ledge", "") or room.ledge not in spec.materials:
+            return
+        mat = self.material_id(spec.materials[room.ledge])
+        scale = self._uv_scale[mat]
+        (bx0, by0, _), (bx1, by1, _) = room.bounds
+        cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
+
+        def face(corners, normal):
+            (ax, ay, az), (bx, by, bz), (qx, qy, qz) = corners[:3]
+            ux, uy, uz, vx, vy, vz = bx - ax, by - ay, bz - az, qx - ax, qy - ay, qz - az
+            n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+            if n[0] * normal[0] + n[1] * normal[1] + n[2] * normal[2] < 0:
+                corners = corners[::-1]
+            if normal[2] > 0.5:
+                uvs = [(x * scale, -y * scale) for x, y, _ in corners]
+            else:
+                uvs = [((x * -normal[1] + y * normal[0]) * scale, -z * scale) for x, y, z in corners]
+            self._add_face(corners, uvs, normal, mat)
+
+        for run in _wall_runs(room, spec):
+            # A straight stretch is one piece (a Box's sides come in ``LAVAFALL_STEP`` pieces).
+            slim = [run[0]]
+            for k in range(1, len(run) - 1):
+                (p, lo, _), (q, _l, _), (r, _r, _) = slim[-1], run[k], run[k + 1]
+                bend = (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])
+                if abs(bend) > 1e-6 or abs(_l - lo) > 1e-6 or abs(_r - lo) > 1e-6:
+                    slim.append(run[k])
+            run = slim + [run[-1]]
+            pts = [p for p, _lo, _hi in run]
+            feet = [lo for _p, lo, _hi in run]
+            tall = min(hi - lo for _p, lo, hi in run)
+            rise = min(max(LEDGE_RISE, LEDGE_SHARE * tall), 0.4 * tall, LEDGE_TOP)
+            segs = []
+            for p, q in zip(pts, pts[1:]):
+                d = math.hypot(q[0] - p[0], q[1] - p[1])
+                segs.append(((q[0] - p[0]) / d, (q[1] - p[1]) / d) if d > 1e-9 else None)
+            keep = [s for s in segs if s is not None]
+            if not keep:
+                continue
+            # Inward is the dirs' left unless the run as a whole turns its back on the room.
+            side = sum(-dy * (cx - (p[0] + q[0]) / 2) + dx * (cy - (p[1] + q[1]) / 2)
+                       for (dx, dy), p, q in ((sg, p, q) for sg, p, q in zip(segs, pts, pts[1:]) if sg))
+            sign = 1.0 if side >= 0 else -1.0
+            segs = [sg or keep[0] for sg in segs]
+            norms = [(-dy * sign, dx * sign) for dx, dy in segs]
+            inner = []
+            for k, p in enumerate(pts):
+                near = norms[max(0, k - 1):k + 1]
+                mx, my = sum(n[0] for n in near), sum(n[1] for n in near)
+                m = math.hypot(mx, my) or 1.0
+                mx, my = mx / m, my / m
+                cos = max(0.35, mx * norms[min(k, len(norms) - 1)][0] + my * norms[min(k, len(norms) - 1)][1])
+                inner.append((p[0] + mx * LEDGE_DEPTH / cos, p[1] + my * LEDGE_DEPTH / cos))
+            for k in range(len(pts) - 1):
+                n = norms[k]
+                lo_a, lo_b = feet[k], feet[k + 1]
+                a, b, ia, ib = pts[k], pts[k + 1], inner[k], inner[k + 1]
+                face([(ia[0], ia[1], lo_a), (ia[0], ia[1], lo_a + rise), (ib[0], ib[1], lo_b + rise),
+                      (ib[0], ib[1], lo_b)], (n[0], n[1], 0.0))
+                face([(a[0], a[1], lo_a + rise), (b[0], b[1], lo_b + rise), (ib[0], ib[1], lo_b + rise),
+                      (ia[0], ia[1], lo_a + rise)], (0.0, 0.0, 1.0))
+                # Its back against the wall and its foot on the floor close it, as a Feature's
+                # solid is closed (an edge one face uses reads as an open seam to the gate).
+                face([(a[0], a[1], lo_a), (b[0], b[1], lo_b), (b[0], b[1], lo_b + rise),
+                      (a[0], a[1], lo_a + rise)], (-n[0], -n[1], 0.0))
+                face([(a[0], a[1], lo_a), (ia[0], ia[1], lo_a), (ib[0], ib[1], lo_b),
+                      (b[0], b[1], lo_b)], (0.0, 0.0, -1.0))
+            for k, dirn in ((0, (-segs[0][0], -segs[0][1])), (len(pts) - 1, segs[-1])):
+                p, i, lo = pts[k], inner[k], feet[k]
+                face([(p[0], p[1], lo), (p[0], p[1], lo + rise), (i[0], i[1], lo + rise), (i[0], i[1], lo)],
+                     (dirn[0], dirn[1], 0.0))
+
     def _add_solid(self, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:
         """A closed solid over ``plan``, from z0 to z1. Its foot and head stand past a moving
         floor or ceiling, so those meet it with no gap. Its caps close it; only a walkable
@@ -4450,16 +4538,38 @@ class MeshBuilder:
         # corner (a turn over ``SOLID_CORNER``) it starts again where the world puts it, so a
         # side lines up with any wall on its plane (two Features side by side, step 435); round
         # a curve it runs on.
+        # The run starts at the ring's sharpest turn (its first, on a tie), so where it closes
+        # is a corner, never part way round a curve (step 439: a curved Feature whose ring
+        # began mid-curve broke its texture there, between two near-coplanar faces).
+        n = len(pts)
+        turns = []
+        for k in range(n):
+            prev, b, a = pts[k - 1], pts[k], pts[(k + 1) % n]
+            back_run, run = math.hypot(b[0] - prev[0], b[1] - prev[1]), math.hypot(a[0] - b[0], a[1] - b[1])
+            turns.append(None if back_run < 1e-9 or run < 1e-9 else
+                         1.0 - ((b[0] - prev[0]) * (a[0] - b[0]) + (b[1] - prev[1]) * (a[1] - b[1])) / (back_run * run))
+        first = 0
+        for k in range(n):
+            if turns[k] is not None and turns[k] > (turns[first] if turns[first] is not None else -1.0) + 1e-9:
+                first = k
+        alongs: Dict[int, float] = {}
         along = 0.0
-        for k in range(len(pts)):
-            b, a = pts[k], pts[(k + 1) % len(pts)]      # reversed, so the floor outside is on the left
+        for j in range(n):
+            k = (first + j) % n
+            b, a = pts[k], pts[(k + 1) % n]
             run = math.hypot(b[0] - a[0], b[1] - a[1])
             if run < 1e-9:
                 continue
-            prev = pts[k - 1]
-            back_run = math.hypot(b[0] - prev[0], b[1] - prev[1])
-            if k == 0 or back_run < 1e-9 or ((b[0] - prev[0]) * (a[0] - b[0]) + (b[1] - prev[1]) * (a[1] - b[1]))                     < SOLID_CORNER * back_run * run:
+            if j == 0 or turns[k] is None or turns[k] > 1.0 - SOLID_CORNER:
                 along = _start_run(b, a)
+            alongs[k] = along
+            along += run
+        for k in range(n):
+            b, a = pts[k], pts[(k + 1) % n]      # reversed, so the floor outside is on the left
+            run = math.hypot(b[0] - a[0], b[1] - a[1])
+            if run < 1e-9:
+                continue
+            along = alongs[k]
             normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
             for row in range(rows):
                 lo, hi = z0 + (z1 - z0) * row / rows, z0 + (z1 - z0) * (row + 1) / rows
@@ -4467,7 +4577,6 @@ class MeshBuilder:
                                [((along + run) * scale, -lo * scale), ((along + run) * scale, -hi * scale),
                                 (along * scale, -hi * scale), (along * scale, -lo * scale)],
                                normal, side_mat)
-            along += run
         cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
         top_uv = self._uv_scale[top_mat]
         top_at: Dict[Tuple[float, float], int] = {}
@@ -4727,6 +4836,11 @@ class MeshBuilder:
                                                    z1 - outline.drop_at(i), z1 - outline.drop_at(i2)):
                     run = math.hypot(b[0] - a[0], b[1] - a[1])
                     normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
+                    for axis in (0, 1):
+                        if abs(a[axis] - b[axis]) < 1e-6:
+                            self._plane_runs.setdefault((axis, round(a[axis], 3), 1.0 if normal[axis] > 0 else -1.0),
+                                                        []).append((a[1 - axis], b[1 - axis], along,
+                                                                    min(la, lb), max(ha, hb)))
                     top = door_top(a, b)
                     if top is not None:
                         bands = [(top, ha, top, hb)]
@@ -4946,6 +5060,23 @@ class MeshBuilder:
         def pt(a, z):
             return (plane, a, z) if axis == 0 else (a, plane, z)
 
+        # The texture carries on the room's wall run on this plane (``add_outline_room``): the
+        # wall's edge holding the door's middle. Without one, world-aligned as ``add_quad``
+        # lays a wall, ``u`` growing to the right of a viewer facing into the room (step 439:
+        # it counted along the plane's axis whichever way the wall faced, so half the mouths
+        # were mirrored against the wall round them, and a shaped room's run was ignored).
+        mid = (c0 + c1) / 2
+        edge = next((e for e in self._plane_runs.get((axis, round(plane, 3), inward), ())
+                     if min(e[0], e[1]) - 1e-6 <= mid <= max(e[0], e[1]) + 1e-6
+                     and e[3] < top + head and e[4] > floor), None)
+        right = inward if axis == 0 else -inward
+
+        def u_at(a):
+            if edge is None:
+                return right * a * scale
+            ea, eb, along = edge[:3]
+            return -(along + (a - ea) * (1.0 if eb >= ea else -1.0)) * scale
+
         for a0, a1, z0, z1 in ((c0 - lo, c0, floor, top + head), (c1, c1 + hi, floor, top + head),
                                (c0, c1, top, top + head)):
             if a1 - a0 < 1e-6 or z1 - z0 < 1e-6:
@@ -4957,7 +5088,7 @@ class MeshBuilder:
             n = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
             if n[0] * normal[0] + n[1] * normal[1] + n[2] * normal[2] < 0:
                 corners = corners[::-1]
-            self._add_face(corners, [(c[1 - axis] * scale, -c[2] * scale) for c in corners], normal, wall_mat)
+            self._add_face(corners, [(u_at(c[1 - axis]), -c[2] * scale) for c in corners], normal, wall_mat)
 
     @staticmethod
     def _door_planes(cor: CorridorSpec, spec: ZoneSpec):
