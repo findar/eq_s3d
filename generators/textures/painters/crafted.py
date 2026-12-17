@@ -40,7 +40,7 @@ DEFAULTS = {
     "vault": {"layout": "barrel", "bond": "running", "grain": 0.35},
     "trim": {"profile": "moulding"},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
-    "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust"},
+    "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "rivet_pitch": 16},
     "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0,
                  "layout": "", "block": [96, 48]},
     "gem": {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84]},
@@ -83,6 +83,28 @@ def _emboss(h, strength=1.0):
     """Light a height field from the top left: faces turned up-left brighten."""
     gy, gx = _grad(h)
     return -(gy + gx) * strength
+
+
+def _piece_tones(ids, rng, spread=0.04, odd=0.12, odd_shift=0.08):
+    """Tone per piece in the manner of the Kenney stone (S-449): most pieces
+    within a few percent of each other, about one in eight clearly lighter
+    or darker, so a run of boards, plates or stones reads as one material."""
+    n = int(ids.max()) + 1
+    t = rng.uniform(-spread, spread, n)
+    pick = rng.random(n) < odd
+    t[pick] += rng.choice([-1.0, 1.0], int(pick.sum())) * odd_shift
+    return t.astype(np.float32)[ids]
+
+
+def _lips(u, v, w, h, lit=0.12, dark=0.12, width=3.0):
+    """A lit top and left edge and a shaded bottom and right edge on a piece
+    *w* by *h*, where *u*, *v* are the position inside it: light from the top
+    left, the same as the stone walls."""
+    top = np.clip(1 - v / width, 0, 1)
+    left = np.clip(1 - u / width, 0, 1)
+    bottom = np.clip(1 - (h - v) / width, 0, 1)
+    right = np.clip(1 - (w - u) / width, 0, 1)
+    return top * lit + left * lit * 0.5 - bottom * dark - right * dark * 0.5
 
 
 def _stone(rng, grain=0.35):
@@ -134,6 +156,104 @@ def _bone_tone(h, holes, rng, ground):
     return np.where(holes & (h > 0.02), 0.08, tone)
 
 
+def _bone_end(cy, cx, kind, r):
+    """The height (0..1) of one leg bone seen end on, as it faces out of an
+    ossuary wall. Real hagues show the joint ends of femurs and tibias, so the
+    ends differ: a femur head is one round ball, the femur's knee end two
+    knuckles side by side with a notch below, a tibia's top a broad flat
+    plateau, and a broken shaft a ring round a dark marrow hole."""
+    if kind == 0:                                   # femur head
+        return _dome(_ellipse(cy, cx, r * 0.85, r * 0.85)), None
+    if kind == 1:                                   # femur condyles
+        a = _dome(_ellipse(cy, cx - r * 0.45, r * 0.78, r * 0.55))
+        b = _dome(_ellipse(cy, cx + r * 0.45, r * 0.78, r * 0.55))
+        notch = _ellipse(cy + r * 0.55, cx, r * 0.35, r * 0.2) < 1
+        return np.where(notch, 0, np.maximum(a, b) * 0.95), None
+    if kind == 2:                                   # tibia plateau
+        d = _ellipse(cy, cx, r * 0.72, r * 1.0)
+        return np.clip(1 - d, 0, 1) ** 0.35 * (d < 1), None
+    d = _ellipse(cy, cx, r * 0.6, r * 0.6)          # broken shaft
+    hole = _ellipse(cy, cx, r * 0.3, r * 0.3) < 1
+    return np.where(d < 1, 0.8, 0) * 1.0, hole
+
+
+def _hague(p, rng, base_color):
+    """An ossuary wall built the way the Paris catacombs' hagues are: the
+    best leg bones dry-stacked end on in level courses, no mortar, a course
+    of skulls every few courses, broken bones and dark gaps behind (S-450).
+
+    Each bone end is its own shape, its own depth (some stand proud, some sit
+    back), and its own shade of old ivory to brown, lit from the top left
+    with a short shadow below and right; the gaps between are near black.
+    At 256 px that is a dozen pixels a bone, about the detail EverQuest's
+    own walls carry."""
+    every = int(p["skull_every"])
+    rows = 14
+    course = SIZE / rows
+    h = np.zeros((SIZE, SIZE), np.float32)
+    ids = np.full((SIZE, SIZE), -1, np.int64)
+    holes = np.zeros((SIZE, SIZE), bool)
+    nid = 0
+    for r_ in range(rows):
+        cy = (r_ + 0.5) * course
+        if every and r_ % every == every - 1:
+            # Skulls set face out, shoulder to shoulder, jaws gone.
+            x, step = rng.uniform(0, 4), SIZE / round(SIZE / 17)
+            for k in range(round(SIZE / 17)):
+                hh = np.zeros_like(h)
+                sock = _skull(hh, cy - 1.5 + rng.uniform(-0.7, 0.7), x + k * step, 0.8)
+                hh = hh * rng.uniform(0.85, 1.0) + 0.15
+                take = hh > h + 1e-3
+                h = np.where(take, hh, h)
+                ids[take] = nid
+                holes |= sock & take
+                nid += 1
+            continue
+        # A back layer first: broken ends deep in the wall fill the gaps, so
+        # the face reads as packed bone with dark cracks, not bone on a wall.
+        x = rng.uniform(0, 8)
+        while x < SIZE:
+            r = rng.uniform(4.0, 6.0)
+            for dy in (-course * 0.3, course * 0.3):
+                prof, _ = _bone_end(cy + dy, x, int(rng.integers(0, 4)), r)
+                hh = np.where(prof > 0, rng.uniform(0.0, 0.08) + prof * 0.12, 0)
+                take = hh > h + 1e-3
+                h = np.where(take, hh, h)
+                ids[take] = nid
+                nid += 1
+            x += r * 1.6
+        x = rng.uniform(0, 6)
+        while x < SIZE - 6:
+            r = rng.uniform(7.6, 9.6)
+            kind = int(rng.choice(4, p=(0.32, 0.3, 0.26, 0.12)))
+            prof, hole = _bone_end(cy + rng.uniform(-1.2, 1.2), x + r, kind, r)
+            depth = rng.uniform(0.15, 0.55)
+            hh = np.where(prof > 0, depth + prof * 0.45, 0)
+            take = hh > h + 1e-3
+            h = np.where(take, hh, h)
+            ids[take] = nid
+            if hole is not None:
+                holes |= hole & take
+            nid += 1
+            x += 2 * r * (0.78 if kind != 1 else 0.9) + rng.uniform(0.3, 1.5)
+    bone = ids >= 0
+    pid = np.maximum(ids, 0)
+    tone = 0.4 + _piece_tones(pid, rng, 0.06, 0.18, 0.11)
+    tone = tone + (h - 0.35) * 0.55                       # proud ends catch light, deep ones sit in shade
+    tone = tone + _emboss(h * 9, 0.12)
+    tone = tone + (fbm(rng, 4, 3) - 0.5) * 0.12           # stains and wear
+    tone = tone - np.clip((Y % course) / course - 0.55, 0, 1) * 0.25   # grime settles low
+    # A short shadow down and right from every end that stands proud.
+    cast = np.clip(np.roll(np.roll(h, 2, 0), 1, 1) - h - 0.06, 0, 1)
+    tone = tone - cast * 0.9
+    tone = tone - np.clip(0.2 - h, 0, 0.2) * 1.2              # deep bones fall into shadow
+    gap = 0.05 + (fbm(rng, 16, 2) > 0.62) * 0.08          # fragments glint in the dark
+    tone = np.where(bone, tone, gap)
+    tone = np.where(holes, 0.06, tone)
+    colour = BONE * 0.7 + np.array(base_color, np.float32) * 0.3
+    return _finish(tone, rng, colour, grit=0.05, spread=0.7)
+
+
 @register("bones")
 def bones(params, base_color, seed):
     p = _p("bones", params)
@@ -142,47 +262,7 @@ def bones(params, base_color, seed):
     holes = np.zeros((SIZE, SIZE), bool)
     layout = p["layout"]
     if layout == "stack":
-        # A Paris-catacomb face: long-bone ends packed tight in courses, end
-        # on, two staggered rows per course so no gap shows; a band of skulls
-        # packed shoulder to shoulder every few courses.
-        ids = np.full((SIZE, SIZE), -1, np.int64)
-        nid = 0
-        course, every = 16, int(p["skull_every"])
-        for r in range(SIZE // course):
-            cy = r * course + course / 2
-            if every and r % every == every - 1:
-                x = rng.uniform(0, 6)
-                while x < SIZE - 6:
-                    hh = np.zeros_like(h)
-                    holes |= _skull(hh, cy + 1, x, 0.68) & (hh > h)
-                    take = hh > h
-                    ids[take] = nid
-                    h = np.maximum(h, hh)
-                    nid += 1
-                    x += 14.5
-                continue
-            for sub, (dy, step) in enumerate(((-3.0, 1.0), (3.5, 1.0))):
-                x = rng.uniform(0, 8) + sub * 4.5
-                while x < SIZE - 4 + sub * 4.5:
-                    rad = rng.uniform(4.6, 6.4)
-                    yy = cy + dy + rng.uniform(-1, 1)
-                    knob = _dome(_ellipse(yy, x, rad * 0.95, rad))
-                    if rng.random() < 0.4:      # a femur head: two condyles
-                        knob = np.maximum(knob, _dome(_ellipse(yy + 1, x + rad * 0.8, rad * 0.75, rad * 0.7)) * 0.95)
-                    knob = knob * rng.uniform(0.8, 1.0) + (knob > 0) * (0.1 if sub else 0)
-                    take = knob > h
-                    ids[take] = nid
-                    h = np.maximum(h, knob)
-                    nid += 1
-                    x += rad * 1.75
-        # Each bone its own shade of old ivory; grime settles low in a course.
-        tint = rng.uniform(-0.12, 0.08, nid + 1).astype(np.float32)
-        per = np.where(ids >= 0, tint[np.maximum(ids, 0)], 0)
-        ground = np.full((SIZE, SIZE), 0.04, np.float32)
-        tone = _bone_tone(h, holes, rng, ground) + per - ((Y % course) / course) * 0.12
-        tone = tone - np.clip(0.35 - h, 0, 0.35) * 0.9          # deep shadow between bones
-        colour = BONE * 0.75 + np.array(base_color, np.float32) * 0.25
-        return _finish(tone, rng, colour, grit=0.08)
+        return _hague(p, rng, base_color)
     elif layout == "garland":
         # Swags of skulls and small bones hung on pale plaster (two per tile).
         for band in range(2):
@@ -555,7 +635,8 @@ def timber(params, base_color, seed):
         knots = _knots(rng, rows, 2.5, 6.0, centres) if p["knots"] else ()
         shift = rng.uniform(0, SIZE, rows).astype(np.float32)
         tone, _ = _grain(rng, rings=26, knots=knots, phase=shift[plank])
-        tone = tone + per_cell(plank, rng, 0.07)
+        # One board per row per tile (the butt joint wraps), so a row is a board.
+        tone = tone + _piece_tones(plank, rng, 0.035, 0.12, 0.07)
         across = Y - plank * w
         # Ends weather darker than the middle; the walked-on middle wears pale.
         end = np.minimum(along, SIZE - along)
@@ -573,6 +654,7 @@ def timber(params, base_color, seed):
         for ny in nail_pos:
             nail |= ((jx - side) ** 2 + (across - ny) ** 2) < 2.6
             stain += np.exp(-(((jx - side) / 3) ** 2 + ((across - ny - 3) / 5) ** 2)) * 0.12
+        tone = tone + _lips(np.minimum(along, 60), across, SIZE, w, 0.08, 0.1, 2.5)
         tone = tone - stain
         tone = np.where(nail, 0.1, tone)
         tone = np.where((across < 1.6) | (across > w - 0.6), 0.05, tone)   # gaps between rows
@@ -641,26 +723,39 @@ def metal(params, base_color, seed):
         v = Y % ph
         ids = row * 4 + ((shifted // pw) % 4).astype(int)
         edge = np.minimum.reduce([u, pw - u, v, ph - v]) if form == "plate" else np.minimum(v, ph - v)
-        h = np.clip(edge / 5, 0, 1) * 0.5 + per_cell(ids.astype(int), rng, 0.05)
+        h = np.clip(edge / 5, 0, 1) * 0.5
+        piece = _piece_tones(ids.astype(int), rng, 0.03, 0.12, 0.07)
         seam = edge < 1.5
         rv = np.zeros_like(h)
-        for r_ in range(SIZE // ph):
-            y0 = r_ * ph
-            for yy in (y0 + 6, y0 + ph - 6):
-                rv = np.maximum(rv, _rivet_rows(yy, np.arange(8, SIZE, 16)))
-            if form == "plate":
-                start = (r_ % 2) * 64
-                for xx in (start + 6, start + 122, start + 134, start + 250):
-                    for yy in range(y0 + 16, y0 + ph - 8, 16):
-                        rv = np.maximum(rv, _dome(_ellipse(yy, xx % SIZE, 3.6, 3.6)))
+        pitch = float(p["rivet_pitch"])
+        if form == "plate":
+            # One even rivet grid per panel: the same inset from every edge
+            # and the same pitch along every edge, corners shared, so no
+            # rivet crowds another (Hodge, S-450: "spaced evenly").
+            inset = pitch / 2
+            nx = max(1, round((pw - 2 * inset) / pitch))
+            ny = max(1, round((ph - 2 * inset) / pitch))
+            xs = inset + np.arange(nx + 1) * (pw - 2 * inset) / nx
+            ys = inset + np.arange(ny + 1) * (ph - 2 * inset) / ny
+            ring = [(x_, y_) for y_ in ys for x_ in xs
+                    if y_ in (ys[0], ys[-1]) or x_ in (xs[0], xs[-1])]
+            for r_ in range(SIZE // ph):
+                start = (r_ % 2) * (pw / 2)
+                for k in range(SIZE // pw + 1):
+                    for x_, y_ in ring:
+                        cx = (k * pw - start + x_) % SIZE
+                        rv = np.maximum(rv, _dome(_ellipse(r_ * ph + y_, cx, 3.6, 3.6)))
         if form == "band":
-            # A raised strap over each seam, riveted through.
+            # A raised strap over each seam, riveted through at one even pitch.
             strap = np.clip(1 - np.abs(_wrap((Y % ph) - 0)) / 10, 0, 1) > 0
             h = np.where(strap, 0.75, h)
+            n = max(1, round(SIZE / pitch))
             for r_ in range(SIZE // ph):
-                rv = np.maximum(rv, _rivet_rows(r_ * ph, np.arange(8, SIZE, 16), 3.4))
+                rv = np.maximum(rv, _rivet_rows(r_ * ph, (np.arange(n) + 0.5) * SIZE / n, 3.4))
+        seam = seam & (rv < 0.05)
         h = h + rv * 0.7
-        tone = 0.5 + _emboss(h * 14, 0.1) + rv * 0.12
+        tone = 0.5 + _emboss(h * 14, 0.1) + rv * 0.12 + piece
+        tone = tone + _lips(u, v, pw, ph, 0.07, 0.09, 3.0)
         tone = tone + (fbm(rng, 2, 4) - 0.5) * 0.22                  # big dull mottling
         tone = tone - (v / ph) * 0.14                                 # dirt pools low
         tone = np.where(seam, 0.04, tone)

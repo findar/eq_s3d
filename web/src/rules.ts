@@ -23,7 +23,7 @@
 
 import { initPreview } from "./rulepreview";
 import { initNames, type Vocabulary } from "./rulenames";
-import { renderAuto, type Hint } from "./autoform";
+import { info, markErrors, renderAuto, type FieldError, type Hint } from "./autoform";
 import { maybeStartTour, RULES_TOUR, startTour } from "./tour";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -31,6 +31,7 @@ type Table = { [k: string]: Json };
 
 interface Field {
   key: string;
+  help?: string;
   type: "enum" | "number" | "int" | "count" | "multi" | "weights";
   values?: string[] | number;
   required?: boolean;
@@ -42,6 +43,7 @@ interface Field {
 interface Section {
   key: string;
   label: string;
+  help?: string;
   type: "single" | "named";
   required?: boolean;
   names?: string[] | null;
@@ -57,13 +59,23 @@ interface Schema {
 }
 interface Family { name: string; title: string; form: string | null; files: string[];
                   forms?: Record<string, string | null> }
-interface Checked { path: string; ok: boolean; errors: string[]; text: string; data: Table | null }
+interface Checked { path: string; ok: boolean; errors: string[]; text: string; data: Table | null;
+                  fields?: FieldError[] }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 let schemas: Record<string, Schema> = {};
+/** What a Scale's bell means, for the Scale editor's tooltips. */
+const SCALE_HELP = {
+  mode: "Set the Scale as a bell (peak and spread) or as eleven weights, one per value 0 to 10",
+  peak: "The value (0 to 10) where the bell peaks at weight 1",
+  spread: "How far either side (0 to 10) the bell stays high before it drops; it never quite reaches 0",
+  override: "Replace every less specific layer for this Scale instead of multiplying with them",
+};
 let current: { path: string; family: string; form: string | null; original: string; text: string;
-               data: Table | null; hints: Record<string, Hint> } | null = null;
+               data: Table | null; hints: Record<string, Hint>; notes: Record<string, string>;
+               glossary: Record<string, string>; whenHelp: Record<string, string>;
+               saved: Table | null; fields: FieldError[] } | null = null;
 let vocab: Vocabulary | null = null;
 let view: "form" | "text" = "form";
 
@@ -138,6 +150,8 @@ async function runCheck() {
     if (view === "form") $<HTMLTextAreaElement>("text").value = body.text;
     if (view === "text" && body.data) current.data = body.data;
     lastOk = body.ok;
+    current.fields = body.fields ?? [];
+    if (view === "form" && isAuto()) markErrors($("form"), current.fields);
     showStatus(body.ok, body.ok
       ? [changed() ? "The loader takes it. Not saved yet." : "The loader takes it. No changes."]
       : body.errors);
@@ -151,6 +165,8 @@ async function save(): Promise<boolean> {
   const { status, body } = await post("/api/rules/save", editBody());
   if (status === 200) {
     current.original = current.text = body.text;
+    current.saved = current.data ? JSON.parse(JSON.stringify(current.data)) : null;
+    if (view === "form") renderForm();
     showStatus(true, [`Saved ${body.path}. A build now uses it.`]);
   } else {
     showStatus(false, body.errors ?? [String(body.detail ?? status)]);
@@ -202,10 +218,14 @@ async function loadList() {
 async function open(path: string) {
   if (changed() && !confirm("Drop the unsaved changes to " + current!.path + "?")) return;
   const body = await getJson<{ path: string; family: string; form: string | null; text: string;
-                               data: Table | null; errors: string[];
-                               hints?: Record<string, Hint> }>("/api/rules/file/" + path);
+                               data: Table | null; errors: string[]; fields?: FieldError[];
+                               hints?: Record<string, Hint>; notes?: Record<string, string>;
+                               glossary?: Record<string, string>;
+                               when_help?: Record<string, string> }>("/api/rules/file/" + path);
   current = { path: body.path, family: body.family, form: body.form, original: body.text, text: body.text,
-              data: body.data, hints: body.hints ?? {} };
+              data: body.data, hints: body.hints ?? {}, notes: body.notes ?? {}, glossary: body.glossary ?? {},
+              whenHelp: body.when_help ?? {},
+              saved: body.data ? JSON.parse(JSON.stringify(body.data)) : null, fields: body.fields ?? [] };
   for (const b of document.querySelectorAll<HTMLButtonElement>("#files button")) {
     b.classList.toggle("current", b.dataset.path === path);
   }
@@ -249,9 +269,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""):
   return e;
 }
 
-function field(label: string, control: HTMLElement, cls = ""): HTMLElement {
-  const f = el("label", "field" + (cls ? " " + cls : ""), label);
-  f.append(control);
+/** A labelled control with its "?" tooltip: the schema's help, else the file's own field list. */
+function field(label: string, control: HTMLElement, cls = "", help = ""): HTMLElement {
+  const f = el("div", "field" + (cls ? " " + cls : ""));
+  const head = el("span", "field-head", label);
+  head.append(info(help || (current?.glossary[label] ?? "")));
+  control.setAttribute("aria-label", label);
+  f.append(head, control);
   return f;
 }
 
@@ -360,8 +384,9 @@ function weightsEditor(obj: Table, f: Field): HTMLElement {
   const mode = Array.isArray(v) || (isTable(v) && "weights" in v) ? "weights" : isTable(v) ? "peak" : "";
   const sel = el("select");
   sel.append(new Option("(not set)", ""), new Option("peak and spread", "peak"), new Option("weights", "weights"));
+  sel.title = SCALE_HELP.mode;
   sel.value = mode;
-  wrap.append(field(f.key, sel));
+  wrap.append(field(f.key, sel, "", f.help));
   sel.addEventListener("change", () => {
     if (sel.value === "") delete obj[f.key];
     else if (sel.value === "peak") obj[f.key] = { peak: 5, spread: 3 };
@@ -372,7 +397,8 @@ function weightsEditor(obj: Table, f: Field): HTMLElement {
   if (mode === "peak") {
     const t = v as Table;
     const range = { key: "", type: "number", min: f.min, max: f.max } as Field;
-    wrap.append(field("peak", numberInput(t, "peak", range)), field("spread", numberInput(t, "spread", range)));
+    wrap.append(field("peak", numberInput(t, "peak", range), "", SCALE_HELP.peak),
+                field("spread", numberInput(t, "spread", range), "", SCALE_HELP.spread));
   } else if (mode === "weights") {
     const arr: Json[] = Array.isArray(v) ? v : ((v as Table).weights as Json[]);
     arr.forEach((_, k) => {
@@ -398,7 +424,7 @@ function weightsEditor(obj: Table, f: Field): HTMLElement {
       if (c.checked) tt.override = true; else delete tt.override;
       changedForm();
     });
-    wrap.append(field("override", c));
+    wrap.append(field("override", c, "", SCALE_HELP.override));
   }
   return wrap;
 }
@@ -411,7 +437,7 @@ function lineEditor(schema: Schema, line: Table, onRemove: () => void): HTMLElem
     else if (f.type === "count") c = countInputs(line, f);
     else if (f.type === "multi") c = multiPick(line, f.key, f);
     else c = numberInput(line, f.key, f, f.type === "int");
-    row.append(field(f.key, c));
+    row.append(field(f.key, c, "", f.help));
   }
   const rm = el("button", "", "Remove");
   rm.type = "button";
@@ -462,11 +488,19 @@ function itemEditor(schema: Schema, obj: Table, coherence = false): HTMLElement 
 
 const openSections = new Set<string>();
 
+/** Whether the open file's form is the one built from its data (autoform.ts). */
+function isAuto(): boolean {
+  return !!current && !!current.form && (current.form === "auto" || !schemas[current.form]);
+}
+
 function renderForm() {
   if (!current || !current.data || !current.form) return;
-  if (current.form === "auto" || !schemas[current.form]) {
-    renderAuto($("form"), current.data, current.hints, vocab, current.family, current.path,
-               changedForm, renderForm);
+  if (isAuto()) {
+    renderAuto($("form"), current.data,
+               { hints: current.hints, notes: current.notes, glossary: current.glossary,
+                 whenHelp: current.whenHelp, vocab,
+                 family: current.family, original: current.saved, fields: current.fields },
+               current.path, changedForm, renderForm);
     return;
   }
   const schema = schemas[current.form];
@@ -477,7 +511,9 @@ function renderForm() {
     const d = el("details", "section");
     d.open = openSections.has(sec.key);
     d.addEventListener("toggle", () => { if (d.open) openSections.add(sec.key); else openSections.delete(sec.key); });
-    d.append(el("summary", "", sec.label));
+    const sum = el("summary", "", sec.label);
+    if (sec.help) sum.append(" ", info(sec.help));
+    d.append(sum);
     const body = el("div", "section-body");
     if (sec.type === "single") {
       if (isTable(data[sec.key])) {

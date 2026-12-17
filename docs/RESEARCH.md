@@ -855,6 +855,35 @@ why-not notes.
 Not checked against a page: Ludoscope Lite's interface, Tracery's editor features and
 Houdini's live update.
 
+## Rule editor forms: how other editors present settings (Dec 2026)
+
+The first built form showed only the fields a file already had, as text boxes, with no
+help. The rework follows four editors that turn a schema into a form.
+
+| Editor | What it does | What we took |
+|---|---|---|
+| VS Code settings editor | Every setting in view with its description; enums as drop-downs with a line per value; search; a modified marker | Every field shown, unset ones as "(not set)"; pick lists; the filter box; the changed marker |
+| react-jsonschema-form | A schema drives the form: an enum is a select, help text and errors sit under the field | Hints as the schema; the loader's error outlines its own field |
+| Godot inspector | `##` doc comments become the property's tooltip; enum export hints become drop-downs | A field's tooltip from the comment above it in the TOML file |
+| Unity inspector | `[Tooltip]`, `[Header]` and `[Range]` (a slider) on fields | `help`, section labels, and `min`/`max` sliders |
+
+The rule files already explained their fields in comments, so the tooltips read those
+first-hand where a family gives no `help`. A `when` key means the same in every file, so
+its line is written once (`generators/conditions.py` `WHEN_HELP`).
+
+### Sources
+
+- VS Code, contribution points (settings schema, enumDescriptions):
+  https://code.visualstudio.com/api/references/contribution-points
+- VS Code, user and workspace settings: https://code.visualstudio.com/docs/getstarted/settings
+- VS Code UX guidelines, settings: https://code.visualstudio.com/api/ux-guidelines/settings
+- react-jsonschema-form, uiSchema: https://rjsf-team.github.io/react-jsonschema-form/docs/api-reference/uiSchema
+- Godot, GDScript documentation comments:
+  https://docs.godotengine.org/en/4.6/tutorials/scripting/gdscript/gdscript_documentation_comments.html
+- Godot, GDScript exported properties:
+  https://docs.godotengine.org/en/4.6/tutorials/scripting/gdscript/gdscript_exports.html
+- Unity, TooltipAttribute: https://docs.unity3d.com/ScriptReference/TooltipAttribute.html
+
 ## Trees and foliage in EverQuest (Dec 2026)
 
 The question: how does EverQuest build and texture its trees, so the generator's foliage can

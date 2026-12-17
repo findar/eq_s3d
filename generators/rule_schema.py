@@ -266,11 +266,16 @@ def parsed(text: str) -> Optional[Dict[str, Any]]:
 
 def read(rel: str) -> Dict[str, Any]:
     """A rule file as the page opens it: its text, its data (when it parses) and its check."""
+    from generators.conditions import WHEN_HELP
     rule, path = resolve(rel)
     text = path.read_bytes().decode("utf-8")
     hints = rule_registry.family(rule.family).hints_for(path.name)
+    errors = check_text(rule.path, text)
+    data = parsed(text)
+    described = describe(text)
     return {"path": rule.path, "family": rule.family, "form": rule.form, "text": text,
-            "data": parsed(text), "errors": check_text(rule.path, text), "hints": hints}
+            "data": data, "errors": errors, "fields": error_fields(errors), "hints": hints,
+            "when_help": dict(WHEN_HELP), **described}
 
 
 def same_endings(disk: str, text: str) -> str:
@@ -346,7 +351,7 @@ def room_recipes_schema() -> Dict[str, Any]:
         "item": {"type": "recipe", "list": "features", "line": line},
         "sections": [
             {"key": "default", "label": "Default (a room with no recipe of its own)", "type": "single",
-             "required": True},
+             "required": True, "help": "The recipe for a room whose type and kind have none"},
             {"key": "clutter", "label": "Clutter (every room takes these after its own)", "type": "single",
              "required": False},
             {"key": "kinds", "label": "By room kind", "type": "named", "names": list(ROOM_KINDS),
@@ -361,7 +366,12 @@ def room_scales_schema() -> Dict[str, Any]:
     """``rules/rooms/scales.toml``: ``room_scales.load_scales`` and its ``_layer``."""
     top = room_scales.VALUES - 1
     weights = {"type": "weights", "values": room_scales.VALUES, "min": 0, "max": top}
-    line = [{"key": s, **weights} for s in room_scales.SCALES]
+    scale_help = {
+        "finish": "How built the room is: 0 raw rock, 10 fine masonry. Set it as a bell or eleven weights",
+        "structure": "How much stands in the room (pillars, daises, plinths): 0 none, 5 as written, 10 twice as much",
+        "clutter": "How much lies about the room: 0 tidy, 5 as written, 10 twice as much",
+    }
+    line = [{"key": s, "help": scale_help.get(s, ""), **weights} for s in room_scales.SCALES]
     return {
         "name": "room_scales",
         "title": "Room Scales",
@@ -369,17 +379,19 @@ def room_scales_schema() -> Dict[str, Any]:
         "coherence": {"key": "coherence", "scales": list(room_scales.SCALES), "min": 0, "max": top},
         "sections": [
             {"key": "default", "label": "Default (every room starts here)", "type": "single", "required": True,
-             "coherence": True},
+             "coherence": True, "help": "The weights every room starts from; each layer below multiplies them"},
             {"key": "races", "label": "By race", "type": "named", "names": list(VALID_DUNGEON_RACES),
              "required_names": []},
             {"key": "themes", "label": "By theme", "type": "named", "names": list(VALID_DUNGEON_THEMES),
              "required_names": []},
-            {"key": "overlays", "label": "By overlay", "type": "named", "names": None, "required_names": []},
+            {"key": "overlays", "label": "By overlay", "type": "named", "names": None, "required_names": [],
+             "help": "Named layers a zone can ask for, such as ruined or fresh_dig"},
             {"key": "kinds", "label": "By room kind", "type": "named", "names": list(ROOM_KINDS),
              "required_names": []},
             {"key": "types", "label": "By room type", "type": "named", "names": sorted(ROOM_TYPES),
              "required_names": []},
-            {"key": "wings", "label": "By wing", "type": "named", "names": None, "required_names": []},
+            {"key": "wings", "label": "By wing", "type": "named", "names": None, "required_names": [],
+             "help": "Layers for rooms a topology rule put in this wing"},
         ],
     }
 
@@ -611,6 +623,135 @@ def _scan(text: str) -> Dict[Tuple[Any, ...], _Table]:
         tables[cur].end = end
         i = end
     return tables
+
+
+_GLOSS = re.compile(r"^#(\s+)([A-Za-z_][\w]*)(?:\s*=\s*\S+)?\s{2,}(\S.*)$")
+_NOTE_MAX = 700
+
+
+def _comment_above(text: str, pos: int) -> str:
+    """The comment lines directly above the line at ``pos`` (no blank line between), as one
+    paragraph each; "" when there are none or they run up from the file's first line (that is
+    the file's own header, not this key's)."""
+    start = text.rfind("\n", 0, pos) + 1
+    lines: List[str] = []
+    while start > 0:
+        prev = text.rfind("\n", 0, start - 1) + 1
+        line = text[prev:start].strip()
+        if not line.startswith("#"):
+            break
+        lines.insert(0, line)
+        start = prev
+    if not lines or start == 0:
+        return ""
+    return _join_comment(lines)
+
+
+def _join_comment(lines: List[str]) -> str:
+    paras: List[str] = []
+    cur: List[str] = []
+    for ln in lines:
+        body = ln.lstrip("#").strip()
+        if not body:
+            if cur:
+                paras.append(" ".join(cur))
+            cur = []
+        else:
+            cur.append(body)
+    if cur:
+        paras.append(" ".join(cur))
+    out = "\n".join(paras)
+    return out if len(out) <= _NOTE_MAX else out[:_NOTE_MAX].rsplit(" ", 1)[0] + " ..."
+
+
+def _inline_comment(text: str, entry: "_Entry") -> str:
+    tail = text[entry.value_end:entry.end]
+    k = tail.find("#")
+    return tail[k + 1:].strip() if k != -1 else ""
+
+
+def _note_path(path: Tuple[Any, ...]) -> str:
+    """A path as the form names it: keys joined by dots, an array element as ``[]``."""
+    out = ""
+    for k in path:
+        if isinstance(k, int):
+            out += "[]"
+        else:
+            out += ("." if out else "") + str(k)
+    return out
+
+
+def describe(text: str) -> Dict[str, Dict[str, str]]:
+    """What the file's own comments say about its fields, for the form's tooltips.
+
+    ``notes`` are by path (``roles.polished.scope``, ``ask[].role``): the comment lines directly
+    above a key or a table header, or the comment after a value on its line. ``glossary`` is by
+    key name: the field lists in the file's comments, a line like ``#   about   what it means``
+    (two spaces or more between the name and its meaning) and the lines indented under it."""
+    notes: Dict[str, str] = {}
+    try:
+        tables = _scan(text)
+    except EditError:
+        tables = {}
+    for path, tbl in tables.items():
+        if path:
+            n = _comment_above(text, tbl.start)
+            if n:
+                notes.setdefault(_note_path(path), n)
+        for key, e in tbl.entries.items():
+            n = _comment_above(text, e.start) or _inline_comment(text, e)
+            if n:
+                notes.setdefault(_note_path(path + (key,)), n)
+    glossary: Dict[str, str] = {}
+    name, indent, parts = None, 0, []
+
+    def close():
+        if name and name not in glossary:
+            glossary[name] = "\n".join(parts)
+
+    for raw in text.splitlines():
+        line = raw.strip()
+        m = _GLOSS.match(line)
+        if line.startswith("#") and m and len(m.group(1)) <= 8:
+            close()
+            name, indent, parts = m.group(2), len(m.group(1)), [m.group(3).lstrip("= ").strip()]
+            continue
+        body = line[1:] if line.startswith("#") else None
+        if name and body is not None and body.strip() and len(body) - len(body.lstrip()) > indent:
+            more = body.strip()
+            if re.match(r'^("[^"]*"\s+|\S+\s{2,})', more):     # an item of its own: a line of its own
+                parts.append(more)
+            else:
+                parts[-1] += " " + more
+            continue
+        close()
+        name = None
+    close()
+    return {"notes": notes, "glossary": glossary}
+
+
+_WHERE_TOKEN = re.compile(r'"([^"]*)"|([^\s.\[\]"]+)')
+
+
+def error_fields(errors: Sequence[str]) -> List[Dict[str, Any]]:
+    """Each loader line (``file › where › field: found X, expected Y``) as the path of the field
+    it names, so the form can show it there: ``where``'s names and numbers (an element's number
+    counts from 1, as the loaders write it), then the field's own dotted name."""
+    out: List[Dict[str, Any]] = []
+    for line in errors:
+        parts = [p.strip() for p in line.split("›")]
+        if len(parts) < 3:
+            continue
+        where = parts[1]
+        fld, _, msg = parts[2].partition(":")
+        path: List[Any] = []
+        if where not in ("top level", ""):
+            for m in _WHERE_TOKEN.finditer(where):
+                tok = m.group(1) if m.group(1) is not None else m.group(2)
+                path.append(int(tok) - 1 if tok.isdigit() else tok)
+        path += [int(t) - 1 if t.isdigit() else t for t in fld.strip().split(".") if t]
+        out.append({"path": path, "message": msg.strip() or line})
+    return out
 
 
 def apply_data(text: str, data: Dict[str, Any]) -> str:

@@ -16,7 +16,7 @@
     "vault":         {"layout": "barrel", "bond": "running", "grain": 0.35, "color": null},
     "trim":          {"profile": "moulding", "color": null},
     "timber":        {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4, "color": null},
-    "metal":         {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "color": null},
+    "metal":         {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "rivet_pitch": 16, "color": null},
     "polished":      {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0, "layout": "", "block": [96, 48], "color": null},
     "gem":           {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84], "color": null}
   },

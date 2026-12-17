@@ -1152,7 +1152,10 @@ RULE_FAMILY = _RuleFamily(
     hints={
         "themes.toml:*": {"keys": ["base", "layers"], "new": {"base": "", "layers": []},
                           "help": "The base rule set and the layers this theme grows with"},
-        "themes.toml:*.base": {"kind": "rule_set"},
-        "themes.toml:*.layers": {"kind": "layer"},
+        "themes.toml:*.base": {"kind": "rule_set", "help": "The base rule set in rules/topology this theme grows from"},
+        "themes.toml:*.layers": {"kind": "layer", "help": "Wing layers from topology/layers grown on top, in order"},
+        # Help for each field: the editor's tooltips.
+        "themes.toml:races": {"label": "Races", "keys": [], "help": "Each race's home theme: what a zone with that race and no theme is built as"},
+        "themes.toml:races.*": {"kind": "theme"},
     },
 )
