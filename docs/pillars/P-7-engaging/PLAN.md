@@ -137,6 +137,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 438 | [`S-438-climax-room-branch-band`](slices/S-438-climax-room-branch-band/tasks.md) | done 2026-12-17 | 5 | The climax room is shaped as a climax; branching builds inside its band (P-7-184, P-7-188) |
 | 439 | [`S-439-wing-budget-boss-types`](slices/S-439-wing-budget-boss-types/tasks.md) | done 2026-12-17 | 5 | A wing takes its own room budget; the loader refuses a boss type off the deep room (P-7-186, P-7-187) |
 | 440 | [`S-440-climax-size-small-wings`](slices/S-440-climax-size-small-wings/tasks.md) | in flight | — | The climax takes the climax's sizes; small zones keep their wings; docs and preview follow the claim (P-7-189, P-7-192..195) |
+| 454 | [`S-454-graph-tags`](slices/S-454-graph-tags/tasks.md) | in flight | — | Step 372's graph layer: `swim`, `hidden`, `breach` and `way_in` edge tags written by topology rules, checked at rewrite, at today's rates |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
