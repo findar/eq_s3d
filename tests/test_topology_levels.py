@@ -633,7 +633,15 @@ def test_verticality_drives_stacking():
 V7_BANDS = {"stacked": (0.02, 0.36), "levels": (1.8, 4.0), "span": (1.1, 3.7)}
 V7_SETS = {"classic_eq": dict(), "warren": dict(rule_set="warren"),
            "temple": dict(dungeon_theme="temple")}
-V7_SEEDS = range(8)
+# Seeds 0-23 since S-440 (0-7 before): over eight seeds warren's mean Levels tied (2.425 moderate
+# and dramatic) and the climax's size trade tipped it to 2.450 against 2.425, a sample too small
+# to hold the order. Over 0-23, every V7 test of every set holds on S-440's build (moderate
+# stacked / levels / span / fidelity, then dramatic's): classic_eq 0.106 / 2.483 / 1.571 / 0.969,
+# 0.120 / 2.675 / 1.867 / 0.964, built shape dead end 0.299, cycles 0.103, deep end 0.368;
+# temple 0.103 / 2.550 / 1.657 / 0.963, 0.125 / 2.725 / 1.891 / 0.965; warren 0.097 / 2.525 /
+# 1.790 / 0.953, 0.116 / 2.667 / 1.955 / 0.952, built shape 0.171, 0.218, 0.259; flat one Level
+# and nothing stacked in all 360 flat builds.
+V7_SEEDS = range(24)
 V7_NS = (10, 15, 20, 25, 30)
 CELL = 4.0
 STACK_GAP = 12.0       # a floor this far over another stacks on it (survey's CLEARANCE)
