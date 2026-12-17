@@ -112,6 +112,11 @@ FIELD_ATTRS = ("label", "type", "help", "kind", "values", "min", "max", "step", 
 #: degrees; x: a multiplier, 1 no change; weight: against its siblings, shown as a percent;
 #: chance and share: 0 to 1, shown as a percent; count: how many; scale: a 0 to 10 Scale value.
 FIELD_UNITS = ("H", "u", "box", "deg", "x", "weight", "chance", "share", "count", "scale")
+
+#: Pick lists a rule file draws from itself, which the editor fills (web/src/autoform.ts namesOf):
+#: graph_kind is Area, a room kind or one of the file's own kinds; match_node, replace_node and
+#: start_node are the ids of the enclosing rule's (or set's) nodes; file_rule the file's rule names.
+LOCAL_KINDS = ("graph_kind", "match_node", "replace_node", "start_node", "file_rule")
 #: A field's ``type``; ``a|b`` is a field that takes either (``int|range``: a count or a range).
 #: ``pair`` is ``[u, v]`` where each is a number or a ``[low, high]`` band (a shape's points).
 FIELD_TYPES = ("text", "int", "number", "bool", "range", "names", "numbers", "pair", "table", "map",

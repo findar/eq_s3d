@@ -438,9 +438,12 @@ offered as soon as its file is saved.
 The District lights are still read once when a build starts its Python, so
 a saved change to them shows in a build after the server restarts.
 
-**A form for every family.** Every rule file opens as a form except the
-topology rule sets and layers, which rewrite a graph and read best as text
-beside the graph preview. The room recipes and the Room Scales keep their own
+**A form for every family.** Every rule file opens as a form, the topology
+rule sets and layers included (with the graph preview beside it, and the Text
+tab when a rule reads better written out). In a topology rule, a node's kind
+picks from Area, the room kinds and the file's own `kinds`; an edge's ends and
+`reattach` pick from that rule's own node ids; and a stage's `apply` picks
+from the file's rule names (`rule_registry.LOCAL_KINDS`). The room recipes and the Room Scales keep their own
 forms; every other file gets the form `web/src/autoform.ts` builds from the
 file's own data:
 
@@ -525,7 +528,7 @@ have one; a new file opens filled in, the loader already takes it, and Save
 writes it. A new wall style also needs its transitions in
 `rules/rooms/transitions.toml`, so it has none yet.
 
-`text_only` names the files a family keeps as text. The form sends the edited
+`text_only` names the files a family keeps as text (none today). The form sends the edited
 data, and `rule_schema.apply_data` writes each change into the file's text in
 place, arrays of tables included, so the comments stay
 (`tests/test_rule_forms.py` holds this for every rule file).
@@ -542,7 +545,7 @@ tutorial to everyone once more.
 ### The graph preview on the rules page
 
 The rules page (`/rules.html`, on the local server and on the GitHub Pages
-site) shows a **graph preview** beside a topology file's text: the same
+site) shows a **graph preview** beside a topology file's form or text: the same
 growth as `dry-run`, of the file as edited and not yet saved, redrawn a
 moment after each edit the loader takes. An edit the loader refuses leaves
 the last preview dimmed. The bar above it sets the room count, the first
