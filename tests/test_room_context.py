@@ -88,7 +88,7 @@ def test_a_corridor_under_a_room_on_another_level_keeps_its_floor():
     outdoor_cave stands over a corridor; temple_human_hewn's corr_4 runs under room_5. corr_2
     since S-440 (a climax trades draws with its District's biggest room before placement): the
     temple is laid anew and its corridor under room_5 is corr_2 (corr_4
-    corr_4 no longer runs under a room)."""
+    no longer runs under a room)."""
     now = {c.id: c for c in record_rooms.record(record_rooms.recipe_named("temple_human_hewn"))}
     cor = now["corr_2"]                 # corr_4 until S-440
     x0, y0, z0, x1, y1, z1 = cor.box
