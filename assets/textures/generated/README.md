@@ -58,6 +58,7 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/craft_trim_dentil_wall.webp" width="96" alt="craft_trim_dentil_wall"> | `craft_trim_dentil_wall` | craft_trim_dentil (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_trim_moulding_wall.webp" width="96" alt="craft_trim_moulding_wall"> | `craft_trim_moulding_wall` | craft_trim_moulding (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_trim_rope_wall.webp" width="96" alt="craft_trim_rope_wall"> | `craft_trim_rope_wall` | craft_trim_rope (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_trim_sill_wall.webp" width="96" alt="craft_trim_sill_wall"> | `craft_trim_sill_wall` | craft_trim_sill (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_trim_strap_wall.webp" width="96" alt="craft_trim_strap_wall"> | `craft_trim_strap_wall` | craft_trim_strap (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
 | <img src="rooms/craft_vault_coffered_ceiling.webp" width="96" alt="craft_vault_coffered_ceiling"> | `craft_vault_coffered_ceiling` | craft_vault_coffered (set) | recipe vault (by set), in rgb(60, 56, 52) |
 | <img src="rooms/craft_vault_corbel_ceiling.webp" width="96" alt="craft_vault_corbel_ceiling"> | `craft_vault_corbel_ceiling` | craft_vault_corbel (set) | recipe vault (by set), in rgb(60, 56, 52) |
@@ -194,6 +195,7 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/craft_trim_dentil_wall.webp" width="96" alt="craft_trim_dentil_wall"> | `craft_trim_dentil_wall` | craft_trim_dentil (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_trim_moulding_wall.webp" width="96" alt="craft_trim_moulding_wall"> | `craft_trim_moulding_wall` | craft_trim_moulding (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_trim_rope_wall.webp" width="96" alt="craft_trim_rope_wall"> | `craft_trim_rope_wall` | craft_trim_rope (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms-painted/craft_trim_sill_wall.webp" width="96" alt="craft_trim_sill_wall"> | `craft_trim_sill_wall` | craft_trim_sill (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_trim_strap_wall.webp" width="96" alt="craft_trim_strap_wall"> | `craft_trim_strap_wall` | craft_trim_strap (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_vault_coffered_ceiling.webp" width="96" alt="craft_vault_coffered_ceiling"> | `craft_vault_coffered_ceiling` | craft_vault_coffered (set) | recipe vault (by set), in rgb(60, 56, 52) |
 | <img src="rooms-painted/craft_vault_corbel_ceiling.webp" width="96" alt="craft_vault_corbel_ceiling"> | `craft_vault_corbel_ceiling` | craft_vault_corbel (set) | recipe vault (by set), in rgb(60, 56, 52) |

@@ -177,15 +177,18 @@ def test_tomb_ossuaries_get_one_bone_wall_and_other_rooms_keep_theirs():
     assert spec.rooms[0].wall_material == "goblin_fortress_wall"   # tomb theme only
 
 
-def test_a_bone_wall_is_painted_over_a_brick_base_and_trim():
+def test_a_bone_wall_stands_on_the_dungeons_wall_with_a_shelf_and_a_cap():
     spec = _spec(theme="tomb", rooms=[("ossuary", []), ("crypt", [])])
     apply_tag_materials(spec)
     bones, crypt = spec.rooms
-    assert bones.wall_base == "craft_ossuary_footing_wall" and bones.wall_base in spec.materials
-    assert bones.wall_trim == "craft_trim_moulding_wall" and bones.wall_trim in spec.materials
-    assert crypt.wall_base == crypt.wall_trim == ""
-    for bad in ({"floor": "craft_black_marble", "base": "craft_ossuary_footing"},   # no wall
+    # "dungeon": the room's own wall before the look, the brick the walls round it wear.
+    assert bones.wall_base == crypt.wall_material == "goblin_fortress_wall"
+    assert bones.wall_trim == "craft_trim_sill_wall" and bones.wall_trim in spec.materials
+    assert bones.wall_cap == "craft_trim_moulding_wall" and bones.wall_cap in spec.materials
+    assert crypt.wall_base == crypt.wall_trim == crypt.wall_cap == ""
+    for bad in ({"floor": "craft_black_marble", "base": "dungeon"},                # no wall
                 {"wall": "craft_ossuary", "base": "craft_black_marble"},            # no wall recipe
+                {"wall": "craft_ossuary", "cap": "dungeon"},                        # dungeon: base only
                 {"wall": "craft_ossuary", "trim": "craft_trim_moulding"}):          # trim, no base
-        with pytest.raises(RuleSetError, match="base|trim"):
+        with pytest.raises(RuleSetError, match="base|trim|cap"):
             parse_materials({"looks": {"x": bad}})

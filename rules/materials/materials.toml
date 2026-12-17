@@ -83,28 +83,33 @@ role = "wet_stone"
 
 # Bone walls (S-450, S-452): an ossuary in a tomb is lined with bones, in one of the four
 # ways real charnel houses stack them. Each wing picks one, so one crypt's ossuaries match.
-# Each wall is several textures together on the one flat wall (S-453): English-bond brick
-# on its lower part, a moulding course capping the brick, and the bones above, as real
-# ossuary walls rise from a masonry footing.
+# Each wall is several textures together on the one flat wall (S-453): the dungeon's own
+# brick on its lower part, on the courses of the walls round it ("dungeon"), a brick shelf
+# capping it, the bones above, and a moulding under the ceiling that follows its edge, as
+# real ossuary walls rise from a masonry footing to a cornice.
 [looks.ossuary_hague]
 wall = "craft_ossuary"
-base = "craft_ossuary_footing"
-trim = "craft_trim_moulding"
+base = "dungeon"
+trim = "craft_trim_sill"
+cap = "craft_trim_moulding"
 
 [looks.ossuary_cemented]
 wall = "craft_ossuary_cemented"
-base = "craft_ossuary_footing"
-trim = "craft_trim_moulding"
+base = "dungeon"
+trim = "craft_trim_sill"
+cap = "craft_trim_moulding"
 
 [looks.skull_wall]
 wall = "craft_skull_wall"
-base = "craft_ossuary_footing"
-trim = "craft_trim_moulding"
+base = "dungeon"
+trim = "craft_trim_sill"
+cap = "craft_trim_moulding"
 
 [looks.ossuary_shelves]
 wall = "craft_ossuary_shelves"
-base = "craft_ossuary_footing"
-trim = "craft_trim_moulding"
+base = "dungeon"
+trim = "craft_trim_sill"
+cap = "craft_trim_moulding"
 
 [roles.bone_wall]
 about = "a wall of stacked bones and skulls"

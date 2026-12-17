@@ -395,6 +395,15 @@
      "alpha": false
     },
     {
+     "name": "craft_trim_sill_wall",
+     "file": "rooms/craft_trim_sill_wall.webp",
+     "uses": "craft_trim_sill (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "craft_trim_strap_wall",
      "file": "rooms/craft_trim_strap_wall.webp",
      "uses": "craft_trim_strap (set)",
@@ -1557,6 +1566,15 @@
      "name": "craft_trim_rope_wall",
      "file": "rooms-painted/craft_trim_rope_wall.webp",
      "uses": "craft_trim_rope (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_trim_sill_wall",
+     "file": "rooms-painted/craft_trim_sill_wall.webp",
+     "uses": "craft_trim_sill (set)",
      "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,

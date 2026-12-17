@@ -28,7 +28,7 @@ kind = "look"
 [fields."looks.*"]
 type = "table"
 help = "One look: like alone, or floor and/or wall alone, not both"
-keys = ["like", "floor", "wall", "base", "trim"]
+keys = ["like", "floor", "wall", "base", "trim", "cap"]
 new = { floor = "" }
 
 [fields."looks.*.like"]
@@ -75,12 +75,17 @@ help = "A few words on what the palette's texture shows"
 
 [fields."looks.*.base"]
 type = "text"
-help = "A second texture on the walls' lower part, the wall's own above it on the same flat wall: a texture set by name (its wall recipe)"
+help = "A second texture on the walls' lower part, the wall's own above it on the same flat wall: a texture set by name (its wall recipe), or \"dungeon\" for the room's own wall before the look, laid on the courses of the walls round it"
 kind = "texture_set"
 
 [fields."looks.*.trim"]
 type = "text"
-help = "A trim course capping the base: a texture set by name (its wall recipe), one tile of it down the course's depth"
+help = "A trim course capping the base, such as a brick shelf: a texture set by name (its wall recipe), one tile of it down the course's depth"
+kind = "texture_set"
+
+[fields."looks.*.cap"]
+type = "text"
+help = "A trim along the wall's top under the ceiling, following the ceiling's edge where it slopes or curves: a texture set by name (its wall recipe), one tile of it down its depth"
 kind = "texture_set"
 
 [fields."roles"]

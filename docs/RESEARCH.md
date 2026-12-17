@@ -935,3 +935,74 @@ repository's own measurements of the stock client (trees spec, design "Research 
   https://www.eqemulator.org/forums/showthread.php?p=109193
 - This repository: the trees spec's design "Research findings" (stock measurements) and
   `decor/stock.py` (the masked render method read as Chroma).
+
+---
+
+## Wall bands: trims, wall zones and texture alignment (Dec 2026)
+
+Why an ossuary wall is painted in bands (S-453) and how the bands are placed. Asked after the
+first banded wall showed a skull cut off where the wall met the ceiling, and the question of
+how game artists and procedural generators handle textures used together on one wall.
+
+### What the practice is
+
+- **Tile textures plus trims.** Environment art covers large surfaces with textures that tile
+  both ways and covers edges, transitions and seams with narrow trim strips that tile one way
+  (a trim sheet), plus decals or floaters for one-off detail. The mesh is built or UV-mapped to
+  fit the trim rather than the trim to the mesh. Nobody expects the big tiling texture to line
+  up by itself at an edge; a trim over the edge is the standard fix. Insomniac textured most of
+  an open-world game from one standard trim layout. [Frozenbyte, 80.lv, GDC 2015]
+- **Wall zones.** Classical rooms divide a wall like a pedestal and column: a plinth or
+  baseboard, a dado (wainscot) capped by a chair or dado rail, the field, then a frieze and a
+  cornice at the ceiling. Wainscot height is commonly given as a fifth to a third of the wall,
+  with no fixed rule; a tall wall with a shallow frieze wants a deeper dado. [JLC, Victorian
+  Society]
+- **One texel density, world-aligned mapping.** Pick one texels-per-unit figure so textures
+  side by side match in scale, and map in world units so a pattern runs on unbroken across
+  separate pieces. Triplanar projection extends that to surfaces that aren't axis-aligned, at
+  the cost of blending and extra texture reads. [Frozenbyte, Unreal docs, Catlike Coding]
+- **Procedural placement.** Split grammars (CGA) cut a facade recursively into bands and tiles,
+  round a repeat to a whole count and stretch it slightly so whole tiles fill the span, and
+  split at snap lines so parts start cleanly; attributes choose each part's material. Modular
+  kits snap to a coarse grid and use "glue" pieces to hide joins. Wave Function Collapse picks
+  tiles from declared neighbour rules. [Müller et al., Wonka et al., Skyrim GDC 2013, WFC]
+
+### What the generator does with it — ADOPTED
+
+- A look's `base`, `trim` and `cap` (rules/materials/materials.toml) paint the one flat wall in
+  zones: the base on the lower third (5 to 12 u), a trim course capping it, the look's wall
+  above, and a cap trim under the ceiling. Nothing is added to the wall's geometry; its faces
+  are cut on the band lines (`MeshBuilder._band_walls`, `_cap_walls`).
+- A base of `"dungeon"` is the room's own wall before the look, kept on the walls' world
+  mapping, and its top snaps to that brick's joints (`_courses_per_tile`), so the courses run on
+  from the walls round it: one texel density and snap lines.
+- The bones start a whole tile at the shelf's top, so their rows stand whole on it (anchoring
+  the tiling at a meaningful edge), and the cap covers the part row the ceiling cuts.
+- The cap's `v` is measured down from the wall's own top edge, found per flat wall, so it
+  follows a sloped or curved ceiling. No source found covers this case directly; it is our own
+  extension of the trim-over-the-edge practice.
+
+### Sources
+
+- Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):
+  https://wiki.frozenbyte.com/index.php/3D_Asset_Workflow:_Tile_Textures_and_Trimsheets
+- 80.lv, tiling textures in game environments (tiling plus trim and floater sheets):
+  https://80.lv/articles/tiling-textures-in-game-environments/
+- GDC Vault, "The Ultimate Trim: Texturing Techniques of Sunset Overdrive" (2015; abstract only,
+  the talk may need a login): https://gdcvault.com/play/1022323/The-Ultimate-Trim-Texturing-Techniques
+- JLC, classical proportions revisited (plinth, dado, cornice; wainscot heights):
+  https://www.jlconline.com/how-to/interiors/classical-proportions-revisited_o/
+- Victorian Society, plaster mouldings and dado rails (balancing dado and frieze):
+  https://www.victoriansociety.org.uk/advice/plaster-mouldings-and-dado-rails
+- Unreal Engine docs, texturing material functions (world-aligned textures):
+  https://dev.epicgames.com/documentation/unreal-engine/texturing-material-functions-in-unreal-engine
+- Catlike Coding, triplanar mapping:
+  https://catlikecoding.com/unity/tutorials/advanced-rendering/triplanar-mapping/
+- Müller, Wonka, Haegler, Ulmer, Van Gool, "Procedural Modeling of Buildings" (CGA shape
+  grammar): https://course.ccs.neu.edu/cs5150f13/readings/muller_buildings.pdf
+- Wonka, Wimmer, Sillion, Ribarsky, "Instant Architecture" (split grammars, attribute-driven
+  materials): https://www.cg.tuwien.ac.at/research/vr/instantarchitecture/instant_architecture.pdf
+- Game Developer, Skyrim's modular approach to level design (grid snapping, glue kits):
+  https://gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design
+- mxgmn, WaveFunctionCollapse README (simple tiled model, games that use it):
+  https://raw.githubusercontent.com/mxgmn/WaveFunctionCollapse/master/README.md

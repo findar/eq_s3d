@@ -58,7 +58,9 @@ TREAD_DEPTH = 3.0
 #: this share of the wall's height, at least ``WALL_BASE_MIN`` u and at most ``WALL_BASE_MAX``
 #: u over the room's floor; a trim course ``WALL_TRIM`` u deep caps it, one tile of the trim
 #: texture down its depth, so a moulding shows whole.
-WALL_BASE_SHARE, WALL_BASE_MIN, WALL_BASE_MAX, WALL_TRIM = 1 / 3, 5.0, 12.0, 1.5
+WALL_BASE_SHARE, WALL_BASE_MIN, WALL_BASE_MAX, WALL_TRIM = 1 / 3, 5.0, 12.0, 2.0
+#: How deep the cap trim along a wall's top under the ceiling runs (S-453, ``_cap_walls``).
+WALL_CAP = 2.0
 # The narrowest lane a switchback flight is built at. A carry leg shorter
 # than two lanes can't fold a switchback; it is built as a stretched straight
 # stair (``steps`` = the planned risers), which the gate then names.
@@ -2880,35 +2882,65 @@ def _det3(m) -> float:
     return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
 
 
-def _clip_z(vs, lo: float, hi: float):
-    """The part of the convex polygon *vs* (``Vertex`` corners, in order) between heights
-    *lo* and *hi*, as its corners in order; a cut corner takes its edge's lerped position,
-    normal and UVs (S-453, ``_band_walls``). Empty when nothing of it lies in the band."""
-    out = list(vs)
-    for limit, keep_below in ((hi, True), (lo, False)):
-        if not out or math.isinf(limit):
-            continue
-        inside = (lambda v: v.z <= limit + 1e-6) if keep_below else (lambda v: v.z >= limit - 1e-6)
-        nxt = []
-        for k, a in enumerate(out):
-            b = out[(k + 1) % len(out)]
-            if inside(a):
-                nxt.append(a)
-            if inside(a) != inside(b) and abs(b.z - a.z) > 1e-9:
-                t = (limit - a.z) / (b.z - a.z)
-                lerp = lambda p, q: p + (q - p) * t     # noqa: E731
-                nxt.append(replace(a, x=lerp(a.x, b.x), y=lerp(a.y, b.y), z=limit,
-                                               u=lerp(a.u, b.u), v=lerp(a.v, b.v),
-                                               su=lerp(a.su, b.su), sv=lerp(a.sv, b.sv)))
-        out = nxt
+def _clip_keep(vs, f):
+    """The part of the convex polygon *vs* (``Vertex`` corners, in order) where the linear
+    function ``f(vertex)`` is at least 0, as its corners in order; a cut corner takes its
+    edge's lerped position, normal and UVs (S-453, ``_band_walls``). Empty when none of it is."""
+    # A corner within ``eps`` of the line counts as on it, so no cut lands a hair from a
+    # corner (a sliver the walk gate's 0.01 u rounding folds into an edge with one face).
+    eps = 2e-3
+    out = []
+    for k, a in enumerate(vs):
+        b = vs[(k + 1) % len(vs)]
+        fa, fb = f(a), f(b)
+        fa = 0.0 if abs(fa) < eps else fa
+        fb = 0.0 if abs(fb) < eps else fb
+        if fa >= 0:
+            out.append(a)
+        if (fa > 0 and fb < 0) or (fa < 0 and fb > 0):
+            t = fa / (fa - fb)
+            lerp = lambda p, q: p + (q - p) * t     # noqa: E731
+            out.append(replace(a, x=lerp(a.x, b.x), y=lerp(a.y, b.y), z=lerp(a.z, b.z),
+                               u=lerp(a.u, b.u), v=lerp(a.v, b.v),
+                               su=lerp(a.su, b.su), sv=lerp(a.sv, b.sv)))
     # Drop corners that repeat (a cut on a corner), so no sliver triangle is fanned.
     tidy = []
     for v in out:
-        if not tidy or abs(v.x - tidy[-1].x) + abs(v.y - tidy[-1].y) + abs(v.z - tidy[-1].z) > 1e-6:
+        if not tidy or abs(v.x - tidy[-1].x) + abs(v.y - tidy[-1].y) + abs(v.z - tidy[-1].z) > 1e-3:
             tidy.append(v)
-    if len(tidy) > 1 and abs(tidy[0].x - tidy[-1].x) + abs(tidy[0].y - tidy[-1].y) + abs(tidy[0].z - tidy[-1].z) <= 1e-6:
+    if len(tidy) > 1 and abs(tidy[0].x - tidy[-1].x) + abs(tidy[0].y - tidy[-1].y) + abs(tidy[0].z - tidy[-1].z) <= 1e-3:
         tidy.pop()
-    return tidy
+    return tidy if len(tidy) >= 3 else []
+
+
+def _clip_z(vs, lo: float, hi: float):
+    """The part of the convex polygon *vs* between heights *lo* and *hi* (``_clip_keep``)."""
+    out = list(vs)
+    if not math.isinf(hi):
+        out = _clip_keep(out, lambda v: hi - v.z) if out else out
+    if not math.isinf(lo):
+        out = _clip_keep(out, lambda v: v.z - lo) if out else out
+    return out
+
+
+def _courses_per_tile(name: str) -> int:
+    """How many courses of blocks a block texture's tile holds (``brick``, ``dressed_stone``),
+    the rows its joints run along; 0 for any other texture (S-453: a wall's base band stands
+    on whole courses of the dungeon's brick)."""
+    from generators.textures.painters import bond_layout
+    from generators.textures.recipes import resolve
+    rec = resolve(name)
+    if rec is None or rec.family not in ("brick", "dressed_stone") or "block" not in rec.params:
+        return 0
+    bw, bh = rec.params["block"]
+    bond = rec.params.get("bond") or "running"
+    try:
+        _, _, dy, _, _, _ = bond_layout(bond if isinstance(bond, str) else "running", bw, bh)
+    except (KeyError, ValueError):
+        return 0
+    import numpy as np
+    tops = np.unique(np.rint(np.arange(dy.shape[0]) - dy[:, 0] + 0.5).astype(int) % dy.shape[0])
+    return int(len(tops))
 
 
 def _clip_half(poly, k: int, at: float, sign: int):
@@ -4477,15 +4509,21 @@ class MeshBuilder:
                 self._add_dais_steps(feat, room, wall_mat, floor_mat)
 
     def _band_walls(self, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
-        """Paint the lower part of the room's walls in ``room.wall_base`` and cap it with a
-        ``room.wall_trim`` course (S-453): every wall face of the room's own wall material from
-        polygon ``start`` on is cut at the band's lines into pieces on the same plane, so the
-        wall stays one flat wall and only its textures change. The band's top is
-        ``WALL_BASE_SHARE`` of the wall's height over the room's floor (``WALL_BASE_MIN`` to
-        ``WALL_BASE_MAX`` u). A piece keeps its face's mapping at its own material's scale; the
-        trim's ``v`` runs one tile down the course."""
+        """Paint the room's walls in bands on the one flat wall (S-453), as a wall rises from
+        a plinth to a cornice: ``room.wall_base`` on the lower part, a ``room.wall_trim``
+        course capping it (a brick shelf), the room's wall above, and a ``room.wall_cap``
+        trim along the wall's top under the ceiling (``_cap_walls``). Every wall face of the
+        room's own wall material from polygon ``start`` on is cut at the band's lines into
+        pieces on the same plane; only their textures change.
+
+        The base's top is ``WALL_BASE_SHARE`` of the wall's height over the room's floor
+        (``WALL_BASE_MIN`` to ``WALL_BASE_MAX`` u). A base of block texture (the dungeon's
+        own brick) keeps the world mapping of the walls round it and the band's lines snap to
+        its joints, so the courses run on unbroken and the shelf stands on a joint. The wall
+        above starts a whole tile at the shelf's top, so its rows stand whole on the shelf."""
         base = getattr(room, "wall_base", "") or ""
         if base not in spec.materials:
+            self._cap_walls(room, spec, start)
             return
         trim = getattr(room, "wall_trim", "") or ""
         wall_mat = self.material_id(spec.materials[room.wall_material])
@@ -4493,24 +4531,39 @@ class MeshBuilder:
         trim_mat = self.material_id(spec.materials[trim]) if trim in spec.materials else None
         (_, _, z0), (_, _, z1) = room.bounds
         top = z0 + min(max(WALL_BASE_SHARE * (z1 - z0), WALL_BASE_MIN), WALL_BASE_MAX, 0.5 * (z1 - z0))
-        cut = top - WALL_TRIM if trim_mat is not None else top
+        depth = WALL_TRIM if trim_mat is not None else 0.0
+        cut = top - depth
+        courses = _courses_per_tile(base)
+        if courses:
+            # The base ends on a joint of the dungeon's brick; the shelf stands on it.
+            course = 1.0 / (courses * self._uv_scale[base_mat])
+            cut = max(round(cut / course), math.ceil((z0 + 1.0) / course)) * course
+            top = cut + depth
         s_wall = self._uv_scale[wall_mat]
         bands = [(-math.inf, cut, base_mat)]
         if trim_mat is not None:
             bands.append((cut, top, trim_mat))
         bands.append((top, math.inf, wall_mat))
         kept: List[Polygon] = []
-        pieces = set()
         corners = set()
         for poly in self.polygons[start:]:
             vs = [self.vertices[i] for i in (poly.v1, poly.v2, poly.v3)]
             zs = [v.z for v in vs]
             own = poly.material == wall_mat
+            steep = all(abs(v.nz) <= 0.7 for v in vs)
+            if own and steep and min(zs) >= top - 1e-6:
+                # Wholly above the shelf: the wall's own texture, a whole tile at the shelf.
+                ids = []
+                for v in vs:
+                    ids.append(len(self.vertices))
+                    self.vertices.append(replace(v, v=(top - v.z) * s_wall))
+                kept.append(Polygon(ids[0], ids[1], ids[2], poly.material, poly.flags))
+                continue
             # Any other wall face of the room crossing the lines (a mouth's, a jamb's) is cut on
-            # them too, its own texture kept, so every edge it shares with the bones is split
+            # them too, its own texture kept, so every edge it shares with the bands is split
             # alike: no T-junction, no edge with one face.
             crosses = any(min(zs) < line - 1e-6 and max(zs) > line + 1e-6 for line in (cut, top))
-            if any(abs(v.nz) > 0.7 for v in vs) or min(zs) >= top - 1e-6 or not (own or crosses):
+            if not steep or min(zs) >= top - 1e-6 or not (own or crosses):
                 kept.append(poly)
                 continue
             for lo, hi, mat in bands:
@@ -4523,22 +4576,169 @@ class MeshBuilder:
                 ids = []
                 for v in piece:
                     if own and mat == trim_mat:
-                        u, w = v.u * k, (top - v.z) / WALL_TRIM
+                        u, w = v.u * k, (top - v.z) / depth
+                    elif own and mat == wall_mat:
+                        u, w = v.u, (top - v.z) * s_wall
                     else:
                         u, w = v.u * k, v.v * k
-                    ids.append(len(self.vertices))
-                    self.vertices.append(replace(v, u=u, v=w))
                     if min(abs(v.z - cut), abs(v.z - top)) < 1e-6:
                         corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                    ids.append(len(self.vertices))
+                    self.vertices.append(replace(v, u=u, v=w))
                 for j in range(1, len(ids) - 1):
                     kept.append(Polygon(ids[0], ids[j], ids[j + 1], mat, poly.flags))
-                    pieces.add(id(kept[-1]))
         self.polygons[start:] = kept
         if corners:
             # A line's new corner on a wall's foot that runs up a ramp lies inside the edge the
             # wall shares with that floor: the floor takes it too, so no edge is left with one
             # face (an open seam the walk gate turns away).
-            self._close_cuts(start, -1, sorted(corners), skip=pieces)
+            self._close_cuts(start, -1, sorted(corners), skip=set())
+        self._cap_walls(room, spec, start)
+
+    def _cap_walls(self, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
+        """A ``room.wall_cap`` trim ``WALL_CAP`` u deep along the top of the room's walls, where
+        they meet the ceiling (S-453), as a cornice: it follows the wall's top edge where the
+        ceiling slopes or curves, and covers whatever part of the wall's pattern the ceiling
+        cuts off. Each flat wall's top edge is found from its faces (the highest of them along
+        the wall); its faces are cut at the line ``WALL_CAP`` under that edge, and at the
+        edge's bends where the cut needs them. The trim's ``v`` runs down from the edge."""
+        cap = getattr(room, "wall_cap", "") or ""
+        if cap not in spec.materials:
+            return
+        import numpy as np
+        wall_mat = self.material_id(spec.materials[room.wall_material])
+        cap_mat = self.material_id(spec.materials[cap])
+        k = self._uv_scale[cap_mat] / self._uv_scale[wall_mat]
+        # The room's own wall faces, grouped by the flat wall (plane) they lie on.
+        # Only faces wholly in the room's Box: a wall face that runs on past it (up a shaft,
+        # into the room beside) is left whole, as the walk gate reads the room by its Box.
+        (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
+        tol = 0.05
+        groups: Dict[Tuple, List[int]] = {}
+        for i in range(start, len(self.polygons)):
+            p = self.polygons[i]
+            if p.material != wall_mat:
+                continue
+            a, b, c = (self.vertices[j] for j in (p.v1, p.v2, p.v3))
+            if not all(bx0 - tol <= v.x <= bx1 + tol and by0 - tol <= v.y <= by1 + tol
+                       and bz0 - tol <= v.z <= bz1 + tol for v in (a, b, c)):
+                continue
+            n = np.cross(np.array([b.x - a.x, b.y - a.y, b.z - a.z]), np.array([c.x - a.x, c.y - a.y, c.z - a.z]))
+            h = math.hypot(n[0], n[1])
+            if h < 1e-9 or abs(n[2]) > 0.7 * float(np.linalg.norm(n)):
+                continue
+            nx, ny = n[0] / h, n[1] / h
+            key = (round(nx, 2), round(ny, 2), round(nx * a.x + ny * a.y, 1))
+            groups.setdefault(key, []).append(i)
+        out: Dict[int, List[Polygon]] = {}
+        corners = set()
+        for (nx, ny, _d), idx in groups.items():
+            along = lambda v: -ny * v.x + nx * v.y          # noqa: E731
+            faces = [[self.vertices[j] for j in (self.polygons[i].v1, self.polygons[i].v2, self.polygons[i].v3)]
+                     for i in idx]
+            spans = [(min(along(v) for v in f), max(along(v) for v in f)) for f in faces]
+
+            def top_at(f, s):
+                """The highest point of face *f* over ``along == s``."""
+                best = -math.inf
+                for m in range(3):
+                    p, q = f[m], f[(m + 1) % 3]
+                    sp, sq = along(p), along(q)
+                    if abs(sq - sp) < 1e-9:
+                        if abs(s - sp) < 1e-6:
+                            best = max(best, p.z, q.z)
+                        continue
+                    t = (s - sp) / (sq - sp)
+                    if -1e-6 <= t <= 1 + 1e-6:
+                        best = max(best, p.z + (q.z - p.z) * t)
+                return best
+
+            cuts = sorted({round(along(v), 4) for f in faces for v in f})
+            lines = []                                       # (s0, s1, z at s0, slope)
+            for s0, s1 in zip(cuts, cuts[1:]):
+                if s1 - s0 < 1e-4:
+                    continue
+                over = [f for f, (lo, hi) in zip(faces, spans) if lo <= s0 + 1e-6 and hi >= s1 - 1e-6]
+                if not over:
+                    continue
+                za = max(top_at(f, s0) for f in over)
+                zb = max(top_at(f, s1) for f in over)
+                slope = (zb - za) / (s1 - s0)
+                if lines and abs(lines[-1][1] - s0) < 1e-6 and abs(lines[-1][3] - slope) < 1e-6 \
+                        and abs(lines[-1][2] + lines[-1][3] * (s0 - lines[-1][0]) - za) < 1e-4:
+                    lines[-1] = (lines[-1][0], s1, lines[-1][2], slope)
+                else:
+                    lines.append((s0, s1, za, slope))
+            for i, f in zip(idx, faces):
+                lo, hi = min(along(v) for v in f), max(along(v) for v in f)
+                pieces: List[Tuple[List, int]] = []
+                rest = []
+                for s0, s1, za, slope in lines:
+                    if s1 <= lo + 1e-6 or s0 >= hi - 1e-6:
+                        continue
+                    edge = lambda v, s0=s0, za=za, slope=slope: za + slope * (along(v) - s0)  # noqa: E731
+                    if all(v.z < edge(v) - WALL_CAP + 1e-6 for v in f):
+                        continue
+                    part = f
+                    if s0 > lo + 1e-6:
+                        part = _clip_keep(part, lambda v, s0=s0: along(v) - s0)
+                    if s1 < hi - 1e-6:
+                        part = _clip_keep(part, lambda v, s1=s1: s1 - along(v))
+                    if not part:
+                        continue
+                    upper = _clip_keep(part, lambda v, e=edge: v.z - (e(v) - WALL_CAP))
+                    lower = _clip_keep(part, lambda v, e=edge: (e(v) - WALL_CAP) - v.z)
+                    if upper:
+                        pieces.append(([replace(v, u=v.u * k, v=max(0.0, edge(v) - v.z) / WALL_CAP)
+                                        for v in upper], cap_mat))
+                    if lower:
+                        rest.append(lower)
+                if not pieces:
+                    continue
+                # The part of the face outside every bend's span that the cap reaches keeps its
+                # place too: cut the face at the spans' ends it crosses and keep what lies out.
+                covered = [(max(s0, lo), min(s1, hi)) for s0, s1, za, slope in lines
+                           if not (s1 <= lo + 1e-6 or s0 >= hi - 1e-6)]
+                ends = sorted({e for c_ in covered for e in c_} | {lo, hi})
+                for e0, e1 in zip(ends, ends[1:]):
+                    if any(c0 <= e0 + 1e-6 and c1 >= e1 - 1e-6 for c0, c1 in covered):
+                        continue
+                    part = _clip_keep(_clip_keep(f, lambda v, e0=e0: along(v) - e0), lambda v, e1=e1: e1 - along(v))
+                    if part:
+                        rest.append(part)
+                pieces += [(r, wall_mat) for r in rest]
+                polys = []
+                for vs_, mat in pieces:
+                    ids = []
+                    for v in vs_:
+                        corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                        ids.append(len(self.vertices))
+                        self.vertices.append(v)
+                    for j in range(1, len(ids) - 1):
+                        polys.append(Polygon(ids[0], ids[j], ids[j + 1], mat, self.polygons[i].flags))
+                out[i] = polys
+        if not out:
+            return
+        new: List[Polygon] = []
+        for i in range(start, len(self.polygons)):
+            new.extend(out.get(i, [self.polygons[i]]))
+        self.polygons[start:] = new
+        # The cut's new corners on edges the cap shares with the ceiling and the walls beside it.
+        self._close_cuts(start, -1, sorted(corners), skip=set())
+        self._drop_slivers(start)
+
+    def _drop_slivers(self, start: int) -> None:
+        """Drop the faces from polygon ``start`` on with two corners the walk gate's 0.01 u
+        rounding makes one: a cut a hair from a corner leaves them, and the gate reads their
+        short edge as used by one face. Their long edges pair with each other, so the faces
+        round them still close."""
+        keep = []
+        for p in self.polygons[start:]:
+            a, b, c = ((round(v.x, 2), round(v.y, 2), round(v.z, 2))
+                       for v in (self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3]))
+            if a != b and b != c and a != c:
+                keep.append(p)
+        self.polygons[start:] = keep
 
     def _add_solid(self, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:
         """A closed solid over ``plan``, from z0 to z1. Its foot and head stand past a moving

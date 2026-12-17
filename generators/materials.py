@@ -44,9 +44,16 @@ class Look:
     surfaces: Mapping[str, Surface]
     # Textures used with its wall on the same flat wall (S-453): ``base`` paints the wall's lower
     # part in that set's wall (an ossuary's bones over a brick footing), ``trim`` caps the base
-    # with that set's trim course. "" for none.
+    # with that set's trim course (a brick shelf), ``cap`` runs that set's trim along the wall's
+    # top, following the ceiling's edge. A base of ``BASE_DUNGEON`` is the room's own wall before
+    # the look (the dungeon's brick). "" for none.
     base: str = ""
     trim: str = ""
+    cap: str = ""
+
+
+#: A look's ``base`` that names the room's own wall before the look: the dungeon's brick.
+BASE_DUNGEON = "dungeon"
 
 
 @dataclass(frozen=True)
@@ -144,17 +151,22 @@ def _look(chk: _Checker, name: str, raw: Any, palettes, sets) -> Optional[Look]:
     tbl = chk.table(raw, "looks", name, '{ floor = "craft_pale_grey_marble" }')
     if tbl is None:
         return None
-    chk.keys(tbl, where, ("like", "base", "trim") + SURFACES)
+    chk.keys(tbl, where, ("like", "base", "trim", "cap") + SURFACES)
     extra = {}
-    for key in ("base", "trim"):
+    for key in ("base", "trim", "cap"):
         val = tbl.get(key, "")
-        if not isinstance(val, str) or (val and "wall" not in sets.get(val, ())):
+        # A base of "dungeon" is the room's own wall before the look: the dungeon's brick,
+        # laid on the same courses as the walls round it.
+        ok = isinstance(val, str) and (not val or "wall" in sets.get(val, ()) or (key == "base" and val == BASE_DUNGEON))
+        if not ok:
             have = sorted(k for k, v in sets.items() if "wall" in v)
-            chk.fail(where, key, val, "a texture set with a wall recipe: " + _one_of(have))
+            extra_ok = f'"{BASE_DUNGEON}" or ' if key == "base" else ""
+            chk.fail(where, key, val, extra_ok + "a texture set with a wall recipe: " + _one_of(have))
             return None
         extra[key] = val
-    if (extra["base"] or extra["trim"]) and "wall" not in tbl:
-        chk.fail(where, "base", extra["base"] or extra["trim"], "a wall for the base to stand under", raw=True)
+    if any(extra.values()) and "wall" not in tbl:
+        key = next(k for k in ("base", "trim", "cap") if extra[k])
+        chk.fail(where, key, extra[key], "a wall for the " + key + " to paint", raw=True)
         return None
     if extra["trim"] and not extra["base"]:
         chk.fail(where, "trim", extra["trim"], "a base for the trim to cap", raw=True)
@@ -411,8 +423,12 @@ def apply_tag_materials(spec, rules: Optional[MaterialRules] = None) -> int:
             if name is not None:
                 if surface == "wall":
                     # The textures painted with it: its base band and the trim that caps it.
-                    room.wall_base = _set_material(spec, look.base, "wall") if look.base else ""
+                    if look.base == BASE_DUNGEON:
+                        room.wall_base = room.wall_material
+                    else:
+                        room.wall_base = _set_material(spec, look.base, "wall") if look.base else ""
                     room.wall_trim = _set_material(spec, look.trim, "wall") if look.trim else ""
+                    room.wall_cap = _set_material(spec, look.cap, "wall") if look.cap else ""
                 setattr(room, f"{surface}_material", name)
                 did = True
         changed += did
@@ -441,5 +457,5 @@ RULE_FAMILY = _RuleFamily(
     names=_material_names,
     keys={"look": "look", "looks": "look", "role": "role", "roles": "role",
           "floor": "texture_set", "wall": "texture_set", "base": "texture_set",
-          "trim": "texture_set"},
+          "trim": "texture_set", "cap": "texture_set"},
 )
