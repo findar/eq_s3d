@@ -58,6 +58,9 @@ TREAD_DEPTH = 3.0
 LEDGE_RISE, LEDGE_DEPTH = 4.0, 3.0
 #: In a tall room it rises to this share of the wall, up to ``LEDGE_TOP`` u (a little over head height).
 LEDGE_SHARE, LEDGE_TOP = 0.3, 7.0
+#: How far into a Throat a wall must stand to count as across it: the walk gate's
+#: ``analyzer.traverse.THROAT_CLEAR``, which a ledge keeps clear of (``_add_ledge``).
+THROAT_CLEAR = 0.5
 # The narrowest lane a switchback flight is built at. A carry leg shorter
 # than two lanes can't fold a switchback; it is built as a stretched straight
 # stair (``steps`` = the planned risers), which the gate then names.
@@ -4468,7 +4471,20 @@ class MeshBuilder:
                 uvs = [((x * -normal[1] + y * normal[0]) * scale, -z * scale) for x, y, z in corners]
             self._add_face(corners, uvs, normal, mat)
 
-        for run in _wall_runs(room, spec):
+        # It keeps out of the Outline's Throats: a wall beside one (a corner the outline cuts
+        # by a door's way in) would stand its step out into the way, and the walk gate reads
+        # any wall at body height in a Throat as one across it (tomb graph 12 seed 8 room_1).
+        throats = [(t[0] + THROAT_CLEAR, t[1] + THROAT_CLEAR, t[2] - THROAT_CLEAR, t[3] - THROAT_CLEAR)
+                   for t in (room.outline.throats if room.outline is not None else ())
+                   if t[2] - t[0] > 2 * THROAT_CLEAR and t[3] - t[1] > 2 * THROAT_CLEAR]
+
+        def in_throat(quad) -> bool:
+            return any(_segment_enters_rect(quad[k], quad[(k + 1) % 4], t)
+                       for t in throats for k in range(4))
+
+        work = list(_wall_runs(room, spec))
+        while work:
+            run = work.pop(0)
             # A straight stretch is one piece (a Box's sides come in ``LAVAFALL_STEP`` pieces).
             slim = [run[0]]
             for k in range(1, len(run) - 1):
@@ -4502,6 +4518,21 @@ class MeshBuilder:
                 mx, my = mx / m, my / m
                 cos = max(0.35, mx * norms[min(k, len(norms) - 1)][0] + my * norms[min(k, len(norms) - 1)][1])
                 inner.append((p[0] + mx * LEDGE_DEPTH / cos, p[1] + my * LEDGE_DEPTH / cos))
+            cut = {k for k in range(len(pts) - 1)
+                   if in_throat((pts[k], pts[k + 1], inner[k + 1], inner[k]))}
+            if cut:
+                # The pieces either side of a Throat stand as runs of their own, ends squared.
+                part = [run[0]]
+                for k in range(len(pts) - 1):
+                    if k in cut:
+                        if len(part) > 1:
+                            work.append(part)
+                        part = [run[k + 1]]
+                    else:
+                        part.append(run[k + 1])
+                if len(part) > 1:
+                    work.append(part)
+                continue
             for k in range(len(pts) - 1):
                 n = norms[k]
                 lo_a, lo_b = feet[k], feet[k + 1]
@@ -7734,6 +7765,23 @@ LAVAFALL_STEP = 4.0
 
 def _poly_area_2d(poly) -> float:
     return 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, list(poly[1:]) + [poly[0]])))
+
+
+def _segment_enters_rect(p, q, r) -> bool:
+    """The plan segment ``p``..``q`` passes through the rect ``r``'s interior (Liang-Barsky,
+    as the walk gate's ``_segments_hit_rect``): touching its edge only does not count."""
+    t0, t1 = 0.0, 1.0
+    for axis, lo, hi in ((0, r[0], r[2]), (1, r[1], r[3])):
+        pa, da = p[axis], q[axis] - p[axis]
+        if abs(da) < 1e-12:
+            if pa <= lo or pa >= hi:
+                return False
+            continue
+        a, b = (lo - pa) / da, (hi - pa) / da
+        t0, t1 = max(t0, min(a, b)), min(t1, max(a, b))
+        if t0 >= t1:
+            return False
+    return True
 
 
 def _wall_runs(room: RoomSpec, spec: ZoneSpec) -> List[List[Tuple[Tuple[float, float], float, float]]]:
