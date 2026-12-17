@@ -40,7 +40,7 @@ DEFAULTS = {
     "bones": {"layout": "stack", "skull_every": 4},
     "relief": {"motif": "glyph", "depth": 1.0, "grain": 0.35},
     "vault": {"layout": "barrel", "bond": "running", "grain": 0.35},
-    "trim": {"profile": "moulding", "turn": False},
+    "trim": {"profile": "moulding", "turn": False, "length": 1},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
     "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "rivet_pitch": 16},
     "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0,
@@ -669,6 +669,32 @@ def vault(params, base_color, seed):
 # Trim
 # ---------------------------------------------------------------------------
 
+def _long(a, n):
+    """Squash a field painted ``n`` tiles long back into one tile along X: a frame drawn
+    ``length`` frame widths to the repeat is stretched that much along it in the zone, so
+    its noise, joints and chips are painted that much finer along X to come out round."""
+    return a if n == 1 else a.reshape(SIZE, SIZE, n).mean(axis=2)
+
+
+def _long_fbm(rng, n, base_period, octaves):
+    """Noise for a tile stretched ``n`` times along X (see ``_long``); rows need not wrap,
+    a frame's tile runs across it once."""
+    if n == 1:
+        return fbm(rng, base_period, octaves)
+    return _long(fbm(rng, base_period * n, octaves, size=SIZE * n)[:SIZE], n)
+
+
+def _wear(tone, rng, n, dirt=0.16, chips=0.1):
+    """The wear the classic walls carry, put on a frame so it sits among them: broad
+    grime darker at the frame's outer edge (rubbed lighter towards the opening) and small
+    chips, lifting its contrast to the classic band's median (lum_std about 0.07)."""
+    grime = _long_fbm(rng, n, 3, 4)
+    tone = tone - np.clip(grime - 0.45, 0, 1) * dirt * 2
+    tone = tone - np.clip(1 - Y / 90, 0, 1) * dirt * 0.4
+    chip = _long_fbm(rng, n, 24, 2) > 0.82
+    return np.where(chip, tone - chips, tone)
+
+
 def _profile(y, steps):
     """A moulding profile: a sum of rounded bands ``(centre, half, height)``."""
     h = np.zeros_like(y)
@@ -751,19 +777,24 @@ def trim(params, base_color, seed):
         tone = tone + (fbm(rng, 12, 3) - 0.5) * 0.1
         return _finish(tone, rng, base_color, grit=0.05)
     elif prof == "surround":
-        # A door surround's dressed stone (S-453): one squared block to the tile, so jambs and
-        # head stack whole blocks whichever way they run. A thin mortar joint at its edges, a
+        # A door surround's dressed stone (S-453): one squared block to the repeat, laid
+        # ``length`` frame widths long (turned on the jambs) so its stones are as big as the
+        # wall's own, as jamb and head stones are. A mortar joint at its ends and sides, a
         # tooled margin round it a little lighter and smoother, and a rougher pitched face
         # inside, the way a mason dresses the stones that frame an opening.
-        joint, margin = 4, 24
-        e = np.minimum(np.minimum(X, SIZE - 1 - X), np.minimum(Y, SIZE - 1 - Y))
-        face = fbm(rng, 16, 4)
-        tone = np.where(e < joint, 0.12,
-                        np.where(e < margin, 0.62 + (fbm(rng, 64, 2) - 0.5) * 0.04
-                                 + np.where(e < joint + 3, 0.1, 0) - np.where(X - Y > 0, 0, 0),
-                                 0.5 + (face - 0.5) * 0.32 + _emboss(face * 20, 0.08)))
-        tone = tone - np.where((e >= joint) & (e < margin) & ((Y > SIZE - margin) | (X > SIZE - margin)), 0.08, 0)
-        return _finish(tone, rng, base_color, grit=0.07)
+        n = int(p["length"])
+        Xl = (np.mgrid[0:SIZE, 0:SIZE * n][1] + 0.5).astype(np.float32)
+        Yl = np.repeat(Y, n, axis=1)
+        joint, margin = 4, 22
+        e = np.minimum(np.minimum(Xl, SIZE * n - Xl), np.minimum(Yl, SIZE - 1 - Yl))
+        face = fbm(rng, 16 * n, 4, size=SIZE * n)[:SIZE]
+        tone = np.where(e < joint, 0.1,
+                        np.where(e < margin, 0.6 + np.where(e < joint + 3, 0.1, 0),
+                                 0.5 + (face - 0.5) * 0.36 + _emboss(face * 20, 0.08)))
+        tone = tone - np.where((e >= joint) & (e < margin)
+                               & ((Yl > SIZE - margin) | (Xl > SIZE * n - margin)), 0.1, 0)
+        tone = _wear(_long(tone, n), rng, n)
+        return _finish(tone, rng, base_color, grit=0.07, spread=0.62)
     elif prof == "architrave":
         # A classical door architrave (S-453), for a temple's dressed stone and carved walls:
         # an ovolo at the outer edge, then three fasciae stepping back towards the opening,
@@ -778,53 +809,66 @@ def trim(params, base_color, seed):
             tone = np.where((Y >= edge) & (Y < edge + 5), tone - 0.22, tone)
         tone = np.where(SIZE - Y <= 3, tone + 0.12, tone)               # the arris at the opening
         tone = tone + (fbm(rng, 16, 4) - 0.5) * 0.08
+        tone = _wear(tone, rng, int(p["length"]), dirt=0.1, chips=0.05)
         return _finish(tone, rng, base_color, grit=0.05)
     elif prof == "rustic":
-        # Rusticated blocks round a fortress door (S-453): a long block and a short one to the
-        # tile, so turned on the jambs (``turn``) they read as long-and-short quoins; deep
+        # Rusticated blocks round a fortress door (S-453): a long block and a short one to
+        # the repeat, which runs ``length`` frame widths, so turned on the jambs (``turn``)
+        # they read as long-and-short quoins at least as big as the wall's stones; deep
         # V-joints all round each and a rock face standing proud, as forts and gatehouses
         # dress the stones of an opening.
-        cuts = (0, 160, SIZE)
-        e_y = np.minimum(Y, SIZE - 1 - Y)
-        e = e_y.astype(np.float64)
-        for a, b in zip(cuts, cuts[1:]):
-            inb = (X >= a) & (X < b)
-            e = np.where(inb, np.minimum(e, np.minimum(X - a, b - 1 - X)), e)
-        rock = fbm(rng, 8, 4)
+        n = int(p["length"])
+        L = SIZE * n
+        Xl = (np.mgrid[0:SIZE, 0:L][1] + 0.5).astype(np.float32)
+        Yl = np.repeat(Y, n, axis=1)
+        cut = round(L * 0.6)
+        e = np.minimum(Yl, SIZE - 1 - Yl).astype(np.float64)
+        for a, b in ((0, cut), (cut, L)):
+            inb = (Xl >= a) & (Xl < b)
+            e = np.where(inb, np.minimum(e, np.minimum(Xl - a, b - Xl)), e)
+        rock = fbm(rng, 8 * n, 4, size=L)[:SIZE]
         h = np.clip(e / 18, 0, 1)
-        tone = np.where(e < 3, 0.08, 0.3 + h * 0.2 + (rock - 0.5) * 0.42 + _emboss(rock * 30, 0.12))
-        lit = (Y < 18) | (X < 18) | ((X >= 160) & (X < 178))            # chamfers facing the light
+        tone = np.where(e < 3, 0.06, 0.3 + h * 0.2 + (rock - 0.5) * 0.46 + _emboss(rock * 30, 0.12))
+        lit = (Yl < 18) | (Xl < 18) | ((Xl >= cut) & (Xl < cut + 18))   # chamfers facing the light
         tone = np.where((e >= 3) & (e < 18), 0.22 + (e / 18) * 0.2 + np.where(lit, 0.16, -0.04), tone)
-        short = (X >= 160)
-        tone = np.where(short & (e >= 18), tone - 0.04, tone)
-        return _finish(tone, rng, base_color, grit=0.08)
+        tone = np.where((Xl >= cut) & (e >= 18), tone - 0.05, tone)
+        tone = _wear(_long(tone, n), rng, n)
+        return _finish(tone, rng, base_color, grit=0.08, spread=0.62)
     elif prof == "gauged":
         # A gauged brick reveal (S-453) for a brick wall: bricks set on end across the head,
-        # a soldier course, and turned on the jambs (``turn``) to lie in courses down them,
-        # with the fine joints and even, rubbed faces of bricks cut to fit an opening. Two
-        # bricks to the tile, so they keep the wall's brick size.
+        # a soldier course, and turned on the jambs (``turn``) to lie in courses down them.
+        # Two bricks to the tile keep the wall's brick size; the joints are as dark as the
+        # wall's mortar and each brick takes its own tone and a worn, lit top edge, so the
+        # reveal reads as the wall's own brick and not as a smooth band.
         n = 2
         bw = SIZE / n
         col = np.floor(X / bw).astype(np.int64) % n
         dx = X % bw
-        tones = rng.uniform(-0.05, 0.05, n)
-        joint = (dx < 2) | (dx > bw - 2) | (Y < 2)
-        tone = 0.52 + tones[col] + (fbm(rng, 32, 3) - 0.5) * 0.08
-        tone = tone + np.where(dx < 5, 0.05, 0) - np.where(bw - dx < 5, 0.06, 0)
-        tone = np.where(SIZE - Y <= 4, tone + 0.1, tone)
-        tone = np.where(joint, 0.3, tone)
-        return _finish(tone, rng, base_color, grit=0.05)
+        tones = rng.uniform(-0.09, 0.09, n)
+        joint = (dx < 3) | (dx > bw - 3) | (Y < 3)
+        face = fbm(rng, 16, 4)
+        tone = 0.52 + tones[col] + (face - 0.5) * 0.22 + _emboss(face * 14, 0.06)
+        tone = tone + np.where(dx < 8, 0.07, 0) - np.where(bw - dx < 8, 0.08, 0)
+        tone = np.where(SIZE - Y <= 6, tone + 0.1, tone)
+        tone = _wear(np.where(joint, 0.16, tone), rng, 1, dirt=0.12)
+        return _finish(tone, rng, base_color, grit=0.07, spread=0.62)
     elif prof == "stucco":
         # A plaster architrave (S-453) for a plastered wall: a flat raised band with a quirk
-        # at the outer edge and a bead along the opening, smooth with a little trowel wear,
-        # the way a rendered wall frames a door. Turned on the jambs (``turn``).
+        # at the outer edge and a bead along the opening, turned on the jambs (``turn``), and
+        # stained and cracked as the plaster round it is, so it is the same render dressed
+        # up and not a clean new band.
+        n = int(p["length"])
         h = np.where(Y < 10, 0.0, 0.6)
         h = np.maximum(h, _profile(Y, [(220, 18, 1.0)]))
         tone = 0.52 + _emboss(h * 40, 0.14) + h * 0.1
-        tone = np.where((Y >= 10) & (Y < 14), 0.2, tone)
-        tone = np.where((Y >= 196) & (Y < 200), tone - 0.12, tone)
-        tone = tone + (fbm(rng, 8, 3) - 0.5) * 0.06
-        return _finish(tone, rng, base_color, grit=0.03)
+        tone = np.where((Y >= 10) & (Y < 14), 0.18, tone)
+        tone = np.where((Y >= 196) & (Y < 200), tone - 0.14, tone)
+        stain = _long_fbm(rng, n, 4, 5)
+        tone = tone + (stain - 0.5) * 0.3
+        crack = np.abs(_long_fbm(rng, n, 6, 3) - 0.5) < 0.012
+        tone = np.where(crack & (Y > 14), tone - 0.22, tone)
+        tone = _wear(tone, rng, n, dirt=0.1, chips=0.06)
+        return _finish(tone, rng, base_color, grit=0.05, spread=0.62)
     elif prof == "casing":
         # A timber door casing (S-453) for a timbered wall: a planed board, grain along it, so
         # turned on the jambs (``turn``) the posts' grain runs up them; a chamfer along the
@@ -845,6 +889,41 @@ def trim(params, base_color, seed):
         scratches = np.sin((X * 3.1 + fbm(rng, 4, 2) * 40)) > 0.995
         tone = np.where(scratches, tone + 0.15, tone)
         return _finish(tone, rng, base_color, grit=0.04, spread=0.7)
+    elif prof == "riveted":
+        # An iron door frame (S-453) for a riveted iron wall: a plate strap with a row of
+        # domed rivets along each edge at the wall plates' own pitch, a dark seam at both
+        # edges, and rust bleeding from the rivets and the foot of the plate as on the wall.
+        n = int(p["length"])
+        h = np.where((Y > 10) & (Y < 246), 0.55, 0.0)
+        rivet = np.zeros_like(Y)
+        for cx in range(14, SIZE, 28):
+            for cy in (30, 226):
+                rivet = np.maximum(rivet, _dome(_ellipse(cy, cx, 8, 8)))
+        h = np.maximum(h, 0.55 + rivet * 0.45)
+        plate = fbm(rng, 8, 4)
+        tone = 0.5 + _emboss(h * 34, 0.1) + (plate - 0.5) * 0.18
+        tone = np.where((Y <= 10) | (Y >= 246), 0.12, tone)
+        tone = _wear(tone, rng, n, dirt=0.12, chips=0.05)
+        rgb = _finish(tone, rng, base_color, grit=0.06, spread=0.68).astype(np.float32)
+        bleed = np.clip((_long_fbm(rng, n, 5, 4) - 0.42) * 2.6, 0, 1)
+        near = np.clip(1 - np.minimum(np.abs(Y - 30), np.abs(Y - 226)) / 40, 0, 1)
+        m = np.clip(bleed * (0.35 + 0.65 * near), 0, 0.85)[..., None]
+        rust = np.array(PATINA["rust"], np.float32) * (0.7 + tone[..., None] * 0.6)
+        return to_uint8(rgb * (1 - m) + rust * m)
+    elif prof == "gilt":
+        # A gilt frame (S-453) for a gem wall: a bright gold bead at each edge with a dark
+        # line inside it, a flat field of beaten gold between, and dark tarnish in the
+        # recesses, as gold work is shown with strong lights and darks.
+        n = int(p["length"])
+        h = _profile(Y, [(18, 14, 1.0), (238, 14, 1.0)])
+        h = np.maximum(h, np.where((Y > 40) & (Y < 216), 0.55, 0.0))
+        beat = _long_fbm(rng, n, 16, 3)
+        tone = 0.5 + _emboss(h * 44, 0.2) + h * 0.22 + (beat - 0.5) * 0.14
+        for a, b in ((34, 40), (216, 222)):
+            tone = np.where((Y >= a) & (Y < b), 0.1, tone)
+        tone = np.where((Y < 4) | (Y > 251), 0.08, tone)
+        tone = _wear(tone, rng, n, dirt=0.1, chips=0.0)
+        return _finish(tone, rng, base_color, grit=0.04, spread=0.75)
     else:
         raise KeyError(f"trim profile {prof!r}")
     tone = tone + (fbm(rng, 16, 4) - 0.5) * 0.12

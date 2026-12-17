@@ -4742,8 +4742,9 @@ class MeshBuilder:
         opening in laid brick or stone is framed: jambs beside it and a head over it, painted
         on the room's own flat wall (``room.door_surround``), nothing added to its geometry.
         Every face of the room's wall planes from polygon ``start`` on, but the cap's, is cut
-        on the surround's outline; the part inside takes the surround, whose blocks are
-        square, start at the head's top and run whole across the head."""
+        on the surround's outline; the part inside takes the surround, laid from the head's
+        top and, where its recipe turns it, round the door, a repeat to every ``length``
+        frame widths along it so its stones and bricks come out the size of the wall's."""
         sur = getattr(room, "door_surround", "") or ""
         if sur not in spec.materials:
             return
@@ -4754,6 +4755,10 @@ class MeshBuilder:
         # its outer edge stays outermost and its bands run round the door; a block surround
         # stacks the same whichever way it runs.
         turn = bool(rec is not None and rec.params.get("turn"))
+        # A turned frame's repeat runs ``length`` frame widths along it, so its stones and
+        # bricks come out the size of the wall's own (the painter draws them that much finer
+        # along the tile).
+        reach = max(1, int(rec.params.get("length", 1))) if rec is not None and turn else 1
         cap = getattr(room, "wall_cap", "") or ""
         cap_mat = self.material_id(spec.materials[cap]) if cap in spec.materials else None
         (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
@@ -4822,17 +4827,17 @@ class MeshBuilder:
                 if rest and turn:
                     head = _clip_keep(rest, lambda v: v.z - top)
                     if head:
-                        pieces.append(([replace(v, u=(along(v) - lo) / w, v=(zhi - v.z) / w)
+                        pieces.append(([replace(v, u=(along(v) - lo) / (w * reach), v=(zhi - v.z) / w)
                                         for v in head], sur_mat))
                     jamb = _clip_keep(rest, lambda v: top - v.z)
                     mid = (c0 + c1) / 2
                     left = _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []
                     right = _clip_keep(jamb, lambda v: along(v) - mid) if jamb else []
                     if left:
-                        pieces.append(([replace(v, u=(zhi - v.z) / w, v=(along(v) - lo) / w)
+                        pieces.append(([replace(v, u=(zhi - v.z) / (w * reach), v=(along(v) - lo) / w)
                                         for v in left], sur_mat))
                     if right:
-                        pieces.append(([replace(v, u=(zhi - v.z) / w, v=(hi - along(v)) / w)
+                        pieces.append(([replace(v, u=(zhi - v.z) / (w * reach), v=(hi - along(v)) / w)
                                         for v in right], sur_mat))
                 elif rest:
                     pieces.append(([replace(v, u=(along(v) - lo) / w, v=(zhi - v.z) / w) for v in rest],

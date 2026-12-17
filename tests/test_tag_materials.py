@@ -230,4 +230,9 @@ def test_a_brick_frame_is_painted_in_the_walls_own_colour():
     apply_door_surrounds(spec)
     room = spec.rooms[0]
     assert room.door_surround == "craft_door_gauged_wall"
-    assert spec.materials[room.door_surround].color == tuple(spec.materials[room.wall_material].color)
+    # The frame is painted so it shows the colour the wall's texture shows once each is graded
+    # to its own look: the same hue, within a few levels a channel.
+    from generators.textures.procedural import recipe_rgb
+    wall = recipe_rgb("wizard_lair_wall", (92, 86, 100)).reshape(-1, 3).mean(axis=0)
+    frame = recipe_rgb(room.door_surround, spec.materials[room.door_surround].color).reshape(-1, 3).mean(axis=0)
+    assert max(abs(a - b) for a, b in zip(wall, frame)) < 8, (wall, frame)

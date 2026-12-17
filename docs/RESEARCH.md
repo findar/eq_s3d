@@ -1027,15 +1027,39 @@ how game artists and procedural generators handle textures used together on one 
     its doors (dressed stone, as the Paris catacombs' carved stone portals do).
 - In the generator: `materials.door_frame(wall)` picks the frame set by the wall's recipe
   family, and for dressed stone by theme (`STONE_DOOR_FRAMES`). Brick and plaster frames
-  have no colour of their own (`WALL_COLOURED_FRAMES`): they take the wall material's colour
-  and keep their saturation when graded (`recipe_rgb` grades them with `keep=("saturation",)`), so a
-  wizard's purple brick gets purple gauged brick.
+  have no colour of their own (`WALL_COLOURED_FRAMES`): `apply_door_surrounds` paints them in
+  the colour that makes them show, once graded, the mean colour the wall's own texture shows
+  (`_matched_colour`), so a wizard's purple brick gets purple gauged brick and a city's warm
+  plaster gets warm plaster (the wall is graded to the city look, the frame to the dungeon one,
+  so the wall's colour alone came out grey on the frame).
 - Frames whose bands run along them (architrave, rustic, gauged, stucco, casing, strap) carry
   the recipe parameter `turn`: `_surround_doors` maps the jambs turned, so each band's outer
   edge stays outermost and the bands run round the door; the head sits over the jambs, the
   way a head casing does. The block surround is mapped square and needs no turn.
 - Not yet: a doorway a corridor's Transition already frames in geometry (a splayed frame)
   keeps that, and the paint stops at the wider hole it cuts.
+
+#### Fit check against the walls and the classic look (Dec 17) — ADOPTED
+
+Each frame was laid on its own wall at its real size and measured against the classic dungeon
+band (`styles/dungeon.json` `textures.look`) and the era-style retro trims in
+`assets/textures/kenney-retro-fantasy`.
+
+- All frames sat inside the band, but flatter than its median: contrast (`lum_std`) 0.045 to
+  0.065 against the median 0.069; the retro door frames run 0.12 to 0.14. The classic walls
+  carry grime, chips and dark joints, and a clean frame among them reads as new work.
+- Texel density mattered less than expected: resampled to the walls' ~10 texels a unit, the
+  frames looked much the same at play distance. Block size mattered more: one square block to
+  each frame width gave 3 u stones beside the tomb's 8 u stones and the fort's 6 u stones,
+  while jamb stones and quoins are as big as the wall's or bigger.
+- Changes: a `length` recipe parameter lays a turned frame's repeat over that many frame widths
+  (surround 2, rustic 3, iron, gilt and plaster 2), and the painter draws the tile that much
+  finer along X (`_long`, `_long_fbm`) so stones stay square-grained; `_wear` adds the walls'
+  grime and chips; gauged brick takes dark mortar joints and per-brick tones; plaster takes the
+  wall's stains and hairline cracks; iron becomes `riveted` (rivets at the wall plates' pitch,
+  rust bleeding from them); gold becomes `gilt` (bright beads with dark lines and tarnish).
+- Kept: the temple architrave, the timber casing and the carved frame on glyph walls already
+  fitted; the architrave takes light wear only.
 
 ### Sources
 

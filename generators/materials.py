@@ -19,6 +19,7 @@ asks for a role in one place takes the same look. A look's surface is a texture 
 
 from __future__ import annotations
 
+import numpy as np
 import hashlib
 import tomllib
 from dataclasses import dataclass
@@ -407,6 +408,24 @@ def door_frame(wall: str) -> str:
     return DOOR_FRAMES[rec.family]
 
 
+def _matched_colour(frame: str, wall: str, color) -> tuple:
+    """The colour to paint *frame* in so it shows, once painted and graded, the mean colour
+    *wall*'s texture shows (each is graded to its own theme's look, so the wall's colour
+    alone can come out another hue on the frame); the wall's own colour where either has no
+    recipe."""
+    base = tuple(int(v) for v in color)
+    try:
+        from generators.textures.procedural import recipe_rgb
+        shown, got = recipe_rgb(wall, base), recipe_rgb(frame, base)
+    except Exception:                       # no painters to hand: the material's own colour
+        return base
+    if shown is None or got is None:
+        return base
+    want = shown.reshape(-1, 3).mean(axis=0)
+    have = np.maximum(got.reshape(-1, 3).mean(axis=0), 1.0)
+    return tuple(int(np.clip(round(float(b * w / h)), 0, 255)) for b, w, h in zip(base, want, have))
+
+
 def apply_door_surrounds(spec) -> int:
     """Give each room whose wall, or failing that the base its look stands on, is a finished
     texture the frame that material takes round its doorways (``RoomSpec.door_surround``,
@@ -418,12 +437,14 @@ def apply_door_surrounds(spec) -> int:
             if frame:
                 if frame in WALL_COLOURED_FRAMES and wall in spec.materials:
                     # Gauged brick and plaster are the wall's own brick and plaster: the
-                    # frame takes the wall's colour (the first such wall in the zone).
+                    # frame takes the wall's colour (the first such wall in the zone), as its
+                    # texture shows it once graded to its theme's look, so a city's warm
+                    # plaster frames its doors in the same warm plaster.
                     from generators.semantics import material_name
                     name = material_name(frame, "wall")
                     if name not in spec.materials:
                         _set_material(spec, frame, "wall")
-                        spec.materials[name].color = tuple(int(v) for v in spec.materials[wall].color)
+                        spec.materials[name].color = _matched_colour(name, wall, spec.materials[wall].color)
                 room.door_surround = _set_material(spec, frame, "wall")
                 n += 1
                 break
