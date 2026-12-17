@@ -494,7 +494,7 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     assert v.ok, v.reason
 
 
-@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_8")),
+@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_1", "corr_9")),
                                                       (2009, "dramatic", ("corr_6", "corr_12"))])
 def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     """S-389-Req-1 (the user at step 355, seed 2002: "would expect room 4's style to be all the
@@ -516,7 +516,10 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     graph: two links between the Districts, corr_0 (room_5 to room_4, a breach) and the
     Threshold corr_8 (room_1 to room_7). S-432 task 7 (dramatic doubles only the vertical rules
     that open a Level) redrew 2009's graph: two links between the Districts, corr_6 (room_1 to
-    room_4) and corr_12 (room_1 to room_9, a breach)."""
+    room_4) and corr_12 (room_1 to room_9, a breach). S-440 (a climax trades draws with its
+    District's biggest room before placement) redrew 2002's graph: three links between the
+    Districts, the breaches corr_0 (room_1 to room_7) and corr_1 (room_5 to room_7) and the
+    Threshold corr_9 (room_1 to room_4)."""
     from generators.semantics import room_race
     from generators.transitions import breach_hosts
 

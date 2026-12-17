@@ -41,6 +41,10 @@ PLANS = {
     # A widen a ramp clamps (S-432, the climax in the deepest room and descents on the main path:
     # no room of graph16 seed 2 does now, nor of seeds 3-9; seed 10 is the first from 2 with one).
     "graph16_s10": (dict(zone_type="dungeon", room_count=16, layout="graph"), 10),
+    # A junction a narrow moves (S-440, a climax trades draws with its District's biggest room
+    # before placement: no corridor of graph16 seed 2 crosses another now, nor of seeds 3-48;
+    # seed 49 is the first from 2 whose narrow moves a junction).
+    "graph16_s49": (dict(zone_type="dungeon", room_count=16, layout="graph"), 49),
 }
 
 #: Task 2's factors, as decision 7's ``by``: x1.25, x0.75, x1.3, x0.7.
@@ -147,10 +151,16 @@ def test_a_moved_junction_affects_the_corridor_it_crosses():
     # S-432 task 10: narrowing graph16 seed 2's room_2 moves corr_14 6 u south, and the
     # junction where corr_3 (room_11 to room_10, its spec unchanged) crosses it moves with it:
     # corr_3's legs stop at the square's edges, so corr_3 is rebuilt and in the Affected_Set.
-    res = resize_room(_doc("graph16_s2"), "room_2", "narrow_room", 0.25)
+    # Seed 49 since S-440 (a climax trades draws with its District's biggest room before
+    # placement: seed 2's corridors cross nowhere): narrowing room_10 moves corr_9 11 u north,
+    # and corr_14 (room_3 to room_7, its spec unchanged), which crosses it, is rebuilt.
+    doc = _doc("graph16_s49")
+    res = resize_room(doc, "room_10", "narrow_room", 0.25)
     assert res.applied
-    assert {"corr_14", "corr_3"} <= set(res.affected["corridors"])
-    assert "room_11" not in res.affected["rooms"] and "room_10" not in res.affected["rooms"]
+    assert {"corr_9", "corr_14"} <= set(res.affected["corridors"])
+    old = next(c for c in doc["corridors"] if c["id"] == "corr_14")
+    assert next(c for c in res.doc["corridors"] if c["id"] == "corr_14") == old
+    assert "room_3" not in res.affected["rooms"] and "room_7" not in res.affected["rooms"]
 
 
 def test_re_dressing_an_unchanged_spec_changes_nothing():
@@ -228,16 +238,18 @@ def test_a_narrow_slides_a_door_back_onto_its_shortened_wall():
     # 12 u until S-391 (doors keep a share of their wall off its corners). corr_4's 7 u on the
     # N wall until S-397 (lower rooms, the zone laid anew): corr_7's door on the S wall. corr_7's 4 u
     # east on the S wall until S-432 (the climax in the deepest room, descents on the main path, the
-    # zone laid anew): corr_6's door on the N wall slides 7 u east.
-    assert res.notes == ["narrowed room_7 by 20%, corr_6's door slid 7 u east along the N wall"]
+    # zone laid anew): corr_6's door on the N wall slides 7 u east. corr_6 on the N wall until
+    # S-440 (a climax trades draws with its District's biggest room before placement, the zone
+    # laid anew): corr_4's door on the S wall slides 7 u east.
+    assert res.notes == ["narrowed room_7 by 20%, corr_4's door slid 7 u east along the S wall"]
     # As JSON: a winding hall's path is tuples in the built spec's dict, lists in an edit's
     # (corr_5 since S-391).
     old = {c["id"]: c for c in json.loads(json.dumps(doc["corridors"]))}
     new = {c["id"]: c for c in json.loads(json.dumps(res.doc["corridors"]))}
-    end = "from" if old["corr_6"]["from_room"] == "room_7" else "to"
-    assert new["corr_6"][f"{end}_x"] == pytest.approx(old["corr_6"][f"{end}_x"] + 7.0)
-    assert {k: v for k, v in new.items() if k != "corr_6" and "room_7" not in
-            (v["from_room"], v["to_room"])} == {k: v for k, v in old.items() if k != "corr_6"
+    end = "from" if old["corr_4"]["from_room"] == "room_7" else "to"
+    assert new["corr_4"][f"{end}_x"] == pytest.approx(old["corr_4"][f"{end}_x"] + 7.0)
+    assert {k: v for k, v in new.items() if k != "corr_4" and "room_7" not in
+            (v["from_room"], v["to_room"])} == {k: v for k, v in old.items() if k != "corr_4"
                                                 and "room_7" not in (v["from_room"], v["to_room"])}
 
 
@@ -287,7 +299,10 @@ def test_a_narrow_slides_each_door_in_turn():
     # 5-room seed 32's room_1 until S-432 (the climax in the deepest room, descents on the main
     # path: its corr_0 slides whole, its corr_1 alone): seed 44's room_1 is the first from 1 that
     # slides a U hall whole.
-    (5, 44, "room_1", "corr_1", "narrowed room_1 by 20%, corr_1's door slid 15 u north along the E "
+    # 5-room seed 44's room_1 until S-440 (a climax trades draws with its District's biggest room
+    # before placement: its corr_1 slides alone, its straight corr_0 and corr_2 whole): seed 52's
+    # room_1 is the first from 44 that slides a U hall whole.
+    (5, 52, "room_1", "corr_1", "narrowed room_1 by 20%, corr_1's door slid 15 u east along the N "
                                 "wall with its far door"),
     # 8-room seed 5's room_3 until S-432 (its corr_7 slides alone now): seed 20's room_2 is the
     # first 8-room seed from 1 that slides a U hall whole.
@@ -446,10 +461,11 @@ def test_lower_stops_where_the_room_is_no_taller_than_its_corridors():
     # can't lower at all; room_0 (3 H) stops a sixth of the way down. room_0-room_1 is corr_12
     # since S-416 (a clash keeps room_3-room_2, corr_11), corr_11 before. corr_5 since S-432 (the
     # climax in the deepest room, descents on the main path: the corridors renumbered), room_0 and
-    # its stop as they were.
+    # its stop as they were. corr_4 since S-440 (a climax trades draws with its District's biggest
+    # room before placement: the corridors renumbered), room_0 and its stop as they were.
     doc = _doc("graph16_s2")
     spec, got, why = fit(doc, "room_0", "lower_room", 0.7)
-    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_5"
+    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_4"
 
 
 def test_rooms_under_a_hill_need_the_hills_check():

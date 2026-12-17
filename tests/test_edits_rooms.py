@@ -411,8 +411,11 @@ def test_each_district_record_removed_in_turn_is_picked_again(docs):
     fields = dict(zone_type="dungeon", room_count=18, layout="graph", districts=True,
                   district_relationship="intrusion")
     # Seed 9: step 318's straight links into flooded galleries moved seed 4's floors, so its
-    # Threshold's far room became the only way back past a drop and can't be taken.
-    doc = {**plan_to_spec(ZonePlan(name="rm_rec", **fields).validate(), seed=9).to_dict(),
+    # Threshold's far room became the only way back past a drop and can't be taken. Seed 12 since
+    # S-440 (a climax trades draws with its District's biggest room before placement): no
+    # Threshold's far room of seed 9 can be taken (removals take its entrances and climaxes);
+    # 12 is the first from 9 where a removal takes all three.
+    doc = {**plan_to_spec(ZonePlan(name="rm_rec", **fields).validate(), seed=12).to_dict(),
            "decor_layers": []}
     cors = {c["id"]: c for c in doc["corridors"]}
     taken = set()

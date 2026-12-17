@@ -123,7 +123,9 @@ def test_a_corridor_wall_and_ceiling_end_at_the_wall_plane(seed):
 def test_a_corridor_floor_meets_the_rooms_floor_at_the_wall_plane(seed):
     """Step 256 (S-256-Req-1): a ramp or rough corridor starts its slope at the wall plane,
     not at the door point 2 u inside the room, so across the door's whole width its floor
-    meets the room's floor there (within 0.05 u), no step up or down."""
+    meets the room's floor there (within 0.05 u), no step up or down. Seed 3 for 2 since S-440 (a
+    climax trades draws with its District's biggest room before placement): seed 2's two sloped
+    corridors are flat now; 3 is the first seed from 2 with one (7 keeps its two)."""
     stepped = 0
     for cid, faces, doors in _built(seed):
         ups = [tri for kind, tri in faces if kind == "up"]
@@ -135,7 +137,7 @@ def test_a_corridor_floor_meets_the_rooms_floor_at_the_wall_plane(seed):
             assert max(abs(z - floor) for z in zs) <= 0.05, (seed, cid, rid, zs, floor)
             stepped += any(abs(tri[0].z - tri[1].z) > 0.01 or abs(tri[0].z - tri[2].z) > 0.01
                            for tri in ups)
-    assert stepped or seed not in (2, 7), seed
+    assert stepped or seed not in (3, 7), seed       # (2, 7) until S-440
 
 
 @pytest.mark.slow

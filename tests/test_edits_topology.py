@@ -273,9 +273,11 @@ def test_a_bad_topology_edit_is_refused_and_changes_nothing(server, ops, field, 
 
 #: A 5-room graph dungeon whose rooms take no new loop (P-6-10: seeds 1-6 all take none). Seed 2
 #: since S-416: a clash now moves a link's doors before it drops one, so a loop fits seed 1's
-#: rooms (and 3, 4 and 5's); 2 is the first from 1 whose rooms take none.
+#: rooms (and 3, 4 and 5's); 2 is the first from 1 whose rooms take none. Seed 6 since S-440 (a
+#: climax trades draws with its District's biggest room before placement): a loop fits seed 2's
+#: rooms (and 3, 4 and 5's); 6 is the first from 2 whose rooms take none.
 SMALL = {"zone_type": "dungeon", "room_count": 5, "decor": "none"}
-SMALL_SEED = 2                     # 1 until S-416
+SMALL_SEED = 6                     # 1 until S-416, 2 until S-440
 
 
 def test_more_loops_with_no_room_for_one_is_refused_on_the_spec():

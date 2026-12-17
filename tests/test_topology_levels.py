@@ -183,10 +183,14 @@ def _spec_hash(spec) -> str:
 # All four recaptured at the master merge into S-432: S-433 task 1 draws a dog bone, T or
 # clover only where its doors fit it (classic_eq's and temple's clovers draw a blob and a cut)
 # and fixes three wall drawings, on top of S-432's moved climax.
+# classic_eq recaptured by S-440 task 1: a climax trades draws with its District's biggest room
+# before placement (``layout_engine.climaxes_drawn_big``): the climax room_11, drawn 55.4 x 113.3
+# u, outgrown 3.9 x by the lair room_6's 156 x 156, so the two trade footprints and ceilings and
+# every room is placed anew. warren, temple and ogre don't move (each climax within 1.6 already).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "c4057524b7f701e2d317d3c4e05f35e7e14b35a50af8193d5ebf53bf8c4fa69d"),
+                   "f09898716694f53ca78ca4a3d4e5818a4b49f59889d28d7b3ab53550f7663742"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                "d60253ecb69cedd5fd7ac73d60074fbb4a1b67985a1e9c26944f5cbb00fc2db3"),
