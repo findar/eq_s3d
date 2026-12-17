@@ -45,8 +45,10 @@ Docs:
 
 | Path | Holds |
 |---|---|
+| [`GOALS.md`](GOALS.md) | the north-star goals and the current priorities, set by the owner; every new piece of work names what it serves here |
 | [`ROADMAP.md`](ROADMAP.md) | one page: in flight, next, every slice and its status, the Done table |
 | [`OPEN.md`](OPEN.md) | every open item, rolled up from the pillars |
+| [`SOMEDAY.md`](SOMEDAY.md) | items kept for later that serve no current priority (`parked (someday)`) |
 | [`docs/pillars/`](docs/pillars/README.md) | the nine pillars; each has `PLAN.md`, `DESIGN.md` (living), `DECISIONS.md`, `OPEN.md` |
 | `docs/pillars/<P-n>-<name>/slices/S-<step>-<name>/` | one slice: a roadmap step's spec (`requirements.md`, `design.md`, `tasks.md`, `cards/`, `archive.md`) |
 | [`docs/umbrella/`](docs/umbrella/requirements.md) | the umbrella spec: product requirements (`ZG-Req-<n>`) and the original design |
@@ -64,10 +66,42 @@ Docs:
   for Z-up on purpose.
 - Advisory data (pacing roles, gates) rides in the `.zone.json` sidecar, never in the binary.
 
+## What to work on
+
+[`GOALS.md`](GOALS.md) decides what gets worked on; the owner sets it and agents don't edit it.
+
+- **Name what the work serves.** Every new slice's `requirements.md` header has a line
+  `Serves: Priority <n>; G-<k>` naming one priority and the goals it moves, from
+  [`GOALS.md`](GOALS.md). A small change (below) carries the same as a `Serves:` trailer in its
+  commit. "Keep working" or "never stop" is not a reason on its own.
+- **"Keep working" means the priority list.** Work the ready tasks of open slices that serve a
+  priority, then open new work for the highest priority with work left. When nothing left
+  serves a listed priority, stop and report what you would do next, for the owner to pick.
+  Never open a slice from an open item only because it is ready.
+- **Follow-ups are opt-in.** A slice's archive files a "Follow-up" only for a bug a player or the
+  owner would see, or for something that blocks or serves a priority in
+  [`GOALS.md`](GOALS.md). Everything else (an edge case, "not looked at in 3D", a measure slightly
+  off stock) goes under the archive's "Notes", which is not rolled up anywhere. Aim for under
+  one filed item per slice.
+- **Park at filing time.** A follow-up that is worth keeping but is tuning toward stock bands, a
+  speed pass with the same output, a wording tweak, or a follow-up of an earlier follow-up is
+  filed with the status `parked (low value)`, never `open`.
+- **Small changes need no slice.** A change to one or two files that serves a priority is one
+  commit: say what changed and why in the message body, and add a `Serves:` trailer. No
+  `requirements.md`, cards or archive. Anything bigger is a slice as below.
+- **Someday.** Items that serve no current priority are `parked (someday)` and listed in
+  [`SOMEDAY.md`](SOMEDAY.md), not in the root `OPEN.md`'s item list. They come back to `open`
+  only when the owner's priorities change to cover them.
+- **Weekly goal check.** Once a week (the first session of a week), run
+  `python scripts/goal_check.py` and put its table in your report to the owner: the work opened
+  in the last 7 days by what it serves. If more than half went to Priority 4 or named nothing,
+  stop opening new work and ask the owner.
+
 ## Working a task
 
 - Find work with `python scripts/task_status.py`: it lists every slice, the ready tasks, and
-  which can run side by side (disjoint `Owns`). `python scripts/task_status.py --check` checks
+  which can run side by side (disjoint `Owns`). Pick only slices that serve a priority in
+  [`GOALS.md`](GOALS.md) ("What to work on"). `python scripts/task_status.py --check` checks
   the docs agree (see "Closing a slice").
 - **Pointing at a task runs it.** When the user points you at a slice's `tasks.md` task (or
   names one), that is an instruction to **run that task**, not merely to read or summarise it:
@@ -159,17 +193,19 @@ Every slice is in **card format**:
 - **Stay inside your task's `Owns`.** If you need another file, stop and say so; don't widen the
   task silently.
 - **Finished work goes to the slice's `archive.md`:** a "What landed" table, the key
-  "Decisions", and the "Follow-ups". The full old log stays in git history.
+  "Decisions", the "Follow-ups" that pass the opt-in rule ("What to work on"), and any "Notes".
+  The full old log stays in git history.
 - Specs written before the card format (M0, M1 and some early steps) are closed history; they
   keep their old free-form `tasks.md`.
 
 **Opening a new slice** (the lead, in the MAIN checkout): pick the pillar whose outcome it
 mostly moves, create `docs/pillars/<P-n>-<name>/slices/S-<step>-<name>/` with `requirements.md`
 (requirement IDs `S-<step>-Req-<k>`, citing the pillar's `P-<n>-Req-<k>`: see
-[`docs/STYLE.md`](docs/STYLE.md)), `design.md` if it needs one, `tasks.md`, `cards/` and an
-`archive.md` with empty "What landed", "Decisions" and "Follow-ups"; add its row to the pillar
-`PLAN.md` "Slices" table and to the [`ROADMAP.md`](ROADMAP.md) "Slices" table. Never create a
-spec under a tool's folder.
+[`docs/STYLE.md`](docs/STYLE.md); its header carries the `Serves:` line), `design.md` if it
+needs one, `tasks.md`, `cards/` and an `archive.md` with empty "What landed", "Decisions",
+"Follow-ups" and "Notes"; add its row to the pillar `PLAN.md` "Slices" table, and run
+`python scripts/roadmap_slices.py --write` for the [`ROADMAP.md`](ROADMAP.md) "Slices" table.
+Never create a spec under a tool's folder.
 
 ## Trackers: single writer, unconditional
 
@@ -197,9 +233,13 @@ A slice closes, in the integration step, only when:
    how the system works now);
 3. every item in its `archive.md` "Follow-ups" is in its pillar's `OPEN.md` and the root
    [`OPEN.md`](OPEN.md), with an ID (`P-<n>-<k>`);
-4. its "What landed" is written, its rows in the pillar `PLAN.md` and [`ROADMAP.md`](ROADMAP.md)
-   say done, and the Done table has its row;
-5. `python scripts/task_status.py --check` and `python scripts/check_links.py` are clean.
+4. its "What landed" is written, its row in the pillar `PLAN.md` says done, the Done table has
+   its row, and `python scripts/roadmap_slices.py --write` and
+   `python scripts/open_summary.py --write` have refreshed the generated tables (the
+   [`ROADMAP.md`](ROADMAP.md) "Slices" table and the [`OPEN.md`](OPEN.md) "Summary"); don't
+   edit those two by hand;
+5. `python scripts/task_status.py --check`, `python scripts/roadmap_slices.py --check`,
+   `python scripts/open_summary.py --check` and `python scripts/check_links.py` are clean.
 
 ## Tests
 
