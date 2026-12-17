@@ -1,6 +1,6 @@
 # Requirements — S-438 Climax room and branch band (roadmap step 438)
 
-> **STATUS: roadmap step 438, ready.** Drafted 2026-12-16 at master `e4b687ec` by the lead.
+> **STATUS: roadmap step 438, done 2026-12-17.** Drafted 2026-12-16 at master `e4b687ec` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

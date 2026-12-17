@@ -1,6 +1,6 @@
 # Requirements — S-432 Deep climax, descent, branching (roadmap step 432)
 
-> **STATUS: roadmap step 432, ready.** Drafted 2026-12-12 at master `3b70515f` by the lead.
+> **STATUS: roadmap step 432, done 2026-12-17.** Drafted 2026-12-12 at master `3b70515f` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

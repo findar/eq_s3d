@@ -71,7 +71,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 36 | [`S-36-area-followups`](slices/S-36-area-followups/tasks.md) | done 2026-11-29 | 16 | The scarp at the dungeon's reach, tall cliff openings, a stranded area redrawn ([P-7-39](OPEN.md#p-7-39), [P-7-40](OPEN.md#p-7-40), [P-9-18](../P-9-engineering/OPEN.md#p-9-18)) |
 | 37 | [`S-37-entrance-followups`](slices/S-37-entrance-followups/tasks.md) | done 2026-11-29 | 10 | The Tunnel retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](../P-9-engineering/OPEN.md#p-9-21), [P-7-45](OPEN.md#p-7-45)) |
 | 40 | [`S-40-levels`](slices/S-40-levels/tasks.md) | done 2026-11-29 | 6 | Dramatic reaching three Levels, the layout moving across to meet the scarp face ([P-7-19](OPEN.md#p-7-19), [P-7-46](OPEN.md#p-7-46)) |
-| 42 | [`S-42-entrance-gap`](slices/S-42-entrance-gap/tasks.md) | in progress | — | Stock's entrance gap measured; the area keeps it and the Spawn stands across the approach ([P-7-48](OPEN.md#p-7-48)) |
+| 42 | [`S-42-entrance-gap`](slices/S-42-entrance-gap/tasks.md) | done 2026-12-17 | 6 | Stock's entrance gap measured; the area keeps it and the Spawn stands across the approach ([P-7-48](OPEN.md#p-7-48)) |
 | 53 | [`S-53-sites`](slices/S-53-sites/tasks.md) | in flight | — | The altar stone placed, farmsteads keep the barn, Dense gathers more ([P-7-31](OPEN.md#p-7-31), [P-7-32](OPEN.md#p-7-32), [P-7-33](OPEN.md#p-7-33)) |
 | 54 | [`S-54-district-purpose`](slices/S-54-district-purpose/tasks.md) | in flight | — | `ruined` Districts; the sidecar's District field ([P-7-12](OPEN.md#p-7-12), [P-7-14](OPEN.md#p-7-14)) |
 | 60 | [`S-60-site-weights`](slices/S-60-site-weights/tasks.md) | in flight | — | Site kinds in stock's shares; big recipes fit outdoors ([P-7-29](OPEN.md#p-7-29), [P-7-30](OPEN.md#p-7-30)) |
@@ -133,8 +133,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 391 | [`S-391-door-places`](slices/S-391-door-places/tasks.md) | in flight | — | Doors sit clear of their room's corners (P-7-169) |
 | 393 | [`S-393-hall-lengths`](slices/S-393-hall-lengths/tasks.md) | done 2026-12-15 | 4 | Halls at stock's length by race; no long giant strips (P-7-174) |
 | 425 | [`S-425-lock-geometry`](slices/S-425-lock-geometry/tasks.md) | done 2026-12-12 | 2 | A lock never changes the TER (P-7-180, seed 1835) |
-| 432 | [`S-432-deep-climax`](slices/S-432-deep-climax/tasks.md) | in flight | — | Climax at the deep end, the way goes down, branching that branches (step 390 proposals 1, 3, 8) |
-| 438 | [`S-438-climax-room-branch-band`](slices/S-438-climax-room-branch-band/tasks.md) | in flight | — | The climax room is shaped as a climax; branching builds inside its band (P-7-184, P-7-188) |
+| 432 | [`S-432-deep-climax`](slices/S-432-deep-climax/tasks.md) | done 2026-12-17 | 10 | Climax at the deep end, the way goes down, branching that branches (step 390 proposals 1, 3, 8) |
+| 438 | [`S-438-climax-room-branch-band`](slices/S-438-climax-room-branch-band/tasks.md) | done 2026-12-17 | 5 | The climax room is shaped as a climax; branching builds inside its band (P-7-184, P-7-188) |
 | 439 | [`S-439-wing-budget-boss-types`](slices/S-439-wing-budget-boss-types/tasks.md) | in flight | — | A wing takes its own room budget; the loader refuses a boss type off the deep room (P-7-186, P-7-187) |
 | 440 | [`S-440-climax-size-small-wings`](slices/S-440-climax-size-small-wings/tasks.md) | in flight | — | The climax takes the climax's sizes; small zones keep their wings; docs and preview follow the claim (P-7-189, P-7-192..195) |
 
