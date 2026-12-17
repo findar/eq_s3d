@@ -180,9 +180,11 @@ each test.
 The walls passed on 2026-12-16. Two rooms are left to look at; the zones were laid out again
 since (step 439), so they moved. In seed 1, **room_2** (a barracks) has four pillars and stands
 about 48 high. In seed 6, **room_5** (a storeroom) has two plinths and stands about 31 high.
+The links name no race: a fortress with no race is built at a human's size (there is no
+"human" choice to pick).
 
-- [Link to test, seed 1](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_2)
-- [Link to test, seed 6](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=6&generate=1&focus=room_5)
+- [Link to test, seed 1](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=1&generate=1&focus=room_2)
+- [Link to test, seed 6](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=6&generate=1&focus=room_5)
 
 - [ ] **[SHOULD]** In seed 1, does room_2 stand tall enough over its four pillars?
 - [ ] **[SHOULD]** In seed 6, does room_5 have room to breathe over its two plinths?
@@ -227,7 +229,9 @@ along the east and the west walls is raised, with steps down to the walkway.
 #### 427.2 A sarnak barracks with sleeping floors on both sides (seed 17)
 
 Go to **room_11**, a barracks. Its middle walkway runs east to west; the floor along the north
-and the south walls is raised like long sleeping platforms.
+and the south walls is raised like long sleeping platforms. The two sides are not the same: the
+north one is wide (nearly half the room) and the south one narrow, and two pillars stand in the
+walkway.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=17&generate=1&focus=room_11)
 
@@ -237,7 +241,7 @@ and the south walls is raised like long sleeping platforms.
 #### 427.3 An ogre throne room's aisle leads to the throne (seed 12)
 
 Go to **room_11**, the ogres' throne room. Its walkway runs north to south, with raised floor on
-the east and west sides (the east side higher) and the throne standing on the walkway's floor.
+the east and west sides (the west side higher, about twice as high as the east) and the throne standing on the walkway's floor.
 The throne is a stock model, which the GitHub Pages site can't show; look at it on the local
 server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=12&generate=1&focus=room_11)).
 
@@ -270,6 +274,12 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
   7.66 and 11.37 u high; sarnak 6 room_6, a barracks 152.3 x 152.3 x 75.2 u, doors E, N, W, the
   sides 7.65 u high; ogre 8 room_4, a throne room 234 x 228.5 x 90 u, doors E, S, W, sides
   14.93 u high, the throne a 9 u plinth on the walkway.
+- Re-checked on master `b1a55bb2` (2026-12-17, each link built through the server's generate,
+  validated in one attempt): sarnak 13 room_11, a throne room 152 x 234 u, sides on the west
+  (x -291 to -257) and the east (x -174 to -139), both 7.7 u high; sarnak 17 room_11, a
+  barracks 152 x 190 u, the south side 22 u deep and the north side 86 u deep, both 7.7 u
+  high, two pillars in the walkway; ogre 12 room_11, a throne room 234 x 152 u, the west side
+  14.3 u high and the east side 7.7 u, the throne's plinth on the walkway.
 - Over seeds 1-160 (nine races at home theme), drawn dais rooms with no dais 1629 of 4270
   (38.1%) before, 195 of 4510 (4.3%) after; 177 aisles. The numbers are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md).
@@ -374,14 +384,16 @@ each test.
 
 #### 406.1 An ogre warren's domes and doors (seed 1)
 
-Walk the ogre warren. Its throne room, **room_5**, and **room_2** and **room_8** have domed
-roofs: stand in the middle and look up, then walk to a wall. Look at each doorway where a level
-hall or a ramp comes in. (room_2's stair tower down to room_6 keeps its old door, as stairs do.)
+Walk the ogre warren. **room_8** (a warren room) and **room_9** (a storeroom) have the clearest
+domed roofs: stand in the middle and look up, then walk to a wall. **room_2**, the big collapsed
+gallery, has a shallow one. The throne room, room_10, has a flat roof this time (only about half
+of an ogre's rooms get a dome). Look at each doorway where a level hall or a ramp comes in.
+(room_2's two pit stairs down to room_5 and room_6 keep their old doors, as stairs do.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_8)
 
-- [ ] **[MUST]** Is the roof in room_5, room_2 and room_8 higher over the middle than by the
-  walls?
+- [ ] **[MUST]** Is the roof in room_8 and room_9 higher over the middle than by the walls?
+- [ ] **[SHOULD]** Can you see room_2's roof rise a little toward its middle?
 - [ ] **[MUST]** Are the doorways of level halls and ramps wider than the halls behind them, the
   hall's walls slanting out to meet each one with no gap or step?
 - [ ] **[MUST]** Can you walk every room and every hall, through every doorway?
@@ -389,11 +401,14 @@ hall or a ramp comes in. (room_2's stair tower down to room_6 keeps its old door
 
 #### 406.3 A gnoll warren's uneven roofs (seed 1)
 
-Walk the gnoll warren. Look up in **room_2** and **room_5** (the throne room).
+Walk the gnoll warren. Look up in **room_2** (the big collapsed gallery) and **room_8** (a
+warren room at the south end): their roofs rise and fall the most. Most of the other rooms'
+roofs lie nearly flat, the throne room (room_10) too, so this test looks only at the two that
+vary most.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=gnoll&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_2)
 
-- [ ] **[MUST]** Does the roof rise and fall across each room, not lie flat?
+- [ ] **[MUST]** Does the roof rise and fall across room_2 and room_8, not lie flat?
 - [ ] **[MUST]** Is there still headroom everywhere you can walk?
 - [ ] **[SHOULD]** Do the stalactites still hang from the roof, none reaching the floor?
 
@@ -442,6 +457,17 @@ Walk the gnoll warren. Look up in **room_2** and **room_5** (the throne room).
   reads flat on the mesh (0.99), though its roof draws a dome.
 - The measures are step 394's, on the built mesh, over seeds 1-20, moderate, 12 rooms, each
   race's home theme: the task commits hold the before and after tables against stock.
+- Re-checked on master `b1a55bb2` (2026-12-17), both links validated in one attempt; the roof
+  read from each room's Outline (room height less floor lift and roof drop at each vertex, by
+  distance from the wall; walls under 0.15 of the way in, middle past 0.6). The rooms moved
+  again: the throne room is room_10 in both warrens, and room_5 is a small collapsed gallery.
+  Ogre: domes drawn in room_0, 2, 5, 6, 8, 9 and 11, none in the throne room_10. Roof by the
+  walls over the middle: room_8 0.57 (19 against 33 u), room_6 0.77, room_9 0.78, room_11 0.81,
+  room_2 0.84 (39 against 47 u), room_0 0.86, room_5 0.87, room_10 0.97. Doorways that widen:
+  room_2's corr_7, room_8's corr_13, room_9's corr_0 ramp and room_10's corr_6 ramp; corr_8 and
+  corr_9 (room_2 down to room_5 and room_6) are pit stairs. Gnoll: the share of a room's roof
+  dropped by more than 0.15 of its height: room_7 0.43, room_8 0.37, room_1 0.26, room_11 0.25,
+  room_2 0.24 (its roof falls to 12 u of its 37 u), room_10 (throne) 0.06, room_5 0.01.
 
 </details>
 
@@ -468,8 +494,9 @@ each test.
 #### 404.1 A hewn room with a raised side (seed 9)
 
 Go to **room_0**, the hewn room you start in. Part of its floor, along a wall away from the
-doors, rises above the middle of the room. **room_4** (a hewn hub shaped like a cross) and
-**room_11** (a hewn room with a block in it) have one too.
+doors, rises above the middle of the room. **room_7** (a hewn dead end with a dais, its floor
+rising along its north side) and **room_3** (a hewn room with a dais, its floor rising along its
+west side) have one too.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=flat&room_count=12&finish=5&seed=9&generate=1&focus=room_0)
 
@@ -479,7 +506,7 @@ doors, rises above the middle of the room. **room_4** (a hewn hub shaped like a 
       or sliding?
 - [ ] **[MUST]** Is the floor flat where you stand at the start and in each doorway?
 - [ ] **[SHOULD]** Does the raised part climb gently, like worn rock, and not as a sharp step?
-- [ ] **[SHOULD]** Do room_4 and room_11 have a raised part too?
+- [ ] **[SHOULD]** Do room_7 and room_3 have a raised part too?
 
 #### Known, not this step
 
@@ -509,6 +536,12 @@ of it):
 | room_11 chamber, plinth | - | 0.09, 2.5 u |
 
 The zone's raised share went from 0.17 to 0.33 (stock hewn: 0.15 to 0.65).
+
+Re-checked on master `b1a55bb2` (2026-12-17; validated in one attempt), read from each room's
+Outline (share of its vertices lifted over 2 u, highest lift): room_0 0.23, 4.9 u (still raised);
+room_7 0.27, 4.1 u; room_3 0.23, 2.6 u; room_6 0.16, 2.7 u. room_4 now
+rises only about 2 u along one wall edge, and room_11 has three daises and no block, so the test
+looks at room_7 and room_3 instead.
 
 </details>
 
@@ -546,13 +579,13 @@ each test.
 
 #### 401.1 An ogre warren's great halls (seed 1)
 
-Walk the ogre warren. Its great hall, the throne room **room_5**, and its two next biggest rooms,
-the warrens **room_2** and **room_6**, should feel far bigger than the rest: most of its rooms are
-small.
+Walk the ogre warren. Its great hall, the throne room **room_10**, and its two next biggest
+rooms, the storeroom **room_4** and the collapsed gallery **room_2**, should feel far bigger than
+the rest: most of its rooms are small.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_10)
 
-- [ ] **[MUST]** Does room_5 stand out as a great hall, and room_2 and room_6 as big halls, much
+- [ ] **[MUST]** Does room_10 stand out as a great hall, and room_4 and room_2 as big halls, much
   bigger than the others?
 - [ ] **[MUST]** Are most of the other rooms small, without any feeling too tight for an ogre?
 - [ ] **[MUST]** Can you walk every room and every hall, up and down every ramp and stair?
@@ -588,6 +621,10 @@ small.
   seven rooms 8.4 to 16.9 H a side, 4,900 to 12,000 u² (room_8 is now one of the smallest,
   76 u square). Goblin: room_5 26 x 25.8 H, 19,200 u²; room_6 and room_2 18.7 x 23.3 H, 12,700
   and 12,100 u²; the others 2,600 to 8,900 u². Door places not measured again.
+- Re-checked on master `b1a55bb2` (2026-12-17; the link validated in one attempt), box sizes:
+  the ogre warren's great hall is now the throne room **room_10**, 229 x 229 u (25.4 H square);
+  then room_4 (storeroom) 152 x 190 u, room_2 (collapsed gallery) 114 x 152 u, room_6 190 x 76 u;
+  the rest 76 to 114 u a side, and room_5 is a 76 u square gallery.
 - A raced zone's huge room is drawn at the footprint band's top (26 H long, the short side 26 H
   over the root of its drawn aspect); the classes under it run from the band's floor (8 H) so a
   medium room is the race's mix under the hall in area, no deeper than 9.2 H; they draw with no
@@ -864,7 +901,8 @@ Follow [How to run a test](README.md#how-to-run-a-test). The Sites are the build
 
 #### 53.1 A farm with its barn
 
-A small wilderness with one farm in the north-east: a house, a big barn and a fenced pen.
+A small wilderness with two farms, each a house, a big barn and a pen with one open side. One
+is south-east of the middle, the other south-west. Use the Map to find them.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=6&generate=1)
 
@@ -876,9 +914,12 @@ A small wilderness with one farm in the north-east: a house, a big barn and a fe
 
 #### 53.2 An altar stone
 
-The same zone has a shrine in the north-west: a ring of standing stones with an altar stone in the middle.
+A small wilderness with a shrine south-west of the middle: a ring of five standing stones with an
+altar stone in the middle. (This used to be the farm's zone, but its shrine now has the altar
+stone with no ring round it.) The same zone has a farm in the east and a second shrine near the
+middle with a tall stone; that one is not this test.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=6&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=10&generate=1)
 
 - [ ] **[MUST]** Is there a flat stone on two upright stones in the middle of the ring?
 - [ ] **[MUST]** Does the altar stone sit on the ground, not floating or sunk out of sight?
@@ -904,6 +945,7 @@ The same zone has a shrine in the north-west: a ring of standing stones with an 
 | Barns, seeds 1-100 at Normal, human | 15 of 28 farmsteads before, 28 of 28 after |
 | The survey's read-back, seeds 1000-1079 at Normal | farmsteads split in two by [`scripts/site_survey.py`](../../scripts/site_survey.py)'s 100 u linkage: 74 before, 0 after |
 | Checked | through the plan path the page uses (`plan_to_spec`, `sites_for`); both zones built and passed the walk gate on the first build; not looked at in 3D |
+| Re-checked on master `b1a55bb2` (2026-12-17) | Seed 6, small, Normal: 2680 x 4120 u; 5 Sites: farmsteads at (414, -526) and (-632, -458) (each hut, barn, three fences), a shrine at (-748, 1924) with an altar stone and no standing stones, two huts. So 53.2 moved to seed 10 (the first small seed from 6 whose shrine has both): 3320 x 4120 u; a shrine at (-507, -644) (altar stone, five standing stones), a shrine at (-76, 195) (monument), a farmstead at (1159, 137), two huts. Both built through the server's generate, validated in one attempt |
 
 </details>
 
@@ -958,18 +1000,24 @@ the status line turns red with the build's message, and Save greys out. Then put
 
 #### 417.3 Change the storeroom dais and build with it
 
-Set storeroom's dais **chance** to **1** and **share** to **0.4**, and click **Save**. Then
-use the box on the right: race goblin, rooms 12, seed 3, and **Build in the viewer** (the link
-below is the same build). On the Map, the rooms labelled storeroom (about five of them) should
-each have a big raised dais at the far end, about two fifths of the floor.
+**What it's for:** a change you save in the editor shows up in the next build. A dais now goes
+only in a room the build picks as a dais room before it sizes the room, and the recipe's dais
+chance sets how often a storeroom is picked. So raising that chance gives more storerooms a dais.
+
+First build the zone as it is: the link below (race goblin, rooms 12, seed 3). On the Map, three
+rooms are labelled storeroom, and only one of them (room_6) has a dais. Then set storeroom's dais
+**chance** to **1** (leave share at 0.2) and click **Save**. Use the box on the right with the
+same race, rooms and seed, and **Build in the viewer**. Now four rooms are labelled storeroom, and
+three of them (room_5, room_6 and room_11) have a dais at the far end, each about a sixth of the
+floor. The small storeroom, room_4, has none.
 
 - Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>, then
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&room_count=12&seed=3&generate=1)
 
 - [ ] **[MUST]** Does Save say "Saved rooms/layouts.toml"?
-- [ ] **[MUST]** Does every storeroom on the Map have a dais at its far end?
-- [ ] **[SHOULD]** Is each of those daises big, close to half the room's floor?
-- [ ] **[MUST]** Back in the editor, set chance back to 0.3 and share back to 0.2, and Save. Does the status say the loader takes it?
+- [ ] **[MUST]** After the save, do more storerooms have a dais than before (three, not one)?
+- [ ] **[SHOULD]** Does each of those daises stand at the room's far end, away from its door?
+- [ ] **[MUST]** Back in the editor, set chance back to 0.3 and Save. Does the status say the loader takes it, and does the build go back to one storeroom dais?
 
 #### Known, not this step
 
@@ -989,9 +1037,17 @@ each have a big raised dais at the far end, about two fifths of the floor.
   [`generators/rule_schema.py`](../../generators/rule_schema.py).
 - A form save writes only the values that changed, in place; a save with no change writes the
   same bytes ([`tests/test_rule_schema.py`](../../tests/test_rule_schema.py)).
-- Seed 3 goblin, 12 rooms, `graph` layout: the planned rooms put storerooms at room_5, room_6,
-  room_8, room_10 and room_11 (from `plan_to_spec`; a build that rerolls its rooms seed may
-  place them differently, so the checks name the Map's labels, not ids).
+- Seed 3 goblin, 12 rooms, `graph` layout, on master `b1a55bb2` (2026-12-17; the link validated
+  in one attempt): as the file stands, storerooms room_4 (a plinth), room_6 (a dais, 0.14 of its
+  floor, 5.1 u) and room_11 (nothing). With storeroom's dais `chance = 1` (read through
+  `plan_to_spec` with the edited file): storerooms room_4 (nothing), room_5 (dais 0.17, 8.6 u),
+  room_6 (dais 0.14) and room_11 (dais 0.15, 7.1 u); room_5 and room_11 are drawn bigger,
+  84 u square. The chance reaches the build through `room_layouts.dais_odds` (the mean over a
+  kind's recipes), which draws the dais rooms before their size. `share = 0.4` alone moves a dais
+  only a little (0.18 to 0.22 of the floor), so the test leaves it.
+- A save on the lead's local server does not reach a look link it built before: the warm answer's
+  key reads the server's own `.py` files, not `rules/`. Build from the editor's box, or use the
+  GitHub Pages site.
 
 </details>
 
@@ -1024,7 +1080,6 @@ on the **Gates and pacing** layer, which starts off: turn it on in the map's lay
 #### 378.1 The busy map from 375.1
 
 Three Districts and 30 rooms ([375.1](../pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)).
-
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=classic&room_count=30&verticality=moderate&districts=1&district_relationship=intrusion&district_plan=corrupted_sanctum,sunken_ruin,tomb&seed=2003&generate=1)
 
 - [ ] **[MUST]** Is every room filled with one District's colour, the same colour as the box beside that District's
@@ -1096,7 +1151,8 @@ ring should be near its dead end.
 
 #### 364.3 In the game
 
-- The link: build the zone from the 364.1 link, export it, and open it on the local server with
+- The link: build the zone from [this link](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1)
+  (seed 1, the zone 364.1 used), export it, and open it on the local server with
   [the guide](../GUIDE.md#4-load-a-generated-zone). Open the in-game map.
 
 - [ ] **[SHOULD]** Is there a `Zone_in` label at the spot where you zoned in?
@@ -1174,11 +1230,14 @@ find the entryway: the thin passage that leaves `room_0` and ends in a dead end.
 
 #### 363.4 In the game
 
-- The link: build the zone from the 363.1 link, then the 363.3 link, export it, and walk it on the local server with
-  [the guide](../GUIDE.md#4-load-a-generated-zone).
+- The links: build [the plain dungeon](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1)
+  (seed 1, the zone 363.1 used), export it, and walk it on the local server with
+  [the guide](../GUIDE.md#4-load-a-generated-zone). Then do the same with
+  [the cave](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&decor=normal&seed=17&generate=1&focus=room_4)
+  (seed 17, the zone 363.3 used).
 
 - [ ] **[MUST]** When you zone in, is the passage around you lit, not pitch dark?
-- [ ] **[SHOULD]** In the cave's `room_4`, do the props by the walls show their colours?
+- [ ] **[SHOULD]** In the cave's `room_4` (a crystal grotto, the cave's boss room), do the crystals by the walls show their colours?
 
 #### Known, not this step
 
@@ -1268,15 +1327,18 @@ named in each test.
 
 #### 349.2 The fortress's chests
 
-The fortress of [106.2](../pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md). Its armory, **room_3**, has a treasure spot in
-its north-west corner with two grey stone chests by it, and two crates and a weapon rack along its walls.
+The fortress of [106.2](../pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md). The rooms
+were laid out again since this look was written. Its storeroom, **room_3**, now has two treasure
+chests in its north-east corner, one against the east wall and one against the north wall, with
+crates and barrels along its other walls; its one door is on the south side. Its armory,
+**room_1**, has three weapon racks by its walls. The grey stone chests of the first version are
+gone from this zone.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&decor=normal&seed=2&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&decor=normal&seed=2&generate=1&focus=room_3)
 
-- [ ] **[MUST]** In room_3, does the chest by the west wall have its back to the wall and its front (the side with the
-      latch) to the room?
-- [ ] **[MUST]** Does the other chest, out on the floor, face toward the room's door (the south one)?
-- [ ] **[SHOULD]** Do the crates and the weapon rack along the walls stand with their backs to the wall?
+- [ ] **[MUST]** In room_3, does each chest have its back to the wall it stands by and its front (the side with the
+      lid's latch) to the room?
+- [ ] **[SHOULD]** Do the crates in room_3 and the weapon racks in room_1 stand with their backs to the wall?
 
 #### Known, not this step
 
@@ -1285,7 +1347,8 @@ its north-west corner with two grey stone chests by it, and two crates and a wea
   the front), not in the viewer.
 - **The fortress's throne moved.** In room_4 the old throne stuck into the stone block. Kept off it, that throne no
   longer fits behind the boss, so the room now draws the fire-post throne, which stands on the floor in front of the
-  platform, between the door and the boss, facing the door.
+  platform, between the door and the boss, facing the door. (Since the rooms were laid out again,
+  room_4 draws the stone throne again, on its platform.)
 - **Chairs that face a wall.** The real zones often set a chair at a table against a wall, so the chair faces the
   wall. For chairs and thrones we trust the model's tall back, not the walls.
 
@@ -1312,6 +1375,12 @@ Outdoor dungeon seed 2 room_4: SLTHRONE101 at (169.3, -53.0), facing the west do
 its back to the door: 160° off). Fortress seed 2: room_0's BOTSTOOLS501 moved from (-20.8, 0.0), 1 u into the plinth, to
 (-24.6, 0.1); room_3's SCHEST301s at (200.0, 190.4) facing east (back to the west wall) and (204.3, 184.4) facing the
 south door; room_4's NTHRONE (2 u into the plinth) is now SLTHRONE101 at (368.9, 6.3), facing the west door.
+
+Re-read on master `b1a55bb2` (2026-12-17; fortress seed 2, Decor normal, validated in one attempt; Props read from
+the built ZON): five rooms, room_3 now a storeroom (56 x 84 u at (141, 112), its door corr_2 from room_1 on the
+south). Its Props: TCHESTS303 at (166.9, 145.7) yaw 270 and (160.9, 150.3) yaw 0; CRATEG, SERUCRATES302 and
+JPCCRATE801 at the west and east walls; HPBARREL401 three. room_1 (armory): MISTSKRACK701 three. No SCHEST301 in this
+zone, and in fortress seeds 3 to 38 only one (seed 32, a prison cell), so the test looks at the chests seed 2 has.
 
 </details>
 
@@ -1349,8 +1418,11 @@ nowhere else. Then fly to it in 3D. The 3D view flies through walls and does not
 
 #### 346.4 Walk in from the zone-in, in the game
 
-- The link: build the zone from the 346.1 link (then 346.2), export it, and walk it on the local server with
-  [the guide](../GUIDE.md#4-load-a-generated-zone).
+- The links: build [the Z passage](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=9&generate=1)
+  (seed 9, the zone 346.1 used), export it, and walk it on the local server with
+  [the guide](../GUIDE.md#4-load-a-generated-zone). Then, if you like, do the same with
+  [the L passage](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1)
+  (seed 1, the zone 346.2 used).
 
 - [ ] **[MUST]** When you zone in, are you standing in the passage, near its dead end, not in a room?
 - [ ] **[MUST]** Is the dead end's wall just behind you (a few steps), with the passage ahead of you?
@@ -1455,15 +1527,17 @@ and tells you which way you can walk.
 
 #### 340.4 Walk a one-way wall in the game
 
-- The link: build the zone from the 340.1 link, export it, and walk it on the local server with
-  [the guide](../GUIDE.md#4-load-a-generated-zone).
+- The link: build the zone from [this link](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&hidden_walls=many&seed=20&generate=1),
+  export it, and walk it on the local server with [the guide](../GUIDE.md#4-load-a-generated-zone). (Seed 6, the
+  zone 340.1 used, no longer has a one-way wall; seed 20 is the first from it with a one-way back door and a secret
+  room. Find the corridors on the Map.)
 
-- [ ] **[MUST]** In `room_9`, walk into `corr_2`'s wall. Do you pass through into the corridor?
+- [ ] **[MUST]** In `room_5`, walk into `corr_10`'s wall. Do you pass through into the corridor?
 - [ ] **[MUST]** Turn round and walk back. Do you bump into a solid wall?
-- [ ] **[MUST]** Walk to the far end and into `room_4`'s wall. Do you pass through into `room_4`?
-- [ ] **[MUST]** From `room_4`, walk back into that spot. Is it solid?
-- [ ] **[MUST]** Walk `corr_9` (in `room_1`, the secret room's wall) both ways. Do you pass through both ways?
-- [ ] **[SHOULD]** On the in-game map (**Ctrl+M**), is a wall line drawn across each hidden doorway, both ends of `corr_2` too?
+- [ ] **[MUST]** Walk to the far end and into `room_3`'s wall. Do you pass through into `room_3`?
+- [ ] **[MUST]** From `room_3`, walk back into that spot. Is it solid?
+- [ ] **[MUST]** Walk `corr_4` (its hidden wall is in `room_2`, the way into the secret room `room_4`) both ways. Do you pass through both ways?
+- [ ] **[SHOULD]** On the in-game map (**Ctrl+M**), is a wall line drawn across each hidden doorway, both ends of `corr_10` too?
 
 If the game lets you walk back through a one-way wall, or blocks you going in, say which: the game then treats a
 wall's two sides alike, and a one-way wall needs another build.
@@ -1507,6 +1581,11 @@ wall's two sides alike, and a one-way wall needs another build.
 Re-read on master 2026-12-14 (the server's `/api/generate`, each validated in one attempt): seed 6 is unchanged; seed 7
 now has only a one-way shortcut (`corr_8`, `room_9` to `room_7`) and seed 2001 only a `link` wall, so 340.3 moved to
 seeds 16 and 2002. Each of `room_8`, `room_9`, `room_10` and `room_11` there keeps another corridor with no hidden wall.
+
+Re-read on master `b1a55bb2` (2026-12-17, through the server's generate, validated in one attempt): seed 6 now has
+only `corr_9`, a two-way secret wall (`room_2` to `room_1`). From seed 6 up, the first with a one-way back door and a
+secret room is seed 20: `corr_10` shortcut, one way `room_5` to `room_3` (flat, its `end` `room_3`); `corr_4` secret,
+panel in `room_2`; `corr_8` secret, panel in `room_9`. 340.4 moved to seed 20.
 
 Measured over graph moderate 12, seeds 1-40, and the raced build, seeds 2001-2010 (builds, the walk gate with corridor
 continuity, rof2check and `edits.solvable`):
@@ -1845,14 +1924,15 @@ walked up. The stair towers you liked are built as before.
 
 Follow [How to run a test](README.md#how-to-run-a-test). Each test has its own link.
 
-#### 126.1 A spiral that goes round four times
+#### 126.1 A spiral that goes round three times
 
-A human dungeon of 12 rooms. The stair from room_1 up to room_2 climbs about 17 human heights round a center post.
+A human dungeon of 12 rooms. The stair from room_10 up to room_8 climbs about 13 human heights round a center post,
+going round three times. (Floors now mostly sit 78 u apart, so no spiral near this seed climbs far enough to go round four times.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&seed=4&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&seed=5&generate=1)
 
-- [ ] **[MUST]** Use **Map** to find room_1 and room_2. Is the stair between them labelled "spiral"?
-- [ ] **[MUST]** Walk up the stair from room_1 to room_2 and back down. Can you do it without jumping or falling?
+- [ ] **[MUST]** Use **Map** to find room_10 and room_8. Is the stair between them labelled "spiral"?
+- [ ] **[MUST]** Walk up the stair from room_10 to room_8 and back down. Can you do it without jumping or falling?
 - [ ] **[MUST]** Does it go round the center post more than once, with the steps of the next turn over your head?
 - [ ] **[MUST]** On every step, is there room over your head, with the turn above closed off by a ceiling (no gap
       where you can see or fall into it)?
@@ -1862,13 +1942,13 @@ A human dungeon of 12 rooms. The stair from room_1 up to room_2 climbs about 17 
 
 #### 126.2 A tower whose flights start a step apart
 
-A human dungeon of 12 rooms at Dramatic. The stair from room_9 up to room_8 is a tower whose flights are a little too
+A human dungeon of 12 rooms at Dramatic. The stair from room_10 up to room_8 is a tower whose flights are a little too
 short to stack straight over each other, so each one starts a step sooner than the one below.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=6&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=11&generate=1)
 
-- [ ] **[MUST]** Use **Map** to find room_9 and room_8. Is the stair between them labelled "stair tower"?
-- [ ] **[MUST]** Walk up it from room_9 to room_8 and back down. Can you do it without jumping or falling, turning at
+- [ ] **[MUST]** Use **Map** to find room_10 and room_8. Is the stair between them labelled "stair tower"?
+- [ ] **[MUST]** Walk up it from room_10 to room_8 and back down. Can you do it without jumping or falling, turning at
       every landing?
 - [ ] **[MUST]** Is there room over your head all the way, on the steps and the landings?
 - [ ] **[SHOULD]** Does it still look like the stair towers of [step 118](../pillars/P-2-traversable/slices/S-118-stair-towers/tasks.md), just a few steps
@@ -1876,11 +1956,11 @@ short to stack straight over each other, so each one starts a step sooner than t
 
 #### 126.3 Room over your head walking down
 
-The same dungeon as 126.2. The stair from room_5 down to room_4 is a tower walked down.
+The same dungeon as 126.2. The stair from room_2 down to room_1 is a tower walked down.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=6&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=12&verticality=dramatic&seed=11&generate=1)
 
-- [ ] **[MUST]** Walk down the stair from room_5 to room_4. Is there as much room over your head at the end of each
+- [ ] **[MUST]** Walk down the stair from room_2 to room_1. Is there as much room over your head at the end of each
       step as at its start, as when you walk up?
 - [ ] **[MUST]** Where a flight walked down meets its landing, is the step in the ceiling closed by a wall (no gap)?
 
@@ -1904,6 +1984,13 @@ Builds (validated in one attempt at the link's seed):
 |---|---|---|
 | 126.1 | dungeon, 12 rooms, seed 4 | corr_1 room_1→room_2 spiral, 102 u, 10 flights, 4 turns in a 42 u square; corr_4 room_7→room_9 tower, 10 flights; corr_7 room_8→room_10 tower, 8 flights |
 | 126.2, 126.3 | dungeon, 12 rooms, Dramatic, seed 6 | corr_10 room_9→room_8 short tower, 97.8 u, 10 flights (4-5 risers of 2.0 u), staggered 12 u, a 59.6 u stairwell; corr_1 room_5→room_4 tower walked down, 102 u; corr_2 room_5→room_9 tower walked down, 204 u, 18 flights |
+
+Re-read on master `b1a55bb2` (2026-12-17, through the server's generate, each validated in one attempt): seed 4 now
+has no spiral (corr_1 room_1 to room_2 is a tower), and seed 6 at Dramatic no short tower. Most climbs between two
+floors are now 78 u. From seed 4, the first with a spiral is seed 5: corr_9 room_8 to room_10, 78 u down, 8 flights,
+3 turns. From seed 6 at Dramatic, the first with a short tower is seed 11: corr_8 room_10 to room_8, 96.9 u up,
+10 flights, staggered 12 u; its corr_6 room_2 to room_1 is a tower walked down, 78 u, 8 flights (corr_1 room_7 to
+room_10, 73 u down, is a short tower walked down).
 
 The stair sweep: dungeon, temple and fortress, seeds 1-40, moderate and dramatic (240 builds), before (master
 2b2ec505) and after this step. Every build passes the walk gate both times.
@@ -2046,10 +2133,10 @@ loaded. Test 102.2 is in the game client: follow the steps in that test.
 
 #### 102.2 A tall stair shows on every layer in the game
 
-A human dungeon of 30 rooms with seven climbs: one spiral stair (room_8 down to room_5) and six stair towers, over
+A human dungeon of 30 rooms with six climbs: one spiral stair (room_1 down to room_2) and five stair towers, over
 three map layers. Every one of those stairs climbs from one layer to the next. It is the same zone as
-[90.2](#step-90-stair-maps). (This test used to look for two spirals and five
-switchbacks. Master now builds one spiral here, and every other climb this tall as a stair tower.)
+[90.2](#step-90-stair-maps). (This test used to look for seven climbs. The rooms were laid out again, and the zone
+now has six.)
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=30&seed=11&generate=1)
 
@@ -2061,9 +2148,9 @@ Then put it in the game, as in [step 84](#step-84-zone-row-and-doors):
 3. Restart the server, or type `#reload zone arena` in game, then `#zone arena`.
 4. Open the map window (the **EQ** button, then **Map**).
 
-- [ ] **[MUST]** Show the middle floor's layer. Do you see all seven stair labels: "Spiral_stair" once and
-      "Stair_tower" six times?
-- [ ] **[MUST]** Show the lowest floor's layer. Do you see five "Stair_tower" labels?
+- [ ] **[MUST]** Show the middle floor's layer. Do you see all six stair labels: "Spiral_stair" once and
+      "Stair_tower" five times?
+- [ ] **[MUST]** Show the lowest floor's layer. Do you see four "Stair_tower" labels?
 - [ ] **[MUST]** Show the highest floor's layer. Do you see two stair labels: "Spiral_stair" and one "Stair_tower"?
 - [ ] **[MUST]** Walk down the spiral stair. Is its "Spiral_stair" label on the stair in the map window both at the
       top and at the bottom?
@@ -2098,6 +2185,12 @@ now builds one spiral (the same as [38.2](../pillars/P-2-traversable/slices/S-38
 master builds no switchbacks. The labels per layer read back from the written map files and the map's **EQ export
 view** (its `data-eq-layer` 0, 1 and 2) agree.
 
+102.2 re-read on master `b1a55bb2` (2026-12-17, through the server's generate, validated in one attempt): seed 11 now
+builds six climbs: Spiral_stair corr_8 (room_1 at -9.6 down to room_2 at -87.6) and Stair_tower corr_6 (room_6 to
+room_4) between the top and middle floors; Stair_tower corr_9, corr_10, corr_18 and corr_20 between the middle and
+the lowest (-165.6). Labels read back from the written map files: the top file 2 (Spiral_stair, Stair_tower, with
+Entrance), the middle 6 (Spiral_stair, Stair_tower 5), the lowest 4 Stair_tower (with Boss).
+
 Tests: `tests/test_level_sidecar_maps.py::test_s102_one_finder_serves_both_maps` (the page's stairs and the file's are
 `stair_marks`, at its points; with it emptied neither map draws one),
 `::test_s102_a_tall_stair_is_labelled_on_every_layer` (0 to 150 over bands split at 50 and 100: labels at 27, 77 and
@@ -2130,9 +2223,9 @@ loaded. Test 90.2 is in the game client: follow the steps in that test.
 
 #### 90.2 The game's map window names the stairs
 
-A human dungeon of 30 rooms with seven climbs: one spiral stair (room_8 down to room_5) and six stair towers. It is
-the same zone as [38.2](../pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md). (This test used to look for two spirals and five
-switchbacks. Master now builds one spiral here, and every other climb this tall as a stair tower.)
+A human dungeon of 30 rooms with six climbs: one spiral stair (room_1 down to room_2) and five stair towers. It is
+the same zone as [38.2](../pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) and [102.2](#step-102-stair-labels).
+(This test used to look for seven climbs. The rooms were laid out again, and the zone now has six.)
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&room_count=30&seed=11&generate=1)
 
@@ -2144,8 +2237,8 @@ Then put it in the game, as in [step 84](#step-84-zone-row-and-doors):
 3. Restart the server, or type `#reload zone arena` in game, then `#zone arena`.
 4. Open the map window (the **EQ** button, then **Map**).
 
-- [ ] **[MUST]** Do you see a small blue-green label on each of the seven stairs: "Spiral_stair" once and
-      "Stair_tower" six times? (Each stair has a label on both layers it passes through, at the same spot, so with
+- [ ] **[MUST]** Do you see a small blue-green label on each of the six stairs: "Spiral_stair" once and
+      "Stair_tower" five times? (Each stair has a label on both layers it passes through, at the same spot, so with
       every layer showing the two sit on top of each other.)
 - [ ] **[MUST]** Walk to the spiral stair. Is its "Spiral_stair" label on that stair in the map window?
 - [ ] **[MUST]** Are the "Entrance" and "Boss" labels and the walls still there, as before?
@@ -2178,6 +2271,7 @@ Builds (`python main.py generate`, validated in one attempt at the link's seed):
 90.2 re-checked on master c26b8aec (2026-12-14), the build through the server (validated in one attempt): seed 11
 now builds one spiral, the same as [38.2](../pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)'s, and six stair towers, and
 master builds no switchbacks. The labels read back from the written map files and the map's **EQ export view**.
+Re-read again on master `b1a55bb2` (2026-12-17): six climbs, 12 stair labels; see [102.2](#step-102-stair-labels).
 
 Tests: `tests/test_level_sidecar_maps.py::test_s90_stairs_legend_row_and_map_file_labels` (the key row, one label per
 stair, every other record unchanged) and `::test_s90_each_stair_labelled_in_its_band_file` (the written files of two
@@ -2296,14 +2390,16 @@ Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its
 
 #### 79.2 A short point in a cave room
 
-A cave-themed dungeon of 16 rooms. Its room_4, near its north-west corner, had a short dead end a little narrower
-than a player, with a flat end. Now its corners are cut, so a player standing in it touches the walls.
+A cave-themed dungeon of 16 rooms. Its room_10, a grotto, would have had a thin point of floor running into the wall
+near its north-east corner, too narrow for a player. The build cuts it off, so a player standing at the end of that
+corner touches the walls. (The rooms were laid out again since this look was written: seed 12 no longer has such a
+point, and seed 20 is the first from it that does.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&room_count=16&verticality=moderate&seed=12&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&room_count=16&verticality=moderate&seed=20&generate=1&focus=room_10)
 
-- [ ] **[MUST]** Use **Map** to find room_4. Walk into the little dead end near its north-west corner. Can you
-      reach its end, with no thin crack of floor past you?
-- [ ] **[MUST]** Can you still walk through every doorway of room_4?
+- [ ] **[MUST]** Use **Map** to find room_10. Walk into the north-east corner. Can you reach its end, with no thin
+      crack of floor past you?
+- [ ] **[MUST]** Can you still walk through every doorway of room_10?
 
 #### Known, not this step
 
@@ -2331,6 +2427,11 @@ Measured on rough (voronoi) rooms only, plan only, seeds 1 to 20: dungeon 16 roo
 
 Fingers over the three zone kinds: 5 before, 0 after. 15 of 578 rough rooms change; the most walkable floor any
 room loses is 4.1 u² (0.05%). The cut is `generators/outline.py` `_shave_fingers` (step 79 task 1).
+
+Re-read on master `b1a55bb2` (2026-12-17), by watching which rooms' Outlines `_shave_fingers` changes while the plan is
+drawn (`plan_to_spec`): cave, 16 rooms, moderate, seeds 12 to 19 cut nothing; seed 20 cuts one in room_10 (grotto,
+x -3 to 86, y 31 to 112) at about (60, 108), and one in room_15 (crystal grotto) near its north edge. Seed 20 built
+through the server's generate, validated in one attempt.
 
 </details>
 
