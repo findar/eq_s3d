@@ -394,8 +394,8 @@ function namePicker(names: string[], value: string | null, kind: string | undefi
 // ---------------------------------------------------------------------------
 
 /** The row for field ``k`` of table ``t``, set or not. */
-function fieldRow(ctx: Ctx, t: Table, k: string, p: P): HTMLElement {
-  const sub = child(p, k, false);
+function fieldRow(ctx: Ctx, t: Table, k: string, p: P, named = false): HTMLElement {
+  const sub = child(p, k, named);
   const hint = hintFor(ctx.hints, sub.h);
   const set = k in t;
   const help = describe(ctx, sub, hint);
@@ -659,7 +659,10 @@ function rawBox(v: Json | undefined, put: (x: Json) => void): HTMLElement {
 function tableBody(ctx: Ctx, t: Table, p: P, hint: Hint): HTMLElement {
   const box = el("div", "af-table");
   if (isNamed(ctx, t, p, hint)) {
-    for (const k of Object.keys(t)) box.append(entryCard(ctx, t, k, p));
+    // A named entry that is a plain value (a weight, a name) is a row; a table is a card.
+    for (const k of Object.keys(t)) {
+      box.append(isTable(t[k]) || isTableList(t[k]) ? entryCard(ctx, t, k, p) : fieldRow(ctx, t, k, p, true));
+    }
     box.append(addEntry(ctx, t, p, hint));
     return box;
   }
