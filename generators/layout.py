@@ -5252,25 +5252,34 @@ class LayoutGenerator:
         """Room *new* made the climax in place of *old* before pacing (a pass laid out again,
         ``_generate_once``). An engine that sizes its own rooms drew *old* as its deep end
         (the rules' ``deep`` kind at its Size_Class) or a District's climax: where *old* is
-        the bigger floor, the two trade the engine's draw (footprint, ceiling, kind, and its
-        record's kind, size, shape and dais), as ``layout_engine.deep_to_far_end`` trades
-        them on the graph, so the climax is drawn big where it now stands. Pacing's size
-        bias does the rest (an engine that doesn't size its rooms)."""
+        the bigger floor, *new* takes the engine's draw of *old* (footprint and ceiling, and its
+        record's size and shape), so the climax is drawn big where it now stands, and *old*
+        keeps its own (S-440, P-7-190); the two trade the kind (the rules' ``deep``, which the
+        semantic layer types as the climax's) and the record's kind and dais. Until S-440 the two traded draws, as
+        ``layout_engine.deep_to_far_end`` trades them on the graph: the room left behind came
+        out small, the new sizes moved what Job B dropped, and the climax went back to it
+        (goblin warren 16 seed 24: the great hall room_15 and room_10 traded the climax and
+        their draws each relay, and the throne stood in room_10's 56 u square). Kept big,
+        both rooms are within the size bias wherever the climax lands. Pacing's size bias
+        does the rest (an engine that doesn't size its rooms)."""
         rooms = result.rooms
         if old is None or old == new or not self.engine.sizes_rooms:
             return
         a, b = rooms[old], rooms[new]
         if a.width * a.depth <= b.width * b.depth:
             return
-        for f in ("width", "depth", "height", "kind"):
-            va, vb = getattr(a, f), getattr(b, f)
-            setattr(a, f, vb)
-            setattr(b, f, va)
+        for f in ("width", "depth", "height"):
+            setattr(b, f, getattr(a, f))
+        a.kind, b.kind = b.kind, a.kind
         recs = (getattr(result, "record", None) or {}).get("rooms") or {}
         ra, rb = recs.get(a.id), recs.get(b.id)
         if ra is None or rb is None:
             return
-        for key in ("kind", "size", "shape", "dais_room", "dais_odds", "drawn"):
+        for key in ("size", "shape", "drawn"):
+            rb.pop(key, None)
+            if key in ra:
+                rb[key] = ra[key]
+        for key in ("kind", "dais_room", "dais_odds"):
             va, vb = ra.pop(key, None), rb.pop(key, None)
             if vb is not None:
                 ra[key] = vb
@@ -6328,20 +6337,30 @@ class LayoutGenerator:
             clear: its stub or leg would stand in that room. It goes the way a
             clash does: a loop edge is dropped, a tree edge swapped for a clear
             one. Kept and reported (``crosses_room``) only when nothing clear
-            rejoins the graph."""
+            rejoins the graph.
+
+            So too a stair its own rooms block on every route (S-440): no route
+            folds it (each middle leg too short for two lanes, ``cramped``) or
+            keeps its stairwell off its legs. Two rooms stacked nearly one over
+            the other (lv_18_3's room_3 over room_6, 4 u apart) leave every
+            U-route's doors closer than two lanes and the corridor; built, the
+            hand-count stair stretched over the leg fails the walk. Kept and
+            reported (``stair_unplaced``, :meth:`_crossed_room_3d`) only when
+            nothing clear rejoins the graph."""
             changed = False
             for k in range(len(edges) - 1, -1, -1):
                 i, j = edges[k]
                 blocked = self._shape(rooms, i, j).blocked
-                if blocked is None or blocked in (i, j):
+                if blocked is None:
                     continue
                 if is_removable(k, edges):
                     del edges[k]
                 else:
                     e = substitute(k, edges)
                     if e is None:
-                        self.warnings.append(
-                            f"crosses_room: {rooms[i].id}-{rooms[j].id}")
+                        if blocked not in (i, j):
+                            self.warnings.append(
+                                f"crosses_room: {rooms[i].id}-{rooms[j].id}")
                         continue
                     edges[k] = e
                 changed = True
@@ -6702,6 +6721,47 @@ class LayoutGenerator:
         # sit at 0, so for them this is the same footprint test as before.
         # A conflict between two tree edges (neither can drop) is resolved by
         # swapping one for another edge that rejoins the graph cleanly.
+        def drop(k: int) -> None:
+            """Loop ``edges[k]`` goes for a clash, or its stand-in takes its place where its
+            loss would leave pacing's climaxes shorter of their far ends
+            (:meth:`_climax_short`, S-440): the shortest edge joining the same District pair
+            (as :func:`substitute` keeps it), no longer between centres than the zone's
+            longest link, clear of every room and clashing with no other corridor, that
+            leaves them no shorter than the loop did. Dropping the loop moved the climax off
+            its room after the build (``_climax_to_far_end``), onto a room drawn smaller:
+            goblin warren 16 seed 24's great hall (room_15, 19740 u²) lost it to room_10
+            (3158 u²) when room_1-room_5 fell to room_0-room_2 (either loop's loss left it a
+            link short), and laid out again on the hall's draw the two traded the climax back
+            and forth (``_generate_once``)."""
+            n = len(rooms)
+            rest = edges[:k] + edges[k + 1:]
+            now = self._climax_short(n, edges) if self._peaks and self.corridor_clearance else 0
+            if self._climax_short(n, rest) <= now:
+                del edges[k]
+                return
+            da = self._district_assign
+            pair = frozenset((da[edges[k][0]], da[edges[k][1]])) if da is not None else None
+            have = {frozenset(e) for e in edges}
+
+            def span(e):
+                return ((rooms[e[0]].center_x - rooms[e[1]].center_x) ** 2
+                        + (rooms[e[0]].center_y - rooms[e[1]].center_y) ** 2)
+
+            reach = max(span(e) for e in edges)
+            cands = sorted(((u, v) for u in range(n) for v in range(u + 1, n)
+                            if frozenset((u, v)) not in have and span((u, v)) <= reach
+                            and (pair is None or (frozenset((da[u], da[v])) == pair
+                                                  and self._link_fits(rooms, u, v)))),
+                           key=span)
+            crossed = ((lambda rs, i, j: self._shape(rs, i, j).blocked)
+                       if self._stack is not None else self._crossed_room)
+            for e in cands:
+                if (self._climax_short(n, rest + [e]) <= now and crossed(rooms, *e) is None
+                        and not any(clash(e, o) for o in rest)):
+                    edges[k] = e
+                    return
+            del edges[k]
+
         before = list(edges)
         removed_any = False
         if self._stack is not None:
@@ -6754,13 +6814,13 @@ class LayoutGenerator:
                     < self._climax_short(len(rooms), edges[:a] + edges[a + 1:])):
                 # Two loops, either may go: the one whose loss leaves pacing's climaxes
                 # less short of their far ends goes (S-438-Req-1), else the first as before.
-                del edges[b]
+                drop(b)
             elif is_removable(a, edges) and not (self._sole_breach(edges[a], edges)
                                                  and not self._sole_breach(edges[b], edges)
                                                  and is_removable(b, edges)):
-                del edges[a]
+                drop(a)
             elif is_removable(b, edges):
-                del edges[b]
+                drop(b)
             else:
                 for k in ((b, a) if self.corridor_clearance else ()):
                     e = substitute(k, edges)

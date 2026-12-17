@@ -225,6 +225,22 @@ def test_the_built_climax_is_the_deepest_room(layout, theme, race, rel, monkeypa
         assert off <= climaxes / 20, (off, climaxes)
 
 
+@pytest.mark.slow
+def test_a_relaid_climax_keeps_its_draw():
+    # Step 440 (P-7-190): goblin warren 16 seed 24. The engine draws the great hall (room_15,
+    # 140.5 u square) as the climax; Job B leaves it a link short and the climax moved to room_10
+    # (56.2 u square, a sixth of its floor), and laid out again the two traded draws and the
+    # climax back. Laid out again, the room the climax moves to takes the climax's draw and the
+    # room it left keeps its own (``_climax_room``), so wherever the climax lands it is big.
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16, "layout": "graph",
+                                   "verticality": "moderate", "dungeon_race": "goblin",
+                                   "dungeon_theme": "warren"}, [])
+    spec = plan_to_spec(plan, seed=24, warnings=[])
+    (climax,) = [r for r in spec.rooms if r.role == "climax"]
+    assert not _off_bias(spec) and not _short_with_cause(spec)
+    assert climax.width * climax.depth >= 0.5 * max(r.width * r.depth for r in spec.rooms)
+
+
 def test_a_short_climax_moves_to_the_far_end():
     # e - a - c (the climax), and a - b - d past it: c gives its role, boss and light to d,
     # the farthest room, and takes a dead end's; sizes and corridors stay.
