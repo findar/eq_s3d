@@ -139,8 +139,11 @@ def test_nothing_outside_the_affected_set_moves(label):
     # S-440 (a climax trades draws with its District's biggest room before placement):
     # graph16_s2 lays anew, the same eight rooms as low as their halls, and room_11 can't widen
     # (corr_15 would overlap it).
+    # S-440 task 7 (b60d8e13: a climax grown in place, not traded): graph16_s2 lays anew, the same
+    # eight rooms as low as their halls, and room_11 widens again (with b60d8e13's
+    # layout_engine.py undone, room_11's widen is refused as before).
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
-    want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10) + [("room_11", "widen_room")] + low(14),
+    want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10, 14),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_2", "widen_room"),
                                     ("room_2", "taller_room"), ("room_3", "lower_room"),
                                     ("room_6", "widen_room")] + low(7, 8)
