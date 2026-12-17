@@ -377,26 +377,56 @@ def _set_colour(tex_set: str, surface: str) -> Tuple[int, int, int]:
 #: families that count as finished: laid brick, dressed stone and plaster. Rock, timber and
 #: bone walls keep their doorways plain.
 DOOR_SURROUND = "craft_door_surround"
-FINISHED_FAMILIES = ("brick", "dressed_stone", "plaster")
+#: The doorway frame each finished wall takes (S-453), by the wall's recipe family: the one a
+#: builder in that material would give an opening. Rock cut or natural walls (cave rock,
+#: ice) and bone walls take none of their own; a bone wall's base still frames its doors.
+DOOR_FRAMES = {"dressed_stone": DOOR_SURROUND, "brick": "craft_door_gauged",
+               "plaster": "craft_door_stucco", "timber": "craft_door_casing",
+               "metal": "craft_door_iron", "gem": "craft_door_gilt",
+               "relief": "craft_door_architrave"}
+#: Dressed stone by theme: a fortress rusticates its door, a temple gives it an architrave.
+STONE_DOOR_FRAMES = {"fortress": "craft_door_rustic", "temple": "craft_door_architrave"}
+FINISHED_FAMILIES = tuple(DOOR_FRAMES)
+#: Frames made of the wall's own material, so painted in the wall's colour.
+WALL_COLOURED_FRAMES = ("craft_door_gauged", "craft_door_stucco")
+
+
+def door_frame(wall: str) -> str:
+    """The frame set (``craft_door_*``) round a doorway in wall material *wall*, or ""."""
+    from generators.textures.recipes import resolve
+    if not wall:
+        return ""
+    rec = resolve(wall)
+    if rec is None or rec.family not in DOOR_FRAMES:
+        return ""
+    if rec.family == "dressed_stone":
+        tex_set = wall.rpartition("_")[0]
+        for theme, frame in STONE_DOOR_FRAMES.items():
+            if tex_set == theme or tex_set.endswith("_" + theme) or tex_set.startswith(theme + "_"):
+                return frame
+    return DOOR_FRAMES[rec.family]
 
 
 def apply_door_surrounds(spec) -> int:
-    """Give each room whose wall, or the base its look stands on, is a finished texture a
-    dressed stone surround round its doorways (``RoomSpec.door_surround``,
+    """Give each room whose wall, or failing that the base its look stands on, is a finished
+    texture the frame that material takes round its doorways (``RoomSpec.door_surround``,
     ``MeshBuilder._surround_doors``). Returns how many rooms have one."""
-    from generators.textures.recipes import resolve
     n = 0
     for room in spec.rooms:
-        walls = [room.wall_material, getattr(room, "wall_base", "") or ""]
-        fams = []
-        for w in walls:
-            if not w:
-                continue
-            rec = resolve(w)
-            fams.append(rec.family if rec is not None else "")
-        if any(f in FINISHED_FAMILIES for f in fams):
-            room.door_surround = _set_material(spec, DOOR_SURROUND, "wall")
-            n += 1
+        for wall in (room.wall_material, getattr(room, "wall_base", "") or ""):
+            frame = door_frame(wall)
+            if frame:
+                if frame in WALL_COLOURED_FRAMES and wall in spec.materials:
+                    # Gauged brick and plaster are the wall's own brick and plaster: the
+                    # frame takes the wall's colour (the first such wall in the zone).
+                    from generators.semantics import material_name
+                    name = material_name(frame, "wall")
+                    if name not in spec.materials:
+                        _set_material(spec, frame, "wall")
+                        spec.materials[name].color = tuple(int(v) for v in spec.materials[wall].color)
+                room.door_surround = _set_material(spec, frame, "wall")
+                n += 1
+                break
     return n
 
 

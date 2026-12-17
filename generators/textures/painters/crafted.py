@@ -40,7 +40,7 @@ DEFAULTS = {
     "bones": {"layout": "stack", "skull_every": 4},
     "relief": {"motif": "glyph", "depth": 1.0, "grain": 0.35},
     "vault": {"layout": "barrel", "bond": "running", "grain": 0.35},
-    "trim": {"profile": "moulding"},
+    "trim": {"profile": "moulding", "turn": False},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
     "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "rivet_pitch": 16},
     "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8, "slab": 0,
@@ -764,6 +764,77 @@ def trim(params, base_color, seed):
                                  0.5 + (face - 0.5) * 0.32 + _emboss(face * 20, 0.08)))
         tone = tone - np.where((e >= joint) & (e < margin) & ((Y > SIZE - margin) | (X > SIZE - margin)), 0.08, 0)
         return _finish(tone, rng, base_color, grit=0.07)
+    elif prof == "architrave":
+        # A classical door architrave (S-453), for a temple's dressed stone and carved walls:
+        # an ovolo at the outer edge, then three fasciae stepping back towards the opening,
+        # each with a fillet and a shadow line under its edge, as the Greek and Roman orders
+        # frame a door. The tile's top is the outer edge, its foot the opening's; on the
+        # jambs it is turned (``turn``) so the bands run round the door.
+        h = _profile(Y, [(26, 26, 1.0)])
+        h = np.where(Y >= 46, np.select([Y < 108, Y < 172], [0.75, 0.5], 0.25), h)
+        h = np.where((Y >= 46) & (Y < 54), 0.95, h)                    # fillet under the ovolo
+        tone = 0.36 + _emboss(h * 40, 0.24) + h * 0.3
+        for edge in (46, 108, 172):
+            tone = np.where((Y >= edge) & (Y < edge + 5), tone - 0.22, tone)
+        tone = np.where(SIZE - Y <= 3, tone + 0.12, tone)               # the arris at the opening
+        tone = tone + (fbm(rng, 16, 4) - 0.5) * 0.08
+        return _finish(tone, rng, base_color, grit=0.05)
+    elif prof == "rustic":
+        # Rusticated blocks round a fortress door (S-453): a long block and a short one to the
+        # tile, so turned on the jambs (``turn``) they read as long-and-short quoins; deep
+        # V-joints all round each and a rock face standing proud, as forts and gatehouses
+        # dress the stones of an opening.
+        cuts = (0, 160, SIZE)
+        e_y = np.minimum(Y, SIZE - 1 - Y)
+        e = e_y.astype(np.float64)
+        for a, b in zip(cuts, cuts[1:]):
+            inb = (X >= a) & (X < b)
+            e = np.where(inb, np.minimum(e, np.minimum(X - a, b - 1 - X)), e)
+        rock = fbm(rng, 8, 4)
+        h = np.clip(e / 18, 0, 1)
+        tone = np.where(e < 3, 0.08, 0.3 + h * 0.2 + (rock - 0.5) * 0.42 + _emboss(rock * 30, 0.12))
+        lit = (Y < 18) | (X < 18) | ((X >= 160) & (X < 178))            # chamfers facing the light
+        tone = np.where((e >= 3) & (e < 18), 0.22 + (e / 18) * 0.2 + np.where(lit, 0.16, -0.04), tone)
+        short = (X >= 160)
+        tone = np.where(short & (e >= 18), tone - 0.04, tone)
+        return _finish(tone, rng, base_color, grit=0.08)
+    elif prof == "gauged":
+        # A gauged brick reveal (S-453) for a brick wall: bricks set on end across the head,
+        # a soldier course, and turned on the jambs (``turn``) to lie in courses down them,
+        # with the fine joints and even, rubbed faces of bricks cut to fit an opening. Two
+        # bricks to the tile, so they keep the wall's brick size.
+        n = 2
+        bw = SIZE / n
+        col = np.floor(X / bw).astype(np.int64) % n
+        dx = X % bw
+        tones = rng.uniform(-0.05, 0.05, n)
+        joint = (dx < 2) | (dx > bw - 2) | (Y < 2)
+        tone = 0.52 + tones[col] + (fbm(rng, 32, 3) - 0.5) * 0.08
+        tone = tone + np.where(dx < 5, 0.05, 0) - np.where(bw - dx < 5, 0.06, 0)
+        tone = np.where(SIZE - Y <= 4, tone + 0.1, tone)
+        tone = np.where(joint, 0.3, tone)
+        return _finish(tone, rng, base_color, grit=0.05)
+    elif prof == "stucco":
+        # A plaster architrave (S-453) for a plastered wall: a flat raised band with a quirk
+        # at the outer edge and a bead along the opening, smooth with a little trowel wear,
+        # the way a rendered wall frames a door. Turned on the jambs (``turn``).
+        h = np.where(Y < 10, 0.0, 0.6)
+        h = np.maximum(h, _profile(Y, [(220, 18, 1.0)]))
+        tone = 0.52 + _emboss(h * 40, 0.14) + h * 0.1
+        tone = np.where((Y >= 10) & (Y < 14), 0.2, tone)
+        tone = np.where((Y >= 196) & (Y < 200), tone - 0.12, tone)
+        tone = tone + (fbm(rng, 8, 3) - 0.5) * 0.06
+        return _finish(tone, rng, base_color, grit=0.03)
+    elif prof == "casing":
+        # A timber door casing (S-453) for a timbered wall: a planed board, grain along it, so
+        # turned on the jambs (``turn``) the posts' grain runs up them; a chamfer along the
+        # opening's edge and the board's shadow at its outer edge.
+        g, _knot = _grain(rng, rings=9)
+        tone = g - 0.06
+        tone = np.where(Y < 8, 0.14, tone)
+        tone = np.where(SIZE - Y < 22, tone + 0.12 - (SIZE - Y) / 22 * 0.04, tone)
+        tone = np.where((SIZE - Y >= 22) & (SIZE - Y < 25), tone - 0.12, tone)
+        return _finish(tone, rng, base_color, grit=0.04)
     elif prof == "strap":
         face = (Y > 24) & (Y < 232)
         h = np.where(face, 0.6, 0.0) + np.where(np.abs(Y - 128) > 96, 0.2, 0)

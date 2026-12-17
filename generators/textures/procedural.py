@@ -140,7 +140,10 @@ def recipe_rgb(name: str, base_color, seed_name: str = "",
     rgb = paint(recipe.family, recipe.params, base_color, seed_for(seed_name or name))
     if tex_set is None:
         tex_set = name.rpartition("_")[0]
-    return grade(rgb, theme_for(tex_set), recipe.family)
+    # A doorway frame of the wall's own brick or plaster (S-453) has no colour of its own and
+    # is painted in the wall's; the saturation pull would push its flat faces off it.
+    keep = ("saturation",) if recipe.family == "trim" and recipe.params.get("color") is None else ()
+    return grade(rgb, theme_for(tex_set), recipe.family, keep)
 
 
 def covered_recipe_rgb(name: str, base_color, seed: int) -> np.ndarray:

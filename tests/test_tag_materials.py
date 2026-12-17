@@ -197,10 +197,37 @@ def test_a_bone_wall_stands_on_the_dungeons_wall_with_a_shelf_and_a_cap():
 def test_a_finished_wall_frames_its_doorways_in_dressed_stone():
     # S-453: a doorway in laid brick or dressed stone gets a surround; the ossuary's bones
     # stand on the dungeon's stone, so its doorways are framed too.
-    from generators.materials import DOOR_SURROUND, apply_door_surrounds
+    # The test rooms' walls are a fortress's dressed stone, which takes rusticated blocks.
+    from generators.materials import apply_door_surrounds
     spec = _spec(theme="tomb", rooms=[("ossuary", []), ("crypt", [])])
     apply_tag_materials(spec)
     assert apply_door_surrounds(spec) == 2
-    name = f"{DOOR_SURROUND}_wall"
+    name = "craft_door_rustic_wall"
     assert name in spec.materials
     assert all(r.door_surround == name for r in spec.rooms)
+
+
+def test_each_finished_wall_takes_the_frame_its_material_would_give_a_door():
+    # S-453: a doorway is framed the way a builder in the wall's material frames it, and
+    # rock cut or natural walls keep their doorways plain.
+    from generators.materials import door_frame
+    assert door_frame("tomb_wall") == "craft_door_surround"
+    assert door_frame("fortress_wall") == "craft_door_rustic"
+    assert door_frame("temple_wall") == "craft_door_architrave"
+    assert door_frame("wizard_lair_wall") == "craft_door_gauged"
+    assert door_frame("city_wall") == "craft_door_stucco"
+    assert door_frame("craft_beam_wall") == "craft_door_casing"
+    assert door_frame("craft_iron_rust_wall") == "craft_door_iron"
+    assert door_frame("craft_relief_glyph_wall") == "craft_door_architrave"
+    assert door_frame("cave_wall") == door_frame("ice_wall") == door_frame("craft_ossuary_wall") == ""
+
+
+def test_a_brick_frame_is_painted_in_the_walls_own_colour():
+    from generators.materials import apply_door_surrounds
+    spec = _spec(theme="wizard_lair", rooms=[("library", [])])
+    spec.rooms[0].wall_material = "wizard_lair_wall"
+    spec.add_material("wizard_lair_wall", "wizard_lair_wall.dds", color=(92, 86, 100))
+    apply_door_surrounds(spec)
+    room = spec.rooms[0]
+    assert room.door_surround == "craft_door_gauged_wall"
+    assert spec.materials[room.door_surround].color == tuple(spec.materials[room.wall_material].color)

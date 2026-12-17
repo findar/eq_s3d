@@ -4748,6 +4748,12 @@ class MeshBuilder:
         if sur not in spec.materials:
             return
         sur_mat = self.material_id(spec.materials[sur])
+        from generators.textures.recipes import resolve
+        rec = resolve(sur)
+        # A frame whose bands run along it (an architrave, a casing) is turned on the jambs, so
+        # its outer edge stays outermost and its bands run round the door; a block surround
+        # stacks the same whichever way it runs.
+        turn = bool(rec is not None and rec.params.get("turn"))
         cap = getattr(room, "wall_cap", "") or ""
         cap_mat = self.material_id(spec.materials[cap]) if cap in spec.materials else None
         (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
@@ -4813,7 +4819,22 @@ class MeshBuilder:
                     if out_part:
                         pieces.append((out_part, p.material))
                     rest = _clip_keep(rest, f_in)
-                if rest:
+                if rest and turn:
+                    head = _clip_keep(rest, lambda v: v.z - top)
+                    if head:
+                        pieces.append(([replace(v, u=(along(v) - lo) / w, v=(zhi - v.z) / w)
+                                        for v in head], sur_mat))
+                    jamb = _clip_keep(rest, lambda v: top - v.z)
+                    mid = (c0 + c1) / 2
+                    left = _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []
+                    right = _clip_keep(jamb, lambda v: along(v) - mid) if jamb else []
+                    if left:
+                        pieces.append(([replace(v, u=(zhi - v.z) / w, v=(along(v) - lo) / w)
+                                        for v in left], sur_mat))
+                    if right:
+                        pieces.append(([replace(v, u=(zhi - v.z) / w, v=(hi - along(v)) / w)
+                                        for v in right], sur_mat))
+                elif rest:
                     pieces.append(([replace(v, u=(along(v) - lo) / w, v=(zhi - v.z) / w) for v in rest],
                                    sur_mat))
                 changed = True

@@ -1011,6 +1011,32 @@ how game artists and procedural generators handle textures used together on one 
 - Not yet: rooms built from an Outline, whose doors are cut another way, and corridors'
   own frames (a Transition's `frame`, which already stands in a doorway pack texture).
 
+### Doorway frames by wall material — ADOPTED
+
+- A builder frames a door in the wall's own trade, so the frame follows the wall:
+  - **Fortress stone:** rusticated blocks, often long and short in turn up the jambs (a
+    Gibbs surround is the best known form), the same treatment as quoins on a fort's corners.
+  - **Temple stone and carved walls:** a classical architrave, an outer moulding over two or
+    three fasciae that step back towards the opening and run round it.
+  - **Brick:** gauged (rubbed) brick, bricks cut to fit with fine joints, set on end over the
+    head as a soldier course, in the wall's own brick.
+  - **Plaster:** a plain raised plaster band with a bead along the opening.
+  - **Timber:** a planed casing, the head casing over the side casings, an edge chamfered.
+  - **Metal and gem walls:** a riveted strap frame in iron or gilt.
+  - **Rock cut, ice and bare bone walls:** no frame; a bone wall's stone base still frames
+    its doors (dressed stone, as the Paris catacombs' carved stone portals do).
+- In the generator: `materials.door_frame(wall)` picks the frame set by the wall's recipe
+  family, and for dressed stone by theme (`STONE_DOOR_FRAMES`). Brick and plaster frames
+  have no colour of their own (`WALL_COLOURED_FRAMES`): they take the wall material's colour
+  and keep their saturation when graded (`recipe_rgb` grades them with `keep=("saturation",)`), so a
+  wizard's purple brick gets purple gauged brick.
+- Frames whose bands run along them (architrave, rustic, gauged, stucco, casing, strap) carry
+  the recipe parameter `turn`: `_surround_doors` maps the jambs turned, so each band's outer
+  edge stays outermost and the bands run round the door; the head sits over the jambs, the
+  way a head casing does. The block surround is mapped square and needs no turn.
+- Not yet: a doorway a corridor's Transition already frames in geometry (a splayed frame)
+  keeps that, and the paint stops at the wider hole it cuts.
+
 ### Sources
 
 - Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):
@@ -1023,6 +1049,19 @@ how game artists and procedural generators handle textures used together on one 
   https://www.jlconline.com/how-to/interiors/classical-proportions-revisited_o/
 - Victorian Society, plaster mouldings and dado rails (balancing dado and frieze):
   https://www.victoriansociety.org.uk/advice/plaster-mouldings-and-dado-rails
+- Wikipedia, Gibbs surround (alternating blocks round a door):
+  https://en.wikipedia.org/wiki/Gibbs_surround
+- Wikipedia, Quoin (rusticated corner and opening stones): https://en.wikipedia.org/wiki/Quoin
+- Designing Buildings, Architrave (the moulded frame round a door):
+  https://www.designingbuildings.co.uk/wiki/Architrave
+- JLC, a look at traditional trim designs (architrave and fasciae in door casings):
+  https://www.jlconline.com/how-to/interiors/a-look-at-traditional-trim-designs_o
+- Designing Buildings, gauged brickwork (rubbed brick, fine joints round openings):
+  https://www.designingbuildings.co.uk/wiki/Gauged%20brickwork
+- Building Conservation, brick arches (soldier courses and gauged heads):
+  https://buildingconservation.com/articles/brickarch/brickarch.htm
+- Fine Homebuilding, casing a door (head and side casings):
+  https://www.finehomebuilding.com/project-guides/trim/casing-a-door
 - Unreal Engine docs, texturing material functions (world-aligned textures):
   https://dev.epicgames.com/documentation/unreal-engine/texturing-material-functions-in-unreal-engine
 - Catlike Coding, triplanar mapping:

@@ -106,10 +106,11 @@ _ADJUST = {"saturation": _set_saturation, "lum_std": _set_contrast,
            "lum_mean": _set_brightness, "edge_energy": _set_detail}
 
 
-def grade(rgb: np.ndarray, theme: str, family: str) -> np.ndarray:
-    """Move *rgb* toward *theme*'s classic look (see module docstring)."""
+def grade(rgb: np.ndarray, theme: str, family: str, keep: Iterable[str] = ()) -> np.ndarray:
+    """Move *rgb* toward *theme*'s classic look (see module docstring), leaving the
+    statistics in *keep* as painted besides the family's own exemptions."""
     band = look_band(theme)
-    exempt = set(EXEMPT.get(family, ()))
+    exempt = set(EXEMPT.get(family, ())) | set(keep)
     f = rgb.astype(np.float64) / 255.0
 
     # Once: pull saturation and brightness part-way to the classic median.
