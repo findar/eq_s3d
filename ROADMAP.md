@@ -496,7 +496,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 437 | [one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/tasks.md) | P-9 | in flight |
 | 438 | [climax room and branch band](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) | P-7 | done 2026-12-17 |
 | 439 | [wing budget and boss types](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) | P-7 | done 2026-12-17 |
-| 440 | [climax size and small-zone wings](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | P-7 | in flight |
+| 440 | [climax size and small-zone wings](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | P-7 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
