@@ -179,6 +179,15 @@
      "alpha": false
     },
     {
+     "name": "craft_bone_rosettes_wall",
+     "file": "rooms/craft_bone_rosettes_wall.webp",
+     "uses": "craft_bone_rosettes (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "craft_bronze_verdigris_wall",
      "file": "rooms/craft_bronze_verdigris_wall.webp",
      "uses": "craft_bronze_verdigris (set)",
@@ -246,6 +255,24 @@
      "file": "rooms/craft_malachite_floor.webp",
      "uses": "craft_malachite (set)",
      "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_ossuary_cemented_wall",
+     "file": "rooms/craft_ossuary_cemented_wall.webp",
+     "uses": "craft_ossuary_cemented (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_ossuary_shelves_wall",
+     "file": "rooms/craft_ossuary_shelves_wall.webp",
+     "uses": "craft_ossuary_shelves (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -327,6 +354,15 @@
      "file": "rooms/craft_serpentine_floor.webp",
      "uses": "craft_serpentine (set)",
      "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_skull_wall_wall",
+     "file": "rooms/craft_skull_wall_wall.webp",
+     "uses": "craft_skull_wall (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1320,6 +1356,15 @@
      "alpha": false
     },
     {
+     "name": "craft_bone_rosettes_wall",
+     "file": "rooms-painted/craft_bone_rosettes_wall.webp",
+     "uses": "craft_bone_rosettes (set)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "craft_bronze_verdigris_wall",
      "file": "rooms-painted/craft_bronze_verdigris_wall.webp",
      "uses": "craft_bronze_verdigris (set)",
@@ -1387,6 +1432,24 @@
      "file": "rooms-painted/craft_malachite_floor.webp",
      "uses": "craft_malachite (set)",
      "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_ossuary_cemented_wall",
+     "file": "rooms-painted/craft_ossuary_cemented_wall.webp",
+     "uses": "craft_ossuary_cemented (set)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_ossuary_shelves_wall",
+     "file": "rooms-painted/craft_ossuary_shelves_wall.webp",
+     "uses": "craft_ossuary_shelves (set)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1468,6 +1531,15 @@
      "file": "rooms-painted/craft_serpentine_floor.webp",
      "uses": "craft_serpentine (set)",
      "detail": "recipe polished (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_skull_wall_wall",
+     "file": "rooms-painted/craft_skull_wall_wall.webp",
+     "uses": "craft_skull_wall (set)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
