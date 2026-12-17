@@ -95,7 +95,8 @@ from generators.layout import room_links
 # stone surround painted on the room's own wall (its faces split round the doorways, a new
 # material); nothing moves. Rough and hewn walls keep their doorways plain. Later that day the
 # frame followed the wall (a fortress's rusticated blocks, turned on the jambs).
-NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "64299c859331d2749e6771686adebf30902a7a928e5c2a3f5d477f00f75c3f1a"}
+# Then its head became a lintel resting on the jambs, deeper and bearing past them.
+NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "a218c4278a3b6f321f95b1ab9c24559555b41d66d43ebfe204a1c6f320d812a9"}
 
 
 def _plan(**fields):

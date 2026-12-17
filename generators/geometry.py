@@ -67,6 +67,9 @@ SURROUND_SHARE, SURROUND_MIN, SURROUND_MAX = 0.2, 2.0, 4.0
 #: How near (in surround widths) a surround's edge may stop short of the wall's top or the
 #: room's corner before it runs on to it.
 SURROUND_SNAP = 0.35
+# A door frame's head is a lintel resting on its jambs (S-453): this many jamb widths deep,
+# bearing this many jamb widths past each jamb's outer edge.
+SURROUND_HEAD, SURROUND_EAR = 1.35, 0.3
 # The narrowest lane a switchback flight is built at. A carry leg shorter
 # than two lanes can't fold a switchback; it is built as a stretched straight
 # stair (``steps`` = the planned risers), which the gate then names.
@@ -4775,14 +4778,19 @@ class MeshBuilder:
             w = width / max(1, round(width / w0))
             if w > SURROUND_MAX * 1.5:
                 w = width / math.ceil(width / w0)
-            lo, hi, zlo, zhi = c0 - w, c1 + w, floor - tol, top + w
+            # The head is a lintel resting on the jambs: deeper than a jamb is wide, and
+            # bearing a little past each jamb's outer edge, as a head beam or stone sits on its
+            # posts; the jambs' courses start at its underside.
+            hw, ear = w * SURROUND_HEAD, w * SURROUND_EAR
+            lo, hi, zlo, zhi = c0 - w, c1 + w, floor - tol, top + hw
+            elo, ehi = lo - ear, hi + ear
             along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
-            # Where the head would stop a hair under the wall's top, a jamb a hair over its foot
-            # or short of the room's corner, it runs on to it: no thin strip of wall is left between (its
-            # faces would be slivers).
+            # Where an edge would stop a hair short of a line the wall already has (its top, its
+            # foot, the room's corner), it runs on to it: no thin strip of wall is left between
+            # (its faces would be slivers).
             near = [[self.vertices[j] for j in (p.v1, p.v2, p.v3)] for p in self.polygons[start:]]
             near = [vs for vs in near if all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs)
-                    and max(along(v) for v in vs) > lo and min(along(v) for v in vs) < hi]
+                    and max(along(v) for v in vs) > elo and min(along(v) for v in vs) < ehi]
             if near:
                 # A line just past the edge takes it out to that line; failing one, a line
                 # just inside takes it in to that one, so the cut never runs a hair beside a line
@@ -4798,7 +4806,9 @@ class MeshBuilder:
                 zs = {v.z for vs in near for v in vs}
                 zhi, zlo = snap(zhi, zs, +1), snap(zlo, zs, -1)
                 ss = {along(v) for vs in near for v in vs}
+                elo, ehi = snap(elo, ss, -1), snap(ehi, ss, +1)
                 lo, hi = snap(lo, ss, -1), snap(hi, ss, +1)
+                lo, hi = max(lo, elo), min(hi, ehi)
             new: List[Polygon] = []
             for p in self.polygons[start:]:
                 vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
@@ -4806,16 +4816,16 @@ class MeshBuilder:
                     and all(bx0 - tol <= v.x <= bx1 + tol and by0 - tol <= v.y <= by1 + tol
                             and bz0 - tol <= v.z <= bz1 + tol for v in vs)
                 if not on or p.material == cap_mat or p.material == sur_mat \
-                        or max(along(v) for v in vs) <= lo + 1e-6 or min(along(v) for v in vs) >= hi - 1e-6 \
+                        or max(along(v) for v in vs) <= elo + 1e-6 or min(along(v) for v in vs) >= ehi - 1e-6 \
                         or max(v.z for v in vs) <= zlo + 1e-6 or min(v.z for v in vs) >= zhi - 1e-6:
                     new.append(p)
                     continue
-                # Peel off what lies outside the outline, side by side, and keep it as it was;
-                # what is left is inside.
+                # Peel off what lies outside the outline's box, side by side, and keep it as it
+                # was; then, under the head, what lies past the jambs.
                 pieces = []
                 rest = vs
-                for f_out, f_in in ((lambda v: lo - along(v), lambda v: along(v) - lo),
-                                    (lambda v: along(v) - hi, lambda v: hi - along(v)),
+                for f_out, f_in in ((lambda v: elo - along(v), lambda v: along(v) - elo),
+                                    (lambda v: along(v) - ehi, lambda v: ehi - along(v)),
                                     (lambda v: zlo - v.z, lambda v: v.z - zlo),
                                     (lambda v: v.z - zhi, lambda v: zhi - v.z)):
                     if not rest:
@@ -4824,23 +4834,33 @@ class MeshBuilder:
                     if out_part:
                         pieces.append((out_part, p.material))
                     rest = _clip_keep(rest, f_in)
-                if rest and turn:
-                    head = _clip_keep(rest, lambda v: v.z - top)
-                    if head:
-                        pieces.append(([replace(v, u=(along(v) - lo) / (w * reach), v=(zhi - v.z) / w)
-                                        for v in head], sur_mat))
-                    jamb = _clip_keep(rest, lambda v: top - v.z)
+                head = _clip_keep(rest, lambda v: v.z - top) if rest else []
+                below = _clip_keep(rest, lambda v: top - v.z) if rest else []
+                jamb = below
+                for f_out, f_in in ((lambda v: lo - along(v), lambda v: along(v) - lo),
+                                    (lambda v: along(v) - hi, lambda v: hi - along(v))):
+                    if not jamb:
+                        break
+                    out_part = _clip_keep(jamb, f_out)
+                    if out_part:
+                        pieces.append((out_part, p.material))
+                    jamb = _clip_keep(jamb, f_in)
+                span = hw if turn else w
+                if head:
+                    pieces.append(([replace(v, u=(along(v) - elo) / (w * reach), v=(zhi - v.z) / span)
+                                    for v in head], sur_mat))
+                if jamb and turn:
                     mid = (c0 + c1) / 2
-                    left = _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []
-                    right = _clip_keep(jamb, lambda v: along(v) - mid) if jamb else []
+                    left = _clip_keep(jamb, lambda v: mid - along(v))
+                    right = _clip_keep(jamb, lambda v: along(v) - mid)
                     if left:
-                        pieces.append(([replace(v, u=(zhi - v.z) / (w * reach), v=(along(v) - lo) / w)
+                        pieces.append(([replace(v, u=(top - v.z) / (w * reach), v=(along(v) - lo) / w)
                                         for v in left], sur_mat))
                     if right:
-                        pieces.append(([replace(v, u=(zhi - v.z) / (w * reach), v=(hi - along(v)) / w)
+                        pieces.append(([replace(v, u=(top - v.z) / (w * reach), v=(hi - along(v)) / w)
                                         for v in right], sur_mat))
-                elif rest:
-                    pieces.append(([replace(v, u=(along(v) - lo) / w, v=(zhi - v.z) / w) for v in rest],
+                elif jamb:
+                    pieces.append(([replace(v, u=(along(v) - lo) / w, v=(top - v.z) / w) for v in jamb],
                                    sur_mat))
                 changed = True
                 for vs_, mat in pieces:

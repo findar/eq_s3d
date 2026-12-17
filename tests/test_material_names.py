@@ -80,7 +80,8 @@ GOLDEN = {
     # painted on the room's own wall; its faces are split round the doorways, nothing moves.
     # Later that day a temple's frame became an architrave, turned on the jambs (they split
     # where the head meets them).
-    "dungeon_gnoll_temple": "4a93c91612696c983084402c",
+    # Then the head became a lintel resting on the jambs, deeper and bearing past them.
+    "dungeon_gnoll_temple": "8bdc95fd8410c627c9b887a7",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat
@@ -92,7 +93,7 @@ GOLDEN = {
     # S-453 (2026-12-17): a finished wall frames each doorway in a dressed stone surround
     # painted on the room's own wall; its faces are split round the doorways, nothing moves.
     # Later that day a temple's frame became an architrave, turned on the jambs.
-    "dungeon_temple_no_race": "0cf6fb1a35a2f1cec8fa31e7",
+    "dungeon_temple_no_race": "1a7e0d44d06c4a55769d6217",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);

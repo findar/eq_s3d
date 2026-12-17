@@ -1061,6 +1061,21 @@ band (`styles/dungeon.json` `textures.look`) and the era-style retro trims in
 - Kept: the temple architrave, the timber casing and the carved frame on glyph walls already
   fitted; the architrave takes light wear only.
 
+#### The head rests on the jambs (Dec 17) — ADOPTED
+
+In a built opening the head is a lintel carried by the jambs: a lintel over a door "rests on
+the jambs" (Building Construction, Lintels, Window and Door Heads), and a square-cut head casing
+is "laid on top of the side casings" (Fine Homebuilding, Casing a door). The frames now draw it
+so: the jambs' courses start at the head's underside, so a joint shows where it bears on them.
+Two choices of ours, not from these sources: the head is `SURROUND_HEAD` (1.35) jamb widths deep,
+since it spans the opening, and runs `SURROUND_EAR` (0.3) jamb widths past each jamb's outer edge
+(the "ears" of a classical head), so it reads as resting on the jambs rather than as one band.
+
+- Building Construction, Lintels, Window and Door Heads:
+  https://chestofbooks.com/architecture/Building-Construction-3-1/Lintels-Window-And-Door-Heads.html
+- Fine Homebuilding, casing a door (a square-cut head laid on the side casings):
+  https://www.finehomebuilding.com/project-guides/trim/casing-a-door
+
 ### Sources
 
 - Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):
