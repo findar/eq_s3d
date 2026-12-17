@@ -203,6 +203,30 @@ def _source_fingerprint() -> str:
     return h.hexdigest()[:12]
 
 
+#: The data a build reads besides the code (P-1-58): the rule files and the style profiles.
+#: An edit here changes what a build makes, so it is part of a warmed build's key.
+DATA_ROOTS = (REPO_ROOT / "rules", REPO_ROOT / "styles")
+
+
+def _data_fingerprint() -> str:
+    """Short hash over (path, mtime_ns, size) of every file under ``DATA_ROOTS``, read now.
+
+    Stat-only like ``_source_fingerprint`` (about 60 files), so a warmed look link taken after
+    a rule save, or a hand edit to a rule file, misses the build kept before it."""
+    h = hashlib.sha1()
+    for root in DATA_ROOTS:
+        for p in sorted(root.rglob("*")):
+            try:
+                st = p.stat()
+            except OSError:
+                continue  # vanished between glob and stat; skip it
+            if not p.is_file():
+                continue
+            rel = p.relative_to(root.parent).as_posix()
+            h.update(f"{rel}\0{st.st_mtime_ns}\0{st.st_size}\n".encode())
+    return h.hexdigest()[:12]
+
+
 def _capture_build_info() -> dict:
     commit = _current_commit()
     dirty_out = _git("status", "--porcelain", "--untracked-files=no")
@@ -930,8 +954,9 @@ def _build_versions(factory, pipeline: dict, partial: Optional[tuple], edited: O
 # build is kept under a key of what decides it, and a later generate with the same key
 # (the user opening the link) is answered from that build at once. The key is the resolved
 # plan (so a body that spells a default out and one that leaves it out meet), the pinned
-# seed and stage seeds, the Textures choice and override, and the running source's
-# fingerprint (code changed since: no answer, it builds again). Only a new zone with a
+# seed and stage seeds, the Textures choice and override, the running source's
+# fingerprint (code changed since: no answer, it builds again) and the rule and style files'
+# fingerprint as they are now (a rule saved or edited since: it builds again). Only a new zone with a
 # pinned seed takes part; an unpinned seed is fresh every time, as it must be.
 
 
@@ -947,7 +972,7 @@ def warm_key(*, mode: str, plan: Optional[dict], prompt: Optional[str], planner:
     if resolved.get("decor") == "":
         resolved["decor"] = DEFAULT_DECOR   # "" builds as the default (pipeline); the page sends it
     doc = {
-        "fp": BUILD_INFO["source_fingerprint"], "mode": mode,
+        "fp": BUILD_INFO["source_fingerprint"], "data": _data_fingerprint(), "mode": mode,
         # A prompt's plan is the planner's to make, so the prompt itself is the input.
         "plan": None if mode == "prompt" else resolved,
         "prompt": (prompt or "").strip() if mode == "prompt" else None,

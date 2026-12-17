@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 17 | 0 | 4 | 2 | 23 | 37 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 16 | 0 | 4 | 2 | 22 | 38 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 10 | 3 | 0 | 1 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 194 | 39 | 23 | 9 | 265 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 12 | 1 | 12 | 113 | 91 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 12 | 1 | 12 | 114 | 91 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **429** | **54** | **34** | **37** | **554** | **465** |
+| **All** | **429** | **54** | **34** | **37** | **554** | **466** |
 
 ## Waiting on the user
 
@@ -45,6 +45,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-440 task 5](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | Look at step 440: the boss room reads as its District's big room; a small temple's crypt and a small fortress's one-room garrison read as wings ([440.1 to 440.3](docs/acceptance/LOOKS.md#step-440-climax-size-and-small-zone-wings)) | P-7 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
 | [S-436 task 4](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) | Look at step 436: pillared rooms stand tall enough over their pillars; one dungeon's rooms share one wall ([436.2](docs/acceptance/LOOKS.md#step-436-pillar-height-and-one-wall)) | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave ([427.1 to 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
@@ -130,7 +131,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-55](docs/pillars/P-1-web-app/OPEN.md#p-1-55) | Door and light rules unchecked | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56) | Linear crypt seed 58 fails | open | [S-58-prompt-words look](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) |
 | [P-1-57](docs/pillars/P-1-web-app/OPEN.md#p-1-57) | Rules page doesn't name a claimed wing | open | [step 440 archive](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups) |
-| [P-1-58](docs/pillars/P-1-web-app/OPEN.md#p-1-58) | Saved rules don't reach a warmed look build | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -676,6 +676,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195) | Corridor clearance case no longer tested | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-196](docs/pillars/P-7-engaging/OPEN.md#p-7-196) | Junctions rarer after the wing claim | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-197](docs/pillars/P-7-engaging/OPEN.md#p-7-197) | Temple dead ends out of band at one attempt | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-198](docs/pillars/P-7-engaging/OPEN.md#p-7-198) | Small mine delves often lack the drowned wing | open | [step 440 archive](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -1129,6 +1130,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11): Districts numbered 1 on the page, 0 in warnings; raw Purpose names | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: Districts numbered from 1, Purposes in plain words) | P-1 |
 | [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18): No Element select in the Controls (lava only by prompt words on the page) | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: an Element select) | P-1 |
 | [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19): The rule planner's "bare" picks `sparse`, more decor than the default now | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: "bare" plans Decor none) | P-1 |
+| [P-1-58](docs/pillars/P-1-web-app/OPEN.md#p-1-58): Saved rules don't reach a warmed look build | `020d5aa5` (the warm key takes a fingerprint of `rules/` and `styles/`) | P-1 |
 | [P-4-1](docs/pillars/P-4-true-layout/OPEN.md#p-4-1): map return marks inferred | `a8efa1e` ([step 32](docs/pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 3: returns come from the layout's record) | P-4 |
 | [P-7-6](docs/pillars/P-7-engaging/OPEN.md#p-7-6): breach pairs at 2+ links down to 68% | `1edd2f4` ([step 32](docs/pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 1: intruders seated against their host; 91.7%) | P-7 |
 | [P-9-3](docs/pillars/P-9-engineering/OPEN.md#p-9-3): heavy-run lock across agents | project-docs task 5 ([`scripts/heavy.py`](scripts/heavy.py)) | P-9 |

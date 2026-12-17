@@ -80,6 +80,21 @@ def test_the_script_body_meets_the_page_body(monkeypatch):
     assert _key({**page, "seed": 2003}, monkeypatch) != _key(page, monkeypatch)
 
 
+def test_a_rule_edit_misses_the_warmed_build(tmp_path, monkeypatch):
+    """P-1-58: a rule file changed after a look link was warmed (a save in the rule editor, or a
+    hand edit) gives a new warm key, so the link builds again instead of the stale build."""
+    rules = tmp_path / "rules" / "rooms"
+    rules.mkdir(parents=True)
+    (rules / "scales.toml").write_text("a = 1\n", encoding="utf-8")
+    monkeypatch.setattr(app_mod, "DATA_ROOTS", (tmp_path / "rules",))
+    body = {"mode": "controls", "seed": 7,
+            "controls": {"zone_type": "dungeon", "room_count": 3, "layout": "classic"}}
+    before = _key(body, monkeypatch)
+    assert _key(body, monkeypatch) == before          # nothing changed: the warm build answers
+    (rules / "scales.toml").write_text("a = 22\n", encoding="utf-8")   # the rule saved
+    assert _key(body, monkeypatch) != before
+
+
 def test_the_waiting_rows_name_their_acceptance_files(tmp_path):
     open_md = tmp_path / "OPEN.md"
     open_md.write_text("# Open\n\n## Waiting on the user\n\n| ID | Item |\n|---|---|\n"
