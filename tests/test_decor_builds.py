@@ -128,8 +128,13 @@ DECORATED = {
 # Recaptured by S-436 task 1 (a room with a pillar stands a Size_Class step taller): room_0
 # 18.9 -> 26.73 u tall, its ceiling and the decor on it; the spec differs in nothing else.
 # Recaptured by S-436 task 2 (a dungeon's rooms share one look): the tomb's rooms' materials.
+# Recaptured by step 439 (wings claim grown branches): the treasury wing claims none here (its
+# 1-in-10 chance is drawn on the layout's rng, and five rooms grow no free branch), as it laid
+# out no rooms of its own before; the draw moved the rng, so the sizes moved: room_0 84.3 x 84.3
+# -> 84.3 x 140.5 (four pillars), room_1 56.2 x 112.4 -> 112.4 x 56.2, room_2 loses its dais to
+# room_3, room_4 156 x 156 -> 156 x 140.5. The graph, the types and the materials are unchanged.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "022b93bd827cfa2ead9822f15908d319c9f8756f6e35e2143e9fba75c5dbc235")
+        "bcb879e594384d840c514561fe4c0da3bd83ff2220d3bd6fce34a2628be1e6ab")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -380,10 +385,12 @@ def test_a_diagonal_lane_is_a_way_through(tmp_path, monkeypatch):
     takes the far end the dais stood on. Re-pinned by S-432 (the climax at the deep end, the
     way down on the main path; seed 191 has no dais in room_7 now): seed 6's room_6, the most
     such cells beside a dais of seeds 0-200 (69, all 69 joined only corner to corner within
-    6 u of the dais)."""
+    6 u of the dais). Seed 13's room_2 since step 439 (wings claim grown branches): seed 6's
+    room_6 has no dais now; 13 is the first seed from 6 with a dais room holding at least the
+    35 such cells within 6 u of its dais that seed 191's room_7 had (116, all within 6 u)."""
     monkeypatch.setattr("generators.layout.JITTER_PROFILES", frozenset())
     monkeypatch.setattr("generators.semantics.FLOOR_POOLS", {})
-    room, report, failures = _cave_graph(tmp_path, "flat", 19, 6, "room_6")
+    room, report, failures = _cave_graph(tmp_path, "flat", 19, 13, "room_2")   # 6's room_6 until 439
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
@@ -402,8 +409,10 @@ def test_a_hollow_prop_over_the_core_keeps_the_doors_wide(tmp_path):
     770923937 with two throats where ``_wide_doors``, checking a Prop, takes a cell inside a
     Prop's plan (by ``WIDE_RADIUS``) as maybe free nearer the middle than any wide cell the
     Props may leave free. (770923937's room_25 never reached that reading: its doors were only
-    read with no Prop down.)"""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 26, 770923955, "room_20")   # 770923937 room_25 until S-438
+    read with no Prop down.) Seed 770923958's room_19 since step 439 (wings claim grown
+    branches): 770923955's room_20 still takes that reading but has no two throats now;
+    770923958's room_19 is the first room from 770923955 with two throats that does."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 26, 770923958, "room_19")   # 770923955 room_20 until 439
     assert room.outline is not None and len(room.outline.throats) == 2, "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
