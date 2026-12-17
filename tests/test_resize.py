@@ -377,8 +377,9 @@ def test_a_narrow_bends_a_straight_hall_whose_far_door_runs_out_of_wall():
     (8, 30, "room_5", "narrowed room_5 by 20%, corr_1's door slid 52 u west along the N wall "
                       "with its far door 2 u, corr_3's door slid 22 u west along the N wall"),
     # 8 8 room_5 until S-432 (its corr_1 slides whole now): 8 1 room_7, the first from 1 that bends
-    # one hall alone.
-    (8, 1, "room_7", "narrowed room_7 by 20%, corr_2's door slid 8 u south along the E wall with "
+    # one hall alone. 8 1 room_7 until S-440 task 7 (a climax grown, not traded: room_7's corr_6
+    # slides alone, no far door): 8 8 room_1, the first from 1 that bends one hall alone.
+    (8, 8, "room_1", "narrowed room_1 by 20%, corr_2's door slid 8 u east along the S wall with "
                      "its far door 3 u"),
 ])
 def test_a_narrow_slides_a_far_door_part_of_the_way(rooms, seed, room, note):
@@ -465,10 +466,11 @@ def test_lower_stops_where_the_room_is_no_taller_than_its_corridors():
     # since S-416 (a clash keeps room_3-room_2, corr_11), corr_11 before. corr_5 since S-432 (the
     # climax in the deepest room, descents on the main path: the corridors renumbered), room_0 and
     # its stop as they were. corr_4 since S-440 (a climax trades draws with its District's biggest
-    # room before placement: the corridors renumbered), room_0 and its stop as they were.
+    # room before placement: the corridors renumbered), room_0 and its stop as they were. corr_5
+    # again since S-440 task 7 (a climax grown in place, not traded), room_0 and its stop the same.
     doc = _doc("graph16_s2")
     spec, got, why = fit(doc, "room_0", "lower_room", 0.7)
-    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_4"
+    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_5"
 
 
 def test_rooms_under_a_hill_need_the_hills_check():

@@ -187,10 +187,13 @@ def _spec_hash(spec) -> str:
 # before placement (``layout_engine.climaxes_drawn_big``): the climax room_11, drawn 55.4 x 113.3
 # u, outgrown 3.9 x by the lair room_6's 156 x 156, so the two trade footprints and ceilings and
 # every room is placed anew. warren, temple and ogre don't move (each climax within 1.6 already).
+# classic_eq recaptured by S-440 task 7: the climax room_11 is grown to 0.64 of room_6's floor,
+# its own shape kept (99.8 x 156 u), and room_6 keeps its 156 x 156; the rooms are placed at the
+# climax's own draw, so room_11 grows in place and every other room stands as drawn.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "f09898716694f53ca78ca4a3d4e5818a4b49f59889d28d7b3ab53550f7663742"),
+                   "f7890496dfca6f836ea84931761afdc11b78b2c62eacbd6c899ed1fd296fcbf7"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                "d60253ecb69cedd5fd7ac73d60074fbb4a1b67985a1e9c26944f5cbb00fc2db3"),
