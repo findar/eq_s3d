@@ -26,7 +26,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 17 | 0 | 4 | 2 | 23 | 37 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 16 | 0 | 4 | 2 | 22 | 38 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 10 | 3 | 0 | 1 | 14 | 12 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 12 | 1 | 12 | 114 | 91 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **430** | **54** | **34** | **37** | **555** | **465** |
+| **All** | **429** | **54** | **34** | **37** | **554** | **466** |
 
 ## Waiting on the user
 
@@ -131,7 +131,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-55](docs/pillars/P-1-web-app/OPEN.md#p-1-55) | Door and light rules unchecked | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56) | Linear crypt seed 58 fails | open | [S-58-prompt-words look](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) |
 | [P-1-57](docs/pillars/P-1-web-app/OPEN.md#p-1-57) | Rules page doesn't name a claimed wing | open | [step 440 archive](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups) |
-| [P-1-58](docs/pillars/P-1-web-app/OPEN.md#p-1-58) | Saved rules don't reach a warmed look build | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -1131,6 +1130,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11): Districts numbered 1 on the page, 0 in warnings; raw Purpose names | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: Districts numbered from 1, Purposes in plain words) | P-1 |
 | [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18): No Element select in the Controls (lava only by prompt words on the page) | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: an Element select) | P-1 |
 | [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19): The rule planner's "bare" picks `sparse`, more decor than the default now | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: "bare" plans Decor none) | P-1 |
+| [P-1-58](docs/pillars/P-1-web-app/OPEN.md#p-1-58): Saved rules don't reach a warmed look build | `020d5aa5` (the warm key takes a fingerprint of `rules/` and `styles/`) | P-1 |
 | [P-4-1](docs/pillars/P-4-true-layout/OPEN.md#p-4-1): map return marks inferred | `a8efa1e` ([step 32](docs/pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 3: returns come from the layout's record) | P-4 |
 | [P-7-6](docs/pillars/P-7-engaging/OPEN.md#p-7-6): breach pairs at 2+ links down to 68% | `1edd2f4` ([step 32](docs/pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 1: intruders seated against their host; 91.7%) | P-7 |
 | [P-9-3](docs/pillars/P-9-engineering/OPEN.md#p-9-3): heavy-run lock across agents | project-docs task 5 ([`scripts/heavy.py`](scripts/heavy.py)) | P-9 |
