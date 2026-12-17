@@ -14,6 +14,11 @@ from the file being edited, plus sample graphs and, per rule, the graphs it can 
   graph keeps the before graph's node places (``draw.layout_from``), so only what the rule
   changed moves. A placement the driver would reject (a broken invariant, a doubled edge, past
   the room count) is left out, as the driver leaves it out.
+- **Wings:** each sample is finished as the layout engine finishes a grown graph
+  (:func:`finish`): the climax moved to the far end (``layout_engine.deep_to_far_end``), then
+  the theme's wings claim their branches (``wings.claim_wings``, step 439). A sample's
+  ``wings`` lists each claim (layer, tag, rooms), and its drawing rings the claimed rooms. The
+  engine's ``branching`` forks are not run: the preview has no topology setting.
 
 Nothing here changes how a zone is built: it reads the set through ``rewrite.grow``'s
 ``observe`` hook and applies rules to copies.
@@ -21,6 +26,7 @@ Nothing here changes how a zone is built: it reads the set through ``rewrite.gro
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -53,6 +59,19 @@ def _root(graph: TopologyGraph) -> Optional[str]:
 
 def _positions(graph: TopologyGraph) -> Dict[str, draw.Point]:
     return draw.layout(graph.node_ids(), [(e.a, e.b) for e in graph.edges()], _root(graph))
+
+
+def finish(graph: TopologyGraph, rule_set: RuleSet, rng: random.Random) -> List[Dict[str, Any]]:
+    """What the layout engine does to a grown graph before it places it (``GraphEngine
+    .generate``), in its order: the climax to the far end, then the set's wings claim their
+    branches, drawing from ``rng`` after the grow as the engine does. Changes ``graph`` in place;
+    returns each wing that claimed rooms as ``{"layer", "tag", "rooms"}``, in the set's order."""
+    from generators.layout_engine import deep_to_far_end
+    from generators.topology.wings import claim_wings
+    deep_to_far_end(graph)
+    claimed = claim_wings(graph, rule_set.wings, rng)
+    return [{"layer": w.layer, "tag": w.tag, "rooms": list(claimed[w.layer])}
+            for w in rule_set.wings if claimed.get(w.layer)]
 
 
 def _measures(graph: TopologyGraph) -> Dict[str, Any]:
@@ -190,21 +209,24 @@ def preview(rule_set: RuleSet, *, rooms: int = 12, seed: int = 1, context: Optio
         def observe(before, app, _after, i=i, s=s, mine=mine):
             mine.append(_Step(i, s, len(mine) + 1, before, app))
 
+        rng = random.Random(s)
         try:
-            res = grow(rule_set, rooms, s, ctx, observe=observe)
+            res = grow(rule_set, rooms, rng, ctx, observe=observe)
         except TopologyError as exc:
             out_samples.append({"seed": s, "rooms": rooms, "ok": False, "error": str(exc), "svg": None,
-                                "fired": {}, "measures": None})
+                                "fired": {}, "measures": None, "wings": []})
             steps += mine
             continue
         steps += mine
         fired: Dict[str, int] = {}
         for a in res.applied:
             fired[a.rule] = fired.get(a.rule, 0) + 1
+        wings = finish(res.graph, rule_set, rng)
         out_samples.append({
             "seed": s, "rooms": rooms, "ok": True, "error": None,
-            "svg": draw.graph_svg(res.graph, extra_kinds=extra, captions=False, standalone=False),
-            "fired": fired, "measures": _measures(res.graph),
+            "svg": draw.graph_svg(res.graph, extra_kinds=extra, captions=False, standalone=False,
+                                  ring=[r for w in wings for r in w["rooms"]]),
+            "fired": fired, "measures": _measures(res.graph), "wings": wings,
         })
 
     names = list(rule_set.rules) if focus is None else [n for n in focus if n in rule_set.rules]
@@ -248,4 +270,5 @@ def preview(rule_set: RuleSet, *, rooms: int = 12, seed: int = 1, context: Optio
     }
 
 
-__all__ = ["SAMPLES", "ALTERNATIVES", "MIN_ROOMS", "MAX_ROOMS", "permutations", "examples", "preview"]
+__all__ = ["SAMPLES", "ALTERNATIVES", "MIN_ROOMS", "MAX_ROOMS", "finish", "permutations", "examples",
+           "preview"]

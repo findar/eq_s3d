@@ -152,6 +152,33 @@ def test_a_layer_is_previewed_merged_onto_its_themes_base():
     assert next(c for c in p["rules"] if c["name"] == "nave")["fired_in"]
 
 
+def test_a_temples_drawn_graphs_show_its_crypt_as_the_engine_claims_it():
+    """S-440-Req-3: each sample is finished as the layout engine finishes a grown graph (the
+    climax moved, then the wings' claim), so a temple's drawn graph rings its crypt's rooms."""
+    import random
+
+    from generators.layout_engine import deep_to_far_end
+    from generators.topology.ruleset import load_for_theme
+    from generators.topology.wings import claim_wings
+
+    rel = "topology/layers/crypt.toml"
+    p = rule_schema.preview(rel, _text(rel), rooms=12, seed=1)["preview"]
+    rs = load_for_theme(rule_schema.RULES_ROOT / "topology", "temple")
+    ctx = BuildContext(zone_type="dungeon", race_scale=1.0, room_count=12)
+    for s in p["samples"]:
+        assert s["ok"]
+        assert [w["tag"] for w in s["wings"]] == ["crypt"]           # always-on: every sample
+        rooms = s["wings"][0]["rooms"]
+        assert 2 <= len(rooms) <= 4
+        assert s["svg"].count('class="ring"') == len(rooms)        # drawn: the claimed rooms ringed
+        # The engine's own steps, on the same grow and the rng where the grow left it.
+        rng = random.Random(s["seed"])
+        g = grow(rs, 12, rng, ctx).graph
+        deep_to_far_end(g)
+        claim_wings(g, rs.wings, rng)
+        assert sorted(n.id for n in g.rooms() if "crypt" in n.tags) == rooms
+
+
 def test_a_base_set_offers_the_themes_that_layer_onto_it():
     rel = "topology/classic_eq.toml"
     plain = rule_schema.preview(rel, _text(rel))

@@ -174,6 +174,7 @@ grow raises `TopologyError`.
 | `[rules.<name>]` | as in a set; a name must not clash with the base's rule names |
 | `[stages."<base stage>"] apply` | weights added to a base stage (added to existing weights) |
 | `[[insert]] after, stage, apply, share` | a whole new stage after a named base stage; several inserts after one stage keep their file order |
+| `[wing] tag, rooms, near, chance, finish` | a wing layer's claim (see "Wing layers" below): it adds no rules or stages of its own |
 
 A layer never edits its base. The loader merges them and checks the merged
 recipe again (shares still at most 1, the rest stage still last).
@@ -191,7 +192,7 @@ theme's, and the theme's layers still apply when their `fits` includes it.
 
 ### Wing layers
 
-Eleven layers each grow one tagged wing, and `rules/rooms/purposes.toml`,
+Eleven layers each give a theme one tagged wing, and `rules/rooms/purposes.toml`,
 `scales.toml` and `rules/decor/rooms.toml` turn the tag into what the wing's
 rooms are for, how they're kept and what they hold:
 
@@ -209,16 +210,51 @@ rooms are for, how they're kept and what they hold:
 | `den` | den | warren | nests and caverns | warren, cave |
 | `pools` | flooded | warren | pools and sumps | cave |
 
-Each has one wing rule, `once`, that lays the wing out whole off a placeholder on
-the way: two to four rooms, every one tagged. The rule is `first` in its stage for
-the seven layers whose wing every zone with room for it gets; the other four
-leave the wing a side room's chance. The wing is built as rooms rather than left
-as a tagged placeholder because the base set's rules grow any placeholder and a
-tagged one spreads its tag to all that grows from it: a wing left as one took up
-to two thirds of a zone. A base rule that grows off one of the wing's rooms (an
-annex, a deeper room) still makes a room of the wing. The four-room wings close
-on a loop of four and the smaller ones run on as a line, so a theme keeps near
-the base set's dead-end and loop bands (`dry-run --theme <theme>`).
+A wing layer adds no rooms (step 439). A zone has exactly the rooms its request
+asks for, so a wing laid out on top of the base set took its rooms from the base
+rules' side rooms, loops and great halls. Instead the base set grows the zone as
+it would with no wings; then each wing **claims** one side branch the rules
+grew and tags its rooms. The layer carries a `[wing]` table in place of rules
+and stage weights:
+
+```toml
+[wing]
+tag    = "crypt"     # a tag of rules/tags/tags.toml, put on every claimed room
+rooms  = 4           # the branch size it takes first, 2 to 4 (default 3)
+near   = "deep"      # "deep" (default) or "entrance": which end of the zone it leans to
+chance = 1.0         # 1 (default): every zone with a free branch; under 1, that chance
+finish = "old_mine"  # optional: a wing finish of rules/rooms/scales.toml for its rooms
+```
+
+| layer | rooms | near | chance |
+|---|---|---|---|
+| `crypt`, `garrison`, `cell_block`, `arcane`, `profane` | 4 | deep (garrison: entrance) | 1 (cell_block 0.2) |
+| `treasury`, `workings`, `drowned`, `forgeworks`, `den` | 3 | deep | 1 (treasury, den 0.1) |
+| `pools` | 2 | deep | 0.1 |
+
+How the claim works (`generators/topology/wings.py`):
+
+- **A branch** is a group of 2 to 4 joined rooms whose every link to the rest of
+  the zone goes to one room, its gate. Neither the entrance nor the deep room is
+  in it or is its gate, so it hangs off the way and is never the climax's own
+  branch.
+- **When:** the layout engine claims after growing (and, for `branching`, after
+  its forks) and after it moves the climax to the far end
+  (`layout_engine.deep_to_far_end`), so no wing takes the climax's branch.
+- **Which:** among the free branches (no room of another wing, no room with a
+  tag or wing finish already), a wing takes one of its own size first, then the
+  deepest from the entrance (the nearest, for `near = "entrance"`), the build's
+  rng breaking ties. Wings claim in the theme's layer order and two never share
+  a branch.
+- **None free:** the zone goes without that wing. A small zone has few side
+  branches, so it loses wings most often.
+
+Because the tag is put on the finished graph, no base rule grows from a tagged
+placeholder: a wing left as one tagged placeholder spread its tag to all that
+grew from it and took up to two thirds of a zone. A theme keeps the base set's
+dead-end and loop bands as grown, since the claim changes no link. The
+`dry-run` lists how often each wing claimed a branch, and the rule editor's
+graph preview and `draw`'s example graph show the claim.
 
 ## Worked example: `classic_eq`
 
@@ -359,15 +395,20 @@ python scripts/topology_rules.py draw classic_eq --theme temple --out output/rul
      rest stage, finished the graph) or *ended early* (no legal match left);
    - each rule's application count and the share of graphs it fired in,
      plus the rules that never fired;
+   - for a theme with wings, how often each wing claimed a branch (each
+     graph finished as the layout engine finishes it: the climax moved to the
+     far end, then the claim; see "Wing layers");
    - the shape measures (dead-end share, cycle rank per room, deep-end
-     distance) and the size class mix, each as p10 / p50 / p90 / mean.
+     distance) and the size class mix, each as p10 / p50 / p90 / mean, of
+     the graphs as grown.
 
    It exits 1 if any graph raised. A `when` rule that never fires may only
    need the right context (`great_hall` needs `--race-scale 1.4`).
 3. **draw** writes `<set>.html` (or `<set>-<theme>.html`) with the start
    graph, the recipe as a table, a before and after diagram for every rule,
    the rules of every layer that fits, and one example graph grown at 15
-   rooms. Open it in a browser. `output/` is gitignored.
+   rooms and finished as the layout engine finishes it, its caption naming
+   each wing's claimed rooms. Open it in a browser. `output/` is gitignored.
 
 How to read a diagram: the match is on the left and the replacement on the
 right. Node fill and outline show the kind; an `Area` is a dashed circle,
@@ -553,6 +594,10 @@ seed, the race (for `when` rules) and, for a base set or a layer, the theme.
 
 - **What the whole set grows**: six graphs, seeds *s* to *s*+5, each
   captioned with its loops and dead-end share. "Next seeds" moves on six.
+  Each is finished as the layout engine finishes a grown graph: the climax
+  moved to the far end, then the theme's wings claim their branches ("Wing
+  layers"). A wing's claimed rooms are ringed, and the route's sample lists
+  each claim (`wings`: layer, tag, rooms).
 - **One card per rule**: its before and after diagram, then **What it can
   make**: the graph just before a step where the rule fired, with every
   place it could go ringed, and up to four graphs it could make there (the
