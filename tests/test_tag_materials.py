@@ -192,3 +192,15 @@ def test_a_bone_wall_stands_on_the_dungeons_wall_with_a_shelf_and_a_cap():
                 {"wall": "craft_ossuary", "trim": "craft_trim_moulding"}):          # trim, no base
         with pytest.raises(RuleSetError, match="base|trim|cap"):
             parse_materials({"looks": {"x": bad}})
+
+
+def test_a_finished_wall_frames_its_doorways_in_dressed_stone():
+    # S-453: a doorway in laid brick or dressed stone gets a surround; the ossuary's bones
+    # stand on the dungeon's stone, so its doorways are framed too.
+    from generators.materials import DOOR_SURROUND, apply_door_surrounds
+    spec = _spec(theme="tomb", rooms=[("ossuary", []), ("crypt", [])])
+    apply_tag_materials(spec)
+    assert apply_door_surrounds(spec) == 2
+    name = f"{DOOR_SURROUND}_wall"
+    assert name in spec.materials
+    assert all(r.door_surround == name for r in spec.rooms)

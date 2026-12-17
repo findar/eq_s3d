@@ -994,6 +994,23 @@ how game artists and procedural generators handle textures used together on one 
   which reads like billet ornament made of bone. It is 3 u deep (`WALL_CAP`), and one tile of
   it runs as far along the wall as it is deep, so the ends stay round at any texel density.
 
+### Doorway surrounds — ADOPTED
+
+- An opening in a finished wall is framed: a casing or architrave in joinery, and in masonry
+  dressed stone jambs and a head (or lintel) round the opening, often in a finer or paler
+  stone than the wall's own, the same way corners are quoined. It is the doorway's version of
+  the trim-over-the-edge practice above: the frame covers the line where the wall's tiling
+  meets the opening. Rough rock, timber and bone walls are left plain.
+- So a room whose wall, or the base its look stands on, is brick, dressed stone or plaster
+  (`materials.FINISHED_FAMILIES`) gets `door_surround = craft_door_surround_wall`
+  (`apply_door_surrounds`), and `MeshBuilder._surround_doors` paints it on the room's own wall
+  round each doorway: jambs beside it and a head over it, about a fifth of the opening wide
+  (2 to 4 u). The texture is one squared block to the tile (painter profile `surround`: a
+  tooled margin round a pitched face), mapped square and evened so whole blocks span the
+  head. Nothing is added to the geometry, as with the bands.
+- Not yet: rooms built from an Outline, whose doors are cut another way, and corridors'
+  own frames (a Transition's `frame`, which already stands in a doorway pack texture).
+
 ### Sources
 
 - Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):

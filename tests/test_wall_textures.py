@@ -69,6 +69,8 @@ def test_names_stay_readable_and_nothing_unused_is_packed():
     # A pool's liquid is used too (step 328: a temple's shrines take water pools).
     used |= {LAVA_MATERIAL if p.kind == "lava" else SLIME_MATERIAL if p.form == "slime" else FLOOD_MATERIAL
              for p in lava_pools(spec)}
+    # A finished room's doorway surround is used too (S-453).
+    used |= {r.door_surround for r in spec.rooms if getattr(r, "door_surround", "")}
     assert set(spec.materials) == used
     assert "gnoll_temple_rock_wall" in used
     for name, material in spec.materials.items():

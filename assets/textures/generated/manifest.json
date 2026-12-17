@@ -188,6 +188,15 @@
      "alpha": false
     },
     {
+     "name": "craft_door_surround_wall",
+     "file": "rooms/craft_door_surround_wall.webp",
+     "uses": "craft_door_surround (set)",
+     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "craft_gem_wall",
      "file": "rooms/craft_gem_wall.webp",
      "uses": "craft_gem (set)",
@@ -1369,6 +1378,15 @@
      "file": "rooms-painted/craft_deck_floor.webp",
      "uses": "craft_deck (set)",
      "detail": "recipe timber (by set), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "craft_door_surround_wall",
+     "file": "rooms-painted/craft_door_surround_wall.webp",
+     "uses": "craft_door_surround (set)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false

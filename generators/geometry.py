@@ -61,6 +61,12 @@ TREAD_DEPTH = 3.0
 WALL_BASE_SHARE, WALL_BASE_MIN, WALL_BASE_MAX, WALL_TRIM = 1 / 3, 5.0, 12.0, 2.0
 #: How deep the cap trim along a wall's top under the ceiling runs (S-453, ``_cap_walls``).
 WALL_CAP = 3.0
+#: A door surround's width beside and over a doorway in a finished wall (``_surround_doors``):
+#: about a fifth of the opening, between these, then evened so whole blocks span the head.
+SURROUND_SHARE, SURROUND_MIN, SURROUND_MAX = 0.2, 2.0, 4.0
+#: How near (in surround widths) a surround's edge may stop short of the wall's top or the
+#: room's corner before it runs on to it.
+SURROUND_SNAP = 0.35
 # The narrowest lane a switchback flight is built at. A carry leg shorter
 # than two lanes can't fold a switchback; it is built as a stretched straight
 # stair (``steps`` = the planned risers), which the gate then names.
@@ -3149,6 +3155,7 @@ class MeshBuilder:
         start = len(self.polygons)
         self._add_room_shell(room, spec, extra_doors)
         self._band_walls(room, spec, start)
+        self._surround_doors(room, spec, start)
         covers = self._covers_of(spec).get(room.id)
         floor_mat = self.material_id(spec.materials[room.floor_material]) if covers else None
         hard = [c for c in covers or () if not c.second]
@@ -4729,6 +4736,100 @@ class MeshBuilder:
         # The cut's new corners on edges the cap shares with the ceiling and the walls beside it.
         self._close_cuts(start, -1, sorted(corners), skip=set())
         self._drop_slivers(start)
+
+    def _surround_doors(self, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
+        """A dressed stone surround round each doorway in a finished wall (S-453), as an
+        opening in laid brick or stone is framed: jambs beside it and a head over it, painted
+        on the room's own flat wall (``room.door_surround``), nothing added to its geometry.
+        Every face of the room's wall planes from polygon ``start`` on, but the cap's, is cut
+        on the surround's outline; the part inside takes the surround, whose blocks are
+        square, start at the head's top and run whole across the head."""
+        sur = getattr(room, "door_surround", "") or ""
+        if sur not in spec.materials:
+            return
+        sur_mat = self.material_id(spec.materials[sur])
+        cap = getattr(room, "wall_cap", "") or ""
+        cap_mat = self.material_id(spec.materials[cap]) if cap in spec.materials else None
+        (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
+        planes = {"N": (1, by1), "S": (1, by0), "E": (0, bx1), "W": (0, bx0)}
+        tol = 0.05
+        corners = set()
+        changed = False
+        for _cor, _end, side, c0, c1, top, floor in _corridor_openings(room, spec):
+            if side not in planes or c1 - c0 < 1.0:
+                continue
+            axis, at = planes[side]
+            width = c1 - c0
+            w0 = min(SURROUND_MAX, max(SURROUND_MIN, width * SURROUND_SHARE))
+            w = width / max(1, round(width / w0))
+            if w > SURROUND_MAX * 1.5:
+                w = width / math.ceil(width / w0)
+            lo, hi, zlo, zhi = c0 - w, c1 + w, floor - tol, top + w
+            along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
+            # Where the head would stop a hair under the wall's top, a jamb a hair over its foot
+            # or short of the room's corner, it runs on to it: no thin strip of wall is left between (its
+            # faces would be slivers).
+            near = [[self.vertices[j] for j in (p.v1, p.v2, p.v3)] for p in self.polygons[start:]]
+            near = [vs for vs in near if all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs)
+                    and max(along(v) for v in vs) > lo and min(along(v) for v in vs) < hi]
+            if near:
+                # A line just past the edge takes it out to that line; failing one, a line
+                # just inside takes it in to that one, so the cut never runs a hair beside a line
+                # already there (the faces past the head and jambs would be split into slivers).
+                d = SURROUND_SNAP * w
+
+                def snap(at_, lines, out):               # out: +1 past is higher, -1 lower
+                    past = [x for x in lines if 0 < (x - at_) * out < d]
+                    if past:
+                        return max(past, key=lambda x: (x - at_) * out)
+                    short = [x for x in lines if 0 < (at_ - x) * out < d]
+                    return max(short, key=lambda x: (at_ - x) * out) if short else at_
+                zs = {v.z for vs in near for v in vs}
+                zhi, zlo = snap(zhi, zs, +1), snap(zlo, zs, -1)
+                ss = {along(v) for vs in near for v in vs}
+                lo, hi = snap(lo, ss, -1), snap(hi, ss, +1)
+            new: List[Polygon] = []
+            for p in self.polygons[start:]:
+                vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
+                on = all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs) \
+                    and all(bx0 - tol <= v.x <= bx1 + tol and by0 - tol <= v.y <= by1 + tol
+                            and bz0 - tol <= v.z <= bz1 + tol for v in vs)
+                if not on or p.material == cap_mat or p.material == sur_mat \
+                        or max(along(v) for v in vs) <= lo + 1e-6 or min(along(v) for v in vs) >= hi - 1e-6 \
+                        or max(v.z for v in vs) <= zlo + 1e-6 or min(v.z for v in vs) >= zhi - 1e-6:
+                    new.append(p)
+                    continue
+                # Peel off what lies outside the outline, side by side, and keep it as it was;
+                # what is left is inside.
+                pieces = []
+                rest = vs
+                for f_out, f_in in ((lambda v: lo - along(v), lambda v: along(v) - lo),
+                                    (lambda v: along(v) - hi, lambda v: hi - along(v)),
+                                    (lambda v: zlo - v.z, lambda v: v.z - zlo),
+                                    (lambda v: v.z - zhi, lambda v: zhi - v.z)):
+                    if not rest:
+                        break
+                    out_part = _clip_keep(rest, f_out)
+                    if out_part:
+                        pieces.append((out_part, p.material))
+                    rest = _clip_keep(rest, f_in)
+                if rest:
+                    pieces.append(([replace(v, u=(along(v) - lo) / w, v=(zhi - v.z) / w) for v in rest],
+                                   sur_mat))
+                changed = True
+                for vs_, mat in pieces:
+                    ids = []
+                    for v in vs_:
+                        corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                        ids.append(len(self.vertices))
+                        self.vertices.append(v)
+                    for j in range(1, len(ids) - 1):
+                        new.append(Polygon(ids[0], ids[j], ids[j + 1], mat, p.flags))
+            self.polygons[start:] = new
+        if changed:
+            # The outline's new corners on edges its faces share with the walls round them.
+            self._close_cuts(start, -1, sorted(corners), skip=set())
+            self._drop_slivers(start)
 
     def _drop_slivers(self, start: int) -> None:
         """Drop the faces from polygon ``start`` on with two corners the walk gate's 0.01 u

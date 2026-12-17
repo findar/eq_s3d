@@ -750,6 +750,20 @@ def trim(params, base_color, seed):
         tone = np.where(Y >= foot, 0.06 + ((Y - foot) / (SIZE - foot)) * 0.22, tone)
         tone = tone + (fbm(rng, 12, 3) - 0.5) * 0.1
         return _finish(tone, rng, base_color, grit=0.05)
+    elif prof == "surround":
+        # A door surround's dressed stone (S-453): one squared block to the tile, so jambs and
+        # head stack whole blocks whichever way they run. A thin mortar joint at its edges, a
+        # tooled margin round it a little lighter and smoother, and a rougher pitched face
+        # inside, the way a mason dresses the stones that frame an opening.
+        joint, margin = 4, 24
+        e = np.minimum(np.minimum(X, SIZE - 1 - X), np.minimum(Y, SIZE - 1 - Y))
+        face = fbm(rng, 16, 4)
+        tone = np.where(e < joint, 0.12,
+                        np.where(e < margin, 0.62 + (fbm(rng, 64, 2) - 0.5) * 0.04
+                                 + np.where(e < joint + 3, 0.1, 0) - np.where(X - Y > 0, 0, 0),
+                                 0.5 + (face - 0.5) * 0.32 + _emboss(face * 20, 0.08)))
+        tone = tone - np.where((e >= joint) & (e < margin) & ((Y > SIZE - margin) | (X > SIZE - margin)), 0.08, 0)
+        return _finish(tone, rng, base_color, grit=0.07)
     elif prof == "strap":
         face = (Y > 24) & (Y < 232)
         h = np.where(face, 0.6, 0.0) + np.where(np.abs(Y - 128) > 96, 0.2, 0)

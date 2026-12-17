@@ -91,7 +91,10 @@ from generators.layout import room_links
 # All three recaptured by S-439 task 1: the crypt wing claims a branch the rules grew (room_5,
 # room_6, room_8) instead of laying out four rooms of its own, so the temple's graph and every
 # room move.
-NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "df062725a54d92f4a3ff9bd39a3aaf04224541ffa4dd6f935e0621e44d4974a9"}
+# Built recaptured by S-453 (2026-12-17): a finished wall frames each doorway in a dressed
+# stone surround painted on the room's own wall (its faces split round the doorways, a new
+# material); nothing moves. Rough and hewn walls keep their doorways plain.
+NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "801764b27ecf22b32cd86e7650933f0fba73ade29ae7eb2713f13851afd39842"}
 
 
 def _plan(**fields):

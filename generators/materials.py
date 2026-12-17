@@ -373,6 +373,33 @@ def _set_colour(tex_set: str, surface: str) -> Tuple[int, int, int]:
     return tuple(int(v) for v in c) if isinstance(c, (list, tuple)) and len(c) == 3 else (128, 128, 128)
 
 
+#: The texture set a doorway in a finished wall is framed in (S-453), and the wall texture
+#: families that count as finished: laid brick, dressed stone and plaster. Rock, timber and
+#: bone walls keep their doorways plain.
+DOOR_SURROUND = "craft_door_surround"
+FINISHED_FAMILIES = ("brick", "dressed_stone", "plaster")
+
+
+def apply_door_surrounds(spec) -> int:
+    """Give each room whose wall, or the base its look stands on, is a finished texture a
+    dressed stone surround round its doorways (``RoomSpec.door_surround``,
+    ``MeshBuilder._surround_doors``). Returns how many rooms have one."""
+    from generators.textures.recipes import resolve
+    n = 0
+    for room in spec.rooms:
+        walls = [room.wall_material, getattr(room, "wall_base", "") or ""]
+        fams = []
+        for w in walls:
+            if not w:
+                continue
+            rec = resolve(w)
+            fams.append(rec.family if rec is not None else "")
+        if any(f in FINISHED_FAMILIES for f in fams):
+            room.door_surround = _set_material(spec, DOOR_SURROUND, "wall")
+            n += 1
+    return n
+
+
 def looks_for(spec, room, rules: Optional[MaterialRules] = None) -> Dict[str, Look]:
     """The look each surface of *room* takes from the materials rules: its own look on every
     surface, else the looks its asked-for roles pick, else none."""

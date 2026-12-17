@@ -1210,8 +1210,9 @@ def _apply_theme_ceiling(spec: ZoneSpec, room: RoomSpec, theme: str, tint: str) 
 def _apply_tag_materials(spec: ZoneSpec) -> None:
     """A room's own tags' looks (``rules/materials/materials.toml``, ``generators.materials``)
     over its zone's or District's materials; a room with no tags of its own keeps them."""
-    from generators.materials import apply_tag_materials
+    from generators.materials import apply_door_surrounds, apply_tag_materials
     apply_tag_materials(spec)
+    apply_door_surrounds(spec)
 
 
 def _apply_regions_and_lights(spec: ZoneSpec, tint: str) -> None:

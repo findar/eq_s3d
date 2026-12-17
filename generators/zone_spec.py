@@ -96,6 +96,7 @@ class RoomSpec:
     wall_base: str = ""
     wall_trim: str = ""
     wall_cap: str = ""
+    door_surround: str = ""     # a finished wall's doorway surround material (S-453)
 
     # The room's real walls inside its Box (generators/outline.py, step 8).
     # None is a plain Box; left out of the JSON then, so those specs are unchanged.
@@ -412,7 +413,7 @@ def _room_dict(room: RoomSpec) -> Dict[str, Any]:
     """A room's JSON; ``kind`` and ``outline`` only when set (classic rooms
     carry neither)."""
     d = asdict(room)
-    for key in ("kind", "tags", "look", "wall_base", "wall_trim", "wall_cap", "outline", "features", "pois"):
+    for key in ("kind", "tags", "look", "wall_base", "wall_trim", "wall_cap", "door_surround", "outline", "features", "pois"):
         if not d.get(key):
             d.pop(key, None)
     for key in ("lift", "drop", "extra_doors"):     # empty on most rooms

@@ -98,6 +98,7 @@
     {"set": "craft_relief_leaf", "surface": "wall", "family": "relief", "params": {"motif": "leaf", "color": [128, 120, 108]}},
     {"set": "craft_relief_niches", "surface": "wall", "family": "relief", "params": {"motif": "niches", "color": [128, 120, 108]}},
     {"set": "craft_trim_moulding", "surface": "wall", "family": "trim", "params": {"profile": "moulding", "color": [128, 120, 108]}},
+    {"set": "craft_door_surround", "surface": "wall", "family": "trim", "params": {"profile": "surround", "color": [150, 142, 128]}},
     {"set": "craft_trim_knuckles", "surface": "wall", "family": "trim", "params": {"profile": "knuckles", "color": [122, 112, 98]}},
     {"set": "craft_trim_sill", "surface": "wall", "family": "trim", "params": {"profile": "sill", "color": [100, 96, 92]}},
     {"set": "craft_trim_dentil", "surface": "wall", "family": "trim", "params": {"profile": "dentil", "color": [128, 120, 108]}},
