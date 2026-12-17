@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Wings claim grown 2-4 room branches gated at one room instead of laying out rooms of their own (`generators/topology/wings.py`, after `deep_to_far_end`); layers carry a `[wing]` table; `fork_branches` re-hangs a side way onto a hub when no fork made one; a dais keeps off a throat narrower than a cell; the batch's failures fixed at the root | `6a044d2b`, `79f8ed18`, `c7011310`, `cf87707f`, `0aa9b178` |
+| 2 | The loader refuses a `[[purpose]]` entry naming a boss type for any kind but `deep` | `0c0e7007` |
+| 3 | Acceptance (its look passed 2026-12-17) | `bb6594b9` |
 
 ## Decisions
 

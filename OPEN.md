@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 10 | 3 | 0 | 1 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 194 | 39 | 23 | 9 | 265 | 137 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 196 | 39 | 23 | 9 | 267 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 12 | 1 | 12 | 114 | 91 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 10 | 1 | 12 | 112 | 93 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **429** | **54** | **34** | **37** | **554** | **466** |
+| **All** | **431** | **52** | **34** | **37** | **554** | **468** |
 
 ## Waiting on the user
 
@@ -525,6 +525,8 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-391](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-391) | Gnoll warren big rooms' roofs read flat | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-392](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-392) | Ogre warren domes shallow or missing | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-393](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-393) | Barracks aisle lopsided, pillars in it | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
+| [P-5-394](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-394) | Craft walls draw plain stone by default | open | [step 431 archive](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/archive.md#follow-ups) |
+| [P-5-395](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-395) | Lava texture coarser than the floor beside it | open | [step 419 archive](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -665,8 +667,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182) | L entry cut corner reads crooked | open | [S-369-entry-turns look](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) |
 | [P-7-183](docs/pillars/P-7-engaging/OPEN.md#p-7-183) | Classic layout: no Level per depth band | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 | [P-7-185](docs/pillars/P-7-engaging/OPEN.md#p-7-185) | Branching forks little in loopy zones | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
-| [P-7-186](docs/pillars/P-7-engaging/OPEN.md#p-7-186) | Wing layers crowd out base side rooms | in flight ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md)) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
-| [P-7-187](docs/pillars/P-7-engaging/OPEN.md#p-7-187) | Loader should refuse a boss type off the deep room | in flight ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md)) | [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups) |
 | [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189) | Graph climaxes smaller than their District's biggest room | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-191](docs/pillars/P-7-engaging/OPEN.md#p-7-191) | Climax relay costs a whole layout pass | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
@@ -721,11 +721,13 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-457 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+459 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-187](docs/pillars/P-7-engaging/OPEN.md#p-7-187): Loader should refuse a boss type off the deep room | `0c0e7007` ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) task 2: the loader refuses a boss type off the deep room; filed from the [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups)) | P-7 |
+| [P-7-186](docs/pillars/P-7-engaging/OPEN.md#p-7-186): Wing layers crowd out base side rooms | `6a044d2b` ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) task 1: wings claim grown branches, so the base set keeps its side rooms; filed from the [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups)) | P-7 |
 | [P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48): Outdoor dungeon entrances sit close to the zone's edge (about 340 u); no approach | `cb44a471` ([step 42](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) task 2: the hill moves back until stock's 352 u gap holds, the Spawn about 708 u out on the approach) | P-7 |
 | [P-7-172](docs/pillars/P-7-engaging/OPEN.md#p-7-172): Branching topology does nothing | `36b85bd3` ([step 432](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) task 3: branching forks side ways into dead ends up to Sebilis's 0.39; filed from the [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups)) | P-7 |
 | [P-7-171](docs/pillars/P-7-engaging/OPEN.md#p-7-171): Climax near the entrance | `3607f54b` ([step 432](docs/pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) tasks 1 and 8: the engine's climax is the deepest room, and it moves to the far end as built; filed from the [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups)) | P-7 |

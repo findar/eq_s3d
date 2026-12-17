@@ -1,6 +1,6 @@
 # Requirements — S-439 Wing budget and boss types (roadmap step 439)
 
-> **STATUS: roadmap step 439, ready.** Drafted 2026-12-16 at master `9387f897` by the lead.
+> **STATUS: roadmap step 439, done 2026-12-17.** Drafted 2026-12-16 at master `9387f897` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

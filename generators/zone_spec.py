@@ -89,10 +89,11 @@ class RoomSpec:
     # and wall over any role. Left out of the JSON when "".
     look: str = ""
 
-    # A ledge round its walls (S-453): the material of a waist-high step the walls stand back
-    # on, the room's own walls above it. Set by a look with ``ledge = true``
-    # (rules/materials/materials.toml); left out of the JSON when "".
-    ledge: str = ""
+    # Textures used with its wall on the same flat wall (S-453): the material painted on the
+    # wall's lower part (``wall_base``) and the trim course capping it (``wall_trim``). Set by
+    # a look's ``base`` and ``trim`` (rules/materials/materials.toml); left out of the JSON when "".
+    wall_base: str = ""
+    wall_trim: str = ""
 
     # The room's real walls inside its Box (generators/outline.py, step 8).
     # None is a plain Box; left out of the JSON then, so those specs are unchanged.
@@ -409,7 +410,7 @@ def _room_dict(room: RoomSpec) -> Dict[str, Any]:
     """A room's JSON; ``kind`` and ``outline`` only when set (classic rooms
     carry neither)."""
     d = asdict(room)
-    for key in ("kind", "tags", "look", "ledge", "outline", "features", "pois"):
+    for key in ("kind", "tags", "look", "wall_base", "wall_trim", "outline", "features", "pois"):
         if not d.get(key):
             d.pop(key, None)
     for key in ("lift", "drop", "extra_doors"):     # empty on most rooms
