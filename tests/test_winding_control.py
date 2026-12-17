@@ -23,8 +23,10 @@ from generators.zone_spec import ZoneSpec
 
 #: Seed 8 since S-416: a clash's link kept renumbered seed 1's corr_11 (room_6-room_11) to
 #: corr_12, whose legs (each wound from its id, ``routing.wind_seed``) stay inside the stock clip,
-#: so 0-4 wind no leg past it; seed 8 is the first from 5 with one.
-SEEDS = (0, 1, 2, 3, 4, 8)
+#: so 0-4 wind no leg past it; seed 8 is the first from 5 with one. Seed 24 since step 439 (wings
+#: claim grown branches): 8 lost a leg wound past the stock clip (as have 0-4); 24 is the first
+#: seed from 8 that winds one (corr_2, corr_10).
+SEEDS = (0, 1, 2, 3, 4, 24)
 TOL = 0.05
 
 
@@ -283,8 +285,11 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: path): 26's straight Seam (corr_12) and 114's straight Breach now run Z routes; 28 is the first
 #: from 20 with a straight Seam holding a path (corr_6), 32 the first from 0 with a straight Breach
 #: (corr_3). Seed 3 keeps the Z Seam. Seed 27 for 32 since the cave's wings were laid out whole:
-#: 32 holds no straight Breach now, and 27 is the first from 0 that does (corr_7).
-FRAMED_SEEDS = (3, 27, 28)
+#: 32 holds no straight Breach now, and 27 is the first from 0 that does (corr_7). Seeds 32 and 33
+#: for 27 and 28 since step 439 (wings claim grown branches): 27 lost its straight Breach (only a Z
+#: Seam now); 32 is the first seed from 27 with a straight Breach (corr_3). 28 lost its straight
+#: Seam (its Seams all run Z routes); 33 is the first seed from 28 with a straight Seam (corr_1).
+FRAMED_SEEDS = (3, 32, 33)
 
 
 @functools.lru_cache(maxsize=None)

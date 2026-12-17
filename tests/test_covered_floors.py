@@ -433,7 +433,10 @@ def test_a_sill_opens_no_edge(monkeypatch):
     face that the build without sills didn't have (each new one is a piece of an old one: an
     angled run-out's wall foot, apart from the floor before). Temple, 10 rooms, seed 242886303:
     corr_1's Seam stood 0.04 u past the sill's line, and the gate read the floor's edge there
-    as an open seam (the batch's first-try regression)."""
+    as an open seam (the batch's first-try regression). Seed 242886304 since step 439 (wings
+    claim grown branches): 242886303 lost a sill ending on a Seam's line (its seamed corr_3 and
+    corr_7 cut theirs at the full depth, their Seams 16-18 u off); 242886304 is the first seed
+    from 242886303 whose seamed corridor (corr_4) has its sill snapped onto the Seam's line."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators.covered import floor_grids as grids_of
@@ -441,9 +444,9 @@ def test_a_sill_opens_no_edge(monkeypatch):
 
     plan = ZonePlan(name="sweep", zone_type="dungeon", room_count=10, dungeon_theme="temple", layout="graph",
                     rule_set="classic_eq", verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=242886303)
+    spec = plan_to_spec(plan, seed=242886304)
     assign_texel_densities(spec)
-    cor = next(c for c in spec.corridors if c.id == "corr_1")
+    cor = next(c for c in spec.corridors if c.id == "corr_4")
     assert sill_ends(cor, spec, grids_of(spec)) and cor.transition.floor_material
     on = _one_faced_edges(build_mesh(spec))
     monkeypatch.setattr(MeshBuilder, "_lay_door_sills", lambda self, c, s, start: None)

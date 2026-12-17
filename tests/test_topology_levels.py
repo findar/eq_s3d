@@ -214,10 +214,13 @@ GOLDENS = {
     # Recaptured again by S-415 task 1: the great hall squared to its longer side, room_3
     # 228.52 x 234.0 -> 234.0 x 234.0, so the rooms east of it shift up to 8.3 u (their
     # sizes, features and the graph unchanged).
+    # Recaptured by S-439 task 1: the garrison wing no longer lays out four rooms of its own (a
+    # 9-room fortress has no free branch for it now), so the base rules grow every room and
+    # the graph and every room move.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "2906f448c30a0d514083f9aebc805040b1972ab271a99cbb8480e801d0005533"),
+             "ddf7da9c81e30157a5c2a40973e70d524b3862365be25594f86301945f4d61a2"),
 }
 
 

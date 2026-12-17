@@ -27,8 +27,9 @@ from generators.semantics import (FISSURE_BED, FISSURE_SHEET, FISSURE_WIDTH, FLU
 #: the main path): temple 1 lost its pool (basins only) and sunken ruin 5 its slime (pools and
 #: basins only); 3 is the first temple from 1 with both, 14 the first sunken ruin from 0 with slime.
 #: Sunken ruin 4 since its wings (drowned and crypt) were laid out whole: 14 lost its slime, and 4
-#: is the first from 0 with it.
-BUILDS = {"temple": 3, "corrupted_sanctum": 6, "lava_forge": 2, "sunken_ruin": 4}
+#: is the first from 0 with it. Sunken ruin 5 since step 439 (wings claim grown branches): 4 lost
+#: its slime (pools and basins only), and 5 is the first from 4 with it.
+BUILDS = {"temple": 3, "corrupted_sanctum": 6, "lava_forge": 2, "sunken_ruin": 5}
 
 
 def _plan(theme: str, features: str = "normal") -> ZonePlan:
@@ -87,10 +88,13 @@ def test_each_form_lies_as_designed(theme):
 def test_a_built_basin_sits_square_in_its_room():
     """S-371-Req-1: a built room's feature pool sits on its room's middle or on one of its axes
     (equally far from two facing walls); seed 7's shrine room_4 (off both axes until step 371)
-    lines its basin up with the dais at its far end."""
+    lines its basin up with the dais at its far end. Seed 8 since step 439 (wings claim grown
+    branches): seed 7's room_4 basin now sits on the room's middle with its dais 20 u off its x
+    axis; 8 is the first seed from 7 whose basin lines up with its dais (room_4, the dais 55 u
+    off on its axis)."""
     from generators.semantics import pool_outline
     seen = 0
-    for seed in (BUILDS["temple"], 7):
+    for seed in (BUILDS["temple"], 8):                # 7 until step 439
         spec = _spec("temple", seed)
         rooms = {r.id: r for r in spec.rooms}
         for p in lava_pools(spec):
@@ -104,7 +108,7 @@ def test_a_built_basin_sits_square_in_its_room():
             assert min(abs(dx), abs(dy)) <= 0.5, (seed, p.stem, dx, dy)
             seen += 1
     assert seen >= 2
-    spec = _spec("temple", 7)
+    spec = _spec("temple", 8)
     room = next(r for r in spec.rooms if r.id == "room_4")
     basin = next(p for p in lava_pools(spec) if p.room == "room_4")
     dais = next(f for f in room.features if f.kind == "dais")

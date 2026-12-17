@@ -31,10 +31,14 @@ AGENT = AgentModel()
 #: whose layout left no room of seed 22 an island: seed 5's room_7 is the first from 0 with one.
 #: Seed 10's room_7 since the lava forge's wings (forgeworks, workings) were laid out whole: seed 5
 #: has no island now, and 10 is the first from 0 with one.
-ISLAND_AT = ("lava_forge", 10, "room_7")
+#: Seed 20's room_7 since step 439 (wings claim grown branches): seed 10 lost its island (no room
+#: of it holds one), and 20 is the first seed from 10 with one.
+ISLAND_AT = ("lava_forge", 20, "room_7")
 #: Seed 64's room_1 for the channel since the wings were laid out whole: seed 28's room_2 lost its
 #: channel under the Bridge, and 64 is the first from 0 with one.
-CHANNEL_AT = ("lava_forge", 64, "room_1")
+#: Seed 146's room_6 since step 439 (wings claim grown branches): seed 64 lost its channel (no
+#: Bridge crosses a lava room), and 146 is the first seed from 64 with a channel under a Bridge.
+CHANNEL_AT = ("lava_forge", 146, "room_6")
 
 
 def _plan(theme: str) -> ZonePlan:
