@@ -101,8 +101,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "a16fa28ab8dc527909a91be0ac23b8fbb7faf6672b0408d590b9144e6fae8268",
-        "b0fe2a74ea3dcfd84ff9b4d9523271c71dde1febff33f29eb2b6bddf725685d5"),
+        "69db8d79686a530eaadea1e5902bc2a09e0a5ceac240f2c91624f4b5f0e9177c",
+        "f05b893bd46311abb02c54e75152431795d689a203d9528555364a39ba39d42f"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -252,8 +252,13 @@ _GOLDENS = {
 # temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by step 439's texel fix: a mouth
 # closed on a room's wall carries the wall's texture run (12 wall vertices' UVs only; with
 # 77a66b59's geometry.py the build is the old hash).
+# temple_locks (Zone_Spec, both .eqg) recaptured after origin's S-453 doorway surrounds and frames
+# (4a8e2e29, then 2e052e2c, d2400c7d and f2df3317): every room gains `door_surround`
+# (craft_door_architrave_wall, a new material) and its wall faces are cut round each doorway;
+# nothing else in the Zone_Spec moves. With 4a8e2e29^ (3e75e3f2) the hashes are a16fa28a and
+# b0fe2a74 again.
 WITH_INSTALL = {
-    "temple_locks": "b0fe2a74ea3dcfd84ff9b4d9523271c71dde1febff33f29eb2b6bddf725685d5",
+    "temple_locks": "f05b893bd46311abb02c54e75152431795d689a203d9528555364a39ba39d42f",
     "outdoor_dungeon": "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486",
 }
 
