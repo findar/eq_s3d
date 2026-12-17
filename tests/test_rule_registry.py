@@ -27,7 +27,7 @@ def test_every_rule_file_belongs_to_one_family():
         for p in fam.files():
             if Path(p).is_file():
                 owners.setdefault(_rel(p), []).append(fam.name)
-    files = sorted(_rel(p) for p in RULES.rglob("*.toml"))
+    files = sorted(_rel(p) for p in RULES.rglob("*.toml") if "_templates" not in p.parts)
     missing = [f for f in files if f not in owners]
     twice = {f: o for f, o in owners.items() if len(o) > 1}
     assert not missing, f"rule files no family lists: {missing}"

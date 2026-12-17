@@ -1,0 +1,126 @@
+# The Corridor transitions template: every field a transitions rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "transitions"
+
+[fields."pairs"]
+label = "Style pairs"
+type = "map"
+help = "Each two wall styles' corridor weights: name a pair a_b (either way round) or same"
+
+[fields."pairs.*"]
+type = "table"
+help = "A corridor between rooms of these two wall styles; same is two rooms of one style"
+new = { forms = { none = 1, seam = 1 } }
+
+[fields."pairs.*.forms"]
+type = "table"
+help = "A weight per form; a form's chance is its weight over the sum, and an unnamed form is 0"
+
+[fields."pairs.*.forms.none"]
+type = "number"
+help = "A plain opening: the corridor is the rougher room's all the way"
+min = 0
+
+[fields."pairs.*.forms.seam"]
+type = "number"
+help = "The corridor's look and walls change at one clean line"
+min = 0
+
+[fields."pairs.*.forms.frame"]
+type = "number"
+help = "A doorway with jambs and a lintel in the theme's doorway material; stays only where an end room wants a door"
+min = 0
+
+[fields."pairs.*.forms.breach"]
+type = "number"
+help = "The rougher corridor runs up to the finer room, and the opening is broken"
+min = 0
+
+[fields."types"]
+label = "By room type"
+type = "map"
+help = "Factors a room type's end multiplies into the pair's weights, once for each end room"
+kind = "room_type"
+
+[fields."types.*"]
+type = "table"
+help = "This room type's factors; it takes the place of its kind's table"
+new = { forms = { frame = 1 } }
+
+[fields."types.*.forms"]
+type = "table"
+help = "A factor per form, multiplied into the pair's weight; a form left out stays as it is"
+
+[fields."types.*.forms.none"]
+type = "number"
+help = "Multiplies the weight of a plain opening at this room's corridors"
+min = 0
+
+[fields."types.*.forms.seam"]
+type = "number"
+help = "Multiplies the weight of a clean seam line at this room's corridors"
+min = 0
+
+[fields."types.*.forms.frame"]
+type = "number"
+help = "Multiplies the weight of a framed doorway (jambs and lintel) at this room's corridors"
+min = 0
+
+[fields."types.*.forms.breach"]
+type = "number"
+help = "Multiplies the weight of a broken-through opening at this room's corridors"
+min = 0
+
+[fields."types.*.door"]
+type = "bool"
+help = "true: a frame drawn at this room's corridor stays, as its Door_Spot; otherwise a frame is a plain opening"
+
+[fields."kinds"]
+label = "By room kind"
+type = "map"
+help = "Factors a room kind's end multiplies in, when its room type has no table here"
+kind = "room_kind"
+
+[fields."kinds.*"]
+type = "table"
+help = "This room kind's factors, used by any of its rooms whose type has no table"
+new = { forms = { frame = 1 } }
+
+[fields."kinds.*.forms"]
+type = "table"
+help = "A factor per form, multiplied into the pair's weight; a form left out stays as it is"
+
+[fields."kinds.*.forms.none"]
+type = "number"
+help = "Multiplies the weight of a plain opening at this kind's corridors"
+min = 0
+
+[fields."kinds.*.forms.seam"]
+type = "number"
+help = "Multiplies the weight of a clean seam line at this kind's corridors"
+min = 0
+
+[fields."kinds.*.forms.frame"]
+type = "number"
+help = "Multiplies the weight of a framed doorway (jambs and lintel) at this kind's corridors"
+min = 0
+
+[fields."kinds.*.forms.breach"]
+type = "number"
+help = "Multiplies the weight of a broken-through opening at this kind's corridors"
+min = 0
+
+[fields."kinds.*.door"]
+type = "bool"
+help = "true: a frame drawn at this kind's corridor stays, as its Door_Spot; otherwise a frame is a plain opening"

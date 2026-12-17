@@ -1,0 +1,1101 @@
+# The Decor template: every field a decor rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "decor"
+
+[fields."rooms.toml:"]
+type = "table"
+keys = ["moves", "once", "weights", "groups", "every", "corridors", "default", "zones", "kinds", "types", "sites", "dressing", "when"]
+
+[fields."layer"]
+label = "Layer"
+type = "table"
+help = "This layer's name and one-line description"
+
+[fields."layer.name"]
+type = "text"
+help = "Must equal the file's name without .toml, so themes.toml can find it"
+
+[fields."layer.description"]
+type = "text"
+help = "One line on how this layer makes rooms look"
+
+[fields."rooms.toml:moves"]
+label = "Moves"
+type = "map"
+help = "Which Scale moves each Category's lines when a line names none (keys are Categories)"
+
+[fields."rooms.toml:moves.*"]
+type = "text"
+help = "The Scale that moves this Category's lines unless a line names its own"
+values = ["finish", "structure", "clutter"]
+
+[fields."once"]
+label = "Held once"
+type = "names"
+help = "Kinds a room holds at most once; asking again takes the line's next kind, or drops it"
+
+[fields."weights"]
+label = "Weights"
+type = "table"
+help = "How many Props rooms get, by Category: multipliers blended from least to most specific Layer"
+
+[fields."rooms.toml:weights"]
+keys = ["default", "controls", "zone_types", "races", "themes", "kinds", "types"]
+
+[fields."weights.default"]
+type = "table"
+help = "Every room's starting multipliers; rooms.toml must give every Category and bare"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare", "mode"]
+
+[fields."rooms.toml:weights.default"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare"]
+
+[fields."weights.*.light"]
+type = "number|table"
+help = "Multiplier on light props (torches, braziers, candles); 0 removes them"
+min = 0
+
+[fields."weights.*.light.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.light.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.light"]
+type = "number|table"
+help = "Multiplier on light props (torches, braziers, candles); 0 removes them"
+min = 0
+
+[fields."weights.*.*.light.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.light.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.container"]
+type = "number|table"
+help = "Multiplier on containers (barrels, crates, chests, urns)"
+min = 0
+
+[fields."weights.*.container.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.container.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.container"]
+type = "number|table"
+help = "Multiplier on containers (barrels, crates, chests, urns)"
+min = 0
+
+[fields."weights.*.*.container.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.container.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.furniture"]
+type = "number|table"
+help = "Multiplier on furniture (tables, chairs, beds, thrones)"
+min = 0
+
+[fields."weights.*.furniture.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.furniture.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.furniture"]
+type = "number|table"
+help = "Multiplier on furniture (tables, chairs, beds, thrones)"
+min = 0
+
+[fields."weights.*.*.furniture.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.furniture.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.hanging"]
+type = "number|table"
+help = "Multiplier on hanging props (banners, chains, hooks)"
+min = 0
+
+[fields."weights.*.hanging.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.hanging.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.hanging"]
+type = "number|table"
+help = "Multiplier on hanging props (banners, chains, hooks)"
+min = 0
+
+[fields."weights.*.*.hanging.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.hanging.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.structure"]
+type = "number|table"
+help = "Multiplier on built props (pillars, statues, cages, posts)"
+min = 0
+
+[fields."weights.*.structure.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.structure.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.structure"]
+type = "number|table"
+help = "Multiplier on built props (pillars, statues, cages, posts)"
+min = 0
+
+[fields."weights.*.*.structure.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.structure.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.debris"]
+type = "number|table"
+help = "Multiplier on debris (rocks, bones, skulls, webs, mushrooms)"
+min = 0
+
+[fields."weights.*.debris.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.debris.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.debris"]
+type = "number|table"
+help = "Multiplier on debris (rocks, bones, skulls, webs, mushrooms)"
+min = 0
+
+[fields."weights.*.*.debris.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.debris.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.plant"]
+type = "number|table"
+help = "Multiplier on plants (trees, bushes, vines, roots)"
+min = 0
+
+[fields."weights.*.plant.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.plant.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.plant"]
+type = "number|table"
+help = "Multiplier on plants (trees, bushes, vines, roots)"
+min = 0
+
+[fields."weights.*.*.plant.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.plant.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.other"]
+type = "number|table"
+help = "Multiplier on other props (levers, grates, effects)"
+min = 0
+
+[fields."weights.*.other.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.other.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.other"]
+type = "number|table"
+help = "Multiplier on other props (levers, grates, effects)"
+min = 0
+
+[fields."weights.*.*.other.value"]
+type = "number"
+help = "The multiplier itself, written this way to add override"
+min = 0
+
+[fields."weights.*.*.other.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.bare"]
+type = "number|table"
+help = "Chance (0 to 1) that a room takes only its Dressing and none of its recipe"
+min = 0
+max = 1
+
+[fields."weights.*.bare.value"]
+type = "number"
+help = "The chance itself (0 to 1), written this way to add override"
+min = 0
+max = 1
+
+[fields."weights.*.bare.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.*.*.bare"]
+type = "number|table"
+help = "Chance (0 to 1) that a room takes only its Dressing and none of its recipe"
+min = 0
+max = 1
+
+[fields."weights.*.*.bare.value"]
+type = "number"
+help = "The chance itself (0 to 1), written this way to add override"
+min = 0
+max = 1
+
+[fields."weights.*.*.bare.override"]
+type = "bool"
+help = "Replace every less specific layer instead of blending with them"
+
+[fields."weights.default.mode"]
+type = "text"
+help = "Layer files only: add joins its Categories to the default; replace stands instead"
+values = ["add", "replace"]
+
+[fields."weights.controls"]
+type = "table"
+help = "The Decor control's multipliers, applied on top of the blend; every control is required"
+keys = ["none", "sparse", "normal", "dense"]
+
+[fields."weights.controls.none"]
+type = "table"
+help = "Multipliers when the Decor control is none (0 empties rooms)"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "mode"]
+
+[fields."rooms.toml:weights.controls.none"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
+
+[fields."weights.controls.sparse"]
+type = "table"
+help = "Multipliers when the Decor control is sparse"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "mode"]
+
+[fields."rooms.toml:weights.controls.sparse"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
+
+[fields."weights.controls.normal"]
+type = "table"
+help = "Multipliers when the Decor control is normal (empty: as the blend gives)"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "mode"]
+
+[fields."rooms.toml:weights.controls.normal"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
+
+[fields."weights.controls.dense"]
+type = "table"
+help = "Multipliers when the Decor control is dense"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "mode"]
+
+[fields."rooms.toml:weights.controls.dense"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
+
+[fields."weights.controls.*.light"]
+type = "number"
+help = "Multiplier on light props (torches, braziers, candles); 0 removes them, on top of the blend"
+min = 0
+
+[fields."weights.controls.*.container"]
+type = "number"
+help = "Multiplier on containers (barrels, crates, chests, urns), on top of the blend"
+min = 0
+
+[fields."weights.controls.*.furniture"]
+type = "number"
+help = "Multiplier on furniture (tables, chairs, beds, thrones), on top of the blend"
+min = 0
+
+[fields."weights.controls.*.hanging"]
+type = "number"
+help = "Multiplier on hanging props (banners, chains, hooks), on top of the blend"
+min = 0
+
+[fields."weights.controls.*.structure"]
+type = "number"
+help = "Multiplier on built props (pillars, statues, cages, posts), on top of the blend"
+min = 0
+
+[fields."weights.controls.*.debris"]
+type = "number"
+help = "Multiplier on debris (rocks, bones, skulls, webs, mushrooms), on top of the blend"
+min = 0
+
+[fields."weights.controls.*.plant"]
+type = "number"
+help = "Multiplier on plants (trees, bushes, vines, roots), on top of the blend"
+min = 0
+
+[fields."weights.controls.*.other"]
+type = "number"
+help = "Multiplier on other props (levers, grates, effects), on top of the blend"
+min = 0
+
+[fields."weights.controls.*.mode"]
+type = "text"
+help = "Layer files only: add joins its Categories to this control's; replace stands instead"
+values = ["add", "replace"]
+
+[fields."weights.zone_types"]
+label = "By zone type"
+type = "map"
+help = "Weights by zone type (dungeon, city, wilderness, outdoor_dungeon)"
+kind = "zone_type"
+
+[fields."weights.zone_types.*"]
+type = "table"
+help = "This zone type's multipliers, blended with the room's other Layers"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare", "mode"]
+new = {}
+
+[fields."rooms.toml:weights.zone_types.*"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare"]
+
+[fields."weights.races"]
+label = "By race"
+type = "map"
+help = "Weights by the zone's race (dungeon races and Site Inhabitants)"
+kind = "race"
+
+[fields."weights.races.*"]
+type = "table"
+help = "This race's multipliers, blended with the room's other Layers"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare", "mode"]
+new = {}
+
+[fields."rooms.toml:weights.races.*"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare"]
+
+[fields."weights.themes"]
+label = "By theme"
+type = "map"
+help = "Weights by the zone's dungeon theme"
+kind = "theme"
+
+[fields."weights.themes.*"]
+type = "table"
+help = "This theme's multipliers, blended with the room's other Layers"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare", "mode"]
+new = {}
+
+[fields."rooms.toml:weights.themes.*"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare"]
+
+[fields."weights.kinds"]
+label = "By room kind"
+type = "map"
+help = "Weights by the room's graph kind"
+kind = "room_kind"
+
+[fields."weights.kinds.*"]
+type = "table"
+help = "This room kind's multipliers, blended with the room's other Layers"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare", "mode"]
+new = {}
+
+[fields."rooms.toml:weights.kinds.*"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare"]
+
+[fields."weights.types"]
+label = "By room type"
+type = "map"
+help = "Weights by room type, the most specific Layer"
+kind = "room_type"
+
+[fields."weights.types.*"]
+type = "table"
+help = "This room type's multipliers, blended with the room's other Layers"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare", "mode"]
+new = {}
+
+[fields."rooms.toml:weights.types.*"]
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare"]
+
+[fields."weights.*.*.mode"]
+type = "text"
+help = "Layer files only: add joins its Categories to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."weights.layer"]
+type = "table"
+help = "Layer files only: this layer's own multipliers, for every room and corridor that takes it"
+keys = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other", "bare"]
+
+[fields."groups"]
+label = "Groups"
+type = "map"
+help = "Props placed whole or not at all"
+
+[fields."groups.*"]
+type = "table"
+help = "A Group a line names: its anchor first, the rest placed round it"
+new = { members = [{ kind = "", at = "anchor" }] }
+
+[fields."rooms.toml:groups.*"]
+keys = ["members"]
+
+[fields."groups.*.mode"]
+type = "text"
+help = "Layer files only: add joins its members to the Group already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."groups.*.members"]
+type = "list"
+help = "The Group's props: the first is the anchor, the rest stand round it"
+
+[fields."groups.*.members[]"]
+type = "table"
+help = "One member: a kind, where it stands against the anchor, and how many"
+new = { kind = "", at = "round", count = [1, 2] }
+
+[fields."groups.*.members[].kind"]
+type = "text|names"
+help = "A catalogue kind, or a list of kinds best first"
+
+[fields."groups.*.members[].at"]
+type = "text"
+help = "Where the member stands: anchor (the first only), round, row, beside, or stack on it"
+values = ["anchor", "round", "row", "beside", "stack"]
+
+[fields."groups.*.members[].count"]
+type = "int|range"
+help = "How many: a number or [low, high]; the anchor's must be 1"
+min = 0
+max = 12
+
+[fields."every"]
+label = "Every room"
+type = "table"
+help = "Lines every room takes after its own recipe; Sites and corridors don't"
+
+[fields."rooms.toml:every"]
+keys = ["props"]
+
+[fields."every.mode"]
+type = "text"
+help = "Layer files only: add joins its lines to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."every.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."every.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."corridors"]
+label = "Corridors"
+type = "map"
+help = "Each zone type's corridor recipe, per 1000 square units of floor"
+kind = "zone_type"
+
+[fields."corridors.*"]
+type = "table"
+help = "This zone type's corridor lines, drawn once for each 1000 square units of floor"
+new = { props = [] }
+
+[fields."rooms.toml:corridors.*"]
+keys = ["props"]
+
+[fields."corridors.*.mode"]
+type = "text"
+help = "Layer files only: add joins its lines to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."corridors.*.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."corridors.*.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."rooms.toml:default"]
+label = "Default recipe"
+type = "table"
+help = "The recipe of a room with no type, kind or zone type recipe"
+
+[fields."rooms.toml:default.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."rooms.toml:default.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."*.props[].kind"]
+type = "text|names"
+help = "A catalogue kind, or a list of kinds best first"
+
+[fields."*.props[].group"]
+type = "text"
+help = "A Group from [groups], placed whole or not at all, instead of a kind"
+
+[fields."*.props[].at"]
+type = "text"
+help = "Where the line stands; this also sets its mount (wall, ceiling or floor)"
+values = ["on_wall", "along_wall", "corners", "centre", "far_end", "scatter", "rows", "by_door", "ceiling", "on_dais"]
+
+[fields."*.props[].count"]
+type = "int|range"
+help = "How many: a number or [low, high], 0 to 12"
+min = 0
+max = 12
+
+[fields."*.props[].chance"]
+type = "number"
+help = "How likely the line is at all, 0 to 1"
+min = 0
+max = 1
+
+[fields."*.props[].by"]
+type = "text"
+help = "The Scale that moves this line (finish, structure or clutter); left out, its Category's from moves"
+values = ["finish", "structure", "clutter"]
+
+[fields."*.props[].from"]
+type = "int"
+help = "The line appears only when its Scale is at least this value (0 to 10)"
+min = 0
+max = 10
+step = 1
+
+[fields."*.*.props[].kind"]
+type = "text|names"
+help = "A catalogue kind, or a list of kinds best first"
+
+[fields."*.*.props[].group"]
+type = "text"
+help = "A Group from [groups], placed whole or not at all, instead of a kind"
+
+[fields."*.*.props[].at"]
+type = "text"
+help = "Where the line stands; this also sets its mount (wall, ceiling or floor)"
+values = ["on_wall", "along_wall", "corners", "centre", "far_end", "scatter", "rows", "by_door", "ceiling", "on_dais"]
+
+[fields."*.*.props[].count"]
+type = "int|range"
+help = "How many: a number or [low, high], 0 to 12"
+min = 0
+max = 12
+
+[fields."*.*.props[].chance"]
+type = "number"
+help = "How likely the line is at all, 0 to 1"
+min = 0
+max = 1
+
+[fields."*.*.props[].by"]
+type = "text"
+help = "The Scale that moves this line (finish, structure or clutter); left out, its Category's from moves"
+values = ["finish", "structure", "clutter"]
+
+[fields."*.*.props[].from"]
+type = "int"
+help = "The line appears only when its Scale is at least this value (0 to 10)"
+min = 0
+max = 10
+step = 1
+
+[fields."zones"]
+label = "By zone"
+type = "map"
+help = "Recipes by zone type, for rooms with neither type nor kind (a city's rooms)"
+kind = "zone_type"
+
+[fields."zones.*"]
+type = "table"
+help = "This zone type's recipe for its rooms with no type or kind"
+new = { props = [] }
+
+[fields."rooms.toml:zones.*"]
+keys = ["props"]
+
+[fields."zones.*.mode"]
+type = "text"
+help = "Layer files only: add joins its lines to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."zones.*.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."zones.*.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."kinds"]
+label = "By room kind"
+type = "map"
+help = "Recipes by room graph kind, used when the room type has none"
+
+[fields."kinds.*"]
+type = "table"
+help = "This room kind's recipe, in place of the default"
+new = { props = [] }
+
+[fields."rooms.toml:kinds.*"]
+keys = ["props"]
+
+[fields."kinds.*.mode"]
+type = "text"
+help = "Layer files only: add joins its lines to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."kinds.*.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."kinds.*.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."rooms.toml:kinds"]
+kind = "room_kind"
+
+[fields."types"]
+label = "By room type"
+type = "map"
+help = "Recipes by room type; a type's recipe wins over its kind's and the default"
+kind = "room_type"
+
+[fields."types.*"]
+type = "table"
+help = "This room type's recipe; a first Group line always placed is its defining set"
+new = { props = [] }
+
+[fields."rooms.toml:types.*"]
+keys = ["props"]
+
+[fields."types.*.mode"]
+type = "text"
+help = "Layer files only: add joins its lines to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."types.*.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."types.*.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."sites"]
+label = "By Site kind"
+type = "map"
+help = "Recipes by Site kind; a Site takes only this, no every lines"
+kind = "site_kind"
+
+[fields."sites.*"]
+type = "table"
+help = "This Site kind's recipe"
+new = { props = [] }
+
+[fields."rooms.toml:sites.*"]
+keys = ["props"]
+
+[fields."sites.*.mode"]
+type = "text"
+help = "Layer files only: add joins its lines to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."sites.*.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."sites.*.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."dressing"]
+label = "Dressing"
+type = "map"
+help = "Lines placed round each POI by purpose; boss, treasure, altar and guard are required"
+kind = "poi"
+
+[fields."dressing.*"]
+type = "table"
+help = "The Dressing round a POI of this purpose"
+new = { props = [] }
+
+[fields."rooms.toml:dressing.*"]
+keys = ["props"]
+
+[fields."dressing.*.mode"]
+type = "text"
+help = "Layer files only: add joins its lines to the entry already there; replace stands instead"
+values = ["add", "replace"]
+
+[fields."dressing.*.props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."dressing.*.props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "beside" }
+
+[fields."dressing.*.props[].at"]
+type = "text"
+help = "Where the line stands round its POI: beside, behind, flank, round, or the nearest wall"
+values = ["beside", "behind", "flank", "round", "wall"]
+
+[fields."rooms.toml:when"]
+label = "When"
+type = "list"
+help = "Recipes a room takes when every condition holds: by tag, theme, race, type and more"
+
+[fields."rooms.toml:when[]"]
+type = "table"
+help = "One conditional recipe: its conditions, how it joins, and its lines"
+new = { when = { tag = "" }, props = [] }
+
+[fields."rooms.toml:when[].when"]
+type = "table"
+help = "Conditions that must all hold for this recipe to apply"
+
+[fields."rooms.toml:when[].when.theme"]
+type = "text|names"
+help = "Holds when the zone's dungeon theme is this one (a list: any of them)"
+kind = "theme"
+
+[fields."rooms.toml:when[].when.race"]
+type = "text|names"
+help = "Holds when the zone's race is this one (a list: any of them)"
+kind = "race"
+
+[fields."rooms.toml:when[].when.zone_type"]
+type = "text|names"
+help = "Holds when the zone is of this type: dungeon, city, wilderness or outdoor_dungeon"
+kind = "zone_type"
+
+[fields."rooms.toml:when[].when.element"]
+type = "text|names"
+help = "Holds when the zone's elemental tint is this one: lava, ice or water"
+kind = "element"
+
+[fields."rooms.toml:when[].when.kind"]
+type = "text|names"
+help = "Holds when the room's graph kind is this one (entrance, chamber, hall, and so on)"
+kind = "room_kind"
+
+[fields."rooms.toml:when[].when.type"]
+type = "text|names"
+help = "Holds when the room's type is this one (a list: any of them)"
+kind = "room_type"
+
+[fields."rooms.toml:when[].when.tag"]
+type = "text|names"
+help = "Holds when the room carries this tag (rules/tags/tags.toml)"
+kind = "tag"
+
+[fields."rooms.toml:when[].when.wing"]
+type = "text|names"
+help = "Holds when a topology rule put the room in this wing"
+kind = "wing"
+
+[fields."rooms.toml:when[].mode"]
+type = "text"
+help = "add (the default) joins the room's own recipe; replace stands instead of it"
+values = ["add", "replace"]
+
+[fields."rooms.toml:when[].props"]
+type = "list"
+help = "The lines of props this recipe asks for"
+
+[fields."rooms.toml:when[].props[]"]
+type = "table"
+help = "One line: this many of a kind or a Group, here"
+keys = ["kind", "group", "at", "count", "chance", "by", "from"]
+new = { kind = "", at = "scatter" }
+
+[fields."rooms.toml:when[].props[].kind"]
+type = "text|names"
+help = "A catalogue kind, or a list of kinds best first"
+
+[fields."rooms.toml:when[].props[].group"]
+type = "text"
+help = "A Group from [groups], placed whole or not at all, instead of a kind"
+
+[fields."rooms.toml:when[].props[].at"]
+type = "text"
+help = "Where the line stands; this also sets its mount (wall, ceiling or floor)"
+values = ["on_wall", "along_wall", "corners", "centre", "far_end", "scatter", "rows", "by_door", "ceiling", "on_dais"]
+
+[fields."rooms.toml:when[].props[].count"]
+type = "int|range"
+help = "How many: a number or [low, high], 0 to 12"
+min = 0
+max = 12
+
+[fields."rooms.toml:when[].props[].chance"]
+type = "number"
+help = "How likely the line is at all, 0 to 1"
+min = 0
+max = 1
+
+[fields."rooms.toml:when[].props[].by"]
+type = "text"
+help = "The Scale that moves this line (finish, structure or clutter); left out, its Category's from moves"
+values = ["finish", "structure", "clutter"]
+
+[fields."rooms.toml:when[].props[].from"]
+type = "int"
+help = "The line appears only when its Scale is at least this value (0 to 10)"
+min = 0
+max = 10
+step = 1
+
+[fields."sets.toml:"]
+type = "table"
+keys = ["races", "themes", "zone_types", "allows"]
+
+[fields."sets.toml:races"]
+label = "By race"
+type = "map"
+help = "The Sets a race's rooms take, best first"
+kind = "race"
+
+[fields."sets.toml:races.*"]
+type = "names"
+help = "Sets this race's rooms take, best first; empty takes neutral models only"
+
+[fields."sets.toml:themes"]
+label = "By theme"
+type = "map"
+help = "The Sets a theme's rooms take, best first"
+kind = "theme"
+
+[fields."sets.toml:themes.*"]
+type = "names"
+help = "Sets this theme's rooms take, after their race's, best first"
+
+[fields."sets.toml:zone_types"]
+label = "By zone type"
+type = "map"
+help = "The Sets a zone type's rooms take, after race and theme"
+kind = "zone_type"
+
+[fields."sets.toml:zone_types.*"]
+type = "names"
+help = "Sets this zone type's rooms take, before neutral, best first"
+
+[fields."sets.toml:allows"]
+label = "Allowed pairs"
+type = "map"
+help = "Sets whose Props may share a room, either way round (keys are Sets)"
+
+[fields."sets.toml:allows.*"]
+type = "names"
+help = "Other Sets whose Props may stand in a room with this Set's"
+
+[fields."themes.toml:*"]
+type = "table"
+help = "A dungeon theme's decor layers"
+
+[fields."themes.toml:*.layers"]
+type = "names"
+help = "Files in decor/layers laid over rooms.toml for this theme's builds, in order"
+kind = "decor_layer"
+
+[fields."themes.toml:races"]
+label = "By race"
+type = "map"
+help = "Each race's decor layers, merged after its theme's"
+kind = "race"
+
+[fields."themes.toml:races.*"]
+type = "table"
+help = "A race's decor layers"
+
+[fields."themes.toml:races.*.layers"]
+type = "names"
+help = "Files in decor/layers laid over rooms.toml for this race's builds, in order"
+kind = "decor_layer"
+
+[fields."tags.toml:"]
+type = "table"
+keys = ["accept", "kinds", "sets", "models"]
+
+[fields."tags.toml:accept"]
+type = "text"
+help = "proposed lets models the auto-tagger left for review into builds; reviewed only use = yes"
+values = ["proposed", "reviewed"]
+
+[fields."tags.toml:kinds"]
+label = "Extra kinds"
+type = "map"
+help = "Kinds beyond the catalogue's built-in ones, each with its Category"
+
+[fields."tags.toml:kinds.*"]
+type = "text"
+help = "This kind's Category; the name is lowercase letters, digits and _"
+values = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
+new = "other"
+
+[fields."tags.toml:sets"]
+label = "Extra Sets"
+type = "names"
+help = "Sets (cultures) beyond the built-in ones, for models' set and sets.toml"
+
+[fields."tags.toml:models"]
+label = "Models"
+type = "map"
+help = "Your review of each catalogue model; a field here wins over the proposal"
+
+[fields."tags.toml:models.*"]
+type = "table"
+help = "One model's review, keyed by its catalogue entry (NAME or NAME@zone)"
+new = { use = "yes" }
+
+[fields."tags.toml:models.*.category"]
+type = "text"
+help = "The model's Category; it must match its kind's Category"
+values = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
+
+[fields."tags.toml:models.*.kind"]
+type = "text"
+help = "The model's kind: a catalogue kind, or one declared in kinds above; brings its Category"
+
+[fields."tags.toml:models.*.mount"]
+type = "text"
+help = "Where the model attaches: floor, wall, ceiling, or raised on another object"
+values = ["floor", "wall", "ceiling", "raised"]
+
+[fields."tags.toml:models.*.set"]
+type = "text"
+help = "The culture the model belongs to: a built-in Set or one declared in sets"
+
+[fields."tags.toml:models.*.era"]
+type = "text"
+help = "The expansion the model comes from"
+values = ["classic", "kunark", "velious", "luclin", "pop", "later"]
+
+[fields."tags.toml:models.*.collision"]
+type = "text"
+help = "solid or partial blocks placement and walking; passable doesn't"
+values = ["solid", "partial", "passable"]
+
+[fields."tags.toml:models.*.suits"]
+type = "names"
+help = "Zone types, room kinds, room types and dungeon themes the model suits"
+values = ["dungeon", "city", "outdoor", "entrance", "chamber", "passage", "hub", "lair", "hall", "deep", "armory", "barracks", "battle_arena", "cave_mouth", "cavern", "collapsed_gallery", "crystal_grotto", "dragon_lair", "entry_hall", "flooded_gallery", "forge", "gatehouse", "grotto", "guard_post", "inner_sanctum", "laboratory", "ossuary", "prison_cell", "ritual_chamber", "sacrifice_chamber", "shrine", "storeroom", "summoning_hall", "sump", "throne", "vault", "warren", "fortress", "war_city", "temple", "tomb", "wizard_lair", "corrupted_sanctum", "mine_delve", "sunken_ruin", "lava_forge", "ice_keep", "cave"]
+
+[fields."tags.toml:models.*.condition"]
+type = "text"
+help = "Ruined or pristine; a room never mixes the two, unknown goes with either"
+values = ["pristine", "ruined", "unknown"]
+
+[fields."tags.toml:models.*.use"]
+type = "text"
+help = "yes lets the model into builds, no keeps it out, review leaves it to accept"
+values = ["yes", "no", "review"]
+
+[fields."tags.toml:models.*.note"]
+type = "text"
+help = "Free text: why this line is here, such as what the user said"
+
+# What "New file" starts a decor layer as; {name} is the file's name without .toml.
+[[new_file]]
+label = "decor layer"
+folder = "decor/layers"
+text = '''
+# rules/decor/layers/{name}.toml -- what this layer is for, in a line.
+#
+# A decor layer: merged onto rooms.toml for the themes and races rules/decor/themes.toml gives
+# it, or for a build that names it. It may hold any of rooms.toml's sections but default and
+# moves; an entry rooms.toml already has needs a mode ("add" or "replace").
+# rules/decor/layers/README.md and docs/DECOR_RULES.md say more.
+
+[layer]
+name        = "{name}"
+description = "What the rooms of a zone with this layer look like"
+
+# The layer's look: each Category's weight next to the default's 1.
+[weights.layer]
+light = 1
+'''

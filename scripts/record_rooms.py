@@ -61,9 +61,13 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum", "dungeon_race": "sarnak"}},
     # mine_delve_ogre_rough 158 since the wing layers (rules: a sump comes from a flooded wing
     # now; sunken_ruin_lizardman draws none on seeds 110-139): 158 is the first seed from 108
-    # that holds every room type 108 did and a sump, so the corpus still covers it.
-    {"name": "mine_delve_ogre_rough", "seed": 158,
-     "plan": {"zone_type": "dungeon", "dungeon_theme": "mine_delve", "dungeon_race": "ogre", "walls": "rough"}},
+    # that holds every room type 108 did and a sump, so the corpus still covers it. 12 rooms,
+    # seed 160, since step 439 (wings claim grown branches): an 8-room delve seldom has a
+    # second free branch for its flooded wing, and seeds 158-399 drew no sump at 8 rooms; 160
+    # is the first seed from 158 at 12 rooms that holds every type 158 did and a sump.
+    {"name": "mine_delve_ogre_rough", "seed": 160,
+     "plan": {"zone_type": "dungeon", "dungeon_theme": "mine_delve", "dungeon_race": "ogre", "walls": "rough",
+              "room_count": 12}},
     {"name": "sunken_ruin_lizardman", "seed": 110,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "sunken_ruin", "dungeon_race": "lizardman"}},
     {"name": "lava_forge_giant_built", "seed": 110,

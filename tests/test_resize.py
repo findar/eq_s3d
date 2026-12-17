@@ -130,13 +130,15 @@ def test_nothing_outside_the_affected_set_moves(label):
     # S-432 task 7 (dramatic doubles only the vertical rules that open a Level):
     # graph12_dramatic_s7 lays anew: four widens across a ramp (corr_7, corr_3), four rooms as
     # low as their halls, and room_2 can't heighten (corr_8 would overlap it).
+    # S-439 (wings claim grown branches, not new rooms): tomb_s4 lays anew, and room_3 is no
+    # longer as low as its halls: it lowers, so the tomb refuses nothing.
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
     want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10, 14),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_2", "widen_room"),
                                     ("room_2", "taller_room"), ("room_3", "lower_room"),
                                     ("room_6", "widen_room")] + low(7, 8)
             + [("room_9", "widen_room"), ("room_10", "lower_room")],
-            "tomb_s4": low(3),
+            "tomb_s4": [],
             "classic8_s3": []}.get(label, [])
     assert refused == want
 
@@ -496,8 +498,11 @@ REGION_PLANS = {
                       layout="graph"), 2),
     "forge_s1": (dict(zone_type="dungeon", dungeon_theme="lava_forge", room_count=10,
                       layout="graph"), 1),
-    "forge_s4": (dict(zone_type="dungeon", dungeon_theme="lava_forge", room_count=10,
-                      layout="graph"), 4),
+    # Seed 7 since step 439 (wings claim grown branches): 4 lost a pool that stops a narrow (room_2
+    # has no pool now; room_1, room_3, room_4 narrow 25% or stop at a door); 7 is the first seed
+    # from 4 that has one.
+    "forge_s7": (dict(zone_type="dungeon", dungeon_theme="lava_forge", room_count=10,
+                      layout="graph"), 7),
 }
 
 
@@ -515,13 +520,16 @@ def _pools(spec: ZoneSpec, rid: str) -> list:
 
 #: (label, room, op, anchor): bigger, smaller, and moved (a plan resize kept to one wall moves
 #: the room's middle, as an outdoor dungeon's entrance room's does).
+#: Since step 439 (wings claim grown branches) ruin_s4's only flooded room is room_3 (room_1,
+#: room_4 and room_6 were; room_1 holds a pool now), and forge_s2's room_3 has no pool (room_6 has
+#: its pool back).
 CARRIES = [
-    ("ruin_s4", "room_1", "widen_room", None),
-    ("ruin_s4", "room_1", "narrow_room", None),
-    ("ruin_s4", "room_6", "widen_room", "W"),
-    ("ruin_s4", "room_4", "taller_room", None),
+    ("ruin_s4", "room_3", "widen_room", None),
+    ("ruin_s4", "room_3", "narrow_room", None),
+    ("ruin_s4", "room_3", "widen_room", "W"),
+    ("ruin_s4", "room_3", "taller_room", None),
     ("forge_s2", "room_1", "widen_room", None),
-    ("forge_s2", "room_3", "narrow_room", None),     # room_6 until the wings were laid out whole
+    ("forge_s2", "room_6", "narrow_room", None),     # room_3 while the wings were laid out whole
     ("forge_s2", "room_1", "widen_room", "S"),
     ("forge_s2", "room_1", "lower_room", None),
 ]
@@ -572,16 +580,17 @@ def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
 #: 5 u until S-432 (the climax in the deepest room, descents on the main path, the zone laid anew):
 #: room_4 is as it was, but its pool now stops it at 7%, before any door needs to slide. room_2
 #: at 12% since the lava forge's wings (forgeworks, workings) were laid out whole: room_4 has no
-#: pool now, and room_2 is seed 4's pool room that stops short.
-POOL_CLAMP_ROOM, POOL_CLAMP_BY = "room_2", 0.12
-POOL_CLAMP = ("narrowed room_2 by 12% of the 25% asked; any more and room_2's lava pool would no "
+#: pool now, and room_2 is seed 4's pool room that stops short. Seed 7's room_4 at 9% since step
+#: 439 (wings claim grown branches): seed 4's room_2 has no pool now and narrows the full 25%.
+POOL_CLAMP_LABEL, POOL_CLAMP_ROOM, POOL_CLAMP_BY = "forge_s7", "room_4", 0.09
+POOL_CLAMP = ("narrowed room_4 by 9% of the 25% asked; any more and room_4's lava pool would no "
               "longer fit")
 
 
 def test_a_pool_that_no_longer_fits_clamps_the_narrow():
     # P-6-38: step 250 refused the narrow outright; it now goes as far as the pool allows, and
     # the note names the pool as what stops it.
-    doc = _region_doc("forge_s4")
+    doc = _region_doc(POOL_CLAMP_LABEL)
     before = copy.deepcopy(doc)
     res = resize_room(doc, POOL_CLAMP_ROOM, "narrow_room", 0.25)
     assert doc == before
@@ -605,7 +614,7 @@ def test_a_narrow_clamped_to_its_pool_passes_the_gate(tmp_path):
     if eq_path_from_env() is None:
         pytest.skip("EQ_PATH is not set (no EQ install to read)")
     from generators.pipeline import generate_validated
-    doc = _region_doc("forge_s4")
+    doc = _region_doc(POOL_CLAMP_LABEL)
     res = resize_room(doc, POOL_CLAMP_ROOM, "narrow_room", 0.25)
     assert res.applied and res.notes == [POOL_CLAMP], res.notes
     text = json.dumps({k: v for k, v in res.doc.items() if k != "decor_layers"})

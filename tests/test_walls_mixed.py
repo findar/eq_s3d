@@ -88,7 +88,10 @@ from generators.layout import room_links
 # All three recaptured by S-435 task 1: a wall's texture runs on along its rough and winding legs
 # and round its rooms from the sharpest corner (wall UVs only; geometry unchanged).
 # All three recaptured at the S-433 merge: rooms of a shape keep its proportions (S-433 task 1).
-NAMED = {"rough": "e9d1d650b60d3914d897dcef5c7a1c709081563cd74c33d26b0c7f28ff3a4f10", "hewn": "19fda7e80634715f06d05d947d14fc6375d2f446ae2f383718f5ffda503270f1", "built": "5905e551e03c014a08ed5c65b478fbda2acc28d1920c5e687555056e768c34fb"}
+# All three recaptured by S-439 task 1: the crypt wing claims a branch the rules grew (room_5,
+# room_6, room_8) instead of laying out four rooms of its own, so the temple's graph and every
+# room move.
+NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "df062725a54d92f4a3ff9bd39a3aaf04224541ffa4dd6f935e0621e44d4974a9"}
 
 
 def _plan(**fields):

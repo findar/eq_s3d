@@ -30,9 +30,11 @@ from generators.zone_spec import CorridorSpec, RoomSpec
 # straight cross builds there. A goblin's since S-432 (the climax at the deep end, the way down
 # on the main path): the gnoll's and the ogre's seed 121 are laid anew with no junction (none in
 # ogre or troll seeds 1-199), and the goblin's seed 121, the first goblin seed from 1 with one,
-# crosses the same two links.
-SEED, RACE = 121, "goblin"                                  # "gnoll" until S-432
-LINKS = (frozenset(("room_4", "room_8")), frozenset(("room_0", "room_1")))
+# crosses the same two links. Seed 1059 since step 439 (wings claim grown branches): goblin 121
+# lost its junction, and 1059 is the first goblin seed from 121 with one (none in 122-1058, nor in
+# gnoll, ogre or unraced seeds 1-150): room_0-room_2 crosses room_1-room_5.
+SEED, RACE = 1059, "goblin"                                 # "gnoll" until S-432, 121 until 439
+LINKS = (frozenset(("room_0", "room_2")), frozenset(("room_1", "room_5")))
 
 
 @pytest.fixture(scope="module")

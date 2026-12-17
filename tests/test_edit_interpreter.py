@@ -155,8 +155,10 @@ def test_valid_ops_validate_to_themselves():
     # room_2 joins since random placement task 11 (sizes vary, so the type draw moved); room_8
     # and room_9 leave since S-427 (drawn dais rooms, typed to a kind with a dais: ritual chambers);
     # since S-432 (the climax in the deepest room) room_5, the old climax, and room_9 join and
-    # room_7 and room_11 leave. Seed 161 since the tomb's treasury wing.
-    ("collapsed gallery", ["room_3", "room_4", "room_8"]),
+    # room_7 and room_11 leave. Seed 161 since the tomb's treasury wing. Since step 439 (wings
+    # claim grown branches; the type draw moved again) room_2 alone: room_3, room_4 and room_8
+    # are ritual chambers now.
+    ("collapsed gallery", ["room_2"]),
     ("deep", ["room_11"]),                         # rule-set kind
     ("the hall", ["room_6"]),
     ("room_99", []),

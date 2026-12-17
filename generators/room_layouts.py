@@ -344,13 +344,20 @@ class RoomGrid:
         a Throat's floor by the faces whose middles lie in it, and a dais's top is fanned from
         its own middle, so a Throat a dais takes whole can hold no face at all: "no walkable
         path from the core to throat" though the dais is walked over (S-432: temple seed 34's
-        room_9, a dais over a Bridge slot's link)."""
+        room_9, a dais over a Bridge slot's link). A Throat narrower than a cell can hold no
+        cell centre, so it counts the cells whose squares reach into it (S-439: froglok seed
+        17's room_3, a 1.39 u Throat sliver between centres 0.008 u off its side, a dais took it
+        whole)."""
         o = self.room.outline
         if o is None:
             return True
         over = self.raised | cells
+        h = CELL / 2
         for t in o.throats:
             own = self.rect(t) & self.floor
+            if not own.any():
+                own = ((self.gx + h > t[0]) & (self.gx - h < t[2]) & (self.gy + h > t[1])
+                       & (self.gy - h < t[3]) & self.floor)
             if own.any() and not (own & ~over).any():
                 return False
         return True

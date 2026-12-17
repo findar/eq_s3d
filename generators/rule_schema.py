@@ -27,7 +27,7 @@ import tempfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
 from generators import room_layouts, room_scales, rule_registry
@@ -92,15 +92,44 @@ def families() -> List[Dict[str, Any]]:
     for f in rule_files():
         by_family.setdefault(f.family, []).append(f.path)
     forms = {f.path: f.form for f in rule_files()}
+    news = {f.name: [{"label": n["label"], "folder": n["folder"]} for n in f.new_files()]
+            for f in rule_registry.families()}
     return [{"name": fam, "title": title, "form": form, "files": by_family.get(fam, []),
-             "forms": {p: forms[p] for p in by_family.get(fam, [])}}
+             "forms": {p: forms[p] for p in by_family.get(fam, [])}, "new": news.get(fam, [])}
             for fam, title, form, _files in _family_files()]
+
+
+#: A new file's name: lower case, digits and underscores, as layer names are.
+NEW_NAME_RE = re.compile(r"[a-z][a-z0-9_]{0,39}")
+
+
+def _new_file(segs: Sequence[str]) -> Optional[Tuple[str, Dict[str, str]]]:
+    """(family, its ``[[new_file]]``) when ``segs`` names a file a template lets "New file"
+    start: a ``<name>.toml`` straight in a folder whose every file the family's loader reads."""
+    if len(segs) < 2 or not segs[-1].endswith(".toml") or not NEW_NAME_RE.fullmatch(segs[-1][:-5]):
+        return None
+    folder = "/".join(segs[:-1])
+    for fam in rule_registry.families():
+        for nf in fam.new_files():
+            if nf["folder"].strip("/") == folder:
+                return fam.name, nf
+    return None
+
+
+def new_file_text(rel: str) -> str:
+    """The text "New file" starts the file at ``rel`` as: its family template's, with
+    ``{name}`` as the file's name."""
+    got = _new_file(rel.split("/"))
+    if not got:
+        raise RulePathError(f"no template starts a file at {rel!r}")
+    return got[1]["text"].lstrip("\n").replace("{name}", rel.rpartition("/")[2][:-5])
 
 
 def resolve(rel: str) -> Tuple[RuleFile, Path]:
     """The listed rule file at ``rel`` and its path; raises :class:`RulePathError` for anything
     else: an unsafe segment (``fullmatch``, so a trailing newline is refused), a path that
-    resolves outside ``rules/``, or a file no loader reads."""
+    resolves outside ``rules/``, or a file no loader reads. A file not made yet resolves too
+    when its family's template lets "New file" start it there (:func:`new_file_text`)."""
     if not isinstance(rel, str) or not rel:
         raise RulePathError("an empty rule path")
     segs = rel.split("/")
@@ -112,6 +141,10 @@ def resolve(rel: str) -> Tuple[RuleFile, Path]:
     for f in rule_files():
         if f.path == "/".join(segs):
             return f, path
+    got = _new_file(segs)
+    if got and not path.exists():
+        fam = rule_registry.family(got[0])
+        return RuleFile("/".join(segs), fam.name, fam.form_for(path.name)), path
     raise RulePathError(f"not a rule file the editor knows: {rel!r}")
 
 
@@ -132,12 +165,10 @@ def _stage(src_dir: Path, dst: Path) -> Path:
 
 def _checker(rel: str) -> Callable[[Path], None]:
     """How to check the file at ``rel``: its family's own check, on its staged folder."""
-    for f in rule_files():
-        if f.path == rel:
-            check = rule_registry.family(f.family).check
-            name = rel.rpartition("/")[2]
-            return lambda d: check(d, name)
-    raise RulePathError(f"no loader checks {rel!r}")
+    rule, _ = resolve(rel)
+    check = rule_registry.family(rule.family).check
+    name = rel.rpartition("/")[2]
+    return lambda d: check(d, name)
 
 
 def check_text(rel: str, text: str) -> List[str]:
@@ -268,14 +299,15 @@ def read(rel: str) -> Dict[str, Any]:
     """A rule file as the page opens it: its text, its data (when it parses) and its check."""
     from generators.conditions import WHEN_HELP
     rule, path = resolve(rel)
-    text = path.read_bytes().decode("utf-8")
+    new = not path.exists()
+    text = new_file_text(rule.path) if new else path.read_bytes().decode("utf-8")
     hints = rule_registry.family(rule.family).hints_for(path.name)
     errors = check_text(rule.path, text)
     data = parsed(text)
     described = describe(text)
     return {"path": rule.path, "family": rule.family, "form": rule.form, "text": text,
             "data": data, "errors": errors, "fields": error_fields(errors), "hints": hints,
-            "when_help": dict(WHEN_HELP), **described}
+            "when_help": dict(WHEN_HELP), "new": new, **described}
 
 
 def same_endings(disk: str, text: str) -> str:

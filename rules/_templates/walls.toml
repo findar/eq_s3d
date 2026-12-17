@@ -1,0 +1,182 @@
+# The Wall styles template: every field a walls rule file takes, what it is
+# and what it does. The rule editor builds its form from this: the fields it lists,
+# their pick lists, ranges and tooltips. tests/test_rule_templates.py checks that
+# every field the rule files use is here, with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# values: a closed list of choices. new: what an added entry starts as.
+
+family = "walls"
+
+[fields."style"]
+label = "Style"
+type = "table"
+help = "What the style is, which rooms take it, and how it turns a Box into floor"
+
+[fields."style.name"]
+type = "text"
+help = "Must match the file name; themes and transitions find the style by it"
+
+[fields."style.description"]
+type = "text"
+help = "One line on what this wall style looks like"
+
+[fields."style.finish"]
+type = "range"
+help = "[low, high] finish values (0 to 10) whose rooms take this style; the styles cover 0 to 10 once"
+min = 0
+max = 10
+step = 1
+
+[fields."style.complex"]
+type = "text"
+help = "How the Box becomes floor: voronoi Cells, grid Cells, or facet corner cuts"
+values = ["voronoi", "grid", "facet"]
+
+[fields."style.cell_size_h"]
+type = "number"
+help = "Size of one floor Cell in H (the race's body height), 1 to 20; a facet style leaves it out"
+min = 1
+max = 20
+
+[fields."style.wobble_h"]
+type = "number"
+help = "How far a wall vertex wanders inward, in H, 0 to 5 (default 0, straight walls)"
+min = 0
+max = 5
+
+[fields."style.fill"]
+type = "range"
+help = "[low, high] share of the Box that stays floor, 0.65 to 1; a facet style leaves it out"
+min = 0.65
+max = 1
+
+[fields."style.floor_relief_h"]
+type = "range"
+help = "[low, high] how far a floor rises, in H, 0 to 2"
+min = 0
+max = 2
+
+[fields."style.ceiling_spread"]
+type = "range"
+help = "[low, high] how far a ceiling falls, as a share of room height, 0 to 0.75"
+min = 0
+max = 0.75
+
+[fields."style.relief_scale_h"]
+type = "number"
+help = "Spacing of floor and ceiling rises and falls, in H, 1 to 40 (default 5)"
+min = 1
+max = 40
+
+[fields."style.corridor_break"]
+type = "number"
+help = "How far corridor walls come in, as a share of width, 0 to 0.3; a tunnel needs above 0"
+min = 0
+max = 0.3
+
+[fields."shapes"]
+label = "Shapes"
+type = "map"
+help = "The room shapes this style draws, weighted per room kind; default is required"
+kind = "room_kind"
+
+[fields."shapes.*"]
+type = "map"
+help = "Shape weights for this room kind (rect is the plain Box); default covers kinds not listed"
+kind = "shape"
+new = { blob = 1 }
+
+[fields."shapes.*.*"]
+type = "number"
+help = "Relative weight (above 0) of this shape for the room kind"
+
+[fields."look"]
+label = "Look"
+type = "table"
+help = "Which textures the walls, floor and ceiling ask for: the theme's own, or rock"
+
+[fields."look.wall"]
+type = "text"
+help = "theme uses the theme's own wall texture; rock uses rock"
+values = ["theme", "rock"]
+
+[fields."look.floor"]
+type = "text"
+help = "theme uses the theme's own floor texture; rock uses rock"
+values = ["theme", "rock"]
+
+[fields."look.ceiling"]
+type = "text"
+help = "theme uses the theme's own ceiling texture; rock uses rock"
+values = ["theme", "rock"]
+
+[fields."tune"]
+label = "Tuning"
+type = "table"
+help = "How the numbers move across the finish band: a factor at its low end and one at its high end"
+
+[fields."tune.wobble_h"]
+type = "range"
+help = "Factors (0.1 to 3, either way round) on the wall wobble at the band's low and high ends"
+min = 0.1
+max = 3
+
+[fields."tune.fill"]
+type = "range"
+help = "Factors (0.1 to 3, either way round) on the floor share at the band's low and high ends"
+min = 0.1
+max = 3
+
+[fields."tune.floor_relief_h"]
+type = "range"
+help = "Factors (0.1 to 3, either way round) on the floor rise at the band's low and high ends"
+min = 0.1
+max = 3
+
+[fields."tune.ceiling_spread"]
+type = "range"
+help = "Factors (0.1 to 3, either way round) on the ceiling fall at the band's low and high ends"
+min = 0.1
+max = 3
+
+[fields."tune.corridor_break"]
+type = "range"
+help = "Factors (0.1 to 3, either way round) on the corridor break at the band's low and high ends"
+min = 0.1
+max = 3
+
+[fields."tunnel"]
+label = "Tunnels"
+type = "table"
+help = "How this style's corridors wind; one style at most, and it needs a corridor_break above 0"
+new = { segment = [20, 72], max_turn = 60, wander = 0.2, end = 20 }
+
+[fields."tunnel.segment"]
+type = "range"
+help = "[low, high] length of a straight run between turns, in world units, 4 to 200"
+min = 4
+max = 200
+
+[fields."tunnel.max_turn"]
+type = "number"
+help = "The most a turn bends, in degrees, 5 to 120"
+min = 5
+max = 120
+
+[fields."tunnel.wander"]
+type = "number"
+help = "The most the centreline strays, as a share of the leg's span, 0 to 1"
+min = 0
+max = 1
+
+[fields."tunnel.end"]
+type = "number"
+help = "Each corridor end runs straight at least this far, in world units, 0 to 200"
+min = 0
+max = 200

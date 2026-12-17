@@ -11,6 +11,8 @@ each one's cause; the room's gate verdict on the built mesh shows the fault itse
   just over ``SNAP``, and the hairline Cells between their sides folded back on themselves.
 * temple 34, room_9, "no walkable path from the core to throat": a dais took a Bridge slot's
   link Throat whole, and its top, fanned from its own middle, held no face in the Throat.
+* froglok 17, room_3 (S-439), the same: a 1.39 u Throat sliver held no cell centre (the
+  nearest 0.008 u off its side), so the placer's check saw no floor of its own to keep.
 """
 
 import copy
@@ -27,7 +29,8 @@ from generators.outline import _fans_sound
 from generators.pipeline import _with_decor
 from generators.room_layouts import CELL
 
-CASES = [("goblin", "", 67, "room_1"), ("gnoll", "", 44, "room_10"), ("", "temple", 34, "room_9")]
+CASES = [("goblin", "", 67, "room_1"), ("gnoll", "", 44, "room_10"), ("", "temple", 34, "room_9"),
+         ("froglok", "", 17, "room_3")]
 
 
 def _spec(race: str, theme: str, seed: int):
@@ -59,7 +62,9 @@ def test_no_dais_takes_a_throat_whole(case):
             continue
         xs, ys = [p[0] for p in f.plan], [p[1] for p in f.plan]
         for t in room.outline.throats:
-            gx, gy = np.meshgrid(np.arange(t[0] + CELL / 2, t[2], CELL), np.arange(t[1] + CELL / 2, t[3], CELL))
+            # A sample every half cell, the sliver narrower than a cell included (froglok 17).
+            gx, gy = np.meshgrid(np.arange(t[0] + CELL / 4, t[2], CELL / 2),
+                                 np.arange(t[1] + CELL / 4, t[3], CELL / 2))
             if not gx.size:
                 continue
             under = (gx >= min(xs)) & (gx <= max(xs)) & (gy >= min(ys)) & (gy <= max(ys))

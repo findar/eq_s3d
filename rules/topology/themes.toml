@@ -15,14 +15,15 @@ lava_forge = { base = "classic_eq", layers = ["forgeworks", "workings"] }
 ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block"] }
 cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, shallow; its kinds all map to cave Room_Types
 
-# Wing layers (rule design change 2): each grows one tagged wing off the way (layers/<name>.toml
+# Wing layers (rule design change 2): each tags one wing off the way (layers/<name>.toml
 # says which tag), and rules/rooms/purposes.toml turns that wing's rooms into what it's for. A
 # theme takes the wings that belong in it: a fortress its garrison, cells and treasury, a temple
 # its crypt. A tomb takes no crypt: the whole zone is one already, and a crypt wing would turn
-# its galleries into more ossuaries. The layers drawn first in their stage (crypt, garrison,
-# workings, drowned, arcane, profane, forgeworks) put their wing in every zone that reaches
-# "Side rooms"; the rest (cell_block, treasury, den, pools) are a side room's chance. A wing
-# is laid out whole, two to four rooms, so it stays a wing and not half the zone.
+# its galleries into more ossuaries. A wing takes no rooms of its own (step 439): the base set
+# grows the zone's rooms as it would with no wings, then each wing claims a side branch of two
+# to four rooms it grew (generators/topology/wings.py). Seven (crypt, garrison, workings,
+# drowned, arcane, profane, forgeworks) claim one in every zone with a free branch; the rest
+# (cell_block, treasury, den, pools) are a chance.
 fortress          = { base = "classic_eq", layers = ["garrison", "cell_block", "treasury"] }
 war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"] }
 tomb              = { base = "classic_eq", layers = ["treasury"] }

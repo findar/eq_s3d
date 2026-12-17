@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Wings take their own room budget
+- [x] 1. Wings take their own room budget
   - Card: [cards/01-wing-budget.md](cards/01-wing-budget.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the wing layers' share of a stage's rooms: `generators/topology/` (the stage and layer budget), `rules/topology/themes.toml` and `rules/topology/layers/`, their tests; goldens and room fixtures re-recorded
