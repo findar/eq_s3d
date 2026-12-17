@@ -698,6 +698,30 @@ def trim(params, base_color, seed):
         h = np.sqrt(band) * (0.45 + 0.55 * strand)
         fibre = np.sin(2 * np.pi * (X - Y * 1.4) / 6) * 0.03 * (band > 0)
         tone = np.where(band > 0, 0.3 + h * 0.35 + _emboss(h * 30, 0.05) + fibre, 0.12)
+    elif prof == "sill":
+        # A brick shelf (S-453): a course of bricks laid on edge, ends out, standing proud of
+        # the wall. Its top is the lit band at the tile's top, seen a little from above; the
+        # ends of the bricks make the face, each its own tone; the shadow it casts on the
+        # wall darkens the tile's foot. The tile's top and foot are the band's edges.
+        top, foot = 44, 214
+        n = 7
+        w = SIZE / n
+        col = np.floor(X / w).astype(np.int64) % n
+        dx = (X % w)
+        tones = rng.uniform(-0.06, 0.06, n)
+        face = (Y >= top) & (Y < foot)
+        joint = (dx < 2.5) | (dx > w - 2.5)
+        tone = 0.5 + tones[col]
+        tone = tone + np.where(face & (Y - top < 4), 0.14, 0) - np.where(face & (foot - Y < 6), 0.12, 0)
+        tone = tone + np.where(face & (dx < 6), 0.05, 0) - np.where(face & (w - dx < 6), 0.05, 0)
+        tone = np.where(face & joint, 0.26, tone)
+        lip = Y < top
+        tone = np.where(lip, 0.8 + tones[col] * 0.5 - (Y / top) * 0.1 - np.where(joint, 0.14, 0), tone)
+        tone = np.where(lip & (top - Y < 4), 0.42, tone)
+        under = Y >= foot
+        tone = np.where(under, 0.06 + ((Y - foot) / (SIZE - foot)) * 0.2, tone)
+        tone = tone + (fbm(rng, 8, 3) - 0.5) * 0.1
+        return _finish(tone, rng, base_color, grit=0.06)
     elif prof == "strap":
         face = (Y > 24) & (Y < 232)
         h = np.where(face, 0.6, 0.0) + np.where(np.abs(Y - 128) > 96, 0.2, 0)

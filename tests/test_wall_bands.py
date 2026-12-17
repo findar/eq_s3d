@@ -31,3 +31,16 @@ def test_a_face_wholly_above_a_band_leaves_that_band_empty():
     face = [_v(0, 6), _v(4, 6), _v(0, 9)]
     assert len(_clip_z(face, -1e9, 5.0)) < 3
     assert len(_clip_z(face, 5.0, 1e9)) == 3
+
+
+def test_a_block_texture_counts_its_courses_and_others_count_none():
+    from generators.geometry import _courses_per_tile
+    assert _courses_per_tile("tomb_wall") > 0          # the dungeon's brick: bands snap to it
+    assert _courses_per_tile("craft_ossuary_wall") == 0
+
+
+def test_a_cut_a_hair_from_a_corner_adds_no_corner():
+    from generators.geometry import _clip_keep
+    face = [_v(0, 0), _v(4, 0), _v(0, 10)]
+    # A line 0.001 u under the top corner: the corner counts as on it, no sliver is cut off.
+    assert len(_clip_keep(face, lambda v: 9.999 - v.z)) == 3
