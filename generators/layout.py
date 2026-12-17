@@ -5251,16 +5251,23 @@ class LayoutGenerator:
     def _climax_room(self, result, old: Optional[int], new: int) -> None:
         """Room *new* made the climax in place of *old* before pacing (a pass laid out again,
         ``_generate_once``). An engine that sizes its own rooms drew *old* as its deep end
-        (the rules' ``deep`` kind at its Size_Class) or a District's climax: where *old* is
-        the bigger floor, *new* takes the engine's draw of *old* (footprint and ceiling, and its
+        (the rules' ``deep`` kind at its Size_Class) or a District's climax, often a draw
+        traded big before placement (``layout_engine.climaxes_drawn_big``): where *old* is the
+        bigger floor, *new* takes the engine's draw of *old* (footprint and ceiling, and its
         record's size and shape), so the climax is drawn big where it now stands, and *old*
         keeps its own (S-440, P-7-190); the two trade the kind (the rules' ``deep``, which the
-        semantic layer types as the climax's) and the record's kind and dais. Until S-440 the two traded draws, as
-        ``layout_engine.deep_to_far_end`` trades them on the graph: the room left behind came
-        out small, the new sizes moved what Job B dropped, and the climax went back to it
-        (goblin warren 16 seed 24: the great hall room_15 and room_10 traded the climax and
-        their draws each relay, and the throne stood in room_10's 56 u square). Kept big,
-        both rooms are within the size bias wherever the climax lands. Pacing's size bias
+        semantic layer types as the climax's) and the record's kind and dais. Traded, the
+        draws left the old room small, and when the climax went back to it after the build it
+        stood off the size bias (step 440 task 7: graph off-bias 20 of 1262 copied, 31
+        traded, over step 438's six layouts, seeds 1-160).
+        A raced zone's great hall (``EngineResult.hall``) with more than one link is the
+        zone's biggest room by design (``embed.crown_hall``), so *new* takes its draw kept to
+        the hall's lead (``embed.HALL_LEAD`` of its floor, as every other room is kept): copied
+        whole, the hall's draw left a second hall-sized room, and the one that ended plain
+        outgrew the throne (goblin warren 16 seed 24: the throne went back to the great hall
+        room_15, tile-rounded to 140.5 u square, and room_10 stayed a 156 x 154.6 storeroom).
+        Until S-440 the two traded draws as ``layout_engine.deep_to_far_end`` trades them on
+        the graph, and seed 24's throne stood in room_10's 56 u square. Pacing's size bias
         does the rest (an engine that doesn't size its rooms)."""
         rooms = result.rooms
         if old is None or old == new or not self.engine.sizes_rooms:
@@ -5268,8 +5275,13 @@ class LayoutGenerator:
         a, b = rooms[old], rooms[new]
         if a.width * a.depth <= b.width * b.depth:
             return
-        for f in ("width", "depth", "height"):
-            setattr(b, f, getattr(a, f))
+        links = sum(1 for e in result.edges if old in (e[0], e[1]))
+        # A linked great hall's draw goes to the climax kept to the hall's lead.
+        lead = 1.0
+        if old == getattr(result, "hall", None) and links > 1:
+            from .topology.embed import HALL_LEAD
+            lead = math.sqrt(HALL_LEAD)
+        b.width, b.depth, b.height = a.width * lead, a.depth * lead, a.height
         a.kind, b.kind = b.kind, a.kind
         recs = (getattr(result, "record", None) or {}).get("rooms") or {}
         ra, rb = recs.get(a.id), recs.get(b.id)

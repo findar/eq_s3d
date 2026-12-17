@@ -155,6 +155,9 @@ class EngineResult:
     # doors in line (``embed.THROAT_SHARE``). Job B's separation holds them
     # there (``LayoutGenerator._separate_rooms``). Empty: none.
     throats: List[Tuple[int, int]] = field(default_factory=list)
+    # A raced zone's great hall (``embed.crown_hall``), as an index into rooms: its draw is
+    # its own, the zone's biggest, whichever room is the climax (S-440). None: no hall.
+    hall: Optional[int] = None
 
 
 class LayoutEngine(Protocol):
@@ -875,7 +878,8 @@ class GraphEngine:
             record["level_height"] = level_h
         return EngineResult(rooms=rooms, edges=edges, entry=entry, climax=climax,
                             record=record, levels=room_levels, level_height=level_h,
-                            jittered=jittered, bearing=bearing, throats=throats)
+                            jittered=jittered, bearing=bearing, throats=throats,
+                            hall=idx[hall] if hall is not None else None)
 
     @staticmethod
     def _dais_rooms(graph, order: List[str], ctx: LayoutContext) -> Dict[str, Tuple[bool, float]]:
