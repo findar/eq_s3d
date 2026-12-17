@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 16 | 0 | 4 | 2 | 22 | 37 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 17 | 0 | 4 | 2 | 23 | 37 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 191 | 39 | 23 | 9 | 262 | 137 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 10 | 3 | 0 | 1 | 14 | 12 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 194 | 39 | 23 | 9 | 265 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 12 | 1 | 12 | 113 | 91 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **424** | **54** | **34** | **37** | **549** | **465** |
+| **All** | **429** | **54** | **34** | **37** | **554** | **465** |
 
 ## Waiting on the user
 
@@ -130,6 +130,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-55](docs/pillars/P-1-web-app/OPEN.md#p-1-55) | Door and light rules unchecked | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56) | Linear crypt seed 58 fails | open | [S-58-prompt-words look](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) |
 | [P-1-57](docs/pillars/P-1-web-app/OPEN.md#p-1-57) | Rules page doesn't name a claimed wing | open | [step 440 archive](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups) |
+| [P-1-58](docs/pillars/P-1-web-app/OPEN.md#p-1-58) | Saved rules don't reach a warmed look build | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -248,6 +249,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-4-20](docs/pillars/P-4-true-layout/OPEN.md#p-4-20) | Map key widens busy maps | open | [step 375 archive](docs/pillars/P-4-true-layout/slices/S-375-map-key/archive.md#follow-ups) |
 | [P-4-21](docs/pillars/P-4-true-layout/OPEN.md#p-4-21) | District map hides roles by default | open | [step 378 archive](docs/pillars/P-4-true-layout/slices/S-378-district-fill/archive.md#follow-ups) |
 | [P-4-22](docs/pillars/P-4-true-layout/OPEN.md#p-4-22) | Outdoor seed 394 no Tunnel | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-4-23](docs/pillars/P-4-true-layout/OPEN.md#p-4-23) | Map role words overlap depth and drop labels | open | [step 378 archive](docs/pillars/P-4-true-layout/slices/S-378-district-fill/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
@@ -520,6 +522,9 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-388](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-388) | Cave mouth roof uses the dungeon's ceiling | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-389](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-389) | Cliff edge reads flat | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-390](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-390) | Recorded corridors skip the prop strip check | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-5-391](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-391) | Gnoll warren big rooms' roofs read flat | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
+| [P-5-392](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-392) | Ogre warren domes shallow or missing | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
+| [P-5-393](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-393) | Barracks aisle lopsided, pillars in it | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
