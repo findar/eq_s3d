@@ -426,25 +426,27 @@ high; now it is about 21. Then look at **room_11** (three boulders, lifted the s
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=goblin&dungeon_theme=warren&seed=1&generate=1&focus=room_8)
 
-- [ ] **[MUST]** Does room_8's roof stand high enough over its boulders that the room no longer feels cramped?
-- [ ] **[SHOULD]** Do room_11 and room_10 also have room to breathe over their pillars?
-- [ ] **[SHOULD]** Do the taller rooms still look like they belong in a goblin warren, not like halls?
+- [x] **[MUST]** Does room_8's roof stand high enough over its boulders that the room no longer feels cramped? (passed 2026-12-16)
+- [x] **[SHOULD]** Do room_11 and room_10 also have room to breathe over their pillars? (passed 2026-12-16)
+- [x] **[SHOULD]** Do the taller rooms still look like they belong in a goblin warren, not like halls? (passed 2026-12-16)
 
 #### 436.2 A human fortress keeps one wall (seed 1)
 
 Walk through the fortress from room to room. Every room should have the same wall stone.
-**room_8** (four pillars) is also one of the lifted rooms.
+**room_1** (four pillars) is one of the lifted rooms. **room_5** has two plinths and now stands
+taller too (it read cramped on 2026-12-16: about 15 high, now about 22).
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_8)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_5)
 
-- [ ] **[MUST]** Do all the rooms' walls match, so it reads as one building?
-- [ ] **[SHOULD]** Does room_8 stand tall enough over its four pillars?
+- [x] **[MUST]** Do all the rooms' walls match, so it reads as one building? (passed 2026-12-16)
+- [ ] **[SHOULD]** Does room_5 have room to breathe over its two plinths now?
+- [ ] **[SHOULD]** Does room_1 stand tall enough over its four pillars?
 
 <details><summary>Reference</summary>
 
 - Lift: `semantics.PILLAR_LIFT` (x1.41, one Size_Class step); a boulder counts at half the plain height or more (`STUMP_SHARE`).
 - Warren seed 1: room_8 15 -> 21.2, room_11 15 -> 21.2, room_10 54 -> 60 (capped by its band).
-- Fortress seed 1: room_8 24.2 -> 34.2, room_11 54 -> 60; one look finish for every room.
+- Fortress seed 1 (as of 2026-12-16): room_1 24.2 -> 34.2, room_2 34.2 -> 48.4, room_5 15.3 -> 21.6 (plinths, Decision 5), room_11 54 -> 60; one look finish for every room.
 - Over seeds 1-40 x 8 races and themes, rooms off their dungeon's wall went from 726 to 0 of 3840 ([archive](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#decisions), Decision 4).
 
 </details>

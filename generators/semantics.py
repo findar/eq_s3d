@@ -677,9 +677,13 @@ def plain_height(room: RoomSpec, record: Optional[Mapping]) -> float:
 
 
 def pillared(room: RoomSpec, plain: float) -> bool:
-    """Whether ``room`` stands a pillar: a pillar Feature, or a boulder whose top reaches
-    ``STUMP_SHARE`` of the room's ``plain`` height (it reads as a pillar's stump)."""
-    return any(f.kind == "pillar" or (f.kind == "boulder" and f.height >= STUMP_SHARE * plain)
+    """Whether ``room`` stands a pillar: a pillar Feature, a plinth (it carries a statue or a
+    centrepiece, so what stands on it reaches well over its own top: human fortress seed 1
+    room_5's two plinths, 7.5 and 6 u in a 15 u room, read cramped, the user 2026-12-16), or a
+    boulder whose top reaches ``STUMP_SHARE`` of the room's ``plain`` height (it reads as a
+    pillar's stump)."""
+    return any(f.kind in ("pillar", "plinth")
+               or (f.kind == "boulder" and f.height >= STUMP_SHARE * plain)
                for f in room.features)
 
 
