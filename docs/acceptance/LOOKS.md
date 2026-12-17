@@ -15,15 +15,11 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
-  - [Step 439: Wing budget and boss types](#step-439-wing-budget-and-boss-types): 439.1
-  - [Step 438: Climax room and branch band](#step-438-climax-room-and-branch-band): 438.1, 438.2
-  - [Step 432: Deep climax and branching](#step-432-deep-climax-and-branching): 432.1, 432.2
-  - [Step 369: Entry turns](#step-369-entry-turns): 369.2, 369.3, 369.4
-  - [Step 42: Entrance gap](#step-42-entrance-gap): 42.1, 42.3
+  - [Step 369: Entry turns](#step-369-entry-turns): 369.4
 - [Rooms](#rooms)
-  - [Step 436: Pillar height and one wall](#step-436-pillar-height-and-one-wall): 436.1, 436.2
-  - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.2, 427.3, 427.4
-  - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.1, 426.2
+  - [Step 436: Pillar height and one wall](#step-436-pillar-height-and-one-wall): 436.2
+  - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.2, 427.3
+  - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
   - [Step 406: Door width and ceiling](#step-406-door-width-and-ceiling): 406.1, 406.3
   - [Step 404: Hewn raised floor](#step-404-hewn-raised-floor): 404.1
   - [Step 401: Size mix and door places](#step-401-size-mix-and-door-places): 401.1
@@ -62,160 +58,6 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 
 How the rooms and passages join: the highest layer, so these come first.
 
-### Step 439: Wing budget and boss types
-
-[Step 439](../pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) is part of
-[P-7, engaging every time](../pillars/P-7-engaging/PLAN.md), for
-[S-439-Req-1](../pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/requirements.md#s-439-req-1).
-Waiting on your look
-([task 4](../pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/cards/04-look.md)).
-
-#### What changed
-
-A wing (a giant fortress's garrison, a temple's crypt) used to be laid out on top of the
-zone, and it took its rooms from the side rooms and the great hall, since a zone has exactly
-the rooms you asked for. Now the zone grows as if it had no wings, and then each wing takes
-over one side branch of 2 to 4 rooms that grew anyway. So the side rooms and the great hall
-come back, and the wing is a small group of rooms off the way.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Open the Map to find the rooms named
-below, then walk from the great hall into the wing.
-
-#### 439.1 A giant fortress with its garrison (graph, seed 5)
-
-The garrison is **room_11, room_12 and room_14** (barracks and armories). The great hall is
-**room_10**, the biggest room.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=fortress&dungeon_race=giant&seed=5&generate=1&focus=room_12)
-
-- [ ] **[MUST]** Do the garrison rooms read as one wing of the fortress, a group off to the side?
-- [ ] **[MUST]** Does the fortress still have side rooms off its main way, not one long line?
-- [ ] **[SHOULD]** Does room_10 read as a great hall, big enough for giants?
-
-<details><summary>Reference</summary>
-
-Per 100 zones, seeds 1-60 at 16-30 rooms (no wings / before / now): a giant or ogre fortress
-draws 396 / 193 / 396 side rooms, 142 / 112 / 142 loops and 13.3 / 6.3 / 13.3 great halls. The
-garrison shows in 93 of 100 (no free branch in the rest); a wing is 2-4 rooms, where it was 4-9.
-
-</details>
-
-### Step 438: Climax room and branch band
-
-[Step 438](../pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) is part of
-[P-7, engaging every time](../pillars/P-7-engaging/PLAN.md), for
-[S-438-Req-1](../pillars/P-7-engaging/slices/S-438-climax-room-branch-band/requirements.md#s-438-req-1).
-Waiting on your look
-([task 4](../pillars/P-7-engaging/slices/S-438-climax-room-branch-band/cards/04-look.md)).
-
-#### What changed
-
-Since [step 432](#step-432-deep-climax-and-branching) the boss room is the room farthest from
-the way in. But when a zone's corridors moved the end somewhere else, the boss went to the new
-far room and the big boss-room shape stayed behind, so a throne could be a small room. Now the
-zone is laid out again with the far room as the boss room from the start, so it gets the big
-floor, the tall roof and its raised or sunk floor. The room it left is built as a plain room
-of its own kind.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Open the Map to see which room is the
-climax, then walk there from the entrance.
-
-#### 438.1 A fortress whose throne was small (classic, seed 8)
-
-The throne used to be the 15th biggest of 16 rooms. Now it is **room_13**, the biggest.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=8&generate=1&focus=room_13)
-
-- [ ] **[MUST]** Does room_13 read as the big room at the end, the place the boss would be?
-- [ ] **[SHOULD]** Do the rooms on the way there read as ordinary rooms, not a second boss room?
-
-#### 438.2 A goblin warren (graph, seed 24)
-
-The throne, **room_10**, was the 7th biggest room. Now it is the biggest.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_race=goblin&dungeon_theme=warren&seed=24&generate=1&focus=room_10)
-
-- [ ] **[MUST]** Does room_10 read as the goblins' big room at the end?
-- [ ] **[SHOULD]** Does it still look like a goblin warren room, dug, not built?
-
-<details><summary>Reference</summary>
-
-- Zones whose climax moved after pacing (seeds 1-160, six layouts, 960 zones): 197 (20.5%)
-  before, 32 (3.3%) after; most of those left are intrusion zones
-  ([P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190)).
-- Climax size rank (0 = biggest), seeds 1-30 at 16 rooms: classic fortress seed 3 8 -> 2,
-  seed 8 14 -> 0, seed 24 8 -> 0, seed 29 4 -> 1; graph goblin warren seed 24 6 -> 0.
-- Graph zones' rooms are sized by the rules before pacing picks the climax, so a graph climax
-  can still be smaller than its District's biggest room
-  ([P-7-189](../pillars/P-7-engaging/OPEN.md#p-7-189)).
-- `branching` classic zones now stay inside their dead-end band: the zone is laid out again with
-  one fork fewer when the built zone is over it (task 2; a test proves it, so it gets no look).
-
-</details>
-
-### Step 432: Deep climax and branching
-
-[Step 432](../pillars/P-7-engaging/slices/S-432-deep-climax/tasks.md) is part of
-[P-7, engaging every time](../pillars/P-7-engaging/PLAN.md), for
-[S-432-Req-1](../pillars/P-7-engaging/slices/S-432-deep-climax/requirements.md#s-432-req-1),
-[S-432-Req-2](../pillars/P-7-engaging/slices/S-432-deep-climax/requirements.md#s-432-req-2) and
-[S-432-Req-3](../pillars/P-7-engaging/slices/S-432-deep-climax/requirements.md#s-432-req-3). Waiting on your look
-([task 5](../pillars/P-7-engaging/slices/S-432-deep-climax/cards/05-look.md)).
-
-#### What changed
-
-The boss room used to be wherever pacing put it, sometimes only halfway in. Now it is the room
-farthest from the way in, and the way there goes down a level about twice, so a zone feels like
-it goes deeper toward its end. The boss room takes its kind (a throne, a vault) with it.
-
-Also, the `branching` setting now gives more side rooms that end, and more rooms where several
-ways meet, than the zone as drawn. Loops stay about the same. You turn it on by typing
-**make it branch** in the edit box after the zone is built.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Open the Map to see the rooms and
-which one is the climax.
-
-#### 432.1 A temple whose way goes deep (graph, seed 2)
-
-Walk in from the entrance to **room_15**, the climax.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=graph&dungeon_theme=temple&seed=2&generate=1&focus=room_15)
-
-- [ ] **[MUST]** Does the walk to room_15 feel like it goes deeper, toward the end of the zone?
-- [ ] **[SHOULD]** Does the way down (ramps or stairs) feel like part of the journey, not random?
-- [ ] **[SHOULD]** Does room_15 read as a boss room, not an ordinary room that got the label?
-
-#### 432.2 A fortress, drawn and then branched (classic, seed 3)
-
-Look at the Map first: count the side rooms that end, and the rooms where three or more ways
-meet. Then type **make it branch** in the box under the zone ("Feedback on this version") and
-press Enter. Look at the new version's Map.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&verticality=moderate&room_count=16&layout=classic&dungeon_theme=fortress&seed=3&generate=1)
-
-- [ ] **[MUST]** After the edit, does the fortress read as branchier: more side rooms off the way?
-- [ ] **[SHOULD]** Do the new side rooms look like places worth a detour, not leftovers?
-- [ ] **[SHOULD]** Is the zone still easy to find your way through?
-
-<details><summary>Reference</summary>
-
-- Climax at the far end (16+ rooms, seeds 1-8): classic 95/96, graph 93/96 as drawn; every
-  short graph zone is a cave.
-- `branching` over step 390's Draws, seeds 1-8: classic dead ends 0.345 -> 0.395, hubs per
-  zone 0.99 -> 1.38; graph 0.314 -> 0.341, 1.60 -> 1.87. A graph fortress gains little
-  (seeds 1-6 at 16 rooms: none), because rooms on a loop or the main way never fork
-  ([P-7-185](../pillars/P-7-engaging/OPEN.md#p-7-185)).
-- Seed 3: 4 -> 5 dead ends, 0 -> 1 hub (four or more links); in every quality band.
-- A moved climax keeps its old room's shape ([P-7-184](../pillars/P-7-engaging/OPEN.md#p-7-184)).
-
-</details>
-
 ### Step 369: Entry turns
 
 [Step 369](../pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) is part of
@@ -246,31 +88,12 @@ Follow [How to run a test](README.md#how-to-run-a-test). Each link builds a 12-r
 height. Click **Map** to see the passage: it is the thin corridor that leaves the green entrance room `room_0` and
 ends in a dead end with the **zone in** ring. Then fly into it in 3D.
 
-#### 369.2 A straight entryway
-
-Seed 3: before this step an L. Now a short straight passage off `room_0`'s west wall, about 127 u long.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1)
-
-- [ ] **[MUST]** On the **Map**, is the passage straight, from `room_0` to its dead end?
-- [ ] **[MUST]** In 3D, is the dead end a solid wall?
-- [ ] **[SHOULD]** Does it look like a short hand-made way in (like Befallen's), not a stray stub?
-
-#### 369.3 A giant's entryway
-
-Seed 2001 (raced, fortress:giant + warren:goblin): before this step a Z. Now a wide L off `room_0`'s west wall, out
-about 321 u, a cut corner (it eases about 19 degrees, then turns about 71), then about 273 u to the dead end.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=fortress:giant,warren:goblin&seed=2001&generate=1)
-
-- [ ] **[MUST]** On the **Map**, does the wide passage leave `room_0` and turn once, at a slant, to a dead end?
-- [ ] **[MUST]** In 3D, is the slanted corner as wide and tall as the rest of the passage?
-- [ ] **[SHOULD]** Does it still feel sized for giants?
-
 #### 369.4 Walk in, in the game
 
-- The link: build the zone from the 369.1 link, export it, and walk it on the local server with
-  [the guide](../GUIDE.md#4-load-a-generated-zone).
+Seed 1: an L off `room_0`'s south wall with a cut corner (it eases about 10 degrees, then turns about 80).
+
+- The link: build the zone from [this link](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1),
+  export it, and walk it on the local server with [the guide](../GUIDE.md#4-load-a-generated-zone).
 
 - [ ] **[MUST]** When you zone in, are you in the passage, near its dead end?
 - [ ] **[MUST]** Walk to `room_0`. Do you get round the cut corner without getting stuck or sliding?
@@ -325,113 +148,6 @@ nearest 15 degrees, along the line the player walks (a cave's as its walls wound
 
 </details>
 
-### Step 42: Entrance gap
-
-[Step 42](../pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) is part of [P-7, Engaging every time](../pillars/P-7-engaging/PLAN.md).
-
-#### What changed
-
-An outdoor dungeon's way in used to sit close to the edge of the zone. There was only a short strip of ground in front
-of it, and a player zoned in right next to the door. Now there is a wide stretch of open, walkable ground between the
-way in and the edge, about as much as in the stock EverQuest zones that hold a dungeon. The player now zones in out on
-that ground (at the **Spawn**) and walks up to the way in, as in a stock zone.
-
-To make room, the zone around a hill is a bit bigger than before (most are one or two cells wider). The dungeon itself
-is the same; it just sits further from the edge.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its own link.
-
-The viewer does not mark the Spawn. Each test says where it is: out on the open ground, on the way-in side, near the
-middle of that side. Fly there first, then walk to the way in.
-
-#### 42.1 A small dungeon gets a long walk up
-
-A small human dungeon of 5 rooms, with dramatic height. Its way in is a small cave mouth in a cliff on your **right**
-(east). Before, the cliff stood a short hop from the zone's edge and the player zoned in almost at the door. Now there
-is a wide, open field in front of the cliff, and the Spawn is out near the far side of it.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=outdoor_dungeon&room_count=5&verticality=dramatic&seed=1&generate=1)
-
-- [ ] **[MUST]** Stand at the Spawn (east side, near the middle, close to the edge). Can you see the cliff and its cave
-      mouth from there, and walk straight to it without jumping or climbing?
-- [ ] **[MUST]** Does the walk feel like an approach (a short trip across open ground), not a step to the door?
-- [ ] **[MUST]** Is there plenty of open ground between the cave mouth and the zone's edge behind you, with no cliff,
-      lava or wall in the way?
-
-#### 42.3 A giant's big dungeon, way in set back from the edge
-
-A giant dungeon of 30 rooms, with normal height. This is the same zone as
-[step 40's test 40.4](../pillars/P-7-engaging/slices/S-40-levels/tasks.md). Its way in is still a tall cave
-mouth in the cliff on your **left** (west). Before, the cliff stood close to the west edge and the Spawn was almost at
-its foot. Now there is a long, open approach. This build takes about half a minute.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1)
-
-- [ ] **[MUST]** From the Spawn (west side, near the middle), walk to the cave mouth. Is it a real walk across open
-      ground, with the cliff in view the whole way?
-- [ ] **[MUST]** Is the way in still a tall cave mouth with solid rock over it, as in step 40?
-- [ ] **[SHOULD]** Does the open ground in front of the cliff look natural (gentle hills), not a flat strip cut out
-      of the land?
-
-#### Known, not this step
-
-- **A hill with no mountain behind its way in keeps the old gap.** The way in moves away from the edge only when the
-  zone has a mountain on the far side to make room. A zone with none keeps the hill in the middle, as before. None of
-  the 450 builds measured for this step had one. It is a follow-up in
-  [step 42's archive](../pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups).
-- **Small hills get the same zone size.** A small or medium human hill now always gets a zone at least 1800 u across,
-  so those two Sizes now give the same zone. It is a follow-up in
-  [step 42's archive](../pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups).
-- **Nothing here has been looked at in the 3D viewer yet.**
-
-<details>
-<summary>Reference</summary>
-
-<details>
-<summary>Request bodies and measurements</summary>
-
-Tests 42.1 to 42.5 are cases a to e below.
-
-Every build ran through `/api/generate`, one at a time: rule planner, no API key, `EQ_PATH` = `F:\everquest_rof2`,
-branch `agent/s42` at `cb44a47`, port 8055. Each case is a Controls request with only the fields shown; every other
-control is at its default. The bodies, exactly as sent:
-
-| Case | Request body |
-|---|---|
-| a | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "room_count": 5, "verticality": "dramatic"}, "seed": 1}` |
-| b | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "room_count": 8, "verticality": "dramatic"}, "seed": 15}` |
-| c | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 30}, "seed": 3}` |
-| d | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "dragon", "room_count": 12}, "seed": 3}` |
-| e | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 12, "verticality": "dramatic"}, "seed": 2}` |
-
-Each passed the gate and the Format_Checker on its first build, with no warnings. Seeds are not swapped; a, c and e
-are step 40's cases a, d and b.
-
-The **gap** is the open ground from the portal straight out to where the ground first rises steeper than 40° (the
-Rim's foot), along the portal's row. **Spawn to way in** is the straight distance from the Spawn to the opening's
-centre. Stock's targets ([task 1](../pillars/P-7-engaging/slices/S-42-entrance-gap/cards/01-survey.md), the `entrance_gap`
-block in `styles/outdoor.json`): the gap is 352 u and the walk from the arrival is 708 u, the medians of 86 ways in to
-stock's outdoor dungeons. "Before" is base `4da01f7`, measured from the same request's plan.
-
-| Case | Build | Time | Polygons | Way in | Opening, w × h | Zone (u) | Spawn (x, y, z) | Gap, before → now | Spawn to way in, before → now |
-|---|---|---|---|---|---|---|---|---|---|
-| a | `gen_1796025716_10c81b` | 4.5 s | 11,028 | cliff opening E | 74 × 85 | 1800 × 2400 (was 1200 × 1800) | (800, 180, −1) | 160 → **800** | 216 → **781** |
-| b | `gen_1796025721_89d091` | 3.4 s | 13,294 | cliff opening W | 57 × 34 | 1800 × 2400 (was 1500 × 2100) | (−640, 180, −11) | 160 → **480** | 128 → **424** |
-| c | `gen_1796025724_09acb9` | 32.2 s | 157,256 | cliff opening W | 249 × 185 | 7800 (was 7500) | (−3640, 360, −9) | 160 → **480** | 161 → **424** |
-| d | `gen_1796025756_1cb63e` | 11.7 s | 66,300 | cliff opening W | 237 × 177 | 5100 (was 4800) | (−2290, 270, −7) | 160 → **480** | 625 → **772** |
-| e | `gen_1796025768_3bc5eb` | 11.9 s | 68,560 | Mouth W | 134 × 123 (was 134 × 89) | 5100 (was 4800) | (−2290, 270, 2) | 360 → **480** | 382 → **477** |
-
-The way in keeps its kind and opening size in every case; only e's Mouth grew taller. Over 450 plans (human, giant
-and dragon at 5, 12 and 30 rooms, 50 seeds each) the gap went from 140–980 u (median 300) to 420–1300 u (median 620),
-none under 352 u, and the Spawn to way in from 122–1032 u (median 378) to 349–1309 u (median 616), with no way in
-changing kind.
-
-</details>
-
-</details>
-
 ## Rooms
 
 Each room's shape, roof, floor and doorways.
@@ -459,38 +175,17 @@ room, a dragon's lair) may differ.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 436.1 A goblin warren room with pillar stumps (seed 1)
+#### 436.2 A human fortress keeps one wall (seeds 1 and 6)
 
-Go to **room_8**. Its two tall boulders stand like pillar stumps. The roof used to sit about 15
-high; now it is about 21. Then look at **room_11** (three boulders, lifted the same way) and
-**room_10** (a dais with three pillars).
+The walls passed on 2026-12-16. Two rooms are left to look at; the zones were laid out again
+since (step 439), so they moved. In seed 1, **room_2** (a barracks) has four pillars and stands
+about 48 high. In seed 6, **room_5** (a storeroom) has two plinths and stands about 31 high.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=goblin&dungeon_theme=warren&seed=1&generate=1&focus=room_8)
+- [Link to test, seed 1](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_2)
+- [Link to test, seed 6](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=6&generate=1&focus=room_5)
 
-- [x] **[MUST]** Does room_8's roof stand high enough over its boulders that the room no longer feels cramped? (passed 2026-12-16)
-- [x] **[SHOULD]** Do room_11 and room_10 also have room to breathe over their pillars? (passed 2026-12-16)
-- [x] **[SHOULD]** Do the taller rooms still look like they belong in a goblin warren, not like halls? (passed 2026-12-16)
-
-#### 436.2 A human fortress keeps one wall (seed 1)
-
-Walk through the fortress from room to room. Every room should have the same wall stone.
-**room_1** (four pillars) is one of the lifted rooms. **room_5** has two plinths and now stands
-taller too (it read cramped on 2026-12-16: about 15 high, now about 22).
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_race=human&dungeon_theme=fortress&seed=1&generate=1&focus=room_5)
-
-- [x] **[MUST]** Do all the rooms' walls match, so it reads as one building? (passed 2026-12-16)
-- [ ] **[SHOULD]** Does room_5 have room to breathe over its two plinths now?
-- [ ] **[SHOULD]** Does room_1 stand tall enough over its four pillars?
-
-<details><summary>Reference</summary>
-
-- Lift: `semantics.PILLAR_LIFT` (x1.41, one Size_Class step); a boulder counts at half the plain height or more (`STUMP_SHARE`).
-- Warren seed 1: room_8 15 -> 21.2, room_11 15 -> 21.2, room_10 54 -> 60 (capped by its band).
-- Fortress seed 1 (as of 2026-12-16): room_1 24.2 -> 34.2, room_2 34.2 -> 48.4, room_5 15.3 -> 21.6 (plinths, Decision 5), room_11 54 -> 60; one look finish for every room.
-- Over seeds 1-40 x 8 races and themes, rooms off their dungeon's wall went from 726 to 0 of 3840 ([archive](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#decisions), Decision 4).
-
-</details>
+- [ ] **[SHOULD]** In seed 1, does room_2 stand tall enough over its four pillars?
+- [ ] **[SHOULD]** In seed 6, does room_5 have room to breathe over its two plinths?
 
 ### Step 427: Sunken aisle and bare dais rooms
 
@@ -518,50 +213,38 @@ up big and empty.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 427.1 A sarnak throne room with a sunken aisle (seed 1)
+#### 427.1 A sarnak throne room with a sunken aisle (seed 13)
 
-Go to **room_5**, the throne room. Come in by the east or west door. The walkway runs straight
-across the room between those two doors. The floor along the north and the south walls is
-raised, with steps down to the walkway. The north door's way cuts the north side in two.
+Go to **room_11**, the throne room. Its walkway runs north to south through the middle; the floor
+along the east and the west walls is raised, with steps down to the walkway.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
 
 - [ ] **[MUST]** Does the middle walkway read as a sunken road through the room, lower than its sides?
 - [ ] **[MUST]** Do both raised sides meet the walls cleanly, with no gap and nothing poking through?
 - [ ] **[MUST]** Can you walk up the steps onto each raised side, and back down?
-- [ ] **[SHOULD]** Does the cut in the north side, where the north door comes in, look like it belongs?
-- [ ] **[SHOULD]** The two north pieces stand at different heights (the floor rises under one). Does that look all right?
 
-#### 427.2 A sarnak barracks with sleeping floors on both sides (seed 6)
+#### 427.2 A sarnak barracks with sleeping floors on both sides (seed 17)
 
-Go to **room_6**, a barracks. Its middle walkway runs east to west; the floor along both sides
-is raised like long sleeping platforms.
+Go to **room_11**, a barracks. Its middle walkway runs east to west; the floor along the north
+and the south walls is raised like long sleeping platforms.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=6&generate=1&focus=room_6)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=17&generate=1&focus=room_11)
 
 - [ ] **[MUST]** Does the room read like a long hall with raised floor along both sides?
-- [ ] **[SHOULD]** Does it still read as a barracks, even with no rows of pillars?
+- [ ] **[SHOULD]** Does it still read as a barracks?
 
-#### 427.3 An ogre throne room's aisle leads to the throne (seed 8)
+#### 427.3 An ogre throne room's aisle leads to the throne (seed 12)
 
-Go to **room_4**, the throne room in the ogres' warren. Its walkway runs between the east and
-west doors, with raised floor on the north and south sides and the throne standing on the
-walkway's floor.
+Go to **room_11**, the ogres' throne room. Its walkway runs north to south, with raised floor on
+the east and west sides (the east side higher) and the throne standing on the walkway's floor.
+The throne is a stock model, which the GitHub Pages site can't show; look at it on the local
+server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=12&generate=1&focus=room_11)).
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=8&generate=1&focus=room_4)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=12&generate=1&focus=room_11)
 
 - [ ] **[MUST]** Does the walkway read as the way through the room, with the sides raised above it?
-- [ ] **[SHOULD]** Does the throne on the walkway look like a fair place for it?
-
-#### 427.4 Big rooms get their dais (goblin seed 3)
-
-Walk the zone and look at the big, tall rooms. Each one that was made big for a dais should
-have one now (a dais, a stage across one end, or a sunken aisle).
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1)
-
-- [ ] **[MUST]** Do the big, tall rooms each have a raised floor of some kind?
-- [ ] **[SHOULD]** Do the rooms with a dais still read as the zone's important rooms, not too many of them?
+- [ ] **[SHOULD]** On the local server, does the throne on the walkway look like a fair place for it?
 
 #### Known, not this step
 
@@ -618,29 +301,14 @@ steps running all the way across the front, like a stage in a playhouse.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 426.1 A goblin storeroom with a dais is one of the big rooms (seed 3)
+#### 426.2 A sarnak throne room's stage: the throne (seed 1)
 
-Go to **room_6**, a long storeroom with a dais near its north wall. Walk through a few of the
-other rooms first, then come back. This room should feel like one of the zone's important rooms:
-bigger and much taller than the plain rooms round it, with the dais standing out in it.
+The stage passed on 2026-12-17 (now **room_9**: the zones were laid out again in step 439). Left:
+the throne on it. The throne is a stock model, which the GitHub Pages site can't show, so this
+link is the local server's.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&verticality=moderate&room_count=12&seed=3&generate=1&focus=room_6)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_9)
 
-- [ ] **[MUST]** Does room_6 read as one of the bigger, taller rooms of the zone, not a side room?
-- [ ] **[MUST]** Does the dais look like it belongs to an important room, and not squeezed in?
-- [ ] **[SHOULD]** Does the great hall (room_4, the throne room) still feel like the biggest room?
-
-#### 426.2 A sarnak throne room's stage runs wall to wall (seed 1)
-
-Go to **room_5**, the throne room and great hall. Its south end is a stage: a raised floor from
-the west wall to the east wall, with its steps running the whole way across the front, and the
-throne on it.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_5)
-
-- [ ] **[MUST]** Does the south end read like a stage in a playhouse, facing the room?
-- [ ] **[MUST]** Does the stage meet both side walls cleanly, with no gap and nothing poking through?
-- [ ] **[MUST]** Do the steps across its front look like one wide flight, not a narrow stair?
 - [ ] **[SHOULD]** Does the throne on the stage look like the room's focus from the doors?
 
 #### Known, not this step
@@ -3020,7 +2688,7 @@ get a test first.
 | [48.1 to 48.3](../pillars/P-1-web-app/slices/S-48-names/tasks.md) | District names plain; labels apart; a race's home | [`test_mapview_layers`](../../tests/test_mapview_layers.py), [`test_server`](../../tests/test_server.py), [`test_planner`](../../tests/test_planner.py) |
 | [45.1 to 45.3](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | Map labels; a District's colour on its own rooms | [`test_mapview_layers`](../../tests/test_mapview_layers.py) `::test_a_district_region_covers_only_its_own_rooms`, `::test_a_failed_trace_keeps_the_layers_and_says_so` |
 | [43.1 to 43.3](../pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | Feature tops solid and textured from above | [`test_geometry_feature_tops`](../../tests/test_geometry_feature_tops.py) |
-| [42.2, 42.4, 42.5](#step-42-entrance-gap) | The entrance gap walks | [`test_entrance_gap_survey`](../../tests/test_entrance_gap_survey.py), the walk gate |
+| [42.2, 42.4, 42.5](../pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | The entrance gap walks | [`test_entrance_gap_survey`](../../tests/test_entrance_gap_survey.py), the walk gate |
 | [39.1 to 39.4](../pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | No wall in a doorway, no floor cracks, a cut Prop warned | The walk gate; [`test_decor_cut_drop`](../../tests/test_decor_cut_drop.py); [`test_web_warnings`](../../tests/test_web_warnings.py). Floor fingers ([P-2-15](../pillars/P-2-traversable/OPEN.md#p-2-15), [P-2-19](../pillars/P-2-traversable/OPEN.md#p-2-19)): needs a test |
 | [44.1 to 44.3](../pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | The Decor tooltip, script values, WASD on focus | [`test_web_panel`](../../tests/test_web_panel.py). The address bar after a script sets controls: needs a test |
 | [P-1-20](../pillars/P-1-web-app/OPEN.md#p-1-20) | The page's Decor list starts on None | [`test_decor_controls`](../../tests/test_decor_controls.py) `::test_cli_unchosen_decor_builds_none` covers the command line only. The page: needs a test |

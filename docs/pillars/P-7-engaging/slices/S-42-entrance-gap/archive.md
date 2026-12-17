@@ -23,3 +23,5 @@
 
 - An unbacked approach (no mountain behind the hill) keeps the old gap; none of the 450 measured builds had one.
 - Human Small and Medium hosts both get the 1800 u zone, so those Sizes no longer differ in zone size.
+- The look (42.3): the cave mouth roofs its way in with the dungeon's ceiling material though it is carved into earth, so it reads mixed. Filed as [P-5-388](../../../P-5-look-and-feel/OPEN.md#p-5-388).
+- The look (42.3): the cliff the way in is cut into reads as one flat edge, not a cliff. Filed as [P-5-389](../../../P-5-look-and-feel/OPEN.md#p-5-389).

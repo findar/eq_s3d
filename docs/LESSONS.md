@@ -86,6 +86,13 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   into the walkable Z-band of ALL its neighbours (loop edges included) until the graph settles;
   rooms already consistent don't move, so verticality is preserved.
 
+- **A layout change moves every open look's rooms.** A look names its rooms by id at a seed; a
+  later step that re-lays zones (step 439's wing claim re-laid every graph zone) leaves the link
+  building a different room there. The 2026-12-17 answers found five looks pointing at rooms that
+  no longer had their plinths, pillars or aisles. After a graph or layout change, re-check each
+  open look's named rooms at its seed and re-point the look (the first seed from its old one
+  that has the case) before the user looks.
+
 ## Performance
 
 - **opensimplex was the bottleneck** (~26 s for a big cave). Replaced with a fully vectorised
