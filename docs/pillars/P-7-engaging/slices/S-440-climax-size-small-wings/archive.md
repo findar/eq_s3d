@@ -12,4 +12,4 @@
 
 ## Follow-ups
 
-- The rules page's sample captions don't name a wing: the preview rings the claimed rooms and its route lists them (`wings`), but `web/src/rulepreview.ts` shows neither the tag nor the layer (outside task 3's Owns) (step 440 task 3).
+- The rules page's sample captions don't name a wing: the preview rings the claimed rooms and its route lists them (`wings`), but `web/src/rulepreview.ts` shows neither the tag nor the layer (outside task 3's Owns) (step 440 task 3). Filed as [P-1-57](../../../P-1-web-app/OPEN.md#p-1-57).
