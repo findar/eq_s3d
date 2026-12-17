@@ -138,8 +138,11 @@ DECORATED = {
 # and materials.toml on the merge, the hash is step 439's again; neither revert alone gets it.
 # Recaptured after origin's ossuary footing (240f56f2, S-453): the ossuary gains its brick ledge;
 # with 240f56f2^'s geometry, materials, zone_spec, materials.toml and recipes the hash is 7c028b5d.
+# Recaptured after origin's 3562ae7b (S-453): the ledge gives way to brick, a moulding course and
+# bones painted on one flat wall; with 3562ae7b^'s geometry, materials, zone_spec and materials.toml
+# the hash is 7a1f22d7 again.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "7a1f22d785e2fcefa0956f2651175996f8d8e869400f0e9fa4246f7a54c4bd38")
+        "ef98e53cd9ac48ff17b4717dd4ec42e63b97b0d8ee2a8c3b083a9c86e9a2e0bf")
 
 
 def _spec(fields, seed, decor, name="dec"):
