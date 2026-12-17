@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 10 | 3 | 0 | 1 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 194 | 39 | 23 | 9 | 265 | 137 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 196 | 39 | 23 | 9 | 267 | 137 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 12 | 1 | 12 | 114 | 91 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **429** | **54** | **34** | **37** | **554** | **466** |
+| **All** | **431** | **54** | **34** | **37** | **556** | **466** |
 
 ## Waiting on the user
 
@@ -525,6 +525,8 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-391](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-391) | Gnoll warren big rooms' roofs read flat | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-392](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-392) | Ogre warren domes shallow or missing | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-393](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-393) | Barracks aisle lopsided, pillars in it | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
+| [P-5-394](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-394) | Craft walls draw plain stone by default | open | [step 431 archive](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/archive.md#follow-ups) |
+| [P-5-395](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-395) | Lava texture coarser than the floor beside it | open | [step 419 archive](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
