@@ -82,6 +82,12 @@ class RuleFamily:
         by path pattern, with its type, help and pick list (see :func:`template_fields`)."""
         return template_fields(self.name)
 
+    def new_files(self) -> List[Dict[str, str]]:
+        """What "New file" can start in this family: each ``[[new_file]]`` of its template, a
+        ``label``, the ``folder`` under ``rules/`` its loader reads every file of, and the
+        ``text`` a new file starts as (``{name}`` is the new file's name without ``.toml``)."""
+        return template_new_files(self.name)
+
     def hints_for(self, name: str) -> Dict[str, Mapping[str, Any]]:
         """The hints that apply to the file called ``name``: the template's fields (and any
         ``hints`` the family still gives in code), the family-wide ones, then the file's; a
@@ -108,12 +114,22 @@ FIELD_TYPES = ("text", "int", "number", "bool", "range", "names", "numbers", "pa
 
 
 @lru_cache(maxsize=None)
-def _template(name: str) -> Tuple[Tuple[str, Tuple[Tuple[str, Any], ...]], ...]:
+def _template_data(name: str) -> str:
     path = TEMPLATES / f"{name}.toml"
-    if not path.is_file():
-        return ()
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def template_new_files(name: str) -> List[Dict[str, str]]:
     import tomllib
-    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    data = tomllib.loads(_template_data(name))
+    return [{"label": str(n.get("label", "file")), "folder": str(n["folder"]), "text": str(n.get("text", ""))}
+            for n in data.get("new_file", []) if isinstance(n, dict) and n.get("folder")]
+
+
+@lru_cache(maxsize=None)
+def _template(name: str) -> Tuple[Tuple[str, Tuple[Tuple[str, Any], ...]], ...]:
+    import tomllib
+    data = tomllib.loads(_template_data(name))
     fields = data.get("fields", {})
     return tuple((k, tuple(v.items())) for k, v in fields.items())
 

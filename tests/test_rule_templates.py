@@ -119,3 +119,28 @@ def test_every_field_a_rule_file_uses_is_in_its_template(fam):
             if vals and isinstance(v, list) and any(isinstance(x, str) and x not in vals for x in v):
                 problems.append(f"{where}: {v!r} has a value not in {vals}")
     assert not problems, f"{len(problems)} fields need template work:\n" + "\n".join(problems[:60])
+
+
+NEW_FILES = [(f.name, nf) for f in rule_registry.families() for nf in f.new_files()]
+
+
+@pytest.mark.parametrize("family,nf", NEW_FILES, ids=[f"{f}:{nf['folder']}" for f, nf in NEW_FILES])
+def test_a_new_file_from_a_template_loads(family, nf):
+    """"New file" starts a file its loader takes as it stands, named as the user named it."""
+    from generators import rule_schema
+    rel = f"{nf['folder']}/zz_new_test.toml"
+    got = rule_schema.read(rel)
+    assert got["new"] and got["family"] == family
+    assert 'name        = "zz_new_test"' in got["text"] or "zz_new_test" in got["text"]
+    assert got["errors"] == [], got["errors"]
+    assert not (rule_schema.RULES_ROOT / rel).exists()
+
+
+def test_a_new_file_needs_a_template_folder_and_a_plain_name():
+    from generators import rule_schema
+    assert NEW_FILES, "some family should let New file start a file"
+    folder = NEW_FILES[0][1]["folder"]
+    for bad in (f"{folder}/Bad-Name.toml", f"{folder}/x.txt", "walls/zz_new_test.toml",
+                f"{folder}/../zz_new_test.toml"):
+        with pytest.raises(rule_schema.RulePathError):
+            rule_schema.resolve(bad)

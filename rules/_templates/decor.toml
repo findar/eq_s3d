@@ -1078,3 +1078,24 @@ values = ["yes", "no", "review"]
 [fields."tags.toml:models.*.note"]
 type = "text"
 help = "Free text: why this line is here, such as what the user said"
+
+# What "New file" starts a decor layer as; {name} is the file's name without .toml.
+[[new_file]]
+label = "decor layer"
+folder = "decor/layers"
+text = '''
+# rules/decor/layers/{name}.toml -- what this layer is for, in a line.
+#
+# A decor layer: merged onto rooms.toml for the themes and races rules/decor/themes.toml gives
+# it, or for a build that names it. It may hold any of rooms.toml's sections but default and
+# moves; an entry rooms.toml already has needs a mode ("add" or "replace").
+# rules/decor/layers/README.md and docs/DECOR_RULES.md say more.
+
+[layer]
+name        = "{name}"
+description = "What the rooms of a zone with this layer look like"
+
+# The layer's look: each Category's weight next to the default's 1.
+[weights.layer]
+light = 1
+'''
