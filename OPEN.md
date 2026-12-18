@@ -37,9 +37,9 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 16 | 39 | 27 | 5 | 186 | 273 | 140 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 10 | 7 | 6 | 77 | 116 | 93 |
-| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 0 | 0 | 0 | 1 | 8 | 9 | 2 |
+| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 0 | 0 | 2 | 1 | 20 | 23 | 69 |
-| **All** | **42** | **52** | **44** | **27** | **406** | **571** | **471** |
+| **All** | **43** | **52** | **44** | **27** | **405** | **571** | **471** |
 
 ## Waiting on the user
 
@@ -312,6 +312,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | ID | Item | Status | Source |
 |---|---|---|---|
 | [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines | waiting | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md); [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
+| [P-8-9](docs/pillars/P-8-world/OPEN.md#p-8-9) | Dungeon zone line sends nowhere (zone points rows) | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 
 ### P-9 Engineering
 

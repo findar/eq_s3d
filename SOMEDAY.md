@@ -431,7 +431,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-8-6](docs/pillars/P-8-world/OPEN.md#p-8-6) | Show the hidden shell | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 | [P-8-7](docs/pillars/P-8-world/OPEN.md#p-8-7) | Road past a zone line | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 | [P-8-8](docs/pillars/P-8-world/OPEN.md#p-8-8) | Walls off the grid | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
-| [P-8-9](docs/pillars/P-8-world/OPEN.md#p-8-9) | Zone points rows | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 | [P-8-10](docs/pillars/P-8-world/OPEN.md#p-8-10) | Slope fences | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 
 ## P-9 Engineering
