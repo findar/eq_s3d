@@ -1,0 +1,27 @@
+# Tasks — S-456 Districts that keep their loops (roadmap step 456)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards". Trailer
+`Task: S-456-district-shapes/<n>`. Tasks 1 to 3 all edit `generators/districts.py`, so they run in a
+chain. One look: whether the relationships read as different places, which no count can say.
+
+## Tasks
+
+- [ ] 1. The cut that keeps loops, and its test
+  - Card: [cards/01-keep-loops.md](cards/01-keep-loops.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: `generators/districts.py` (`partition_districts`), `tests/test_districts.py`, `tests/test_district_shapes.py` (new); goldens and room fixtures re-recorded
+- [ ] 2. The relationship shapes the cut
+  - Card: [cards/02-relationship-cut.md](cards/02-relationship-cut.md)
+  - Type: agent · Size: M · Depends: 1
+  - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/layout_engine.py` (`climax_groups`), `tests/test_district_shapes.py`, `tests/test_districts.py`; goldens and room fixtures re-recorded
+- [ ] 3. An abandoned District collapses
+  - Card: [cards/03-collapse.md](cards/03-collapse.md)
+  - Type: agent · Size: M · Depends: 2
+  - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/builder.py` (`district_sidecar`), `tests/test_district_shapes.py`; goldens and room fixtures re-recorded
+- [ ] 4. Look: the relationships read as different places
+  - Card: [cards/04-look.md](cards/04-look.md)
+  - Type: human · Size: S · Depends: 3
+- [ ] 5. Close
+  - Card: [cards/05-close.md](cards/05-close.md)
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4
+  - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), docs/acceptance/LOOKS.md, this slice
