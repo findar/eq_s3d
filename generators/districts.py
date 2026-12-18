@@ -65,7 +65,8 @@ class Partition:
     the cut leaves (``district_shape_relaxed``: no cut met the relationship's
     shape, :func:`cut_shape`). ``collapsed`` (an ``abandoned_vs_active`` zone) are
     the links inside its abandoned Districts dropped as collapsed passages
-    (:func:`collapse_links`), no longer in ``edges``.
+    (:func:`collapse_links`), no longer in ``edges``. ``relationship`` is the cut's
+    (lower case; the layout lets an ``abandoned_vs_active`` zone's Thresholds drop, step 457).
     """
     k: int
     requested: int
@@ -75,6 +76,7 @@ class Partition:
     breaches: List[Edge] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
     collapsed: List[Edge] = field(default_factory=list)
+    relationship: str = ""
 
 
 def district_count(n: int, on: bool) -> int:
@@ -312,7 +314,7 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
         kept = [e for e in kept if frozenset(e) not in gone]
     return Partition(k=k, requested=requested, assign=assign, edges=kept,
                      thresholds=thresholds, breaches=breaches, notes=notes,
-                     collapsed=collapsed)
+                     collapsed=collapsed, relationship=(relationship or "").strip().lower())
 
 
 #: The share of an abandoned District's loop-closing links that collapse (S-456-Req-2); a

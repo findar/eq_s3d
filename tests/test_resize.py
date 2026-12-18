@@ -180,27 +180,29 @@ def test_re_dressing_an_unchanged_spec_changes_nothing():
 
 def test_a_clamped_resize_notes_the_size_asked_and_applied():
     # graph16 seed 2's room_4 until S-432 (the climax in the deepest room, descents on the main
-    # path: it widens in full): seed 10's room_2, by corr_0's ramp to room_3.
+    # path: it widens in full): seed 10's room_2, by corr_0's ramp to room_3, until S-457 task 3
+    # (a drop may leave no way back: corr_0 drops 19 u, so room_2 widens in full); seed 10's
+    # room_10 since, the first of its rooms a ramp clamps (corr_13's, to room_11).
     doc = _doc("graph16_s10")
     before = copy.deepcopy(doc)
     # room_4 since random placement task 11 (room sizes vary: room_6 widens in full now).
-    res = apply_edits(doc, [{"op": "widen_room", "target": "room_2", "by": 0.25}], 7, 1)
+    res = apply_edits(doc, [{"op": "widen_room", "target": "room_10", "by": 0.25}], 7, 1)
     assert doc == before
     assert res.how == FULL and not res.rejected
     # S-124 (stacked floors fold off their Level band's edge): 9% (grade 0.71) before. S-260: 18%
     # (grade 0.60) before; a straight ramp's run is measured between the wall planes now.
     # S-416: a clash keeps room_3-room_2 (corr_11), so room_4-room_10 is corr_14, not corr_13.
-    assert res.notes == ["widened room_2 by 21% of the 25% asked; "
-                         "any more and corr_0's ramp would be too steep (grade 0.55)"]
+    assert res.notes == ["widened room_10 by 16% of the 25% asked; "
+                         "any more and corr_13's ramp would be too steep (grade 0.67)"]
     assert res.changed == ["width", "depth"]
-    room = next(r for r in res.doc["rooms"] if r["id"] == "room_2")
-    old = next(r for r in doc["rooms"] if r["id"] == "room_2")
+    room = next(r for r in res.doc["rooms"] if r["id"] == "room_10")
+    old = next(r for r in doc["rooms"] if r["id"] == "room_10")
     assert 1.0 < room["width"] / old["width"] < 1.25
     assert room["floor_z"] == old["floor_z"] and room["height"] == old["height"]
     # S-256 task 2: room_10 left the Affected_Set. corr_14's ramp now starts at the wall
     # plane, so its door's top no longer moves with the hall's run, and room_10's walls stay
-    # (seed 10: corr_0's room_3).
-    assert res.affected_rooms[0] == "room_2" and "room_3" not in res.affected_rooms
+    # (seed 10: corr_0's room_3; corr_13's room_11 since S-457).
+    assert res.affected_rooms[0] == "room_10" and "room_11" not in res.affected_rooms
 
 
 def test_a_resize_a_hair_under_the_ask_reads_as_full():

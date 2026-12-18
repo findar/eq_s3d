@@ -32,7 +32,7 @@ replace  = [ {id = "n",  kind = "hall", size = "large", shape = "long"},
              {id = "c1", kind = "lair", size = "small"},
              {id = "c2", kind = "lair", size = "small"},
              {id = "x",  kind = "Area"} ]
-edges    = [ {a = "n", b = "c1", chance = { hidden = 0.08 }}, {a = "n", b = "c2", chance = { hidden = 0.08 }}, {a = "n", b = "x", chance = { hidden = 0.08 }} ]
+edges    = [ {a = "n", b = "c1", chance = { hidden = 0.08, drop = 0.15 }}, {a = "n", b = "c2", chance = { hidden = 0.08, drop = 0.15 }}, {a = "n", b = "x", chance = { hidden = 0.08, drop = 0.15 }} ]
 reattach = { x = ["n", "x"] }
 
 # An old mine the temple was dug beside: a wing off the way with its own finish and its own
@@ -41,7 +41,7 @@ reattach = { x = ["n", "x"] }
 description = "A wing off the way that grows as an old mine"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "w", kind = "Area", wing = "old_mine"} ]
-edges    = [ {a = "x", b = "w", chance = { hidden = 0.08 }} ]
+edges    = [ {a = "x", b = "w", chance = { hidden = 0.08, drop = 0.15 }} ]
 reattach = { x = ["x"] }
 
 # A crypt below a hall (a nave, or any hall the base set grew): a vertical

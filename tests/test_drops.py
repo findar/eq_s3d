@@ -3,8 +3,9 @@
 A link between two Districts of an intrusion zone is flush unless a salted draw (chance
 ``DROP_SHARE``) makes it a drop: ``CorridorSpec.drop`` u, the corridor's end at its LOWER room
 raised by that much, the wall below the opening kept, so the gate reads a one-way link. A drop
-is kept only while the directed room graph stays strongly connected; an intruder whose every
-link would drop first gets a flush return from its room farthest from the landings.
+is kept only while the walk gate's rule holds on the directed room graph (step 457: a climax
+reached from every room; strong connectivity preferred); an intruder whose every link would
+drop first gets a flush return from its room farthest from the landings.
 """
 
 import math
@@ -81,8 +82,10 @@ def test_geometry_keeps_the_wall_under_a_drop():
 
 
 def test_the_gate_reads_the_drop_one_way():
-    """Drop only: ``b`` is reached by falling and stranded; the gate's drop pass links the
-    corridor (with ``a``) down onto ``b`` and nothing back. With a flush way back both pass."""
+    """Drop only: ``b`` is reached by falling and trapped (no climax: the way back is the
+    rule); the gate's drop pass links the corridor (with ``a``) down onto ``b`` and nothing
+    back. With a flush way back both pass; with ``b`` the climax, one way past the drop, too
+    (step 457)."""
     agent = AgentModel()
     spec = _pair(back=False)
     ter = build_mesh(spec).to_ter("drop")
@@ -97,7 +100,13 @@ def test_the_gate_reads_the_drop_one_way():
     assert not any(u in cb and v in ca for u, v in links)
     rooms = {r.room_id: r for r in shell_report(ter, spec, agent).rooms}
     assert rooms["a"].reachable and not rooms["b"].reachable
-    assert rooms["b"].reason.startswith("stranded")
+    assert rooms["b"].reason.startswith("trapped")
+    spec.rooms[1].role = "climax"
+    rooms = {r.room_id: r for r in shell_report(ter, spec, agent).rooms}
+    assert rooms["a"].reachable and rooms["b"].reachable
+    spec.rooms[1].role, spec.rooms[0].role = "normal", "climax"
+    rooms = {r.room_id: r for r in shell_report(ter, spec, agent).rooms}
+    assert not rooms["b"].reachable and rooms["b"].reason.startswith("trapped")
 
     spec = _pair(back=True)
     rep = shell_report(build_mesh(spec).to_ter("drop"), spec, agent)
@@ -121,17 +130,20 @@ def _directed(spec):
 
 @pytest.mark.parametrize("layout", ["classic", "graph"])
 def test_intrusion_drops(layout):
-    """Over a few seeds: some cross links drop, none inside a District; each drop's lower
-    end is its lower room's floor plus the drop and its upper end flush; every zone's
-    directed graph is strongly connected and no pair is left with drops alone."""
+    """Over a few seeds: some cross links drop, none inside a District but a link the rules
+    tagged ``drop`` (step 457: none on the classic layout); each drop's lower end is its lower
+    room's floor plus the drop and its upper end flush; every zone's directed graph passes
+    the reach rule (a climax reached from every room, step 457) and no pair is left with drops
+    alone."""
     placed = cross = 0
     for seed in range(2000, 2012):
         gen, spec = _intrusion(seed, layout)
         by = {r.id: r for r in spec.rooms}
+        tagged = {p for p, t in gen._edge_tags.items() if "drop" in t}
         for c in room_links(spec):
             a, b = by[c.from_room], by[c.to_room]
             if a.district == b.district:
-                assert not c.drop
+                assert not c.drop or frozenset((a.id, b.id)) in tagged
                 continue
             cross += 1
             if not c.drop:
@@ -146,21 +158,108 @@ def test_intrusion_drops(layout):
             assert lower.floor_z <= upper.floor_z
             assert c.drop + c.height <= lower.height - L.DROP_LINTEL + 1e-6
         edges, oneway = _directed(spec)
-        assert LayoutGenerator._strongly_connected(len(spec.rooms), edges, oneway)
+        entrance = next(k for k, r in enumerate(spec.rooms) if r.role == "entrance")
+        peaks = [k for k, r in enumerate(spec.rooms) if r.role == "climax"]
+        assert peaks
+        assert LayoutGenerator._reach_holds(len(spec.rooms), edges, oneway, entrance, peaks)
         flush = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in room_links(spec)
                  if not c.drop}
         pairs = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in room_links(spec)}
-        assert pairs <= flush           # every pair keeps a flush link (a return, if need be)
+        # Every pair keeps a flush link (a return, if need be), or (step 457 task 4) every
+        # link of it drops into the intruder (the pair's higher District): entered one way as
+        # a whole, the reach rule above holding.
+        for pair in pairs - flush:
+            intruder = max(pair)
+            for c in room_links(spec):
+                if frozenset((by[c.from_room].district, by[c.to_room].district)) == pair:
+                    low = c.to_room if drop_end(c, by) == "to" else c.from_room
+                    assert by[low].district == intruder, (seed, c.id)
     assert placed >= 1 and placed <= 0.3 * cross
 
 
 def test_no_intrusion_no_drop():
+    """Without an intrusion no link between two Districts drops, and a link inside one drops
+    only where the rules tagged it (step 457)."""
     for rel in ("sequential", "factional"):
         gen = LayoutGenerator("dungeon", seed=2004, engine="graph")
         spec = gen.generate("t", room_count=16, districts=True, district_plan=PLAN,
                             district_relationship=rel)
+        by = {r.id: r for r in spec.rooms}
+        tagged = {p for p, t in gen._edge_tags.items() if "drop" in t}
+        for c in spec.corridors:
+            if c.drop:
+                assert by[c.from_room].district == by[c.to_room].district, c.id
+                assert frozenset((c.from_room, c.to_room)) in tagged, c.id
+    for rel in ("sequential", "factional"):
+        gen = LayoutGenerator("dungeon", seed=2004, engine="classic")
+        spec = gen.generate("t", room_count=16, districts=True, district_plan=PLAN,
+                            district_relationship=rel)
         assert not any(c.drop for c in spec.corridors)
         assert all("drop" not in c for c in spec.to_dict()["corridors"])
+
+
+# --- Whole one-way Districts (step 457 task 4, S-457-Req-4) ---------------------------------
+
+def _whole(monkeypatch, locks=0):
+    """Graph intrusion seed 2004 with every cross link drawn a drop and no return to be laid
+    (the first seed from 2000 whose intruder, District 1, is then entered one way as a whole):
+    the zone, and its pair (0, 1)'s links."""
+    monkeypatch.setattr(L, "DROP_SHARE", 1.0)
+    monkeypatch.setattr(LayoutGenerator, "_add_return", lambda self, *a, **k: None)
+    gen = LayoutGenerator("dungeon", seed=2004, engine="graph")
+    spec = gen.generate("t", room_count=16, districts=True, district_plan=PLAN,
+                        district_relationship=INTRUSION, elevation=True, locks=locks)
+    by = {r.id: r for r in spec.rooms}
+    links = [c for c in room_links(spec)
+             if {by[c.from_room].district, by[c.to_room].district} == {0, 1}]
+    return spec, by, links
+
+
+def _landing(c, by):
+    return by[c.to_room if drop_end(c, by) == "to" else c.from_room]
+
+
+@pytest.mark.slow
+def test_an_intruder_entered_one_way_whole_passes_the_gate(monkeypatch):
+    """Every link into the intruder drops into it and none leads back, and the walk gate passes:
+    every room reached, a climax reached from every room."""
+    spec, by, links = _whole(monkeypatch)
+    assert len(links) >= 2 and all(c.drop for c in links)
+    assert all(_landing(c, by).district == 1 for c in links)
+    assert not any(c.drop_return for c in spec.corridors)
+    rep = shell_report(build_mesh(spec).to_ter("whole"), spec, AgentModel())
+    assert all(r.reachable for r in rep.rooms), [(r.room_id, r.reason) for r in rep.rooms
+                                                 if not r.reachable]
+
+
+def test_gating_stays_solvable_past_a_whole_one_way_intruder(monkeypatch):
+    """The same zone keyed: its locks placed and every key fetched before its lock with no climb
+    back up a drop (``edits.solvable``)."""
+    from generators.edits import solvable
+    spec, by, links = _whole(monkeypatch, locks=2)
+    assert all(c.drop for c in links) and all(_landing(c, by).district == 1 for c in links)
+    assert spec.gates
+    assert solvable(spec.to_dict())
+
+
+@pytest.mark.parametrize("rooms,seed", [(16, 5), (30, 0)])
+def test_an_abandoned_threshold_drops_into_it_never_gated(rooms, seed):
+    """An ``abandoned_vs_active`` zone's tagged Threshold may drop: into its abandoned District
+    (the child side, never out of it), never with a lock on it, and the zone stays solvable.
+    Each the first seed from 0 at its size whose Threshold drops."""
+    from generators.edits import solvable
+    gen = LayoutGenerator("dungeon", seed=seed, engine="graph")
+    spec = gen.generate("t", room_count=rooms, districts=True, district_plan=PLAN,
+                        district_relationship="abandoned_vs_active", elevation=True, locks=1)
+    by = {r.id: r for r in spec.rooms}
+    gated = {g.corridor_id for g in spec.gates}
+    dropped = [c for c in room_links(spec) if c.threshold and c.drop]
+    assert dropped
+    entered = {d.threshold_corridor: k for k, d in enumerate(spec.districts) if k > 0}
+    for c in dropped:
+        assert _landing(c, by).district == entered[c.id]    # the District it is the way into
+        assert c.id not in gated
+    assert spec.gates and solvable(spec.to_dict())
 
 
 def test_drop_draw_leaves_the_layout_rng_alone(monkeypatch):

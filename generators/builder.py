@@ -1774,6 +1774,12 @@ class ZoneBuilder:
         hidden = hidden_records(self.spec)
         if hidden:
             side_meta["hidden_walls"] = hidden
+        # The drops that leave no way back (step 457): the zone is one way past each, a
+        # climax still reached from every room. Only when the zone has some.
+        from .layout import oneway_drops
+        oneway = oneway_drops(self.spec)
+        if oneway:
+            side_meta["oneway"] = oneway
 
         # 6. GLB preview — pass per-material base colours so the preview shows
         #    the real palette rather than arbitrary hues. The GLB path also

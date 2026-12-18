@@ -25,7 +25,7 @@ import math
 import random
 from functools import partial
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple, Union
+from typing import Any, Callable, Dict, Iterable, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from .zone_spec import (
     ZoneSpec, RoomSpec, CorridorSpec, LightSpec, RegionSpec, MaterialSpec,
@@ -414,6 +414,77 @@ def corridor_drop(cor) -> float:
         return 0.0
 
 
+def one_way_reach(start: Any, out: Mapping[Any, Iterable[Any]],
+                  climaxes: Iterable[Any] = ()) -> Tuple[Set[Any], Set[Any]]:
+    """``(passed, forward)``: the reach rule the walk gate and the layout share (S-457 design,
+    "One way past a point"). ``out``: node -> the nodes one move takes it to (a drop only
+    downward). ``forward`` is every node ``start`` reaches; a node passes when it is reached
+    AND some climax (of ``climaxes``, one ``start`` reaches) can be reached from it. A node
+    reached that reaches no climax is "trapped". With no climax reached (a zone whose pacing
+    marked none) the target is ``start`` itself: strong connectivity, the rule before step
+    457. On a strongly connected graph the two agree, so a zone with no one-way link passes
+    as before."""
+    from collections import deque
+
+    def flood(seeds, links):
+        seen = set(seeds)
+        todo = deque(seen)
+        while todo:
+            for v in links.get(todo.popleft(), ()):
+                if v not in seen:
+                    seen.add(v)
+                    todo.append(v)
+        return seen
+
+    fwd = flood({start}, out)
+    back: Dict[Any, List[Any]] = {}
+    for u, vs in out.items():
+        for v in vs:
+            back.setdefault(v, []).append(u)
+    targets = {c for c in climaxes if c in fwd} or {start}
+    return fwd & flood(targets, back), fwd
+
+
+def walk_targets(start: Any, out: Mapping[Any, Iterable[Any]],
+                 climaxes: Iterable[Any]) -> Tuple[Any, ...]:
+    """The climaxes a check on part of the zone's graph walks on to (step 457): none while the
+    whole directed graph ``out`` is strongly connected from ``start`` (the check keeps its rule
+    from before, the way back to the entrance), else ``climaxes``: a zone one way past a point
+    asks every room for a way on to a climax instead."""
+    both, fwd = one_way_reach(start, out)
+    return () if both == fwd else tuple(climaxes)
+
+
+def _arcs_out(arcs: Iterable[Tuple[Any, Any]]) -> Dict[Any, List[Any]]:
+    out: Dict[Any, List[Any]] = {}
+    for u, v in arcs:
+        out.setdefault(u, []).append(v)
+    return out
+
+
+def oneway_drops(spec: ZoneSpec) -> List[str]:
+    """The drop corridors that leave no way back (step 457, S-457-Req-3): a drop whose upper
+    room can't be walked to again from its lower one (``gate_oneway`` over the corridors
+    joining two rooms). The sidecar lists them (``oneway``) for the finishing pass: the zone
+    is one way past each. Empty when every drop keeps a way back."""
+    index = {r.id: i for i, r in enumerate(spec.rooms)}
+    cors = [c for c in room_links(spec) if c.from_room in index and c.to_room in index
+            and c.from_room != c.to_room]
+    if not any(corridor_drop(c) > 0 for c in cors):
+        return []
+    edges = [(index[c.from_room], index[c.to_room]) for c in cors]
+    oneway = gate_oneway(edges, [corridor_drop(c) for c in cors], [r.floor_z for r in spec.rooms])
+    out = {u: [v for v, _k in vs] for u, vs in gate_adjacency(edges, oneway).items()}
+    left = []
+    for k, c in enumerate(cors):
+        if corridor_drop(c) <= 0 or k not in oneway:
+            continue
+        upper, lower = oneway[k]
+        if upper not in one_way_reach(lower, out)[1]:
+            left.append(c.id)
+    return left
+
+
 def drop_arc(drop: float, a: int, b: int, za: float, zb: float) -> Optional[Tuple[int, int]]:
     """The one way a drop corridor between rooms ``a`` (floor ``za``) and ``b`` (``zb``) can be
     walked, as ``(upper, lower)``: from the room whose floor is higher down to the other (the
@@ -525,6 +596,14 @@ def gate_solvable(edges: List[Tuple[int, int]], entrance: int,
             if nxt not in target:
                 target.add(nxt)
                 q.append(nxt)
+    # One way past a point (step 457): on a graph that isn't strongly connected, a state must
+    # reach every room its room reaches with no gates (``walk``), not every room: a player
+    # past a drop never walks back, gates or not. Strongly connected, each room's walk is
+    # ``target`` and the rule is the one before.
+    plain = {u: [v for v, _k in vs] for u, vs in out.items()}
+    walk: Optional[Dict[int, Set[int]]] = None
+    if walk_targets(entrance, plain, (entrance,)):
+        walk = {r: one_way_reach(r, plain)[1] for r in target}
 
     def moves(state):
         room, held = state
@@ -541,17 +620,18 @@ def gate_solvable(edges: List[Tuple[int, int]], entrance: int,
                 seen.add(nxt)
                 q.append(nxt)
 
-    good: Set[tuple] = set()       # states known to reach every target room
+    good: Set[tuple] = set()       # states known to reach every room they need
     for s in seen:
         if s in good:
             continue
+        need = target if walk is None else walk[s[0]]
         rooms_hit, mine, hit_good = set(), {s}, False
         q = deque([s])
         while q:
             cur = q.popleft()
             rooms_hit.add(cur[0])
             for nxt in moves(cur):
-                if nxt in good:
+                if nxt in good and (walk is None or walk[nxt[0]] >= need):
                     hit_good = True       # more keys never hurt; it reaches all from there
                     break
                 if nxt not in mine:
@@ -559,7 +639,7 @@ def gate_solvable(edges: List[Tuple[int, int]], entrance: int,
                     q.append(nxt)
             if hit_good:
                 break
-        if not hit_good and not target <= rooms_hit:
+        if not hit_good and not need <= rooms_hit:
             return False
         good.add(s)
     return True
@@ -644,35 +724,29 @@ def gate_bars(spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]
     by_id = {c.id: c for c in spec.corridors}
     cors = [by_id.get(f"corr_{k}") for k in range(len(edges))]
 
-    def reach(skip, two_way: bool = False) -> Tuple[Set[int], Set[int]]:
-        fwd: Dict[int, List[int]] = {}
-        back: Dict[int, List[int]] = {}
+    def arcs(skip, two_way: bool = False) -> Dict[int, List[int]]:
+        out: List[Tuple[int, int]] = []
         for c in spec.corridors:
             if skip(c) or c.from_room not in index or c.to_room not in index:
                 continue
             a, b = index[c.from_room], index[c.to_room]
             arc = None if two_way else drop_arc(corridor_drop(c), a, b,
                                                 rooms[a].floor_z, rooms[b].floor_z)
-            for u, v in ([arc] if arc is not None else [(a, b), (b, a)]):
-                fwd.setdefault(u, []).append(v)
-                back.setdefault(v, []).append(u)
-        out = []
-        for adj in (fwd, back):
-            seen, todo = {entrance}, deque([entrance])
-            while todo:
-                for v in adj.get(todo.popleft(), ()):
-                    if v not in seen:
-                        seen.add(v)
-                        todo.append(v)
-            out.append(seen)
-        return out[0], out[1]
+            out.extend([arc] if arc is not None else [(a, b), (b, a)])
+        return _arcs_out(out)
 
-    fwd, back = reach(lambda c: bool(c.shaft))
-    dry = fwd & back                       # walked to and back with no swim
+    def reach(skip, two_way: bool = False) -> Set[int]:
+        return one_way_reach(entrance, arcs(skip, two_way))[1]
+
+    # Walked to and back with no swim; in a zone one way past a point (step 457), walked to
+    # and on to a climax with no swim.
+    climaxes = walk_targets(entrance, arcs(lambda c: False),
+                            [i for i, r in enumerate(rooms) if r.role == "climax"])
+    dry = one_way_reach(entrance, arcs(lambda c: bool(c.shaft)), climaxes)[0]
     hidden_rooms = {index[x] for c in spec.corridors if c.hidden is not None
                     for x in (c.from_room, c.to_room) if x in index}
     secret = lambda c: c.hidden is not None and c.hidden.place == "secret"
-    behind = reach(lambda c: False, True)[0] - reach(secret, True)[0]
+    behind = reach(lambda c: False, True) - reach(secret, True)
     no_key = (set(range(len(rooms))) - dry) | hidden_rooms | behind
     no_lock = {c.id for c, (i, j) in zip(cors, edges)
                if c is not None and (c.shaft or c.hidden is not None
@@ -836,6 +910,12 @@ def hidden_ways(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int,
             fwd.setdefault(u, []).append(v)
             back.setdefault(v, []).append(u)
     need = {index[r.id] for r in rooms if r.id not in behind}
+    # A zone one way past a point (step 457) asks for a way on to a climax, not back.
+    full = _arcs_out(a for k, (i, j) in enumerate(edges)
+                     for a in ([oneway[k]] if k in oneway else [(i, j), (j, i)]))
+    climaxes = walk_targets(entrance, full, [index[r.id] for r in rooms if r.role == "climax"])
+    if climaxes:
+        return need <= one_way_reach(entrance, fwd, climaxes)[0]
     for adj in (fwd, back):
         seen = {entrance}
         q = deque([entrance])
@@ -2586,6 +2666,16 @@ class LayoutGenerator:
         # corridors are built, with a flush return where an intruder is entered only so.
         self._drop_part = part if part is not None and links > 1 else None
         self._drop_links = links
+        # And so may every link the rules tagged ``drop`` (step 457) inside one District
+        # (``_drop_assign``: the partition, or None with no Districts); a link between two
+        # Districts drops only as an intrusion's link.
+        self._drop_assign = part.assign if part is not None else None
+        # An ``abandoned_vs_active`` zone's Thresholds may drop into their abandoned Districts
+        # (step 457 task 4; every District past 0 is abandoned or ruined): edge -> the
+        # child-side room a drop must land in. Never a gated one (``_apply_gating``).
+        self._drop_into = ({frozenset(t): t[1] for t in part.thresholds}
+                           if part is not None and part.relationship == "abandoned_vs_active"
+                           else {})
         self.drop_returns: List[dict] = []
         self._build_corridors(spec, rooms, edges)
         # Pacing counted depth on the graph before the passes above split, dropped, trimmed
@@ -5060,6 +5150,10 @@ class LayoutGenerator:
                   for k, (i, j) in enumerate(edges)]
         oneway = gate_oneway(edges, drops, [r.floor_z for r in rooms], panels)
         no_lock, no_key = gate_bars(spec, rooms, edges, entrance)
+        # An abandoned District's Threshold that drops (step 457 task 4) is never gated.
+        into = getattr(self, "_drop_into", None) or {}
+        no_lock = no_lock | {f"corr_{k}" for k, e in enumerate(edges)
+                             if drops[k] > 0 and frozenset(e) in into}
 
         parent, order, children = gate_tree(edges, entrance, oneway)
         depths = [r.graph_depth for r in rooms]
@@ -5402,7 +5496,22 @@ class LayoutGenerator:
         adj = self._far_adjacency(n, pairs)
         lights = {lt.id: lt for lt in spec.lights}
         moved: List[str] = []
+        # A zone one way past a point (step 457) moves a climax only where a climax stays
+        # reachable from every room (``one_way_reach``): with every drop keeping a way back,
+        # any room will do, as before.
+        cors = [c for c in spec.corridors if index.get(c.from_room) is not None
+                and index.get(c.to_room) is not None]
+        walked = [(index[c.from_room], index[c.to_room]) for c in cors]
+        ow = gate_oneway(walked, [corridor_drop(c) for c in cors], [r.floor_z for r in rooms])
+        out = {u: [v for v, _k in vs] for u, vs in gate_adjacency(walked, ow).items()}
+        one_way = bool(walk_targets(entrance, out, (entrance,)))
+        peaks = {k for k, r in enumerate(rooms) if r.role == "climax"}
         for old, new, dist in self._far_climax_moves(rooms, adj, entrance, part):
+            if one_way:
+                trial = (peaks - {old}) | {new}
+                if len(one_way_reach(entrance, out, trial)[0]) < len(one_way_reach(entrance, out, peaks)[0]):
+                    continue
+                peaks = trial
             a, b = rooms[old], rooms[new]
             # The pass is laid out again with this room the climax (``_generate_once``),
             # noting whether a room of its District (or zone) is past the climax's size bias.
@@ -7368,7 +7477,7 @@ class LayoutGenerator:
         if self._stack is not None:
             self._mark_bridges(spec.corridors[len(spec.corridors) - len(edges):],
                                rooms, edges)
-        if getattr(self, "_drop_part", None) is not None:
+        if getattr(self, "_drop_part", None) is not None or self._drop_tagged(rooms, edges):
             self._place_drops(spec, rooms, edges)
         self._set_entries(spec.corridors[len(spec.corridors) - len(edges):], rooms,
                           spec.corridors)
@@ -7440,8 +7549,15 @@ class LayoutGenerator:
 
     def _drop_fit(self, spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                   cor: CorridorSpec, k: int, h: float) -> Tuple[float, bool]:
-        """``(height, flip)``: the drop edge ``k``'s corridor can take nearest ``h`` (0 where
-        it can take none), and whether the corridor must run the other way for it.
+        """``(height, flip)``: the best of :meth:`_drop_fits`, or ``(0.0, False)``."""
+        fits = self._drop_fits(spec, rooms, edges, cor, k, h)
+        return fits[0] if fits else (0.0, False)
+
+    def _drop_fits(self, spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                   cor: CorridorSpec, k: int, h: float) -> List[Tuple[float, bool]]:
+        """The ``(height, flip)`` fits of drop edge ``k``'s corridor, best first: the height
+        it can take nearest ``h`` at each end that can be the lower, and whether the corridor
+        must run the other way for it (none where it can take no drop).
 
         The drop enters the lower room (``geometry.drop_end``) ``h`` u up its wall: the
         corridor's end there is raised by ``h`` and the corridor runs from the upper room's
@@ -7451,21 +7567,22 @@ class LayoutGenerator:
         stays, so it can't share a doorway). On equal floors either room can be the lower:
         the one that takes a height nearer ``h`` (the ``to`` room on a tie); ``flip`` when
         that's the ``from`` room (``drop_end`` reads the ``to`` end as the lower on equal
-        floors, so the corridor is reversed). A stair, U-route or Bridge takes none: they meet
-        their floors as planned."""
+        floors, so the corridor is reversed); the other end second, for a caller to take when
+        the first leaves no way back (step 457). A stair, U-route or Bridge takes none: they
+        meet their floors as planned."""
         from types import SimpleNamespace
         from .geometry import _corridor_openings, drop_end
         if cor.steps != 0 or cor.side or cor.bridge:
-            return 0.0, False
+            return []
         i, j = edges[k]
         cap = self._edge_cap(rooms, i, j)
         if not math.isfinite(cap):
-            return 0.0, False
+            return []
         by_id = {r.id: r for r in rooms}
         first = drop_end(dataclasses.replace(cor, drop=1.0), by_id)
         ends = [first] if rooms[i].floor_z != rooms[j].floor_z else ["to", "from"]
         build = SimpleNamespace(rooms=rooms, corridors=spec.corridors)
-        best: Tuple[float, bool] = (0.0, False)
+        fits: List[Tuple[float, bool]] = []
         for end in ends:
             lower, upper = (rooms[j], rooms[i]) if end == "to" else (rooms[i], rooms[j])
             d0 = upper.floor_z - lower.floor_z
@@ -7482,9 +7599,11 @@ class LayoutGenerator:
                    for o in openings):
                 continue
             got = min(max(h, lo), hi)
-            if best[0] <= 0 or abs(got - h) < abs(best[0] - h) - 1e-9:
-                best = (got, end != first)
-        return best
+            if fits and abs(got - h) < abs(fits[0][0] - h) - 1e-9:
+                fits.insert(0, (got, end != first))
+            else:
+                fits.append((got, end != first))
+        return fits
 
     # ------------------------------------------------------------------
     # Hidden walls (step 329, the S-325 design)
@@ -7901,10 +8020,83 @@ class LayoutGenerator:
                 return False
         return True
 
+    def _drop_tagged(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]]) -> List[int]:
+        """The edges the rules tagged ``drop`` (step 457, read by room pair off
+        ``self._edge_tags``) that may drop as tagged links: each inside one District (a link
+        between two drops only as an intrusion's, ``_place_drops``), or an
+        ``abandoned_vs_active`` zone's Threshold (``_drop_into``, step 457 task 4). Empty for
+        an engine with no rule graph, so a zone with no tag draws no drop."""
+        from .topology.graph import DROP
+        pairs = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
+                 if DROP in tags}
+        if not pairs:
+            return []
+        assign = getattr(self, "_drop_assign", None)
+        into = getattr(self, "_drop_into", None) or {}
+        return [k for k, (i, j) in enumerate(edges)
+                if frozenset((rooms[i].id, rooms[j].id)) in pairs
+                and (assign is None or assign[i] == assign[j] or frozenset((i, j)) in into)]
+
+    @staticmethod
+    def _fit_landing(rooms: List[RoomSpec], edge: Tuple[int, int], flip: bool) -> int:
+        """The room a fit (``_drop_fits``: ``flip`` it) of the drop on ``edge`` lands in: the
+        lower floor's, or on equal floors the ``to`` end's as run (``geometry.drop_end``)."""
+        i, j = edge
+        if rooms[i].floor_z != rooms[j].floor_z:
+            return i if rooms[i].floor_z < rooms[j].floor_z else j
+        return i if flip else j
+
+    @staticmethod
+    def _reach_holds(n: int, edges: List[Tuple[int, int]],
+                     oneway: Mapping[int, Tuple[int, int]], entrance: int = 0,
+                     climaxes: Sequence[int] = ()) -> bool:
+        """The walk gate's rule on the room graph (step 457, ``one_way_reach``): every room
+        reached from ``entrance``, a drop walked only downward, and from every room a climax
+        (of ``climaxes``) reached; with none, a way back to the entrance (strong
+        connectivity)."""
+        if n == 0:
+            return True
+        out = {u: [v for v, _k in outs] for u, outs in gate_adjacency(edges, oneway).items()}
+        return len(one_way_reach(entrance, out, climaxes)[0]) == n
+
+    def _keep_drop(self, k: int, fits: List[Tuple[float, bool]], accepted: Dict[int, float],
+                   edges: List[Tuple[int, int]], floors: List[float], entrance: int,
+                   climaxes: Sequence[int]) -> Optional[Tuple[float, bool]]:
+        """The fit of drop edge ``k`` to keep with the drops ``accepted`` (step 457): the first
+        of ``fits`` (``_drop_fits``) that keeps the directed graph strongly connected, else the
+        first the reach rule passes (``_reach_holds``: the zone is then one way past it), or
+        None."""
+        tries = []
+        for h, flip in fits:
+            trial = {**accepted, k: h}
+            drops = [trial.get(m, 0.0) for m in range(len(edges))]
+            tried = list(edges)
+            if flip:
+                tried[k] = tried[k][::-1]
+            tries.append((h, flip, tried, gate_oneway(tried, drops, floors)))
+        for h, flip, tried, ow in tries:
+            if self._strongly_connected(len(floors), tried, ow):
+                return h, flip
+        for h, flip, tried, ow in tries:
+            if self._reach_holds(len(floors), tried, ow, entrance, climaxes):
+                return h, flip
+        return None
+
     def _place_drops(self, spec: ZoneSpec, rooms: List[RoomSpec],
                      edges: List[Tuple[int, int]]) -> None:
-        """Choose and set an intrusion zone's drops (district races Req 7, 8), its corridors
+        """Choose and set a zone's drops (district races Req 7, 8; step 457), its corridors
         built (``corr_k`` is ``edges[k]``).
+
+        The links the rules tagged ``drop`` (``_drop_tagged``) are candidates each, with a
+        height drawn after the intrusion's draws below from the same salted rng (so a zone with
+        no tag draws as before): each is fitted (``_drop_fits``, which may reverse it so it falls
+        from the higher floor) and kept by the reach rule below. A tagged link that can't take
+        its drop stays flush; its drop never moves to another link.
+
+        The reach rule (step 457, ``_reach_holds``, the walk gate's): every room reached from
+        the entrance and a climax reached from every room. A drop is kept where a fit leaves
+        the directed graph strongly connected (each fit tried so), else where a fit passes the
+        rule: the zone is then one way past it (``oneway_drops``, the sidecar's ``oneway``).
 
         Each link between two Districts draws, from an rng salted off the zone seed (so
         nothing else draws differently): a drop with chance ``DROP_SHARE`` and a height
@@ -7916,7 +8108,8 @@ class LayoutGenerator:
         every link of a pair would then drop, the intruder (the pair's higher District id) is
         entered only by drops, so it first gets a flush return (``_add_return``) from its room
         farthest from where the drops meet it, while the pair has fewer than its links; with
-        no return the link stays flush. A drop sets ``CorridorSpec.drop`` and raises the
+        no return the drop is kept where the reach rule holds, the intruder entered one way as
+        a whole (step 457 task 4). A drop sets ``CorridorSpec.drop`` and raises the
         corridor's lower end by it (``geometry.drop_end``); room floors don't move.
 
         A seated intruder keeps all its links (step 32), so every link of it dropping is rare
@@ -7925,10 +8118,12 @@ class LayoutGenerator:
         landings: that link is the return (``_mark_returns``, step 114)."""
         from .geometry import drop_end
         part = self._drop_part
-        assign = part.assign
+        assign = part.assign if part is not None else None
+        tagged = self._drop_tagged(rooms, edges)
         cors = spec.corridors[len(spec.corridors) - len(edges):]
         rng = random.Random(f"{self.seed}:drops")
-        cross = [k for k, (i, j) in enumerate(edges) if assign[i] != assign[j]]
+        cross = ([k for k, (i, j) in enumerate(edges) if assign[i] != assign[j]]
+                 if part is not None else [])
         picked: List[int] = []
         heights: List[float] = []
         for k in cross:
@@ -7940,6 +8135,8 @@ class LayoutGenerator:
         rest = [k for k in cross if k not in picked]
         rng.shuffle(rest)
         order = picked + rest
+        # The tagged links' heights, after the intrusion's draws (step 457).
+        tag_heights = [(k, self._drop_height(rng)) for k in tagged]
 
         def pair_of(e) -> Tuple[int, int]:
             return tuple(sorted((assign[e[0]], assign[e[1]])))
@@ -7948,38 +8145,70 @@ class LayoutGenerator:
         floors = [r.floor_z for r in rooms]
         accepted: Dict[int, float] = {}
         self.drop_returns = []
+        peaks = getattr(self, "_peaks", None)
+        entrance = peaks[1] if peaks else 0
+        climaxes = [m for m, r in enumerate(rooms) if r.role == "climax"]
+
+        def keep(k: int, fits: List[Tuple[float, bool]],
+                 accepted: Dict[int, float]) -> Optional[Tuple[float, bool]]:
+            return self._keep_drop(k, fits, accepted, edges, floors, entrance, climaxes)
+
         laid: List[dict] = []
         returned: set = set()
         for want in heights:
             while order:
                 k = order.pop(0)
-                h, flip = self._drop_fit(spec, rooms, edges, cors[k], k, want)
-                if h <= 0:
+                fits = self._drop_fits(spec, rooms, edges, cors[k], k, want)
+                if not fits:
                     continue
                 pair = pair_of(edges[k])
                 ks = [m for m, e in enumerate(edges) if pair_of(e) == pair]
                 if pair not in returned and all(m in accepted for m in ks if m != k):
-                    # Every link of the pair would drop: the intruder needs its way back.
+                    # Every link of the pair would drop: the intruder gets a way back where
+                    # one fits; with none it is entered one way as a whole, kept where the
+                    # reach rule holds (step 457 task 4).
                     host, intruder = pair
                     landings = {edges[m][0] if assign[edges[m][0]] == intruder else edges[m][1]
                                 for m in ks}
                     ret = (self._add_return(spec, rooms, edges, part, host, intruder, landings)
                            if len(ks) < self._drop_links else None)
-                    if ret is None:
-                        continue
-                    returned.add(pair)
-                    laid.append(ret)
-                trial = {**accepted, k: h}
-                drops = [trial.get(m, 0.0) for m in range(len(edges))]
-                tried = list(edges)
-                if flip:
-                    tried[k] = tried[k][::-1]
-                if self._strongly_connected(len(rooms), tried, gate_oneway(tried, drops, floors)):
-                    accepted = trial
+                    if ret is not None:
+                        returned.add(pair)
+                        laid.append(ret)
+                    else:
+                        # Entered one way as a whole: every drop of the pair lands in the
+                        # intruder, else the link stays flush as before.
+                        if any(assign[self._fit_landing(rooms, edges[m], False)] != intruder
+                               for m in ks if m != k):
+                            continue
+                        fits = [f for f in fits
+                                if assign[self._fit_landing(rooms, edges[k], f[1])] == intruder]
+                        if not fits:
+                            continue
+                kept = keep(k, fits, accepted)
+                if kept is not None:
+                    h, flip = kept
+                    accepted = {**accepted, k: h}
                     if flip:
                         edges[k] = edges[k][::-1]
                         self._reverse(cors[k])
                     break
+        # The tagged links (step 457), each once where it stands.
+        for k, want in tag_heights:
+            if k in accepted:
+                continue
+            fits = self._drop_fits(spec, rooms, edges, cors[k], k, want)
+            into = (getattr(self, "_drop_into", None) or {}).get(frozenset(edges[k]))
+            if into is not None:
+                # An abandoned District's Threshold drops into it, never out (task 4).
+                fits = [f for f in fits if self._fit_landing(rooms, edges[k], f[1]) == into]
+            kept = keep(k, fits, accepted)
+            if kept is not None:
+                h, flip = kept
+                accepted = {**accepted, k: h}
+                if flip:
+                    edges[k] = edges[k][::-1]
+                    self._reverse(cors[k])
         # A return laid is a return only once the drops it was laid for stand: every other
         # link of its pair accepted. A drop refused after its return was laid leaves that
         # corridor a plain flush breach, unmarked (step 32 task 3).
@@ -8002,7 +8231,8 @@ class LayoutGenerator:
                 cor.to_z = by_id[cor.to_room].floor_z + cor.drop
             else:
                 cor.from_z = by_id[cor.from_room].floor_z + cor.drop
-        self._mark_returns(cors, rooms, edges, assign, cross, returned, by_cor)
+        if part is not None:
+            self._mark_returns(cors, rooms, edges, assign, cross, returned, by_cor)
 
     def _mark_returns(self, cors: List[CorridorSpec], rooms: List[RoomSpec],
                       edges: List[Tuple[int, int]], assign, cross: List[int], returned: set,
@@ -9288,8 +9518,13 @@ class LayoutGenerator:
                             seen.add(v)
                             todo.append(v)
                 return seen
+            if one_way:
+                # One way past a point (step 457): each climax walked to with no swim.
+                return needs <= reach(fwd)
             return needs <= reach(fwd) and needs <= reach(back)
 
+        # A zone one way past a point (step 457): the drops leave a room no way back.
+        one_way = bool(oneway_drops(spec))
         tagged = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
                   if SWIM_TAG in tags}
         # An engine with no rule graph tags nothing: it keeps its pre-rules draw (step 454 task

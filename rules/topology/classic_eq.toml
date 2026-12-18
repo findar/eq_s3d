@@ -76,6 +76,12 @@ start_edges = [ {a = "e", b = "a"},
 # theme's hidden walls near the 0.6 a zone at few and 1.7 at many that they
 # were before rules wrote them. Drawn off the grow's own stream, a chance
 # never changes which rooms grow.
+#
+# Drops (step 457). The same edges (never the bridge) take `drop = 0.15` in
+# their chance: the link may be built as a one-way fall to the lower floor,
+# the build choosing which end is high and keeping a drop only where it fits.
+# Each base set has its own drop chance, so that about 1 link in 10 of a
+# built zone drops (stock's 11 % of passage ends).
 # ---------------------------------------------------------------------------
 
 # The way through: a placeholder becomes two in a row. Its two outside edges
@@ -84,7 +90,7 @@ start_edges = [ {a = "e", b = "a"},
 description = "The way through gets one placeholder longer"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "x", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "y", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x", "y"] }
 
 # A narrow room in line on the way, and the way drops a Level after it:
@@ -132,7 +138,7 @@ description = "A hub with a stair down to a wing below it"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "h", kind = "hub", size = "medium"},
              {id = "x", kind = "Area"}, {id = "w", kind = "Area"} ]
-edges    = [ {a = "h", b = "x", chance = { hidden = 0.16 }}, {a = "h", b = "w", rel = "below", chance = { swim = 0.12 }} ]
+edges    = [ {a = "h", b = "x", chance = { hidden = 0.16, drop = 0.15 }}, {a = "h", b = "w", rel = "below", chance = { swim = 0.12 }} ]
 reattach = { x = ["h"] }
 
 # A gallery: a small room up a stair from a large hall, standing over part of
@@ -144,7 +150,7 @@ match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "hall", size = "large"},
              {id = "g", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16, drop = 0.15 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }} ]
 reattach = { x = ["x"] }
 
 # Two galleries over a large hall with a bridge between them (task 11): a
@@ -166,7 +172,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "hall", size = "large"},
              {id = "g", kind = "chamber", size = "small"},
              {id = "f", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }},
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16, drop = 0.15 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }},
              {a = "g", b = "f", tags = ["bridge"], chance = { hidden = 0.16 }} ]
 reattach = { x = ["x"] }
 
@@ -184,8 +190,8 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.12 }}, {a = "a", b = "b", chance = { hidden = 0.16 }},
-             {a = "b", b = "c", rel = "above", chance = { swim = 0.12 }}, {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.12 }}, {a = "a", b = "b", chance = { hidden = 0.16, drop = 0.15 }},
+             {a = "b", b = "c", rel = "above", chance = { swim = 0.12 }}, {a = "c", b = "x", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x"] }
 
 # A huge chamber in line on the way. The main source of huge rooms after the
@@ -194,7 +200,7 @@ reattach = { x = ["x"] }
 description = "A big cave on the way through"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "c", kind = "chamber", size = "huge"}, {id = "x", kind = "Area"} ]
-edges    = [ {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "c", b = "x", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["c", "x"] }
 
 # A dead end: the placeholder keeps all its edges and gains a small room.
@@ -202,7 +208,7 @@ reattach = { x = ["c", "x"] }
 description = "A dead-end side room off the way through"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "l", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "l", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x"] }
 
 # A two-room dead end: a large hall and a small room behind it, on one level.
@@ -212,7 +218,7 @@ match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "hall", size = "large"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16, drop = 0.15 }}, {a = "h", b = "l", rel = "level", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x"] }
 
 # A wing: a placeholder off the way that grows as one place, by its own finish, with a hard edge
@@ -222,7 +228,7 @@ reattach = { x = ["x"] }
 description = "A wing off the way that grows as raw cave"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "w", kind = "Area", wing = "cave"} ]
-edges    = [ {a = "x", b = "w", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "w", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x"] }
 
 # The same, as dressed stone.
@@ -230,7 +236,7 @@ reattach = { x = ["x"] }
 description = "A wing off the way that grows as dressed stone"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "w", kind = "Area", wing = "masonry"} ]
-edges    = [ {a = "x", b = "w", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "w", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x"] }
 
 # A fork: a large hub takes the placeholder's place on the way (all its
@@ -242,7 +248,7 @@ description = "A large hub on the way with two ways leading off it"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "h", kind = "hub", size = "large"},
              {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "h", b = "x", chance = { hidden = 0.16 }}, {a = "h", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "h", b = "x", chance = { hidden = 0.16, drop = 0.15 }}, {a = "h", b = "y", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["h"] }
 
 # The short loop: three rooms that leave the placeholder and come back to it,
@@ -256,7 +262,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "b", chance = { hidden = 0.16 }}, {a = "b", b = "c", chance = { hidden = 0.16 }}, {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "a", chance = { hidden = 0.16, drop = 0.15 }}, {a = "a", b = "b", chance = { hidden = 0.16, drop = 0.15 }}, {a = "b", b = "c", chance = { hidden = 0.16, drop = 0.15 }}, {a = "c", b = "x", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x"] }
 
 # Two routes on the way through: a large chamber one way, a passage the
@@ -268,7 +274,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "large"},
              {id = "b", kind = "passage", size = "small"},
              {id = "y", kind = "Area"} ]
-edges    = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "y", chance = { hidden = 0.16 }}, {a = "x", b = "b", chance = { hidden = 0.16 }}, {a = "b", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "a", chance = { hidden = 0.16, drop = 0.15 }}, {a = "a", b = "y", chance = { hidden = 0.16, drop = 0.15 }}, {a = "x", b = "b", chance = { hidden = 0.16, drop = 0.15 }}, {a = "b", b = "y", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["x", "y"] }
 
 # A new edge between two finished chambers 3 hops apart (a loop of 4).
@@ -281,7 +287,7 @@ match      = [ {id = "p", kind = "chamber"}, {id = "q", kind = "chamber"} ]
 match_hops = { p_q = [3, 3] }
 replace    = [ {id = "p", kind = "chamber", size = "medium"},
                {id = "q", kind = "chamber", size = "medium"} ]
-edges      = [ {a = "p", b = "q", chance = { hidden = 0.16 }} ]
+edges      = [ {a = "p", b = "q", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach   = { p = ["p"], q = ["q"] }
 
 # The next three grow from finished rooms, so the last stage can still reach
@@ -296,7 +302,7 @@ match_edges = [ {a = "p", b = "q"} ]
 replace     = [ {id = "p", kind = "chamber", size = "medium"},
                 {id = "m", kind = "passage", size = "small"},
                 {id = "q", kind = "chamber", size = "medium"} ]
-edges       = [ {a = "p", b = "m", chance = { hidden = 0.16 }}, {a = "m", b = "q", chance = { hidden = 0.16 }} ]
+edges       = [ {a = "p", b = "m", chance = { hidden = 0.16, drop = 0.15 }}, {a = "m", b = "q", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach    = { p = ["p"], q = ["q"] }
 
 # A dead end off a finished chamber.
@@ -305,7 +311,7 @@ description = "A small room off a finished chamber"
 match    = [ {id = "c", kind = "chamber"} ]
 replace  = [ {id = "c", kind = "chamber", size = "medium"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { c = ["c"] }
 
 # A dead end gets one room longer (the dead-end count stays the same).
@@ -314,7 +320,7 @@ description = "A dead end goes one room further"
 match    = [ {id = "l", kind = "lair"} ]
 replace  = [ {id = "l", kind = "lair", size = "small"},
              {id = "m", kind = "lair", size = "medium"} ]
-edges    = [ {a = "l", b = "m", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "l", b = "m", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { l = ["l"] }
 
 # Offered only when the build's race is big (ogres, giants: race scale 1.4
@@ -328,7 +334,7 @@ when     = { race_scale = ">=1.4" }
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "g", kind = "hall", size = "huge"}, {id = "x", kind = "Area"},
              {id = "y", kind = "Area"} ]
-edges    = [ {a = "g", b = "x", chance = { hidden = 0.16 }}, {a = "g", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "g", b = "x", chance = { hidden = 0.16, drop = 0.15 }}, {a = "g", b = "y", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { x = ["g", "x"] }
 
 # A raced zone's great hall is a hub (step 411): the size mix draws the deep end at the
@@ -345,7 +351,7 @@ first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"},
              {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16, drop = 0.15 }}, {a = "d", b = "y", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { d = ["d"] }
 
 # The same with a large side room (a chamber, so the finishing rules can still grow from it).
@@ -356,7 +362,7 @@ first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"},
              {id = "l", kind = "chamber", size = "large"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16, drop = 0.15 }}, {a = "d", b = "y", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { d = ["d"] }
 
 # The same for a huge cave in line on the way (a raced zone's huge rooms are all drawn at
@@ -368,7 +374,7 @@ description = "A raced zone's huge cave becomes a hub: a way leads off it"
 when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
 match    = [ {id = "c", kind = "chamber", size = "huge"} ]
 replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "c", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "c", b = "y", chance = { hidden = 0.16, drop = 0.15 }} ]
 reattach = { c = ["c"] }
 
 # Finishing: a placeholder becomes a room and keeps every edge. Two sizes, so

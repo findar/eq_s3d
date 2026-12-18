@@ -309,7 +309,7 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
     from generators.districts import INTRUSION, INTRUSION_LINKS
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
     laid, refused = [], []
-    add_return, connected = L.LayoutGenerator._add_return, L.LayoutGenerator._strongly_connected
+    add_return, keep = L.LayoutGenerator._add_return, L.LayoutGenerator._keep_drop
 
     def spy_return(self, *a, **k):
         ret = add_return(self, *a, **k)
@@ -317,14 +317,15 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
             laid.append(ret)
         return ret
 
-    def refuse_after_return(*a, **k):
+    def refuse_after_return(self, *a, **k):
         if len(laid) > len(refused):
             refused.append(True)
-            return False
-        return connected(*a, **k)
+            return None
+        return keep(self, *a, **k)
 
     monkeypatch.setattr(L.LayoutGenerator, "_add_return", spy_return)
-    monkeypatch.setattr(L.LayoutGenerator, "_strongly_connected", staticmethod(refuse_after_return))
+    # The drop's one choice point (step 457: strong connectivity, else the reach rule).
+    monkeypatch.setattr(L.LayoutGenerator, "_keep_drop", refuse_after_return)
     place = L.LayoutGenerator._place_drops
 
     def any_pair(self, *a, **k):

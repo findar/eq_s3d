@@ -92,9 +92,9 @@ replace     = [ {id = "p", kind = "passage", size = "medium"},
                 {id = "s", kind = "passage", size = "small"},
                 {id = "t", kind = "hall",    size = "medium"},
                 {id = "v", kind = "hall",    size = "medium"} ]
-edges       = [ {a = "p", b = "k", chance = { hidden = 0.16 }}, {a = "k", b = "v"},
-                {a = "k", b = "r", chance = { hidden = 0.16 }}, {a = "r", b = "s", rel = "above"},
-                {a = "s", b = "t", rel = "below"}, {a = "t", b = "k", chance = { hidden = 0.16 }} ]
+edges       = [ {a = "p", b = "k", chance = { hidden = 0.16, drop = 0.24 }}, {a = "k", b = "v"},
+                {a = "k", b = "r", chance = { hidden = 0.16, drop = 0.24 }}, {a = "r", b = "s", rel = "above"},
+                {a = "s", b = "t", rel = "below"}, {a = "t", b = "k", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { x = ["p"], v = ["v"] }
 
 [rules.keep_level]
@@ -107,9 +107,9 @@ replace     = [ {id = "p", kind = "passage", size = "medium"},
                 {id = "s", kind = "passage", size = "small"},
                 {id = "t", kind = "hall",    size = "medium"},
                 {id = "v", kind = "hall",    size = "medium"} ]
-edges       = [ {a = "p", b = "k", chance = { hidden = 0.16 }}, {a = "k", b = "v"},
-                {a = "k", b = "r", chance = { hidden = 0.16 }}, {a = "r", b = "s", chance = { hidden = 0.16 }},
-                {a = "s", b = "t", chance = { hidden = 0.16 }}, {a = "t", b = "k", chance = { hidden = 0.16 }} ]
+edges       = [ {a = "p", b = "k", chance = { hidden = 0.16, drop = 0.24 }}, {a = "k", b = "v"},
+                {a = "k", b = "r", chance = { hidden = 0.16, drop = 0.24 }}, {a = "r", b = "s", chance = { hidden = 0.16, drop = 0.24 }},
+                {a = "s", b = "t", chance = { hidden = 0.16, drop = 0.24 }}, {a = "t", b = "k", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { x = ["p"], v = ["v"] }
 
 # ---------------------------------------------------------------------------
@@ -124,7 +124,7 @@ match_edges = [ {a = "p", b = "k"} ]
 replace     = [ {id = "q", kind = "chamber", size = "medium"},
                 {id = "p", kind = "passage", size = "medium"},
                 {id = "k", kind = "hub",     size = "large"} ]
-edges       = [ {a = "q", b = "p", chance = { hidden = 0.16 }}, {a = "p", b = "k"} ]
+edges       = [ {a = "q", b = "p", chance = { hidden = 0.16, drop = 0.24 }}, {a = "p", b = "k"} ]
 reattach    = { p = ["q"], k = ["k"] }
 
 [rules.descent]
@@ -165,7 +165,7 @@ replace     = [ {id = "x", kind = "Area"},
                 {id = "a", kind = "chamber", size = "large"},
                 {id = "b", kind = "passage", size = "small"},
                 {id = "y", kind = "Area"} ]
-edges       = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "y", chance = { hidden = 0.16 }}, {a = "x", b = "b", chance = { hidden = 0.16 }}, {a = "b", b = "y", chance = { hidden = 0.16 }} ]
+edges       = [ {a = "x", b = "a", chance = { hidden = 0.16, drop = 0.24 }}, {a = "a", b = "y", chance = { hidden = 0.16, drop = 0.24 }}, {a = "x", b = "b", chance = { hidden = 0.16, drop = 0.24 }}, {a = "b", b = "y", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { x = ["x"], e = ["e"] }
 
 # The same through the Level below: a stair down off the ring and one back up.
@@ -178,8 +178,8 @@ replace     = [ {id = "x", kind = "Area"},
                 {id = "a", kind = "chamber", size = "small"},
                 {id = "b", kind = "chamber", size = "medium"},
                 {id = "y", kind = "Area"} ]
-edges       = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "b", rel = "below", chance = { swim = 0.12 }},
-                {a = "b", b = "y", rel = "above", chance = { swim = 0.12 }}, {a = "y", b = "x", chance = { hidden = 0.16 }} ]
+edges       = [ {a = "x", b = "a", chance = { hidden = 0.16, drop = 0.24 }}, {a = "a", b = "b", rel = "below", chance = { swim = 0.12 }},
+                {a = "b", b = "y", rel = "above", chance = { swim = 0.12 }}, {a = "y", b = "x", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { x = ["x"], e = ["e"] }
 
 # Three rooms that leave a placeholder and come back to it.
@@ -190,7 +190,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "b", chance = { hidden = 0.16 }}, {a = "b", b = "c", chance = { hidden = 0.16 }}, {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "a", chance = { hidden = 0.16, drop = 0.24 }}, {a = "a", b = "b", chance = { hidden = 0.16, drop = 0.24 }}, {a = "b", b = "c", chance = { hidden = 0.16, drop = 0.24 }}, {a = "c", b = "x", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { x = ["x"] }
 
 [rules.crossroads]
@@ -198,7 +198,7 @@ description = "A large hub in a wing with two ways leading off it"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "h", kind = "hub", size = "large"},
              {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "h", b = "x", chance = { hidden = 0.16 }}, {a = "h", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "h", b = "x", chance = { hidden = 0.16, drop = 0.24 }}, {a = "h", b = "y", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { x = ["h"] }
 
 # A tower: a large hall with a room over it, up a stair (a dead end).
@@ -208,7 +208,7 @@ match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "hall", size = "large"},
              {id = "g", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16, drop = 0.24 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }} ]
 reattach = { x = ["x"] }
 
 # The dungeons: a ring of four through the Level below.
@@ -219,8 +219,8 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.12 }}, {a = "a", b = "b", chance = { hidden = 0.16 }},
-             {a = "b", b = "c", rel = "above", chance = { swim = 0.12 }}, {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.12 }}, {a = "a", b = "b", chance = { hidden = 0.16, drop = 0.24 }},
+             {a = "b", b = "c", rel = "above", chance = { swim = 0.12 }}, {a = "c", b = "x", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { x = ["x"] }
 
 # A row of cells down a stair (a branch of three).
@@ -231,7 +231,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "s", kind = "passage", size = "small"},
              {id = "l", kind = "lair", size = "small"},
              {id = "m", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "s", rel = "below", chance = { swim = 0.12 }}, {a = "s", b = "l", chance = { hidden = 0.16 }}, {a = "s", b = "m", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "s", rel = "below", chance = { swim = 0.12 }}, {a = "s", b = "l", chance = { hidden = 0.16, drop = 0.24 }}, {a = "s", b = "m", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { x = ["x"] }
 
 [rules.side_wing]
@@ -242,16 +242,16 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "n", kind = "chamber", size = "small"},
              {id = "p", kind = "passage", size = "small"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "n", chance = { hidden = 0.16 }},
-             {a = "h", b = "p", rel = "level", chance = { hidden = 0.16 }},
-             {a = "p", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16, drop = 0.24 }}, {a = "h", b = "n", chance = { hidden = 0.16, drop = 0.24 }},
+             {a = "h", b = "p", rel = "level", chance = { hidden = 0.16, drop = 0.24 }},
+             {a = "p", b = "l", rel = "level", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { x = ["x"] }
 
 [rules.branch]
 description = "A dead-end side room"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "l", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "x", b = "l", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { x = ["x"] }
 
 # ---------------------------------------------------------------------------
@@ -265,7 +265,7 @@ description = "A small room off a finished chamber"
 match    = [ {id = "c", kind = "chamber", size = "medium"} ]
 replace  = [ {id = "c", kind = "chamber", size = "medium"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { c = ["c"] }
 
 [rules.annex_large]
@@ -273,7 +273,7 @@ description = "A small room off a large chamber"
 match    = [ {id = "c", kind = "chamber", size = "large"} ]
 replace  = [ {id = "c", kind = "chamber", size = "large"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { c = ["c"] }
 
 [rules.hall_niche]
@@ -281,7 +281,7 @@ description = "A small room off a hall"
 match    = [ {id = "h", kind = "hall"} ]
 replace  = [ {id = "h", kind = "hall", size = "medium"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "h", b = "l", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "h", b = "l", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { h = ["h"] }
 
 [rules.hub_niche]
@@ -289,7 +289,7 @@ description = "A small room off a hub in a wing"
 match    = [ {id = "h", kind = "hub", size = "large"} ]
 replace  = [ {id = "h", kind = "hub", size = "large"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "h", b = "l", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "h", b = "l", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { h = ["h"] }
 
 [rules.split]
@@ -299,7 +299,7 @@ match_edges = [ {a = "p", b = "q"} ]
 replace     = [ {id = "p", kind = "chamber", size = "medium"},
                 {id = "m", kind = "passage", size = "small"},
                 {id = "q", kind = "chamber", size = "medium"} ]
-edges       = [ {a = "p", b = "m", chance = { hidden = 0.16 }}, {a = "m", b = "q", chance = { hidden = 0.16 }} ]
+edges       = [ {a = "p", b = "m", chance = { hidden = 0.16, drop = 0.24 }}, {a = "m", b = "q", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { p = ["p"], q = ["q"] }
 
 [rules.shortcut]
@@ -308,7 +308,7 @@ match      = [ {id = "p", kind = "chamber"}, {id = "q", kind = "chamber"} ]
 match_hops = { p_q = [3, 3] }
 replace    = [ {id = "p", kind = "chamber", size = "medium"},
                {id = "q", kind = "chamber", size = "medium"} ]
-edges      = [ {a = "p", b = "q", chance = { hidden = 0.16 }} ]
+edges      = [ {a = "p", b = "q", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach   = { p = ["p"], q = ["q"] }
 
 # ---------------------------------------------------------------------------
@@ -324,7 +324,7 @@ replace     = [ {id = "g", kind = "hall",    size = "huge"},
                 {id = "p", kind = "passage", size = "medium"},
                 {id = "k", kind = "hub",     size = "large"},
                 {id = "y", kind = "Area"} ]
-edges       = [ {a = "g", b = "p", chance = { hidden = 0.16 }}, {a = "p", b = "k"}, {a = "g", b = "y", chance = { hidden = 0.16 }} ]
+edges       = [ {a = "g", b = "p", chance = { hidden = 0.16, drop = 0.24 }}, {a = "p", b = "k"}, {a = "g", b = "y", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { p = ["g"], k = ["k"] }
 
 [rules.deep_hub]
@@ -334,7 +334,7 @@ first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"},
              {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16, drop = 0.24 }}, {a = "d", b = "y", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { d = ["d"] }
 
 [rules.deep_hub_large]
@@ -344,7 +344,7 @@ first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"},
              {id = "l", kind = "chamber", size = "large"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16, drop = 0.24 }}, {a = "d", b = "y", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { d = ["d"] }
 
 [rules.cave_hub]
@@ -352,7 +352,7 @@ description = "A raced zone's huge cave becomes a hub: a way leads off it"
 when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
 match    = [ {id = "c", kind = "chamber", size = "huge"} ]
 replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "c", b = "y", chance = { hidden = 0.16 }} ]
+edges    = [ {a = "c", b = "y", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach = { c = ["c"] }
 
 # ---------------------------------------------------------------------------

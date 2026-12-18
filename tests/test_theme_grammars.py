@@ -246,7 +246,8 @@ def test_every_dungeon_base_set_shares_the_race_rules_chances_and_way_in():
 def test_each_grammar_carries_classic_eqs_race_rules_and_chances(name):
     """A grammar grown from ``classic_eq`` (``tomb``, ``delve``, ``fortress``) carries its
     big-race rules, on the same conditions and in a stage, and its ``swim`` and ``hidden``
-    chances (the design, "A base set per motif, not a layer")."""
+    chances (the design, "A base set per motif, not a layer"). The ``drop`` chance is each
+    set's own (step 457: tuned to the share of links a built zone drops), one throughout."""
     path = RULES / f"{name}.toml"
     if not path.is_file():
         pytest.skip(f"{name}.toml comes with {GRAMMARS[name]}")
@@ -255,7 +256,9 @@ def test_each_grammar_carries_classic_eqs_race_rules_and_chances(name):
         assert rule in rs.rules, f"{name}: no {rule}"
         assert rs.rules[rule].when == classic.rules[rule].when, (name, rule)
         assert rule in _staged(rs), f"{name}: {rule} in no stage"
-    assert _chances(rs) == _chances(classic), (name, _chances(rs), _chances(classic))
+    mine, theirs = _chances(rs), _chances(classic)
+    assert len(mine.pop("drop")) == 1 and len(theirs.pop("drop")) == 1, name
+    assert mine == theirs, (name, mine, theirs)
 
 
 # ---------------------------------------------------------------------------

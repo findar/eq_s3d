@@ -100,8 +100,8 @@ then matches only rooms of that class (`{id = "c", kind = "chamber", size = "hug
 |---|---|
 | `a`, `b` | node ids within the same list: match ids for `match_edges`, replacement ids for `edges`, start ids for `start_edges` |
 | `rel` | optional: `above`, `below`, `level` or `any` (the default). It reads "b relative to a": `{a = "p", b = "x", rel = "below"}` means x is below p |
-| `tags` | optional: `["threshold"]`, or `["bridge"]` (step 7: the edge, on one Level, is a Bridge over the lower room one of its rooms is stair-joined to; the placement lines it up across that room), or a graph-layer tag (step 454): `swim` (only with `rel` `above` or `below`: its stair is built as a water column), `hidden` (a hidden wall in its corridor), `breach` (only between nodes whose `district` labels differ, never with `threshold`; the build makes none from a rule until the graph grows its own Districts) |
-| `chance` | optional, on a rule's `edges` only (step 454): tags the edge takes only some of the times its rule applies, `chance = { swim = 0.12 }`. Tags `swim` and `hidden`, each above 0 and at most 1, checked where the tag would go always, never also in `tags`. Drawn off the grow's stream, so the graph grows the same with or without them; a placement the tag would make unsafe applies untagged. A `hidden` by chance is settled on the finished graph, and the Hidden walls control scales the `hidden` chances (`none` 0, `few` as written, `many` x4.5) |
+| `tags` | optional: `["threshold"]`, or `["bridge"]` (step 7: the edge, on one Level, is a Bridge over the lower room one of its rooms is stair-joined to; the placement lines it up across that room), or a graph-layer tag (step 454): `swim` (only with `rel` `above` or `below`: its stair is built as a water column), `hidden` (a hidden wall in its corridor), `breach` (only between nodes whose `district` labels differ, never with `threshold`; the build makes none from a rule until the graph grows its own Districts), `drop` (step 457: the link may be built as a one-way fall, the build picking the high end where the floors are known; never with `threshold`, `swim` or `bridge`) |
+| `chance` | optional, on a rule's `edges` only (step 454): tags the edge takes only some of the times its rule applies, `chance = { swim = 0.12 }`. Tags `swim`, `hidden` and `drop`, each above 0 and at most 1, checked where the tag would go always (a `drop` and a `swim` never on one edge), never also in `tags`. Drawn off the grow's stream, so the graph grows the same with or without them; a placement the tag would make unsafe applies untagged. A `hidden` by chance is settled on the finished graph, and the Hidden walls control scales the `hidden` chances (`none` 0, `few` as written, `many` x4.5) |
 
 **Graph-layer tags are safe** (step 454). Growing refuses an application that leaves the
 `deep` room reachable only through `swim` or `hidden` edges, or any room but a secret dead end
@@ -442,7 +442,11 @@ way is two links or more short of it. At the tune the climax never moved.
 weights, the big-race rules (`great_hall`, `deep_hub`, `deep_hub_large`,
 `cave_hub`), and the chances: `hidden` 0.16 on every edge but a stair, `swim`
 0.12 on the stairs off the way. `tests/test_theme_grammars.py` checks the
-sets agree, so change them in all of them or none.
+sets agree, so change them in all of them or none. The `drop` chance (step 457) sits on the
+same edges as `hidden` (never a bridge) but is each set's own: the sets start from different
+graphs, so one chance would drop more links of one than another. Aimed at stock's 11 % of a
+built zone's links, the build's fit (headroom, grade, a stair) and the reach rule keep few: only
+linear reaches it (0.5); the others build 1 to 2 % at task 1's chances and 2 to 8 % at 1.
 
 The other two follow the same plan. The delve's landings take one way off,
 never two: a landing with two stairs and two galleries has four corridors, and

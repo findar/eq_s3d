@@ -47,9 +47,13 @@ RELATIONS: Tuple[str, ...] = ("above", "below", "level", "any")
 #: hidden wall) and ``breach`` (a District-boundary edge built as a breach). ``ruleset`` checks
 #: where each may go, ``rewrite.tag_violation`` that ``swim`` and ``hidden`` never cut the way
 #: to the deep end. The fourth graph-layer choice, ``way_in`` (the entryway's shape), is a field
-#: of the entrance node, not an edge tag (``Node.way_in``; S-454 decision 9).
-TAGS: Tuple[str, ...] = ("threshold", "bridge", "swim", "hidden", "breach")
-SWIM, HIDDEN, BREACH, WAY_IN = "swim", "hidden", "breach", "way_in"
+#: of the entrance node, not an edge tag (``Node.way_in``; S-454 decision 9). ``drop`` (step
+#: 457): the link may be built as a one-way fall; the build picks the high end, where the floors
+#: are known. Never on a ``threshold``, ``swim`` or ``bridge`` edge (``NO_DROP``).
+TAGS: Tuple[str, ...] = ("threshold", "bridge", "swim", "hidden", "breach", "drop")
+SWIM, HIDDEN, BREACH, WAY_IN, DROP = "swim", "hidden", "breach", "way_in", "drop"
+#: The tags a ``drop`` never shares an edge with (S-457 design, "The drop tag").
+NO_DROP: FrozenSet[str] = frozenset(("threshold", SWIM, "bridge"))
 #: The entryway's shapes a ``way_in`` weighs (``layout.ENTRY_SHAPES``, stock's spread, step 369).
 WAY_IN_SHAPES: Tuple[str, ...] = ("z", "l", "straight", "u", "winding")
 #: Tags that make an edge a way a player can't count on: never the only way to the deep end.
@@ -302,6 +306,7 @@ def _key(a: str, b: str) -> Tuple[str, str]:
 
 __all__ = [
     "AREA", "ENTRANCE", "DEEP", "ROOM_KINDS", "BASE_KINDS", "SIZE_CLASSES", "RELATIONS",
-    "TAGS", "SWIM", "HIDDEN", "BREACH", "WAY_IN", "WAY_IN_SHAPES", "UNSURE_WAYS", "VERTICAL",
+    "TAGS", "SWIM", "HIDDEN", "BREACH", "WAY_IN", "DROP", "NO_DROP", "WAY_IN_SHAPES",
+    "UNSURE_WAYS", "VERTICAL",
     "SHAPES", "Node", "Edge", "TopologyGraph",
 ]

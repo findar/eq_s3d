@@ -50,6 +50,9 @@ Format decisions the design leaves open (task 3):
   tag (``swim`` or ``hidden``, ``CHANCE_TAGS``) that often when the rule applies
   (``Rule.chances``; ``rewrite.chance_draw`` draws it). It is checked where the tag would go
   always, may not also be in ``tags``, and start and match edges take none.
+- (Step 457, task 1.) ``drop`` (the link may be built as a one-way fall) goes in ``tags`` or
+  ``chance`` on any edge but a ``threshold``, ``swim`` or ``bridge`` one (``NO_DROP``), a
+  ``swim`` it could win by chance included.
 """
 
 from __future__ import annotations
@@ -63,8 +66,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
 from generators.topology.graph import (
-    AREA, BASE_KINDS, BREACH, ENTRANCE, HIDDEN, RELATIONS, SHAPES, SIZE_CLASSES, SWIM, TAGS,
-    VERTICAL, WAY_IN, WAY_IN_SHAPES, Edge, Node, TopologyGraph,
+    AREA, BASE_KINDS, BREACH, DROP, ENTRANCE, HIDDEN, NO_DROP, RELATIONS, SHAPES, SIZE_CLASSES,
+    SWIM, TAGS, VERTICAL, WAY_IN, WAY_IN_SHAPES, Edge, Node, TopologyGraph,
 )
 from generators.zone_types import DEFINED_ZONE_TYPES
 
@@ -312,8 +315,8 @@ class ThemeMap:
 
 #: The tags a rule's edge may take by chance (``chance = { swim = 0.12 }``): the graph-layer
 #: tags a theme has a rate of. ``breach`` goes where the graph says, always (the entrance's
-#: ``way_in`` weighs its shapes instead).
-CHANCE_TAGS: Tuple[str, ...] = (SWIM, HIDDEN)
+#: ``way_in`` weighs its shapes instead). ``drop`` (step 457) on its own stream, as ``hidden``.
+CHANCE_TAGS: Tuple[str, ...] = (SWIM, HIDDEN, DROP)
 
 
 def tagged_by_chance(edges: Sequence[Edge], chances: Sequence[Tuple[int, str, float]],
@@ -691,8 +694,8 @@ class _Checker:
         """Step 454 (S-454-Req-1): where the graph-layer tags may go (the S-372 design's table).
 
         ``swim`` only on a vertical edge (``rel`` above or below); ``breach`` only across a
-        District boundary (its ends' ``district`` labels differ) and never on the Threshold.
-        (``way_in`` is the entrance node's field, checked with the node: ``way_in``.) ``kept``
+        District boundary (its ends' ``district`` labels differ) and never on the Threshold;
+        ``drop`` never with a ``threshold``, ``swim`` or ``bridge`` (step 457). (``way_in`` is the entrance node's field, checked with the node: ``way_in``.) ``kept``
         names replacement nodes that keep a matched node's attributes (same id and kind), whose
         District the file can't know: their breach is checked when the rule is applied
         (``rewrite.tag_violation``)."""
@@ -703,6 +706,10 @@ class _Checker:
                 self.fail(where, p, f'"swim" on rel = "{e.rel}"', raw=True,
                           expected='"swim" only on a vertical edge (rel = "above" or "below"): '
                                    "a water column joins two Levels")
+            if DROP in e.tags and e.tags & NO_DROP:
+                self.fail(where, p, f'"drop" with "{sorted(e.tags & NO_DROP)[0]}"', raw=True,
+                          expected='"drop" only on a plain link: never a "threshold", "swim" or '
+                                   '"bridge" edge (the build makes a drop a one-way fall)')
             if BREACH in e.tags:
                 if "threshold" in e.tags:
                     self.fail(where, p, '"breach" with "threshold"', raw=True,
