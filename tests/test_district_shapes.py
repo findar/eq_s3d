@@ -206,3 +206,29 @@ def test_an_abandoned_district_is_collapsed(theme, n, monkeypatch):
                     seed, d)                                # each District whole from its door
     assert gone[0] < seq[0], (gone, seq)
     assert gone[1] / gone[2] > seq[1] / seq[2], (gone, seq)
+
+
+def test_collapsed_passages_reach_the_sidecar(monkeypatch):
+    # S-456-Req-2 (task 3): the links an abandoned District lost ride in its DistrictSpec's
+    # ``collapsed`` (room-id pairs inside that District, no corridor between them) and so in
+    # the sidecar's ``districts``; a sequential zone writes no ``collapsed`` key.
+    from generators.builder import district_sidecar
+    from generators.zone_spec import ZoneSpec
+    spec, cuts = _build("", 30, 0, "abandoned_vs_active", monkeypatch)
+    part = cuts[-1][3]
+    assert part.collapsed                      # seed 0 at 30 rooms collapses some
+    by_room = {r.id: r.district for r in spec.rooms}
+    joined = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
+    got = [tuple(p) for d in spec.districts for p in d.collapsed]
+    assert len(got) == len(part.collapsed)
+    for d in spec.districts:
+        for a, b in d.collapsed:
+            assert by_room[a] == by_room[b] == d.id != 0
+            assert frozenset((a, b)) not in joined
+    side = district_sidecar(spec, None)
+    assert [x.get("collapsed", []) for x in side["districts"]] == [
+        d.collapsed for d in spec.districts]
+    again = ZoneSpec.from_dict(spec.to_dict())
+    assert [d.collapsed for d in again.districts] == [d.collapsed for d in spec.districts]
+    seq, _ = _build("", 30, 0, "sequential")
+    assert all("collapsed" not in x for x in district_sidecar(seq, None)["districts"])

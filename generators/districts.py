@@ -675,11 +675,13 @@ def assign_district_purposes(part: Partition, purpose: str = "",
 
 def fill_district_rooms(districts: Sequence[DistrictSpec], part: Partition,
                         rooms: Sequence, entrance: int) -> None:
-    """Fill each District's ``room_ids``, ``entrance_room`` and ``climax_room``
-    from the partition (room ids from *rooms*, indexed as ``part.assign``)."""
+    """Fill each District's ``room_ids``, ``entrance_room``, ``climax_room`` and
+    ``collapsed`` (S-456-Req-2) from the partition (room ids from *rooms*, indexed as ``part.assign``)."""
     entrances = district_entrances(part, entrance)
     climaxes = district_climaxes(part, part.edges, entrance)
     for d in districts:
         d.room_ids = [rooms[i].id for i, a in enumerate(part.assign) if a == d.id]
         d.entrance_room = rooms[entrances[d.id]].id
         d.climax_room = rooms[climaxes[d.id]].id
+        d.collapsed = [[rooms[a].id, rooms[b].id] for a, b in part.collapsed
+                       if part.assign[a] == d.id]

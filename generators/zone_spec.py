@@ -458,14 +458,18 @@ class DistrictSpec:
     # sized by its body height, a Threshold by the smaller of its two Districts'.
     # "" is the zone's race (``ZoneSpec.dungeon_race``); written only when set.
     race: str = ""
+    # An abandoned District's collapsed passages (S-456-Req-2): the room pairs whose link
+    # the collapse dropped, as ``[room id, room id]``. Written only when set.
+    collapsed: List[List[str]] = field(default_factory=list)
 
 
 def _district_dict(district: DistrictSpec) -> Dict[str, Any]:
-    """A District's JSON; ``race`` only when set (a District without a race of its
-    own is the JSON it always was)."""
+    """A District's JSON; ``race`` and ``collapsed`` only when set (a District without
+    either is the JSON it always was)."""
     d = asdict(district)
-    if not d.get("race"):
-        d.pop("race", None)
+    for key in ("race", "collapsed"):
+        if not d.get(key):
+            d.pop(key, None)
     return d
 
 
