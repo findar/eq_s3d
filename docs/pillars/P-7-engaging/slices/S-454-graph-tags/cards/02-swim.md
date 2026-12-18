@@ -6,10 +6,10 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 [S-454-Req-2](../requirements.md#s-454-req-2), [S-454-Req-3](../requirements.md#s-454-req-3). Move the `swim` draw out of `_choose_shafts` into the topology rules: rules (a stage rule per theme or layer, gated by `when` and scaled by the plan's control as the design says) tag edges `swim`, and the layout builds a tagged edge as a water column instead of its stair where it fits, plain with a sidecar note where it doesn't. `_choose_shafts` keeps its fit and solvability checks as the second guard and draws nothing itself. Set the rules' weights so each theme's rate lands in task 1's band.
 
 ## Done when
-- [ ] `python -m pytest tests/test_graph_tags.py -q`: `swim`'s spread band per theme over seeds 1-40, and no `swim` built on an untagged edge.
+- [x] `python -m pytest tests/test_graph_tags.py -q`: `swim`'s spread band per theme over seeds 1-40, and no `swim` built on an untagged edge.
 - [ ] The walk gate and quality over the 10 races, seeds 1-20: 200/200.
-- [ ] Goldens and `python scripts/record_rooms.py` re-recorded, what moved named in the commit; `record_worlds --check` clean or re-recorded with the cause.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch).
+- [x] Goldens and `python scripts/record_rooms.py` re-recorded, what moved named in the commit; `record_worlds --check` clean or re-recorded with the cause.
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). Bar raiser: no loosened checks or bands, no seed swaps without proof (the old seed lost its case; the new one is the first from it that has it), root causes.

@@ -20,14 +20,18 @@ from generators.layout import corridor_drop, drop_arc, room_links
 from generators.zone_spec import CorridorSpec, ZoneSpec
 
 AGENT = T.AgentModel()
-#: The 30-room dungeon's stream-fed shaft: seed 17's corr_18 (91.7 u). corr_15 (102 u) until
-#: S-432 (the climax at the deep end, the way down on the main path), which laid the seed's
-#: corridors anew; its one shaft is still stream-fed, numbered corr_18.
-STREAM_CORR = "corr_18"
+#: The 30-room dungeon's stream-fed shaft: seed 21's corr_9 (78 u). Seed 17's corr_18 until
+#: S-454, when the rules began tagging which stairs are columns: seed 17 has none now, and
+#: seed 21 is the first after it with a stream-fed one.
+STREAM_SEED, STREAM_CORR = 21, "corr_9"
+#: The 12-room dungeon's one seep-fed shaft: seed 137's corr_8 (63.6 u). Seed 13's corr_6
+#: until S-454 (rule-tagged columns): seed 13 has none now, and 137 is the first seed after
+#: it whose one column is seep-fed.
+SEEP_SEED, SEEP_CORR = 137, "corr_8"
 
 
 @lru_cache(maxsize=None)
-def _spec(zone_type="dungeon", rooms=12, seed=13, race="", locks=0):
+def _spec(zone_type="dungeon", rooms=12, seed=SEEP_SEED, race="", locks=0):
     plan = ZonePlan.from_controls({"zone_type": zone_type, "room_count": rooms,
                                    "verticality": "moderate", "dungeon_race": race,
                                    "locks": locks}, [])
@@ -52,7 +56,7 @@ def the_shaft(spec: ZoneSpec) -> CorridorSpec:
 
 
 def test_a_shaft_passes_the_gate_by_its_swim():
-    """Dungeon, 12 rooms, seed 13: corr_6 (a 102 u climb) is a water column. The whole gate
+    """Dungeon, 12 rooms, ``SEEP_SEED``: ``SEEP_CORR`` (a 63.6 u climb) is a water column. The whole gate
     passes (every room both ways, every corridor, no conflict), and the shaft's corridor
     passes by its swim: its two floors are joined only through the pool."""
     spec = spec_copy()
@@ -190,28 +194,10 @@ def test_some_sweep_layouts_have_shafts(shared_results):
     assert sum(run[1] for run in runs if run) >= 10
 
 
-def test_a_shaft_changes_only_its_corridor_and_its_water(monkeypatch):
-    """The choice draws from its own rng and comes last: with no shaft drawn
-    (``SHAFT_SHARE`` 0) the same seed's spec is the one with its shaft, but for the
-    shaft's flag, its water region and the water's material. So a draw that takes no
-    shaft builds as before task 5."""
-    with_shaft = _spec().to_dict()
-    monkeypatch.setattr(shafts, "SHAFT_SHARE", 0.0)
-    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
-                                   "verticality": "moderate", "dungeon_race": "",
-                                   "locks": 0}, [])
-    plan.name = "shaft"
-    without = plan_to_spec(plan, seed=13, warnings=[]).to_dict()
-    assert not any(c.get("shaft") for c in without["corridors"])
-    cid = next(c["id"] for c in with_shaft["corridors"] if c.get("shaft"))
-    for c in with_shaft["corridors"]:
-        c.pop("shaft", None)
-    with_shaft["regions"] = [r for r in with_shaft["regions"] if r["id"] != f"shaft_{cid}"]
-    added = set(with_shaft["materials"]) - set(without["materials"])
-    assert added <= {"liquid_water"}
-    for m in added:
-        del with_shaft["materials"][m]
-    assert with_shaft == without
+# A shaft changes only its corridor, its water and the water's material: since step 454 the
+# rules tag which stairs are shafts, and ``tests/test_graph_tags.py``
+# (``test_a_column_stands_only_on_a_swim_edge``) builds a zone with its tags taken off and
+# finds it the zone with its columns but for them.
 
 
 def test_shaft_field_round_trips_and_old_specs_load():
@@ -282,12 +268,12 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
 
 def test_a_column_is_drawn_as_falling_water_not_a_box():
     """Step 335 (S-335-Req-1; the user on step 323: "the column in the room itself doesn't seem
-    natural as it's perfectly flat"): dungeon, 30 rooms, seed 17, ``STREAM_CORR``. The column's sides
+    natural as it's perfectly flat"): dungeon, 30 rooms, ``STREAM_SEED``, ``STREAM_CORR``. The column's sides
     face ``COLUMN_SIDES`` ways round, not four; its radius wanders down the fall (its rows'
     mean radii differ); every point of it stays inside the swim region's box, which is still
     ``column_rect``; and at its foot a skirt flares out past the box onto the pool, tilted."""
     from core.ter import FLAG_PASSABLE
-    spec = spec_copy(rooms=30, seed=17)
+    spec = spec_copy(rooms=30, seed=STREAM_SEED)
     cor = next(c for c in spec.corridors if c.id == STREAM_CORR)
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
     box = shafts.column_rect(lay)
@@ -373,10 +359,10 @@ def test_a_column_is_drawn_as_falling_water_not_a_box():
     assert edge and all(on_oval(v, ax + reach, ay + reach) <= 1 + 1e-4 for v in edge)
 
 
-@pytest.mark.parametrize("rooms, seed, cid", [(30, 17, STREAM_CORR), (12, 13, "corr_6")])
+@pytest.mark.parametrize("rooms, seed, cid", [(30, STREAM_SEED, STREAM_CORR), (12, SEEP_SEED, SEEP_CORR)])
 def test_the_pour_and_the_column_are_one_sheet(rooms, seed, cid):
     """Step 354 (S-354-Req-1; the user on step 344: "the furthest edge should connect to the
-    fall"): the stream (seed 17 ``STREAM_CORR``) or seep (seed 13 corr_6) feeding a column runs into it
+    fall"): the stream (``STREAM_CORR``) or seep (``SEEP_CORR``) feeding a column runs into it
     as one surface. Over the column's top ring the pour is closed but for its lip's line: no
     open edge, no flat cap at the ring, and the pour's faces reach the ring's far side. Since
     step 368 a seep's lip is its source's crest, past the pillar's box: the pour is read over
@@ -426,7 +412,7 @@ def test_the_pour_and_the_column_are_one_sheet(rooms, seed, cid):
 
 
 def test_a_seep_comes_out_of_a_lip_and_rounds_over_its_edge():
-    """Step 139 (S-139-Req-1): dungeon, 12 rooms, seed 13: corr_6's seep leaves a slot under
+    """Step 139 (S-139-Req-1): dungeon, 12 rooms, ``SEEP_SEED``: ``SEEP_CORR``'s seep leaves a slot under
     the shaft's ceiling on a stone lip jutting from the shaft's far wall (away from the leg)
     to just past the pillar, runs over the lip and rounds over its edge down onto the pillar's
     far face. Since step 368 (S-368-Req-1) the round is the column's pour: the water leaves the
@@ -490,10 +476,11 @@ def test_an_outdoor_dungeons_shaft_keeps_its_water():
     region was left behind and the gate failed the shaft). Step 126 lost seed 15's column:
     its shaft draw falls on room_7 -> room_13, whose tower would cut into room_3 at that
     room's height, so the layout planned a spiral there; since step 136 the column builds
-    only its shaft, which clears room_3, so the stair is a column again."""
+    only its shaft, which clears room_3, so the stair is a column again. Since S-454 (the rules
+    tag which stairs are columns) seed 15 has none; 16 is the first after it with one (corr_2)."""
     plan = ZonePlan(name="oddragon", zone_type="outdoor_dungeon", dungeon_race="dragon",
                     room_count=30, verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=15)
+    spec = plan_to_spec(plan, seed=16)
     cor = the_shaft(spec)
     assert any(r.id == f"shaft_{cor.id}" and r.kind == "water" for r in spec.regions)
     v = corridor_verdict(spec, cor.id)
@@ -501,9 +488,8 @@ def test_an_outdoor_dungeons_shaft_keeps_its_water():
 
 
 def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
-    """Step 125 (S-125-Req-1/2): dungeon, 30 rooms, seed 17 (seed 9's corr_24 until step 140's
-    stair walls moved its layout; seed 17 was the first of seeds 1-19 with a stream; since
-    S-432 seed 16 has one too): ``STREAM_CORR`` climbs 91.7 u with its stairwell at the leg's
+    """Step 125 (S-125-Req-1/2): dungeon, 30 rooms, ``STREAM_SEED`` (seed 9's corr_24 until step
+    140's stair walls moved its layout, then seed 17's until S-454): ``STREAM_CORR`` climbs 78 u with its stairwell at the leg's
     lower end, so the leg runs on level past the upper square and a
     stream comes down it (``feed_of``). Its channel lies along the stairwell side, its water
     surface the pillar's water line and its region (``feed_<id>``) from under its floor to
@@ -511,7 +497,7 @@ def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
     line, not the ceiling. The gate passes, and the Sidecar says ``stream``."""
     from core.ter import FLAG_PASSABLE
     from generators.builder import connector_record
-    spec = spec_copy(rooms=30, seed=17)
+    spec = spec_copy(rooms=30, seed=STREAM_SEED)
     cor = next(c for c in spec.corridors if c.id == STREAM_CORR)
     assert cor.shaft
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
@@ -587,7 +573,7 @@ def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
 
 
 def test_a_column_with_no_level_run_at_its_top_is_fed_by_a_seep():
-    """Step 125: dungeon, 12 rooms, seed 13: corr_6 goes down with its stairwell at the
+    """Step 125: dungeon, 12 rooms, ``SEEP_SEED``: ``SEEP_CORR`` goes down with its stairwell at the
     leg's upper end, so nothing level meets its top: a seep, no channel and no feed region;
     the Sidecar says so, and the build is as before (the waterfall test above)."""
     from generators.builder import connector_record

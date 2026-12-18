@@ -87,6 +87,16 @@ reattach = { x = ["p", "x"] }
 # by a stair. The Verticality control scales every vertical rule's weight in
 # the recipe: flat 0 (left out: one Level), moderate as written, dramatic x2.
 # `passage` above is one too.
+#
+# Water columns (step 454). A stair that takes the "swim" tag is built as a
+# water column instead (a waterfall swum up or down, generators/shafts.py)
+# where its corridor can take one, and plain where it can't. An edge's
+# `chance = { swim = 0.12 }` gives it the tag that often when its rule
+# applies. Only the stairs off the way carry one: a stair on the way on
+# (passage, descent) is the only way to the deep end when it is laid, and the
+# grow never lets a swim be that. 0.12 keeps each theme's columns near the 4
+# to 5 per hundred planned stairs they were before rules wrote them (stock
+# floods 37 of its 606 stairs).
 # ---------------------------------------------------------------------------
 
 # The way on goes down a Level: a chamber in line on the way, and a stair
@@ -106,7 +116,7 @@ description = "A hub with a stair down to a wing below it"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "h", kind = "hub", size = "medium"},
              {id = "x", kind = "Area"}, {id = "w", kind = "Area"} ]
-edges    = [ {a = "h", b = "x"}, {a = "h", b = "w", rel = "below"} ]
+edges    = [ {a = "h", b = "x"}, {a = "h", b = "w", rel = "below", chance = { swim = 0.12 }} ]
 reattach = { x = ["h"] }
 
 # A gallery: a small room up a stair from a large hall, standing over part of
@@ -118,7 +128,7 @@ match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "hall", size = "large"},
              {id = "g", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "h"}, {a = "h", b = "g", rel = "above"} ]
+edges    = [ {a = "x", b = "h"}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }} ]
 reattach = { x = ["x"] }
 
 # Two galleries over a large hall with a bridge between them (task 11): a
@@ -140,7 +150,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "hall", size = "large"},
              {id = "g", kind = "chamber", size = "small"},
              {id = "f", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "h"}, {a = "h", b = "g", rel = "above"},
+edges    = [ {a = "x", b = "h"}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }},
              {a = "g", b = "f", tags = ["bridge"]} ]
 reattach = { x = ["x"] }
 
@@ -158,8 +168,8 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a", rel = "below"}, {a = "a", b = "b"},
-             {a = "b", b = "c", rel = "above"}, {a = "c", b = "x"} ]
+edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.12 }}, {a = "a", b = "b"},
+             {a = "b", b = "c", rel = "above", chance = { swim = 0.12 }}, {a = "c", b = "x"} ]
 reattach = { x = ["x"] }
 
 # A huge chamber in line on the way. The main source of huge rooms after the

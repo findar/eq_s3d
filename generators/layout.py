@@ -2242,6 +2242,11 @@ class LayoutGenerator:
         self._straight_doors = getattr(result, "jittered", False)
         self._bearing_doors = getattr(result, "bearing", False)
         rooms = result.rooms
+        # The rules' graph-layer tags (step 454) by room id pair: a pass below that splits,
+        # swaps or drops a tagged edge leaves its tag behind, so a tag is built only on the
+        # edge the rules wrote it on, and never on another.
+        self._edge_tags = {frozenset(rooms[i].id for i in pair): tags for pair, tags
+                           in (getattr(result, "edge_tags", None) or {}).items()}
         throat_ix = list(getattr(result, "throats", None) or ())
         self._throats = {frozenset((rooms[i].id, rooms[j].id)) for i, j in throat_ix}
         # A raced District's body heights, for its hall cap (``_cap_district_halls``).
@@ -2598,8 +2603,8 @@ class LayoutGenerator:
         # Floors moved after the semantic pass; flooded rooms' water follows them.
         semantics.settle_floods(spec)
 
-        # Some planned stairs are water columns (step 38 task 5): drawn last, from their own
-        # salted rng, so a draw that takes none leaves the build as it was.
+        # The planned stairs the rules tagged ``swim`` are water columns where they fit (step 38
+        # task 5, step 454): built last, so a zone with none builds as it would without them.
         if rooms:
             self._choose_shafts(spec, rooms[entrance].id)
             # Hidden walls last (step 329), from their own salted rng, on the corridors as
@@ -9153,13 +9158,16 @@ class LayoutGenerator:
         return blocked
 
     def _choose_shafts(self, spec: ZoneSpec, entrance: str) -> List[str]:
-        """Build some planned stairs as water columns (step 38 task 5, S-38-Req-3): each
-        planned stair draws once from an rng salted off the zone seed (``:shafts``, so nothing
-        else draws differently) and is a shaft with chance ``shafts.SHAFT_SHARE`` (stock's
-        37 flooded shafts over its 606 stairs) where it can be one: a Switchback with its
-        stairwell (``shafts.shaft_fits``), no drop, no Bridge, and a shaft is never the only
-        way to a climax, there and back, the drops walked one way. Locks are not read: gating
-        runs after this and keeps its locks and keys off the shafts (step 425,
+        """Build the planned stairs the rules tagged ``swim`` as water columns (step 38 task 5,
+        S-38-Req-3; step 454, S-454-Req-2). The topology rules write the tag (a stair edge's
+        ``chance = { swim = ... }``, drawn as the graph grows); this draws nothing. A tagged edge's corridor is a shaft where it can be one: a planned stair, a
+        Switchback with its stairwell (``shafts.shaft_fits``), no drop, no Bridge, no dug pit,
+        and a shaft is never the only way to a climax, there and back, the drops walked one
+        way (the second guard to ``rewrite.tag_violation``: the passes after the grow move the
+        deep end and change the graph). A tagged edge that can't take one, or that the layout
+        split, swapped or dropped, is built plain, and the sidecar's layout block lists it
+        (``swim.plain``, with why). An untagged corridor is never a shaft. Locks are not read:
+        gating runs after this and keeps its locks and keys off the shafts (step 425,
         ``_apply_gating``), so a lock never changes which stairs are shafts. A shaft keeps its
         stair's route and stairwell (every clash check reads them) and gets ``shaft`` and a
         water region over its stairwell (``shafts.shaft_region``). Returns their ids."""
@@ -9168,6 +9176,7 @@ class LayoutGenerator:
         from core.ter import SHADER_ALPHA
         from . import shafts
         from .semantics import FLOOD_COLOR, FLOOD_MATERIAL
+        from .topology.graph import SWIM as SWIM_TAG
         by_id = {r.id: r for r in spec.rooms}
         needs = {r.id for r in spec.rooms if r.role == "climax"}
         needs.discard(entrance)
@@ -9196,14 +9205,22 @@ class LayoutGenerator:
                 return seen
             return needs <= reach(fwd) and needs <= reach(back)
 
-        rng = random.Random(f"{self.seed}:shafts")
+        tagged = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
+                  if SWIM_TAG in tags}
         picked: List[str] = []
+        plain: Dict[str, str] = {}
+        seen: set = set()
         for cor in spec.corridors:
-            if cor.steps != AUTO_STAIRS:
+            pair = frozenset((cor.from_room, cor.to_room))
+            if pair not in tagged:
                 continue
-            if rng.random() >= shafts.SHAFT_SHARE:
+            seen.add(pair)
+            name = f"{cor.from_room}-{cor.to_room}"
+            if cor.steps != AUTO_STAIRS:
+                plain[name] = "not a stair"
                 continue
             if corridor_drop(cor) > 0 or cor.bridge:
+                plain[name] = "a drop" if corridor_drop(cor) > 0 else "a Bridge"
                 continue
             # A water column comes before a spiral (step 126): its stair is the Switchback
             # ``stair_layout`` lays for a shaft, where the layout planned a spiral only
@@ -9211,13 +9228,17 @@ class LayoutGenerator:
             # spiral's square.
             planned = stair_layout(cor, by_id)
             if planned is not None and planned.pit:
-                continue                  # a dug pit keeps its ramp (step 218)
+                plain[name] = "a dug pit"      # a dug pit keeps its ramp (step 218)
+                continue
             cor.shaft = True
             lay = stair_layout(cor, by_id)
-            if (not shafts.shaft_fits(lay) or not ways(set(picked) | {cor.id})
-                    or (lay.stairwell != planned.stairwell
-                        and not self._stairwell_clear(spec, cor, lay))):
+            why = ("no stairwell" if not shafts.shaft_fits(lay) else
+                   "the only way" if not ways(set(picked) | {cor.id}) else
+                   "stairwell blocked" if (lay.stairwell != planned.stairwell
+                                           and not self._stairwell_clear(spec, cor, lay)) else "")
+            if why:
                 cor.shaft = False
+                plain[name] = why
                 continue
             picked.append(cor.id)
             spec.regions.append(shafts.shaft_region(f"shaft_{cor.id}", lay))
@@ -9225,9 +9246,14 @@ class LayoutGenerator:
             feed = shafts.feed_region(f"feed_{cor.id}", lay, cor.width / 2, cor.height)
             if feed is not None:
                 spec.regions.append(feed)
+        # A tagged edge a pass after the grow split, swapped or dropped has no corridor.
+        for pair in sorted(tagged - seen, key=sorted):
+            plain["-".join(sorted(pair))] = "no corridor"
         if picked and FLOOD_MATERIAL not in spec.materials:
             spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds", shader=SHADER_ALPHA,
                               color=FLOOD_COLOR, description="still dark cave water surface")
+        if tagged and getattr(self, "layout_record", None) is not None:
+            self.layout_record["swim"] = {"built": list(picked), "plain": plain}
         return picked
 
     def _stairwell_clear(self, spec: ZoneSpec, cor: CorridorSpec, lay) -> bool:

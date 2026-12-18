@@ -28,7 +28,7 @@ import math
 import random
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import (TYPE_CHECKING, Callable, Dict, List, NamedTuple, Optional,
+from typing import (TYPE_CHECKING, Callable, Dict, FrozenSet, List, NamedTuple, Optional,
                     Protocol, Tuple, Type, Union)
 
 from .envelope import Envelope
@@ -158,6 +158,11 @@ class EngineResult:
     # A raced zone's great hall (``embed.crown_hall``), as an index into rooms: its draw is
     # its own, the zone's biggest, whichever room is the climax (S-440). None: no hall.
     hall: Optional[int] = None
+    # The graph-layer tags the rules wrote on its edges (step 454: ``swim``, ``hidden``,
+    # ``breach``, ``way_in``), by the edge's room index pair. Job B keys them by room id, so a
+    # pass that splits, swaps or drops the edge leaves its tag behind: a misfit only removes a
+    # tag. Empty: no edge carries one.
+    edge_tags: Dict[FrozenSet[int], FrozenSet[str]] = field(default_factory=dict)
 
 
 class LayoutEngine(Protocol):
@@ -887,7 +892,10 @@ class GraphEngine:
             for lv in sorted({levels[r] for r in order}):
                 ctx.separate([rooms[k] for k, r in enumerate(order) if levels[r] == lv], **sep)
 
+        from .topology.graph import BREACH, HIDDEN, SWIM, WAY_IN
+        layer_tags = frozenset((SWIM, HIDDEN, BREACH, WAY_IN))
         edges: List[Edge] = []
+        edge_tags: Dict[FrozenSet[int], FrozenSet[str]] = {}
         for e in graph.edges():
             i, j = idx[e.a], idx[e.b]
             # graph.edge(a, b).rel says where b sits relative to a, as Edge does.
@@ -895,6 +903,8 @@ class GraphEngine:
             if flip:
                 rel = _FLIP_REL.get(rel, rel)
             edges.append(Edge(i, j, rel))
+            if e.tags & layer_tags:
+                edge_tags[frozenset((i, j))] = e.tags & layer_tags
         entrance = next((idx[n.id] for n in graph.rooms() if n.kind == "entrance"), 0)
         entry = (rooms[entrance].center_x, rooms[entrance].center_y)
         # The rules' deep end is the climax (None when the set grew none, as
@@ -925,7 +935,8 @@ class GraphEngine:
         return EngineResult(rooms=rooms, edges=edges, entry=entry, climax=climax,
                             record=record, levels=room_levels, level_height=level_h,
                             jittered=jittered, bearing=bearing, throats=throats,
-                            hall=idx[hall] if hall is not None else None)
+                            hall=idx[hall] if hall is not None else None,
+                            edge_tags=edge_tags)
 
     @staticmethod
     def _grow_in_place(graph, climaxes: List[str], centres: Dict[str, Tuple[float, float]],

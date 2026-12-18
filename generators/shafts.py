@@ -16,8 +16,12 @@ dividing wall across the leg stays, so the only way between the two floors is th
 
 Nothing about the stair changes but its build: the corridor keeps ``steps = AUTO_STAIRS``, its
 route, its stairwell box (every clash check reads that box), and gets ``CorridorSpec.shaft`` and
-one water ``RegionSpec`` (``shaft_region``) over the pillar. The layout chooses which stairs
-(``layout.LayoutGenerator._choose_shafts``); the mesh builds them here
+one water ``RegionSpec`` (``shaft_region``) over the pillar. The topology rules choose which
+stairs: a stair edge's ``chance = { swim = ... }`` tags it ``swim`` as the graph grows (step
+454; stock floods 37 of its 606 stairs, step 38 task 1, ``styles/dungeon.json`` ``vertical``,
+and the chances keep each theme's share where the old draw at that share left it). The layout builds a tagged
+stair as a column where it fits (``layout.LayoutGenerator._choose_shafts``); the mesh builds
+them here
 (``geometry.MeshBuilder._add_planned_stair``); the gate judges one by its swim
 (``analyzer.traverse.corridor_continuity``), not by the stair walk.
 
@@ -56,9 +60,6 @@ from typing import Optional, Tuple
 
 from .zone_spec import RegionSpec
 
-#: The share of planned stairs built as a water column: stock's 37 flooded shafts that join
-#: floors over its 606 stairs (step 38 task 1, ``styles/dungeon.json`` ``vertical``).
-SHAFT_SHARE = 37 / 606
 #: The water line stands this far under the upper floor (under the walk agent's 3 u
 #: step-up, so the upper square's edge is a lip the player climbs out over).
 LIP = 1.0

@@ -166,7 +166,8 @@ def test_spiral_and_water_column_read_as_such():
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "moderate", "dungeon_race": ""}, [])
     plan.name = "s71"
-    spec = plan_to_spec(plan, seed=13, warnings=[])        # one water column, two towers
+    # A water column and towers: seed 13 until S-454 (rule-tagged columns), 25 the first after it.
+    spec = plan_to_spec(plan, seed=25, warnings=[])
     rooms = {r.id: r for r in spec.rooms}
     recs = layout_sidecar(spec)["connectors"]
     labels = _stair_labels(spec)
@@ -199,7 +200,7 @@ def test_s90_stairs_legend_row_and_map_file_labels(monkeypatch):
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "moderate", "dungeon_race": ""}, [])
     plan.name = "s90"
-    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and towers
+    spec = plan_to_spec(plan, seed=25, warnings=[])     # a water column and towers (13 until S-454)
     rooms = {r.id: r for r in spec.rooms}
     shapes = [s[0] for s in (stair_shape(c, rooms) for c in spec.corridors) if s]
     assert {"water_column", "tower"} <= set(shapes)
@@ -316,7 +317,7 @@ def test_s102_one_finder_serves_both_maps(monkeypatch):
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "moderate", "dungeon_race": ""}, [])
     plan.name = "s102"
-    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and towers
+    spec = plan_to_spec(plan, seed=25, warnings=[])     # a water column and towers (13 until S-454)
     marks = eqmap.stair_marks(spec)
     assert len(marks) >= 3
 

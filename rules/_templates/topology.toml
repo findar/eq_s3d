@@ -454,6 +454,15 @@ type = "names"
 help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to; swim builds a vertical edge's stair as a water column; hidden puts a hidden wall in its corridor; breach makes an edge across a District boundary a breach (never the threshold); way_in, on the one edge off the entrance, shapes the entryway (the layout reads each tag once its step 454 task lands). A swim or hidden edge is never the only way to the deep end, and a hidden one never the only way to any room but a secret room"
 values = ["threshold", "bridge", "swim", "hidden", "breach", "way_in"]
 
+[fields."rules.*.edges[].chance"]
+type = "map"
+help = "Optional: tags the edge takes only some of the times its rule applies, each with its chance (above 0, at most 1): chance = { swim = 0.12 } makes the stair a water column about one time in eight. swim or hidden; a tag here goes where it would go in tags, and not in both. A result the tag would make unsafe is grown without it"
+
+[fields."rules.*.edges[].chance.*"]
+type = "number"
+help = "The chance the edge takes this tag when its rule applies"
+marks = [[0.05, "now and then"], [0.12, "a stair off the way, as classic_eq"], [1, "every time"]]
+
 [fields."rules.*.reattach"]
 type = "map"
 help = "For every matched node, the replacement nodes that take its outside doorways; required"
