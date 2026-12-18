@@ -1,15 +1,15 @@
-# 4 — `breach` and `way_in`
+# 4 — `way_in`
 
 Index entry: [`tasks.md`](../tasks.md) task 4.
 
 ## Goal
-[S-454-Req-2](../requirements.md#s-454-req-2), [S-454-Req-3](../requirements.md#s-454-req-3). `breach`: a District-boundary edge is a breach because a rule tagged it, the Threshold never (today every boundary edge but the Threshold is one; the rule that writes Districts tags them, so the rate holds). `way_in`: the entryway's shape (`way_in = { z = 1, l = 1 }` on the entrance node, per the design) comes from the rule, and `_add_entryway` builds it instead of drawing it. Weights set so each theme stays in task 1's bands.
+[S-454-Req-2](../requirements.md#s-454-req-2), [S-454-Req-3](../requirements.md#s-454-req-3). `way_in`: the entryway's shape comes from the rule, and `_add_entryway` builds it instead of drawing it. Task 1 made `way_in` an edge tag off the entrance; the design puts shape weights (`way_in = { z = 1, l = 1 }`) on the entrance node. Pick one form, say why in an archive decision, and keep the loader check task 1 wrote in step with it. `breach` is not in this step (archive decision 5): its band test stays skipped, its reason naming that decision. Weights set so each theme stays in task 1's bands.
 
 ## Done when
-- [ ] `python -m pytest tests/test_graph_tags.py -q`: both tags' bands per theme, nothing built untagged, every test of the file now running (no skips).
+- [ ] `python -m pytest tests/test_graph_tags.py -q`: `way_in`'s bands per theme, nothing built untagged, every band test running but `breach`'s.
 - [ ] The walk gate and quality over the 10 races, seeds 1-20: 200/200.
 - [ ] Goldens and `python scripts/record_rooms.py` re-recorded, what moved named in the commit.
-- [ ] `rules/topology/README.md` lists the four tags and where each may go.
+- [ ] `rules/topology/README.md` lists the tags and where each may go.
 - [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch).
 
 ## Pitfalls

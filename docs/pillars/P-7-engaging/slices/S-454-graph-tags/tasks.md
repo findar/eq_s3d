@@ -21,10 +21,10 @@ the spread tests prove; nothing new to judge by eye.
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/layout.py` (`_place_hidden_walls`), `rules/topology/`, `tests/test_graph_tags.py`, the hidden-wall tests; goldens and room fixtures re-recorded
 
-- [ ] 4. `breach` and `way_in`
+- [ ] 4. `way_in`
   - Card: [cards/04-breach-way-in.md](cards/04-breach-way-in.md)
   - Type: agent · Size: M · Depends: 3
-  - Owns: `generators/layout.py` (the breach choice, `_add_entryway`), `rules/topology/`, `tests/test_graph_tags.py`, the breach and entryway tests; goldens and room fixtures re-recorded
+  - Owns: `generators/layout.py` (`_add_entryway`), `rules/topology/`, `tests/test_graph_tags.py`, the entryway tests; goldens and room fixtures re-recorded
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
