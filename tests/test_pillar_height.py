@@ -54,10 +54,12 @@ def test_a_human_fortress_room_with_plinths_stands_taller():
     # in a 15.3 u room read cramped (the user, 2026-12-16): a plinth lifts its room as a pillar does.
     # Seed 6 since step 439 (wings claim grown branches): seed 1 has no two-plinth room left
     # (room_4 one plinth, room_11 a dais's), and 6 is the first seed from 1 with one, room_5.
-    spec = _spec(6, "human", "fortress")
-    room = next(r for r in spec.rooms if r.id == "room_5")
+    # Seed 14 since S-455 task 4 (the fortress grows its own grammar): seed 6 has no two-plinth
+    # room left, and 14 is the first seed from 6 with one, room_3.
+    spec = _spec(14, "human", "fortress")
+    room = next(r for r in spec.rooms if r.id == "room_3")
     assert sorted(f.kind for f in room.features) == ["plinth", "plinth"]
-    plain, lifted = spec.layout["rooms"]["room_5"]["pillar_lift"]
+    plain, lifted = spec.layout["rooms"]["room_3"]["pillar_lift"]
     assert room.height == lifted == pytest.approx(plain * semantics.PILLAR_LIFT)
 
 
@@ -139,5 +141,10 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
                 if not rec.get("dais_room") and room.role != "climax":
                     plain[key].append(room.height)
     assert lifted
-    short = [x for x in lifted if x[0] in plain and x[1] <= statistics.median(plain[x[0]]) + 1e-6]
+    # A pillared room at its race's ceiling cap (`want`'s clamp) stands as tall as any room may:
+    # step 455's fortress courtyard is a huge room whose plain height is already the cap, so its
+    # one unpillared draw in 40 is a peer no room can top.
+    cap = {k: semantics.ROOM_HEIGHT_BAND[1] * semantics.body_height(k[0]) for k, *_ in lifted}
+    short = [x for x in lifted if x[0] in plain and x[1] <= statistics.median(plain[x[0]]) + 1e-6
+             and x[1] < cap[x[0]] - 1e-6]
     assert not short, short[:10]

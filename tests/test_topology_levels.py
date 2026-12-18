@@ -240,10 +240,13 @@ GOLDENS = {
     # Recaptured by S-439 task 1: the garrison wing no longer lays out four rooms of its own (a
     # 9-room fortress has no free branch for it now), so the base rules grow every room and
     # the graph and every room move.
+    # Recaptured by S-455 task 4: the fortress grows its own grammar (rules/topology/fortress.toml),
+    # so the graph and every room move; with themes.toml's fortress row on classic_eq the old
+    # hash holds.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "5c7b42f979f6d35a606de20ec973b2545221769fbd973f30a95412c5238dd855"),
+             "a480c3becf272ccd6c515e78a091d8543e767a37cd75fffec7b10db7c4cf6b97"),
 }
 
 

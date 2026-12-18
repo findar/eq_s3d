@@ -52,9 +52,7 @@ SIZES = (16, 30)
 THEMES = ("tomb", "mine_delve", "fortress")
 
 #: Each theme's band task: its band and direction tests are skipped until it lands.
-PENDING = {
-    "fortress": "S-455 task 4 (the fortress grammar) sets the fortress's grammar",
-}
+PENDING = {}
 
 #: ``classic_eq``'s dry-run means today (master 22f41093, the design's "Today, measured"): the
 #: comparison. Every ``classic_eq`` theme grew these before step 455.
@@ -195,6 +193,10 @@ def test_the_theme_reads_as_its_motif(sweeps, theme, n):
         assert all(m["first_hub"] == 1 for _g, m in rows), [m["first_hub"] for _g, m in rows]
         assert all(len(g.neighbours(_entrance(g))) == 1 for g, _m in rows)
         assert not any(m["entrance_on_loop"] for _g, m in rows)
+        # The courtyard is the entrance's neighbour and the only room tagged so: a rule that
+        # matched it would hand its tag to every room it grew (and keep them from the wings).
+        assert all([r.id for r in g.rooms() if "courtyard" in r.tags] == g.neighbours(_entrance(g))
+                   for g, _m in rows)
 
 
 def _entrance(g):

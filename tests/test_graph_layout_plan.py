@@ -90,7 +90,7 @@ def test_classic_spec_has_no_layout():
 @pytest.mark.parametrize("theme,base,layers", [
     ("warren", "warren", ["den"]),
     ("temple", "classic_eq", ["temple", "crypt"]),
-    ("fortress", "classic_eq", ["garrison", "cell_block", "treasury"]),
+    ("fortress", "fortress", ["garrison", "cell_block", "treasury"]),   # its own set (S-455 task 4)
     ("", "classic_eq", []),
 ])
 def test_theme_picks_the_set(theme, base, layers):

@@ -19,3 +19,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - Giant fortresses already keep long links ([P-7-104](../../../OPEN.md#p-7-104)); a huge courtyard at race scale 1.4 is a long room: compare the giant sweep's links over 250 u with today's.
 
 ## Result
+✔ d0b3d67a · quick 6060 passed; gate and full: lead batch

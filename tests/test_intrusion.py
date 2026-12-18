@@ -118,12 +118,15 @@ def test_a_breach_may_climb_between_levels():
     on one Level now, and 2024 is the first from 2023 with one across Levels. Seed 2030 since the
     fortress's wings were laid out whole: the first from 2024 with one. Seed 2031 since step 439
     (wings claim grown branches): 2030's three goblin breaches all join rooms on one Level now;
-    2031 is the first seed from 2030 with one across Levels (corr_19, room_4-room_8)."""
+    2031 is the first seed from 2030 with one across Levels (corr_19, room_4-room_8). Seed 2033
+    since S-455 task 4 (the fortress grows its own grammar): 2031's three goblin breaches all join
+    rooms on one Level now; 2033 is the first seed from 2031 with one across Levels (corr_17,
+    room_9-room_13)."""
     from ai.expand import plan_to_spec
     from ai.planner import make_plan
     plan = make_plan("a towering giant fortress the goblins tunnelled into, with 16 rooms",
                      name="gf2023")
-    spec = plan_to_spec(plan, seed=2031, warnings=[])
+    spec = plan_to_spec(plan, seed=2033, warnings=[])
     by = {r.id: r for r in spec.rooms}
     race = {d.id: d.race for d in spec.districts}
     cors = {c.id: c for c in spec.corridors}

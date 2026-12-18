@@ -1219,6 +1219,13 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
     out = DecorBuild(control, seed, rules.layers)
     mesh = _Mesh(ter) if rooms else None
     todo = (contexts(spec, mesh) if rooms else []) + (site_contexts(spec, ter) if sited else [])
+    # Wall Props settle onto the wall mesh as written (float32 in the TER), the mesh the room
+    # view reads back from the ``.eqg`` (``room_view.wall_mesh``): settled on the float64 one,
+    # a torch landed 0.001 u off the room view's (S-455: fortress seed 4, room_3). The contexts
+    # stay the in-memory mesh's; the room view reads them from the rooms file, not a mesh.
+    if rooms:
+        mesh = _Mesh(TerFile.from_bytes(ter_bytes if ter_bytes is not None else ter.to_bytes(),
+                                        name=ter.name))
 
     # District looks (district-looks Req 2): in a multi-District zone each room and corridor
     # takes its own District's layers (its context's theme: the room's ``room_theme``, a

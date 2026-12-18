@@ -296,8 +296,11 @@ BIG_RACE_FIDELITY = 0.95
 #: (garrison, cell_block, treasury). The garrison wing, drawn first in "Side rooms", spends
 #: four of that stage's rooms in every fortress, so the rule fires in 32 of 900 grown fortress
 #: graphs (seeds 0-299 x 10/15/20, giant) against 110 before, and in none of the sweep's 36.
-#: Seed 57 at 15 rooms is the first from 4 that has one, ogre and giant alike.
-GREAT_HALL_BUILD = (57, 15)
+#: Seed 57 at 15 rooms is the first from 4 that has one, ogre and giant alike. Seed 61 since
+#: S-455 task 4 (the fortress grows its own grammar, rules/topology/fortress.toml, whose
+#: great hall grows on the way to the keep): 57 has none now, and 61 is the first from 57
+#: with one, ogre and giant alike.
+GREAT_HALL_BUILD = (61, 15)
 
 
 def _race_spec(key):

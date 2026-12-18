@@ -15,7 +15,7 @@
 [layer]
 name        = "cell_block"
 description = "A cell block off the way: a guarded row of cells"
-fits        = ["classic_eq"]
+fits        = ["classic_eq", "fortress"]
 
 # The branch it claims. Drawn in 20 zones of 100 (a side room's chance), then claimed.
 [wing]

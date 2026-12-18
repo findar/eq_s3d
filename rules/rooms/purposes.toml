@@ -414,6 +414,11 @@ when  = { theme = "sunken_ruin", tag = "crypt", kind = ["chamber", "lair"] }
 types = ["ossuary", "flooded_gallery"]
 
 [[purpose]]
+description = "A fortress's courtyard is its open yard, where the garrison drills and fights"
+when  = { theme = "fortress", tag = "courtyard", kind = "hub" }
+types = ["battle_arena"]
+
+[[purpose]]
 description = "A cell block in a fortress has its fighting pit"
 when  = { theme = ["fortress", "war_city"], tag = "prison", kind = "hall" }
 types = ["battle_arena", "guard_post"]

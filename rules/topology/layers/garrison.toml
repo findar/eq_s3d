@@ -15,7 +15,7 @@
 [layer]
 name        = "garrison"
 description = "A soldiers' wing off the way: a drill yard with bunk rooms round it"
-fits        = ["classic_eq"]
+fits        = ["classic_eq", "fortress"]
 
 # The branch it claims. Every zone with a free branch gets it.
 [wing]

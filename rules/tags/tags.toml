@@ -68,6 +68,9 @@ about = "a cell block: rooms for holding captives"
 [tags.boss_approach]
 about = "the way into the zone's climax"
 
+[tags.courtyard]
+about = "a fortress's open yard inside the gate, the hub its wings ring round (rules/topology/fortress.toml)"
+
 # --- what a part of the zone is for (set by topology rules on a wing's placeholder) ------------
 # These mark a wing's purpose. rules/rooms/purposes.toml turns its kinds into room types that
 # suit it, scales.toml says how it's kept, and decor's [[when]] recipes add what it holds. They
