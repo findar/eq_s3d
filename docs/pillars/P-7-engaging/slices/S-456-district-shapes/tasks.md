@@ -14,7 +14,7 @@ chain. One look: whether the relationships read as different places, which no co
   - Card: [cards/02-relationship-cut.md](cards/02-relationship-cut.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/layout_engine.py` (`climax_groups`), `tests/test_district_shapes.py`, `tests/test_districts.py`; goldens and room fixtures re-recorded
-- [ ] 3. An abandoned District collapses
+- [x] 3. An abandoned District collapses
   - Card: [cards/03-collapse.md](cards/03-collapse.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/builder.py` (`district_sidecar`), `generators/zone_spec.py` (`DistrictSpec.collapsed`), `tests/test_district_shapes.py`; goldens and room fixtures re-recorded
