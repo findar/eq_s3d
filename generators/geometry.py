@@ -67,6 +67,9 @@ SURROUND_SHARE, SURROUND_MIN, SURROUND_MAX = 0.2, 2.0, 4.0
 #: How near (in surround widths) a surround's edge may stop short of the wall's top or the
 #: room's corner before it runs on to it.
 SURROUND_SNAP = 0.35
+#: A framed doorway's stone wraps into the passage one jamb's width deep, but no deeper than
+#: this share of the passage's run (``_wrap_reveals``).
+REVEAL_SHARE = 0.25
 # A door frame's head is a lintel resting on its jambs (S-453): this many jamb widths deep,
 # bearing this many jamb widths past each jamb's outer edge.
 SURROUND_HEAD, SURROUND_EAR = 1.35, 0.3
@@ -3055,6 +3058,7 @@ class MeshBuilder:
     """
 
     def __init__(self):
+        self._reveals: Dict[tuple, Dict[str, object]] = {}   # (corridor, end): a framed door
         self.vertices: List[Vertex] = []
         self.polygons: List[Polygon] = []
         self._material_index: Dict[str, int] = {}
@@ -4881,11 +4885,13 @@ class MeshBuilder:
             lo, hi, zlo, zhi = c0 - w, c1 + w, floor - tol, top + hw
             courses = self._wall_courses(start, axis, at, along, (c0 + c1) / 2,
                                          {cap_mat, sur_mat}, laid["cols"], sur_mat) if laid else None
-            if courses:
-                # The head's top lands on one of the wall's bed joints, so no thin course of
-                # wall is left over it.
-                q_at, dq = courses
-                zhi = self._on_course(q_at, dq, top + w, top + 0.6 * w)
+            wall_courses = self._wall_courses(start, axis, at, along, (c0 + c1) / 2,
+                                              {cap_mat, sur_mat}, laid.get("wall_cols", laid["cols"]),
+                                              sur_mat) if courses else None
+            if wall_courses:
+                # The head's top lands on one of the wall's own bed joints (its stones are larger
+                # than the frame's), so no thin course of wall is left over it.
+                zhi = self._on_course(*wall_courses, top + w, top + 0.6 * w)
             elo, ehi = lo - ear, hi + ear
             along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
             # A cornice too low over the door to leave room for a whole lintel under it is
@@ -4924,6 +4930,18 @@ class MeshBuilder:
                        for v in (self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3])
                        if abs((v.x if axis == 0 else v.y) - at) <= tol
                        and elo - 1e-3 <= along(v) <= ehi + 1e-3}
+                # And where a sloping edge crosses the frame's own sides (a stair's ceiling, a
+                # sloping wall top): the cut there makes a corner at that height, which no
+                # corner shows before it.
+                for vs in near:
+                    for a_, b_ in ((vs[0], vs[1]), (vs[1], vs[2]), (vs[2], vs[0])):
+                        la, lb = along(a_), along(b_)
+                        if abs(lb - la) < 1e-6 or abs(b_.z - a_.z) < 1e-6:
+                            continue
+                        for x in (elo, ehi, lo, hi):
+                            t = (x - la) / (lb - la)
+                            if 0.0 < t < 1.0:
+                                zs.add(a_.z + (b_.z - a_.z) * t)
                 zhi, zlo = snap(zhi, zs, +1), snap(zlo, zs, -1)
                 ss = {along(v) for vs in near for v in vs}
                 elo, ehi = snap(elo, ss, -1), snap(ehi, ss, +1)
@@ -4969,8 +4987,8 @@ class MeshBuilder:
                 if laid:
                     # Over the opening a stone wall's flat arch of upright stones or a brick
                     # wall's soldier course, whole stones or bricks across it; up each jamb
-                    # stones a wall course high on the wall's own bed joints, long and short
-                    # by turns where the wall is stone (quoins, toothed into its courses).
+                    # whole stones of one height from its foot to the head, long and short
+                    # by turns where the wall is stone (quoins, toothed into it).
                     # Each kind of stone takes its own strip of the frame's texture.
                     strips = laid["strips"]
                     course_k = self._uv_scale[sur_mat] / self._uv_scale[p.material]
@@ -4991,16 +5009,21 @@ class MeshBuilder:
                     mid = (c0 + c1) / 2
                     ws = ((strips["quoin"][1] - strips["quoin"][0]) / 256.0 * tex_unit
                           if "quoin" in strips and courses else 0.0)
-                    z_cl = None
+                    u_course = None
+                    joints: List[float] = []
                     if courses:
                         q_at, dq = courses
-                        q0 = q_at(0.0)
-                        qt = q_at(top)
-                        d1 = (math.ceil(qt) - qt) if dq < 0 else (qt - math.floor(qt))
-                        if 1e-3 < d1 < 0.5:
-                            # Less than half a course under the head: the top stone takes it
-                            # in (a taller closer), so no thin course is left there.
-                            z_cl = top - (d1 + 1.0) / abs(dq)
+                        # Whole stones of one height from the jamb's foot to the head, as near the
+                        # frame's own course as fits: the frame's stones are larger than the
+                        # wall's, so its joints don't follow the wall's anyway, and evened out
+                        # no thin stone is left at the foot or under the head.
+                        zb = zlo
+                        n_st = max(1, round((top - zb) * abs(dq)))
+                        qb = math.floor(q_at(zb))
+                        sgn = 1.0 if dq > 0 else -1.0
+                        u_course = (lambda z, zb=zb, qb=qb, sgn=sgn, n_st=n_st:
+                                    (qb + sgn * n_st * (z - zb) / (top - zb)) / laid["cols"])
+                        joints = [zb + k * (top - zb) / n_st for k in range(1, n_st)]
                     for name, side_, part in (
                             ("jamb", -1, _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []),
                             ("jamb2", 1, _clip_keep(jamb, lambda v: along(v) - mid) if jamb else [])):
@@ -5011,10 +5034,7 @@ class MeshBuilder:
                         slabs = [part]
                         if courses:
                             zmin, zmax = min(v.z for v in part), max(v.z for v in part)
-                            qa_, qb_ = sorted((q_at(zmin), q_at(zmax)))
-                            lines = sorted(z for z in ((n_ - q0) / dq for n_ in range(math.ceil(qa_), math.floor(qb_) + 1))
-                                           if zmin + 0.1 < z < zmax - 0.1
-                                           and not (z_cl is not None and z_cl + 1e-3 < z < top))
+                            lines = [z for z in joints if zmin + 0.1 < z < zmax - 0.1]
                             slabs = []
                             rest_ = part
                             for z_ in lines:
@@ -5028,13 +5048,14 @@ class MeshBuilder:
                                 slabs.append(rest_)
                         for slab in slabs:
                             zc = (min(v.z for v in slab) + max(v.z for v in slab)) / 2
-                            merged = z_cl is not None and zc > z_cl
-                            if merged:
-                                qa = q_at(z_cl)
-                                sgn = 1.0 if dq > 0 else -1.0
-                                u_of = (lambda v, qa=qa, sgn=sgn:
-                                        (qa + sgn * (v.z - z_cl) / (top - z_cl)) / laid["cols"])
-                                n_course = math.floor(q_at(z_cl + 0.5 / abs(dq)))
+                            if courses:
+                                # Every slab up the jamb on the one course line, whichever
+                                # band of the wall (its base, the shelf over it, the wall
+                                # above) it was cut from: each band's own texture runs from
+                                # its own origin, so its v would shift the stones. A closer
+                                # stretches one course over its slab.
+                                u_of = lambda v: u_course(v.z)        # noqa: E731
+                                n_course = math.floor(u_course(zc) * laid["cols"])
                             else:
                                 u_of = lambda v: v.v * course_k          # noqa: E731
                                 n_course = math.floor(q_at(zc)) if courses else 0
@@ -5079,6 +5100,14 @@ class MeshBuilder:
                                    sur_mat))
                 changed = True
                 cut_planes.add((axis, at))
+                if laid:
+                    span_ = ehi - elo
+                    self._reveals[(_cor.id, _end)] = {
+                        "axis": axis, "at": at, "out": 1.0 if side in "EN" else -1.0,
+                        "c0": c0, "c1": c1, "top": top, "w": w, "elo": elo,
+                        "run": span_ / max(1, round(span_ * laid["cols"] / tex_unit)) * laid["cols"],
+                        "mat": sur_mat, "strips": laid["strips"], "cols": laid["cols"],
+                        "courses": courses, "u_course": u_course}
                 for vs_, mat in pieces:
                     ids = []
                     for v in vs_:
@@ -5092,6 +5121,101 @@ class MeshBuilder:
             # The outline's new corners on edges its faces share with the walls round them.
             self._close_cuts(start, -1, sorted(corners), skip=set())
             self._drop_slivers(start, sorted(cut_planes))
+
+    def _wrap_reveals(self, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat: int) -> None:
+        """A doorway's frame wraps round into the opening, as a door's dressed jambs and head run
+        through the wall's thickness: from each framed door (``_surround_doors`` records them)
+        the passage's sides and roof take the frame's stone one frame stone deep (its jamb's
+        width), the sides in the jamb's courses, the roof in the head's upright stones, both
+        running on from the face's own. Past that the passage keeps its own walls, whatever its
+        rooms call for (a rock passage stays rock). The floor keeps its own; every face across
+        the line the frame stops at is cut on it, so the faces either side share their edges."""
+        for end in ("from", "to"):
+            r = self._reveals.get((cor.id, end))
+            if r is None:
+                continue
+            axis, at, out, w = r["axis"], r["at"], r["out"], r["w"]
+            k_ax = 0 if axis == 0 else 1
+            depth = lambda v, k_ax=k_ax: out * ((v.x, v.y)[k_ax] - at)       # noqa: E731
+            along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
+            lo, hi = r["c0"] - w, r["c1"] + w
+            strips, sur_mat, cols, courses = r["strips"], r["mat"], r["cols"], r["courses"]
+            # No deeper than a quarter of the passage, so a short one between two framed doors
+            # still shows its own walls between its two mouths.
+            run_len = math.hypot(cor.to_x - cor.from_x, cor.to_y - cor.from_y)
+            if run_len > 0:
+                w = min(w, REVEAL_SHARE * run_len)
+            # The frame stops on a line the passage already has where one lies near its stone's
+            # depth (a step's edge, the passage's own grid): a cut a hair beside it would leave a
+            # strip of faces too thin to hold their texture's scale. Its stones stretch to suit.
+            ds = sorted({depth(self.vertices[j]) for p in self.polygons[start:]
+                         for j in (p.v1, p.v2, p.v3)
+                         if lo <= along(self.vertices[j]) <= hi})
+            ds = [d for d in ds if abs(d - w) < SURROUND_SNAP * w]
+            if ds:
+                w = min(ds, key=lambda d: abs(d - w))
+
+            def strip(name, x, strips=strips):
+                y0, y1 = strips[name]
+                return (y0 + (y1 - y0) * min(max(x, 0.0), 1.0)) / 256.0
+            new: List[Polygon] = []
+            corners = set()
+            did = False
+            for p in self.polygons[start:]:
+                vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
+                d0, d1 = min(depth(v) for v in vs), max(depth(v) for v in vs)
+                if d1 <= 1e-3 or d0 >= w - 1e-3 or max(along(v) for v in vs) < lo \
+                        or min(along(v) for v in vs) > hi or p.material == sur_mat:
+                    new.append(p)
+                    continue
+                near = _clip_keep(vs, lambda v: w - depth(v))
+                far = _clip_keep(vs, lambda v: depth(v) - w)
+                pieces = [(far, p.material)] if far else []
+                if near:
+                    ax = [vs[1].x - vs[0].x, vs[1].y - vs[0].y, vs[1].z - vs[0].z]
+                    bx = [vs[2].x - vs[0].x, vs[2].y - vs[0].y, vs[2].z - vs[0].z]
+                    n = (ax[1] * bx[2] - ax[2] * bx[1], ax[2] * bx[0] - ax[0] * bx[2],
+                         ax[0] * bx[1] - ax[1] * bx[0])
+                    ln = math.sqrt(sum(c * c for c in n)) or 1.0
+                    nz, n_ax = n[2] / ln, abs((n[0], n[1])[k_ax]) / ln
+                    if p.material == wall_mat and abs(nz) < 0.3 and n_ax < 0.9:
+                        # A side, square to the door or splayed: the jamb's courses up it, its
+                        # stone's length into the wall (a splay's a little drawn out along it).
+                        if r.get("u_course"):
+                            u_of = lambda v, f=r["u_course"]: f(v.z)              # noqa: E731
+                        elif courses:
+                            q_at, _dq = courses
+                            u_of = lambda v, q_at=q_at: q_at(v.z) / cols          # noqa: E731
+                        else:
+                            u_of = lambda v: (r["top"] - v.z) / w                # noqa: E731
+                        pieces.append(([replace(v, u=u_of(v), v=strip("jamb", depth(v) / w))
+                                        for v in near], sur_mat))
+                        did = True
+                    elif p.material == ceiling_mat and nz < -0.7:
+                        # The soffit: the head's upright stones, on from the face's.
+                        near = [replace(v, u=(along(v) - r["elo"]) / r["run"],
+                                        v=strip("head", depth(v) / w)) for v in near]
+                        pieces.append((near, sur_mat))
+                        did = True
+                    else:
+                        pieces.append((near, p.material))
+                for vs_, mat in pieces:
+                    ids = []
+                    for v in vs_:
+                        if abs(depth(v) - w) < 1e-4:
+                            # Only the cut's own corners: the faces either side of it share
+                            # them. (Every corner would re-fan the door plane's faces round
+                            # corners they already met as before, leaving the room's faces
+                            # a diagonal its own outline doesn't close.)
+                            corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                        ids.append(len(self.vertices))
+                        self.vertices.append(v)
+                    for j in range(1, len(ids) - 1):
+                        new.append(Polygon(ids[0], ids[j], ids[j + 1], mat, p.flags))
+            self.polygons[start:] = new
+            if did and corners:
+                self._close_cuts(start, -1, sorted(corners), skip=set())
+                self._drop_slivers(start)
 
     def _drop_slivers(self, start: int, planes: Sequence[Tuple[int, float]] = ()) -> None:
         """Drop the faces from polygon ``start`` on with two corners the walk gate's 0.01 u
@@ -5129,7 +5253,17 @@ class MeshBuilder:
             for j, v in zip(ids, vs):
                 coords = [v.x, v.y, v.z]
                 for k in (along_k, 2):
-                    coords[k] = canon.setdefault((pl, k), {}).setdefault(_f32_hundredths(coords[k])[0], coords[k])
+                    d = canon.setdefault((pl, k), {})
+                    key = _f32_hundredths(coords[k])[0]
+                    if key not in d:
+                        # Two corners a rounding apart can fall either side of a hundredth's
+                        # midpoint, and the gate would read them as two: the nearer value
+                        # already taken next door is theirs.
+                        for nb in (key - 1, key + 1):
+                            if nb in d and abs(d[nb] - coords[k]) < 1e-3:
+                                d[key] = d[nb]
+                                break
+                    coords[k] = d.setdefault(key, coords[k])
                 if (coords[0], coords[1], coords[2]) == (v.x, v.y, v.z):
                     continue
                 if self.vertices[j] is not v:
@@ -5621,6 +5755,7 @@ class MeshBuilder:
                   if key in self._mouths_done and self._flared_door(cor, spec, key)}
         self._mouths = {}
         self._trim_door_ends(doors, start, flared)
+        self._wrap_reveals(cor, start, wall_mat, ceiling_mat)
         self._lay_corridor_grid(cor, spec, start)
         self._lay_door_sills(cor, spec, start)
         self._add_corridor_flood(cor, spec, start)
@@ -9212,7 +9347,7 @@ def sill_ends(cor: CorridorSpec, spec: ZoneSpec, grids) -> List[Tuple[str, str, 
 
 def sill_material(room: RoomSpec, cor: CorridorSpec, spec: ZoneSpec) -> Optional[str]:
     """What a door sill into ``room`` is laid in (S-301): the room's wall stone carried across
-    its doorway, else the corridor's, else the dressed wall of the floor's own set
+    its doorway (the stone its wall stands on, where it has one), else the corridor's, else the dressed wall of the floor's own set
     (``<set>_floor`` to ``<set>_wall``: a laid floor in a room dug from rock), the first of
     them that is a built material other than the floor's; None if none is. The first two are
     in the spec; the set's wall may not be (no room of the set has dressed walls), and
@@ -9222,7 +9357,9 @@ def sill_material(room: RoomSpec, cor: CorridorSpec, spec: ZoneSpec) -> Optional
     from .textures.library import kind
     floor = room.floor_material or ""
     dressed = floor[:-len("_floor")] + "_wall" if floor.endswith("_floor") else ""
-    for name in (room.wall_material, cor.wall_material, dressed):
+    # A wall dressed over a base (an ossuary's bones over the tomb's stone) has its sill in the
+    # base's stone, as its door frame is: bones or skulls are no floor to walk on.
+    for name in (getattr(room, "wall_base", "") or "", room.wall_material, cor.wall_material, dressed):
         if (name and name != floor and (name in spec.materials or name == dressed)
                 and kind(name, "wall") == "built"):
             return name

@@ -1127,8 +1127,41 @@ margin round a pitched or rubbed face, the way quoins are (Wikipedia, Ashlar; Qu
   a doorway's floor across the wall's thickness takes the wall's texture
   ([P-5-399](pillars/P-5-look-and-feel/OPEN.md#p-5-399)).
 
+
 - Wikipedia, Jack arch: https://en.wikipedia.org/wiki/Jack_arch
 - Wikipedia, Ashlar (drafted margins): https://en.wikipedia.org/wiki/Ashlar
+
+#### Larger frame stones, framed reveals and dressed tomb passages (Dec 18) — ADOPTED
+
+The user, Dec 18: a frame laid in the wall's own size of block shows every small misalignment
+with the wall's courses, so frames take generally larger blocks; the frame's stone also wraps
+round into the opening, after which the passage can be whatever its rooms call for; and a tomb
+passage between a skull hall and a rock cave is dressed stone. Real dressed jambs are cut from
+larger stones than the walling they stand in and return through the wall's thickness as the
+reveal (Wikipedia, Ashlar; Quoin).
+
+- Frame stones are `FRAME_SCALE` (1.75) times the wall's (`recipes.frame_params`); the head's top
+  still lands on one of the wall's bed joints (`_on_course`).
+- Each jamb is laid as whole stones of one height from its foot to the head, as near the frame's
+  own course height as fits, so no thin stone is left at either end; every slab takes its texture
+  from that one course line, whichever band of the wall it was cut from.
+- `_wrap_reveals` carries the frame round into the corridor: its sides take the jamb's stones on
+  the same course line and its roof the head's, one jamb width deep but no deeper than
+  `REVEAL_SHARE` (a quarter) of the passage's run, so a short passage still shows its own walls.
+  The room context reads those faces as the corridor's own walls and roof.
+- A tomb passage from a skull hall takes the hall's dressed base (`_dressed_passage`), so it is
+  tomb masonry, not cave rock, and the doorway's sill there is that stone.
+- A room's banded wall keeps its base, shelf and cornice materials when no holder's own wall is
+  of them any more (`_apply_look`); before, the ossuary's brick footing was silently dropped in
+  every tomb whose rooms all turned to rock.
+- Two adversarial reviews of the renders: the grazing-angle blur on the reveals is the preview
+  renderer's (no anisotropic filtering), and close views show the joints running through. Still
+  as on master: low rooms whose opening reaches the ceiling get no head; the wizard lair's
+  threshold is its wall brick ([P-5-399](pillars/P-5-look-and-feel/OPEN.md#p-5-399)); a skull
+  hall's cornice stops short on a narrow wall piece beside a door.
+
+- Wikipedia, Ashlar: https://en.wikipedia.org/wiki/Ashlar
+- Wikipedia, Quoin: https://en.wikipedia.org/wiki/Quoin
 
 ### Sources
 

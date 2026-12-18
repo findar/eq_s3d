@@ -23,7 +23,7 @@
 
 import { initPreview } from "./rulepreview";
 import { initNames, type Vocabulary } from "./rulenames";
-import { info, markErrors, renderAuto, type FieldError, type Hint } from "./autoform";
+import { info, markErrors, markNever, renderAuto, setFilter, type FieldError, type Hint } from "./autoform";
 import { maybeStartTour, RULES_TOUR, startTour } from "./tour";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -65,8 +65,10 @@ interface Family { name: string; title: string; form: string | null; files: stri
                   file_info?: Record<string, { about?: string; unused?: boolean }>;
                   /** What "New file" can start here, from the family's template. */
                   new?: { label: string; folder: string }[] }
+/** An entry no build can meet: where it is (the form's path) and why. */
+interface Never { path: (string | number)[]; line: string }
 interface Checked { path: string; ok: boolean; errors: string[]; text: string; data: Table | null;
-                  fields?: FieldError[]; info?: FileInfo }
+                  fields?: FieldError[]; info?: FileInfo; never?: Never[] }
 interface Doc { label: string; path: string }
 interface Ref { file: string; where: string }
 /** How the open file joins the others (generators/rule_refs.py file_info). */
@@ -78,6 +80,8 @@ interface FileInfo {
   effect: string; build: Record<string, string>;
   /** Edits in it that change no build. */
   warnings: string[];
+  /** Entries whose `when` no build can meet. */
+  never?: Never[];
   docs: Doc[];
 }
 /** The repository's files on GitHub, for the guide links. */
@@ -96,10 +100,23 @@ const SCALE_HELP = {
 let current: { path: string; family: string; form: string | null; original: string; text: string;
                data: Table | null; hints: Record<string, Hint>; notes: Record<string, string>;
                glossary: Record<string, string>; whenHelp: Record<string, string>;
-               saved: Table | null; fields: FieldError[];
+               saved: Table | null; fields: FieldError[]; never: FieldError[];
                /** Started from the family's template and not saved yet. */
                isNew: boolean } | null = null;
 let vocab: Vocabulary | null = null;
+/** Where each name a rule file defines lives (kind -> name -> files), for the form's links. */
+let defs: Record<string, Record<string, string[]>> = {};
+
+function neverFields(n: Never[] | undefined): FieldError[] {
+  return (n ?? []).map((x) => ({ path: x.path, message: x.line }));
+}
+
+/** A field's link: open the file that defines a name, filtered to it. */
+function openRef(file: string, name: string) {
+  setFilter(name);
+  if (current && file === current.path) { renderForm(); return; }
+  void open(file);
+}
 let fileInfo: FileInfo | null = null;
 let view: "form" | "text" = "form";
 
@@ -175,7 +192,8 @@ async function runCheck() {
     if (view === "text" && body.data) current.data = body.data;
     lastOk = body.ok;
     current.fields = body.fields ?? [];
-    if (view === "form" && isAuto()) markErrors($("form"), current.fields);
+    if (body.never) current.never = neverFields(body.never);
+    if (view === "form" && isAuto()) { markErrors($("form"), current.fields); markNever($("form"), current.never); }
     showStatus(body.ok, body.ok
       ? [changed() ? "The loader takes it. Not saved yet." : "The loader takes it. No changes."]
       : body.errors);
@@ -194,7 +212,7 @@ async function save(): Promise<boolean> {
     // The list, its names and each file's links follow the save: a new file joins the list, a
     // new tag or look joins the pick lists, and a name the save started using links up.
     await loadList(false);
-    if (body.info) showInfo(body.info);
+    if (body.info) { showInfo(body.info); current.never = neverFields(body.info.never); }
     if (view === "form") renderForm();
     showStatus(true, [`Saved ${body.path}. ${body.info?.effect ?? ""}`.trim(), ...(body.info?.warnings ?? [])]);
   } else {
@@ -300,12 +318,14 @@ async function open(path: string) {
                                hints?: Record<string, Hint>; notes?: Record<string, string>;
                                glossary?: Record<string, string>;
                                when_help?: Record<string, string>; new?: boolean;
-                               info?: FileInfo }>("/api/rules/file/" + path);
+                               info?: FileInfo;
+                               defs?: Record<string, Record<string, string[]>> }>("/api/rules/file/" + path);
+  if (body.defs) defs = body.defs;
   current = { path: body.path, family: body.family, form: body.form, original: body.text, text: body.text,
               data: body.data, hints: body.hints ?? {}, notes: body.notes ?? {}, glossary: body.glossary ?? {},
               whenHelp: body.when_help ?? {},
               saved: body.data ? JSON.parse(JSON.stringify(body.data)) : null, fields: body.fields ?? [],
-              isNew: !!body.new };
+              never: neverFields(body.info?.never), isNew: !!body.new };
   for (const b of document.querySelectorAll<HTMLButtonElement>("#files button")) {
     b.classList.toggle("current", b.dataset.path === path);
   }
@@ -587,7 +607,8 @@ function renderForm() {
     renderAuto($("form"), current.data,
                { hints: current.hints, notes: current.notes, glossary: current.glossary,
                  whenHelp: current.whenHelp, vocab,
-                 family: current.family, original: current.saved, fields: current.fields },
+                 family: current.family, original: current.saved, fields: current.fields,
+                 defs, never: current.never, path: current.path, openRef },
                current.path, changedForm, renderForm);
     return;
   }

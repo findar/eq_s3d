@@ -49,3 +49,26 @@ def test_every_family_has_a_stage_and_every_file_a_line():
         assert fam["stage"], fam["name"]
         for path in fam["files"]:
             assert fam["file_info"][path]["about"], path
+
+
+def test_never_match_flags_a_tag_no_rule_gives():
+    from generators import rule_refs
+    data = {"when": [{"when": {"tag": "crypt"}, "props": []},
+                     {"when": {"tag": "sacred"}, "props": []},
+                     {"when": {"race_scale": ">=50"}, "props": []},
+                     {"when": {"room_count": 99}, "props": []}]}
+    found = rule_refs.never_match("decor/rooms.toml", data)
+    assert [n["path"] for n in found] == [["when", 1], ["when", 2], ["when", 3]]
+    assert "sacred" in found[0]["line"] and "when entry 2" in found[0]["line"]
+
+
+def test_never_match_flags_a_layer_rule_for_a_theme_that_never_takes_it():
+    from generators import rule_refs
+    data = {"rules": {"r": {"when": {"theme": "fortress"}}, "s": {"when": {"theme": "temple"}}}}
+    found = rule_refs.never_match("topology/layers/crypt.toml", data)
+    assert [n["path"] for n in found] == [["rules", "r"]]
+
+
+def test_definitions_point_a_name_at_its_file():
+    from generators import rule_refs
+    assert "topology/layers/crypt.toml" in rule_refs.definitions()["layer"]["crypt"]

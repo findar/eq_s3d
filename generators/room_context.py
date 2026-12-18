@@ -970,6 +970,12 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
         t = cor.transition
         walls_mat = {cor.wall_material} | ({t.wall_material} if t is not None and t.wall_material else set())
         ceil_mat = {cor.ceiling_material} | ({t.ceiling_material} if t is not None and t.ceiling_material else set())
+        # A framed doorway's stone wraps into the corridor's mouth (``_wrap_reveals``): its
+        # sides and roof there are of the frame's material, and still the corridor's own.
+        frames = {getattr(rooms.get(rid), "door_surround", "") or ""
+                  for rid in (cor.from_room, cor.to_room)} - {""}
+        walls_mat |= frames
+        ceil_mat |= frames
         floor = np.full(gx.shape, np.nan)
         ceiling = np.full(gx.shape, np.nan)
         level = np.zeros(len(m.tri), bool)

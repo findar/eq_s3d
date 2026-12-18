@@ -351,11 +351,22 @@ def file_info(rel: str) -> Dict[str, Any]:
     r = reach(rel)
     if r["unused"]:
         warnings.insert(0, r["effect"])
+    never = never_match(rel)
+    warnings += [n["line"] for n in never]
     docs = [{"label": label, "path": path} for label, path in DOCS.get(fam, ())]
     docs.append({"label": f"The {fam} template", "path": f"rules/_templates/{fam}.toml"})
     return {"family": fam, "stage": stage, "stage_about": stage_about, "about": about(rel),
             "defines": defines, "uses": uses, "effect": r["effect"], "build": r["build"],
-            "warnings": warnings, "docs": docs}
+            "warnings": warnings, "never": never, "docs": docs}
+
+
+def definitions() -> Dict[str, Dict[str, List[str]]]:
+    """Where each name a rule file defines lives: kind -> name -> files, for the form's links
+    from a field to the file that defines its value."""
+    out: Dict[str, Dict[str, List[str]]] = {}
+    for (kind, name), files in index()["where"].items():
+        out.setdefault(kind, {})[name] = list(files)
+    return out
 
 
 def _unused_line(kind: str, name: str) -> str:
@@ -395,4 +406,152 @@ def removed_in_use(rel: str, text: str) -> List[str]:
             out.append(f"{Path(rel).name} › {name} › {kind}: found {name} removed while "
                        f"{_words(others)} still use{'s' if len(others) == 1 else ''} it, "
                        f"expected it kept until nothing uses it")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# ``when`` tables that can never hold
+# ---------------------------------------------------------------------------
+
+#: The room counts a build can ask for (the viewer's and the topology preview's widest range).
+ROOM_COUNTS = range(1, 61)
+
+
+def _strings(data: Any, keys: Sequence[str], skip: str = "when") -> Iterator[str]:
+    """Every string under one of ``keys`` in ``data``, outside ``skip`` tables (which test,
+    not give)."""
+    if isinstance(data, dict):
+        for k, v in data.items():
+            if k == skip:
+                continue
+            if k in keys:
+                if isinstance(v, str):
+                    yield v
+                elif isinstance(v, list):
+                    yield from (x for x in v if isinstance(x, str))
+            yield from _strings(v, keys, skip)
+    elif isinstance(data, list):
+        for x in data:
+            yield from _strings(x, keys, skip)
+
+
+@lru_cache(maxsize=2)
+def _reachable(_sig: Tuple[Tuple[str, int], ...]) -> Dict[str, Any]:
+    """What a build can put on a room: the tags some rule gives (a tag's ``implied_by``, a
+    topology node's or a wing layer's ``tags``/``tag``, and what those imply), the wings some
+    topology rule makes, and every race's size."""
+    ix = _index(_sig)
+    tags_data = ix["data"].get("tags/tags.toml") or {}
+    table = tags_data.get("tags") or {}
+    given: Set[str] = {n for n, t in table.items()
+                       if isinstance(t, dict) and any(t.get("implied_by", {}) or {})}
+    wings: Set[str] = set()
+    for rel, fam in ix["files"].items():
+        d = ix["data"].get(rel)
+        if d is None or rel == "tags/tags.toml" or fam in ("decor", "materials"):
+            continue
+        given |= set(_strings(d, ("tags", "tag")))
+        if fam == "topology":
+            wings |= set(_strings(d, ("wing",)))
+    todo = list(given)
+    while todo:
+        t = table.get(todo.pop())
+        for n in (t.get("implies", []) if isinstance(t, dict) else []):
+            if isinstance(n, str) and n not in given:
+                given.add(n)
+                todo.append(n)
+    try:
+        from ai.schema import VALID_DUNGEON_RACES
+        from generators.semantics import race_scale
+        scales = {1.0} | {float(race_scale(r)) for r in VALID_DUNGEON_RACES}
+    except Exception:       # a broken import mustn't break the editor
+        scales = set()
+    return {"tags": given, "wings": wings, "scales": scales}
+
+
+def _holds_any(op: str, value: Any, pool: Sequence[float]) -> bool:
+    from generators.topology.ruleset import Condition
+    c = Condition("x", op, value)
+    return any(c.holds(x) for x in pool)
+
+
+def _when_tables(data: Any, path: Tuple[Any, ...] = ()) -> Iterator[Tuple[Tuple[Any, ...], Mapping[str, Any]]]:
+    """Each ``when`` table in ``data``, with the path of the entry that holds it."""
+    if isinstance(data, dict):
+        for k, v in data.items():
+            if k == "when" and isinstance(v, dict):
+                yield path, v
+            else:
+                yield from _when_tables(v, path + (k,))
+    elif isinstance(data, list):
+        for i, x in enumerate(data):
+            yield from _when_tables(x, path + (i,))
+
+
+def _place(path: Sequence[Any]) -> str:
+    """``("when", 7)`` as "when entry 8"."""
+    out: List[str] = []
+    for seg in path:
+        if isinstance(seg, int):
+            out[-1:] = [f"{out[-1] if out else 'entry'} entry {seg + 1}"]
+        else:
+            out.append(str(seg))
+    return " › ".join(out) or "the file"
+
+
+def _never(key: str, v: Any, can: Mapping[str, Any], layer_themes: Optional[Sequence[str]]) -> str:
+    """Why the condition ``key = v`` can never hold, or ''."""
+    vals = v if isinstance(v, list) else [v]
+    texts = [x for x in vals if isinstance(x, str)]
+    if key == "tag" and texts and len(texts) == len(vals) and not any(t in can["tags"] for t in texts):
+        return (f"no rule gives the {_words(texts)} tag{'s' if len(texts) > 1 else ''} "
+                f"(a tag's implied_by, or a topology rule's tags)")
+    if key == "wing" and texts and len(texts) == len(vals) and can["wings"] \
+            and not any(w in can["wings"] for w in texts):
+        return f"no topology rule makes the {_words(texts)} wing{'s' if len(texts) > 1 else ''}"
+    if key == "theme" and layer_themes is not None and texts and len(texts) == len(vals) \
+            and not any(t in layer_themes for t in texts):
+        took = f"only the {_words(layer_themes)} theme{'s' if len(layer_themes) > 1 else ''} take" \
+            if layer_themes else "no theme takes"
+        return f"this layer runs only in themes that take it, and {took} it"
+    if key in ("race_scale", "room_count"):
+        pool = sorted(can["scales"]) if key == "race_scale" else list(ROOM_COUNTS)
+        if not pool:
+            return ""
+        if isinstance(v, str):
+            from generators.topology.ruleset import _COMPARISON_RE
+            m = _COMPARISON_RE.fullmatch(v)
+            if m and not _holds_any(m.group(1), float(m.group(2)), pool):
+                span = (f"races run from {min(pool):g} to {max(pool):g}" if key == "race_scale"
+                        else f"a build asks for {pool[0]} to {pool[-1]} rooms")
+                return f"{key} {v.strip()} never holds: {span}"
+        elif isinstance(v, (int, float, list)) and not isinstance(v, bool):
+            nums = [x for x in vals if isinstance(x, (int, float)) and not isinstance(x, bool)]
+            if nums and len(nums) == len(vals) and not any(_holds_any("==", x, pool) for x in nums):
+                return f"no build has {key} {_words([f'{x:g}' for x in nums])}"
+    return ""
+
+
+def never_match(rel: str, data: Any = None) -> List[Dict[str, Any]]:
+    """The ``when`` tables in the file at ``rel`` (or ``data``) that no build can meet: each
+    one's ``path`` (to the entry that holds it, as the form names it) and a ``line`` saying where
+    it is and the condition that never holds."""
+    sig = _signature()
+    ix = _index(sig)
+    if data is None:
+        data = ix["data"].get(rel)
+    if not isinstance(data, (dict, list)):
+        return []
+    can = _reachable(sig)
+    layer_themes: Optional[List[str]] = None
+    if rel.startswith("topology/layers/"):
+        topo, _dt, _dr = _theme_map()
+        layer_themes = [t for t, v in topo.items() if Path(rel).stem in v.get("layers", [])]
+    out = []
+    for path, tbl in _when_tables(data):
+        for key, v in tbl.items():
+            why = _never(key, v, can, layer_themes)
+            if why:
+                out.append({"path": list(path), "line": f"{_place(path)} never applies: {why}."})
+                break
     return out

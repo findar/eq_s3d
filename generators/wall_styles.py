@@ -356,11 +356,37 @@ def _apply_look(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> 
             replaced.append(old)
     used = {getattr(h, f"{s}_material") for h, _ in holders for s in SURFACES}
     used |= {getattr(h, "door_surround", "") for h, _ in holders}
+    # A room's banded wall (S-453) paints its base, shelf and cornice too: a base still
+    # named there stays, though no holder's own wall is of it any more.
+    used |= {getattr(h, k, "") or "" for h, _ in holders for k in ("wall_base", "wall_trim", "wall_cap")}
     for name in [n for n in replaced if n not in used]:
         del spec.materials[name]
     frames = {getattr(r, "door_surround", "") for r in spec.rooms} - {""}
     for name in [n for n in spec.materials if _is_frame(n) and n not in frames]:
         del spec.materials[name]
+
+
+def _dressed_passage(holder, spec: ZoneSpec, style: WallStyle) -> WallStyle:
+    """A passage from a hall whose walls are carved over dressed stone (an ossuary's skulls
+    over its tomb masonry: ``room.wall_base``) is built of that stone, whatever rock the room
+    at its other end is cut from (the user, Dec 18: a tomb's passage from a skull hall to a
+    rock cave is dressed stone). Its walls take the hall's base and keep it, past the rough
+    room's look; its floor and roof go as before. Any other holder's style is unchanged."""
+    from .zone_spec import CorridorSpec
+    if not isinstance(holder, CorridorSpec) or style.look.get("wall") != "rock":
+        return style
+    rooms = {r.id: r for r in spec.rooms}
+    for rid in (holder.from_room, holder.to_room):
+        room = rooms.get(rid)
+        base = getattr(room, "wall_base", "") or "" if room is not None else ""
+        if not base or base == room.wall_material or base not in spec.materials:
+            continue
+        crafted, dressed = resolve_recipe(room.wall_material), resolve_recipe(base)
+        if dressed is None or dressed.family not in MASONRY or (crafted is not None and crafted.family in MASONRY):
+            continue
+        holder.wall_material = base
+        return replace(style, look={**style.look, "wall": "theme"})
+    return style
 
 
 def _is_frame(name: str) -> bool:
@@ -469,6 +495,7 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                 [[round(x, 1), round(y, 1)] for x, y in (room.outline.verts[i] for i in loop)]
                 for loop in room.outline.wall_loops()]
     spec.layout["walls"] = name
+    corridors = [(h, _dressed_passage(h, spec, style)) for h, style in corridors]
     _apply_look([(room, styles[room.id]) for room in spec.rooms] + corridors, spec)
     finish_transitions(spec, styles)
 

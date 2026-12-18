@@ -85,6 +85,13 @@ export interface FormInfo {
   family: string;
   original: Table | null;
   fields: FieldError[];
+  /** Where each name a rule file defines lives (kind -> name -> files), for a field's link. */
+  defs?: Record<string, Record<string, string[]>>;
+  /** Entries whose ``when`` no build can meet (rule_refs.never_match). */
+  never?: FieldError[];
+  /** The open file, and how to open another at an entry: the page's own. */
+  path?: string;
+  openRef?: (file: string, name: string) => void;
 }
 
 /** A value's place: ``c`` its concrete path (names and list indices), ``h`` the same with each
@@ -413,6 +420,34 @@ function namePicker(names: string[], value: string | null, kind: string | undefi
   return s;
 }
 
+/** Where a name of ``kind`` is defined, as a small link that opens that file at its entry
+ *  (the filter set to the name); none for a name built into the code or defined nowhere. */
+function refLink(ctx: Ctx, kind: string | undefined, name: string): HTMLElement | null {
+  const files = kind && name ? ctx.defs?.[kind]?.[name] ?? [] : [];
+  if (!files.length || !ctx.openRef) return null;
+  const file = files[0];
+  const here = file === ctx.path;
+  const b = button("↗", here ? `Find ${name} in this file` : `Open ${file} at ${name}`, () => ctx.openRef!(file, name), "af-ref");
+  b.dataset.file = file;
+  return b;
+}
+
+/** A name picker with its link to where the picked name is defined. */
+function nameField(ctx: Ctx, names: string[], value: string | null, kind: string | undefined,
+                   onPick: (v: string | null) => void): HTMLElement {
+  const wrap = el("span", "af-name");
+  let link: HTMLElement | null = null;
+  const relink = (v: string | null) => {
+    link?.remove();
+    link = v ? refLink(ctx, kind, v) : null;
+    if (link) wrap.append(link);
+  };
+  const s = namePicker(names, value, kind, (v) => { relink(v); onPick(v); });
+  wrap.append(s);
+  relink(value);
+  return wrap;
+}
+
 // ---------------------------------------------------------------------------
 // Rows: one field
 // ---------------------------------------------------------------------------
@@ -503,7 +538,7 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
   const kind = kindFor(ctx, p, hint);
   const names = hint.values ?? namesOf(ctx, kind, p);
   if (names.length) {
-    return namePicker(names, typeof v === "string" ? v : null, kind,
+    return nameField(ctx, names, typeof v === "string" ? v : null, kind,
       (x) => put(x === null ? undefined : x, x === null || !set));
   }
   const long = (typeof v === "string" && v.length > 60) || ["about", "description", "help"].includes(k);
@@ -641,6 +676,8 @@ function chips(ctx: Ctx, list: Json[], p: P, hint: Hint, changed: () => void): H
     const known = !names.length || typeof x !== "string" || names.includes(x);
     const c = el("span", known ? "af-chip" : "af-chip af-unknown", String(x));
     if (!known) c.title = `Not a known ${kind ? kindLabel(kind) : "value"}`;
+    const link = typeof x === "string" ? refLink(ctx, kind, x) : null;
+    if (link) c.append(link);
     c.append(button("×", `Take ${x} out`, () => { list.splice(k, 1); changed(); }));
     wrap.append(c);
   });
@@ -871,6 +908,32 @@ export function markErrors(root: HTMLElement, fields: FieldError[]) {
   }
 }
 
+/** Entries no build can meet: a note on the nearest card or row, left closed. */
+export function markNever(root: HTMLElement, never: FieldError[]) {
+  for (const x of Array.from(root.querySelectorAll(".af-never-msg"))) x.remove();
+  for (const x of Array.from(root.querySelectorAll(".af-never"))) x.classList.remove("af-never");
+  const byPath = new Map<string, HTMLElement>();
+  for (const e of Array.from(root.querySelectorAll<HTMLElement>("[data-path]"))) byPath.set(e.dataset.path!, e);
+  for (const f of never) {
+    const path = [...f.path];
+    let target: HTMLElement | undefined;
+    while (path.length && !target) {
+      target = byPath.get(JSON.stringify(path));
+      if (!target) path.pop();
+    }
+    if (!target) continue;
+    target.classList.add("af-never");
+    const msg = el("div", "af-never-msg", f.message.replace(/^.*? never applies: /, "Never applies: "));
+    if (target instanceof HTMLDetailsElement) target.querySelector("summary")!.after(msg);
+    else target.append(msg);
+  }
+}
+
+/** Set the filter box's text, for the next render (a link to an entry in another file). */
+export function setFilter(text: string) {
+  filterText = text;
+}
+
 // ---------------------------------------------------------------------------
 // The form
 // ---------------------------------------------------------------------------
@@ -946,5 +1009,6 @@ export function renderAuto(root: HTMLElement, data: Table, form: FormInfo, path:
     root.append(row);
   }
   markErrors(root, ctx.fields);
+  markNever(root, ctx.never ?? []);
   if (filterText) applyFilter(ctx, root);
 }

@@ -98,9 +98,13 @@ def test_wall_v_runs_down_and_u_runs_right(built):
         right = np.cross(-n, up)
         right /= np.linalg.norm(right)
         gu, gv = _gradient(P, UV[:, 0]), _gradient(P, UV[:, 1])
-        # v falls as z rises, u rises to the right, both at the material's scale.
-        assert gv @ up == pytest.approx(-scale, abs=1e-6)
-        assert gu @ right == pytest.approx(scale, abs=1e-6)
+        # v falls as z rises, u rises to the right, both at the material's scale. The file
+        # keeps UVs as float32, so a small face's slope can be read no closer than a few of its
+        # rounding steps over its least height (a doorway's cuts leave a few such pieces).
+        height = area / max(np.linalg.norm(P[k] - P[k - 1]) for k in range(3))
+        tol = max(1e-6, 4 * np.finfo(np.float32).eps * float(np.abs(UV).max()) / height)
+        assert gv @ up == pytest.approx(-scale, abs=tol)
+        assert gu @ right == pytest.approx(scale, abs=tol)
 
 
 def test_room_walls_face_into_their_room(built):
@@ -132,6 +136,8 @@ def test_floor_and_ceiling_uvs_read_unmirrored(built):
     origins = [WORLD, *floor_grids(spec).values()]
     for p in ter.polygons:
         scale = uv_scale(spec, ter, p.material)
+        if scale is None:
+            continue                     # a door frame's soffit maps to its head's strip
         ats = []
         for i in (p.v1, p.v2, p.v3):
             v = ter.vertices[i]
