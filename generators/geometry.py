@@ -120,6 +120,18 @@ def _stock(block: dict, *keys, default: float) -> float:
 # layout then dropped (step 117: ogre fortress 20 rooms seed 0).
 from .semantics import CORRIDOR_HEIGHT_H, DEFAULT_RACE_HEIGHT   # noqa: E402
 
+
+def _f32(x: float) -> float:
+    """``x`` as the zone file keeps it, a 32-bit float."""
+    return struct.unpack("<f", struct.pack("<f", x))[0]
+
+
+def _f32_hundredths(x: float) -> Tuple[int, int]:
+    """``x`` in hundredths as the walk gate rounds the zone file's float32 corners, read as
+    float64 (times 100, then to even) and as float32 (times 100 in float32): both, since a
+    reader may hold either."""
+    return round(_f32(x) * 100.0), round(_f32(_f32(x) * 100.0))
+
 _VERTICAL = _vertical_block()
 #: The most one flight climbs between landings, in H (a real flight's).
 FLIGHT_RISE_H = 2.0
@@ -4740,6 +4752,68 @@ class MeshBuilder:
         self._close_cuts(start, -1, sorted(corners), skip=set())
         self._drop_slivers(start)
 
+    def _hole_edges(self, start, axis, at, along, c0, c1, top, floor, cap_mat, tol=0.05):
+        """The edges ``(c0, c1, top)`` of the hole a doorway leaves in a flat wall: the
+        corridor's own (*c0*, *c1*, *top*) widened to the nearest wall faces beside and over
+        it, so a splayed mouth's wider hole is framed from its own edges. A side with no wall
+        face near (within ``SURROUND_MAX * 2``) keeps the corridor's edge."""
+        mid, reachd = (c0 + c1) / 2, SURROUND_MAX * 2
+        left, right, over = [], [], []
+        for p in self.polygons[start:]:
+            if p.material == cap_mat:
+                continue
+            vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
+            if not all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+                continue
+            a0, a1 = min(along(v) for v in vs), max(along(v) for v in vs)
+            z0, z1 = min(v.z for v in vs), max(v.z for v in vs)
+            if z0 < top - tol and z1 > floor + tol:
+                if a1 <= mid + tol and a1 > c0 - reachd:
+                    left.append(a1)
+                elif a0 >= mid - tol and a0 < c1 + reachd:
+                    right.append(a0)
+            if a0 < mid < a1 and z0 > floor + tol and z0 < top + reachd:
+                over.append(z0)
+        return (min(c0, max(left)) if left else c0, max(c1, min(right)) if right else c1,
+                max(top, min(over)) if over else top)
+
+    def _wall_courses(self, start, axis, at, along, mid, skip, cols, sur_mat, tol=0.05):
+        """The wall's courses at a doorway, for a frame laid in the wall's own masonry: a
+        function ``q(z)`` giving the frame-texture course index (whole numbers on the wall's
+        bed joints) at height *z*, and ``dq/dz``; ``None`` where no wall face on the plane
+        near *mid* shows how its texture runs."""
+        best = None
+        for p in self.polygons[start:]:
+            if p.material in skip:
+                continue
+            vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
+            if not all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+                continue
+            m = [[along(v), v.z, 1.0] for v in vs]
+            det = (m[0][0] * (m[1][1] - m[2][1]) - m[0][1] * (m[1][0] - m[2][0])
+                   + (m[1][0] * m[2][1] - m[2][0] * m[1][1]))
+            if abs(det) < 1e-6:
+                continue
+            gap = min(abs(along(v) - mid) for v in vs)
+            if best is None or gap < best[0]:
+                best = (gap, vs, p.material)
+        if best is None:
+            return None
+        _, vs, mat = best
+        import numpy as np
+        a, b_, c = np.linalg.solve(np.array([[along(v), v.z, 1.0] for v in vs]),
+                                   np.array([v.v for v in vs]))
+        k = cols * self._uv_scale[sur_mat] / self._uv_scale[mat]
+        return None if abs(b_) < 1e-9 else (lambda z: k * (a * mid + b_ * z + c), k * b_)
+
+    @staticmethod
+    def _on_course(q_at, dq, target, least):
+        """The height of the wall's bed joint nearest *target* that is no lower than *least*."""
+        qt = q_at(target)
+        cands = [target + (n - qt) / dq for n in (math.floor(qt) - 1, math.floor(qt), math.ceil(qt), math.ceil(qt) + 1)]
+        cands = [z for z in cands if z >= least - 1e-6]
+        return min(cands, key=lambda z: abs(z - target)) if cands else target
+
     def _surround_doors(self, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         """A dressed stone surround round each doorway in a finished wall (S-453), as an
         opening in laid brick or stone is framed: jambs beside it and a head over it, painted
@@ -4762,6 +4836,13 @@ class MeshBuilder:
         # bricks come out the size of the wall's own (the painter draws them that much finer
         # along the tile).
         reach = max(1, int(rec.params.get("length", 1))) if rec is not None and turn else 1
+        # A frame laid in the wall's own masonry (``recipes.frame_params``) takes one course
+        # of its texture across each jamb and the head, at the wall's own texel density: its
+        # width is that course's, not a share of the opening's.
+        laid = (rec.params.get("frame") or None) if rec is not None else None
+        if laid:
+            tex_unit = 1.0 / self._uv_scale[sur_mat]          # world units per texture repeat
+            course = laid["band"] / 256.0                       # one course, in texture units
         cap = getattr(room, "wall_cap", "") or ""
         cap_mat = self.material_id(spec.materials[cap]) if cap in spec.materials else None
         (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
@@ -4772,7 +4853,17 @@ class MeshBuilder:
         for _cor, _end, side, c0, c1, top, floor in _corridor_openings(room, spec):
             if side not in planes or c1 - c0 < 1.0:
                 continue
+            # A breach broke its hole through the wall (S-314): its rim is broken brick or rock,
+            # with no frame laid round it.
+            if (_cor.transition is not None and _cor.transition.form == "breach"
+                    and breach_rim_end(_cor, spec) == _end):
+                continue
             axis, at = planes[side]
+            along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
+            # The frame stands round the hole the wall actually has, which a splayed corridor
+            # mouth makes wider and taller than the corridor: its jambs and head start at the
+            # hole's edges, not inside them where there is no wall to paint.
+            c0, c1, top = self._hole_edges(start, axis, at, along, c0, c1, top, floor, cap_mat)
             width = c1 - c0
             w0 = min(SURROUND_MAX, max(SURROUND_MIN, width * SURROUND_SHARE))
             w = width / max(1, round(width / w0))
@@ -4781,8 +4872,19 @@ class MeshBuilder:
             # The head is a lintel resting on the jambs: deeper than a jamb is wide, and
             # bearing a little past each jamb's outer edge, as a head beam or stone sits on its
             # posts; the jambs' courses start at its underside.
-            hw, ear = w * SURROUND_HEAD, w * SURROUND_EAR
+            if laid:
+                w = course * tex_unit
+            # Laid masonry's head sits flush over its jambs, as a flat arch springs from them;
+            # a profiled lintel bears a little past each jamb.
+            hw, ear = (w, 0.0) if laid else (w * SURROUND_HEAD, w * SURROUND_EAR)
             lo, hi, zlo, zhi = c0 - w, c1 + w, floor - tol, top + hw
+            courses = self._wall_courses(start, axis, at, along, (c0 + c1) / 2,
+                                         {cap_mat, sur_mat}, laid["cols"], sur_mat) if laid else None
+            if courses:
+                # The head's top lands on one of the wall's bed joints, so no thin course of
+                # wall is left over it.
+                q_at, dq = courses
+                zhi = self._on_course(q_at, dq, top + w, top + 0.6 * w)
             elo, ehi = lo - ear, hi + ear
             along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
             # Where an edge would stop a hair short of a line the wall already has (its top, its
@@ -4845,6 +4947,97 @@ class MeshBuilder:
                     if out_part:
                         pieces.append((out_part, p.material))
                     jamb = _clip_keep(jamb, f_in)
+                if laid:
+                    # Over the opening a stone wall's lintel (one long stone a repeat or more
+                    # long) or a brick wall's soldier course of whole bricks; up each jamb
+                    # stones a wall course high on the wall's own bed joints, long and short
+                    # by turns where the wall is stone (quoins, toothed into its courses).
+                    # Each kind of stone takes its own strip of the frame's texture.
+                    strips = laid["strips"]
+                    course_k = self._uv_scale[sur_mat] / self._uv_scale[p.material]
+
+                    def strip(name, x):
+                        y0, y1 = strips[name]
+                        return (y0 + (y1 - y0) * min(max(x, 0.0), 1.0)) / 256.0
+                    if head:
+                        span_ = ehi - elo
+                        if laid.get("lintel"):
+                            run = span_ / max(1, round(span_ / tex_unit))
+                        else:
+                            cols = laid["cols"]
+                            run = span_ / max(1, round(span_ * cols / tex_unit)) * cols
+                        pieces.append(([replace(v, u=(along(v) - elo) / run,
+                                                v=strip("head", (zhi - v.z) / (zhi - top))) for v in head],
+                                       sur_mat))
+                    mid = (c0 + c1) / 2
+                    ws = ((strips["quoin"][1] - strips["quoin"][0]) / 256.0 * tex_unit
+                          if "quoin" in strips and courses else 0.0)
+                    z_cl = None
+                    if courses:
+                        q_at, dq = courses
+                        q0 = q_at(0.0)
+                        qt = q_at(top)
+                        d1 = (math.ceil(qt) - qt) if dq < 0 else (qt - math.floor(qt))
+                        if 1e-3 < d1 < 0.5:
+                            # Less than half a course under the head: the top stone takes it
+                            # in (a taller closer), so no thin course is left there.
+                            z_cl = top - (d1 + 1.0) / abs(dq)
+                    for name, side_, part in (
+                            ("jamb", -1, _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []),
+                            ("jamb2", 1, _clip_keep(jamb, lambda v: along(v) - mid) if jamb else [])):
+                        if not part:
+                            continue
+                        x0 = lo if side_ < 0 else hi - w
+                        inner = c0 if side_ < 0 else c1
+                        slabs = [part]
+                        if courses:
+                            zmin, zmax = min(v.z for v in part), max(v.z for v in part)
+                            qa_, qb_ = sorted((q_at(zmin), q_at(zmax)))
+                            lines = sorted(z for z in ((n_ - q0) / dq for n_ in range(math.ceil(qa_), math.floor(qb_) + 1))
+                                           if zmin + 0.1 < z < zmax - 0.1
+                                           and not (z_cl is not None and z_cl + 1e-3 < z < top))
+                            slabs = []
+                            rest_ = part
+                            for z_ in lines:
+                                below_ = _clip_keep(rest_, lambda v, z_=z_: z_ - v.z)
+                                if below_:
+                                    slabs.append(below_)
+                                rest_ = _clip_keep(rest_, lambda v, z_=z_: v.z - z_)
+                                if not rest_:
+                                    break
+                            if rest_:
+                                slabs.append(rest_)
+                        for slab in slabs:
+                            zc = (min(v.z for v in slab) + max(v.z for v in slab)) / 2
+                            merged = z_cl is not None and zc > z_cl
+                            if merged:
+                                qa = q_at(z_cl)
+                                sgn = 1.0 if dq > 0 else -1.0
+                                u_of = (lambda v, qa=qa, sgn=sgn:
+                                        (qa + sgn * (v.z - z_cl) / (top - z_cl)) / laid["cols"])
+                                n_course = math.floor(q_at(z_cl + 0.5 / abs(dq)))
+                            else:
+                                u_of = lambda v: v.v * course_k          # noqa: E731
+                                n_course = math.floor(q_at(zc)) if courses else 0
+                            if ws > 0 and n_course % 2:
+                                edge = inner + side_ * ws
+                                # A corner of the slab a hair from the quoin's end takes the end
+                                # to it, so the wall left beside the quoin is no sliver.
+                                near_ = [along(v) for v in slab if 1e-6 < abs(along(v) - edge) < 0.1]
+                                if near_:
+                                    edge = min(near_, key=lambda x: abs(x - edge))
+                                wall_ = _clip_keep(slab, lambda v: side_ * (along(v) - edge))
+                                stone = _clip_keep(slab, lambda v: side_ * (edge - along(v)))
+                                if wall_:
+                                    pieces.append((wall_, p.material))
+                                if stone:
+                                    xs = edge if side_ < 0 else inner
+                                    pieces.append(([replace(v, u=u_of(v), v=strip("quoin", (along(v) - xs) / ws))
+                                                    for v in stone], sur_mat))
+                            else:
+                                pieces.append(([replace(v, u=u_of(v), v=strip(name, (along(v) - x0) / w))
+                                                for v in slab], sur_mat))
+                    head = jamb = None
                 span = hw if turn else w
                 if head:
                     pieces.append(([replace(v, u=(along(v) - elo) / (w * reach), v=(zhi - v.z) / span)
@@ -4884,9 +5077,14 @@ class MeshBuilder:
         round them still close."""
         keep = []
         for p in self.polygons[start:]:
-            a, b, c = ((round(v.x, 2), round(v.y, 2), round(v.z, 2))
-                       for v in (self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3]))
-            if a != b and b != c and a != c:
+            vs = [self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3]]
+            a, b, c = ((round(v.x, 2), round(v.y, 2), round(v.z, 2)) for v in vs)
+            # The gate rounds the zone's float32 corners: two a hair apart either side of a
+            # rounding boundary can be one to it and two here, so both readings count.
+            f = [[_f32_hundredths(q) for q in (v.x, v.y, v.z)] for v in vs]
+            one = any(all(f[i][k][r] == f[j][k][r] for k in range(3))
+                      for i, j in ((0, 1), (1, 2), (0, 2)) for r in (0, 1))
+            if a != b and b != c and a != c and not one:
                 keep.append(p)
         self.polygons[start:] = keep
 

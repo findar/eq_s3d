@@ -81,18 +81,47 @@ def _blocks(params, base_color, seed, bond):
     return tone, rng
 
 
-@register("dressed_stone")
-def dressed_stone(params, base_color, seed):
+def _as_frame(painter):
+    """A doorway frame painted from its wall's own recipe (S-453, ``recipes.frame_params``):
+    each strip of the tile is the first course of a field the wall's painter lays in a stack
+    bond of that strip's stones, at the wall's own pixel size, with the wall's colour,
+    mortar, lips, relief, grain and grit: the jambs' course-high stones, the short quoins,
+    and the head (one long lintel stone, or a soldier course of bricks). The rest of the tile
+    is more jamb stone."""
+    def paint_(params, base_color, seed):
+        fr = params.get("frame")
+        if not fr:
+            return painter(params, base_color, seed)
+        base = {**params, "frame": None, "bond": "stack"}
+        along, band = fr["along"], fr["band"]
+        out = np.array(painter({**base, "block": [along, band]}, base_color, seed))
+        for k, (name, (y0, y1)) in enumerate(sorted(fr["strips"].items())):
+            if name == "head" and fr.get("lintel"):
+                block = [256.0, band]
+            elif name == "quoin":
+                block = [along, float(y1 - y0)]
+            else:
+                block = [along, band]
+            field = painter({**base, "block": block}, base_color, seed + 101 * (k + 1))
+            out[y0:y1] = field[0:y1 - y0]
+        return out
+    return paint_
+
+
+def _dressed_stone(params, base_color, seed):
     tone, rng = _blocks(params, base_color, seed, bond=True)
     return _finish(tone, rng, params["grain"], base_color)
 
 
-@register("brick")
-def brick(params, base_color, seed):
+def _brick(params, base_color, seed):
     tone, rng = _blocks(params, base_color, seed, bond=True)
     # Brick faces are smoother than stone, with a fired-clay mottle.
     tone = tone + (fbm(rng, base_period=32, octaves=3) - 0.5) * 0.1
     return _finish(tone, rng, params["grain"], base_color, grit=0.07)
+
+
+dressed_stone = register("dressed_stone")(_as_frame(_dressed_stone))
+brick = register("brick")(_as_frame(_brick))
 
 
 def _slabs(params, rng):

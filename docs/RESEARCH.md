@@ -1026,7 +1026,7 @@ how game artists and procedural generators handle textures used together on one 
   - **Rock cut, ice and bare bone walls:** no frame; a bone wall's stone base still frames
     its doors (dressed stone, as the Paris catacombs' carved stone portals do).
 - In the generator: `materials.door_frame(wall)` picks the frame set by the wall's recipe
-  family, and for dressed stone by theme (`STONE_DOOR_FRAMES`). Brick and plaster frames
+  family (dressed stone and brick: the wall's own courses, below). Brick and plaster frames
   have no colour of their own (`WALL_COLOURED_FRAMES`): `apply_door_surrounds` paints them in
   the colour that makes them show, once graded, the mean colour the wall's own texture shows
   (`_matched_colour`), so a wizard's purple brick gets purple gauged brick and a city's warm
@@ -1075,6 +1075,31 @@ since it spans the opening, and runs `SURROUND_EAR` (0.3) jamb widths past each 
   https://chestofbooks.com/architecture/Building-Construction-3-1/Lintels-Window-And-Door-Heads.html
 - Fine Homebuilding, casing a door (a square-cut head laid on the side casings):
   https://www.finehomebuilding.com/project-guides/trim/casing-a-door
+
+#### Laid walls frame doors in their own courses (Dec 17) — ADOPTED
+
+The user, on the four-door sheet: the frames' blocks didn't match the walls, or their detail
+didn't fit the rest, and the tomb's frame on rough cave rock looked wrong. In real ashlar and
+brick a door's jambs are part of the wall's own coursing: the jamb stones are the wall's stones
+cut square at the opening, often long and short in turn (quoining), with a single lintel stone
+over the head; in brick the head is a soldier course of the wall's own bricks. A frame painted
+at another scale or grain reads as a decal.
+
+- Dressed stone and brick walls now get `<set>_doorframe_wall`: the wall's own recipe and colour,
+  with a `frame` parameter that lays strips in the tile (two jamb courses, a lintel or soldier
+  course, a short quoin course) at the wall's block size (`recipes.frame_params`).
+- `_surround_doors` maps those strips at the wall's own texel density: a jamb is as wide as one
+  course, its slabs split on the wall's bed joints (`_wall_courses` fits the wall's UV plane), odd
+  courses take the short quoin stone, and the head sits on a bed joint over the opening.
+- A wall that becomes rough rock (`wall_styles` rough, hewn) drops its frame; rock-cut openings
+  aren't framed, and nor is a breach's broken hole. Splayed corridor mouths are framed at the
+  hole they cut (`_hole_edges`).
+- The cuts leave no face the walk gate reads as an open seam: a quoin's end a hair from a corner
+  moves to it, and `_drop_slivers` drops a face two of whose corners the gate's float32 rounding
+  makes one (the built temple, flat, seed 2's room_4 retried on one before this).
+- An adversarial review of the renders (four rounds) still flags: the tomb's frame is plainer
+  than its skull wall and its head is pinched under the cornice; the corridor's reveal and
+  ceiling materials don't match the room's wall.
 
 ### Sources
 

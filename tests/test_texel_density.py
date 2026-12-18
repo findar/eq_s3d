@@ -34,11 +34,12 @@ def _build(tmp_path, spec, sub):
 
 
 def _trim(name):
-    """A trim's material (S-453: a moulding, a door surround): its tiles are mapped to the
-    band it fills, not at the room's texel density."""
+    """A trim's material (S-453: a moulding, a door surround, a frame laid in its wall's own
+    masonry, whose head is fitted to whole stones): its tiles are mapped to the band it
+    fills, not at the room's texel density."""
     from generators.textures.recipes import resolve
     rec = resolve(name)
-    return rec is not None and rec.family == "trim"
+    return rec is not None and (rec.family == "trim" or bool(rec.params.get("frame")))
 
 
 def repeat_lengths(ter):

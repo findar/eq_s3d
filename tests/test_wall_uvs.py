@@ -26,8 +26,9 @@ def uv_scale(spec, ter, material_index):
     name = ter.materials[material_index].name
     from generators.textures.recipes import resolve
     rec = resolve(name)
-    if rec is not None and rec.family == "trim":
-        return None                      # a trim maps to its band (S-453): no scale to check
+    if rec is not None and (rec.family == "trim" or "frame" in rec.params):
+        return None                      # a trim maps to its band (S-453), a laid door frame to
+                                         # its strips: no scale to check
     density = spec.materials[name].texel_density
     return 1.0 / density if density else DEFAULT_UV_SCALE
 

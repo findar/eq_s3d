@@ -351,10 +351,32 @@ def _apply_look(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> 
             for h in rocky:
                 if getattr(h, column) == old:
                     setattr(h, column, new)
+                    if surface == "wall":
+                        _unframe(h)
             replaced.append(old)
     used = {getattr(h, f"{s}_material") for h, _ in holders for s in SURFACES}
+    used |= {getattr(h, "door_surround", "") for h, _ in holders}
     for name in [n for n in replaced if n not in used]:
         del spec.materials[name]
+    frames = {getattr(r, "door_surround", "") for r in spec.rooms} - {""}
+    for name in [n for n in spec.materials if _is_frame(n) and n not in frames]:
+        del spec.materials[name]
+
+
+def _is_frame(name: str) -> bool:
+    from .textures.recipes import DOORFRAME_SUFFIX
+    return name.startswith("craft_door_") or name.endswith(DOORFRAME_SUFFIX + "_wall")
+
+
+def _unframe(holder) -> None:
+    """A room whose wall is now rough rock loses its doorway frame (S-453: rock cut and
+    natural walls keep their doorways plain), unless the base its look stands on is still a
+    finished wall that frames them."""
+    if not getattr(holder, "door_surround", ""):
+        return
+    from .materials import door_frame
+    if not door_frame(getattr(holder, "wall_base", "") or ""):
+        holder.door_surround = ""
 
 
 def apply_walls(spec: ZoneSpec, style: WallStyle, seed: int,

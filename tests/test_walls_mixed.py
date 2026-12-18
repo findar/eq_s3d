@@ -100,7 +100,10 @@ from generators.layout import room_links
 # room of all three, temple_rock_wall's rough and hewn rooms too, carries door_surround
 # craft_door_architrave_wall, so rough and hewn move as well; and the built pin above did not
 # reproduce here at 4a8e2e29 either. With 4a8e2e29^ (3e75e3f2) all three are the old hashes.
-NAMED = {"rough": "fa507244850b618cc09a1d7b98fa227a1afd5184bdc0a6c9d0254ea279cd6cca", "hewn": "a77530e7648a76a5264a93e2fc601093499e178031443a2d7718018104c8d961", "built": "cc060a64f67085e0c42d288b9c14505f512b1cce1ab96136c911feb324fe3e36"}
+# 2026-12-17 (the user: the frames' blocks and detail didn't match their walls): a laid
+# wall's doorways are framed in its own stone at its own texel density, and a room whose wall
+# became rough rock (rough, hewn) no longer keeps the frame it had been given.
+NAMED = {"rough": "6ed3ea285a595096b1d222427bdb147fb9f87f0e576a12b6107db110f0221808", "hewn": "521b489544cf53c133ca3ea512289a565a7268c23e8d140ea984db32e4e66514", "built": "340484dd3eb7da0218ae081101ef4ddfc3275da66b8caa0bbd35584c2c51948a"}
 
 
 def _plan(**fields):

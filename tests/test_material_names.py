@@ -81,7 +81,7 @@ GOLDEN = {
     # Later that day a temple's frame became an architrave, turned on the jambs (they split
     # where the head meets them).
     # Then the head became a lintel resting on the jambs, deeper and bearing past them.
-    "dungeon_gnoll_temple": "8bdc95fd8410c627c9b887a7",
+    "dungeon_gnoll_temple": "51a3ddc6716e7cc69e508342",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat
@@ -93,7 +93,7 @@ GOLDEN = {
     # S-453 (2026-12-17): a finished wall frames each doorway in a dressed stone surround
     # painted on the room's own wall; its faces are split round the doorways, nothing moves.
     # Later that day a temple's frame became an architrave, turned on the jambs.
-    "dungeon_temple_no_race": "1a7e0d44d06c4a55769d6217",
+    "dungeon_temple_no_race": "02ed37e1b95d2340779bac0f",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);
@@ -186,12 +186,12 @@ EXPECTED_NAMES = {
     # 2026-12-16) roofs its rooms with it; corridors keep the shared ceiling.
     "dungeon_gnoll_temple": {"gnoll_dungeon_ceiling", "gnoll_temple_floor",
                              "gnoll_temple_wall", "gnoll_temple_ceiling",
-                             "craft_door_architrave_wall"},
+                             "gnoll_temple_doorframe_wall"},
     "dungeon_kobold_tomb_lava": {"kobold_dungeon_ceiling", "kobold_lava_floor",
                                  "kobold_lava_wall", "craft_ossuary_cemented_wall",
                                  "craft_trim_sill_wall", "craft_trim_knuckles_wall"},
     "dungeon_temple_no_race": {"dungeon_ceiling", "temple_floor", "temple_wall",
-                               "temple_ceiling", "craft_door_architrave_wall"},
+                               "temple_ceiling", "temple_doorframe_wall"},
     "city": {"city_floor", "city_wall", "city_ceiling"},
 }
 
