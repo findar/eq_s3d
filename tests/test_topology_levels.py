@@ -194,9 +194,11 @@ GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
                    "f7890496dfca6f836ea84931761afdc11b78b2c62eacbd6c899ed1fd296fcbf7"),
+    # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
+    # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "d60253ecb69cedd5fd7ac73d60074fbb4a1b67985a1e9c26944f5cbb00fc2db3"),
+               "1a4af91ce6bfe20c7b0227ce409383147e234bad783b60319f8b796a470cb209"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.

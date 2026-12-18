@@ -121,17 +121,19 @@ def _directed(spec):
 
 @pytest.mark.parametrize("layout", ["classic", "graph"])
 def test_intrusion_drops(layout):
-    """Over a few seeds: some cross links drop, none inside a District; each drop's lower
-    end is its lower room's floor plus the drop and its upper end flush; every zone's
-    directed graph is strongly connected and no pair is left with drops alone."""
+    """Over a few seeds: some cross links drop, none inside a District but a link the rules
+    tagged ``drop`` (step 457: none on the classic layout); each drop's lower end is its lower
+    room's floor plus the drop and its upper end flush; every zone's directed graph is strongly
+    connected and no pair is left with drops alone."""
     placed = cross = 0
     for seed in range(2000, 2012):
         gen, spec = _intrusion(seed, layout)
         by = {r.id: r for r in spec.rooms}
+        tagged = {p for p, t in gen._edge_tags.items() if "drop" in t}
         for c in room_links(spec):
             a, b = by[c.from_room], by[c.to_room]
             if a.district == b.district:
-                assert not c.drop
+                assert not c.drop or frozenset((a.id, b.id)) in tagged
                 continue
             cross += 1
             if not c.drop:
@@ -155,8 +157,20 @@ def test_intrusion_drops(layout):
 
 
 def test_no_intrusion_no_drop():
+    """Without an intrusion no link between two Districts drops, and a link inside one drops
+    only where the rules tagged it (step 457)."""
     for rel in ("sequential", "factional"):
         gen = LayoutGenerator("dungeon", seed=2004, engine="graph")
+        spec = gen.generate("t", room_count=16, districts=True, district_plan=PLAN,
+                            district_relationship=rel)
+        by = {r.id: r for r in spec.rooms}
+        tagged = {p for p, t in gen._edge_tags.items() if "drop" in t}
+        for c in spec.corridors:
+            if c.drop:
+                assert by[c.from_room].district == by[c.to_room].district, c.id
+                assert frozenset((c.from_room, c.to_room)) in tagged, c.id
+    for rel in ("sequential", "factional"):
+        gen = LayoutGenerator("dungeon", seed=2004, engine="classic")
         spec = gen.generate("t", room_count=16, districts=True, district_plan=PLAN,
                             district_relationship=rel)
         assert not any(c.drop for c in spec.corridors)

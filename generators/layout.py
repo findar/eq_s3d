@@ -2586,6 +2586,10 @@ class LayoutGenerator:
         # corridors are built, with a flush return where an intruder is entered only so.
         self._drop_part = part if part is not None and links > 1 else None
         self._drop_links = links
+        # And so may every link the rules tagged ``drop`` (step 457) inside one District
+        # (``_drop_assign``: the partition, or None with no Districts); a link between two
+        # Districts drops only as an intrusion's link.
+        self._drop_assign = part.assign if part is not None else None
         self.drop_returns: List[dict] = []
         self._build_corridors(spec, rooms, edges)
         # Pacing counted depth on the graph before the passes above split, dropped, trimmed
@@ -7368,7 +7372,7 @@ class LayoutGenerator:
         if self._stack is not None:
             self._mark_bridges(spec.corridors[len(spec.corridors) - len(edges):],
                                rooms, edges)
-        if getattr(self, "_drop_part", None) is not None:
+        if getattr(self, "_drop_part", None) is not None or self._drop_tagged(rooms, edges):
             self._place_drops(spec, rooms, edges)
         self._set_entries(spec.corridors[len(spec.corridors) - len(edges):], rooms,
                           spec.corridors)
@@ -7898,10 +7902,31 @@ class LayoutGenerator:
                 return False
         return True
 
+    def _drop_tagged(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]]) -> List[int]:
+        """The edges the rules tagged ``drop`` (step 457, read by room pair off
+        ``self._edge_tags``) that may drop as tagged links: each inside one District (a link
+        between two drops only as an intrusion's, ``_place_drops``). Empty for an engine with
+        no rule graph, so a zone with no tag draws no drop."""
+        from .topology.graph import DROP
+        pairs = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
+                 if DROP in tags}
+        if not pairs:
+            return []
+        assign = getattr(self, "_drop_assign", None)
+        return [k for k, (i, j) in enumerate(edges)
+                if frozenset((rooms[i].id, rooms[j].id)) in pairs
+                and (assign is None or assign[i] == assign[j])]
+
     def _place_drops(self, spec: ZoneSpec, rooms: List[RoomSpec],
                      edges: List[Tuple[int, int]]) -> None:
-        """Choose and set an intrusion zone's drops (district races Req 7, 8), its corridors
+        """Choose and set a zone's drops (district races Req 7, 8; step 457), its corridors
         built (``corr_k`` is ``edges[k]``).
+
+        The links the rules tagged ``drop`` (``_drop_tagged``) are candidates each, with a
+        height drawn after the intrusion's draws below from the same salted rng (so a zone with
+        no tag draws as before): each is fitted (``_drop_fit``, which may reverse it so it falls
+        from the higher floor) and kept where the directed graph stays strongly connected. A
+        tagged link that can't take its drop stays flush; its drop never moves to another link.
 
         Each link between two Districts draws, from an rng salted off the zone seed (so
         nothing else draws differently): a drop with chance ``DROP_SHARE`` and a height
@@ -7922,10 +7947,12 @@ class LayoutGenerator:
         landings: that link is the return (``_mark_returns``, step 114)."""
         from .geometry import drop_end
         part = self._drop_part
-        assign = part.assign
+        assign = part.assign if part is not None else None
+        tagged = self._drop_tagged(rooms, edges)
         cors = spec.corridors[len(spec.corridors) - len(edges):]
         rng = random.Random(f"{self.seed}:drops")
-        cross = [k for k, (i, j) in enumerate(edges) if assign[i] != assign[j]]
+        cross = ([k for k, (i, j) in enumerate(edges) if assign[i] != assign[j]]
+                 if part is not None else [])
         picked: List[int] = []
         heights: List[float] = []
         for k in cross:
@@ -7937,6 +7964,8 @@ class LayoutGenerator:
         rest = [k for k in cross if k not in picked]
         rng.shuffle(rest)
         order = picked + rest
+        # The tagged links' heights, after the intrusion's draws (step 457).
+        tag_heights = [(k, self._drop_height(rng)) for k in tagged]
 
         def pair_of(e) -> Tuple[int, int]:
             return tuple(sorted((assign[e[0]], assign[e[1]])))
@@ -7977,6 +8006,23 @@ class LayoutGenerator:
                         edges[k] = edges[k][::-1]
                         self._reverse(cors[k])
                     break
+        # The tagged links (step 457), each once where it stands.
+        for k, want in tag_heights:
+            if k in accepted:
+                continue
+            h, flip = self._drop_fit(spec, rooms, edges, cors[k], k, want)
+            if h <= 0:
+                continue
+            trial = {**accepted, k: h}
+            drops = [trial.get(m, 0.0) for m in range(len(edges))]
+            tried = list(edges)
+            if flip:
+                tried[k] = tried[k][::-1]
+            if self._strongly_connected(len(rooms), tried, gate_oneway(tried, drops, floors)):
+                accepted = trial
+                if flip:
+                    edges[k] = edges[k][::-1]
+                    self._reverse(cors[k])
         # A return laid is a return only once the drops it was laid for stand: every other
         # link of its pair accepted. A drop refused after its return was laid leaves that
         # corridor a plain flush breach, unmarked (step 32 task 3).
@@ -7999,7 +8045,8 @@ class LayoutGenerator:
                 cor.to_z = by_id[cor.to_room].floor_z + cor.drop
             else:
                 cor.from_z = by_id[cor.from_room].floor_z + cor.drop
-        self._mark_returns(cors, rooms, edges, assign, cross, returned, by_cor)
+        if part is not None:
+            self._mark_returns(cors, rooms, edges, assign, cross, returned, by_cor)
 
     def _mark_returns(self, cors: List[CorridorSpec], rooms: List[RoomSpec],
                       edges: List[Tuple[int, int]], assign, cross: List[int], returned: set,
