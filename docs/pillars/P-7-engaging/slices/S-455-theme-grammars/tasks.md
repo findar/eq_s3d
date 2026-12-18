@@ -16,7 +16,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/topology/tomb.toml` (new), `rules/topology/themes.toml` (the `tomb` row), `rules/topology/layers/treasury.toml` (`fits`), `tests/test_theme_grammars.py`, `tests/test_graph_tags.py` (the tomb rows); goldens and room fixtures re-recorded
 
-- [ ] 3. The mine delve grammar
+- [x] 3. The mine delve grammar
   - Card: [cards/03-delve.md](cards/03-delve.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `rules/topology/delve.toml` (new), `rules/topology/themes.toml` (the `mine_delve` row), `rules/topology/layers/workings.toml` and `layers/drowned.toml` (`fits`), `tests/test_theme_grammars.py`, `tests/test_graph_tags.py` (the mine delve rows); goldens and room fixtures re-recorded

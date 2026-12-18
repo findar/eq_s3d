@@ -18,3 +18,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - A sump's `swim` stays off the way (step 454: the grow refuses a swim that is the only way on).
 
 ## Result
+✔ 61aac5af · quick 6047 passed (the two known P-5-398 failures); gate and full: lead batch
