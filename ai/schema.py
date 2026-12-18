@@ -81,7 +81,8 @@ RULES_TOPOLOGY_DIR = Path(__file__).resolve().parent.parent / "rules" / "topolog
 
 VALID_FEATURES = ["none", "sparse", "normal", "dense"]
 # Hidden walls (step 329): how many of a room-graph zone's corridors end in a panel the player
-# walks through (``generators.layout.HIDDEN_SHARES``); none until the user's first look.
+# walks through (the topology rules' ``hidden`` chances, scaled by
+# ``generators.layout.HIDDEN_SCALE``; step 454); none until the user's first look.
 VALID_HIDDEN_WALLS = ["none", "few", "many"]
 HIDDEN_WALL_ZONE_TYPES = ("dungeon", "city")
 

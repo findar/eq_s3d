@@ -221,7 +221,7 @@ def test_solvable_refuses_a_key_fetched_only_through_a_wall_seen_from_the_wrong_
     assert solvable(spec.to_dict())
 
 
-@pytest.mark.parametrize("seed,raced", [(10, False), (13, False), (2003, True), (2007, True)])
+@pytest.mark.parametrize("seed,raced", [(10, False), (17, False), (2003, True), (2012, True)])
 def test_every_one_way_panel_has_a_way_back(seed, raced):
     """At ``many``: each one-way panel's corridor taken out of the graph the player finds
     (``hidden_ways``' graph, the other panels as placed), whoever went through it still walks

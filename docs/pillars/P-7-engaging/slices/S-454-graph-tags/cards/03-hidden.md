@@ -17,3 +17,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - A misfit only removes a tag, never adds one: the layout's own checks stay as a second guard.
 
 ## Result
+✔ c099e69a · test_graph_tags 58 passed (hidden bands few and many, all 12 themes); quick 5998 passed, its 9 failures fail identically on master 4f46a2b5 (three goldens, walls_mixed, material_names, features_controls); walk 195/200, quality 200/200 at none, every spec master's, the five (froglok 18, lizardman 7, 13, 16, sarnak 2) master's surround seams ([P-5-396](../../../../P-5-look-and-feel/OPEN.md#p-5-396)); gate and full: lead batch

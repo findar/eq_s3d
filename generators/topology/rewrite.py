@@ -74,6 +74,11 @@ Decisions the design leaves open (task 4):
   is tried with them first, then without: a result the tags make illegal applies untagged. So
   the tags never change which rule or placement applies, nor any later draw; only a later
   application the tags in the graph make illegal can (the check is doing its job there).
+  A ``hidden`` won by chance (task 3) is held on its edge as :data:`PENDING_HIDDEN`, which no
+  check reads, and settled on the finished graph (:func:`settle_hidden`): kept where
+  :func:`tag_violation` allows it, dropped where not. So a hidden chance never moves the grow
+  at all, and the Hidden walls control (which scales the chances) grows the same graph at
+  every level.
 - **Budgets.** A stage's budget is round-half-up(share x n) plus what earlier
   stages left unspent when they ran out of matches. It is spent by growth in
   rooms + Areas (an Area is a room to come), so ``lengthen`` spends 1 and
@@ -305,7 +310,9 @@ def apply_rule(graph: TopologyGraph, rule: Rule, placement: Sequence[str],
                         inherited_tags | rn.tags, rn.look)
         graph.add_node(node)
         r2g[rn.id] = gid
-    for e in (tagged_by_chance(rule.edges, rule.chances, won) if won else rule.edges):
+    # A ``hidden`` won by chance waits on its edge until the grow settles it (``settle_hidden``).
+    chances = tuple((i, PENDING_HIDDEN if t == HIDDEN else t, p) for i, t, p in rule.chances)
+    for e in (tagged_by_chance(rule.edges, chances, won) if won else rule.edges):
         graph.add_edge(r2g[e.a], r2g[e.b], e.rel, e.tags)
 
     targets = rule.reattach_map()
@@ -559,9 +566,12 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
         stage_stats.append({"stage": stage.name, "budget": budget, "spent": spent,
                             "steps": steps, "rejected": rejected, "ended": ended})
 
+    kept, dropped = settle_hidden(graph)
     stats = {"rooms": len(graph.rooms()), "stages": stage_stats,
              "rejected": sum(s["rejected"] for s in stage_stats),
              "steps": sum(s["steps"] for s in stage_stats)}
+    if kept or dropped:
+        stats["hidden"] = {"kept": kept, "dropped": dropped}
     return GrowResult(graph, applied, stats)
 
 
@@ -617,13 +627,50 @@ def chance_draw(rng: random.Random, rule: Rule, placement: Sequence[str]) -> Tup
         return ()
     fork = random.Random()
     fork.setstate(rng.getstate())
-    draw = random.Random(f"{fork.random()!r}:chance:{rule.name}:{','.join(placement)}")
-    return tuple(k for k, (_i, _t, p) in enumerate(rule.chances) if draw.random() < p)
+    base = f"{fork.random()!r}:chance:{rule.name}:{','.join(placement)}"
+    # Each tag on a stream of its own (``swim`` keeps the one it had, task 2), so a tag added
+    # to a rule's edges never moves another tag's draws.
+    draws: Dict[str, random.Random] = {}
+    won = []
+    for k, (_i, t, p) in enumerate(rule.chances):
+        draw = draws.get(t)
+        if draw is None:
+            draw = draws[t] = random.Random(base if t == SWIM else f"{base}:{t}")
+        if draw.random() < p:
+            won.append(k)
+    return tuple(won)
+
+
+#: A ``hidden`` tag an edge took by chance, until the grow settles it (:func:`settle_hidden`).
+PENDING_HIDDEN = "hidden?"
+
+
+def settle_hidden(graph: TopologyGraph) -> Tuple[int, int]:
+    """Make each edge's pending ``hidden`` (:data:`PENDING_HIDDEN`) a ``hidden`` tag where the
+    finished graph allows it (:func:`tag_violation`), in edge order, and drop the rest; returns
+    (kept, dropped). A hidden tag drawn by chance rides its edge through the grow (a reattach
+    moves it with the edge) and is settled once, on the finished graph: a dead end tagged
+    while it was one may grow on, and a room joined by an edge into an Area is a secret room
+    or on a loop only once the Area is rooms. Read while growing, it would refuse every later
+    application that grows past a tagged edge and so move the grow; settled at the end it
+    never does (a misfit only removes a tag)."""
+    kept = dropped = 0
+    for e in [e for e in graph.edges() if PENDING_HIDDEN in e.tags]:
+        graph.remove_edge(e.a, e.b)
+        graph.add_edge(e.a, e.b, e.rel, (e.tags - {PENDING_HIDDEN}) | {HIDDEN})
+        if tag_violation(graph) is None:
+            kept += 1
+            continue
+        graph.remove_edge(e.a, e.b)
+        graph.add_edge(e.a, e.b, e.rel, e.tags - {PENDING_HIDDEN})
+        dropped += 1
+    return kept, dropped
 
 
 __all__ = [
     "MAX_DEGREE", "LOOP_MIN", "LOOP_MAX", "CAP_FACTOR",
     "TopologyError", "RewriteConflict", "BuildContext", "Application", "GrowResult",
-    "find_matches", "apply_rule", "chance_draw", "fresh_ids", "shortest_cycle_through",
+    "PENDING_HIDDEN", "find_matches", "apply_rule", "chance_draw", "settle_hidden", "fresh_ids",
+    "shortest_cycle_through",
     "invariant_violation", "tag_violation", "start_graph_for", "grow",
 ]

@@ -25,5 +25,10 @@ carry `swim` (only on an `above` or `below` edge: its stair becomes a water colu
 `district` labels, never with `threshold`) and `way_in` (once, on an edge off the
 `entrance`: the entryway's shape). The loader refuses a tag where it can't go, and growing
 refuses an application that leaves the `deep` room reachable only through `swim` or
-`hidden` edges, or any room but a secret dead end reachable only through `hidden` ones. No
-shipped rule uses them yet; the layout reads each from its step 454 task on.
+`hidden` edges, or any room but a secret dead end reachable only through `hidden` ones. An
+edge may also take a tag by chance, `chance = { swim = 0.12 }`, drawn off the grow's own
+stream so the graph grows the same. The shipped sets tag the stairs off the way `swim`
+(task 2) and every other edge `hidden` (task 3; classic_eq and linear 0.16, warren 0.1, the
+temple layer 0.08). A `hidden` drawn by chance is settled on the finished graph, kept only
+where it is safe; the Hidden walls control scales the `hidden` chances (`none` 0, `few` as
+written, `many` x4.5). `breach` and `way_in` are not used yet.
