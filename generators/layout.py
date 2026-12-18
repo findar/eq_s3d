@@ -37,7 +37,7 @@ from . import districts as _districts
 from . import semantics
 from .envelope import Envelope, EnvelopeFitError
 from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
-                            LayoutContext, LayoutEngine)
+                            LayoutContext, LayoutEngine, entry_stream)
 from .geometry import (AUTO_STAIRS, HIDDEN_BACK_DOORS, LEG_TOUCH, MIN_LANE, MeshBuilder,
                        _overlap_depth, digs, bridge_layout, stair_layout)
 from .routing import (corridor_route, entryway_line, exit_axis_x, junction, plan_route,
@@ -118,6 +118,14 @@ HIDDEN_PLACES = ("secret", "shortcut", "climax", "link", "drop")
 #: A hidden chance never moves the grow, so every level lays out the same rooms.
 HIDDEN_LEVELS = ("none", "few", "many")
 HIDDEN_SCALE: Dict[str, float] = {"none": 0.0, "few": 1.0, "many": 4.5}
+#: An engine with no rule graph (the classic engine: a city, a dungeon on the classic layout)
+#: tags nothing, so it keeps its pre-rules draw (step 454 task 4): each place's share of its
+#: eligible corridors by the control (``few`` 1 in 8 dead ends, 1 in 10 loop edges and links).
+HIDDEN_SHARES: Dict[str, Dict[str, float]] = {
+    "none": {},
+    "few": {"secret": 1 / 8, "shortcut": 1 / 10, "climax": 1 / 10, "link": 1 / 10, "drop": 1 / 10},
+    "many": {"secret": 1 / 2, "shortcut": 1 / 3, "climax": 1 / 3, "link": 1 / 3, "drop": 1 / 3},
+}
 #: One way (the S-325 design section 4). A shortcut, climax or link panel is one way at
 #: stock's share, 50 of its 120 walkable panels: walked from the far side into the room nearer
 #: the entrance only, the way home (step 340: the wall from both sides, solid on its far face
@@ -133,12 +141,14 @@ HIDDEN_PIER = 1.0
 
 # The entryway (step 346, the S-346 design "How the layout should place one"): the zone-in at
 # the dead end of a short passage out of the entrance room, as stock's dungeons start. Its
-# shape is drawn at stock's spread (step 369): Z, L, straight, U or winding. Sizes in the
-# entrance room's race's body heights H.
+# shape (step 369): Z, L, straight, U or winding, weighed by the topology rules' entrance
+# (``way_in``, step 454; ``topology.graph.WAY_IN_SHAPES``). Sizes in the entrance room's
+# race's body heights H.
 ENTRY_ZONE_TYPES = frozenset({"dungeon"})
 ENTRY_SHAPES = ("z", "l", "straight", "u", "winding")
 #: Stock's passages by shape, counting turns of 60 degrees or more (the S-346 design,
-#: "Shapes": Z 8, L 11, straight 9, U 1, winding 5 of 34).
+#: "Shapes": Z 8, L 11, straight 9, U 1, winding 5 of 34): the shipped rules' ``way_in``, and
+#: the draw an engine with no rule graph keeps.
 ENTRY_WEIGHTS = (8, 11, 9, 1, 5)
 #: The passage's whole length, wall to dead end (stock p25 20 H, p50 31 H).
 ENTRY_LENGTH_H = (20.0, 45.0)
@@ -1645,6 +1655,9 @@ class LayoutGenerator:
     # it), and the forks the last pass made.
     _fork_cap: Optional[int] = None
     _forked: int = 0
+    # The engine's rule graph (step 454 task 4, ``generate``): False until an engine grew one.
+    _ruled: bool = False
+    _way_in: Tuple[Tuple[Tuple[str, float], ...], Optional[str]] = ((), None)
 
     def __init__(self, zone_type: str = "dungeon", seed: Optional[int] = None,
                  engine: Union[LayoutEngine, str, None] = None,
@@ -2245,6 +2258,12 @@ class LayoutGenerator:
         # edge the rules wrote it on, and never on another.
         self._edge_tags = {frozenset(rooms[i].id for i in pair): tags for pair, tags
                            in (getattr(result, "edge_tags", None) or {}).items()}
+        # An engine that grew no rule graph (the classic engine) keeps its pre-rules draws of
+        # water columns, hidden walls and the entryway's shape (step 454 task 4); a ruled one's
+        # are the rules' (its tags, and the entrance's ``way_in`` and the shape drawn at it).
+        self._ruled = bool(getattr(result, "ruled", False))
+        self._way_in = (tuple(getattr(result, "way_in", ()) or ()),
+                        getattr(result, "way_in_shape", None))
         throat_ix = list(getattr(result, "throats", None) or ())
         self._throats = {frozenset((rooms[i].id, rooms[j].id)) for i, j in throat_ix}
         # A raced District's body heights, for its hall cap (``_cap_district_halls``).
@@ -7484,11 +7503,18 @@ class LayoutGenerator:
         every room but the ones behind a secret room's panel still reaches, and is reached
         from, the entrance. The rules' check said the tag is safe on the graph; these stay as
         the second guard, since the layout changes the graph after it grows. A tagged edge
-        built plain is listed in the sidecar's layout block (``hidden.plain``) with why."""
+        built plain is listed in the sidecar's layout block (``hidden.plain``) with why.
+
+        An engine with no rule graph (``self._ruled`` False: the classic engine) tags nothing,
+        so it keeps its pre-rules draw (step 454 task 4): every candidate draws its place at
+        ``HIDDEN_SHARES[self.hidden_walls]`` and its way, and a drawn one takes its panel under
+        the same guards, as on master before the rules wrote the tags."""
         from .topology.graph import HIDDEN as HIDDEN_TAG
+        ruled = self._ruled
+        shares = {} if ruled else HIDDEN_SHARES.get(self.hidden_walls) or {}
         tagged = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
                   if HIDDEN_TAG in tags}
-        if not tagged:
+        if not (tagged if ruled else shares):
             return
         rng = random.Random(f"{self.seed}:hidden")
         taken: Dict[str, Tuple[str, str]] = {}
@@ -7501,12 +7527,18 @@ class LayoutGenerator:
         for place, cid, end, secret in hidden_candidates(spec, rooms, entrance):
             cor = by_id[cid]
             pair = frozenset((cor.from_room, cor.to_room))
-            if pair not in tagged:
-                continue
-            seen.add(pair)
+            if ruled:
+                if pair not in tagged:
+                    continue
+                seen.add(pair)
+                # Every tagged candidate draws its way, so a refusal moves no other draw.
+                one = rng.random() < ONE_WAY_SHARE
+            else:
+                # Every candidate draws its place and its way (the pre-rules draw).
+                drawn, one = rng.random() < shares.get(place, 0.0), rng.random() < ONE_WAY_SHARE
+                if not drawn:
+                    continue
             name = f"{cor.from_room}-{cor.to_room}"
-            # Every tagged candidate draws its way, so a refusal moves no other draw.
-            one = rng.random() < ONE_WAY_SHARE
             way = "one_way" if place == "drop" else "both"
             if one and place in ONE_WAY_PLACES:
                 # Walked into the room nearer the entrance, the way home (on a tie, its end
@@ -7543,7 +7575,7 @@ class LayoutGenerator:
                     "not a plain way" if not _plain_link(cor) else "no place")
         for pair in sorted(tagged - seen, key=sorted):
             plain["-".join(sorted(pair))] = "no corridor"
-        if getattr(self, "layout_record", None) is not None:
+        if ruled and getattr(self, "layout_record", None) is not None:
             self.layout_record["hidden"] = {"built": built, "plain": plain}
 
     def _add_entryway(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int,
@@ -7551,14 +7583,21 @@ class LayoutGenerator:
         """The entryway (step 346): a passage out of a free wall of the entrance room to the
         zone-in's dead end (``CorridorSpec.entryway``), or None where none fits.
 
-        Everything is drawn first, from an rng salted off the zone seed (``:entry``), so no
-        other draw moves: its shape at stock's weights (``ENTRY_SHAPES``, ``ENTRY_WEIGHTS``;
-        step 369), then for every shape its length, legs, turn ways and bends
-        (``_entry_plan``), at the entrance room's race's corridor width and height, level at
-        its floor, and which way it turns. The walls with no door yet are tried, the one facing
-        farthest from the layout's middle first; on each the drawn turn, then the mirror, the
-        doorway at the wall's middle and then slid half its free run along it either way; then
-        the other shapes (by weight) the same; then all again ``ENTRY_SHORTER`` and at the
+        Its shape is the rules' (step 454, S-454 decision 9): the entrance node's ``way_in``
+        weighs the shapes, and the engine draws one at them (``layout_engine.way_in_shape``,
+        the first value of the entry stream), so this draws no shape; an entrance with no
+        ``way_in`` asks for no entryway, and none is built. An engine with no rule graph (the
+        classic engine) keeps its pre-rules draw: the shape at stock's weights
+        (``ENTRY_SHAPES``, ``ENTRY_WEIGHTS``; step 369), the same first value.
+
+        The rest is drawn first, from the same stream (``layout_engine.entry_stream``, salted
+        off the zone seed, ``:entry``), so no other draw moves: for every shape its length,
+        legs, turn ways and bends (``_entry_plan``), at the entrance room's race's corridor
+        width and height, level at its floor, and which way it turns. The walls with no door
+        yet are tried, the one facing farthest from the layout's middle first; on each the
+        drawn turn, then the mirror, the doorway at the wall's middle and then slid half its
+        free run along it either way; then the other shapes the weights allow (by weight) the
+        same; then all again ``ENTRY_SHORTER`` and at the
         band's floor (legs in proportion, none under its least); then all of that again plain
         (a Z's stubs even, every bend square, as step 346 drew them). The first whose whole
         footprint (its legs, ``routing.route_footprint``, and its cut bends' strip) clears
@@ -7566,13 +7605,22 @@ class LayoutGenerator:
         corridor width, and its own legs by a corridor width, is kept: its room's wall opened,
         its materials its room's."""
         from .transitions import path_pieces
+        if self._ruled:
+            weights, first = self._way_in
+            if first is None:
+                return None
+        else:
+            weights = tuple(zip(ENTRY_SHAPES, ENTRY_WEIGHTS))
         e = rooms[entrance]
         race = self._race_of(e)
         h = semantics.body_height(race)
         width, height = self._corridor_dims(e, e)
         hw = width / 2
-        rng = random.Random(f"{self.seed}:entry")
-        first = rng.choices(ENTRY_SHAPES, weights=ENTRY_WEIGHTS)[0]
+        rng = entry_stream(self.seed)
+        if self._ruled:
+            rng.random()          # the shape's value: the engine drew it at the rules' weights
+        else:
+            first = rng.choices(ENTRY_SHAPES, weights=ENTRY_WEIGHTS)[0]
         plans = {shape: self._entry_plan(rng, shape, h, width) for shape in ENTRY_SHAPES}
         turn = 1.0 if rng.random() < 0.5 else -1.0
         by_id = {r.id: r for r in spec.rooms}
@@ -7584,8 +7632,9 @@ class LayoutGenerator:
                        key=lambda w: -(out[w][0] * away[0] + out[w][1] * away[1]))
         taken = self._entry_taken(spec, by_id)
         zlo, zhi = e.floor_z, e.floor_z + height
-        weight = dict(zip(ENTRY_SHAPES, ENTRY_WEIGHTS))
-        order = [first] + sorted((s for s in ENTRY_SHAPES if s != first), key=lambda s: -weight[s])
+        weight = dict(weights)
+        order = [first] + sorted((s for s in ENTRY_SHAPES if s != first and weight.get(s, 0) > 0),
+                                 key=lambda s: -weight[s])
         # Shorter tries keep the drawn proportions, down to the band's floor; no new draws.
         scales = {}
         for shape in order:
@@ -9188,7 +9237,9 @@ class LayoutGenerator:
     def _choose_shafts(self, spec: ZoneSpec, entrance: str) -> List[str]:
         """Build the planned stairs the rules tagged ``swim`` as water columns (step 38 task 5,
         S-38-Req-3; step 454, S-454-Req-2). The topology rules write the tag (a stair edge's
-        ``chance = { swim = ... }``, drawn as the graph grows); this draws nothing. A tagged edge's corridor is a shaft where it can be one: a planned stair, a
+        ``chance = { swim = ... }``, drawn as the graph grows); this draws nothing (but for an
+        engine with no rule graph, which keeps its pre-rules draw at ``shafts.SHAFT_SHARE``,
+        step 454 task 4). A tagged edge's corridor is a shaft where it can be one: a planned stair, a
         Switchback with its stairwell (``shafts.shaft_fits``), no drop, no Bridge, no dug pit,
         and a shaft is never the only way to a climax, there and back, the drops walked one
         way (the second guard to ``rewrite.tag_violation``: the passes after the grow move the
@@ -9235,12 +9286,18 @@ class LayoutGenerator:
 
         tagged = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
                   if SWIM_TAG in tags}
+        # An engine with no rule graph tags nothing: it keeps its pre-rules draw (step 454 task
+        # 4), each planned stair a column at ``shafts.SHAFT_SHARE`` where it fits.
+        rng = None if self._ruled else random.Random(f"{self.seed}:shafts")
         picked: List[str] = []
         plain: Dict[str, str] = {}
         seen: set = set()
         for cor in spec.corridors:
             pair = frozenset((cor.from_room, cor.to_room))
-            if pair not in tagged:
+            if rng is not None:
+                if cor.steps != AUTO_STAIRS or rng.random() >= shafts.SHAFT_SHARE:
+                    continue
+            elif pair not in tagged:
                 continue
             seen.add(pair)
             name = f"{cor.from_room}-{cor.to_room}"

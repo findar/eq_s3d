@@ -25,7 +25,9 @@ description = "One way through: rooms in a line to the deep end, few side rooms,
 placement   = "spring"
 
 # The start graph: the way in, one placeholder, the way's far end.
-start_nodes = [ {id = "e", kind = "entrance", size = "medium"},
+# The entrance's way_in weighs the entryway's shapes (step 454): stock's 34 passages, Z 8,
+# L 11, straight 9, U 1, winding 5. The build draws one and tries the rest by weight.
+start_nodes = [ {id = "e", kind = "entrance", size = "medium", way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } },
                 {id = "a", kind = "Area"},
                 {id = "d", kind = "deep",     size = "huge"} ]
 start_edges = [ {a = "e", b = "a"},

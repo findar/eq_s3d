@@ -85,6 +85,7 @@ The base kinds are `Area` (the placeholder) and the room kinds `entrance`,
 | `size` | `start_nodes`, `replace` | required on every room node and forbidden on an `Area`: `tiny`, `small`, `medium`, `large`, `huge` |
 | `shape` | `start_nodes`, `replace` | optional; `"auto"` (the default: the wall style picks by kind), `"rect"` (the plain Box), or the name of any shape template in `rules/shapes/` (today `"blob"`, `"long"`, `"cut"`, `"ell"`, `"cross"`, `"bone"`, `"tee"`, `"clover"`; see "Shape templates") |
 | `district` | `start_nodes`, `replace` | optional whole number, default 0: a district label (structure only in step 6) |
+| `way_in` | `start_nodes`, `replace`, on the `entrance` only | optional (step 454): the entryway's shapes by weight, `way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 }` (stock's 34 passages; every shipped set's). Each weight 0 or more, one above 0. The build draws one shape at the weights and, where it doesn't fit, tries the others that have a weight; an entrance with no `way_in` gets no entryway |
 
 Match nodes take `id` and `kind`. A room kind in a match may also take `size`: the node
 then matches only rooms of that class (`{id = "c", kind = "chamber", size = "huge"}`, step
@@ -96,7 +97,17 @@ then matches only rooms of that class (`{id = "c", kind = "chamber", size = "hug
 |---|---|
 | `a`, `b` | node ids within the same list: match ids for `match_edges`, replacement ids for `edges`, start ids for `start_edges` |
 | `rel` | optional: `above`, `below`, `level` or `any` (the default). It reads "b relative to a": `{a = "p", b = "x", rel = "below"}` means x is below p |
-| `tags` | optional: `["threshold"]`, or `["bridge"]` (step 7: the edge, on one Level, is a Bridge over the lower room one of its rooms is stair-joined to; the placement lines it up across that room) |
+| `tags` | optional: `["threshold"]`, or `["bridge"]` (step 7: the edge, on one Level, is a Bridge over the lower room one of its rooms is stair-joined to; the placement lines it up across that room), or a graph-layer tag (step 454): `swim` (only with `rel` `above` or `below`: its stair is built as a water column), `hidden` (a hidden wall in its corridor), `breach` (only between nodes whose `district` labels differ, never with `threshold`; the build makes none from a rule until the graph grows its own Districts) |
+| `chance` | optional, on a rule's `edges` only (step 454): tags the edge takes only some of the times its rule applies, `chance = { swim = 0.12 }`. Tags `swim` and `hidden`, each above 0 and at most 1, checked where the tag would go always, never also in `tags`. Drawn off the grow's stream, so the graph grows the same with or without them; a placement the tag would make unsafe applies untagged. A `hidden` by chance is settled on the finished graph, and the Hidden walls control scales the `hidden` chances (`none` 0, `few` as written, `many` x4.5) |
+
+**Graph-layer tags are safe** (step 454). Growing refuses an application that leaves the
+`deep` room reachable only through `swim` or `hidden` edges, or any room but a secret dead end
+(a room whose only edge is hidden) reachable only through `hidden` ones. The build adds its
+own checks (a column needs a stairwell, a panel a clear doorway): a tagged edge it can't build
+is built plain and the sidecar's layout block says why (`swim.plain`, `hidden.plain`), and an
+untagged edge never becomes one. The entryway's shape is the entrance node's `way_in` (see
+Nodes), not an edge tag. A city or a dungeon on the classic layout grows no rule graph, so it
+keeps its own draws of water columns, hidden walls and the entryway's shape.
 
 There is at most one edge per pair of nodes, and no edge joins a node to
 itself. In step 6, `above` and `below` only change the floor height along
@@ -119,8 +130,8 @@ the corridor; rooms never stack.
 
 **Kept and new nodes.** A replacement node that reuses a match id is the
 same graph node. It keeps its id and its edges among the outside nodes (via
-`reattach`). If its kind is unchanged it also keeps its size, shape and
-district. If the kind changes, it takes the replacement's attributes. Every
+`reattach`). If its kind is unchanged it also keeps its size, shape,
+district and `way_in`. If the kind changes, it takes the replacement's attributes. Every
 other replacement id is a new node and gets a fresh id (`n000`, `n001`, ...).
 
 **Reattach.** A matched node's *outside edges* are its edges to nodes outside

@@ -66,8 +66,9 @@ Decisions the design leaves open (task 4):
   Placement reads the Levels off the finished graph (``embed.assign_levels``).
 - **Tags are safe** (step 454, :func:`tag_violation`). ``swim`` and ``hidden`` are never the
   only way to the deep end, and ``hidden`` never the only way to any room but a secret one;
-  ``breach`` and ``way_in`` sit where the loader allows after a reattach too. An application
-  that breaks one is rejected like the rest.
+  ``breach`` sits where the loader allows after a reattach too. An application that breaks
+  one is rejected like the rest. (``way_in`` is the entrance node's field, task 4: a node
+  keeps it as it keeps its kind, so there is nothing to recheck.)
 - **Tags by chance** (step 454 task 2). A rule's edge may take a tag by chance
   (``chance = { swim = 0.12 }``, ``Rule.chances``). Each placement tried draws its tags from a
   stream of its own seeded off the rng's state (:func:`chance_draw`), never from the rng, and
@@ -117,7 +118,7 @@ from typing import (
 )
 
 from generators.topology.graph import (
-    BREACH, DEEP, ENTRANCE, HIDDEN, SWIM, UNSURE_WAYS, VERTICAL, WAY_IN, Node, TopologyGraph,
+    BREACH, DEEP, ENTRANCE, HIDDEN, SWIM, UNSURE_WAYS, VERTICAL, Node, TopologyGraph,
 )
 from generators.topology.ruleset import (
     WHEN_KEYS, Rule, RuleSet, Stage, relative_levels, tagged_by_chance,
@@ -298,7 +299,7 @@ def apply_rule(graph: TopologyGraph, rule: Rule, placement: Sequence[str],
             prev = old[gid]
             node = prev if prev.kind == rn.kind else Node(gid, rn.kind, rn.size, rn.shape,
                                                           rn.district, rn.wing or prev.wing, prev.tags,
-                                                          prev.look)
+                                                          prev.look, rn.way_in)
             if rn.tags - node.tags:
                 node = dc_replace(node, tags=node.tags | rn.tags)
             if rn.look and rn.look != node.look:
@@ -307,7 +308,7 @@ def apply_rule(graph: TopologyGraph, rule: Rule, placement: Sequence[str],
             gid = fresh()
             new_ids.append(gid)
             node = Node(gid, rn.kind, rn.size, rn.shape, rn.district, rn.wing or inherited,
-                        inherited_tags | rn.tags, rn.look)
+                        inherited_tags | rn.tags, rn.look, rn.way_in)
         graph.add_node(node)
         r2g[rn.id] = gid
     # A ``hidden`` won by chance waits on its edge until the grow settles it (``settle_hidden``).
@@ -383,8 +384,7 @@ def tag_violation(graph: TopologyGraph) -> Optional[str]:
     result breaks one is refused like any other illegal application:
 
     - a ``swim`` edge is vertical; a ``breach`` edge joins two District labels and is never the
-      Threshold; there is at most one ``way_in`` edge, and it leaves the entrance (a reattach
-      can move a tagged edge, so the loader's checks are repeated here);
+      Threshold (a reattach can move a tagged edge, so the loader's checks are repeated here);
     - with every ``swim`` and ``hidden`` edge taken out, the entrance still reaches every
       ``deep`` node: neither is ever the only way to the deep end;
     - with every ``hidden`` edge taken out, the entrance still reaches every node but a secret
@@ -401,7 +401,6 @@ def tag_violation(graph: TopologyGraph) -> Optional[str]:
     if not tagged:
         return None
     entrances = [n.id for n in graph.rooms() if n.kind == ENTRANCE]
-    ways_in = 0
     for e in tagged:
         if SWIM in e.tags and e.rel not in VERTICAL:
             return f"swim edge {e.a}-{e.b} is not vertical (rel {e.rel})"
@@ -410,12 +409,6 @@ def tag_violation(graph: TopologyGraph) -> Optional[str]:
                 return f"breach edge {e.a}-{e.b} is the Threshold"
             if graph.node(e.a).district == graph.node(e.b).district:
                 return f"breach edge {e.a}-{e.b} is inside district {graph.node(e.a).district}"
-        if WAY_IN in e.tags:
-            ways_in += 1
-            if ways_in > 1:
-                return f"way_in edge {e.a}-{e.b} is a second way in"
-            if ENTRANCE not in (graph.node(e.a).kind, graph.node(e.b).kind):
-                return f"way_in edge {e.a}-{e.b} doesn't leave the entrance"
     if not entrances or not any(e.tags & UNSURE_WAYS for e in tagged):
         return None
     entrance = entrances[0]
@@ -435,7 +428,7 @@ def tag_violation(graph: TopologyGraph) -> Optional[str]:
     return None
 
 
-_GRAPH_TAGS = frozenset((SWIM, HIDDEN, BREACH, WAY_IN))
+_GRAPH_TAGS = frozenset((SWIM, HIDDEN, BREACH))
 
 
 # ---------------------------------------------------------------------------

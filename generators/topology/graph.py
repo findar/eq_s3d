@@ -44,11 +44,14 @@ SIZE_CLASSES: Tuple[str, ...] = ("tiny", "small", "medium", "large", "huge")
 RELATIONS: Tuple[str, ...] = ("above", "below", "level", "any")
 #: Edge tags. ``threshold`` and ``bridge`` (step 7); the graph-layer tags of step 454 (S-372
 #: design "The graph layer"): ``swim`` (a vertical edge built as a water column), ``hidden`` (a
-#: hidden wall), ``breach`` (a District-boundary edge built as a breach) and ``way_in`` (an
-#: edge off the entrance that shapes the entryway). ``ruleset`` checks where each may go,
-#: ``rewrite.tag_violation`` that ``swim`` and ``hidden`` never cut the way to the deep end.
-TAGS: Tuple[str, ...] = ("threshold", "bridge", "swim", "hidden", "breach", "way_in")
+#: hidden wall) and ``breach`` (a District-boundary edge built as a breach). ``ruleset`` checks
+#: where each may go, ``rewrite.tag_violation`` that ``swim`` and ``hidden`` never cut the way
+#: to the deep end. The fourth graph-layer choice, ``way_in`` (the entryway's shape), is a field
+#: of the entrance node, not an edge tag (``Node.way_in``; S-454 decision 9).
+TAGS: Tuple[str, ...] = ("threshold", "bridge", "swim", "hidden", "breach")
 SWIM, HIDDEN, BREACH, WAY_IN = "swim", "hidden", "breach", "way_in"
+#: The entryway's shapes a ``way_in`` weighs (``layout.ENTRY_SHAPES``, stock's spread, step 369).
+WAY_IN_SHAPES: Tuple[str, ...] = ("z", "l", "straight", "u", "winding")
 #: Tags that make an edge a way a player can't count on: never the only way to the deep end.
 UNSURE_WAYS: FrozenSet[str] = frozenset((SWIM, HIDDEN))
 #: Relations a ``swim`` edge may carry: a water column joins two Levels.
@@ -78,6 +81,10 @@ class Node:
     #: A look of ``rules/materials/materials.toml`` (material roles): this room's own floor and
     #: wall, over any role. Set on a replace node; what grows from it doesn't inherit it.
     look: str = ""
+    #: The entrance's ``way_in`` (step 454): the entryway's shapes, each with its weight, in
+    #: ``WAY_IN_SHAPES`` order (none at 0). Only on an ``entrance`` node; empty: the zone
+    #: builds no entryway. Drawn after the grow (``layout_engine.way_in_shape``).
+    way_in: Tuple[Tuple[str, float], ...] = ()
 
     @property
     def is_room(self) -> bool:
@@ -295,6 +302,6 @@ def _key(a: str, b: str) -> Tuple[str, str]:
 
 __all__ = [
     "AREA", "ENTRANCE", "DEEP", "ROOM_KINDS", "BASE_KINDS", "SIZE_CLASSES", "RELATIONS",
-    "TAGS", "SWIM", "HIDDEN", "BREACH", "WAY_IN", "UNSURE_WAYS", "VERTICAL",
+    "TAGS", "SWIM", "HIDDEN", "BREACH", "WAY_IN", "WAY_IN_SHAPES", "UNSURE_WAYS", "VERTICAL",
     "SHAPES", "Node", "Edge", "TopologyGraph",
 ]

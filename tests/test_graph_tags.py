@@ -1,15 +1,18 @@
 """Graph tags from rules (step 454, S-454-Req-1, S-454-Req-3).
 
-A topology rule's edges may carry ``swim``, ``hidden``, ``breach`` and ``way_in`` (the S-372
-design's graph layer, ``docs/pillars/P-7-engaging/slices/S-372-rule-features/design.md``
-section 3). The loader refuses a tag where the design's table says it can't go, and growing
-refuses an application whose result leaves the deep end reachable only through a ``swim`` or
-``hidden`` edge (``rewrite.tag_violation``). Small rule sets are written to ``tmp_path``.
+A topology rule's edges may carry ``swim``, ``hidden`` and ``breach``, and its entrance node a
+``way_in`` (the S-372 design's graph layer,
+``docs/pillars/P-7-engaging/slices/S-372-rule-features/design.md`` section 3; ``way_in`` is
+the node's field, not an edge tag: S-454 decision 9). The loader refuses a tag where the
+design's table says it can't go, and growing refuses an application whose result leaves the
+deep end reachable only through a ``swim`` or ``hidden`` edge (``rewrite.tag_violation``).
+Small rule sets are written to ``tmp_path``.
 
-The spread bands at the end hold each theme's rate of water columns, hidden walls, breaches
-and entryway shapes inside today's, measured with ``scripts/rule_feature_survey.py`` over
-seeds 1-40 at 16 rooms (task 1, commit body). Each is skipped until the task that moves its
-draw into rules lands (tasks 2-4); that task unskips it.
+The spread bands hold each theme's rate of water columns, hidden walls, breaches and
+entryway shapes inside today's, measured with ``scripts/rule_feature_survey.py`` over seeds
+1-40 at 16 rooms (task 1, commit body). All run in the gate tier but ``breach``'s, which waits
+for the graph to grow its own Districts (decision 5). An engine with no rule graph (a city, a
+dungeon on the classic layout) keeps its pre-rules draws, as on master ``d167552e`` (task 4).
 """
 
 from __future__ import annotations
@@ -153,19 +156,39 @@ def test_breach_on_a_kept_node_waits_for_the_rewrite(tmp_path):
     assert "inside district 0" in tag_violation(g)
 
 
-def test_way_in_only_off_the_entrance_and_once(tmp_path):
-    e = _refused(tmp_path, _set(_rule("cut", '{a = "p", b = "x", tags = ["way_in"]}')),
-                 "edges[0].tags", "off no entrance")
+ENTRANCE_NODE = '{id = "e", kind = "entrance", size = "medium"}'
+
+
+def _way_in(weights: str) -> str:
+    return HEAD.replace(ENTRANCE_NODE, ENTRANCE_NODE[:-1] + f", way_in = {weights}}}")
+
+
+def test_way_in_is_the_entrance_nodes_weights(tmp_path):
+    """Task 4 (decision 9): ``way_in`` is the entrance node's shape weights, in
+    ``WAY_IN_SHAPES`` order with the 0s left out; on any other node, as an edge tag, with an
+    unknown shape, a weight under 0 or every weight 0 it is refused."""
+    from generators.topology.graph import WAY_IN_SHAPES
+    from generators.layout import ENTRY_SHAPES
+    assert WAY_IN_SHAPES == ENTRY_SHAPES
+    cut = _rule("cut", '{a = "p", b = "x"}')
+    s = load_rule_set(_write(tmp_path, _set(cut, head=_way_in("{ l = 2, z = 1, u = 0 }"))))
+    assert s.start_graph().node("e").way_in == (("z", 1.0), ("l", 2.0))
+    assert load_rule_set(_write(tmp_path, _set(cut))).start_graph().node("e").way_in == ()
+    for weights, fld, found in (("{ zig = 1 }", "start_nodes[0].way_in.zig", "unknown shape"),
+                                ("{ z = -1 }", "start_nodes[0].way_in.z", "-1"),
+                                ("{ z = 0 }", "start_nodes[0].way_in", "every weight 0")):
+        _refused(tmp_path, _set(cut, head=_way_in(weights)), fld, found)
+    deep = HEAD.replace('{id = "d", kind = "deep", size = "huge"}',
+                        '{id = "d", kind = "deep", size = "huge", way_in = { z = 1 }}')
+    e = _refused(tmp_path, _set(cut, head=deep), "start_nodes[2].way_in", "way_in on a deep")
     assert "entrance" in e.expected
-    head = HEAD.replace('{a = "e", b = "a"}', '{a = "e", b = "a", tags = ["way_in"]}')
-    s = load_rule_set(_write(tmp_path, _set(_rule("cut", '{a = "p", b = "x"}'), head=head)))
-    assert "way_in" in s.start_edges[0].tags
-    twice = head.replace('{id = "d", kind = "deep", size = "huge"} ]',
-                         '{id = "d", kind = "deep", size = "huge"}, '
-                         '{id = "s", kind = "lair", size = "small"} ]').replace(
-        '{a = "a", b = "d"} ]', '{a = "a", b = "d"}, {a = "e", b = "s", tags = ["way_in"]} ]')
-    _refused(tmp_path, _set(_rule("cut", '{a = "p", b = "x"}'), head=twice),
-             "start_edges[2].tags", "again")
+    e = _refused(tmp_path, _set(_rule("cut", '{a = "p", b = "x", tags = ["way_in"]}')),
+                 "edges[0].tags[0]", "way_in")
+    assert "entrance node's field" in e.expected
+    room = _rule("cut", '{a = "p", b = "x"}',
+                 replace='{id = "p", kind = "passage", size = "small", way_in = { z = 1 }}, '
+                         '{id = "x", kind = "Area"}')
+    _refused(tmp_path, _set(room), "replace[0].way_in", "way_in on a passage")
 
 
 def test_a_layer_rule_is_checked_the_same(tmp_path):
@@ -184,7 +207,7 @@ cut = 1
 def test_an_unknown_tag_names_the_new_ones(tmp_path):
     e = _refused(tmp_path, _set(_rule("cut", '{a = "p", b = "x", tags = ["secret"]}')),
                  "edges[0].tags[0]", "secret")
-    for t in ("swim", "hidden", "breach", "way_in"):
+    for t in ("swim", "hidden", "breach"):
         assert t in e.expected
 
 
@@ -255,10 +278,6 @@ def test_reattached_tags_are_rechecked():
                        Node("d", "deep", "huge")],
                       [Edge("e", "c"), Edge("c", "d", "level", frozenset({"swim"}))])
     assert "not vertical" in tag_violation(g)
-    g = TopologyGraph([Node("e", "entrance", "medium"), Node("c", "chamber", "small"),
-                       Node("d", "deep", "huge")],
-                      [Edge("e", "c"), Edge("c", "d", tags=frozenset({"way_in"}))])
-    assert "doesn't leave the entrance" in tag_violation(g)
 
 
 def test_shipped_sets_grow_as_before():
@@ -269,13 +288,17 @@ def test_shipped_sets_grow_as_before():
     from generators.topology.ruleset import load_for_theme
     from pathlib import Path
     rules = Path(__file__).resolve().parents[1] / "rules" / "topology"
-    for theme in (None, "cave", "temple", "warren"):
+    from generators.layout import ENTRY_SHAPES, ENTRY_WEIGHTS
+    stock = tuple((s, float(w)) for s, w in zip(ENTRY_SHAPES, ENTRY_WEIGHTS))
+    for theme in (None, "cave", "temple", "warren", "fortress"):
         s = load_for_theme(rules, theme)
         bare = dataclasses.replace(s, rules={k: dataclasses.replace(r, chances=())
                                              for k, r in s.rules.items()})
         for seed in range(5):
             g = grow(s, 16, random.Random(seed)).graph
-            assert not any(x.tags & {"breach", "way_in"} for x in g.edges())
+            # Every shipped set's entrance asks for stock's entryway spread (task 4).
+            assert [n.way_in for n in g.rooms() if n.kind == "entrance"] == [stock]
+            assert not any("breach" in x.tags for x in g.edges())
             assert not any("hidden?" in x.tags for x in g.edges())
             assert tag_violation(g) is None
             h = grow(bare, 16, random.Random(seed)).graph
@@ -561,19 +584,25 @@ def test_hidden_rate_per_theme_holds(shared_results, theme, hidden):
 
 
 @pytest.mark.slow
-@pytest.mark.skip(reason="task 4 makes breaches from rules and unskips this")
+@pytest.mark.skip(reason="breach waits for the graph to grow its own Districts (S-454 archive "
+                         "decision 5): no rule can tag a District boundary yet")
 def test_breach_rate_per_theme_holds(survey):
     assert not _outside(survey("few", "intrusion"), "breach", BREACH)
 
 
-@pytest.mark.slow
-@pytest.mark.skip(reason="task 4 shapes the entryway from rules and unskips this")
-def test_way_in_shares_per_theme_hold(survey):
-    rates = survey()
+# The gate tier, as the swim band: the ``few`` pass's zones.
+@pytest.mark.gate
+@pytest.mark.spread
+@pytest.mark.parametrize("theme", THEMES)
+def test_way_in_shares_per_theme_hold(shared_results, theme):
+    """Task 4: the entrance's ``way_in`` weighs the shapes and the layout builds the drawn
+    one where it fits; each theme's share of zones per shape (and of none fitted) stays in
+    today's band."""
+    rates = _rates(shared_results, [theme])
     bad = {}
     for shape in ("z", "l", "straight", "u", "winding", "none"):
-        bands = {t: WAY_IN[t][shape] for t in WAY_IN}
-        bad.update({(t, shape): v for t, v in _outside(rates, "entry:" + shape, bands).items()})
+        bad.update({(t, shape): v for t, v in
+                    _outside(rates, "entry:" + shape, {theme: WAY_IN[theme][shape]}).items()})
     assert not bad
 
 
@@ -698,3 +727,103 @@ def test_a_hidden_wall_stands_only_on_a_hidden_edge(monkeypatch):
     assert with_walls == dry.to_dict()
     monkeypatch.setattr(GraphEngine, "generate", gen)
     assert build("none").to_dict() == dry.to_dict()
+
+
+# ---------------------------------------------------------------------------
+# The entryway from rules (task 4, S-454-Req-2)
+# ---------------------------------------------------------------------------
+
+def test_way_in_at_stocks_weights_is_the_old_draw():
+    """The engine draws the shape at the entrance's ``way_in`` from the entry stream's first
+    value (``layout_engine.way_in_shape``): at stock's weights, the shipped rules', it is the
+    shape the layout drew there before the rules did, seed for seed, so no build moves."""
+    from generators.layout import ENTRY_SHAPES, ENTRY_WEIGHTS
+    from generators.layout_engine import way_in_shape
+    stock = tuple((s, float(w)) for s, w in zip(ENTRY_SHAPES, ENTRY_WEIGHTS))
+    for seed in range(300):
+        old = random.Random(f"{seed}:entry").choices(ENTRY_SHAPES, weights=ENTRY_WEIGHTS)[0]
+        assert way_in_shape(stock, seed) == old
+    assert way_in_shape((), 1) is None
+    assert {way_in_shape((("u", 1.0),), s) for s in range(20)} == {"u"}
+
+
+#: Fortress seed 1 builds an L at the shipped weights and has no wall for a U; seed 2, the
+#: first fortress seed that fits one, builds a U when only a U is asked.
+ENTRY = ("fortress", 1)
+U_FITS = ("fortress", 2)
+
+
+def test_the_entryway_is_the_one_the_rules_ask(monkeypatch):
+    """The layout builds the shape the engine drew at the rules' ``way_in``, or the others
+    those weights allow, and nothing else: with no ``way_in`` the zone has no entryway (and
+    is otherwise the zone with one but for the entrance's wall and safe point), and with only
+    a U it has a U where one fits and none where none does (never another shape)."""
+    import dataclasses
+    from generators.layout_engine import GraphEngine
+    gen = GraphEngine.generate
+
+    def asking(way_in):
+        def generate(self, ctx, n, envelope):
+            res = gen(self, ctx, n, envelope)
+            assert res.ruled and res.way_in
+            return dataclasses.replace(res, way_in=way_in,
+                                       way_in_shape=way_in[0][0] if way_in else None)
+        return generate
+
+    plain = _zone_spec(*ENTRY)
+    assert [c.entryway for c in plain.corridors if c.entryway] == ["l"]
+    monkeypatch.setattr(GraphEngine, "generate", asking(()))
+    dry = _zone_spec(*ENTRY)
+    assert not any(c.entryway for c in dry.corridors) and "entryway" not in (dry.layout or {})
+    assert [dataclasses.asdict(r) for r in dry.rooms if r.role != "entrance"] == \
+        [dataclasses.asdict(r) for r in plain.rooms if r.role != "entrance"]
+    monkeypatch.setattr(GraphEngine, "generate", asking((("u", 1.0),)))
+    assert not any(c.entryway for c in _zone_spec(*ENTRY).corridors)
+    u = _zone_spec(*U_FITS)
+    assert [c.entryway for c in u.corridors if c.entryway] == ["u"]
+    assert u.layout["entryway"]["shape"] == "u"
+
+
+# ---------------------------------------------------------------------------
+# An engine with no rule graph keeps its old draws (task 4)
+# ---------------------------------------------------------------------------
+
+#: Specs captured on master d167552e (before tasks 2 and 3 moved the draws into rules) with
+#: ``F:/Dev Projects/eq_s3d-scratch/s454d/capture.py``: sha256 of ``spec.to_dict()`` as sorted
+#: JSON, its first 16 hex digits; at Hidden walls ``many``, each the first seeds (1-8) of its
+#: case that build two hidden walls. ``(controls, seed): (hidden walls, entryways, hash)``.
+OLD_DRAWS = {
+    ("city", 2): (2, 0, "10b1a7e2c52d5dd3"),
+    ("city", 4): (2, 0, "951dcf56f3c01e75"),
+    ("classic", 4): (2, 1, "1bd824a8581a3475"),
+    ("classic", 5): (2, 1, "7a854c6c82949c0a"),
+}
+OLD_CONTROLS = {
+    "city": {"zone_type": "city", "room_count": 12},
+    "classic": {"zone_type": "dungeon", "room_count": 16, "layout": "classic",
+                "verticality": "moderate"},
+}
+
+
+@pytest.mark.parametrize("case", sorted(OLD_DRAWS))
+def test_an_engine_with_no_rule_graph_keeps_its_old_draws(case):
+    """A city and a classic-layout dungeon grow no rule graph, so no rule tags their edges:
+    they draw their hidden walls at ``HIDDEN_SHARES``, their water columns at
+    ``shafts.SHAFT_SHARE`` and their entryway's shape at ``ENTRY_WEIGHTS`` as before step 454,
+    and build the spec master d167552e built. The classic engine plans no stair (it has no
+    Levels), so it has no water column, then as now."""
+    import hashlib
+    import json
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.layout import AUTO_STAIRS
+    name, seed = case
+    plan = ZonePlan.from_controls({**OLD_CONTROLS[name], "hidden_walls": "many"}, [])
+    plan.name = f"cap_{name}"
+    spec = plan_to_spec(plan, seed=seed, warnings=[])
+    walls, entries, want = OLD_DRAWS[case]
+    assert sum(1 for c in spec.corridors if c.hidden) == walls
+    assert sum(1 for c in spec.corridors if c.entryway) == entries
+    assert not any(c.shaft or c.steps == AUTO_STAIRS for c in spec.corridors)
+    got = hashlib.sha256(json.dumps(spec.to_dict(), sort_keys=True, default=str).encode())
+    assert got.hexdigest()[:16] == want

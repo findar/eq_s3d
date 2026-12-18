@@ -47,7 +47,9 @@ placement   = "spring"
 # burrow. Every placeholder starts one hop from the entrance, which is what
 # keeps the deep end shallow. (The loop of four through two placeholders also
 # caps how much either of them can grow in line: loops are 5 rooms at most.)
-start_nodes = [ {id = "e", kind = "entrance", size = "medium"},
+# The entrance's way_in weighs the entryway's shapes (step 454): stock's 34 passages, Z 8,
+# L 11, straight 9, U 1, winding 5. The build draws one and tries the rest by weight.
+start_nodes = [ {id = "e", kind = "entrance", size = "medium", way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } },
                 {id = "a", kind = "Area"},
                 {id = "b", kind = "Area"},
                 {id = "c", kind = "Area"},

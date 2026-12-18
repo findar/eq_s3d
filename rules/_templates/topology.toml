@@ -113,7 +113,7 @@ help = "The graph the build starts from: exactly one entrance, and Areas for the
 [fields."set.start_nodes[]"]
 type = "table"
 help = "One node of the graph the build starts from; exactly one is the entrance"
-keys = ["id", "kind", "size", "shape", "district", "wing", "tags", "look"]
+keys = ["id", "kind", "size", "shape", "district", "wing", "tags", "look", "way_in"]
 new = { id = "r", kind = "chamber", size = "small" }
 
 [fields."set.start_nodes[].id"]
@@ -153,6 +153,15 @@ type = "text"
 help = "Optional: a look from rules/materials/materials.toml that sets this room's floor and walls. An Area takes none"
 kind = "look"
 
+[fields."set.start_nodes[].way_in"]
+type = "map"
+help = "Optional, on the entrance only: the entryway's shapes, each with its weight (0 or more, one above 0): way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } is stock's spread. The build draws one and tries the others by weight where it doesn't fit; an entrance with no way_in has no entryway"
+
+[fields."set.start_nodes[].way_in.*"]
+type = "number"
+help = "This shape's weight against the others"
+marks = [[0, "never"], [1, "as rare as stock's U"], [11, "as common as stock's L"]]
+
 [fields."set.start_nodes[].tags"]
 type = "names"
 help = "Tags the room carries (rules/tags/tags.toml); purposes, decor and materials read them"
@@ -185,8 +194,8 @@ values = ["any", "level", "above", "below"]
 
 [fields."set.start_edges[].tags"]
 type = "names"
-help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to; swim builds a vertical edge's stair as a water column; hidden puts a hidden wall in its corridor; breach makes an edge across a District boundary a breach (never the threshold); way_in, on the one edge off the entrance, shapes the entryway (the layout reads each tag once its step 454 task lands). A swim or hidden edge is never the only way to the deep end, and a hidden one never the only way to any room but a secret room"
-values = ["threshold", "bridge", "swim", "hidden", "breach", "way_in"]
+help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to; swim builds a vertical edge's stair as a water column; hidden puts a hidden wall in its corridor; breach makes an edge across a District boundary a breach (never the threshold; the layout builds none from a rule until the graph grows its own Districts). A swim or hidden edge is never the only way to the deep end, and a hidden one never the only way to any room but a secret room"
+values = ["threshold", "bridge", "swim", "hidden", "breach"]
 
 [fields."layer"]
 label = "Wing layer"
@@ -379,7 +388,7 @@ help = "The nodes that take the match's place; required"
 [fields."rules.*.replace[]"]
 type = "table"
 help = "One node that takes the match's place: an Area to grow on later, or a room"
-keys = ["id", "kind", "size", "shape", "district", "wing", "tags", "look"]
+keys = ["id", "kind", "size", "shape", "district", "wing", "tags", "look", "way_in"]
 new = { id = "r", kind = "chamber", size = "small" }
 
 [fields."rules.*.replace[].id"]
@@ -419,6 +428,15 @@ type = "text"
 help = "Optional: a look from rules/materials/materials.toml that sets this room's floor and walls. An Area takes none"
 kind = "look"
 
+[fields."rules.*.replace[].way_in"]
+type = "map"
+help = "Optional, on the entrance only: the entryway's shapes, each with its weight (0 or more, one above 0): way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } is stock's spread. The build draws one and tries the others by weight where it doesn't fit; an entrance with no way_in has no entryway"
+
+[fields."rules.*.replace[].way_in.*"]
+type = "number"
+help = "This shape's weight against the others"
+marks = [[0, "never"], [1, "as rare as stock's U"], [11, "as common as stock's L"]]
+
 [fields."rules.*.replace[].tags"]
 type = "names"
 help = "Tags the room carries (rules/tags/tags.toml); purposes, decor and materials read them"
@@ -451,8 +469,8 @@ values = ["any", "level", "above", "below"]
 
 [fields."rules.*.edges[].tags"]
 type = "names"
-help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to; swim builds a vertical edge's stair as a water column; hidden puts a hidden wall in its corridor; breach makes an edge across a District boundary a breach (never the threshold); way_in, on the one edge off the entrance, shapes the entryway (the layout reads each tag once its step 454 task lands). A swim or hidden edge is never the only way to the deep end, and a hidden one never the only way to any room but a secret room"
-values = ["threshold", "bridge", "swim", "hidden", "breach", "way_in"]
+help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to; swim builds a vertical edge's stair as a water column; hidden puts a hidden wall in its corridor; breach makes an edge across a District boundary a breach (never the threshold; the layout builds none from a rule until the graph grows its own Districts). A swim or hidden edge is never the only way to the deep end, and a hidden one never the only way to any room but a secret room"
+values = ["threshold", "bridge", "swim", "hidden", "breach"]
 
 [fields."rules.*.edges[].chance"]
 type = "map"
