@@ -26,7 +26,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Type: agent · Size: M · Depends: 3
   - Owns: `rules/topology/fortress.toml` (new), `rules/topology/themes.toml` (the `fortress` row), `rules/topology/layers/garrison.toml` and `layers/cell_block.toml` (`fits`), `rules/tags/tags.toml` (`courtyard`), `rules/rooms/purposes.toml` (the courtyard entry), `tests/test_theme_grammars.py`, `tests/test_graph_tags.py` (the fortress rows); goldens and room fixtures re-recorded
 
-- [ ] 5. The authoring guide
+- [x] 5. The authoring guide
   - Card: [cards/05-guide.md](cards/05-guide.md)
   - Type: agent · Size: S · Depends: 4
   - Owns: `docs/TOPOLOGY_RULES.md`, `rules/topology/README.md`

@@ -45,6 +45,9 @@ rules/topology/
   classic_eq.toml          base set: the classic EQ dungeon
   warren.toml              base set: kobold / gnoll burrows (task 6)
   linear.toml              base set: one way through, few side rooms (step 75)
+  tomb.toml                base set: a long way down with dead-end crypts (step 455)
+  delve.toml               base set: shafts going down, galleries off the landings (step 455, the mine_delve theme)
+  fortress.toml            base set: a gatehouse, a courtyard hub, wings round it (step 455)
   layers/temple.toml       theme layer: a nave with side chapels
   layers/<wing>.toml       wing layers: one tagged wing each (see "Wing layers" below)
   themes.toml              theme -> base set + layers
@@ -382,6 +385,71 @@ The nave's `reattach = { x = ["n", "x"] }` splits the placeholder's way in
 and way on between the hall and the placeholder after it. That puts the hall
 in line on the way through rather than off to one side.
 
+## Base set or layer: a theme with a motif of its own (step 455)
+
+A layer only adds: rules, weight on a base stage, a stage of its own. It can't
+take a loop out of `classic_eq`, cap how far a side way runs, or change the
+start graph. So a theme whose layout has a shape of its own, measured against
+stock, gets a base set, and its layers go on top of that. Three themes have one:
+
+| theme | base set | the motif | held to (30 rooms) |
+|---|---|---|---|
+| `tomb` | [`tomb.toml`](../rules/topology/tomb.toml) | one long way down, short dead-end crypts off it, almost no second way round | loops 0.03-0.08 a room, dead ends 0.27-0.39, nothing more than 3 links off the way |
+| `mine_delve` | [`delve.toml`](../rules/topology/delve.toml) | shafts going down, one gallery off each landing, side ways that run long | 3-5 Level changes on the way, side ways 3-5 links long, loops 0.03-0.10 |
+| `fortress` | [`fortress.toml`](../rules/topology/fortress.toml) | a gatehouse into a courtyard hub, wings round it that loop | loops 0.13-0.25, dead ends 0.09-0.20, 4-6 hubs, the courtyard next to the entrance |
+
+Each file's header gives its full bands, what it grew at the tune, and why
+each stage is there. The bands are checked by
+[`tests/test_theme_grammars.py`](../tests/test_theme_grammars.py) and printed
+by `dry-run`:
+
+```bash
+python scripts/topology_rules.py dry-run tomb --theme tomb --rooms 30 --graphs 40
+```
+
+A theme with no motif of its own (a lava forge, a wizard's lair) keeps
+`classic_eq` and gets its flavour from layers and wings.
+
+### Worked example: `tomb`
+
+`classic_eq` grows a spine, then side rooms, and its loops come from rules
+that join two rooms already grown. A tomb needs the opposite: few loops, a
+long way down, and every side room a short dead end. The tomb set grows in
+four stages:
+
+1. **Trunk** (share 0.14): the way down, in line. `descent` (a chamber with a
+   stair down after it) carries most of the weight, so the way changes Level
+   about three times at 30 rooms. `crypt_hall` puts a long hall in line with a
+   crypt off each side.
+2. **Ring** (share 0.16): one ring of four on the way, two from 22 rooms. It's
+   the one loop the quality gate asks of 23 rooms or more, and it puts rooms on
+   the way that aren't dead ends; without them the crypts push the dead-end
+   share past the gate's 0.45.
+3. **Crypts** (share 0.45): two-room crypts (a hall and a small room behind it)
+   off the trunk's chambers, passages and placeholders, some down a stair.
+4. **Finish** (the rest): placeholders become chambers; one-room crypts fill
+   the count.
+
+**Why the crypts stay short.** The climax is the deep end, and the layout moves
+it to whichever room is farthest from the entrance
+(`layout_engine.deep_to_far_end`). A crypt that ran past the vault would pull
+the climax into it. So no crypt hangs off a crypt (a crypt's hall is medium,
+and only one-room niches match a medium hall), there is no `deepen` rule, and
+the start graph puts an antechamber before the vault: every other room on the
+way is two links or more short of it. At the tune the climax never moved.
+
+**What every dungeon set copies from `classic_eq`.** The entrance's `way_in`
+weights, the big-race rules (`great_hall`, `deep_hub`, `deep_hub_large`,
+`cave_hub`), and the chances: `hidden` 0.16 on every edge but a stair, `swim`
+0.12 on the stairs off the way. `tests/test_theme_grammars.py` checks the
+sets agree, so change them in all of them or none.
+
+The other two follow the same plan. The delve's landings take one way off,
+never two: a landing with two stairs and two galleries has four corridors, and
+the layout then often loses a stair. The fortress's courtyard starts with four
+links, the most a room takes, so nothing grows off it later, and no stair
+touches a hub for the same reason.
+
 ## The loop: check, dry-run, draw
 
 ```bash
@@ -715,7 +783,9 @@ run a dry-run.
 6. Run `check` until it passes, then `dry-run` until no `TopologyError` is
    left and the measures sit where you want them, then `draw` and read the
    diagrams.
-7. To use the set for a theme, add it to `themes.toml`.
+7. To use the set for a theme, add it to `themes.toml`, and add its name to
+   the `fits` of each layer the theme takes. If the set is for a theme's motif, give it
+   bands in `tests/test_theme_grammars.py` (see "Base set or layer" above).
 
 ## Wall styles
 

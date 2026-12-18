@@ -1,9 +1,15 @@
 # rules/topology
 
 Rule sets for the graph layout engine: base sets (`classic_eq.toml`, `warren.toml`,
-`linear.toml`), theme layers (`layers/*.toml`) and the theme map (`themes.toml`). The
+`linear.toml`, and step 455's `tomb.toml`, `delve.toml` and `fortress.toml`), theme layers (`layers/*.toml`) and the theme map (`themes.toml`). The
 format, the shipped sets as worked examples and the traps are in the authoring guide,
 [`docs/TOPOLOGY_RULES.md`](../../docs/TOPOLOGY_RULES.md).
+
+A theme with a layout of its own (a tomb's one long way down, a mine's shafts, a fortress's
+courtyard) gets a base set, not a layer: a layer only adds, so it can't take loops out or keep
+side ways short. Each such set is held to bands measured from stock
+(`tests/test_theme_grammars.py`); its header lists them. The guide's "Base set or layer"
+section walks the tomb through.
 
 ```bash
 python scripts/topology_rules.py check                                  # every file here
