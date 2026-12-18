@@ -8,12 +8,12 @@
 # What a theme's rooms are like is in ../rooms/scales.toml.
 
 default = { base = "classic_eq" }
-warren  = { base = "warren", layers = ["den"] }
-temple  = { base = "classic_eq", layers = ["temple", "crypt"] }
-mine_delve = { base = "delve", layers = ["workings", "drowned"] }
+warren  = { base = "warren", layers = ["den", "infested"] }
+temple  = { base = "classic_eq", layers = ["temple", "crypt", "sacred"] }
+mine_delve = { base = "delve", layers = ["workings", "drowned", "fungus"] }
 lava_forge = { base = "classic_eq", layers = ["forgeworks", "workings"] }
-ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block"] }
-cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, shallow; its kinds all map to cave Room_Types
+ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block", "frozen"] }
+cave       = { base = "warren", layers = ["den", "pools", "fungus"] }   # wide, loopy, shallow; its kinds all map to cave Room_Types
 
 # Wing layers (rule design change 2): each tags one wing off the way (layers/<name>.toml
 # says which tag), and rules/rooms/purposes.toml turns that wing's rooms into what it's for. A
@@ -26,10 +26,10 @@ cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, sha
 # (cell_block, treasury, den, pools) are a chance.
 fortress          = { base = "fortress", layers = ["garrison", "cell_block", "treasury"] }
 war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"] }
-tomb              = { base = "tomb", layers = ["treasury"] }
+tomb              = { base = "tomb", layers = ["treasury", "ruined"] }
 wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"] }
 corrupted_sanctum = { base = "classic_eq", layers = ["profane", "crypt"] }
-sunken_ruin       = { base = "classic_eq", layers = ["drowned", "crypt"] }
+sunken_ruin       = { base = "classic_eq", layers = ["drowned", "crypt", "ruined"] }
 
 # Each race's home theme (step 46, P-1-10; rule data since step 48): what a zone with that
 # race and no theme is built as (ai/expand.py built_theme), where the race has a home of
