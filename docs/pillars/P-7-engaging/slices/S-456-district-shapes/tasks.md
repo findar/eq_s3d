@@ -10,7 +10,7 @@ chain. One look: whether the relationships read as different places, which no co
   - Card: [cards/01-keep-loops.md](cards/01-keep-loops.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/districts.py` (`partition_districts`), `tests/test_districts.py`, `tests/test_district_shapes.py` (new); goldens and room fixtures re-recorded
-- [ ] 2. The relationship shapes the cut
+- [x] 2. The relationship shapes the cut
   - Card: [cards/02-relationship-cut.md](cards/02-relationship-cut.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/layout_engine.py` (`climax_groups`), `tests/test_district_shapes.py`, `tests/test_districts.py`; goldens and room fixtures re-recorded
