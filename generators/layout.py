@@ -2670,6 +2670,12 @@ class LayoutGenerator:
         # (``_drop_assign``: the partition, or None with no Districts); a link between two
         # Districts drops only as an intrusion's link.
         self._drop_assign = part.assign if part is not None else None
+        # An ``abandoned_vs_active`` zone's Thresholds may drop into their abandoned Districts
+        # (step 457 task 4; every District past 0 is abandoned or ruined): edge -> the
+        # child-side room a drop must land in. Never a gated one (``_apply_gating``).
+        self._drop_into = ({frozenset(t): t[1] for t in part.thresholds}
+                           if part is not None and part.relationship == "abandoned_vs_active"
+                           else {})
         self.drop_returns: List[dict] = []
         self._build_corridors(spec, rooms, edges)
         # Pacing counted depth on the graph before the passes above split, dropped, trimmed
@@ -5144,6 +5150,10 @@ class LayoutGenerator:
                   for k, (i, j) in enumerate(edges)]
         oneway = gate_oneway(edges, drops, [r.floor_z for r in rooms], panels)
         no_lock, no_key = gate_bars(spec, rooms, edges, entrance)
+        # An abandoned District's Threshold that drops (step 457 task 4) is never gated.
+        into = getattr(self, "_drop_into", None) or {}
+        no_lock = no_lock | {f"corr_{k}" for k, e in enumerate(edges)
+                             if drops[k] > 0 and frozenset(e) in into}
 
         parent, order, children = gate_tree(edges, entrance, oneway)
         depths = [r.graph_depth for r in rooms]
@@ -8010,17 +8020,28 @@ class LayoutGenerator:
     def _drop_tagged(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]]) -> List[int]:
         """The edges the rules tagged ``drop`` (step 457, read by room pair off
         ``self._edge_tags``) that may drop as tagged links: each inside one District (a link
-        between two drops only as an intrusion's, ``_place_drops``). Empty for an engine with
-        no rule graph, so a zone with no tag draws no drop."""
+        between two drops only as an intrusion's, ``_place_drops``), or an
+        ``abandoned_vs_active`` zone's Threshold (``_drop_into``, step 457 task 4). Empty for
+        an engine with no rule graph, so a zone with no tag draws no drop."""
         from .topology.graph import DROP
         pairs = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
                  if DROP in tags}
         if not pairs:
             return []
         assign = getattr(self, "_drop_assign", None)
+        into = getattr(self, "_drop_into", None) or {}
         return [k for k, (i, j) in enumerate(edges)
                 if frozenset((rooms[i].id, rooms[j].id)) in pairs
-                and (assign is None or assign[i] == assign[j])]
+                and (assign is None or assign[i] == assign[j] or frozenset((i, j)) in into)]
+
+    @staticmethod
+    def _fit_landing(rooms: List[RoomSpec], edge: Tuple[int, int], flip: bool) -> int:
+        """The room a fit (``_drop_fits``: ``flip`` it) of the drop on ``edge`` lands in: the
+        lower floor's, or on equal floors the ``to`` end's as run (``geometry.drop_end``)."""
+        i, j = edge
+        if rooms[i].floor_z != rooms[j].floor_z:
+            return i if rooms[i].floor_z < rooms[j].floor_z else j
+        return i if flip else j
 
     @staticmethod
     def _reach_holds(n: int, edges: List[Tuple[int, int]],
@@ -8084,7 +8105,8 @@ class LayoutGenerator:
         every link of a pair would then drop, the intruder (the pair's higher District id) is
         entered only by drops, so it first gets a flush return (``_add_return``) from its room
         farthest from where the drops meet it, while the pair has fewer than its links; with
-        no return the link stays flush. A drop sets ``CorridorSpec.drop`` and raises the
+        no return the drop is kept where the reach rule holds, the intruder entered one way as
+        a whole (step 457 task 4). A drop sets ``CorridorSpec.drop`` and raises the
         corridor's lower end by it (``geometry.drop_end``); room floors don't move.
 
         A seated intruder keeps all its links (step 32), so every link of it dropping is rare
@@ -8139,16 +8161,27 @@ class LayoutGenerator:
                 pair = pair_of(edges[k])
                 ks = [m for m, e in enumerate(edges) if pair_of(e) == pair]
                 if pair not in returned and all(m in accepted for m in ks if m != k):
-                    # Every link of the pair would drop: the intruder needs its way back.
+                    # Every link of the pair would drop: the intruder gets a way back where
+                    # one fits; with none it is entered one way as a whole, kept where the
+                    # reach rule holds (step 457 task 4).
                     host, intruder = pair
                     landings = {edges[m][0] if assign[edges[m][0]] == intruder else edges[m][1]
                                 for m in ks}
                     ret = (self._add_return(spec, rooms, edges, part, host, intruder, landings)
                            if len(ks) < self._drop_links else None)
-                    if ret is None:
-                        continue
-                    returned.add(pair)
-                    laid.append(ret)
+                    if ret is not None:
+                        returned.add(pair)
+                        laid.append(ret)
+                    else:
+                        # Entered one way as a whole: every drop of the pair lands in the
+                        # intruder, else the link stays flush as before.
+                        if any(assign[self._fit_landing(rooms, edges[m], False)] != intruder
+                               for m in ks if m != k):
+                            continue
+                        fits = [f for f in fits
+                                if assign[self._fit_landing(rooms, edges[k], f[1])] == intruder]
+                        if not fits:
+                            continue
                 kept = keep(k, fits, accepted)
                 if kept is not None:
                     h, flip = kept
@@ -8161,7 +8194,12 @@ class LayoutGenerator:
         for k, want in tag_heights:
             if k in accepted:
                 continue
-            kept = keep(k, self._drop_fits(spec, rooms, edges, cors[k], k, want), accepted)
+            fits = self._drop_fits(spec, rooms, edges, cors[k], k, want)
+            into = (getattr(self, "_drop_into", None) or {}).get(frozenset(edges[k]))
+            if into is not None:
+                # An abandoned District's Threshold drops into it, never out (task 4).
+                fits = [f for f in fits if self._fit_landing(rooms, edges[k], f[1]) == into]
+            kept = keep(k, fits, accepted)
             if kept is not None:
                 h, flip = kept
                 accepted = {**accepted, k: h}

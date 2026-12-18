@@ -165,7 +165,15 @@ def test_intrusion_drops(layout):
         flush = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in room_links(spec)
                  if not c.drop}
         pairs = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in room_links(spec)}
-        assert pairs <= flush           # every pair keeps a flush link (a return, if need be)
+        # Every pair keeps a flush link (a return, if need be), or (step 457 task 4) every
+        # link of it drops into the intruder (the pair's higher District): entered one way as
+        # a whole, the reach rule above holding.
+        for pair in pairs - flush:
+            intruder = max(pair)
+            for c in room_links(spec):
+                if frozenset((by[c.from_room].district, by[c.to_room].district)) == pair:
+                    low = c.to_room if drop_end(c, by) == "to" else c.from_room
+                    assert by[low].district == intruder, (seed, c.id)
     assert placed >= 1 and placed <= 0.3 * cross
 
 
@@ -188,6 +196,70 @@ def test_no_intrusion_no_drop():
                             district_relationship=rel)
         assert not any(c.drop for c in spec.corridors)
         assert all("drop" not in c for c in spec.to_dict()["corridors"])
+
+
+# --- Whole one-way Districts (step 457 task 4, S-457-Req-4) ---------------------------------
+
+def _whole(monkeypatch, locks=0):
+    """Graph intrusion seed 2004 with every cross link drawn a drop and no return to be laid
+    (the first seed from 2000 whose intruder, District 1, is then entered one way as a whole):
+    the zone, and its pair (0, 1)'s links."""
+    monkeypatch.setattr(L, "DROP_SHARE", 1.0)
+    monkeypatch.setattr(LayoutGenerator, "_add_return", lambda self, *a, **k: None)
+    gen = LayoutGenerator("dungeon", seed=2004, engine="graph")
+    spec = gen.generate("t", room_count=16, districts=True, district_plan=PLAN,
+                        district_relationship=INTRUSION, elevation=True, locks=locks)
+    by = {r.id: r for r in spec.rooms}
+    links = [c for c in room_links(spec)
+             if {by[c.from_room].district, by[c.to_room].district} == {0, 1}]
+    return spec, by, links
+
+
+def _landing(c, by):
+    return by[c.to_room if drop_end(c, by) == "to" else c.from_room]
+
+
+@pytest.mark.slow
+def test_an_intruder_entered_one_way_whole_passes_the_gate(monkeypatch):
+    """Every link into the intruder drops into it and none leads back, and the walk gate passes:
+    every room reached, a climax reached from every room."""
+    spec, by, links = _whole(monkeypatch)
+    assert len(links) >= 2 and all(c.drop for c in links)
+    assert all(_landing(c, by).district == 1 for c in links)
+    assert not any(c.drop_return for c in spec.corridors)
+    rep = shell_report(build_mesh(spec).to_ter("whole"), spec, AgentModel())
+    assert all(r.reachable for r in rep.rooms), [(r.room_id, r.reason) for r in rep.rooms
+                                                 if not r.reachable]
+
+
+def test_gating_stays_solvable_past_a_whole_one_way_intruder(monkeypatch):
+    """The same zone keyed: its locks placed and every key fetched before its lock with no climb
+    back up a drop (``edits.solvable``)."""
+    from generators.edits import solvable
+    spec, by, links = _whole(monkeypatch, locks=2)
+    assert all(c.drop for c in links) and all(_landing(c, by).district == 1 for c in links)
+    assert spec.gates
+    assert solvable(spec.to_dict())
+
+
+@pytest.mark.parametrize("rooms,seed", [(16, 5), (30, 0)])
+def test_an_abandoned_threshold_drops_into_it_never_gated(rooms, seed):
+    """An ``abandoned_vs_active`` zone's tagged Threshold may drop: into its abandoned District
+    (the child side, never out of it), never with a lock on it, and the zone stays solvable.
+    Each the first seed from 0 at its size whose Threshold drops."""
+    from generators.edits import solvable
+    gen = LayoutGenerator("dungeon", seed=seed, engine="graph")
+    spec = gen.generate("t", room_count=rooms, districts=True, district_plan=PLAN,
+                        district_relationship="abandoned_vs_active", elevation=True, locks=1)
+    by = {r.id: r for r in spec.rooms}
+    gated = {g.corridor_id for g in spec.gates}
+    dropped = [c for c in room_links(spec) if c.threshold and c.drop]
+    assert dropped
+    entered = {d.threshold_corridor: k for k, d in enumerate(spec.districts) if k > 0}
+    for c in dropped:
+        assert _landing(c, by).district == entered[c.id]    # the District it is the way into
+        assert c.id not in gated
+    assert spec.gates and solvable(spec.to_dict())
 
 
 def test_drop_draw_leaves_the_layout_rng_alone(monkeypatch):
