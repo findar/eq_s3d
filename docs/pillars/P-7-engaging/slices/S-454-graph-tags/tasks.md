@@ -11,7 +11,7 @@ the spread tests prove; nothing new to judge by eye.
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/topology/graph.py`, `generators/topology/rewrite.py`, `generators/topology/ruleset.py`, `rules/_templates/topology.toml`, `rules/topology/README.md`, `scripts/rule_feature_survey.py`, `tests/test_graph_tags.py` (new), `tests/test_topology_*.py`
 
-- [ ] 2. `swim`: water columns from rules
+- [x] 2. `swim`: water columns from rules
   - Card: [cards/02-swim.md](cards/02-swim.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/layout.py` (`_choose_shafts`), `generators/shafts.py`, `rules/topology/` (`*.toml`, `layers/*.toml`), `tests/test_graph_tags.py`, the shaft tests; goldens and room fixtures re-recorded
