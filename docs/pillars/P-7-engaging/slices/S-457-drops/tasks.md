@@ -10,15 +10,15 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Card: [cards/01-drop-tag.md](cards/01-drop-tag.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/topology/` (`graph.py`, `rewrite.py`, `ruleset.py`), `generators/layout_engine.py` (the layer tags), `rules/topology/*.toml`, `rules/topology/layers/*.toml`, `rules/topology/README.md`, `docs/TOPOLOGY_RULES.md`, `tests/test_topology_*.py`
-- [ ] 2. A graph dungeon builds its drops
+- [x] 2. A graph dungeon builds its drops
   - Card: [cards/02-build-drops.md](cards/02-build-drops.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/layout.py` (`_place_drops` and where `_drop_part` is set), `rules/topology/` (retuned chances), `tests/test_drops.py`, `tests/test_graph_drops.py` (new); goldens and room fixtures re-recorded
-- [ ] 3. One way past a point
+- [x] 3. One way past a point
   - Card: [cards/03-one-way.md](cards/03-one-way.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `analyzer/traverse.py` (the reach rule, `STRANDED`), `generators/layout.py` (`_strongly_connected`, `_place_drops`), `generators/builder.py` (the sidecar's `oneway`), `tests/test_drops.py`, `tests/test_graph_drops.py`, the traverse tests that assert `stranded`
-- [ ] 4. Whole one-way Districts
+- [x] 4. Whole one-way Districts
   - Card: [cards/04-whole-districts.md](cards/04-whole-districts.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/layout.py` (`_place_drops`, `_add_return`), `generators/districts.py`, `tests/test_drops.py`, `tests/test_graph_drops.py`

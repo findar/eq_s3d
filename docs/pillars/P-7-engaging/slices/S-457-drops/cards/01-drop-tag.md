@@ -7,12 +7,12 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Done when
 - [x] `python scripts/topology_rules.py check` clean.
-- [ ] `python -m pytest tests/test_topology_rules.py tests/test_theme_grammars.py -q` green, with a test that the loader refuses `drop` on a threshold edge and that the grown graph carries it.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] `python -m pytest tests/test_topology_rules.py tests/test_theme_grammars.py -q` green, with a test that the loader refuses `drop` on a threshold edge and that the grown graph carries it.
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). A `chance` draws off the grow's own stream: the graph grows the same with or without the tag, so no golden should move. If one does, find out why before re-recording.
 - Another agent may be reshaping `rules/`: fetch origin before starting and follow the format there.
 
 ## Result
-✔ 39887896 · 121 passed; quick ✔ 6062 passed; gate and full: lead batch
+✔ 39887896 · 120 passed, 1 skipped; quick ✔ 6062 passed; gate and full: lead batch

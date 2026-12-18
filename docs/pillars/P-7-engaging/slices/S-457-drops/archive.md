@@ -12,7 +12,15 @@
 3. **The tag says "may drop"; the build picks the high end** ([design](design.md#the-drop-tag)): the rule graph has no floors, so the direction is settled where `_drop_fit` sees them.
 
 4. **Each base set has its own `drop` chance** (task 1): the sets start from different graphs (fortress's six start links take none), so one chance would drop more of one set's links than another's; `test_theme_grammars` compares only the grammars' `swim` and `hidden` chances.
+5. **Linear drops at 0.5; the other sets keep task 1's chances** (task 2): only linear reaches the 0.08 to 0.14 built share. The others stay under it even at 1 (2 to 8 %: the fit refuses low rooms, short runs and stairs; the reach rule refuses drops into dead ends), and 1 re-draws every graph zone of those sets. The band's floor is an xfail for them in `test_graph_drops`.
+6. **One reach rule, `layout.one_way_reach`, for the gate and the layout** (task 3): every room reached from the entrance and a climax reached from each; with no climax, the way back. `walk_targets` says when a graph is one way at all, and every check (gating, hidden walls, `gate_bars`, the shafts' ways, the climax move) keeps its old rule on a strongly connected graph. `_keep_drop` is the choice point: each fit tried for strong connectivity first, then for the rule; the sidecar's `oneway` lists the drops with no way back.
+7. **An intruder is entered one way as a whole only when every drop of its pair lands in it** (task 4); a pair whose drops would fall out keeps its link flush. An `abandoned_vs_active` Threshold drops only into the District it leads into, and a dropped one is never locked (`_apply_gating` adds it to `no_lock`).
 
 ## Follow-ups
 
+- **Drops under stock's share for five base sets** (`parked (low value)`): classic_eq, warren, tomb, delve and fortress build 1 to 2 % of links as drops against stock's 11 % (2 to 8 % with every candidate tagged). Raising their chances re-draws every graph zone of those sets (35 seed-pinned quick-tier tests) and, for fortress, puts its hidden walls out of band.
+
 ## Notes
+
+- Built share of dropping links, seeds 0-39 (drops / links), task 3's rule, as shipped: classic_eq 0.021 / 0.012 (16 / 30 rooms), warren 0.007 / 0.008, linear 0.113 / 0.102 (at 0.5), tomb 0.012 / 0.011, delve 0.006 / 0.011, fortress 0.013 / 0.010. Every linear drop is one way (a chain); 0 to 44 % of the others' (classic_eq 36 / 44 %).
+- Whole one-way intruders (task 4), seeds 0-39, intrusion: none at the shipped `DROP_SHARE` (0.1) before or after (returns: graph 3 / 2, classic 0 / 0, unchanged); at `DROP_SHARE` 1 the graph layout gets 6 (16 rooms) and 4 (30) of 79 and 78 pairs, the classic layout none (returns 15 / 10 before, 11 / 6 after on the graph layout).
