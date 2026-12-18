@@ -49,6 +49,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-456 task 4](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | Look at step 456: sequential, factional and abandoned Districts make three different plans ([456.1 and 456.2](docs/acceptance/LOOKS.md#step-456-districts-that-keep-their-loops)) | P-7 |
 | [S-455 task 6](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) | Look at step 455: a tomb, a mine delve and a fortress each read as their own layout, and the three tell apart ([455.1 to 455.4](docs/acceptance/LOOKS.md#step-455-each-theme-its-own-layout)) | P-7 |
 | [S-440 task 5](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | Look at step 440: the boss room reads as its District's big room; a small temple's crypt and a small fortress's one-room garrison read as wings ([440.1 to 440.3](docs/acceptance/LOOKS.md#step-440-climax-size-and-small-zone-wings)) | P-7 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |

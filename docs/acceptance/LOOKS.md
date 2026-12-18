@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 456: Districts that keep their loops](#step-456-districts-that-keep-their-loops): 456.1, 456.2
   - [Step 455: Each theme its own layout](#step-455-each-theme-its-own-layout): 455.1, 455.2, 455.3, 455.4
   - [Step 440: Climax size and small-zone wings](#step-440-climax-size-and-small-zone-wings): 440.1, 440.2, 440.3
   - [Step 369: Entry turns](#step-369-entry-turns): 369.4
@@ -59,6 +60,72 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 456: Districts that keep their loops
+
+[Step 456](../pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) is part of
+[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
+[S-456-Req-2](../pillars/P-7-engaging/slices/S-456-district-shapes/requirements.md#s-456-req-2).
+Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-456-district-shapes/cards/04-look.md)).
+
+#### What changed
+
+- **Splitting a dungeon into Districts no longer throws its loops away.** Before, every way
+  between two Districts but the one door was cut, so a dungeon with Districts was mostly dead
+  ends. Now the split goes where it cuts the fewest ways.
+- **How the Districts relate now shapes the plan:**
+  - **Sequential:** the Districts follow one another, each one's door in the one before it.
+  - **Factional:** the other Districts hang off a hub in the first, like two sides meeting in
+    the middle.
+  - **Abandoned:** laid out like sequential, then about half the side loops in each abandoned
+    District have collapsed, so it has more dead ends.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms in three
+Districts. Open the **Map** to see the whole shape; each District has its own colour.
+
+#### 456.1 The three relationships make three plans (seed 1)
+
+This is for whether the way the Districts relate shows in the plan. Open the three links one
+after another and compare their maps.
+
+- [Link to test, sequential](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=sequential&seed=1&generate=1)
+- [Link to test, factional](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=factional&seed=1&generate=1)
+- [Link to test, abandoned](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=abandoned_vs_active&seed=1&generate=1)
+
+- [ ] **[MUST]** Sequential: do the Districts follow one another, one leading into the next?
+- [ ] **[MUST]** Factional: do the other Districts both open off the first one, near its middle?
+- [ ] **[MUST]** Abandoned: do the later Districts have fewer ways round and more dead ends than sequential?
+- [ ] **[SHOULD]** Would you tell the three apart from the map alone?
+
+#### 456.2 The same at another seed (seed 2)
+
+This is for whether 456.1 holds at a second seed and was not luck.
+
+- [Link to test, sequential](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=sequential&seed=2&generate=1)
+- [Link to test, factional](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=factional&seed=2&generate=1)
+- [Link to test, abandoned](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=abandoned_vs_active&seed=2&generate=1)
+
+- [ ] **[MUST]** Do the three maps differ the same ways as at seed 1?
+- [ ] **[SHOULD]** Walking a District, can you still go round a loop and not only back the way you came?
+
+<details>
+<summary>Reference</summary>
+
+Over seeds 0-39, checked by
+[`tests/test_district_shapes.py`](../../tests/test_district_shapes.py); the numbers are in the
+[archive](../pillars/P-7-engaging/slices/S-456-district-shapes/archive.md#decisions).
+
+- Loops kept, no theme, 30 rooms: 3.45 per zone with Districts, against 3.62 without them
+  (3.20 before step 456).
+- Loops in the abandoned Districts, no theme, 30 rooms: 102 drawn sequential, 55 abandoned;
+  dead-end share 0.234 to 0.317.
+- 30 rooms, not 16: at 16 rooms the size floor leaves few ways to split, so no seed from 1 to
+  39 has all three relationships draw different graphs. A themed zone's own plan mostly fits
+  one shape (a fortress no chain, a tomb no wings), so these links use no theme.
+
+</details>
 
 ### Step 455: Each theme its own layout
 
