@@ -72,9 +72,11 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured after origin's S-453 doorway surrounds and frames (4a8e2e29, then 2e052e2c, d2400c7d
 # and f2df3317) with that build: its walls cut round each doorway in craft_door_architrave_wall.
 # With 4a8e2e29^ (3e75e3f2) the hash is b0fe2a74 again.
+# Recaptured after origin's 6446e2dd (laid walls frame their doors in their own courses): 6446e2dd
+# alone builds this hash; master without it (d167552e) builds 8c3f45da.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "8c3f45da5ca46438aae32a116fd6c0f16d80263febb613c0bd312202768d73a8")
+         "81b32096d3594a597ac6209ec47a2b6224a416f2acd59e4e5c792d87ab72449f")
 
 
 def _gated_spec(name="door"):
