@@ -1,0 +1,21 @@
+# rules/topology/layers/sacred.toml -- a holy wing off the way
+#
+# A wing layer (rule design change 2): it claims a small wing off the way and tags every room
+# of it `sacred` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
+# what suits it, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's
+# [[when]] recipes say what they hold. themes.toml says which themes take it. Inside it, shrines and a hall for the great rites.
+# The wing takes no rooms of its own: the base set grows the zone as it would with no wings,
+# then the wing claims one side branch it grew, two to four joined rooms with one way in, off
+# the way, and tags it. A zone with no free branch goes without the wing
+# (generators/topology/wings.py).
+
+[layer]
+name        = "sacred"
+description = "A holy wing off the way: shrines round a sanctum"
+fits        = ["classic_eq"]
+
+# The branch it claims. Every zone with a free branch gets it.
+[wing]
+tag    = "sacred"
+rooms  = 3
+near   = "deep"
