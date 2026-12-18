@@ -7683,7 +7683,10 @@ class LayoutGenerator:
                     wall_mat = shared.get(e.wall_material, e.wall_material)
                     cor.floor_material = semantics.race_material(spec, floor, race)
                     cor.wall_material = semantics.race_material(spec, wall_mat, race)
-                    cor.ceiling_material = shared.get("ceiling", cor.ceiling_material)
+                    ceiling = shared.get(e.ceiling_material, e.ceiling_material)
+                    cor.ceiling_material = (semantics.race_material(spec, ceiling, race)
+                                            if ceiling in spec.materials
+                                            else shared.get("ceiling", cor.ceiling_material))
                     e.open_walls.append(wall)
                     spec.corridors.append(cor)
                     return cor
@@ -9424,7 +9427,7 @@ class LayoutGenerator:
         (``semantics.corridor_race``, the smaller of its rooms') scales
         textures otherwise than the room's, it takes that look under its own
         race (``semantics.race_material``), so a goblin breach into a giant
-        hall is goblin-scaled; and where its two rooms' races differ in size, it
+        hall is goblin-scaled (floor, wall and ceiling); and where its two rooms' races differ in size, it
         takes the smaller race's room's look (S-389-Req-1), not the room it leaves.
         Rooms the layout inserted at crossings (no theme
         of their own) then take their corridors' material, but never a look a
@@ -9450,6 +9453,11 @@ class LayoutGenerator:
             if src is not None:
                 cor.floor_material = semantics.race_material(spec, src.floor_material, race)
                 cor.wall_material = semantics.race_material(spec, src.wall_material, race)
+                if src.ceiling_material in spec.materials:
+                    # Its roof too (S-453): a passage out of a vaulted hall is roofed as the
+                    # hall is, not in the shared rough cave rock, so the doorway's view
+                    # through is the room's own stone.
+                    cor.ceiling_material = semantics.race_material(spec, src.ceiling_material, race)
                 if src.id in tagged:
                     from_tags.add(id(cor))
         for room in spec.rooms:

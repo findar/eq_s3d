@@ -75,6 +75,17 @@ def _blocks(params, base_color, seed, bond):
                           max(bevel + 1, 2.0))
     # Chipped block faces: a little low-frequency relief inside each block.
     tone = tone + (fbm(rng, base_period=8, octaves=3) - 0.5) * 0.14
+    draft = float(params.get("draft") or 0)
+    if draft:
+        # A doorway's dressed stones (S-453): a drafted margin, the smooth chiselled band
+        # round each face that a door surround's quoins and lintel carry, a fine arris
+        # line where it meets the face, and a face pitched rougher than the wall's.
+        inner = np.minimum(np.minimum(fx, fy), np.minimum(fw - fx, fh - fy))
+        band = (inner >= 0) & (inner < draft)
+        tone = np.where(band, 0.5 + (tone - 0.5) * 0.55 + 0.07, tone)
+        tone = tone - np.where((inner >= draft) & (inner < draft + 1.2), 0.13, 0)
+        face = inner >= draft + 1.2
+        tone = tone + np.where(face, (fbm(rng, base_period=4, octaves=3) - 0.5) * 0.22, 0)
     # Mortar joints: darker than the stone but not black, as in Kenney's.
     mortar = 0.27 + (fbm(rng, base_period=32, octaves=2) - 0.5) * 0.08
     tone = np.where(edge < joint / 2 + 0.5, mortar, tone)
@@ -86,19 +97,17 @@ def _as_frame(painter):
     each strip of the tile is the first course of a field the wall's painter lays in a stack
     bond of that strip's stones, at the wall's own pixel size, with the wall's colour,
     mortar, lips, relief, grain and grit: the jambs' course-high stones, the short quoins,
-    and the head (one long lintel stone, or a soldier course of bricks). The rest of the tile
+    and the head (a flat arch of upright stones, or a soldier course of bricks). The rest of the tile
     is more jamb stone."""
     def paint_(params, base_color, seed):
         fr = params.get("frame")
         if not fr:
             return painter(params, base_color, seed)
-        base = {**params, "frame": None, "bond": "stack"}
+        base = {**params, "frame": None, "bond": "stack", "draft": fr.get("draft", 0)}
         along, band = fr["along"], fr["band"]
         out = np.array(painter({**base, "block": [along, band]}, base_color, seed))
         for k, (name, (y0, y1)) in enumerate(sorted(fr["strips"].items())):
-            if name == "head" and fr.get("lintel"):
-                block = [256.0, band]
-            elif name == "quoin":
+            if name == "quoin":
                 block = [along, float(y1 - y0)]
             else:
                 block = [along, band]
