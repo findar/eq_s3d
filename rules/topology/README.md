@@ -18,3 +18,12 @@ as written, `dramatic` doubles them. The shipped examples are `passage`,
 `descent`, `stair_hall`, `gallery`, `bridge_hall` and `undercroft` (classic_eq), `tunnel`,
 `descent`, `stair_hall`, `gallery` and `sunken_burrow` (warren), `passage` and `descent`
 (linear), and `crypt` (the temple layer).
+
+Graph-layer edge tags (step 454): besides `threshold` and `bridge`, a rule's `edges` may
+carry `swim` (only on an `above` or `below` edge: its stair becomes a water column),
+`hidden` (a hidden wall in its corridor), `breach` (only between nodes of different
+`district` labels, never with `threshold`) and `way_in` (once, on an edge off the
+`entrance`: the entryway's shape). The loader refuses a tag where it can't go, and growing
+refuses an application that leaves the `deep` room reachable only through `swim` or
+`hidden` edges, or any room but a secret dead end reachable only through `hidden` ones. No
+shipped rule uses them yet; the layout reads each from its step 454 task on.

@@ -64,6 +64,10 @@ Decisions the design leaves open (task 4):
   Area's edges keep their relations when it is rewritten, so the check is the
   safe side of a reattach that might have split such a loop between rooms.
   Placement reads the Levels off the finished graph (``embed.assign_levels``).
+- **Tags are safe** (step 454, :func:`tag_violation`). ``swim`` and ``hidden`` are never the
+  only way to the deep end, and ``hidden`` never the only way to any room but a secret one;
+  ``breach`` and ``way_in`` sit where the loader allows after a reattach too. An application
+  that breaks one is rejected like the rest.
 - **Budgets.** A stage's budget is round-half-up(share x n) plus what earlier
   stages left unspent when they ran out of matches. It is spent by growth in
   rooms + Areas (an Area is a room to come), so ``lengthen`` spends 1 and
@@ -101,7 +105,9 @@ from typing import (
     Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple, Union,
 )
 
-from generators.topology.graph import ENTRANCE, Node, TopologyGraph
+from generators.topology.graph import (
+    BREACH, DEEP, ENTRANCE, HIDDEN, SWIM, UNSURE_WAYS, VERTICAL, WAY_IN, Node, TopologyGraph,
+)
 from generators.topology.ruleset import WHEN_KEYS, Rule, RuleSet, Stage, relative_levels
 
 MAX_DEGREE = 4
@@ -338,7 +344,81 @@ def invariant_violation(graph: TopologyGraph) -> Optional[str]:
             return f"edge {e.a}-{e.b} is on a loop of {c} (max {LOOP_MAX})"
         if c is not None and c < LOOP_MIN:
             return f"edge {e.a}-{e.b} is on a loop of {c} (min {LOOP_MIN})"
-    return relative_levels(graph.edges())[1]
+    return relative_levels(graph.edges())[1] or tag_violation(graph)
+
+
+def _reach(graph: TopologyGraph, source: str, skip: frozenset) -> set:
+    """Nodes ``source`` reaches over edges carrying none of ``skip``'s tags."""
+    seen = {source}
+    todo = deque([source])
+    while todo:
+        u = todo.popleft()
+        for e in graph.incident(u):
+            if e.b not in seen and not (e.tags & skip):
+                seen.add(e.b)
+                todo.append(e.b)
+    return seen
+
+
+def tag_violation(graph: TopologyGraph) -> Optional[str]:
+    """Why ``graph``'s graph-layer edge tags (step 454, S-454-Req-1; the S-372 design's table)
+    are unsafe, or None. Checked after every application, with the invariants, so a rule whose
+    result breaks one is refused like any other illegal application:
+
+    - a ``swim`` edge is vertical; a ``breach`` edge joins two District labels and is never the
+      Threshold; there is at most one ``way_in`` edge, and it leaves the entrance (a reattach
+      can move a tagged edge, so the loader's checks are repeated here);
+    - with every ``swim`` and ``hidden`` edge taken out, the entrance still reaches every
+      ``deep`` node: neither is ever the only way to the deep end;
+    - with every ``hidden`` edge taken out, the entrance still reaches every node but a secret
+      room (a room whose only edge is hidden): a hidden wall is never the only way, but to the
+      room behind a secret panel.
+
+    The graph is undirected, so a way there is a way back (the build's one-way drops come
+    later, and its own checks, ``hidden_ways`` and the shafts' ``ways``, stay as the second
+    guard). Which rooms a lock needs is not known until gating, after the layout, which keeps
+    its locks and keys off shafts and hidden walls; at the graph the deep end stands for them.
+    With no edge carrying these tags it returns None at once, so the shipped rules grow as
+    before."""
+    tagged = [e for e in graph.edges() if e.tags & _GRAPH_TAGS]
+    if not tagged:
+        return None
+    entrances = [n.id for n in graph.rooms() if n.kind == ENTRANCE]
+    ways_in = 0
+    for e in tagged:
+        if SWIM in e.tags and e.rel not in VERTICAL:
+            return f"swim edge {e.a}-{e.b} is not vertical (rel {e.rel})"
+        if BREACH in e.tags:
+            if "threshold" in e.tags:
+                return f"breach edge {e.a}-{e.b} is the Threshold"
+            if graph.node(e.a).district == graph.node(e.b).district:
+                return f"breach edge {e.a}-{e.b} is inside district {graph.node(e.a).district}"
+        if WAY_IN in e.tags:
+            ways_in += 1
+            if ways_in > 1:
+                return f"way_in edge {e.a}-{e.b} is a second way in"
+            if ENTRANCE not in (graph.node(e.a).kind, graph.node(e.b).kind):
+                return f"way_in edge {e.a}-{e.b} doesn't leave the entrance"
+    if not entrances or not any(e.tags & UNSURE_WAYS for e in tagged):
+        return None
+    entrance = entrances[0]
+    dry = _reach(graph, entrance, UNSURE_WAYS)
+    for n in graph.rooms():
+        if n.kind == DEEP and n.id not in dry:
+            return f"the deep end {n.id} is reached only through a swim or hidden edge"
+    if any(HIDDEN in e.tags for e in tagged):
+        seen = _reach(graph, entrance, frozenset((HIDDEN,)))
+        for n in graph.nodes():
+            if n.id in seen:
+                continue
+            inc = graph.incident(n.id)
+            if n.is_room and len(inc) == 1 and HIDDEN in inc[0].tags:
+                continue                              # a secret room behind its panel
+            return f"{n.id} is reached only through a hidden edge"
+    return None
+
+
+_GRAPH_TAGS = frozenset((SWIM, HIDDEN, BREACH, WAY_IN))
 
 
 # ---------------------------------------------------------------------------
@@ -519,5 +599,5 @@ __all__ = [
     "MAX_DEGREE", "LOOP_MIN", "LOOP_MAX", "CAP_FACTOR",
     "TopologyError", "RewriteConflict", "BuildContext", "Application", "GrowResult",
     "find_matches", "apply_rule", "fresh_ids", "shortest_cycle_through",
-    "invariant_violation", "start_graph_for", "grow",
+    "invariant_violation", "tag_violation", "start_graph_for", "grow",
 ]

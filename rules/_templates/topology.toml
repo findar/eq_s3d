@@ -185,8 +185,8 @@ values = ["any", "level", "above", "below"]
 
 [fields."set.start_edges[].tags"]
 type = "names"
-help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to"
-values = ["threshold", "bridge"]
+help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to; swim builds a vertical edge's stair as a water column; hidden puts a hidden wall in its corridor; breach makes an edge across a District boundary a breach (never the threshold); way_in, on the one edge off the entrance, shapes the entryway (the layout reads each tag once its step 454 task lands). A swim or hidden edge is never the only way to the deep end, and a hidden one never the only way to any room but a secret room"
+values = ["threshold", "bridge", "swim", "hidden", "breach", "way_in"]
 
 [fields."layer"]
 label = "Wing layer"
@@ -451,8 +451,8 @@ values = ["any", "level", "above", "below"]
 
 [fields."rules.*.edges[].tags"]
 type = "names"
-help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to"
-values = ["threshold", "bridge"]
+help = "threshold marks the doorway as a threshold; bridge makes it a bridge over the lower room one of its rooms is stair-joined to; swim builds a vertical edge's stair as a water column; hidden puts a hidden wall in its corridor; breach makes an edge across a District boundary a breach (never the threshold); way_in, on the one edge off the entrance, shapes the entryway (the layout reads each tag once its step 454 task lands). A swim or hidden edge is never the only way to the deep end, and a hidden one never the only way to any room but a secret room"
+values = ["threshold", "bridge", "swim", "hidden", "breach", "way_in"]
 
 [fields."rules.*.reattach"]
 type = "map"
