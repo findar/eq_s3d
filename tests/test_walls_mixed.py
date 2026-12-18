@@ -103,7 +103,9 @@ from generators.layout import room_links
 # 2026-12-17 (the user: the frames' blocks and detail didn't match their walls): a laid
 # wall's doorways are framed in its own stone at its own texel density, and a room whose wall
 # became rough rock (rough, hewn) no longer keeps the frame it had been given.
-NAMED = {"rough": "6ed3ea285a595096b1d222427bdb147fb9f87f0e576a12b6107db110f0221808", "hewn": "521b489544cf53c133ca3ea512289a565a7268c23e8d140ea984db32e4e66514", "built": "340484dd3eb7da0218ae081101ef4ddfc3275da66b8caa0bbd35584c2c51948a"}
+# Recaptured for that commit (6446e2dd): its own pins never matched its tree. With 6446e2dd^
+# (d167552e) the hashes are fa507244 (rough), a77530e7 (hewn) and cc060a64 (built) again.
+NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "1b3514bf8c34b62e17eaded427388cb55e4b8b209fe3c3e1cd19d7cdf2fc14b7"}
 
 
 def _plan(**fields):

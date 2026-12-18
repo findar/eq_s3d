@@ -217,9 +217,14 @@ GOLDENS = {
 # the wall since 2e052e2c): every room gains `door_surround` (temple craft_door_architrave_wall, ogre
 # craft_door_rustic_wall) and the spec that material; nothing else moves. With 4a8e2e29^ (3e75e3f2)
 # the hashes are d040d11c and 5c7b42f9 again.
+# Both recaptured for 6446e2dd (S-453, laid walls frame their doors in their own courses): the
+# temple's rooms take temple_doorframe_wall (the wall's own stone) for craft_door_architrave_wall;
+# the ogre's rooms, their walls rock under the fortress look, lose craft_door_rustic_wall and are
+# back at the pre-frame hash. Nothing else in the Zone_Spec moves. With 6446e2dd^ (d167552e) the
+# hashes are 1e80d950 (temple) and 90d3ceba (ogre) again.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "1e80d95008d39eb7f221f687b35e62614318a81333148fab4a1975ee0ed4ab9d"),
+               "b6052868e79af2f9de3c00bd8e03696d5232a2c4636baee0199f017dabacac07"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -238,7 +243,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "90d3cebace722b21efd23939ad3982752b6ee453b48b5fe392c3732c34e387ee"),
+             "5c7b42f979f6d35a606de20ec973b2545221769fbd973f30a95412c5238dd855"),
 }
 
 

@@ -101,8 +101,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "69db8d79686a530eaadea1e5902bc2a09e0a5ceac240f2c91624f4b5f0e9177c",
-        "8c3f45da5ca46438aae32a116fd6c0f16d80263febb613c0bd312202768d73a8"),
+        "23e30be466f091fafd59f4fcc4455a6d0432944b0e810593b4cde4a9bb86b651",
+        "81b32096d3594a597ac6209ec47a2b6224a416f2acd59e4e5c792d87ab72449f"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -257,8 +257,14 @@ _GOLDENS = {
 # (craft_door_architrave_wall, a new material) and its wall faces are cut round each doorway;
 # nothing else in the Zone_Spec moves. With 4a8e2e29^ (3e75e3f2) the hashes are a16fa28a and
 # b0fe2a74 again.
+# temple_locks (Zone_Spec, both .eqg) recaptured for 6446e2dd (S-453, laid walls frame their
+# doors in their own courses): every room's door_surround becomes troll_temple_doorframe_wall
+# (the wall's own stone, a new material in place of craft_door_architrave_wall) and the frame's
+# cuts follow the wall's courses; nothing else in the Zone_Spec moves. 6446e2dd's own pin
+# (8c3f45da) never matched its tree. With 6446e2dd^ (d167552e) the hashes are 69db8d79 and
+# f05b893b again.
 WITH_INSTALL = {
-    "temple_locks": "8c3f45da5ca46438aae32a116fd6c0f16d80263febb613c0bd312202768d73a8",
+    "temple_locks": "81b32096d3594a597ac6209ec47a2b6224a416f2acd59e4e5c792d87ab72449f",
     "outdoor_dungeon": "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486",
 }
 

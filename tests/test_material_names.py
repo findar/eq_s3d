@@ -93,7 +93,10 @@ GOLDEN = {
     # S-453 (2026-12-17): a finished wall frames each doorway in a dressed stone surround
     # painted on the room's own wall; its faces are split round the doorways, nothing moves.
     # Later that day a temple's frame became an architrave, turned on the jambs.
-    "dungeon_temple_no_race": "02ed37e1b95d2340779bac0f",
+    # Recaptured for 6446e2dd (S-453, laid walls frame their doors in their own courses): the
+    # frame is the wall's own stone, cut on its bed joints, so the faces split elsewhere; its
+    # own pin (02ed37e1) never matched its tree. With 6446e2dd^ (d167552e) it is 1a7e0d44 again.
+    "dungeon_temple_no_race": "5f4c8b1bc37e49db94e3d879",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);
