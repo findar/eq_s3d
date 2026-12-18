@@ -11,7 +11,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Type: agent · Size: M · Depends: —
   - Owns: `tests/test_theme_grammars.py` (new), `scripts/topology_rules.py` (`dry-run`'s measures), `tests/test_topology_rules_script.py`, `ai/rule_planner.py` (`_TOPOLOGY_SETS`), `tests/test_planner.py`
 
-- [ ] 2. The tomb grammar
+- [x] 2. The tomb grammar
   - Card: [cards/02-tomb.md](cards/02-tomb.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/topology/tomb.toml` (new), `rules/topology/themes.toml` (the `tomb` row), `rules/topology/layers/treasury.toml` (`fits`), `tests/test_theme_grammars.py`, `tests/test_graph_tags.py` (the tomb rows); goldens and room fixtures re-recorded
