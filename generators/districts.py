@@ -130,6 +130,15 @@ def _sizes_ok(n: int, order, parent, cuts: Sequence[int], min_size: int) -> bool
     return len(counts) == len(cuts) + 1 and min(counts.values()) >= min_size
 
 
+def _dropped(owner: Sequence[int], parent, cuts: Sequence[int], links_of) -> int:
+    """The links a cut drops: the graph's links (``links_of``, as frozensets) whose two
+    rooms land in different Districts, less the Thresholds (S-456-Req-1). A cut at a
+    bridge drops none; one whose District a loop runs out of drops that loop's link."""
+    thresholds = {frozenset((parent[c], c)) for c in cuts}
+    return sum(1 for e in links_of
+               if e not in thresholds and len({owner[r] for r in e}) > 1)
+
+
 def _candidates(n, order, parent, cuts, remaining, min_size) -> List[int]:
     """Cut nodes that keep every District at ``min_size`` or more and still
     leave room for the ``remaining - 1`` cuts after them."""
@@ -151,9 +160,12 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
     """Split the room graph into ``k`` Districts by cutting its BFS tree from
     ``entrance`` (districts design "Partition").
 
-    Each cut is the candidate whose new District is closest to ``n / k``
-    rooms, less :data:`HUB_BONUS` when it leaves a hub (degree >= 3), ties by
-    ``rng.random()``. When no ``k``-way cut keeps every District at
+    The cuts drop as few of the graph's links as any whole cut meeting the
+    sizes can (S-456-Req-1, :func:`_dropped`), so a loop a cut can spare is
+    kept: each cut is the candidate whose best whole cut drops the fewest
+    links, then the one whose new District is closest to ``n / k`` rooms,
+    less :data:`HUB_BONUS` when it leaves a hub (degree >= 3), ties by
+    ``rng.random()`` (one draw per candidate, in BFS order). When no ``k``-way cut keeps every District at
     :func:`min_district_size` rooms, ``k`` drops until one does (``k = 1``
     always does); the rng is drawn from only once a ``k >= 2`` is settled.
 
@@ -179,16 +191,25 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
     k = resolved
     min_size = min_district_size(n, k)
     target = n / k
+    # Every whole cut meeting the sizes, with the links it drops (S-456-Req-1).
+    links_of = {frozenset(e) for e in edges if e[0] != e[1]}
+    drops = {}
+    for full in itertools.combinations(order[1:], k - 1):
+        if _sizes_ok(n, order, parent, full, min_size):
+            drops[frozenset(full)] = _dropped(_assign(n, order, parent, full), parent,
+                                              full, links_of)
     cuts: List[int] = []
     for step in range(k - 1):
         best = None
         for c in _candidates(n, order, parent, cuts, k - 1 - step, min_size):
+            here = frozenset(cuts) | {c}
+            fewest = min(d for full, d in drops.items() if here <= full)
             owner = _assign(n, order, parent, cuts + [c])
             size = owner.count(c)
             score = abs(size - target)
             if len(adj[parent[c]]) >= 3:
                 score -= HUB_BONUS
-            key = (score, rng.random())
+            key = (fewest, score, rng.random())
             if best is None or key < best[0]:
                 best = (key, c)
         cuts.append(best[1])

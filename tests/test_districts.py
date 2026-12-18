@@ -9,8 +9,8 @@ from hypothesis import given, settings, strategies as st
 from tests.pbt_helpers import scaled
 
 from generators.districts import (
-    Partition, district_climaxes, district_count, min_district_size,
-    partition_districts,
+    Partition, _assign, _bfs_tree, _sizes_ok, district_climaxes, district_count,
+    min_district_size, partition_districts,
 )
 from generators.zone_spec import CorridorSpec, DistrictSpec, RoomSpec, ZoneSpec
 
@@ -75,6 +75,27 @@ def _tree_cut_exists(n, edges, entrance, k):
     return False
 
 
+def _loops_kept(n, edges):
+    return len({frozenset(e) for e in edges if e[0] != e[1]}) - n + 1
+
+
+def _most_loops_kept(n, edges, entrance, k):
+    """Brute force: the most loops any k-way cut of the sorted-BFS tree meeting the sizes
+    keeps (its Thresholds and every edge inside a District)."""
+    parent, order, _ = _bfs_tree(n, edges, entrance)
+    links = {frozenset(e) for e in edges if e[0] != e[1]}
+    m = min_district_size(n, k)
+    best = None
+    for cuts in itertools.combinations(order[1:], k - 1):
+        if not _sizes_ok(n, order, parent, list(cuts), m):
+            continue
+        owner = _assign(n, order, parent, list(cuts))
+        doors = {frozenset((parent[c], c)) for c in cuts}
+        kept = sum(1 for e in links if e in doors or len({owner[r] for r in e}) == 1)
+        best = kept - n + 1 if best is None else max(best, kept - n + 1)
+    return best
+
+
 graphs = st.integers(1, 30).flatmap(
     lambda n: st.tuples(st.just(n), st.integers(0, 2**31), st.integers(0, n - 1),
                         st.integers(1, 3), st.integers(0, 2**31)))
@@ -117,6 +138,10 @@ def test_partition_properties(case):
     assert {v[0] for v in links.values()} == {frozenset(t) for t in part.thresholds}
     for d, (p, c) in enumerate(part.thresholds, start=1):
         assert part.assign[c] == d and part.assign[p] != d
+
+    # The cut keeps as many loops as any whole cut meeting the sizes (S-456-Req-1).
+    if part.k >= 2:
+        assert _loops_kept(n, part.edges) == _most_loops_kept(n, edges, entrance, part.k)
 
     # Same inputs, same partition.
     again = partition_districts(list(range(n)), edges, entrance, k, random.Random(seed))
