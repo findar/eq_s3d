@@ -15,7 +15,7 @@
 [layer]
 name        = "drowned"
 description = "A flooded wing off the way: galleries and sumps under water"
-fits        = ["classic_eq"]
+fits        = ["classic_eq", "delve"]
 
 # The branch it claims. Every zone with a free branch gets it.
 [wing]

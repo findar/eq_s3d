@@ -67,8 +67,10 @@ RECORDINGS: List[Dict] = [
     # that holds every room type 108 did and a sump, so the corpus still covers it. 12 rooms,
     # seed 160, since step 439 (wings claim grown branches): an 8-room delve seldom has a
     # second free branch for its flooded wing, and seeds 158-399 drew no sump at 8 rooms; 160
-    # is the first seed from 158 at 12 rooms that holds every type 158 did and a sump.
-    {"name": "mine_delve_ogre_rough", "seed": 160,
+    # is the first seed from 158 at 12 rooms that holds every type 158 did and a sump. 296 since
+    # S-455 task 3 (the mine delve grows its own grammar): 160 drew no flooded gallery any more;
+    # 296 is the first seed from 160 that holds every type 160 did, a sump among them.
+    {"name": "mine_delve_ogre_rough", "seed": 296,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "mine_delve", "dungeon_race": "ogre", "walls": "rough",
               "room_count": 12}},
     {"name": "sunken_ruin_lizardman", "seed": 110,

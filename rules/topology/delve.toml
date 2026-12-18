@@ -1,0 +1,360 @@
+# rules/topology/delve.toml -- the mine delve: shafts going down with branching galleries (step 455).
+#
+# A base rule set for the graph layout engine, grown from classic_eq.toml (read it first: the
+# vocabulary, the vertical rules, the swim and hidden chances are explained there). No mine is
+# among stock's kept zones, so the motif is read within stock's spread: the way down changes
+# Level often (near the top of stock's 0-7: Chardok 7, Sebilis and Blackburrow 4), galleries
+# are dug, not ringed (few loops), and the side ways run long, each on its own Level. The bands
+# it is held to, dry-run means over seeds 0-39 at 30 rooms with the climax moved to the far end
+# (tests/test_theme_grammars.py, `python scripts/topology_rules.py dry-run delve --theme
+# mine_delve --rooms 30 --graphs 40`), and the tomb's, which it must beat on the last two:
+#
+#   measure                    band           classic_eq   tomb
+#   loops per room             0.03 - 0.10    0.13         0.07
+#   dead-end share             0.25 - 0.39    0.23         0.36
+#   depth per room             0.28 - 0.40    0.29         0.37
+#   route share                0.28 - 0.42    0.32         0.41
+#   Level changes on route     3 - 5          2.2          3.2
+#   farthest off the route     3 - 5          4.2          2.0
+#
+# Grown at the tune (seeds 0-39, 30 rooms): loops 0.066, dead ends 0.287, depth 0.300, route
+# share 0.333, Level changes 3.9, farthest off the route 3.3, and the climax never moved; at 16
+# rooms Level changes 2.2 (the tomb 1.6), dead ends 0.28, farthest off the route 3.1.
+#
+# How: a Shafts stage grows the way down in line: a landing (a medium passage) and a stair
+# down from it carry most of its weight. Then each landing takes one way off it, on its own
+# Level or down a stair: a Cross-cut stage digs a gallery that splits and joins again (a ring
+# of four: the loop the quality gate asks of 23 rooms or more), and a Galleries stage hangs
+# runs of two and three rooms off the rest (`rel = "level"`: a hall with chambers behind it,
+# in a row or forked), side shafts (a stair down off a landing to a gallery of its own at the
+# foot) and flooded sumps (a lair down a stair, at the base set's swim chance). The galleries
+# branch again at their halls. A landing takes one way off, never two: one with a stair up, a
+# stair down and two galleries had four corridors, and the layout lost the stairs on the way
+# between two such rooms about twice as often as the tomb's, swapping each for a link that
+# could skip half the zone (the built climax 2 to 6 links short in 2 to 4 of 80 zones, seeds
+# 1-40 at 16 and 30 rooms; 1 with one way off). The side shafts' feet are small passages, so
+# no shaft hangs off a shaft.
+#
+# The climax stays at the deep end (layout_engine.deep_to_far_end moves nothing): the start
+# graph puts a large chamber and the vault's antechamber (a medium chamber) between the way
+# down and the deep end, and the shafts' placeholder is always the last room before them (a
+# reattach hands the far edge to the node listed last, and the start ids "u" and "v" sort
+# after every grown id), so the last landing is four links short of the vault and its longest
+# way off, a side shaft with a long gallery or a branch off its hall, four links long.
+#
+# Shared with every dungeon base set, copied as classic_eq has them: the entrance's way_in,
+# the big-race rules (great_hall, deep_hub, deep_hub_large, cave_hub, step 411) and the
+# chances (hidden 0.16 on every edge but a stair, swim 0.12 on the stairs off the way, step
+# 454). tests/test_theme_grammars.py checks they agree.
+
+[set]
+name        = "delve"
+description = "A mine delve: shafts going down, galleries dug off each landing on its own Level."
+placement   = "spring"
+
+# The start graph: the way in, the placeholder the shafts grow from, then a large chamber (the
+# shafts' foot) and the vault's antechamber before the deep end (the vault). The ids "u" and
+# "v" sort after the grown ids ("n000" on), so every reattach of the placeholder keeps it next
+# to "u" and puts the new landing on the entrance's side.
+start_nodes = [ {id = "e", kind = "entrance", size = "medium", way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } },
+                {id = "a", kind = "Area"},
+                {id = "u", kind = "chamber",  size = "large"},
+                {id = "v", kind = "chamber",  size = "medium"},
+                {id = "d", kind = "deep",     size = "huge"} ]
+start_edges = [ {a = "e", b = "a"},
+                {a = "a", b = "u"},
+                {a = "u", b = "v"},
+                {a = "v", b = "d"} ]
+
+# ---------------------------------------------------------------------------
+# The shafts: the way down, in line (each leaves one Area, further along). A landing is a
+# medium passage: every rule for a way off it matches only that, and leaves it small.
+# ---------------------------------------------------------------------------
+
+[rules.shaft]
+description = "A landing on the way, and a stair down the shaft from it"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "p", kind = "passage", size = "medium"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "p", b = "x", rel = "below"} ]
+reattach = { x = ["p", "x"] }
+
+[rules.landing]
+description = "A landing on the way, on the same Level"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "p", kind = "passage", size = "medium"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "p", b = "x", chance = { hidden = 0.16 }} ]
+reattach = { x = ["p", "x"] }
+
+[rules.lengthen]
+description = "The way down gets one placeholder longer"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "x", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x", "y"] }
+
+[rules.cavern]
+description = "A great worked-out cavern on the way down"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "c", kind = "chamber", size = "huge"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+reattach = { x = ["c", "x"] }
+
+# ---------------------------------------------------------------------------
+# Galleries: one way off each landing, on its Level (`rel = "level"`) or down a stair. Each
+# rule takes the landing (a medium passage) and puts a small one in its place with every
+# edge it had (`reattach = { p = ["q"] }`), so a landing takes one way off and no more: a
+# landing with a stair up, a stair down and two galleries had the layout fold two stairs
+# between rooms of four corridors each, and a stair on the way it couldn't build was swapped
+# for a link that skipped half the zone (the climax 2-6 links short in 2 to 4 of 80 built
+# zones). The galleries branch at their halls instead (below). Every edge but a stair takes
+# the hidden chance; the stairs down off a landing (a side shaft, a sump) are off the way, so
+# they take the swim chance.
+# ---------------------------------------------------------------------------
+
+[rules.gallery]
+description = "A gallery off a landing: a hall with a chamber behind it, on the landing's Level"
+match    = [ {id = "p", kind = "passage", size = "medium"} ]
+replace  = [ {id = "q", kind = "passage", size = "small"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"} ]
+edges    = [ {a = "q", b = "h", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { p = ["q"] }
+
+[rules.long_gallery]
+description = "A long gallery off a landing: a hall and two chambers in a row, on its Level"
+match    = [ {id = "p", kind = "passage", size = "medium"} ]
+replace  = [ {id = "q", kind = "passage", size = "small"},
+             {id = "h", kind = "hall", size = "large"},
+             {id = "c", kind = "chamber", size = "small"},
+             {id = "k", kind = "chamber", size = "small"} ]
+edges    = [ {a = "q", b = "h", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }}, {a = "c", b = "k", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { p = ["q"] }
+
+[rules.forked_gallery]
+description = "A gallery off a landing that forks: a hall with two chambers behind it"
+match    = [ {id = "p", kind = "passage", size = "medium"} ]
+replace  = [ {id = "q", kind = "passage", size = "small"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"},
+             {id = "k", kind = "chamber", size = "small"} ]
+edges    = [ {a = "q", b = "h", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "k", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { p = ["q"] }
+
+[rules.side_shaft]
+description = "A side shaft down off a landing, its own gallery at its foot"
+match    = [ {id = "p", kind = "passage", size = "medium"} ]
+replace  = [ {id = "q", kind = "passage", size = "small"},
+             {id = "s", kind = "passage", size = "small"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"} ]
+edges    = [ {a = "q", b = "s", rel = "below", chance = { swim = 0.12 }}, {a = "s", b = "h", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { p = ["q"] }
+
+[rules.deep_side_shaft]
+description = "A side shaft down off a landing, a long gallery at its foot"
+match    = [ {id = "p", kind = "passage", size = "medium"} ]
+replace  = [ {id = "q", kind = "passage", size = "small"},
+             {id = "s", kind = "passage", size = "small"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"},
+             {id = "k", kind = "chamber", size = "small"} ]
+edges    = [ {a = "q", b = "s", rel = "below", chance = { swim = 0.12 }}, {a = "s", b = "h", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }}, {a = "c", b = "k", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { p = ["q"] }
+
+[rules.sump]
+description = "A flooded sump down a stair off a landing"
+match    = [ {id = "p", kind = "passage", size = "medium"} ]
+replace  = [ {id = "q", kind = "passage", size = "small"},
+             {id = "s", kind = "lair", size = "small"} ]
+edges    = [ {a = "q", b = "s", rel = "below", chance = { swim = 0.12 }} ]
+reattach = { p = ["q"] }
+
+[rules.cross_cut]
+description = "A gallery off a landing that splits in two and joins again at a cross-cut (a ring of four)"
+match    = [ {id = "p", kind = "passage", size = "medium"} ]
+replace  = [ {id = "q", kind = "passage", size = "small"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "a", kind = "chamber", size = "small"},
+             {id = "b", kind = "chamber", size = "large"},
+             {id = "c", kind = "chamber", size = "small"} ]
+edges    = [ {a = "q", b = "h", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "a", rel = "level", chance = { hidden = 0.16 }}, {a = "a", b = "b", rel = "level", chance = { hidden = 0.16 }}, {a = "b", b = "c", rel = "level", chance = { hidden = 0.16 }}, {a = "c", b = "h", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { p = ["q"] }
+
+# A gallery branches at its hall: one chamber, or two in a row, on the hall's Level. A hall is
+# one link off the way (a side shaft's two), so a branch ends four links off it at most.
+[rules.branch_drift]
+description = "A gallery branches at its hall: a chamber off it"
+match    = [ {id = "h", kind = "hall"} ]
+replace  = [ {id = "h", kind = "hall", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"} ]
+edges    = [ {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { h = ["h"] }
+
+[rules.long_drift]
+description = "A gallery branches at its hall: two chambers in a row off it"
+match    = [ {id = "h", kind = "hall"} ]
+replace  = [ {id = "h", kind = "hall", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"},
+             {id = "k", kind = "chamber", size = "small"} ]
+edges    = [ {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }}, {a = "c", b = "k", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { h = ["h"] }
+
+[rules.drift]
+description = "A gallery off a placeholder: a hall with a chamber behind it, on its Level"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"} ]
+edges    = [ {a = "x", b = "h", rel = "level", chance = { hidden = 0.16 }}, {a = "h", b = "c", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+# ---------------------------------------------------------------------------
+# Fallbacks of the finishing stage: one-room dead ends, so the count is reached when every
+# placeholder is boxed in. None makes a gallery longer than four links off the way.
+# ---------------------------------------------------------------------------
+
+[rules.branch]
+description = "A dead-end side room off the way"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+[rules.niche]
+description = "A small dead end off a landing"
+match    = [ {id = "p", kind = "passage"} ]
+replace  = [ {id = "p", kind = "passage", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "p", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { p = ["p"] }
+
+[rules.annex]
+description = "A small room off a finished chamber"
+match    = [ {id = "c", kind = "chamber", size = "medium"} ]
+replace  = [ {id = "c", kind = "chamber", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+# The same off a large or a huge room (the shafts' caverns and foot, a finished placeholder):
+# at flat the shafts grow no stair, so the way can be all caverns with nothing else to take a
+# room.
+[rules.annex_large]
+description = "A small room off a large chamber"
+match    = [ {id = "c", kind = "chamber", size = "large"} ]
+replace  = [ {id = "c", kind = "chamber", size = "large"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+[rules.annex_huge]
+description = "A small room off a huge cavern"
+match    = [ {id = "c", kind = "chamber", size = "huge"} ]
+replace  = [ {id = "c", kind = "chamber", size = "huge"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+[rules.hall_niche]
+description = "A small room off a hall"
+match    = [ {id = "h", kind = "hall"} ]
+replace  = [ {id = "h", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "h", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { h = ["h"] }
+
+[rules.entry_niche]
+description = "A small room off the entrance"
+match    = [ {id = "e", kind = "entrance"} ]
+replace  = [ {id = "e", kind = "entrance", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "e", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { e = ["e"] }
+
+# ---------------------------------------------------------------------------
+# Big races (step 411), as classic_eq has them.
+# ---------------------------------------------------------------------------
+
+[rules.great_hall]
+description = "Big races get a great hall on the way, with a way off it"
+when     = { race_scale = ">=1.4" }
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "g", kind = "hall", size = "huge"}, {id = "x", kind = "Area"},
+             {id = "y", kind = "Area"} ]
+edges    = [ {a = "g", b = "x", chance = { hidden = 0.16 }}, {a = "g", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { x = ["g", "x"] }
+
+[rules.deep_hub]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a small room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { d = ["d"] }
+
+[rules.deep_hub_large]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a large room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "chamber", size = "large"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { d = ["d"] }
+
+[rules.cave_hub]
+description = "A raced zone's huge cave becomes a hub: a way leads off it"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "c", kind = "chamber", size = "huge"} ]
+replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "c", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+# ---------------------------------------------------------------------------
+# Finishing.
+# ---------------------------------------------------------------------------
+
+[rules.finish]
+description = "A placeholder becomes a medium chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "medium"} ]
+reattach = { x = ["x"] }
+
+[rules.finish_large]
+description = "A placeholder becomes a large chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "large"} ]
+reattach = { x = ["x"] }
+
+# ---------------------------------------------------------------------------
+# The recipe.
+# ---------------------------------------------------------------------------
+
+# The way down (classic_eq's spine is 0.12): shaft carries most of the weight, so the way
+# changes Level about four times at 30 rooms.
+[[recipe]]
+stage = "Shafts"
+apply = { shaft = 6, landing = 1, lengthen = 0.3, cavern = 0.6, great_hall = 1 }
+share = 0.18
+
+# The loop: a cross-cut adds 4 rooms, and the stage takes one while any of its budget,
+# round(0.17 n), is left: one from 12 rooms to 26, two from 27 (0.066 loops per room at 30).
+[[recipe]]
+stage = "Cross-cut"
+apply = { cross_cut = 1 }
+share = 0.17
+
+# Galleries, side shafts and sumps off the landings; the big-race rules as classic_eq weighs them.
+[[recipe]]
+stage = "Galleries"
+apply = { gallery = 2, long_gallery = 2, forked_gallery = 1, side_shaft = 1, deep_side_shaft = 1, sump = 1, drift = 0.5, branch_drift = 1, long_drift = 1, deep_hub = 30, deep_hub_large = 30, cave_hub = 20 }
+share = 0.45
+
+# Finish every placeholder; one-room dead ends only to reach the count. No `deepen`: a longer
+# gallery off the last landing would run past the vault and pull the climax into it.
+[[recipe]]
+stage = "Finish"
+apply = { finish = 1.6, finish_large = 1.4, drift = 0.3, niche = 0.2, annex = 0.3, annex_large = 0.1, annex_huge = 0.1, hall_niche = 0.2, branch_drift = 0.2, branch = 0.3, entry_niche = 0.1, deep_hub = 2, deep_hub_large = 2, cave_hub = 2 }
+share = "rest"

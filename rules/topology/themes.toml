@@ -10,7 +10,7 @@
 default = { base = "classic_eq" }
 warren  = { base = "warren", layers = ["den"] }
 temple  = { base = "classic_eq", layers = ["temple", "crypt"] }
-mine_delve = { base = "classic_eq", layers = ["workings", "drowned"] }
+mine_delve = { base = "delve", layers = ["workings", "drowned"] }
 lava_forge = { base = "classic_eq", layers = ["forgeworks", "workings"] }
 ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block"] }
 cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, shallow; its kinds all map to cave Room_Types
