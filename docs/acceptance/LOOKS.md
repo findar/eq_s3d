@@ -117,16 +117,17 @@ room_1, the first room past the way in.
 
 This is for whether a wing of just one room still reads as a wing. Small zones can now get one,
 and only an eye can tell whether a single room feels set apart. In this 6-room fortress the
-garrison is one barracks, **room_5**, a floor below **room_2**, the guard post just before the
-throne room (room_4). The link names no race, so the fortress is built at a human's size. The
-barracks is a big square hall, a little bigger on the floor than the throne room, which is long
-and much taller.
+garrison is one barracks, **room_3**, a dead end off the courtyard **room_1** (the first room
+past the way in), with its floor a good way below room_1's. The way to the throne room,
+**room_5**, runs on through room_2 and room_4 instead. The link names no race, so the fortress is built at a human's
+size. The garrison is a big square hall, a little bigger on the floor than the throne room, which
+is much taller. (room_2, on the way, is a barracks too, but it is not part of the wing.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=6&dungeon_theme=fortress&seed=6&generate=1&focus=room_5)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=6&dungeon_theme=fortress&seed=6&generate=1&focus=room_3)
 
-- [ ] **[MUST]** Does room_5 feel like a place set apart, off the way to the throne?
+- [ ] **[MUST]** Does room_3 feel like a place set apart, off the way to the throne?
 - [ ] **[SHOULD]** Does one barracks on its own still read as the fortress's garrison, and not just a spare room?
-- [ ] **[SHOULD]** Does the throne room (room_4) still feel like the main room, next to a barracks with more floor?
+- [ ] **[SHOULD]** Does the throne room (room_5) still feel like the main room, next to a barracks with more floor?
 
 #### Known, not this step
 
@@ -154,14 +155,16 @@ and much taller.
 |---|---|---|---|---|
 | 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 (re-read after task 7, `e7f3333f`) | room_10 throne, 140.5 x 140.5 (19740 u2), 60.0 high | tied: room_15 (the great hall, a hub), 140.5 x 140.5, 30.6 high | none (warren's den wing is a chance) |
 | 440.2 | temple, graph, moderate, 8 rooms, seed 1 | room_7 inner sanctum, 156.0 x 154.6 (24110 u2), 60 high | room_7 | crypt: room_3 ossuary 84.3 x 98.4, room_4 ossuary 98.4 x 98.4, both dead ends off room_1 (the gate next to room_0) |
-| 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 (re-read after task 7, `263e0ce8`) | room_4 throne, 154.6 x 112.4 (17371 u2), 60 high | room_5 barracks, 140.5 x 140.5 (19740 u2), 48.4 high | garrison: room_5 barracks, a dead end a floor below room_2 (84.3 x 56.2 until task 7, when it held the throne's small draw from the trade) |
+| 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 (re-read at `5fc2030a`, after step 455's fortress grammar) | room_5 throne, 140.5 x 112.4 (15792 u2), 60 high | room_3 barracks, 140.5 x 140.5 (19740 u2), 34.2 high | garrison: room_3 barracks, a dead end off room_1 (the courtyard hub next to room_0), its floor 15.5 u under room_1's. The way: room_0, room_1, room_2 (a barracks, 84.3 x 112.4), room_4, room_5. Before step 455 the garrison was room_5, a floor below room_2 |
 
 - 440.1's rooms on the way are mostly 56.2 to 84.3 u square chambers (3158 to 7106 u2). Before
   this step the throne stood in room_10 at 56.2 u square; after task 1 it stood in room_15 with
   room_10 a 156 x 154.6 storeroom, bigger than the throne, which task 7 fixed.
 - Seeds: 440.1 is the case pinned for [P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190). For 440.2 every
   seed 1-10 has a crypt (seed 6 a one-room one); seed 1 is the first. For 440.3 seeds 1-10 give a
-  garrison in 8, and seed 6 is the first with one room (seeds 1, 2, 5, 7-10 take two; 3 and 4 none).
+  garrison in 8, and seed 6 was the first with one room (seeds 1, 2, 5, 7-10 took two; 3 and 4
+  none). Since step 455's fortress grammar (re-read at `5fc2030a`, spec only) every seed 1-10
+  gives a one-room garrison, always room_3; the look keeps seed 6.
 
 </details>
 
@@ -282,19 +285,36 @@ room, a dragon's lair) may differ.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 436.2 A human fortress keeps one wall (seeds 1 and 6)
+#### 436.2 A human fortress keeps one wall (seeds 5 and 8)
 
-The walls passed on 2026-12-16. Two rooms are left to look at; the zones were laid out again
-since (step 439), so they moved. In seed 1, **room_2** (a barracks) has four pillars and stands
-about 48 high. In seed 6, **room_5** (a storeroom) has two plinths and stands about 31 high.
-The links name no race: a fortress with no race is built at a human's size (there is no
-"human" choice to pick).
+The walls passed on 2026-12-16. Two rooms are left to look at. The fortress zones were laid out
+again since (step 455 gave fortresses their own room plan), so the rooms moved to new seeds. In
+seed 5, **room_4** (a barracks) has four pillars and stands about 34 high. In seed 8,
+**room_4** (a storeroom) has two plinths and a low dais, and stands about 43 high. The links
+name no race: a fortress with no race is built at a human's size (there is no "human" choice to
+pick).
 
-- [Link to test, seed 1](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=1&generate=1&focus=room_2)
-- [Link to test, seed 6](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=6&generate=1&focus=room_5)
+- [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=5&generate=1&focus=room_4)
+- [Link to test, seed 8](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=8&generate=1&focus=room_4)
 
-- [ ] **[SHOULD]** In seed 1, does room_2 stand tall enough over its four pillars?
-- [ ] **[SHOULD]** In seed 6, does room_5 have room to breathe over its two plinths?
+- [ ] **[SHOULD]** In seed 5, does room_4 stand tall enough over its four pillars?
+- [ ] **[SHOULD]** In seed 8, does room_4 have room to breathe over its two plinths?
+
+<details>
+<summary>Reference</summary>
+
+- Re-read at master `5fc2030a` with `plan_to_spec(ZonePlan.from_controls(...))` at each link's
+  settings (spec only, no mesh); the lift is the room's `pillar_lift` (`[plain, lifted]`) in
+  `spec.layout["rooms"]` ([`generators/semantics.py`](../../generators/semantics.py) `pillar_lift`).
+- Seed 5 room_4: a barracks, 140.5 x 112.4 u, four pillars, one door (north), lifted from 24.2
+  to 34.2 u high.
+- Seed 8 room_4: a storeroom, 140.5 x 140.5 u, two plinths 6 u high and a dais 5.1 u high, one
+  door (north), lifted from 30.6 to 43.3 u high.
+- The search, from each old seed: seeds 1-4 have rooms with four pillars, but none a barracks
+  (seed 1's are two battle arenas, room_1 and room_8); seed 5 is the first with a barracks
+  with four pillars. Seeds 6 and 7 have no storeroom with two plinths; seed 8 is the first.
+
+</details>
 
 ### Step 427: Sunken aisle and bare dais rooms
 
@@ -324,8 +344,9 @@ each test.
 
 #### 427.1 A sarnak throne room with a sunken aisle (seed 13)
 
-Go to **room_11**, the throne room. Its walkway runs north to south through the middle; the floor
-along the east and the west walls is raised, with steps down to the walkway.
+Go to **room_11**, the throne room. Its walkway runs north to south through the middle, from its
+one door in the north wall; the floor along the east and the west walls is raised, with steps
+down to the walkway.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
 
@@ -333,14 +354,14 @@ along the east and the west walls is raised, with steps down to the walkway.
 - [ ] **[MUST]** Do both raised sides meet the walls cleanly, with no gap and nothing poking through?
 - [ ] **[MUST]** Can you walk up the steps onto each raised side, and back down?
 
-#### 427.2 A sarnak barracks with sleeping floors on both sides (seed 17)
+#### 427.2 A sarnak barracks with sleeping floors on both sides (seed 23)
 
-Go to **room_11**, a barracks. Its middle walkway runs east to west; the floor along the north
-and the south walls is raised like long sleeping platforms. The two sides are not the same: the
-north one is wide (nearly half the room) and the south one narrow, and two pillars stand in the
-walkway.
+Go to **room_9**, a barracks. Its middle walkway runs north to south, between its doors in the
+north and the south walls; the floor along the west and the east walls is raised like long
+sleeping platforms, about the same width on both sides. (Seed 17, the zone this look first
+used, has no barracks with an aisle since step 455 laid the fortresses out again.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=17&generate=1&focus=room_11)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=23&generate=1&focus=room_9)
 
 - [ ] **[MUST]** Does the room read like a long hall with raised floor along both sides?
 - [ ] **[SHOULD]** Does it still read as a barracks?
@@ -387,6 +408,14 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
   barracks 152 x 190 u, the south side 22 u deep and the north side 86 u deep, both 7.7 u
   high, two pillars in the walkway; ogre 12 room_11, a throne room 234 x 152 u, the west side
   14.3 u high and the east side 7.7 u, the throne's plinth on the walkway.
+- Re-read on master `5fc2030a` after step 455's fortress grammar (the sarnak's home theme), with
+  `plan_to_spec(ZonePlan.from_controls(...))` at each link's settings (spec only, no mesh); an
+  aisle is a room's two daises with their steps facing each other. Sarnak 13 room_11: still a
+  throne room 152.3 x 234 x 90 u, one door (north), sides on the west (x 624 to 657) and the
+  east (x 742 to 776), both 7.65 u high. Sarnak 17: no barracks with an aisle; over seeds 17 to
+  23 the first is seed 23, room_9, a barracks 152.3 x 152.3 x 75.2 u, doors north and south,
+  sides on the west (x 768 to 803, 35 u deep) and the east (x 889 to 921, 32 u deep), both
+  7.65 u high, no pillars. Ogre 12 is a warren, not a fortress, so step 455 left it alone.
 - Over seeds 1-160 (nine races at home theme), drawn dais rooms with no dais 1629 of 4270
   (38.1%) before, 195 of 4510 (4.3%) after; 177 aisles. The numbers are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md).
@@ -420,11 +449,14 @@ each test.
 
 #### 426.2 A sarnak throne room's stage: the throne (seed 1)
 
-The stage passed on 2026-12-17 (now **room_9**: the zones were laid out again in step 439). Left:
-the throne on it. The throne is a stock model, which the GitHub Pages site can't show, so this
-link is the local server's.
+The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11**:
+step 455 laid the fortresses out again, and a sarnak with no theme builds a fortress. The stage
+runs along the room's east end, with its steps down on its west front, and the throne stands on
+it, with a brazier on each side. The throne is a stock model, which the GitHub Pages site can't
+show, so this link is the local server's. It asks for Decor normal: with no Decor (the page's
+default) no throne is placed.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_9)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=1&generate=1&focus=room_11)
 
 - [ ] **[SHOULD]** Does the throne on the stage look like the room's focus from the doors?
 
@@ -452,6 +484,13 @@ link is the local server's.
   its steps on its east side (on master the same room stood 15.3 u tall, 0.89 of the median,
   with no dais); sarnak 1 room_5, the
   throne room, a stage 200 u across and 48 u deep, 11.4 u high, five steps on its north front.
+- Re-read on master `5fc2030a` after step 455's fortress grammar: the spec with
+  `plan_to_spec(ZonePlan.from_controls(...))` (the stage is what `room_layouts._stage`
+  returned), the Props with `scripts/stage.py` world, attach, rooms and decor at Decor normal.
+  Sarnak 1 room_11: the throne room, 152.3 x 234 x 90 u, one door (north); the stage along the
+  east end, x 803 to 836 (33 u deep) by y -536 to -319, 9.3 u high, its steps on its west front;
+  the boss spot on it. Its Props: `NTHRONE` at (807.6, -429.6), on the stage, and two
+  `KURBRAZIER101` beside it. Still seed 1, so no search was needed.
 - The numbers over seeds 1-160, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md).
 
@@ -1435,17 +1474,19 @@ named in each test.
 #### 349.2 The fortress's chests
 
 The fortress of [106.2](../pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md). The rooms
-were laid out again since this look was written. Its storeroom, **room_3**, now has two treasure
-chests in its north-east corner, one against the east wall and one against the north wall, with
-crates and barrels along its other walls; its one door is on the south side. Its armory,
-**room_1**, has three weapon racks by its walls. The grey stone chests of the first version are
-gone from this zone.
+were laid out again since this look was written (most lately by step 455, which gave fortresses
+their own room plan), and this zone has no storeroom now. Its barracks, **room_3**, has two
+chests: one against the east wall, and one against the short slanted wall that cuts off the
+room's south-west corner. A weapon rack stands against the east wall too. The room's doors are
+in the west and the east walls. Its armory, **room_2**, has three weapon racks: one by the
+south wall and two by the west wall. The grey stone chests of the first version are gone from
+this zone.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&decor=normal&seed=2&generate=1&focus=room_3)
 
 - [ ] **[MUST]** In room_3, does each chest have its back to the wall it stands by and its front (the side with the
       lid's latch) to the room?
-- [ ] **[SHOULD]** Do the crates in room_3 and the weapon racks in room_1 stand with their backs to the wall?
+- [ ] **[SHOULD]** Do the weapon racks in room_3 and room_2 stand with their backs to the wall?
 
 #### Known, not this step
 
@@ -1455,7 +1496,7 @@ gone from this zone.
 - **The fortress's throne moved.** In room_4 the old throne stuck into the stone block. Kept off it, that throne no
   longer fits behind the boss, so the room now draws the fire-post throne, which stands on the floor in front of the
   platform, between the door and the boss, facing the door. (Since the rooms were laid out again,
-  room_4 draws the stone throne again, on its platform.)
+  room_4 draws the stone throne again, on its platform, and still does after step 455.)
 - **Chairs that face a wall.** The real zones often set a chair at a table against a wall, so the chair faces the
   wall. For chairs and thrones we trust the model's tall back, not the walls.
 
@@ -1488,6 +1529,17 @@ the built ZON): five rooms, room_3 now a storeroom (56 x 84 u at (141, 112), its
 south). Its Props: TCHESTS303 at (166.9, 145.7) yaw 270 and (160.9, 150.3) yaw 0; CRATEG, SERUCRATES302 and
 JPCCRATE801 at the west and east walls; HPBARREL401 three. room_1 (armory): MISTSKRACK701 three. No SCHEST301 in this
 zone, and in fortress seeds 3 to 38 only one (seed 32, a prison cell), so the test looks at the chests seed 2 has.
+
+Re-read on master `5fc2030a` after step 455's fortress grammar (fortress seed 2, Decor normal, through
+`scripts/stage.py` world, attach, rooms and decor, as the build places Props; no full build): five rooms,
+room_0 gatehouse, room_1 battle arena, room_2 armory (84 x 84 u at (334, 0)), room_3 barracks (56 x 84 u at
+(430, 0), doors west and east, its south-west corner cut by a slanted wall), room_4 throne room. room_3's
+Props: CHEST3 at (455.8, -13.3) yaw 3.14 (by the east wall) and (421.6, -32.8) yaw 0.93 (by the slanted
+wall), VSWRACKS303 at (455.8, 36.9) by the east wall, four beds, three sacks. room_2: MISTSKRACK701 at
+(324.1, -39.4) yaw 3.14 (south wall) and at (294.3, -14.5) and (294.3, -29.3) yaw 1.57 (west wall). room_4:
+NTHRONE. The case (chests and racks by walls) is still in seed 2, so the look keeps it. Over fortress seeds
+3 to 8, seed 3 has a grey stone chest (SCHEST301) by a wall in its barracks, room_3, and seed 7 is the only
+one with a storeroom (room_2: twelve crates, boxes or barrels, no chest).
 
 </details>
 
@@ -2206,6 +2258,10 @@ doorway's ([S-105 archive](../pillars/P-3-rof2-eqemu/slices/S-105-door-fit/archi
 | 105.1 | two, 66 x 55 | `OBJ_KNDOOR102` (10 wide), 1 leaf, `size` 660, height ratio 1.20 | `OBJ_CDDOOR102` (20 wide, Chardok), 1 leaf, `size` 330, height ratio 1.20 |
 | 105.2 | two, 18 x 15 | `OBJ_KNDOOR102`, 1 leaf, `size` 180, height ratio 1.20 | `OBJ_CDDOOR102`, 1 leaf, `size` 90, height ratio 1.20 |
 
+Re-read on master `5fc2030a` after step 455's fortress grammar (both links build a 5-room graph fortress; spec
+with `plan_to_spec(ZonePlan.from_controls(...))` and the doors with `doors.picks_for`, no full build): each still
+has two locked doorways, `corr_1` (room_2 to room_3) and `corr_3` (room_4 to room_3), and the doors in the table.
+
 To see what the SQL set, in the `peq` database:
 
 ```sql
@@ -2465,7 +2521,11 @@ from `rules/doors/catalogue.json` and `generators/doors.py` `pick` ([step 55](#s
 | Test | What the SQL sets | Value |
 |---|---|---|
 | 84.1 | zone row, outdoor dungeon (8 stock zones: Crushbone, Mistmoore, Unrest, Karnor, ...) | `time_type` 5, `sky` 0, `castoutdoor` 1, clip 50-1350, fog 55, 25, 60 at 10-1150 |
-| 84.2 | two doors, fortress, doorways 18 x 15 | `OBJ_KNDOOR102` (Karnor's Castle, Kurn's Tower), 1 leaf each, `size` 180, door height / doorway height 1.20 |
+| 84.2 | two doors, fortress, doorways 18 x 15 | `OBJ_CDDOOR102` (Chardok, since [step 105](#step-105-door-fit); `OBJ_KNDOOR102` before), 1 leaf each, `size` 90, door height / doorway height 1.20 |
+
+84.2 re-read on master `5fc2030a` after step 455's fortress grammar (a 5-room graph fortress; spec with
+`plan_to_spec(ZonePlan.from_controls(...))` and the doors with `doors.picks_for`, no full build): two locked
+doorways, `corr_1` (room_2 to room_3) and `corr_3` (room_4 to room_3), so the look keeps seed 84.
 
 To see what the SQL set, in the `peq` database:
 
