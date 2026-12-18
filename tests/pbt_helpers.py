@@ -948,12 +948,15 @@ def doorway_spans(spec):
     that leg, centred on the leg's axis (the cross coordinate of the leg's
     first waypoint, as the mesh builds it: a near-collinear "straight" route
     keeps that axis to its far end), as long as the corridor is wide, at the
-    room's floor height. Its endpoints are the opening's side edges. A span
-    is clipped to its wall's extent: where a corridor end overhangs a room
+    room's floor height (a drop's lower end, step 31 and step 457: that floor
+    plus the drop, where ``geometry.drop_end`` cuts the opening up the wall,
+    the wall below it a true edge of the floor). Its endpoints are the
+    opening's side edges. A span is clipped to its wall's extent: where a corridor end overhangs a room
     corner, the part past the corner is not on the room's footprint boundary.
     Only ends whose room is known are returned (a hand-authored corridor
     without rooms has no footprint boundary to cross).
     """
+    from generators.geometry import drop_end
     from generators.routing import corridor_route
 
     rooms = {r.id: r for r in spec.rooms}
@@ -962,14 +965,18 @@ def doorway_spans(spec):
         route = corridor_route(cor, rooms)
         wps = route.waypoints
         hw = cor.width / 2.0
-        for room_id, k, (ex, ey) in ((cor.from_room, 0, wps[0]),
-                                     (cor.to_room, len(wps) - 2, wps[-1])):
+        drop = float(getattr(cor, "drop", 0.0) or 0.0)
+        low_end = drop_end(cor, rooms) if drop else None
+        for end, room_id, k, (ex, ey) in (("from", cor.from_room, 0, wps[0]),
+                                          ("to", cor.to_room, len(wps) - 2, wps[-1])):
             room = rooms.get(room_id)
             if room is None:
                 continue
             x0, x1 = room.center_x - room.width / 2.0, room.center_x + room.width / 2.0
             y0, y1 = room.center_y - room.depth / 2.0, room.center_y + room.depth / 2.0
             z = room.floor_z
+            if end == low_end:
+                z += drop          # a drop enters its lower room ``drop`` up the wall
             if route.axes[k]:      # end leg runs along X: an E or W wall
                 x = x1 if ex >= room.center_x else x0
                 axis = wps[k][1]

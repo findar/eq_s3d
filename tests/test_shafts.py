@@ -16,7 +16,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import shafts
 from generators.geometry import build_mesh, corridor_body_h, stair_layout
-from generators.layout import corridor_drop, drop_arc, room_links
+from generators.layout import corridor_drop, drop_arc, one_way_reach, room_links, walk_targets
 from generators.zone_spec import CorridorSpec, ZoneSpec
 
 AGENT = T.AgentModel()
@@ -106,7 +106,8 @@ def _needs(spec: ZoneSpec) -> set:
     return out
 
 
-def _reach(spec: ZoneSpec, start: str, skip: set, back: bool) -> set:
+def _arcs(spec: ZoneSpec, skip: set) -> dict:
+    """Room id -> the rooms one move takes it to, past no ``skip`` corridor (a drop one way)."""
     rooms = {r.id: r for r in spec.rooms}
     adj = {}
     for c in room_links(spec):
@@ -115,8 +116,25 @@ def _reach(spec: ZoneSpec, start: str, skip: set, back: bool) -> set:
         arc = drop_arc(corridor_drop(c), c.from_room, c.to_room,
                        rooms[c.from_room].floor_z, rooms[c.to_room].floor_z)
         for u, v in ([arc] if arc else [(c.from_room, c.to_room), (c.to_room, c.from_room)]):
-            u, v = (v, u) if back else (u, v)
             adj.setdefault(u, []).append(v)
+    return adj
+
+
+def _reach(spec: ZoneSpec, start: str, skip: set, back: bool) -> set:
+    """The rooms reached from ``start`` past no ``skip`` corridor, or with ``back`` the rooms
+    that reach it. In a zone one way past a point (step 457: a drop leaves no way back, the
+    walk gate's rule ``layout.one_way_reach``), ``back`` asks the walk gate's question
+    instead: the rooms from which a climax is reached."""
+    adj = _arcs(spec, skip)
+    climaxes = [r.id for r in spec.rooms if r.role == "climax"]
+    if back and walk_targets(start, _arcs(spec, set()), climaxes):
+        return one_way_reach(start, adj, climaxes)[0]
+    if back:
+        rev = {}
+        for u, vs in adj.items():
+            for v in vs:
+                rev.setdefault(v, []).append(u)
+        adj = rev
     seen, todo = {start}, deque([start])
     while todo:
         for v in adj.get(todo.popleft(), ()):
@@ -172,7 +190,8 @@ def test_a_shaft_is_never_the_only_way(shared_results, zt, rooms, locks, seeds):
     for each config's five seeds, so the sweep spreads over the workers; ``spread``,
     ``conftest`` section 5): with every shaft taken away, each climax, each key's room and
     each locked corridor's rooms is still reached from the entrance and back (drops one
-    way), and no locked corridor is a shaft."""
+    way; in a zone one way past a point, step 457, on to a climax instead of back), and no
+    locked corridor is a shaft."""
     runs = shared_results.get_many(_only_way_keys(zt, rooms, locks, seeds), _only_way)
     for seed, _n, there, back, gated in filter(None, runs):
         assert not there, (zt, rooms, locks, seed, there)

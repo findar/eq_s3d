@@ -118,6 +118,7 @@ def test_schematic_unchanged(spec, size, padding):
     """
     for cor in spec.corridors:
         cor.transition = None       # a Frame's Door_Spot is drawn since step 9 (test_transition_rules)
+        cor.drop = 0.0              # a drop's mark is drawn since step 31 (test_mapview_layers)
     expected = reference_mapview.render_map_svg(spec, size, padding)
     # The frame's attributes (site-sockets task 9) draw nothing; all else is byte-identical.
     assert _unframed(render_map_svg(spec, size, padding)) == expected

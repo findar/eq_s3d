@@ -4,7 +4,7 @@ draw an intrusion drop has (``LayoutGenerator._place_drops``).
 
 Each drop falls from the higher floor onto the lower room, only on a tagged link inside one
 District; a zone whose rules tag no link builds byte for byte as it did before the tag (its
-Zone_Spec hashed on master ``4c971305``); and a zone with drops passes the walk gate.
+Zone_Spec hashed before the tag, ``BEFORE``); and a zone with drops passes the walk gate.
 """
 
 from __future__ import annotations
@@ -81,8 +81,10 @@ def untagged(monkeypatch):
     monkeypatch.setattr(GraphEngine, "generate", strip)
 
 
-#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2.
-@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 1), ("tomb", 4)])
+#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2; warren
+#: and tomb moved to the first seed on from 1 and 4 with one when their themes took wing layers
+#: (``e69a744c``: infested, ruined), which re-drew those seeds without a drop.
+@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 5), ("tomb", 5)])
 def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed):
     """Every drop is a tagged link's (no District here), its lower end its lower room's floor
     plus the drop, its upper end flush with the higher floor, within ``MIN_DROP``..``MAX_DROP``
@@ -104,21 +106,23 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
         assert c.drop + c.height <= lower.height - L.DROP_LINTEL + 1e-6
 
 
-#: Zone_Spec sha256 of graph dungeons built on master ``4c971305`` (before the ``drop`` tag):
-#: (base set, rooms, seed, extra controls) -> hash.
+#: Zone_Spec sha256 of graph dungeons built before the ``drop`` tag: (base set, rooms, seed,
+#: extra controls) -> hash. Recorded on master ``4c971305``; the tomb, fortress and delve cases
+#: re-recorded at master ``225efab7`` (the doorway frames' layout change) and the warren, tomb
+#: and delve ones after ``e69a744c`` (its theme wing layers), each proven unchanged by the tag.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
-        "ff656ebac867eed9415c703f4a56c356c6a9d9ebc58a5a6b6fac59631b41fc12",
+        "751111917862f192daf6d5309c2ab3c277277d0e9ab502e9d2203225f9139ea6",
     ('tomb', 30, 3, ()):
-        "d707e121d041724e200b9c4f9144ba94ed7f43cc7da51985775faf6cd69402e8",
+        "736fb87da72df14a5e850e54713f32fe3cd730f9ec32b9d4014b55fcf8b034fb",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "fdf6165666700166b3dc6b0c7dff71804cca3e8852e7619282e44288413b0522",
+        "efe6ea00a8db467aa147983d2f82852f0e0391ab18a2bcfd924a8bb4fcd7bb1c",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "5bb562378992f715d6d5b81a909b567664437edae4e29bb70a1c367e8cf94ff1",
+        "bb272c009bcc8f9cce571aafcc17bbff21569f2a29ffb0511de827f4fbb446f9",
     ('linear', 30, 7, ()):
         "8cdfb175575cf9339e4d09994537af9dc77e1ae0377d42a4f44c9ee55a512549",
 }
