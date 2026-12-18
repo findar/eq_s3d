@@ -6,7 +6,7 @@ chain. One look: whether the relationships read as different places, which no co
 
 ## Tasks
 
-- [ ] 1. The cut that keeps loops, and its test
+- [x] 1. The cut that keeps loops, and its test
   - Card: [cards/01-keep-loops.md](cards/01-keep-loops.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/districts.py` (`partition_districts`), `tests/test_districts.py`, `tests/test_district_shapes.py` (new); goldens and room fixtures re-recorded
