@@ -11,6 +11,11 @@
 2. **The cut keeps loops before it balances sizes** ([design](design.md#the-cut-that-keeps-loops)): a cut is scored by the links it drops first, so a cut at a bridge wins. The size floor stays.
 3. **The drop into an abandoned District is left to proposal 6** (drops): the Threshold is a District's only way in, so a one-way drop there would strand the player unless a way back is laid, which is that step's work.
 
+4. **The cut is optimal over whole cuts, and the 0.85 share is held against what a cut can keep** (task 1, `a13574fe`): each candidate is scored by the fewest links any whole cut through it drops, so a three-way cut keeps the most loops any cut meeting the floor can. At 16 rooms the floor itself drops most loops (any connected three-way partition keeps 11 of 40 tomb-16 loops), so the share is measured against the loops a cut can keep.
+5. **The shape is a filter on whole cuts, with a noted fallback** (task 2, `c6aae887`): `districts.cut_shape` maps sequential and abandoned_vs_active to a chain, factional to wings off District 0, intrusion to none; where no cut meeting the floor takes it, the cut is free and the build notes `district_shape_relaxed`. The theme's grammar decides most zones (a fortress holds no chain, a tomb no wings), so the relationships differ mostly in unthemed zones.
+6. **An abandoned District drops half its loop-closing links, recorded on its `DistrictSpec`** (task 3): only links off the BFS tree go, so every room stays reachable; an odd one is a coin flip (rounding up emptied a 16-room fortress's Districts of loops). The pairs ride in `DistrictSpec.collapsed` (room ids, written only when set) and so in the sidecar's `districts`; the lead widened task 3's Owns to `generators/zone_spec.py` for the field.
+7. **"Different graphs in most seeds" is held where both shapes fit, and the look judges the rest**: over seeds 0-39 all three relationships differ in 3, 23, 0, 4, 0 and 14 of 40 (no theme 16/30, fortress 16/30, tomb 16/30), because a themed zone's grammar fits only one shape. The tests assert the difference where both shapes fit; whether the relationships read as different places is task 4's look, and a fail there is the fix, not a filed item now.
+
 ## Follow-ups
 
 ## Notes

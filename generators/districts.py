@@ -61,7 +61,11 @@ class Partition:
     edge list (input order and orientation kept). ``thresholds[d - 1]`` is
     District ``d``'s Threshold as ``(parent side, child side)``. ``breaches``
     (an intrusion zone) are the other kept edges between a Threshold's two
-    Districts, as ``(host side, intruder side)``.
+    Districts, as ``(host side, intruder side)``. ``notes`` are the build notes
+    the cut leaves (``district_shape_relaxed``: no cut met the relationship's
+    shape, :func:`cut_shape`). ``collapsed`` (an ``abandoned_vs_active`` zone) are
+    the links inside its abandoned Districts dropped as collapsed passages
+    (:func:`collapse_links`), no longer in ``edges``.
     """
     k: int
     requested: int
@@ -69,6 +73,8 @@ class Partition:
     edges: List[Edge]
     thresholds: List[Edge] = field(default_factory=list)
     breaches: List[Edge] = field(default_factory=list)
+    notes: List[str] = field(default_factory=list)
+    collapsed: List[Edge] = field(default_factory=list)
 
 
 def district_count(n: int, on: bool) -> int:
@@ -130,6 +136,41 @@ def _sizes_ok(n: int, order, parent, cuts: Sequence[int], min_size: int) -> bool
     return len(counts) == len(cuts) + 1 and min(counts.values()) >= min_size
 
 
+def _dropped(owner: Sequence[int], parent, cuts: Sequence[int], links_of) -> int:
+    """The links a cut drops: the graph's links (``links_of``, as frozensets) whose two
+    rooms land in different Districts, less the Thresholds (S-456-Req-1). A cut at a
+    bridge drops none; one whose District a loop runs out of drops that loop's link."""
+    thresholds = {frozenset((parent[c], c)) for c in cuts}
+    return sum(1 for e in links_of
+               if e not in thresholds and len({owner[r] for r in e}) > 1)
+
+
+#: The cut's shape by relationship (S-456-Req-2): ``chain`` (each District's Threshold
+#: leaves the District before it, so the Districts follow one another down the way in),
+#: ``wings`` (every Threshold leaves District 0, one from a hub: factions meeting only at a
+#: contested middle) or ``""`` (the free pick: an intrusion zone's cut as before).
+SHAPES: Dict[str, str] = {"sequential": "chain", "abandoned_vs_active": "chain",
+                          "factional": "wings", "intrusion": ""}
+
+
+def cut_shape(relationship: str) -> str:
+    """The cut's shape for *relationship* (:data:`SHAPES`); "" and an unknown name are
+    ``sequential``'s, as :func:`assign_district_purposes` reads them."""
+    rel = (relationship or "").strip().lower()
+    return SHAPES.get(rel, SHAPES[DEFAULT_RELATIONSHIP])
+
+
+def _shape_ok(shape: str, owner: Sequence[int], parent, adj, pos, cuts) -> bool:
+    """Does a whole cut (*cuts*, with *owner* from :func:`_assign`) take *shape*?"""
+    if shape == "chain":
+        ordered = sorted(cuts, key=lambda c: pos[c])
+        return all(owner[parent[b]] == a for a, b in zip(ordered, ordered[1:]))
+    if shape == "wings":
+        return (all(owner[parent[c]] == -1 for c in cuts)
+                and any(len(set(adj[parent[c]])) >= 3 for c in cuts))
+    return True
+
+
 def _candidates(n, order, parent, cuts, remaining, min_size) -> List[int]:
     """Cut nodes that keep every District at ``min_size`` or more and still
     leave room for the ``remaining - 1`` cuts after them."""
@@ -147,19 +188,30 @@ def _candidates(n, order, parent, cuts, remaining, min_size) -> List[int]:
 
 
 def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
-                        k: int, rng: random.Random, links: int = 1) -> Partition:
+                        k: int, rng: random.Random, links: int = 1,
+                        relationship: str = "") -> Partition:
     """Split the room graph into ``k`` Districts by cutting its BFS tree from
     ``entrance`` (districts design "Partition").
 
-    Each cut is the candidate whose new District is closest to ``n / k``
-    rooms, less :data:`HUB_BONUS` when it leaves a hub (degree >= 3), ties by
-    ``rng.random()``. When no ``k``-way cut keeps every District at
+    The whole cut takes *relationship*'s shape (S-456-Req-2, :func:`cut_shape`:
+    sequential Districts in a chain, factional ones as wings off District 0)
+    where any cut meeting the sizes does; else the cut is free and
+    ``notes`` says so. Among those, the cuts drop as few of the graph's
+    links as any whole cut can (S-456-Req-1, :func:`_dropped`), so a loop a
+    cut can spare is kept: each cut is the candidate whose best whole cut
+    drops the fewest links, then the one whose new District is closest to
+    ``n / k`` rooms, less :data:`HUB_BONUS` when it leaves a hub (degree >=
+    3), ties by ``rng.random()`` (one draw per candidate that some whole cut
+    of the shape goes through, in BFS order). When no ``k``-way cut keeps every District at
     :func:`min_district_size` rooms, ``k`` drops until one does (``k = 1``
     always does); the rng is drawn from only once a ``k >= 2`` is settled.
 
     *links* over 1 (an ``intrusion`` zone, :data:`INTRUSION_LINKS`) keeps up
     to that many edges between each Threshold's two Districts
-    (:func:`pick_breaches`); nothing more is drawn from the rng.
+    (:func:`pick_breaches`); nothing more is drawn from the rng. An
+    ``abandoned_vs_active`` zone's abandoned Districts then collapse
+    (:func:`collapse_links`, from a generator salted off the rng: nothing
+    more is drawn from it either).
     """
     n = len(rooms)
     requested = k
@@ -179,16 +231,39 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
     k = resolved
     min_size = min_district_size(n, k)
     target = n / k
+    # Every whole cut meeting the sizes, with the links it drops (S-456-Req-1).
+    # Only those taking the relationship's shape (S-456-Req-2), unless none does.
+    links_of = {frozenset(e) for e in edges if e[0] != e[1]}
+    shape = cut_shape(relationship)
+    pos = {room: i for i, room in enumerate(order)}
+    drops, shaped = {}, {}
+    for full in itertools.combinations(order[1:], k - 1):
+        if _sizes_ok(n, order, parent, full, min_size):
+            owner = _assign(n, order, parent, full)
+            drops[frozenset(full)] = _dropped(owner, parent, full, links_of)
+            if _shape_ok(shape, owner, parent, adj, pos, full):
+                shaped[frozenset(full)] = drops[frozenset(full)]
+    notes: List[str] = []
+    if shaped:
+        drops = shaped
+    else:
+        notes.append(f"district_shape_relaxed: no {shape} cut of {k} Districts fits the "
+                     f"room graph; the cut is free")
     cuts: List[int] = []
     for step in range(k - 1):
         best = None
         for c in _candidates(n, order, parent, cuts, k - 1 - step, min_size):
+            here = frozenset(cuts) | {c}
+            reach = [d for full, d in drops.items() if here <= full]
+            if not reach:
+                continue                    # no whole cut through it takes the shape
+            fewest = min(reach)
             owner = _assign(n, order, parent, cuts + [c])
             size = owner.count(c)
             score = abs(size - target)
             if len(adj[parent[c]]) >= 3:
                 score -= HUB_BONUS
-            key = (score, rng.random())
+            key = (fewest, score, rng.random())
             if best is None or key < best[0]:
                 best = (key, c)
         cuts.append(best[1])
@@ -230,8 +305,51 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
                 seen_cross.add(e)
             out.append((a, b))
         kept = out
+    collapsed: List[Edge] = []
+    if (relationship or "").strip().lower() == "abandoned_vs_active":
+        collapsed = collapse_links(assign, kept, parent, set(cuts), k, rng)
+        gone = {frozenset(e) for e in collapsed}
+        kept = [e for e in kept if frozenset(e) not in gone]
     return Partition(k=k, requested=requested, assign=assign, edges=kept,
-                     thresholds=thresholds, breaches=breaches)
+                     thresholds=thresholds, breaches=breaches, notes=notes,
+                     collapsed=collapsed)
+
+
+#: The share of an abandoned District's loop-closing links that collapse (S-456-Req-2); a
+#: fraction left over is a draw (one loop of one: lost on a coin flip).
+COLLAPSE_SHARE = 0.5
+
+
+def collapse_rng(rng: random.Random) -> random.Random:
+    """A generator for the collapse, seeded off *rng*'s state without drawing from it (as
+    :func:`condition_rng`), so nothing drawn after the cut moves."""
+    return random.Random("district-collapse:" + repr(rng.getstate()[1]))
+
+
+def collapse_links(assign: Sequence[int], edges: Sequence[Edge], parent, roots,
+                   k: int, rng: random.Random) -> List[Edge]:
+    """The links an ``abandoned_vs_active`` zone's abandoned Districts (every District past
+    0, :func:`draw_conditions`) lose: in each, of the links inside it that close a loop (any
+    but the BFS tree's, so every room stays reachable), :data:`COLLAPSE_SHARE` of them (a
+    fraction left over by a draw), drawn from :func:`collapse_rng`. In input orientation,
+    District by District."""
+    draw = collapse_rng(rng)
+    tree = {frozenset((parent[x], x)) for x in range(len(assign))
+            if parent.get(x) is not None and x not in roots}
+    out: List[Edge] = []
+    for d in range(1, k):
+        seen, loops = set(), []
+        for a, b in edges:
+            e = frozenset((a, b))
+            if a == b or assign[a] != d or assign[b] != d or e in tree or e in seen:
+                continue
+            seen.add(e)
+            loops.append((a, b))
+        if loops:
+            share = len(loops) * COLLAPSE_SHARE
+            take = int(share) + (draw.random() < share - int(share))
+            out.extend(sorted(draw.sample(loops, take), key=loops.index))
+    return out
 
 
 def pick_breaches(assign: Sequence[int], edges: Sequence[Edge], thresholds: Sequence[Edge],
@@ -557,11 +675,13 @@ def assign_district_purposes(part: Partition, purpose: str = "",
 
 def fill_district_rooms(districts: Sequence[DistrictSpec], part: Partition,
                         rooms: Sequence, entrance: int) -> None:
-    """Fill each District's ``room_ids``, ``entrance_room`` and ``climax_room``
-    from the partition (room ids from *rooms*, indexed as ``part.assign``)."""
+    """Fill each District's ``room_ids``, ``entrance_room``, ``climax_room`` and
+    ``collapsed`` (S-456-Req-2) from the partition (room ids from *rooms*, indexed as ``part.assign``)."""
     entrances = district_entrances(part, entrance)
     climaxes = district_climaxes(part, part.edges, entrance)
     for d in districts:
         d.room_ids = [rooms[i].id for i, a in enumerate(part.assign) if a == d.id]
         d.entrance_room = rooms[entrances[d.id]].id
         d.climax_room = rooms[climaxes[d.id]].id
+        d.collapsed = [[rooms[a].id, rooms[b].id] for a, b in part.collapsed
+                       if part.assign[a] == d.id]

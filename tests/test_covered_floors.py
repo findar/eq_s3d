@@ -989,12 +989,14 @@ def test_every_level_of_a_covered_stair_has_its_dirt():
     """S-343 (the user at 338.1: "There is partial dirt in stair towers , only on one level"):
     seed 2060's abandoned temple has two stair towers; every level of each (every landing and
     flight, read in 4 u bands of height) wears dirt, the same field down the tower, none bare; at
-    the drifts' low weight away from a source (S-356, ``SOURCE_LOW``)."""
+    the drifts' low weight away from a source (S-356, ``SOURCE_LOW``). Seed 2101 since S-456 (the
+    District cut keeps its loops): seed 2060's abandoned temple keeps one stair tower; 2101 is the
+    first from it with two."""
     import numpy as np
     from generators import geometry as geo
     from generators.covered import SOURCE_LOW, hall_covers
 
-    spec = _spec(MINE_TEMPLE, 2060, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2101, relationship="sequential")        # 2060 until S-456
     halls = hall_covers(spec)
     towers = [c for c in spec.corridors if c.id in halls and c.steps]
     assert len(towers) == 2

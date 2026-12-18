@@ -405,7 +405,8 @@ def test_a_breach_opening_is_broken_not_cut(monkeypatch):
     graph moderate 12, seed 2002 (giants' fortress, goblins' warren, intrusion). At the breach's
     line and across its host's door each jamb stands in courses whose faces differ, no farther
     in than that side's jamb reaches, rock hangs from the head no lower than the gate's
-    headroom leaves, and the gate walks the breach."""
+    headroom leaves, and the gate walks the breach. Seed 2003 since S-456 (the District cut keeps
+    its loops): seed 2002 builds no breach into a host room; 2003 is the first from it that does."""
     from generators import geometry as geo
     from generators.semantics import body_height, corridor_race
     from generators.transitions import HEAD_H, LEAST_HEAD, breach_hosts
@@ -413,7 +414,7 @@ def test_a_breach_opening_is_broken_not_cut(monkeypatch):
     zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": "moderate",
                                  "layout": "graph", "districts": True, "district_relationship": "intrusion",
                                  "district_plan": DISTRICT_PLAN}, [])
-    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    spec = plan_to_spec(zp, seed=2003, warnings=[])        # 2002 until S-456
     breaches = [c for c in spec.corridors if c.transition is not None and c.transition.form == "breach"]
     assert any(c.id in breach_hosts(spec) for c in breaches)
     rims = []
@@ -451,14 +452,16 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     round the goblins' hole is broken back on a ragged line, not cut on the door's rectangle:
     no face of its brick in the wall plane ends on the door's head or jambs; no brick stands in
     the hole but where rock stands farther in behind it; rubble lies at its foot no steeper
-    than a walkable slope; and the gate walks the breach."""
+    than a walkable slope; and the gate walks the breach. Seed 2004 since S-456 (the District cut
+    keeps its loops): seed 2002's first host breach now heads its hole on one course (as 2003,
+    2009 and 2012 did before S-456 too); 2004 is the first from it whose does not."""
     from generators import geometry as geo
     from generators.transitions import breach_hosts
 
     zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": "moderate",
                                  "layout": "graph", "districts": True, "district_relationship": "intrusion",
                                  "district_plan": DISTRICT_PLAN}, [])
-    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    spec = plan_to_spec(zp, seed=2004, warnings=[])        # 2002 until S-456
     cor = next(c for c in spec.corridors if c.id in breach_hosts(spec))
     room = next(r for r in spec.rooms if r.id == breach_hosts(spec)[cor.id])
     spills = []
@@ -500,7 +503,7 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     assert v.ok, v.reason
 
 
-@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_8")),
+@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_5")),
                                                       (2009, "dramatic", ("corr_6", "corr_12"))])
 def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     """S-389-Req-1 (the user at step 355, seed 2002: "would expect room 4's style to be all the
@@ -527,7 +530,9 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     Districts, the breaches corr_0 (room_1 to room_7) and corr_1 (room_5 to room_7) and the
     Threshold corr_9 (room_1 to room_4). S-440 task 7 (a climax grown in place, not traded) redrew
     2002's graph as at S-432: two links between the Districts, corr_0 (room_5 to room_4) and
-    corr_8 (room_1 to room_7), both breaches."""
+    corr_8 (room_1 to room_7), both breaches. S-456 (the District cut keeps its loops) redrew
+    2002's graph: two links between the Districts, corr_0 (room_4 to room_9) and the Threshold
+    corr_5 (room_4 to room_8)."""
     from generators.semantics import room_race
     from generators.transitions import breach_hosts
 

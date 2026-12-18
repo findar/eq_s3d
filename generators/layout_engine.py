@@ -117,6 +117,8 @@ class LayoutContext:
     themed: Optional[bool] = None
     # Districts were asked for: a room's Purpose (its theme) is drawn after the layout.
     districted: bool = False
+    # Its relationship, which shapes the District cut (S-456-Req-2, ``climax_groups``).
+    district_relationship: str = ""
     # The plan's Features control's scale on a dais line's chance (``room_layouts.DENSITIES``):
     # a room is drawn a dais room at its odds times this, at most always; 0 (no Features) draws
     # none.
@@ -570,7 +572,8 @@ def climax_groups(graph, order: List[str], ctx: "LayoutContext",
     edges = [(idx[e.a], idx[e.b]) for e in graph.edges()]
     rng = random.Random()
     rng.setstate(ctx.rng.getstate())
-    part = _districts.partition_districts(order, edges, idx[entrance], k, rng)
+    part = _districts.partition_districts(order, edges, idx[entrance], k, rng,
+                                          relationship=ctx.district_relationship)
     if part.k < 2:
         return [(deep, list(order))] if deep is not None else []
     climaxes = _districts.district_climaxes(part, part.edges, idx[entrance])

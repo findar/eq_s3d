@@ -6,18 +6,18 @@ chain. One look: whether the relationships read as different places, which no co
 
 ## Tasks
 
-- [ ] 1. The cut that keeps loops, and its test
+- [x] 1. The cut that keeps loops, and its test
   - Card: [cards/01-keep-loops.md](cards/01-keep-loops.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/districts.py` (`partition_districts`), `tests/test_districts.py`, `tests/test_district_shapes.py` (new); goldens and room fixtures re-recorded
-- [ ] 2. The relationship shapes the cut
+- [x] 2. The relationship shapes the cut
   - Card: [cards/02-relationship-cut.md](cards/02-relationship-cut.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/layout_engine.py` (`climax_groups`), `tests/test_district_shapes.py`, `tests/test_districts.py`; goldens and room fixtures re-recorded
-- [ ] 3. An abandoned District collapses
+- [x] 3. An abandoned District collapses
   - Card: [cards/03-collapse.md](cards/03-collapse.md)
   - Type: agent · Size: M · Depends: 2
-  - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/builder.py` (`district_sidecar`), `tests/test_district_shapes.py`; goldens and room fixtures re-recorded
+  - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/builder.py` (`district_sidecar`), `generators/zone_spec.py` (`DistrictSpec.collapsed`), `tests/test_district_shapes.py`; goldens and room fixtures re-recorded
 - [ ] 4. Look: the relationships read as different places
   - Card: [cards/04-look.md](cards/04-look.md)
   - Type: human · Size: S · Depends: 3

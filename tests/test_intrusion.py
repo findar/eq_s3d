@@ -575,10 +575,13 @@ def test_an_intruder_climbs_its_own_storeys(monkeypatch):
     since S-432 (the climax at the deep end, the way down on the main path): seed 2033's stair
     link climbs 97.7 u on its 96.0 u storey (as 9 of seeds 2000-2049 did on the master before
     S-432, 9 now); 2017 is the first from 2000 whose stair link climbs under a goblin storey
-    (87.9 u of 96.0 u) with the warren on two Levels (102.7 u apart)."""
+    (87.9 u of 96.0 u) with the warren on two Levels (102.7 u apart). Seed 2021 since S-456 (the
+    District cut keeps its loops): seed 2017's stair link climbs 234.5 u on its 102.0 u storey (11
+    of seeds 2000-2049 climb past it, 9 before); 2021 is the first from 2017 whose stair link
+    climbs under a goblin storey (72.1 u of 96.0 u) with the warren on two Levels."""
     from generators.layout import LEVEL_VARIATION
     from generators.topology.embed import SLAB
-    spec = _raced_build(monkeypatch, "dramatic", 12, 2017)[2]       # 2033 until S-432
+    spec = _raced_build(monkeypatch, "dramatic", 12, 2021)[2]       # 2033 until S-432, 2017 until S-456
     by = {r.id: r for r in spec.rooms}
     goblin = [r for r in spec.rooms if r.district == 1]
     storey = max(r.height for r in goblin) + SLAB + LEVEL_VARIATION
