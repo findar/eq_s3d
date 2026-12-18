@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The `drop` tag in the rule sets
+- [x] 1. The `drop` tag in the rule sets
   - Card: [cards/01-drop-tag.md](cards/01-drop-tag.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/topology/` (`graph.py`, `rewrite.py`, `ruleset.py`), `generators/layout_engine.py` (the layer tags), `rules/topology/*.toml`, `rules/topology/layers/*.toml`, `rules/topology/README.md`, `docs/TOPOLOGY_RULES.md`, `tests/test_topology_*.py`
