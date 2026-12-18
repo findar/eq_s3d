@@ -6,7 +6,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
 
 ## Tasks
 
-- [ ] 1. The band test, the dry-run measures, the topology words
+- [x] 1. The band test, the dry-run measures, the topology words
   - Card: [cards/01-bands.md](cards/01-bands.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `tests/test_theme_grammars.py` (new), `scripts/topology_rules.py` (`dry-run`'s measures), `tests/test_topology_rules_script.py`, `ai/rule_planner.py` (`_TOPOLOGY_SETS`), `tests/test_planner.py`

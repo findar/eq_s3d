@@ -17,3 +17,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [`tests/test_ruleset_warren.py`](../../../../../../tests/test_ruleset_warren.py) is the model of a set's band test.
 
 ## Result
+✔ ca716392 · quick 6021 passed (2 known P-5-398 failures); gate and full: lead batch
