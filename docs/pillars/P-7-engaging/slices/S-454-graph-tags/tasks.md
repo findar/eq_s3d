@@ -16,7 +16,7 @@ the spread tests prove; nothing new to judge by eye.
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/layout.py` (`_choose_shafts`), `generators/shafts.py`, `rules/topology/` (`*.toml`, `layers/*.toml`), `tests/test_graph_tags.py`, the shaft tests; goldens and room fixtures re-recorded
 
-- [ ] 3. `hidden`: hidden walls from rules
+- [x] 3. `hidden`: hidden walls from rules
   - Card: [cards/03-hidden.md](cards/03-hidden.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/layout.py` (`_place_hidden_walls`), `rules/topology/`, `tests/test_graph_tags.py`, the hidden-wall tests; goldens and room fixtures re-recorded
