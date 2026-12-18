@@ -61,7 +61,9 @@ class Partition:
     edge list (input order and orientation kept). ``thresholds[d - 1]`` is
     District ``d``'s Threshold as ``(parent side, child side)``. ``breaches``
     (an intrusion zone) are the other kept edges between a Threshold's two
-    Districts, as ``(host side, intruder side)``.
+    Districts, as ``(host side, intruder side)``. ``notes`` are the build notes
+    the cut leaves (``district_shape_relaxed``: no cut met the relationship's
+    shape, :func:`cut_shape`).
     """
     k: int
     requested: int
@@ -69,6 +71,7 @@ class Partition:
     edges: List[Edge]
     thresholds: List[Edge] = field(default_factory=list)
     breaches: List[Edge] = field(default_factory=list)
+    notes: List[str] = field(default_factory=list)
 
 
 def district_count(n: int, on: bool) -> int:
@@ -139,6 +142,32 @@ def _dropped(owner: Sequence[int], parent, cuts: Sequence[int], links_of) -> int
                if e not in thresholds and len({owner[r] for r in e}) > 1)
 
 
+#: The cut's shape by relationship (S-456-Req-2): ``chain`` (each District's Threshold
+#: leaves the District before it, so the Districts follow one another down the way in),
+#: ``wings`` (every Threshold leaves District 0, one from a hub: factions meeting only at a
+#: contested middle) or ``""`` (the free pick: an intrusion zone's cut as before).
+SHAPES: Dict[str, str] = {"sequential": "chain", "abandoned_vs_active": "chain",
+                          "factional": "wings", "intrusion": ""}
+
+
+def cut_shape(relationship: str) -> str:
+    """The cut's shape for *relationship* (:data:`SHAPES`); "" and an unknown name are
+    ``sequential``'s, as :func:`assign_district_purposes` reads them."""
+    rel = (relationship or "").strip().lower()
+    return SHAPES.get(rel, SHAPES[DEFAULT_RELATIONSHIP])
+
+
+def _shape_ok(shape: str, owner: Sequence[int], parent, adj, pos, cuts) -> bool:
+    """Does a whole cut (*cuts*, with *owner* from :func:`_assign`) take *shape*?"""
+    if shape == "chain":
+        ordered = sorted(cuts, key=lambda c: pos[c])
+        return all(owner[parent[b]] == a for a, b in zip(ordered, ordered[1:]))
+    if shape == "wings":
+        return (all(owner[parent[c]] == -1 for c in cuts)
+                and any(len(set(adj[parent[c]])) >= 3 for c in cuts))
+    return True
+
+
 def _candidates(n, order, parent, cuts, remaining, min_size) -> List[int]:
     """Cut nodes that keep every District at ``min_size`` or more and still
     leave room for the ``remaining - 1`` cuts after them."""
@@ -156,16 +185,21 @@ def _candidates(n, order, parent, cuts, remaining, min_size) -> List[int]:
 
 
 def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
-                        k: int, rng: random.Random, links: int = 1) -> Partition:
+                        k: int, rng: random.Random, links: int = 1,
+                        relationship: str = "") -> Partition:
     """Split the room graph into ``k`` Districts by cutting its BFS tree from
     ``entrance`` (districts design "Partition").
 
-    The cuts drop as few of the graph's links as any whole cut meeting the
-    sizes can (S-456-Req-1, :func:`_dropped`), so a loop a cut can spare is
-    kept: each cut is the candidate whose best whole cut drops the fewest
-    links, then the one whose new District is closest to ``n / k`` rooms,
-    less :data:`HUB_BONUS` when it leaves a hub (degree >= 3), ties by
-    ``rng.random()`` (one draw per candidate, in BFS order). When no ``k``-way cut keeps every District at
+    The whole cut takes *relationship*'s shape (S-456-Req-2, :func:`cut_shape`:
+    sequential Districts in a chain, factional ones as wings off District 0)
+    where any cut meeting the sizes does; else the cut is free and
+    ``notes`` says so. Among those, the cuts drop as few of the graph's
+    links as any whole cut can (S-456-Req-1, :func:`_dropped`), so a loop a
+    cut can spare is kept: each cut is the candidate whose best whole cut
+    drops the fewest links, then the one whose new District is closest to
+    ``n / k`` rooms, less :data:`HUB_BONUS` when it leaves a hub (degree >=
+    3), ties by ``rng.random()`` (one draw per candidate that some whole cut
+    of the shape goes through, in BFS order). When no ``k``-way cut keeps every District at
     :func:`min_district_size` rooms, ``k`` drops until one does (``k = 1``
     always does); the rng is drawn from only once a ``k >= 2`` is settled.
 
@@ -192,18 +226,32 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
     min_size = min_district_size(n, k)
     target = n / k
     # Every whole cut meeting the sizes, with the links it drops (S-456-Req-1).
+    # Only those taking the relationship's shape (S-456-Req-2), unless none does.
     links_of = {frozenset(e) for e in edges if e[0] != e[1]}
-    drops = {}
+    shape = cut_shape(relationship)
+    pos = {room: i for i, room in enumerate(order)}
+    drops, shaped = {}, {}
     for full in itertools.combinations(order[1:], k - 1):
         if _sizes_ok(n, order, parent, full, min_size):
-            drops[frozenset(full)] = _dropped(_assign(n, order, parent, full), parent,
-                                              full, links_of)
+            owner = _assign(n, order, parent, full)
+            drops[frozenset(full)] = _dropped(owner, parent, full, links_of)
+            if _shape_ok(shape, owner, parent, adj, pos, full):
+                shaped[frozenset(full)] = drops[frozenset(full)]
+    notes: List[str] = []
+    if shaped:
+        drops = shaped
+    else:
+        notes.append(f"district_shape_relaxed: no {shape} cut of {k} Districts fits the "
+                     f"room graph; the cut is free")
     cuts: List[int] = []
     for step in range(k - 1):
         best = None
         for c in _candidates(n, order, parent, cuts, k - 1 - step, min_size):
             here = frozenset(cuts) | {c}
-            fewest = min(d for full, d in drops.items() if here <= full)
+            reach = [d for full, d in drops.items() if here <= full]
+            if not reach:
+                continue                    # no whole cut through it takes the shape
+            fewest = min(reach)
             owner = _assign(n, order, parent, cuts + [c])
             size = owner.count(c)
             score = abs(size - target)
@@ -252,7 +300,7 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
             out.append((a, b))
         kept = out
     return Partition(k=k, requested=requested, assign=assign, edges=kept,
-                     thresholds=thresholds, breaches=breaches)
+                     thresholds=thresholds, breaches=breaches, notes=notes)
 
 
 def pick_breaches(assign: Sequence[int], edges: Sequence[Edge], thresholds: Sequence[Edge],

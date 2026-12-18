@@ -2222,6 +2222,7 @@ class LayoutGenerator:
                 dungeon_theme or dungeon_race or elemental_tint is not None
                 or room_type_overrides or split)
             ctx.districted = self.zone_type in _SEMANTIC_ZONE_TYPES and split
+            ctx.district_relationship = (districts[1] or "") if districts is not None else ""
         if envelope is not None:
             # An Envelope build (an outdoor dungeon) leaves the lattice too,
             # whatever its walls (random placement task 3).
@@ -2311,8 +2312,10 @@ class LayoutGenerator:
             # (district races Req 6): the Threshold and its breaches.
             links = (_districts.INTRUSION_LINKS
                      if (districts[1] or "").strip().lower() == _districts.INTRUSION else 1)
+            # The relationship shapes the cut (S-456-Req-2); ``climax_groups`` cuts the same.
             part = _districts.partition_districts(rooms, edges, first, k, self.rng,
-                                                  links=links)
+                                                  links=links, relationship=districts[1] or "")
+            self.warnings.extend(part.notes)
             if part.k < part.requested:
                 self.warnings.append(
                     f"districts_reduced: {part.requested} requested, {part.k} "

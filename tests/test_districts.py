@@ -79,21 +79,50 @@ def _loops_kept(n, edges):
     return len({frozenset(e) for e in edges if e[0] != e[1]}) - n + 1
 
 
-def _most_loops_kept(n, edges, entrance, k):
+def shape_holds(shape, n, edges, assign, thresholds):
+    """Does a partition take *shape* (S-456-Req-2)? ``chain``: each District past 1 is
+    entered from the District before it; ``wings``: every District is entered from District
+    0, one of them from a room of three or more links; ``""``: any."""
+    if shape == "chain":
+        return all(assign[p] == d - 1 for d, (p, _c) in enumerate(thresholds, start=1))
+    if shape == "wings":
+        nbrs = {i: set() for i in range(n)}
+        for a, b in edges:
+            if a != b:
+                nbrs[a].add(b)
+                nbrs[b].add(a)
+        return (all(assign[p] == 0 for p, _c in thresholds)
+                and any(len(nbrs[p]) >= 3 for p, _c in thresholds))
+    return True
+
+
+def most_loops_kept(n, edges, entrance, k, shape=""):
     """Brute force: the most loops any k-way cut of the sorted-BFS tree meeting the sizes
-    keeps (its Thresholds and every edge inside a District)."""
+    keeps (its Thresholds and every edge inside a District), among the cuts taking *shape*
+    when any does. Returns ``(loops, shaped)``."""
     parent, order, _ = _bfs_tree(n, edges, entrance)
     links = {frozenset(e) for e in edges if e[0] != e[1]}
     m = min_district_size(n, k)
-    best = None
+    pos = {r: i for i, r in enumerate(order)}
+    best = {True: None, False: None}
     for cuts in itertools.combinations(order[1:], k - 1):
         if not _sizes_ok(n, order, parent, list(cuts), m):
             continue
         owner = _assign(n, order, parent, list(cuts))
         doors = {frozenset((parent[c], c)) for c in cuts}
-        kept = sum(1 for e in links if e in doors or len({owner[r] for r in e}) == 1)
-        best = kept - n + 1 if best is None else max(best, kept - n + 1)
-    return best
+        kept = sum(1 for e in links if e in doors or len({owner[r] for r in e}) == 1) - n + 1
+        ids = {c: d for d, c in enumerate(sorted(cuts, key=pos.get), start=1)}
+        assign = [0 if o == -1 else ids[o] for o in owner]
+        fits = shape_holds(shape, n, edges, assign,
+                           [(parent[c], c) for c in sorted(cuts, key=pos.get)])
+        for key in {fits, False}:
+            if best[key] is None or kept > best[key]:
+                best[key] = kept
+    return (best[True], True) if best[True] is not None else (best[False], False)
+
+
+def _most_loops_kept(n, edges, entrance, k):
+    return most_loops_kept(n, edges, entrance, k)[0]
 
 
 graphs = st.integers(1, 30).flatmap(
@@ -139,9 +168,19 @@ def test_partition_properties(case):
     for d, (p, c) in enumerate(part.thresholds, start=1):
         assert part.assign[c] == d and part.assign[p] != d
 
-    # The cut keeps as many loops as any whole cut meeting the sizes (S-456-Req-1).
-    if part.k >= 2:
-        assert _loops_kept(n, part.edges) == _most_loops_kept(n, edges, entrance, part.k)
+    # The cut takes the relationship's shape where a cut meeting the sizes does, else is free
+    # with a note (S-456-Req-2), and keeps as many loops as any such whole cut (S-456-Req-1).
+    for rel, shape in (("", "chain"), ("factional", "wings"), ("intrusion", "")):
+        cut = partition_districts(list(range(n)), edges, entrance, k, random.Random(seed),
+                                  relationship=rel)
+        assert cut.k == part.k
+        if cut.k < 2:
+            continue
+        loops, shaped = most_loops_kept(n, edges, entrance, cut.k, shape)
+        assert _loops_kept(n, cut.edges) == loops, rel
+        assert shaped == (not cut.notes), (rel, cut.notes)
+        if shaped:
+            assert shape_holds(shape, n, edges, cut.assign, cut.thresholds), (rel, cut.thresholds)
 
     # Same inputs, same partition.
     again = partition_districts(list(range(n)), edges, entrance, k, random.Random(seed))
