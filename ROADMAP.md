@@ -500,7 +500,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 454 | [graph tags](docs/pillars/P-7-engaging/slices/S-454-graph-tags/tasks.md) | P-7 | done 2026-12-17 |
 | 455 | [theme grammars](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) | P-7 | waiting on the user's look |
 | 456 | [district shapes](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | P-7 | waiting on the user's look |
-| 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | in flight |
+| 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
