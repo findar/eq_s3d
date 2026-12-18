@@ -183,7 +183,11 @@ def test_a_base_set_offers_the_themes_that_layer_onto_it():
     rel = "topology/classic_eq.toml"
     plain = rule_schema.preview(rel, _text(rel))
     assert plain["themes"][0] == "temple" and plain["theme"] is None
-    assert {"fortress", "tomb", "wizard_lair"} <= set(plain["themes"])     # wing layers
+    assert {"fortress", "war_city", "wizard_lair"} <= set(plain["themes"])     # wing layers
+    # The tomb grows its own set since S-455 task 2, and that set offers it with its wing.
+    assert "tomb" not in plain["themes"]
+    tomb = rule_schema.preview("topology/tomb.toml", _text("topology/tomb.toml"), theme="tomb")
+    assert tomb["themes"] == ["tomb"] and tomb["preview"]["layers"] == ["treasury"]
     themed = rule_schema.preview(rel, _text(rel), theme="temple")
     assert themed["theme"] == "temple" and themed["preview"]["layers"] == ["temple", "crypt"]
     # The cards stay the base file's own rules.

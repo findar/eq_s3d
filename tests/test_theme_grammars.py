@@ -53,7 +53,6 @@ THEMES = ("tomb", "mine_delve", "fortress")
 
 #: Each theme's band task: its band and direction tests are skipped until it lands.
 PENDING = {
-    "tomb": "S-455 task 2 (the tomb grammar) sets the tomb's grammar",
     "mine_delve": "S-455 task 3 (the mine delve grammar) sets the mine delve's grammar",
     "fortress": "S-455 task 4 (the fortress grammar) sets the fortress's grammar",
 }

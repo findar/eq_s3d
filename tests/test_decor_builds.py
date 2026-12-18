@@ -146,8 +146,11 @@ DECORATED = {
 # d2400c7d and f2df3317 (doorway surrounds and frames). With a6210c0c (992f28e1^) the hash is ef98e53c.
 # Recaptured after origin's 6446e2dd (laid walls frame their doors in their own courses): 6446e2dd
 # alone builds this hash; master without it (d167552e) builds 417897ac.
+# Recaptured by S-455 task 2 (the tomb grows its own grammar, rules/topology/tomb.toml): a
+# new room graph, so the whole build moves. With themes.toml's tomb row back on classic_eq the
+# build is the old hash, 240629da.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "240629dade689404aed27d76c3321d80b8b9fa59433c07fc34348c339042f185")
+        "7204d64829ff885c8ee7c67ea43132382340b215d8d1a19725aad3ed4d84ddfe")
 
 
 def _spec(fields, seed, decor, name="dec"):
