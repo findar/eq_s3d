@@ -12,6 +12,7 @@
 3. **Rooms are named by kind and node tag** ([step 372 decision 5](../S-372-rule-features/archive.md#decisions)): no `type` key. The tomb and the mine delve need nothing new; the fortress adds the `courtyard` tag and one purpose entry (a `battle_arena`).
 4. **The bands come from the stock zones each motif is read from** ([design](design.md#the-three-motifs-in-graph-terms)), as dry-run means over seeds 0-39 at 30 rooms, with the motif's direction against `classic_eq` at 16 and 30 rooms. The mine delve has no stock mine to read; its bands put the route's Level changes near the top of stock's spread and above the tomb's.
 5. **"Branching" words name no rule set** ([S-455-Req-4](requirements.md#s-455-req-4)): since step 432 branching is the engine's fork pass, so a branching prompt keeps its theme's set. This moves branching prompts on the `warren` and `cave` themes, which grew `classic_eq` before.
+6. **The band measures live in `scripts/topology_rules.py` (`band_measures`)**, which `dry-run` prints and `tests/test_theme_grammars.py` reads, so an author and the test read one set of numbers. Each grammar task drops its theme from the test's `PENDING` and adds its file to `GRAMMARS`' checks by landing it. The graphs are checked legal as grown, before `deep_to_far_end`: the move can leave a `swim` or `hidden` edge the only way to the new deep end (11 of 80 `classic_eq` graphs, seeds 0-39 at 16 and 30 rooms), which the layout's own guard answers (`layout._choose_shafts`).
 
 ## Follow-ups
 

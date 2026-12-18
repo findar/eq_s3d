@@ -67,3 +67,29 @@ def test_draw_sites_draws_a_lines_stand_in():
     assert all(any(t.startswith(f"{n}:") and t.endswith(f"at {stand}") for t in titles) for n in at_own)
     titles = drawn(0.0)
     assert any(t.startswith(own) for t in titles) and not any("standing in" in t for t in titles)
+
+
+def test_dry_run_prints_the_band_measures(capsys):
+    """S-455 task 1: dry-run prints the measures tests/test_theme_grammars.py holds each
+    theme's grammar to, read after the climax moved to the far end."""
+    assert topology_rules.main(["dry-run", "classic_eq", "--graphs", "4", "--rooms", "16"]) == 0
+    out = capsys.readouterr().out.split("band measures", 1)[1]
+    for _key, label in topology_rules.BAND_MEASURES:
+        assert label in out, label
+
+
+def test_band_measures_read_the_route():
+    """e - a - b (below) - d, the deep end, with a hub at a (four links: e, b, c, f), a loop
+    a - c - g - f, and a side room h off g (the farthest room, 4 links in: the measures read
+    the graph as given; the engine moves the deep end there first)."""
+    from generators.topology.graph import Edge, Node, TopologyGraph
+    g = TopologyGraph(
+        [Node("e", "entrance", "medium"), Node("a", "hub", "large"), Node("b", "chamber", "small"),
+         Node("d", "deep", "huge"), Node("c", "chamber", "small"), Node("f", "chamber", "small"),
+         Node("g", "chamber", "small"), Node("h", "lair", "small")],
+        [Edge("e", "a"), Edge("a", "b", "below"), Edge("b", "d"), Edge("a", "c"), Edge("a", "f"),
+         Edge("c", "g"), Edge("g", "f"), Edge("g", "h")])
+    m = topology_rules.band_measures(g)
+    assert m == {"loops_per_room": 1 / 8, "dead_ends": 3 / 8, "hubs": 1, "depth": 4,
+                 "depth_per_room": 4 / 8, "on_loop": 4 / 8, "route_share": 4 / 8,
+                 "route_levels": 1, "off_route": 3, "first_hub": 1, "entrance_on_loop": 0}

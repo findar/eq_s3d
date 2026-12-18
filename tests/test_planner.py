@@ -240,7 +240,9 @@ class TestRulePlanner:
 
 class TestTopologyWords:
     """Step 58 (S-58-Req-1, ZG-Req-22.5-22.7): words choose the topology and the Rule set, as
-    the Rule set control does; a prompt without them plans as before."""
+    the Rule set control does; a prompt without them plans as before. Since step 455
+    (S-455-Req-4) branching words name no set: the theme's own grows, and the fork pass
+    branches it; looped and linear still name warren and linear."""
 
     @pytest.mark.parametrize("prompt, topology, rule_set", [
         ("a dark maze", "looped", "warren"),
@@ -250,8 +252,8 @@ class TestTopologyWords:
         ("an interconnected fortress", "looped", "warren"),
         ("a crypt of looping passages", "looped", "warren"),
         ("a tomb full of loops", "looped", "warren"),
-        ("a branching crypt", "branching", "classic_eq"),
-        ("a forked mine", "branching", "classic_eq"),
+        ("a branching crypt", "branching", ""),
+        ("a forked mine", "branching", ""),
         # The linear set (step 75): one way through, few side rooms.
         ("a linear crypt", "linear", "linear"),
         ("a straightforward keep", "linear", "linear"),
@@ -279,9 +281,9 @@ class TestTopologyWords:
         ("a crypt with no loops", "linear", "linear"),
         ("a crypt without loops", "linear", "linear"),
         ("a loopless keep", "linear", "linear"),
-        ("a branching crypt", "branching", "classic_eq"),
-        ("a tomb with a few loops", "branching", "classic_eq"),
-        ("a crypt with fewer loops", "branching", "classic_eq"),
+        ("a branching crypt", "branching", ""),
+        ("a tomb with a few loops", "branching", ""),
+        ("a crypt with fewer loops", "branching", ""),
         ("a linear maze", "looped", "warren"),          # looped still wins (22.5)
         ("a maze with no loops", "looped", "warren"),
         ("a city maze", "looped", ""),                  # a city's layout reads it; no rule set
@@ -294,9 +296,9 @@ class TestTopologyWords:
 
     @pytest.mark.parametrize("prompt, topology, rule_set, layout", [
         # Step 123 (P-1-9): the kin of the layout words, and the layout engine's own words.
-        ("a crypt with a central hub", "branching", "classic_eq", "graph"),
-        ("a hub-and-spoke keep", "branching", "classic_eq", "graph"),
-        ("a crypt full of dead ends", "branching", "classic_eq", "graph"),
+        ("a crypt with a central hub", "branching", "", "graph"),
+        ("a hub-and-spoke keep", "branching", "", "graph"),
+        ("a crypt full of dead ends", "branching", "", "graph"),
         ("a circuit of tunnels", "looped", "warren", "graph"),
         ("a crypt in one loop", "looped", "warren", "graph"),
         ("a tomb with one way through", "linear", "linear", "graph"),
@@ -318,7 +320,7 @@ class TestTopologyWords:
         ("a looping goblin hill", "looped", "warren"),
         ("a cave in a hill with many loops", "looped", "warren"),
         ("an outdoor dungeon with no loops", "linear", "linear"),
-        ("a branching barrow", "branching", "classic_eq"),
+        ("a branching barrow", "branching", ""),
         ("a goblin barrow", "", ""),
     ])
     def test_outdoor_words_set_the_topology_and_keep_the_rule_set(self, prompt, topology, rule_set):
@@ -354,7 +356,7 @@ class TestTopologyWords:
         # "warren" is a Purpose word: it chooses the Purpose, never the set by name.
         ("a temple warren", ""),
         ("a goblin warren of tunnels", ""),
-        ("a branching warren", "classic_eq"),
+        ("a branching warren", ""),            # branching names no set (step 455)
         ("a cave in a hill with many loops", "warren"),   # outdoor dungeon takes a set too
     ])
     def test_a_sets_own_name(self, prompt, rule_set):
