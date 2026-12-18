@@ -44,7 +44,8 @@ reachable only through `swim` or `hidden` edges, or any room but a secret dead e
 only through `hidden` ones. The shipped sets tag the stairs off the way `swim` by chance
 (classic_eq and the temple layer 0.12, warren 0.1) and every other edge `hidden` (classic_eq
 and linear 0.16, warren 0.1, the temple layer 0.08), the same edges `drop` (each base set its
-own chance, step 457: about 1 link in 10 of a built zone drops, stock's 11 %), and their
+own chance, step 457, aimed at stock's 11 % of a built zone's links; the build keeps a drop
+only where it fits, so only linear, at 0.5, reaches it), and their
 entrances ask for stock's entryway spread. A `hidden` drawn by chance is settled on the finished graph, kept only where
 it is safe; the Hidden walls control scales the `hidden` chances (`none` 0, `few` as written,
 `many` x4.5). A city or a classic-layout dungeon grows no rule graph and keeps its own draws.

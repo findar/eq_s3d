@@ -443,9 +443,10 @@ weights, the big-race rules (`great_hall`, `deep_hub`, `deep_hub_large`,
 `cave_hub`), and the chances: `hidden` 0.16 on every edge but a stair, `swim`
 0.12 on the stairs off the way. `tests/test_theme_grammars.py` checks the
 sets agree, so change them in all of them or none. The `drop` chance (step 457) sits on the
-same edges as `hidden` (never a bridge) but is each set's own, tuned so about 1 link in 10 of a
-built zone drops: the sets start from different graphs, so one chance would drop more links of
-one than another.
+same edges as `hidden` (never a bridge) but is each set's own: the sets start from different
+graphs, so one chance would drop more links of one than another. Aimed at stock's 11 % of a
+built zone's links, the build's fit (headroom, grade, a stair) and the reach rule keep few: only
+linear reaches it (0.5); the others build 1 to 2 % at task 1's chances and 2 to 8 % at 1.
 
 The other two follow the same plan. The delve's landings take one way off,
 never two: a landing with two stairs and two galleries has four corridors, and
