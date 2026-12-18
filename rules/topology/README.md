@@ -19,16 +19,24 @@ as written, `dramatic` doubles them. The shipped examples are `passage`,
 `descent`, `stair_hall`, `gallery` and `sunken_burrow` (warren), `passage` and `descent`
 (linear), and `crypt` (the temple layer).
 
-Graph-layer edge tags (step 454): besides `threshold` and `bridge`, a rule's `edges` may
-carry `swim` (only on an `above` or `below` edge: its stair becomes a water column),
-`hidden` (a hidden wall in its corridor), `breach` (only between nodes of different
-`district` labels, never with `threshold`) and `way_in` (once, on an edge off the
-`entrance`: the entryway's shape). The loader refuses a tag where it can't go, and growing
-refuses an application that leaves the `deep` room reachable only through `swim` or
-`hidden` edges, or any room but a secret dead end reachable only through `hidden` ones. An
-edge may also take a tag by chance, `chance = { swim = 0.12 }`, drawn off the grow's own
-stream so the graph grows the same. The shipped sets tag the stairs off the way `swim`
-(task 2) and every other edge `hidden` (task 3; classic_eq and linear 0.16, warren 0.1, the
-temple layer 0.08). A `hidden` drawn by chance is settled on the finished graph, kept only
-where it is safe; the Hidden walls control scales the `hidden` chances (`none` 0, `few` as
-written, `many` x4.5). `breach` and `way_in` are not used yet.
+Graph-layer choices (step 454): what the graph says about how a player moves between rooms.
+Where each may go:
+
+| tag or field | on | what it builds |
+|---|---|---|
+| `swim` | an edge with `rel` `above` or `below` | its stair as a water column |
+| `hidden` | any edge (`tags` or `chance`) | a hidden wall in its corridor |
+| `breach` | an edge between nodes of different `district` labels, never with `threshold` | a breach (not built from a rule yet: the graph's `district` labels aren't the build's Districts) |
+| `way_in` | the `entrance` node, a field: `way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 }` | the entryway's shape, drawn at the weights; no `way_in`, no entryway |
+
+`swim`, `hidden` and `breach` go in an edge's `tags` (always) or, for `swim` and `hidden`, in
+its `chance` (`chance = { swim = 0.12 }`, a rule's `edges` only: that often when the rule
+applies, drawn off the grow's own stream so the graph grows the same). The loader refuses a
+tag where it can't go, and growing refuses an application that leaves the `deep` room
+reachable only through `swim` or `hidden` edges, or any room but a secret dead end reachable
+only through `hidden` ones. The shipped sets tag the stairs off the way `swim` by chance
+(classic_eq and the temple layer 0.12, warren 0.1) and every other edge `hidden` (classic_eq
+and linear 0.16, warren 0.1, the temple layer 0.08), and their entrances ask for stock's
+entryway spread. A `hidden` drawn by chance is settled on the finished graph, kept only where
+it is safe; the Hidden walls control scales the `hidden` chances (`none` 0, `few` as written,
+`many` x4.5). A city or a classic-layout dungeon grows no rule graph and keeps its own draws.

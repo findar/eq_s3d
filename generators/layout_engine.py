@@ -164,10 +164,18 @@ class EngineResult:
     # its own, the zone's biggest, whichever room is the climax (S-440). None: no hall.
     hall: Optional[int] = None
     # The graph-layer tags the rules wrote on its edges (step 454: ``swim``, ``hidden``,
-    # ``breach``, ``way_in``), by the edge's room index pair. Job B keys them by room id, so a
-    # pass that splits, swaps or drops the edge leaves its tag behind: a misfit only removes a
-    # tag. Empty: no edge carries one.
+    # ``breach``), by the edge's room index pair. Job B keys them by room id, so a pass that
+    # splits, swaps or drops the edge leaves its tag behind: a misfit only removes a tag.
+    # Empty: no edge carries one.
     edge_tags: Dict[FrozenSet[int], FrozenSet[str]] = field(default_factory=dict)
+    # The engine grew a rule graph (step 454): its tags and its ``way_in`` are the rules'
+    # word, even when there are none. False (the classic engine): the layout draws its water
+    # columns, hidden walls and entryway shape as it did before step 454.
+    ruled: bool = False
+    # The entrance's ``way_in`` (``Node.way_in``: each shape's weight) and the shape drawn at
+    # them (``way_in_shape``). Empty and None: the rules asked for no entryway.
+    way_in: Tuple[Tuple[str, float], ...] = ()
+    way_in_shape: Optional[str] = None
 
 
 class LayoutEngine(Protocol):
@@ -476,6 +484,23 @@ def scale_chances(rule_set: "RuleSet", tag: str, factor: float) -> "RuleSet":
             (i, t, min(1.0, p * factor) if t == tag else p) for i, t, p in r.chances
             if t != tag or factor > 0))
     return replace(rule_set, rules=rules)
+
+
+def entry_stream(seed: Optional[int]) -> random.Random:
+    """The entryway's stream (step 346), salted off the build seed (``:entry``), so no other
+    draw moves: its first value is the shape (``way_in_shape``), the rest the passage's
+    lengths, legs and turns (``LayoutGenerator._add_entryway``)."""
+    return random.Random(f"{seed}:entry")
+
+
+def way_in_shape(weights: Tuple[Tuple[str, float], ...], seed: Optional[int]) -> Optional[str]:
+    """The entryway's shape at the entrance's ``way_in`` weights (step 454, S-454 decision
+    9): the first value of the build's entry stream, so at stock's weights it is the shape
+    the layout drew there before the rules did. None for no weights (no entryway)."""
+    if not weights:
+        return None
+    shapes, w = zip(*weights)
+    return entry_stream(seed).choices(shapes, weights=w)[0]
 
 
 def without_bridges(rule_set: "RuleSet") -> "RuleSet":
@@ -919,8 +944,8 @@ class GraphEngine:
             for lv in sorted({levels[r] for r in order}):
                 ctx.separate([rooms[k] for k, r in enumerate(order) if levels[r] == lv], **sep)
 
-        from .topology.graph import BREACH, HIDDEN, SWIM, WAY_IN
-        layer_tags = frozenset((SWIM, HIDDEN, BREACH, WAY_IN))
+        from .topology.graph import BREACH, HIDDEN, SWIM
+        layer_tags = frozenset((SWIM, HIDDEN, BREACH))
         edges: List[Edge] = []
         edge_tags: Dict[FrozenSet[int], FrozenSet[str]] = {}
         for e in graph.edges():
@@ -934,6 +959,8 @@ class GraphEngine:
                 edge_tags[frozenset((i, j))] = e.tags & layer_tags
         entrance = next((idx[n.id] for n in graph.rooms() if n.kind == "entrance"), 0)
         entry = (rooms[entrance].center_x, rooms[entrance].center_y)
+        # The entrance's way in (step 454): its shapes' weights, and the shape drawn at them.
+        way_in = next((n.way_in for n in graph.rooms() if n.kind == "entrance"), ())
         # The rules' deep end is the climax (None when the set grew none, as
         # for one room: pacing then takes the deepest by hops).
         climax = next((idx[n.id] for n in graph.rooms() if n.kind == "deep"), None)
@@ -963,7 +990,8 @@ class GraphEngine:
                             record=record, levels=room_levels, level_height=level_h,
                             jittered=jittered, bearing=bearing, throats=throats,
                             hall=idx[hall] if hall is not None else None,
-                            edge_tags=edge_tags)
+                            edge_tags=edge_tags, ruled=True, way_in=way_in,
+                            way_in_shape=way_in_shape(way_in, ctx.seed))
 
     @staticmethod
     def _grow_in_place(graph, climaxes: List[str], centres: Dict[str, Tuple[float, float]],

@@ -40,8 +40,12 @@ Format decisions the design leaves open (task 3):
   (:func:`relative_levels`). ``any`` edges constrain nothing.
 - (Step 454, task 1.) The graph-layer edge tags go where the S-372 design's table says
   (``_Checker.tag_places``): ``swim`` on a vertical edge, ``breach`` across a District
-  boundary and never with ``threshold``, ``way_in`` once, off the entrance. What the file
-  can't know (a kept node's District) is checked when the rule is applied.
+  boundary and never with ``threshold``. What the file can't know (a kept node's District)
+  is checked when the rule is applied.
+- (Step 454, task 4.) ``way_in`` is the entrance node's field, not an edge tag (S-454
+  decision 9): ``way_in = { z = 8, l = 11 }``, the entryway's shapes by weight
+  (``WAY_IN_SHAPES``), only on a node of kind ``entrance``. An edge tagged ``way_in`` is
+  refused with a pointer to the field.
 - (Step 454, task 2.) A rule's replacement edge may take ``chance = { swim = 0.12 }``: the
   tag (``swim`` or ``hidden``, ``CHANCE_TAGS``) that often when the rule applies
   (``Rule.chances``; ``rewrite.chance_draw`` draws it). It is checked where the tag would go
@@ -60,7 +64,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
 from generators.topology.graph import (
     AREA, BASE_KINDS, BREACH, ENTRANCE, HIDDEN, RELATIONS, SHAPES, SIZE_CLASSES, SWIM, TAGS,
-    VERTICAL, WAY_IN, Edge, Node, TopologyGraph,
+    VERTICAL, WAY_IN, WAY_IN_SHAPES, Edge, Node, TopologyGraph,
 )
 from generators.zone_types import DEFINED_ZONE_TYPES
 
@@ -307,7 +311,8 @@ class ThemeMap:
 # ---------------------------------------------------------------------------
 
 #: The tags a rule's edge may take by chance (``chance = { swim = 0.12 }``): the graph-layer
-#: tags a theme has a rate of. ``breach`` and ``way_in`` go where the graph says, always.
+#: tags a theme has a rate of. ``breach`` goes where the graph says, always (the entrance's
+#: ``way_in`` weighs its shapes instead).
 CHANCE_TAGS: Tuple[str, ...] = (SWIM, HIDDEN)
 
 
@@ -487,7 +492,7 @@ class _Checker:
             return None
         p = fld + "."
         allowed = (("id", "kind", "size", "tags") if role == "match"
-                   else ("id", "kind", "size", "shape", "district", "wing", "tags", "look"))
+                   else ("id", "kind", "size", "shape", "district", "wing", "tags", "look", "way_in"))
         self.keys(tbl, where, allowed, prefix=p)
         nid = self.text(tbl, "id", where, prefix=p)
         kind = tbl.get("kind", _MISSING)
@@ -543,7 +548,35 @@ class _Checker:
             elif kind == AREA:
                 self.fail(where, p + "look", look, "nothing (an Area has no floor or walls; set it on a room)")
                 look = ""
-        return Node(nid, kind, size, shape, district, wing, tags, look)
+        way_in = self.way_in(tbl["way_in"], where, p + "way_in", kind) if "way_in" in tbl else ()
+        return Node(nid, kind, size, shape, district, wing, tags, look, way_in)
+
+    def way_in(self, raw: Any, where: str, fld: str, kind: str) -> Tuple[Tuple[str, float], ...]:
+        """An entrance node's ``way_in`` (step 454, S-454 decision 9): the entryway's shapes and
+        their weights, ``{ z = 8, l = 11, straight = 9, u = 1, winding = 5 }``. Each key a shape
+        of ``WAY_IN_SHAPES``, each weight 0 or more and one above 0; only on an ``entrance``."""
+        example = "{ z = 8, l = 11, straight = 9, u = 1, winding = 5 }"
+        if kind != ENTRANCE:
+            self.fail(where, fld, f"way_in on a {kind}", raw=True,
+                      expected='"way_in" only on the entrance node (the entryway leaves the '
+                               "entrance room)")
+            return ()
+        if not isinstance(raw, dict) or not raw:
+            self.fail(where, fld, raw, f"a table of shape = weight, each shape "
+                                       f"{_one_of(WAY_IN_SHAPES)}: {example}")
+            return ()
+        ok = True
+        for s, w in raw.items():
+            if s not in WAY_IN_SHAPES:
+                self.fail(where, f"{fld}.{s}", "an unknown shape", _one_of(WAY_IN_SHAPES), raw=True)
+                ok = False
+            elif not _is_number(w) or w < 0:
+                self.fail(where, f"{fld}.{s}", w, "a weight, 0 or more")
+                ok = False
+        if ok and not any(w > 0 for w in raw.values()):
+            self.fail(where, fld, "every weight 0", raw=True, expected="one shape's weight above 0")
+            ok = False
+        return tuple((s, float(raw[s])) for s in WAY_IN_SHAPES if ok and raw.get(s, 0) > 0)
 
     def node_tags(self, raw: Any, where: str, fld: str) -> frozenset:
         """A node's ``tags``: names declared in ``rules/tags/tags.toml``."""
@@ -625,6 +658,11 @@ class _Checker:
                 for j, t in enumerate(tags):
                     if t in TAGS:
                         good_tags.append(t)
+                    elif t == WAY_IN:
+                        self.fail(where, f"{p}tags[{j}]", t,
+                                  'the entrance node\'s field, not an edge tag (S-454 decision 9): '
+                                  '{id = "e", kind = "entrance", size = "medium", '
+                                  'way_in = { z = 8, l = 11 }}')
                     else:
                         self.fail(where, f"{p}tags[{j}]", t, _one_of(TAGS))
             if chances is not None and "chance" in tbl:
@@ -653,12 +691,12 @@ class _Checker:
         """Step 454 (S-454-Req-1): where the graph-layer tags may go (the S-372 design's table).
 
         ``swim`` only on a vertical edge (``rel`` above or below); ``breach`` only across a
-        District boundary (its ends' ``district`` labels differ) and never on the Threshold;
-        ``way_in`` only on an edge off the entrance, once. ``kept`` names replacement nodes that
-        keep a matched node's attributes (same id and kind), whose District the file can't
-        know: their breach is checked when the rule is applied (``rewrite.tag_violation``)."""
+        District boundary (its ends' ``district`` labels differ) and never on the Threshold.
+        (``way_in`` is the entrance node's field, checked with the node: ``way_in``.) ``kept``
+        names replacement nodes that keep a matched node's attributes (same id and kind), whose
+        District the file can't know: their breach is checked when the rule is applied
+        (``rewrite.tag_violation``)."""
         by_id = {n.id: n for n in nodes if n.id}
-        ways_in = 0
         for i, e in enumerate(edges):
             p = f"{fld}[{i}].tags"
             if SWIM in e.tags and e.rel not in VERTICAL:
@@ -676,16 +714,6 @@ class _Checker:
                     self.fail(where, p, f'"breach" inside district {na.district}', raw=True,
                               expected='"breach" only across a District boundary (its ends\' '
                                        "district labels differ)")
-            if WAY_IN in e.tags:
-                ways_in += 1
-                kinds = {by_id[x].kind for x in (e.a, e.b) if x in by_id}
-                if ENTRANCE not in kinds:
-                    self.fail(where, p, '"way_in" off no entrance', raw=True,
-                              expected='"way_in" only on an edge with an end of kind "entrance" '
-                                       "(the entryway leaves the entrance room)")
-                elif ways_in > 1:
-                    self.fail(where, p, '"way_in" again', raw=True,
-                              expected='one "way_in" edge (a zone has one entryway)')
 
     # -- when ------------------------------------------------------------------
 

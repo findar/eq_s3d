@@ -44,7 +44,9 @@ placement   = "spring"                 # how the finished graph is laid out (pla
 # take a size class (tiny, small, medium, large, huge); an Area takes none.
 # Exactly one node is the entrance. With fewer rooms requested than start
 # nodes, the driver shrinks it (n = 2 is entrance - deep).
-start_nodes = [ {id = "e", kind = "entrance", size = "medium"},
+# The entrance's way_in weighs the entryway's shapes (step 454): stock's 34 passages, Z 8,
+# L 11, straight 9, U 1, winding 5. The build draws one and tries the rest by weight.
+start_nodes = [ {id = "e", kind = "entrance", size = "medium", way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } },
                 {id = "a", kind = "Area"},
                 {id = "d", kind = "deep",     size = "huge"} ]
 start_edges = [ {a = "e", b = "a"},
