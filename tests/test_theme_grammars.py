@@ -207,8 +207,14 @@ def _entrance(g):
 # What every dungeon base set shares
 # ---------------------------------------------------------------------------
 
+#: Base sets made for looking at, not for real zones: they skip the race rules and chances.
+#: ``tag_showcase`` grows one wing per room tag so a build shows them all.
+VIEWING_SETS = {"tag_showcase"}
+
+
 def _base_sets():
-    return {p.stem: load_rule_set(p) for p in sorted(RULES.glob("*.toml")) if p.stem != "themes"}
+    return {p.stem: load_rule_set(p) for p in sorted(RULES.glob("*.toml"))
+            if p.stem != "themes" and p.stem not in VIEWING_SETS}
 
 
 def _chances(rule_set):

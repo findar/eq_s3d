@@ -1,0 +1,102 @@
+# rules/topology/tag_showcase.toml -- a test rule set: every tagged wing in one dungeon
+#
+# Not a theme's own set. Pick it in the viewer's Rule set control (any theme, temple reads
+# best) to see at once what the rules for the sacred, frozen, ruined, infested and fungus
+# tags build: rules/rooms/purposes.toml turns a tagged room into its types,
+# rules/rooms/scales.toml says how it's kept and rules/decor/rooms.toml's [[when]] recipes
+# say what it holds. Each wing grows once, first, off the way: a chamber and the dead end
+# beyond it, both carrying its tag. 16 rooms or more leaves room for the way and every wing.
+# tests/test_wing_tags_reach.py checks that every build of it holds all five tags.
+
+[set]
+name        = "tag_showcase"
+description = "Test set: one wing for each of the sacred, frozen, ruined, infested and fungus tags"
+placement   = "spring"
+start_nodes = [ {id = "e", kind = "entrance", size = "medium"},
+                {id = "a", kind = "Area"},
+                {id = "d", kind = "deep",     size = "huge"} ]
+start_edges = [ {a = "e", b = "a"},
+                {a = "a", b = "d"} ]
+
+[rules.lengthen]
+description = "The way through gets one placeholder longer"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "x", b = "y"} ]
+reattach = { x = ["x", "y"] }
+
+[rules.sacred_wing]
+description = "The sacred wing: a holy wing of shrines"
+once     = true
+first    = true
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "c", kind = "chamber", size = "medium", tags = ["sacred"]},
+             {id = "l", kind = "lair",    size = "small",  tags = ["sacred"]} ]
+edges    = [ {a = "x", b = "c"}, {a = "c", b = "l"} ]
+reattach = { x = ["x"] }
+
+[rules.frozen_wing]
+description = "The frozen wing: a wing the cold has taken"
+once     = true
+first    = true
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "c", kind = "chamber", size = "medium", tags = ["frozen"]},
+             {id = "l", kind = "lair",    size = "small",  tags = ["frozen"]} ]
+edges    = [ {a = "x", b = "c"}, {a = "c", b = "l"} ]
+reattach = { x = ["x"] }
+
+[rules.ruined_wing]
+description = "The ruined wing: a part that has fallen in"
+once     = true
+first    = true
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "c", kind = "chamber", size = "medium", tags = ["ruined"]},
+             {id = "l", kind = "lair",    size = "small",  tags = ["ruined"]} ]
+edges    = [ {a = "x", b = "c"}, {a = "c", b = "l"} ]
+reattach = { x = ["x"] }
+
+[rules.infested_wing]
+description = "The infested wing: a part overrun by vermin"
+once     = true
+first    = true
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "c", kind = "chamber", size = "medium", tags = ["infested"]},
+             {id = "l", kind = "lair",    size = "small",  tags = ["infested"]} ]
+edges    = [ {a = "x", b = "c"}, {a = "c", b = "l"} ]
+reattach = { x = ["x"] }
+
+[rules.fungus_wing]
+description = "The fungus wing: a part overgrown with fungus"
+once     = true
+first    = true
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "c", kind = "chamber", size = "medium", tags = ["fungus"]},
+             {id = "l", kind = "lair",    size = "small",  tags = ["fungus"]} ]
+edges    = [ {a = "x", b = "c"}, {a = "c", b = "l"} ]
+reattach = { x = ["x"] }
+
+[rules.finish]
+description = "A placeholder becomes a medium chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "medium"} ]
+reattach = { x = ["x"] }
+
+[[recipe]]
+stage = "The way"
+apply = { lengthen = 1 }
+share = 0.15
+
+[[recipe]]
+stage = "Wings"
+apply = { sacred_wing = 1, frozen_wing = 1, ruined_wing = 1, infested_wing = 1, fungus_wing = 1 }
+share = 0.75
+
+[[recipe]]
+stage = "Finish"
+apply = { finish = 1, lengthen = 0.5 }
+share = "rest"
