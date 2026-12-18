@@ -4849,6 +4849,7 @@ class MeshBuilder:
         planes = {"N": (1, by1), "S": (1, by0), "E": (0, bx1), "W": (0, bx0)}
         tol = 0.05
         corners = set()
+        cut_planes = set()
         changed = False
         for _cor, _end, side, c0, c1, top, floor in _corridor_openings(room, spec):
             if side not in planes or c1 - c0 < 1.0:
@@ -4887,6 +4888,17 @@ class MeshBuilder:
                 zhi = self._on_course(q_at, dq, top + w, top + 0.6 * w)
             elo, ehi = lo - ear, hi + ear
             along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
+            # A cornice too low over the door to leave room for a whole lintel under it is
+            # broken over the door, as a cornice is round a tall opening: the lintel rises
+            # through it to the wall's head, and the jambs run up through it too.
+            break_cap = False
+            if laid and cap_mat is not None:
+                capv = [v for p in self.polygons[start:] if p.material == cap_mat
+                        for v in (self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3])
+                        if abs((v.x if axis == 0 else v.y) - at) <= tol and elo < along(v) < ehi]
+                if capv and min(v.z for v in capv) < zhi - 1e-3:
+                    zhi = max(v.z for v in capv)
+                    break_cap = True
             # Where an edge would stop a hair short of a line the wall already has (its top, its
             # foot, the room's corner), it runs on to it: no thin strip of wall is left between
             # (its faces would be slivers).
@@ -4906,18 +4918,25 @@ class MeshBuilder:
                     short = [x for x in lines if 0 < (at_ - x) * out < d]
                     return max(short, key=lambda x: (at_ - x) * out) if short else at_
                 zs = {v.z for vs in near for v in vs}
+                # And the heights of the corners the walls beside it put on its line (a sloping
+                # side wall's foot at the room's corner), which its own faces may not show.
+                zs |= {v.z for p in self.polygons[start:]
+                       for v in (self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3])
+                       if abs((v.x if axis == 0 else v.y) - at) <= tol
+                       and elo - 1e-3 <= along(v) <= ehi + 1e-3}
                 zhi, zlo = snap(zhi, zs, +1), snap(zlo, zs, -1)
                 ss = {along(v) for vs in near for v in vs}
                 elo, ehi = snap(elo, ss, -1), snap(ehi, ss, +1)
                 lo, hi = snap(lo, ss, -1), snap(hi, ss, +1)
                 lo, hi = max(lo, elo), min(hi, ehi)
+            wall_lines = sorted(ss) if near else []
             new: List[Polygon] = []
             for p in self.polygons[start:]:
                 vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
                 on = all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs) \
                     and all(bx0 - tol <= v.x <= bx1 + tol and by0 - tol <= v.y <= by1 + tol
                             and bz0 - tol <= v.z <= bz1 + tol for v in vs)
-                if not on or p.material == cap_mat or p.material == sur_mat \
+                if not on or (p.material == cap_mat and not break_cap) or p.material == sur_mat \
                         or max(along(v) for v in vs) <= elo + 1e-6 or min(along(v) for v in vs) >= ehi - 1e-6 \
                         or max(v.z for v in vs) <= zlo + 1e-6 or min(v.z for v in vs) >= zhi - 1e-6:
                     new.append(p)
@@ -4948,8 +4967,8 @@ class MeshBuilder:
                         pieces.append((out_part, p.material))
                     jamb = _clip_keep(jamb, f_in)
                 if laid:
-                    # Over the opening a stone wall's lintel (one long stone a repeat or more
-                    # long) or a brick wall's soldier course of whole bricks; up each jamb
+                    # Over the opening a stone wall's flat arch of upright stones or a brick
+                    # wall's soldier course, whole stones or bricks across it; up each jamb
                     # stones a wall course high on the wall's own bed joints, long and short
                     # by turns where the wall is stone (quoins, toothed into its courses).
                     # Each kind of stone takes its own strip of the frame's texture.
@@ -5023,7 +5042,10 @@ class MeshBuilder:
                                 edge = inner + side_ * ws
                                 # A corner of the slab a hair from the quoin's end takes the end
                                 # to it, so the wall left beside the quoin is no sliver.
-                                near_ = [along(v) for v in slab if 1e-6 < abs(along(v) - edge) < 0.1]
+                                # So does a line the wall already has (the room's corner, the
+                                # jamb's outer edge) that a triangle's own corners may not show.
+                                near_ = [x for x in [*(along(v) for v in slab), lo, hi, *wall_lines]
+                                         if 1e-6 < abs(x - edge) < 0.1]
                                 if near_:
                                     edge = min(near_, key=lambda x: abs(x - edge))
                                 wall_ = _clip_keep(slab, lambda v: side_ * (along(v) - edge))
@@ -5056,6 +5078,7 @@ class MeshBuilder:
                     pieces.append(([replace(v, u=(along(v) - lo) / w, v=(top - v.z) / w) for v in jamb],
                                    sur_mat))
                 changed = True
+                cut_planes.add((axis, at))
                 for vs_, mat in pieces:
                     ids = []
                     for v in vs_:
@@ -5068,24 +5091,105 @@ class MeshBuilder:
         if changed:
             # The outline's new corners on edges its faces share with the walls round them.
             self._close_cuts(start, -1, sorted(corners), skip=set())
-            self._drop_slivers(start)
+            self._drop_slivers(start, sorted(cut_planes))
 
-    def _drop_slivers(self, start: int) -> None:
+    def _drop_slivers(self, start: int, planes: Sequence[Tuple[int, float]] = ()) -> None:
         """Drop the faces from polygon ``start`` on with two corners the walk gate's 0.01 u
         rounding makes one: a cut a hair from a corner leaves them, and the gate reads their
         short edge as used by one face. Their long edges pair with each other, so the faces
-        round them still close."""
-        keep = []
+        round them still close.
+
+        On each wall plane in ``planes`` (``(axis, at)``: the planes a doorway frame was cut
+        in) the faces' coordinates the gate reads as one value are first made that one value,
+        along the wall and up it: cut lines a hair apart (a quoin's end beside a jamb's edge,
+        a frame's top beside a sloping wall's corner) become one line, so faces meet edge to
+        edge where the gate sees them meet; a strip between the two becomes faces of no area,
+        dropped as well, as their edges pair among themselves and with the faces beside."""
+        tol = 0.05
+
+        def plane_of(vs):
+            for axis, at in planes:
+                if all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+                    return axis, at
+            return None
+        canon: Dict[tuple, Dict[int, float]] = {}
+        for p in self.polygons[start:]:
+            ids = (p.v1, p.v2, p.v3)
+            pl = plane_of([self.vertices[j] for j in ids]) if planes else None
+            if pl is None:
+                continue
+            along_k = 1 if pl[0] == 0 else 0
+            vs = [self.vertices[j] for j in ids]
+            # The face's own texture map, (along, up) to (u, v): a moved corner keeps its place
+            # in the texture, so the face's texel scale stays the wall's.
+            a0, z0 = (vs[0].x, vs[0].y)[along_k], vs[0].z
+            a1, z1 = (vs[1].x, vs[1].y)[along_k] - a0, vs[1].z - z0
+            a2, z2 = (vs[2].x, vs[2].y)[along_k] - a0, vs[2].z - z0
+            det = a1 * z2 - a2 * z1
+            for j, v in zip(ids, vs):
+                coords = [v.x, v.y, v.z]
+                for k in (along_k, 2):
+                    coords[k] = canon.setdefault((pl, k), {}).setdefault(_f32_hundredths(coords[k])[0], coords[k])
+                if (coords[0], coords[1], coords[2]) == (v.x, v.y, v.z):
+                    continue
+                if self.vertices[j] is not v:
+                    continue  # moved already, by a face sharing it
+                u, w = v.u, v.v
+                if abs(det) > 1e-6:
+                    da, dz = coords[along_k] - (v.x, v.y)[along_k], coords[2] - v.z
+                    # Solve (da, dz) in the face's edge basis, then carry it to (u, v).
+                    s1 = (da * z2 - a2 * dz) / det
+                    s2 = (a1 * dz - da * z1) / det
+                    u += s1 * (vs[1].u - vs[0].u) + s2 * (vs[2].u - vs[0].u)
+                    w += s1 * (vs[1].v - vs[0].v) + s2 * (vs[2].v - vs[0].v)
+                self.vertices[j] = replace(v, x=coords[0], y=coords[1], z=coords[2], u=u, v=w)
+        keep, flats = [], []
         for p in self.polygons[start:]:
             vs = [self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3]]
-            a, b, c = ((round(v.x, 2), round(v.y, 2), round(v.z, 2)) for v in vs)
-            # The gate rounds the zone's float32 corners: two a hair apart either side of a
-            # rounding boundary can be one to it and two here, so both readings count.
-            f = [[_f32_hundredths(q) for q in (v.x, v.y, v.z)] for v in vs]
-            one = any(all(f[i][k][r] == f[j][k][r] for k in range(3))
-                      for i, j in ((0, 1), (1, 2), (0, 2)) for r in (0, 1))
-            if a != b and b != c and a != c and not one:
-                keep.append(p)
+            # The gate rounds the zone's float32 corners (read as float64) to 0.01 u, so that
+            # reading alone decides: two corners a float64 rounding would merge but the gate
+            # keeps apart make a real face, whose drop would leave its neighbours' edges open.
+            g = [tuple(_f32_hundredths(q)[0] for q in (v.x, v.y, v.z)) for v in vs]
+            if g[0] == g[1] or g[1] == g[2] or g[0] == g[2]:
+                continue
+            keep.append(p)
+            if planes and plane_of(vs) is not None:
+                d1 = [g[1][k] - g[0][k] for k in range(3)]
+                d2 = [g[2][k] - g[0][k] for k in range(3)]
+                if (d1[1] * d2[2] - d1[2] * d2[1], d1[2] * d2[0] - d1[0] * d2[2],
+                        d1[0] * d2[1] - d1[1] * d2[0]) == (0, 0, 0):
+                    flats.append((p, (g[0], g[1]), (g[1], g[2]), (g[2], g[0])))
+        if flats:
+            # A face of no area to the gate (its corners on one line) is dropped where that
+            # leaves fewer edges one face uses: a strip a weld closed leaves such faces in a fan
+            # whose edges don't pair; elsewhere one may be what joins a long edge to the short
+            # ones beside it, and stays.
+            from collections import Counter
+            use = Counter()
+            for p in keep:
+                g = [tuple(_f32_hundredths(q)[0] for q in (v.x, v.y, v.z))
+                     for v in (self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3])]
+                for e in ((g[0], g[1]), (g[1], g[2]), (g[2], g[0])):
+                    use[tuple(sorted(e))] += 1
+            before = sum(1 for c in use.values() if c == 1)
+            trial = Counter(use)
+            dropped = set()
+            for _ in range(len(flats)):
+                moved = False
+                for f in flats:
+                    if id(f[0]) in dropped:
+                        continue
+                    es = [tuple(sorted(e)) for e in f[1:]]
+                    delta = sum(-1 if trial[e] == 1 else (1 if trial[e] == 2 else 0) for e in es)
+                    if delta <= 0:
+                        for e in es:
+                            trial[e] -= 1
+                        dropped.add(id(f[0]))
+                        moved = True
+                if not moved:
+                    break
+            if dropped and sum(1 for c in trial.values() if c == 1) < before:
+                keep = [p for p in keep if id(p) not in dropped]
         self.polygons[start:] = keep
 
     def _add_solid(self, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:

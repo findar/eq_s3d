@@ -99,6 +99,8 @@ class RecipeBook:
 DOORFRAME_SUFFIX = "_doorframe"
 #: The wall families whose doorways are framed in the wall's own masonry.
 MATCHED_FRAME_FAMILIES = ("dressed_stone", "brick")
+#: The smallest stone side, in px, whose frame stones take a drafted margin.
+DRAFT_MIN = 40
 #: A short quoin stone's length across a stone jamb, as a share of the long stone's.
 QUOIN_SHORT = 2.0 / 3.0
 
@@ -116,10 +118,12 @@ def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
       wall stone long across the jamb (``band`` px), the left and right jambs' own;
     - ``quoin``: the short stones (``QUOIN_SHORT`` of a long one) that alternate with the long
       ones up a stone jamb, so it is toothed into the wall's courses as quoins are;
-    - ``head``: over the opening a stone wall's lintel, one long stone (a repeat long), and a
-      brick wall's soldier course, its bricks on end side by side.
+    - ``head``: over the opening the wall's stones or bricks on end side by side, a flat
+      arch of upright voussoirs over a stone wall's door and a soldier course over a brick
+      wall's, each the wall's own stone at the wall's size, never one stretched slab.
 
-    ``rows`` and ``cols`` are the stack field's courses and stones per tile."""
+    ``rows`` and ``cols`` are the stack field's courses and stones per tile; ``draft`` is a
+    stone frame's drafted margin in px."""
     bw, bh = (float(v) for v in params["block"])
     size = 256
     rows = max(1, round(size / bw))
@@ -133,8 +137,14 @@ def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
         strips["quoin"] = [round(3 * band), round(3 * band) + round(size / q_rows)]
         if strips["quoin"][1] > size:
             del strips["quoin"]
+    # Big stones (both sides at least ``DRAFT_MIN`` px, a tomb's blocks) are dressed with a
+    # drafted margin a tenth of their side wide, as a surround's quoins are, so their broad
+    # faces carry the detail the wall's small stones get from their joints; smaller stones
+    # and brick keep the wall's plain faces.
+    draft = (round(0.1 * min(band, size / cols), 1)
+             if family != "brick" and min(band, size / cols) >= DRAFT_MIN else 0)
     return {"band": band, "along": size / cols, "rows": rows, "cols": cols,
-            "strips": strips, "lintel": family != "brick"}
+            "strips": strips, "draft": draft}
 
 
 def parse_recipes(doc: Dict[str, Any]) -> RecipeBook:

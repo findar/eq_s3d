@@ -1101,6 +1101,35 @@ at another scale or grain reads as a decal.
   than its skull wall and its head is pinched under the cornice; the corridor's reveal and
   ceiling materials don't match the room's wall.
 
+#### Flat-arch heads, drafted margins and the passage's ceiling (Dec 18) — ADOPTED
+
+A single lintel stone stretched across a wide opening reads as a smear at the wall's texel
+density: real lintels are one stone only over narrow doors, and wider masonry openings take a
+flat (jack) arch of upright voussoirs, or in brick a soldier course (Building Conservation,
+brick arches; Wikipedia, Jack arch). Big dressed jamb stones are often drafted: a tooled
+margin round a pitched or rubbed face, the way quoins are (Wikipedia, Ashlar; Quoin).
+
+- The head is now a flat arch of upright stones at the wall's course height (brick: the soldier
+  course), never one long lintel; `frame_params` drops its `lintel` key.
+- Stones at least `DRAFT_MIN` (40) texels across take a drafted margin a tenth of the stone wide
+  (`draft`), so the tomb's big frame stones carry the detail its skull wall does; brick and small
+  stones keep plain faces, since a margin on them reads as a double border.
+- A head under a cornice breaks the cornice over the opening (`break_cap`), as an architrave
+  breaks a moulding, instead of being squeezed beneath it.
+- A corridor takes its source room's ceiling (`layout.py`, the themed-parts loop and the entry
+  corridor), so a passage under a herringbone or coffered room ceiling no longer shows dark rock.
+- Frame cuts weld the corners on each cut plane to the walk gate's own 0.01 u float32 reading and
+  drop a face of no area only where that pairs up more edges than it opens: the temple graph
+  seed 4, froglok seed 18 and ogre outdoor stacked seed 577090037 builds pass the gate again
+  ([P-5-398](pillars/P-5-look-and-feel/OPEN.md#p-5-398)).
+- Left as they were (the same on master): a corridor between rooms of different finish takes the
+  rougher wall (`transitions.py`), so a tomb passage between a skull hall and a rock cave is rock;
+  a doorway's floor across the wall's thickness takes the wall's texture
+  ([P-5-399](pillars/P-5-look-and-feel/OPEN.md#p-5-399)).
+
+- Wikipedia, Jack arch: https://en.wikipedia.org/wiki/Jack_arch
+- Wikipedia, Ashlar (drafted margins): https://en.wikipedia.org/wiki/Ashlar
+
 ### Sources
 
 - Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):
