@@ -203,12 +203,14 @@ _LAYOUT_WORDS = {"classic": ["classic layout", "classic engine"],
                  "graph": ["graph layout", "graph engine"]}
 # The rule set each topology grows with (the Rule set control, rules/topology/): warren grows
 # the most loops (cycle rank per room 0.23 against classic_eq's 0.13, warren.toml's header);
-# classic_eq is "a way through, side rooms, a few loops"; linear (step 75) grows one way
-# through, its longest path at least 0.8 of the rooms, no loops (linear.toml's header).
-_TOPOLOGY_SETS = {"looped": "warren", "branching": "classic_eq", "linear": "linear"}
+# linear (step 75) grows one way through, its longest path at least 0.8 of the rooms, no loops
+# (linear.toml's header). Branching names no set (step 455, S-455-Req-4): since step 432 the
+# layout's fork pass makes a branching zone branch, so "a tomb with dead ends" keeps the
+# theme's own set (its grammar) rather than trading it for classic_eq.
+_TOPOLOGY_SETS = {"looped": "warren", "linear": "linear"}
 # Phrases that name FEWER loops (step 82): each is its own topology, never "loops"' looped, so
-# "a crypt with no loops" is linear and "a tomb with a few loops" branching (classic_eq's "a
-# few loops"). A looped word elsewhere in the prompt still wins (22.5).
+# "a crypt with no loops" is linear and "a tomb with a few loops" branching (the theme's own
+# set, branched by the fork pass). A looped word elsewhere in the prompt still wins (22.5).
 _FEWER_LOOPS = {
     "linear": ["no loops", "no loop", "without loops", "loopless"],
     "branching": ["few loops", "fewer loops", "less loops"],
@@ -743,8 +745,8 @@ def match_topology(text: str) -> str:
 
 def match_rule_set(text: str) -> str:
     """The Rule set a prompt's words name (step 58): a base set's own name ("classic_eq" or
-    "classic eq"), else the set of the topology its words name (``_TOPOLOGY_SETS``), else ""
-    (the theme's, as before). A name that is already a Purpose word ("warren") stays one: it
+    "classic eq"), else the set of the topology its words name (``_TOPOLOGY_SETS``: looped or
+    linear; branching names none), else "" (the theme's, as before). A name that is already a Purpose word ("warren") stays one: it
     chooses the Purpose, which grows with its own set (rules/topology/themes.toml), so "a
     temple warren" plans as it always did. A name that is a topology word ("linear", step 75)
     is read as that word, so looped still wins over it ("a linear maze" is warren's).

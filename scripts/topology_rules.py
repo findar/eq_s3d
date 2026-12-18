@@ -407,6 +407,73 @@ def _pct(values: Sequence[float]) -> str:
     return f"{p10:5.2f} {p50:5.2f} {p90:5.2f} {float(np.mean(values)):5.2f}"
 
 
+#: The band measures of a grown graph (step 455, S-455-Req-2), in print order, with their labels:
+#: what ``tests/test_theme_grammars.py`` holds each theme's grammar to, read the same way.
+BAND_MEASURES = (
+    ("loops_per_room", "loops per room"),
+    ("dead_ends", "dead-end share"),
+    ("hubs", "hubs (4+ links)"),
+    ("depth", "depth (links)"),
+    ("depth_per_room", "depth per room"),
+    ("on_loop", "share on a loop"),
+    ("route_share", "route share"),
+    ("route_levels", "Level changes on route"),
+    ("off_route", "farthest off route"),
+    ("first_hub", "entrance's first hub"),
+    ("entrance_on_loop", "entrance on a loop"),
+)
+
+
+def band_measures(graph) -> dict:
+    """A grown graph's shape as step 390 measured stock (S-455 design, "The bands"): read after
+    the climax moved to the far end (``preview.finish``). The route is the shortest way from the
+    entrance to the ``deep`` room (ties broken by room id); a Level change on it is a link that
+    goes ``above`` or ``below``; "farthest off route" is the most links any room sits from the
+    route; a hub is a room with 4 links or more, and "entrance's first hub" the links from the
+    entrance to the nearest one (None with no hub). Rooms only; a grown graph has no Areas."""
+    from collections import deque
+
+    from generators.topology.graph import DEEP, ENTRANCE, VERTICAL
+    from generators.topology.rewrite import shortest_cycle_through
+    rooms = sorted(r.id for r in graph.rooms())
+    n = len(rooms)
+    entrance = next(r for r in rooms if graph.node(r).kind == ENTRANCE)
+    deep = next(r for r in rooms if graph.node(r).kind == DEEP)
+    parent = {entrance: None}
+    hops = {entrance: 0}
+    todo = deque([entrance])
+    while todo:
+        cur = todo.popleft()
+        for nxt in graph.neighbours(cur):
+            if nxt not in hops:
+                hops[nxt] = hops[cur] + 1
+                parent[nxt] = cur
+                todo.append(nxt)
+    route = [deep]
+    while parent[route[-1]] is not None:
+        route.append(parent[route[-1]])
+    levels = sum(graph.edge(a, b).rel in VERTICAL for a, b in zip(route, route[1:]))
+    off = {r: 0 for r in route}
+    todo = deque(route)
+    while todo:
+        cur = todo.popleft()
+        for nxt in graph.neighbours(cur):
+            if nxt not in off:
+                off[nxt] = off[cur] + 1
+                todo.append(nxt)
+    looped = set()
+    for e in graph.edges():
+        if shortest_cycle_through(graph, e.a, e.b) is not None:
+            looped.update((e.a, e.b))
+    hubs = [r for r in rooms if graph.degree(r) >= 4]
+    depth = max(hops.values())
+    return {"loops_per_room": graph.cycle_rank() / n, "dead_ends": graph.dead_end_share(),
+            "hubs": len(hubs), "depth": depth, "depth_per_room": depth / n,
+            "on_loop": len(looped) / n, "route_share": len(route) / n, "route_levels": levels,
+            "off_route": max(off.values()), "first_hub": min((hops[h] for h in hubs), default=None),
+            "entrance_on_loop": int(entrance in looped)}
+
+
 def cmd_dry_run(name: str, theme: Optional[str], graphs: int, rooms: List[int],
                 race_scale: Optional[float], zone_type: str, seed: int) -> int:
     rule_set, _, _ = load_set(name, theme)
@@ -420,6 +487,7 @@ def cmd_dry_run(name: str, theme: Optional[str], graphs: int, rooms: List[int],
     measures = {"dead-end share": [], "cycles per room": [], "deep-end distance": []}
     mixes = {c: [] for c in SIZE_CLASSES}
     claimed = Counter()
+    bands = {k: [] for k, _ in BAND_MEASURES}
     for i in range(graphs):
         n = rooms[i % len(rooms)]
         rng = random.Random(seed * 100003 + i)
@@ -443,6 +511,9 @@ def cmd_dry_run(name: str, theme: Optional[str], graphs: int, rooms: List[int],
         # Then as the layout engine finishes it (the shape above is the grow's): the climax
         # to the far end, then the wings' claim.
         claimed.update(w["layer"] for w in finish(g, rule_set, rng))
+        for k, v in band_measures(g).items():
+            if v is not None:
+                bands[k].append(v)
     ok = graphs - sum(errors.values())
 
     layers = f" + {', '.join(rule_set.layers)}" if rule_set.layers else ""
@@ -494,6 +565,12 @@ def cmd_dry_run(name: str, theme: Optional[str], graphs: int, rooms: List[int],
     print("\nsize mix (share of rooms: p10 p50 p90 mean)")
     for c in SIZE_CLASSES:
         print(f"  {c:<18} {_pct(mixes[c])}")
+    print("\nband measures, with the climax at the far end (p10 p50 p90 mean; "
+          "tests/test_theme_grammars.py)")
+    for k, label in BAND_MEASURES:
+        v = bands[k]
+        note = f"  ({len(v)} of {ok} graphs have a hub)" if k == "first_hub" else ""
+        print(f"  {label:<24} {_pct(v)}{note}")
     return 1 if errors else 0
 
 
