@@ -101,6 +101,7 @@ DOORFRAME_SUFFIX = "_doorframe"
 MATCHED_FRAME_FAMILIES = ("dressed_stone", "brick")
 #: The smallest stone side, in px, whose frame stones take a drafted margin.
 DRAFT_MIN = 40
+FRAME_SCALE = 1.75   # a frame stone's size over the wall stone's, both ways (the user, Dec 18)
 #: A short quoin stone's length across a stone jamb, as a share of the long stone's.
 QUOIN_SHORT = 2.0 / 3.0
 
@@ -124,19 +125,25 @@ def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
 
     ``rows`` and ``cols`` are the stack field's courses and stones per tile; ``draft`` is a
     stone frame's drafted margin in px."""
-    bw, bh = (float(v) for v in params["block"])
+    wall_bh = float(params["block"][1])
+    # A frame's stones are larger than the wall's (``FRAME_SCALE``), as a door's dressed jamb
+    # stones and quoins are: the frame no longer shares the wall's joints, so a joint a little
+    # off the wall's doesn't stand out the way one stone's width of mismatch does.
+    bw, bh = (float(v) * FRAME_SCALE for v in params["block"])
     size = 256
-    rows = max(1, round(size / bw))
+    # At least three strips to the tile (a jamb, the head, a quoin or the other jamb).
+    rows = max(3, round(size / bw))
     cols = max(1, round(size / bh))
     band = size / rows
-    strips = {"jamb": [0, round(band)], "jamb2": [round(band), round(2 * band)],
-              "head": [round(2 * band), round(3 * band)]}
-    quoin = family != "brick" and rows >= 4
-    if quoin:
+    strips = {"jamb": [0, round(band)], "head": [round(band), round(2 * band)]}
+    nxt = round(2 * band)
+    if family != "brick":
         q_rows = round(size / (band * QUOIN_SHORT))
-        strips["quoin"] = [round(3 * band), round(3 * band) + round(size / q_rows)]
-        if strips["quoin"][1] > size:
-            del strips["quoin"]
+        if nxt + round(size / q_rows) <= size:
+            strips["quoin"] = [nxt, nxt + round(size / q_rows)]
+            nxt = strips["quoin"][1]
+    # The right jamb's own stones where the tile has room for them, else the left's.
+    strips["jamb2"] = [nxt, nxt + round(band)] if nxt + round(band) <= size else strips["jamb"]
     # Big stones (both sides at least ``DRAFT_MIN`` px, a tomb's blocks) are dressed with a
     # drafted margin a tenth of their side wide, as a surround's quoins are, so their broad
     # faces carry the detail the wall's small stones get from their joints; smaller stones
@@ -144,7 +151,7 @@ def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
     draft = (round(0.1 * min(band, size / cols), 1)
              if family != "brick" and min(band, size / cols) >= DRAFT_MIN else 0)
     return {"band": band, "along": size / cols, "rows": rows, "cols": cols,
-            "strips": strips, "draft": draft}
+            "wall_cols": size / wall_bh, "strips": strips, "draft": draft}
 
 
 def parse_recipes(doc: Dict[str, Any]) -> RecipeBook:

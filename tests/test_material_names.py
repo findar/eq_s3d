@@ -84,7 +84,7 @@ GOLDEN = {
     # 2026-12-18: the head became a flat arch of upright stones, a temple corridor took the
     # temple's ceiling (the shared ceiling's faces renamed), and the frame cuts weld to the
     # walk gate's 0.01 u reading.
-    "dungeon_gnoll_temple": "a52680399bf47dd6dc7929de",
+    "dungeon_gnoll_temple": "5cb7f7efd1621ab52e2145a9",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat
