@@ -38,6 +38,10 @@ Format decisions the design leaves open (task 3):
   agree on Levels: following ``above`` (+1), ``below`` (-1) and ``level`` (0)
   round any loop of them must come back to where it started
   (:func:`relative_levels`). ``any`` edges constrain nothing.
+- (Step 454, task 1.) The graph-layer edge tags go where the S-372 design's table says
+  (``_Checker.tag_places``): ``swim`` on a vertical edge, ``breach`` across a District
+  boundary and never with ``threshold``, ``way_in`` once, off the entrance. What the file
+  can't know (a kept node's District) is checked when the rule is applied.
 """
 
 from __future__ import annotations
@@ -51,8 +55,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
 from generators.topology.graph import (
-    AREA, BASE_KINDS, ENTRANCE, RELATIONS, SHAPES, SIZE_CLASSES, TAGS,
-    Edge, Node, TopologyGraph,
+    AREA, BASE_KINDS, BREACH, ENTRANCE, RELATIONS, SHAPES, SIZE_CLASSES, SWIM, TAGS, VERTICAL,
+    WAY_IN, Edge, Node, TopologyGraph,
 )
 from generators.zone_types import DEFINED_ZONE_TYPES
 
@@ -593,6 +597,45 @@ class _Checker:
             out.append(Edge(a, b, rel, frozenset(good_tags)))
         return out
 
+    def tag_places(self, edges: Sequence[Edge], nodes: Sequence[Node], where: str, fld: str,
+                   kept: Sequence[str] = ()) -> None:
+        """Step 454 (S-454-Req-1): where the graph-layer tags may go (the S-372 design's table).
+
+        ``swim`` only on a vertical edge (``rel`` above or below); ``breach`` only across a
+        District boundary (its ends' ``district`` labels differ) and never on the Threshold;
+        ``way_in`` only on an edge off the entrance, once. ``kept`` names replacement nodes that
+        keep a matched node's attributes (same id and kind), whose District the file can't
+        know: their breach is checked when the rule is applied (``rewrite.tag_violation``)."""
+        by_id = {n.id: n for n in nodes if n.id}
+        ways_in = 0
+        for i, e in enumerate(edges):
+            p = f"{fld}[{i}].tags"
+            if SWIM in e.tags and e.rel not in VERTICAL:
+                self.fail(where, p, f'"swim" on rel = "{e.rel}"', raw=True,
+                          expected='"swim" only on a vertical edge (rel = "above" or "below"): '
+                                   "a water column joins two Levels")
+            if BREACH in e.tags:
+                if "threshold" in e.tags:
+                    self.fail(where, p, '"breach" with "threshold"', raw=True,
+                              expected='"breach" or "threshold", not both: the Threshold stays a '
+                                       "plain edge")
+                na, nb = by_id.get(e.a), by_id.get(e.b)
+                if (na is not None and nb is not None and e.a not in kept and e.b not in kept
+                        and na.district == nb.district):
+                    self.fail(where, p, f'"breach" inside district {na.district}', raw=True,
+                              expected='"breach" only across a District boundary (its ends\' '
+                                       "district labels differ)")
+            if WAY_IN in e.tags:
+                ways_in += 1
+                kinds = {by_id[x].kind for x in (e.a, e.b) if x in by_id}
+                if ENTRANCE not in kinds:
+                    self.fail(where, p, '"way_in" off no entrance', raw=True,
+                              expected='"way_in" only on an edge with an end of kind "entrance" '
+                                       "(the entryway leaves the entrance room)")
+                elif ways_in > 1:
+                    self.fail(where, p, '"way_in" again', raw=True,
+                              expected='one "way_in" edge (a zone has one entryway)')
+
     # -- when ------------------------------------------------------------------
 
     def when(self, raw: Any, where: str, keys: Sequence[str] = WHEN_KEYS) -> List[Condition]:
@@ -672,6 +715,9 @@ class _Checker:
         repl_ids = [n.id for n in repl]
         edges = self.edges(tbl["edges"], where, "edges", repl_ids) if "edges" in tbl else []
         self.levels_agree(edges, where, "edges")
+        match_kind = {n.id: n.kind for n in match}
+        self.tag_places(edges, repl, where, "edges",
+                        kept=[n.id for n in repl if match_kind.get(n.id) == n.kind])
         reattach = self.reattach(tbl["reattach"], where, match_ids, repl_ids) if "reattach" in tbl else []
         return Rule(name, desc, tuple(match), tuple(match_edges), tuple(hops), tuple(repl),
                     tuple(edges), tuple(reattach), tuple(when), self.file, once, first)
@@ -923,6 +969,7 @@ def load_rule_set(path: Union[str, Path]) -> RuleSet:
     start_edges = chk.edges(st["start_edges"], "set", "start_edges", [n.id for n in start]) \
         if "start_edges" in st else []
     chk.levels_agree(start_edges, "set", "start_edges")
+    chk.tag_places(start_edges, start, "set", "start_edges")
     rules = chk.rules(data.get("rules", _MISSING), all_kinds, required=True)
     recipe = chk.recipe(data.get("recipe", _MISSING)) if "recipe" in data else []
     if "recipe" in data:

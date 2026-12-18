@@ -35,12 +35,24 @@ from generators.shape_templates import names as _template_names
 AREA = "Area"
 #: The room kind the shape measures and placement start from.
 ENTRANCE = "entrance"
+#: The deep end's kind: the room a ``swim`` or ``hidden`` edge must never be the only way to.
+DEEP = "deep"
 ROOM_KINDS: Tuple[str, ...] = ("entrance", "chamber", "passage", "hub", "lair", "hall", "deep")
 #: Kinds every set knows; a set may declare more in ``[set] kinds``.
 BASE_KINDS: Tuple[str, ...] = (AREA,) + ROOM_KINDS
 SIZE_CLASSES: Tuple[str, ...] = ("tiny", "small", "medium", "large", "huge")
 RELATIONS: Tuple[str, ...] = ("above", "below", "level", "any")
-TAGS: Tuple[str, ...] = ("threshold", "bridge")
+#: Edge tags. ``threshold`` and ``bridge`` (step 7); the graph-layer tags of step 454 (S-372
+#: design "The graph layer"): ``swim`` (a vertical edge built as a water column), ``hidden`` (a
+#: hidden wall), ``breach`` (a District-boundary edge built as a breach) and ``way_in`` (an
+#: edge off the entrance that shapes the entryway). ``ruleset`` checks where each may go,
+#: ``rewrite.tag_violation`` that ``swim`` and ``hidden`` never cut the way to the deep end.
+TAGS: Tuple[str, ...] = ("threshold", "bridge", "swim", "hidden", "breach", "way_in")
+SWIM, HIDDEN, BREACH, WAY_IN = "swim", "hidden", "breach", "way_in"
+#: Tags that make an edge a way a player can't count on: never the only way to the deep end.
+UNSURE_WAYS: FrozenSet[str] = frozenset((SWIM, HIDDEN))
+#: Relations a ``swim`` edge may carry: a water column joins two Levels.
+VERTICAL: Tuple[str, ...] = ("above", "below")
 #: A room's shape: ``auto`` (the wall style picks), ``rect`` (the plain Box), or a template in
 #: ``rules/shapes/`` (S-400-Req-2), read from the rule files as this module loads, so a template
 #: added there is a shape a rule can fix a room to without a code change. Only the names are
@@ -282,6 +294,7 @@ def _key(a: str, b: str) -> Tuple[str, str]:
 
 
 __all__ = [
-    "AREA", "ENTRANCE", "ROOM_KINDS", "BASE_KINDS", "SIZE_CLASSES", "RELATIONS",
-    "TAGS", "SHAPES", "Node", "Edge", "TopologyGraph",
+    "AREA", "ENTRANCE", "DEEP", "ROOM_KINDS", "BASE_KINDS", "SIZE_CLASSES", "RELATIONS",
+    "TAGS", "SWIM", "HIDDEN", "BREACH", "WAY_IN", "UNSURE_WAYS", "VERTICAL",
+    "SHAPES", "Node", "Edge", "TopologyGraph",
 ]

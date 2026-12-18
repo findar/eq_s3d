@@ -6,7 +6,7 @@ the spread tests prove; nothing new to judge by eye.
 
 ## Tasks
 
-- [ ] 1. Tag names, the check at rewrite, the spread bands
+- [x] 1. Tag names, the check at rewrite, the spread bands
   - Card: [cards/01-tags-and-check.md](cards/01-tags-and-check.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/topology/graph.py`, `generators/topology/rewrite.py`, `generators/topology/ruleset.py`, `rules/_templates/topology.toml`, `rules/topology/README.md`, `scripts/rule_feature_survey.py`, `tests/test_graph_tags.py` (new), `tests/test_topology_*.py`

@@ -24,7 +24,14 @@ Per room it reads:
 - an island in its lava (``semantics.lava_islands``), a lavafall (``geometry.lavafall_path``);
 - a Bridge over it (a corridor's ``bridge``), and whether the Bridge crosses lava.
 
-Per corridor: a water column (``shaft``), the entryway, a hidden wall and its place, a drop.
+Per corridor: a water column (``shaft``), the entryway, a hidden wall and its place, a drop;
+and for step 454's graph tags (S-454-Req-3) whether it is a planned stair (``stair``: the pool
+``_choose_shafts`` draws from), joins two Districts (``boundary``), is a Threshold, or is a
+breach (``breach``: every edge between two Districts but a Threshold, the layout's own
+``_district_breaches``). ``--districts intrusion`` draws every zone as an intrusion zone, the
+only kind that keeps breaches. :func:`graph_rates` reduces the rows to the per-theme rates the
+spread tests hold (``tests/test_graph_tags.py``), and the summary's "Graph tags" table prints
+them with their bands.
 
 Writes ``rooms.csv``, ``corridors.csv`` and ``summary.md`` to ``--out``.
 
@@ -33,6 +40,7 @@ Usage::
     python scripts/rule_feature_survey.py --seeds 1-40
     python scripts/rule_feature_survey.py --seeds 1-4 --themes lava_forge cave --jobs 4 \
         --out "F:\Dev Projects\eq_s3d-scratch\s372"
+    python scripts/rule_feature_survey.py --seeds 1-40 --districts intrusion --out ...
 """
 
 from __future__ import annotations
@@ -58,7 +66,14 @@ CHANNEL_ASPECT = 2.5
 ROOM_FEATURES = ("pillar", "plinth", "boulder", "dais", "sunken", "pit",
                  "lava_pool", "lava_channel", "fissure", "water_pool", "basin", "slime", "flood",
                  "mire", "island", "lavafall", "bridged", "bridge_over_lava")
-CORRIDOR_FEATURES = ("shaft", "entryway", "hidden", "drop", "bridge")
+CORRIDOR_FEATURES = ("shaft", "entryway", "hidden", "drop", "bridge", "breach")
+#: The entryway's shapes (``layout.ENTRY_SHAPES``), in the order the summary lists them.
+ENTRY_SHAPES = ("z", "l", "straight", "u", "winding")
+#: ``--districts``: the plan's District controls per choice.
+DISTRICTS = {"off": {}, "on": {"districts": True},
+             "intrusion": {"districts": True, "district_relationship": "intrusion"}}
+#: A spread band's half-width, in standard errors (the S-372 design's spread tests).
+BAND_SE = 3.0
 
 
 def _seeds(text: str):
@@ -82,15 +97,16 @@ def _aspect(rim) -> float:
 
 def survey_one(job):
     """One zone: (room rows, corridor rows, zone row)."""
-    theme, seed, rooms, verticality, hidden = job
+    theme, seed, rooms, verticality, hidden = job[:5]
+    districts = job[5] if len(job) > 5 else "off"
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators import semantics
-    from generators.geometry import lavafall_path
+    from generators.geometry import AUTO_STAIRS, lavafall_path
 
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": rooms,
                                    "verticality": verticality, "dungeon_theme": theme,
-                                   "hidden_walls": hidden}, [])
+                                   "hidden_walls": hidden, **DISTRICTS[districts]}, [])
     plan.name = f"s372_{theme}_{seed}"
     try:
         spec = plan_to_spec(plan, seed=seed, warnings=[])
@@ -148,15 +164,111 @@ def survey_one(job):
         row["bridge_over_lava"] = bridged.get(room.id, 0) if lava_rim else 0
         room_rows.append(row)
     cor_rows = []
+    district = {r.id: r.district for r in spec.rooms}
     for c in spec.corridors:
+        ends = (district.get(c.from_room), district.get(c.to_room))
+        boundary = int(None not in ends and ends[0] != ends[1])
         cor_rows.append({"theme": theme, "seed": seed, "corridor": c.id, "shaft": int(c.shaft),
+                         "stair": int(c.steps == AUTO_STAIRS and not c.entryway),
                          "entryway": c.entryway, "hidden": c.hidden.place if c.hidden else "",
-                         "drop": round(c.drop, 1), "bridge": c.bridge})
-    return room_rows, cor_rows, {"theme": theme, "seed": seed, "error": ""}
+                         "drop": round(c.drop, 1), "bridge": c.bridge, "boundary": boundary,
+                         "threshold": int(bool(c.threshold)),
+                         "breach": int(bool(boundary and not c.threshold))})
+    return room_rows, cor_rows, {"theme": theme, "seed": seed, "error": "",
+                                 "districts": len(spec.districts or ())}
 
 
 def _pct(n, d) -> str:
     return f"{100.0 * n / d:.0f}" if d else "-"
+
+
+def _mean_sd(xs):
+    n = len(xs)
+    if not n:
+        return 0.0, 0.0
+    m = sum(xs) / n
+    return m, (math.sqrt(sum((x - m) ** 2 for x in xs) / (n - 1)) if n > 1 else 0.0)
+
+
+def _band(rate: float, se: float) -> dict:
+    """``rate`` ± ``BAND_SE`` standard errors, clipped at 0."""
+    return {"lo": max(0.0, rate - BAND_SE * se), "hi": rate + BAND_SE * se}
+
+
+def _share_se(p: float, n: int) -> float:
+    """A share's standard error over ``n``, with ``p`` held one count off 0 and 1, so a rate
+    measured at 0 (or 1) still has a band one draw can sit in."""
+    if not n:
+        return 0.0
+    q = min(max(p, 1 / n), 1 - 1 / n) if n > 1 else 0.5
+    return math.sqrt(q * (1 - q) / n)
+
+
+def _mean_se(sd: float, n: int) -> float:
+    """A mean's standard error over ``n``, at least ``1 / n`` (one count in one zone), so a
+    rate every zone measured alike still has a band."""
+    return max(sd / math.sqrt(n), 1 / n) if n else 0.0
+
+
+def graph_rates(cors, zones) -> dict:
+    """Per theme, step 454's graph-tag rates and their spread bands (S-454-Req-3).
+
+    - ``shaft``: water columns per planned stair (binomial over the theme's stairs);
+    - ``hidden``: hidden walls per zone (the mean over its zones, ± 3 standard errors of the
+      mean), and ``hidden_places`` their count by place;
+    - ``breach``: breaches per District boundary (per Threshold: the mean over the
+      boundaries, ± 3 standard errors), which only an intrusion survey keeps;
+    - ``entry:<shape>``: the share of zones whose entryway has that shape, and ``entry:none``
+      the share with none (binomial over the zones).
+
+    Each is ``{"n", "rate", "lo", "hi"}``. Zones whose plan failed are left out."""
+    good = {(z["theme"], z["seed"]) for z in zones if not z["error"]}
+    out = {}
+    for t in [t for t in THEMES if any(k[0] == t for k in good)]:
+        seeds = sorted(s for th, s in good if th == t)
+        cs = [c for c in cors if c["theme"] == t and (t, c["seed"]) in good]
+        r = {}
+        stairs = [c for c in cs if int(c["stair"])]
+        p = sum(int(c["shaft"]) for c in stairs) / len(stairs) if stairs else 0.0
+        r["shaft"] = {"n": len(stairs), "rate": p, **_band(p, _share_se(p, len(stairs)))}
+        per = Counter(c["seed"] for c in cs if c["hidden"])
+        m, sd = _mean_sd([per.get(s, 0) for s in seeds])
+        r["hidden"] = {"n": len(seeds), "rate": m, **_band(m, _mean_se(sd, len(seeds)))}
+        r["hidden_places"] = dict(sorted(Counter(c["hidden"] for c in cs if c["hidden"]).items()))
+        thresholds = Counter(c["seed"] for c in cs if int(c["threshold"]))
+        breaches = Counter(c["seed"] for c in cs if int(c["breach"]))
+        per_boundary = []
+        for s in seeds:
+            k = thresholds.get(s, 0)
+            if k:
+                per_boundary += [breaches.get(s, 0) / k] * k
+        m, sd = _mean_sd(per_boundary)
+        nb = len(per_boundary)
+        r["breach"] = {"n": nb, "rate": m, **_band(m, _mean_se(sd, nb))}
+        shape = {s: "" for s in seeds}
+        for c in cs:
+            if c["entryway"]:
+                shape[c["seed"]] = c["entryway"]
+        for sh in ENTRY_SHAPES + ("",):
+            q = sum(1 for s in seeds if shape[s] == sh) / len(seeds)
+            r[f"entry:{sh or 'none'}"] = {"n": len(seeds), "rate": q,
+                                         **_band(q, _share_se(q, len(seeds)))}
+        out[t] = r
+    return out
+
+
+def summarise_graph(cors, zones) -> list:
+    """The "Graph tags" table (step 454): each rate and its band."""
+    keys = ["shaft", "hidden", "breach"] + [f"entry:{s}" for s in ENTRY_SHAPES + ("none",)]
+    out = ["", f"## Graph tags (step 454): rate [band at {BAND_SE:g} standard errors]", "",
+           "Water columns per planned stair; hidden walls per zone; breaches per District "
+           "boundary; each entryway shape's share of zones.", "",
+           "| theme | stairs | boundaries | " + " | ".join(keys) + " |",
+           "|---|---|---|" + "---|" * len(keys)]
+    for t, r in graph_rates(cors, zones).items():
+        out.append(f"| {t} | {r['shaft']['n']} | {r['breach']['n']} | " + " | ".join(
+            f"{r[k]['rate']:.3f} [{r[k]['lo']:.3f}, {r[k]['hi']:.3f}]" for k in keys) + " |")
+    return out
 
 
 def summarise(rooms, cors, zones) -> str:
@@ -244,10 +356,52 @@ def summarise(rooms, cors, zones) -> str:
         if v:
             q = lambda f: v[min(len(v) - 1, int(f * len(v)))]   # noqa: E731
             out.append(f"- {s}: n {len(v)}, {q(0.1):.1f} / {q(0.5):.1f} / {q(0.9):.1f}")
+    out += summarise_graph(cors, zones)
     errs = [z for z in zones if z["error"]]
     if errs:
         out += ["", "## Plan errors", ""] + [f"- {z['theme']} seed {z['seed']}: {z['error']}" for z in errs]
     return "\n".join(out) + "\n"
+
+
+def _survey(args):
+    jobs = [(t, s, args.rooms, args.verticality, args.hidden, args.districts)
+            for t in args.themes for s in _seeds(args.seeds)]
+    rooms, cors, zones = [], [], []
+    with ProcessPoolExecutor(max_workers=args.jobs) as ex:
+        for i, (rr, cc, z) in enumerate(ex.map(survey_one, jobs, chunksize=2)):
+            rooms += rr
+            cors += cc
+            zones.append(z)
+            if (i + 1) % 20 == 0:
+                print(f"{i + 1}/{len(jobs)} zones", flush=True)
+    return rooms, cors, zones
+
+
+def _read_rows(out: Path):
+    """A finished survey's rows read back from ``--out`` (``--resummarise``). The numbers come
+    back as text, which every summary reads through ``int``; with no ``zones.csv`` every zone
+    with a room is taken as built."""
+    def rows(name):
+        path = out / name
+        if not path.is_file():
+            return []
+        with open(path, newline="", encoding="utf-8") as f:
+            return [{k: (int(v) if k == "seed" else v) for k, v in r.items()} for r in csv.DictReader(f)]
+    rooms, cors, zones = rows("rooms.csv"), rows("corridors.csv"), rows("zones.csv")
+    if not zones:
+        zones = [{"theme": t, "seed": s, "error": ""}
+                 for t, s in sorted({(r["theme"], r["seed"]) for r in rooms})]
+    for r in rooms:
+        for k in ROOM_FEATURES + ("open",):
+            if k in r:
+                r[k] = float(r[k]) if "." in str(r[k]) else int(r[k] or 0)
+        r["short_h"] = float(r["short_h"])
+    for c in cors:
+        for k in ("shaft", "stair", "boundary", "threshold", "breach"):
+            if k in c:
+                c[k] = int(c[k] or 0)
+        c["drop"] = float(c["drop"] or 0)
+    return rooms, cors, zones
 
 
 def main(argv=None) -> int:
@@ -257,26 +411,28 @@ def main(argv=None) -> int:
     ap.add_argument("--rooms", type=int, default=16)
     ap.add_argument("--verticality", default="moderate")
     ap.add_argument("--hidden", default="few", help="Hidden walls control (a generate's default is none)")
+    ap.add_argument("--districts", default="off", choices=sorted(DISTRICTS),
+                    help="District controls: off (a generate's default), on, or intrusion (keeps breaches)")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--resummarise", action="store_true",
+                    help="Summarise the rows a finished survey wrote to --out instead of drawing")
     ap.add_argument("--out", default=str(ROOT.parent / "eq_s3d-scratch" / "s372"))
     args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(t, s, args.rooms, args.verticality, args.hidden) for t in args.themes for s in _seeds(args.seeds)]
-    rooms, cors, zones = [], [], []
-    with ProcessPoolExecutor(max_workers=args.jobs) as ex:
-        for i, (rr, cc, z) in enumerate(ex.map(survey_one, jobs, chunksize=2)):
-            rooms += rr
-            cors += cc
-            zones.append(z)
-            if (i + 1) % 20 == 0:
-                print(f"{i + 1}/{len(jobs)} zones", flush=True)
-    for name, rows in (("rooms.csv", rooms), ("corridors.csv", cors)):
+    if args.resummarise:
+        rooms, cors, zones = _read_rows(out)
+    else:
+        rooms, cors, zones = _survey(args)
+    for name, rows in (("rooms.csv", rooms), ("corridors.csv", cors), ("zones.csv", zones)):
         if rows:
             with open(out / name, "w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0]))
                 w.writeheader()
                 w.writerows(rows)
+    import json
+    (out / "graph_rates.json").write_text(json.dumps(graph_rates(cors, zones), indent=1),
+                                          encoding="utf-8")
     text = summarise(rooms, cors, zones)
     (out / "summary.md").write_text(text, encoding="utf-8")
     print(text)
