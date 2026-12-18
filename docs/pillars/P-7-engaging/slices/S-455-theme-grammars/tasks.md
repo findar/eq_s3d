@@ -21,7 +21,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Type: agent · Size: M · Depends: 2
   - Owns: `rules/topology/delve.toml` (new), `rules/topology/themes.toml` (the `mine_delve` row), `rules/topology/layers/workings.toml` and `layers/drowned.toml` (`fits`), `tests/test_theme_grammars.py`, `tests/test_graph_tags.py` (the mine delve rows); goldens and room fixtures re-recorded
 
-- [ ] 4. The fortress grammar
+- [x] 4. The fortress grammar
   - Card: [cards/04-fortress.md](cards/04-fortress.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: `rules/topology/fortress.toml` (new), `rules/topology/themes.toml` (the `fortress` row), `rules/topology/layers/garrison.toml` and `layers/cell_block.toml` (`fits`), `rules/tags/tags.toml` (`courtyard`), `rules/rooms/purposes.toml` (the courtyard entry), `tests/test_theme_grammars.py`, `tests/test_graph_tags.py` (the fortress rows); goldens and room fixtures re-recorded
