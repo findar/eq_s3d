@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 455: Each theme its own layout](#step-455-each-theme-its-own-layout): 455.1, 455.2, 455.3, 455.4
   - [Step 440: Climax size and small-zone wings](#step-440-climax-size-and-small-zone-wings): 440.1, 440.2, 440.3
   - [Step 369: Entry turns](#step-369-entry-turns): 369.4
 - [Rooms](#rooms)
@@ -58,6 +59,95 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 455: Each theme its own layout
+
+[Step 455](../pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) is part of
+[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
+[S-455-Req-1](../pillars/P-7-engaging/slices/S-455-theme-grammars/requirements.md#s-455-req-1).
+Waiting on your look ([task 6](../pillars/P-7-engaging/slices/S-455-theme-grammars/cards/06-look.md)).
+
+#### What changed
+
+- **Tombs, mines and fortresses no longer share one layout.** Before, every theme grew its rooms
+  from the same plan and only added a few rooms of its own. Now each of these three has a plan of
+  its own, held to numbers measured from the hand-made zones:
+  - **A tomb** is one long way down, with small dead-end crypts off it and almost no second way
+    round. The vault is at the bottom.
+  - **A mine delve** is shafts going down, Level after Level, with one gallery off each landing.
+    The galleries run a long way off on their own.
+  - **A fortress** has a gatehouse that opens into a big courtyard, with wings round it that loop.
+    The keep, with the throne room, is up the far side.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms, so open the
+**Map** first to see the whole shape, then walk part of it in 3D.
+
+#### 455.1 A tomb is one long way down (seeds 2 and 3)
+
+This is for whether a tomb's plan reads as a tomb: a way that keeps going down, crypts off it
+that end after a room or two, and the vault at the bottom.
+
+- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=2&generate=1)
+- [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=3&generate=1)
+
+- [ ] **[MUST]** On the map, is there one clear way from the entrance down to the vault?
+- [ ] **[MUST]** Do the side rooms feel like small crypts you poke into and come back out of?
+- [ ] **[SHOULD]** Walking it, does it feel like you keep going deeper?
+
+#### 455.2 A mine delve is shafts and galleries (seeds 2 and 3)
+
+This is for whether a mine reads as dug: shafts going down, and galleries branching off at the
+landings.
+
+- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=2&generate=1)
+- [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=3&generate=1)
+
+- [ ] **[MUST]** Does the way on keep going down, a stair at a time, like shafts?
+- [ ] **[MUST]** Do the side ways read as galleries dug off the landings, longer than a tomb's crypts?
+- [ ] **[SHOULD]** Does it feel more like a mine than a tomb or a cave?
+
+#### 455.3 A fortress has a courtyard with wings round it (seeds 2 and 3)
+
+This is for whether a fortress's plan reads as a castle: one gate in, an open courtyard just
+past it, and wings round it that you can walk round, not only into and back out of.
+
+- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=2&generate=1)
+- [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=3&generate=1)
+
+- [ ] **[MUST]** Do you come in through one gate straight into a big open courtyard?
+- [ ] **[MUST]** Do the wings round it loop, so you can walk round and not only back the way you came?
+- [ ] **[SHOULD]** Does the throne room feel like it's up in the keep, at the far end?
+
+#### 455.4 The three at one seed look like three places (seed 2)
+
+This is for whether the three plans differ enough to tell apart. Open the three seed 2 links
+above, one after another, and compare their maps.
+
+- [ ] **[MUST]** Would you tell the tomb, the mine and the fortress apart from the map alone?
+- [ ] **[SHOULD]** Does each look like a place someone made for a reason, not three shuffles of one plan?
+
+<details>
+<summary>Reference</summary>
+
+Dry-run means over seeds 0-39 at 30 rooms, checked by
+[`tests/test_theme_grammars.py`](../../tests/test_theme_grammars.py); each set's header has the
+full bands ([tomb](../../rules/topology/tomb.toml), [delve](../../rules/topology/delve.toml),
+[fortress](../../rules/topology/fortress.toml)).
+
+| measure | tomb | mine delve | fortress | classic_eq |
+|---|---|---|---|---|
+| loops per room | 0.067 | 0.066 | 0.151 | 0.13 |
+| dead-end share | 0.358 | 0.287 | 0.185 | 0.23 |
+| Level changes on the way | 3.2 | 3.9 | | 2.2 |
+| farthest off the way | 2 | 3.3 | | 4.2 |
+| hubs (4 links or more) | | | 4.88 | 3.8 |
+
+Every link above builds through the walk gate (checked on master `a758511f`); tomb seed 1 at 30
+rooms doesn't, so the tomb uses seeds 2 and 3.
+
+</details>
 
 ### Step 440: Climax size and small-zone wings
 

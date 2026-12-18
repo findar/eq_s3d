@@ -33,7 +33,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
 
 - [ ] 6. Look: each graph reads as its motif
   - Card: [cards/06-look.md](cards/06-look.md)
-  - Type: human · Size: S · Depends: 4
+  - Type: human · Size: S · Depends: 4 · Waiting on the user: [455.1 to 455.4](../../../../acceptance/LOOKS.md#step-455-each-theme-its-own-layout)
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
