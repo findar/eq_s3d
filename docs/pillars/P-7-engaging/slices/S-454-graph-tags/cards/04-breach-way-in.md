@@ -19,3 +19,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - A misfit only removes a tag, never adds one: the layout's own checks stay as a second guard.
 
 ## Result
+✔ 8af58b71 · test_graph_tags 76 passed, 1 skipped (breach, decision 5); way_in bands all 12 themes, no build moved (200 walk specs at none and at many, 40 graph dungeons, hash as master's); city and classic specs match d167552e (24 checked, 4 pinned); quick 6012 passed, 2 failed, the known test_features_controls [normal] and [dense] ([P-5-398](../../../../P-5-look-and-feel/OPEN.md#p-5-398)); record_rooms --check all same; walk 195/200, quality 200/200 at none and at many, every failing spec master's (P-5-396 surround seams); gate and full: lead batch
