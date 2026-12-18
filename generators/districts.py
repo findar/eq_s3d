@@ -63,7 +63,9 @@ class Partition:
     (an intrusion zone) are the other kept edges between a Threshold's two
     Districts, as ``(host side, intruder side)``. ``notes`` are the build notes
     the cut leaves (``district_shape_relaxed``: no cut met the relationship's
-    shape, :func:`cut_shape`).
+    shape, :func:`cut_shape`). ``collapsed`` (an ``abandoned_vs_active`` zone) are
+    the links inside its abandoned Districts dropped as collapsed passages
+    (:func:`collapse_links`), no longer in ``edges``.
     """
     k: int
     requested: int
@@ -72,6 +74,7 @@ class Partition:
     thresholds: List[Edge] = field(default_factory=list)
     breaches: List[Edge] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
+    collapsed: List[Edge] = field(default_factory=list)
 
 
 def district_count(n: int, on: bool) -> int:
@@ -205,7 +208,10 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
 
     *links* over 1 (an ``intrusion`` zone, :data:`INTRUSION_LINKS`) keeps up
     to that many edges between each Threshold's two Districts
-    (:func:`pick_breaches`); nothing more is drawn from the rng.
+    (:func:`pick_breaches`); nothing more is drawn from the rng. An
+    ``abandoned_vs_active`` zone's abandoned Districts then collapse
+    (:func:`collapse_links`, from a generator salted off the rng: nothing
+    more is drawn from it either).
     """
     n = len(rooms)
     requested = k
@@ -299,8 +305,51 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
                 seen_cross.add(e)
             out.append((a, b))
         kept = out
+    collapsed: List[Edge] = []
+    if (relationship or "").strip().lower() == "abandoned_vs_active":
+        collapsed = collapse_links(assign, kept, parent, set(cuts), k, rng)
+        gone = {frozenset(e) for e in collapsed}
+        kept = [e for e in kept if frozenset(e) not in gone]
     return Partition(k=k, requested=requested, assign=assign, edges=kept,
-                     thresholds=thresholds, breaches=breaches, notes=notes)
+                     thresholds=thresholds, breaches=breaches, notes=notes,
+                     collapsed=collapsed)
+
+
+#: The share of an abandoned District's loop-closing links that collapse (S-456-Req-2); a
+#: fraction left over is a draw (one loop of one: lost on a coin flip).
+COLLAPSE_SHARE = 0.5
+
+
+def collapse_rng(rng: random.Random) -> random.Random:
+    """A generator for the collapse, seeded off *rng*'s state without drawing from it (as
+    :func:`condition_rng`), so nothing drawn after the cut moves."""
+    return random.Random("district-collapse:" + repr(rng.getstate()[1]))
+
+
+def collapse_links(assign: Sequence[int], edges: Sequence[Edge], parent, roots,
+                   k: int, rng: random.Random) -> List[Edge]:
+    """The links an ``abandoned_vs_active`` zone's abandoned Districts (every District past
+    0, :func:`draw_conditions`) lose: in each, of the links inside it that close a loop (any
+    but the BFS tree's, so every room stays reachable), :data:`COLLAPSE_SHARE` of them (a
+    fraction left over by a draw), drawn from :func:`collapse_rng`. In input orientation,
+    District by District."""
+    draw = collapse_rng(rng)
+    tree = {frozenset((parent[x], x)) for x in range(len(assign))
+            if parent.get(x) is not None and x not in roots}
+    out: List[Edge] = []
+    for d in range(1, k):
+        seen, loops = set(), []
+        for a, b in edges:
+            e = frozenset((a, b))
+            if a == b or assign[a] != d or assign[b] != d or e in tree or e in seen:
+                continue
+            seen.add(e)
+            loops.append((a, b))
+        if loops:
+            share = len(loops) * COLLAPSE_SHARE
+            take = int(share) + (draw.random() < share - int(share))
+            out.extend(sorted(draw.sample(loops, take), key=loops.index))
+    return out
 
 
 def pick_breaches(assign: Sequence[int], edges: Sequence[Edge], thresholds: Sequence[Edge],

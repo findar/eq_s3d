@@ -12,7 +12,8 @@ there (``k == 1``), so the graph it is handed is the zone without Districts' gra
   of a three-way cut).
 - Task 2 (S-456-Req-2): the cut takes the relationship's shape wherever one meeting the floor
   does (sequential a chain, factional wings off District 0 from a hub), and sequential and
-  factional zones draw different graphs in most seeds.
+  factional zones draw different graphs where both shapes fit.
+- Task 3 (S-456-Req-2): an abandoned District collapses: fewer loops, more dead ends.
 """
 
 import itertools
@@ -49,8 +50,9 @@ def _build(theme, n, seed, relationship=None, monkeypatch=None):
         def spy(rooms, edges, entrance, k, rng, *a, **kw):
             part = real(rooms, edges, entrance, k, rng, *a, **kw)
             if rooms and not isinstance(rooms[0], str):      # the layout's, not climax_groups'
+                # The cut's kept links: the collapse (task 3) drops some after it.
                 cuts.append((len(rooms), [tuple(e) for e in edges], entrance, part,
-                             [tuple(e) for e in part.edges]))
+                             [tuple(e) for e in part.edges + part.collapsed]))
             return part
         monkeypatch.setattr(_districts, "partition_districts", spy)
     ctl = {"zone_type": "dungeon", "room_count": n, "dungeon_theme": theme, "layout": "graph",
@@ -109,7 +111,8 @@ def test_the_cut_keeps_the_loops_it_can_in_its_shape(theme, n, rel, monkeypatch)
                 assert shape_holds(shape, rooms, edges, part.assign, part.thresholds), (
                     seed, part.thresholds)
             best = most if best is None else min(best, most)
-        with_d += _spec_loops(spec)
+        # An abandoned District's collapse (task 3) drops loops on purpose: count them kept.
+        with_d += _spec_loops(spec) + len(cuts[-1][3].collapsed)
         without = _plain_loops(theme, n, seed)
         could += without if best is None else min(without, best)
     assert with_d >= LOOP_SHARE * could, (with_d, could)
@@ -140,3 +143,66 @@ def test_sequential_and_factional_draw_different_graphs(n, monkeypatch):
         both += 1
         differ += _district_graph(built[0][0]) != _district_graph(built[1][0])
     assert both and differ == both, (both, differ)
+
+
+def _reached(n, edges, start):
+    """How many rooms *edges* reach from *start*."""
+    adj = {i: set() for i in range(n)}
+    for a, b in edges:
+        adj[a].add(b)
+        adj[b].add(a)
+    seen, todo = {start}, [start]
+    while todo:
+        for nxt in adj[todo.pop()] - seen:
+            seen.add(nxt)
+            todo.append(nxt)
+    return len(seen)
+
+
+def _district_measures(spec):
+    """For the Districts past 0: their loops (links inside one less its rooms, plus one per
+    District) and the share of their rooms that are dead ends (one link in all)."""
+    links = {frozenset(e) for e in _links(spec) if e[0] != e[1]}
+    district = [r.district for r in spec.rooms]
+    degree = [0] * len(spec.rooms)
+    for e in links:
+        for r in e:
+            degree[r] += 1
+    loops = rooms = dead = 0
+    for d in {x for x in district if x}:
+        members = [i for i, x in enumerate(district) if x == d]
+        inside = sum(1 for e in links if all(district[r] == d for r in e))
+        loops += inside - len(members) + 1
+        rooms += len(members)
+        dead += sum(degree[i] == 1 for i in members)
+    return loops, dead, rooms
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("theme, n", list(itertools.product(THEMES, SIZES)))
+def test_an_abandoned_district_is_collapsed(theme, n, monkeypatch):
+    # S-456-Req-2 (task 3): abandoned_vs_active cuts as sequential, then each abandoned District
+    # (every one past 0) loses about half its loop-closing links. Over seeds 0-39 its Districts
+    # hold fewer loops and a higher share of dead ends than the same zone drawn sequential; every
+    # room stays reachable, and each District whole from its own way in (its climax, the deepest
+    # room, is read on the collapsed graph: ``districts.district_climaxes`` on ``part.edges``).
+    seq = [0, 0, 0]
+    gone = [0, 0, 0]
+    for seed in SEEDS:
+        a, cuts = _build(theme, n, seed, "abandoned_vs_active", monkeypatch)
+        s, _ = _build(theme, n, seed, "sequential")
+        for total, spec in ((gone, a), (seq, s)):
+            for i, v in enumerate(_district_measures(spec)):
+                total[i] += v
+        for rooms, edges, entrance, part, _kept in cuts:
+            if part.k < 2:
+                continue
+            assert all(part.assign[x] == part.assign[y] != 0 for x, y in part.collapsed), seed
+            assert _reached(rooms, part.edges, entrance) == rooms, seed      # all still reachable
+            for d, start in enumerate(_districts.district_entrances(part, entrance)):
+                members = [i for i, x in enumerate(part.assign) if x == d]
+                inside = [e for e in part.edges if part.assign[e[0]] == part.assign[e[1]] == d]
+                assert _reached(rooms, inside, start) == len(members), (
+                    seed, d)                                # each District whole from its door
+    assert gone[0] < seq[0], (gone, seq)
+    assert gone[1] / gone[2] > seq[1] / seq[2], (gone, seq)
