@@ -33,16 +33,18 @@ Where each may go:
 | `swim` | an edge with `rel` `above` or `below` | its stair as a water column |
 | `hidden` | any edge (`tags` or `chance`) | a hidden wall in its corridor |
 | `breach` | an edge between nodes of different `district` labels, never with `threshold` | a breach (not built from a rule yet: the graph's `district` labels aren't the build's Districts) |
+| `drop` | any edge but a `threshold`, `swim` or `bridge` one (`tags` or `chance`) | the link may be a one-way fall (step 457); the build picks the high end where the floors are known |
 | `way_in` | the `entrance` node, a field: `way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 }` | the entryway's shape, drawn at the weights; no `way_in`, no entryway |
 
-`swim`, `hidden` and `breach` go in an edge's `tags` (always) or, for `swim` and `hidden`, in
-its `chance` (`chance = { swim = 0.12 }`, a rule's `edges` only: that often when the rule
+`swim`, `hidden`, `breach` and `drop` go in an edge's `tags` (always) or, for `swim`, `hidden`
+and `drop`, in its `chance` (`chance = { swim = 0.12 }`, a rule's `edges` only: that often when the rule
 applies, drawn off the grow's own stream so the graph grows the same). The loader refuses a
 tag where it can't go, and growing refuses an application that leaves the `deep` room
 reachable only through `swim` or `hidden` edges, or any room but a secret dead end reachable
 only through `hidden` ones. The shipped sets tag the stairs off the way `swim` by chance
 (classic_eq and the temple layer 0.12, warren 0.1) and every other edge `hidden` (classic_eq
-and linear 0.16, warren 0.1, the temple layer 0.08), and their entrances ask for stock's
-entryway spread. A `hidden` drawn by chance is settled on the finished graph, kept only where
+and linear 0.16, warren 0.1, the temple layer 0.08), the same edges `drop` (each base set its
+own chance, step 457: about 1 link in 10 of a built zone drops, stock's 11 %), and their
+entrances ask for stock's entryway spread. A `hidden` drawn by chance is settled on the finished graph, kept only where
 it is safe; the Hidden walls control scales the `hidden` chances (`none` 0, `few` as written,
 `many` x4.5). A city or a classic-layout dungeon grows no rule graph and keeps its own draws.

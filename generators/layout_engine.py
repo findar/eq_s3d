@@ -166,7 +166,7 @@ class EngineResult:
     # its own, the zone's biggest, whichever room is the climax (S-440). None: no hall.
     hall: Optional[int] = None
     # The graph-layer tags the rules wrote on its edges (step 454: ``swim``, ``hidden``,
-    # ``breach``), by the edge's room index pair. Job B keys them by room id, so a pass that
+    # ``breach``; step 457: ``drop``), by the edge's room index pair. Job B keys them by room id, so a pass that
     # splits, swaps or drops the edge leaves its tag behind: a misfit only removes a tag.
     # Empty: no edge carries one.
     edge_tags: Dict[FrozenSet[int], FrozenSet[str]] = field(default_factory=dict)
@@ -368,6 +368,9 @@ def scale_vertical(rule_set: "RuleSet", factor: float) -> "RuleSet":
 BRANCHING_DEAD = 0.39
 #: No fork gives a room more links than this (the grammar's degree cap, ``layout.LOOP_DEGREE``).
 FORK_DEGREE = 4
+#: The edge tags a fork moves with its link (step 457: ``drop`` says only "this link may drop",
+#: so a link carrying it forks as a plain one would); any other tag keeps its link in place.
+_MAY_MOVE = frozenset(("drop",))
 
 
 def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, str]]:
@@ -378,7 +381,8 @@ def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, 
     way, often to a hub. Only a room on ``a``'s Level forks (the ``a``-``m`` link is ``level``
     or ``any``), and ``a``-``b`` takes ``m``-``b``'s relation, so every room keeps its Level;
     the link moved is a bridge, so no loop moves. ``a`` is no dead end itself (each fork adds
-    one) and has under ``FORK_DEGREE`` links; a tagged link (a bridge hall's) stays. The main
+    one) and has under ``FORK_DEGREE`` links; a tagged link (a bridge hall's) stays, but a
+    ``drop`` one forks with its tag (``_MAY_MOVE``). The main
     way (a shortest path from the entrance to the ``deep`` room) is left as grown, so the deep
     end stays as deep. The smallest side first, until ``share`` of the rooms are dead ends or
     no room forks; a zone already there is left alone. No rng. Changes ``graph`` in place and
@@ -424,7 +428,7 @@ def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, 
                 continue
             for a, b in (graph.neighbours(m), graph.neighbours(m)[::-1]):
                 to_b, to_m = graph.edge(m, b), graph.edge(a, m)
-                if (to_b.tags or to_m.rel not in ("level", "any") or graph.has_edge(a, b)
+                if (to_b.tags - _MAY_MOVE or to_m.rel not in ("level", "any") or graph.has_edge(a, b)
                         or not 2 <= graph.degree(a) < FORK_DEGREE):
                     continue
                 beyond = side(b, m)
@@ -436,8 +440,9 @@ def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, 
         if best is None:
             break
         _key, m, a, b, rel = best
+        moved = graph.edge(m, b).tags & _MAY_MOVE
         graph.remove_edge(m, b)
-        graph.add_edge(a, b, rel)
+        graph.add_edge(a, b, rel, moved)
         forks.append((m, a, b))
     if forks and any(graph.degree(a) >= FORK_DEGREE for _m, a, _b in forks):
         return forks
@@ -453,7 +458,7 @@ def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, 
             if graph.degree(a) != FORK_DEGREE - 1 or graph.edge(a, m).rel not in ("level", "any"):
                 continue
             for b in graph.neighbours(m):
-                if b == a or b in way or graph.has_edge(a, b) or graph.edge(m, b).tags:
+                if b == a or b in way or graph.has_edge(a, b) or graph.edge(m, b).tags - _MAY_MOVE:
                     continue
                 beyond = side(b, m)
                 if m in beyond or a in beyond:
@@ -463,8 +468,9 @@ def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, 
                     best = (key, m, a, b, graph.edge(m, b).rel)
     if best is not None:
         _key, m, a, b, rel = best
+        moved = graph.edge(m, b).tags & _MAY_MOVE
         graph.remove_edge(m, b)
-        graph.add_edge(a, b, rel)
+        graph.add_edge(a, b, rel, moved)
         forks.append((m, a, b))
     return forks
 
@@ -947,8 +953,8 @@ class GraphEngine:
             for lv in sorted({levels[r] for r in order}):
                 ctx.separate([rooms[k] for k, r in enumerate(order) if levels[r] == lv], **sep)
 
-        from .topology.graph import BREACH, HIDDEN, SWIM
-        layer_tags = frozenset((SWIM, HIDDEN, BREACH))
+        from .topology.graph import BREACH, DROP, HIDDEN, SWIM
+        layer_tags = frozenset((SWIM, HIDDEN, BREACH, DROP))
         edges: List[Edge] = []
         edge_tags: Dict[FrozenSet[int], FrozenSet[str]] = {}
         for e in graph.edges():

@@ -494,6 +494,56 @@ def test_a_chance_tag_never_moves_the_grow(tmp_path):
     assert dives > 40 and 0.3 < swum / dives < 0.7
 
 
+def test_drop_never_on_a_threshold_swim_or_bridge(tmp_path):
+    """Step 457 (S-457-Req-1): ``drop`` goes in ``tags`` or ``chance`` on any edge but a
+    ``threshold``, ``swim`` or ``bridge`` one; a ``swim`` it could win by chance counts too."""
+    for edge in ('{a = "p", b = "x", tags = ["drop"]}', '{a = "p", b = "x", chance = { drop = 0.3 }}',
+                 '{a = "p", b = "x", tags = ["hidden"], chance = { drop = 0.3 }}'):
+        load_rule_set(_write(tmp_path, _set(_rule("cut", edge))))
+    for edge, other in (('{a = "p", b = "x", tags = ["threshold", "drop"]}', "threshold"),
+                        ('{a = "p", b = "x", tags = ["bridge"], chance = { drop = 0.3 }}', "bridge"),
+                        ('{a = "p", b = "x", rel = "below", tags = ["swim", "drop"]}', "swim"),
+                        ('{a = "p", b = "x", rel = "below", chance = { swim = 0.1, drop = 0.3 }}',
+                         "swim")):
+        e = _refused(tmp_path, _set(_rule("cut", edge)), "edges[0].tags", f'"drop" with "{other}"')
+        assert "plain link" in e.expected
+    head = HEAD.replace('{a = "a", b = "d"}', '{a = "a", b = "d", tags = ["threshold", "drop"]}')
+    _refused(tmp_path, _set(_rule("cut", '{a = "p", b = "x"}'), head=head),
+             "start_edges[1].tags", '"drop" with "threshold"')
+
+
+def test_shipped_drop_chances_ride_to_the_layout(monkeypatch):
+    """Every shipped base set and the temple layer ask for drops by chance, never on a stair or
+    a bridge (S-457-Req-1); the grown graph carries the tag and the engine hands it to the layout
+    with the other graph-layer tags (``EngineResult.edge_tags``)."""
+    from pathlib import Path
+    from generators.layout_engine import GraphEngine
+    from generators.topology.ruleset import load_for_theme, load_rule_set
+    rules = Path(__file__).resolve().parents[1] / "rules" / "topology"
+    for name in ("classic_eq", "warren", "linear", "tomb", "delve", "fortress"):
+        s = load_rule_set(rules / f"{name}.toml")
+        drops = [(r, s.rules[r].edges[i]) for r in s.rules for i, t, _p in s.rules[r].chances
+                 if t == "drop"]
+        assert drops, name
+        assert all(e.rel not in ("above", "below") and "bridge" not in e.tags for _r, e in drops)
+        assert any("drop" in e.tags for seed in range(5)
+                   for e in grow(s, 16, random.Random(seed)).graph.edges()), name
+    temple = load_for_theme(rules, "temple")
+    assert any(t == "drop" for r in temple.rules.values() for _i, t, _p in r.chances
+               if r.name in ("nave", "mine_wing"))
+    gen = GraphEngine.generate
+    seen = []
+
+    def spy(self, ctx, n, envelope):
+        res = gen(self, ctx, n, envelope)
+        seen.append([tags for tags in res.edge_tags.values() if "drop" in tags])
+        return res
+
+    monkeypatch.setattr(GraphEngine, "generate", spy)
+    _zone_spec("temple", 3)
+    assert seen and seen[-1]
+
+
 def test_shipped_swim_chances_are_on_stairs_off_the_way():
     """The shipped sets tag only stairs (a vertical edge), at one chance per set: classic_eq
     and its layers 0.12, warren 0.1."""
@@ -655,7 +705,7 @@ def test_a_hidden_chance_is_settled_on_the_finished_graph(tmp_path):
 
 def test_the_hidden_walls_control_scales_the_chances():
     """``none`` takes every hidden chance out, ``few`` keeps them as written, ``many`` scales
-    them (at most 1); the swim chances stay as they are."""
+    them (at most 1); the swim and drop chances stay as they are."""
     from pathlib import Path
     from generators.layout import HIDDEN_SCALE
     from generators.layout_engine import scale_chances
@@ -667,11 +717,11 @@ def test_the_hidden_walls_control_scales_the_chances():
     assert scale_chances(s, "hidden", 1.0) is s
     for name, r in s.rules.items():
         assert [c for c in none.rules[name].chances if c[1] == "hidden"] == []
-        assert [c for c in none.rules[name].chances if c[1] == "swim"] == \
-            [c for c in r.chances if c[1] == "swim"]
+        assert [c for c in none.rules[name].chances if c[1] != "hidden"] == \
+            [c for c in r.chances if c[1] != "hidden"]
         for (i, t, p), (i2, t2, p2) in zip(r.chances, many.rules[name].chances):
             assert (i, t) == (i2, t2)
-            assert p2 == (p if t == "swim" else min(1.0, p * HIDDEN_SCALE["many"]))
+            assert p2 == (p if t != "hidden" else min(1.0, p * HIDDEN_SCALE["many"]))
     assert any(t == "hidden" for r in s.rules.values() for _i, t, _p in r.chances)
 
 

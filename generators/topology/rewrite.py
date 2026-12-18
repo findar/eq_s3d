@@ -118,7 +118,8 @@ from typing import (
 )
 
 from generators.topology.graph import (
-    BREACH, DEEP, ENTRANCE, HIDDEN, SWIM, UNSURE_WAYS, VERTICAL, Node, TopologyGraph,
+    BREACH, DEEP, DROP, ENTRANCE, HIDDEN, NO_DROP, SWIM, UNSURE_WAYS, VERTICAL, Node,
+    TopologyGraph,
 )
 from generators.topology.ruleset import (
     WHEN_KEYS, Rule, RuleSet, Stage, relative_levels, tagged_by_chance,
@@ -385,6 +386,8 @@ def tag_violation(graph: TopologyGraph) -> Optional[str]:
 
     - a ``swim`` edge is vertical; a ``breach`` edge joins two District labels and is never the
       Threshold (a reattach can move a tagged edge, so the loader's checks are repeated here);
+      a ``drop`` edge is never a ``threshold``, ``swim`` or ``bridge`` one (step 457; the loader
+      refuses it, so this never fires on a loaded set and the tag never moves the grow);
     - with every ``swim`` and ``hidden`` edge taken out, the entrance still reaches every
       ``deep`` node: neither is ever the only way to the deep end;
     - with every ``hidden`` edge taken out, the entrance still reaches every node but a secret
@@ -404,6 +407,8 @@ def tag_violation(graph: TopologyGraph) -> Optional[str]:
     for e in tagged:
         if SWIM in e.tags and e.rel not in VERTICAL:
             return f"swim edge {e.a}-{e.b} is not vertical (rel {e.rel})"
+        if DROP in e.tags and e.tags & NO_DROP:
+            return f"drop edge {e.a}-{e.b} is also {sorted(e.tags & NO_DROP)[0]}"
         if BREACH in e.tags:
             if "threshold" in e.tags:
                 return f"breach edge {e.a}-{e.b} is the Threshold"
@@ -428,7 +433,7 @@ def tag_violation(graph: TopologyGraph) -> Optional[str]:
     return None
 
 
-_GRAPH_TAGS = frozenset((SWIM, HIDDEN, BREACH))
+_GRAPH_TAGS = frozenset((SWIM, HIDDEN, BREACH, DROP))
 
 
 # ---------------------------------------------------------------------------
