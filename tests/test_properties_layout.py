@@ -23,9 +23,9 @@ from ai.rule_planner import (RulePlanner, _LANDSCAPE, _OUTDOOR_DUNGEON_PHRASES, 
                              _big_city_score, _names_a_big_city, _names_a_dungeon,
                              _names_a_small_settlement)
 from ai.schema import ZonePlan
-from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, is_auto_stair,
-                                 stair_layout)
-from generators.layout import LayoutGenerator, room_links
+from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, drop_end,
+                                 is_auto_stair, stair_layout)
+from generators.layout import LayoutGenerator, corridor_drop, room_links
 from generators.zone_spec import ZoneSpec
 
 from .pbt_helpers import (
@@ -589,6 +589,8 @@ def test_project_elevation_settles_a_residual_exactly():
 # Two Throats 0.002 u apart shared a vertex that add_relief lifted, so a rough floor
 # sloped in a doorway (step 9 task 24's thorough run).
 @example(seed=1140892700, zone_type="dungeon", n=21, verticality="moderate").via("discovered failure")
+# A graph dungeon's drop (step 457) whose lower end is cut up its room's wall, not at the floor.
+@example(seed=6, zone_type="dungeon", n=8, verticality="flat").via("discovered failure")
 @given(
     seed=seeds,
     zone_type=box_zone_types,
@@ -667,14 +669,21 @@ def test_flush_openings(seed, zone_type, n, verticality):
         # (1) The opening Z equals the room floor at each end. Exact equality:
         # the layout sets from_z/to_z directly from the rooms' floor_z, so any
         # drift here is a real bug, not float noise.
-        assert c.from_z == from_room.floor_z, (
+        # A drop (step 31; any graph dungeon's tagged link since step 457) enters its lower
+        # room ``drop`` up the wall (``geometry.drop_end``): that end's opening is cut there,
+        # exactly, and its upper end stays flush.
+        drop = corridor_drop(c)
+        low = drop_end(c, rooms_by_id) if drop > 0 else None
+        from_floor = from_room.floor_z + (drop if low == "from" else 0.0)
+        to_floor = to_room.floor_z + (drop if low == "to" else 0.0)
+        assert c.from_z == from_floor, (
             f"corridor {c.id} from_z {c.from_z!r} != from_room floor_z "
-            f"{from_room.floor_z!r} (seed={seed}, theme={zone_type}, n={n}, "
+            f"{from_floor!r} (seed={seed}, theme={zone_type}, n={n}, "
             f"verticality={verticality!r})"
         )
-        assert c.to_z == to_room.floor_z, (
+        assert c.to_z == to_floor, (
             f"corridor {c.id} to_z {c.to_z!r} != to_room floor_z "
-            f"{to_room.floor_z!r} (seed={seed}, theme={zone_type}, n={n}, "
+            f"{to_floor!r} (seed={seed}, theme={zone_type}, n={n}, "
             f"verticality={verticality!r})"
         )
 
@@ -688,8 +697,8 @@ def test_flush_openings(seed, zone_type, n, verticality):
         # the band, the far room's floor slab overhangs the near opening XY and
         # would otherwise read as non-flush (task 8.3, seed-13 class).
         for label, (ox, oy), floor_z, far_z in (
-            ("from", (c.from_x, c.from_y), from_room.floor_z, to_room.floor_z),
-            ("to", (c.to_x, c.to_y), to_room.floor_z, from_room.floor_z),
+            ("from", (c.from_x, c.from_y), from_floor, to_room.floor_z),
+            ("to", (c.to_x, c.to_y), to_floor, from_room.floor_z),
         ):
             zs = opening_floor_z(ter, ox, oy, z_ref=floor_z, band=MAX_SEG_RISE,
                                  far_z=far_z)
