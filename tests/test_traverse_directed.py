@@ -4,7 +4,8 @@ tests/test_traverse_directed.py
 The gate reads a drop as a one-way link (district races step 31, task 2): an open
 floor edge with floor more than the step-up and at most ``max_drop`` below, nothing
 in the way, links upper -> lower, and a room passes only if the player can reach it
-from the entrance AND get back.
+from the entrance AND go on to a climax (step 457, "one way past a point"); in a zone whose
+pacing marked no climax, AND get back.
 
 Hand-built faces (floors wound up, cliff and railing faces vertical):
 
@@ -12,9 +13,11 @@ Hand-built faces (floors wound up, cliff and railing faces vertical):
   ``b`` to the ledge ``c`` 20 u over ``a``, and ``c`` drops back into ``a``. Every room
   passes, and only through the drops (``max_drop=0`` fails ``b`` and ``c``).
 * The same with a railing along ``c``'s edge: no way back, ``b`` and ``c`` fail as
-  stranded.
-* Two rooms a drop apart: within ``max_drop`` the lower one is stranded; deeper, the
-  edge is a wall and the report is the one ``max_drop=0`` gives.
+  trapped when no room is a climax, or when the climax is ``a`` (no way on from them); with
+  ``c`` the climax, the zone is one way past the drop and every room passes.
+* Two rooms a drop apart: within ``max_drop`` the lower one is trapped (with or without a
+  climax up in the entrance's room); deeper, the edge is a wall and the report is the one
+  ``max_drop=0`` gives.
 
 And the box backend's ramp and stair, each way: one component, no drop, the same report
 with the pass on or off.
@@ -148,27 +151,46 @@ def test_drop_in_and_a_way_back_passes():
     assert [r.reachable for r in off.rooms] == [True, False, False]
 
 
-def test_no_way_back_fails_naming_the_stranded_rooms():
+@pytest.mark.parametrize("climax", [None, "a"])
+def test_no_way_on_fails_naming_the_trapped_rooms(climax):
+    """No climax (the way back is the rule) or the climax up in ``a``: ``b`` and ``c``, past
+    the drop with the railing in the way back, are trapped."""
     spec, ter = loop_zone(railing=True)
+    if climax:
+        next(r for r in spec.rooms if r.id == climax).role = "climax"
     shell = shell_report(ter, spec, AGENT)
     assert _room_of(shell, "a").reachable
     for rid in ("b", "c"):
         r = _room_of(shell, rid)
         assert not r.reachable
-        assert r.reason.startswith(T.STRANDED), r.reason
+        assert r.reason.startswith(T.TRAPPED), r.reason
     # The railing blocks c's drop; a's drop into b is still there.
     pairs = {(round(shell.surface.centroids[u, 2]), round(shell.surface.centroids[low, 2]))
              for u, lows in shell.drops.items() for low in lows}
     assert pairs == {(20, 0)}
 
 
+def test_one_way_past_a_point_passes_when_the_climax_is_on():
+    """Step 457: the railing leaves ``b`` and ``c`` no way back, but from every room the
+    climax ``c`` is reached (``b`` climbs to it): one way past the drop, every room passes."""
+    spec, ter = loop_zone(railing=True)
+    spec.rooms[2].role = "climax"
+    shell = shell_report(ter, spec, AGENT)
+    assert shell.reachable_rooms == 3, _verdict(shell)
+
+
+@pytest.mark.parametrize("climax", [False, True])
 @pytest.mark.parametrize("height", [10.0, 40.0, T.AgentModel().max_drop])
-def test_a_drop_with_no_way_back_is_stranded(height):
+def test_a_drop_into_a_pocket_is_trapped(height, climax):
+    """A drop into a pocket with no climax beyond fails: with no climax, or with the climax
+    up in the entrance's room ``a``, which ``b`` can't get back to."""
     spec, ter = ledge_zone(height)
+    if climax:
+        spec.rooms[0].role = "climax"
     shell = shell_report(ter, spec, AGENT)
     assert _drop_heights(shell.surface, shell.drops) == [height]
     b = _room_of(shell, "b")
-    assert not b.reachable and b.reason.startswith(T.STRANDED), b.reason
+    assert not b.reachable and b.reason.startswith(T.TRAPPED), b.reason
     assert shell.reachable == _off(ledge_zone(height)).reachable
 
 
@@ -180,7 +202,7 @@ def test_a_drop_deeper_than_max_drop_is_a_wall(height):
     off = _off(ledge_zone(height))
     assert _verdict(shell) == _verdict(off)
     assert not _room_of(shell, "b").reachable
-    assert not _room_of(shell, "b").reason.startswith(T.STRANDED)
+    assert not _room_of(shell, "b").reason.startswith(T.TRAPPED)
 
 
 def test_a_step_is_not_a_drop():

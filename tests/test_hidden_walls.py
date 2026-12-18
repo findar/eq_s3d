@@ -191,7 +191,8 @@ def test_a_one_way_panel_over_a_drop_stands_in_its_upper_end_both_ways():
     assert len(panel) == 4
     assert {round(ter.vertices[i].x, 6) for p in panel for i in (p.v1, p.v2, p.v3)} == {100.0, 100.0 + HIDDEN_DEPTH}
     rooms = {r.room_id: r for r in shell_report(ter, spec, AgentModel()).rooms}
-    assert rooms["a"].reachable and rooms["b"].reachable is False      # dropped into, stranded
+    assert rooms["a"].reachable and rooms["b"].reachable is False      # dropped into, trapped
+    assert rooms["b"].reason.startswith("trapped")
 
 
 def test_gate_oneway_takes_a_one_way_panel():

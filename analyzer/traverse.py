@@ -31,10 +31,12 @@ Drops (district races step 31)
 A floor edge the agent can walk off and fall from, onto floor more than the step-up
 and at most ``max_drop`` below with nothing in the way, is a ONE-WAY link, upper to
 lower (:func:`find_drops`). A room passes only if the player can reach it from the
-entrance AND get back: a forward flood from the entrance and a backward one over the
-reversed links (strong connectivity). A room reached only by falling, with no way
-back, fails as "stranded". With no drop the two floods are today's one undirected
-flood, so the report is unchanged.
+entrance AND go on from it to a climax (step 457, "one way past a point": a forward flood
+from the entrance and a backward one from the climax rooms over the reversed links,
+``layout.one_way_reach``, the rule the layout keeps its drops by). A zone whose pacing marked
+no climax keeps the rule before it: the way back to the entrance (strong connectivity). A
+room reached by falling with no way on fails as "trapped" (:data:`TRAPPED`). With no drop the
+two floods are today's one undirected flood, so the report is unchanged.
 
 Swims (vertical travel step 38)
 -------------------------------
@@ -2209,37 +2211,28 @@ def find_drops(surf: WalkSurface, agent: AgentModel,
 
 
 def directed_reach(surf: WalkSurface, seed_face: int, drops: Mapping[int, Sequence[int]],
-                   reached: Optional[set] = None) -> Tuple[set, set]:
-    """``(both_ways, forward)``: the standable faces the agent can reach from
-    ``seed_face`` AND walk or fall back from (strong connectivity), and those it can
-    reach at all, over the walk plus the one-way ``drops``. ``reached`` is
-    ``flood_reachable(surf, seed_face)`` when the caller has it. With no drop both are
-    that flood."""
+                   reached: Optional[set] = None,
+                   climax_faces: Sequence[int] = ()) -> Tuple[set, set]:
+    """``(passed, forward)``: the standable faces the agent can reach from ``seed_face`` and
+    go on from to a climax, and those it can reach at all, over the walk plus the one-way
+    ``drops`` (the reach rule of step 457, ``layout.one_way_reach``, on the walk's
+    components). ``climax_faces``: the climax rooms' floor faces; with none (a zone whose
+    pacing marked no climax) a face passes only if the agent can walk or fall back from it
+    to ``seed_face`` (strong connectivity). ``reached`` is ``flood_reachable(surf,
+    seed_face)`` when the caller has it. With no drop both are that flood."""
     if reached is None:
         reached = flood_reachable(surf, seed_face)
     if not drops or seed_face is None:
         return set(reached), set(reached)
     comp = surf.component
     out: Dict[int, set] = {}
-    into: Dict[int, set] = {}
     for u, lows in drops.items():
         for low in lows:
-            cu, cl = int(comp[u]), int(comp[low])
-            out.setdefault(cu, set()).add(cl)
-            into.setdefault(cl, set()).add(cu)
+            out.setdefault(int(comp[u]), set()).add(int(comp[low]))
 
-    def flood(start: int, links: Dict[int, set]) -> set:
-        seen, stack = {start}, [start]
-        while stack:
-            for nxt in links.get(stack.pop(), ()):
-                if nxt not in seen:
-                    seen.add(nxt)
-                    stack.append(nxt)
-        return seen
-
+    from generators.layout import one_way_reach
     c0 = int(comp[seed_face])
-    fwd = flood(c0, out)
-    both = fwd & flood(c0, into)
+    both, fwd = one_way_reach(c0, out, {int(comp[f]) for f in climax_faces})
     std = np.nonzero(surf.standable)[0]
 
     def faces_of(comps: set) -> set:
@@ -5643,8 +5636,9 @@ def _diagnose_unreachable(surf: WalkSurface, agent: AgentModel,
 # Top-level validation
 # ---------------------------------------------------------------------------
 
-#: A room the agent reaches only by falling, with no way back to the entrance.
-STRANDED = "stranded: reached only by a drop, no way back to the entrance"
+#: A room the agent reaches only by falling, from which no climax can be reached (step 457;
+#: with no climax in the zone, no way back to the entrance).
+TRAPPED = "trapped: reached only by a drop, no way on to a climax or back to the entrance"
 
 
 @dataclass
@@ -5756,8 +5750,9 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
                     "no floor in from_room"))
         return shell
 
-    # Reachable means both ways (strong connectivity): the faces the agent reaches
-    # from the entrance and can come back from, over the walk and the one-way drops.
+    # Reachable means reached and not trapped (step 457): the faces the agent reaches
+    # from the entrance and can go on from to a climax (with no climax, come back from),
+    # over the walk and the one-way drops.
     # ``forward`` adds the faces reached only by falling. With no drop both are the
     # undirected flood, as before step 31.
     # Swims (step 38) are two-way links through the spec's water volumes, read with the
@@ -5771,7 +5766,11 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
     climbs = find_climbs(surf, agent, spec, ladders)
     shell.climbs = climbs
     links = merge_links(drops, swims, climbs)
-    reachable, forward = directed_reach(surf, seed_face, links, flooded)
+    floors = _RoomFloors(surf, spec.rooms)
+    # The climax rooms' floors, where the one-way rule's backward flood starts (step 457).
+    climax_faces = ([int(f) for r in spec.rooms if r.role == "climax" for f in floors(r)]
+                    if links else [])
+    reachable, forward = directed_reach(surf, seed_face, links, flooded, climax_faces)
     shell.reachable = frozenset(reachable)
     if floor_only:
         return shell
@@ -5780,7 +5779,6 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
     # which asks "is this unreachable room adjacent to a reachable one?").
     room_faces_by_id: Dict[str, np.ndarray] = {}
     reached_by_id: Dict[str, List[int]] = {}
-    floors = _RoomFloors(surf, spec.rooms)
     for room in spec.rooms:
         rf = floors(room)
         room_faces_by_id[room.id] = rf
@@ -5798,9 +5796,9 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
             # fall back to the mesh-geometry guess.
             reason = _diagnose_via_graph(room.id, spec, agent, reachable_room_ids)
             if links and any(int(f) in forward for f in room_faces):
-                # Reached by falling, with no way back: its own reason, the
+                # Reached by falling, with no way on: its own reason, the
                 # corridor graph's explanation (if any) after it.
-                reason = STRANDED + (f" ({reason})" if reason else "")
+                reason = TRAPPED + (f" ({reason})" if reason else "")
             if not reason:
                 reason = _diagnose_unreachable(surf, agent, room_faces, reachable)
         shell.rooms.append(RoomResult(

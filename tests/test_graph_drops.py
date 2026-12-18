@@ -163,3 +163,43 @@ def test_a_zone_with_drops_passes_the_walk_gate():
 
 #: A zone with a tagged drop the walk gate reads (task 2's first classic_eq seed with one).
 GATE_CASE = ("classic_eq", 16, 10)
+
+
+# ---------------------------------------------------------------------------
+# One way past a point (task 3, S-457-Req-3)
+# ---------------------------------------------------------------------------
+
+def test_the_reach_rule_on_the_room_graph():
+    """``_reach_holds`` (the walk gate's rule on the rooms): 0 the entrance, 1 a hub, 2 a dead
+    end, 3 the climax. A drop from 1 into the dead end 2 traps it (no climax beyond) and is
+    refused; a drop from 1 into the climax 3 leaves 3 no way back but every room still reaches
+    a climax, so it passes. With no climax the rule is the way back, and both fail."""
+    edges = [(0, 1), (1, 2), (1, 3)]
+    L_ = L.LayoutGenerator
+    assert not L_._reach_holds(4, edges, {1: (1, 2)}, 0, [3])
+    assert L_._reach_holds(4, edges, {2: (1, 3)}, 0, [3])
+    assert not L_._strongly_connected(4, edges, {2: (1, 3)})
+    for oneway in ({1: (1, 2)}, {2: (1, 3)}):
+        assert not L_._reach_holds(4, edges, oneway, 0, [])
+    assert L_._reach_holds(4, edges, {}, 0, [3]) and L_._reach_holds(4, edges, {}, 0, [])
+
+
+def test_the_sidecar_names_the_drops_with_no_way_back():
+    """``oneway_drops``: a drop whose upper room the lower can't walk back to; a drop on a loop
+    with a way back is not listed."""
+    from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
+    rooms = [RoomSpec(f"r{i}", 100.0 * i, 0.0, width=60.0, depth=60.0, height=60.0,
+                      floor_z=-20.0 * (i == 2)) for i in range(3)]
+    rooms[0].role, rooms[2].role = "entrance", "climax"
+
+    def cor(k, a, b, drop=0.0):
+        return CorridorSpec(f"corr_{k}", 0.0, 0.0, 1.0, 0.0, from_room=f"r{a}", to_room=f"r{b}",
+                            drop=drop)
+    spec = ZoneSpec(name="ow", zone_type="dungeon", rooms=rooms,
+                    corridors=[cor(0, 0, 1), cor(1, 1, 2, 12.0)])
+    assert L.oneway_drops(spec) == ["corr_1"]
+    spec.corridors.append(cor(2, 2, 0))
+    assert L.oneway_drops(spec) == []
+    spec.corridors = spec.corridors[:2]
+    spec.corridors[1].drop = 0.0
+    assert L.oneway_drops(spec) == []
