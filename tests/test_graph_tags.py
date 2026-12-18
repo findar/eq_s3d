@@ -327,7 +327,7 @@ SWIM = {
     "tomb": (0.000, 0.095),  # 0.038 of 104: the tomb grammar (S-455 task 2; 0.045 of 156 before)
     "wizard_lair": (0.000, 0.099),  # 0.047 of 149
     "corrupted_sanctum": (0.000, 0.096),  # 0.045 of 154
-    "mine_delve": (0.000, 0.085),  # 0.039 of 155
+    "mine_delve": (0.000, 0.085),  # 0.034 of 116: the mine delve grammar (S-455 task 3; 0.045 of 155 before)
     "sunken_ruin": (0.000, 0.084),  # 0.038 of 157
     "lava_forge": (0.000, 0.096),  # 0.046 of 153
     "ice_keep": (0.000, 0.086),  # 0.039 of 153
@@ -342,7 +342,7 @@ HIDDEN_FEW = {
     "tomb": (0.660, 1.540),  # 1.100: the tomb grammar (S-455 task 2; 0.600 before)
     "wizard_lair": (0.264, 0.936),  # 0.600
     "corrupted_sanctum": (0.237, 0.913),  # 0.575
-    "mine_delve": (0.281, 0.919),  # 0.600
+    "mine_delve": (0.141, 0.659),  # 0.400: the mine delve grammar (S-455 task 3; 0.550 before)
     "sunken_ruin": (0.269, 1.031),  # 0.650
     "lava_forge": (0.346, 1.004),  # 0.675
     "ice_keep": (0.308, 0.942),  # 0.625
@@ -357,7 +357,7 @@ HIDDEN_MANY = {
     "tomb": (2.575, 3.675),  # 3.125: the tomb grammar (S-455 task 2; 1.750 before)
     "wizard_lair": (1.177, 2.273),  # 1.725
     "corrupted_sanctum": (1.190, 2.160),  # 1.675
-    "mine_delve": (1.272, 2.328),  # 1.800
+    "mine_delve": (1.121, 1.979),  # 1.550: the mine delve grammar (S-455 task 3; 1.550 before)
     "sunken_ruin": (1.346, 2.304),  # 1.825
     "lava_forge": (1.277, 2.273),  # 1.775
     "ice_keep": (1.297, 2.203),  # 1.750
@@ -387,7 +387,7 @@ WAY_IN = {
     "tomb": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.103, 0.547), "u": (0.000, 0.099), "winding": (0.000, 0.355), "none": (0.000, 0.074)},  # the tomb grammar (S-455 task 2)
     "wizard_lair": {"z": (0.000, 0.282), "l": (0.145, 0.605), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.000, 0.355), "none": (0.000, 0.074)},
     "corrupted_sanctum": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.010, 0.390), "none": (0.000, 0.074)},
-    "mine_delve": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.010, 0.390), "none": (0.000, 0.074)},
+    "mine_delve": {"z": (0.000, 0.282), "l": (0.168, 0.632), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.000, 0.319), "none": (0.000, 0.074)},  # the mine delve grammar (S-455 task 3)
     "sunken_ruin": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.010, 0.390), "none": (0.000, 0.074)},
     "lava_forge": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.010, 0.390), "none": (0.000, 0.074)},
     "ice_keep": {"z": (0.000, 0.282), "l": (0.145, 0.605), "straight": (0.103, 0.547), "u": (0.000, 0.099), "winding": (0.000, 0.319), "none": (0.000, 0.074)},

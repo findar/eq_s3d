@@ -15,7 +15,7 @@
 [layer]
 name        = "workings"
 description = "Old workings off the way: a dig with its galleries and sumps"
-fits        = ["classic_eq"]
+fits        = ["classic_eq", "delve"]
 
 # The branch it claims. Every zone with a free branch gets it.
 [wing]
