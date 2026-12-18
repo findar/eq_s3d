@@ -2584,7 +2584,8 @@ def save_rule(req: RuleEditRequest):
     if errors:
         return JSONResponse(status_code=422, content={"path": rel, "ok": False, "errors": errors,
                                                       "text": text})
-    return {"path": rel, "ok": True, "errors": [], "text": text}
+    from generators import rule_refs
+    return {"path": rel, "ok": True, "errors": [], "text": text, "info": rule_refs.file_info(rel)}
 
 
 # ---------------------------------------------------------------------------

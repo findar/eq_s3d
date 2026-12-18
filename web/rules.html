@@ -29,6 +29,7 @@
         <button type="button" id="save" class="primary">Save</button>
       </div>
       <div id="status" role="status" aria-live="polite"></div>
+      <p id="preview-note" class="muted" hidden></p>
       <div id="work">
         <div id="edit-pane">
           <div id="form"></div>
@@ -57,13 +58,24 @@
     <!-- The button saves any change the loader takes, then builds in the viewer tab this page
          was opened from (ruleslink.ts), or opens the viewer in a tab when there is none. -->
     <aside id="build" aria-label="Build a zone">
+      <!-- What the open file is for and how it joins the others (GET /api/rules/file info:
+           generators/rule_refs.py): the builds that read it, edits that change none, the names it
+           defines and the files that use them, the names it uses and where each is defined. -->
+      <section id="about" hidden aria-label="This file">
+        <h2>This file</h2>
+        <div id="about-body"></div>
+      </section>
       <h2>Build with the saved rules</h2>
       <p class="muted" id="build-note">A build reads the rule files as saved. Save first, then build in the viewer.</p>
+      <label>Theme <select id="build-theme"></select></label>
+      <label>Element <select id="build-element"></select></label>
       <label>Race <select id="build-race"></select></label>
       <label>Rooms <input id="build-rooms" type="number" min="3" max="60" value="12" /></label>
       <label>Seed <input id="build-seed" type="number" min="0" value="1" /></label>
       <a id="build-link" href="./" target="eq_s3d-viewer" class="button">Build in the viewer</a>
       <p id="build-msg" class="muted" role="status" aria-live="polite"></p>
+      <p class="muted">The viewer is set to:</p>
+      <code id="build-query"></code>
     </aside>
   </main>
   <script type="module" src="/src/rules.ts"></script>

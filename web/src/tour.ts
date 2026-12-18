@@ -44,7 +44,8 @@ export const RULES_TOUR: Tour = {
       text: "These files decide how zones are built: room recipes, wall styles, rule sets and more. " +
             "Here's how to change them." },
     { target: "#files", title: "Rule files",
-      text: "Pick a file here. The rule sets, under Topology, decide how a dungeon's rooms connect." },
+      text: "Pick a file here. They're listed in the order a dungeon is made: first the room graph, " +
+            "where the rule sets decide how rooms connect, then the rooms, their materials and their decor." },
     { target: "#file-bar .segmented", title: "Form or Text",
       text: "Edit a file as a form, where the choices are the ones the game knows, or as plain text." },
     { target: "#status", title: "Checked as you type",
@@ -53,8 +54,12 @@ export const RULES_TOUR: Tour = {
       text: "Save keeps your change, in this browser on the website. Revert drops it. Builds use the saved files." },
     { target: "#preview", title: "Graph preview",
       text: "For a rule set: sample room graphs it grows, redrawn after each change, before you save." },
-    { target: "#build", title: "Build in the viewer",
-      text: "Saves your change and builds a dungeon with it in your viewer tab." },
+    { target: "#about", title: "This file",
+      text: "Which builds read the open file, edits in it that change nothing, the names it defines " +
+            "and the files that use them. Click a file to open it." },
+    { target: "#build-link", title: "Build in the viewer",
+      text: "Saves your change and builds a dungeon with it in your viewer tab, with the theme the file " +
+            "needs to take effect. The line below shows what the viewer is set to." },
     { target: "#browser-edits", title: "Your edits",
       text: "Download your saved files as a zip, load a zip, or go back to the site's own rules. " +
             "The ? button shows this tour again." },

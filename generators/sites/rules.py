@@ -684,7 +684,7 @@ __all__ = ["ARRANGEMENTS", "Biome", "CENTRE", "DEFAULT_DENSITY", "DENSITIES", "E
 from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 RULE_FAMILY = _RuleFamily(
-    name="sites", title="Sites", order=80,
+    name="sites", title="Sites", order=130,
     files=lambda: [SITES_DIR / SITES_FILE, SITES_DIR / INHABITANTS_FILE, SITES_DIR / BIOMES_FILE],
     check=lambda folder, name: load_sites(folder),
     names=lambda: {"site_kind": tuple(SITE_KINDS)},

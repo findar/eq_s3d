@@ -1255,7 +1255,7 @@ __all__ = ["BREACH", "FORMS", "FRAME", "NONE", "ROUGH_STYLE", "SAME", "SEAM", "T
 from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 RULE_FAMILY = _RuleFamily(
-    name="transitions", title="Corridor transitions", order=30,
+    name="transitions", title="Corridor transitions", order=80,
     files=lambda: [TRANSITIONS_FILE],
     check=lambda folder, name: load_transitions(folder / name, walls_dir=WALLS_DIR),
 )

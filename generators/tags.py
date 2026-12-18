@@ -251,7 +251,7 @@ def tag_names() -> Tuple[str, ...]:
 from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 RULE_FAMILY = _RuleFamily(
-    name="tags", title="Room tags", order=90,
+    name="tags", title="Room tags", order=30,
     files=lambda: [TAGS_FILE],
     check=lambda folder, name: load_tags(folder / name),
     names=lambda: {"tag": tag_names()},

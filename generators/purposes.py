@@ -180,7 +180,7 @@ def load_purposes(path: Optional[Path] = None, room_types: Optional[Sequence[str
 from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 RULE_FAMILY = _RuleFamily(
-    name="purposes", title="Room purposes", order=100,
+    name="purposes", title="Room purposes", order=20,
     files=lambda: [PURPOSES_FILE],
     check=lambda folder, name: load_purposes(folder / name),
     keys={"entrance": "room_type", "climax": "room_type", "hub": "room_type", "arc": "room_type"},

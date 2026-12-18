@@ -343,7 +343,7 @@ def load_door_themes(path: Path = THEMES) -> Mapping[str, dict]:
 from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 RULE_FAMILY = _RuleFamily(
-    name="doors", title="Doors and doorways", order=120,
+    name="doors", title="Doors and doorways", order=100,
     files=lambda: [THEMES],
     check=lambda folder, name: load_door_themes(folder / name),
     keys={"kin": "theme", "models": "door_model"},

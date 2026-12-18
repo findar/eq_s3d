@@ -609,6 +609,7 @@ new = { kind = "", at = "round", count = [1, 2] }
 [fields."groups.*.members[].kind"]
 type = "text|names"
 help = "A catalogue kind, or a list of kinds best first"
+kind = "decor_kind"
 
 [fields."groups.*.members[].at"]
 type = "text"
@@ -693,6 +694,7 @@ new = { kind = "", at = "scatter" }
 [fields."*.props[].kind"]
 type = "text|names"
 help = "A catalogue kind, or a list of kinds best first"
+kind = "decor_kind"
 
 [fields."*.props[].group"]
 type = "text"
@@ -736,6 +738,7 @@ step = 1
 [fields."*.*.props[].kind"]
 type = "text|names"
 help = "A catalogue kind, or a list of kinds best first"
+kind = "decor_kind"
 
 [fields."*.*.props[].group"]
 type = "text"
@@ -1000,6 +1003,7 @@ new = { kind = "", at = "scatter" }
 [fields."rooms.toml:when[].props[].kind"]
 type = "text|names"
 help = "A catalogue kind, or a list of kinds best first"
+kind = "decor_kind"
 
 [fields."rooms.toml:when[].props[].group"]
 type = "text"
@@ -1150,6 +1154,7 @@ values = ["light", "container", "furniture", "hanging", "structure", "debris", "
 [fields."tags.toml:models.*.kind"]
 type = "text"
 help = "The model's kind: a catalogue kind, or one declared in kinds above; brings its Category"
+kind = "decor_kind"
 
 [fields."tags.toml:models.*.mount"]
 type = "text"

@@ -464,7 +464,7 @@ def _check_walls(folder, name):
 
 
 RULE_FAMILY = _RuleFamily(
-    name="walls", title="Wall styles", order=40,
+    name="walls", title="Wall styles", order=70,
     files=lambda: sorted(Path(WALLS_DIR).glob("*.toml")),
     check=_check_walls,
     names=lambda: {"wall_style": tuple(sorted(load_styles()))},
