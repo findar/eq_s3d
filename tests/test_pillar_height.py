@@ -141,5 +141,10 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
                 if not rec.get("dais_room") and room.role != "climax":
                     plain[key].append(room.height)
     assert lifted
-    short = [x for x in lifted if x[0] in plain and x[1] <= statistics.median(plain[x[0]]) + 1e-6]
+    # A pillared room at its race's ceiling cap (`want`'s clamp) stands as tall as any room may:
+    # step 455's fortress courtyard is a huge room whose plain height is already the cap, so its
+    # one unpillared draw in 40 is a peer no room can top.
+    cap = {k: semantics.ROOM_HEIGHT_BAND[1] * semantics.body_height(k[0]) for k, *_ in lifted}
+    short = [x for x in lifted if x[0] in plain and x[1] <= statistics.median(plain[x[0]]) + 1e-6
+             and x[1] < cap[x[0]] - 1e-6]
     assert not short, short[:10]
