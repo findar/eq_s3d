@@ -379,32 +379,33 @@ def _set_colour(tex_set: str, surface: str) -> Tuple[int, int, int]:
 #: bone walls keep their doorways plain.
 DOOR_SURROUND = "craft_door_surround"
 #: The doorway frame each finished wall takes (S-453), by the wall's recipe family: the one a
-#: builder in that material would give an opening. Rock cut or natural walls (cave rock,
-#: ice) and bone walls take none of their own; a bone wall's base still frames its doors.
+#: builder in that material would give an opening. Laid brick and dressed stone are framed in
+#: their own masonry (``door_frame``: the wall's own recipe laid as a frame), so these two
+#: entries only mark them finished. Rock cut or natural walls (cave rock, ice) and bone walls
+#: take none of their own; a bone wall's base still frames its doors.
 DOOR_FRAMES = {"dressed_stone": DOOR_SURROUND, "brick": "craft_door_gauged",
                "plaster": "craft_door_stucco", "timber": "craft_door_casing",
                "metal": "craft_door_iron", "gem": "craft_door_gilt",
                "relief": "craft_door_architrave"}
-#: Dressed stone by theme: a fortress rusticates its door, a temple gives it an architrave.
-STONE_DOOR_FRAMES = {"fortress": "craft_door_rustic", "temple": "craft_door_architrave"}
 FINISHED_FAMILIES = tuple(DOOR_FRAMES)
 #: Frames made of the wall's own material, so painted in the wall's colour.
 WALL_COLOURED_FRAMES = ("craft_door_gauged", "craft_door_stucco")
 
 
 def door_frame(wall: str) -> str:
-    """The frame set (``craft_door_*``) round a doorway in wall material *wall*, or ""."""
-    from generators.textures.recipes import resolve
+    """The frame set round a doorway in wall material *wall*, or "": laid brick and dressed
+    stone frame their doors in their own masonry (``<wall set>_doorframe``,
+    ``recipes.frame_params``); the other finished walls in the ``craft_door_*`` frame their
+    material takes."""
+    from generators.textures.recipes import DOORFRAME_SUFFIX, MATCHED_FRAME_FAMILIES, resolve
     if not wall:
         return ""
     rec = resolve(wall)
     if rec is None or rec.family not in DOOR_FRAMES:
         return ""
-    if rec.family == "dressed_stone":
-        tex_set = wall.rpartition("_")[0]
-        for theme, frame in STONE_DOOR_FRAMES.items():
-            if tex_set == theme or tex_set.endswith("_" + theme) or tex_set.startswith(theme + "_"):
-                return frame
+    tex_set, _, surface = wall.rpartition("_")
+    if rec.family in MATCHED_FRAME_FAMILIES and surface == "wall" and tex_set:
+        return tex_set + DOORFRAME_SUFFIX
     return DOOR_FRAMES[rec.family]
 
 
@@ -435,6 +436,18 @@ def apply_door_surrounds(spec) -> int:
         for wall in (room.wall_material, getattr(room, "wall_base", "") or ""):
             frame = door_frame(wall)
             if frame:
+                if not frame.startswith("craft_") and wall in spec.materials:
+                    # The wall's own masonry: painted in the wall's own colour, so it comes
+                    # out of the same painter in the same stone.
+                    from generators.semantics import SHADER_OPAQUE, material_name
+                    name = material_name(frame, "wall")
+                    if name not in spec.materials:
+                        w = spec.materials[wall]
+                        spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=w.color,
+                                          description=f"doorway frame of {w.description or wall}")
+                    room.door_surround = name
+                    n += 1
+                    break
                 if frame in WALL_COLOURED_FRAMES and wall in spec.materials:
                     # Gauged brick and plaster are the wall's own brick and plaster: the
                     # frame takes the wall's colour (the first such wall in the zone), as its

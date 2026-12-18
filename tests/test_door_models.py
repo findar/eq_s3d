@@ -74,7 +74,7 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # With 4a8e2e29^ (3e75e3f2) the hash is b0fe2a74 again.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "f05b893bd46311abb02c54e75152431795d689a203d9528555364a39ba39d42f")
+         "8c3f45da5ca46438aae32a116fd6c0f16d80263febb613c0bd312202768d73a8")
 
 
 def _gated_spec(name="door"):

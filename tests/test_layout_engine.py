@@ -102,7 +102,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "69db8d79686a530eaadea1e5902bc2a09e0a5ceac240f2c91624f4b5f0e9177c",
-        "f05b893bd46311abb02c54e75152431795d689a203d9528555364a39ba39d42f"),
+        "8c3f45da5ca46438aae32a116fd6c0f16d80263febb613c0bd312202768d73a8"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -258,7 +258,7 @@ _GOLDENS = {
 # nothing else in the Zone_Spec moves. With 4a8e2e29^ (3e75e3f2) the hashes are a16fa28a and
 # b0fe2a74 again.
 WITH_INSTALL = {
-    "temple_locks": "f05b893bd46311abb02c54e75152431795d689a203d9528555364a39ba39d42f",
+    "temple_locks": "8c3f45da5ca46438aae32a116fd6c0f16d80263febb613c0bd312202768d73a8",
     "outdoor_dungeon": "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486",
 }
 

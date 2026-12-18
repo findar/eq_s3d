@@ -67,6 +67,8 @@ class RecipeBook:
         tex_set, _, surface = name.rpartition("_")
         if surface not in SURFACES or not tex_set:
             return None
+        if surface == "wall" and tex_set.endswith(DOORFRAME_SUFFIX):
+            return self._doorframe(tex_set[: -len(DOORFRAME_SUFFIX)])
         exact = [e for e in self.entries
                  if e.key == "set" and e.surface == surface and e.value == tex_set]
         themed = sorted((e for e in self.entries
@@ -79,6 +81,60 @@ class RecipeBook:
                 return Recipe(e.family, {**self.families[e.family], **dict(e.params)}, source)
         family = self.fallback[surface]
         return Recipe(family, dict(self.families[family]), "fallback")
+
+
+    def _doorframe(self, wall_set: str) -> Optional[Recipe]:
+        """The frame round a doorway in ``<wall_set>_wall`` (S-453): the wall's own recipe,
+        its stone or brick laid as a frame (``frame_params``), so the frame is the wall's
+        own stone at the wall's own detail; ``None`` where the wall isn't laid masonry."""
+        wall = self.resolve(f"{wall_set}_wall")
+        if wall is None or wall.family not in MATCHED_FRAME_FAMILIES:
+            return None
+        return Recipe(wall.family, {**wall.params,
+                                    "frame": frame_params(wall.family, wall.params)}, wall.source)
+
+
+#: A doorway frame cut from its wall's own recipe (S-453) is the Texture_Set ``<wall set>``
+#: plus this, so ``fortress_wall``'s doors are framed in ``fortress_doorframe_wall``.
+DOORFRAME_SUFFIX = "_doorframe"
+#: The wall families whose doorways are framed in the wall's own masonry.
+MATCHED_FRAME_FAMILIES = ("dressed_stone", "brick")
+#: A short quoin stone's length across a stone jamb, as a share of the long stone's.
+QUOIN_SHORT = 2.0 / 3.0
+
+
+def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
+    """How a wall of *family* frames its doorways (S-453), in the wall texture's pixels.
+
+    The frame's texture is the wall's own painter laying the wall's stone or brick, at the
+    wall's pixel size, in horizontal strips (``strips``, ``[top, bottom]`` pixel rows of the
+    256 px tile), one per kind of frame stone; the geometry maps a strip across each jamb and
+    the head at the wall's own texel density, so the joints, lips and grain are the wall's at
+    the wall's scale, never stretched:
+
+    - ``jamb``, ``jamb2``: a stack of stones each a wall course high (``along`` px) and one
+      wall stone long across the jamb (``band`` px), the left and right jambs' own;
+    - ``quoin``: the short stones (``QUOIN_SHORT`` of a long one) that alternate with the long
+      ones up a stone jamb, so it is toothed into the wall's courses as quoins are;
+    - ``head``: over the opening a stone wall's lintel, one long stone (a repeat long), and a
+      brick wall's soldier course, its bricks on end side by side.
+
+    ``rows`` and ``cols`` are the stack field's courses and stones per tile."""
+    bw, bh = (float(v) for v in params["block"])
+    size = 256
+    rows = max(1, round(size / bw))
+    cols = max(1, round(size / bh))
+    band = size / rows
+    strips = {"jamb": [0, round(band)], "jamb2": [round(band), round(2 * band)],
+              "head": [round(2 * band), round(3 * band)]}
+    quoin = family != "brick" and rows >= 4
+    if quoin:
+        q_rows = round(size / (band * QUOIN_SHORT))
+        strips["quoin"] = [round(3 * band), round(3 * band) + round(size / q_rows)]
+        if strips["quoin"][1] > size:
+            del strips["quoin"]
+    return {"band": band, "along": size / cols, "rows": rows, "cols": cols,
+            "strips": strips, "lintel": family != "brick"}
 
 
 def parse_recipes(doc: Dict[str, Any]) -> RecipeBook:

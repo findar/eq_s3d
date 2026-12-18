@@ -140,7 +140,11 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     result = ZoneBuilder(spec).build(output_dir=out_dir, write_glb=False)
     ter = TerFile.from_bytes(PfsArchive.from_file(result.eqg_path).get(f"ter_{spec.name}.ter"))
     densities = {m.name: (m.texel_density or 100.0) for m in spec.materials.values()}
-    walls = {name for name in densities if surface_of(name)[2] == "wall"}
+    from generators.textures.recipes import resolve
+    # A trim maps to its band (S-453) and a laid door frame to its strips (S-453): neither
+    # keeps the wall's scale, as test_texel_density and test_wall_uvs leave them out too.
+    walls = {name for name in densities if surface_of(name)[2] == "wall"
+             and not ((rec := resolve(name)) is not None and (rec.family == "trim" or "frame" in rec.params))}
     return measure(ter, densities, walls)
 
 
