@@ -81,8 +81,10 @@ def untagged(monkeypatch):
     monkeypatch.setattr(GraphEngine, "generate", strip)
 
 
-#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2.
-@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 1), ("tomb", 4)])
+#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2; warren
+#: and tomb moved to the first seed on from 1 and 4 with one when their themes took wing layers
+#: (``e69a744c``: infested, ruined), which re-drew those seeds without a drop.
+@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 5), ("tomb", 5)])
 def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed):
     """Every drop is a tagged link's (no District here), its lower end its lower room's floor
     plus the drop, its upper end flush with the higher floor, within ``MIN_DROP``..``MAX_DROP``
