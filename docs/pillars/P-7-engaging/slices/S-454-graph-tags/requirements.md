@@ -1,6 +1,6 @@
 # Requirements — S-454 Graph tags from rules (roadmap step 454)
 
-> **STATUS: roadmap step 454, ready.** Drafted 2026-12-17 at master `5b8896de` by the lead.
+> **STATUS: roadmap step 454, done** (closed 2026-12-17, batch `5f1c2d9b`). Drafted 2026-12-17 at master `5b8896de` by the lead.
 > Serves: Priority 1; G-1, G-2
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 

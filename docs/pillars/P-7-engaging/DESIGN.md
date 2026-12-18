@@ -151,7 +151,18 @@ it: the graph rewrite decides how rooms join and gives each node its kind and it
 ([`rules/tags/tags.toml`](../../../rules/tags/tags.toml)); [`rules/rooms/purposes.toml`](../../../rules/rooms/purposes.toml)
 turns kind, theme, race and tags into the room type, so a rule that wants a particular room tags its node; the type's
 recipe decides what is built inside; decor and materials come last. The recipe half is not built: cracks, basins,
-seeps, lava channels, entryways and hidden walls are still chosen in code ([P-7-162](OPEN.md#p-7-162)).
+seeps and lava channels are still chosen in code ([P-7-162](OPEN.md#p-7-162)).
+
+The graph half's movement features come from the rules ([step 454](slices/S-454-graph-tags/tasks.md)). A rule's
+replacement edge may carry `chance = { swim = p }` (a stair built as a water column) or `{ hidden = p }` (a corridor
+behind a hidden wall), each drawn from its own stream off the grow's, so a chance never moves the rooms; `hidden` is
+settled once the graph is grown (`rewrite.settle_hidden`). `rewrite.tag_violation` keeps the entrance reaching every
+`deep` room without `swim` or `hidden` edges, and every room but a secret dead end without `hidden` ones. The Hidden
+walls control scales the `hidden` chances (`layout.HIDDEN_SCALE`: none 0, few 1, many 4.5). The entrance node's
+`way_in` weights pick the entryway's shape (every base set asks for stock's Z 8, L 11, straight 9, U 1, winding 5).
+The layout builds each tag where it fits and lists the rest under the sidecar's `swim.plain` and `hidden.plain`. An
+engine with no rule graph (a city, a classic-layout dungeon) keeps its old draws (`SHAFT_SHARE`, `HIDDEN_SHARES`,
+`ENTRY_WEIGHTS`). `breach` waits for the graph to grow its Districts.
 
 Floor features beyond step 246's lava pool are designed in [step 320](slices/S-320-floor-features/design.md): pools of
 every liquid, sunken floors and pits (always with a ramp out) and a ranked lava set (steam, lavafalls, a channel under
@@ -189,8 +200,8 @@ of the entrance room to a dead end with an end wall, the zone-in near that end (
 survey in its [design](slices/S-346-entryways/design.md#what-stock-does)). It is a `CorridorSpec` with no `to_room` and
 an `entryway` shape, built last from its own salted rng, never a room or a pacing edge; it is 20 to 45 H long
 (`ENTRY_LENGTH_H`) at the race's corridor width and height, with the entrance room's materials and the zone's ceiling.
-Step 346 drew a Z or an L; the shape is now drawn at stock's spread, Z, L, straight, U or winding (`ENTRY_SHAPES`,
-`ENTRY_WEIGHTS`). The fit pads half the passage's width from rooms, corridors and stairwells on its storey and keeps
+Step 346 drew a Z or an L; the shape is now drawn at stock's spread, Z, L, straight, U or winding, from the
+entrance node's `way_in` weights (`layout_engine.way_in_shape`; `ENTRY_WEIGHTS` where no rule graph ran). The fit pads half the passage's width from rooms, corridors and stairwells on its storey and keeps
 the walk gate's `CONFLICT_CELL` rule; it tries the drawn shape, then the others, on every wall with no door (facing
 away from the rooms first), both turns, the doorway at the wall's middle then slid, and at 0.75 and 0.5 of the length
 and the band's floor before the build goes without one. The safe point sits on the centreline, max(15% of the length,

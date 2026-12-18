@@ -9,7 +9,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [ ] `python -m pytest tests/test_graph_tags.py -q`: `hidden`'s spread band per theme over seeds 1-40, and no `hidden` built on an untagged edge.
 - [ ] The walk gate and quality over the 10 races, seeds 1-20: 200/200.
 - [ ] Goldens and `python scripts/record_rooms.py` re-recorded, what moved named in the commit; `record_worlds --check` clean or re-recorded with the cause.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch).
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). Bar raiser: no loosened checks or bands, no seed swaps without proof (the old seed lost its case; the new one is the first from it that has it), root causes.
@@ -17,4 +17,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - A misfit only removes a tag, never adds one: the layout's own checks stay as a second guard.
 
 ## Result
-✔ c099e69a · test_graph_tags 58 passed (hidden bands few and many, all 12 themes); quick 5998 passed, its 9 failures fail identically on master 4f46a2b5 (three goldens, walls_mixed, material_names, features_controls); walk 195/200, quality 200/200 at none, every spec master's, the five (froglok 18, lizardman 7, 13, 16, sarnak 2) master's surround seams ([P-5-396](../../../../P-5-look-and-feel/OPEN.md#p-5-396)); gate and full: lead batch
+✔ c099e69a · test_graph_tags 58 passed (hidden bands few and many, all 12 themes); quick 5998 passed, its 9 failures fail identically on master 4f46a2b5 (three goldens, walls_mixed, material_names, features_controls); walk 195/200, quality 200/200 at none, every spec master's, the five (froglok 18, lizardman 7, 13, 16, sarnak 2) master's surround seams ([P-5-396](../../../../P-5-look-and-feel/OPEN.md#p-5-396)); gate and full ✔ batch `5f1c2d9b` + re-pins `f5038d3e`: every failure is origin's 6446e2dd ([P-5-398](../../../../P-5-look-and-feel/OPEN.md#p-5-398))

@@ -497,7 +497,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 438 | [climax room and branch band](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) | P-7 | done 2026-12-17 |
 | 439 | [wing budget and boss types](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) | P-7 | done 2026-12-17 |
 | 440 | [climax size and small-zone wings](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | P-7 | waiting on the user's look |
-| 454 | [graph tags](docs/pillars/P-7-engaging/slices/S-454-graph-tags/tasks.md) | P-7 | in flight |
+| 454 | [graph tags](docs/pillars/P-7-engaging/slices/S-454-graph-tags/tasks.md) | P-7 | done 2026-12-17 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -511,6 +511,7 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-454 graph tags](docs/pillars/P-7-engaging/slices/S-454-graph-tags/archive.md) | Water columns, hidden walls and the entryway's shape come from topology rules at today's rates, checked at rewrite; cities and classic layouts keep their draws | `5f1c2d9b` batch (9 commits) |
 | [S-439 wing budget boss types](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md) | Wings claim grown branches; a boss type stands only on the deep room | `d44b9a59` batch (20 commits) |
 | [S-438 climax room branch band](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md) | The climax room is laid out as the climax where it ends up; branching builds inside its dead-end band | `9387f897` batch (13 commits) |
 | [S-432 deep climax](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md) | Climax at the deep end, the way goes down, branching that branches (step 390 proposals 1, 3 and 8) | `a88fdd54` batch (57 commits) |

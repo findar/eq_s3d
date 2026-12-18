@@ -17,4 +17,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - A misfit only removes a tag, never adds one: the layout's own checks stay as a second guard.
 
 ## Result
-✔ 618cd88f · quick 6005 passed; walk 195/200, quality 200/200: the 5 walk failures are on master d167552e too and are the doorway surrounds' ([P-5-396](../../../../P-5-look-and-feel/OPEN.md#p-5-396)); gate and full: lead batch
+✔ 618cd88f · quick 6005 passed; walk 195/200, quality 200/200: the 5 walk failures are on master d167552e too and are the doorway surrounds' ([P-5-396](../../../../P-5-look-and-feel/OPEN.md#p-5-396)); gate and full ✔ batch `5f1c2d9b` + re-pins `f5038d3e`: every failure is origin's 6446e2dd ([P-5-398](../../../../P-5-look-and-feel/OPEN.md#p-5-398))

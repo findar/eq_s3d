@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Edge tags `swim`, `hidden`, `breach` in `graph.TAGS`, the loader's placement checks, `rewrite.tag_violation` at rewrite, today's rates as bands in `tests/test_graph_tags.py` | `daafe689`, merge `b7178920` |
+| 2 | Edge `chance` tags off the grow's stream; `swim` on the stairs off the way; `_choose_shafts` builds tagged stairs, lists misfits under `swim.plain`; `EngineResult.edge_tags` | `618cd88f`, merge `40f358c1` |
+| 3 | `hidden` chances settled on the grown graph (`rewrite.settle_hidden`); the Hidden walls control scales them (`HIDDEN_SCALE`); misfits under `hidden.plain` | `c099e69a`, merge `83480239` |
+| 4 | `way_in` weights on the entrance node pick the entryway's shape (stock's spread, no build moved); an engine with no rule graph keeps its old draws (`EngineResult.ruled`) | `8af58b71`, `6f59185e`, merge `5f1c2d9b` |
+| 5 | Close: batch gate and full; two byte pins re-pinned for origin's 6446e2dd, its other failures added to P-5-398 | `f5038d3e` |
 
 ## Decisions
 

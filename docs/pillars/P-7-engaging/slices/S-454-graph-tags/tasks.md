@@ -26,7 +26,7 @@ the spread tests prove; nothing new to judge by eye.
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/layout.py` (`_add_entryway`, and `_choose_shafts` and `_place_hidden_walls` for engines with no rule graph), `rules/topology/`, `tests/test_graph_tags.py`, the entryway tests; goldens and room fixtures re-recorded
 
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

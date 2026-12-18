@@ -11,7 +11,7 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - [ ] Goldens and `python scripts/record_rooms.py` re-recorded, what moved named in the commit.
 - [ ] A city and a classic-layout dungeon at Hidden walls `many` build hidden walls and water columns, and their builds match master `d167552e`'s (a test).
 - [ ] `rules/topology/README.md` lists the tags and where each may go.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch).
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). Bar raiser: no loosened checks or bands, no seed swaps without proof (the old seed lost its case; the new one is the first from it that has it), root causes.
@@ -19,4 +19,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - A misfit only removes a tag, never adds one: the layout's own checks stay as a second guard.
 
 ## Result
-✔ 8af58b71 · test_graph_tags 76 passed, 1 skipped (breach, decision 5); way_in bands all 12 themes, no build moved (200 walk specs at none and at many, 40 graph dungeons, hash as master's); city and classic specs match d167552e (24 checked, 4 pinned); quick 6012 passed, 2 failed, the known test_features_controls [normal] and [dense] ([P-5-398](../../../../P-5-look-and-feel/OPEN.md#p-5-398)); record_rooms --check all same; walk 195/200, quality 200/200 at none and at many, every failing spec master's (P-5-396 surround seams); gate and full: lead batch
+✔ 8af58b71 · test_graph_tags 76 passed, 1 skipped (breach, decision 5); way_in bands all 12 themes, no build moved (200 walk specs at none and at many, 40 graph dungeons, hash as master's); city and classic specs match d167552e (24 checked, 4 pinned); quick 6012 passed, 2 failed, the known test_features_controls [normal] and [dense] ([P-5-398](../../../../P-5-look-and-feel/OPEN.md#p-5-398)); record_rooms --check all same; walk 195/200, quality 200/200 at none and at many, every failing spec master's (P-5-396 surround seams); gate and full ✔ batch `5f1c2d9b` + re-pins `f5038d3e`: every failure is origin's 6446e2dd ([P-5-398](../../../../P-5-look-and-feel/OPEN.md#p-5-398))
