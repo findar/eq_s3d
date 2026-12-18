@@ -24,7 +24,7 @@ cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, sha
 # to four rooms it grew (generators/topology/wings.py). Seven (crypt, garrison, workings,
 # drowned, arcane, profane, forgeworks) claim one in every zone with a free branch; the rest
 # (cell_block, treasury, den, pools) are a chance.
-fortress          = { base = "classic_eq", layers = ["garrison", "cell_block", "treasury"] }
+fortress          = { base = "fortress", layers = ["garrison", "cell_block", "treasury"] }
 war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"] }
 tomb              = { base = "tomb", layers = ["treasury"] }
 wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"] }

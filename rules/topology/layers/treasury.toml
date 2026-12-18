@@ -15,7 +15,7 @@
 [layer]
 name        = "treasury"
 description = "A treasury off the way: a guarded way to locked stores"
-fits        = ["classic_eq", "tomb"]
+fits        = ["classic_eq", "tomb", "fortress"]
 
 # The branch it claims. Drawn in 10 zones of 100 (a side room's chance), then claimed.
 [wing]

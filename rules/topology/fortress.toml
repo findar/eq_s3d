@@ -1,0 +1,411 @@
+# rules/topology/fortress.toml -- the fortress: a gatehouse, a courtyard hub, wings round it (step 455).
+#
+# A base rule set for the graph layout engine, grown from classic_eq.toml (read it first: the
+# vocabulary, the vertical rules, the swim and hidden chances are explained there). The motif
+# is Chardok's, Permafrost's castle's and Mistmoore's: you come in through one gate into an
+# open middle, the wings ring round it, and there are more loops, fewer dead ends and more
+# hubs than a tomb has. The bands it is held to, dry-run means over seeds 0-39 at 30 rooms with
+# the climax moved to the far end (tests/test_theme_grammars.py, `python
+# scripts/topology_rules.py dry-run fortress --theme fortress --rooms 30 --graphs 40`):
+#
+#   measure                    band (stock)   classic_eq
+#   loops per room             0.13 - 0.25    0.13
+#   dead-end share             0.09 - 0.20    0.23
+#   hubs (4 links or more)     4 - 6          3.8
+#   depth per room             0.22 - 0.32    0.29
+#   route share                0.25 - 0.34    0.32
+#   the entrance's one neighbour is the courtyard hub, in every graph from 8 rooms
+#
+# Grown at the tune (seeds 0-39, 30 rooms): loops 0.151, dead ends 0.185, hubs 4.88, depth
+# 0.267, route share 0.300, the courtyard next to the entrance in every graph and the climax
+# never moved; at 16 rooms loops 0.138 (classic_eq 0.117), dead ends 0.181 (0.283).
+#
+# How: the start graph is the gatehouse (the entrance), one link to the courtyard (a huge hub
+# tagged `courtyard`, typed a battle arena by rules/rooms/purposes.toml), and off the
+# courtyard the way on and two wings: four links, the most a room takes, so nothing grows off
+# the courtyard after. A Keep stage puts the keep on the way (a large hub with a ring of guard
+# rooms round it and a wall walk over the ring, up a stair), then the throne's antechamber and
+# the throne. A Way stage puts rooms in line between the courtyard and the keep, most often
+# up a stair: the keep stands high. A Court stage rings each wing at its root (a ring of four
+# off the courtyard, level or through the Level below), and a Wings stage spreads the wings
+# from the rings' far corners with loops, crossroads (the hubs), towers, an undercroft and a
+# row of cells; a few dead ends (a tower room, the cells, a hall with rooms behind it) give
+# the garrison, cells and treasury their branches, and every ring hung off one room is a
+# branch they can claim too. The side wing's passage stands in line between its hall and its
+# back room, so a `branching` zone's fork pass (layout_engine.fork_branches, which forks only
+# a room in line off a room of under four links, never a ring) has something to fork: the
+# rings and the wing hubs alone left it none (S-432-Req-3, tests/test_branching.py). The finishing stage grows by passages between chambers and
+# shortcuts before dead ends.
+#
+# No stair touches a hub: the keep's and the courtyard's links are level, and every stair
+# joins rooms of two links (step 455's mine delve found a room of four corridors often can't
+# build its stairs, and the layout swaps a lost stair on the way for a link that skips half
+# the zone). The wings stay shallower than the way to the throne (the rings spread wide, not
+# deep, and the keep's rooms end no farther than the throne), so the climax swap
+# (layout_engine.deep_to_far_end) has nothing to move.
+#
+# Shared with every dungeon base set, copied as classic_eq has them: the entrance's way_in,
+# the big-race rules (great_hall, deep_hub, deep_hub_large, cave_hub, step 411; the great
+# hall stands on the way to the keep) and the chances (hidden 0.16 on every edge but a stair,
+# swim 0.12 on the stairs off the way, step 454). tests/test_theme_grammars.py checks they
+# agree.
+
+[set]
+name        = "fortress"
+description = "A fortress: a gatehouse into a courtyard, wings that ring round it, the way to the throne through a keep."
+placement   = "spring"
+
+# The start graph: the gatehouse (the entrance), one link to the courtyard (a huge hub tagged
+# `courtyard`), and from the courtyard the way on (a placeholder), and two wings
+# (placeholders): four links, the most a room takes, so no rule adds one to it. The way on
+# ends at the throne's antechamber (a medium hall) and the throne (the deep end).
+start_nodes = [ {id = "e", kind = "entrance", size = "medium", way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } },
+                {id = "c", kind = "hub",      size = "huge", tags = ["courtyard"]},
+                {id = "a", kind = "Area"},
+                {id = "w", kind = "Area"},
+                {id = "x", kind = "Area"},
+                {id = "v", kind = "hall",     size = "medium"},
+                {id = "d", kind = "deep",     size = "huge"} ]
+start_edges = [ {a = "e", b = "c"},
+                {a = "c", b = "a"},
+                {a = "c", b = "w"},
+                {a = "c", b = "x"},
+                {a = "a", b = "v"},
+                {a = "v", b = "d"} ]
+
+# ---------------------------------------------------------------------------
+# The keep: the way on becomes a guard post, then the keep (a large hub) with a ring of guard
+# rooms round it, then the antechamber. Only the way's placeholder is next to the
+# antechamber, so only it matches. The ring's rooms end two links past the keep, as far as the
+# throne, so none of them pulls the climax in; the wall walk (a small passage) is up a stair
+# from each of its neighbours, never from the keep. `keep_level` is the same with no stairs,
+# for a build at flat (which leaves the vertical rules out).
+# ---------------------------------------------------------------------------
+
+[rules.keep]
+description = "The way to the throne through the keep: a hub with a ring of guard rooms round it, a wall walk over it"
+match       = [ {id = "x", kind = "Area"}, {id = "v", kind = "hall", size = "medium"} ]
+match_edges = [ {a = "x", b = "v"} ]
+replace     = [ {id = "p", kind = "passage", size = "medium"},
+                {id = "k", kind = "hub",     size = "large"},
+                {id = "r", kind = "hall",    size = "large"},
+                {id = "s", kind = "passage", size = "small"},
+                {id = "t", kind = "hall",    size = "medium"},
+                {id = "v", kind = "hall",    size = "medium"} ]
+edges       = [ {a = "p", b = "k", chance = { hidden = 0.16 }}, {a = "k", b = "v"},
+                {a = "k", b = "r", chance = { hidden = 0.16 }}, {a = "r", b = "s", rel = "above"},
+                {a = "s", b = "t", rel = "below"}, {a = "t", b = "k", chance = { hidden = 0.16 }} ]
+reattach    = { x = ["p"], v = ["v"] }
+
+[rules.keep_level]
+description = "The way to the throne through the keep: a hub with a ring of guard rooms round it"
+match       = [ {id = "x", kind = "Area"}, {id = "v", kind = "hall", size = "medium"} ]
+match_edges = [ {a = "x", b = "v"} ]
+replace     = [ {id = "p", kind = "passage", size = "medium"},
+                {id = "k", kind = "hub",     size = "large"},
+                {id = "r", kind = "hall",    size = "large"},
+                {id = "s", kind = "passage", size = "small"},
+                {id = "t", kind = "hall",    size = "medium"},
+                {id = "v", kind = "hall",    size = "medium"} ]
+edges       = [ {a = "p", b = "k", chance = { hidden = 0.16 }}, {a = "k", b = "v"},
+                {a = "k", b = "r", chance = { hidden = 0.16 }}, {a = "r", b = "s", chance = { hidden = 0.16 }},
+                {a = "s", b = "t", chance = { hidden = 0.16 }}, {a = "t", b = "k", chance = { hidden = 0.16 }} ]
+reattach    = { x = ["p"], v = ["v"] }
+
+# ---------------------------------------------------------------------------
+# The way from the courtyard to the keep: each rule matches the guard post next to the keep
+# (a medium passage) and puts a room in line before it.
+# ---------------------------------------------------------------------------
+
+[rules.lengthen]
+description = "A chamber in line on the way to the keep"
+match       = [ {id = "p", kind = "passage", size = "medium"}, {id = "k", kind = "hub", size = "large"} ]
+match_edges = [ {a = "p", b = "k"} ]
+replace     = [ {id = "q", kind = "chamber", size = "medium"},
+                {id = "p", kind = "passage", size = "medium"},
+                {id = "k", kind = "hub",     size = "large"} ]
+edges       = [ {a = "q", b = "p", chance = { hidden = 0.16 }}, {a = "p", b = "k"} ]
+reattach    = { p = ["q"], k = ["k"] }
+
+[rules.descent]
+description = "The way to the keep goes down a stair"
+match       = [ {id = "p", kind = "passage", size = "medium"}, {id = "k", kind = "hub", size = "large"} ]
+match_edges = [ {a = "p", b = "k"} ]
+replace     = [ {id = "q", kind = "chamber", size = "medium"},
+                {id = "p", kind = "passage", size = "medium"},
+                {id = "k", kind = "hub",     size = "large"} ]
+edges       = [ {a = "q", b = "p", rel = "below"}, {a = "p", b = "k"} ]
+reattach    = { p = ["q"], k = ["k"] }
+
+[rules.ascent]
+description = "The way to the keep climbs a stair"
+match       = [ {id = "p", kind = "passage", size = "medium"}, {id = "k", kind = "hub", size = "large"} ]
+match_edges = [ {a = "p", b = "k"} ]
+replace     = [ {id = "q", kind = "hall",    size = "large"},
+                {id = "p", kind = "passage", size = "medium"},
+                {id = "k", kind = "hub",     size = "large"} ]
+edges       = [ {a = "q", b = "p", rel = "above"}, {a = "p", b = "k"} ]
+reattach    = { p = ["q"], k = ["k"] }
+
+# ---------------------------------------------------------------------------
+# The wings: off the courtyard, they ring.
+# ---------------------------------------------------------------------------
+
+# A wing's first rooms: two routes from the courtyard's side that meet again (a ring of four).
+# Only a wing's root matches (a placeholder two links from the entrance: next to the
+# courtyard, found by its distance, so the new rooms don't take the courtyard's tag), and only
+# once (it has three links after), so a wing rings at its root and spreads from the ring's
+# far corner.
+[rules.ring]
+description = "A ring of four at a wing's root: two routes that meet again"
+match       = [ {id = "x", kind = "Area"}, {id = "e", kind = "entrance"} ]
+match_hops  = { x_e = [2, 2] }
+replace     = [ {id = "x", kind = "Area"},
+                {id = "e", kind = "entrance", size = "medium"},
+                {id = "a", kind = "chamber", size = "large"},
+                {id = "b", kind = "passage", size = "small"},
+                {id = "y", kind = "Area"} ]
+edges       = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "y", chance = { hidden = 0.16 }}, {a = "x", b = "b", chance = { hidden = 0.16 }}, {a = "b", b = "y", chance = { hidden = 0.16 }} ]
+reattach    = { x = ["x"], e = ["e"] }
+
+# The same through the Level below: a stair down off the ring and one back up.
+[rules.sunken_ring]
+description = "A ring of four at a wing's root that goes down a Level and back up"
+match       = [ {id = "x", kind = "Area"}, {id = "e", kind = "entrance"} ]
+match_hops  = { x_e = [2, 2] }
+replace     = [ {id = "x", kind = "Area"},
+                {id = "e", kind = "entrance", size = "medium"},
+                {id = "a", kind = "chamber", size = "small"},
+                {id = "b", kind = "chamber", size = "medium"},
+                {id = "y", kind = "Area"} ]
+edges       = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "b", rel = "below", chance = { swim = 0.12 }},
+                {a = "b", b = "y", rel = "above", chance = { swim = 0.12 }}, {a = "y", b = "x", chance = { hidden = 0.16 }} ]
+reattach    = { x = ["x"], e = ["e"] }
+
+# Three rooms that leave a placeholder and come back to it.
+[rules.loop]
+description = "A ring of four: three rooms that join back"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "a", kind = "chamber", size = "small"},
+             {id = "b", kind = "chamber", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"} ]
+edges    = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "b", chance = { hidden = 0.16 }}, {a = "b", b = "c", chance = { hidden = 0.16 }}, {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+[rules.crossroads]
+description = "A large hub in a wing with two ways leading off it"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "h", kind = "hub", size = "large"},
+             {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "h", b = "x", chance = { hidden = 0.16 }}, {a = "h", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { x = ["h"] }
+
+# A tower: a large hall with a room over it, up a stair (a dead end).
+[rules.tower]
+description = "A large hall with a tower room over it, up a stair"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "h", kind = "hall", size = "large"},
+             {id = "g", kind = "chamber", size = "small"} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }} ]
+reattach = { x = ["x"] }
+
+# The dungeons: a ring of four through the Level below.
+[rules.undercroft]
+description = "A ring of four through the Level below"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "a", kind = "chamber", size = "small"},
+             {id = "b", kind = "chamber", size = "medium"},
+             {id = "c", kind = "chamber", size = "small"} ]
+edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.12 }}, {a = "a", b = "b", chance = { hidden = 0.16 }},
+             {a = "b", b = "c", rel = "above", chance = { swim = 0.12 }}, {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+# A row of cells down a stair (a branch of three).
+[rules.cells]
+description = "A guard room down a stair with two cells off it"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "s", kind = "passage", size = "small"},
+             {id = "l", kind = "lair", size = "small"},
+             {id = "m", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "s", rel = "below", chance = { swim = 0.12 }}, {a = "s", b = "l", chance = { hidden = 0.16 }}, {a = "s", b = "m", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+[rules.side_wing]
+description = "A wing off the way: a large hall with a side room, and a passage on to a small room behind"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "h", kind = "hall", size = "large"},
+             {id = "n", kind = "chamber", size = "small"},
+             {id = "p", kind = "passage", size = "small"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "n", chance = { hidden = 0.16 }},
+             {a = "h", b = "p", rel = "level", chance = { hidden = 0.16 }},
+             {a = "p", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+[rules.branch]
+description = "A dead-end side room"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+# ---------------------------------------------------------------------------
+# Fallbacks of the finishing stage, so the count is reached when every placeholder is boxed
+# in: a room off a finished chamber, hall or wing hub, a passage between two joined chambers,
+# a shortcut. Nothing grows off the entrance or the courtyard.
+# ---------------------------------------------------------------------------
+
+[rules.annex]
+description = "A small room off a finished chamber"
+match    = [ {id = "c", kind = "chamber", size = "medium"} ]
+replace  = [ {id = "c", kind = "chamber", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+[rules.annex_large]
+description = "A small room off a large chamber"
+match    = [ {id = "c", kind = "chamber", size = "large"} ]
+replace  = [ {id = "c", kind = "chamber", size = "large"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+[rules.hall_niche]
+description = "A small room off a hall"
+match    = [ {id = "h", kind = "hall"} ]
+replace  = [ {id = "h", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "h", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { h = ["h"] }
+
+[rules.hub_niche]
+description = "A small room off a hub in a wing"
+match    = [ {id = "h", kind = "hub", size = "large"} ]
+replace  = [ {id = "h", kind = "hub", size = "large"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "h", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { h = ["h"] }
+
+[rules.split]
+description = "A short passage room between two joined chambers"
+match       = [ {id = "p", kind = "chamber"}, {id = "q", kind = "chamber"} ]
+match_edges = [ {a = "p", b = "q"} ]
+replace     = [ {id = "p", kind = "chamber", size = "medium"},
+                {id = "m", kind = "passage", size = "small"},
+                {id = "q", kind = "chamber", size = "medium"} ]
+edges       = [ {a = "p", b = "m", chance = { hidden = 0.16 }}, {a = "m", b = "q", chance = { hidden = 0.16 }} ]
+reattach    = { p = ["p"], q = ["q"] }
+
+[rules.shortcut]
+description = "Join two chambers 3 hops apart"
+match      = [ {id = "p", kind = "chamber"}, {id = "q", kind = "chamber"} ]
+match_hops = { p_q = [3, 3] }
+replace    = [ {id = "p", kind = "chamber", size = "medium"},
+               {id = "q", kind = "chamber", size = "medium"} ]
+edges      = [ {a = "p", b = "q", chance = { hidden = 0.16 }} ]
+reattach   = { p = ["p"], q = ["q"] }
+
+# ---------------------------------------------------------------------------
+# Big races (step 411), as classic_eq has them; the great hall stands on the way to the keep.
+# ---------------------------------------------------------------------------
+
+[rules.great_hall]
+description = "Big races get a great hall on the way to the keep, with a way off it"
+when        = { race_scale = ">=1.4" }
+match       = [ {id = "p", kind = "passage", size = "medium"}, {id = "k", kind = "hub", size = "large"} ]
+match_edges = [ {a = "p", b = "k"} ]
+replace     = [ {id = "g", kind = "hall",    size = "huge"},
+                {id = "p", kind = "passage", size = "medium"},
+                {id = "k", kind = "hub",     size = "large"},
+                {id = "y", kind = "Area"} ]
+edges       = [ {a = "g", b = "p", chance = { hidden = 0.16 }}, {a = "p", b = "k"}, {a = "g", b = "y", chance = { hidden = 0.16 }} ]
+reattach    = { p = ["g"], k = ["k"] }
+
+[rules.deep_hub]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a small room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { d = ["d"] }
+
+[rules.deep_hub_large]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a large room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "chamber", size = "large"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { d = ["d"] }
+
+[rules.cave_hub]
+description = "A raced zone's huge cave becomes a hub: a way leads off it"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "c", kind = "chamber", size = "huge"} ]
+replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "c", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+# ---------------------------------------------------------------------------
+# Finishing.
+# ---------------------------------------------------------------------------
+
+[rules.finish]
+description = "A placeholder becomes a medium chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "medium"} ]
+reattach = { x = ["x"] }
+
+[rules.finish_large]
+description = "A placeholder becomes a large chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "large"} ]
+reattach = { x = ["x"] }
+
+# ---------------------------------------------------------------------------
+# The recipe.
+# ---------------------------------------------------------------------------
+
+# The keep first, while the way's placeholder is the only one next to the antechamber. It
+# needs 4 rooms, so a zone under 11 rooms has none.
+[[recipe]]
+stage = "Keep"
+apply = { keep = 1, keep_level = 0.01 }
+share = 0.1
+
+# The way to the keep: one room at 12-14 rooms, two at 15-24, three from 25 (round(0.1 n)),
+# most often up a stair, so the way is long enough that no wing runs deeper than the throne.
+[[recipe]]
+stage = "Way"
+apply = { lengthen = 0.5, descent = 1, ascent = 3, great_hall = 1 }
+share = 0.1
+
+# A ring at a wing's root (3 rooms each): one at 16-18 rooms, two from 19 (and one at 10 rooms,
+# which has no keep).
+[[recipe]]
+stage = "Court"
+apply = { ring = 1, sunken_ring = 1 }
+share = 0.2
+
+# The wings spread from the rings: loops and crossroads carry the weight, the vertical rules
+# give the zone its height, the dead ends are few. The big-race rules as classic_eq weighs them.
+[[recipe]]
+stage = "Wings"
+apply = { loop = 3, crossroads = 2.5, tower = 0.7, undercroft = 1, cells = 0.4, side_wing = 1.2, branch = 0.1, deep_hub = 30, deep_hub_large = 30, cave_hub = 20 }
+share = 0.5
+
+# Finish every placeholder; passages and shortcuts before dead ends to reach the count. No
+# `deepen`: a longer dead end could run past the throne.
+[[recipe]]
+stage = "Finish"
+apply = { finish = 1.6, finish_large = 1.4, branch = 0.3, loop = 0.5, annex = 0.15, annex_large = 0.05, hall_niche = 0.05, hub_niche = 0.05, split = 0.3, shortcut = 0.2, deep_hub = 2, deep_hub_large = 2, cave_hub = 2 }
+share = "rest"

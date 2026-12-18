@@ -320,7 +320,7 @@ ROOMS = 16
 
 #: Water columns per planned stair (``shaft``), hidden ``few``.
 SWIM = {
-    "fortress": (0.000, 0.098),  # 0.046 of 151
+    "fortress": (0.000, 0.098),  # 0.032 of 186: the fortress grammar (S-455 task 4; 0.046 of 151 before)
     "war_city": (0.000, 0.088),  # 0.040 of 150
     "warren": (0.016, 0.114),  # 0.065 of 230
     "temple": (0.000, 0.102),  # 0.048 of 145
@@ -335,7 +335,7 @@ SWIM = {
 }
 #: Hidden walls per zone, Hidden walls ``few``.
 HIDDEN_FEW = {
-    "fortress": (0.255, 0.895),  # 0.575
+    "fortress": (0.042, 0.458),  # 0.250: the fortress grammar (S-455 task 4; 0.600 before)
     "war_city": (0.255, 0.895),  # 0.575
     "warren": (0.167, 0.733),  # 0.450
     "temple": (0.269, 1.031),  # 0.650
@@ -350,7 +350,7 @@ HIDDEN_FEW = {
 }
 #: Hidden walls per zone, Hidden walls ``many``.
 HIDDEN_MANY = {
-    "fortress": (1.130, 2.270),  # 1.700
+    "fortress": (0.167, 0.733),  # 0.450: the fortress grammar (S-455 task 4; 1.850 before)
     "war_city": (1.160, 2.040),  # 1.600
     "warren": (1.173, 2.027),  # 1.600
     "temple": (1.140, 2.260),  # 1.700
@@ -380,7 +380,7 @@ BREACH = {
 }
 #: Each entryway shape's share of zones (``none``: no entryway fitted).
 WAY_IN = {
-    "fortress": {"z": (0.000, 0.282), "l": (0.145, 0.605), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.000, 0.355), "none": (0.000, 0.074)},
+    "fortress": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.103, 0.547), "u": (0.000, 0.074), "winding": (0.010, 0.390), "none": (0.000, 0.074)},  # the fortress grammar (S-455 task 4)
     "war_city": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.103, 0.547), "u": (0.000, 0.099), "winding": (0.000, 0.319), "none": (0.000, 0.099)},
     "warren": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.124, 0.576), "u": (0.000, 0.074), "winding": (0.000, 0.200), "none": (0.000, 0.242)},
     "temple": {"z": (0.000, 0.282), "l": (0.124, 0.576), "straight": (0.124, 0.576), "u": (0.000, 0.074), "winding": (0.000, 0.355), "none": (0.000, 0.074)},
