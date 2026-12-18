@@ -9,7 +9,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [ ] `python -m pytest tests/test_theme_grammars.py -q`: the `classic_eq` comparison and the shared-rules check pass; each theme's bands skipped.
 - [ ] `python scripts/topology_rules.py dry-run classic_eq --graphs 40 --rooms 30` prints loops, dead ends, hubs, depth, route share, Level changes on the route, farthest off the route and the entrance's first hub; `python -m pytest tests/test_topology_rules_script.py -q` green.
 - [ ] `python -m pytest tests/test_planner.py -q` green with "branching" naming no set; the builds it moves (branching prompts on the `warren` and `cave` themes) named in the commit; `python scripts/record_rooms.py --check` unchanged.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). Bar raiser: no loosened checks or bands, no seed swaps without proof (the old seed lost its case; the new one is the first from it that has it), root causes.
@@ -17,4 +17,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [`tests/test_ruleset_warren.py`](../../../../../../tests/test_ruleset_warren.py) is the model of a set's band test.
 
 ## Result
-✔ ca716392 · quick 6021 passed (2 known P-5-398 failures); gate and full: lead batch
+✔ ca716392 · quick 6021 passed (2 known P-5-398 failures); gate and full: lead batch 5fc2030a ✔ (only the known P-5-398 failures)

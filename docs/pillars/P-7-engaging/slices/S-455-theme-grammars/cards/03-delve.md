@@ -10,7 +10,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [ ] `python scripts/heavy.py run -- python -m scripts.sweep_themed_navigability --only mine_delve --layouts graph --verticality flat moderate dramatic --rooms 8 16 30 --seeds 10 --pin-seeds --jobs 8`: every build passes the gate.
 - [ ] The climax at the deep end and quality in band over seeds 1-40 (the gate-tier test; today 16 rooms seeds 6 and 18 sit two links short: say what they do now); gating solvable.
 - [ ] Goldens and `python scripts/record_rooms.py` re-recorded (`mine_delve_ogre_rough`, the `mine_delve_rock` cut), what moved named in the commit; `python scripts/record_worlds.py --check` clean or re-recorded with the cause; open looks on a mine delve seed re-pointed and named.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). Bar raiser: no loosened checks or bands, no seed swaps without proof (the old seed lost its case; the new one is the first from it that has it), root causes.
@@ -18,4 +18,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - A sump's `swim` stays off the way (step 454: the grow refuses a swim that is the only way on).
 
 ## Result
-✔ 61aac5af · quick 6047 passed (the two known P-5-398 failures); gate and full: lead batch
+✔ 61aac5af · quick 6047 passed (the two known P-5-398 failures); gate and full: lead batch 5fc2030a ✔ (only the known P-5-398 failures)

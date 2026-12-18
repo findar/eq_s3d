@@ -10,7 +10,7 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [ ] `python scripts/heavy.py run -- python -m scripts.sweep_themed_navigability --only tomb --layouts graph --verticality flat moderate dramatic --rooms 8 16 30 --seeds 10 --pin-seeds --jobs 8`, and the same with `--outdoor`: every build passes its gate.
 - [ ] The climax at the deep end and quality in band over seeds 1-40 (the gate-tier test); gating solvable.
 - [ ] Goldens and `python scripts/record_rooms.py` re-recorded (`tomb_froglok`, `outdoor_tomb_goblin`), what moved named in the commit; `python scripts/record_worlds.py --check` clean or re-recorded with the cause; open looks on a tomb seed re-pointed and named.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). Bar raiser: no loosened checks or bands, no seed swaps without proof (the old seed lost its case; the new one is the first from it that has it), root causes.
@@ -19,4 +19,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Copy the shared rules as they are (big-race rules, chances, `way_in`); the shared-rules check holds them.
 
 ## Result
-✔ debb8774 · quick 6034 passed (the two known P-5-398 failures); gate and full: lead batch
+✔ debb8774 · quick 6034 passed (the two known P-5-398 failures); gate and full: lead batch 5fc2030a ✔ (only the known P-5-398 failures)

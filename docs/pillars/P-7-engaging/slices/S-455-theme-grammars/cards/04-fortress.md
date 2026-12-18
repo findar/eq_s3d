@@ -10,7 +10,7 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - [ ] `python scripts/heavy.py run -- python -m scripts.sweep_themed_navigability --only fortress --layouts graph --verticality flat moderate dramatic --rooms 8 16 30 --seeds 10 --pin-seeds --jobs 8`, and giant and sarnak zones with no theme at 16 and 30 rooms: every build passes the gate.
 - [ ] The climax at the deep end and quality in band over seeds 1-40 (the gate-tier test); gating solvable; the classic-layout fortress unchanged (`fortress_classic` recording).
 - [ ] Goldens and `python scripts/record_rooms.py` re-recorded (`fortress_goblin_built`), what moved named in the commit; `python scripts/record_worlds.py --check` clean or re-recorded with the cause; open looks on a fortress, giant or sarnak seed re-pointed and named.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md). Bar raiser: no loosened checks or bands, no seed swaps without proof (the old seed lost its case; the new one is the first from it that has it), root causes.
@@ -19,4 +19,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - Giant fortresses already keep long links ([P-7-104](../../../OPEN.md#p-7-104)); a huge courtyard at race scale 1.4 is a long room: compare the giant sweep's links over 250 u with today's.
 
 ## Result
-✔ d0b3d67a · quick 6060 passed; gate and full: lead batch
+✔ d0b3d67a · quick 6060 passed; gate and full: lead batch 5fc2030a ✔ (only the known P-5-398 failures)
