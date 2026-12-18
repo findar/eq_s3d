@@ -43,13 +43,14 @@ reattach = { x = ["x"] }
 # A crypt below a hall (a nave, or any hall the base set grew): a vertical
 # rule (step 7), so the Verticality control scales it like the base set's
 # (flat leaves it out). It grows from a finished hall, so it matches after
-# the Nave stage; the hall keeps its edges and its size.
+# the Nave stage; the hall keeps its edges and its size. Its stair is a water column at
+# classic_eq's chance (step 454).
 [rules.crypt]
 description = "A crypt down a stair under a hall"
 match    = [ {id = "h", kind = "hall"} ]
 replace  = [ {id = "h", kind = "hall", size = "large"},
              {id = "k", kind = "lair", size = "medium"} ]
-edges    = [ {a = "h", b = "k", rel = "below"} ]
+edges    = [ {a = "h", b = "k", rel = "below", chance = { swim = 0.12 }} ]
 reattach = { h = ["h"] }
 
 # Insert a stage of its own, after a named base stage: right after the

@@ -366,10 +366,12 @@ def test_a_shell_is_never_reused_across_differing_regions():
     assert len(keys) == 3
 
 
-#: A dungeon with a water column (``corr_4``) whose stairwell moves when ``room_4`` widens.
+#: A dungeon with a water column (``corr_6``) whose stairwell moves when ``room_7`` widens.
+#: Seed 13's corr_4 and room_4 until S-454 (the rules tag which stairs are columns): seed 13
+#: has none now, and 20 is the first after it with the case.
 SHAFT_PLAN = {"zone_type": "dungeon", "room_count": 8, "verticality": "dramatic",
               "decor": "none"}
-SHAFT_SEED, SHAFT_CORR, SHAFT_ROOM = 13, "corr_4", "room_4"
+SHAFT_SEED, SHAFT_CORR, SHAFT_ROOM = 20, "corr_6", "room_7"
 
 
 def test_a_rerouted_shafts_water_sits_on_its_new_corridor(tmp_path):

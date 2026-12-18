@@ -42,6 +42,10 @@ Format decisions the design leaves open (task 3):
   (``_Checker.tag_places``): ``swim`` on a vertical edge, ``breach`` across a District
   boundary and never with ``threshold``, ``way_in`` once, off the entrance. What the file
   can't know (a kept node's District) is checked when the rule is applied.
+- (Step 454, task 2.) A rule's replacement edge may take ``chance = { swim = 0.12 }``: the
+  tag (``swim`` or ``hidden``, ``CHANCE_TAGS``) that often when the rule applies
+  (``Rule.chances``; ``rewrite.chance_draw`` draws it). It is checked where the tag would go
+  always, may not also be in ``tags``, and start and match edges take none.
 """
 
 from __future__ import annotations
@@ -55,8 +59,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
 from generators.topology.graph import (
-    AREA, BASE_KINDS, BREACH, ENTRANCE, RELATIONS, SHAPES, SIZE_CLASSES, SWIM, TAGS, VERTICAL,
-    WAY_IN, Edge, Node, TopologyGraph,
+    AREA, BASE_KINDS, BREACH, ENTRANCE, HIDDEN, RELATIONS, SHAPES, SIZE_CLASSES, SWIM, TAGS,
+    VERTICAL, WAY_IN, Edge, Node, TopologyGraph,
 )
 from generators.zone_types import DEFINED_ZONE_TYPES
 
@@ -197,6 +201,9 @@ class Rule:
     source: str                                         # the file the rule came from
     once: bool = False                                  # applied at most once per graph (step 411)
     first: bool = False                                 # tried before the stage's draw (step 415)
+    #: Tags a replacement edge takes by chance when the rule applies (step 454, an edge's
+    #: ``chance`` table): (index into ``edges``, tag, chance). ``rewrite`` draws them.
+    chances: Tuple[Tuple[int, str, float], ...] = ()
 
     @property
     def rooms_added(self) -> int:
@@ -293,6 +300,27 @@ class ThemeMap:
     def home_theme(self, race: Optional[str]) -> str:
         """*race*'s home theme, or "" (no race, or a race with no home of its own)."""
         return self.races.get(race or "", "")
+
+
+# ---------------------------------------------------------------------------
+# Tags by chance (step 454)
+# ---------------------------------------------------------------------------
+
+#: The tags a rule's edge may take by chance (``chance = { swim = 0.12 }``): the graph-layer
+#: tags a theme has a rate of. ``breach`` and ``way_in`` go where the graph says, always.
+CHANCE_TAGS: Tuple[str, ...] = (SWIM, HIDDEN)
+
+
+def tagged_by_chance(edges: Sequence[Edge], chances: Sequence[Tuple[int, str, float]],
+                     won: Optional[Sequence[int]] = None) -> List[Edge]:
+    """``edges`` with their chance tags added: every one, or only the ``chances`` entries
+    whose index is in ``won``."""
+    out = list(edges)
+    for k, (i, t, _p) in enumerate(chances):
+        if won is None or k in won:
+            e = out[i]
+            out[i] = Edge(e.a, e.b, e.rel, e.tags | {t})
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -550,7 +578,11 @@ class _Checker:
             out.append(n)
         return out
 
-    def edges(self, raw: Any, where: str, fld: str, ids: Sequence[str]) -> List[Edge]:
+    def edges(self, raw: Any, where: str, fld: str, ids: Sequence[str],
+              chances: Optional[List[Tuple[int, str, float]]] = None) -> List[Edge]:
+        """The edges of ``raw``. ``chances``, given for a rule's replacement edges, collects
+        each edge's ``chance`` table (step 454): ``(edge index, tag, chance)``, a tag the edge
+        takes with that chance when the rule applies. Elsewhere a ``chance`` is refused."""
         arr = self.array(raw, where, fld, '[ {a = "x", b = "y"} ]')
         if arr is None:
             return []
@@ -564,7 +596,8 @@ class _Checker:
             if tbl is None:
                 continue
             p += "."
-            self.keys(tbl, where, ("a", "b", "rel", "tags"), prefix=p)
+            self.keys(tbl, where, ("a", "b", "rel", "tags")
+                      + (("chance",) if chances is not None else ()), prefix=p)
             ends = []
             for end in ("a", "b"):
                 v = tbl.get(end, _MISSING)
@@ -594,6 +627,24 @@ class _Checker:
                         good_tags.append(t)
                     else:
                         self.fail(where, f"{p}tags[{j}]", t, _one_of(TAGS))
+            if chances is not None and "chance" in tbl:
+                ch = tbl["chance"]
+                if not isinstance(ch, dict) or not ch:
+                    self.fail(where, p + "chance", ch,
+                              f"a table of tag = chance, each tag {_one_of(CHANCE_TAGS)}, "
+                              'each chance above 0 and at most 1: { swim = 0.12 }')
+                else:
+                    for t, v in ch.items():
+                        if t not in CHANCE_TAGS:
+                            self.fail(where, f"{p}chance.{t}", "an unknown tag",
+                                      _one_of(CHANCE_TAGS), raw=True)
+                        elif t in good_tags:
+                            self.fail(where, f"{p}chance.{t}", f'"{t}" in tags too', raw=True,
+                                      expected="a tag in tags (always) or in chance, not both")
+                        elif not _is_number(v) or not 0 < v <= 1:
+                            self.fail(where, f"{p}chance.{t}", v, "a number above 0 and at most 1")
+                        else:
+                            chances.append((len(out), t, float(v)))
             out.append(Edge(a, b, rel, frozenset(good_tags)))
         return out
 
@@ -713,14 +764,18 @@ class _Checker:
         repl = self.nodes(tbl.get("replace", []), where, "replace", kinds, "replace") \
             if "replace" in tbl else []
         repl_ids = [n.id for n in repl]
-        edges = self.edges(tbl["edges"], where, "edges", repl_ids) if "edges" in tbl else []
+        chances: List[Tuple[int, str, float]] = []
+        edges = (self.edges(tbl["edges"], where, "edges", repl_ids, chances)
+                 if "edges" in tbl else [])
         self.levels_agree(edges, where, "edges")
         match_kind = {n.id: n.kind for n in match}
-        self.tag_places(edges, repl, where, "edges",
+        # A tag an edge takes by chance goes where it would go always.
+        self.tag_places(tagged_by_chance(edges, chances), repl, where, "edges",
                         kept=[n.id for n in repl if match_kind.get(n.id) == n.kind])
         reattach = self.reattach(tbl["reattach"], where, match_ids, repl_ids) if "reattach" in tbl else []
         return Rule(name, desc, tuple(match), tuple(match_edges), tuple(hops), tuple(repl),
-                    tuple(edges), tuple(reattach), tuple(when), self.file, once, first)
+                    tuple(edges), tuple(reattach), tuple(when), self.file, once, first,
+                    tuple(chances))
 
     def levels_agree(self, edges: Sequence[Edge], where: str, fld: str) -> None:
         """Step 7: the edges' vertical relations must agree round every loop."""

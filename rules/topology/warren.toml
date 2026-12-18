@@ -87,6 +87,11 @@ reattach = { x = ["p", "x"] }
 # written, dramatic x2). Blackburrow is four Levels of burrows stacked over
 # each other, so a warren goes up and down more than a classic dungeon.
 # `tunnel` above is one too.
+#
+# Water columns (step 454), as in classic_eq: a stair off the way takes the
+# "swim" tag with its edge's chance, 0.1 here, which keeps a warren's and a
+# cave's columns near the 6 to 7 per hundred planned stairs they were before
+# rules wrote them. `tunnel` and `descent` are the only way on when laid.
 # ---------------------------------------------------------------------------
 
 # The way on goes down a Level: a small burrow in line and a stair down from
@@ -106,7 +111,7 @@ description = "A hub with a stair down to more burrows below it"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "h", kind = "hub", size = "huge"},
              {id = "x", kind = "Area"}, {id = "w", kind = "Area"} ]
-edges    = [ {a = "h", b = "x"}, {a = "h", b = "w", rel = "below"} ]
+edges    = [ {a = "h", b = "x"}, {a = "h", b = "w", rel = "below", chance = { swim = 0.1 }} ]
 reattach = { x = ["h"] }
 
 # A gallery: a small den up a stair from a burrow, standing over part of it.
@@ -116,7 +121,7 @@ match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "chamber", size = "medium"},
              {id = "g", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "h"}, {a = "h", b = "g", rel = "above"} ]
+edges    = [ {a = "x", b = "h"}, {a = "h", b = "g", rel = "above", chance = { swim = 0.1 }} ]
 reattach = { x = ["x"] }
 
 # The burrow ring of four through the Level below: all three burrows under
@@ -130,8 +135,8 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a", rel = "below"}, {a = "a", b = "b"},
-             {a = "b", b = "c"}, {a = "c", b = "x", rel = "above"} ]
+edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.1 }}, {a = "a", b = "b"},
+             {a = "b", b = "c"}, {a = "c", b = "x", rel = "above", chance = { swim = 0.1 }} ]
 reattach = { x = ["x"] }
 
 # A tiny crawl in line: the warren's only tiny rooms (blackburrow has 3 %).

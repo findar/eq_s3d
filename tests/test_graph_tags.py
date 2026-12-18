@@ -262,16 +262,22 @@ def test_reattached_tags_are_rechecked():
 
 
 def test_shipped_sets_grow_as_before():
-    """No shipped rule writes the new tags, so the check passes at once (no build moves)."""
+    """The shipped rules write only ``swim`` (task 2), by chance, and that never moves the
+    grow: each set grows the graph it grows with its chances taken out, tags aside."""
+    import dataclasses
     from generators.topology.ruleset import load_for_theme
     from pathlib import Path
     rules = Path(__file__).resolve().parents[1] / "rules" / "topology"
     for theme in (None, "cave", "temple", "warren"):
         s = load_for_theme(rules, theme)
+        bare = dataclasses.replace(s, rules={k: dataclasses.replace(r, chances=())
+                                             for k, r in s.rules.items()})
         for seed in range(5):
             g = grow(s, 16, random.Random(seed)).graph
-            assert not any(x.tags & {"swim", "hidden", "breach", "way_in"} for x in g.edges())
+            assert not any(x.tags & {"hidden", "breach", "way_in"} for x in g.edges())
             assert tag_violation(g) is None
+            h = grow(bare, 16, random.Random(seed)).graph
+            assert [(e.a, e.b, e.rel) for e in g.edges()] == [(e.a, e.b, e.rel) for e in h.edges()]
 
 
 # ---------------------------------------------------------------------------
@@ -366,29 +372,30 @@ WAY_IN = {
 THEMES = tuple(SWIM)
 
 
-def _pass(hidden: str, districts: str = "off"):
-    """One survey pass over every theme, seeds 1-40: ``graph_rates``' per-theme rates."""
-    from scripts.rule_feature_survey import graph_rates, survey_one
+def _zone(key):
+    """``("graph_tags", theme, seed, hidden, districts)`` -> one zone's survey rows (its
+    corridors and its zone row), shared across the workers (``conftest.shared_results``)."""
+    from scripts.rule_feature_survey import survey_one
+    _tag, theme, seed, hidden, districts = key
+    _rooms, cors, zone = survey_one((theme, seed, ROOMS, "moderate", hidden, districts))
+    return cors, zone
+
+
+def _rates(shared_results, themes, hidden: str = "few", districts: str = "off"):
+    """``graph_rates`` over ``themes``, seeds 1-40, each zone drawn once in the session."""
+    from scripts.rule_feature_survey import graph_rates
+    keys = [("graph_tags", t, s, hidden, districts) for t in themes for s in SEEDS]
     cors, zones = [], []
-    for theme in THEMES:
-        for seed in SEEDS:
-            _rooms, cc, z = survey_one((theme, seed, ROOMS, "moderate", hidden, districts))
-            cors += cc
-            zones.append(z)
+    for cc, z in shared_results.get_many(keys, _zone):
+        cors += cc
+        zones.append(z)
     return graph_rates(cors, zones)
 
 
 @pytest.fixture(scope="module")
-def survey():
-    """The passes the bands were measured on, each drawn once, when a test first asks."""
-    cache = {}
-
-    def get(hidden: str = "few", districts: str = "off"):
-        key = (hidden, districts)
-        if key not in cache:
-            cache[key] = _pass(hidden, districts)
-        return cache[key]
-    return get
+def survey(shared_results):
+    """The passes the bands were measured on, every theme, each zone drawn once."""
+    return lambda hidden="few", districts="off": _rates(shared_results, THEMES, hidden, districts)
 
 
 def _outside(rates, key, bands):
@@ -396,10 +403,144 @@ def _outside(rates, key, bands):
              if not bands[t][0] <= rates[t][key]["rate"] <= bands[t][1]}
 
 
-@pytest.mark.slow
-@pytest.mark.skip(reason="task 2 moves the swim draw into rules and unskips this")
-def test_swim_rate_per_theme_holds(survey):
-    assert not _outside(survey(), "shaft", SWIM)
+# The gate tier (and the full run): 40 specs a theme at about 2 s each, a piece per theme so
+# the workers share them (``spread``); the later tasks' passes read the same zones.
+@pytest.mark.gate
+@pytest.mark.spread
+@pytest.mark.parametrize("theme", THEMES)
+def test_swim_rate_per_theme_holds(shared_results, theme):
+    """Task 2: the rules tag the stairs off the way ``swim`` by chance and the layout builds
+    the columns; each theme's water columns per planned stair stay in today's band."""
+    assert not _outside(_rates(shared_results, [theme]), "shaft", {theme: SWIM[theme]})
+
+
+# ---------------------------------------------------------------------------
+# Water columns from rules (task 2, S-454-Req-2)
+# ---------------------------------------------------------------------------
+
+def test_a_chance_tag_is_checked_where_the_tag_goes(tmp_path):
+    """An edge's ``chance`` names a tag it takes that often when its rule applies: ``swim``
+    or ``hidden``, above 0 and at most 1, not also in ``tags``, and the tag goes where it
+    would go always (``swim`` on a vertical edge). Start and match edges take none."""
+    ok = load_rule_set(_write(tmp_path, _set(_rule(
+        "cut", '{a = "p", b = "x", rel = "below", chance = { swim = 0.25 }}'))))
+    r = ok.rules["cut"]
+    assert r.chances == ((0, "swim", 0.25),) and r.edges[0].tags == frozenset()
+    _refused(tmp_path, _set(_rule("cut", '{a = "p", b = "x", chance = { swim = 0.25 }}')),
+             "edges[0].tags", "swim")
+    for bad, found in (("{ swim = 0 }", "0"), ("{ swim = 1.5 }", "1.5"),
+                       ("{ breach = 0.5 }", "unknown tag")):
+        _refused(tmp_path, _set(_rule("cut", f'{{a = "p", b = "x", rel = "below", chance = {bad}}}')),
+                 f"edges[0].chance.{bad.split()[1]}", found)
+    _refused(tmp_path, _set(_rule(
+        "cut", '{a = "p", b = "x", rel = "below", tags = ["swim"], chance = { swim = 0.5 }}')),
+        "edges[0].chance.swim", "in tags too")
+    head = HEAD.replace('{a = "a", b = "d"}', '{a = "a", b = "d", chance = { swim = 0.5 }}')
+    _refused(tmp_path, _set(_rule("cut", '{a = "p", b = "x"}'), head=head),
+             "start_edges[1].chance", "unknown field")
+
+
+def test_a_chance_tag_never_moves_the_grow(tmp_path):
+    """The chance is drawn off the grow's stream, never from it, and an application its tag
+    makes illegal applies without it: the same seed grows the same graph at any chance, the
+    tag on about that share of the stairs. A swim that would cut the way to the deep end (the
+    stair in line) never lands, and the rule still applies."""
+    side = _rule("dive", '{a = "x", b = "w", rel = "below"}',
+                 replace='{id = "x", kind = "Area"}, {id = "w", kind = "lair", size = "small"}',
+                 reattach='x = ["x"]')
+    line = _rule("cut", '{a = "p", b = "x", rel = "below"}')
+    plain = load_rule_set(_write(tmp_path, _set(side + line, apply="cut = 1, dive = 2"),
+                                 "a/tags.toml"))
+    tagged = load_rule_set(_write(tmp_path, _set(
+        side.replace('rel = "below"}', 'rel = "below", chance = { swim = 0.5 }}')
+        + line.replace('rel = "below"}', 'rel = "below", chance = { swim = 1 }}'),
+        apply="cut = 1, dive = 2"), "b/tags.toml"))
+    swum = dives = 0
+    for seed in range(60):
+        a = grow(plain, 10, random.Random(seed))
+        b = grow(tagged, 10, random.Random(seed))
+        assert [x.rule for x in a.applied] == [x.rule for x in b.applied]
+        assert [(e.a, e.b, e.rel) for e in a.graph.edges()] == [(e.a, e.b, e.rel) for e in b.graph.edges()]
+        assert tag_violation(b.graph) is None
+        dives += sum(1 for x in b.applied if x.rule == "dive")
+        # A dive's stair hangs off a lair dead end: tagged about half the time.
+        swum += sum(1 for e in b.graph.edges() if "swim" in e.tags and any(
+            b.graph.node(x).kind == "lair" and b.graph.degree(x) == 1 for x in (e.a, e.b)))
+    assert dives > 40 and 0.3 < swum / dives < 0.7
+
+
+def test_shipped_swim_chances_are_on_stairs_off_the_way():
+    """The shipped sets tag only stairs (a vertical edge), at one chance per set: classic_eq
+    and its layers 0.12, warren 0.1."""
+    from generators.topology.ruleset import load_for_theme
+    from pathlib import Path
+    rules = Path(__file__).resolve().parents[1] / "rules" / "topology"
+    want = {"classic_eq": 0.12, "warren": 0.1}
+    seen = {}
+    for theme in (None, "temple", "warren"):
+        s = load_for_theme(rules, theme)
+        for name, r in s.rules.items():
+            for i, tag, p in r.chances:
+                assert tag == "swim" and r.edges[i].rel in ("above", "below"), (s.name, name)
+                assert p == want[s.name], (s.name, name)
+                seen.setdefault(s.name, set()).add(name)
+    assert seen["classic_eq"] >= {"stair_hall", "gallery", "bridge_hall", "undercroft", "crypt"}
+    assert seen["warren"] >= {"stair_hall", "gallery", "sunken_burrow"}
+def _zone_spec(theme: str, seed: int):
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": ROOMS,
+                                   "verticality": "moderate", "dungeon_theme": theme}, [])
+    plan.name = f"swim_{theme}_{seed}"
+    return plan_to_spec(plan, seed=seed, warnings=[])
+
+
+#: A zone with a water column: temple seed 3 (``corr_0``), the first temple seed with one.
+COLUMN = ("temple", 3)
+
+
+def test_a_column_stands_only_on_a_swim_edge(monkeypatch):
+    """Every water column stands on an edge the grown graph tagged ``swim`` (read off the
+    engine's result as the layout gets it), and the sidecar's layout block lists it as built.
+    With the tags taken off the engine's result the same zone has no column at all, and is
+    otherwise the zone with its column: nothing else draws for it."""
+    import dataclasses
+    from generators.layout_engine import GraphEngine
+    gen = GraphEngine.generate
+    grown = []
+
+    def spy(self, ctx, n, envelope):
+        res = gen(self, ctx, n, envelope)
+        grown.append({frozenset(res.rooms[i].id for i in pair)
+                      for pair, tags in res.edge_tags.items() if "swim" in tags})
+        return res
+
+    monkeypatch.setattr(GraphEngine, "generate", spy)
+    spec = _zone_spec(*COLUMN)
+    columns = [c for c in spec.corridors if c.shaft]
+    assert columns and grown
+    for c in columns:
+        assert frozenset((c.from_room, c.to_room)) in grown[-1], c.id
+    assert sorted(spec.layout["swim"]["built"]) == sorted(c.id for c in columns)
+    with_columns = spec.to_dict()
+
+    def untagged(self, ctx, n, envelope):
+        return dataclasses.replace(gen(self, ctx, n, envelope), edge_tags={})
+
+    monkeypatch.setattr(GraphEngine, "generate", untagged)
+    dry = _zone_spec(*COLUMN)
+    assert not any(c.shaft for c in dry.corridors)
+    assert "swim" not in (dry.layout or {})
+    ids = {c.id for c in columns}
+    for c in with_columns["corridors"]:
+        c.pop("shaft", None)
+    with_columns["regions"] = [r for r in with_columns["regions"]
+                               if r["id"] not in {f"{k}_{i}" for i in ids for k in ("shaft", "feed")}]
+    with_columns["layout"].pop("swim")
+    dry = dry.to_dict()
+    for m in set(with_columns["materials"]) - set(dry["materials"]):
+        del with_columns["materials"][m]
+    assert with_columns == dry
 
 
 @pytest.mark.slow

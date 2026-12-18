@@ -101,7 +101,8 @@ def _built(tmp):
                                    "verticality": "moderate", "dungeon_race": "",
                                    "locks": 0}, [])
     plan.name = "looks"
-    spec = plan_to_spec(plan, seed=13, warnings=[])     # one water column (test_shafts)
+    # One water column: seed 13 until S-454 (rule-tagged columns), 25 the first after it with one.
+    spec = plan_to_spec(plan, seed=25, warnings=[])
     assert any(c.shaft for c in spec.corridors)
     return spec, ZoneBuilder(spec).build(output_dir=tmp)
 

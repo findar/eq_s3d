@@ -68,6 +68,12 @@ Decisions the design leaves open (task 4):
   only way to the deep end, and ``hidden`` never the only way to any room but a secret one;
   ``breach`` and ``way_in`` sit where the loader allows after a reattach too. An application
   that breaks one is rejected like the rest.
+- **Tags by chance** (step 454 task 2). A rule's edge may take a tag by chance
+  (``chance = { swim = 0.12 }``, ``Rule.chances``). Each placement tried draws its tags from a
+  stream of its own seeded off the rng's state (:func:`chance_draw`), never from the rng, and
+  is tried with them first, then without: a result the tags make illegal applies untagged. So
+  the tags never change which rule or placement applies, nor any later draw; only a later
+  application the tags in the graph make illegal can (the check is doing its job there).
 - **Budgets.** A stage's budget is round-half-up(share x n) plus what earlier
   stages left unspent when they ran out of matches. It is spent by growth in
   rooms + Areas (an Area is a room to come), so ``lengthen`` spends 1 and
@@ -108,7 +114,9 @@ from typing import (
 from generators.topology.graph import (
     BREACH, DEEP, ENTRANCE, HIDDEN, SWIM, UNSURE_WAYS, VERTICAL, WAY_IN, Node, TopologyGraph,
 )
-from generators.topology.ruleset import WHEN_KEYS, Rule, RuleSet, Stage, relative_levels
+from generators.topology.ruleset import (
+    WHEN_KEYS, Rule, RuleSet, Stage, relative_levels, tagged_by_chance,
+)
 
 MAX_DEGREE = 4
 LOOP_MIN = 4
@@ -254,13 +262,15 @@ def fresh_ids(graph: TopologyGraph, start: int = 0) -> Callable[[], str]:
 
 
 def apply_rule(graph: TopologyGraph, rule: Rule, placement: Sequence[str],
-               fresh: Optional[Callable[[], str]] = None) -> Tuple[str, ...]:
+               fresh: Optional[Callable[[], str]] = None,
+               won: Sequence[int] = ()) -> Tuple[str, ...]:
     """Rewrite ``placement`` (from :func:`find_matches`) in place.
 
     Returns the touched node ids: the matched ids in match order, then the
     new ids in replacement order. Raises :class:`RewriteConflict` if two
     moved edges would join the same pair (``graph`` is then half-rewritten;
-    the driver works on a copy).
+    the driver works on a copy). ``won`` names the entries of ``rule.chances``
+    whose tag the edges take this time (:func:`chance_draw`); none by default.
     """
     if fresh is None:
         fresh = fresh_ids(graph)
@@ -295,7 +305,7 @@ def apply_rule(graph: TopologyGraph, rule: Rule, placement: Sequence[str],
                         inherited_tags | rn.tags, rn.look)
         graph.add_node(node)
         r2g[rn.id] = gid
-    for e in rule.edges:
+    for e in (tagged_by_chance(rule.edges, rule.chances, won) if won else rule.edges):
         graph.add_edge(r2g[e.a], r2g[e.b], e.rel, e.tags)
 
     targets = rule.reattach_map()
@@ -579,25 +589,41 @@ def _pick(graph: TopologyGraph, rules: Sequence[Tuple[str, Rule, float]], rng: r
         order = list(ms)
         rng.shuffle(order)
         for placement in order:
-            g2 = graph.copy()
-            fresh = fresh_ids(g2, counter)
-            try:
-                touched = apply_rule(g2, rule, placement, fresh)
-            except RewriteConflict:
-                rejected += 1
-                continue
-            if invariant_violation(g2) is not None or (
-                    needs_area and had_area and not g2.areas() and len(g2) < n):
-                rejected += 1
-                continue
-            return (g2, name, touched, fresh.state[0]), rejected   # type: ignore[attr-defined]
+            won = chance_draw(rng, rule, placement)
+            # With its chance tags first; a result the tags make illegal is tried without
+            # them, so the tags never change which rule or placement applies.
+            for tags in ((won, ()) if won else ((),)):
+                g2 = graph.copy()
+                fresh = fresh_ids(g2, counter)
+                try:
+                    touched = apply_rule(g2, rule, placement, fresh, tags)
+                except RewriteConflict:
+                    break
+                if invariant_violation(g2) is not None or (
+                        needs_area and had_area and not g2.areas() and len(g2) < n):
+                    continue
+                return (g2, name, touched, fresh.state[0]), rejected   # type: ignore[attr-defined]
+            rejected += 1
         del live[idx]
     return None, rejected
+
+
+def chance_draw(rng: random.Random, rule: Rule, placement: Sequence[str]) -> Tuple[int, ...]:
+    """The entries of ``rule.chances`` whose tag the edges take when ``rule`` applies at
+    ``placement`` (step 454): each drawn once from a stream of its own, seeded off ``rng``'s
+    state without drawing from ``rng`` (as the layout engine's dais draw is), so a chance tag
+    never moves the grow's own draws."""
+    if not rule.chances:
+        return ()
+    fork = random.Random()
+    fork.setstate(rng.getstate())
+    draw = random.Random(f"{fork.random()!r}:chance:{rule.name}:{','.join(placement)}")
+    return tuple(k for k, (_i, _t, p) in enumerate(rule.chances) if draw.random() < p)
 
 
 __all__ = [
     "MAX_DEGREE", "LOOP_MIN", "LOOP_MAX", "CAP_FACTOR",
     "TopologyError", "RewriteConflict", "BuildContext", "Application", "GrowResult",
-    "find_matches", "apply_rule", "fresh_ids", "shortest_cycle_through",
+    "find_matches", "apply_rule", "chance_draw", "fresh_ids", "shortest_cycle_through",
     "invariant_violation", "tag_violation", "start_graph_for", "grow",
 ]

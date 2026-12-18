@@ -26,14 +26,17 @@ from generators.zone_spec import ZoneSpec
 AGENT = T.AgentModel()
 #: Dungeon, 12 rooms, dramatic: the seeds whose one climb in the ladder band a ladder can take
 #: (every climb drawn a ladder, ``LADDER_SHARE`` 1): seed 117's corr_10 (19.3 u, a ledge) and
-#: seed 20's corr_10 (23.8 u, a human's hatch). Seed 17 (corr_11) until S-426 (dais rooms drawn
+#: seed 27's corr_2 (a human's hatch). Seed 17 (corr_11) until S-426 (dais rooms drawn
 #: big before their sizes), when it lost its climb; seed 33 (corr_9) until S-432 (the climax at
 #: the deep end, the way down on the main path), when it lost its climb; seed 34 (corr_1) until
 #: S-432 task 7 (dramatic doubles only the vertical rules that open a Level), when it lost its
 #: climb; 3 is the first from 1 whose one ladder is a ledge. Seed 3 (corr_3) until S-440 (a climax
 #: trades draws with its District's biggest room before placement), when it lost its climb; 117
-#: is the first from 3 whose one ladder is a ledge (corr_10; seed 50 draws two ledges).
-LEDGE_SEED, HATCH_SEED = 117, 20
+#: is the first from 3 whose one ladder is a ledge (corr_10; seed 50 draws two ledges). Seed 20
+#: (corr_10) was the hatch until S-454 (the rules tag which stairs are columns), when a column
+#: became the other way between its ladder's floors, so the walk alone no longer joins them;
+#: 27 (corr_2) is the first after it whose one ladder is a hatch on floors the walk joins.
+LEDGE_SEED, HATCH_SEED = 117, 27
 LEDGE_CORR = "corr_10"
 CFG = {"zone_type": "dungeon", "room_count": 12, "verticality": "dramatic"}
 
