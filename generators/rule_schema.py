@@ -318,7 +318,7 @@ def read(rel: str) -> Dict[str, Any]:
     from generators import rule_refs
     return {"path": rule.path, "family": rule.family, "form": rule.form, "text": text,
             "data": data, "errors": errors, "fields": error_fields(errors), "hints": hints,
-            "when_help": dict(WHEN_HELP), "new": new, "info": rule_refs.file_info(rule.path),
+            "when_help": dict(WHEN_HELP), "new": new, "info": rule_refs.file_info(rule.path), "defs": rule_refs.definitions(),
             **described}
 
 

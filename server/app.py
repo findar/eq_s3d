@@ -2556,10 +2556,12 @@ def check_rule(req: RuleEditRequest):
     TOML), so the page's form can follow an edit made as text."""
     from generators import rule_schema
     rel, text = _rule_text(req)
+    from generators import rule_refs
     errors = rule_schema.check_text(rel, text)
+    data = rule_schema.parsed(text)
     return {"path": rel, "ok": not errors, "errors": errors, "text": text,
-            "fields": rule_schema.error_fields(errors),
-            "data": rule_schema.parsed(text)}
+            "fields": rule_schema.error_fields(errors), "data": data,
+            "never": rule_refs.never_match(rel, data) if data is not None else []}
 
 
 @app.post("/api/rules/preview")
