@@ -16,4 +16,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - `climax_groups` re-runs the cut on a copy of the rng; it must still match the layout's (a test in [`tests/test_district_boss.py`](../../../../../../tests/test_district_boss.py) or nearby holds that).
 
 ## Result
-✔ a13574fe · quick ✔ 6060 passed; gate and full: lead batch
+✔ a13574fe · quick ✔ 6060 passed; gate and full: lead batch 762d7aa8 ✔ (only the known P-5-398 failures)

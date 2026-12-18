@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - The classic layout calls `partition_districts` too; keep its builds walkable (`tests/test_district_gate.py`).
 
 ## Result
-✔ c6aae887 · quick ✔ 6060 passed; gate and full: lead batch
+✔ c6aae887 · quick ✔ 6060 passed; gate and full: lead batch 762d7aa8 ✔ (only the known P-5-398 failures)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Collapsing happens before pacing, so the climaxes are read on the collapsed graph.
 
 ## Result
-✔ f7810581, eb9e7dfa · 141 passed; quick ✔ 6061 passed; gate and full: lead batch
+✔ f7810581, eb9e7dfa · 141 passed; quick ✔ 6061 passed; gate and full: lead batch 762d7aa8 ✔ (only the known P-5-398 failures)
