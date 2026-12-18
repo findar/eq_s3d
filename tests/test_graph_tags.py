@@ -262,8 +262,9 @@ def test_reattached_tags_are_rechecked():
 
 
 def test_shipped_sets_grow_as_before():
-    """The shipped rules write only ``swim`` (task 2), by chance, and that never moves the
-    grow: each set grows the graph it grows with its chances taken out, tags aside."""
+    """The shipped rules write only ``swim`` (task 2) and ``hidden`` (task 3), by chance, and
+    that never moves the grow: each set grows the graph it grows with its chances taken out,
+    tags aside, and every pending ``hidden`` is settled by the end."""
     import dataclasses
     from generators.topology.ruleset import load_for_theme
     from pathlib import Path
@@ -274,7 +275,8 @@ def test_shipped_sets_grow_as_before():
                                              for k, r in s.rules.items()})
         for seed in range(5):
             g = grow(s, 16, random.Random(seed)).graph
-            assert not any(x.tags & {"hidden", "breach", "way_in"} for x in g.edges())
+            assert not any(x.tags & {"breach", "way_in"} for x in g.edges())
+            assert not any("hidden?" in x.tags for x in g.edges())
             assert tag_violation(g) is None
             h = grow(bare, 16, random.Random(seed)).graph
             assert [(e.a, e.b, e.rel) for e in g.edges()] == [(e.a, e.b, e.rel) for e in h.edges()]
@@ -481,7 +483,9 @@ def test_shipped_swim_chances_are_on_stairs_off_the_way():
         s = load_for_theme(rules, theme)
         for name, r in s.rules.items():
             for i, tag, p in r.chances:
-                assert tag == "swim" and r.edges[i].rel in ("above", "below"), (s.name, name)
+                if tag != "swim":
+                    continue
+                assert r.edges[i].rel in ("above", "below"), (s.name, name)
                 assert p == want[s.name], (s.name, name)
                 seen.setdefault(s.name, set()).add(name)
     assert seen["classic_eq"] >= {"stair_hall", "gallery", "bridge_hall", "undercroft", "crypt"}
@@ -543,11 +547,17 @@ def test_a_column_stands_only_on_a_swim_edge(monkeypatch):
     assert with_columns == dry
 
 
-@pytest.mark.slow
-@pytest.mark.skip(reason="task 3 moves the hidden draw into rules and unskips this")
-@pytest.mark.parametrize("hidden, bands", [("few", HIDDEN_FEW), ("many", HIDDEN_MANY)])
-def test_hidden_rate_per_theme_holds(survey, hidden, bands):
-    assert not _outside(survey(hidden), "hidden", bands)
+# The gate tier, as the swim band: task 3's ``few`` pass is the zones the swim band reads.
+@pytest.mark.gate
+@pytest.mark.spread
+@pytest.mark.parametrize("hidden", ["few", "many"])
+@pytest.mark.parametrize("theme", THEMES)
+def test_hidden_rate_per_theme_holds(shared_results, theme, hidden):
+    """Task 3: the rules tag edges ``hidden`` by chance (the Hidden walls control scales the
+    chances) and the layout builds the panels; each theme's hidden walls per zone stay in
+    today's band at ``few`` and at ``many``."""
+    bands = HIDDEN_FEW if hidden == "few" else HIDDEN_MANY
+    assert not _outside(_rates(shared_results, [theme], hidden), "hidden", {theme: bands[theme]})
 
 
 @pytest.mark.slow
@@ -576,3 +586,115 @@ def test_bands_cover_every_theme():
         assert set(WAY_IN[t]) == set(ENTRY_SHAPES) | {"none"}
         for lo, hi in [SWIM[t], HIDDEN_FEW[t], HIDDEN_MANY[t], BREACH[t], *WAY_IN[t].values()]:
             assert 0 <= lo < hi
+
+
+# ---------------------------------------------------------------------------
+# Hidden walls from rules (task 3, S-454-Req-2)
+# ---------------------------------------------------------------------------
+
+def test_a_hidden_chance_is_settled_on_the_finished_graph(tmp_path):
+    """A ``hidden`` won by chance rides its edge through the grow and is settled at the end
+    (``rewrite.settle_hidden``): kept on a dead end's only edge, dropped where the finished
+    graph would be cut by it. It never moves the grow, though the dead end it was drawn on
+    may grow on past it."""
+    side = _rule("annex", '{a = "x", b = "l", chance = { hidden = 1 }}',
+                 replace='{id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"}',
+                 reattach='x = ["x"]')
+    grow_on = _rule("deepen", '{a = "l", b = "m"}', match='{id = "l", kind = "lair"}',
+                    replace='{id = "l", kind = "lair", size = "small"}, '
+                            '{id = "m", kind = "chamber", size = "small"}',
+                    reattach='l = ["l"]')
+    plain = load_rule_set(_write(tmp_path, _set(side.replace(", chance = { hidden = 1 }", "")
+                                                + grow_on, apply="annex = 2, deepen = 1"), "a/tags.toml"))
+    tagged = load_rule_set(_write(tmp_path, _set(side + grow_on, apply="annex = 2, deepen = 1"),
+                                  "b/tags.toml"))
+    kept = dropped = 0
+    for seed in range(40):
+        a = grow(plain, 10, random.Random(seed))
+        b = grow(tagged, 10, random.Random(seed))
+        assert [(e.a, e.b, e.rel) for e in a.graph.edges()] == [(e.a, e.b, e.rel) for e in b.graph.edges()]
+        assert tag_violation(b.graph) is None
+        assert not any("hidden?" in e.tags for e in b.graph.edges())
+        for e in b.graph.edges():
+            if "hidden" in e.tags:
+                assert any(b.graph.degree(x) == 1 for x in (e.a, e.b))
+        got = b.stats.get("hidden", {})
+        kept += got.get("kept", 0)
+        dropped += got.get("dropped", 0)
+    assert kept and dropped
+
+
+def test_the_hidden_walls_control_scales_the_chances():
+    """``none`` takes every hidden chance out, ``few`` keeps them as written, ``many`` scales
+    them (at most 1); the swim chances stay as they are."""
+    from pathlib import Path
+    from generators.layout import HIDDEN_SCALE
+    from generators.layout_engine import scale_chances
+    from generators.topology.ruleset import load_for_theme
+    s = load_for_theme(Path(__file__).resolve().parents[1] / "rules" / "topology", None)
+    assert HIDDEN_SCALE["none"] == 0 and HIDDEN_SCALE["few"] == 1 < HIDDEN_SCALE["many"]
+    none = scale_chances(s, "hidden", 0.0)
+    many = scale_chances(s, "hidden", HIDDEN_SCALE["many"])
+    assert scale_chances(s, "hidden", 1.0) is s
+    for name, r in s.rules.items():
+        assert [c for c in none.rules[name].chances if c[1] == "hidden"] == []
+        assert [c for c in none.rules[name].chances if c[1] == "swim"] == \
+            [c for c in r.chances if c[1] == "swim"]
+        for (i, t, p), (i2, t2, p2) in zip(r.chances, many.rules[name].chances):
+            assert (i, t) == (i2, t2)
+            assert p2 == (p if t == "swim" else min(1.0, p * HIDDEN_SCALE["many"]))
+    assert any(t == "hidden" for r in s.rules.values() for _i, t, _p in r.chances)
+
+
+#: A zone with a hidden wall at ``few``: fortress seed 1 (the first fortress seed with one).
+PANEL = ("fortress", 1)
+
+
+def test_a_hidden_wall_stands_only_on_a_hidden_edge(monkeypatch):
+    """Every hidden wall stands on an edge the grown graph tagged ``hidden``, and the sidecar's
+    layout block lists it as built. With the tags taken off the engine's result the zone has
+    no hidden wall, and is otherwise the same zone; at ``none`` it is that zone too (the
+    control never moves the grow)."""
+    import dataclasses
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.layout_engine import GraphEngine
+    gen = GraphEngine.generate
+    grown = []
+
+    def spy(self, ctx, n, envelope):
+        res = gen(self, ctx, n, envelope)
+        grown.append({frozenset(res.rooms[i].id for i in pair)
+                      for pair, tags in res.edge_tags.items() if "hidden" in tags})
+        return res
+
+    def build(level):
+        plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": ROOMS,
+                                       "verticality": "moderate", "dungeon_theme": PANEL[0],
+                                       "hidden_walls": level}, [])
+        plan.name = "hidden_t"
+        return plan_to_spec(plan, seed=PANEL[1], warnings=[])
+
+    monkeypatch.setattr(GraphEngine, "generate", spy)
+    spec = build("few")
+    walls = [c for c in spec.corridors if c.hidden]
+    assert walls and grown
+    for c in walls:
+        assert frozenset((c.from_room, c.to_room)) in grown[-1], c.id
+    assert sorted(spec.layout["hidden"]["built"]) == sorted(c.id for c in walls)
+    with_walls = spec.to_dict()
+    for c in with_walls["corridors"]:
+        c.pop("hidden", None)
+    with_walls["layout"].pop("hidden")
+
+    def untagged(self, ctx, n, envelope):
+        res = gen(self, ctx, n, envelope)
+        return dataclasses.replace(res, edge_tags={k: v - {"hidden"} for k, v in
+                                                   res.edge_tags.items() if v - {"hidden"}})
+
+    monkeypatch.setattr(GraphEngine, "generate", untagged)
+    dry = build("few")
+    assert not any(c.hidden for c in dry.corridors) and "hidden" not in (dry.layout or {})
+    assert with_walls == dry.to_dict()
+    monkeypatch.setattr(GraphEngine, "generate", gen)
+    assert build("none").to_dict() == dry.to_dict()

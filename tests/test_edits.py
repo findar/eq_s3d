@@ -316,9 +316,11 @@ def test_an_unsolvable_lock_is_rejected(docs, monkeypatch):
 
 @pytest.fixture(scope="module")
 def secret_doc():
-    """A dungeon with a secret room behind a hidden wall (step 329, ``hidden_walls`` many)."""
+    """A dungeon with a secret room behind a hidden wall (step 329, ``hidden_walls`` many).
+    Seed 5: the first from 2 with a secret room once the rules tag the hidden walls (step 454
+    task 3; seed 2 has none)."""
     spec = plan_to_spec(ZonePlan(name="ed_secret", zone_type="dungeon", room_count=12,
-                                 hidden_walls="many").validate(), seed=2)
+                                 hidden_walls="many").validate(), seed=5)
     doc = {**spec.to_dict(), "decor_layers": []}
     g = gate_graph(doc)
     behind = {g.ids[i] for i in behind_panels(doc, g)}

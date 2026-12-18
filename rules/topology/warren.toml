@@ -62,13 +62,19 @@ start_edges = [ {a = "e", b = "a"}, {a = "a", b = "d"},
 # deep), so themes map them to room types as they do for classic_eq.
 # ---------------------------------------------------------------------------
 
+# Hidden walls (step 454), as in classic_eq: every edge but a stair takes
+# `chance = { hidden = 0.1 }`, kept where the finished graph allows it. A
+# warren's many loops and dead ends need less than classic_eq's 0.16 to keep
+# its and a cave's hidden walls near the 0.5 a zone at few and 1.6 at many
+# they were before rules wrote them.
+
 # A tunnel gets one placeholder longer. Low weight: long tunnels make the
 # deep end deeper, and a warren is wide rather than long.
 [rules.lengthen]
 description = "A tunnel gets one placeholder longer"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "x", b = "y"} ]
+edges    = [ {a = "x", b = "y", chance = { hidden = 0.1 }} ]
 reattach = { x = ["x", "y"] }
 
 # A small passage in line, and the way drops a Level after it ("x is below
@@ -111,7 +117,7 @@ description = "A hub with a stair down to more burrows below it"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "h", kind = "hub", size = "huge"},
              {id = "x", kind = "Area"}, {id = "w", kind = "Area"} ]
-edges    = [ {a = "h", b = "x"}, {a = "h", b = "w", rel = "below", chance = { swim = 0.1 }} ]
+edges    = [ {a = "h", b = "x", chance = { hidden = 0.1 }}, {a = "h", b = "w", rel = "below", chance = { swim = 0.1 }} ]
 reattach = { x = ["h"] }
 
 # A gallery: a small den up a stair from a burrow, standing over part of it.
@@ -121,7 +127,7 @@ match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"},
              {id = "h", kind = "chamber", size = "medium"},
              {id = "g", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "h"}, {a = "h", b = "g", rel = "above", chance = { swim = 0.1 }} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.1 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.1 }} ]
 reattach = { x = ["x"] }
 
 # The burrow ring of four through the Level below: all three burrows under
@@ -135,8 +141,8 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.1 }}, {a = "a", b = "b"},
-             {a = "b", b = "c"}, {a = "c", b = "x", rel = "above", chance = { swim = 0.1 }} ]
+edges    = [ {a = "x", b = "a", rel = "below", chance = { swim = 0.1 }}, {a = "a", b = "b", chance = { hidden = 0.1 }},
+             {a = "b", b = "c", chance = { hidden = 0.1 }}, {a = "c", b = "x", rel = "above", chance = { swim = 0.1 }} ]
 reattach = { x = ["x"] }
 
 # A tiny crawl in line: the warren's only tiny rooms (blackburrow has 3 %).
@@ -144,7 +150,7 @@ reattach = { x = ["x"] }
 description = "A tiny crawl in line"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "p", kind = "passage", size = "tiny"}, {id = "x", kind = "Area"} ]
-edges    = [ {a = "p", b = "x"} ]
+edges    = [ {a = "p", b = "x", chance = { hidden = 0.1 }} ]
 reattach = { x = ["p", "x"] }
 
 # A huge cave in line: the main source of huge rooms after the den.
@@ -155,7 +161,7 @@ reattach = { x = ["p", "x"] }
 description = "A big cave in line"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "c", kind = "chamber", size = "huge"}, {id = "x", kind = "Area"} ]
-edges    = [ {a = "c", b = "x"} ]
+edges    = [ {a = "c", b = "x", chance = { hidden = 0.1 }} ]
 reattach = { x = ["c", "x"] }
 
 # A small dead-end den: the placeholder keeps its edges and gains a room.
@@ -163,7 +169,7 @@ reattach = { x = ["c", "x"] }
 description = "A small dead-end den"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "x", b = "l"} ]
+edges    = [ {a = "x", b = "l", chance = { hidden = 0.1 }} ]
 reattach = { x = ["x"] }
 
 # A fork: a large hub takes the placeholder's place (all its edges) with two
@@ -173,7 +179,7 @@ description = "A large hub with two ways off it"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "h", kind = "hub", size = "large"},
              {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "h", b = "x"}, {a = "h", b = "y"} ]
+edges    = [ {a = "h", b = "x", chance = { hidden = 0.1 }}, {a = "h", b = "y", chance = { hidden = 0.1 }} ]
 reattach = { x = ["h"] }
 
 # The warren's signature: a ring of four, three burrows that leave the
@@ -187,7 +193,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "small"},
              {id = "b", kind = "chamber", size = "medium"},
              {id = "c", kind = "chamber", size = "small"} ]
-edges    = [ {a = "x", b = "a"}, {a = "a", b = "b"}, {a = "b", b = "c"}, {a = "c", b = "x"} ]
+edges    = [ {a = "x", b = "a", chance = { hidden = 0.1 }}, {a = "a", b = "b", chance = { hidden = 0.1 }}, {a = "b", b = "c", chance = { hidden = 0.1 }}, {a = "c", b = "x", chance = { hidden = 0.1 }} ]
 reattach = { x = ["x"] }
 
 # Two tunnels that meet again further on (a loop of four in line). It
@@ -199,7 +205,7 @@ replace  = [ {id = "x", kind = "Area"},
              {id = "a", kind = "chamber", size = "medium"},
              {id = "b", kind = "passage", size = "small"},
              {id = "y", kind = "Area"} ]
-edges    = [ {a = "x", b = "a"}, {a = "a", b = "y"}, {a = "x", b = "b"}, {a = "b", b = "y"} ]
+edges    = [ {a = "x", b = "a", chance = { hidden = 0.1 }}, {a = "a", b = "y", chance = { hidden = 0.1 }}, {a = "x", b = "b", chance = { hidden = 0.1 }}, {a = "b", b = "y", chance = { hidden = 0.1 }} ]
 reattach = { x = ["x", "y"] }
 
 # A new edge between two finished chambers 3 hops apart (a loop of 4).
@@ -212,7 +218,7 @@ match      = [ {id = "p", kind = "chamber"}, {id = "q", kind = "chamber"} ]
 match_hops = { p_q = [3, 3] }
 replace    = [ {id = "p", kind = "chamber", size = "small"},
                {id = "q", kind = "chamber", size = "small"} ]
-edges      = [ {a = "p", b = "q"} ]
+edges      = [ {a = "p", b = "q", chance = { hidden = 0.1 }} ]
 reattach   = { p = ["p"], q = ["q"] }
 
 # The next three grow from finished rooms, so the last stage can still reach
@@ -227,7 +233,7 @@ match_edges = [ {a = "p", b = "q"} ]
 replace     = [ {id = "p", kind = "chamber", size = "small"},
                 {id = "m", kind = "passage", size = "small"},
                 {id = "q", kind = "chamber", size = "small"} ]
-edges       = [ {a = "p", b = "m"}, {a = "m", b = "q"} ]
+edges       = [ {a = "p", b = "m", chance = { hidden = 0.1 }}, {a = "m", b = "q", chance = { hidden = 0.1 }} ]
 reattach    = { p = ["p"], q = ["q"] }
 
 # Two small burrows from one of two joined chambers round to the other (a
@@ -240,7 +246,7 @@ replace     = [ {id = "p", kind = "chamber", size = "small"},
                 {id = "m", kind = "chamber", size = "small"},
                 {id = "o", kind = "chamber", size = "small"},
                 {id = "q", kind = "chamber", size = "small"} ]
-edges       = [ {a = "p", b = "q"}, {a = "p", b = "m"}, {a = "m", b = "o"}, {a = "o", b = "q"} ]
+edges       = [ {a = "p", b = "q", chance = { hidden = 0.1 }}, {a = "p", b = "m", chance = { hidden = 0.1 }}, {a = "m", b = "o", chance = { hidden = 0.1 }}, {a = "o", b = "q", chance = { hidden = 0.1 }} ]
 reattach    = { p = ["p"], q = ["q"] }
 
 # A small dead-end den off a finished chamber.
@@ -249,7 +255,7 @@ description = "A small den off a finished chamber"
 match    = [ {id = "c", kind = "chamber"} ]
 replace  = [ {id = "c", kind = "chamber", size = "small"},
              {id = "l", kind = "lair", size = "small"} ]
-edges    = [ {a = "c", b = "l"} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.1 }} ]
 reattach = { c = ["c"] }
 
 # A raced zone's great hall is a hub (step 411): the size mix draws the den (the deep end) at
@@ -265,7 +271,7 @@ once     = true
 first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "d", b = "y"} ]
+edges    = [ {a = "d", b = "y", chance = { hidden = 0.1 }} ]
 reattach = { d = ["d"] }
 
 # The same for a huge cave in line on the way (a raced zone's huge rooms are all drawn at
@@ -277,7 +283,7 @@ description = "A raced zone's huge cave becomes a hub: a way leads off it"
 when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
 match    = [ {id = "c", kind = "chamber", size = "huge"} ]
 replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "c", b = "y"} ]
+edges    = [ {a = "c", b = "y", chance = { hidden = 0.1 }} ]
 reattach = { c = ["c"] }
 
 # Finishing: a placeholder becomes a room and keeps every edge. Three sizes,

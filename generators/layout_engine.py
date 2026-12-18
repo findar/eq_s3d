@@ -121,6 +121,11 @@ class LayoutContext:
     # a room is drawn a dais room at its odds times this, at most always; 0 (no Features) draws
     # none.
     dais_scale: float = 1.0
+    # The plan's Hidden walls control's scale on the rules' ``hidden`` chances
+    # (``layout.HIDDEN_SCALE``; step 454): ``none`` 0 (no edge is tagged), ``few`` 1 (the rules'
+    # chances as written), ``many`` more. A hidden chance never moves the grow
+    # (``rewrite.settle_hidden``), so every level grows the same graph.
+    hidden_scale: float = 0.0
     # The classic scatter ellipse's spread is multiplied by this (a plan's Hall length,
     # ``layout.hall_spread_scale``; hall length step 30). 1: as before.
     hall_spread: float = 1.0
@@ -454,6 +459,25 @@ def fork_branches(graph, share: float = BRANCHING_DEAD) -> List[Tuple[str, str, 
     return forks
 
 
+def scale_chances(rule_set: "RuleSet", tag: str, factor: float) -> "RuleSet":
+    """*rule_set* with every rule's chance of *tag* (``Rule.chances``) times *factor*, at most
+    1; factor 0 takes those chances out (step 454: the Hidden walls control on ``hidden``, as
+    the Verticality control scales the vertical rules' weights). Factor 1 is the set as is. The
+    draws stay where they are (``rewrite.chance_draw``), so a larger factor tags the edges a
+    smaller one tags and more."""
+    if factor == 1.0:
+        return rule_set
+    rules = {}
+    for name, r in rule_set.rules.items():
+        if not any(t == tag for _i, t, _p in r.chances):
+            rules[name] = r
+            continue
+        rules[name] = replace(r, chances=tuple(
+            (i, t, min(1.0, p * factor) if t == tag else p) for i, t, p in r.chances
+            if t != tag or factor > 0))
+    return replace(rule_set, rules=rules)
+
+
 def without_bridges(rule_set: "RuleSet") -> "RuleSet":
     """*rule_set* without the rules that lay a ``bridge``-tagged edge: with
     stacking off there are no Levels to bridge (step 7 task 11)."""
@@ -685,6 +709,8 @@ class GraphEngine:
         if weight is None:
             weight = 1.0 if self.stacking else 0.0
         rs = scale_vertical(self.rules_for(ctx.build.theme), weight)
+        from .topology.graph import HIDDEN
+        rs = scale_chances(rs, HIDDEN, ctx.hidden_scale)
         if not self.stacking:
             rs = without_bridges(rs)
         branching = ctx.topology == "branching"
@@ -695,8 +721,9 @@ class GraphEngine:
         # build grows the same draws again and again (``plan_dungeon`` lays each try out
         # with the same seed, and every move toward the way in again), so the engine keeps
         # what it grew and puts the rng where growing it left it (step 37 task 1).
-        gkey = (id(self.rules_for(ctx.build.theme)), weight, self.stacking, self.descend,
-                self.descend_levels, room_count, ctx.build, branching, ctx.rng.getstate())
+        gkey = (id(self.rules_for(ctx.build.theme)), weight, ctx.hidden_scale, self.stacking,
+                self.descend, self.descend_levels, room_count, ctx.build, branching,
+                ctx.rng.getstate())
         kept = self._grown.get(gkey)
         if kept is not None:
             grown, after = kept

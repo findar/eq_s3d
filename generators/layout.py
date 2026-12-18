@@ -110,16 +110,14 @@ DROP_PIER = 1.0
 # first choice first: a secret room (a dead end's only corridor, the panel at the other room's
 # end), a loop shortcut, a second way to the climax, a District link that is not a Threshold.
 HIDDEN_PLACES = ("secret", "shortcut", "climax", "link", "drop")
-#: The plan's Hidden walls control (``ZonePlan.hidden_walls``): each place's share of its
-#: eligible corridors. ``few`` is the design's starting point (1 in 8 dead ends, 1 in 10 loop
-#: edges and links); ``none`` (the default until the user's first look, S-329 task 5) places
-#: none, so a build keeps its bytes.
+#: The plan's Hidden walls control (``ZonePlan.hidden_walls``): its scale on the topology rules'
+#: ``hidden`` chances (step 454, ``LayoutContext.hidden_scale``). The rules tag which edges get
+#: a hidden wall (``chance = { hidden = p }`` on a rule's edge, ``rules/topology/``); ``few``
+#: takes the chances as written, ``many`` this many times them (at most always); ``none`` (the
+#: default until the user's first look, S-329 task 5) tags none, so a build keeps its bytes.
+#: A hidden chance never moves the grow, so every level lays out the same rooms.
 HIDDEN_LEVELS = ("none", "few", "many")
-HIDDEN_SHARES: Dict[str, Dict[str, float]] = {
-    "none": {},
-    "few": {"secret": 1 / 8, "shortcut": 1 / 10, "climax": 1 / 10, "link": 1 / 10, "drop": 1 / 10},
-    "many": {"secret": 1 / 2, "shortcut": 1 / 3, "climax": 1 / 3, "link": 1 / 3, "drop": 1 / 3},
-}
+HIDDEN_SCALE: Dict[str, float] = {"none": 0.0, "few": 1.0, "many": 4.5}
 #: One way (the S-325 design section 4). A shortcut, climax or link panel is one way at
 #: stock's share, 50 of its 120 walkable panels: walked from the far side into the room nearer
 #: the entrance only, the way home (step 340: the wall from both sides, solid on its far face
@@ -4983,6 +4981,7 @@ class LayoutGenerator:
             themed=(self.zone_type in _SEMANTIC_ZONE_TYPES and bool(theme or race))
             if self.corridor_clearance else None,
             dais_scale=_dais_scale(self.feature_density),
+            hidden_scale=HIDDEN_SCALE.get(self.hidden_walls, 0.0),
             topology=self.topology)
 
     # ------------------------------------------------------------------
@@ -7470,32 +7469,44 @@ class LayoutGenerator:
     # ------------------------------------------------------------------
 
     def _place_hidden_walls(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int) -> None:
-        """Choose the zone's hidden walls (``CorridorSpec.hidden``) at the plan's share
-        (``HIDDEN_SHARES[self.hidden_walls]``), from an rng salted off the zone seed
-        (``:hidden``), so nothing else draws differently.
+        """Build the hidden walls (``CorridorSpec.hidden``) the topology rules tagged
+        (step 454: an edge's ``hidden`` tag, read by room pair off ``self._edge_tags``; the
+        Hidden walls control scales the rules' chances, ``HIDDEN_SCALE``). Nothing is drawn
+        here but each panel's way, from an rng salted off the zone seed (``:hidden``), so
+        nothing else draws differently; an untagged corridor never gets one.
 
-        Each corridor joining two rooms is eligible for one place (``hidden_candidates``), in
-        ``HIDDEN_PLACES`` order, and draws once. A drawn one takes its panel when its doorway is
-        on an open wall clear of every other door there (``hidden_doorway_clear``; a back
-        door's two doorways, ``geometry.HIDDEN_BACK_DOORS``, step 340), a
-        shortcut's way round is at least ``HIDDEN_WAY_ROUND`` its step through
-        (``hidden_way_round``), and the panel is never the only way (``hidden_ways``): with
-        every panel's corridor taken out, every room but the ones behind a secret room's panel
-        still reaches, and is reached from, the entrance."""
-        shares = HIDDEN_SHARES.get(self.hidden_walls) or {}
-        if not shares:
+        A tagged corridor takes its place from where it stands (``hidden_candidates``, in
+        ``HIDDEN_PLACES`` order: secret, shortcut, climax, link, drop) and its panel when its
+        doorway is on an open wall clear of every other door there (``hidden_doorway_clear``;
+        a back door's two doorways, ``geometry.HIDDEN_BACK_DOORS``, step 340), a shortcut's way
+        round is at least ``HIDDEN_WAY_ROUND`` its step through (``hidden_way_round``), and the
+        panel is never the only way (``hidden_ways``): with every panel's corridor taken out,
+        every room but the ones behind a secret room's panel still reaches, and is reached
+        from, the entrance. The rules' check said the tag is safe on the graph; these stay as
+        the second guard, since the layout changes the graph after it grows. A tagged edge
+        built plain is listed in the sidecar's layout block (``hidden.plain``) with why."""
+        from .topology.graph import HIDDEN as HIDDEN_TAG
+        tagged = {pair for pair, tags in (getattr(self, "_edge_tags", None) or {}).items()
+                  if HIDDEN_TAG in tags}
+        if not tagged:
             return
         rng = random.Random(f"{self.seed}:hidden")
         taken: Dict[str, Tuple[str, str]] = {}
         behind: Set[str] = set()
         by_id = {c.id: c for c in spec.corridors}
         index = {r.id: i for i, r in enumerate(rooms)}
+        built: List[str] = []
+        plain: Dict[str, str] = {}
+        seen: Set[frozenset] = set()
         for place, cid, end, secret in hidden_candidates(spec, rooms, entrance):
-            # Every candidate draws its place and its way, so a refusal moves no other draw.
-            drawn, one = rng.random() < shares.get(place, 0.0), rng.random() < ONE_WAY_SHARE
-            if not drawn:
-                continue
             cor = by_id[cid]
+            pair = frozenset((cor.from_room, cor.to_room))
+            if pair not in tagged:
+                continue
+            seen.add(pair)
+            name = f"{cor.from_room}-{cor.to_room}"
+            # Every tagged candidate draws its way, so a refusal moves no other draw.
+            one = rng.random() < ONE_WAY_SHARE
             way = "one_way" if place == "drop" else "both"
             if one and place in ONE_WAY_PLACES:
                 # Walked into the room nearer the entrance, the way home (on a tie, its end
@@ -7507,16 +7518,33 @@ class LayoutGenerator:
             # A back door is disguised at both its doorways (step 340, ``hidden_ends``).
             ends = ("from", "to") if place in HIDDEN_BACK_DOORS else (end,)
             if not all(hidden_doorway_clear(cor, e, spec) for e in ends):
+                plain[name] = "doorway not clear"
                 continue
             if place == "shortcut" and hidden_way_round(spec, rooms, cid, taken) < HIDDEN_WAY_ROUND:
+                plain[name] = "way round too short"
                 continue
             trial = {**taken, cid: (end, way)}
             hid = behind | ({secret} if secret else set())
             if not (hidden_ways(spec, rooms, entrance, trial, hid)
                     and hidden_solvable(spec, rooms, entrance, trial)):
+                plain[name] = "the only way"
                 continue
             taken, behind = trial, hid
             cor.hidden = HiddenWall(end=end, way=way, place=place)
+            built.append(cor.id)
+        # A tagged corridor that is no place for a panel (the entrance room's, a stair, a
+        # Bridge, a column, a District's only link), or a tagged edge with no corridor.
+        for cor in spec.corridors:
+            pair = frozenset((cor.from_room, cor.to_room))
+            if pair in tagged and pair not in seen:
+                seen.add(pair)
+                plain[f"{cor.from_room}-{cor.to_room}"] = (
+                    "the entrance's" if rooms[entrance].id in pair else
+                    "not a plain way" if not _plain_link(cor) else "no place")
+        for pair in sorted(tagged - seen, key=sorted):
+            plain["-".join(sorted(pair))] = "no corridor"
+        if getattr(self, "layout_record", None) is not None:
+            self.layout_record["hidden"] = {"built": built, "plain": plain}
 
     def _add_entryway(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int,
                       shared: Mapping[str, str]) -> Optional[CorridorSpec]:

@@ -21,6 +21,10 @@ fits        = ["classic_eq"]           # base sets this layer can be merged onto
 # nave, its way on to the placeholder after it), so it is passed through, not
 # a side room. Its two chapels are small dead ends. Rule names must not clash
 # with the base set's.
+# Hidden walls (step 454): its edges take `chance = { hidden = 0.08 }`, half
+# the base set's, as its chapels are dead ends a hidden wall can always close
+# (a secret room); at the base set's chance a temple had half again the hidden
+# walls it had before rules wrote them.
 [rules.nave]
 description = "A large hall on the way through with two small chapels off its sides"
 match    = [ {id = "x", kind = "Area"} ]
@@ -28,7 +32,7 @@ replace  = [ {id = "n",  kind = "hall", size = "large", shape = "long"},
              {id = "c1", kind = "lair", size = "small"},
              {id = "c2", kind = "lair", size = "small"},
              {id = "x",  kind = "Area"} ]
-edges    = [ {a = "n", b = "c1"}, {a = "n", b = "c2"}, {a = "n", b = "x"} ]
+edges    = [ {a = "n", b = "c1", chance = { hidden = 0.08 }}, {a = "n", b = "c2", chance = { hidden = 0.08 }}, {a = "n", b = "x", chance = { hidden = 0.08 }} ]
 reattach = { x = ["n", "x"] }
 
 # An old mine the temple was dug beside: a wing off the way with its own finish and its own
@@ -37,7 +41,7 @@ reattach = { x = ["n", "x"] }
 description = "A wing off the way that grows as an old mine"
 match    = [ {id = "x", kind = "Area"} ]
 replace  = [ {id = "x", kind = "Area"}, {id = "w", kind = "Area", wing = "old_mine"} ]
-edges    = [ {a = "x", b = "w"} ]
+edges    = [ {a = "x", b = "w", chance = { hidden = 0.08 }} ]
 reattach = { x = ["x"] }
 
 # A crypt below a hall (a nave, or any hall the base set grew): a vertical
