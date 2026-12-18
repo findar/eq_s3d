@@ -32,7 +32,10 @@ def _doc(seed=2, **controls):
 #: room_7 deadend, room_10 passage, room_11 climax/vault/deep; checked below. The climax was
 #: room_5 until S-432 (the climax in the deepest room): it moved to room_11. Seed 161 since the
 #: tomb's treasury wing (laid out whole) moved seed 2's build: the first from 2 with this shape.
-TOMB = _doc(161, dungeon_theme="tomb", locks=1)
+#: Grown on ``classic_eq`` since the tomb grammar (S-455 task 2): a tomb grown on its own set
+#: has an ossuary in every crypt, so no seed from 161 to 560 keeps one ossuary and two hubs.
+#: Named, ``classic_eq`` with the tomb's theme builds this spec byte for byte as before.
+TOMB = _doc(161, dungeon_theme="tomb", rule_set="classic_eq", locks=1)
 PLAIN = _doc()   # no theme: no semantic types, kinds only
 
 

@@ -26,7 +26,7 @@ cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, sha
 # (cell_block, treasury, den, pools) are a chance.
 fortress          = { base = "classic_eq", layers = ["garrison", "cell_block", "treasury"] }
 war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"] }
-tomb              = { base = "classic_eq", layers = ["treasury"] }
+tomb              = { base = "tomb", layers = ["treasury"] }
 wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"] }
 corrupted_sanctum = { base = "classic_eq", layers = ["profane", "crypt"] }
 sunken_ruin       = { base = "classic_eq", layers = ["drowned", "crypt"] }

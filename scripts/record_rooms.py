@@ -49,7 +49,10 @@ RECORDINGS: List[Dict] = [
     # (its one frame asked stands where no door is meant, a seam), and the corpus had no other
     # framed corridor past its frame's band (test_room_context); 112 is the first seed from
     # 105 with one that holds every room type and wall style 105 did (111 has no hewn wall).
-    {"name": "tomb_froglok", "seed": 112,
+    # 136 since S-455 task 2 (the tomb grows its own grammar): 112 drew no collapsed gallery
+    # and no framed corridor past its frame's band any more; 136 is the first seed from 112
+    # with both and every room type and wall style 112 held.
+    {"name": "tomb_froglok", "seed": 136,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "tomb", "dungeon_race": "froglok"}},
     # Seeds 107 and 110 since S-411 (a raced zone's great hall grows as a hub): 106 drew no
     # laboratory and 109 no sump any more; each is the first seed from its old one that does.
@@ -81,6 +84,10 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "city"}},
     {"name": "outdoor_cave", "seed": 114,
      "plan": {"zone_type": "outdoor_dungeon"}},
+    # Re-recorded at 115 by S-455 task 2 (the tomb grows its own grammar): it draws no
+    # collapsed gallery, ossuary or storeroom now (no seed 115-414 draws all three with its
+    # Sites), and keeps what it is here for, a goblin tomb with dense Sites; tomb_froglok,
+    # wizard_lair_gnoll and others hold those types for the corpus.
     {"name": "outdoor_tomb_goblin", "seed": 115,
      "plan": {"zone_type": "outdoor_dungeon", "dungeon_theme": "tomb", "dungeon_race": "goblin", "sites": "dense"}},
     # A ruin: ``covers`` makes the recorder take the first seed from 116 whose Sites hold one.

@@ -19,3 +19,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Copy the shared rules as they are (big-race rules, chances, `way_in`); the shared-rules check holds them.
 
 ## Result
+✔ debb8774 · quick 6034 passed (the two known P-5-398 failures); gate and full: lead batch

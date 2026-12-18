@@ -1,0 +1,322 @@
+# rules/topology/tomb.toml -- the tomb: a long descending trunk with dead-end crypts (step 455).
+#
+# A base rule set for the graph layout engine, grown from classic_eq.toml (read it first: the
+# vocabulary, the vertical rules, the swim and hidden chances are explained there). The motif
+# is Sebilis's and Paw's: one way down, rooms hung off it, almost no second way round. The
+# bands it is held to, dry-run means over seeds 0-39 at 30 rooms with the climax moved to the
+# far end (tests/test_theme_grammars.py, `python scripts/topology_rules.py dry-run tomb
+# --theme tomb --rooms 30 --graphs 40`):
+#
+#   measure                    band (stock)   classic_eq
+#   loops per room             0.03 - 0.08    0.13
+#   dead-end share             0.27 - 0.39    0.23
+#   depth per room             0.28 - 0.39    0.29
+#   route share                0.30 - 0.42    0.32
+#   Level changes on route     2 - 4          2.2
+#   farthest off the route     at most 3      4.2
+#
+# Grown at the tune (seeds 0-39, 30 rooms): loops 0.067, dead ends 0.358, depth 0.372, route
+# share 0.405, Level changes 3.2, farthest off the route 2 (every graph), and the climax never
+# moved; at 16 rooms loops 0.062, dead ends 0.364, farthest off the route 2.
+#
+# How: a Trunk stage grows the way down in line (a chamber and a stair down carry most of its
+# weight). A Ring stage then puts one or two rings of four on the way (two from 22 rooms):
+# the one loop the quality gate asks of 23 rooms or more, and rooms on the way that aren't
+# dead ends, without which the crypts push the dead ends past the gate's 0.45. With the
+# ring's rooms the route is about 0.4 of the rooms, so the trunk's own share is 0.14, not the
+# third the design first guessed. A Crypts stage then hangs two-room crypts (a hall, a small
+# room behind it) off the trunk's rooms and placeholders, and puts a long hall with a crypt
+# off each side in line (in the Trunk, a trunk of one such hall at 16 rooms had no stair
+# down, and its zone too little height for the quality gate); the finishing stage adds
+# one-room crypts only to reach the count. No crypt
+# hangs off a crypt (the crypts' halls are medium and only one-room niches match them, the
+# gallery is a lair), nothing makes a dead end longer (no `deepen`), and the vault has an
+# antechamber, so no crypt runs past the vault: the climax swap
+# (layout_engine.deep_to_far_end) has nothing to move.
+#
+# Shared with every dungeon base set, copied as classic_eq has them: the entrance's way_in,
+# the big-race rules (great_hall, deep_hub, deep_hub_large, cave_hub, step 411) and the
+# chances (hidden 0.16 on every edge but a stair, swim 0.12 on the stairs off the way, step
+# 454). tests/test_theme_grammars.py checks they agree.
+
+[set]
+name        = "tomb"
+description = "A tomb: a long way down, with dead-end crypts off it and almost no second way round."
+placement   = "spring"
+
+# The start graph: classic_eq's, with the vault's antechamber in line before the deep end (a
+# medium hall, which only a one-room niche matches): a two-room crypt off the room next to the
+# deep end would run past it and pull the climax in, and with the antechamber every other room
+# on the way is two links or more short of the vault.
+start_nodes = [ {id = "e", kind = "entrance", size = "medium", way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } },
+                {id = "a", kind = "Area"},
+                {id = "v", kind = "hall",     size = "medium"},
+                {id = "d", kind = "deep",     size = "huge"} ]
+start_edges = [ {a = "e", b = "a"},
+                {a = "a", b = "v"},
+                {a = "v", b = "d"} ]
+
+# ---------------------------------------------------------------------------
+# The trunk: rules that grow the way on in line (each leaves one Area, further along).
+# ---------------------------------------------------------------------------
+
+[rules.lengthen]
+description = "The way down gets one placeholder longer"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "x", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x", "y"] }
+
+# A narrow passage in line, and the way drops a Level after it (a vertical rule).
+[rules.passage]
+description = "A narrow passage room on the way down, going down"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "p", kind = "passage", size = "small"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "p", b = "x", rel = "below"} ]
+reattach = { x = ["p", "x"] }
+
+# The way on goes down a Level: a chamber in line, a stair down from it. Most of the trunk.
+[rules.descent]
+description = "The way on goes down a stair to the next Level"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "d", kind = "chamber", size = "medium"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "d", b = "x", rel = "below"} ]
+reattach = { x = ["d", "x"] }
+
+# A huge chamber in line on the way: the tomb's huge rooms besides the vault.
+[rules.cavern]
+description = "A great burial cave on the way down"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "c", kind = "chamber", size = "huge"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "c", b = "x", chance = { hidden = 0.16 }} ]
+reattach = { x = ["c", "x"] }
+
+# A long hall in line on the way with a crypt off each side: the temple's nave shape, its
+# side rooms dead-end crypts (lairs, typed ossuaries).
+[rules.crypt_hall]
+description = "A long hall on the way down with a crypt off each side"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "n",  kind = "hall", size = "large", shape = "long"},
+             {id = "c1", kind = "lair", size = "small"},
+             {id = "c2", kind = "lair", size = "small"},
+             {id = "x",  kind = "Area"} ]
+edges    = [ {a = "n", b = "c1", chance = { hidden = 0.16 }}, {a = "n", b = "c2", chance = { hidden = 0.16 }},
+             {a = "n", b = "x", chance = { hidden = 0.16 }} ]
+reattach = { x = ["n", "x"] }
+
+# ---------------------------------------------------------------------------
+# The loops: two routes on the way that meet again (a ring of four, never three). Its rooms
+# are medium halls, so no two-room crypt hangs off the one that isn't on the route.
+# ---------------------------------------------------------------------------
+
+[rules.ring]
+description = "A ring of four on the way down: two routes that meet again"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "a", kind = "hall", size = "medium"},
+             {id = "b", kind = "hall", size = "medium"},
+             {id = "y", kind = "Area"} ]
+edges    = [ {a = "x", b = "a", chance = { hidden = 0.16 }}, {a = "a", b = "y", chance = { hidden = 0.16 }}, {a = "x", b = "b", chance = { hidden = 0.16 }}, {a = "b", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x", "y"] }
+
+# ---------------------------------------------------------------------------
+# Crypts: short dead ends off the trunk's finished rooms (and off a placeholder still on it).
+# ---------------------------------------------------------------------------
+
+# A crypt off a placeholder on the way: it keeps its edges and gains a small room.
+[rules.branch]
+description = "A dead-end crypt off the way down"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+# A two-room crypt off a placeholder: a hall and a small room behind it, on one level.
+[rules.side_wing]
+description = "A crypt off the way: a hall with a small room behind it"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { x = ["x"] }
+
+# A crypt off a finished chamber.
+[rules.annex]
+description = "A small crypt off a finished chamber"
+match    = [ {id = "c", kind = "chamber"} ]
+replace  = [ {id = "c", kind = "chamber", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+# A crypt off a narrow passage on the way.
+[rules.niche]
+description = "A small crypt off a passage on the way down"
+match    = [ {id = "p", kind = "passage"} ]
+replace  = [ {id = "p", kind = "passage", size = "small"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "p", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { p = ["p"] }
+
+# A two-room crypt off a finished chamber: a hall and a small room behind it, on its Level.
+[rules.crypt_wing]
+description = "A crypt off a chamber: a hall with a small room behind it"
+match    = [ {id = "c", kind = "chamber"} ]
+replace  = [ {id = "c", kind = "chamber", size = "medium"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+# A two-room crypt off a narrow passage on the way: a hall and a small room behind it.
+[rules.passage_crypt]
+description = "A crypt off a passage: a hall with a small room behind it"
+match    = [ {id = "p", kind = "passage"} ]
+replace  = [ {id = "p", kind = "passage", size = "small"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "p", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { p = ["p"] }
+
+# A crypt down a stair under a chamber, a small room behind it (a vertical rule: flat leaves
+# it out). A stair off the way, so it may be a water column at classic_eq's chance.
+[rules.sunken_crypt]
+description = "A crypt down a stair under a chamber, a small room behind it"
+match    = [ {id = "c", kind = "chamber"} ]
+replace  = [ {id = "c", kind = "chamber", size = "medium"},
+             {id = "k", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "k", rel = "below", chance = { swim = 0.12 }}, {a = "k", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+# A crypt down a stair under a long hall on the way, a small room behind it. It matches the
+# large halls, and only `crypt_hall` grows one (the crypts' and the ring's halls are medium),
+# so it hangs off the trunk and never off a crypt.
+[rules.undercrypt]
+description = "A crypt down a stair under a large hall, a small room behind it"
+match    = [ {id = "h", kind = "hall", size = "large"} ]
+replace  = [ {id = "h", kind = "hall", size = "large"},
+             {id = "k", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "h", b = "k", rel = "below", chance = { swim = 0.12 }}, {a = "k", b = "l", rel = "level", chance = { hidden = 0.16 }} ]
+reattach = { h = ["h"] }
+
+# A crypt off a hall, any size: the vault's antechamber included, as a one-room crypt there
+# runs no deeper than the vault.
+[rules.hall_niche]
+description = "A small crypt off a hall"
+match    = [ {id = "h", kind = "hall"} ]
+replace  = [ {id = "h", kind = "hall", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "h", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { h = ["h"] }
+
+# A crypt off the entrance: the last resort of the finishing stage, when every room on the
+# trunk already has its four links (the entrance has one).
+[rules.entry_niche]
+description = "A small crypt off the entrance"
+match    = [ {id = "e", kind = "entrance"} ]
+replace  = [ {id = "e", kind = "entrance", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "e", b = "l", chance = { hidden = 0.16 }} ]
+reattach = { e = ["e"] }
+
+# A gallery over a hall, up a stair: a dead end like the crypts. The gallery is a crypt
+# (a lair, not classic_eq's chamber), so no crypt hangs off it in turn.
+[rules.gallery]
+description = "A hall with a burial gallery over it, up a stair"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"},
+             {id = "h", kind = "hall", size = "medium"},
+             {id = "g", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "h", chance = { hidden = 0.16 }}, {a = "h", b = "g", rel = "above", chance = { swim = 0.12 }} ]
+reattach = { x = ["x"] }
+
+# ---------------------------------------------------------------------------
+# Big races (step 411), as classic_eq has them.
+# ---------------------------------------------------------------------------
+
+[rules.great_hall]
+description = "Big races get a great hall on the way, with a way off it"
+when     = { race_scale = ">=1.4" }
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "g", kind = "hall", size = "huge"}, {id = "x", kind = "Area"},
+             {id = "y", kind = "Area"} ]
+edges    = [ {a = "g", b = "x", chance = { hidden = 0.16 }}, {a = "g", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { x = ["g", "x"] }
+
+[rules.deep_hub]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a small room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { d = ["d"] }
+
+[rules.deep_hub_large]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a large room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "chamber", size = "large"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l", chance = { hidden = 0.16 }}, {a = "d", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { d = ["d"] }
+
+[rules.cave_hub]
+description = "A raced zone's huge cave becomes a hub: a way leads off it"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "c", kind = "chamber", size = "huge"} ]
+replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "c", b = "y", chance = { hidden = 0.16 }} ]
+reattach = { c = ["c"] }
+
+# ---------------------------------------------------------------------------
+# Finishing: a placeholder becomes a room and keeps every edge.
+# ---------------------------------------------------------------------------
+
+[rules.finish]
+description = "A placeholder becomes a medium chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "medium"} ]
+reattach = { x = ["x"] }
+
+[rules.finish_large]
+description = "A placeholder becomes a large chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "large"} ]
+reattach = { x = ["x"] }
+
+# ---------------------------------------------------------------------------
+# The recipe.
+# ---------------------------------------------------------------------------
+
+# The way down, in line (classic_eq's spine is 0.12). descent carries most of the weight, so
+# the way changes Level about three times at 30 rooms.
+[[recipe]]
+stage = "Trunk"
+apply = { descent = 5, lengthen = 1, passage = 1.5, cavern = 1, great_hall = 1 }
+share = 0.14
+
+# The loops: a ring spends 3 of a budget of round(0.16 n), so one ring where it fits and two
+# from 22 rooms (0.067 loops per room at 30, inside stock's 0.03-0.08).
+[[recipe]]
+stage = "Ring"
+apply = { ring = 1 }
+share = 0.16
+
+# Crypts off the trunk, two rooms deep, and the odd long hall in line with a crypt each side.
+[[recipe]]
+stage = "Crypts"
+apply = { crypt_hall = 1, crypt_wing = 3, sunken_crypt = 1.5, passage_crypt = 1, side_wing = 2, gallery = 1, undercrypt = 1, deep_hub = 30, deep_hub_large = 30, cave_hub = 20 }
+share = 0.45
+
+# Finish every placeholder; keep hanging crypts until the count is reached. No `deepen`: it
+# would make a crypt longer than the trunk and pull the climax into it.
+[[recipe]]
+stage = "Finish"
+apply = { finish = 1.6, finish_large = 1.4, annex = 0.3, niche = 0.2, hall_niche = 0.2, branch = 0.3, entry_niche = 0.1, deep_hub = 2, deep_hub_large = 2, cave_hub = 2 }
+share = "rest"
