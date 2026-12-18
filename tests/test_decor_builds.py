@@ -149,8 +149,11 @@ DECORATED = {
 # Recaptured by S-455 task 2 (the tomb grows its own grammar, rules/topology/tomb.toml): a
 # new room graph, so the whole build moves. With themes.toml's tomb row back on classic_eq the
 # build is the old hash, 240629da.
+# Recaptured by S-455 task 4's room view fix (wall Props settle on the TER as written, float32,
+# as the room view reads it): the .zon alone, one light's y by one float32 step (3.8e-6 u);
+# every object, Prop and other entry identical. With builder.py before the fix it is 7204d648.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "7204d64829ff885c8ee7c67ea43132382340b215d8d1a19725aad3ed4d84ddfe")
+        "fe65a8cb68dbe20869258025a98348547536793b2982bf97c76b7ec06faef4ef")
 
 
 def _spec(fields, seed, decor, name="dec"):

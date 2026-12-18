@@ -25,4 +25,5 @@
 - Task 4 leaves three slow tests failing that pass on master; none is a grammar bug, and each needs the lead's call:
   - `tests/test_pillar_height.py::test_every_pillared_room_is_taller_than_its_plain_peers[giant-]` and `[sarnak-]`: the courtyard's battle arena (ceiling 1.5) already stands at the race's band top as a huge room, so a courtyard with pillars can't stand taller than the one courtyard (of 40) drawn without them. The test already leaves out climaxes for the same reason.
   - `tests/test_room_view.py::test_a_theme_mapped_layer_gives_the_builds_props`: at seed 4 the room view puts one torch at x 315.139 where the build put it at 315.14, a rounding difference between the two paths.
+    Fixed: the build settled wall Props on the in-memory TER (float64) while the room view settles them on the `.eqg`'s (float32); `builder.decor_for` now settles on the TER as written.
   - `tests/test_outdoor_dungeon_host.py::test_spawn_on_open_ground_walks_to_the_apron[-30-flat-4-2700.0]`: an open seam that builds clean with door surrounds off ([P-5-398](../../../P-5-look-and-feel/OPEN.md#p-5-398)).
