@@ -436,8 +436,8 @@ class TestCliArgs:
 
     @pytest.mark.parametrize("bad_arg", [
         ["--zone-type", "cave"],        # undefined zone type
-        ["--rooms", "0"],               # below the 1..30 range
-        ["--rooms", "31"],              # above the 1..30 range
+        ["--rooms", "0"],               # below the 1..60 range
+        ["--rooms", "61"],              # above the 1..60 range
         ["--locks", "6"],               # above the 0..5 range
         ["--seed", "-1"],               # below the 0..2^31-1 range
         ["--seed", "2147483648"],       # above the 0..2^31-1 range (2^31)

@@ -29,6 +29,10 @@ from generators.zone_types import (
 # forward via ``canonical_zone_type`` (umbrella decision 19; Req 11.1, 11.2).
 VALID_ZONE_TYPES = list(DEFINED_ZONE_TYPES)
 
+# The most rooms a zone takes (step 458: every zone type builds and walks at 60, the
+# slowest, a cave, in under two minutes; stock runs to 77).
+MAX_ROOMS = 60
+
 VALID_REGION_KINDS = ["water", "lava", "ice", "pvp", "zoneline", "generic"]
 
 # Content / semantic layer (dungeon theme). Archetypes mirror
@@ -372,7 +376,7 @@ class ZonePlan:
     """
     name: str = "zone"
     zone_type: str = "dungeon"       # one of VALID_ZONE_TYPES
-    room_count: int = 5              # 1..30
+    room_count: int = 5              # 1..MAX_ROOMS
     size: str = ""                   # "" (unset) | small | medium | large | huge
     elevation: bool = True           # multi-level layout
     verticality: str = "moderate"    # flat | moderate | dramatic
@@ -464,7 +468,7 @@ class ZonePlan:
         # legacy "outdoor") falls back through canonical_zone_type to the
         # default (Req 11.2).
         self.zone_type = canonical_zone_type(self.zone_type) or DEFAULT_ZONE_TYPE
-        self.room_count = max(1, min(30, int(self.room_count)))
+        self.room_count = max(1, min(MAX_ROOMS, int(self.room_count)))
         # Unset is medium, except on a landscape zone, whose area is then drawn.
         self.size = str(self.size or "").strip().lower()
         if self.size not in VALID_SIZES and (self.size or self.zone_type not in AREA_SIZE_ZONE_TYPES):
@@ -675,7 +679,7 @@ ZONE_PLAN_JSON_SCHEMA = {
         "room_count": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 30,
+            "maximum": MAX_ROOMS,
             "description": "How many distinct rooms/chambers/clearings.",
         },
         "size": {

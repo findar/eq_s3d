@@ -25,6 +25,7 @@ from pathlib import Path
 
 from ai.expand import plan_to_spec
 from ai.schema import (
+    MAX_ROOMS,
     LAYOUT_ZONE_TYPES, SCALE_CONTROLS, VALID_FEATURES, VALID_LAYOUTS, ZonePlan, available_overlays,
     available_rule_sets, available_wall_styles, VALID_SITES, available_inhabitants,
     DECOR_ZONE_TYPES, DEFAULT_DECOR, VALID_DECOR, decor_layers,
@@ -125,8 +126,8 @@ def _int_in_range(name: str, lo: int, hi: int):
     return _conv
 
 
-# --rooms 1-30, --locks 0-5, --seed 0..2^31-1 (Req 2.5).
-_rooms_arg = _int_in_range("--rooms", 1, 30)
+# --rooms 1-MAX_ROOMS, --locks 0-5, --seed 0..2^31-1 (Req 2.5).
+_rooms_arg = _int_in_range("--rooms", 1, MAX_ROOMS)
 _locks_arg = _int_in_range("--locks", 0, 5)
 _seed_arg = _int_in_range("--seed", 0, 2_147_483_647)
 _decor_seed_arg = _int_in_range("--decor-seed", 0, 2_147_483_647)
@@ -491,7 +492,7 @@ def build_parser() -> argparse.ArgumentParser:
     # Geometry-slice controls (Req 2.2, 2.3). Range-checked type= functions
     # exit 2 on an out-of-domain value before any build/write.
     g.add_argument("--rooms", type=_rooms_arg, default=5,
-                   help="Number of rooms (1-30)")
+                   help=f"Number of rooms (1-{MAX_ROOMS})")
     g.add_argument("--size", default="",
                    choices=["small", "medium", "large", "huge"],
                    help="Overall footprint (default unset: medium rooms; a wilderness's "

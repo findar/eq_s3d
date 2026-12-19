@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from .schema import (
+    MAX_ROOMS,
     DECOR_ZONE_TYPES, DEFAULT_SITES, DISTRICT_ZONE_TYPES, HIDDEN_WALL_ZONE_TYPES, LAYOUT_ZONE_TYPES,
     SITES_ZONE_TYPES, ZonePlan, available_rule_sets,
 )
@@ -573,14 +574,14 @@ class RulePlanner:
         # Explicit number in the prompt wins ("5 rooms", "three chambers")
         n = _explicit_count(text)
         if n is not None:
-            return max(1, min(30, n))
+            return max(1, min(MAX_ROOMS, n))
 
         base = _SIZE_ROOMS.get(size, 5)
         if any(w in text for w in _MANY_WORDS):
             base = int(base * 1.8)
         elif any(w in text for w in _FEW_WORDS):
             base = max(2, int(base * 0.5))
-        return max(1, min(30, base))
+        return max(1, min(MAX_ROOMS, base))
 
     def _lock_count(self, text: str, room_count: int) -> int:
         """

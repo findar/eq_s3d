@@ -21,8 +21,18 @@ class TestZonePlan:
     def test_validate_clamps(self):
         p = ZonePlan(zone_type="bogus", room_count=999, size="gigantic").validate()
         assert p.zone_type == "dungeon"
-        assert p.room_count == 30
+        assert p.room_count == 60
         assert p.size == "medium"
+
+    def test_sixty_rooms_is_the_cap(self):
+        # Step 458: the cap is 60 by every way in (validate, the plan schema, the CLI).
+        import main
+        from ai.schema import MAX_ROOMS, ZONE_PLAN_JSON_SCHEMA
+        assert MAX_ROOMS == 60
+        assert ZonePlan(room_count=60).validate().room_count == 60
+        assert ZonePlan(room_count=61).validate().room_count == 60
+        assert ZONE_PLAN_JSON_SCHEMA["properties"]["room_count"]["maximum"] == 60
+        assert main._rooms_arg("60") == 60
 
     def test_roundtrip_dict(self):
         # Legacy "outdoor" value maps forward to "wilderness" on load (Req 11.2).

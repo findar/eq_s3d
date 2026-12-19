@@ -741,7 +741,7 @@ async function doGenerate(mode: Mode) {
     // backend's validation.
     const roomsRaw = parseInt(($("rooms") as HTMLInputElement).value, 10);
     const rooms = !on("rooms") ? undefined
-      : Number.isFinite(roomsRaw) ? Math.min(30, Math.max(1, roomsRaw)) : 5;
+      : Number.isFinite(roomsRaw) ? Math.min(60, Math.max(1, roomsRaw)) : 5;
     const locksRaw = parseInt(($("locks") as HTMLInputElement).value, 10);
     const locks = !on("locks") ? undefined
       : Number.isFinite(locksRaw) ? Math.min(5, Math.max(0, locksRaw)) : 0;

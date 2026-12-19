@@ -19,6 +19,7 @@ from typing import Optional
 from core.env import env_value
 from . import rule_planner as _rules
 from .schema import (
+    MAX_ROOMS,
     ZonePlan, ZONE_PLAN_JSON_SCHEMA, VALID_DISTRICT_RELATIONSHIPS, VALID_DUNGEON_RACES,
     VALID_DUNGEON_THEMES, VALID_ZONE_TYPES, WINDING_MAX, HALL_MIN, HALL_MAX, LAYOUT_ZONE_TYPES,
 )
@@ -29,7 +30,7 @@ Given a short description, produce a compact JSON plan for one zone.
 
 Rules:
 - Choose exactly one zone_type from: {zone_types}.
-- room_count is how many distinct rooms/chambers/clearings (1-30).
+- room_count is how many distinct rooms/chambers/clearings (1-{max_rooms}).
 - size is the overall footprint: small, medium, large, or huge.
 - Set elevation true if the zone should have multiple vertical levels.
 - verticality: flat, moderate, or dramatic.
@@ -74,7 +75,7 @@ def system_prompt() -> str:
         purposes=", ".join(VALID_DUNGEON_THEMES),
         races=", ".join(VALID_DUNGEON_RACES),
         relationships=", ".join(VALID_DISTRICT_RELATIONSHIPS),
-        winding_max=f"{WINDING_MAX:g}",
+        winding_max=f"{WINDING_MAX:g}", max_rooms=MAX_ROOMS,
         hall_min=f"{HALL_MIN:g}", hall_max=f"{HALL_MAX:g}")
 
 
