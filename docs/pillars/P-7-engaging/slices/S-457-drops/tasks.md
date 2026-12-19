@@ -25,7 +25,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 5. Look: a drop reads as a fall, one-way reads as meant
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Size: S · Depends: 4, 7 · Waiting on the user: [457.1 and 457.2](../../../../acceptance/LOOKS.md#step-457-drops)
-- [ ] 7. A drop never climbs to its lip
+- [x] 7. A drop never climbs to its lip
   - Card: [cards/07-no-climb.md](cards/07-no-climb.md)
   - Type: agent · Size: M · Depends: 4
   - Owns: `generators/layout.py` (`_drop_fits`, `_place_drops`, the elevation passes), `tests/test_graph_drops.py`, `tests/test_drops.py`, `docs/acceptance/LOOKS.md` (step 457's section); goldens and room fixtures re-recorded
