@@ -398,7 +398,8 @@ _TAKER_WORDS: Dict[str, Tuple[str, ...]] = {
 _DISTRICT_ROOMS = {2: 8, 3: 14}
 
 # size → base room count and footprint multiplier
-_SIZE_ROOMS = {"small": 3, "medium": 5, "large": 8, "huge": 14}
+# A dungeon left to its size is stock-sized (step 458: stock runs 20 to 30 rooms, up to 77).
+_SIZE_ROOMS = {"small": 3, "medium": 16, "large": 24, "huge": 40}
 
 
 class RulePlanner:
