@@ -12,6 +12,7 @@
 3. **The run's separation floor holds a hall near 5.5 H** (6.6 H for a warren's goblins): a `hall` under about 0.35 shortens nothing more, so wizard_lair (target 3) and warren (target 5) sit at the floor at 0.35, and adjoining (task 2) is what takes them shorter.
 4. **The cave keeps `hall` 1 for now.** At 0.4 (10 H), HALL_MAX caves redraw their graph and an angled entry line meets another corridor (`test_hall_length`, seed 473448209): the bearing placement's own fault at a shorter run, which a theme value must not paper over.
 5. **An adjoining link is a plain one, centred** (task 2): no tag at all (never a Bridge, drop, water column, hidden wall, breach or threshold), `any`/`level` relation, not the entrance's, one Level, its spacing draw in the lowest `adjoin` of its range (`embed.adjoin_pairs`). The far room sits centred on its partner's wall (share 0) and the doors stand on the shared span's line (`_straight_across`), so the throat is the cave's straight short corridor; an Envelope or jittered build reads no `adjoin`.
+6. **A type's ceiling mood goes with the type** (task 6): a climax moved after the build (`_climax_to_far_end`, when the relays don't hold) takes the boss type's ceiling over its old type's, and the room it left its new type's (`semantics.retype_ceiling`, inside the band and a slab under what stands over it).
 
 ## Follow-ups
 
