@@ -84,8 +84,9 @@ def untagged(monkeypatch):
 #: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2. Warren 5
 #: since step 459 (themes set their hall length): 1 lost its drop, and 5 is the first warren seed
 #: from 1 with one. Warren 13 and tomb 5 since step 459 (rooms adjoin): 5 and 4 lost their
-#: drops, and 13 and 5 are the first seeds from them with one.
-@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 13), ("tomb", 5)])
+#: drops, and 13 and 5 are the first seeds from them with one. Warren 16 since task 7 (a drop
+#: never climbs to its lip): 13 lost its drop, and 16 is the first seed from 13 with one.
+@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 16), ("tomb", 5)])
 def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed):
     """Every drop is a tagged link's (no District here), its lower end its lower room's floor
     plus the drop, its upper end flush with the higher floor, within ``MIN_DROP``..``MAX_DROP``
@@ -104,6 +105,7 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
         assert lower.floor_z <= upper.floor_z
         assert low_z == pytest.approx(lower.floor_z + c.drop)
         assert up_z == pytest.approx(upper.floor_z)
+        assert low_z <= up_z, c.id              # level or down to the lip, never up (task 7)
         assert c.drop + c.height <= lower.height - L.DROP_LINTEL + 1e-6
 
 
@@ -114,7 +116,9 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: hash; tomb and delve still hold their ``e69a744c`` hashes and need re-recording without the
 #: wings (their pre-wing hashes start c4be5941 and c335da6a). The warren and fortress cases
 #: re-recorded at step 459 (themes set their hall length), again when rooms adjoin, and again
-#: at S-459 task 7 (short halls keep their links and the way in).
+#: at S-459 task 7 (short halls keep their links and the way in). The fortress intrusion case
+#: re-recorded at S-457 task 7: its intrusion drop parts its floors instead of climbing to its
+#: lip (no tag is read there; the intrusion's own drops build by the same fit).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
@@ -125,7 +129,7 @@ BEFORE = {
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "7d8470878bab28182027021d561109830c10e8dd0b0ccdda079a36e96655e7f9",
+        "d61a5183dde6ce8aec573177f20dd277e37146c5ba3d8fb4c57511d67070f10d",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
         "bb272c009bcc8f9cce571aafcc17bbff21569f2a29ffb0511de827f4fbb446f9",
     ('linear', 30, 7, ()):
@@ -184,21 +188,46 @@ SHARE_BAND = (0.08, 0.14)
 #: a stair) and the reach rule the drops into dead ends; only linear reaches the band (at 0.5).
 #: Tagging every candidate (chance 1) lifts classic_eq 30 into it and the rest stay under, and it
 #: re-draws every graph zone of those sets (35 seed-pinned quick-tier tests), so it is the
-#: owner's call (the archive's Notes).
-UNDER_FLOOR = {("classic_eq", 16): (0.021, 0.072), ("classic_eq", 30): (0.012, 0.082),
-               ("warren", 16): (0.007, 0.023), ("warren", 30): (0.008, 0.030),
-               ("tomb", 16): (0.012, 0.066), ("tomb", 30): (0.011, 0.060),
-               ("delve", 16): (0.006, 0.034), ("delve", 30): (0.011, 0.039),
-               ("fortress", 16): (0.013, 0.037), ("fortress", 30): (0.010, 0.050)}
+#: owner's call (the archive's Notes). The shipped shares re-measured at task 7 (a drop parts its
+#: floors, never climbing to its lip); the every-candidate ones are task 3's.
+UNDER_FLOOR = {("classic_eq", 16): (0.012, 0.072), ("classic_eq", 30): (0.008, 0.082),
+               ("warren", 16): (0.007, 0.023), ("warren", 30): (0.004, 0.030),
+               ("tomb", 16): (0.011, 0.066), ("tomb", 30): (0.006, 0.060),
+               ("delve", 16): (0.006, 0.034), ("delve", 30): (0.007, 0.039),
+               ("fortress", 16): (0.003, 0.037), ("fortress", 30): (0.004, 0.050)}
+
+
+def _climbs(spec) -> list:
+    """The drop corridors whose lip (the end the drop raises) stands over their upper room's
+    floor: the corridor climbs to it before the fall (task 7)."""
+    by = {r.id: r for r in spec.rooms}
+    out = []
+    for c in _links(spec):
+        if not c.drop:
+            continue
+        end = drop_end(c, by)
+        upper = by[c.from_room if end == "to" else c.to_room]
+        if (c.to_z if end == "to" else c.from_z) > upper.floor_z:
+            out.append(c.id)
+    return out
 
 
 @functools.lru_cache(maxsize=None)
-def _share(rule_set: str, rooms: int) -> float:
+def _built(rule_set: str, rooms: int):
+    """``(links, drops, climbing drops as (seed, corridor id))`` over seeds 0-39."""
     links = drops = 0
+    climbs = []
     for seed in range(40):
-        cors = _links(_spec(rule_set, rooms, seed))
+        spec = _spec(rule_set, rooms, seed)
+        cors = _links(spec)
         links += len(cors)
         drops += sum(1 for c in cors if c.drop)
+        climbs += [(seed, cid) for cid in _climbs(spec)]
+    return links, drops, climbs
+
+
+def _share(rule_set: str, rooms: int) -> float:
+    links, drops, _ = _built(rule_set, rooms)
     return drops / links
 
 
@@ -223,6 +252,16 @@ def test_the_built_drop_share_stays_under_the_top(rule_set, rooms):
 @pytest.mark.parametrize("rule_set,rooms", list(_band_cases()))
 def test_the_built_drop_share_reaches_the_floor(rule_set, rooms):
     assert _share(rule_set, rooms) >= SHARE_BAND[0]
+
+
+@pytest.mark.gate
+@pytest.mark.parametrize("rule_set,rooms", [pytest.param(s, n, id=f"{s}-{n}")
+                                            for s in sorted(SETS) for n in (16, 30)])
+def test_no_drop_climbs_to_its_lip(rule_set, rooms):
+    """Task 7: over seeds 0-39 no drop corridor rises above its upper room's floor. It runs
+    level or down to its lip, so the fall is the whole drop: where the floors part by less than
+    the drop drawn, the lower room sinks toward it, else the drop takes the floors' gap."""
+    assert _built(rule_set, rooms)[2] == []
 
 
 # ---------------------------------------------------------------------------

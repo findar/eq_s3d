@@ -136,9 +136,6 @@ Seed 7 builds through the walk gate (master `ec4b1748`).
 [S-457-Req-2](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-2) and
 [S-457-Req-3](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-3).
 Waiting on your look ([task 5](../pillars/P-7-engaging/slices/S-457-drops/cards/05-look.md)).
-**Hold off for now:** most drops climb a little before they fall, and two of 457.2's drops join
-rooms on one floor; [task 7](../pillars/P-7-engaging/slices/S-457-drops/cards/07-no-climb.md)
-fixes that and re-points these seeds.
 
 #### What changed
 
@@ -147,6 +144,8 @@ fixes that and re-points these seeds.
 - **A drop doesn't always have a way back.** Past some drops the zone only goes on, toward the
   boss room. The boss room can always still be reached from every room you can get to.
 - **The `linear` plan drops most.** Its rooms are one long chain, so every drop there is one way.
+- **A drop never climbs first.** The way to the ledge is flat or goes down, then you fall. Where
+  two rooms stood too close in height, the lower room was moved down so the fall is real.
 
 #### How to test
 
@@ -175,8 +174,7 @@ This is for whether a zone that is one way past a few points still feels fair.
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&rule_set=linear&seed=5&generate=1)
 
 - [ ] **[MUST]** Walk from the entrance to the boss room: do you drop down three times on the
-  way (into room_2, room_10 and room_13)?
-- [ ] **[SHOULD]** Does a run that only goes on, never back, feel like a dungeon you'd want to
+  way (into room_2, room_10 and room_13)?- [ ] **[SHOULD]** Does a run that only goes on, never back, feel like a dungeon you'd want to
   play?
 
 <details>
@@ -188,7 +186,9 @@ the numbers are in the
 
 - Share of ways that drop, 16 / 30 rooms: `linear` 0.113 / 0.102; the other plans 0.006 to
   0.021, under stock's 0.11 (filed parked in the archive's Follow-ups).
-- Drops here are 6 to 19 u, a short fall; stock's run to 84 u (p90).
+- Drops here are 8 to 19 u, a short fall; stock's run to 84 u (p90). Each of these corridors runs
+  level to its ledge since task 7 (no drop climbs to its lip over seeds 0-39, checked in
+  `tests/test_graph_drops.py`); seeds 10 and 5 keep the same drops and rooms.
 - An intruder entered only by drops: no seed from 0 to 39 has one at the shipped drop share,
   so it has no test here; `tests/test_drops.py` builds one at seed 2004.
 - Seed 10's `corr_10` keeps a way back and `corr_0` does not; every drop in seed 5's `linear`

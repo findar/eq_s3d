@@ -263,14 +263,18 @@ def test_an_abandoned_threshold_drops_into_it_never_gated(rooms, seed):
 
 
 def test_drop_draw_leaves_the_layout_rng_alone(monkeypatch):
-    """The drops draw from their own salted rng: with the share at 0 the rooms, floors and
-    every corridor but the drops' own heights are as with it on."""
+    """The drops draw from their own salted rng: with the share at 0 the rooms and every
+    floor but a drop's own two rooms' are as with it on (step 457 task 7: a drop parts its
+    rooms' floors where they stand closer than it, so those two may move)."""
     _gen, on = _intrusion(2006)
     monkeypatch.setattr(L, "DROP_SHARE", 0.0)
     _gen, off = _intrusion(2006)
     assert not any(c.drop for c in off.corridors)
-    assert [(r.id, r.center_x, r.center_y, r.floor_z) for r in on.rooms] == \
-        [(r.id, r.center_x, r.center_y, r.floor_z) for r in off.rooms]
+    ends = {r for c in on.corridors if c.drop for r in (c.from_room, c.to_room)}
+    assert [(r.id, r.center_x, r.center_y) for r in on.rooms] == \
+        [(r.id, r.center_x, r.center_y) for r in off.rooms]
+    assert [(r.id, r.floor_z) for r in on.rooms if r.id not in ends] == \
+        [(r.id, r.floor_z) for r in off.rooms if r.id not in ends]
 
 
 def test_landing_is_clear_for_decor():

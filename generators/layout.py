@@ -7557,26 +7557,31 @@ class LayoutGenerator:
                 return h
         return DROP_P50
 
-    def _drop_fit(self, spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                  cor: CorridorSpec, k: int, h: float) -> Tuple[float, bool]:
-        """``(height, flip)``: the best of :meth:`_drop_fits`, or ``(0.0, False)``."""
-        fits = self._drop_fits(spec, rooms, edges, cor, k, h)
-        return fits[0] if fits else (0.0, False)
-
     def _drop_fits(self, spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                   cor: CorridorSpec, k: int, h: float) -> List[Tuple[float, bool]]:
-        """The ``(height, flip)`` fits of drop edge ``k``'s corridor, best first: the height
-        it can take nearest ``h`` at each end that can be the lower, and whether the corridor
-        must run the other way for it (none where it can take no drop).
+                   cor: CorridorSpec, k: int, h: float,
+                   accepted: Optional[Mapping[int, float]] = None, entrance: int = -1
+                   ) -> List[Tuple[float, bool, Tuple[Tuple[int, float], ...]]]:
+        """The ``(height, flip, moves)`` fits of drop edge ``k``'s corridor, best first: the
+        height it can take nearest ``h`` at each end that can be the lower, whether the
+        corridor must run the other way for it, and the floors moved for it (``(room index,
+        new floor)`` pairs: the lower room's first, then the upper's; empty when none moves);
+        none where it can take no drop.
 
         The drop enters the lower room (``geometry.drop_end``) ``h`` u up its wall: the
-        corridor's end there is raised by ``h`` and the corridor runs from the upper room's
-        floor up or down to it, so ``h`` stays within the corridor's grade (``_edge_cap``) of
-        the floors' difference. The opening keeps ``DROP_LINTEL`` of wall under the lower
-        room's ceiling and ``DROP_PIER`` beside any other door on its wall (the wall below it
-        stays, so it can't share a doorway). On equal floors either room can be the lower:
-        the one that takes a height nearer ``h`` (the ``to`` room on a tie); ``flip`` when
-        that's the ``from`` room (``drop_end`` reads the ``to`` end as the lower on equal
+        corridor's end there is raised by ``h`` and the corridor runs level or down to it from
+        the upper room's floor, never up (step 457 task 7: a corridor that climbs to its lip
+        and falls back past where it started reads as a trick, not a fall). So the drop is at
+        most the floors' difference and at least that less the corridor's grade
+        (``_edge_cap``). Where the floors part by less than ``h``, they part toward it: the
+        lower room sinks first, then the upper room rises, each as far as its own corridors'
+        grades, its Level's band and the drops ``accepted`` let it, every other room staying
+        put (``_floor_room``; never the ``entrance``), and the drop takes what that leaves.
+        The opening keeps ``DROP_LINTEL`` of wall under the lower room's ceiling and
+        ``DROP_PIER`` beside any other door on its wall (the wall below it stays, so it can't
+        share a doorway). Either room can be the lower, the higher one only by sinking under
+        the other: the one that takes a height nearer ``h`` first (the lower, or the ``to``
+        room on equal floors, on a tie); ``flip`` when that's the ``from`` room as the floors
+        stand before the moves (``drop_end`` reads the ``to`` end as the lower on equal
         floors, so the corridor is reversed); the other end second, for a caller to take when
         the first leaves no way back (step 457). A stair, U-route or Bridge takes none: they
         meet their floors as planned."""
@@ -7590,14 +7595,29 @@ class LayoutGenerator:
             return []
         by_id = {r.id: r for r in rooms}
         first = drop_end(dataclasses.replace(cor, drop=1.0), by_id)
-        ends = [first] if rooms[i].floor_z != rooms[j].floor_z else ["to", "from"]
+        ends = [first, "from" if first == "to" else "to"]
         build = SimpleNamespace(rooms=rooms, corridors=spec.corridors)
-        fits: List[Tuple[float, bool]] = []
+        fits: List[Tuple[float, bool, Tuple[Tuple[int, float], ...]]] = []
+        accepted = accepted or {}
         for end in ends:
-            lower, upper = (rooms[j], rooms[i]) if end == "to" else (rooms[i], rooms[j])
+            li, ui = (j, i) if end == "to" else (i, j)
+            lower, upper = rooms[li], rooms[ui]
             d0 = upper.floor_z - lower.floor_z
+            top = min(MAX_DROP, lower.height - cor.height - DROP_LINTEL)
+            want = min(h, top)
+            low_z, up_z = lower.floor_z, upper.floor_z
+            if d0 < want:
+                if li != entrance:
+                    floor = self._floor_room(spec, rooms, edges, li, accepted, up=False)
+                    if floor is not None:
+                        low_z = max(floor, up_z - want)
+                if up_z - low_z < want and ui != entrance:
+                    ceil = self._floor_room(spec, rooms, edges, ui, accepted, up=True)
+                    if ceil is not None:
+                        up_z = min(ceil, low_z + want)
+            gap = up_z - low_z
             lo = max(MIN_DROP, d0 - cap)
-            hi = min(MAX_DROP, d0 + cap, lower.height - cor.height - DROP_LINTEL)
+            hi = min(top, gap)
             if lo > hi:
                 continue
             openings = _corridor_openings(lower, build)
@@ -7609,11 +7629,82 @@ class LayoutGenerator:
                    for o in openings):
                 continue
             got = min(max(h, lo), hi)
+            moves: Tuple[Tuple[int, float], ...] = ()
+            if got > d0 + 1e-9:
+                # The floors part by ``got``: the lower room sinks first, the upper rises for
+                # the rest.
+                low_z = max(low_z, upper.floor_z - got)
+                up_z = low_z + got
+                moves = tuple((x, z) for x, z in ((li, low_z), (ui, up_z))
+                              if abs(z - rooms[x].floor_z) > 1e-9)
+            fit = (got, end != first, moves)
             if fits and abs(got - h) < abs(fits[0][0] - h) - 1e-9:
-                fits.insert(0, (got, end != first))
+                fits.insert(0, fit)
             else:
-                fits.append((got, end != first))
+                fits.append(fit)
         return fits
+
+    def _floor_room(self, spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                    x: int, accepted: Mapping[int, float], up: bool) -> Optional[float]:
+        """The lowest floor room ``x`` can sink to (``up`` False) or the highest it can rise
+        to (``up`` True) for a drop (step 457 task 7), every other room staying put: each of
+        its corridors within its grade (``_edge_cap`` of the room at its other end), each drop
+        ``accepted`` beside it keeping its fall (no lip over its upper room's floor), and a
+        stacked build's room in its Level's band (``_Stack.band``). None where it can't move:
+        an Envelope build (its floors are fitted to the ground over them), or a room with a
+        stair or a Bridge on a corridor."""
+        if getattr(self, "_envelope", None) is not None:
+            return None
+        rid = rooms[x].id
+        z = rooms[x].floor_z
+        for c in spec.corridors:
+            if rid in (c.from_room, c.to_room) and (c.steps != 0 or c.bridge):
+                return None
+        sign = 1.0 if up else -1.0
+        if self._stack is not None:
+            lim = self._stack.band(x)[1 if up else 0]
+        else:
+            lim = sign * float("inf")
+        for m, (a, b) in enumerate(edges):
+            if x not in (a, b):
+                continue
+            o = b if a == x else a
+            cap = self._edge_cap(rooms, x, o)
+            if not math.isfinite(cap):
+                return None
+            zo = rooms[o].floor_z
+            near = zo + sign * cap
+            h = accepted.get(m, 0.0)
+            if h:
+                # ``drop_arc``: the higher floor is the drop's upper room. An upper room sinks
+                # no lower than its lip; a lower room rises no higher than its fall allows.
+                if not up and z >= zo:
+                    near = max(near, zo + h)
+                if up and z < zo:
+                    near = min(near, zo - h)
+            lim = min(lim, near) if up else max(lim, near)
+        if up:
+            return lim if lim > z + 1e-9 else None
+        return lim if lim < z - 1e-9 else None
+
+    def _part_floors(self, spec: ZoneSpec, rooms: List[RoomSpec], floors: List[float],
+              moves: Tuple[Tuple[int, float], ...]) -> None:
+        """Move the floors a drop parted (``_drop_fits``' ``moves``): each room's corridors'
+        ends on its old floor and its light move with it (a drop's raised end is set from the
+        floor when the drops are kept)."""
+        for x, z in moves:
+            room = rooms[x]
+            old = room.floor_z
+            for c in spec.corridors:
+                if c.from_room == room.id and abs(c.from_z - old) < 1e-6:
+                    c.from_z = z
+                if c.to_room == room.id and abs(c.to_z - old) < 1e-6:
+                    c.to_z = z
+            for light in spec.lights:
+                if light.id == f"light_{x}_{room.role}":
+                    light.z += z - old
+            room.floor_z = z
+            floors[x] = z
 
     # ------------------------------------------------------------------
     # Hidden walls (step 329, the S-325 design)
@@ -8048,10 +8139,15 @@ class LayoutGenerator:
                 and (assign is None or assign[i] == assign[j] or frozenset((i, j)) in into)]
 
     @staticmethod
-    def _fit_landing(rooms: List[RoomSpec], edge: Tuple[int, int], flip: bool) -> int:
+    def _fit_landing(rooms: List[RoomSpec], edge: Tuple[int, int], flip: bool,
+                     moves: Tuple[Tuple[int, float], ...] = ()) -> int:
         """The room a fit (``_drop_fits``: ``flip`` it) of the drop on ``edge`` lands in: the
-        lower floor's, or on equal floors the ``to`` end's as run (``geometry.drop_end``)."""
+        lower floor's, or on equal floors the ``to`` end's as run (``geometry.drop_end``); a fit
+        that moves floors (``moves``) lands in the lower of its rooms as moved."""
         i, j = edge
+        if moves:
+            z = {i: rooms[i].floor_z, j: rooms[j].floor_z, **dict(moves)}
+            return i if z[i] < z[j] else j
         if rooms[i].floor_z != rooms[j].floor_z:
             return i if rooms[i].floor_z < rooms[j].floor_z else j
         return i if flip else j
@@ -8069,27 +8165,32 @@ class LayoutGenerator:
         out = {u: [v for v, _k in outs] for u, outs in gate_adjacency(edges, oneway).items()}
         return len(one_way_reach(entrance, out, climaxes)[0]) == n
 
-    def _keep_drop(self, k: int, fits: List[Tuple[float, bool]], accepted: Dict[int, float],
-                   edges: List[Tuple[int, int]], floors: List[float], entrance: int,
-                   climaxes: Sequence[int]) -> Optional[Tuple[float, bool]]:
+    def _keep_drop(self, k: int, fits: List[Tuple[float, bool, Tuple[Tuple[int, float], ...]]],
+                   accepted: Dict[int, float], edges: List[Tuple[int, int]],
+                   floors: List[float], entrance: int, climaxes: Sequence[int]
+                   ) -> Optional[Tuple[float, bool, Tuple[Tuple[int, float], ...]]]:
         """The fit of drop edge ``k`` to keep with the drops ``accepted`` (step 457): the first
         of ``fits`` (``_drop_fits``) that keeps the directed graph strongly connected, else the
         first the reach rule passes (``_reach_holds``: the zone is then one way past it), or
-        None."""
+        None. A fit that moves floors is judged on the floors it leaves."""
         tries = []
-        for h, flip in fits:
+        for fit in fits:
+            h, flip, moves = fit
             trial = {**accepted, k: h}
             drops = [trial.get(m, 0.0) for m in range(len(edges))]
             tried = list(edges)
             if flip:
                 tried[k] = tried[k][::-1]
-            tries.append((h, flip, tried, gate_oneway(tried, drops, floors)))
-        for h, flip, tried, ow in tries:
+            zs = list(floors)
+            for x, z in moves:
+                zs[x] = z
+            tries.append((fit, tried, gate_oneway(tried, drops, zs)))
+        for fit, tried, ow in tries:
             if self._strongly_connected(len(floors), tried, ow):
-                return h, flip
-        for h, flip, tried, ow in tries:
+                return fit
+        for fit, tried, ow in tries:
             if self._reach_holds(len(floors), tried, ow, entrance, climaxes):
-                return h, flip
+                return fit
         return None
 
     def _place_drops(self, spec: ZoneSpec, rooms: List[RoomSpec],
@@ -8159,16 +8260,18 @@ class LayoutGenerator:
         entrance = peaks[1] if peaks else 0
         climaxes = [m for m, r in enumerate(rooms) if r.role == "climax"]
 
-        def keep(k: int, fits: List[Tuple[float, bool]],
-                 accepted: Dict[int, float]) -> Optional[Tuple[float, bool]]:
+        def keep(k: int, fits, accepted: Dict[int, float]):
             return self._keep_drop(k, fits, accepted, edges, floors, entrance, climaxes)
+
+        def fits_of(k: int, want: float, accepted: Dict[int, float]):
+            return self._drop_fits(spec, rooms, edges, cors[k], k, want, accepted, entrance)
 
         laid: List[dict] = []
         returned: set = set()
         for want in heights:
             while order:
                 k = order.pop(0)
-                fits = self._drop_fits(spec, rooms, edges, cors[k], k, want)
+                fits = fits_of(k, want, accepted)
                 if not fits:
                     continue
                 pair = pair_of(edges[k])
@@ -8192,13 +8295,14 @@ class LayoutGenerator:
                                for m in ks if m != k):
                             continue
                         fits = [f for f in fits
-                                if assign[self._fit_landing(rooms, edges[k], f[1])] == intruder]
+                                if assign[self._fit_landing(rooms, edges[k], f[1], f[2])] == intruder]
                         if not fits:
                             continue
                 kept = keep(k, fits, accepted)
                 if kept is not None:
-                    h, flip = kept
+                    h, flip, moves = kept
                     accepted = {**accepted, k: h}
+                    self._part_floors(spec, rooms, floors, moves)
                     if flip:
                         edges[k] = edges[k][::-1]
                         self._reverse(cors[k])
@@ -8207,15 +8311,16 @@ class LayoutGenerator:
         for k, want in tag_heights:
             if k in accepted:
                 continue
-            fits = self._drop_fits(spec, rooms, edges, cors[k], k, want)
+            fits = fits_of(k, want, accepted)
             into = (getattr(self, "_drop_into", None) or {}).get(frozenset(edges[k]))
             if into is not None:
                 # An abandoned District's Threshold drops into it, never out (task 4).
-                fits = [f for f in fits if self._fit_landing(rooms, edges[k], f[1]) == into]
+                fits = [f for f in fits if self._fit_landing(rooms, edges[k], f[1], f[2]) == into]
             kept = keep(k, fits, accepted)
             if kept is not None:
-                h, flip = kept
+                h, flip, moves = kept
                 accepted = {**accepted, k: h}
+                self._part_floors(spec, rooms, floors, moves)
                 if flip:
                     edges[k] = edges[k][::-1]
                     self._reverse(cors[k])
@@ -8237,6 +8342,10 @@ class LayoutGenerator:
             lower = by_id[cor.to_room if drop_end(cor, by_id) == "to" else cor.from_room]
             if cor.drop > lower.height - cor.height - DROP_LINTEL:
                 cor.drop = round(cor.drop - 0.01, 2)
+            # Nor past its floors' difference, where the corridor would climb to its lip (task 7).
+            upper = by_id[cor.from_room if lower.id == cor.to_room else cor.to_room]
+            if lower.floor_z + cor.drop > upper.floor_z:
+                cor.drop = math.floor((upper.floor_z - lower.floor_z) * 100) / 100
             if drop_end(cor, by_id) == "to":
                 cor.to_z = by_id[cor.to_room].floor_z + cor.drop
             else:

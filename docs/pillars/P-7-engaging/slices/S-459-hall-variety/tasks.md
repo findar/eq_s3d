@@ -17,7 +17,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
 - [ ] 3. Gate and bands
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2, 6, 7
-  - Owns: `generators/quality.py` (only a band that must move)
+  - Owns: `generators/quality.py` (only a band that must move), `generators/layout.py` (`_split_shortens`: a crossing split keeps a room within the degree cap), `generators/geometry.py` (an open seam the gate sweep finds)
 - [x] 6. A climax never stands lower than a plain room of its size
   - Card: [cards/06-climax-height.md](cards/06-climax-height.md)
   - Type: agent · Size: S · Depends: 2
