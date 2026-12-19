@@ -17,3 +17,4 @@ Make every drop fall: the corridor runs level or down from the upper room to the
 - Look 457's seeds and rooms will move: re-point them in the running look list ([`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md), step 457), first seed upward from the old one that has the case.
 
 ## Result
+✔ ce40bd12 · test_drops + test_graph_drops 59 passed, 10 xfailed (2 known: no-tag delve, tomb) · linear 0.112 / 0.097, climbs 0 · quick ✔ 6135 passed; gate and full: lead batch
