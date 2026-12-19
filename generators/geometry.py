@@ -5021,7 +5021,8 @@ class MeshBuilder:
                         n_st = max(1, round((top - zb) * abs(dq)))
                         qb = math.floor(q_at(zb))
                         sgn = 1.0 if dq > 0 else -1.0
-                        u_course = (lambda z, zb=zb, qb=qb, sgn=sgn, n_st=n_st:
+                        # Bound now: the reveals call it after the loop has moved to the next door.
+                        u_course = (lambda z, zb=zb, qb=qb, sgn=sgn, n_st=n_st, top=top:
                                     (qb + sgn * n_st * (z - zb) / (top - zb)) / laid["cols"])
                         joints = [zb + k * (top - zb) / n_st for k in range(1, n_st)]
                     for name, side_, part in (
