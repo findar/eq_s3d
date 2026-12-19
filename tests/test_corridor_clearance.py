@@ -401,8 +401,7 @@ def test_unraced_clash_moves_a_stair_round_the_links_in_its_way():
 
 
 @pytest.mark.parametrize("race, theme, seed, link", [
-    ("kobold", "", 385, ("room_3", "room_8")),             # 51 until step 439
-    ("", "fortress", 301, ("room_0", "room_1"))])          # 319 until S-432, then 572, 173
+    ("kobold", "", 1980, ("room_5", "room_3"))])           # 51 until step 439, 385 until 459
 def test_clashing_pair_moves_through_the_corridors_in_its_way(race, theme, seed, link):
     """S-422 (P-5-334, P-5-343): a stair and a link out of one room clashed, and every
     place for the pair clear of each other met a third corridor, so the conflict pass
@@ -431,7 +430,14 @@ def test_clashing_pair_moves_through_the_corridors_in_its_way(race, theme, seed,
     pair moves through a corridor. Of unraced fortress seeds 174-773 a pair moves through one in 6
     (280, 301, 394, 432, 594, 664), 2 with every link built, 301 the first: room_0-room_1 and the
     stair room_1-room_4 (96.0 u down) out of room_1, moved together through the stair
-    room_1-room_3. Found by logging which move of ``_resolve_conflicts`` clears each clash."""
+    room_1-room_3. Kobold seed 1980 since step 459 (themes set their hall length): seed 385's
+    pair no longer moves and it drops a link; of kobold seeds 386-1980 a stair and a link out of
+    one room move through a corridor in 4, 1980 the first with every link built (1135, 1322 and
+    1933 drop a link): room_5-room_3 and the stair room_3-room_6 (92.0 u up) out of room_3,
+    moved together through room_5-room_9. The unraced fortress case went at step 459: with its
+    shorter halls no fortress seed in 302-4501 moves a pair (the conflict pass clears every
+    clash by rerouting a stair, or none arises), so seed 301 no longer tested the move. Found by logging which move of ``_resolve_conflicts``
+    clears each clash."""
     plan = ZonePlan(name="m", zone_type="dungeon", dungeon_race=race, dungeon_theme=theme,
                     room_count=12, verticality="moderate").validate()
     spec = plan_to_spec(plan, seed=seed)

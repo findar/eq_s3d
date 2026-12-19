@@ -35,6 +35,20 @@ type = "names"
 help = "Wing layers from rules/topology/layers merged onto the base, in order; each must fit it"
 kind = "layer"
 
+[fields."themes.toml:*.hall"]
+type = "number"
+help = "How long this theme's halls run, times the plan's hall length: under 1 rooms sit closer, over 1 farther apart; absent is 1"
+min = 0.25
+max = 4
+marks = [[0.35, "rooms as close as the halls allow"], [1, "the usual hall"], [1.5, "long galleries"], [4, "far apart"]]
+
+[fields."themes.toml:*.adjoin"]
+type = "number"
+help = "The share of same-level links whose rooms open straight into each other through a short throat; absent is 0"
+min = 0
+max = 1
+marks = [[0, "every room down a hall"], [0.3, "a warren's chambers"], [1, "every room it can"]]
+
 [fields."themes.toml:races"]
 label = "Races"
 type = "map"

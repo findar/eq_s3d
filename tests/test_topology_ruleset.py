@@ -446,6 +446,22 @@ def test_theme_map_checks(tmp_path):
     _assert_names(err, "themes.toml", "top level", "default", "default")
 
 
+
+def test_theme_hall_and_adjoin(tmp_path):
+    """S-459: a theme's ``hall`` (0.25..4) and ``adjoin`` (0..1) load onto its rule set;
+    absent, they are 1 and 0, and a value out of range names the theme and the key."""
+    _write(tmp_path, "classic_eq.toml", CLASSIC_EQ)
+    _write(tmp_path, "themes.toml", 'default = { base = "classic_eq" }\n'
+                                    'tomb = { base = "classic_eq", hall = 0.5, adjoin = 0.2 }\n')
+    assert (load_for_theme(tmp_path, "tomb").hall, load_for_theme(tmp_path, "tomb").adjoin) == (0.5, 0.2)
+    assert (load_for_theme(tmp_path, "cave").hall, load_for_theme(tmp_path, "cave").adjoin) == (1.0, 0.0)
+    err = _errors(load_theme_map, _write(tmp_path, "themes.toml",
+                                         'default = { base = "classic_eq" }\n'
+                                         'tomb = { base = "classic_eq", hall = 0.1 }\n'
+                                         'warren = { base = "classic_eq", adjoin = 1.5 }\n'))
+    _assert_names(err, "themes.toml", "tomb", "hall")
+    _assert_names(err, "themes.toml", "warren", "adjoin")
+
 # --- the design's example ----------------------------------------------------
 
 @pytest.fixture

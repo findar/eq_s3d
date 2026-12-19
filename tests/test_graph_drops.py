@@ -81,8 +81,10 @@ def untagged(monkeypatch):
     monkeypatch.setattr(GraphEngine, "generate", strip)
 
 
-#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2.
-@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 1), ("tomb", 4)])
+#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2. Warren 5
+#: since step 459 (themes set their hall length): 1 lost its drop, and 5 is the first warren seed
+#: from 1 with one.
+@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 5), ("tomb", 4)])
 def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed):
     """Every drop is a tagged link's (no District here), its lower end its lower room's floor
     plus the drop, its upper end flush with the higher floor, within ``MIN_DROP``..``MAX_DROP``
@@ -109,18 +111,19 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: re-recorded at master ``225efab7`` (the doorway frames' layout change). The tag wing layers
 #: are on no theme again (``rules/topology/themes.toml``), so warren is back to its ``4c971305``
 #: hash; tomb and delve still hold their ``e69a744c`` hashes and need re-recording without the
-#: wings (their pre-wing hashes start c4be5941 and c335da6a).
+#: wings (their pre-wing hashes start c4be5941 and c335da6a). The warren and fortress cases
+#: re-recorded at step 459 (themes set their hall length).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
-        "ff656ebac867eed9415c703f4a56c356c6a9d9ebc58a5a6b6fac59631b41fc12",
+        "cd879c0e65358599d3483a049945514375744c86d16d0648163e8aa80d3bacb4",
     ('tomb', 30, 3, ()):
         "736fb87da72df14a5e850e54713f32fe3cd730f9ec32b9d4014b55fcf8b034fb",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "efe6ea00a8db467aa147983d2f82852f0e0391ab18a2bcfd924a8bb4fcd7bb1c",
+        "314a56efa10130c1706b1e58b247c553a1fbe7c86acd68b714e47bc7e917517b",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
         "bb272c009bcc8f9cce571aafcc17bbff21569f2a29ffb0511de827f4fbb446f9",
     ('linear', 30, 7, ()):

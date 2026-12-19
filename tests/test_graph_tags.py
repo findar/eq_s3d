@@ -572,8 +572,10 @@ def _zone_spec(theme: str, seed: int):
     return plan_to_spec(plan, seed=seed, warnings=[])
 
 
-#: A zone with a water column: temple seed 3 (``corr_0``), the first temple seed with one.
-COLUMN = ("temple", 3)
+#: A zone with a water column: temple seed 3 (``corr_0``), the first temple seed with one. Seed
+#: 16 (``corr_3``) since step 459 (themes set their hall length): 3 lost its column, and 16 is the
+#: first temple seed from 3 with one.
+COLUMN = ("temple", 16)
 
 
 def test_a_column_stands_only_on_a_swim_edge(monkeypatch):
@@ -725,8 +727,10 @@ def test_the_hidden_walls_control_scales_the_chances():
     assert any(t == "hidden" for r in s.rules.values() for _i, t, _p in r.chances)
 
 
-#: A zone with a hidden wall at ``few``: fortress seed 1 (the first fortress seed with one).
-PANEL = ("fortress", 1)
+#: A zone with a hidden wall at ``few``: fortress seed 1 (the first fortress seed with one). Seed
+#: 8 (``corr_8``) since step 459 (themes set their hall length): 1 lost its wall, and 8 is the
+#: first fortress seed from 1 with one.
+PANEL = ("fortress", 8)
 
 
 def test_a_hidden_wall_stands_only_on_a_hidden_edge(monkeypatch):

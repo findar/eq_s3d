@@ -136,7 +136,8 @@ def _mixed(seed, **kw):
 #: A zone whose frames these tests read: a frame stands only where the rules keep a Door_Spot
 #: (S-428), the vault, a tomb's climax; a zone with no theme has no vault, so no frame (none over
 #: seeds 0-39). Seeds unchanged: tomb 2, 6 and 7 frame a vault's door (2 between two looks), and
-#: 1 and 8 hold a breach.
+#: 1 and 8 hold a breach. Since step 459 (themes set their hall length) tomb 1 and 8 hold none:
+#: 22 is the first tomb seed with a breach, so the mix reads seeds 0-22.
 FRAMED = {"theme": "tomb"}
 
 
@@ -157,7 +158,7 @@ def test_every_frame_has_a_door_spot_on_the_sidecar_and_the_map():
 
 
 def test_a_zone_of_mixed_styles_takes_every_form():
-    forms = Counter(w["form"] for seed in range(10) for w in _mixed(seed, **FRAMED).layout["transitions"])
+    forms = Counter(w["form"] for seed in range(23) for w in _mixed(seed, **FRAMED).layout["transitions"])
     assert {"none", "seam", "frame", "breach"} <= set(forms)
     assert forms["seam"] >= forms["breach"]
 

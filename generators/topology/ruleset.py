@@ -60,7 +60,7 @@ from __future__ import annotations
 import math
 import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import replace, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
@@ -264,6 +264,9 @@ class RuleSet:
     coherence: Mapping[str, float] = field(default_factory=dict)    # scale -> how far rooms lean; else the default's
     #: The layers' wings (step 439), in layer order: each claims a grown branch (``wings.py``).
     wings: Tuple["Wing", ...] = ()
+    #: The theme's ``hall`` and ``adjoin`` (``ThemeEntry``), set by ``load_for_theme``.
+    hall: float = 1.0
+    adjoin: float = 0.0
 
     @property
     def all_kinds(self) -> Tuple[str, ...]:
@@ -291,6 +294,10 @@ class ThemeLayer:
 class ThemeEntry:
     base: str
     layers: Tuple[str, ...] = ()
+    #: The theme's hall length (S-459-Req-1): a multiplier on the graph placement's run.
+    hall: float = 1.0
+    #: The share of a built placement's links that adjoin their rooms (S-459-Req-2).
+    adjoin: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -1151,6 +1158,19 @@ def _layer_wing(chk: "_Checker", raw: Any, layer: str) -> Optional["Wing"]:
     return Wing(layer, next(iter(tags)), rooms, near, float(chance), finish)
 
 
+def _theme_number(chk: "_Checker", t: Mapping[str, Any], theme: str, key: str,
+                  default: float, lo: float, hi: float) -> float:
+    """A theme entry's number *key* in lo..hi (*default* when absent)."""
+    v = t.get(key, _MISSING)
+    if v is _MISSING:
+        return default
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
+        chk.fail(theme, key, v if isinstance(v, (int, float)) else _type_name(v),
+                 f"a number from {lo:g} to {hi:g}", raw=not isinstance(v, (int, float)))
+        return default
+    return float(v)
+
+
 def load_theme_map(path: Union[str, Path]) -> ThemeMap:
     """Load and check ``themes.toml``: theme -> {base, layers}; ``default`` required. An
     optional ``[races]`` table names each race's home theme (race -> theme)."""
@@ -1182,10 +1202,12 @@ def load_theme_map(path: Union[str, Path]) -> ThemeMap:
         t = chk.table(raw, theme, "entry", '{ base = "classic_eq", layers = ["temple"] }')
         if t is None:
             continue
-        chk.keys(t, theme, ("base", "layers"), required=("base",))
+        chk.keys(t, theme, ("base", "layers", "hall", "adjoin"), required=("base",))
         base = chk.text(t, "base", theme, required=False)
         layers = chk.names(t["layers"], theme, "layers", "layer") if "layers" in t else ()
-        entries[theme] = ThemeEntry(base, layers)
+        hall = _theme_number(chk, t, theme, "hall", 1.0, 0.25, 4.0)
+        adjoin = _theme_number(chk, t, theme, "adjoin", 0.0, 0.0, 1.0)
+        entries[theme] = ThemeEntry(base, layers, hall, adjoin)
     if DEFAULT_THEME not in data:
         chk.fail("top level", DEFAULT_THEME, _MISSING,
                  'a default entry, e.g. default = { base = "classic_eq" }')
@@ -1281,7 +1303,10 @@ def load_for_theme(rules_dir: Union[str, Path], theme: Optional[str],
     layers = [load_layer(rules_dir / "layers" / f"{n}.toml") for n in entry.layers]
     if rule_set is not None:
         layers = [l for l in layers if base.name in l.fits]
-    return merge(base, layers)
+    merged = merge(base, layers)
+    if (entry.hall, entry.adjoin) == (1.0, 0.0):
+        return merged
+    return replace(merged, hall=entry.hall, adjoin=entry.adjoin)
 
 
 __all__ = [

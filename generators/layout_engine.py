@@ -820,8 +820,13 @@ class GraphEngine:
             embed.cap_halls(sizes, race, ENVELOPE_SIDE_TOP)
         half = {r: (w / 2, d / 2) for r, (w, d, _h) in sizes.items()}
         place = embed.PLACEMENT_FUNCS[rs.placement]
-        if ctx.run_factor is not None:
-            place = functools.partial(place, run_factor=ctx.run_factor)
+        run_factor = ctx.run_factor
+        if rs.hall != 1.0 and envelope is None:
+            # The theme's hall length (S-459-Req-1) on the run; an Envelope build's fit to
+            # the hill shrinks any run back, so it is left alone (step 30 decision 2).
+            run_factor = (embed.RUN_FACTOR if run_factor is None else run_factor) * rs.hall
+        if run_factor is not None:
+            place = functools.partial(place, run_factor=run_factor)
         jittered = ctx.jitter
         bearing = jittered and ctx.bearing and envelope is None
         if jittered:

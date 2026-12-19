@@ -6,10 +6,10 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
 
 ## Tasks
 
-- [ ] 1. Hall length by theme
+- [x] 1. Hall length by theme
   - Card: [cards/01-hall.md](cards/01-hall.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `rules/topology/themes.toml` (`hall`), `generators/topology/ruleset.py` (reading it), `generators/layout.py` (the run), `ai/expand.py` (if the theme's hall rides the plan), the goldens the themed builds pin, a test
+  - Owns: `rules/topology/themes.toml` (`hall`), `generators/topology/ruleset.py` (reading it), `generators/layout_engine.py` (the run), `ai/expand.py` (if the theme's hall rides the plan), the goldens the themed builds pin, a test
 - [ ] 2. Adjoining rooms
   - Card: [cards/02-adjoin.md](cards/02-adjoin.md)
   - Type: agent · Size: M · Depends: 1

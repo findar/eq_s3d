@@ -158,3 +158,37 @@ def test_a_corridor_keeps_off_a_third_rooms_wall():
                     continue
                 ox, oy = min(x1, rx1) - max(x0, rx0), min(y1, ry1) - max(y0, ry0)
                 assert not (ox > -OUTLINE_TOL and oy > -OUTLINE_TOL), (c.id, r.id, ox, oy)
+
+
+@pytest.mark.parametrize("theme,hall_length,want", [
+    ("tomb", None, 0.5), ("mine_delve", 2.0, 1.5), ("default", None, None)])
+def test_a_themes_hall_reaches_the_run(monkeypatch, theme, hall_length, want):
+    """S-459-Req-1: a theme's ``hall`` in themes.toml multiplies the graph run's run factor
+    (the plan's Hall length's scale times it); an unthemed zone's run is left as it was."""
+    from generators.topology import embed
+    from generators.topology.ruleset import load_for_theme
+    from pathlib import Path
+    hall = load_for_theme(Path(__file__).parents[1] / "rules" / "topology", theme).hall
+    from generators.layout import hall_run_scale
+    assert want is None or hall == want
+    seen = []
+    spring = embed.PLACEMENT_FUNCS["spring"]
+
+    def spy(*a, run_factor=None, **k):
+        seen.append(run_factor)
+        return spring(*a, run_factor=run_factor, **k)
+    monkeypatch.setitem(embed.PLACEMENT_FUNCS, "spring", spy)
+    controls = {"zone_type": "dungeon", "layout": "graph", "room_count": 8, "verticality": "flat"}
+    if theme != "default":
+        controls["dungeon_theme"] = theme
+    if hall_length is not None:
+        controls["hall_length"] = hall_length
+    plan = ZonePlan.from_controls(controls, [])
+    plan.name = "halls"
+    plan_to_spec(plan, seed=2001, warnings=[])
+    assert seen
+    if want is None:
+        assert set(seen) == {None}
+    else:
+        scale = hall_run_scale(None, hall_length or 1.0)    # a built theme's slope
+        assert {round(r / embed.RUN_FACTOR, 6) for r in seen} == {round(want * scale, 6)}

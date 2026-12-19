@@ -32,9 +32,11 @@ from generators.zone_spec import CorridorSpec, RoomSpec
 # ogre or troll seeds 1-199), and the goblin's seed 121, the first goblin seed from 1 with one,
 # crosses the same two links. Seed 1059 since step 439 (wings claim grown branches): goblin 121
 # lost its junction, and 1059 is the first goblin seed from 121 with one (none in 122-1058, nor in
-# gnoll, ogre or unraced seeds 1-150): room_0-room_2 crosses room_1-room_5.
-SEED, RACE = 1059, "goblin"                                 # "gnoll" until S-432, 121 until 439
-LINKS = (frozenset(("room_0", "room_2")), frozenset(("room_1", "room_5")))
+# gnoll, ogre or unraced seeds 1-150): room_0-room_2 crosses room_1-room_5. Seed 1610 since step
+# 459 (themes set their hall length): 1059 lost its junction, and 1610 is the first goblin seed
+# from 1059 with one and every link built: room_3-room_6 crosses room_1-room_4.
+SEED, RACE = 1610, "goblin"                       # "gnoll" until S-432, 121 until 439, 1059 until 459
+LINKS = (frozenset(("room_3", "room_6")), frozenset(("room_1", "room_4")))
 
 
 @pytest.fixture(scope="module")

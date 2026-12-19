@@ -2,17 +2,23 @@
 #
 # theme = { base = "<base set file in this folder>", layers = ["<file in layers/>", ...] }
 #
+# `hall` (step 459, absent = 1) multiplies the plan's Hall length on the graph run: a
+# tomb's or a wizard's cells sit close, a mine's galleries run long. The values put each
+# theme's median hall door to door near its stock analogue (Befallen, Mistmoore, Chardok,
+# Najena; the slice's design). Under about 0.35 the run's separation floor (some 5.5 H)
+# holds the hall anyway.
+#
 # Theme names are the dungeon themes (ai/schema.py VALID_DUNGEON_THEMES).
 # A theme not listed here uses `default`. A request can name a base set
 # instead of the theme's; the theme's layers still apply when they fit it.
 # What a theme's rooms are like is in ../rooms/scales.toml.
 
 default = { base = "classic_eq" }
-warren  = { base = "warren", layers = ["den"] }
-temple  = { base = "classic_eq", layers = ["temple", "crypt"] }
-mine_delve = { base = "delve", layers = ["workings", "drowned"] }
+warren  = { base = "warren", layers = ["den"], hall = 0.35 }
+temple  = { base = "classic_eq", layers = ["temple", "crypt"], hall = 0.4 }
+mine_delve = { base = "delve", layers = ["workings", "drowned"], hall = 1.5 }
 lava_forge = { base = "classic_eq", layers = ["forgeworks", "workings"] }
-ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block"] }
+ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block"], hall = 0.75 }
 cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, shallow; its kinds all map to cave Room_Types
 
 # Wing layers (rule design change 2): each tags one wing off the way (layers/<name>.toml
@@ -24,11 +30,11 @@ cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, sha
 # to four rooms it grew (generators/topology/wings.py). Seven (crypt, garrison, workings,
 # drowned, arcane, profane, forgeworks) claim one in every zone with a free branch; the rest
 # (cell_block, treasury, den, pools) are a chance.
-fortress          = { base = "fortress", layers = ["garrison", "cell_block", "treasury"] }
-war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"] }
-tomb              = { base = "tomb", layers = ["treasury"] }
-wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"] }
-corrupted_sanctum = { base = "classic_eq", layers = ["profane", "crypt"] }
+fortress          = { base = "fortress", layers = ["garrison", "cell_block", "treasury"], hall = 0.75 }
+war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"], hall = 0.75 }
+tomb              = { base = "tomb", layers = ["treasury"], hall = 0.5 }
+wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"], hall = 0.35 }
+corrupted_sanctum = { base = "classic_eq", layers = ["profane", "crypt"], hall = 0.4 }
 sunken_ruin       = { base = "classic_eq", layers = ["drowned", "crypt"] }
 
 # Each race's home theme (step 46, P-1-10; rule data since step 48): what a zone with that
