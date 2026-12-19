@@ -26,7 +26,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Card: [cards/07-short-halls-keep-links.md](cards/07-short-halls-keep-links.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/topology/embed.py`, `generators/layout_engine.py`, `generators/layout.py` (the placement, routes and entryway), `generators/routing.py`, a test only if the cause needs one
-- [ ] 8. Re-pin the cases the halls moved
+- [x] 8. Re-pin the cases the halls moved
   - Card: [cards/08-repin.md](cards/08-repin.md)
   - Type: agent · Size: M · Depends: 6, 7
   - Owns: `tests/test_room_context.py` and its corpus, `tests/test_resize.py`, `tests/test_district_shapes.py`, `tests/test_junctions.py`, `tests/test_covered_floors.py`, `tests/test_graph_drops.py`, `tests/test_graph_tags.py`, `tests/test_pillar_height.py`, `generators/districts.py` (only a cut fault)
