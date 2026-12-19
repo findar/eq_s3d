@@ -18,7 +18,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2, 6, 7
   - Owns: `generators/quality.py` (only a band that must move)
-- [ ] 6. A climax never stands lower than a plain room of its size
+- [x] 6. A climax never stands lower than a plain room of its size
   - Card: [cards/06-climax-height.md](cards/06-climax-height.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/semantics.py` or `generators/layout.py` (the climax's height), a test only if the cause needs one

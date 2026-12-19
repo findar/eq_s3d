@@ -5482,8 +5482,9 @@ class LayoutGenerator:
         one whose type holds water or lava): that room takes the climax role, ``boss`` and
         the boss room's type (with its prop hints, encounter and light mood), and the old
         climax takes the far room's type and a role by its links, as pacing gives one.
-        Shapes, sizes, floors and every corridor stay as built: roles and types are
-        suggestions. Returns the ids of the rooms that became a climax."""
+        Shapes, footprints, floors and every corridor stay as built: roles and types are
+        suggestions; only each type's ceiling mood goes with it (``semantics.retype_ceiling``,
+        S-459 task 6). Returns the ids of the rooms that became a climax."""
         n = len(rooms)
         if n < 2:
             return []
@@ -5532,6 +5533,10 @@ class LayoutGenerator:
                 va, vb = getattr(a, f), getattr(b, f)
                 setattr(a, f, vb)
                 setattr(b, f, va)
+            # Its ceiling mood goes with the type (S-459 task 6): the climax stands as tall
+            # as the boss room's type stands it, not at the low ceiling of the type it had.
+            semantics.retype_ceiling(spec, b, a.semantic_type)
+            semantics.retype_ceiling(spec, a, b.semantic_type)
             if a.semantic_type or b.semantic_type:
                 # A themed light is its type's mood (``semantics``): the moods swap too.
                 la, lb = lit[old], lit[new]

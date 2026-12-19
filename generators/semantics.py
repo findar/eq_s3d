@@ -750,6 +750,34 @@ def pillar_lift(spec: ZoneSpec, room: RoomSpec, plain: float) -> float:
     return max(0.0, min(room.floor_z + want, _above_limit(spec, room, top)) - top)
 
 
+def retype_ceiling(spec: ZoneSpec, room: RoomSpec, was: str) -> None:
+    """``room``'s height once its type changed from ``was`` to its ``semantic_type`` after it
+    was built (S-459 task 6: the climax moved to the far end, ``layout._climax_to_far_end``,
+    takes the boss room's type): the type's ceiling mood (``RoomType.ceiling``, which
+    ``_apply_shape`` multiplied in) goes with the type, so a climax moved onto a low-ceilinged
+    room stands as tall as the boss room's type stands it, and the room it left no taller than
+    its new type's. Kept inside its race's band; raised no higher than a ``SLAB`` under what
+    stands over it (``_above_limit``), lowered no lower than the tallest corridor into it.
+    None in an outdoor dungeon, whose rooms stand as high as the hill's cover allows, nor in
+    an unthemed zone (no type to trade)."""
+    if spec.zone_type == "outdoor_dungeon" or not was or not room.semantic_type:
+        return
+    old = ROOM_TYPES.get(was, ROOM_TYPES["passage"]).ceiling
+    new = ROOM_TYPES.get(room.semantic_type, ROOM_TYPES["passage"]).ceiling
+    if old == new:
+        return
+    h = body_height(room_race(spec, room))
+    want = room.height * new / old
+    if want > room.height:
+        want = min(want, ROOM_HEIGHT_BAND[1] * h,
+                   _above_limit(spec, room, room.floor_z + room.height) - room.floor_z)
+        room.height = max(room.height, want)
+        return
+    doors = [c.height + max(0.0, (c.from_z if c.from_room == room.id else c.to_z) - room.floor_z)
+             for c in spec.corridors if room.id in (c.from_room, c.to_room)]
+    room.height = min(room.height, max(want, ROOM_HEIGHT_BAND[0] * h, *doors))
+
+
 # ---------------------------------------------------------------------------
 # Room footprints in stock's proportions (random placement task 11, Req 8)
 #
