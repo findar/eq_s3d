@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 458: Stock-sized dungeons](#step-458-stock-sized-dungeons): 458.1, 458.2, 458.3
   - [Step 457: Drops](#step-457-drops): 457.1, 457.2
   - [Step 456: Districts that keep their loops](#step-456-districts-that-keep-their-loops): 456.1, 456.2
   - [Step 455: Each theme its own layout](#step-455-each-theme-its-own-layout): 455.1, 455.2, 455.3, 455.4
@@ -61,6 +62,65 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 458: Stock-sized dungeons
+
+[Step 458](../pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) is part of
+[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
+[S-458-Req-1](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-1) and
+[S-458-Req-3](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-3).
+Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-458-stock-size/cards/04-look.md)).
+
+#### What changed
+
+- **A zone can have up to 60 rooms now, not 30.** Big stock dungeons have 40 to 60 rooms.
+- **The page starts at 16 rooms, not 8.** A "medium" zone in a prompt is 16 rooms, "large" is
+  24 and "huge" is 40.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). A 60-room zone takes up to half a
+minute to build. Open the **Map** first, then walk part of it.
+
+#### 458.1 A 60-room dungeon (seed 1)
+
+This is for whether a zone this big still reads as one place, not a pile of rooms.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=60&seed=1&generate=1)
+
+- [ ] **[MUST]** On the Map, does it read as one dungeon with parts, not a maze of the same room?
+- [ ] **[MUST]** Walking from the entrance, can you tell roughly where you are and which way is
+  deeper?
+- [ ] **[SHOULD]** Does it feel about the size of a big stock dungeon?
+
+#### 458.2 A 45-room cave (seed 2)
+
+This is for whether a big natural cave still feels like one cave system.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&verticality=moderate&room_count=45&seed=2&generate=1)
+
+- [ ] **[MUST]** On the Map, does it read as one cave system?
+- [ ] **[SHOULD]** Walking it, do the caverns vary enough that it doesn't get dull?
+
+#### 458.3 The page's default build
+
+This is for whether 16 rooms is a good size for a first try.
+
+- [Link to test](https://findar.github.io/eq_s3d/)
+
+- [ ] **[MUST]** Press **Generate** without changing anything: does the zone feel like a good
+  size for a first try, not too small and not too big?
+
+<details>
+<summary>Reference</summary>
+
+Build times and the walk gate at 30, 45 and 60 rooms are in the slice's
+[design](../pillars/P-7-engaging/slices/S-458-stock-size/design.md): every build passed, the
+slowest a 60-room cave at about two minutes on the lead's machine. Quality bands past 30 rooms
+come from 7200 Draws of
+[`scripts/quality_sweep.py`](../../scripts/quality_sweep.py) `--rooms 31-60`.
+
+</details>
 
 ### Step 457: Drops
 

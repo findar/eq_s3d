@@ -49,6 +49,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-458 task 4](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | Look at step 458: a 60-room dungeon and a 45-room cave each read as one place, and the page's 16-room default feels right ([458.1 to 458.3](docs/acceptance/LOOKS.md#step-458-stock-sized-dungeons)) | P-7 |
 | [S-457 task 5](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | Look at step 457: a drop reads as a fall you can't climb back up, and a zone one way past a drop feels meant ([457.1 and 457.2](docs/acceptance/LOOKS.md#step-457-drops)) | P-7 |
 | [S-456 task 4](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | Look at step 456: sequential, factional and abandoned Districts make three different plans ([456.1 and 456.2](docs/acceptance/LOOKS.md#step-456-districts-that-keep-their-loops)) | P-7 |
 | [S-455 task 6](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) | Look at step 455: a tomb, a mine delve and a fortress each read as their own layout, and the three tell apart ([455.1 to 455.4](docs/acceptance/LOOKS.md#step-455-each-theme-its-own-layout)) | P-7 |
