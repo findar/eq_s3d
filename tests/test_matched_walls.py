@@ -1,0 +1,93 @@
+"""A wall's matched tiles (the user, Dec 19: walls in matching tile sets, as EverQuest's are;
+``generators/textures/matched.py``)."""
+
+import numpy as np
+import pytest
+
+from generators.textures.base import TextureSpec
+from generators.textures.factory import dds_rgb, generate_with_mode, texture_mode, wall_picture
+from generators.textures.matched import carve, courses, layout, matched_name, matched_of
+from generators.textures.recipes import resolve
+
+WALLS = {"temple_wall": (150, 140, 120), "fortress_wall": (120, 116, 110),
+         "tomb_wall": (120, 110, 96), "wizard_lair_wall": (110, 90, 140)}
+
+
+def test_names_round_trip():
+    assert matched_name("gnoll_temple_wall", "frieze") == "gnoll_temple_frieze_wall"
+    assert matched_of("gnoll_temple_frieze_wall") == ("gnoll_temple_wall", "frieze")
+    assert matched_of("gnoll_temple_panel_wall") == ("gnoll_temple_wall", "panel")
+    assert matched_of("temple_wall") is None
+    # A matched tile is its wall's own masonry.
+    assert resolve("gnoll_temple_frieze_wall") == resolve("gnoll_temple_wall")
+
+
+@pytest.mark.parametrize("wall", sorted(WALLS))
+def test_painted_walls_show_their_courses(wall):
+    """Each painted masonry wall's courses are found at the pitch its recipe lays them."""
+    with texture_mode("procedural"):
+        rgb, _ = wall_picture(wall, WALLS[wall])
+    pitch, _off = courses(rgb)
+    rows = 256 / pitch
+    assert abs(rows - round(rows)) < 1e-6
+    bh = resolve(wall).params["block"][1]
+    assert abs(pitch - bh) <= bh * 0.35
+
+
+@pytest.mark.parametrize("wall", sorted(WALLS))
+@pytest.mark.parametrize("kind", ["frieze", "panel"])
+def test_a_carving_changes_only_its_own_rows(wall, kind):
+    """The matched tile is the wall's tile, pixel for pixel, outside its carving, which lies
+    between two of the wall's bed joints."""
+    if not resolve(wall).params.get(kind):
+        pytest.skip("no motif")
+    with texture_mode("procedural"):
+        rgb, _ = wall_picture(wall, WALLS[wall])
+        data, _ = generate_with_mode(TextureSpec(name=matched_name(wall, kind), base_color=WALLS[wall],
+                                                 surface_class="wall"))
+    tile = dds_rgb(data)
+    lay = layout(rgb)
+    pitch, off = lay["pitch"][0], lay["offset"][0]
+    rect = lay[kind]
+    y0, y1 = rect[0], rect[1]
+    for y in (y0, y1):
+        k = (y - off) / pitch
+        assert abs(k - round(k)) < 1e-6           # on a joint
+    changed = np.any(tile != rgb, axis=2)
+    ys, xs = np.nonzero(changed)
+    assert len(ys) > 0
+    assert ys.min() >= np.floor(y0) - 1 and ys.max() <= np.ceil(y1) + 1
+    if kind == "panel":
+        assert xs.min() >= np.floor(rect[2]) - 1 and xs.max() <= np.ceil(rect[3]) + 1
+
+
+def test_plain_pictures_take_no_set():
+    """Plaster and rock show no courses: no matched tiles."""
+    flat = np.full((256, 256, 3), 128, np.uint8)
+    assert courses(flat) is None and layout(flat) is None
+    rng = np.random.default_rng(1)
+    noise = rng.integers(0, 255, (256, 256, 3)).astype(np.uint8)
+    assert courses(noise) is None
+
+
+def test_rooms_lay_friezes_and_panels_at_the_walls_density():
+    """A built temple's masonry rooms take their frieze and panels, on their wall's own texel
+    density, and the walk gate passes."""
+    import tempfile
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.pipeline import generate_validated
+    plan = ZonePlan(name="mw", zone_type="dungeon", dungeon_theme="temple", room_count=6,
+                    layout="graph", walls="built").validate()
+    with texture_mode("procedural"):
+        vb = generate_validated(lambda s: plan_to_spec(plan, seed=s), zone_type="dungeon", zone_id="mw",
+                                seed=2, output_dir=tempfile.mkdtemp(), write_glb=False, max_attempts=1)
+    assert vb.validated
+    spec = vb.spec
+    rooms = [r for r in spec.rooms if r.wall_frieze or r.wall_panel]
+    assert rooms
+    for r in rooms:
+        wall = spec.materials[r.wall_material]
+        for name in (r.wall_frieze, r.wall_panel):
+            if name:
+                assert spec.materials[name].texel_density == wall.texel_density

@@ -69,6 +69,11 @@ class RecipeBook:
             return None
         if surface == "wall" and tex_set.endswith(DOORFRAME_SUFFIX):
             return self._doorframe(tex_set[: -len(DOORFRAME_SUFFIX)])
+        from .matched import matched_of
+        matched = matched_of(name)
+        if matched is not None:
+            # A wall's matched tile (its frieze or panel) is its wall's own masonry.
+            return self.resolve(matched[0])
         exact = [e for e in self.entries
                  if e.key == "set" and e.surface == surface and e.value == tex_set]
         themed = sorted((e for e in self.entries

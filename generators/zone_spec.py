@@ -97,6 +97,11 @@ class RoomSpec:
     wall_trim: str = ""
     wall_cap: str = ""
     door_surround: str = ""     # a finished wall's doorway surround material (S-453)
+    # The wall's matched tiles (the user, Dec 19; ``generators/textures/matched.py``): its own
+    # masonry with a carved frieze course (``wall_frieze``) or a carved panel (``wall_panel``)
+    # painted in, laid on the wall's own courses. Left out of the JSON when "".
+    wall_frieze: str = ""
+    wall_panel: str = ""
 
     # The room's real walls inside its Box (generators/outline.py, step 8).
     # None is a plain Box; left out of the JSON then, so those specs are unchanged.
@@ -413,7 +418,8 @@ def _room_dict(room: RoomSpec) -> Dict[str, Any]:
     """A room's JSON; ``kind`` and ``outline`` only when set (classic rooms
     carry neither)."""
     d = asdict(room)
-    for key in ("kind", "tags", "look", "wall_base", "wall_trim", "wall_cap", "door_surround", "outline", "features", "pois"):
+    for key in ("kind", "tags", "look", "wall_base", "wall_trim", "wall_cap", "door_surround", "wall_frieze", "wall_panel",
+                "outline", "features", "pois"):
         if not d.get(key):
             d.pop(key, None)
     for key in ("lift", "drop", "extra_doors"):     # empty on most rooms

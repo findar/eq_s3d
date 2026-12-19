@@ -498,6 +498,9 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     corridors = [(h, _dressed_passage(h, spec, style)) for h, style in corridors]
     _apply_look([(room, styles[room.id]) for room in spec.rooms] + corridors, spec)
     finish_transitions(spec, styles)
+    # The walls' matched tiles, on the walls as they finally are (a rock wall takes none).
+    from .materials import apply_wall_sets
+    apply_wall_sets(spec)
 
 
 
