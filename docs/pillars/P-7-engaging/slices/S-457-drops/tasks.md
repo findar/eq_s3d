@@ -24,7 +24,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Owns: `generators/layout.py` (`_place_drops`, `_add_return`), `generators/districts.py`, `tests/test_drops.py`, `tests/test_graph_drops.py`
 - [ ] 5. Look: a drop reads as a fall, one-way reads as meant
   - Card: [cards/05-look.md](cards/05-look.md)
-  - Type: human · Size: S · Depends: 4
+  - Type: human · Size: S · Depends: 4 · Waiting on the user: [457.1 and 457.2](../../../../acceptance/LOOKS.md#step-457-drops)
 - [ ] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5

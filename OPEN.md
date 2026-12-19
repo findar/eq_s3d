@@ -36,10 +36,10 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 39 | 27 | 5 | 186 | 274 | 140 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 10 | 7 | 6 | 77 | 116 | 93 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 10 | 8 | 6 | 77 | 117 | 93 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 0 | 0 | 2 | 1 | 20 | 23 | 69 |
-| **All** | **44** | **52** | **44** | **27** | **405** | **572** | **471** |
+| **All** | **44** | **52** | **45** | **27** | **405** | **573** | **471** |
 
 ## Waiting on the user
 
@@ -49,6 +49,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-457 task 5](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | Look at step 457: a drop reads as a fall you can't climb back up, and a zone one way past a drop feels meant ([457.1 and 457.2](docs/acceptance/LOOKS.md#step-457-drops)) | P-7 |
 | [S-456 task 4](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | Look at step 456: sequential, factional and abandoned Districts make three different plans ([456.1 and 456.2](docs/acceptance/LOOKS.md#step-456-districts-that-keep-their-loops)) | P-7 |
 | [S-455 task 6](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) | Look at step 455: a tomb, a mine delve and a fortress each read as their own layout, and the three tell apart ([455.1 to 455.4](docs/acceptance/LOOKS.md#step-455-each-theme-its-own-layout)) | P-7 |
 | [S-440 task 5](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | Look at step 440: the boss room reads as its District's big room; a small temple's crypt and a small fortress's one-room garrison read as wings ([440.1 to 440.3](docs/acceptance/LOOKS.md#step-440-climax-size-and-small-zone-wings)) | P-7 |
@@ -306,6 +307,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195) | Corridor clearance case no longer tested | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-196](docs/pillars/P-7-engaging/OPEN.md#p-7-196) | Junctions rarer after the wing claim | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-197](docs/pillars/P-7-engaging/OPEN.md#p-7-197) | Temple dead ends out of band at one attempt | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
+| [P-7-199](docs/pillars/P-7-engaging/OPEN.md#p-7-199) | Drops under stock's share in five base sets | parked (low value) | [step 457 archive](docs/pillars/P-7-engaging/slices/S-457-drops/archive.md#follow-ups) |
 
 ### P-8 World
 

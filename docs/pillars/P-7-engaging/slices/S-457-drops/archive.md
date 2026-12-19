@@ -18,7 +18,7 @@
 
 ## Follow-ups
 
-- **Drops under stock's share for five base sets** (`parked (low value)`): classic_eq, warren, tomb, delve and fortress build 1 to 2 % of links as drops against stock's 11 % (2 to 8 % with every candidate tagged). Raising their chances re-draws every graph zone of those sets (35 seed-pinned quick-tier tests) and, for fortress, puts its hidden walls out of band.
+- **Drops under stock's share for five base sets** ([P-7-199](../../OPEN.md#p-7-199), `parked (low value)`): classic_eq, warren, tomb, delve and fortress build 1 to 2 % of links as drops against stock's 11 % (2 to 8 % with every candidate tagged). Raising their chances re-draws every graph zone of those sets (35 seed-pinned quick-tier tests) and, for fortress, puts its hidden walls out of band.
 
 ## Notes
 

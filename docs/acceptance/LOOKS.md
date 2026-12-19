@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 457: Drops](#step-457-drops): 457.1, 457.2
   - [Step 456: Districts that keep their loops](#step-456-districts-that-keep-their-loops): 456.1, 456.2
   - [Step 455: Each theme its own layout](#step-455-each-theme-its-own-layout): 455.1, 455.2, 455.3, 455.4
   - [Step 440: Climax size and small-zone wings](#step-440-climax-size-and-small-zone-wings): 440.1, 440.2, 440.3
@@ -60,6 +61,71 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 457: Drops
+
+[Step 457](../pillars/P-7-engaging/slices/S-457-drops/tasks.md) is part of
+[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
+[S-457-Req-2](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-2) and
+[S-457-Req-3](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-3).
+Waiting on your look ([task 5](../pillars/P-7-engaging/slices/S-457-drops/cards/05-look.md)).
+
+#### What changed
+
+- **Any dungeon can have drops now, not only one with an intruder.** A drop is a way that ends
+  in a fall: you walk off a ledge into the room below and can't climb back up it.
+- **A drop doesn't always have a way back.** Past some drops the zone only goes on, toward the
+  boss room. The boss room can always still be reached from every room you can get to.
+- **The `linear` plan drops most.** Its rooms are one long chain, so every drop there is one way.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Open the **Map** to find the rooms
+named below, then walk them.
+
+#### 457.1 A drop reads as a fall (seed 10)
+
+This is for whether a drop looks and feels like a fall you can't climb back up, and whether
+the two kinds read differently.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&seed=10&generate=1)
+
+- [ ] **[MUST]** Walk from room_15 into room_14 (the boss room): do you drop off a ledge into
+  it, and is it plain you can't walk back up that way?
+- [ ] **[MUST]** From room_14, can you find another way back to room_15?
+- [ ] **[MUST]** Walk from room_2 into room_3, on the main way in: is that a drop too, with no
+  way back up?
+- [ ] **[SHOULD]** After the drop into room_3, does going on (and not back) feel meant, not like
+  a mistake?
+
+#### 457.2 A one-way chain (`linear`, seed 5)
+
+This is for whether a zone that is one way past a few points still feels fair.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&rule_set=linear&seed=5&generate=1)
+
+- [ ] **[MUST]** Walk from the entrance to the boss room: do you drop down three times on the
+  way (into room_2, room_10 and room_13)?
+- [ ] **[SHOULD]** Does a run that only goes on, never back, feel like a dungeon you'd want to
+  play?
+
+<details>
+<summary>Reference</summary>
+
+Over seeds 0-39, checked by [`tests/test_graph_drops.py`](../../tests/test_graph_drops.py);
+the numbers are in the
+[archive](../pillars/P-7-engaging/slices/S-457-drops/archive.md#notes).
+
+- Share of ways that drop, 16 / 30 rooms: `linear` 0.113 / 0.102; the other plans 0.006 to
+  0.021, under stock's 0.11 (filed parked in the archive's Follow-ups).
+- Drops here are 6 to 19 u, a short fall; stock's run to 84 u (p90).
+- An intruder entered only by drops: no seed from 0 to 39 has one at the shipped drop share,
+  so it has no test here; `tests/test_drops.py` builds one at seed 2004.
+- Seed 10's `corr_10` keeps a way back and `corr_0` does not; every drop in seed 5's `linear`
+  plan (`corr_3`, `corr_10`, `corr_12`) is one way. The zone's `.zone.json` lists them under
+  `oneway`.
+
+</details>
 
 ### Step 456: Districts that keep their loops
 
