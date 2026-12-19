@@ -72,7 +72,9 @@ BandRow = Tuple[int, int, Dict[str, Band]]
 # rooms, where its engine puts the climax at the deep end: stock's climax is its farthest chamber
 # (1.0), and Job B's passes, which change the graph after pacing, leave 1 % of the Draws under
 # 0.6 at 16 rooms and 3 % under 0.7 at 30 (step 432's sweep, seeds 1-160, seven graph themes and
-# races at ``moderate``). Elevation is
+# races at ``moderate``). The 31-60 rows (S-458 task 2: ``quality_sweep.py --rooms 31-60``, 240
+# Draws a key, 3600 plain and 3600 districted) take the 23-30 row's metrics on the same rule, a
+# row shared by several keys keeping the loosest key's bound. Elevation is
 # bounded only off ``flat``. Classic dungeon and city share
 # one layout generator, and verticality moves rooms up and down, not the graph, so a layout
 # has one topology table and an elevation table per verticality.
@@ -85,6 +87,8 @@ _CLASSIC: List[BandRow] = [
               "critical_path_ratio": (None, 0.75)}),
     (23, 30, {"role_diversity": (5.0, None), "size_cv": (0.3, None),
               "dead_end_ratio": (None, 0.4), "critical_path_ratio": (None, 0.7)}),
+    (31, 60, {"role_diversity": (5.0, None), "size_cv": (0.4, None),
+              "dead_end_ratio": (None, 0.35), "critical_path_ratio": (None, 0.55)}),
 ]
 _GRAPH: List[BandRow] = [
     (4, 5, {"size_cv": (0.15, None)}),
@@ -96,28 +100,35 @@ _GRAPH: List[BandRow] = [
     (23, 30, {"cyclomatic": (1.0, None), "role_diversity": (5.0, None),
               "size_cv": (0.35, None), "max_degree": (None, 5.0),
               "dead_end_ratio": (None, 0.45), "climax_depth": (0.7, None)}),
+    (31, 60, {"cyclomatic": (2.0, None), "role_diversity": (5.0, None),
+              "size_cv": (0.45, None), "max_degree": (None, 6.0),
+              "dead_end_ratio": (None, 0.45), "climax_depth": (0.8, None)}),
 ]
 _OUTDOOR_CLASSIC: List[BandRow] = [
     (4, 9, {}),
     (10, 15, {"critical_path_ratio": (None, 0.85)}),
     (16, 22, {"dead_end_ratio": (None, 0.5)}),
     (23, 30, {"size_cv": (0.3, None), "dead_end_ratio": (None, 0.45)}),
+    (31, 60, {"size_cv": (0.35, None), "dead_end_ratio": (None, 0.35)}),
 ]
 _OUTDOOR_GRAPH: List[BandRow] = [
     (4, 22, {}),
     (23, 30, {"size_cv": (0.3, None), "max_degree": (None, 5.0)}),
+    (31, 60, {"size_cv": (0.35, None), "max_degree": (None, 6.0)}),
 ]
 # Elevation by verticality, merged into the topology rows of the same room range.
 _CLASSIC_ELEVATION: Dict[str, Dict[Tuple[int, int], Dict[str, Band]]] = {
     "moderate": {
         (16, 22): {"elevation_range": (8.0, None), "elevation_levels": (2.0, None)},
         (23, 30): {"elevation_range": (15.0, None), "elevation_levels": (3.0, None)},
+        (31, 60): {"elevation_range": (24.0, None), "elevation_levels": (4.0, None)},
     },
     "dramatic": {
         (6, 9): {"elevation_range": (1.0, None)},
         (10, 15): {"elevation_range": (10.0, None), "elevation_levels": (2.0, None)},
         (16, 22): {"elevation_range": (20.0, None), "elevation_levels": (3.0, None)},
         (23, 30): {"elevation_range": (31.0, None), "elevation_levels": (5.0, None)},
+        (31, 60): {"elevation_range": (48.0, None), "elevation_levels": (7.0, None)},
     },
 }
 _GRAPH_ELEVATION: Dict[str, Dict[Tuple[int, int], Dict[str, Band]]] = {
@@ -125,12 +136,14 @@ _GRAPH_ELEVATION: Dict[str, Dict[Tuple[int, int], Dict[str, Band]]] = {
         (10, 15): {"elevation_range": (7.0, None), "elevation_levels": (2.0, None)},
         (16, 22): {"elevation_range": (97.0, None)},
         (23, 30): {"elevation_range": (102.0, None)},
+        (31, 60): {"elevation_range": (115.0, None)},
     },
     "dramatic": {
         (6, 9): {"elevation_range": (18.0, None), "elevation_levels": (2.0, None)},
         (10, 15): {"elevation_range": (101.0, None), "elevation_levels": (3.0, None)},
         (16, 22): {"elevation_range": (102.0, None)},
         (23, 30): {"elevation_range": (116.0, None)},
+        (31, 60): {"elevation_range": (196.0, None)},
     },
 }
 
@@ -149,12 +162,14 @@ _DISTRICTED: Dict[int, Dict[str, List[BandRow]]] = {
             (10, 13, {"size_cv": (0.3, None), "dead_end_ratio": (None, 0.6),
                       "critical_path_ratio": (None, 0.85), "district_balance": (0.4, None)}),
             (14, 30, {"district_balance": (0.6, None)}),
+            (31, 60, {"district_balance": (0.45, None)}),
         ],
         "graph": [
             (8, 9, {"role_diversity": (4.0, None), "size_cv": (0.2, None),
                     "district_balance": (0.5, None)}),
             (10, 13, {"dead_end_ratio": (None, 0.65), "district_balance": (0.4, None)}),
             (14, 30, {"district_balance": (0.6, None)}),
+            (31, 60, {"district_balance": (0.5, None)}),
         ],
     },
     3: {
@@ -166,12 +181,17 @@ _DISTRICTED: Dict[int, Dict[str, List[BandRow]]] = {
             (23, 30, {"role_diversity": (5.0, None), "size_cv": (0.3, None),
                       "dead_end_ratio": (None, 0.45), "critical_path_ratio": (None, 0.6),
                       "district_balance": (0.4, None)}),
+            (31, 60, {"role_diversity": (5.0, None), "size_cv": (0.5, None),
+                      "dead_end_ratio": (None, 0.35), "critical_path_ratio": (None, 0.5),
+                      "district_balance": (0.4, None)}),
         ],
         "graph": [
             (14, 15, {"district_balance": (0.35, None)}),
             (16, 22, {"size_cv": (0.3, None), "max_degree": (None, 4.0),
                       "dead_end_ratio": (None, 0.55), "district_balance": (0.4, None)}),
             (23, 30, {"role_diversity": (5.0, None), "size_cv": (0.35, None),
+                      "dead_end_ratio": (None, 0.45), "district_balance": (0.4, None)}),
+            (31, 60, {"role_diversity": (5.0, None), "size_cv": (0.45, None),
                       "dead_end_ratio": (None, 0.45), "district_balance": (0.4, None)}),
         ],
     },
@@ -193,19 +213,26 @@ _DISTRICTED_ELEVATION: Dict[int, Dict[str, Dict[str, Dict[Tuple[int, int], Dict[
             "moderate": {(16, 22): {"elevation_range": (10.0, None),
                                     "elevation_levels": (2.0, None)},
                          (23, 30): {"elevation_range": (16.0, None),
-                                    "elevation_levels": (3.0, None)}},
+                                    "elevation_levels": (3.0, None)},
+                         (31, 60): {"elevation_range": (25.0, None),
+                                    "elevation_levels": (4.0, None)}},
             "dramatic": {(14, 15): {"elevation_range": (15.0, None)},
                          (16, 22): {"elevation_range": (25.0, None),
                                     "elevation_levels": (4.0, None)},
                          (23, 30): {"elevation_range": (33.0, None),
-                                    "elevation_levels": (5.0, None)}},
+                                    "elevation_levels": (5.0, None)},
+                         (31, 60): {"elevation_range": (59.0, None),
+                                    "elevation_levels": (8.0, None)}},
         },
         "graph": {
             "moderate": {(14, 15): {"elevation_range": (16.0, None)},
                          (16, 22): {"elevation_range": (32.0, None)},
-                         (23, 30): {"elevation_range": (102.0, None)}},
+                         (23, 30): {"elevation_range": (102.0, None)},
+                         (31, 60): {"elevation_range": (182.0, None)}},
             "dramatic": {(23, 30): {"elevation_range": (114.0, None),
-                                    "elevation_levels": (4.0, None)}},
+                                    "elevation_levels": (4.0, None)},
+                         (31, 60): {"elevation_range": (194.0, None),
+                                    "elevation_levels": (7.0, None)}},
         },
     },
 }

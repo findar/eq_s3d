@@ -3,14 +3,14 @@ r"""Sweep the quality meter over the generator's own specs (zone-generator-quali
 Draws specs the way a controls generate does (``ZonePlan.from_controls`` then
 ``plan_to_spec``, no build) for every enabled zone type that has rooms, both
 layouts where the type has an engine (``LAYOUT_ZONE_TYPES``), each verticality,
-and room counts cycling through 4..30. Each Draw's dungeon theme is picked at
+and room counts cycling through 4..60 (``--rooms LO-HI`` narrows them). Each Draw's dungeon theme is picked at
 random from "" (none) and every theme, since the key doesn't hold the theme and
 ordinary output mixes them. Wilderness has no rooms (every band unbounded), so
 it isn't swept.
 
 ``--districts`` (zone-generator-districts task 6) sweeps districted zones
 instead: the Districts switch on, the zone types Districts apply to, room
-counts 8..30. Each Draw is keyed by its resolved District count (2 or 3; 1 when
+counts 8..60. Each Draw is keyed by its resolved District count (2 or 3; 1 when
 the partition found no cut), as the band table is.
 
 Each Draw is measured with ``quality.measure`` against the current
@@ -58,22 +58,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ai.schema import (DISTRICT_ZONE_TYPES, LAYOUT_ZONE_TYPES,  # noqa: E402
+from ai.schema import (DISTRICT_ZONE_TYPES, LAYOUT_ZONE_TYPES, MAX_ROOMS,  # noqa: E402
                        VALID_DUNGEON_THEMES)
 from generators import quality  # noqa: E402
 from generators.districts import MIN_ROOMS as DISTRICT_MIN_ROOMS  # noqa: E402
 from generators.zone_types import enabled_zone_types  # noqa: E402
 
 VERTICALITIES = ("flat", "moderate", "dramatic")
-ROOM_COUNTS = range(4, 31)
-DISTRICT_ROOM_COUNTS = range(DISTRICT_MIN_ROOMS, 31)
+ROOM_COUNTS = range(4, MAX_ROOMS + 1)
+DISTRICT_ROOM_COUNTS = range(DISTRICT_MIN_ROOMS, MAX_ROOMS + 1)
 THEMES = ("",) + tuple(VALID_DUNGEON_THEMES)
 PAIRS = ("cave_first", "cave_second")
 BUILT = tuple(t for t in VALID_DUNGEON_THEMES if t != "cave")
 MAX_DRAWS = 32          # the pipeline's quality Draw cap (Requirement 3.1)
 QUANTILES = (0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99)
 # Room-count rows the quantiles are printed by when a key has no band rows yet.
-DEFAULT_ROWS = ((4, 5), (6, 9), (10, 15), (16, 22), (23, 30))
+DEFAULT_ROWS = ((4, 5), (6, 9), (10, 15), (16, 22), (23, 30), (31, MAX_ROOMS))
 
 
 def keys(districts=False):
@@ -162,7 +162,11 @@ def quantile(xs, q):
 
 def row_ranges(key):
     rows = quality.BAND_TABLE.get(key)
-    return [(lo, hi) for lo, hi, _ in rows] if rows and len(rows) > 1 else list(DEFAULT_ROWS)
+    if not rows or len(rows) < 2:
+        return list(DEFAULT_ROWS)
+    out = [(lo, hi) for lo, hi, _ in rows]
+    # Room counts past the table's last row (step 458's 31-60 before it has a row).
+    return out + [(lo, hi) for lo, hi in DEFAULT_ROWS if lo > out[-1][1]]
 
 
 def _key(r):
@@ -214,6 +218,8 @@ def main(argv=None):
     ap.add_argument("--svg", type=int, default=0,
                     help="write maps of up to N failing specs per key")
     ap.add_argument("--fails", type=int, default=4, help="failing seeds listed per key")
+    ap.add_argument("--rooms", default="",
+                    help="LO-HI: draw only these room counts (step 458: 31-60)")
     args = ap.parse_args(argv)
 
     if args.theme and args.theme != "none" and args.theme not in VALID_DUNGEON_THEMES:
@@ -226,6 +232,9 @@ def main(argv=None):
     rng = random.Random(args.seed)
     only = {s for s in args.only.split(",") if s}
     room_counts = DISTRICT_ROOM_COUNTS if args.districts else ROOM_COUNTS
+    if args.rooms:
+        lo, _, hi = args.rooms.partition("-")
+        room_counts = range(max(int(lo), room_counts.start), min(int(hi or lo), MAX_ROOMS) + 1)
     jobs = []
     for key in keys(args.districts):
         if only and key[0] not in only:

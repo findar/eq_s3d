@@ -187,10 +187,21 @@ def test_districted_rows_bound_district_balance_low_side_only():
 def test_one_district_rows_did_not_move():
     # Step 19's k = 1 rows, as calibrated there (zone-generator-quality decision 4); the
     # District count joined the key without moving them (districts spec Req 5.2). Step 432
-    # added ``climax_depth``'s graph bands (S-432-Req-1), and nothing else moved.
-    one = sorted((k, rows) for k, rows in quality.BAND_TABLE.items() if k[3] == 1)
+    # added ``climax_depth``'s graph bands (S-432-Req-1), and nothing else moved. S-458 added
+    # rows past 30 rooms (S-458-Req-2), so the digest covers the rows up to 30.
+    one = sorted((k, [r for r in rows if r[1] <= 30])
+                 for k, rows in quality.BAND_TABLE.items() if k[3] == 1)
     digest = hashlib.sha256(repr(one).encode()).hexdigest()[:16]
     assert digest == _K1_DIGEST
+
+
+def test_every_key_bounds_a_sixty_room_zone():
+    # S-458-Req-2: the room cap is 60, and every key's last row runs 31-60 with bounds in it.
+    from ai.schema import MAX_ROOMS
+    for key, rows in quality.BAND_TABLE.items():
+        lo, hi, bands = rows[-1]
+        assert (lo, hi) == (31, MAX_ROOMS), key
+        assert bands, key
 
 
 # ---------------------------------------------------------------------------
