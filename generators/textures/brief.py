@@ -1,0 +1,346 @@
+"""An artist's brief for a zone's textures (the user, Dec 19, 2026: to commission art that
+fits the generator): every material a rule set and theme can draw, by its texture-sheet slot
+(``sheet.py``), with the numbers the build uses and a template picture per material showing
+where its parts go. ``scripts/texture_brief.py`` is its command.
+
+The brief is written from the sheet and the recipes, the numbers the generator itself reads,
+so it can't drift from the build."""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+import numpy as np
+
+from .sheet import frame_rules, load_sheet, matched_rules, slot_of
+
+TEMPLATE_SCALE = 2          # template pictures at twice the tile's pixels
+GUIDE = (255, 64, 160)      # guide lines and labels
+FAINT = 0.75                # how strongly the current picture shows under the guides
+
+
+@dataclass
+class Entry:
+    """One material in the brief."""
+    name: str
+    slot: Dict[str, Any]
+    family: Optional[str]
+    params: Dict[str, Any]
+    color: Tuple[int, int, int]
+    density: Optional[float]                 # world units per repeat
+    wall: Optional[str] = None               # the wall it must match, for a matched slot
+    notes: List[str] = field(default_factory=list)
+
+
+def collect(specs: Iterable[Any]) -> List[Entry]:
+    """Every material the zone specs *specs* name, once, by slot then name."""
+    from .recipes import resolve
+    seen: Dict[str, Entry] = {}
+    for spec in specs:
+        for name, mat in spec.materials.items():
+            if name in seen:
+                continue
+            slot = slot_of(name)
+            if slot is None:
+                raise ValueError(f"{name}: no texture-sheet slot matches it "
+                                 f"(add one to styles/texture_sheet.json)")
+            rec = resolve(name)
+            wall = None
+            if slot.get("matches") == "wall":
+                tex_set = name.rpartition("_")[0]
+                for suffix in ("_doorframe", "_frieze", "_panel"):
+                    if tex_set.endswith(suffix):
+                        wall = tex_set[: -len(suffix)] + "_wall"
+            if rec is not None and rec.source == "fallback":
+                rec = None                     # no recipe of its own: a stand-in, not its look
+            seen[name] = Entry(name, slot, rec.family if rec else None,
+                               dict(rec.params) if rec else {},
+                               tuple(int(c) for c in (mat.color or (128, 128, 128))),
+                               getattr(mat, "texel_density", None), wall)
+    order = {s["kind"]: i for i, s in enumerate(load_sheet()["slots"])}
+    return sorted(seen.values(), key=lambda e: (order[e.slot["kind"]], e.name))
+
+
+def picture(e: Entry) -> Optional[np.ndarray]:
+    """The material's current procedural picture (the recipe painted), carved where it is a
+    matched tile, or ``None`` where it has no recipe."""
+    from .procedural import recipe_rgb
+    if e.slot["layout"] in ("frieze", "panel") and e.wall:
+        from .matched import carve, layout_of
+        from .recipes import resolve
+        wall = recipe_rgb(e.wall, e.color)
+        rec = resolve(e.wall)
+        kind = e.slot["layout"]
+        lay = layout_of(wall) if wall is not None else None
+        if wall is None or rec is None or lay is None or not rec.params.get(kind):
+            return wall
+        return carve(wall, kind, rec.params[kind], lay)
+    if e.slot["layout"] == "none":
+        return None
+    return recipe_rgb(e.name, e.color)
+
+
+def _wall_picture(e: Entry):
+    from .procedural import recipe_rgb
+    return recipe_rgb(e.wall or e.name, e.color)
+
+
+def carving(e: Entry) -> Optional[Tuple[float, float, float, float]]:
+    """A matched tile's carved area (x0, y0, x1, y1) in tile pixels, or ``None``."""
+    if e.slot["layout"] not in ("frieze", "panel") or not e.wall:
+        return None
+    from .matched import layout_of
+    wall = _wall_picture(e)
+    lay = layout_of(wall) if wall is not None else None
+    if not lay:
+        return None
+    if e.slot["layout"] == "frieze":
+        y0, y1 = lay["frieze"]
+        return (0.0, y0, 256.0, y1)
+    y0, y1, x0, x1 = lay["panel"]
+    return (x0, y0, x1, y1)
+
+
+def bed_joints(e: Entry) -> Optional[Tuple[float, float]]:
+    """``(pitch, first)``: where a laid wall's bed joints fall on its tile (``matched.courses``)."""
+    if e.slot["layout"] not in ("tile", "frieze", "panel") or e.family not in ("dressed_stone", "brick"):
+        return None
+    from .matched import courses
+    rgb = _wall_picture(e)
+    found = courses(rgb) if rgb is not None else None
+    if not found:
+        return None
+    pitch, off = found
+    return float(pitch), float(off % pitch)
+
+
+def stones(e: Entry) -> str:
+    """The stone or slab size and pattern, as the tile lays them."""
+    p = e.params
+    if e.slot["layout"] == "frame_strips":
+        fr = p.get("frame") or {}
+        rows = ", ".join(f"{k} {b - a} px" for k, (a, b) in sorted(fr.get("strips", {}).items(),
+                                                                  key=lambda kv: kv[1][0])
+                         if not (k == "jamb2" and fr["strips"].get("jamb2") == fr["strips"].get("jamb")))
+        return (f"frame stones {fr.get('along', 0):.0f} px along the strip; strip heights: {rows}")
+    bits = []
+    for k in ("layout", "bond", "look", "profile", "motif"):
+        if p.get(k):
+            bits.append(str(p[k]))
+    joints = bed_joints(e)
+    block = p.get("block")
+    if joints:
+        bits.append(f"courses {joints[0]:g} px")
+    # Floors and ceilings: the pattern's name only; the painter fits whole slabs to the tile,
+    # so the recipe's slab size isn't what the picture shows (its template is the measure).
+    return ", ".join(bits)
+
+
+def motif(e: Entry) -> str:
+    """A matched tile's motif, as its wall's recipe names it."""
+    if e.slot["layout"] not in ("frieze", "panel") or not e.wall:
+        return ""
+    from .recipes import resolve
+    rec = resolve(e.wall)
+    return str((rec.params if rec else {}).get(e.slot["layout"]) or "")
+
+
+def guides(e: Entry, size: int) -> List[Tuple[str, Any]]:
+    """What the template draws over the picture, in tile pixels: ``("hline", y)``,
+    ``("vline", x)``, ``("box", (x0, y0, x1, y1, label))``, ``("note", text)``."""
+    out: List[Tuple[str, Any]] = []
+    lay_kind = e.slot["layout"]
+    if lay_kind == "frame_strips":
+        fr = e.params.get("frame") or {}
+        strips = fr.get("strips", {})
+        same = strips.get("jamb2") == strips.get("jamb")
+        labels = {"jamb": "jamb strip (both jambs)" if same else "left jamb strip",
+                  "jamb2": "right jamb strip", "head": "head strip", "quoin": "quoin strip (short stones)"}
+        used = 0.0
+        for label, (y0, y1) in sorted(strips.items(), key=lambda kv: kv[1][0]):
+            if label == "jamb2" and same:
+                continue
+            out.append(("box", (0, y0, size, y1, labels.get(label, label))))
+            used = max(used, y1)
+        if used < size:
+            out.append(("box", (0, used, size, size, "unused rows: never shown")))
+        along = fr.get("along")
+        if along:
+            x = along
+            while x < size - 0.5:
+                out.append(("vline", x))
+                x += along
+        out.append(("note", f"each strip: stones {along or 0:.0f} px along, its own height across "
+                            f"(whole stones fit the tile, so the {frame_rules()['scale']:g} x rule rounds)"))
+        out.append(("note", "head laid as painted; jambs flipped across the diagonal "
+                            "(strip's left end at the head)"))
+    elif lay_kind in ("frieze", "panel"):
+        box = carving(e)
+        if box:
+            x0, y0, x1, y1 = box
+            out.append(("box", (x0, y0, x1, y1, f"carved {('band' if lay_kind == 'frieze' else 'panel')}: "
+                                                f"{motif(e)}, {x1 - x0:.0f} x {y1 - y0:.0f} px")))
+            out.append(("note", "only the boxed area is drawn in game; the rest is "
+                                f"{e.wall} as a guide"))
+    elif lay_kind == "trim_band":
+        out.append(("note", "the band fills the tile's height; top edge toward the ceiling "
+                            "(a surround: the frame's outer edge)"))
+    joints = bed_joints(e)
+    if joints:
+        pitch, first = joints
+        box = carving(e)
+        y = first
+        while y < size - 0.5:
+            if not (box and box[1] + 1 < y < box[3] - 1):
+                out.append(("hline", y))
+            y += pitch
+        out.append(("note", f"bed joints every {pitch:g} px, the first {first:g} px down "
+                            f"(whole courses fit the tile; a joint may fall between pixels)"))
+    return out
+
+
+def template(e: Entry, size: int) -> Optional["Image.Image"]:
+    """The template picture for *e*: its current picture, softened, at ``TEMPLATE_SCALE``,
+    with its guides and pixel ticks, and beside it the tile repeated the way the mesh repeats it."""
+    from PIL import Image, ImageDraw
+    rgb = picture(e)
+    if rgb is None:
+        return None
+    k = TEMPLATE_SCALE
+    base = Image.fromarray(np.asarray(rgb, dtype=np.uint8)).convert("RGB").resize((size * k, size * k))
+    white = Image.new("RGB", base.size, (255, 255, 255))
+    soft = Image.blend(white, base, FAINT)
+    d = ImageDraw.Draw(soft)
+    notes = []
+    gs = guides(e, size)
+    for kind, g in gs:
+        if kind == "hline":
+            for x in range(0, size * k, 12):             # dashed, so the joint shows between
+                d.line([(x, g * k), (x + 6, g * k)], fill=GUIDE, width=1)
+        elif kind == "vline":
+            for y in range(0, size * k, 12):
+                d.line([(g * k, y), (g * k, y + 6)], fill=GUIDE, width=1)
+        elif kind == "box":
+            x0, y0, x1, y1, label = g
+            d.rectangle([x0 * k, y0 * k, x1 * k - 1, y1 * k - 1], outline=GUIDE, width=3)
+            tw = 7 * len(label)
+            d.rectangle([x0 * k + 4, y0 * k + 4, x0 * k + 10 + tw, y0 * k + 18], fill=(255, 255, 255))
+            d.text((x0 * k + 6, y0 * k + 5), label, fill=GUIDE)
+        elif kind == "note":
+            notes.append(g)
+    if not any(kind != "note" for kind, _g in gs):
+        notes.append("no layout guides: a plain tile")
+    rep = e.slot.get("repeats", "both")
+    nx, ny = {"both": (2, 2), "across": (3, 1)}.get(rep, (1, 1))
+    tile = Image.fromarray(np.asarray(rgb, dtype=np.uint8)).convert("RGB")
+    rep_img = Image.new("RGB", (size * nx, size * ny))
+    for i in range(nx):
+        for j in range(ny):
+            rep_img.paste(tile, (i * size, j * size))
+    scale = min(1.0, (size * k) / max(rep_img.size))
+    rep_img = rep_img.resize((int(rep_img.size[0] * scale), int(rep_img.size[1] * scale)))
+    ruler = 16
+    head = 22 + 14 * (2 + len(notes))
+    W = ruler + size * k + 16 + rep_img.size[0]
+    H = max(size * k, rep_img.size[1]) + head + ruler
+    out = Image.new("RGB", (W, H), (250, 250, 250))
+    top = head + ruler
+    out.paste(soft, (ruler, top))
+    out.paste(rep_img, (ruler + size * k + 16, top))
+    dd = ImageDraw.Draw(out)
+    for px in range(0, size + 1, 32):                     # tile pixel ticks along the top and left
+        dd.line([(ruler + px * k, top - 6), (ruler + px * k, top - 1)], fill=(0, 0, 0))
+        dd.line([(ruler - 6, top + px * k), (ruler - 1, top + px * k)], fill=(0, 0, 0))
+        if px % 64 == 0:
+            dd.text((ruler + px * k + 2, top - 15), str(px), fill=(0, 0, 0))
+    dd.text((4, 4), f"{e.name}.png  ({e.slot['name']}, {size} x {size} px)", fill=(0, 0, 0))
+    dd.text((4, 18), f"left: today's procedural picture at {k}x, guides in pink, ticks every 32 px; "
+                     f"right: repeated as the game repeats it ({rep}), at {scale:.2g}x", fill=(60, 60, 60))
+    for i, n in enumerate(notes):
+        dd.text((4, 32 + 14 * i), n, fill=GUIDE)
+    return out
+
+
+def mean_colour(e: Entry) -> Optional[Tuple[int, int, int]]:
+    rgb = picture(e)
+    if rgb is None:
+        return None
+    box = carving(e)
+    return tuple(int(round(c)) for c in np.asarray(rgb, dtype=np.float64).reshape(-1, 3).mean(axis=0))
+
+
+def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
+    """Write ``brief.md``, ``slots.json`` and ``templates/<material>.png`` to *out_dir*."""
+    sheet = load_sheet()
+    size = sheet["tile_px"]
+    out_dir = Path(out_dir)
+    (out_dir / "templates").mkdir(parents=True, exist_ok=True)
+    fr, mt = frame_rules(), matched_rules()
+    lines = [f"# Texture brief: {title}", "",
+             "Generated by `scripts/texture_brief.py` from `styles/texture_sheet.json` and "
+             "`styles/texture_recipes.json`, the numbers the generator builds with. Regenerate it "
+             "rather than editing it.", "",
+             "## Every texture", "",
+             f"- One PNG per material, {size} x {size} px, 24-bit colour with no alpha, named exactly "
+             "as the table's File (the game's material name, suffix and all).",
+             "- Colour only: light and shade are painted into the picture; the game adds no normal "
+             "or height maps for these.",
+             "- Light falls from the top left of the tile; raised work is lit on its top and left edges.",
+             "- A tile that repeats both ways must meet itself at every edge with no seam; one that "
+             "repeats across must meet itself left to right.",
+             f"- A doorway frame's stones are about {fr['scale']:g} times its wall's both ways, "
+             "rounded so whole stones fit the tile; its template gives the real sizes.",
+             f"- A carved band is about {mt['frieze_px']:g} px tall and a carved panel about "
+             f"{mt['panel_px']:g} px square, each in whole courses of its wall; the template gives "
+             "the real box.",
+             "- Size on mesh: the world units one tile covers on its surface, both ways (along the "
+             "strip, for a frame). A player is about 6 units tall, so one course of a laid wall is "
+             "its pitch in px times that size over 256.",
+             "- Average colour: today's picture's mean, which the art should keep close to.",
+             "- A file listed in more than one theme's brief (a liquid, a corridor doorway sheet) is "
+             "one file those themes share.",
+             "", "## Not settled yet", "",
+             "The style guide (reference era, palette range, how much light and dark variation, "
+             "detail and wear) is still to be written. Until then the templates' pictures are today's "
+             "procedural placeholders: they show the intended stone, pattern and scale, not the "
+             "finish, and their faults (doubled stone outlines, veins running across slab joints) "
+             "are not to be copied.",
+             "", "## Slots", ""]
+    manifest = []
+    kinds: Dict[str, List[Entry]] = {}
+    for e in entries:
+        kinds.setdefault(e.slot["kind"], []).append(e)
+    for slot in sheet["slots"]:
+        group = kinds.get(slot["kind"])
+        if not group:
+            continue
+        lines += [f"### {slot['name']} ({len(group)})", "", slot["what"], "",
+                  "| File | Repeats | Size on mesh | Average colour | Stones and pattern | Must match | Template |",
+                  "|---|---|---|---|---|---|---|"]
+        for e in group:
+            dens = f"{e.density:g} u" if e.density else ""
+            img = template(e, size)
+            tpl = "none (no painted recipe)"
+            if img is not None:
+                img.save(out_dir / "templates" / f"{e.name}.png")
+                tpl = f"[template](templates/{e.name}.png)"
+            mc = mean_colour(e)
+            col = f"rgb{mc}" if mc else f"rgb{tuple(e.color)} (base)"
+            pattern = stones(e)
+            if e.slot["layout"] in ("frieze", "panel") and motif(e):
+                pattern = f"{motif(e)} carving on the wall's courses"
+            lines.append(f"| `{e.name}.png` | {slot['repeats']} | {dens} | {col} | {pattern} | "
+                         f"{e.wall or ''} | {tpl} |")
+            manifest.append({"file": f"{e.name}.png", "kind": slot["kind"], "slot": slot["name"],
+                             "repeats": slot["repeats"], "layout": slot["layout"],
+                             "size_px": size, "family": e.family, "average_color": list(mc) if mc else None,
+                             "base_color": list(e.color), "texel_density": e.density,
+                             "matches": e.wall, "pattern": pattern, "motif": motif(e) or None,
+                             "guides": [[k, g] for k, g in guides(e, size)]})
+        lines.append("")
+    (out_dir / "brief.md").write_text("\n".join(lines), encoding="utf-8")
+    (out_dir / "slots.json").write_text(json.dumps({"title": title, "tile_px": size,
+                                                    "slots": manifest}, indent=1), encoding="utf-8")
+    return out_dir / "brief.md"

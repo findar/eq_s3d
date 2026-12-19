@@ -39,8 +39,10 @@ MATCHED_SUFFIXES = {"_frieze": "frieze", "_panel": "panel"}
 #: The motifs each kind paints (a wall recipe's ``frieze`` and ``panel`` parameters).
 FRIEZES = ("meander", "dentil", "guilloche", "dogtooth")
 PANELS = ("wreath", "shield", "moon", "urn")
-#: A frieze is about this tall (px), in whole courses; a panel about this square.
-FRIEZE_PX, PANEL_PX = 56.0, 104.0
+from .sheet import matched_rules as _matched_rules
+#: A frieze is about this tall (px), in whole courses; a panel about this square (the texture
+#: sheet's ``matched``, ``styles/texture_sheet.json``).
+FRIEZE_PX, PANEL_PX = _matched_rules()["frieze_px"], _matched_rules()["panel_px"]
 #: One Greek key on its running foot line (``#`` the raised fret), the way a temple frieze cuts it.
 KEY = ["#########.",
        "#.......#.",
@@ -52,7 +54,7 @@ KEY = ["#########.",
        "#.........",
        "##########"]
 #: The finest course pitch (px) read as courses, and how well the joints must fit one.
-MIN_PITCH, MIN_FIT = 10.0, 0.65
+MIN_PITCH, MIN_FIT = _matched_rules()["min_pitch"], _matched_rules()["min_fit"]
 
 
 def matched_of(name: str) -> Optional[Tuple[str, str]]:

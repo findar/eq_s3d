@@ -65,6 +65,13 @@ Docs:
 - **Z is up** (EverQuest convention). Three.js defaults to Y-up; the web camera is configured
   for Z-up on purpose.
 - Advisory data (pacing roles, gates) rides in the `.zone.json` sidecar, never in the binary.
+- **The texture sheet stays whole** (the user, Dec 19, 2026: commissioned art must fit).
+  [`styles/texture_sheet.json`](styles/texture_sheet.json) names every kind of texture a build
+  draws (a slot: its layout, how it repeats, what it must match) and holds the layout numbers
+  the generator reads. A new kind of texture part (a stair's trim, a decoration's sheet, a new
+  recipe family) adds its slot there in the same change, and any new layout number goes in
+  the sheet, not in code; [`tests/test_texture_sheet.py`](tests/test_texture_sheet.py) fails
+  until it does. `python scripts/texture_brief.py --theme <theme>` writes the artist's brief.
 
 ## What to work on
 

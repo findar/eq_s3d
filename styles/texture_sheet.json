@@ -1,0 +1,158 @@
+{
+  "about": "The texture sheet: every kind of texture a build draws (a slot), how its tile is laid out and what it must match. The generator reads its layout numbers from here, and scripts/texture_brief.py writes an artist's brief and a template picture per slot from it. Add a slot here for every new kind of texture part (a stair's trim, a decoration's sheet, ...): tests/test_texture_sheet.py fails on any material no slot matches, and on a recipe family a slot's families leave out. The user, Dec 19, 2026.",
+  "tile_px": 256,
+  "frame": {
+    "about": "A laid doorway frame (S-453): the wall's own stone or brick in horizontal strips, one per kind of frame stone, each stone this much larger than the wall's both ways (the user, Dec 18).",
+    "scale": 1.75,
+    "quoin_short": 0.6666666666666666,
+    "draft_min": 40,
+    "min_strips": 3
+  },
+  "matched": {
+    "about": "A wall's matched tiles (the user, Dec 19): its own picture with a carved band (frieze) or a carved panel cut into it, the rest pixel for pixel the wall's.",
+    "frieze_px": 56.0,
+    "panel_px": 104.0,
+    "min_pitch": 10.0,
+    "min_fit": 0.65
+  },
+  "slots": [
+    {
+      "kind": "none",
+      "match": "^zone_shell$",
+      "name": "Hidden shell",
+      "repeats": "none",
+      "layout": "none",
+      "what": "The zone's invisible boundary. The client never draws it: no art."
+    },
+    {
+      "kind": "doorframe",
+      "match": "_doorframe_wall$",
+      "name": "Doorway frame (wall's own masonry)",
+      "repeats": "strips",
+      "layout": "frame_strips",
+      "matches": "wall",
+      "families": [
+        "dressed_stone",
+        "brick"
+      ],
+      "what": "Frames each doorway in a laid brick or dressed stone wall. The tile is horizontal strips, one per kind of frame stone, each repeating along its length only: a jamb strip (one for both jambs, or a left and a right where the tile has room), a head strip, and on a stone wall a quoin strip of short stones; its template boxes each one and marks rows never shown. The head runs the full width of the frame over both jambs, and the jambs stop under it. The head strip is laid as painted: its length runs across the opening and its top edge is the head's top; its stones stand upright, turned from the wall's. The jamb and quoin strips are laid flipped across the tile's diagonal: the strip's left end is at the head and its length runs down the jamb to the floor, and its top edge lies on the left of the jamb as you face the wall (the outer edge of the left jamb, the opening's edge on the right jamb), so paint both long edges of a jamb strip alike. Up a stone jamb, every other stone is a short quoin set against the opening, the wall's own courses filling in beside it, so the frame is toothed into the wall. Light painted from the top left stays top left on the jamb. The doorway's inner sides (reveals) take the same jamb strips, cropped to their depth. Same stone, colour and wear as its wall."
+    },
+    {
+      "kind": "frieze",
+      "match": "_frieze_wall$",
+      "name": "Wall with carved band",
+      "repeats": "across",
+      "layout": "frieze",
+      "matches": "wall",
+      "families": [
+        "dressed_stone",
+        "brick"
+      ],
+      "what": "A carved band (the theme's motif) run round the room above the doors. Only the band's rows are drawn in the game, repeated along the wall; the rest of the tile is never shown. Paint the band on the wall's own tile, so its top and bottom edges meet the wall courses around it, and keep the rest of the tile the wall's picture as a guide."
+    },
+    {
+      "kind": "panel",
+      "match": "_panel_wall$",
+      "name": "Wall with carved panel",
+      "repeats": "none",
+      "layout": "panel",
+      "matches": "wall",
+      "families": [
+        "dressed_stone",
+        "brick"
+      ],
+      "what": "One carved panel (the theme's motif) set in the wall between doors. Only the panel's own square is drawn in the game, once, among the wall's courses; the rest of the tile is never shown. Paint it on the wall's own tile so its edges meet the courses around it, and keep the rest of the tile the wall's picture as a guide."
+    },
+    {
+      "kind": "door_surround",
+      "match": "^craft_door_",
+      "name": "Doorway surround (other walls)",
+      "repeats": "across",
+      "layout": "trim_band",
+      "families": [
+        "trim"
+      ],
+      "what": "Frames doorways in plaster, timber, metal, gem and carved walls: a moulded band whose top edge is the frame's outer edge. It runs across the head as painted and turns down each jamb. The band fills the tile's whole height and repeats along its length."
+    },
+    {
+      "kind": "trim",
+      "match": "^craft_trim_",
+      "name": "Wall trim course",
+      "repeats": "across",
+      "layout": "trim_band",
+      "families": [
+        "trim"
+      ],
+      "what": "A band laid along a wall (a sill, a cornice, a dentil course, a rope moulding). The band fills the tile's whole height and the game fits that height to the band's; the tile's top is the side toward the ceiling. Repeats along the wall only."
+    },
+    {
+      "kind": "doorway_sheet",
+      "match": "^doorway_.*_wall$",
+      "name": "Corridor doorway sheet",
+      "repeats": "both",
+      "layout": "tile",
+      "what": "A picture the door rules name per theme for a corridor's doorway, taken from the texture pack as it is; one file serves every theme that names it, so it is not part of a theme's own set unless chosen. It has no painted recipe of its own today (the template shows the plain stone stand-in). Tiles both ways like a wall."
+    },
+    {
+      "kind": "crafted",
+      "match": "^craft_.*_(wall|floor|ceiling)$",
+      "name": "Crafted surface",
+      "repeats": "both",
+      "layout": "tile",
+      "families": [
+        "bones",
+        "brick",
+        "polished",
+        "vault",
+        "timber",
+        "metal",
+        "gem",
+        "relief"
+      ],
+      "what": "A made surface (bone walls, marble floors, vaults, metal, gems, reliefs). Tiles both ways."
+    },
+    {
+      "kind": "liquid",
+      "match": "^liquid_",
+      "name": "Liquid surface",
+      "repeats": "both",
+      "layout": "tile",
+      "what": "Water, lava or slime, one file shared by every theme that has it. Taken from the texture pack today; it has no painted recipe, so no template. Tiles both ways."
+    },
+    {
+      "kind": "ground",
+      "match": "^wild_",
+      "name": "Outdoor ground",
+      "repeats": "both",
+      "layout": "tile",
+      "what": "Outdoor terrain (grass, dirt, rock, cliff). Tiles both ways, seen from above and far."
+    },
+    {
+      "kind": "surface",
+      "match": "_(wall|floor|ceiling)$",
+      "name": "Room surface",
+      "repeats": "both",
+      "layout": "tile",
+      "families": [
+        "dressed_stone",
+        "brick",
+        "flagstone",
+        "cave_rock",
+        "polished",
+        "vault",
+        "ice",
+        "plaster",
+        "cobble",
+        "sky",
+        "earth",
+        "timber",
+        "metal",
+        "planks",
+        "relief",
+        "gem",
+        "bones"
+      ],
+      "what": "A room's or corridor's wall, floor or ceiling. Tiles both ways; a laid wall's courses run level across the tile and line up at its edges."
+    }
+  ]
+}

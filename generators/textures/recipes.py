@@ -104,11 +104,17 @@ class RecipeBook:
 DOORFRAME_SUFFIX = "_doorframe"
 #: The wall families whose doorways are framed in the wall's own masonry.
 MATCHED_FRAME_FAMILIES = ("dressed_stone", "brick")
+# A laid frame's numbers live in the texture sheet (``styles/texture_sheet.json``, ``frame``),
+# so the artist's brief is written from the numbers the build uses (the user, Dec 19).
+from .sheet import frame_rules as _frame_rules
 #: The smallest stone side, in px, whose frame stones take a drafted margin.
-DRAFT_MIN = 40
-FRAME_SCALE = 1.75   # a frame stone's size over the wall stone's, both ways (the user, Dec 18)
+DRAFT_MIN = _frame_rules()["draft_min"]
+#: A frame stone's size over the wall stone's, both ways (the user, Dec 18).
+FRAME_SCALE = _frame_rules()["scale"]
 #: A short quoin stone's length across a stone jamb, as a share of the long stone's.
-QUOIN_SHORT = 2.0 / 3.0
+QUOIN_SHORT = _frame_rules()["quoin_short"]
+#: The fewest strips a frame's tile holds (a jamb, the head, a quoin or the other jamb).
+FRAME_MIN_STRIPS = _frame_rules()["min_strips"]
 
 
 def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
@@ -136,8 +142,8 @@ def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
     # off the wall's doesn't stand out the way one stone's width of mismatch does.
     bw, bh = (float(v) * FRAME_SCALE for v in params["block"])
     size = 256
-    # At least three strips to the tile (a jamb, the head, a quoin or the other jamb).
-    rows = max(3, round(size / bw))
+    # At least ``FRAME_MIN_STRIPS`` strips to the tile (a jamb, the head, a quoin or the other jamb).
+    rows = max(FRAME_MIN_STRIPS, round(size / bw))
     cols = max(1, round(size / bh))
     band = size / rows
     strips = {"jamb": [0, round(band)], "head": [round(band), round(2 * band)]}
