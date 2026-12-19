@@ -5237,6 +5237,7 @@ class MeshBuilder:
                     return axis, at
             return None
         canon: Dict[tuple, Dict[int, float]] = {}
+        moved: Dict[Tuple[float, float, float], Tuple[float, float, float]] = {}
         for p in self.polygons[start:]:
             ids = (p.v1, p.v2, p.v3)
             pl = plane_of([self.vertices[j] for j in ids]) if planes else None
@@ -5276,7 +5277,22 @@ class MeshBuilder:
                     s2 = (a1 * dz - da * z1) / det
                     u += s1 * (vs[1].u - vs[0].u) + s2 * (vs[2].u - vs[0].u)
                     w += s1 * (vs[1].v - vs[0].v) + s2 * (vs[2].v - vs[0].v)
+                moved.setdefault((v.x, v.y, v.z), (coords[0], coords[1], coords[2]))
                 self.vertices[j] = replace(v, x=coords[0], y=coords[1], z=coords[2], u=u, v=w)
+        if moved:
+            # A face off every plane (a slanted wall meeting the plane's at a corner) has its
+            # own copy of the corner: it moves with the plane's, or the two fall either side
+            # of a hundredth and the gate reads an open seam up that corner (S-459, a shaped
+            # temple room's chamfer beside its doorway wall).
+            for p in self.polygons[start:]:
+                ids = (p.v1, p.v2, p.v3)
+                vs = [self.vertices[j] for j in ids]
+                if plane_of(vs) is not None:
+                    continue
+                for j, v in zip(ids, vs):
+                    to = moved.get((v.x, v.y, v.z))
+                    if to is not None and self.vertices[j] is v:
+                        self.vertices[j] = replace(v, x=to[0], y=to[1], z=to[2])
         keep, flats = [], []
         for p in self.polygons[start:]:
             vs = [self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3]]
