@@ -204,6 +204,36 @@ def test_partition_properties(case):
         assert cl == min(members, key=lambda i: (-dist[i], i))
 
 
+@settings(max_examples=scaled(60), deadline=None)
+@given(graphs)
+def test_a_shaped_graph_is_cut_where_it_was_shaped(case):
+    # S-456 task 6: ``shape_graph`` lays the relationship into the graph before placement, and
+    # the layout's cut takes the shaping cut (``given``): every room stays reachable, the
+    # Thresholds are the only links between Districts (no loop dropped), and the cut takes the
+    # relationship's shape, sequential and abandoned a chain, factional wings.
+    from generators.districts import shape_graph
+    n, gseed, entrance, k, seed = case
+    edges = _graph(n, gseed)
+    for rel, shape in (("sequential", "chain"), ("abandoned_vs_active", "chain"),
+                       ("factional", "wings")):
+        shaped = shape_graph(n, edges, entrance, k, rel, random.Random(seed))
+        if shaped is None:
+            continue
+        gone = {frozenset(e) for e in shaped.dropped}
+        new = [e for e in edges if frozenset(e) not in gone] + list(shaped.added)
+        assert _components(range(n), new) == 1, rel
+        for d in set(shaped.assign):
+            assert _components([i for i in range(n) if shaped.assign[i] == d], new) == 1
+        cut = partition_districts(list(range(n)), new, entrance, k, random.Random(seed),
+                                  relationship=rel, given=shaped.assign)
+        assert cut.k == max(shaped.assign) + 1 and not cut.notes
+        assert [cut.assign[i] == cut.assign[j] for i in range(n) for j in range(n)] == [
+            shaped.assign[i] == shaped.assign[j] for i in range(n) for j in range(n)], rel
+        if rel != "abandoned_vs_active":            # its collapse drops loops on purpose
+            assert _loops_kept(n, cut.edges) == _loops_kept(n, new), rel
+        assert shape_holds(shape, n, new, cut.assign, cut.thresholds), (rel, cut.thresholds)
+
+
 @settings(max_examples=scaled(40), deadline=None)
 @given(graphs)
 def test_one_district_draws_nothing(case):

@@ -2397,8 +2397,11 @@ class LayoutGenerator:
             links = (_districts.INTRUSION_LINKS
                      if (districts[1] or "").strip().lower() == _districts.INTRUSION else 1)
             # The relationship shapes the cut (S-456-Req-2); ``climax_groups`` cuts the same.
+            # A graph the engine shaped by its relationship before placing it (S-456 task 6)
+            # is cut where it was shaped.
             part = _districts.partition_districts(rooms, edges, first, k, self.rng,
-                                                  links=links, relationship=districts[1] or "")
+                                                  links=links, relationship=districts[1] or "",
+                                                  given=getattr(result, "district_cut", None))
             self.warnings.extend(part.notes)
             if part.k < part.requested:
                 self.warnings.append(

@@ -579,6 +579,12 @@ WARREN_TEMPLE = [{"purpose": "warren", "race": "goblin"}, {"purpose": "temple", 
 #: its lightest levels 0.08 against the 0.09 the test reads); 2077 one source room (room_4, room_5
 #: at 2031) with a stair tower off it and room_9 three doors away; 2052 a basin (room_9; room_5 at
 #: 2031) in a covered floor, with room_6 and room_7 (room_9 and room_11 at 2031) out of its reach.
+#: S-456 task 6 (the relationship laid into the graph before placement) moved them again, each to the
+#: first seed upward from its own with the case: 2054 a whole cover, its drifts and covered halls,
+#: and a basin (room_10, rooms 6 and 7 out of its reach); 2128 two stair towers; 2156 one source
+#: room (room_6) with a stair tower off it and room_11 three doors away. The ruined temple's spill
+#: reads 2015 for 2009, and its lip 2015's room_8 for 2005's room_3 (most lips from 2006 fail the
+#: lip test's height check, at the commit before too).
 
 
 def _floor_faces(mb, room):
@@ -675,7 +681,7 @@ def _lip_zones(mb, spec):
     return out
 
 
-@pytest.mark.parametrize("seed", [2005, 2009])
+@pytest.mark.parametrize("seed", [2005, 2015])      # 2009 until S-456 task 6
 def test_a_spill_falls_stark_then_fast_with_no_band(seed):
     """S-343 (the user at 338.2: "there still seems to be some banding ... i would expect the
     transition from dirt to clean floor to be logarithmic where it's stark at first and quickly
@@ -721,11 +727,11 @@ def test_a_laid_floor_ends_against_natural_ground_with_a_lip():
     import numpy as np
     from generators.geometry import LIP_BEVEL, LIP_H, LIP_TOP
 
-    spec = _spec(MINE_TEMPLE, 2005, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2015, relationship="sequential")        # 2005 until S-456 task 6
     mb = build_mesh(spec)
     names = {m.index: m.name for m in mb.materials}
     lips = _lip_zones(mb, spec)
-    assert any(r.id == "room_3" for r, _s, _z in lips)
+    assert any(r.id == "room_8" for r, _s, _z in lips)
     for r, side, (a, b, c, d) in lips:
         assert kind(r.floor_material) == "built"
         faces = [p for p in mb.polygons if mb._faces_up(p)
@@ -833,7 +839,7 @@ def _picture_jumps(mb, faces):
     return jumps
 
 
-@pytest.mark.parametrize("seed", [2005, 2009])
+@pytest.mark.parametrize("seed", [2005, 2015])      # 2009 until S-456 task 6
 def test_a_ruins_spill_fades_from_its_door_with_no_line(seed):
     """S-338 (the user at 319: "still see a sharp line where texture breaks"): the mine and
     the ruined temple, seeds 2005 and 2009. At each ruin door the room's floor shows the
@@ -904,7 +910,7 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
     from generators.covered import ABANDONED, SOURCE_LOW, fade_amount, fade_name, ruin_reach, source_distance
     from generators.textures.library import BAND_COVER, cover_share, covered_name
 
-    spec = _spec(MINE_TEMPLE, 2049, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2054, relationship="sequential")        # 2049 until S-456 task 6
     rooms = {r.id: r for r in spec.rooms}
     temple = next(d for d in spec.districts if d.palette == "temple_abandoned")
     built = {i for i in temple.room_ids if kind(rooms[i].floor_material) == "built"}
@@ -960,7 +966,7 @@ def test_drifts_lie_where_dirt_gathers():
     from generators.covered import (SOURCE_LOW, WALK_REACH, WALL_REACH, abandoned_covers, drift_cause, fade_amount,
                                     walk_lines)
 
-    spec = _spec(MINE_TEMPLE, 2049, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2054, relationship="sequential")        # 2049 until S-456 task 6
     rooms = {r.id: r for r in spec.rooms}
     whole = abandoned_covers(spec)
     assert whole
@@ -1003,7 +1009,7 @@ def test_every_level_of_a_covered_stair_has_its_dirt():
     from generators import geometry as geo
     from generators.covered import SOURCE_LOW, hall_covers
 
-    spec = _spec(MINE_TEMPLE, 2101, relationship="sequential")        # 2060 until S-456
+    spec = _spec(MINE_TEMPLE, 2128, relationship="sequential")        # 2060 until S-456, 2101 until its task 6
     halls = hall_covers(spec)
     towers = [c for c in spec.corridors if c.id in halls and c.steps]
     assert len(towers) == 2
@@ -1049,18 +1055,18 @@ def test_an_abandoned_floors_dirt_is_heaviest_at_its_source():
     from generators.covered import (SOURCE_LOW, abandoned_covers, fade_amount, hall_covers, ruin_reach, source_distance,
                                     source_doors)
 
-    spec = _spec(MINE_TEMPLE, 2077, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2156, relationship="sequential")        # 2077 until S-456 task 6
     rooms = {r.id: r for r in spec.rooms}
     whole = abandoned_covers(spec)
     doors = source_doors(spec)
-    assert [rid for (rid, cid), ds in doors.items() if rid and min(d for *_x, d, _z in ds) == 0] == ["room_4"]
+    assert [rid for (rid, cid), ds in doors.items() if rid and min(d for *_x, d, _z in ds) == 0] == ["room_6"]
     w, d = [], []
     for rid, (c,) in whole.items():
         (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
         X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
         w.append(fade_amount(spec, c, X, Y, rooms[rid]).ravel())
         d.append(source_distance(spec, X, Y, rooms[rid]).ravel())
-        if rid == "room_9":
+        if rid == "room_11":
             assert w[-1].mean() < 0.25 and w[-1].max() <= SOURCE_LOW + 1e-9, w[-1].mean()
     w, d = np.concatenate(w), np.concatenate(d)
     reach = ruin_reach(tile_of(spec, next(iter(whole.values()))[0].floor))
@@ -1070,13 +1076,13 @@ def test_an_abandoned_floors_dirt_is_heaviest_at_its_source():
     assert w[d > reach].max() <= SOURCE_LOW + 1e-9
     # Down a stair tower from the source room: each lower level farther, its dirt no heavier.
     halls = hall_covers(spec, whole)
-    tower = next(c for c in spec.corridors if c.id in halls and c.steps and "room_4" in (c.from_room, c.to_room))
+    tower = next(c for c in spec.corridors if c.id in halls and c.steps and "room_6" in (c.from_room, c.to_room))
     (a, b, top, z), = [e for e in doors[("", tower.id)] if e[2] < 100]
     mid = np.add(a, b) / 2
     zs = z - np.arange(0.0, 40.0, 4.0)
     far = source_distance(spec, np.full(zs.shape, mid[0]), np.full(zs.shape, mid[1]), None, tower.id, zs)
     assert np.isclose(far[0], top) and (np.diff(far) > 0).all(), far
-    room = rooms["room_4"]
+    room = rooms["room_6"]
     assert np.isclose(source_distance(spec, mid[0], mid[1], room), top)
 
 
@@ -1154,26 +1160,26 @@ def test_a_dug_basin_in_an_abandoned_floor_is_a_dirt_source(monkeypatch):
     from generators.covered import (SOURCE_LOW, _polygon_distance, abandoned_covers, fade_amount, floor_sources,
                                     source_distance, source_doors)
 
-    spec = _spec(MINE_TEMPLE, 2052, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2054, relationship="sequential")        # 2052 until S-456 task 6
     rooms = {r.id: r for r in spec.rooms}
     assert floor_sources(spec) == {}
-    assert [p.form for p in sem.lava_pools(spec) if p.room == "room_9"] == ["basin"]
+    assert [p.form for p in sem.lava_pools(spec) if p.room == "room_10"] == ["basin"]
     cov._INNER.clear(), cov._SOURCES.clear()
-    monkeypatch.setattr(sem, "pool_outline", lambda spec, room: "rough" if room.id == "room_9" else "square")
+    monkeypatch.setattr(sem, "pool_outline", lambda spec, room: "rough" if room.id == "room_10" else "square")
     try:
         inner = floor_sources(spec)
-        assert list(inner) == ["room_9"]
-        (basin,) = inner["room_9"]
-        room = rooms["room_9"]
+        assert list(inner) == ["room_10"]
+        (basin,) = inner["room_10"]
+        room = rooms["room_10"]
         (x0, y0, _), (x1, y1, _) = room.bounds
         X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
         to_basin = _polygon_distance(X, Y, basin)
         d = source_distance(spec, X, Y, room)
         assert (to_basin == 0).any() and (d[to_basin == 0] == 0).all()
         assert (d <= to_basin + 1e-9).all()
-        for a, b, dist, _z in source_doors(spec)[("room_9", "")]:
+        for a, b, dist, _z in source_doors(spec)[("room_10", "")]:
             assert dist <= float(_polygon_distance(*np.add(a, b) / 2, basin)) + 1e-6
-        (cover,) = abandoned_covers(spec)["room_9"]
+        (cover,) = abandoned_covers(spec)["room_10"]
         w = fade_amount(spec, cover, X, Y, room)
         assert w[(to_basin > 0) & (to_basin < 2)].mean() > 0.75
         _source_curve(w.ravel(), d.ravel(), ruin_reach(tile_of(spec, cover.floor)))
@@ -1384,7 +1390,7 @@ def test_a_covered_districts_corridors_and_stairs_wear_its_cover():
     from generators import geometry as geo
     from generators.covered import _end_floor, abandoned_covers, hall_covers
 
-    spec = _spec(MINE_TEMPLE, 2049, relationship="sequential")
+    spec = _spec(MINE_TEMPLE, 2054, relationship="sequential")        # 2049 until S-456 task 6
     whole = abandoned_covers(spec)
     halls = hall_covers(spec)
     rooms = {r.id: r for r in spec.rooms}

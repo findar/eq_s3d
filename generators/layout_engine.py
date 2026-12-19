@@ -182,6 +182,10 @@ class EngineResult:
     # them (``way_in_shape``). Empty and None: the rules asked for no entryway.
     way_in: Tuple[Tuple[str, float], ...] = ()
     way_in_shape: Optional[str] = None
+    # The District cut the graph was shaped by before placement (S-456 task 6,
+    # ``districts.shape_graph``): each room's District, index-aligned with ``rooms``. Job B
+    # cuts the same (``partition_districts``' ``given``). None: the graph was not shaped.
+    district_cut: Optional[List[int]] = None
 
 
 class LayoutEngine(Protocol):
@@ -561,8 +565,40 @@ def deep_to_far_end(graph) -> Optional[str]:
     return target
 
 
+def shape_districts(graph, ctx: "LayoutContext", room_count: int):
+    """The grown graph with its District relationship laid in before placement (S-456
+    task 6, ``districts.shape_graph``), and the cut it was shaped by (node id -> District);
+    the graph itself and None where nothing is shaped. Draws on a copy of the rng."""
+    from . import districts as _districts
+    from .topology import embed
+    k = _districts.district_count(room_count, True) if ctx.districted else 1
+    entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
+    if k < 2 or entrance is None or ctx.topology in ("linear", "looped"):
+        return graph, None
+    order = embed.bfs_order(graph)
+    idx = {r: i for i, r in enumerate(order)}
+    edges = [(idx[e.a], idx[e.b]) for e in graph.edges() if e.a in idx and e.b in idx]
+    rng = random.Random()
+    rng.setstate(ctx.rng.getstate())
+    shaped = _districts.shape_graph(len(order), edges, idx[entrance], k,
+                                    ctx.district_relationship, rng)
+    if shaped is None:
+        return graph, None
+    out = graph.copy()
+    for a, b in shaped.dropped:
+        out.remove_edge(order[a], order[b])
+    # Each new Threshold takes the relation and tags of the link its District was entered by
+    # (a `drop` tag lets an abandoned District's Threshold drop, step 457).
+    for (a, b), (p, c) in zip(shaped.added, shaped.was):
+        if not out.has_edge(order[a], order[b]):
+            old = graph.edge(order[p], order[c])
+            out.add_edge(order[a], order[b], old.rel, old.tags)
+    return out, {order[i]: d for i, d in enumerate(shaped.assign)}
+
+
 def climax_groups(graph, order: List[str], ctx: "LayoutContext",
-                  room_count: int) -> List[Tuple[str, List[str]]]:
+                  room_count: int, cut: Optional[Dict[str, int]] = None
+                  ) -> List[Tuple[str, List[str]]]:
     """Each climax Job B will name, with the rooms of its District (or of the zone), as
     node ids (S-440-Req-1). A zone with Districts is cut as Job B cuts it
     (``districts.partition_districts`` from the rules' entrance, on a copy of the rng as it
@@ -582,8 +618,9 @@ def climax_groups(graph, order: List[str], ctx: "LayoutContext",
     edges = [(idx[e.a], idx[e.b]) for e in graph.edges()]
     rng = random.Random()
     rng.setstate(ctx.rng.getstate())
-    part = _districts.partition_districts(order, edges, idx[entrance], k, rng,
-                                          relationship=ctx.district_relationship)
+    part = _districts.partition_districts(
+        order, edges, idx[entrance], k, rng, relationship=ctx.district_relationship,
+        given=[cut[r] for r in order] if cut else None)
     if part.k < 2:
         return [(deep, list(order))] if deep is not None else []
     climaxes = _districts.district_climaxes(part, part.edges, idx[entrance])
@@ -592,7 +629,8 @@ def climax_groups(graph, order: List[str], ctx: "LayoutContext",
 
 
 def climaxes_drawn_big(graph, order: List[str], sizes: Dict[str, Tuple[float, float, float]],
-                       ctx: "LayoutContext", room_count: int, keep=()) -> List[Tuple[str, str]]:
+                       ctx: "LayoutContext", room_count: int, keep=(),
+                       cut: Optional[Dict[str, int]] = None) -> List[Tuple[str, str]]:
     """Each climax within the climax's size bias of its District's biggest room
     (S-440-Req-1): the rules size the rooms before pacing knows which one is deepest, so a
     District's deepest room (``climax_groups``) is often a small draw past a hall. Where a
@@ -618,7 +656,7 @@ def climaxes_drawn_big(graph, order: List[str], sizes: Dict[str, Tuple[float, fl
     pos = {r: k for k, r in enumerate(order)}
     area = lambda r: sizes[r][0] * sizes[r][1]  # noqa: E731
     grown = []
-    for climax, members in climax_groups(graph, order, ctx, room_count):
+    for climax, members in climax_groups(graph, order, ctx, room_count, cut):
         if climax in keep:
             continue
         pool = [r for r in members if r != climax and r not in keep]
@@ -788,6 +826,10 @@ class GraphEngine:
             lv = embed.assign_levels(grown.graph).values()
             flip = max(lv) > -min(lv)
         graph = grown.graph
+        cut = None
+        if envelope is None:
+            # The District relationship laid in before placement (S-456 task 6).
+            graph, cut = shape_districts(graph, ctx, room_count)
         order = embed.bfs_order(graph)
         # Rooms are placed at their final size: each class's point in the
         # race's bands (step 7 task 17), before placement, and nothing scales
@@ -814,7 +856,7 @@ class GraphEngine:
         drawn = dict(sizes)
         big_climaxes = climaxes_drawn_big(
             graph, order, sizes, ctx, room_count,
-            keep={r for r in (hall, entrance if envelope is not None else None) if r})
+            keep={r for r in (hall, entrance if envelope is not None else None) if r}, cut=cut)
         in_place = envelope is None and bool(big_climaxes)
         if envelope is not None and entrance is not None and self.entrance_side > 0:
             w, d, h = sizes[entrance]
@@ -1025,7 +1067,8 @@ class GraphEngine:
                             hall=idx[hall] if hall is not None else None,
                             short_halls=short_halls,
                             edge_tags=edge_tags, ruled=True, way_in=way_in,
-                            way_in_shape=way_in_shape(way_in, ctx.seed))
+                            way_in_shape=way_in_shape(way_in, ctx.seed),
+                            district_cut=[cut[r] for r in order] if cut else None)
 
     @staticmethod
     def _grow_in_place(graph, climaxes: List[str], centres: Dict[str, Tuple[float, float]],
