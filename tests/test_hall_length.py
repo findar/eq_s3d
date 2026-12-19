@@ -192,3 +192,48 @@ def test_a_themes_hall_reaches_the_run(monkeypatch, theme, hall_length, want):
     else:
         scale = hall_run_scale(None, hall_length or 1.0)    # a built theme's slope
         assert {round(r / embed.RUN_FACTOR, 6) for r in seen} == {round(want * scale, 6)}
+
+
+#: S-459-Req-2's shares (``rules/topology/themes.toml`` ``adjoin``); default adjoins nothing.
+ADJOIN = {"warren": 0.3, "wizard_lair": 0.3, "tomb": 0.2, "temple": 0.2, "fortress": 0.15,
+          "default": 0.0}
+
+
+@pytest.mark.parametrize("theme", sorted(ADJOIN))
+def test_a_themes_rooms_adjoin(theme):
+    """S-459-Req-2: over seeds 1-16 at 30 rooms (moderate), a theme's throats are its
+    ``adjoin`` share (within 0.1) of the links that may be one, and every throat is one of
+    those: no tag (a Bridge, drop, water column, hidden wall, breach or threshold), no
+    vertical relation, not the entrance's link, and its two rooms on one Level (never a
+    stair). Straight from the engine, as the generator hands it the context."""
+    from ai.expand import layout_engine
+    from generators.layout import LayoutGenerator
+    from generators.topology.ruleset import load_for_theme
+    from pathlib import Path
+    assert load_for_theme(Path(__file__).parents[1] / "rules" / "topology",
+                          theme).adjoin == ADJOIN[theme]
+    n, may, made = 30, 0, 0
+    for s in range(1, 17):
+        engine = layout_engine("graph", verticality="moderate")
+        gen = LayoutGenerator("dungeon", seed=s, engine=engine)
+        gen._apply_room_scale(n)
+        res = engine.generate(gen._layout_context(n, "" if theme == "default" else theme, ""),
+                              n, None)
+        (grown, _state), = engine._grown.values()
+        graph = grown.graph
+        at = {res.record["rooms"][r.id]["node"]: k for k, r in enumerate(res.rooms)}
+        throats = {tuple(t) for t in res.throats}
+        found = 0
+        for e in graph.edges():
+            i, j = at[e.a], at[e.b]
+            ok = (not e.tags and e.rel in ("any", "level")
+                  and "entrance" not in (graph.node(e.a).kind, graph.node(e.b).kind)
+                  and (res.levels is None or res.levels[i] == res.levels[j]))
+            may += ok
+            if (min(i, j), max(i, j)) in throats:
+                assert ok, (s, e)
+                found += 1
+        assert found == len(throats), s          # every throat is a link of the graph
+        made += found
+    assert may > 100
+    assert abs(made / may - ADJOIN[theme]) <= 0.1, (made, may)

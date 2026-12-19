@@ -836,6 +836,12 @@ class GraphEngine:
             extra = ({"ranges": embed.ENVELOPE_JITTER} if envelope is not None else
                      {"bearing": True} if bearing else {})
             place = functools.partial(place, jitter=True, seed=ctx.seed, **extra)
+        # The theme's adjoining rooms (S-459-Req-2): a built placement (no jitter, no
+        # Envelope: a hill's fit would pull them apart again) makes that share of its links
+        # throats, as a cave's bearing placement does.
+        adjoin = rs.adjoin if not jittered and envelope is None else 0.0
+        if adjoin > 0:
+            place = functools.partial(place, seed=ctx.seed, adjoin=adjoin)
         # A jittered Envelope build (an outdoor dungeon, random placement task
         # 3) draws its jitter again, up to ENTRY_DRAWS times, while no facing
         # puts the rules' entrance room nearest the way in (the pacing's
@@ -942,14 +948,16 @@ class GraphEngine:
         # centred on the footprint.) Stacked, each Level separates on its own:
         # ``ctx.separate`` (Job B's ``_separate_rooms``) is a plan test, and
         # rooms on different Levels may overlap. A bearing placement's throats
-        # (cave clumps task 3) are held THROAT_GAP apart, doors in line.
+        # (cave clumps task 3), and a theme's adjoining rooms (S-459-Req-2), are held
+        # THROAT_GAP apart, doors in line.
         idx = {r: k for k, r in enumerate(order)}
         throats: List[Tuple[int, int]] = []
         sep = {}
-        if bearing:
+        if bearing or adjoin > 0:
             throats = sorted(tuple(sorted((idx[a], idx[b]))) for a, b in
                              (tuple(p) for p in embed.throat_pairs(
-                                 graph, order, place_half, storeys, ctx.seed, ctx.corridor_width)))
+                                 graph, order, place_half, storeys, ctx.seed, ctx.corridor_width,
+                                 adjoin=adjoin)))
             if throats:
                 sep = {"throats": {frozenset((rooms[i].id, rooms[j].id)) for i, j in throats}}
         if levels is None:

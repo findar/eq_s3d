@@ -9963,9 +9963,12 @@ class LayoutGenerator:
         corridor and a quarter-width pier each side
         (``embed.STRAIGHT_NEED``), so the corridor runs straight; None (the
         wall's midpoint) otherwise, and always without jitter. The same for
-        both ends, so both doors land on one line."""
+        both ends, so both doors land on one line. A throat (a theme's adjoining
+        rooms, S-459-Req-2, as a cave's) takes it with or without jitter: its
+        far room may stand slid along the wall (``embed.throat_slack``)."""
         if (not (self._straight_doors or self._races_differ(room, toward)
-                 or self._floods(room) or self._floods(toward))
+                 or self._floods(room) or self._floods(toward)
+                 or (self._throats and frozenset((room.id, toward.id)) in self._throats))
                 or exit_x != self._exit_axis_x(toward, room)):
             return None
         from .topology.embed import STRAIGHT_NEED

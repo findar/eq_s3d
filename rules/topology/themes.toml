@@ -6,7 +6,9 @@
 # tomb's or a wizard's cells sit close, a mine's galleries run long. The values put each
 # theme's median hall door to door near its stock analogue (Befallen, Mistmoore, Chardok,
 # Najena; the slice's design). Under about 0.35 the run's separation floor (some 5.5 H)
-# holds the hall anyway.
+# holds the hall anyway. `adjoin` (absent = 0) is the share of a theme's plain same-Level
+# links whose rooms open straight into each other, a doorway apart with the doors in line,
+# as a cave's throats (stock chambers do on about 0.3 of links). The cave keeps its own.
 #
 # Theme names are the dungeon themes (ai/schema.py VALID_DUNGEON_THEMES).
 # A theme not listed here uses `default`. A request can name a base set
@@ -14,8 +16,8 @@
 # What a theme's rooms are like is in ../rooms/scales.toml.
 
 default = { base = "classic_eq" }
-warren  = { base = "warren", layers = ["den"], hall = 0.35 }
-temple  = { base = "classic_eq", layers = ["temple", "crypt"], hall = 0.4 }
+warren  = { base = "warren", layers = ["den"], hall = 0.35, adjoin = 0.3 }
+temple  = { base = "classic_eq", layers = ["temple", "crypt"], hall = 0.4, adjoin = 0.2 }
 mine_delve = { base = "delve", layers = ["workings", "drowned"], hall = 1.5 }
 lava_forge = { base = "classic_eq", layers = ["forgeworks", "workings"] }
 ice_keep   = { base = "classic_eq", layers = ["garrison", "cell_block"], hall = 0.75 }
@@ -30,10 +32,10 @@ cave       = { base = "warren", layers = ["den", "pools"] }   # wide, loopy, sha
 # to four rooms it grew (generators/topology/wings.py). Seven (crypt, garrison, workings,
 # drowned, arcane, profane, forgeworks) claim one in every zone with a free branch; the rest
 # (cell_block, treasury, den, pools) are a chance.
-fortress          = { base = "fortress", layers = ["garrison", "cell_block", "treasury"], hall = 0.75 }
+fortress          = { base = "fortress", layers = ["garrison", "cell_block", "treasury"], hall = 0.75, adjoin = 0.15 }
 war_city          = { base = "classic_eq", layers = ["garrison", "cell_block"], hall = 0.75 }
-tomb              = { base = "tomb", layers = ["treasury"], hall = 0.5 }
-wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"], hall = 0.35 }
+tomb              = { base = "tomb", layers = ["treasury"], hall = 0.5, adjoin = 0.2 }
+wizard_lair       = { base = "classic_eq", layers = ["arcane", "cell_block", "treasury"], hall = 0.35, adjoin = 0.3 }
 corrupted_sanctum = { base = "classic_eq", layers = ["profane", "crypt"], hall = 0.4 }
 sunken_ruin       = { base = "classic_eq", layers = ["drowned", "crypt"] }
 
