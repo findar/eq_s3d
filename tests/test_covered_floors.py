@@ -444,7 +444,10 @@ def test_a_sill_opens_no_edge(monkeypatch):
     Seed 242886307 since S-459 task 7 (short halls keep their links and the way in): 242886304's
     corr_4 lays no sill any more; 242886307 is the first seed from 242886304 (four searched)
     whose seamed corridor (corr_1) has its Seam within ``SILL_SNAP`` of its sill's depth (7.995 u
-    from the door) and holds no new one-faced edge."""
+    from the door) and holds no new one-faced edge. Seed 242886320 since the temple's sacred wing
+    (themes.toml): 242886307 lays no sill on a seamed corridor any more; 242886320 is the first
+    seed from 242886307 whose seamed corridor (corr_1) has its Seam within ``SILL_SNAP`` of its
+    sill's depth (7.46 u from the door) and its sill snapped onto the Seam's line."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators.covered import floor_grids as grids_of
@@ -452,7 +455,7 @@ def test_a_sill_opens_no_edge(monkeypatch):
 
     plan = ZonePlan(name="sweep", zone_type="dungeon", room_count=10, dungeon_theme="temple", layout="graph",
                     rule_set="classic_eq", verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=242886307)
+    spec = plan_to_spec(plan, seed=242886320)
     assign_texel_densities(spec)
     cor = next(c for c in spec.corridors if c.id == "corr_1")
     assert sill_ends(cor, spec, grids_of(spec)) and cor.transition.floor_material

@@ -91,10 +91,12 @@ def test_a_built_basin_sits_square_in_its_room():
     lines its basin up with the dais at its far end. Seed 8 since step 439 (wings claim grown
     branches): seed 7's room_4 basin now sits on the room's middle with its dais 20 u off its x
     axis; 8 is the first seed from 7 whose basin lines up with its dais (room_4, the dais 55 u
-    off on its axis)."""
+    off on its axis). Seed 45 since the temple's sacred wing (themes.toml): seed 8's room_4 has
+    no pool left, and 45 is the first seed from 8 whose basin lines up with its dais on x
+    (room_4, the dais 24 u off the room's middle on its axis)."""
     from generators.semantics import pool_outline
     seen = 0
-    for seed in (BUILDS["temple"], 8):                # 7 until step 439
+    for seed in (BUILDS["temple"], 45):               # 7 until step 439, 8 until the sacred wing
         spec = _spec("temple", seed)
         rooms = {r.id: r for r in spec.rooms}
         for p in lava_pools(spec):
@@ -108,7 +110,7 @@ def test_a_built_basin_sits_square_in_its_room():
             assert min(abs(dx), abs(dy)) <= 0.5, (seed, p.stem, dx, dy)
             seen += 1
     assert seen >= 2
-    spec = _spec("temple", 8)
+    spec = _spec("temple", 45)
     room = next(r for r in spec.rooms if r.id == "room_4")
     basin = next(p for p in lava_pools(spec) if p.room == "room_4")
     dais = next(f for f in room.features if f.kind == "dais")

@@ -17,8 +17,9 @@ from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL, flood_level
 
 #: Step 318 keeps a flood's water under every door it meets, so a room that can't sink takes a
 #: pool instead: cave graph dramatic seed 23, sunken ruin graph seed 5 and sunken ruin classic
-#: flat seed 7 have no whole-room flood left, so seeds 26, 2 and 8 stand in.
-BUILDS = [("cave", "graph", 731402518, 12, "moderate"), ("cave", "graph", 26, 12, "dramatic"),
+#: flat seed 7 have no whole-room flood left, so seeds 26, 2 and 8 stand in. The cave's fungus
+#: wing (themes.toml) leaves cave graph dramatic seed 26 with no flooded room; seed 27 stands in.
+BUILDS = [("cave", "graph", 731402518, 12, "moderate"), ("cave", "graph", 27, 12, "dramatic"),
           ("cave", "classic", 731402518, 12, "moderate"), ("sunken_ruin", "graph", 2, 14, "moderate"),
           ("sunken_ruin", "classic", 8, 10, "flat")]
 
