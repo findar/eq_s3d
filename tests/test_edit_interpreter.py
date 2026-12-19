@@ -28,14 +28,17 @@ def _doc(seed=2, **controls):
     return plan_to_spec(plan, seed=seed).to_dict()
 
 
-#: Tomb rooms at seed 161: room_0 entrance/entry_hall, room_1 hub/ossuary, room_2 hub,
-#: room_7 deadend, room_10 passage, room_11 climax/vault/deep; checked below. The climax was
+#: Tomb rooms at seed 486: room_0 entrance/entry_hall, room_1 hub/ossuary, room_2 hub,
+#: room_7 deadend, room_9 passage, room_11 climax/vault/deep; checked below. The climax was
 #: room_5 until S-432 (the climax in the deepest room): it moved to room_11. Seed 161 since the
 #: tomb's treasury wing (laid out whole) moved seed 2's build: the first from 2 with this shape.
+#: Seed 486, re-picked after the wing layers (themes.toml): the tomb's ruined wing re-drew seed
+#: 161 with no ossuary. 486 is the first from 2 with this shape that also keeps
+#: room_7 the dead end, room_6 the hall and one room whose type and kind are both passage.
 #: Grown on ``classic_eq`` since the tomb grammar (S-455 task 2): a tomb grown on its own set
 #: has an ossuary in every crypt, so no seed from 161 to 560 keeps one ossuary and two hubs.
 #: Named, ``classic_eq`` with the tomb's theme builds this spec byte for byte as before.
-TOMB = _doc(161, dungeon_theme="tomb", rule_set="classic_eq", locks=1)
+TOMB = _doc(486, dungeon_theme="tomb", rule_set="classic_eq", locks=1)
 PLAIN = _doc()   # no theme: no semantic types, kinds only
 
 
@@ -160,8 +163,9 @@ def test_valid_ops_validate_to_themselves():
     # since S-432 (the climax in the deepest room) room_5, the old climax, and room_9 join and
     # room_7 and room_11 leave. Seed 161 since the tomb's treasury wing. Since step 439 (wings
     # claim grown branches; the type draw moved again) room_2 alone: room_3, room_4 and room_8
-    # are ritual chambers now.
-    ("collapsed gallery", ["room_2"]),
+    # are ritual chambers now. Seed 486 since the wing layers (themes.toml): the ruined wing's
+    # rooms are collapsed galleries too.
+    ("collapsed gallery", ["room_3", "room_5", "room_7", "room_8", "room_10"]),
     ("deep", ["room_11"]),                         # rule-set kind
     ("the hall", ["room_6"]),
     ("room_99", []),
@@ -173,8 +177,9 @@ def test_targets_resolve(ref, ids):
 
 
 def test_types_before_kinds_and_kinds_on_an_untyped_spec():
-    # room_10's type and kind are both "passage"; on the plain spec only the kind is there.
-    assert resolve_target("passage", TOMB) == ["room_10"]
+    # room_9's type and kind are both "passage" (room_10's at seed 161, before the wing
+    # layers); on the plain spec only the kind is there.
+    assert resolve_target("passage", TOMB) == ["room_9"]
     assert resolve_target("passage", PLAIN) == ["room_3"]
     assert resolve_target("the deep room", PLAIN) == ["room_11"]
     assert resolve_target("crypt", PLAIN) == []

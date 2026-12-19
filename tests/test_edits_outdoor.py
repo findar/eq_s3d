@@ -190,8 +190,12 @@ def test_a_digging_races_joined_stair_is_dug():
     # plan the rooms again); eight rooms, seed 1, is the first plan found that cuts such a stair.
     # Seed 64 since step 439 (wings claim grown branches): seed 1's replan fits a loop, so "more
     # loops" plans the rooms again; 64 is the first seed from 1 that cuts such a stair (97.9 u).
+    # Seed 155 since warrens' infested wings claim a branch by chance: seed 64's cut hall climbs
+    # 6.4 u; of seeds 65-154 the cut stairs (70, 123, 136, 140) climb under 50 u, the other cut
+    # halls take no stair and the rest plan the rooms again; 155 is the first from 64 that cuts
+    # such a stair (106.2 u).
     from generators import geometry as geo
-    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 8, 64, True),
+    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 8, 155, True),
                                                 ("", "moderate", 5, 2, False)):
         plan = _plan(room_count=rooms, verticality=verticality, dungeon_race=race)
         small = plan_to_spec(plan, seed=seed).to_dict()
@@ -224,10 +228,14 @@ def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
     # first from 431 with a short joined climb (15.7 u). Eight rooms, seed 198, since step 439
     # (wings claim grown branches): five rooms lost the case, as six did at S-415 (seeds 453-1499
     # all plan the rooms again or refuse the join, but 1259, whose cut hall is level); 198 is the
-    # first eight-room seed from 1 with a short joined climb (16.3 u).
+    # first eight-room seed from 1 with a short joined climb (16.3 u). Seed 206 since warrens'
+    # infested wings claim a branch by chance: of seeds 198-205 the cut halls (201, 204) take no
+    # stair and the rest plan the rooms again; 206 is the first from 198 with a short joined
+    # climb (5.5 u).
     from generators import geometry as geo
     plan = _plan(room_count=8, verticality="dramatic", dungeon_race="goblin")
-    small = plan_to_spec(plan, seed=198).to_dict()   # 5 rooms: 56 to S-416, 431 to S-426, 453 to 439
+    # 5 rooms: 56 to S-416, 431 to S-426, 453 to 439; 8 rooms: 198 to the warren's wings
+    small = plan_to_spec(plan, seed=206).to_dict()
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     assert res.how == "full" and res.plan == {}, res.notes
     spec = _spec(res.doc)

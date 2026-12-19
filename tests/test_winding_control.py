@@ -289,7 +289,11 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: for 27 and 28 since step 439 (wings claim grown branches): 27 lost its straight Breach (only a Z
 #: Seam now); 32 is the first seed from 27 with a straight Breach (corr_3). 28 lost its straight
 #: Seam (its Seams all run Z routes); 33 is the first seed from 28 with a straight Seam (corr_1).
-FRAMED_SEEDS = (3, 32, 33)
+#: Seeds 57 and 34 for 32 and 33 since the cave's fungus wing (themes.toml): 32 holds no Transition
+#: on a path now, and 57 is the first seed from 32 with a straight Breach (corr_11); 33's only held
+#: line is a Z Breach, and 34 is the first seed from 33 with a straight Seam (corr_10). Seed 3 keeps
+#: the Z Seam (corr_8).
+FRAMED_SEEDS = (3, 57, 34)
 
 
 @functools.lru_cache(maxsize=None)

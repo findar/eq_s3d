@@ -146,7 +146,7 @@ def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
     """``(DDS bytes, Texture_Mode that drew them)``: the provider's name, or
     ``procedural`` when a failing provider fell back. A wall's matched tile (its frieze or
     panel, ``matched.py``) is its wall's own picture, however that is drawn, carved."""
-    carved = _matched_tile(spec)
+    carved = _matched_tile(spec) or _frame_from_wall(spec)
     if carved is not None:
         return carved
     provider = get_provider(surface_class=spec.surface_class, name=spec.name)
@@ -187,17 +187,50 @@ def wall_picture(wall: str, base_color, size: int = 256) -> Optional[Tuple[np.nd
     provider = get_provider(surface_class="wall", name=wall)
     if provider.name == "placeholder":
         return None
-    data, mode = generate_with_mode(TextureSpec(name=wall, base_color=tuple(int(c) for c in base_color),
-                                                size=size, surface_class="wall"))
-    return dds_rgb(data), mode
+    key = (wall, tuple(int(c) for c in base_color), size, provider.name)
+    if key not in _walls:
+        data, mode = generate_with_mode(TextureSpec(name=wall, base_color=key[1], size=size,
+                                                    surface_class="wall"))
+        _walls[key] = (dds_rgb(data), mode)
+    return _walls[key]
+
+
+#: Wall pictures read for their matched tiles and frames, by wall, colour, size and provider.
+_walls: Dict[Tuple, Tuple] = {}
 
 
 def matched_layout(wall: str, base_color):
     """Where wall material *wall*'s matched tiles carve their frieze and panel on its
-    picture (``matched.layout``), or ``None``: a placeholder, or no courses to lay them on."""
+    picture (``matched.layout``), or ``None`` where it shows no courses to lay them on. A build
+    drawn in placeholders lays them as its recipe's picture would, so its geometry is the
+    painted build's (the textures alone tell the two apart)."""
     from .matched import layout_of
     got = wall_picture(wall, base_color)
-    return None if got is None else layout_of(got[0])
+    if got is None:
+        from .procedural import recipe_rgb
+        rgb = recipe_rgb(wall, tuple(int(c) for c in base_color))
+        return None if rgb is None else layout_of(rgb)
+    return layout_of(got[0])
+
+
+def _frame_from_wall(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
+    """A laid doorway frame (``<set>_doorframe_wall``) round a wall this build draws from the
+    texture pack: the frame's painted layout in the wall's own pack stone (``matched.
+    frame_from_wall``; the user, Dec 19). A painted wall's frame is its recipe as it was."""
+    from .matched import frame_from_wall
+    from .procedural import recipe_rgb
+    from .recipes import DOORFRAME_SUFFIX
+    tex_set, _, surface = spec.name.rpartition("_")
+    if surface != "wall" or not tex_set.endswith(DOORFRAME_SUFFIX):
+        return None
+    wall = tex_set[: -len(DOORFRAME_SUFFIX)] + "_wall"
+    got = wall_picture(wall, spec.base_color, spec.size)
+    if got is None or got[1] != "library":
+        return None
+    structure = recipe_rgb(spec.name, spec.base_color)
+    if structure is None:
+        return None
+    return rgba_to_dds(frame_from_wall(structure, got[0])), got[1]
 
 
 def _matched_tile(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:

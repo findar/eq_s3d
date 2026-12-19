@@ -14,9 +14,8 @@ from generators.topology.rewrite import BuildContext, grow
 
 ROOT = Path(__file__).resolve().parents[1] / "rules" / "topology"
 
-#: Each tag's wing layer and the base set it fits that a test grows it on. The layers are on
-#: no theme (rules/topology/themes.toml), so real builds are as they were; tag_showcase grows
-#: all five wings in one build for looking at them.
+#: Each tag's wing layer and the base set it fits that a test grows it on, away from any
+#: theme; tag_showcase grows all five wings in one build for looking at them.
 CASES = [("sacred", "classic_eq"), ("frozen", "fortress"), ("ruined", "tomb"),
          ("infested", "warren"), ("fungus", "delve")]
 
@@ -38,11 +37,16 @@ def test_a_wing_layer_gives_its_tag(tag, base):
     assert tagged, f"no {base} build with the {tag} layer tags a room {tag}"
 
 
-def test_no_theme_takes_a_tag_wing():
-    """The tag wings change no theme's builds: they are for tests and the showcase."""
+#: The themes that take each tag wing (rules/topology/themes.toml).
+THEMED = {"sacred": ("temple",), "frozen": ("ice_keep",), "ruined": ("tomb", "sunken_ruin"),
+          "infested": ("warren",), "fungus": ("mine_delve", "cave")}
+
+
+@pytest.mark.parametrize("tag", sorted(THEMED))
+def test_the_themes_take_the_tag_wings(tag):
+    """Real builds give the tags: each wing is on the themes it was made for."""
     themes = R.load_theme_map(ROOT / "themes.toml")
-    for tag, _ in CASES:
-        assert all(tag not in (e.layers or ()) for e in themes.entries.values()), tag
+    assert {name for name, e in themes.entries.items() if tag in (e.layers or ())} == set(THEMED[tag])
 
 
 @pytest.mark.parametrize("tag,kind,types", [

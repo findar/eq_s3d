@@ -91,3 +91,31 @@ def test_rooms_lay_friezes_and_panels_at_the_walls_density():
         for name in (r.wall_frieze, r.wall_panel):
             if name:
                 assert spec.materials[name].texel_density == wall.texel_density
+
+
+def test_crafted_walls_take_no_pack_picture():
+    """A skull or bone wall (``craft_*``) is drawn by its recipe in the Default mode too: no
+    pack picture is one (the user, Dec 19: "Use wall's picture")."""
+    from generators.textures.library import pick
+    for name in ("craft_skull_wall", "craft_ossuary_wall", "craft_ossuary_cemented_wall"):
+        assert pick(name, "wall") is None
+
+
+def test_a_frame_from_the_wall_keeps_the_walls_stone():
+    """A Default-mode doorway frame is the wall's own stone (its mean colour) shaded by the
+    frame's larger blocks, with no straight joint rows of the wall's left in it."""
+    from generators.textures.matched import frame_from_wall
+    from generators.textures.procedural import recipe_rgb
+    with texture_mode("procedural"):
+        wall, _ = wall_picture("temple_wall", WALLS["temple_wall"])
+    frame = recipe_rgb("temple_doorframe_wall", WALLS["temple_wall"])
+    if frame is None:
+        pytest.skip("no frame recipe")
+    out = frame_from_wall(frame, wall).astype(np.float64)
+    assert out.shape == wall.shape
+    assert np.abs(out.mean(axis=(0, 1)) - wall.astype(np.float64).mean(axis=(0, 1))).max() < 12
+    # The frame's shade comes from its own blocks: it follows the frame's picture, not the wall's.
+    lum = out.mean(axis=2)
+    f_lum = frame.astype(np.float64).mean(axis=2)
+    w_lum = wall.astype(np.float64).mean(axis=2)
+    assert np.corrcoef(lum.ravel(), f_lum.ravel())[0, 1] > np.corrcoef(lum.ravel(), w_lum.ravel())[0, 1]

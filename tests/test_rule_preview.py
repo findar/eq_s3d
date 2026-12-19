@@ -147,7 +147,8 @@ def test_a_layer_is_previewed_merged_onto_its_themes_base():
     out = rule_schema.preview(rel, _text(rel))
     assert out["theme"] == "temple" and out["themes"] == ["temple"]
     p = out["preview"]
-    assert p["set"] == "classic_eq" and p["layers"] == ["temple", "crypt"]   # the theme's layers
+    # sacred joined temple's layers with the wing layers (themes.toml).
+    assert p["set"] == "classic_eq" and p["layers"] == ["temple", "crypt", "sacred"]   # the theme's layers
     assert {c["name"] for c in p["rules"]} == {"nave", "mine_wing", "crypt"}
     assert next(c for c in p["rules"] if c["name"] == "nave")["fired_in"]
 
@@ -167,10 +168,12 @@ def test_a_temples_drawn_graphs_show_its_crypt_as_the_engine_claims_it():
     ctx = BuildContext(zone_type="dungeon", race_scale=1.0, room_count=12)
     for s in p["samples"]:
         assert s["ok"]
-        assert [w["tag"] for w in s["wings"]] == ["crypt"]           # always-on: every sample
+        # The temple's sacred wing joined its crypt with the wing layers (themes.toml).
+        assert [w["tag"] for w in s["wings"]] == ["crypt", "sacred"]  # always-on: every sample
         rooms = s["wings"][0]["rooms"]
         assert 2 <= len(rooms) <= 4
-        assert s["svg"].count('class="ring"') == len(rooms)        # drawn: the claimed rooms ringed
+        ringed = sum(len(w["rooms"]) for w in s["wings"])
+        assert s["svg"].count('class="ring"') == ringed            # drawn: the claimed rooms ringed
         # The engine's own steps, on the same grow and the rng where the grow left it.
         rng = random.Random(s["seed"])
         g = grow(rs, 12, rng, ctx).graph
@@ -188,12 +191,13 @@ def test_a_base_set_offers_the_themes_that_layer_onto_it():
     # offers its theme with its wings.
     assert "tomb" not in plain["themes"] and "fortress" not in plain["themes"]
     tomb = rule_schema.preview("topology/tomb.toml", _text("topology/tomb.toml"), theme="tomb")
-    assert tomb["themes"] == ["tomb"] and tomb["preview"]["layers"] == ["treasury"]
+    # ruined (tomb) and sacred (temple) joined with the wing layers (themes.toml).
+    assert tomb["themes"] == ["tomb"] and tomb["preview"]["layers"] == ["treasury", "ruined"]
     fort = rule_schema.preview("topology/fortress.toml", _text("topology/fortress.toml"), theme="fortress")
     assert fort["themes"] == ["fortress"]
     assert fort["preview"]["layers"] == ["garrison", "cell_block", "treasury"]
     themed = rule_schema.preview(rel, _text(rel), theme="temple")
-    assert themed["theme"] == "temple" and themed["preview"]["layers"] == ["temple", "crypt"]
+    assert themed["theme"] == "temple" and themed["preview"]["layers"] == ["temple", "crypt", "sacred"]
     # The cards stay the base file's own rules.
     assert [c["name"] for c in themed["preview"]["rules"]] == [c["name"] for c in plain["preview"]["rules"]]
 

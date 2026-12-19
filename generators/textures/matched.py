@@ -159,17 +159,62 @@ def _blur(a: np.ndarray, r: int) -> np.ndarray:
     return out
 
 
-def _dressed(rgb: np.ndarray) -> np.ndarray:
-    """The wall's stone dressed smooth, as one carved slab: the colour its faces show (the
-    joints left out), with a fine tooling grain of its own, so no joint or pack pattern of
-    the wall shows through the carving."""
+def _grit(rgb: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """The colour the wall's stone faces show, and their fine grain with the joints and the
+    stone-to-stone tone taken out: what a piece of the same stone, dressed or cut larger,
+    looks like up close. The joints (its darkest fifth) are filled from the face round them
+    before the grain is read, so no joint or stone outline of the wall shows in it."""
     f = rgb.astype(np.float64)
     lum = f.mean(axis=2)
-    face = lum >= np.percentile(lum, 30)
+    face = lum >= np.percentile(lum, 20)
     colour = f[face].mean(axis=0)
-    rng = np.random.default_rng(int(colour.sum() * 7) % (2 ** 31))
-    grain = _blur(rng.normal(0.0, 1.0, (SIZE, SIZE)), 1) * 6.0 + _blur(rng.normal(0.0, 1.0, (SIZE, SIZE)), 6) * 10.0
-    return colour[None, None, :] * (1.0 + grain[..., None] / 255.0)
+    w = face.astype(np.float64)
+    filled = f.copy()
+    for r in (2, 4, 8):
+        num = np.stack([_blur(f[..., c] * w, r) for c in range(3)], axis=2)
+        den = _blur(w, r)[..., None]
+        fill = num / np.maximum(den, 1e-6)
+        filled = np.where(face[..., None], f, np.where(den > 1e-3, fill, filled))
+    grain = filled - np.stack([_blur(filled[..., c], 5) for c in range(3)], axis=2)
+    # Shuffled in small squares, so what is left of the wall's courses (a lip, a bevel's
+    # light) is broken into grit and never lines up into the wall's pattern.
+    q = 8
+    rng = np.random.default_rng(int(colour.sum() * 13) % (2 ** 31))
+    order = rng.permutation((SIZE // q) ** 2)
+    cells = grain.reshape(SIZE // q, q, SIZE // q, q, 3).swapaxes(1, 2).reshape(-1, q, q, 3)[order]
+    for k in range(len(cells)):                     # each square turned a random way
+        cells[k] = np.rot90(cells[k], int(rng.integers(0, 4)))
+    grain = cells.reshape(SIZE // q, SIZE // q, q, q, 3).swapaxes(1, 2).reshape(SIZE, SIZE, 3)
+    return colour, np.clip(grain, -16.0, 16.0)
+
+
+def stone_of(rgb: np.ndarray) -> np.ndarray:
+    """A plain slab of the wall's own stone: its face colour with its own grain."""
+    colour, grain = _grit(rgb)
+    return colour[None, None, :] + grain * 0.65
+
+
+def _dressed(rgb: np.ndarray) -> np.ndarray:
+    """The wall's stone dressed smooth, as one carved slab: its own stone (``stone_of``), so a
+    carving in a pack's gritty wall is as gritty as the wall round it."""
+    return stone_of(rgb)
+
+
+def frame_from_wall(structure: np.ndarray, wall: np.ndarray) -> np.ndarray:
+    """A doorway frame in the wall's own stone (the user, Dec 19: frames use the wall's picture):
+    *structure*, the frame's painted layout (its stones, joints, lips and the tone from stone to
+    stone), carried as light and shade on a slab of the wall's stone (``stone_of``)."""
+    s_lum = structure.astype(np.float64).mean(axis=2)
+    face = s_lum >= np.percentile(s_lum, 20)
+    # The frame's light and shade as strong as the wall's own (its stones' tones, lips and
+    # joints), and the frame no brighter than the wall overall.
+    rel = s_lum / max(float(s_lum[face].mean()), 1.0)
+    w_lum = wall.astype(np.float64).mean(axis=2)
+    gain = max(1.0, float(w_lum.std() / max(w_lum.mean(), 1.0)) / max(float(rel.std()), 1e-6))
+    rel = 1.0 + (rel - 1.0) * min(gain, 2.0)
+    out = stone_of(wall) * rel[..., None]
+    out *= float(w_lum.mean()) / max(float(out.mean()), 1.0)
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
 
 def _shade(h: np.ndarray, strength: float) -> np.ndarray:

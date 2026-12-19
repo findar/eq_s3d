@@ -86,7 +86,9 @@ def untagged(monkeypatch):
 #: from 1 with one. Warren 13 and tomb 5 since step 459 (rooms adjoin): 5 and 4 lost their
 #: drops, and 13 and 5 are the first seeds from them with one. Warren 16 since task 7 (a drop
 #: never climbs to its lip): 13 lost its drop, and 16 is the first seed from 13 with one.
-@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 16), ("tomb", 5)])
+#: Warren 18 since warrens' infested wings claim a branch by chance: 16 lost its drop, and 18
+#: is the first seed from 16 with one.
+@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 18), ("tomb", 5)])
 def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed):
     """Every drop is a tagged link's (no District here), its lower end its lower room's floor
     plus the drop, its upper end flush with the higher floor, within ``MIN_DROP``..``MAX_DROP``

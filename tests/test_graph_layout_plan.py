@@ -88,8 +88,8 @@ def test_classic_spec_has_no_layout():
 
 
 @pytest.mark.parametrize("theme,base,layers", [
-    ("warren", "warren", ["den"]),
-    ("temple", "classic_eq", ["temple", "crypt"]),
+    ("warren", "warren", ["den", "infested"]),
+    ("temple", "classic_eq", ["temple", "crypt", "sacred"]),
     ("fortress", "fortress", ["garrison", "cell_block", "treasury"]),   # its own set (S-455 task 4)
     ("", "classic_eq", []),
 ])
@@ -133,16 +133,23 @@ def test_kinds_become_the_themes_types(theme):
     arch = semantics.ARCHETYPES[theme]
     for seed in range(4):
         spec = _graph_spec(theme, rooms=12, seed=seed)
+        deep = [r for r in spec.rooms if r.kind == "deep"]
+        climax = [r for r in spec.rooms if r.role == "climax"]
+        assert len(deep) == 1 and len(climax) == 1, seed
+        # A climax short of the farthest room trades places with it once the corridors are
+        # built (layout._climax_to_far_end): the two rooms trade types, so neither keeps its
+        # kind's (temple seed 2 since the sacred wing layer, themes.toml).
+        traded = {deep[0].id, climax[0].id} if climax[0].id != deep[0].id else set()
         for r in spec.rooms:
+            if r.id in traded:
+                continue
             tags = default_tags().gather(theme=theme, own=r.tags or ())
             types = semantics.kind_types(theme, tags=tags)[r.kind]
             assert r.semantic_type in types, (seed, r.id, r.kind, r.semantic_type)
             if not r.tags:
                 assert r.semantic_type in kmap[r.kind], (seed, r.id, r.kind, r.semantic_type)
-        deep = [r for r in spec.rooms if r.kind == "deep"]
-        assert len(deep) == 1 and deep[0].semantic_type == arch.climax_type
-        assert [r.id for r in spec.rooms if r.boss] == [deep[0].id]
-        assert [r.id for r in spec.rooms if r.role == "climax"] == [deep[0].id]
+        assert climax[0].semantic_type == arch.climax_type
+        assert [r.id for r in spec.rooms if r.boss] == [climax[0].id]
     assert semantics.kind_types("fortress")["deep"] == ("throne",)
 
 
@@ -213,7 +220,7 @@ def test_graph_sidecar_layout_block(tmp_path):
     spec = _graph_spec("temple", rooms=10, seed=5)
     lay = _sidecar(spec, tmp_path)["layout"]
     assert lay["engine"] == "graph"
-    assert (lay["rule_set"], lay["layers"]) == ("classic_eq", ["temple", "crypt"])
+    assert (lay["rule_set"], lay["layers"]) == ("classic_eq", ["temple", "crypt", "sacred"])
     assert lay["applied"] == spec.layout["applied"]
     assert all(len(a) == 2 for a in lay["applied"])
     assert set(lay["rooms"]) == {r.id for r in spec.rooms}

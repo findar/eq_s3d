@@ -3,7 +3,7 @@
 # A wing layer (rule design change 2): it claims a small wing off the way and tags every room
 # of it `infested` (rules/tags/tags.toml), so rules/rooms/purposes.toml turns its rooms into
 # what suits it, rules/rooms/scales.toml says how they're kept, and rules/decor/rooms.toml's
-# [[when]] recipes say what they hold. No theme takes it (themes.toml): tests and the tag_showcase rule set grow it. Its dead ends are nests.
+# [[when]] recipes say what they hold. themes.toml says which themes take it. Its dead ends are nests.
 # The wing takes no rooms of its own: the base set grows the zone as it would with no wings,
 # then the wing claims one side branch it grew, two to four joined rooms with one way in, off
 # the way, and tags it. A zone with no free branch goes without the wing
@@ -19,3 +19,4 @@ fits        = ["warren"]
 tag    = "infested"
 rooms  = 3
 near   = "deep"
+chance = 0.5        # about half of warrens: claiming every time left 15 of 40 with no way in that fits (test_graph_tags)

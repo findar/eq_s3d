@@ -40,9 +40,11 @@ from generators.zone_spec import CorridorSpec, RoomSpec
 # low), and 2237 is the first the gate walks: room_0-room_1 crosses room_3-room_6. Seed 4081
 # since S-459 task 7 (short halls keep their links and the way in): 2237 lost its junction, and
 # 4081 is the first goblin seed from 2237 with one and every link built (none in 2238-4080), and
-# the gate walks it: room_0-room_2 crosses room_4-room_9.
-SEED, RACE = 4081, "goblin"     # "gnoll" until S-432, 121 until 439, 1059 until 459, 1610, 2237
-LINKS = (frozenset(("room_0", "room_2")), frozenset(("room_4", "room_9")))
+# the gate walks it: room_0-room_2 crosses room_4-room_9. Seed 4771 since warrens grow infested
+# wings: 4081 lost its junction, and 4771 is the first goblin seed from 4081 with one and every
+# link built (none in 4082-4770), and the gate walks it: room_5-room_10 crosses room_2-room_6.
+SEED, RACE = 4771, "goblin"     # "gnoll" until S-432, 121 until 439, 1059 until 459, 1610, 2237, 4081
+LINKS = (frozenset(("room_5", "room_10")), frozenset(("room_2", "room_6")))
 
 
 @pytest.fixture(scope="module")
