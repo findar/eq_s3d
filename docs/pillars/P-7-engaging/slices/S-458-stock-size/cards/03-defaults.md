@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [LESSONS](../../../../../LESSONS.md). A test that builds at an explicit count doesn't move; if one does, find out why.
 
 ## Result
-✔ 136d9320 · quick ✔ 6124 passed (no size count pinned); gate and full: lead batch
+✔ 136d9320 · quick ✔ 6124 passed (no size count pinned); gate ✔ 6b33db2c 920 passed; full ✔ 6b33db2c 8503 passed (the 15 failing also fail at cf256b68, before this slice)

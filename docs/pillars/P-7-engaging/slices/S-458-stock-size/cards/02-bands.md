@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md). Rows at 30 and below must not move: no golden or recorded room should change.
 
 ## Result
-✔ (this commit) · test_quality 30 passed; quick ✔ 6126 passed (the 11 failing are other sessions'); gate and full: lead batch
+✔ 4c4b561c · test_quality 30 passed; quick ✔ 6126 passed (the 11 failing are other sessions'); gate ✔ 6b33db2c 920 passed; full ✔ 6b33db2c 8503 passed (the 15 failing also fail at cf256b68, before this slice)

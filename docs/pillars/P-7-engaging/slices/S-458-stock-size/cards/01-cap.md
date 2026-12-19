@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md). Bands past 30 are task 2; until then a zone past 30 is unbounded, which is right.
 
 ## Result
-✔ 01c431f2, 9311e761 · 287 passed; quick ✔ 6124 passed (the 12 failing are other sessions' and the fixed property test); gate and full: lead batch
+✔ 01c431f2, 9311e761 · 287 passed; quick ✔ 6124 passed (the 12 failing are other sessions' and the fixed property test); gate ✔ 6b33db2c 920 passed; full ✔ 6b33db2c 8503 passed (the 15 failing also fail at cf256b68, before this slice)
