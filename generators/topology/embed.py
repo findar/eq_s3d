@@ -493,7 +493,9 @@ class Jitter(NamedTuple):
     shared span; ``margin`` (u) is what the axis gap keeps over the cross gap.
     ``throats`` are the edges (of ``edges``) that are throats
     (:data:`THROAT_SHARE`): their share is a bearing up to
-    :data:`THROAT_BEARING` kept within :func:`throat_slack`."""
+    :data:`THROAT_BEARING` kept within :func:`throat_slack`. A built
+    placement's table (:func:`_adjoin_table`) has no bearing and holds only
+    its throats, the theme's adjoining rooms (S-459-Req-2)."""
 
     edges: Dict[frozenset, Tuple[float, float]]
     need: float
@@ -607,12 +609,60 @@ def _jitter_table(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Po
 
 def throat_pairs(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
                  storeys: Optional[Dict[str, Any]], seed: Optional[int],
-                 corridor_width: float) -> frozenset:
+                 corridor_width: float, adjoin: float = 0.0) -> frozenset:
     """The throats of a cave's bearing placement (:data:`THROAT_SHARE`) as
     ``frozenset((a, b))`` node pairs: what :func:`spring` places with
-    ``jitter=True, bearing=True`` and the same ``seed``. Reads no rng."""
+    ``jitter=True, bearing=True`` and the same ``seed``. With ``adjoin`` > 0,
+    a built placement's adjoining rooms instead (:func:`adjoin_pairs`: what
+    :func:`spring` places with that ``adjoin`` and no jitter). Reads no rng."""
+    if adjoin > 0:
+        return adjoin_pairs(graph, order, half, storeys, seed, adjoin)
     table = _jitter_table(graph, order, half, storeys, seed, corridor_width, bearing=True)
     return table.throats if table is not None else frozenset()
+
+
+def adjoin_pairs(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
+                 storeys: Optional[Dict[str, Any]], seed: Optional[int],
+                 adjoin: float) -> frozenset:
+    """A built placement's adjoining rooms (S-459-Req-2): the links that are
+    throats, as ``frozenset((a, b))`` node pairs. A link between two rooms of
+    ``order`` on one Level, with no tag (never a Bridge, a drop, a water
+    column, a hidden wall, a breach or a threshold), no vertical relation and
+    not the entrance's, is one when its spacing draw (:func:`edge_jitter`,
+    uniform over :data:`SPACING_LO`-:data:`SPACING_HI`) falls in the lowest
+    ``adjoin`` of the range. Reads no rng."""
+    if adjoin <= 0 or SPACING_HI <= SPACING_LO:
+        return frozenset()
+    salt = jitter_salt(order, half, seed)
+    keys = _plan_keys(graph, order, storeys)
+    inset = set(order)
+    out = set()
+    for e in graph.edges():
+        if e.a not in inset or e.b not in inset or e.tags or e.rel not in ("any", "level"):
+            continue
+        if ENTRANCE in (graph.node(e.a).kind, graph.node(e.b).kind):
+            continue
+        if is_stair(keys[e.a], keys[e.b]):
+            continue
+        f, _t = edge_jitter(salt, e.a, e.b)
+        if (f - SPACING_LO) / (SPACING_HI - SPACING_LO) < adjoin:
+            out.add(frozenset((e.a, e.b)))
+    return frozenset(out)
+
+
+def _adjoin_table(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
+                  storeys: Optional[Dict[str, Any]], seed: Optional[int],
+                  corridor_width: float, run: float, adjoin: float) -> Optional[Jitter]:
+    """A built (unjittered) placement's :class:`Jitter` with its adjoining
+    rooms (:func:`adjoin_pairs`) as throats: each rests :data:`THROAT_GAP` wall
+    to wall, centred on its partner's wall (share 0), so its doors stand on
+    one line; every other edge keeps no jitter (one run, centred), as without a
+    table. None when no link adjoins."""
+    throats = adjoin_pairs(graph, order, half, storeys, seed, adjoin)
+    if not throats:
+        return None
+    return Jitter({k: (THROAT_GAP / run, 0.0) for k in throats},
+                  STRAIGHT_NEED * corridor_width, throats=throats)
 
 
 #: A bearing placement's clumps: this share of edges (the lowest draws) rest at
@@ -836,7 +886,8 @@ def start_positions(graph: TopologyGraph, order: Sequence[str],
             else:
                 pos = start_once(graph, order, half, run, gap, sides, root, storeys, jitter,
                                  memo=memo)
-                score = layout_clashes(graph, order, pos, half, gap, storeys)
+                score = layout_clashes(graph, order, pos, half, gap, storeys,
+                                       jitter.throats if jitter is not None else frozenset())
                 done = score == 0
             if best is None or score < best[0]:
                 best = (score, pos)
@@ -854,7 +905,7 @@ def start_positions(graph: TopologyGraph, order: Sequence[str],
             jitter.edges[e] = (f, t * s)
     if (best[0][0] if bearing else best[0]):
         repair(graph, order, pos, half, run, gap, storeys,
-               jitter.throats if bearing else frozenset())
+               jitter.throats if jitter is not None else frozenset())
     return pos
 
 
@@ -1459,7 +1510,7 @@ def start_once(graph: TopologyGraph, order: Sequence[str],
     dirs = dict(SIDES)
 
     bearing = jitter is not None and jitter.bearing
-    throats = jitter.throats if bearing else frozenset()
+    throats = jitter.throats if jitter is not None else frozenset()
     # States by (state before, room, spot): 0 is no room placed.
     states: Dict[Tuple, int] = memo.setdefault("states", {})
     # Per state, the placed corridors' rects as this try's routes would hold
@@ -1747,7 +1798,7 @@ def spring_relax_many(order: Sequence[str], edges: Sequence[Tuple[str, str]],
         joined[E[:, 1], E[:, 0]] = True
     apart = ~_overlap_matrix([nodes[r] for r in order])
     np.fill_diagonal(apart, False)
-    throats = jitter.throats if jitter is not None and jitter.bearing else frozenset()
+    throats = jitter.throats if jitter is not None else frozenset()
     TH = None
     if throats:
         # A throat's rooms don't repel: its spring holds them THROAT_GAP apart.
@@ -1957,7 +2008,8 @@ def spring(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
            draw: int = 0,
            ranges: Optional[Tuple[float, float, float]] = None,
            centred: Optional[str] = None, bearing: bool = False,
-           runs: Optional[Dict[frozenset, float]] = None) -> Dict[str, Point]:
+           runs: Optional[Dict[frozenset, float]] = None,
+           adjoin: float = 0.0) -> Dict[str, Point]:
     """The ``spring`` placement: room centres for ``order`` (before separation
     and the Envelope; :func:`place` does those). With ``storeys`` (step 7)
     rooms on different Levels may overlap and stair edges pull together.
@@ -1974,11 +2026,15 @@ def spring(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
     frozenset of its two rooms) to its own run in u for the springs
     (:func:`spring_relax`; district races task 5): the start lays rooms out one
     ``run_factor`` run apart and the springs stretch each edge to its own. None
-    (or an edge left out): every edge rests one run apart, as before."""
+    (or an edge left out): every edge rests one run apart, as before. ``adjoin``
+    (a theme's share, S-459-Req-2; read only without ``jitter``) makes that
+    share of the links throats (:func:`adjoin_pairs`, :func:`_adjoin_table`)."""
     run = (RUN_FACTOR if run_factor is None else run_factor) * corridor_width
     table = (_jitter_table(graph, order, half, storeys, seed, corridor_width, draw, ranges,
                            centred, bearing, run)
-             if jitter else None)
+             if jitter else
+             _adjoin_table(graph, order, half, storeys, seed, corridor_width, run, adjoin)
+             if adjoin > 0 else None)
     pos = start_positions(graph, order, half, run, gap, storeys, table)
     edges = [(e.a, e.b) for e in graph.edges()
              if graph.node(e.a).is_room and graph.node(e.b).is_room]

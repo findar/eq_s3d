@@ -591,7 +591,8 @@ def _controls_spec(seed, n, theme, verticality):
     (731402518, 12, "cave", "moderate"), (1003, 11, "cave", "flat"),
     (1017, 25, "cave", "dramatic"), (4, 20, "temple", "moderate"), (6, 16, "warren", "flat")])
 def test_offset_keeps_every_edge_on_its_wall_side(monkeypatch, seed, n, theme, verticality):
-    """Only a cave (rough corridors) jitters. Every edge between rooms on one
+    """Only a cave (rough corridors) jitters; a built theme's table, when it has one,
+    holds only its adjoining rooms, centred (S-459-Req-2). Every edge between rooms on one
     Level ends the springs on the wall side it started on (one opening per
     wall side, step 6 finding 1). A stair edge's rooms overlap in plan, so its
     side is not a wall's and isn't held."""
@@ -601,7 +602,10 @@ def test_offset_keeps_every_edge_on_its_wall_side(monkeypatch, seed, n, theme, v
     def watched(order, edges, pos, half, nodes, run, gap, iterations, jitters):
         outs = relax(order, edges, pos, half, nodes, run, gap, iterations, jitters)
         for jitter, out in zip(jitters, outs):
-            assert (jitter is not None) == (theme == "cave"), theme
+            assert (jitter is not None and jitter.bearing > 0) == (theme == "cave"), theme
+            if jitter is not None and theme != "cave":
+                assert jitter.throats and set(jitter.edges) == set(jitter.throats)
+                assert all(t == 0.0 for _f, t in jitter.edges.values())
             for a, b in edges:
                 if embed.is_stair(nodes[a], nodes[b]):
                     continue
@@ -698,7 +702,8 @@ def test_cave_rooms_open_into_each_other_through_throats(seed, n, theme, vertica
     """Cave clumps task 3 (Requirement 2): a cave's throats stand
     ``embed.THROAT_GAP`` wall to wall with their doors in line, a straight
     corridor no longer than its width door to door, both rooms on one floor,
-    never a stair or a Bridge. Only a cave has them."""
+    never a stair or a Bridge. Only a cave has them, and a theme whose rooms adjoin
+    (S-459-Req-2: temple)."""
     import math
     from generators.routing import corridor_route
     spec = _controls_spec(seed, n, theme, verticality)
@@ -717,7 +722,7 @@ def test_cave_rooms_open_into_each_other_through_throats(seed, n, theme, vertica
         assert route.kind == "straight", (seed, cor.id)
         assert not cor.steps and not cor.bridge, (seed, cor.id)
         assert abs(a.floor_z - b.floor_z) < 0.01, (seed, cor.id)
-    assert (throats > 0) == (theme == "cave"), (seed, throats)
+    assert (throats > 0) == (theme in ("cave", "temple")), (seed, throats)
 
 
 def test_jitter_salt_is_the_build_seed():
