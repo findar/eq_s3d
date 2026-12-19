@@ -318,6 +318,9 @@ landings.
 
 This is for whether a fortress's plan reads as a castle: one gate in, an open courtyard just
 past it, and wings round it that you can walk round, not only into and back out of.
+**Hold off on this one:** these two seeds have a big courtyard, but most fortresses don't yet;
+[S-455 task 8](../pillars/P-7-engaging/slices/S-455-theme-grammars/cards/08-big-courtyard.md)
+fixes that first.
 
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=3&generate=1)
 - [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=5&generate=1)
