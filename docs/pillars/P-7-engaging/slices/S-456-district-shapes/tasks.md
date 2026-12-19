@@ -20,8 +20,12 @@ chain. One look: whether the relationships read as different places, which no co
   - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`), `generators/builder.py` (`district_sidecar`), `generators/zone_spec.py` (`DistrictSpec.collapsed`), `tests/test_district_shapes.py`; goldens and room fixtures re-recorded
 - [ ] 4. Look: the relationships read as different places
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Size: S · Depends: 3 · Waiting on the user: [456.1 and 456.2](../../../../acceptance/LOOKS.md#step-456-districts-that-keep-their-loops)
+  - Type: human · Size: S · Depends: 3, 6 · Waiting on the user: [456.1 and 456.2](../../../../acceptance/LOOKS.md#step-456-districts-that-keep-their-loops)
+- [ ] 6. The relationship shows on the map
+  - Card: [cards/06-relationship-shows.md](cards/06-relationship-shows.md)
+  - Type: agent · Size: M · Depends: 3
+  - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`, the placement's pull), `generators/topology/embed.py` (only a pull toward the parent District), `tests/test_district_shapes.py`, `tests/test_districts.py`, this slice's `design.md`, `docs/acceptance/LOOKS.md` (step 456's section); goldens and room fixtures re-recorded
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), docs/acceptance/LOOKS.md, this slice

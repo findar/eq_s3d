@@ -70,6 +70,9 @@ How the rooms and passages join: the highest layer, so these come first.
 [S-458-Req-1](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-1) and
 [S-458-Req-3](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-3).
 Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-458-stock-size/cards/04-look.md)).
+**Hold off for now:** step 459 moved the layouts, and its
+[task 9](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/09-repoint-looks.md) re-checks
+these seeds first.
 
 #### What changed
 
@@ -129,6 +132,9 @@ come from 7200 Draws of
 [S-457-Req-2](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-2) and
 [S-457-Req-3](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-3).
 Waiting on your look ([task 5](../pillars/P-7-engaging/slices/S-457-drops/cards/05-look.md)).
+**Hold off for now:** most drops climb a little before they fall, and two of 457.2's drops join
+rooms on one floor; [task 7](../pillars/P-7-engaging/slices/S-457-drops/cards/07-no-climb.md)
+fixes that and re-points these seeds.
 
 #### What changed
 
@@ -193,6 +199,9 @@ the numbers are in the
 [P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
 [S-456-Req-2](../pillars/P-7-engaging/slices/S-456-district-shapes/requirements.md#s-456-req-2).
 Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-456-district-shapes/cards/04-look.md)).
+**Hold off for now:** the three relationships still draw nearly the same plan (one or two links
+apart); [task 6](../pillars/P-7-engaging/slices/S-456-district-shapes/cards/06-relationship-shows.md)
+fixes that and re-points these seeds.
 
 #### What changed
 
@@ -259,6 +268,9 @@ Over seeds 0-39, checked by
 [P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
 [S-455-Req-1](../pillars/P-7-engaging/slices/S-455-theme-grammars/requirements.md#s-455-req-1).
 Waiting on your look ([task 6](../pillars/P-7-engaging/slices/S-455-theme-grammars/cards/06-look.md)).
+**Hold off for now:** step 459 moved the layouts, and its
+[task 9](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/09-repoint-looks.md) re-checks
+these seeds first.
 
 #### What changed
 
