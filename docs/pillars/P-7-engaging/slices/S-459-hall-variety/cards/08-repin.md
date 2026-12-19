@@ -10,8 +10,16 @@ Index entry: [`tasks.md`](../tasks.md) task 8.
 - `tests/test_resize.py::test_nothing_outside_the_affected_set_moves[tomb_s4]`: room_0 refuses two widens now; say why in the history and keep the case if the refusals are real.
 - `tests/test_district_shapes.py::test_the_cut_keeps_the_loops_it_can_in_its_shape[tomb-16-factional]`: seed 30's cut reports no notes but doesn't hold the wings shape (thresholds `[(4, 3)]`). Find out whether that's a fault in the cut (`generators/districts.py`); if it is, fix it there rather than re-pinning.
 
+Task 7's placement moved these quick-tier cases too (each passes at its parent):
+
+- `tests/test_junctions.py::test_crossing_links_build_a_junction` and `::test_junction_walks_every_arm` (goblin seed 2237).
+- `tests/test_covered_floors.py::test_a_sill_opens_no_edge`.
+- `tests/test_graph_drops.py::test_a_zone_with_no_tag_builds_as_before`, the fortress and warren hashes.
+- `tests/test_graph_tags.py::test_a_hidden_wall_stands_only_on_a_hidden_edge`.
+- `tests/test_pillar_height.py::test_goblin_warren_room_7_stands_taller`.
+
 ## Done when
-- [ ] `python -m pytest tests/test_room_context.py tests/test_resize.py tests/test_district_shapes.py -q` green.
+- [ ] `python -m pytest tests/test_room_context.py tests/test_resize.py tests/test_district_shapes.py tests/test_junctions.py tests/test_covered_floors.py tests/test_graph_drops.py tests/test_graph_tags.py tests/test_pillar_height.py -q` green but for the other session's known failures (graph_drops' no-tag delve and tomb).
 - [ ] quick tier.
 
 ## Pitfalls
