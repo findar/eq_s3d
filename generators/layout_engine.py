@@ -165,6 +165,10 @@ class EngineResult:
     # A raced zone's great hall (``embed.crown_hall``), as an index into rooms: its draw is
     # its own, the zone's biggest, whichever room is the climax (S-440). None: no hall.
     hall: Optional[int] = None
+    # The placement ran a theme's links shorter than the plain run (``hall`` under 1, no
+    # Envelope; S-459 task 7): Job B moves a link whose corridor crosses a third room round
+    # it before it splits the link (``LayoutGenerator._short_halls``).
+    short_halls: bool = False
     # The graph-layer tags the rules wrote on its edges (step 454: ``swim``, ``hidden``,
     # ``breach``; step 457: ``drop``), by the edge's room index pair. Job B keys them by room id, so a pass that
     # splits, swaps or drops the edge leaves its tag behind: a misfit only removes a tag.
@@ -821,10 +825,15 @@ class GraphEngine:
         half = {r: (w / 2, d / 2) for r, (w, d, _h) in sizes.items()}
         place = embed.PLACEMENT_FUNCS[rs.placement]
         run_factor = ctx.run_factor
+        short_halls = rs.hall < 1.0 and envelope is None
         if rs.hall != 1.0 and envelope is None:
             # The theme's hall length (S-459-Req-1) on the run; an Envelope build's fit to
             # the hill shrinks any run back, so it is left alone (step 30 decision 2).
             run_factor = (embed.RUN_FACTOR if run_factor is None else run_factor) * rs.hall
+            if short_halls:
+                # A short run packs the rooms round the entrance: its way in is held open
+                # (S-459 task 7, ``embed.way_in_room``).
+                place = functools.partial(place, way_in=True)
         if run_factor is not None:
             place = functools.partial(place, run_factor=run_factor)
         jittered = ctx.jitter
@@ -1012,6 +1021,7 @@ class GraphEngine:
                             record=record, levels=room_levels, level_height=level_h,
                             jittered=jittered, bearing=bearing, throats=throats,
                             hall=idx[hall] if hall is not None else None,
+                            short_halls=short_halls,
                             edge_tags=edge_tags, ruled=True, way_in=way_in,
                             way_in_shape=way_in_shape(way_in, ctx.seed))
 
