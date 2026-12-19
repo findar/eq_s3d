@@ -83,6 +83,8 @@ VARIANTS = ("abandoned", "ruined")
 #: ``doorway_<stem>_wall`` draws pack picture ``<stem>`` itself, as the rules name it per
 #: theme (``rules/doors/themes.toml`` [doorways]), whatever the zone's theme draws on walls.
 DOORWAY_PREFIX = "doorway_"
+#: A crafted material's set (``craft_*``): drawn by its recipe, never a pack picture.
+CRAFTED_PREFIX = "craft_"
 
 #: The one hidden material (S-326): a zone's invisible walls, lid and floor. Stock bounds
 #: every Classic-Velious outdoor zone with one solid material the client never draws
@@ -319,6 +321,10 @@ def pick(name: str, surface_class: str = "") -> Optional[str]:
         stem = head[len(DOORWAY_PREFIX):]
         return stem if stem and _png_path(stem).is_file() else None
     if tail in ROOM_SURFACES and head:
+        if head.startswith(CRAFTED_PREFIX):
+            # A crafted wall (bones, a trim, a door's frame) has no pack picture of its own:
+            # its recipe draws it, not the pack's plain wall (the user, Dec 19).
+            return None
         return _room_pick(head, tail)
     return None
 

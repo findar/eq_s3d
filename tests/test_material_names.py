@@ -91,7 +91,9 @@ GOLDEN = {
     # wall (the dungeon's own wall below, a brick shelf, the bones, a moulding under the
     # ceiling); its faces are split, nothing moves. Later the same day the cornice under the
     # ceiling became 3 u deep (bone ends under a stone lip), so the cut line moved down.
-    "dungeon_kobold_tomb_lava": "3bb542adb4f3f6f9ad5fabcd",
+    # 2026-12-19: its masonry rooms take their wall's matched tiles (a carved band over the
+    # doors, carved panels between them), cut into the same flat walls; nothing moves.
+    "dungeon_kobold_tomb_lava": "59784887878c279725a72707",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     # S-453 (2026-12-17): a finished wall frames each doorway in a dressed stone surround
     # painted on the room's own wall; its faces are split round the doorways, nothing moves.

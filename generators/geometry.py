@@ -14,6 +14,7 @@ viewed from the visible side.
 from __future__ import annotations
 
 import bisect
+import functools
 import math
 import struct
 import random
@@ -129,6 +130,7 @@ def _f32(x: float) -> float:
     return struct.unpack("<f", struct.pack("<f", x))[0]
 
 
+@functools.lru_cache(maxsize=1 << 18)
 def _f32_hundredths(x: float) -> Tuple[int, int]:
     """``x`` in hundredths as the walk gate rounds the zone file's float32 corners, read as
     float64 (times 100, then to even) and as float32 (times 100 in float32): both, since a
@@ -3174,8 +3176,10 @@ class MeshBuilder:
         start = len(self.polygons)
         self._add_room_shell(room, spec, extra_doors)
         self._band_walls(room, spec, start)
-        self._set_walls(room, spec, start)
         self._surround_doors(room, spec, start)
+        # After the frames: they stand clear of the frieze and the panels, and their cuts then
+        # read fewer faces.
+        self._set_walls(room, spec, start)
         covers = self._covers_of(spec).get(room.id)
         floor_mat = self.material_id(spec.materials[room.floor_material]) if covers else None
         hard = [c for c in covers or () if not c.second]
@@ -3996,7 +4000,7 @@ class MeshBuilder:
         if cut:
             self._close_cuts(start, floor_mat, cut)
 
-    def _close_cuts(self, start: int, floor_mat: int, cut, skip=None) -> None:
+    def _close_cuts(self, start: int, floor_mat: int, cut, skip=None, only=None) -> None:
         """A floor cut where it meets a wall leaves a new corner on the wall face's foot: each
         face from polygon ``start`` on that isn't the floor takes the corners ``cut`` that lie
         inside its edges, so it shares every edge with the floor again (no open seam). The
@@ -4006,15 +4010,60 @@ class MeshBuilder:
 
         pts = np.asarray(cut, dtype=np.float64)
         lo, hi = pts.min(axis=0) - 1e-3, pts.max(axis=0) + 1e-3
+        faces = self.polygons[start:]
+        # Which faces have a corner of ``cut`` on one of their edges, read for all at once
+        # (loosely: the face's own test below decides); a caller that knows which faces a cut
+        # can touch (``_set_walls``) names them in *only*.
+        V = self.vertices
+        cand = [k for k, p in enumerate(faces) if only is None or id(p) in only]
+        maybe = np.zeros(len(faces), dtype=bool)
+        if cand:
+            box = np.array([[(V[faces[k].v1].x, V[faces[k].v1].y, V[faces[k].v1].z),
+                             (V[faces[k].v2].x, V[faces[k].v2].y, V[faces[k].v2].z),
+                             (V[faces[k].v3].x, V[faces[k].v3].y, V[faces[k].v3].z)] for k in cand],
+                           dtype=np.float64)
+            f_lo, f_hi = box.min(axis=1) - 1e-3, box.max(axis=1) + 1e-3
+            inb = ~((f_hi < lo).any(axis=1) | (f_lo > hi).any(axis=1))
+            idx = np.nonzero(inb)[0]
+            cand_a = np.asarray(cand)
+            step = max(1, 1_000_000 // max(len(pts), 1))
+            for k0 in range(0, len(idx), step):
+                sel = idx[k0:k0 + step]
+                # The (face, corner) pairs whose corner is in the face's box, then each pair's
+                # corner on one of the face's edges, inside its ends.
+                fi, ci = np.nonzero(((pts[None] >= f_lo[sel, None, :])
+                                     & (pts[None] <= f_hi[sel, None, :])).all(axis=2))
+                if not len(fi):
+                    continue
+                bx, q = box[sel][fi], pts[ci]
+                on = np.zeros(len(fi), dtype=bool)
+                for e in range(3):
+                    a_, b_ = bx[:, e], bx[:, (e + 1) % 3]
+                    ab = b_ - a_
+                    ll = np.maximum((ab * ab).sum(axis=1), 1e-12)
+                    d = q - a_
+                    t = (d * ab).sum(axis=1) / ll
+                    off = d - t[:, None] * ab
+                    on |= (t > 1e-7) & (t < 1 - 1e-7) & ((off * off).sum(axis=1) < 4e-6)
+                maybe[cand_a[sel[np.unique(fi[on])]]] = True
         out: List[Polygon] = []
-        for p in self.polygons[start:]:
+        for k, p in enumerate(faces):
+            if not maybe[k]:
+                out.append(p)
+                continue
             ids = (p.v1, p.v2, p.v3)
             vs = [self.vertices[i] for i in ids]
             if (id(p) in skip) if skip is not None else (p.material == floor_mat and self._faces_up(p)):
                 out.append(p)
                 continue
             xyz = np.array([(v.x, v.y, v.z) for v in vs])
-            if (xyz.max(axis=0) < lo).any() or (xyz.min(axis=0) > hi).any():
+            f_lo, f_hi = xyz.min(axis=0), xyz.max(axis=0)
+            if (f_hi < lo).any() or (f_lo > hi).any():
+                out.append(p)
+                continue
+            # Only the corners within the face's box (a hair over) can lie on its edges.
+            near = pts[((pts >= f_lo - 1e-3) & (pts <= f_hi + 1e-3)).all(axis=1)]
+            if not len(near):
                 out.append(p)
                 continue
             inserts: Dict[int, List[Tuple[float, int]]] = {}
@@ -4024,14 +4073,14 @@ class MeshBuilder:
                 ll = float(ab @ ab)
                 if ll < 1e-12:
                     continue
-                t = (pts - a) @ ab / ll
-                off = np.linalg.norm(pts - (a + t[:, None] * ab), axis=1)
+                t = (near - a) @ ab / ll
+                off = np.linalg.norm(near - (a + t[:, None] * ab), axis=1)
                 for k in np.nonzero((t > 1e-6) & (t < 1 - 1e-6) & (off < 1e-3))[0]:
                     tk = float(t[k])
                     va, vb = vs[e], vs[(e + 1) % 3]
                     idx = len(self.vertices)
                     self.vertices.append(Vertex(
-                        x=float(pts[k][0]), y=float(pts[k][1]), z=float(pts[k][2]),
+                        x=float(near[k][0]), y=float(near[k][1]), z=float(near[k][2]),
                         nx=va.nx, ny=va.ny, nz=va.nz,
                         u=va.u + (vb.u - va.u) * tk, v=va.v + (vb.v - va.v) * tk,
                         su=va.su + (vb.su - va.su) * tk, sv=va.sv + (vb.sv - va.sv) * tk))
@@ -4876,6 +4925,7 @@ class MeshBuilder:
         # A joint's height on a side: v is a*along + b*z + c there; joints where v is on the
         # courses (``off`` + k ``pitch``, any tile).
         rects: Dict[str, List[Tuple]] = {}
+        plane_faces: Dict[str, List] = {}
         f0, f1 = (y / 256.0 for y in lay["frieze"])
         p0, p1, x0, x1 = (y / 256.0 for y in lay["panel"])
         _ax, _at, along0, _cu, cv0 = next(iter(maps.values()))
@@ -4892,7 +4942,16 @@ class MeshBuilder:
         band = None
         if frieze_n in spec.materials:
             h = (f1 - f0) / s
+            # Its lines keep clear of every height the wall's faces already have a corner at, so
+            # no cut runs a hair beside one (a sliver the walk gate's 0.01 u rounding reads as a
+            # seam): a course higher where one would.
+            lines = {round(self.vertices[j].z, 3) for p in self.polygons[start:] if p.material == wall_mat
+                     for j in (p.v1, p.v2, p.v3)}
             z_b = joint(clear, +1)
+            for _ in range(4):
+                if not any(0.0 < abs(z - l) < 0.03 for z in (z_b, z_b + h) for l in lines):
+                    break
+                z_b = joint(z_b + course * 0.5, +1)
             if z_b + h <= wall_top - 0.5 * course:
                 band = (z_b, z_b + h)
         panel_top = (band[0] if band else wall_top) - course
@@ -4936,14 +4995,19 @@ class MeshBuilder:
                         r_ = (c - pw / 2, c + pw / 2, pz0, pz0 + ph)
                         if any(lo_f < r_[1] and hi_f > r_[0] for lo_f, hi_f in near_f):
                             continue
-                        if not self._wall_covers(start, wall_mat, axis, at, along, r_):
+                        if not self._wall_covers(plane_faces.setdefault(side, [
+                                [self.vertices[j] for j in (p.v1, p.v2, p.v3)] for p in self.polygons[start:]
+                                if p.material == wall_mat and all(abs(((self.vertices[j].x if axis == 0 else self.vertices[j].y)) - at) <= tol
+                                                                  for j in (p.v1, p.v2, p.v3))]), along, r_):
                             continue
                         rects.setdefault(side, []).append(r_)
         if band is None and not rects:
             return
         fr_mat = self.material_id(spec.materials[frieze_n]) if band else None
         pa_mat = self.material_id(spec.materials[panel_n]) if rects else None
-        new: List[Polygon] = []
+        new: List[Polygon] = []          # faces left whole
+        cut: List[Polygon] = []          # the pieces of the faces cut
+        cut_p: List[Polygon] = []        # ... on a wall that takes a panel
         corners = set()
         cut_planes = set()
         for p in self.polygons[start:]:
@@ -4969,7 +5033,8 @@ class MeshBuilder:
                 along, cu, cv = fit
             pieces = []
             rest = [vs]
-            if band is not None:
+            zs_ = [v.z for v in vs]
+            if band is not None and min(zs_) < band[1] - 1e-6 and max(zs_) > band[0] + 1e-6:
                 z0_, z1_ = band
                 nxt = []
                 for part in rest:
@@ -4986,6 +5051,10 @@ class MeshBuilder:
             for (a0, a1, z0_, z1_) in (rects.get(side, ()) if side is not None else ()):
                 nxt = []
                 for part in rest:
+                    if max(along(v) for v in part) <= a0 or min(along(v) for v in part) >= a1 \
+                            or max(v.z for v in part) <= z0_ or min(v.z for v in part) >= z1_:
+                        nxt.append(part)
+                        continue
                     inside = part
                     for f in (lambda v: along(v) - a0, lambda v: a1 - along(v),
                               lambda v: v.z - z0_, lambda v: z1_ - v.z):
@@ -5017,18 +5086,38 @@ class MeshBuilder:
                 new.append(p)
                 continue
             if axis is not None:
+                # The cuts run beside the wall's own lines: the plane is welded.
                 cut_planes.add((axis, at))
+            # Only the corners the cuts made (on a band's or a panel's lines): the faces round
+            # take those; the face's own corners they share already.
+            zl = [z for z in (band or ())] + [z for r_ in (rects.get(side, ()) if side else ()) for z in r_[2:]]
+            al = [a for r_ in (rects.get(side, ()) if side else ()) for a in r_[:2]]
             for vs_, mat in pieces:
                 ids = []
                 for v in vs_:
-                    corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                    if any(abs(v.z - z) < 1e-4 for z in zl) or any(abs(along(v) - a) < 1e-4 for a in al):
+                        corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
                     ids.append(len(self.vertices))
                     self.vertices.append(v)
                 for j in range(1, len(ids) - 1):
-                    new.append(Polygon(ids[0], ids[j], ids[j + 1], mat, p.flags))
-        self.polygons[start:] = new
+                    (cut_p if axis is not None and rects.get(side) else cut).append(
+                        Polygon(ids[0], ids[j], ids[j + 1], mat, p.flags))
+        # The faces left whole first, the cut pieces after them: the sliver pass reads only the
+        # pieces, and the corner pass only the whole faces a cut line runs into.
+        self.polygons[start:] = new + cut + cut_p
+        if corners:
+            zl = list(band or ()) + [z for rs in rects.values() for r_ in rs for z in r_[2:]]
+            boxes = [r_ for rs in rects.values() for r_ in rs]
+            touch = set()
+            for p in new:
+                zs = [self.vertices[j].z for j in (p.v1, p.v2, p.v3)]
+                lo_z, hi_z = min(zs), max(zs)
+                if any(lo_z + 1e-6 < z < hi_z - 1e-6 for z in zl) or \
+                        any(lo_z < r_[3] + 1e-3 and hi_z > r_[2] - 1e-3 for r_ in boxes):
+                    touch.add(id(p))
+            touch.update(id(p) for p in cut + cut_p)
+            self._close_cuts(start, -1, sorted(corners), skip=set(), only=touch)
         if cut_planes:
-            self._close_cuts(start, -1, sorted(corners), skip=set())
             self._drop_slivers(start, sorted(cut_planes))
 
     @staticmethod
@@ -5054,17 +5143,15 @@ class MeshBuilder:
             return None
         return along, cu, cv
 
-    def _wall_covers(self, start, wall_mat, axis, at, along, rect, tol=0.05) -> bool:
-        """Whether the room's own wall faces on plane ``(axis, at)`` from polygon ``start`` on
-        cover all of *rect* (``(a0, a1, z0, z1)``, along and up): no opening, corner or other
-        face cuts into it."""
+    @staticmethod
+    def _wall_covers(faces, along, rect) -> bool:
+        """Whether *faces* (a wall plane's own faces, as corner lists) cover all of *rect*
+        (``(a0, a1, z0, z1)``, along and up): no opening, corner or other face cuts into it."""
         a0, a1, z0, z1 = rect
         got = 0.0
-        for p in self.polygons[start:]:
-            if p.material != wall_mat:
-                continue
-            vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
-            if not all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+        for vs in faces:
+            if max(along(v) for v in vs) <= a0 or min(along(v) for v in vs) >= a1 \
+                    or max(v.z for v in vs) <= z0 or min(v.z for v in vs) >= z1:
                 continue
             part = vs
             for f in (lambda v: along(v) - a0, lambda v: a1 - along(v), lambda v: v.z - z0, lambda v: z1 - v.z):
@@ -5503,19 +5590,31 @@ class MeshBuilder:
         edge where the gate sees them meet; a strip between the two becomes faces of no area,
         dropped as well, as their edges pair among themselves and with the faces beside."""
         tol = 0.05
-
-        def plane_of(vs):
+        import numpy as np
+        faces = self.polygons[start:]
+        # Each face's plane (the first in ``planes`` its three corners lie on), read once.
+        on_plane: Dict[int, Tuple[int, float]] = {}
+        if planes and faces:
+            V = self.vertices
+            xy = np.array([[(V[p.v1].x, V[p.v1].y), (V[p.v2].x, V[p.v2].y), (V[p.v3].x, V[p.v3].y)]
+                           for p in faces], dtype=np.float64)
+            free = np.ones(len(faces), dtype=bool)
             for axis, at in planes:
-                if all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
-                    return axis, at
-            return None
+                hit = free & (np.abs(xy[:, :, axis] - at) <= tol).all(axis=1)
+                for k in np.nonzero(hit)[0]:
+                    on_plane[id(faces[k])] = (axis, at)
+                free &= ~hit
+
+        def plane_of(p):
+            return on_plane.get(id(p))
         canon: Dict[tuple, Dict[int, float]] = {}
         moved: Dict[Tuple[float, float, float], Tuple[float, float, float]] = {}
-        for p in self.polygons[start:]:
-            ids = (p.v1, p.v2, p.v3)
-            pl = plane_of([self.vertices[j] for j in ids]) if planes else None
+        late: Dict[int, tuple] = {}
+        for p in faces:
+            pl = plane_of(p)
             if pl is None:
                 continue
+            ids = (p.v1, p.v2, p.v3)
             along_k = 1 if pl[0] == 0 else 0
             vs = [self.vertices[j] for j in ids]
             # The face's own texture map, (along, up) to (u, v): a moved corner keeps its place
@@ -5543,7 +5642,12 @@ class MeshBuilder:
                 if self.vertices[j] is not v:
                     continue  # moved already, by a face sharing it
                 u, w = v.u, v.v
-                if abs(det) > 1e-6:
+                if abs(det) <= 1e-6:
+                    # A face of no area can't carry the corner's place in the texture: a face
+                    # beside it that shares the corner moves it; failing one, it moves as it is.
+                    late.setdefault(j, (v, tuple(coords)))
+                    continue
+                if True:
                     da, dz = coords[along_k] - (v.x, v.y)[along_k], coords[2] - v.z
                     # Solve (da, dz) in the face's edge basis, then carry it to (u, v).
                     s1 = (da * z2 - a2 * dz) / det
@@ -5552,22 +5656,26 @@ class MeshBuilder:
                     w += s1 * (vs[1].v - vs[0].v) + s2 * (vs[2].v - vs[0].v)
                 moved.setdefault((v.x, v.y, v.z), (coords[0], coords[1], coords[2]))
                 self.vertices[j] = replace(v, x=coords[0], y=coords[1], z=coords[2], u=u, v=w)
+        for j, (v, coords) in late.items():
+            if self.vertices[j] is v:
+                moved.setdefault((v.x, v.y, v.z), coords)
+                self.vertices[j] = replace(v, x=coords[0], y=coords[1], z=coords[2])
         if moved:
             # A face off every plane (a slanted wall meeting the plane's at a corner) has its
             # own copy of the corner: it moves with the plane's, or the two fall either side
             # of a hundredth and the gate reads an open seam up that corner (S-459, a shaped
             # temple room's chamfer beside its doorway wall).
-            for p in self.polygons[start:]:
+            for p in faces:
+                if plane_of(p) is not None:
+                    continue
                 ids = (p.v1, p.v2, p.v3)
                 vs = [self.vertices[j] for j in ids]
-                if plane_of(vs) is not None:
-                    continue
                 for j, v in zip(ids, vs):
                     to = moved.get((v.x, v.y, v.z))
                     if to is not None and self.vertices[j] is v:
                         self.vertices[j] = replace(v, x=to[0], y=to[1], z=to[2])
         keep, flats = [], []
-        for p in self.polygons[start:]:
+        for p in faces:
             vs = [self.vertices[p.v1], self.vertices[p.v2], self.vertices[p.v3]]
             # The gate rounds the zone's float32 corners (read as float64) to 0.01 u, so that
             # reading alone decides: two corners a float64 rounding would merge but the gate
@@ -5576,7 +5684,7 @@ class MeshBuilder:
             if g[0] == g[1] or g[1] == g[2] or g[0] == g[2]:
                 continue
             keep.append(p)
-            if planes and plane_of(vs) is not None:
+            if planes and plane_of(p) is not None:
                 d1 = [g[1][k] - g[0][k] for k in range(3)]
                 d2 = [g[2][k] - g[0][k] for k in range(3)]
                 if (d1[1] * d2[2] - d1[2] * d2[1], d1[2] * d2[0] - d1[0] * d2[2],

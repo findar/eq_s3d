@@ -21,6 +21,7 @@ from hypothesis import given, settings, strategies as st
 import generators.textures.painters.natural  # noqa: F401
 from ai.expand import plan_to_spec
 from ai.planner import make_plan
+from generators.textures.matched import carve, layout, matched_of
 from ai.schema import ZonePlan
 from core.eqg import dds_to_rgb
 from core.pfs import PfsArchive
@@ -161,8 +162,13 @@ def test_room_graph_builds_draw_recipe_textures_under_recipe(tmp_path, no_api_ke
         assert e["look_stats"] == {k: round(v, 4) for k, v in stats.items()}
         assert list(out_of_band(stats, theme_for(e["texture_set"]), recipe.family)) == []
         colour = spec.materials[e["material"]].color
-        want = grade(paint(recipe.family, recipe.params, colour, seed_for(e["material"])),
-                     theme_for(e["texture_set"]), recipe.family)
+        matched = matched_of(e["material"])
+        # A wall's matched tile (its frieze or panel, Dec 19) is its wall's picture, carved.
+        name = matched[0] if matched else e["material"]
+        want = grade(paint(recipe.family, recipe.params, colour, seed_for(name)),
+                     theme_for(name.rpartition("_")[0]), recipe.family)
+        if matched:
+            want = carve(want, matched[1], recipe.params[matched[1]], layout(want))
         assert np.array_equal(rgb, want)
 
 

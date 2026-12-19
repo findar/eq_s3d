@@ -1196,6 +1196,12 @@ nothing is cut out with alpha or a key colour, laid in front of the wall, or ble
   turned the right way and the frieze run round angled walls; what the second left is
   [P-5-401](pillars/P-5-look-and-feel/OPEN.md#p-5-401). The Default mode draws laid doorway
   frames in the pack's grey stone ([P-5-400](pillars/P-5-look-and-feel/OPEN.md#p-5-400)).
+- Default mode, frames and bone walls (the user, Dec 19: "Use wall's picture"): a laid
+  doorway frame takes the wall's own pack picture as its stone (its colour plus its grain,
+  the joints filled and the grain shuffled in small squares so no brick line shows through),
+  shaded by the frame recipe's larger blocks with the wall's own contrast. The skull and bone
+  walls (`craft_*`) are drawn by their recipe in every mode, as no pack picture is one. The
+  carved bands and panels take the same grain, so they read as the wall's stone.
 
 - Wikipedia, Meander (art): https://en.wikipedia.org/wiki/Meander_(art)
 - Wikipedia, Dentil: https://en.wikipedia.org/wiki/Dentil
