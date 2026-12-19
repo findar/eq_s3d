@@ -22,7 +22,7 @@ from ai.expand import plan_to_spec
 from ai.rule_planner import (RulePlanner, _LANDSCAPE, _OUTDOOR_DUNGEON_PHRASES, _ZONE_TYPE_WORDS,
                              _big_city_score, _names_a_big_city, _names_a_dungeon,
                              _names_a_small_settlement)
-from ai.schema import ZonePlan
+from ai.schema import MAX_ROOMS, ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, drop_end,
                                  is_auto_stair, stair_layout)
 from generators.layout import LayoutGenerator, corridor_drop, room_links
@@ -756,7 +756,7 @@ def test_zoneplan_normalisation(d):
     1. **Both land every field in its domain.** For each path the normalised
        plan has ``zone_type`` in VALID_ZONE_TYPES (an out-of-vocab value, "cave"
        and "outdoor"->wilderness included, maps into the defined set);
-       ``room_count`` clamped to ``[1, 30]``; ``locks`` clamped to ``[0, 5]``;
+       ``room_count`` clamped to ``[1, MAX_ROOMS]`` (60, step 458); ``locks`` clamped to ``[0, 5]``;
        ``size`` in {small, medium, large, huge}, or ``""`` only when ``d`` gives no
        size and the zone is a landscape (wilderness, outdoor dungeon); ``verticality`` in
        {flat, moderate, dramatic}; ``regions`` a list whose every kind is in
@@ -805,8 +805,8 @@ def test_zoneplan_normalisation(d):
             f"[{path}] zone_type {plan.zone_type!r} not in {VALID_ZONE_TYPES} "
             f"(input zone_type={d.get('zone_type')!r} theme={d.get('theme')!r})"
         )
-        assert isinstance(plan.room_count, int) and 1 <= plan.room_count <= 30, (
-            f"[{path}] room_count {plan.room_count!r} outside [1, 30] "
+        assert isinstance(plan.room_count, int) and 1 <= plan.room_count <= MAX_ROOMS, (
+            f"[{path}] room_count {plan.room_count!r} outside [1, {MAX_ROOMS}] "
             f"(input room_count={d.get('room_count')!r} rooms={d.get('rooms')!r})"
         )
         # An unset size stays unset ("") on a landscape zone, whose area is then
