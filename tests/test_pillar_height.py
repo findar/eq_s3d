@@ -32,23 +32,28 @@ def _spec(seed: int, race: str = "", theme: str = "") -> ZoneSpec:
 
 @pytest.fixture(scope="module")
 def warren():
-    return _spec(4, "goblin", "warren")
+    return _spec(10, "goblin", "warren")
 
 
-def test_goblin_warren_room_7_stands_taller(warren):
+def test_goblin_warren_room_5_stands_taller(warren):
     # Room room_5 since step 439 (wings claim grown branches): room_8 lost its two boulders; in
     # the same seed the two-boulder chamber is now room_5, and room_6 the plain chamber beside it.
     # Seed 4 room_7 since step 459 (rooms adjoin): seed 1's room_5 keeps one boulder, and 4 is
     # the first seed from 1 with a two-boulder room, room_7, beside room_3, a plain small one.
     # Its two boulders stand 9.4 u in a 15 u room (0.62 of it): they read as pillars' stumps.
-    room = next(r for r in warren.rooms if r.id == "room_7")
+    # Seed 10 room_5 since S-459 task 7 (short halls keep their links and the way in): seed 4's
+    # room_7 holds three boulders, and 10 is the first seed from 4 (seven searched) with a
+    # lifted two-boulder room and a plain one of its class: room_5 (two 8.5 u boulders in a 15 u
+    # room, lifted) and room_8, small and plain. (Seeds 4-7's two-boulder rooms take no lift;
+    # 8's room_4 does, but no plain small room stands with it.)
+    room = next(r for r in warren.rooms if r.id == "room_5")
     assert [f.kind for f in room.features] == ["boulder", "boulder"]
-    plain, lifted = warren.layout["rooms"]["room_7"]["pillar_lift"]
+    plain, lifted = warren.layout["rooms"]["room_5"]["pillar_lift"]
     assert plain == 15.0
     assert room.height == lifted == pytest.approx(15.0 * semantics.PILLAR_LIFT)
-    # A room with no solid stands as it was: room_3, the same class and race, has no lift.
-    three = next(r for r in warren.rooms if r.id == "room_3")
-    assert three.height == 15.0 and "pillar_lift" not in warren.layout["rooms"]["room_3"]
+    # A room with no solid stands as it was: room_8, the same class and race, has no lift.
+    eight = next(r for r in warren.rooms if r.id == "room_8")
+    assert eight.height == 15.0 and "pillar_lift" not in warren.layout["rooms"]["room_8"]
 
 
 def test_a_human_fortress_room_with_plinths_stands_taller():
