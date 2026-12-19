@@ -1,0 +1,26 @@
+# Tasks — S-459 Halls that vary (roadmap step 459)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards". Trailer
+`Task: S-459-hall-variety/<n>`. Task 1 sets the hall length per theme; task 2 adjoins rooms and
+needs it (both move the spring placement); task 3 checks the gate and bands. One look.
+
+## Tasks
+
+- [ ] 1. Hall length by theme
+  - Card: [cards/01-hall.md](cards/01-hall.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: `rules/topology/themes.toml` (`hall`), `generators/topology/ruleset.py` (reading it), `generators/layout.py` (the run), `ai/expand.py` (if the theme's hall rides the plan), the goldens the themed builds pin, a test
+- [ ] 2. Adjoining rooms
+  - Card: [cards/02-adjoin.md](cards/02-adjoin.md)
+  - Type: agent · Size: M · Depends: 1
+  - Owns: `rules/topology/themes.toml` (`adjoin`), `generators/topology/embed.py` (throats in the spring jitter), `generators/layout.py` (passing them on), the goldens it moves, a test
+- [ ] 3. Gate and bands
+  - Card: [cards/03-gate.md](cards/03-gate.md)
+  - Type: agent · Size: S · Depends: 1, 2
+  - Owns: `generators/quality.py` (only a band that must move)
+- [ ] 4. Look: halls that vary read hand-made
+  - Card: [cards/04-look.md](cards/04-look.md)
+  - Type: human · Size: S · Depends: 1, 2, 3
+- [ ] 5. Close
+  - Card: [cards/05-close.md](cards/05-close.md)
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4
