@@ -8156,9 +8156,10 @@ class MeshBuilder:
         dropped), its visible side toward the direction ``toward``. ``run`` (a wall's: the
         distance along the curved wall at each point) gives the texture's ``u`` from that,
         so the shaft's facets read on as one wall (step 435). ``chain`` is ``(state, a, b)``
-        for a run of faces each leaning a little off the last: a wall-like face projects its
-        texture on its own plane, shifted so its ``u`` at point ``a`` is the one the last face
-        left in ``state`` there, and leaves its own ``u`` at ``b`` for the next."""
+        for a run of faces each leaning a little off the last: a wall-like face, fanned from
+        ``a``, projects its texture on each triangle's own plane, shifted so its ``u`` at ``a``
+        is the one the last face left in ``state`` there, and leaves its own ``u`` at ``b``
+        for the next."""
         out, runs = [], []
         for k, p in enumerate(pts):
             if not out or sum((a - b) ** 2 for a, b in zip(p, out[-1])) > 1e-14:
@@ -8194,15 +8195,45 @@ class MeshBuilder:
             if abs(n[2]) >= max(abs(n[0]), abs(n[1])):
                 state.clear()
             else:
-                h = math.hypot(n[0], n[1])
-                rx, ry = -n[1] / h, n[0] / h
-
-                def u_at(p):
-                    return (p[0] * rx + p[1] * ry) * scale
-
-                shift = state["u"] - u_at(a) if state.get("at") == tuple(a) else 0.0
-                state["at"], state["u"] = tuple(b), u_at(b) + shift
-                self._add_face(out, [(u_at(p) + shift, -p[2] * scale) for p in out], n, material)
+                # A section's four corners needn't lie in one plane (its foot and its top
+                # climb at their own rates), so each triangle of its fan from ``a`` projects on
+                # its own plane, all of them taking up the same ``u`` at ``a``. Two triangles
+                # that meet in one plane, across a joint or inside a section, then share one
+                # projection and agree all along their edge; one projection for the whole
+                # section broke near-coplanar neighbours at their top corner (S-459 task 7:
+                # wall_texel seed 27, 0.01 of a repeat).
+                a, b = tuple(a), tuple(b)
+                if a in out:
+                    j = out.index(a)
+                    out = out[j:] + out[:j]
+                joined = state.get("at") == a and out[0] == a
+                o = out[0]
+                hn = math.hypot(n[0], n[1])
+                tris = []
+                for p, q in zip(out[1:], out[2:]):
+                    e1 = (p[0] - o[0], p[1] - o[1], p[2] - o[2])
+                    e2 = (q[0] - o[0], q[1] - o[1], q[2] - o[2])
+                    tx = e1[1] * e2[2] - e1[2] * e2[1]
+                    ty = e1[2] * e2[0] - e1[0] * e2[2]
+                    tz = e1[0] * e2[1] - e1[1] * e2[0]
+                    if tx * n[0] + ty * n[1] + tz * n[2] < 0:
+                        tx, ty, tz = -tx, -ty, -tz
+                    tk = math.sqrt(tx * tx + ty * ty + tz * tz)
+                    th = math.hypot(tx, ty)
+                    if tk < 1e-12 or th < 1e-9 * tk:
+                        tn, r = n, (-n[1] / hn, n[0] / hn)
+                    else:
+                        tn, r = (tx / tk, ty / tk, tz / tk), (-ty / th, tx / th)
+                    tris.append(((o, p, q), tn, r))
+                r0 = tris[0][2]
+                u0 = state["u"] if joined else (o[0] * r0[0] + o[1] * r0[1]) * scale
+                state.pop("at", None)
+                for corners, tn, (rx, ry) in tris:
+                    uvs = [(u0 + ((p[0] - o[0]) * rx + (p[1] - o[1]) * ry) * scale, -p[2] * scale)
+                           for p in corners]
+                    if b in corners:
+                        state["at"], state["u"] = b, uvs[corners.index(b)][0]
+                    self._add_face(list(corners), uvs, tn, material)
                 return
         if len(out) == 4:
             self.add_quad(*out, normal=n, material=material)
