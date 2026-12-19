@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - A zone whose pacing marked no climax keeps strong connectivity.
 
 ## Result
-✔ d2150854, 8402d77f · 299 passed; quick ✔ 6084 passed; gate b079b678 ✔; full 7e57dead ✔ (fixes in agent/s457fix; the 45 left are the doorway-frames and wing-layers commits')
+✔ d2150854, 8402d77f · 299 passed; quick ✔ 6084 passed; gate b079b678 ✔; full 7e57dead ✔ (fixes in agent/s457fix; the 45 left are the doorway-frames and wing-layers commits)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - `_drop_part` is set only for intrusion today; a build without Districts has no partition, so `_place_drops`'s pair and return logic must skip cleanly when there is none.
 
 ## Result
-✔ 44f444df, 99068835 · 49 passed, 10 xfailed (the band's floor, unmet for five sets: archive Notes); quick ✔ 6084 passed; gate b079b678 ✔; full 7e57dead ✔ (fixes in agent/s457fix; the 45 left are the doorway-frames and wing-layers commits')
+✔ 44f444df, 99068835 · 49 passed, 10 xfailed (the band's floor, unmet for five sets: archive Notes); quick ✔ 6084 passed; gate b079b678 ✔; full 7e57dead ✔ (fixes in agent/s457fix; the 45 left are the doorway-frames and wing-layers commits)
