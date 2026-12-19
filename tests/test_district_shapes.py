@@ -14,6 +14,8 @@ there (``k == 1``), so the graph it is handed is the zone without Districts' gra
   does (sequential a chain, factional wings off District 0 from a hub), and sequential and
   factional zones draw different graphs where both shapes fit.
 - Task 3 (S-456-Req-2): an abandoned District collapses: fewer loops, more dead ends.
+- Task 6 (S-456-Req-2): the relationship is laid into the graph before placement, so each
+  relationship draws its own plan.
 """
 
 import dataclasses
@@ -51,7 +53,9 @@ def _build(theme, n, seed, relationship=None, monkeypatch=None):
 
         def spy(rooms, edges, entrance, k, rng, *a, **kw):
             part = real(rooms, edges, entrance, k, rng, *a, **kw)
-            if rooms and not isinstance(rooms[0], str):      # the layout's, not climax_groups'
+            # The layout's, not climax_groups' (node ids) nor the engine's shaping cut
+            # (room indices, ``districts.shape_graph``).
+            if rooms and hasattr(rooms[0], "center_x"):
                 # The cut's kept links: the collapse (task 3) drops some after it. The cut's
                 # Thresholds as it drew them: a seat re-homes one after placement
                 # (``layout._seat_links``) on the placed graph, not the graph it was cut from
@@ -152,6 +156,37 @@ def test_sequential_and_factional_draw_different_graphs(n, monkeypatch):
         both += 1
         differ += _district_graph(built[0][0]) != _district_graph(built[1][0])
     assert both and differ == both, (both, differ)
+
+
+#: Sequential and factional plans differ by at least this share of their links, on average
+#: (task 6).
+PLAN_SHARE = 0.2
+
+
+def _node_links(spec):
+    """The plan's links by the grown graph's room (the engine record's ``node``), which stays
+    put however a relationship re-orders the room ids (they are numbered breadth first)."""
+    node = {rid: rec["node"] for rid, rec in spec.layout["rooms"].items()}
+    return {frozenset((node[c.from_room], node[c.to_room])) for c in spec.corridors
+            if c.from_room in node and c.to_room in node and c.from_room != c.to_room}
+
+
+@pytest.mark.slow
+def test_each_relationship_draws_its_own_plan():
+    # S-456-Req-2 (task 6): the relationship moved only where a grown and placed graph was
+    # cut, so over seeds 0-39 at 30 rooms (no theme) factional differed from sequential by
+    # 3.3 links in 32 on average (1.1 over seeds 0-11), and 21 seeds drew the same links for
+    # two of them. The graph engine now lays the relationship in before placement
+    # (``districts.shape_graph``): no seed draws the same plan twice, and sequential and
+    # factional differ by 7.12 links in 32.5 (a fifth is the bar).
+    differ, links = 0, 0
+    for seed in SEEDS:
+        plans = {rel: _node_links(_build("", 30, seed, rel)[0]) for rel in RELATIONSHIPS}
+        for a, b in itertools.combinations(RELATIONSHIPS, 2):
+            assert plans[a] != plans[b], (seed, a, b)
+        differ += len(plans["sequential"] ^ plans["factional"])
+        links += len(plans["sequential"])
+    assert differ >= PLAN_SHARE * links, (differ, links)
 
 
 def _reached(n, edges, start):

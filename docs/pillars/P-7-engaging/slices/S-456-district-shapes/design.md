@@ -69,6 +69,10 @@ goes, and each District past 0 gets one new Threshold into the room it was enter
   a sequential one even where its Districts have no loop to lose.
 - **Intrusion**: not shaped; its breaches are the links between Districts.
 
+Each new Threshold takes the vertical relation and the rules' tags of the link its District
+was entered by in the cut, so a `drop` tag still lets an abandoned District's Threshold drop
+(step 457).
+
 The spring lays the shaped graph out, so a chain's Districts trail away from the entrance
 and a factional zone's hang off its middle: no pull of its own toward the parent District
 was needed. The engine hands the cut it shaped by to Job B (`EngineResult.district_cut`),

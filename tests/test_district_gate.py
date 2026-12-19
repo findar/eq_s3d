@@ -51,8 +51,9 @@ def test_bridge_slot_ceiling_hole_stays_on_the_slot():
     8 dramatic cave+fortress; re-pinned by winding-tunnels task 5 once the cave run moved
     that layout: seed 2103223021 collapses a pinhole by room_1's slot; random placement task 11
     moved its Bridge to room_4; cave clumps task 3's throats left that seed no Bridge: seed 7
-    bridges room_7)."""
-    spec = _spec(8, "moderate", ["cave", "wizard_lair"], 7)
+    bridges room_7; S-456 task 6's shaped Districts left seed 7 no Bridge, and seeds 8-34
+    none either: seed 35 bridges room_7)."""
+    spec = _spec(8, "moderate", ["cave", "wizard_lair"], 35)
     room = _room(spec, "room_7")
     slots = _bridge_slots(room, spec)
     assert slots

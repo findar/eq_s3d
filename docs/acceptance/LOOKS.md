@@ -203,9 +203,6 @@ the numbers are in the
 [P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
 [S-456-Req-2](../pillars/P-7-engaging/slices/S-456-district-shapes/requirements.md#s-456-req-2).
 Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-456-district-shapes/cards/04-look.md)).
-**Hold off for now:** the three relationships still draw nearly the same plan (one or two links
-apart); [task 6](../pillars/P-7-engaging/slices/S-456-district-shapes/cards/06-relationship-shows.md)
-fixes that and re-points these seeds.
 
 #### What changed
 
@@ -213,11 +210,15 @@ fixes that and re-points these seeds.
   between two Districts but the one door was cut, so a dungeon with Districts was mostly dead
   ends. Now the split goes where it cuts the fewest ways.
 - **How the Districts relate now shapes the plan:**
-  - **Sequential:** the Districts follow one another, each one's door in the one before it.
-  - **Factional:** the other Districts hang off a hub in the first, like two sides meeting in
-    the middle.
-  - **Abandoned:** laid out like sequential, then about half the side loops in each abandoned
-    District have collapsed, so it has more dead ends.
+  - **Sequential:** the Districts follow one another. The way to the next District starts at
+    the far end of the one before, so you go all the way through one to reach the next.
+  - **Factional:** the other Districts hang off one hub in a small first District, like two
+    sides meeting in the middle. They don't join each other.
+  - **Abandoned:** a chain like sequential, but each abandoned District opens off a side door
+    near the way in of the one before, not its far end. About half the side loops in each
+    abandoned District have collapsed, so it has more dead ends.
+- **The plan is laid out this way from the start.** Before, the Districts were cut from a
+  dungeon already laid out, so the three plans were one or two ways apart.
 
 #### How to test
 
@@ -233,9 +234,9 @@ after another and compare their maps.
 - [Link to test, factional](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=factional&seed=1&generate=1)
 - [Link to test, abandoned](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=abandoned_vs_active&seed=1&generate=1)
 
-- [ ] **[MUST]** Sequential: do the Districts follow one another, one leading into the next?
-- [ ] **[MUST]** Factional: do the other Districts both open off the first one, near its middle?
-- [ ] **[MUST]** Abandoned: do the later Districts have fewer ways round and more dead ends than sequential?
+- [ ] **[MUST]** Sequential: do the Districts follow one another, each one reached from the far end of the one before?
+- [ ] **[MUST]** Factional: do the other Districts both open off one room of the first one?
+- [ ] **[MUST]** Abandoned: do the later Districts open off a side door, with fewer ways round and more dead ends than sequential?
 - [ ] **[SHOULD]** Would you tell the three apart from the map alone?
 
 #### 456.2 The same at another seed (seed 2)
@@ -256,10 +257,13 @@ Over seeds 0-39, checked by
 [`tests/test_district_shapes.py`](../../tests/test_district_shapes.py); the numbers are in the
 [archive](../pillars/P-7-engaging/slices/S-456-district-shapes/archive.md#decisions).
 
-- Loops kept, no theme, 30 rooms: 3.45 per zone with Districts, against 3.62 without them
-  (3.20 before step 456).
-- Loops in the abandoned Districts, no theme, 30 rooms: 102 drawn sequential, 55 abandoned;
-  dead-end share 0.234 to 0.317.
+- Ways that differ between two plans, no theme, 30 rooms (task 6): sequential against
+  factional 7.12 of about 32 on average (3.30 before task 6); no seed draws the same plan
+  for two relationships (21 seeds of 40 did before). Seed 1: 8 sequential to factional, 6
+  sequential to abandoned, 8 factional to abandoned; seed 2: 9, 6 and 11.
+- Loops per zone, no theme, 30 rooms: sequential 3.48, factional 3.30, abandoned 2.20
+  (3.62 without Districts). Dead ends over the 40 zones: sequential 254, factional 299,
+  abandoned 324.
 - 30 rooms, not 16: at 16 rooms the size floor leaves few ways to split, so no seed from 1 to
   39 has all three relationships draw different graphs. A themed zone's own plan mostly fits
   one shape (a fortress no chain, a tomb no wings), so these links use no theme.

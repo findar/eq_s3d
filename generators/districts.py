@@ -173,6 +173,147 @@ def _shape_ok(shape: str, owner: Sequence[int], parent, adj, pos, cuts) -> bool:
     return True
 
 
+#: The most links a wings hub may end up with (``layout.LOOP_DEGREE``, the grammar's cap).
+HUB_DEGREE = 4
+
+
+@dataclass
+class Shaped:
+    """What :func:`shape_graph` does to a grown room graph: ``assign`` is each room's
+    District (as :attr:`Partition.assign`), ``dropped`` the links between two Districts it
+    takes out and ``added`` the Thresholds it lays, as ``(parent side, child side)``;
+    ``was[d - 1]`` is the link District ``d`` was entered by before (the cut's Threshold),
+    whose relation and tags its new Threshold takes."""
+    assign: List[int]
+    dropped: List[Edge]
+    added: List[Edge]
+    was: List[Edge] = field(default_factory=list)
+
+
+def _far_room(members: Sequence[int], start: int, adj) -> int:
+    """The room of *members* farthest from *start* over links inside them, ties to the
+    lowest index (:func:`district_climaxes`' rule)."""
+    inside = set(members)
+    dist = {start: 0}
+    q = deque([start])
+    while q:
+        cur = q.popleft()
+        for nxt in adj[cur]:
+            if nxt in inside and nxt not in dist:
+                dist[nxt] = dist[cur] + 1
+                q.append(nxt)
+    return max(dist, key=lambda i: (dist[i], -i))
+
+
+def _side_door(members: Sequence[int], start: int, adj) -> int:
+    """The room of *members* nearest *start* (itself first) with room for one more link
+    under :data:`HUB_DEGREE`, ties to the lowest index; *start* where none has."""
+    inside = set(members)
+    dist = {start: 0}
+    q = deque([start])
+    while q:
+        cur = q.popleft()
+        for nxt in adj[cur]:
+            if nxt in inside and nxt not in dist:
+                dist[nxt] = dist[cur] + 1
+                q.append(nxt)
+    fits = [r for r in dist if len(set(adj[r]) & inside) + 2 <= HUB_DEGREE]
+    return min(fits, key=lambda r: (dist[r], r)) if fits else start
+
+
+def _wings_hub(members: Sequence[int], entrance: int, adj, wings: int) -> int:
+    """District 0's contested hub for *wings* Districts: the room of its most links inside
+    it that stays under :data:`HUB_DEGREE` with the wings added and ends with three or more
+    (any room of two or more where none does), nearest the entrance on ties, then the
+    lowest index."""
+    inside = set(members)
+    deg = {r: sum(1 for x in adj[r] if x in inside) for r in members}
+    hops = {entrance: 0}
+    q = deque([entrance])
+    while q:
+        cur = q.popleft()
+        for nxt in adj[cur]:
+            if nxt in inside and nxt not in hops:
+                hops[nxt] = hops[cur] + 1
+                q.append(nxt)
+    fits = [r for r in members if deg[r] + wings >= 3 and deg[r] + wings <= HUB_DEGREE]
+    pool = fits or [r for r in members if deg[r] >= 2] or list(members)
+    return min(pool, key=lambda r: (-deg[r], hops.get(r, len(members)), r))
+
+
+def shape_graph(n: int, edges: Sequence[Edge], entrance: int, k: int, relationship: str,
+                rng: random.Random) -> Optional[Shaped]:
+    """The relationship laid into the room graph before it is placed (S-456 task 6, design
+    "The relationship shapes the graph"). The graph is cut as the layout cuts it
+    (:func:`partition_districts`, the cut's shape where one fits, from *rng*, which the
+    caller hands as a copy), then every link between two Districts goes and each District
+    past 0 is joined by one new Threshold into the room it was entered by:
+
+    - ``chain`` (sequential): from the far end of the District before it (its deepest room
+      from its own way in), so the way runs through each District to reach the next;
+      ``abandoned_vs_active`` from a side door by that District's own way in
+      (:func:`_side_door`) instead, so its far end stays a dead end of its own;
+    - ``wings`` (factional): every one from one hub of District 0 (:func:`_wings_hub`), so
+      the factions meet only there.
+
+    None where nothing is shaped: one District, or an intrusion zone (its breaches are the
+    links between Districts)."""
+    shape = cut_shape(relationship)
+    if not shape or k <= 1 or n == 0:
+        return None
+    rel = "factional" if shape == "wings" else "sequential"
+    # Wings leave District 0 a small contested middle, the factions the rest.
+    part = partition_districts(list(range(n)), edges, entrance, k, rng, relationship=rel,
+                               small_middle=shape == "wings")
+    if part.k < 2:
+        return None
+    adj: Dict[int, List[int]] = {i: [] for i in range(n)}
+    for a, b in edges:
+        if a != b:
+            adj[a].append(b)
+            adj[b].append(a)
+    doors = district_entrances(part, entrance)
+    members = [[i for i, d in enumerate(part.assign) if d == x] for x in range(part.k)]
+    if shape == "chain":
+        # An abandoned District was walled off where it meets the one before: it is
+        # entered by a side door by that District's own way in, not past its far end.
+        back = (relationship or "").strip().lower() == "abandoned_vs_active"
+        added = [((_side_door(members[d - 1], doors[d - 1], adj) if back else
+                   _far_room(members[d - 1], doors[d - 1], adj)), doors[d])
+                 for d in range(1, part.k)]
+    else:
+        hub = _wings_hub(members[0], entrance, adj, part.k - 1)
+        added = [(hub, doors[d]) for d in range(1, part.k)]
+    seen, dropped = set(), []
+    for a, b in edges:
+        e = frozenset((a, b))
+        if a != b and part.assign[a] != part.assign[b] and e not in seen:
+            seen.add(e)
+            dropped.append((a, b))
+    return Shaped(assign=list(part.assign), dropped=dropped, added=added,
+                  was=list(part.thresholds))
+
+
+def _given_cuts(n: int, order, parent, given: Sequence[int], entrance: int,
+                min_size: int) -> Optional[List[int]]:
+    """The cut rooms of a cut the graph was shaped by (:func:`shape_graph`): each room whose
+    BFS parent lies in another District, one per District past 0, every District at
+    *min_size* rooms or more and the entrance in District 0. None when *given* is no such
+    cut of this graph."""
+    if len(given) != n or given[entrance] != 0:
+        return None
+    cuts = [r for r in order[1:] if given[parent[r]] != given[r]]
+    k = max(given) + 1
+    if len(cuts) != k - 1 or len({given[c] for c in cuts}) != k - 1:
+        return None
+    owner = _assign(n, order, parent, cuts)
+    if any(given[r] != (0 if owner[r] == -1 else given[owner[r]]) for r in range(n)):
+        return None
+    if min(given.count(d) for d in range(k)) < min_size:
+        return None
+    return cuts
+
+
 def _candidates(n, order, parent, cuts, remaining, min_size) -> List[int]:
     """Cut nodes that keep every District at ``min_size`` or more and still
     leave room for the ``remaining - 1`` cuts after them."""
@@ -191,7 +332,9 @@ def _candidates(n, order, parent, cuts, remaining, min_size) -> List[int]:
 
 def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
                         k: int, rng: random.Random, links: int = 1,
-                        relationship: str = "") -> Partition:
+                        relationship: str = "",
+                        given: Optional[Sequence[int]] = None,
+                        small_middle: bool = False) -> Partition:
     """Split the room graph into ``k`` Districts by cutting its BFS tree from
     ``entrance`` (districts design "Partition").
 
@@ -208,6 +351,13 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
     :func:`min_district_size` rooms, ``k`` drops until one does (``k = 1``
     always does); the rng is drawn from only once a ``k >= 2`` is settled.
 
+    *given* (S-456 task 6) is the cut a graph was shaped by before it was placed
+    (:func:`shape_graph`): each room's District. Where it is still a cut of this graph
+    (:func:`_given_cuts`), it is the cut, and nothing is drawn for it; its District count
+    may be under *k* (the shaping cut found no more to fit). *small_middle* sizes every
+    District past 0 toward an equal share of the rooms District 0's floor leaves, not
+    ``n / k`` (a factional zone's shaping cut: a small contested middle).
+
     *links* over 1 (an ``intrusion`` zone, :data:`INTRUSION_LINKS`) keeps up
     to that many edges between each Threshold's two Districts
     (:func:`pick_breaches`); nothing more is drawn from the rng. An
@@ -222,17 +372,37 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
 
     parent, order, adj = _bfs_tree(n, edges, entrance)
 
+    cuts: List[int] = []
+    notes: List[str] = []
+    kept_cut = None
+    if given is not None and max(given, default=0) >= 1:
+        kg = max(given) + 1
+        kept_cut = _given_cuts(n, order, parent, given, entrance, min_district_size(n, kg))
+    if kept_cut is not None:
+        k, cuts = kg, kept_cut
+    else:
+        k, cuts, notes = _pick_cuts(n, edges, k, rng, relationship, parent, order, adj,
+                                    small_middle)
+        if k == 1:
+            return Partition(k=1, requested=requested, assign=[0] * n, edges=list(edges))
+    return _cut_graph(n, edges, k, requested, cuts, notes, parent, order, rng, links,
+                      relationship)
+
+
+def _pick_cuts(n, edges, k, rng, relationship, parent, order, adj, small_middle=False):
+    """:func:`partition_districts`' free pick: ``(k, cuts, notes)``, ``k`` 1 when no cut
+    meets the sizes."""
     resolved = 1
     for kk in range(min(k, n), 1, -1):
         if _candidates(n, order, parent, [], kk - 1, min_district_size(n, kk)):
             resolved = kk
             break
     if resolved == 1:
-        return Partition(k=1, requested=requested, assign=[0] * n, edges=list(edges))
+        return 1, [], []
 
     k = resolved
     min_size = min_district_size(n, k)
-    target = n / k
+    target = (n - min_size) / (k - 1) if small_middle else n / k
     # Every whole cut meeting the sizes, with the links it drops (S-456-Req-1).
     # Only those taking the relationship's shape (S-456-Req-2), unless none does.
     links_of = {frozenset(e) for e in edges if e[0] != e[1]}
@@ -269,7 +439,12 @@ def partition_districts(rooms: Sequence, edges: Sequence[Edge], entrance: int,
             if best is None or key < best[0]:
                 best = (key, c)
         cuts.append(best[1])
+    return k, cuts, notes
 
+
+def _cut_graph(n, edges, k, requested, cuts, notes, parent, order, rng, links,
+               relationship) -> Partition:
+    """:func:`partition_districts` from its cut rooms on."""
     # District ids: 0 for the entrance's, then by cut depth (BFS order).
     pos = {room: i for i, room in enumerate(order)}
     cuts.sort(key=lambda c: pos[c])

@@ -188,31 +188,36 @@ def _clear_in_plan(doc: dict, rid: str) -> None:
             assert not any(meet(rect(r), leg) for leg in legs), r.id
 
 
-def test_a_crowded_anchor_takes_a_bent_hall(docs, monkeypatch):
+def test_a_crowded_anchor_takes_a_bent_hall(monkeypatch):
     """S-165-Req-1 (P-6-13): room_0 of the graph dungeon (room_4 until S-391 kept
     doors off their walls' corners; room_11 until S-426 drew dais rooms big, after which a
     straight hall fits beside it, and room_6 is the one room that's crowded and bends; room_6
     until S-432, the climax at the deep end, after which a straight hall fits beside it, and
-    room_0 is the one crowded room whose new room is placed, by a Z) has no
+    room_0 is the one crowded room whose new room is placed, by a Z; room_5 of the same plan at
+    seed 3 since S-456 task 6, whose Districts are laid in before placement: seed 2's graph has
+    no room that is crowded and bends, and seed 3 is the first from it with one) has no
     clear straight run off any wall, so step 85's search refused it. The new room now stands shifted along the wall and
     its hall bends round what lies across as a Z (the layout's route for parallel walls), level
     at both doors and clear in plan. Nothing that was there moves (P-6-Req-2)."""
     import generators.edits as edits_mod
-    doc = docs["graph"]
-    op = {"op": "add_room", "target": "room_0"}
+    # Its own build: the module's graph plan at seed 3 (the shared seed 2 has no such room).
+    fields, _seed = PLANS["graph"]
+    spec = plan_to_spec(ZonePlan(name="rm_graph", **fields).validate(), seed=3)
+    doc = {**spec.to_dict(), "decor_layers": []}
+    op = {"op": "add_room", "target": "room_5"}
     with monkeypatch.context() as m:
         m.setattr(edits_mod, "_reach_room", lambda *a, **k: None)
         res = apply_edits(doc, [op], 7, 1)
-        assert res.how is None and "no free space beside room_0" in res.rejected[0]["reason"]
+        assert res.how is None and "no free space beside room_5" in res.rejected[0]["reason"]
     res = apply_edits(doc, [op], 7, 1)
     assert res.how == "full", res.notes
     spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})
     rooms = {r.id: r for r in spec.rooms}
     cor = spec.corridors[-1]
-    assert cor.from_room == "room_0" and corridor_route(cor, rooms).kind == "z"
-    assert cor.from_z == cor.to_z == rooms["room_0"].floor_z == rooms[cor.to_room].floor_z
+    assert cor.from_room == "room_5" and corridor_route(cor, rooms).kind == "z"
+    assert cor.from_z == cor.to_z == rooms["room_5"].floor_z == rooms[cor.to_room].floor_z
     _clear_in_plan(res.doc, cor.to_room)
-    _as_before(doc, res.doc, "room_0")
+    _as_before(doc, res.doc, "room_5")
     _sound(res.doc)
     _depths_and_returns_true(res.doc)
     assert replay_edits(doc, res.applied).doc == res.doc

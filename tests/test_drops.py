@@ -242,11 +242,12 @@ def test_gating_stays_solvable_past_a_whole_one_way_intruder(monkeypatch):
     assert solvable(spec.to_dict())
 
 
-@pytest.mark.parametrize("rooms,seed", [(16, 5), (30, 0)])
+@pytest.mark.parametrize("rooms,seed", [(16, 5), (30, 4)])     # 30 rooms: 0 until S-456 task 6
 def test_an_abandoned_threshold_drops_into_it_never_gated(rooms, seed):
     """An ``abandoned_vs_active`` zone's tagged Threshold may drop: into its abandoned District
     (the child side, never out of it), never with a lock on it, and the zone stays solvable.
-    Each the first seed from 0 at its size whose Threshold drops."""
+    Each the first seed from 0 at its size whose Threshold drops (at 30 rooms 4 since S-456 task 6,
+    which lays the Thresholds in before placement: seed 0's no longer drops)."""
     from generators.edits import solvable
     gen = LayoutGenerator("dungeon", seed=seed, engine="graph")
     spec = gen.generate("t", room_count=rooms, districts=True, district_plan=PLAN,
