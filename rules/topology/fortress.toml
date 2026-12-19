@@ -58,9 +58,12 @@ placement   = "spring"
 # The start graph: the gatehouse (the entrance), one link to the courtyard (a huge hub tagged
 # `courtyard`), and from the courtyard the way on (a placeholder), and two wings
 # (placeholders): four links, the most a room takes, so no rule adds one to it. The way on
-# ends at the throne's antechamber (a medium hall) and the throne (the deep end).
+# ends at the throne's antechamber (a medium hall) and the throne (the deep end). The
+# courtyard takes the zone's biggest draw (embed.crown_courtyard) and is a plain box, an open
+# yard: the wall style's hub shape (a cross) cut its corners to 0.78-0.81 of the floor and left
+# it 4th or 5th by floor (seeds 0 and 8 at 30 rooms, S-455 task 8).
 start_nodes = [ {id = "e", kind = "entrance", size = "medium", way_in = { z = 8, l = 11, straight = 9, u = 1, winding = 5 } },
-                {id = "c", kind = "hub",      size = "huge", tags = ["courtyard"]},
+                {id = "c", kind = "hub",      size = "huge", shape = "rect", tags = ["courtyard"]},
                 {id = "a", kind = "Area"},
                 {id = "w", kind = "Area"},
                 {id = "x", kind = "Area"},
