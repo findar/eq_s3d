@@ -14,7 +14,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Card: [cards/02-adjoin.md](cards/02-adjoin.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/topology/themes.toml` (`adjoin`), `generators/topology/embed.py` (throats in the spring jitter), `generators/layout.py` (passing them on), the goldens it moves, a test
-- [ ] 3. Gate and bands
+- [x] 3. Gate and bands
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2, 6, 7
   - Owns: `generators/quality.py` (only a band that must move), `generators/layout.py` (`_split_shortens`: a crossing split keeps a room within the degree cap), `generators/geometry.py` (an open seam the gate sweep finds)

@@ -6040,8 +6040,9 @@ class LayoutGenerator:
                     continue
             how = self._split_shortens(rooms, resolved + pending, i, j, c, crossed_room)
             if how is not None:
-                # The split would leave a climax short of its far end (S-438-Req-1): the
-                # link moved round C, or a loop dropped, keeps the way as long.
+                # The split would leave a climax short of its far end (S-438-Req-1), or C
+                # past the degree cap (S-459 task 3): the link moved round C, or a loop
+                # dropped, keeps the way as long and C's links in band.
                 changed = True
                 if how == "round" and key not in seen:
                     seen.add(key)
@@ -6072,8 +6073,23 @@ class LayoutGenerator:
         else, when *rest* (the graph without the link) keeps i and j joined, to dropping the
         link, a loop (``"drop"``), when that leaves them less short than the split. The split made a room a link
         nearer the entrance, or a way past it a link longer: most of the climaxes Job B left
-        short (S-438-Req-1, step 432 Decision 11)."""
+        short (S-438-Req-1, step 432 Decision 11).
+
+        A split that would take c past the quality bands' degree cap
+        (:meth:`_split_over_degree`) gives way the same way, first to the link moved round c,
+        then to dropping it when it is a loop; a bridge is still split (S-459 task 3)."""
         n = len(rooms)
+        if self._split_over_degree(rooms, rest, i, j, c):
+            if (self.corridor_clearance and not (self.race or self._short_halls)
+                    and self._way_round(rooms, rest, i, j, crossed_room)):
+                return "round"
+            da = self._district_assign
+            if da is not None and da[i] != da[j] and not any(
+                    {da[u], da[v]} == {da[i], da[j]} for u, v in rest):
+                return None     # a District pair's last link: never dropped here
+            if self._connected_without(n, rest, i, j):
+                return "drop"
+            return None
         split = self._climax_short(n, rest + [(i, c), (c, j)])
         if split <= self._climax_short(n, rest + [(i, j)]):
             return None
@@ -6087,6 +6103,20 @@ class LayoutGenerator:
         if self._connected_without(n, rest, i, j) and self._climax_short(n, rest) < split:
             return "drop"
         return None
+
+    def _split_over_degree(self, rooms: List[RoomSpec], rest: List[Tuple[int, int]], i: int,
+                           j: int, c: int) -> bool:
+        """Whether splitting link i-j through room c (A-C and C-B in its place) would leave c
+        more links than the quality bands' max_degree allows (:meth:`_breach_degree_cap`).
+        The graph engines hold a room to ``rewrite.MAX_DEGREE`` links; a split was the one
+        pass that added two more unchecked, so a big hub at 4 links that a short-hall zone's
+        links ran through ended at 6 (S-459 task 3)."""
+        da = self._district_assign
+        cap = self._breach_degree_cap(len(rooms), len(set(da)) if da is not None else 1)
+        if cap is None:
+            return False
+        near = {v if u == c else u for u, v in rest if c in (u, v) and u != v}
+        return len(near | {i, j}) > cap
 
     def _way_round(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], i: int, j: int,
                    crossed_room) -> bool:

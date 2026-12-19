@@ -13,3 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [LESSONS](../../../../../LESSONS.md). Don't loosen a band to hide a real layout fault: a new failure that clusters on one theme is a bug in task 1 or 2.
 
 ## Result
+✔ 2c3ae499 · E[draws] no key worse (graph 1.039/1.015/1.031 -> 1.034/1.013/1.026); test_edge_fidelity_over_the_sweep green (temple 0.9741); quick ✔ 6147 passed (the 14 failing are the known ones); gate and full: lead batch
