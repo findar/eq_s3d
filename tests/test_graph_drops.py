@@ -120,20 +120,23 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: re-recorded at step 459 (themes set their hall length), again when rooms adjoin, and again
 #: at S-459 task 7 (short halls keep their links and the way in). The fortress intrusion case
 #: re-recorded at S-457 task 7: its intrusion drop parts its floors instead of climbing to its
-#: lip (no tag is read there; the intrusion's own drops build by the same fit).
+#: lip (no tag is read there; the intrusion's own drops build by the same fit). Warren, tomb,
+#: delve and the fortress intrusion re-recorded at 3637bc85: the tag wings back on their themes
+#: (5a33a152; warren's infested wing claims by chance), the other session's matched tile sets
+#: (9f134590) and S-455 task 8's courtyard (fortress).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
-        "d582f6c31b771a2ca6e20eafccc8a522eddfa44bf5617c9f9e90dbf5e1e298ce",
+        "5a2aa196fbdfd30df40f44f26715c2d8eb9e3588b883ad7cf57c66fd2c8c063d",
     ('tomb', 30, 3, ()):
-        "736fb87da72df14a5e850e54713f32fe3cd730f9ec32b9d4014b55fcf8b034fb",
+        "459266def060468f19bc1764178fd018c0b9002e838a4a1fd210d1dc5bf83666",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "d61a5183dde6ce8aec573177f20dd277e37146c5ba3d8fb4c57511d67070f10d",
+        "74fb4a6bd13d4b7de2cbb8b543bb981da836bd51a11324ac33aa538c544c31a5",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "bb272c009bcc8f9cce571aafcc17bbff21569f2a29ffb0511de827f4fbb446f9",
+        "9ae3fba04de0d5925488ff9c8abc0cd73df66d2d444f5d01374163dc23539851",
     ('linear', 30, 7, ()):
         "8cdfb175575cf9339e4d09994537af9dc77e1ae0377d42a4f44c9ee55a512549",
 }

@@ -90,17 +90,21 @@ def test_a_corridor_under_a_room_on_another_level_keeps_its_floor():
     temple is laid anew and its corridor under room_5 is corr_2 (corr_4
     no longer runs under a room). corr_1 since S-459 task 7 (short halls keep their links and
     the way in): the temple is laid anew, no room stands over corr_2, and corr_1, corr_4, corr_5
-    and corr_6 run under room_7; corr_1 is the first of them."""
-    now = {c.id: c for c in record_rooms.record(record_rooms.recipe_named("temple_human_hewn"))}
-    cor = now["corr_1"]                 # corr_4 until S-440, corr_2 until S-459
+    and corr_6 run under room_7; corr_1 is the first of them. war_city_troll's corr_2 since
+    5a33a152 (the sacred wing back on the temple): the temple is laid anew and none of its
+    corridors runs under a room; war_city_troll is the first recording (in RECORDINGS order)
+    that has one, corr_2 under room_2."""
+    name, cid = "war_city_troll", "corr_2"   # temple corr_4 until S-440, corr_2, corr_1 until 5a33a152
+    now = {c.id: c for c in record_rooms.record(record_rooms.recipe_named(name))}
+    cor = now[cid]
     x0, y0, z0, x1, y1, z1 = cor.box
     over = [c for c in now.values() if c.source == "room" and c.box[2] >= z1
             and c.box[0] < x1 and c.box[3] > x0 and c.box[1] < y1 and c.box[4] > y0]
-    assert over, "no room stands over corr_1 in plan any more: re-pin the case"
+    assert over, f"no room stands over {name} {cid} in plan any more: re-pin the case"
     floor = ~np.isnan(cor.floor)
     assert floor.mean() > 0.5 and cor.reached.any()
-    _recipe, saved = load(record_rooms.path_for("temple_human_hewn"))
-    assert next(c for c in saved if c.id == "corr_1").to_json() == cor.to_json()
+    _recipe, saved = load(record_rooms.path_for(name))
+    assert next(c for c in saved if c.id == cid).to_json() == cor.to_json()
 
 
 def _frames(c):

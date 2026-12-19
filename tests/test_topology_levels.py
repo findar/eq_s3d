@@ -227,9 +227,11 @@ GOLDENS = {
 # the ogre's rooms, their walls rock under the fortress look, lose craft_door_rustic_wall and are
 # back at the pre-frame hash. Nothing else in the Zone_Spec moves. With 6446e2dd^ (d167552e) the
 # hashes are 1e80d950 (temple) and 90d3ceba (ogre) again.
+# temple recaptured for 5a33a152 (the sacred wing back on the temple): the wing claims its branch
+# again, so the graph and every room move (32bbec4a at eea315e2, before it).
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "b6052868e79af2f9de3c00bd8e03696d5232a2c4636baee0199f017dabacac07"),
+               "49e88923725030b0fc67e1c8f5b3b48810124a37cd62f758bc38c7a8f6a308ee"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -248,10 +250,12 @@ GOLDENS = {
     # Recaptured by S-455 task 4: the fortress grows its own grammar (rules/topology/fortress.toml),
     # so the graph and every room move; with themes.toml's fortress row on classic_eq the old
     # hash holds.
+    # Recaptured by S-455 task 8 (the courtyard takes the zone's biggest draw and is a plain
+    # box): the room sizes swap and every room moves (1dcbe4ef at 2892ccf9, before it).
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "a480c3becf272ccd6c515e78a091d8543e767a37cd75fffec7b10db7c4cf6b97"),
+             "f23385780c2e5c908065f6f5720b717672a242d3d94b2e70bc03d26bea91c996"),
 }
 
 
