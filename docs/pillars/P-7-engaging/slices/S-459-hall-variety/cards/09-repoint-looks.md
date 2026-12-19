@@ -11,10 +11,11 @@ Index entry: [`tasks.md`](../tasks.md) task 9.
 For 455 and 458, check each link's case at current master: the tomb's way keeps going down to the vault, the mine's way down never climbs, the fortress's courtyard is among its largest rooms just past the gate, the 60-room plan reads in its Levels. Re-point a link that lost its case to the first seed upward from it that has it, in the running look list ([`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md)) and the Reference's numbers. Where no seed from 0 to 39 has it, it is a fault: file it as an open item in this archive's Follow-ups, saying what's wrong, and leave the look as it is with a line saying so. 456 and 457 are re-pointed by their own fix tasks (S-456 task 6, S-457 task 7).
 
 ## Done when
-- [ ] Each 455 and 458 link checked by a script under the scratch folder; the seeds kept or moved, with what each showed, in the commit body.
-- [ ] `python scripts/check_links.py` clean.
+- [x] Each 455 and 458 link checked by a script under the scratch folder; the seeds kept or moved, with what each showed, in the commit body.
+- [x] `python scripts/check_links.py` clean.
 
 ## Pitfalls
 - Wilderness and outdoor links stay size=small; links go to the Pages site.
 
 ## Result
+✔ 4679452e · links checked over seeds 0-39, re-pointed ones gated; check_links clean

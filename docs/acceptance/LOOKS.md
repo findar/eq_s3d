@@ -70,9 +70,6 @@ How the rooms and passages join: the highest layer, so these come first.
 [S-458-Req-1](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-1) and
 [S-458-Req-3](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-3).
 Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-458-stock-size/cards/04-look.md)).
-**Hold off for now:** step 459 moved the layouts, and its
-[task 9](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/09-repoint-looks.md) re-checks
-these seeds first.
 
 #### What changed
 
@@ -85,11 +82,11 @@ these seeds first.
 Follow [How to run a test](README.md#how-to-run-a-test). A 60-room zone takes up to half a
 minute to build. Open the **Map** first, then walk part of it.
 
-#### 458.1 A 60-room dungeon (seed 1)
+#### 458.1 A 60-room dungeon (seed 7)
 
 This is for whether a zone this big still reads as one place, not a pile of rooms.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=60&seed=1&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=60&seed=7&generate=1)
 
 - [ ] **[MUST]** On the Map, does it read as one dungeon with parts, not a maze of the same room?
 - [ ] **[MUST]** Walking from the entrance, can you tell roughly where you are and which way is
@@ -122,6 +119,13 @@ Build times and the walk gate at 30, 45 and 60 rooms are in the slice's
 slowest a 60-room cave at about two minutes on the lead's machine. Quality bands past 30 rooms
 come from 7200 Draws of
 [`scripts/quality_sweep.py`](../../scripts/quality_sweep.py) `--rooms 31-60`.
+
+458.1 moved from seed 1 to seed 7 after step 459 re-laid the halls: at seed 1, 22 of the 29
+rooms in the middle of the map sit over or under a room on another Level, and 17% of the
+middle's floor is two Levels deep. At seed 7 it is 11 of 23 rooms and 6%. Over seeds 0-39 the
+middle is that stacked at most seeds (a median of 80% of the middle's rooms), which is
+[S-459's follow-up](../pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#follow-ups).
+Seed 7 builds through the walk gate (master `ec4b1748`).
 
 </details>
 
@@ -268,9 +272,6 @@ Over seeds 0-39, checked by
 [P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
 [S-455-Req-1](../pillars/P-7-engaging/slices/S-455-theme-grammars/requirements.md#s-455-req-1).
 Waiting on your look ([task 6](../pillars/P-7-engaging/slices/S-455-theme-grammars/cards/06-look.md)).
-**Hold off for now:** step 459 moved the layouts, and its
-[task 9](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/09-repoint-looks.md) re-checks
-these seeds first.
 
 #### What changed
 
@@ -301,34 +302,38 @@ that end after a room or two, and the vault at the bottom.
 - [ ] **[MUST]** Do the side rooms feel like small crypts you poke into and come back out of?
 - [ ] **[SHOULD]** Walking it, does it feel like you keep going deeper?
 
-#### 455.2 A mine delve is shafts and galleries (seeds 2 and 3)
+#### 455.2 A mine delve is shafts and galleries (seeds 2 and 5)
 
 This is for whether a mine reads as dug: shafts going down, and galleries branching off at the
 landings.
 
 - [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=2&generate=1)
-- [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=3&generate=1)
+- [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=5&generate=1)
 
 - [ ] **[MUST]** Does the way on keep going down, a stair at a time, like shafts?
 - [ ] **[MUST]** Do the side ways read as galleries dug off the landings, longer than a tomb's crypts?
 - [ ] **[SHOULD]** Does it feel more like a mine than a tomb or a cave?
 
-#### 455.3 A fortress has a courtyard with wings round it (seeds 2 and 3)
+#### 455.3 A fortress has a courtyard with wings round it (seeds 3 and 5)
 
 This is for whether a fortress's plan reads as a castle: one gate in, an open courtyard just
 past it, and wings round it that you can walk round, not only into and back out of.
 
-- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=2&generate=1)
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=3&generate=1)
+- [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=5&generate=1)
 
 - [ ] **[MUST]** Do you come in through one gate straight into a big open courtyard?
 - [ ] **[MUST]** Do the wings round it loop, so you can walk round and not only back the way you came?
 - [ ] **[SHOULD]** Does the throne room feel like it's up in the keep, at the far end?
 
-#### 455.4 The three at one seed look like three places (seed 2)
+#### 455.4 The three at one seed look like three places (seed 5)
 
-This is for whether the three plans differ enough to tell apart. Open the three seed 2 links
-above, one after another, and compare their maps.
+This is for whether the three plans differ enough to tell apart. Open these three, one after
+another, and compare their maps.
+
+- [Link to test, tomb](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=5&generate=1)
+- [Link to test, mine delve](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=5&generate=1)
+- [Link to test, fortress](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=5&generate=1)
 
 - [ ] **[MUST]** Would you tell the tomb, the mine and the fortress apart from the map alone?
 - [ ] **[SHOULD]** Does each look like a place someone made for a reason, not three shuffles of one plan?
@@ -349,8 +354,17 @@ full bands ([tomb](../../rules/topology/tomb.toml), [delve](../../rules/topology
 | farthest off the way | 2 | 3.3 | | 4.2 |
 | hubs (4 links or more) | | | 4.88 | 3.8 |
 
-Every link above builds through the walk gate (checked on master `a758511f`); tomb seed 1 at 30
-rooms doesn't, so the tomb uses seeds 2 and 3.
+Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`, over seeds
+0-39 at 30 rooms:
+
+| case | seeds that have it | the links |
+|---|---|---|
+| tomb: the way from the entrance never climbs a Level and ends at the vault, on its lowest | 33 of 40 | 2 and 3 kept |
+| mine: the way down never climbs a Level | 37 of 40 | 2 kept; 3 climbs back up one, so 5 |
+| fortress: the courtyard joins the gatehouse and is one of the 3 biggest rooms | 13 of 40 | 3 kept; 2's is the 9th biggest, so 5 |
+
+455.4 moved to seed 5, the first seed where all three have their case. Every link above builds
+through the walk gate.
 
 </details>
 

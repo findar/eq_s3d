@@ -17,8 +17,11 @@
 
 ## Follow-ups
 
+- **A 60-room graph map stacks its middle Levels.** At 60 rooms (moderate), most seeds put the rooms in the middle of the map over or under rooms on other Levels: over seeds 0-39 a median of 80% of the middle's rooms (centre in the central half of the extent) share 100 square units or more of footprint with a room on another Level, and 6-35% of the middle's floor is two Levels deep, so the map is hard to read. Seed 7 (48%, 6%) is the first from seed 1 that is under half, and 458.1 points there now. Approach: spread a big plan's Levels apart in plan view (offset each Level's rooms or weigh cross-Level footprint overlap in the spring placement) so a Level reads on the map on its own, then measure it with the same check.
+
 ## Notes
 
 - Medians at seeds 1-16, 30 rooms, moderate (H, before → after): wizard_lair 9.2 → 6.0, tomb 8.8 → 6.2, temple 9.3 → 6.1, corrupted_sanctum 9.3 → 6.0, warren 9.8 → 6.8, fortress 9.1 → 7.4, war_city 9.2 → 7.5, ice_keep 9.1 → 7.5, mine_delve 8.6 → 12.0; sunken_ruin 8.8, lava_forge 9.1, default 8.8 and cave 18.7 as before.
 - Task 2's walk sweep (seeds 1-16, 16 and 30 rooms, one build each): fortress and warren 32/32, wizard_lair 31/32, temple and tomb 29/32. All seven failures are an open seam at a shaped room's wall corner, none at a throat; adjoining off, tomb, temple and wizard_lair seeds 17-48 fail it 5/96 (2 of them a ZeroDivisionError in `geometry._wrap_reveals`), on 3/96. The gate redraws those builds.
+- Task 9's look check (seeds 0-39, 30 rooms, moderate, master `ec4b1748`): the tomb's way never climbs and ends at the vault at 33/40 seeds, the mine's way down never climbs at 37/40, but the fortress's courtyard joins the gatehouse and ranks among the 3 biggest rooms at only 13/40 (it always joins the gate; it is often only the 4th-14th biggest). Looks re-pointed: mine 3 → 5, fortress 2 → 5 (3 kept), 455.4 → 5, 458.1 1 → 7.
 - Goblin seed 1815 has a junction whose corridors leave a gap at the crossing square; the gate rejects it, so `test_junctions` takes 2237, the first seed after 1610 the gate walks.
