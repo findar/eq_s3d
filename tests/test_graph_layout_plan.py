@@ -88,8 +88,8 @@ def test_classic_spec_has_no_layout():
 
 
 @pytest.mark.parametrize("theme,base,layers", [
-    ("warren", "warren", ["den", "infested"]),
-    ("temple", "classic_eq", ["temple", "crypt", "sacred"]),
+    ("warren", "warren", ["den"]),
+    ("temple", "classic_eq", ["temple", "crypt"]),
     ("fortress", "fortress", ["garrison", "cell_block", "treasury"]),   # its own set (S-455 task 4)
     ("", "classic_eq", []),
 ])
@@ -213,7 +213,7 @@ def test_graph_sidecar_layout_block(tmp_path):
     spec = _graph_spec("temple", rooms=10, seed=5)
     lay = _sidecar(spec, tmp_path)["layout"]
     assert lay["engine"] == "graph"
-    assert (lay["rule_set"], lay["layers"]) == ("classic_eq", ["temple", "crypt", "sacred"])
+    assert (lay["rule_set"], lay["layers"]) == ("classic_eq", ["temple", "crypt"])
     assert lay["applied"] == spec.layout["applied"]
     assert all(len(a) == 2 for a in lay["applied"])
     assert set(lay["rooms"]) == {r.id for r in spec.rooms}

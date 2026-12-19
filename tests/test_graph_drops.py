@@ -81,10 +81,8 @@ def untagged(monkeypatch):
     monkeypatch.setattr(GraphEngine, "generate", strip)
 
 
-#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2; warren
-#: and tomb moved to the first seed on from 1 and 4 with one when their themes took wing layers
-#: (``e69a744c``: infested, ruined), which re-drew those seeds without a drop.
-@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 5), ("tomb", 5)])
+#: Each the first seed (from 0, 16 rooms) whose zone builds a tagged drop, at task 2.
+@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 1), ("tomb", 4)])
 def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed):
     """Every drop is a tagged link's (no District here), its lower end its lower room's floor
     plus the drop, its upper end flush with the higher floor, within ``MIN_DROP``..``MAX_DROP``
@@ -108,13 +106,15 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 
 #: Zone_Spec sha256 of graph dungeons built before the ``drop`` tag: (base set, rooms, seed,
 #: extra controls) -> hash. Recorded on master ``4c971305``; the tomb, fortress and delve cases
-#: re-recorded at master ``225efab7`` (the doorway frames' layout change) and the warren, tomb
-#: and delve ones after ``e69a744c`` (its theme wing layers), each proven unchanged by the tag.
+#: re-recorded at master ``225efab7`` (the doorway frames' layout change). The tag wing layers
+#: are on no theme again (``rules/topology/themes.toml``), so warren is back to its ``4c971305``
+#: hash; tomb and delve still hold their ``e69a744c`` hashes and need re-recording without the
+#: wings (their pre-wing hashes start c4be5941 and c335da6a).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
-        "751111917862f192daf6d5309c2ab3c277277d0e9ab502e9d2203225f9139ea6",
+        "ff656ebac867eed9415c703f4a56c356c6a9d9ebc58a5a6b6fac59631b41fc12",
     ('tomb', 30, 3, ()):
         "736fb87da72df14a5e850e54713f32fe3cd730f9ec32b9d4014b55fcf8b034fb",
     ('classic_eq', 16, 4, (('locks', 2),)):

@@ -104,8 +104,8 @@ def test_warren_is_commented():
 
 def test_warren_theme(warren):
     via_theme = load_for_theme(RULES, "warren")
-    assert via_theme.name == "warren" and via_theme.layers == ("den", "infested")
-    # The den and infested layers only add: every warren rule and stage is there as written.
+    assert via_theme.name == "warren" and via_theme.layers == ("den",)
+    # The den layer only adds: every warren rule and stage is there as written.
     assert all(via_theme.rules[r] == rule for r, rule in warren.rules.items())
     assert [s.name for s in via_theme.recipe] == [s.name for s in warren.recipe]
 

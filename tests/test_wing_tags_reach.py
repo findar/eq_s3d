@@ -1,6 +1,6 @@
 """Every tag a rule tests is one a build can give (rules/topology/layers sacred, frozen, ruined,
-infested and fungus): each theme that takes one of these wings tags rooms with it in some build,
-and those rooms take the room types the purpose rules name for the tag."""
+infested and fungus): each wing layer tags rooms with it when grown on a base set it fits, and
+those rooms take the room types the purpose rules name for the tag."""
 
 import random
 from pathlib import Path
@@ -14,24 +14,35 @@ from generators.topology.rewrite import BuildContext, grow
 
 ROOT = Path(__file__).resolve().parents[1] / "rules" / "topology"
 
-CASES = [("temple", "sacred"), ("ice_keep", "frozen"),
-         ("tomb", "ruined"), ("sunken_ruin", "ruined"), ("warren", "infested"),
-         ("cave", "fungus"), ("mine_delve", "fungus")]
+#: Each tag's wing layer and the base set it fits that a test grows it on. The layers are on
+#: no theme (rules/topology/themes.toml), so real builds are as they were; tag_showcase grows
+#: all five wings in one build for looking at them.
+CASES = [("sacred", "classic_eq"), ("frozen", "fortress"), ("ruined", "tomb"),
+         ("infested", "warren"), ("fungus", "delve")]
 
 
-@pytest.mark.parametrize("theme,tag", CASES)
-def test_a_theme_with_the_wing_gives_its_tag(theme, tag):
-    rs = R.load_for_theme(ROOT, theme)
+@pytest.mark.parametrize("tag,base", CASES)
+def test_a_wing_layer_gives_its_tag(tag, base):
+    layer = R.load_layer(ROOT / "layers" / f"{tag}.toml")
+    assert base in layer.fits
+    rs = R.merge(R.load_rule_set(ROOT / f"{base}.toml"), [layer])
     tagged = 0
     for seed in range(1, 7):
         for n in (12, 20, 30):
-            ctx = BuildContext(theme=theme, race=None, race_scale=1.0, zone_type="dungeon",
+            ctx = BuildContext(theme=None, race=None, race_scale=1.0, zone_type="dungeon",
                                room_count=n)
             rng = random.Random(seed)
             g = grow(rs, n, rng, ctx).graph
             finish(g, rs, rng)
             tagged += sum(1 for x in g.rooms() if tag in x.tags)
-    assert tagged, f"no {theme} build tags a room {tag}"
+    assert tagged, f"no {base} build with the {tag} layer tags a room {tag}"
+
+
+def test_no_theme_takes_a_tag_wing():
+    """The tag wings change no theme's builds: they are for tests and the showcase."""
+    themes = R.load_theme_map(ROOT / "themes.toml")
+    for tag, _ in CASES:
+        assert all(tag not in (e.layers or ()) for e in themes.entries.values()), tag
 
 
 @pytest.mark.parametrize("tag,kind,types", [
