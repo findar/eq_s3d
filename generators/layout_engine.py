@@ -805,6 +805,8 @@ class GraphEngine:
                  for r in order}
         # A raced zone's great hall (its most-linked huge room) is its biggest (step 415).
         hall = embed.crown_hall(graph, sizes, race)
+        # A courtyard takes the biggest draw left (S-455 task 8), any race.
+        embed.crown_courtyard(graph, sizes, hall)
         entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
         # Each climax drawn within the climax's size bias of its District's biggest room
         # (S-440-Req-1) is grown toward that room's floor. Outside an Envelope the rooms are

@@ -272,12 +272,25 @@ def test_each_grammar_carries_classic_eqs_race_rules_and_chances(name):
 # ---------------------------------------------------------------------------
 
 BUILT_SEEDS = range(1, 41)
+#: The seeds the courtyard's size is read over (S-455 task 8); 1-39 are the climax test's builds.
+COURT_SEEDS = range(40)
 
 
-def _climax_gap(key):
-    """``("theme_grammar_climax", theme, rooms, seed)`` -> the links between the built
-    zone's climax and its farthest room from the entrance (spec only, the controls' defaults on
-    the graph layout at ``moderate``, as step 390 measured)."""
+def _floor_area(spec, rid):
+    """A built room's floor: its Outline's area where it has one, else width by depth."""
+    loops = spec.layout["rooms"][rid].get("outline")
+    if not loops:
+        room = next(r for r in spec.rooms if r.id == rid)
+        return room.width * room.depth
+    return sum(abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(loop, loop[1:] + loop[:1]))) / 2
+               for loop in loops)
+
+
+def _built(key):
+    """``("theme_grammar_built", theme, rooms, seed)`` -> ``(gap, court)``: the links between
+    the built zone's climax and its farthest room from the entrance, and the courtyard's rank
+    by floor area among the zone's rooms (1 the biggest; None with no courtyard). Spec only,
+    the controls' defaults on the graph layout at ``moderate``, as step 390 measured."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     _tag, theme, rooms, seed = key
@@ -300,7 +313,13 @@ def _climax_gap(key):
             if nxt not in hops:
                 hops[nxt] = hops[cur] + 1
                 todo.append(nxt)
-    return max(hops.values()) - hops[climax]
+    records = spec.layout["rooms"]
+    court = [rid for rid, rec in records.items() if "courtyard" in (rec.get("tags") or ())]
+    rank = None
+    if court:
+        area = {r.id: _floor_area(spec, r.id) for r in spec.rooms}
+        rank = 1 + sum(a > area[court[0]] for a in area.values())
+    return max(hops.values()) - hops[climax], rank
 
 
 @pytest.mark.gate
@@ -310,8 +329,21 @@ def test_the_built_climax_is_at_the_deep_end(shared_results, theme):
     """S-455-Req-3: the climax is the deepest room or one link short in at least 97 % of the
     theme's built zones, as quality's ``climax_depth`` band asks, and two or more links short in
     no more than 3 of 80 (before step 455: mine delve 2, tomb and fortress none)."""
-    keys = [("theme_grammar_climax", theme, n, s) for n in SIZES for s in BUILT_SEEDS]
-    gaps = dict(zip(keys, shared_results.get_many(keys, _climax_gap)))
+    keys = [("theme_grammar_built", theme, n, s) for n in SIZES for s in BUILT_SEEDS]
+    gaps = {k: g for k, (g, _court) in zip(keys, shared_results.get_many(keys, _built))}
     short = {k[2:]: g for k, g in gaps.items() if g}
     assert sum(g <= 1 for g in gaps.values()) >= 0.97 * len(gaps), short
     assert sum(g >= 2 for g in gaps.values()) <= 3, short
+
+
+@pytest.mark.gate
+@pytest.mark.spread
+def test_the_fortress_courtyard_is_among_its_biggest_rooms(shared_results):
+    """S-455-Req-1 (task 8): the fortress's courtyard, just past the gatehouse, is among the
+    zone's three biggest floors at every seed (``embed.crown_courtyard`` gives it the biggest
+    draw, and it is drawn a plain box, so no shape cuts its corners). Before task 8, over seeds
+    0-39: 13 of 40 at 30 rooms, 21 of 40 at 16."""
+    keys = [("theme_grammar_built", "fortress", n, s) for n in SIZES for s in COURT_SEEDS]
+    ranks = {k[2:]: court for k, (_g, court) in zip(keys, shared_results.get_many(keys, _built))}
+    assert all(r is not None for r in ranks.values()), ranks
+    assert {k: r for k, r in ranks.items() if r > 3} == {}

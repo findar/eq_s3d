@@ -196,6 +196,36 @@ def crown_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]
     return hall
 
 
+#: The tag of a room a theme promises is big (``rules/tags/tags.toml``; the fortress's
+#: courtyard, S-455 task 8).
+COURTYARD = "courtyard"
+
+
+def crown_courtyard(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]],
+                    hall: Optional[str] = None) -> List[str]:
+    """A courtyard is among the zone's biggest rooms (S-455 task 8), whatever the race: each
+    room tagged :data:`COURTYARD` (most links first, then the id) takes the biggest drawn
+    footprint left (its width and depth swapped with that room's, each keeping its own
+    height), never the great hall's (*hall*, ``crown_hall``: a raced zone's hall stays the
+    biggest) nor an earlier courtyard's. The zone's sizes stay the ones drawn, so no room is
+    drawn bigger than before. The engine's footprint draw (``SPREAD``) lets a huge room draw
+    under a small one: an un-raced fortress's courtyard was among its three biggest rooms at
+    13 of seeds 0-39 at 30 rooms. Reads the graph and draws no rng; changes ``sizes`` in
+    place and returns the courtyards in the order crowned."""
+    court = sorted((r for r in sizes if COURTYARD in graph.node(r).tags),
+                   key=lambda r: (-graph.degree(r), r))
+    taken = {hall} if hall is not None else set()
+    for c in court:
+        area = {r: w * d for r, (w, d, _h) in sizes.items()}
+        pool = [r for r in sizes if r not in taken]
+        top = max(pool, key=lambda r: (area[r], r == c))
+        if top != c:
+            (wc, dc, hc), (wt, dt, ht) = sizes[c], sizes[top]
+            sizes[c], sizes[top] = (wt, dt, hc), (wc, dc, ht)
+        taken.add(c)
+    return court
+
+
 def stair_floor(graph: TopologyGraph, levels: Dict[str, int],
                 sizes: Dict[str, Tuple[float, float, float]], race: str) -> bool:
     """A raced zone's stair lands in a room that holds it (step 401): the upper room of every

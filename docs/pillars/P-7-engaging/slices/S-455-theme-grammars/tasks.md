@@ -35,7 +35,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Card: [cards/06-look.md](cards/06-look.md)
   - Type: human · Size: S · Depends: 4, 8 · Waiting on the user: [455.1 to 455.4](../../../../acceptance/LOOKS.md#step-455-each-theme-its-own-layout)
 
-- [ ] 8. A fortress's courtyard is big
+- [x] 8. A fortress's courtyard is big
   - Card: [cards/08-big-courtyard.md](cards/08-big-courtyard.md)
   - Type: agent · Size: M · Depends: 4
   - Owns: `rules/topology/fortress.toml`, `generators/topology/` (the fortress set's sizes; `embed.py`'s `crown_hall`), `generators/layout_engine.py` (the draw passes), `generators/layout.py` (the outline and tile cut, only after S-457 task 7 has merged), `generators/semantics.py` (size by role), `tests/test_theme_grammars.py`, `docs/acceptance/LOOKS.md` (step 455's section); goldens and room fixtures re-recorded
