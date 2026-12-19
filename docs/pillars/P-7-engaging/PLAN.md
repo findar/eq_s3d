@@ -141,6 +141,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 455 | [`S-455-theme-grammars`](slices/S-455-theme-grammars/tasks.md) | ready | — | A grammar per theme: tomb, mine delve and fortress grow base sets of their own, held by stock-set bands (step 390 proposal 2) |
 | 456 | [`S-456-district-shapes`](slices/S-456-district-shapes/tasks.md) | ready | — | Districts that keep their loops: the cut drops the fewest links, and the relationship shapes where it falls (step 390 proposal 4) |
 | 457 | [`S-457-drops`](slices/S-457-drops/tasks.md) | ready | — | Drops outside Districts: a `drop` tag in the rule sets at about 1 link in 10, one-way past a point with a climax always reachable, intruders entered one way whole (step 390 proposal 6) |
+| 458 | [`S-458-stock-size`](slices/S-458-stock-size/tasks.md) | ready | — | Stock-sized dungeons: the room cap rises to 60 after a timing run, quality bands past 30, and the defaults draw stock's 16 to 40 rooms (step 390 proposal 5) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
