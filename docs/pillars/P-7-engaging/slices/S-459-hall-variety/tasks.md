@@ -22,7 +22,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Card: [cards/06-climax-height.md](cards/06-climax-height.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/semantics.py` or `generators/layout.py` (the climax's height), a test only if the cause needs one
-- [ ] 7. Short halls keep their links and the way in
+- [x] 7. Short halls keep their links and the way in
   - Card: [cards/07-short-halls-keep-links.md](cards/07-short-halls-keep-links.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/topology/embed.py`, `generators/layout_engine.py`, `generators/layout.py` (the placement, routes and entryway), `generators/routing.py`, a test only if the cause needs one
