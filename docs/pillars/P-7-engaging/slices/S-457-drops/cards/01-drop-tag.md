@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Another agent may be reshaping `rules/`: fetch origin before starting and follow the format there.
 
 ## Result
-✔ 39887896 · 120 passed, 1 skipped; quick ✔ 6062 passed; gate and full: lead batch
+✔ 39887896 · 120 passed, 1 skipped; quick ✔ 6062 passed; gate b079b678 ✔; full 7e57dead ✔ (fixes in agent/s457fix; the 45 left are the doorway-frames and wing-layers commits')
