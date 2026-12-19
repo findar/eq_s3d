@@ -464,6 +464,41 @@ def apply_door_surrounds(spec) -> int:
     return n
 
 
+def apply_wall_sets(spec) -> int:
+    """Give each room whose wall is laid masonry with a frieze or panel motif in its recipe
+    its wall's matched tiles (the user, Dec 19; ``textures/matched.py``): ``wall_frieze`` and
+    ``wall_panel``, materials of the wall's own colour and texel density. Left out where the
+    room's wall is banded (an ossuary's base, shelf and cornice) or this build's picture of
+    the wall shows no courses to lay them on (a placeholder, a pack's rubble). Returns how
+    many rooms have one."""
+    from generators.textures.factory import matched_layout
+    from generators.textures.matched import matched_name
+    from generators.textures.recipes import MATCHED_FRAME_FAMILIES, resolve
+    from generators.semantics import SHADER_OPAQUE
+    n = 0
+    for room in spec.rooms:
+        room.wall_frieze = room.wall_panel = ""
+        wall = room.wall_material
+        if not wall.endswith("_wall") or wall not in spec.materials or getattr(room, "wall_cap", ""):
+            continue
+        rec = resolve(wall)
+        if rec is None or rec.family not in MATCHED_FRAME_FAMILIES:
+            continue
+        kinds = [k for k in ("frieze", "panel") if rec.params.get(k)]
+        if not kinds or matched_layout(wall, spec.materials[wall].color) is None:
+            continue
+        w = spec.materials[wall]
+        for kind in kinds:
+            name = matched_name(wall, kind)
+            if name not in spec.materials:
+                spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=w.color,
+                                  description=f"{kind} carved in {w.description or wall}")
+            spec.materials[name].texel_density = w.texel_density
+            setattr(room, f"wall_{kind}", name)
+        n += 1
+    return n
+
+
 def looks_for(spec, room, rules: Optional[MaterialRules] = None) -> Dict[str, Look]:
     """The look each surface of *room* takes from the materials rules: its own look on every
     surface, else the looks its asked-for roles pick, else none."""

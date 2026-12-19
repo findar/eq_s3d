@@ -1163,6 +1163,45 @@ reveal (Wikipedia, Ashlar; Quoin).
 - Wikipedia, Ashlar: https://en.wikipedia.org/wiki/Ashlar
 - Wikipedia, Quoin: https://en.wikipedia.org/wiki/Quoin
 
+#### Walls in matching tile sets (Dec 19) — ADOPTED
+
+The user, Dec 19 ("Go ahead"): walls in matching tile sets, as EverQuest's are. The desktop
+session read the RoF2 install for this (Plane of Hate, `hateplaneb.s3d`; Mistmoore,
+`mistmoore.s3d`): the carvings, trims and banners on those walls are painted into opaque 256 px
+wall tiles of the same masonry, laid on the wall's own polygons beside the plain block tiles;
+nothing is cut out with alpha or a key colour, laid in front of the wall, or blended.
+
+- A masonry wall `<set>_wall` (dressed stone or brick) takes `<set>_frieze_wall` and
+  `<set>_panel_wall` (`generators/textures/matched.py`): its own picture, as this build draws it
+  (pack or recipe), with a frieze course or a carved panel painted in. Every other pixel is the
+  wall's own, so the tiles match it in stone, colour and scale.
+- `matched.courses` finds the picture's bed joints (rows dark across the tile, at one pitch that
+  divides the tile); the frieze spans whole courses and the panel's top and foot sit on joints.
+  A picture with no such courses (plaster, rock, a pack's small rubble) takes no set.
+- Motifs follow well-known running patterns (the user's rule on patterned work), one per theme
+  in `styles/texture_recipes.json` (`frieze`, `panel`): temple a Greek key and a laurel wreath;
+  fortress dentils and a shield with a chevron; wizard lair a dogtooth course and a crescent in
+  a ring of rune marks; tomb a guilloche and a funerary urn; the plain dungeon and sunken ruin
+  friezes only. Carving is lit from the top left, as the walls' own stones are.
+- `MeshBuilder._set_walls` lays them: the frieze round every wall of the room (angled corner
+  walls too) on the first bed joint a course over the highest door head and its frame; a panel
+  in each stretch of wall wide enough between doors and corners, centred between the floor and
+  the frieze, not where a pillar or dais stands in front of the wall, and only where the wall
+  is whole behind it. A piece covers exactly the carved rows, its UVs the wall's own shifted by
+  whole courses, so its edges fall on the wall's joints at the wall's texel density.
+- A banded ossuary wall (base, shelf, cornice) and rock walls take no set. The room context
+  counts the matched tiles as the room's wall.
+- Two adversarial reviews: the first had the guilloche, dogtooth, skull and a pentagram ward
+  redrawn (the pentagram dropped as a symbol players may read badly), the carving's lighting
+  turned the right way and the frieze run round angled walls; what the second left is
+  [P-5-401](pillars/P-5-look-and-feel/OPEN.md#p-5-401). The Default mode draws laid doorway
+  frames in the pack's grey stone ([P-5-400](pillars/P-5-look-and-feel/OPEN.md#p-5-400)).
+
+- Wikipedia, Meander (art): https://en.wikipedia.org/wiki/Meander_(art)
+- Wikipedia, Dentil: https://en.wikipedia.org/wiki/Dentil
+- Wikipedia, Guilloché: https://en.wikipedia.org/wiki/Guilloch%C3%A9
+- Wikipedia, Dogtooth: https://en.wikipedia.org/wiki/Dogtooth
+
 ### Sources
 
 - Frozenbyte wiki, tile textures and trim sheets (trims, seams, texel density):

@@ -115,7 +115,10 @@ def assign_texel_densities(spec: ZoneSpec) -> None:
         provider = get_provider(surface_class=surface_class, name=name)
         if provider.name == "placeholder":
             continue
-        mat.texel_density = material_density(spec, name)
+        from .textures.matched import matched_of
+        matched = matched_of(name)
+        # A wall's matched tile is laid at its wall's density, so its courses run on.
+        mat.texel_density = material_density(spec, matched[0] if matched else name)
 
 
 def material_density(spec: ZoneSpec, name: str) -> float:

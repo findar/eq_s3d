@@ -3174,6 +3174,7 @@ class MeshBuilder:
         start = len(self.polygons)
         self._add_room_shell(room, spec, extra_doors)
         self._band_walls(room, spec, start)
+        self._set_walls(room, spec, start)
         self._surround_doors(room, spec, start)
         covers = self._covers_of(spec).get(room.id)
         floor_mat = self.material_id(spec.materials[room.floor_material]) if covers else None
@@ -4809,6 +4810,269 @@ class MeshBuilder:
                                    np.array([v.v for v in vs]))
         k = cols * self._uv_scale[sur_mat] / self._uv_scale[mat]
         return None if abs(b_) < 1e-9 else (lambda z: k * (a * mid + b_ * z + c), k * b_)
+
+    def _set_walls(self, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
+        """Lay the room's wall's matched tiles (the user, Dec 19; ``textures/matched.py``):
+        a frieze course round the room just over its door heads (``room.wall_frieze``) and a
+        carved panel in each stretch of wall wide enough between its doors and corners
+        (``room.wall_panel``). Each piece covers exactly the carved rows of its tile and its
+        UVs are the wall's own shifted by whole courses (and, a panel, along the wall), so its
+        edges fall on the wall's bed joints and the wall's texel density is kept; the wall's
+        faces of the room's own material from polygon ``start`` on are cut round them."""
+        frieze_n = getattr(room, "wall_frieze", "") or ""
+        panel_n = getattr(room, "wall_panel", "") or ""
+        if frieze_n not in spec.materials and panel_n not in spec.materials:
+            return
+        from generators.textures.factory import matched_layout
+        wall = spec.materials[room.wall_material]
+        lay = matched_layout(room.wall_material, wall.color)
+        if lay is None:
+            return
+        import numpy as np
+        wall_mat = self.material_id(wall)
+        s = self._uv_scale[wall_mat]
+        pitch, off = lay["pitch"][0] / 256.0, lay["offset"][0] / 256.0       # in v units
+        course = pitch / s                                                  # world units
+        (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
+        tol = 0.05
+        planes = {"N": (1, by1), "S": (1, by0), "E": (0, bx1), "W": (0, bx0)}
+        # Each side's own faces, and how its texture runs on it (``u``, ``v`` of along, z).
+        maps = {}
+        for side, (axis, at) in planes.items():
+            along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
+            for p in self.polygons[start:]:
+                if p.material != wall_mat:
+                    continue
+                vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
+                if not all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+                    continue
+                m = np.array([[along(v), v.z, 1.0] for v in vs])
+                if abs(np.linalg.det(m)) < 1e-6:
+                    continue
+                cu = np.linalg.solve(m, np.array([v.u for v in vs]))
+                cv = np.linalg.solve(m, np.array([v.v for v in vs]))
+                if abs(cv[1]) < 1e-9:
+                    continue
+                maps[side] = (axis, at, along, cu, cv)
+                break
+        if not maps:
+            return
+        # Doors: the frieze runs over the highest head with its frame; panels keep clear of
+        # every frame.
+        openings = [(side, c0, c1, top) for _c, _e, side, c0, c1, top, _f in _corridor_openings(room, spec)]
+        fw = SURROUND_MAX * SURROUND_HEAD
+        sur = getattr(room, "door_surround", "") or ""
+        if sur in spec.materials:
+            from generators.textures.recipes import resolve
+            rec = resolve(sur)
+            laid = (rec.params.get("frame") or None) if rec is not None else None
+            if laid:
+                fw = laid["band"] / 256.0 / self._uv_scale[self.material_id(spec.materials[sur])]
+        clear = max((top for *_x, top in openings), default=bz0) + 1.35 * fw + course
+        wall_top = min(max(self.vertices[j].z for p in self.polygons[start:] if p.material == wall_mat
+                           for j in (p.v1, p.v2, p.v3)
+                           if abs((self.vertices[j].x if axis == 0 else self.vertices[j].y) - at) <= tol)
+                       for axis, at, *_r in maps.values())
+        # A joint's height on a side: v is a*along + b*z + c there; joints where v is on the
+        # courses (``off`` + k ``pitch``, any tile).
+        rects: Dict[str, List[Tuple]] = {}
+        f0, f1 = (y / 256.0 for y in lay["frieze"])
+        p0, p1, x0, x1 = (y / 256.0 for y in lay["panel"])
+        _ax, _at, along0, _cu, cv0 = next(iter(maps.values()))
+        a_mid = ((bx0 + bx1) if _ax == 1 else (by0 + by1)) / 2
+        up = -1.0 if cv0[1] < 0 else 1.0           # v's way as z rises
+
+        def joint(z, way):
+            """The wall's bed joint nearest *z* on its *way* (+1 at or over it, -1 at or
+            under it), from v = ``off`` + k ``pitch``."""
+            v = cv0[0] * a_mid + cv0[1] * z + cv0[2]
+            k = (v - off) / pitch
+            k = math.floor(k + 1e-6) if way * up < 0 else math.ceil(k - 1e-6)
+            return (off + k * pitch - cv0[0] * a_mid - cv0[2]) / cv0[1]
+        band = None
+        if frieze_n in spec.materials:
+            h = (f1 - f0) / s
+            z_b = joint(clear, +1)
+            if z_b + h <= wall_top - 0.5 * course:
+                band = (z_b, z_b + h)
+        panel_top = (band[0] if band else wall_top) - course
+        ph, pw = (p1 - p0) / s, (x1 - x0) / s
+        if panel_n in spec.materials and panel_top - (bz0 + course) >= ph:
+            # Centred between the floor and the frieze, on a joint.
+            mid = (bz0 + course + panel_top) / 2
+            pz0 = joint(mid - ph / 2, -1)
+            if pz0 < bz0 + course - 1e-6:
+                pz0 = joint(bz0 + course, +1)
+            if pz0 + ph > panel_top + 1e-6:
+                pz0 = None
+        else:
+            pz0 = None
+        if pz0 is not None:
+            for side, (axis, at, along, cu, cv) in maps.items():
+                lo_e, hi_e = (bx0, bx1) if axis == 1 else (by0, by1)
+                cuts = sorted((c0 - 1.6 * fw, c1 + 1.6 * fw) for sd, c0, c1, _t in openings if sd == side)
+                spans, cur = [], lo_e + course
+                for a, b in cuts:
+                    if a > cur:
+                        spans.append((cur, a))
+                    cur = max(cur, b)
+                if hi_e - course > cur:
+                    spans.append((cur, hi_e - course))
+                # Nothing standing near the wall in front of a panel (a pillar, a dais).
+                near_f = []
+                for f in getattr(room, "features", []) or []:
+                    pts = [(x, y) for x, y in f.plan]
+                    gap = min(abs((y if axis == 1 else x) - at) for x, y in pts)
+                    if gap < 1.5 * pw:
+                        alo = [x if axis == 1 else y for x, y in pts]
+                        near_f.append((min(alo) - course, max(alo) + course))
+                for a, b in spans:
+                    n = int((b - a) // (pw * 2.5))
+                    if b - a < pw * 1.4 or n < 1:
+                        continue
+                    step = (b - a) / n
+                    for k in range(n):
+                        c = a + step * (k + 0.5)
+                        r_ = (c - pw / 2, c + pw / 2, pz0, pz0 + ph)
+                        if any(lo_f < r_[1] and hi_f > r_[0] for lo_f, hi_f in near_f):
+                            continue
+                        if not self._wall_covers(start, wall_mat, axis, at, along, r_):
+                            continue
+                        rects.setdefault(side, []).append(r_)
+        if band is None and not rects:
+            return
+        fr_mat = self.material_id(spec.materials[frieze_n]) if band else None
+        pa_mat = self.material_id(spec.materials[panel_n]) if rects else None
+        new: List[Polygon] = []
+        corners = set()
+        cut_planes = set()
+        for p in self.polygons[start:]:
+            vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
+            side = None
+            fit = None
+            if p.material == wall_mat and all(bx0 - tol <= v.x <= bx1 + tol and by0 - tol <= v.y <= by1 + tol
+                                              for v in vs):
+                for sd, (axis, at, *_r) in maps.items():
+                    if all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+                        side = sd
+                        break
+                if side is None:
+                    # An angled wall (a cut corner): the frieze runs round it too.
+                    fit = self._face_uv_fit(vs)
+            if side is None and fit is None:
+                new.append(p)
+                continue
+            if side is not None:
+                axis, at, along, cu, cv = maps[side]
+            else:
+                axis, at = None, None
+                along, cu, cv = fit
+            pieces = []
+            rest = [vs]
+            if band is not None:
+                z0_, z1_ = band
+                nxt = []
+                for part in rest:
+                    lo_ = _clip_keep(part, lambda v: z0_ - v.z)
+                    hi_ = _clip_keep(part, lambda v: v.z - z1_)
+                    over = _clip_keep(part, lambda v: v.z - z0_)
+                    mid_ = _clip_keep(over, lambda v: z1_ - v.z) if over else []
+                    nxt += [x for x in (lo_, hi_) if x]
+                    if mid_:
+                        # The frieze's rows over the band: v shifted so its foot is row f1.
+                        dv = f1 - (cv[0] * along(mid_[0]) + cv[1] * z0_ + cv[2])
+                        pieces.append(([replace(v, v=v.v + dv) for v in mid_], fr_mat))
+                rest = nxt
+            for (a0, a1, z0_, z1_) in (rects.get(side, ()) if side is not None else ()):
+                nxt = []
+                for part in rest:
+                    inside = part
+                    for f in (lambda v: along(v) - a0, lambda v: a1 - along(v),
+                              lambda v: v.z - z0_, lambda v: z1_ - v.z):
+                        inside = _clip_keep(inside, f) if inside else inside
+                    if not inside:
+                        nxt.append(part)
+                        continue
+                    # Peel the rows over and under it first, then beside it within its rows,
+                    # so its sides are cut only as high as it is (never down to a sloping
+                    # foot, where the cut's corner would sit a rounding off the floor's).
+                    for f in (lambda v: z0_ - v.z, lambda v: v.z - z1_,
+                              lambda v: a0 - along(v), lambda v: along(v) - a1):
+                        out_ = _clip_keep(part, f)
+                        if out_:
+                            nxt.append(out_)
+                        part = _clip_keep(part, lambda v, f=f: -f(v))
+                        if not part:
+                            break
+                    # The panel's rows and columns: v so its foot is row p1, u so its side
+                    # with the lower u is column x0.
+                    dv = p1 - (cv[0] * (a0 + a1) / 2 + cv[1] * z0_ + cv[2])
+                    u_lo = min(cu[0] * a0, cu[0] * a1) + cu[1] * (z0_ + z1_) / 2 + cu[2]
+                    du = x0 - u_lo
+                    pieces.append(([replace(v, u=v.u + du, v=v.v + dv) for v in inside], pa_mat))
+                rest = nxt
+            for part in rest:
+                pieces.append((part, p.material))
+            if len(pieces) == 1 and pieces[0][1] == p.material and len(pieces[0][0]) == 3:
+                new.append(p)
+                continue
+            if axis is not None:
+                cut_planes.add((axis, at))
+            for vs_, mat in pieces:
+                ids = []
+                for v in vs_:
+                    corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                    ids.append(len(self.vertices))
+                    self.vertices.append(v)
+                for j in range(1, len(ids) - 1):
+                    new.append(Polygon(ids[0], ids[j], ids[j + 1], mat, p.flags))
+        self.polygons[start:] = new
+        if cut_planes:
+            self._close_cuts(start, -1, sorted(corners), skip=set())
+            self._drop_slivers(start, sorted(cut_planes))
+
+    @staticmethod
+    def _face_uv_fit(vs):
+        """For a level-facing wall face *vs*: ``(along, cu, cv)``, how far a point lies along it
+        and its ``u`` and ``v`` as ``c[0] * along + c[1] * z + c[2]``; ``None`` for a face
+        that isn't upright or whose texture doesn't run up it."""
+        import numpy as np
+        a, b, c = vs
+        n = np.cross([b.x - a.x, b.y - a.y, b.z - a.z], [c.x - a.x, c.y - a.y, c.z - a.z])
+        ln = float(np.linalg.norm(n))
+        if ln < 1e-9 or abs(n[2]) > 0.3 * ln:
+            return None
+        h = math.hypot(n[0], n[1])
+        tx, ty = -n[1] / h, n[0] / h
+        along = lambda v, tx=tx, ty=ty: tx * v.x + ty * v.y     # noqa: E731
+        m = np.array([[along(v), v.z, 1.0] for v in vs])
+        if abs(np.linalg.det(m)) < 1e-9:
+            return None
+        cu = np.linalg.solve(m, np.array([v.u for v in vs]))
+        cv = np.linalg.solve(m, np.array([v.v for v in vs]))
+        if abs(cv[1]) < 1e-9:
+            return None
+        return along, cu, cv
+
+    def _wall_covers(self, start, wall_mat, axis, at, along, rect, tol=0.05) -> bool:
+        """Whether the room's own wall faces on plane ``(axis, at)`` from polygon ``start`` on
+        cover all of *rect* (``(a0, a1, z0, z1)``, along and up): no opening, corner or other
+        face cuts into it."""
+        a0, a1, z0, z1 = rect
+        got = 0.0
+        for p in self.polygons[start:]:
+            if p.material != wall_mat:
+                continue
+            vs = [self.vertices[j] for j in (p.v1, p.v2, p.v3)]
+            if not all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+                continue
+            part = vs
+            for f in (lambda v: along(v) - a0, lambda v: a1 - along(v), lambda v: v.z - z0, lambda v: z1 - v.z):
+                part = _clip_keep(part, f) if part else part
+            if len(part) >= 3:
+                pts = [(along(v), v.z) for v in part]
+                got += abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))) / 2
+        return got >= (a1 - a0) * (z1 - z0) * 0.995
 
     @staticmethod
     def _on_course(q_at, dq, target, least):

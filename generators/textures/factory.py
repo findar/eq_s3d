@@ -34,7 +34,10 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Dict, Iterator, Optional, Tuple
 
+import numpy as np
+
 from core.env import env_value
+from .dds import rgba_to_dds
 from .base import TextureProvider, TextureSpec
 from .procedural import ProceduralProvider, RecipeProvider
 from .placeholder import PlaceholderProvider
@@ -141,7 +144,11 @@ def generate(spec: TextureSpec) -> bytes:
 
 def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
     """``(DDS bytes, Texture_Mode that drew them)``: the provider's name, or
-    ``procedural`` when a failing provider fell back."""
+    ``procedural`` when a failing provider fell back. A wall's matched tile (its frieze or
+    panel, ``matched.py``) is its wall's own picture, however that is drawn, carved."""
+    carved = _matched_tile(spec)
+    if carved is not None:
+        return carved
     provider = get_provider(surface_class=spec.surface_class, name=spec.name)
     key = _cache_key(spec, provider.name)
     if key in _cache:
@@ -164,6 +171,51 @@ def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
 
     _cache[key] = data
     return data, provider.name
+
+
+def dds_rgb(data: bytes) -> np.ndarray:
+    """The (H, W, 3) RGB of an uncompressed A8R8G8B8 DDS as ``rgba_to_dds`` writes it."""
+    import struct
+    h, w = struct.unpack_from("<II", data, 12)
+    px = np.frombuffer(data, dtype=np.uint8, offset=128, count=h * w * 4).reshape(h, w, 4)
+    return px[..., [2, 1, 0]].copy()
+
+
+def wall_picture(wall: str, base_color, size: int = 256) -> Optional[Tuple[np.ndarray, str]]:
+    """``(RGB, Texture_Mode)`` of wall material *wall* in *base_color* as this build draws
+    it, or ``None`` where it is a placeholder (no masonry to read)."""
+    provider = get_provider(surface_class="wall", name=wall)
+    if provider.name == "placeholder":
+        return None
+    data, mode = generate_with_mode(TextureSpec(name=wall, base_color=tuple(int(c) for c in base_color),
+                                                size=size, surface_class="wall"))
+    return dds_rgb(data), mode
+
+
+def matched_layout(wall: str, base_color):
+    """Where wall material *wall*'s matched tiles carve their frieze and panel on its
+    picture (``matched.layout``), or ``None``: a placeholder, or no courses to lay them on."""
+    from .matched import layout_of
+    got = wall_picture(wall, base_color)
+    return None if got is None else layout_of(got[0])
+
+
+def _matched_tile(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
+    from .matched import carve, layout_of, matched_of
+    m = matched_of(spec.name)
+    if m is None:
+        return None
+    wall, kind = m
+    recipe = _resolve_recipe(wall)
+    motif = (recipe.params.get(kind) if recipe is not None else None) or ""
+    got = wall_picture(wall, spec.base_color, spec.size)
+    if not motif or got is None:
+        return None
+    rgb, mode = got
+    lay = layout_of(rgb)
+    if lay is None:
+        return None
+    return rgba_to_dds(carve(rgb, kind, motif, lay)), mode
 
 
 # ---------------------------------------------------------------------------

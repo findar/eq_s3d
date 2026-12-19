@@ -665,7 +665,10 @@ def contexts(spec, mesh) -> List[RoomContext]:
         floor, ceiling = _rounded(floor), _rounded(ceiling)
         reached = _reached(floor, solid, grid.door_cells)
         # A wall row stands in the room's height: a Bridge's shaft above the ceiling isn't its wall.
-        level = near & (np.abs(m.normal[:, 2]) < WALL_NZ) & (m.material == room.wall_material) \
+        # Its wall's matched tiles (a frieze, a panel) are its wall too.
+        own = [room.wall_material] + [getattr(room, k, "") for k in ("wall_frieze", "wall_panel")
+                                      if getattr(room, k, "")]
+        level = near & (np.abs(m.normal[:, 2]) < WALL_NZ) & np.isin(m.material, own) \
             & (m.lo[:, 2] < z1 - 0.1) & (m.hi[:, 2] <= z1 + 0.5)
         # Nor is a face on its wall line facing out of it: a Bridge shaft's end piece, in the
         # bridged room's walls (step 290), back to back with this room's wall at a doorway.
