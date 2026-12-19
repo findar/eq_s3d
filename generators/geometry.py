@@ -5181,12 +5181,15 @@ class MeshBuilder:
                 # already there (the faces past the head and jambs would be split into slivers).
                 d = SURROUND_SNAP * w
 
-                def snap(at_, lines, out):               # out: +1 past is higher, -1 lower
+                def snap(at_, lines, out, first=False):  # out: +1 past is higher, -1 lower
                     past = [x for x in lines if 0 < (x - at_) * out < d]
                     if past:
                         return max(past, key=lambda x: (x - at_) * out)
                     short = [x for x in lines if 0 < (at_ - x) * out < d]
-                    return max(short, key=lambda x: (at_ - x) * out) if short else at_
+                    if not short:
+                        return at_
+                    # ``first``: the first line it meets coming in, not the farthest.
+                    return (min if first else max)(short, key=lambda x: (at_ - x) * out)
                 zs = {v.z for vs in near for v in vs}
                 # And the heights of the corners the walls beside it put on its line (a sloping
                 # side wall's foot at the room's corner), which its own faces may not show.
@@ -5206,7 +5209,12 @@ class MeshBuilder:
                             t = (x - la) / (lb - la)
                             if 0.0 < t < 1.0:
                                 zs.add(a_.z + (b_.z - a_.z) * t)
-                zhi, zlo = snap(zhi, zs, +1), snap(zlo, zs, -1)
+                # The foot starts under the floor, so the frame reaches it everywhere. It comes
+                # up only to the wall's lowest foot: an undulating floor puts its corners on the
+                # line a hair apart (-192.0, -191.996), and a cut at the highest of them would
+                # run along the foot a hair over the lower ones, a strip of slivers whose welds
+                # left a room open up its corner (S-459, a temple room's chamfer at its doorway).
+                zhi, zlo = snap(zhi, zs, +1), snap(zlo, zs, -1, first=True)
                 ss = {along(v) for vs in near for v in vs}
                 elo, ehi = snap(elo, ss, -1), snap(ehi, ss, +1)
                 lo, hi = snap(lo, ss, -1), snap(hi, ss, +1)
