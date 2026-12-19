@@ -19,10 +19,11 @@ Task 7's placement moved these quick-tier cases too (each passes at its parent):
 - `tests/test_pillar_height.py::test_goblin_warren_room_7_stands_taller`.
 
 ## Done when
-- [ ] `python -m pytest tests/test_room_context.py tests/test_resize.py tests/test_district_shapes.py tests/test_junctions.py tests/test_covered_floors.py tests/test_graph_drops.py tests/test_graph_tags.py tests/test_pillar_height.py -q` green but for the other session's known failures (graph_drops' no-tag delve and tomb).
-- [ ] quick tier.
+- [x] `python -m pytest tests/test_room_context.py tests/test_resize.py tests/test_district_shapes.py tests/test_junctions.py tests/test_covered_floors.py tests/test_graph_drops.py tests/test_graph_tags.py tests/test_pillar_height.py -q` green but for the other session's known failures (graph_drops' no-tag delve and tomb).
+- [x] quick tier.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md), "A layout change moves every open look's rooms".
 
 ## Result
+✔ 85bb934c · named run 362 passed (delve and tomb hashes: the other session's) · quick ✔ 6135 passed; gate and full: lead batch

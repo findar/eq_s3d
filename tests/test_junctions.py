@@ -37,9 +37,12 @@ from generators.zone_spec import CorridorSpec, RoomSpec
 # from 1059 with one and every link built: room_3-room_6 crosses room_1-room_4. Seed 2237 since
 # step 459 (rooms adjoin): 1610 lost its junction; of goblin seeds 1610-2237 with one and every
 # link built, 1815's flat passage stands a gap off its square (the ramp into it meets it 0.95 u
-# low), and 2237 is the first the gate walks: room_0-room_1 crosses room_3-room_6.
-SEED, RACE = 2237, "goblin"     # "gnoll" until S-432, 121 until 439, 1059 until 459, then 1610
-LINKS = (frozenset(("room_0", "room_1")), frozenset(("room_3", "room_6")))
+# low), and 2237 is the first the gate walks: room_0-room_1 crosses room_3-room_6. Seed 4081
+# since S-459 task 7 (short halls keep their links and the way in): 2237 lost its junction, and
+# 4081 is the first goblin seed from 2237 with one and every link built (none in 2238-4080), and
+# the gate walks it: room_0-room_2 crosses room_4-room_9.
+SEED, RACE = 4081, "goblin"     # "gnoll" until S-432, 121 until 439, 1059 until 459, 1610, 2237
+LINKS = (frozenset(("room_0", "room_2")), frozenset(("room_4", "room_9")))
 
 
 @pytest.fixture(scope="module")

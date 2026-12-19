@@ -729,8 +729,9 @@ def test_the_hidden_walls_control_scales_the_chances():
 
 #: A zone with a hidden wall at ``few``: fortress seed 1 (the first fortress seed with one). Seed
 #: 8 (``corr_8``) since step 459 (themes set their hall length): 1 lost its wall, and 8 is the
-#: first fortress seed from 1 with one.
-PANEL = ("fortress", 8)
+#: first fortress seed from 1 with one. Seed 9 (``corr_14``) since S-459 task 7 (short halls keep
+#: their links and the way in): 8 lost its wall, and 9 is the first fortress seed from 8 with one.
+PANEL = ("fortress", 9)
 
 
 def test_a_hidden_wall_stands_only_on_a_hidden_edge(monkeypatch):

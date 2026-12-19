@@ -113,18 +113,19 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: are on no theme again (``rules/topology/themes.toml``), so warren is back to its ``4c971305``
 #: hash; tomb and delve still hold their ``e69a744c`` hashes and need re-recording without the
 #: wings (their pre-wing hashes start c4be5941 and c335da6a). The warren and fortress cases
-#: re-recorded at step 459 (themes set their hall length), and again when rooms adjoin.
+#: re-recorded at step 459 (themes set their hall length), again when rooms adjoin, and again
+#: at S-459 task 7 (short halls keep their links and the way in).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
-        "01536123f42a2fa5bba31e5b416888c2741c0fb9d40ee5613ddd1ca953192580",
+        "d582f6c31b771a2ca6e20eafccc8a522eddfa44bf5617c9f9e90dbf5e1e298ce",
     ('tomb', 30, 3, ()):
         "736fb87da72df14a5e850e54713f32fe3cd730f9ec32b9d4014b55fcf8b034fb",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "ec101a22d7c80351e5d38b59bfa3815ba55cb6b8ce4e7399a20fd522afd17391",
+        "7d8470878bab28182027021d561109830c10e8dd0b0ccdda079a36e96655e7f9",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
         "bb272c009bcc8f9cce571aafcc17bbff21569f2a29ffb0511de827f4fbb446f9",
     ('linear', 30, 7, ()):
