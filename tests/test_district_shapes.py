@@ -16,6 +16,7 @@ there (``k == 1``), so the graph it is handed is the zone without Districts' gra
 - Task 3 (S-456-Req-2): an abandoned District collapses: fewer loops, more dead ends.
 """
 
+import dataclasses
 import itertools
 
 import pytest
@@ -42,7 +43,8 @@ def _loops(n, edges):
 
 def _build(theme, n, seed, relationship=None, monkeypatch=None):
     """The spec, and the layout's cuts per pass as ``(rooms, edges, entrance, partition,
-    kept edges)`` (the kept edges copied as the cut returns them: later passes edit the list)."""
+    kept edges)`` (the partition and kept edges copied as the cut returns them: later passes
+    edit them)."""
     cuts = []
     if monkeypatch is not None:
         real = _districts.partition_districts
@@ -50,8 +52,15 @@ def _build(theme, n, seed, relationship=None, monkeypatch=None):
         def spy(rooms, edges, entrance, k, rng, *a, **kw):
             part = real(rooms, edges, entrance, k, rng, *a, **kw)
             if rooms and not isinstance(rooms[0], str):      # the layout's, not climax_groups'
-                # The cut's kept links: the collapse (task 3) drops some after it.
-                cuts.append((len(rooms), [tuple(e) for e in edges], entrance, part,
+                # The cut's kept links: the collapse (task 3) drops some after it. The cut's
+                # Thresholds as it drew them: a seat re-homes one after placement
+                # (``layout._seat_links``) on the placed graph, not the graph it was cut from
+                # (S-459 task 8: tomb, 16 rooms, factional, seed 30's cut (2, 3) leaves a hub;
+                # its seat moves it to (5, 3), and 3 and 5 were not linked in the cut graph).
+                cut = dataclasses.replace(part, assign=list(part.assign),
+                                          thresholds=list(part.thresholds),
+                                          notes=list(part.notes))
+                cuts.append((len(rooms), [tuple(e) for e in edges], entrance, cut,
                              [tuple(e) for e in part.edges + part.collapsed]))
             return part
         monkeypatch.setattr(_districts, "partition_districts", spy)
