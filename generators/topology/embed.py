@@ -2009,7 +2009,7 @@ def spring(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
            ranges: Optional[Tuple[float, float, float]] = None,
            centred: Optional[str] = None, bearing: bool = False,
            runs: Optional[Dict[frozenset, float]] = None,
-           adjoin: float = 0.0) -> Dict[str, Point]:
+           adjoin: float = 0.0, way_in: bool = False) -> Dict[str, Point]:
     """The ``spring`` placement: room centres for ``order`` (before separation
     and the Envelope; :func:`place` does those). With ``storeys`` (step 7)
     rooms on different Levels may overlap and stair edges pull together.
@@ -2028,22 +2028,62 @@ def spring(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
     ``run_factor`` run apart and the springs stretch each edge to its own. None
     (or an edge left out): every edge rests one run apart, as before. ``adjoin``
     (a theme's share, S-459-Req-2; read only without ``jitter``) makes that
-    share of the links throats (:func:`adjoin_pairs`, :func:`_adjoin_table`)."""
+    share of the links throats (:func:`adjoin_pairs`, :func:`_adjoin_table`). ``way_in``
+    (a theme's short halls, S-459 task 7; read only without ``jitter``) holds the
+    entrance's way in open (:func:`way_in_room`)."""
     run = (RUN_FACTOR if run_factor is None else run_factor) * corridor_width
     table = (_jitter_table(graph, order, half, storeys, seed, corridor_width, draw, ranges,
                            centred, bearing, run)
              if jitter else
              _adjoin_table(graph, order, half, storeys, seed, corridor_width, run, adjoin)
              if adjoin > 0 else None)
+    real = order
+    if way_in and not jitter:
+        graph, order, half, storeys = way_in_room(graph, order, half, storeys, corridor_width)
     pos = start_positions(graph, order, half, run, gap, storeys, table)
     edges = [(e.a, e.b) for e in graph.edges()
              if graph.node(e.a).is_room and graph.node(e.b).is_room]
     nodes = _plan_keys(graph, order, storeys)
     out = spring_relax(order, edges, pos, half, nodes, run, gap, jitter=table, runs=runs)
+    if order is not real:
+        out = {r: out[r] for r in real}
     if table is not None and table.bearing:
         out = _untangle(graph, order, edges, pos, out, half, nodes, run, gap, table, storeys,
                         runs)
     return out
+
+
+#: The way in a short-hall placement holds open off the entrance (S-459 task 7): a room
+#: WAY_IN_SIDE corridor widths square that only the entrance links to, placed and relaxed
+#: as a room and then dropped. On no Level, it keeps the rooms of every Level off it.
+WAY_IN_SIDE = 3.0
+#: Its id while the placement runs.
+WAY_IN_ID = "~way_in"
+
+
+def way_in_room(graph: TopologyGraph, order: Sequence[str], half: Dict[str, Point],
+                storeys: Optional[Dict[str, Any]], width: float):
+    """``(graph, order, half, storeys)`` with the entrance's way in as a room of its own
+    (:data:`WAY_IN_SIDE`), linked to the entrance alone; as given with no entrance, or an
+    entrance with a link on every wall. A short run leaves the entryway (Job B's last
+    corridor, ``LayoutGenerator._add_entryway``) no gap between rooms to leave by: at the
+    warren's hall 11 of 40 zones found none, 4 at the plain run (S-459 task 7). The springs
+    keep the other rooms off this one, so the wall it stands at stays clear; the start puts
+    it on one of the entrance's walls as it does any room."""
+    ent = next((r for r in order if graph.node(r).kind == "entrance"), None)
+    if ent is None or graph.degree(ent) >= len(SIDES):
+        return graph, order, half, storeys
+    from .graph import Node
+    graph = graph.copy()
+    graph.add_node(Node(WAY_IN_ID, "way_in", "small"))
+    graph.add_edge(ent, WAY_IN_ID)
+    side = WAY_IN_SIDE * width / 2
+    half = {**half, WAY_IN_ID: (side, side)}
+    if storeys is not None:
+        # No Level: a tall room on the Level below meets the entryway's tube too
+        # (``LayoutGenerator._entry_clashes``), and a node without one repels every room.
+        storeys = {**storeys, WAY_IN_ID: graph.node(WAY_IN_ID)}
+    return graph, list(order) + [WAY_IN_ID], half, storeys
 
 
 #: Rounds of :func:`_untangle` at most, and the share of its bearing an edge in

@@ -1738,6 +1738,9 @@ class LayoutGenerator:
     # The engine's rule graph (step 454 task 4, ``generate``): False until an engine grew one.
     _ruled: bool = False
     _way_in: Tuple[Tuple[Tuple[str, float], ...], Optional[str]] = ((), None)
+    # The engine shortened its links to a theme's hall under 1 (S-459 task 7): a link whose
+    # corridor crosses a third room is moved round it first, as a raced zone's is (S-412).
+    _short_halls: bool = False
 
     def __init__(self, zone_type: str = "dungeon", seed: Optional[int] = None,
                  engine: Union[LayoutEngine, str, None] = None,
@@ -2333,6 +2336,7 @@ class LayoutGenerator:
                 throats=[t for t in result.throats if frozenset(t) in joined])
         self._straight_doors = getattr(result, "jittered", False)
         self._bearing_doors = getattr(result, "bearing", False)
+        self._short_halls = bool(getattr(result, "short_halls", False))
         rooms = result.rooms
         # The rules' graph-layer tags (step 454) by room id pair: a pass below that splits,
         # swaps or drops a tagged edge leaves its tag behind, so a tag is built only on the
@@ -5996,10 +6000,11 @@ class LayoutGenerator:
                 continue
             key = (min(i, j), max(i, j))
             c = crossed_room(i, j)
-            if (c is not None and self.corridor_clearance and self.race
+            if (c is not None and self.corridor_clearance and (self.race or self._short_halls)
                     and self._way_round(rooms, edges, i, j, crossed_room)):
-                # Raced: the link's doors moved along its walls, or a detour, clear of
-                # every room (S-412, as S-413's conflict pass): the graph is unchanged.
+                # Raced, or a theme's short halls (S-459 task 7): the link's doors moved
+                # along its walls, or a detour, clear of every room (S-412, as S-413's
+                # conflict pass): the graph is unchanged.
                 changed = True
                 c = None
             if c is not None and stacked:
@@ -6067,7 +6072,7 @@ class LayoutGenerator:
         split = self._climax_short(n, rest + [(i, c), (c, j)])
         if split <= self._climax_short(n, rest + [(i, j)]):
             return None
-        if (self.corridor_clearance and not self.race
+        if (self.corridor_clearance and not (self.race or self._short_halls)
                 and self._way_round(rooms, rest, i, j, crossed_room)):
             return "round"
         da = self._district_assign
