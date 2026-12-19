@@ -30,7 +30,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Card: [cards/08-repin.md](cards/08-repin.md)
   - Type: agent · Size: M · Depends: 6, 7
   - Owns: `tests/test_room_context.py` and its corpus, `tests/test_resize.py`, `tests/test_district_shapes.py`, `tests/test_junctions.py`, `tests/test_covered_floors.py`, `tests/test_graph_drops.py`, `tests/test_graph_tags.py`, `tests/test_pillar_height.py`, `generators/districts.py` (only a cut fault)
-- [ ] 9. Re-point the open layout looks
+- [x] 9. Re-point the open layout looks
   - Card: [cards/09-repoint-looks.md](cards/09-repoint-looks.md)
   - Type: agent · Size: S · Depends: 7, 8
   - Owns: `docs/acceptance/LOOKS.md` (steps 455 and 458), this slice's `archive.md`
