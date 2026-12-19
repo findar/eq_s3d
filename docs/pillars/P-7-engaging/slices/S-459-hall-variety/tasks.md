@@ -16,15 +16,23 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Owns: `rules/topology/themes.toml` (`adjoin`), `generators/topology/embed.py` (throats in the spring jitter), `generators/layout.py` (passing them on), the goldens it moves, a test
 - [ ] 3. Gate and bands
   - Card: [cards/03-gate.md](cards/03-gate.md)
-  - Type: agent · Size: S · Depends: 1, 2
+  - Type: agent · Size: S · Depends: 1, 2, 6, 7
   - Owns: `generators/quality.py` (only a band that must move)
 - [ ] 6. A climax never stands lower than a plain room of its size
   - Card: [cards/06-climax-height.md](cards/06-climax-height.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/semantics.py` or `generators/layout.py` (the climax's height), a test only if the cause needs one
+- [ ] 7. Short halls keep their links and the way in
+  - Card: [cards/07-short-halls-keep-links.md](cards/07-short-halls-keep-links.md)
+  - Type: agent · Size: M · Depends: 2
+  - Owns: `generators/topology/embed.py`, `generators/layout_engine.py`, `generators/layout.py` (the placement, routes and entryway), `generators/routing.py`, a test only if the cause needs one
+- [ ] 8. Re-pin the cases the halls moved
+  - Card: [cards/08-repin.md](cards/08-repin.md)
+  - Type: agent · Size: M · Depends: 6, 7
+  - Owns: `tests/test_room_context.py` and its corpus, `tests/test_resize.py`, `tests/test_district_shapes.py`, `generators/districts.py` (only a cut fault)
 - [ ] 4. Look: halls that vary read hand-made
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Size: S · Depends: 1, 2, 3
+  - Type: human · Size: S · Depends: 1, 2, 3, 7
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7, 8
