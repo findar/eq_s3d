@@ -130,9 +130,18 @@ def stones(e: Entry) -> str:
         if p.get(k):
             bits.append(str(p[k]))
     joints = bed_joints(e)
-    block = p.get("block")
     if joints:
         bits.append(f"courses {joints[0]:g} px")
+    elif p.get("layout") or p.get("bond"):
+        # Slabs laid in a known bond: their size as the tile lays them (whole repeats fit).
+        from .painters import BONDS, bond_layout
+        name = p.get("layout") or p.get("bond")
+        size_ = p.get("block") or p.get("slab")
+        if name in BONDS and isinstance(size_, list) and len(size_) == 2 and e.family != "vault":
+            _ids, _dx, _dy, _edge, w, h = bond_layout(name, *size_)
+            bits.append(f"slabs {float(np.median(w)):.0f} x {float(np.median(h)):.0f} px")
+    if not bits and e.family:
+        bits.append(e.family)
     # Floors and ceilings: the pattern's name only; the painter fits whole slabs to the tile,
     # so the recipe's slab size isn't what the picture shows (its template is the measure).
     return ", ".join(bits)
@@ -157,7 +166,8 @@ def guides(e: Entry, size: int) -> List[Tuple[str, Any]]:
         strips = fr.get("strips", {})
         same = strips.get("jamb2") == strips.get("jamb")
         labels = {"jamb": "jamb strip (both jambs)" if same else "left jamb strip",
-                  "jamb2": "right jamb strip", "head": "head strip", "quoin": "quoin strip (short stones)"}
+                  "jamb2": "right jamb strip", "head": "head strip",
+                  "quoin": "quoin strip (short stones, shallower across the jamb)"}
         used = 0.0
         for label, (y0, y1) in sorted(strips.items(), key=lambda kv: kv[1][0]):
             if label == "jamb2" and same:
@@ -256,8 +266,9 @@ def template(e: Entry, size: int) -> Optional["Image.Image"]:
         if px % 64 == 0:
             dd.text((ruler + px * k + 2, top - 15), str(px), fill=(0, 0, 0))
     dd.text((4, 4), f"{e.name}.png  ({e.slot['name']}, {size} x {size} px)", fill=(0, 0, 0))
-    dd.text((4, 18), f"left: today's procedural picture at {k}x, guides in pink, ticks every 32 px; "
-                     f"right: repeated as the game repeats it ({rep}), at {scale:.2g}x", fill=(60, 60, 60))
+    dd.text((4, 18), f"left: today's picture at {k}x, faded toward white so the pink guides show "
+                     f"(take colours from the right); ticks every 32 px; right: true colours, repeated "
+                     f"as the game repeats it ({rep}), at {scale:.2g}x", fill=(60, 60, 60))
     for i, n in enumerate(notes):
         dd.text((4, 32 + 14 * i), n, fill=GUIDE)
     return out
@@ -269,6 +280,168 @@ def mean_colour(e: Entry) -> Optional[Tuple[int, int, int]]:
         return None
     box = carving(e)
     return tuple(int(round(c)) for c in np.asarray(rgb, dtype=np.float64).reshape(-1, 3).mean(axis=0))
+
+
+_LUMA = np.array([0.2126, 0.7152, 0.0722])
+
+
+def finish(e: Entry) -> Optional[Dict[str, Any]]:
+    """A laid wall's finish, measured on today's picture where the painter laid each stone
+    (its own layout, replayed from the same seed): joint width and colour, bevel width, face
+    colour, how much tone changes from stone to stone and the grain inside a stone (both as
+    standard deviations of brightness, in percent). ``None`` for any other material."""
+    if e.slot["layout"] != "tile" or e.family not in ("dressed_stone", "brick"):
+        return None
+    p = e.params
+    if not isinstance(p.get("block"), list) or p.get("frame"):
+        return None
+    from .painters import ashlar, seed_for
+    rgb = picture(e)
+    if rgb is None:
+        return None
+    rng = np.random.default_rng(seed_for(e.name))
+    ids, _dx, _dy, edge, _w, _h = ashlar(p["block"][0], p["block"][1], p["jitter"], rng,
+                                        bond=p.get("bond") or True)
+    joint, bevel = float(p.get("joint", 0)), float(p.get("bevel", 0))
+    f = np.asarray(rgb, dtype=np.float64)
+    lum = (f / 255.0) @ _LUMA
+    jm = edge < joint / 2 + 0.5
+    fm = edge >= joint / 2 + bevel + 1
+    if not jm.any() or not fm.any():
+        return None
+    blocks = np.unique(ids[fm])
+    means = np.array([lum[fm & (ids == b)].mean() for b in blocks])
+    within = np.concatenate([lum[fm & (ids == b)] - m for b, m in zip(blocks, means)])
+    return {"joint_px": joint + 1, "bevel_px": bevel,
+            "joint_rgb": tuple(int(round(c)) for c in f[jm].mean(axis=0)),
+            "face_rgb": tuple(int(round(c)) for c in f[fm].mean(axis=0)),
+            "stone_tone_pct": round(float(means.std()) * 100, 1),
+            "grain_pct": round(float(within.std()) * 100, 1)}
+
+
+def profile_of(e: Entry) -> Optional[str]:
+    """The measured look profile (``styles/<profile>.json``) a material is judged by, or
+    ``None`` where none applies (a hidden face, a pack-only picture)."""
+    if e.slot["layout"] == "none":
+        return None
+    if e.slot["kind"] == "ground":
+        return "outdoor"
+    from .conformance import theme_for
+    return theme_for(e.name)
+
+
+def look_own(e: Entry) -> Dict[str, float]:
+    """The measures a material keeps of its own (``conformance.EXEMPT``), each at today's
+    picture's value: its target."""
+    from .conformance import EXEMPT, look_stats
+    free = EXEMPT.get(e.family or "", ())
+    if not free or profile_of(e) is None:
+        return {}
+    rgb = picture(e)
+    if rgb is None:
+        return {}
+    got = look_stats(np.asarray(rgb, dtype=np.uint8))
+    return {k: round(got[k], 4) for k in free}
+
+
+def look_note(e: Entry) -> str:
+    """Which look band a material keeps to, and what it may leave."""
+    prof = profile_of(e)
+    if prof is None:
+        return ""
+    from .conformance import EXEMPT
+    free = EXEMPT.get(e.family or "", ())
+    if not free:
+        return prof
+    names = load_sheet().get("style", {}).get("measures", {})
+    return f"{prof}, own " + " and ".join(names.get(k, {}).get("name", k).lower() for k in free)
+
+
+def style_lines(entries: List[Entry], title: str = "") -> List[str]:
+    """The brief's style guide: the sheet's ``style`` and each profile's measured look band."""
+    st = load_sheet().get("style")
+    if not st:
+        return ["## Style guide", "", "Not written yet.", ""]
+    import json as _json
+    from .conformance import EXEMPT, STYLES
+    out = [f"## Style guide{': ' + title if title else ''}", "",
+           "Everything here holds for every material in this brief. Measured parts come from stock "
+           "EverQuest textures or today's pictures; parts marked *draft* are proposals still to be "
+           "confirmed.", "",
+           f"- **Reference:** {st['reference']}",
+           f"- **Light:** {st['light']}",
+           f"- **Finish** (*draft*): {st['finish']}", ""]
+    profs = sorted({p for p in (profile_of(e) for e in entries) if p})
+    measures = st["measures"]
+    for prof in profs:
+        doc = _json.loads((STYLES / f"{prof}.json").read_text(encoding="utf-8"))
+        tex = doc["textures"]
+        look = tex["look"]
+        zones = ", ".join(doc.get("zones", tex.get("zones", []))[:10])
+        out += [f"### Look band: {prof} (measured from {tex.get('textures_measured', '?')} stock "
+                f"textures{': ' + zones if zones else ''})", "",
+                "Each tile's measures must sit inside the band.", "",
+                "| Measure | What it is | Band (10th to 90th percentile) | Middle |", "|---|---|---|---|"]
+        for key, m in measures.items():
+            b = look.get(key)
+            if not b:
+                continue
+            k = m["scale"]
+            out.append(f"| {m['name']} | {m['what']} | {b['p10'] * k:.1f} to {b['p90'] * k:.1f}{m['unit']} | "
+                       f"{b['p50'] * k:.1f}{m['unit']} |")
+        out.append("")
+    fams = sorted({e.family for e in entries if e.family in EXEMPT})
+    if fams:
+        out += ["Some materials keep a measure of their own by nature: " + "; ".join(
+            f"{f} keeps its own " + " and ".join(measures.get(k, {}).get("name", k).lower()
+                                                   for k in EXEMPT[f]) for f in fams) + ".", ""]
+    out += ["### Wear (*draft*)", "", st.get("wear_about", ""), ""]
+    out += [f"- **{w['tier']}:** {w['what']}" for w in st.get("wear", [])]
+    out += ["", "### How the measures are taken", "",
+            "On the PNG's stored 8-bit sRGB values as they are (no linearising), at 256 x 256, with "
+            "R, G, B in 0 to 1:", "",
+            "- Brightness: the mean of L = 0.2126 R + 0.7152 G + 0.0722 B.",
+            "- Contrast: the standard deviation of L.",
+            "- Colour strength: the mean HSV saturation, (max - min) / max per pixel. It reads high on "
+            "dark, muddy colours: rgb(40, 30, 20) scores 50%.",
+            "- Fine detail: the mean change in L from each pixel to its right-hand and lower "
+            "neighbour, averaged.", "",
+            "`check_textures.py`, beside this brief, checks a folder of PNGs against this brief's "
+            "`slots.json` with only Python, NumPy and Pillow: `python check_textures.py <folder>`. A "
+            "picture fails on its size, any transparency, a measure outside its band (or its own "
+            "target), or an edge that doesn't meet itself where the tile repeats. An average colour "
+            "more than 24 levels off the brief's on any channel is a note, not a failure, since the "
+            "band wins.", ""]
+    own = [(e, look_own(e)) for e in entries]
+    own = [(e, o) for e, o in own if o]
+    if own:
+        out += ["### Materials with their own targets", "",
+                "These keep a measure of their own instead of the band, each within a few points "
+                "(brightness and colour strength 5, contrast 2, fine detail 0.8); the measures they "
+                "don't keep stay in the band.", "", "| File | Targets |", "|---|---|"]
+        for e, o in own:
+            out.append(f"| `{e.name}.png` | " + ", ".join(
+                f"{measures[k]['name'].lower()} {v * 100:.1f}%" for k, v in o.items()) + " |")
+        out.append("")
+    fin = [(e, finish(e)) for e in entries]
+    fin = [(e, f) for e, f in fin if f]
+    if fin:
+        out += ["### Finish of laid walls (measured on today's pictures)", "",
+                "Joint and bevel widths are the painter's; colours and tone changes are measured "
+                "where it laid each stone. Stone-to-stone tone is the spread of the stones' own "
+                "brightness, and grain the spread inside a stone, both in points of brightness "
+                "(0 to 100). Today's walls sit near the bottom of the contrast and fine detail "
+                "bands, so match these and stay inside the band.", "",
+                "| File | Joint | Joint colour | Bevel | Face colour | Stone to stone | Grain |",
+                "|---|---|---|---|---|---|---|"]
+        for e, f in fin:
+            out.append(f"| `{e.name}.png` | {f['joint_px']:g} px | rgb{f['joint_rgb']} | {f['bevel_px']:g} px | "
+                       f"rgb{f['face_rgb']} | {f['stone_tone_pct']:g}% | {f['grain_pct']:g}% |")
+        out.append("")
+    open_ = st.get("open") or []
+    if open_:
+        out += ["### Still open", ""] + [f"- {x}" for x in open_] + [""]
+    return out
 
 
 def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
@@ -290,24 +463,22 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
              "- Light falls from the top left of the tile; raised work is lit on its top and left edges.",
              "- A tile that repeats both ways must meet itself at every edge with no seam; one that "
              "repeats across must meet itself left to right.",
-             f"- A doorway frame's stones are about {fr['scale']:g} times its wall's both ways, "
-             "rounded so whole stones fit the tile; its template gives the real sizes.",
-             f"- A carved band is about {mt['frieze_px']:g} px tall and a carved panel about "
-             f"{mt['panel_px']:g} px square, each in whole courses of its wall; the template gives "
-             "the real box.",
+             "- Sizes: each template's numbers are the real ones. The generator aims a doorway "
+             f"frame's stones at {fr['scale']:g} times its wall's, a carved band at {mt['frieze_px']:g} px "
+             f"and a carved panel at {mt['panel_px']:g} px, then rounds each to whole stones or "
+             "courses of the tile, so a theme's real sizes differ from these aims.",
              "- Size on mesh: the world units one tile covers on its surface, both ways (along the "
              "strip, for a frame). A player is about 6 units tall, so one course of a laid wall is "
              "its pitch in px times that size over 256.",
-             "- Average colour: today's picture's mean, which the art should keep close to.",
+             "- Average colour: today's picture's mean. Keep within 24 levels of it on each channel, "
+             "so a set matches its wall; the style guide's look band is the limit no tile goes past, "
+             "and where the two disagree the band wins.",
              "- A file listed in more than one theme's brief (a liquid, a corridor doorway sheet) is "
              "one file those themes share.",
-             "", "## Not settled yet", "",
-             "The style guide (reference era, palette range, how much light and dark variation, "
-             "detail and wear) is still to be written. Until then the templates' pictures are today's "
-             "procedural placeholders: they show the intended stone, pattern and scale, not the "
-             "finish, and their faults (doubled stone outlines, veins running across slab joints) "
-             "are not to be copied.",
-             "", "## Slots", ""]
+             "- The templates' pictures are today's procedural placeholders: they show the intended "
+             "stone, pattern and scale, not the finish, and their faults (doubled stone outlines, "
+             "veins running across slab joints) are not to be copied.",
+             ""] + style_lines(entries, title) + ["## Slots", ""]
     manifest = []
     kinds: Dict[str, List[Entry]] = {}
     for e in entries:
@@ -317,8 +488,8 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
         if not group:
             continue
         lines += [f"### {slot['name']} ({len(group)})", "", slot["what"], "",
-                  "| File | Repeats | Size on mesh | Average colour | Stones and pattern | Must match | Template |",
-                  "|---|---|---|---|---|---|---|"]
+                  "| File | Repeats | Size on mesh | Average colour | Look band | Stones and pattern | Must match | Template |",
+                  "|---|---|---|---|---|---|---|---|"]
         for e in group:
             dens = f"{e.density:g} u" if e.density else ""
             img = template(e, size)
@@ -331,16 +502,26 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
             pattern = stones(e)
             if e.slot["layout"] in ("frieze", "panel") and motif(e):
                 pattern = f"{motif(e)} carving on the wall's courses"
-            lines.append(f"| `{e.name}.png` | {slot['repeats']} | {dens} | {col} | {pattern} | "
+            lines.append(f"| `{e.name}.png` | {slot['repeats']} | {dens} | {col} | {look_note(e)} | {pattern} | "
                          f"{e.wall or ''} | {tpl} |")
             manifest.append({"file": f"{e.name}.png", "kind": slot["kind"], "slot": slot["name"],
                              "repeats": slot["repeats"], "layout": slot["layout"],
                              "size_px": size, "family": e.family, "average_color": list(mc) if mc else None,
                              "base_color": list(e.color), "texel_density": e.density,
                              "matches": e.wall, "pattern": pattern, "motif": motif(e) or None,
+                             "look": look_note(e) or None, "look_profile": profile_of(e),
+                             "own_targets": look_own(e) or None, "own_tolerance": 0.25,
+                             "color_tolerance": 24,
                              "guides": [[k, g] for k, g in guides(e, size)]})
         lines.append("")
     (out_dir / "brief.md").write_text("\n".join(lines), encoding="utf-8")
-    (out_dir / "slots.json").write_text(json.dumps({"title": title, "tile_px": size,
+    from .conformance import STYLES
+    bands = {}
+    for prof in sorted({m["look_profile"] for m in manifest if m["look_profile"]}):
+        bands[prof] = json.loads((STYLES / f"{prof}.json").read_text(encoding="utf-8"))["textures"]["look"]
+    (out_dir / "slots.json").write_text(json.dumps({"title": title, "tile_px": size, "look_bands": bands,
                                                     "slots": manifest}, indent=1), encoding="utf-8")
+    import shutil
+    shutil.copyfile(Path(__file__).resolve().parents[2] / "scripts" / "check_textures.py",
+                    out_dir / "check_textures.py")
     return out_dir / "brief.md"
