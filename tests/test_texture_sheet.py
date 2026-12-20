@@ -123,3 +123,53 @@ def test_the_style_guide_reads_measured_bands():
     text = "\n".join(style_lines([Entry("temple_wall", slot, "dressed_stone", {}, (1, 2, 3), 24.1)]))
     band = look_band("dungeon")["lum_mean"]
     assert f"{band['p10'] * 100:.1f} to {band['p90'] * 100:.1f}%" in text
+
+
+def test_the_checker_passes_todays_pictures_and_fails_a_wrong_one(tmp_path):
+    """``scripts/check_textures.py`` (copied beside each brief) passes the generator's own
+    pictures and fails one off its band, of the wrong size or with alpha."""
+    import subprocess
+    import sys
+    import numpy as np
+    from PIL import Image
+    from generators.textures.brief import Entry, write_brief
+    from generators.textures.procedural import recipe_rgb
+    from generators.textures.recipes import resolve
+    names = {"tomb_wall": (120, 110, 96), "tomb_floor": (60, 58, 60)}
+    entries = [Entry(n, slot_of(n), resolve(n).family, dict(resolve(n).params), c, 24.1)
+               for n, c in names.items()]
+    write_brief(entries, tmp_path / "brief", "tomb")
+    pics = tmp_path / "pics"
+    pics.mkdir()
+    for n, c in names.items():
+        Image.fromarray(recipe_rgb(n, c)).save(pics / f"{n}.png")
+    run = lambda: subprocess.run([sys.executable, str(tmp_path / "brief" / "check_textures.py"), str(pics)],  # noqa: E731
+                                 capture_output=True, text=True)
+    r = run()
+    assert r.returncode == 0, r.stdout
+    Image.new("RGBA", (128, 128), (230, 230, 230, 255)).save(pics / "tomb_wall.png")
+    r = run()
+    assert r.returncode == 1 and "NO tomb_wall.png" in r.stdout
+    assert "wants 256 x 256" in r.stdout and "no alpha" in r.stdout and "brightness" in r.stdout
+    # A tile whose edges don't meet when it repeats.
+    ramp = (np.linspace(40, 120, 256)[None, :, None] * np.array([1.0, 0.9, 0.8])).repeat(256, 0)
+    Image.fromarray(ramp.astype(np.uint8)).save(pics / "tomb_wall.png")
+    r = run()
+    assert r.returncode == 1 and "don't meet" in r.stdout
+    # A slots.json without its look bands is refused, not half checked.
+    doc = json.loads((tmp_path / "brief" / "slots.json").read_text(encoding="utf-8"))
+    doc.pop("look_bands")
+    (tmp_path / "brief" / "slots.json").write_text(json.dumps(doc), encoding="utf-8")
+    assert run().returncode == 2
+
+
+def test_a_laid_walls_finish_is_measured_on_its_own_stones():
+    """The finish table replays the painter's own layout: its joints come out darker than its
+    stone faces, and its numbers are the painter's joint and bevel."""
+    from generators.textures.brief import Entry, finish
+    from generators.textures.recipes import resolve
+    rec = resolve("tomb_wall")
+    f = finish(Entry("tomb_wall", slot_of("tomb_wall"), rec.family, dict(rec.params), (120, 110, 96), 24.1))
+    assert f["joint_px"] == rec.params["joint"] + 1 and f["bevel_px"] == rec.params["bevel"]
+    assert sum(f["joint_rgb"]) < sum(f["face_rgb"]) - 30
+    assert 0 < f["stone_tone_pct"] < 10 and 0 < f["grain_pct"] < 10

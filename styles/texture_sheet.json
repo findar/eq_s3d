@@ -202,11 +202,16 @@
       }
     },
     "open": [
-      "A palette per theme: swatches for stone, joint, grime and accent colours. Each look band pools many stock zones, so two artists can both stay inside it and still not match.",
-      "A reference board: chosen stock pictures per slot, since freelancers may not have the original game to read from.",
-      "Finish numbers: joint width and colour, bevel and highlight width, how much tone may change from stone to stone, grain size.",
-      "A height in world units for trim courses, which the game fits to their band, and how a turned surround is lit.",
-      "Life size for figures in a picture (a skull wall's skulls are about three times life size today)."
+      "Which two or three stock zones each theme should look like (your decision). Each look band pools many zones, so two artists can both stay inside it and still not match.",
+      "A palette per theme (swatches for stone, joint, grime and accent colours), taken from those zones once they are chosen.",
+      "Whether art matches today's average colours or aims at the middle of the band; today the average colour holds and the band is the limit (your decision).",
+      "What makes delivered art pass, and who signs it off (your decision).",
+      "Whether pictures keep to 256 colours as classic EverQuest's did (your decision).",
+      "Whether the big-block scale stays: a tomb wall course is about two thirds of a player's height, and a skull wall's skulls about three times life size (your decision).",
+      "Whether the abandoned and ruined tiers are in the commission, and what shows where a ruined stone is missing (your decision).",
+      "Who paints what: frames and carvings match their wall, so a theme's wall is signed off before they start (your decision).",
+      "A reference board of chosen stock pictures per slot, and whether stock pictures may be shared with artists (your decision).",
+      "Highlight strength on raised edges, grain size, finish numbers for floors, ceilings and frames, a height in world units for trim courses, and how a turned surround is lit."
     ]
   }
 }
