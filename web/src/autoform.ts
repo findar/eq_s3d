@@ -519,6 +519,20 @@ function control(ctx: Ctx, t: Table, k: string, p: P, hint: Hint, sample: Json |
         return !lo ? "" : lo === hi ? `≈ ${lo}` : `≈ ${lo} to ${hi}`;
       });
   }
+  // A lone name or number where the template takes a list (``layers = "crypt"``, typed in the
+  // text view or left by an older edit): the loader refuses it, and a plain pick list gave no
+  // way to fix it. Show it as the list's one chip, and offer to make it the list it should be.
+  const declared = firstType(hint);
+  if (set && (declared === "names" || declared === "numbers") && (typeof v === "string" || typeof v === "number")) {
+    const one: Json[] = v === "" ? [] : [v];
+    const wrap = el("div", "af-lone");
+    // Adding or taking out a chip writes the whole list, so the field becomes one either way.
+    wrap.append(chips(ctx, one, p, hint, () => put(one, true)));
+    wrap.append(button(`Make it a list: ${JSON.stringify(one)}`,
+      "The loader takes a list here; this puts the one value in a list", () => put(v === "" ? [] : [v], true),
+      "af-add-btn af-fix-btn"));
+    return wrap;
+  }
   if (Array.isArray(like) || ty === "names" || ty === "numbers" || ty === "pair") {
     const list: Json[] = set && Array.isArray(v) ? v : [];
     if (list.some((x) => typeof x === "object" && x !== null)) return rawBox(v, (x) => put(x));
