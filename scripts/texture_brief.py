@@ -1,0 +1,55 @@
+"""Write an artist's brief for a rule set and theme's textures (the user, Dec 19, 2026):
+``brief.md``, ``slots.json`` and a template picture per material, from the texture sheet
+(``styles/texture_sheet.json``) and the recipes the generator builds with.
+
+    python scripts/texture_brief.py --theme temple
+    python scripts/texture_brief.py --zone-type dungeon --rule-set warren --theme tomb --race kobold
+
+Every material that any of ``--seeds`` builds of the plan names is in the brief, so a theme's
+rarer rooms (an ossuary, a sunken pool) come in too."""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--zone-type", default="dungeon")
+    ap.add_argument("--rule-set", default="classic_eq")
+    ap.add_argument("--theme", default="")
+    ap.add_argument("--race", default="")
+    ap.add_argument("--rooms", type=int, default=16)
+    ap.add_argument("--seeds", type=int, default=8, help="builds to gather materials from")
+    ap.add_argument("--output", default="", help="folder (default output/texture_brief/<label>)")
+    a = ap.parse_args(argv)
+
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.builder import assign_texel_densities
+    from generators.textures.brief import collect, write_brief
+
+    plan = ZonePlan(name="brief", zone_type=a.zone_type, rule_set=a.rule_set,
+                    dungeon_theme=a.theme, dungeon_race=a.race, room_count=a.rooms).validate()
+    from generators.textures.factory import texture_mode
+    specs = []
+    # In the painted mode, which lays every part the sheet can hold (a pack wall that shows no
+    # courses takes no carved band, so the Default mode can leave some out).
+    with texture_mode("procedural"):
+        for seed in range(1, a.seeds + 1):
+            spec = plan_to_spec(plan, seed=seed)
+            assign_texel_densities(spec)
+            specs.append(spec)
+    label = "_".join(x for x in (a.zone_type, a.rule_set, a.theme, a.race) if x)
+    out = Path(a.output) if a.output else ROOT / "output" / "texture_brief" / label
+    path = write_brief(collect(specs), out, label.replace("_", " "))
+    print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
