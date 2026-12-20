@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
+  - [Step 459: Halls that vary](#step-459-halls-that-vary): 459.1, 459.2, 459.3
   - [Step 458: Stock-sized dungeons](#step-458-stock-sized-dungeons): 458.1, 458.2, 458.3
   - [Step 457: Drops](#step-457-drops): 457.1, 457.2
   - [Step 456: Districts that keep their loops](#step-456-districts-that-keep-their-loops): 456.1, 456.2
@@ -62,6 +63,80 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
+
+### Step 459: Halls that vary
+
+[Step 459](../pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) is part of
+[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
+[S-459-Req-1](../pillars/P-7-engaging/slices/S-459-hall-variety/requirements.md#s-459-req-1) and
+[S-459-Req-2](../pillars/P-7-engaging/slices/S-459-hall-variety/requirements.md#s-459-req-2).
+Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/04-look.md)).
+
+#### What changed
+
+- **Each theme has its own hall length.** Before, every dungeon's halls between rooms were
+  about the same length. Now a tomb, temple or wizard's lair has short halls, a fortress or
+  war city middling ones, and a mine delve long galleries.
+- **Some rooms open straight into each other.** In a tomb, temple, warren or wizard's lair, a
+  few pairs of rooms share a wall with a short doorway through it and no hall between them.
+- **A mine delve has none of those.** Its rooms sit far apart down long galleries.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms. Open the
+**Map** to find the rooms named below, then walk them.
+
+#### 459.1 A warren's rooms open into each other (seed 2)
+
+This is for whether rooms joined wall to wall read like burrows dug one into the next, not
+like a mistake.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=warren&seed=2&generate=1)
+
+- [ ] **[MUST]** Walk from room_2 into room_9: do you go through a short doorway in the wall,
+  with no hall between them?
+- [ ] **[MUST]** Does that read like it was dug that way on purpose?
+- [ ] **[SHOULD]** Do the warren's other halls feel shorter than a plain dungeon's, but still
+  like halls?
+
+#### 459.2 A tomb's short halls and a row of rooms (seed 2)
+
+This is for whether a tomb's short halls and its rooms in a row read like a built tomb.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=2&generate=1)
+
+- [ ] **[MUST]** Walk room_8, room_12, room_16 and room_20: does each open straight into the
+  next, like a row of burial rooms?
+- [ ] **[MUST]** Are most halls in the tomb short, a few steps from door to door?
+- [ ] **[SHOULD]** Does the tomb feel tight and built, not cramped or broken?
+
+#### 459.3 A mine delve's long galleries (seed 4)
+
+This is for whether a mine's long halls read like galleries dug to follow the ore.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&generate=1)
+
+- [ ] **[MUST]** Walk corr_1 from room_4 to room_8: is it a long gallery, much longer than the
+  tomb's halls?
+- [ ] **[MUST]** Does the mine feel spread out, with rooms far apart?
+- [ ] **[SHOULD]** Is the walk between rooms long enough to feel like a mine, but not dull?
+
+<details>
+<summary>Reference</summary>
+
+Hall lengths are door to door, in units, over the halls longer than a doorway; the medians
+over more seeds are in the
+[archive](../pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#notes).
+
+- Warren seed 2: 35 halls, median 62, 4 pairs of rooms wall to wall (room_2 and room_9,
+  room_10 and room_3, room_7 and room_14, one more).
+- Tomb seed 2: 31 halls, median 38, 3 pairs wall to wall (room_8, room_12, room_16, room_20
+  in a row).
+- Mine delve seed 4: 31 halls, median 91, longest 214 (corr_1), no rooms wall to wall.
+- Medians at seeds 1-16, in room heights, before and after: tomb 8.8 → 6.2, warren 9.8 → 6.8,
+  mine delve 8.6 → 12.0.
+
+</details>
 
 ### Step 458: Stock-sized dungeons
 
@@ -174,7 +249,8 @@ This is for whether a zone that is one way past a few points still feels fair.
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&rule_set=linear&seed=5&generate=1)
 
 - [ ] **[MUST]** Walk from the entrance to the boss room: do you drop down three times on the
-  way (into room_2, room_10 and room_13)?- [ ] **[SHOULD]** Does a run that only goes on, never back, feel like a dungeon you'd want to
+  way (into room_2, room_10 and room_13)?
+- [ ] **[SHOULD]** Does a run that only goes on, never back, feel like a dungeon you'd want to
   play?
 
 <details>
