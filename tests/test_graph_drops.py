@@ -10,7 +10,6 @@ Zone_Spec hashed before the tag, ``BEFORE``); and a zone with drops passes the w
 from __future__ import annotations
 
 import dataclasses
-import functools
 import hashlib
 import json
 
@@ -219,9 +218,9 @@ def _climbs(spec) -> list:
     return out
 
 
-@functools.lru_cache(maxsize=None)
-def _built(rule_set: str, rooms: int):
+def _sweep(key):
     """``(links, drops, climbing drops as (seed, corridor id))`` over seeds 0-39."""
+    _name, rule_set, rooms = key
     links = drops = 0
     climbs = []
     for seed in range(40):
@@ -233,8 +232,15 @@ def _built(rule_set: str, rooms: int):
     return links, drops, climbs
 
 
-def _share(rule_set: str, rooms: int) -> float:
-    links, drops, _ = _built(rule_set, rooms)
+def _built(shared, rule_set: str, rooms: int):
+    """``_sweep``, drawn once per test session and shared across the workers
+    (``conftest.shared_results``): three tests read each sweep, and a per-worker cache drew it
+    once on each worker that ran one."""
+    return shared.get(("graph_drops", rule_set, rooms), _sweep)
+
+
+def _share(shared, rule_set: str, rooms: int) -> float:
+    links, drops, _ = _built(shared, rule_set, rooms)
     return drops / links
 
 
@@ -251,24 +257,24 @@ def _band_cases():
 @pytest.mark.gate
 @pytest.mark.parametrize("rule_set,rooms", [pytest.param(s, n, id=f"{s}-{n}")
                                             for s in sorted(SETS) for n in (16, 30)])
-def test_the_built_drop_share_stays_under_the_top(rule_set, rooms):
-    assert _share(rule_set, rooms) <= SHARE_BAND[1]
+def test_the_built_drop_share_stays_under_the_top(rule_set, rooms, shared_results):
+    assert _share(shared_results, rule_set, rooms) <= SHARE_BAND[1]
 
 
 @pytest.mark.gate
 @pytest.mark.parametrize("rule_set,rooms", list(_band_cases()))
-def test_the_built_drop_share_reaches_the_floor(rule_set, rooms):
-    assert _share(rule_set, rooms) >= SHARE_BAND[0]
+def test_the_built_drop_share_reaches_the_floor(rule_set, rooms, shared_results):
+    assert _share(shared_results, rule_set, rooms) >= SHARE_BAND[0]
 
 
 @pytest.mark.gate
 @pytest.mark.parametrize("rule_set,rooms", [pytest.param(s, n, id=f"{s}-{n}")
                                             for s in sorted(SETS) for n in (16, 30)])
-def test_no_drop_climbs_to_its_lip(rule_set, rooms):
+def test_no_drop_climbs_to_its_lip(rule_set, rooms, shared_results):
     """Task 7: over seeds 0-39 no drop corridor rises above its upper room's floor. It runs
     level or down to its lip, so the fall is the whole drop: where the floors part by less than
     the drop drawn, the lower room sinks toward it, else the drop takes the floors' gap."""
-    assert _built(rule_set, rooms)[2] == []
+    assert _built(shared_results, rule_set, rooms)[2] == []
 
 
 # ---------------------------------------------------------------------------

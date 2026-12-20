@@ -9,8 +9,9 @@ Run the suite with the build log on, then report it::
     python scripts/heavy.py run -- python -m pytest tests/ -q
     python scripts/build_log_report.py output/build-log
 
-``tests/conftest.py`` writes one JSON line per ``ZoneBuilder.build`` and per
-``generate_validated`` call (``kind`` build or validated): its ``key`` (what
+``tests/conftest.py`` writes one JSON line per ``ZoneBuilder.build``, per
+``generate_validated`` call and per ``plan_to_spec`` draw (``kind`` build,
+validated or spec; the sweeps' layout draws are most of a run): its ``key`` (what
 decides the output), the wall time ``s`` and the ``test``. A key seen n times
 is a build made n - 1 times too many; its repeat seconds are its total less
 its cheapest run. A build inside a ``generate_validated`` call is counted with
@@ -43,7 +44,7 @@ def summarise(rows: Iterable[dict], *, key: str = "key") -> dict:
     """The top-level calls (a validated call, or a build outside one) grouped by
     ``key``: totals, repeats and the files the repeats are in."""
     calls = [r for r in rows if r["kind"] == "validated"
-             or (r["kind"] == "build" and not r.get("nested"))]
+             or (r["kind"] in ("build", "spec") and not r.get("nested"))]
     groups: Dict[str, List[dict]] = defaultdict(list)
     for r in calls:
         groups[(r["kind"], r.get(key, r["key"]))].append(r)

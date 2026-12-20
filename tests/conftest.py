@@ -310,7 +310,7 @@ def shared_results(tmp_path_factory) -> SharedResults:
 # ---------------------------------------------------------------------------
 
 def _install_build_log(folder: Path) -> None:
-    """Log every ``ZoneBuilder.build`` and ``generate_validated`` call this
+    """Log every ``ZoneBuilder.build``, ``generate_validated`` and ``plan_to_spec`` call this
     process makes, one JSON line each, to ``<folder>/<worker>.jsonl``: the test
     running, a key for what decides the output, and the wall time.
     ``scripts/build_log_report.py`` counts the repeats. A build's key is the
@@ -386,14 +386,37 @@ def _install_build_log(folder: Path) -> None:
             write({"kind": "validated", "key": digest(repr((keys, sorted(opts.items(), key=str)))),
                    "s": round(seconds, 3), "builds": len(keys)})
 
+    import ai.expand as expand
+
+    real_pts = expand.plan_to_spec
+
+    def plan_to_spec(plan, seed=None, edges=None, trees=None, trees_source="cli",
+                     sites_source=None, warnings=None):
+        # A spec draw (the layout alone, no mesh): the sweeps' main cost. Its key
+        # is the plan without its name, so two sweeps' draws of one zone meet.
+        stack = getattr(local, "calls", None)
+        fields = dataclasses.asdict(plan)
+        fields.pop("name", None)
+        key = digest(json.dumps([fields, seed, edges, trees, trees_source, sites_source],
+                                sort_keys=True, default=plain))
+        start = time.perf_counter()
+        try:
+            return real_pts(plan, seed, edges, trees, trees_source, sites_source, warnings)
+        finally:
+            write({"kind": "spec", "key": key, "s": round(time.perf_counter() - start, 3),
+                   "nested": bool(stack)})
+
     builder.ZoneBuilder.build = build
     pipeline.generate_validated = generate_validated
+    expand.plan_to_spec = plan_to_spec
     # Modules that imported the name before this ran keep the real one; point
     # them at the logged one too.
     import sys
     for mod in list(sys.modules.values()):
         if mod is not pipeline and getattr(mod, "generate_validated", None) is real_gv:
             mod.generate_validated = generate_validated
+        if mod is not expand and getattr(mod, "plan_to_spec", None) is real_pts:
+            mod.plan_to_spec = plan_to_spec
 
 
 def pytest_xdist_auto_num_workers(config):

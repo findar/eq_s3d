@@ -43,31 +43,30 @@ def _loops(n, edges):
     return len({frozenset(e) for e in edges if e[0] != e[1]}) - n + 1
 
 
-def _build(theme, n, seed, relationship=None, monkeypatch=None):
+def _build(theme, n, seed, relationship=None):
     """The spec, and the layout's cuts per pass as ``(rooms, edges, entrance, partition,
     kept edges)`` (the partition and kept edges copied as the cut returns them: later passes
     edit them)."""
     cuts = []
-    if monkeypatch is not None:
-        real = _districts.partition_districts
+    real = _districts.partition_districts
 
-        def spy(rooms, edges, entrance, k, rng, *a, **kw):
-            part = real(rooms, edges, entrance, k, rng, *a, **kw)
-            # The layout's, not climax_groups' (node ids) nor the engine's shaping cut
-            # (room indices, ``districts.shape_graph``).
-            if rooms and hasattr(rooms[0], "center_x"):
-                # The cut's kept links: the collapse (task 3) drops some after it. The cut's
-                # Thresholds as it drew them: a seat re-homes one after placement
-                # (``layout._seat_links``) on the placed graph, not the graph it was cut from
-                # (S-459 task 8: tomb, 16 rooms, factional, seed 30's cut (2, 3) leaves a hub;
-                # its seat moves it to (5, 3), and 3 and 5 were not linked in the cut graph).
-                cut = dataclasses.replace(part, assign=list(part.assign),
-                                          thresholds=list(part.thresholds),
-                                          notes=list(part.notes))
-                cuts.append((len(rooms), [tuple(e) for e in edges], entrance, cut,
-                             [tuple(e) for e in part.edges + part.collapsed]))
-            return part
-        monkeypatch.setattr(_districts, "partition_districts", spy)
+    def spy(rooms, edges, entrance, k, rng, *a, **kw):
+        part = real(rooms, edges, entrance, k, rng, *a, **kw)
+        # The layout's, not climax_groups' (node ids) nor the engine's shaping cut
+        # (room indices, ``districts.shape_graph``).
+        if rooms and hasattr(rooms[0], "center_x"):
+            # The cut's kept links: the collapse (task 3) drops some after it. The cut's
+            # Thresholds as it drew them: a seat re-homes one after placement
+            # (``layout._seat_links``) on the placed graph, not the graph it was cut from
+            # (S-459 task 8: tomb, 16 rooms, factional, seed 30's cut (2, 3) leaves a hub;
+            # its seat moves it to (5, 3), and 3 and 5 were not linked in the cut graph).
+            cut = dataclasses.replace(part, assign=list(part.assign),
+                                      thresholds=list(part.thresholds),
+                                      notes=list(part.notes))
+            cuts.append((len(rooms), [tuple(e) for e in edges], entrance, cut,
+                         [tuple(e) for e in part.edges + part.collapsed]))
+        return part
+
     ctl = {"zone_type": "dungeon", "room_count": n, "dungeon_theme": theme, "layout": "graph",
            "verticality": "moderate"}
     if relationship is not None:
@@ -75,10 +74,20 @@ def _build(theme, n, seed, relationship=None, monkeypatch=None):
         ctl["district_relationship"] = relationship
     plan = ZonePlan.from_controls(ctl, [])
     plan.name = f"shape_{seed}"
-    spec = plan_to_spec(plan, seed=seed, warnings=[])
-    if monkeypatch is not None:
-        monkeypatch.undo()
+    _districts.partition_districts = spy
+    try:
+        spec = plan_to_spec(plan, seed=seed, warnings=[])
+    finally:
+        _districts.partition_districts = real
     return spec, cuts
+
+
+def _builds(shared, cases):
+    """``_build`` for each ``(theme, n, seed, relationship)``, each drawn once per test session
+    and shared across the workers (``conftest.shared_results``): the sweeps below draw the same
+    zones, and a per-worker cache drew each up to four times."""
+    return shared.get_many([("district_shapes",) + tuple(c) for c in cases],
+                           lambda key: _build(*key[1:]))
 
 
 def _links(spec):
@@ -91,27 +100,18 @@ def _spec_loops(spec):
     return _loops(len(spec.rooms), _links(spec))
 
 
-_PLAIN: dict = {}
-
-
-def _plain_loops(theme, n, seed):
-    """Loops of the zone without Districts (built once per worker)."""
-    if (theme, n, seed) not in _PLAIN:
-        _PLAIN[(theme, n, seed)] = _spec_loops(_build(theme, n, seed)[0])
-    return _PLAIN[(theme, n, seed)]
-
-
 @pytest.mark.slow
 @pytest.mark.parametrize("theme, n, rel", list(itertools.product(THEMES, SIZES, RELATIONSHIPS)))
-def test_the_cut_keeps_the_loops_it_can_in_its_shape(theme, n, rel, monkeypatch):
+def test_the_cut_keeps_the_loops_it_can_in_its_shape(theme, n, rel, shared_results):
     # S-456-Req-1 and 2. Before step 456 the cut balanced sizes alone and dropped every loop
     # that ran across it: a 16-room tomb kept a loop in 7 of 40 zones (40 of 40 without
     # Districts), though a cut could spare one in 11; and it was the same cut whatever the
     # relationship.
     shape = _districts.cut_shape(rel)
     with_d = could = 0
-    for seed in SEEDS:
-        spec, cuts = _build(theme, n, seed, rel, monkeypatch)
+    drawn = _builds(shared_results, [(theme, n, s, rel) for s in SEEDS])
+    plain = _builds(shared_results, [(theme, n, s, None) for s in SEEDS])
+    for seed, (spec, cuts), (bare, _) in zip(SEEDS, drawn, plain):
         assert cuts, seed
         best = None
         for rooms, edges, entrance, part, kept in cuts:      # every layout pass's cut
@@ -126,7 +126,7 @@ def test_the_cut_keeps_the_loops_it_can_in_its_shape(theme, n, rel, monkeypatch)
             best = most if best is None else min(best, most)
         # An abandoned District's collapse (task 3) drops loops on purpose: count them kept.
         with_d += _spec_loops(spec) + len(cuts[-1][3].collapsed)
-        without = _plain_loops(theme, n, seed)
+        without = _spec_loops(bare)
         could += without if best is None else min(without, best)
     assert with_d >= LOOP_SHARE * could, (with_d, could)
 
@@ -139,7 +139,7 @@ def _district_graph(spec):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("n", SIZES)
-def test_sequential_and_factional_draw_different_graphs(n, monkeypatch):
+def test_sequential_and_factional_draw_different_graphs(n, shared_results):
     # S-456-Req-2: the cut was the relationship's in no way, so sequential and factional zones
     # drew the very same graph in 29 to 40 of seeds 0-39 per theme and size. Where both
     # shapes fit the room graph in three Districts, the two now draw different Districts in
@@ -148,8 +148,10 @@ def test_sequential_and_factional_draw_different_graphs(n, monkeypatch):
     # unthemed zone holds both in 5 of 40 seeds at 16 rooms, 16 at 30. With two Districts a
     # cut off a hub is a chain too.)
     both = differ = 0
+    pairs = _builds(shared_results, [("", n, s, rel) for s in SEEDS
+                                     for rel in ("sequential", "factional")])
     for seed in SEEDS:
-        built = [_build("", n, seed, rel, monkeypatch) for rel in ("sequential", "factional")]
+        built = pairs[2 * seed:2 * seed + 2]
         parts = [part for (_spec, cuts) in built for *_x, part, _kept in cuts]
         if any(part.notes or part.k < 3 for part in parts):
             continue
@@ -172,7 +174,7 @@ def _node_links(spec):
 
 
 @pytest.mark.slow
-def test_each_relationship_draws_its_own_plan():
+def test_each_relationship_draws_its_own_plan(shared_results):
     # S-456-Req-2 (task 6): the relationship moved only where a grown and placed graph was
     # cut, so over seeds 0-39 at 30 rooms (no theme) factional differed from sequential by
     # 3.3 links in 32 on average (1.1 over seeds 0-11), and 21 seeds drew the same links for
@@ -180,8 +182,10 @@ def test_each_relationship_draws_its_own_plan():
     # (``districts.shape_graph``): no seed draws the same plan twice, and sequential and
     # factional differ by 7.12 links in 32.5 (a fifth is the bar).
     differ, links = 0, 0
+    drawn = _builds(shared_results, [("", 30, s, rel) for s in SEEDS for rel in RELATIONSHIPS])
     for seed in SEEDS:
-        plans = {rel: _node_links(_build("", 30, seed, rel)[0]) for rel in RELATIONSHIPS}
+        plans = {rel: _node_links(drawn[len(RELATIONSHIPS) * seed + i][0])
+                 for i, rel in enumerate(RELATIONSHIPS)}
         for a, b in itertools.combinations(RELATIONSHIPS, 2):
             assert plans[a] != plans[b], (seed, a, b)
         differ += len(plans["sequential"] ^ plans["factional"])
@@ -224,7 +228,7 @@ def _district_measures(spec):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("theme, n", list(itertools.product(THEMES, SIZES)))
-def test_an_abandoned_district_is_collapsed(theme, n, monkeypatch):
+def test_an_abandoned_district_is_collapsed(theme, n, shared_results):
     # S-456-Req-2 (task 3): abandoned_vs_active cuts as sequential, then each abandoned District
     # (every one past 0) loses about half its loop-closing links. Over seeds 0-39 its Districts
     # hold fewer loops and a higher share of dead ends than the same zone drawn sequential; every
@@ -232,9 +236,9 @@ def test_an_abandoned_district_is_collapsed(theme, n, monkeypatch):
     # room, is read on the collapsed graph: ``districts.district_climaxes`` on ``part.edges``).
     seq = [0, 0, 0]
     gone = [0, 0, 0]
-    for seed in SEEDS:
-        a, cuts = _build(theme, n, seed, "abandoned_vs_active", monkeypatch)
-        s, _ = _build(theme, n, seed, "sequential")
+    gone_d = _builds(shared_results, [(theme, n, s, "abandoned_vs_active") for s in SEEDS])
+    seq_d = _builds(shared_results, [(theme, n, s, "sequential") for s in SEEDS])
+    for seed, (a, cuts), (s, _) in zip(SEEDS, gone_d, seq_d):
         for total, spec in ((gone, a), (seq, s)):
             for i, v in enumerate(_district_measures(spec)):
                 total[i] += v
@@ -258,7 +262,7 @@ def test_collapsed_passages_reach_the_sidecar(monkeypatch):
     # the sidecar's ``districts``; a sequential zone writes no ``collapsed`` key.
     from generators.builder import district_sidecar
     from generators.zone_spec import ZoneSpec
-    spec, cuts = _build("", 30, 0, "abandoned_vs_active", monkeypatch)
+    spec, cuts = _build("", 30, 0, "abandoned_vs_active")
     part = cuts[-1][3]
     assert part.collapsed                      # seed 0 at 30 rooms collapses some
     by_room = {r.id: r.district for r in spec.rooms}
