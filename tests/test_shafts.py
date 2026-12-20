@@ -496,10 +496,13 @@ def test_an_outdoor_dungeons_shaft_keeps_its_water():
     its shaft draw falls on room_7 -> room_13, whose tower would cut into room_3 at that
     room's height, so the layout planned a spiral there; since step 136 the column builds
     only its shaft, which clears room_3, so the stair is a column again. Since S-454 (the rules
-    tag which stairs are columns) seed 15 has none; 16 is the first after it with one (corr_2)."""
+    tag which stairs are columns) seed 15 has none; 16 is the first after it with one (corr_2).
+    Seed 22 (corr_20) since the wing layers went back on their themes and this week's layout
+    changes: 16-18 and 21 have no shaft now, 19 and 20 two and three; 22 is the first from 16
+    with one."""
     plan = ZonePlan(name="oddragon", zone_type="outdoor_dungeon", dungeon_race="dragon",
                     room_count=30, verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=16)
+    spec = plan_to_spec(plan, seed=22)
     cor = the_shaft(spec)
     assert any(r.id == f"shaft_{cor.id}" and r.kind == "water" for r in spec.regions)
     v = corridor_verdict(spec, cor.id)

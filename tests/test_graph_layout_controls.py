@@ -223,14 +223,16 @@ def test_server_builds_a_graph_outdoor_dungeon(client):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("controls, layers", [
-    ({"dungeon_theme": "temple"}, ["temple", "crypt"]),
-    ({"dungeon_race": "ogre"}, ["den"]),
+    ({"dungeon_theme": "temple"}, ["temple", "crypt", "sacred"]),
+    ({"dungeon_race": "ogre"}, ["den", "infested"]),
 ])
 def test_server_builds_a_themed_graph_dungeon(client, controls, layers):
     """Task 14: a graph temple dungeon and a graph ogre dungeon from the
     controls alone (no description); the sidecar shows the theme, the race and
     the graph engine, and each grew with its theme's layers (rules/topology/themes.toml):
-    the temple its temple and crypt wing, the ogre's warren its den since the wing layers."""
+    the temple its temple and crypt wing, the ogre's warren its den since the wing layers.
+    Since the sacred, frozen, ruined, infested and fungus wings went back on their themes
+    (5a33a152), the temple's layers end in sacred and the warren's in infested."""
     resp = client.post("/api/generate", json={
         "mode": "controls", "seed": 3,
         "controls": {"zone_type": "dungeon", "rooms": 9, "layout": "graph",
