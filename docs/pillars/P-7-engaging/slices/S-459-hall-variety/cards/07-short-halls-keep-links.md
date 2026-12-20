@@ -22,4 +22,4 @@ Find why a short run loses links (which step drops them: the routes, a clash, a 
 - Goldens and pinned seeds that move are task 8's, not this task's.
 
 ## Result
-✔ 01f9d8fa · quick ✔ 6128 passed; gate and full: lead batch
+✔ 01f9d8fa · quick ✔ 6128 passed; gate and full: lead batch 4a7a88be ✔ (gate 933 passed; full only the known failures)

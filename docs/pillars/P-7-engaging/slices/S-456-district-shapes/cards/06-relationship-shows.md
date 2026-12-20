@@ -18,4 +18,4 @@ Make each relationship shape the plan a player sees, not only the Thresholds: se
 - Re-point 456's seeds in the running look list ([`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md), step 456) once the plans move.
 
 ## Result
-✔ e833c4a0 · card files 70 passed · quick ✔ 6148 passed (14 known failures); gate and full: lead batch
+✔ e833c4a0 · card files 70 passed · quick ✔ 6148 passed (14 known failures); gate and full: lead batch 4a7a88be ✔ (gate 933 passed; full only the known failures)

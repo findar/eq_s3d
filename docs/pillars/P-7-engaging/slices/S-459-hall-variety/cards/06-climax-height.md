@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 6.
 - [LESSONS](../../../../../LESSONS.md). A climax's ceiling is held under any slab over it (`semantics._above_limit`): a cap that holds one low is a layout matter, not a height draw.
 
 ## Result
-✔ 498376ea · quick ✔ 6135 passed; gate and full: lead batch
+✔ 498376ea · quick ✔ 6135 passed; gate and full: lead batch 4a7a88be ✔ (gate 933 passed; full only the known failures)

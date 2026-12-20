@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - `rules/` and `themes.toml` are being edited by other sessions: fetch origin before you start and before you merge.
 
 ## Result
-✔ e0e9d3b8 · quick ✔ 6129 passed (the 11 failing are other sessions'); cave left at 1 (archive decision 4); gate and full: lead batch
+✔ e0e9d3b8 · quick ✔ 6129 passed (the 11 failing are other sessions'); cave left at 1 (archive decision 4); gate and full: lead batch 4a7a88be ✔ (gate 933 passed; full only the known failures)

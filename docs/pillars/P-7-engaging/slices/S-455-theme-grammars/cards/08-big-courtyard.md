@@ -16,4 +16,4 @@ Index entry: [`tasks.md`](../tasks.md) task 8.
 - If 455's seeds move, re-point them in the running look list ([`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md)), first seed upward from the old one that has the case.
 
 ## Result
-✔ 53fa59a4 · test_theme_grammars 23 passed (courtyard top 3: 30 rooms 13 → 40, 16 rooms 21 → 40); walk gate seeds 3, 5 ✔ · quick ✔ 6147 passed; gate and full: lead batch
+✔ 53fa59a4 · test_theme_grammars 23 passed (courtyard top 3: 30 rooms 13 → 40, 16 rooms 21 → 40); walk gate seeds 3, 5 ✔ · quick ✔ 6147 passed; gate and full: lead batch 4a7a88be ✔ (gate 933 passed; full only the known failures)

@@ -26,4 +26,4 @@ Task 7's placement moved these quick-tier cases too (each passes at its parent):
 - [LESSONS](../../../../../LESSONS.md), "A layout change moves every open look's rooms".
 
 ## Result
-✔ 85bb934c · named run 362 passed (delve and tomb hashes: the other session's) · quick ✔ 6135 passed; gate and full: lead batch
+✔ 85bb934c · named run 362 passed (delve and tomb hashes: the other session's) · quick ✔ 6135 passed; gate and full: lead batch 4a7a88be ✔ (gate 933 passed; full only the known failures)

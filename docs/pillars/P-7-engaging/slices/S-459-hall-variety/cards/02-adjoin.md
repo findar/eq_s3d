@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md). A jogged short corridor fails the gate's outline check: keep the doors in line (`throat_slack`).
 
 ## Result
-✔ fcf6c1a4 · test_a_themes_rooms_adjoin 6 passed; walk gate 153/160 (7 open seams, the pre-existing shaped-room class: commit body); quick ✔ 6135 passed (the 11 failing are other sessions'); gate and full: lead batch
+✔ fcf6c1a4 · test_a_themes_rooms_adjoin 6 passed; walk gate 153/160 (7 open seams, the pre-existing shaped-room class: commit body); quick ✔ 6135 passed (the 11 failing are other sessions'); gate and full: lead batch 4a7a88be ✔ (gate 933 passed; full only the known failures)
