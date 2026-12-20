@@ -406,10 +406,14 @@ def test_a_diagonal_lane_is_a_way_through(tmp_path, monkeypatch):
     such cells beside a dais of seeds 0-200 (69, all 69 joined only corner to corner within
     6 u of the dais). Seed 13's room_2 since step 439 (wings claim grown branches): seed 6's
     room_6 has no dais now; 13 is the first seed from 6 with a dais room holding at least the
-    35 such cells within 6 u of its dais that seed 191's room_7 had (116, all within 6 u)."""
+    35 such cells within 6 u of its dais that seed 191's room_7 had (116, all within 6 u).
+    Seed 692's room_6 since the wing layers went back on their themes and this week's layout
+    changes (drop floors, the fortress courtyard, the crossing-split cap, Districts before
+    placement): seed 13's room_2 has no dais now; 692 is the first seed from 13 with a dais
+    room holding at least 35 such cells (58, 38 within 6 u; seeds 14-691 at most 32)."""
     monkeypatch.setattr("generators.layout.JITTER_PROFILES", frozenset())
     monkeypatch.setattr("generators.semantics.FLOOR_POOLS", {})
-    room, report, failures = _cave_graph(tmp_path, "flat", 19, 13, "room_2")   # 6's room_6 until 439
+    room, report, failures = _cave_graph(tmp_path, "flat", 19, 692, "room_6")   # 13's room_2 until the wings
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
