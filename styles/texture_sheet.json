@@ -154,5 +154,59 @@
       ],
       "what": "A room's or corridor's wall, floor or ceiling. Tiles both ways; a laid wall's courses run level across the tile and line up at its edges."
     }
-  ]
+  ],
+  "style": {
+    "about": "The style guide (the user, Dec 20, 2026: commissioned art shares one style). Its look targets are not kept here: they are each profile's band measured from stock EverQuest zones (styles/<profile>.json, textures.look), the same bands the painted textures are graded into (generators/textures/conformance.py), so the guide and the build can't disagree.",
+    "reference": "Classic EverQuest (the original game through Velious): the zones each look band below is measured from.",
+    "light": "Painted in, from the top left, as the generator's own painters light every raised edge: raised work lit on its top and left edges and shadowed on its bottom and right, joints and recesses dark. No light spot and no strong cast shadow (the game lights the room), and no normal or height maps.",
+    "finish": "Read those zones' textures for the finish: low resolution, soft detail, colour carried in broad areas rather than fine noise, dark dungeons and brighter cities. Painted, not photographic: shapes read at 256 px seen from a few metres away; joints and edges are clear, faces carry a little grain and tone change from stone to stone, and no detail is finer than about two pixels.",
+    "wear": [
+      {
+        "tier": "as built",
+        "what": "Clean joints, true edges, light grime in the joints and near the floor; tone varies a little from stone to stone."
+      },
+      {
+        "tier": "abandoned",
+        "what": "The same layout and stones, dirtier: darker joints, grime and stains, chipped corners, a few cracked stones. The look bands still hold."
+      },
+      {
+        "tier": "ruined",
+        "what": "The same layout, broken: missing and fallen pieces, wide cracks, rubble in the joints, moss or damp where it fits the theme."
+      }
+    ],
+    "wear_about": "A District's rooms take a wear tier (as built, abandoned, ruined), named in the material (<set>_abandoned_<surface>, <set>_ruined_<surface>). Today's painted textures are all drawn as built; a commission can paint the other two tiers.",
+    "measures": {
+      "lum_mean": {
+        "name": "Brightness",
+        "what": "the average brightness of the tile",
+        "scale": 100,
+        "unit": "%"
+      },
+      "lum_std": {
+        "name": "Contrast",
+        "what": "how far light and dark spread around that average",
+        "scale": 100,
+        "unit": "%"
+      },
+      "saturation": {
+        "name": "Colour strength",
+        "what": "how strong the colour is on average (0 grey, 100% pure colour)",
+        "scale": 100,
+        "unit": "%"
+      },
+      "edge_energy": {
+        "name": "Fine detail",
+        "what": "the average change in brightness from one pixel to the next",
+        "scale": 100,
+        "unit": "%"
+      }
+    },
+    "open": [
+      "A palette per theme: swatches for stone, joint, grime and accent colours. Each look band pools many stock zones, so two artists can both stay inside it and still not match.",
+      "A reference board: chosen stock pictures per slot, since freelancers may not have the original game to read from.",
+      "Finish numbers: joint width and colour, bevel and highlight width, how much tone may change from stone to stone, grain size.",
+      "A height in world units for trim courses, which the game fits to their band, and how a turned surround is lit.",
+      "Life size for figures in a picture (a skull wall's skulls are about three times life size today)."
+    ]
+  }
 }

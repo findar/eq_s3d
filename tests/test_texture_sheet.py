@@ -108,3 +108,18 @@ def test_the_brief_lists_and_pictures_every_material(specs, tmp_path):
     for e in entries:
         if e.family:
             assert e.name in pictured
+
+
+def test_the_style_guide_reads_measured_bands():
+    """The style guide's look targets are the profiles' measured bands, never numbers of its
+    own, and the brief prints them."""
+    from generators.textures.brief import Entry, style_lines
+    from generators.textures.conformance import look_band
+    st = load_sheet()["style"]
+    for k in ("reference", "light", "finish", "wear", "measures"):
+        assert st.get(k), k
+    assert [w["tier"] for w in st["wear"]] == ["as built", "abandoned", "ruined"]
+    slot = slot_of("temple_wall")
+    text = "\n".join(style_lines([Entry("temple_wall", slot, "dressed_stone", {}, (1, 2, 3), 24.1)]))
+    band = look_band("dungeon")["lum_mean"]
+    assert f"{band['p10'] * 100:.1f} to {band['p90'] * 100:.1f}%" in text

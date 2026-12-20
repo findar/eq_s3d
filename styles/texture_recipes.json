@@ -34,7 +34,7 @@
     {"theme": "temple",      "surface": "ceiling", "family": "vault",         "params": {"bond": "running", "color": [128, 120, 108]}},
 
     {"theme": "tomb",        "surface": "wall",    "family": "dressed_stone", "params": {"block": [48, 48], "bond": "third", "jitter": 0.08, "frieze": "guilloche", "panel": "urn"}},
-    {"theme": "tomb",        "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [168, 166, 162], "color": [38, 36, 38], "veins": 0.7, "layout": "coursed", "block": [72, 48]}},
+    {"theme": "tomb",        "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [168, 166, 162], "color": [38, 36, 38], "veins": 0.7, "layout": "running", "block": [96, 48]}},
     {"theme": "tomb",        "surface": "ceiling", "family": "vault",         "params": {"bond": "herringbone", "color": [128, 120, 108]}},
 
     {"theme": "wizard_lair", "surface": "wall",    "family": "brick",         "params": {"bond": "flemish", "frieze": "dogtooth", "panel": "moon"}},
