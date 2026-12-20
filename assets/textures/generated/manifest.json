@@ -155,7 +155,7 @@
      "name": "craft_beam_wall",
      "file": "rooms/craft_beam_wall.webp",
      "uses": "craft_beam (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe timber (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -173,7 +173,7 @@
      "name": "craft_bronze_verdigris_wall",
      "file": "rooms/craft_bronze_verdigris_wall.webp",
      "uses": "craft_bronze_verdigris (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe metal (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -182,7 +182,7 @@
      "name": "craft_deck_floor",
      "file": "rooms/craft_deck_floor.webp",
      "uses": "craft_deck (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe timber (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -191,7 +191,7 @@
      "name": "craft_door_architrave_wall",
      "file": "rooms/craft_door_architrave_wall.webp",
      "uses": "craft_door_architrave (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -200,7 +200,7 @@
      "name": "craft_door_casing_wall",
      "file": "rooms/craft_door_casing_wall.webp",
      "uses": "craft_door_casing (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -209,7 +209,7 @@
      "name": "craft_door_gauged_wall",
      "file": "rooms/craft_door_gauged_wall.webp",
      "uses": "craft_door_gauged (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -218,7 +218,7 @@
      "name": "craft_door_gilt_wall",
      "file": "rooms/craft_door_gilt_wall.webp",
      "uses": "craft_door_gilt (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -227,7 +227,7 @@
      "name": "craft_door_iron_wall",
      "file": "rooms/craft_door_iron_wall.webp",
      "uses": "craft_door_iron (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -236,7 +236,7 @@
      "name": "craft_door_rustic_wall",
      "file": "rooms/craft_door_rustic_wall.webp",
      "uses": "craft_door_rustic (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -245,7 +245,7 @@
      "name": "craft_door_stucco_wall",
      "file": "rooms/craft_door_stucco_wall.webp",
      "uses": "craft_door_stucco (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -254,7 +254,7 @@
      "name": "craft_door_surround_wall",
      "file": "rooms/craft_door_surround_wall.webp",
      "uses": "craft_door_surround (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -263,7 +263,7 @@
      "name": "craft_gem_wall",
      "file": "rooms/craft_gem_wall.webp",
      "uses": "craft_gem (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe gem (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -272,7 +272,7 @@
      "name": "craft_gold_band_wall",
      "file": "rooms/craft_gold_band_wall.webp",
      "uses": "craft_gold_band (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe metal (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -290,7 +290,7 @@
      "name": "craft_iron_grate_floor",
      "file": "rooms/craft_iron_grate_floor.webp",
      "uses": "craft_iron_grate (set)",
-     "detail": "Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80)",
+     "detail": "recipe metal (by set), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -299,7 +299,7 @@
      "name": "craft_iron_rust_wall",
      "file": "rooms/craft_iron_rust_wall.webp",
      "uses": "craft_iron_rust (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe metal (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -317,7 +317,7 @@
      "name": "craft_ossuary_cemented_wall",
      "file": "rooms/craft_ossuary_cemented_wall.webp",
      "uses": "craft_ossuary_cemented (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -326,7 +326,7 @@
      "name": "craft_ossuary_footing_wall",
      "file": "rooms/craft_ossuary_footing_wall.webp",
      "uses": "craft_ossuary_footing (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe brick (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -335,7 +335,7 @@
      "name": "craft_ossuary_shelves_wall",
      "file": "rooms/craft_ossuary_shelves_wall.webp",
      "uses": "craft_ossuary_shelves (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -344,7 +344,7 @@
      "name": "craft_ossuary_wall",
      "file": "rooms/craft_ossuary_wall.webp",
      "uses": "craft_ossuary (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -362,7 +362,7 @@
      "name": "craft_relief_figures_wall",
      "file": "rooms/craft_relief_figures_wall.webp",
      "uses": "craft_relief_figures (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -371,7 +371,7 @@
      "name": "craft_relief_glyph_wall",
      "file": "rooms/craft_relief_glyph_wall.webp",
      "uses": "craft_relief_glyph (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -380,7 +380,7 @@
      "name": "craft_relief_leaf_wall",
      "file": "rooms/craft_relief_leaf_wall.webp",
      "uses": "craft_relief_leaf (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -389,7 +389,7 @@
      "name": "craft_relief_niches_wall",
      "file": "rooms/craft_relief_niches_wall.webp",
      "uses": "craft_relief_niches (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -398,7 +398,7 @@
      "name": "craft_relief_serpent_wall",
      "file": "rooms/craft_relief_serpent_wall.webp",
      "uses": "craft_relief_serpent (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe relief (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -425,7 +425,7 @@
      "name": "craft_skull_wall_wall",
      "file": "rooms/craft_skull_wall_wall.webp",
      "uses": "craft_skull_wall (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -443,7 +443,7 @@
      "name": "craft_trim_dentil_wall",
      "file": "rooms/craft_trim_dentil_wall.webp",
      "uses": "craft_trim_dentil (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -452,7 +452,7 @@
      "name": "craft_trim_knuckles_wall",
      "file": "rooms/craft_trim_knuckles_wall.webp",
      "uses": "craft_trim_knuckles (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -461,7 +461,7 @@
      "name": "craft_trim_moulding_wall",
      "file": "rooms/craft_trim_moulding_wall.webp",
      "uses": "craft_trim_moulding (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -470,7 +470,7 @@
      "name": "craft_trim_rope_wall",
      "file": "rooms/craft_trim_rope_wall.webp",
      "uses": "craft_trim_rope (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -479,7 +479,7 @@
      "name": "craft_trim_sill_wall",
      "file": "rooms/craft_trim_sill_wall.webp",
      "uses": "craft_trim_sill (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -488,7 +488,7 @@
      "name": "craft_trim_strap_wall",
      "file": "rooms/craft_trim_strap_wall.webp",
      "uses": "craft_trim_strap (set)",
-     "detail": "Kenney picture wall_stone, tinted rgb(110, 100, 92)",
+     "detail": "recipe trim (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false

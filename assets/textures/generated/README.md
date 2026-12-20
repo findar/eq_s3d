@@ -31,44 +31,44 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/corrupted_sanctum_ruined_floor.webp" width="96" alt="corrupted_sanctum_ruined_floor"> | `corrupted_sanctum_ruined_floor` | corrupted_sanctum_ruined (ruined District of corrupted_sanctum) | Kenney picture floor_tiles_tan_small_damaged, tinted rgb(54, 51, 53) |
 | <img src="rooms/corrupted_sanctum_ruined_wall.webp" width="96" alt="corrupted_sanctum_ruined_wall"> | `corrupted_sanctum_ruined_wall` | corrupted_sanctum_ruined (ruined District of corrupted_sanctum) | Kenney picture wall_brick_sand_center_depth, tinted rgb(63, 58, 61) |
 | <img src="rooms/corrupted_sanctum_wall.webp" width="96" alt="corrupted_sanctum_wall"> | `corrupted_sanctum_wall` | corrupted_sanctum (dungeon theme) | Kenney picture wall_brick_sand_center_depth, tinted rgb(98, 74, 88) |
-| <img src="rooms/craft_beam_wall.webp" width="96" alt="craft_beam_wall"> | `craft_beam_wall` | craft_beam (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_beam_wall.webp" width="96" alt="craft_beam_wall"> | `craft_beam_wall` | craft_beam (set) | recipe timber (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_black_marble_floor.webp" width="96" alt="craft_black_marble_floor"> | `craft_black_marble_floor` | craft_black_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_bronze_verdigris_wall.webp" width="96" alt="craft_bronze_verdigris_wall"> | `craft_bronze_verdigris_wall` | craft_bronze_verdigris (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_deck_floor.webp" width="96" alt="craft_deck_floor"> | `craft_deck_floor` | craft_deck (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
-| <img src="rooms/craft_door_architrave_wall.webp" width="96" alt="craft_door_architrave_wall"> | `craft_door_architrave_wall` | craft_door_architrave (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_door_casing_wall.webp" width="96" alt="craft_door_casing_wall"> | `craft_door_casing_wall` | craft_door_casing (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_door_gauged_wall.webp" width="96" alt="craft_door_gauged_wall"> | `craft_door_gauged_wall` | craft_door_gauged (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_door_gilt_wall.webp" width="96" alt="craft_door_gilt_wall"> | `craft_door_gilt_wall` | craft_door_gilt (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_door_iron_wall.webp" width="96" alt="craft_door_iron_wall"> | `craft_door_iron_wall` | craft_door_iron (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_door_rustic_wall.webp" width="96" alt="craft_door_rustic_wall"> | `craft_door_rustic_wall` | craft_door_rustic (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_door_stucco_wall.webp" width="96" alt="craft_door_stucco_wall"> | `craft_door_stucco_wall` | craft_door_stucco (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_door_surround_wall.webp" width="96" alt="craft_door_surround_wall"> | `craft_door_surround_wall` | craft_door_surround (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_gem_wall.webp" width="96" alt="craft_gem_wall"> | `craft_gem_wall` | craft_gem (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_gold_band_wall.webp" width="96" alt="craft_gold_band_wall"> | `craft_gold_band_wall` | craft_gold_band (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_bronze_verdigris_wall.webp" width="96" alt="craft_bronze_verdigris_wall"> | `craft_bronze_verdigris_wall` | craft_bronze_verdigris (set) | recipe metal (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_deck_floor.webp" width="96" alt="craft_deck_floor"> | `craft_deck_floor` | craft_deck (set) | recipe timber (by set), in rgb(95, 88, 80) |
+| <img src="rooms/craft_door_architrave_wall.webp" width="96" alt="craft_door_architrave_wall"> | `craft_door_architrave_wall` | craft_door_architrave (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_door_casing_wall.webp" width="96" alt="craft_door_casing_wall"> | `craft_door_casing_wall` | craft_door_casing (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_door_gauged_wall.webp" width="96" alt="craft_door_gauged_wall"> | `craft_door_gauged_wall` | craft_door_gauged (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_door_gilt_wall.webp" width="96" alt="craft_door_gilt_wall"> | `craft_door_gilt_wall` | craft_door_gilt (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_door_iron_wall.webp" width="96" alt="craft_door_iron_wall"> | `craft_door_iron_wall` | craft_door_iron (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_door_rustic_wall.webp" width="96" alt="craft_door_rustic_wall"> | `craft_door_rustic_wall` | craft_door_rustic (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_door_stucco_wall.webp" width="96" alt="craft_door_stucco_wall"> | `craft_door_stucco_wall` | craft_door_stucco (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_door_surround_wall.webp" width="96" alt="craft_door_surround_wall"> | `craft_door_surround_wall` | craft_door_surround (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_gem_wall.webp" width="96" alt="craft_gem_wall"> | `craft_gem_wall` | craft_gem (set) | recipe gem (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_gold_band_wall.webp" width="96" alt="craft_gold_band_wall"> | `craft_gold_band_wall` | craft_gold_band (set) | recipe metal (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_gold_veined_white_floor.webp" width="96" alt="craft_gold_veined_white_floor"> | `craft_gold_veined_white_floor` | craft_gold_veined_white (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_iron_grate_floor.webp" width="96" alt="craft_iron_grate_floor"> | `craft_iron_grate_floor` | craft_iron_grate (set) | Kenney picture floor_stone_pattern, tinted rgb(95, 88, 80) |
-| <img src="rooms/craft_iron_rust_wall.webp" width="96" alt="craft_iron_rust_wall"> | `craft_iron_rust_wall` | craft_iron_rust (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_iron_grate_floor.webp" width="96" alt="craft_iron_grate_floor"> | `craft_iron_grate_floor` | craft_iron_grate (set) | recipe metal (by set), in rgb(95, 88, 80) |
+| <img src="rooms/craft_iron_rust_wall.webp" width="96" alt="craft_iron_rust_wall"> | `craft_iron_rust_wall` | craft_iron_rust (set) | recipe metal (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_malachite_floor.webp" width="96" alt="craft_malachite_floor"> | `craft_malachite_floor` | craft_malachite (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_ossuary_cemented_wall.webp" width="96" alt="craft_ossuary_cemented_wall"> | `craft_ossuary_cemented_wall` | craft_ossuary_cemented (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_ossuary_footing_wall.webp" width="96" alt="craft_ossuary_footing_wall"> | `craft_ossuary_footing_wall` | craft_ossuary_footing (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_ossuary_shelves_wall.webp" width="96" alt="craft_ossuary_shelves_wall"> | `craft_ossuary_shelves_wall` | craft_ossuary_shelves (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_ossuary_wall.webp" width="96" alt="craft_ossuary_wall"> | `craft_ossuary_wall` | craft_ossuary (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_ossuary_cemented_wall.webp" width="96" alt="craft_ossuary_cemented_wall"> | `craft_ossuary_cemented_wall` | craft_ossuary_cemented (set) | recipe bones (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_ossuary_footing_wall.webp" width="96" alt="craft_ossuary_footing_wall"> | `craft_ossuary_footing_wall` | craft_ossuary_footing (set) | recipe brick (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_ossuary_shelves_wall.webp" width="96" alt="craft_ossuary_shelves_wall"> | `craft_ossuary_shelves_wall` | craft_ossuary_shelves (set) | recipe bones (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_ossuary_wall.webp" width="96" alt="craft_ossuary_wall"> | `craft_ossuary_wall` | craft_ossuary (set) | recipe bones (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_pale_grey_marble_floor.webp" width="96" alt="craft_pale_grey_marble_floor"> | `craft_pale_grey_marble_floor` | craft_pale_grey_marble (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_relief_figures_wall.webp" width="96" alt="craft_relief_figures_wall"> | `craft_relief_figures_wall` | craft_relief_figures (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_relief_glyph_wall.webp" width="96" alt="craft_relief_glyph_wall"> | `craft_relief_glyph_wall` | craft_relief_glyph (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_relief_leaf_wall.webp" width="96" alt="craft_relief_leaf_wall"> | `craft_relief_leaf_wall` | craft_relief_leaf (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_relief_niches_wall.webp" width="96" alt="craft_relief_niches_wall"> | `craft_relief_niches_wall` | craft_relief_niches (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_relief_serpent_wall.webp" width="96" alt="craft_relief_serpent_wall"> | `craft_relief_serpent_wall` | craft_relief_serpent (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_relief_figures_wall.webp" width="96" alt="craft_relief_figures_wall"> | `craft_relief_figures_wall` | craft_relief_figures (set) | recipe relief (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_relief_glyph_wall.webp" width="96" alt="craft_relief_glyph_wall"> | `craft_relief_glyph_wall` | craft_relief_glyph (set) | recipe relief (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_relief_leaf_wall.webp" width="96" alt="craft_relief_leaf_wall"> | `craft_relief_leaf_wall` | craft_relief_leaf (set) | recipe relief (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_relief_niches_wall.webp" width="96" alt="craft_relief_niches_wall"> | `craft_relief_niches_wall` | craft_relief_niches (set) | recipe relief (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_relief_serpent_wall.webp" width="96" alt="craft_relief_serpent_wall"> | `craft_relief_serpent_wall` | craft_relief_serpent (set) | recipe relief (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_sandstone_floor.webp" width="96" alt="craft_sandstone_floor"> | `craft_sandstone_floor` | craft_sandstone (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_serpentine_floor.webp" width="96" alt="craft_serpentine_floor"> | `craft_serpentine_floor` | craft_serpentine (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_skull_wall_wall.webp" width="96" alt="craft_skull_wall_wall"> | `craft_skull_wall_wall` | craft_skull_wall (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_skull_wall_wall.webp" width="96" alt="craft_skull_wall_wall"> | `craft_skull_wall_wall` | craft_skull_wall (set) | recipe bones (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_statuary_white_floor.webp" width="96" alt="craft_statuary_white_floor"> | `craft_statuary_white_floor` | craft_statuary_white (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_trim_dentil_wall.webp" width="96" alt="craft_trim_dentil_wall"> | `craft_trim_dentil_wall` | craft_trim_dentil (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_trim_knuckles_wall.webp" width="96" alt="craft_trim_knuckles_wall"> | `craft_trim_knuckles_wall` | craft_trim_knuckles (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_trim_moulding_wall.webp" width="96" alt="craft_trim_moulding_wall"> | `craft_trim_moulding_wall` | craft_trim_moulding (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_trim_rope_wall.webp" width="96" alt="craft_trim_rope_wall"> | `craft_trim_rope_wall` | craft_trim_rope (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_trim_sill_wall.webp" width="96" alt="craft_trim_sill_wall"> | `craft_trim_sill_wall` | craft_trim_sill (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
-| <img src="rooms/craft_trim_strap_wall.webp" width="96" alt="craft_trim_strap_wall"> | `craft_trim_strap_wall` | craft_trim_strap (set) | Kenney picture wall_stone, tinted rgb(110, 100, 92) |
+| <img src="rooms/craft_trim_dentil_wall.webp" width="96" alt="craft_trim_dentil_wall"> | `craft_trim_dentil_wall` | craft_trim_dentil (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_trim_knuckles_wall.webp" width="96" alt="craft_trim_knuckles_wall"> | `craft_trim_knuckles_wall` | craft_trim_knuckles (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_trim_moulding_wall.webp" width="96" alt="craft_trim_moulding_wall"> | `craft_trim_moulding_wall` | craft_trim_moulding (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_trim_rope_wall.webp" width="96" alt="craft_trim_rope_wall"> | `craft_trim_rope_wall` | craft_trim_rope (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_trim_sill_wall.webp" width="96" alt="craft_trim_sill_wall"> | `craft_trim_sill_wall` | craft_trim_sill (set) | recipe trim (by set), in rgb(110, 100, 92) |
+| <img src="rooms/craft_trim_strap_wall.webp" width="96" alt="craft_trim_strap_wall"> | `craft_trim_strap_wall` | craft_trim_strap (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_vault_coffered_ceiling.webp" width="96" alt="craft_vault_coffered_ceiling"> | `craft_vault_coffered_ceiling` | craft_vault_coffered (set) | recipe vault (by set), in rgb(60, 56, 52) |
 | <img src="rooms/craft_vault_corbel_ceiling.webp" width="96" alt="craft_vault_corbel_ceiling"> | `craft_vault_corbel_ceiling` | craft_vault_corbel (set) | recipe vault (by set), in rgb(60, 56, 52) |
 | <img src="rooms/craft_vault_herringbone_ceiling.webp" width="96" alt="craft_vault_herringbone_ceiling"> | `craft_vault_herringbone_ceiling` | craft_vault_herringbone (set) | recipe vault (by set), in rgb(60, 56, 52) |
