@@ -123,7 +123,9 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: lip (no tag is read there; the intrusion's own drops build by the same fit). Warren, tomb,
 #: delve and the fortress intrusion re-recorded at 3637bc85: the tag wings back on their themes
 #: (5a33a152; warren's infested wing claims by chance), the other session's matched tile sets
-#: (9f134590) and S-455 task 8's courtyard (fortress).
+#: (9f134590) and S-455 task 8's courtyard (fortress). The delve case again at S-456 task 6:
+#: its sequential Districts are laid in before placement (each opens off the far end of the
+#: one before).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
@@ -136,7 +138,7 @@ BEFORE = {
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
         "74fb4a6bd13d4b7de2cbb8b543bb981da836bd51a11324ac33aa538c544c31a5",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "9ae3fba04de0d5925488ff9c8abc0cd73df66d2d444f5d01374163dc23539851",
+        "d219f5a9adc0f9d1db634fbdf2bc1934b39f49546a7a56a882b21512478621d2",
     ('linear', 30, 7, ()):
         "8cdfb175575cf9339e4d09994537af9dc77e1ae0377d42a4f44c9ee55a512549",
 }
