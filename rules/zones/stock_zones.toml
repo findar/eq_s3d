@@ -1,0 +1,636 @@
+# rules/zones/stock_zones.toml -- what each stock zone is, part by part (the user, Dec 20, 2026:
+# "Rebuild the list").
+#
+# Each stock zone the door rules name (rules/doors/themes.toml [themes]) is described by its
+# parts: a part is one kind of place in one setting, lived in by its races. A zone with
+# districts that look different (a castle above its catacombs) has one part for each. This is
+# the list commissioned textures and per-theme palettes are matched against; the generator's
+# own dungeon themes are unchanged until the user decides to switch to it.
+#
+# [zones.<short name>]
+#   name      the zone's long name
+#   outdoor   true where the zone is open terrain, not an interior (its parts are the
+#             interiors in it, if any)
+#   parts     [{ part, kind, setting, races, race, look }]
+#       kind     a [kinds] key
+#       setting  a [settings] key
+#       races    who mainly lives there, by numbers, in plain words
+#       race     the generator's race (ai/schema.py VALID_DUNGEON_RACES) where one fits, else ""
+#       look     main materials, from the sources; "(text)" where no picture was checked
+#   note      what the sources disagree on, or a reading the user has given
+#   sources   pages the research read (Dec 20, 2026)
+#
+# Researched from the Project 1999 wiki, eqlwiki, Allakhazam, Giant Bomb and the
+# everquest.com zone overviews; dulak and torgiran are Legacy of Ykesha zones. Pictures were
+# checked for the zones whose look doesn't say "(text)". The research table is
+# docs/research/stock_zone_research.md.
+#
+# Open: there is no velium or crystal setting (Velketor, Sleeper, Thurgadin, Skyshrine lean
+# on it), no palace kind, and Befallen waits on the user's reading.
+
+[kinds]
+fortress = "a castle, keep or military stronghold"
+city = "a town or city above ground"
+cavern_city = "a town or city built inside caverns"
+village = "a crude settlement of huts, mud and timber"
+temple = "a temple, shrine or cathedral"
+tomb = "a tomb, crypt or catacomb"
+manor = "a noble house or haunted estate"
+ruins = "a fallen city or building being reclaimed"
+cave = "natural caverns"
+warren = "dug tunnels and burrows of a tribe"
+mine = "mine workings: shafts, rails, carts"
+lair = "a wizard's or monster's tower or lair"
+ship = "a ship's decks and holds"
+
+[settings]
+stone = "dry stone, as built or as cut"
+ice = "ice, snow and glacier"
+lava = "volcanic rock and lava"
+swamp = "mud, moss, rotting wood and murky water"
+wood = "timber decks, docks and huts, dry"
+water = "under water or flooded"
+fungal = "giant fungi, spores and fog"
+jungle = "jungle growth, vines and moss over stone"
+planar = "a god's plane, built to its owner's whim"
+
+[zones.abysmal]
+name = "Abysmal Sea"
+outdoor = true
+parts = [
+  { part = "the Wayfarers' ships", kind = "ship", setting = "wood", races = "mixed merchants and guards", race = "", look = "wooden decks and holds (text)" },
+]
+note = "A trade hub at sea, not a dungeon."
+sources = ["https://everquest.allakhazam.com/db/zone/236", "https://giantbomb.com/wiki/Locations/Abysmal_Sea"]
+
+[zones.akanon]
+name = "Ak'Anon"
+outdoor = false
+parts = [
+  { part = "the city cavern, lake and palace", kind = "cavern_city", setting = "stone", races = "gnomes, clockworks", race = "", look = "dark grey-green stone, green tile, clockwork machinery (text)" },
+  { part = "Mines of Malfunction", kind = "mine", setting = "stone", races = "gnome necromancers, undead", race = "", look = "dark tunnels, dirty water (text)" },
+]
+sources = ["https://wiki.project1999.com/Ak'Anon", "https://www.everquest.com/news/imported-eq-enus-50707", "https://everquest.allakhazam.com/db/zone/54"]
+
+[zones.befallen]
+name = "Befallen"
+outdoor = false
+parts = [
+  { part = "three floors of halls", kind = "temple", setting = "stone", races = "undead, necromancers and shadow knights", race = "", look = "grey stone block halls (text)" },
+]
+note = "The sources call it a monks' temple overrun by undead and necromancers; the user called it a human fortress (Dec 20). Kept as the sources have it until the user decides."
+sources = ["https://wiki.project1999.com/Befallen", "https://vegarlson-server.org/atlas/befallen.html"]
+
+[zones.blackburrow]
+name = "Blackburrow"
+outdoor = false
+parts = [
+  { part = "tunnels round the great pit", kind = "warren", setting = "stone", races = "gnolls", race = "gnoll", look = "dug rock, rickety wooden bridges (text)" },
+  { part = "the deepest level", kind = "mine", setting = "stone", races = "gnolls", race = "gnoll", look = "old dwarven stonework (text)" },
+]
+sources = ["https://wiki.project1999.com/Blackburrow", "https://everquest.com/news/imported-eq-enus-50950"]
+
+[zones.cabeast]
+name = "East Cabilis"
+outdoor = true
+parts = [
+  { part = "the city", kind = "city", setting = "swamp", races = "iksar", race = "lizardman", look = "clay, mud, adobe and timber over canals (text)" },
+]
+sources = ["https://wiki.project1999.com/Cabilis_East", "https://eqlwiki.com/Cabilis_East"]
+
+[zones.cabwest]
+name = "West Cabilis"
+outdoor = true
+parts = [
+  { part = "the city and the Tower of Death", kind = "city", setting = "stone", races = "iksar", race = "lizardman", look = "stone walls and walkways, canals (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/97", "https://everquest.com/news/imported-eq-enus-51328"]
+
+[zones.cazicthule]
+name = "Lost Temple of Cazic-Thule"
+outdoor = false
+parts = [
+  { part = "the pyramids and courtyard", kind = "temple", setting = "jungle", races = "lizardmen", race = "lizardman", look = "heavy marble blocks, moss and vines (text)" },
+  { part = "the sewers and gator pit", kind = "temple", setting = "water", races = "lizardmen, alligators", race = "lizardman", look = "flooded stone (text)" },
+]
+sources = ["https://eqlwiki.com/Lost_Temple_of_Cazic-Thule", "https://www.everquest.com/news/imported-eq-enus-51455"]
+
+[zones.charasis]
+name = "Howling Stones"
+outdoor = false
+parts = [
+  { part = "the wings", kind = "tomb", setting = "stone", races = "undead iksar and sarnak", race = "lizardman", look = "pale grey plaster, carved skull band and iksar fret, dark square floor tiles" },
+]
+note = "Built as a fortress and sealed as a tomb."
+sources = ["https://everquest.allakhazam.com/db/zone.html?zone=84", "https://eqlwiki.com/Howling_Stones"]
+
+[zones.chardok]
+name = "Chardok"
+outdoor = false
+parts = [
+  { part = "the upper tunnels", kind = "warren", setting = "stone", races = "sarnak", race = "sarnak", look = "dirt and rough stone (text)" },
+  { part = "the royal halls", kind = "fortress", setting = "stone", races = "sarnak", race = "sarnak", look = "stone and marble, hangings (text)" },
+  { part = "the slave mines", kind = "mine", setting = "stone", races = "sarnak and slaves", race = "sarnak", look = "(text)" },
+]
+sources = ["https://giantbomb.com/wiki/Locations/Chardok", "https://wiki.project1999.com/Chardok"]
+
+[zones.chardokb]
+name = "Chardok: The Halls of Betrayal"
+outdoor = false
+parts = [
+  { part = "the halls and sanctuary", kind = "fortress", setting = "stone", races = "sarnak, undead sarnak", race = "sarnak", look = "earthen tunnels and stone halls (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/185"]
+
+[zones.citymist]
+name = "The City of Mist"
+outdoor = true
+parts = [
+  { part = "the ruined city and floating towers", kind = "ruins", setting = "stone", races = "undead iksar and sarnak", race = "lizardman", look = "decayed limestone and marble, fog (text)" },
+]
+sources = ["https://wiki.project1999.com/City_of_Mist", "https://giantbomb.com/wiki/Locations/The_City_of_Mist"]
+
+[zones.crushbone]
+name = "Crushbone"
+outdoor = true
+parts = [
+  { part = "Castle Crush", kind = "fortress", setting = "stone", races = "orcs", race = "", look = "dark grey-teal dressed stone (text)" },
+  { part = "the slave mine", kind = "mine", setting = "stone", races = "orcs and slaves", race = "", look = "(text)" },
+]
+note = "Mostly outdoor forest and camps."
+sources = ["https://everquest.allakhazam.com/db/zone/59", "https://wiki.project1999.com/Crushbone"]
+
+[zones.droga]
+name = "Temple of Droga"
+outdoor = false
+parts = [
+  { part = "the tunnels and log-cabin town", kind = "warren", setting = "stone", races = "goblins", race = "goblin", look = "dark rock and timber, mine tracks (text)" },
+  { part = "the inner sanctum", kind = "temple", setting = "stone", races = "goblins", race = "goblin", look = "(text)" },
+]
+sources = ["https://wiki.project1999.com/Temple_of_Droga", "https://giantbomb.com/wiki/Locations/Temple_of_Droga"]
+
+[zones.dulak]
+name = "Dulak's Harbor"
+outdoor = false
+parts = [
+  { part = "the harbour town in the sea cave", kind = "cavern_city", setting = "wood", races = "troll pirates", race = "troll", look = "patched wood, docks and natural rock (text)" },
+  { part = "the luggald caves", kind = "cave", setting = "water", races = "luggalds", race = "", look = "(text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone.html?zstrat=180"]
+
+[zones.erudnext]
+name = "Erudin"
+outdoor = true
+parts = [
+  { part = "the city", kind = "city", setting = "stone", races = "erudites", race = "", look = "white and blue marble, cobalt trim (text)" },
+]
+sources = ["https://www.everquest.com/news/imported-eq-enus-51010"]
+
+[zones.erudnint]
+name = "Erudin Palace"
+outdoor = false
+parts = [
+  { part = "the palace and guild towers", kind = "city", setting = "stone", races = "erudites", race = "", look = "pale blue-green and white marble, patterned marble floors" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/100", "https://wiki.project1999.com/Erudin_Palace"]
+
+[zones.felwithea]
+name = "Northern Felwithe"
+outdoor = true
+parts = [
+  { part = "the city", kind = "city", setting = "stone", races = "high elves", race = "", look = "white walls with timber, gilt, emerald chapel (text)" },
+]
+sources = ["https://www.everquest.com/news/imported-eq-enus-50785", "https://wiki.project1999.com/Felwithe"]
+
+[zones.freportn]
+name = "North Freeport"
+outdoor = true
+parts = [
+  { part = "the city", kind = "city", setting = "stone", races = "humans", race = "", look = "stone walls, white granite temple (text)" },
+]
+note = "The original Freeport, retired in 2006."
+sources = ["https://everquest.allakhazam.com/db/zone/3", "https://eqlwiki.com/North_Freeport"]
+
+[zones.frozenshadow]
+name = "Tower of Frozen Shadow"
+outdoor = false
+parts = [
+  { part = "the frozen first floor", kind = "lair", setting = "ice", races = "undead", race = "", look = "ice-covered floor (text)" },
+  { part = "the upper floors", kind = "lair", setting = "stone", races = "undead, vampires", race = "", look = "gothic tower: library, halls (text)" },
+  { part = "the crypt floor", kind = "tomb", setting = "stone", races = "undead", race = "", look = "(text)" },
+]
+sources = ["https://wiki.project1999.com/Tower_of_Frozen_Shadow"]
+
+[zones.fungusgrove]
+name = "The Fungus Grove"
+outdoor = false
+parts = [
+  { part = "the caverns", kind = "cave", setting = "fungal", races = "shik'nar, fungus folk", race = "", look = "dark green-grey rock, giant pale mushrooms, teal fog" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/147", "https://giantbomb.com/wiki/Locations/Fungus_Grove"]
+
+[zones.griegsend]
+name = "Grieg's End"
+outdoor = false
+parts = [
+  { part = "the castle halls", kind = "lair", setting = "stone", races = "undead and corrupted creatures", race = "", look = "(text)" },
+]
+note = "A geomancer's haunted castle on Luclin; the sources name no material."
+sources = ["https://giantbomb.com/wiki/Locations/Griegs_End", "https://vegarlson-server.org/atlas/griegsend.html"]
+
+[zones.grobb]
+name = "Grobb"
+outdoor = true
+parts = [
+  { part = "the town", kind = "village", setting = "swamp", races = "trolls", race = "troll", look = "mud, rock and rotting wood, mossy walls (text)" },
+  { part = "the guild mines", kind = "mine", setting = "stone", races = "trolls", race = "troll", look = "(text)" },
+]
+sources = ["https://www.everquest.com/news/imported-eq-enus-50817", "https://wiki.project1999.com/Grobb"]
+
+[zones.gukbottom]
+name = "Ruins of Old Guk"
+outdoor = false
+parts = [
+  { part = "the live side keep", kind = "fortress", setting = "swamp", races = "frogloks", race = "froglok", look = "grey stone and mud blocks, rotting planks, murky water (text)" },
+  { part = "the dead side", kind = "tomb", setting = "swamp", races = "undead frogloks", race = "froglok", look = "(text)" },
+]
+sources = ["https://eqlwiki.com/Gukbottom", "https://www.everquest.com/news/imported-eq-enus-50946"]
+
+[zones.guktop]
+name = "Upper Guk"
+outdoor = false
+parts = [
+  { part = "the citadel", kind = "ruins", setting = "swamp", races = "frogloks", race = "froglok", look = "mossy mud and grey stone, water channels, plank bridges (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/39", "https://eqlwiki.com/Upper_Guk"]
+
+[zones.halas]
+name = "Halas"
+outdoor = true
+parts = [
+  { part = "the town", kind = "city", setting = "ice", races = "barbarians", race = "", look = "grey stone and weathered timber under snow (text)" },
+]
+sources = ["https://www.everquest.com/news/imported-eq-enus-50798", "https://wiki.project1999.com/Zone_Halas"]
+
+[zones.hateplaneb]
+name = "The Plane of Hate"
+outdoor = false
+parts = [
+  { part = "the city of houses", kind = "city", setting = "stone", races = "dark elves, undead", race = "", look = "dark gothic stone (text)" },
+  { part = "Innoruuk's cathedral", kind = "temple", setting = "stone", races = "dark elves, undead", race = "", look = "dark gothic stone (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone.html?zstrat=1174", "https://eqlwiki.com/The_Plane_of_Hate"]
+
+[zones.highkeep]
+name = "High Keep"
+outdoor = false
+parts = [
+  { part = "the keep", kind = "fortress", setting = "stone", races = "humans", race = "", look = "grey stone, wood and carpet inside (text)" },
+  { part = "the basement", kind = "warren", setting = "stone", races = "goblins", race = "goblin", look = "(text)" },
+]
+sources = ["https://wiki.project1999.com/Highkeep", "https://giantbomb.com/wiki/Locations/High_Keep"]
+
+[zones.kaesora]
+name = "Kaesora"
+outdoor = false
+parts = [
+  { part = "the halls", kind = "tomb", setting = "stone", races = "undead iksar and sarnak", race = "lizardman", look = "ruined stone (text)" },
+]
+sources = ["https://wiki.project1999.com/Kaesora", "https://giantbomb.com/wiki/Locations/Kaesora"]
+
+[zones.kael]
+name = "Kael Drakkel"
+outdoor = true
+parts = [
+  { part = "the giant city and keep", kind = "fortress", setting = "ice", races = "storm and frost giants", race = "giant", look = "dark blue-grey dressed stone at giant scale, snow, steel" },
+]
+note = "The user's example of a single-theme zone: an ice giant fortress."
+sources = ["https://www.everquest.com/news/imported-eq-enus-51649", "https://everquest.allakhazam.com/db/zone.html?zstrat=115"]
+
+[zones.kaladima]
+name = "South Kaladim"
+outdoor = false
+parts = [
+  { part = "the gates and Stormhammer Hold", kind = "cavern_city", setting = "stone", races = "dwarves", race = "", look = "grey dressed and carved stone, iron gates (text)" },
+]
+sources = ["https://everquest.com/news/imported-eq-enus-51023", "https://wiki.project1999.com/South_Kaladim"]
+
+[zones.kaladimb]
+name = "North Kaladim"
+outdoor = false
+parts = [
+  { part = "the halls and cathedral", kind = "cavern_city", setting = "stone", races = "dwarves", race = "", look = "carved stone, iron and wood (text)" },
+  { part = "the mines", kind = "mine", setting = "stone", races = "dwarves, rats", race = "", look = "(text)" },
+]
+sources = ["https://wiki.project1999.com/Kaladim", "https://everquest.com/news/imported-eq-enus-51023"]
+
+[zones.karnor]
+name = "Karnor's Castle"
+outdoor = false
+parts = [
+  { part = "the castle", kind = "fortress", setting = "stone", races = "drolvarg, undead iksar and sarnak", race = "", look = "mossy grey-green stone, iksar fret, red-brown brick arches" },
+  { part = "the catacombs", kind = "tomb", setting = "stone", races = "undead", race = "", look = "(text)" },
+]
+sources = ["https://eqlwiki.com/Karnor%27s_Castle", "https://everquest.allakhazam.com/db/zone.html?zone=86"]
+
+[zones.katta]
+name = "Katta Castellum"
+outdoor = true
+parts = [
+  { part = "the city", kind = "city", setting = "stone", races = "Combine humans and others", race = "", look = "gothic walled city (text)" },
+  { part = "the cathedral", kind = "temple", setting = "stone", races = "Combine humans and others", race = "", look = "(text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/145", "https://giantbomb.com/katta-castellum/3035-4471/"]
+
+[zones.kedge]
+name = "Kedge Keep"
+outdoor = false
+parts = [
+  { part = "the keep", kind = "fortress", setting = "water", races = "sea creatures, mermaids", race = "", look = "dressed stone and marble in blue-green, checkerboard tile, kelp" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/64", "https://eqlwiki.com/Kedge_Keep"]
+
+[zones.kerraridge]
+name = "Kerra Isle"
+outdoor = true
+parts = [
+  { part = "the village", kind = "village", setting = "jungle", races = "kerrans", race = "", look = "wood huts, rocky canyon (text)" },
+]
+sources = ["https://wiki.project1999.com/Kerra_Island"]
+
+[zones.kurn]
+name = "Kurn's Tower"
+outdoor = false
+parts = [
+  { part = "the tower", kind = "fortress", setting = "stone", races = "undead", race = "", look = "mossy grey-green stone, brown plaster, tan floor tiles" },
+  { part = "the basement tunnels", kind = "warren", setting = "stone", races = "burynai", race = "", look = "dug tunnels (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/87", "https://giantbomb.com/wiki/Locations/Kurns_Tower"]
+
+[zones.lavastorm]
+name = "Lavastorm Mountains"
+outdoor = true
+parts = []
+note = "Volcanic outdoors; a lava-rock reference only."
+sources = ["https://wiki.project1999.com/Lavastorm_Mountains"]
+
+[zones.mischiefplane]
+name = "Plane of Mischief"
+outdoor = false
+parts = [
+  { part = "the castle", kind = "fortress", setting = "planar", races = "fey, chess pieces, jesters", race = "", look = "whimsical castle, chessboard, hedges (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/104", "https://wiki.project1999.com/Plane_of_Mischief"]
+
+[zones.mistmoore]
+name = "Castle Mistmoore"
+outdoor = true
+parts = [
+  { part = "the castle", kind = "manor", setting = "stone", races = "vampires, dark elves, undead", race = "", look = "dark gothic stone, black silks (text)" },
+  { part = "the crypt", kind = "tomb", setting = "stone", races = "undead", race = "", look = "(text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone.html?zstrat=63", "https://giantbomb.com/wiki/Locations/Castle_Mistmoore"]
+
+[zones.najena]
+name = "Najena"
+outdoor = false
+parts = [
+  { part = "the halls and prison", kind = "lair", setting = "stone", races = "dark elf casters, skeletons, ogres", race = "", look = "dark green-black dressed stone in purple-brown cavern rock" },
+  { part = "the side caves", kind = "cave", setting = "stone", races = "goblins, spiders", race = "goblin", look = "cavern rock (text)" },
+]
+sources = ["https://eqlwiki.com/Zone_Najena", "https://everquest.allakhazam.com/db/zone.html?zstrat=45"]
+
+[zones.necropolis]
+name = "Dragon Necropolis"
+outdoor = false
+parts = [
+  { part = "the dragon crypts", kind = "tomb", setting = "stone", races = "undead dragons, constructs", race = "dragon", look = "(text)" },
+  { part = "the rat tunnels", kind = "warren", setting = "stone", races = "ratmen", race = "", look = "(text)" },
+]
+sources = ["https://eqlwiki.com/Dragon_Necropolis"]
+
+[zones.neriaka]
+name = "Neriak - Foreign Quarter"
+outdoor = false
+parts = [
+  { part = "the quarter", kind = "cavern_city", setting = "stone", races = "dark elves, ogres, trolls", race = "", look = "dark stone, coloured magic lights (text)" },
+]
+sources = ["https://www.everquest.com/news/imported-eq-enus-51815", "https://eqlwiki.com/Zone_Neriak_Foreign_Quarter"]
+
+[zones.neriakb]
+name = "Neriak - Commons"
+outdoor = false
+parts = [
+  { part = "the commons", kind = "cavern_city", setting = "stone", races = "dark elves", race = "", look = "dark grey stone, coloured lights (text)" },
+]
+sources = ["https://wiki.project1999.com/Neriak_Commons"]
+
+[zones.neriakc]
+name = "Neriak - Third Gate"
+outdoor = false
+parts = [
+  { part = "the guilds and palace", kind = "cavern_city", setting = "stone", races = "dark elves", race = "", look = "dark purple-grey stone in purple-veined cavern rock" },
+  { part = "the temples of Innoruuk", kind = "temple", setting = "stone", races = "dark elves", race = "", look = "(text)" },
+]
+sources = ["https://eqlwiki.com/Zone_Neriak_Third_Gate", "https://everquest.allakhazam.com/db/zone/35"]
+
+[zones.oggok]
+name = "Oggok"
+outdoor = true
+parts = [
+  { part = "the open-air cove of huts and towers", kind = "village", setting = "stone", races = "ogres", race = "ogre", look = "crude stone slabs and huts (text)" },
+  { part = "the carved tunnels", kind = "warren", setting = "stone", races = "ogres", race = "ogre", look = "rough rock tunnels (text)" },
+]
+sources = ["https://www.everquest.com/news/imported-eq-enus-50776", "https://wiki.project1999.com/Oggok"]
+
+[zones.paw]
+name = "Infected Paw"
+outdoor = false
+parts = [
+  { part = "the den", kind = "warren", setting = "stone", races = "gnolls", race = "gnoll", look = "cave rooms, barred gates, flooded passages (text)" },
+]
+sources = ["https://wiki.project1999.com/Infected_Paw"]
+
+[zones.permafrost]
+name = "Permafrost Keep"
+outdoor = false
+parts = [
+  { part = "the goblin ice tunnels", kind = "cave", setting = "ice", races = "ice goblins", race = "goblin", look = "ice and rock (text)" },
+  { part = "the buried castle rooms", kind = "fortress", setting = "ice", races = "ice goblins, ice giants", race = "goblin", look = "old stone under glacier ice (text)" },
+]
+note = "The user's example of an icy cave."
+sources = ["https://wiki.project1999.com/Permafrost_Caverns"]
+
+[zones.qeynos2]
+name = "North Qeynos"
+outdoor = true
+parts = [
+  { part = "the city", kind = "city", setting = "stone", races = "humans", race = "", look = "grey stone and brown brick, white granite temple (text)" },
+]
+sources = ["https://everquest.com/news/imported-eq-enus-50941", "https://everquest.allakhazam.com/db/zone/4"]
+
+[zones.rivervale]
+name = "Rivervale"
+outdoor = true
+parts = [
+  { part = "the hillside homes", kind = "village", setting = "stone", races = "halflings", race = "", look = "homes dug into the hillside (text)" },
+]
+sources = ["https://wiki.project1999.com/Rivervale"]
+
+[zones.runnyeye]
+name = "Clan Runnyeye"
+outdoor = false
+parts = [
+  { part = "the tunnels", kind = "warren", setting = "stone", races = "goblins", race = "goblin", look = "natural rock, crude wood (text)" },
+]
+sources = ["https://wiki.project1999.com/Clan_Runnyeye"]
+
+[zones.sebilis]
+name = "Ruins of Sebilis"
+outdoor = false
+parts = [
+  { part = "the city on its bridges", kind = "ruins", setting = "stone", races = "frogloks, undead iksar", race = "froglok", look = "stone, broken vine-covered pillars (text)" },
+  { part = "the sewers", kind = "ruins", setting = "water", races = "frogloks", race = "froglok", look = "(text)" },
+  { part = "the crypt", kind = "tomb", setting = "stone", races = "undead iksar", race = "lizardman", look = "(text)" },
+]
+sources = ["https://eqlwiki.com/The_Ruins_of_Sebilis"]
+
+[zones.shadowhaven]
+name = "Shadow Haven"
+outdoor = false
+parts = [
+  { part = "the town", kind = "cavern_city", setting = "stone", races = "mixed settlers", race = "", look = "brown cavern rock, pale tan cut stone, cobbles, tiled canals" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone.html?zone=153"]
+
+[zones.sharvahl]
+name = "Shar Vahl"
+outdoor = true
+parts = [
+  { part = "the city", kind = "city", setting = "stone", races = "vah shir", race = "", look = "(text; one source says acrylia)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/155"]
+
+[zones.skyshrine]
+name = "Skyshrine"
+outdoor = false
+parts = [
+  { part = "the shrine", kind = "temple", setting = "stone", races = "dragons and dragonkin", race = "dragon", look = "pale stone pyramid (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone.html?zstrat=107", "https://eqlwiki.com/Skyshrine"]
+
+[zones.sleeper]
+name = "Sleeper's Tomb"
+outdoor = false
+parts = [
+  { part = "the tomb", kind = "tomb", setting = "stone", races = "constructs, dragons", race = "dragon", look = "marble and velium (text)" },
+]
+sources = ["https://eqlwiki.com/Sleepers_Tomb"]
+
+[zones.soldunga]
+name = "Solusek's Eye"
+outdoor = false
+parts = [
+  { part = "the goblin mines", kind = "mine", setting = "lava", races = "fire goblins, gnome miners", race = "goblin", look = "red-brown volcanic rock, square tunnels, lava" },
+]
+sources = ["https://everquest.com/news/imported-eq-enus-51038", "https://everquest.allakhazam.com/db/zone/48"]
+
+[zones.soldungb]
+name = "Nagafen's Lair"
+outdoor = false
+parts = [
+  { part = "the lava caverns", kind = "cave", setting = "lava", races = "kobolds", race = "kobold", look = "lava caverns and river (text)" },
+  { part = "the fire giant castle", kind = "fortress", setting = "lava", races = "fire giants", race = "giant", look = "(text)" },
+]
+sources = ["https://eqlwiki.com/Soldungb"]
+
+[zones.soltemple]
+name = "Temple of Solusek Ro"
+outdoor = false
+parts = [
+  { part = "the temple", kind = "temple", setting = "stone", races = "human and elf wizards and clerics", race = "", look = "(text)" },
+]
+note = "Lava is outside it; inside is not confirmed."
+sources = ["https://wiki.project1999.com/Temple_of_Solusek_Ro"]
+
+[zones.steamfont]
+name = "Steamfont Mountains"
+outdoor = true
+parts = [
+  { part = "the minotaur caves", kind = "cave", setting = "stone", races = "minotaurs", race = "", look = "(text)" },
+]
+note = "Outdoor mountains; the minotaur caves are not in the research row (from general knowledge)."
+sources = ["https://wiki.project1999.com/Steamfont_Mountains"]
+
+[zones.stonebrunt]
+name = "Stonebrunt Mountains"
+outdoor = true
+parts = []
+note = "Outdoor snowy mountains; the Kejek village is a timber stockade."
+sources = ["https://everquest.allakhazam.com/db/zone/125"]
+
+[zones.templeveeshan]
+name = "Temple of Veeshan"
+outdoor = false
+parts = [
+  { part = "the temple halls", kind = "temple", setting = "stone", races = "dragons and dragonkin", race = "dragon", look = "(text)" },
+]
+sources = ["https://giantbomb.com/wiki/Locations/Temple_of_Veeshan"]
+
+[zones.thurgadina]
+name = "City of Thurgadin"
+outdoor = false
+parts = [
+  { part = "the city", kind = "cavern_city", setting = "ice", races = "coldain dwarves", race = "", look = "carved ice and stone, velium (text)" },
+]
+sources = ["https://eqlwiki.com/City_of_Thurgadin"]
+
+[zones.torgiran]
+name = "Torgiran Mines"
+outdoor = false
+parts = [
+  { part = "the mines", kind = "mine", setting = "stone", races = "trolls, luggalds", race = "troll", look = "rails, bridges, lava and flooded pockets (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/181"]
+
+[zones.trakanon]
+name = "Trakanon's Teeth"
+outdoor = true
+parts = [
+  { part = "the mausoleum", kind = "tomb", setting = "jungle", races = "undead iksar", race = "lizardman", look = "crumbling grey-tan stone, iksar glyphs, vines and moss" },
+]
+sources = ["https://eqlwiki.com/Trakanon%27s_Teeth"]
+
+[zones.unrest]
+name = "Estate of Unrest"
+outdoor = false
+parts = [
+  { part = "the manor", kind = "manor", setting = "stone", races = "undead", race = "", look = "(text)" },
+  { part = "the basement crypt", kind = "tomb", setting = "stone", races = "undead", race = "", look = "(text)" },
+]
+sources = ["https://wiki.project1999.com/Estate_of_Unrest"]
+
+[zones.veeshan]
+name = "Veeshan's Peak"
+outdoor = false
+parts = [
+  { part = "the dragon citadel", kind = "lair", setting = "lava", races = "dragons and dragonkin", race = "dragon", look = "temple halls, lavafall, lava bridge (text)" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone/93"]
+
+[zones.velketor]
+name = "Velketor's Labyrinth"
+outdoor = false
+parts = [
+  { part = "the ice maze", kind = "cave", setting = "ice", races = "icepaw kobolds, spiders", race = "kobold", look = "ice and glacier ledges (text)" },
+  { part = "Velketor's keep", kind = "lair", setting = "ice", races = "golems, gargoyles", race = "", look = "ice carved into the glacier (text)" },
+]
+sources = ["https://everquest.com/news/imported-eq-enus-51597", "https://wiki.project1999.com/Velketor's_Labyrinth"]
+
+[zones.warrens]
+name = "The Warrens"
+outdoor = false
+parts = [
+  { part = "the kobold caves", kind = "warren", setting = "stone", races = "kobolds", race = "kobold", look = "grey-blue rock, dirt floors, pools, barred gates" },
+]
+sources = ["https://everquest.allakhazam.com/db/zone.html?zone=124"]
