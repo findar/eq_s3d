@@ -157,6 +157,7 @@ def test_every_frame_has_a_door_spot_on_the_sidecar_and_the_map():
     assert seen
 
 
+@pytest.mark.slow
 def test_a_zone_of_mixed_styles_takes_every_form():
     forms = Counter(w["form"] for seed in range(23) for w in _mixed(seed, **FRAMED).layout["transitions"])
     assert {"none", "seam", "frame", "breach"} <= set(forms)
@@ -401,6 +402,7 @@ def test_walls_back_to_back_are_no_seam():
     assert not _differ(wall + 6, wall + 4)          # one material
 
 
+@pytest.mark.slow
 def test_a_breach_opening_is_broken_not_cut(monkeypatch):
     """S-314 task 2 (the user at 281.1: the goblin breach's "doorway looks too clean"): raced
     graph moderate 12, seed 2002 (giants' fortress, goblins' warren, intrusion). At the breach's
@@ -592,6 +594,7 @@ def test_every_theme_has_doorway_pictures():
 # The three vault themes, one per doorway picture (sand trim, grey trim, timber), raced: an
 # unraced one frames no vault's door over seeds 1-5, and the six themes this test first read
 # (S-428 task 1, by the Gates' frames) have no vault, so no frame (task 5).
+@pytest.mark.slow
 @pytest.mark.parametrize("theme, race", [("tomb", "lizardman"), ("lava_forge", "giant"), ("mine_delve", "goblin")])
 def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
     """S-428-Req-2: every frame stands where the rules keep a Door_Spot (never by a Gate: the

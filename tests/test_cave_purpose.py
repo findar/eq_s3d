@@ -150,6 +150,7 @@ def test_no_cave_room_is_torch_lit(layout, rooms):
     assert seen & (warm_types | {"passage"}), seen
 
 
+@pytest.mark.slow
 def test_a_cave_district_is_not_torch_lit():
     """A cave District in a districted zone is lit as a cave; the built District beside it
     keeps its warm light."""

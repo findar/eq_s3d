@@ -241,6 +241,7 @@ def test_a_stacked_giant_district_keeps_its_halls_in_bounds():
     assert longest < 2000.0             # a giant hall runs ~500 u (task 5); it ran 27,488
 
 
+@pytest.mark.slow
 def test_a_cave_giant_districts_halls_keep_to_stocks_longest():
     """Task 10 (seed 1096090184, cave giant + goblin warren intrusion, Graph dramatic 24):
     the cave draws a few long tunnels, the hall length triples them and the giant's H
@@ -267,6 +268,7 @@ def test_a_cave_giant_districts_halls_keep_to_stocks_longest():
             assert LayoutGenerator._hall_span(a, b) <= 1.02 * cap, c.id
 
 
+@pytest.mark.slow
 def test_a_throat_between_districts_of_different_h_is_not_snapped_back():
     """Task 10 (seed 445520960, cave giant + goblin warren + a third District, Graph
     moderate 24): a cave throat joined a temple room to a giant room; the giant scaling

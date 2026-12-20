@@ -987,6 +987,7 @@ def test_a_stacked_stairwell_keeps_off_its_own_legs(kind, vert, n, seed):
     assert stairs
 
 
+@pytest.mark.slow
 def test_a_stairwell_keeps_off_its_own_rooms_walls():
     """Step 130 (P-2-49): cave dramatic 30 rooms seed 17 failed the gate with an open seam in
     room_10: corr_20's stair tower stood 0.007 u off room_10's west wall, and the gate reads

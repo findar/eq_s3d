@@ -136,6 +136,7 @@ def test_a_breach_may_climb_between_levels():
     assert goblin and any(c.steps for c in goblin)
 
 
+@pytest.mark.slow
 def test_a_race_less_breach_may_climb_between_levels():
     """Step 114 (P-7-44): a zone with no District race takes stair breaches too. Dramatic
     graph 12, fortress + warren intrusion with no race, seeds 2000-2009: before step 114 about
@@ -818,6 +819,7 @@ def test_a_stair_breach_gives_way_to_one_on_a_level(monkeypatch):
     assert list(links.values()) == [INTRUSION_LINKS], links
 
 
+@pytest.mark.slow
 def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     """Step 231 (S-231-Req-1): in giant fortress + kobold warren, graph moderate 16, seed
     2016, ``_own_storeys`` brings the warren's upper Level down a giant storey to its own

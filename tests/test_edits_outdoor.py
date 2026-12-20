@@ -75,6 +75,7 @@ def test_drawing_the_walls_again_keeps_the_tunnel_door(outdoor):
         {k: v for k, v in doc.items() if k != "decor_layers"}))
 
 
+@pytest.mark.slow
 def test_add_room_stays_under_the_hill(outdoor):
     doc, _plan_dict = outdoor
     hill = _hill(_spec(doc))
@@ -113,6 +114,7 @@ def test_every_removal_applies_soundly_or_is_refused(outdoor):
     assert removed
 
 
+@pytest.mark.slow
 def test_a_resize_under_the_hill_keeps_to_it(outdoor):
     # Step 99 (S-99-Req-2, P-6-17): every room, every resize op, applies inside the hill or
     # is refused with a reason; the entrance room keeps the Tunnel's wall (since step 175 it
@@ -278,6 +280,7 @@ def test_a_joined_loop_survives_a_replan():
     assert replay_edits(small, res.applied + [linear]).doc == small
 
 
+@pytest.mark.slow
 def test_a_moved_loop_is_a_rebuild_warning():
     # Step 192 (S-192-Req-1, P-6-24): a rooms_seed rebuild that re-cuts the loop on another
     # pair (step 184's 5/5: room_2-room_3 would cross room_1 on the new rooms) says so in the

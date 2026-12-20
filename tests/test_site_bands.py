@@ -301,6 +301,7 @@ def _placed_key(key: tuple):
 FAST_SEEDS = range(1000, 1040)
 
 
+@pytest.mark.slow
 def test_points_cluster_on_worlds_alone():
     """Req 4.4: placement only, seeds 1000-1039 at the unset Size: Normal inside the biome's
     clustering targets, Dense still grouped (archive decision 11)."""

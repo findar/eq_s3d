@@ -126,6 +126,7 @@ def test_enough_points_for_dense_twice_over(case):
     _check_count(*case)
 
 
+@pytest.mark.slow
 def test_groups_start_on_any_gap_left():
     """Step 35 task 11: a Group's first point is drawn from the ground still clear of every
     Group, so a nearly packed zone still gets its count (192 random starts left seeds 1 and 3

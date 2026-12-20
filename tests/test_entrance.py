@@ -118,6 +118,7 @@ def test_no_unused_vertices(built):
     assert _unused(merged) == []
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("race", ["", "giant"])
 def test_no_unused_vertices_on_the_pipelines_seeds(race):
     """Step 275, seeds 1-10 human and giant as the pipeline builds them: the notch cut a

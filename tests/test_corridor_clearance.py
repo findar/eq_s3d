@@ -323,6 +323,7 @@ def stair_or_ramp_violations(spec, gen):
     return out
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("layout", ["classic", "graph"])
 def test_tight_bands_stay_within_grade_cap(layout):
     # Seed 22, 22 dramatic rooms: zero-run Z jogs pin their rooms level, and the

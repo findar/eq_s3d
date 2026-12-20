@@ -541,6 +541,7 @@ SWEEP_THEMES = tuple(VALID_DUNGEON_THEMES)
 SWEEP_RACES = ("", "goblin", "troll", "giant", "ogre")
 
 
+@pytest.mark.slow
 def test_doors_fill_their_corridors_doorways_on_40_dungeons():
     """Amendment A3, steps 55 and 423: each Gate's door rows stand in the doorway the
     geometry cut for its corridor and fill it (:func:`_fills`) with our own door."""

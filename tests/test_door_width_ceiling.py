@@ -147,6 +147,7 @@ def test_only_froglok_and_sarnak_draw_the_shaped_fall(race, monkeypatch):
     assert any(r.outline is not None for r in spec.rooms)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("race,seed", [("froglok", 3), ("sarnak", 3)])
 def test_a_shaped_roof_is_high_in_the_middle_and_leans(race, seed):
     """Step 429 (S-429-Req-1, Req-2): a froglok's or sarnak's Outline room falls in stock's
@@ -183,6 +184,7 @@ def test_a_shaped_roof_is_high_in_the_middle_and_leans(race, seed):
     assert shaped >= 3
 
 
+@pytest.mark.slow
 def test_a_shaped_roof_stays_up_over_a_bridge_slot_at_the_wall():
     """Step 429: froglok seed 19's room_9 has a Bridge's slot against its N wall. A shaped fall
     keeps the roof at full height over every slot and door (``outline.ceiling_keeps``); kept

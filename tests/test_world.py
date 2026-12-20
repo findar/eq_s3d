@@ -296,6 +296,7 @@ def _spawn_vertex(w: World):
     return i, j
 
 
+@pytest.mark.slow
 def test_outdoor_dungeon_reads_one_landscape_seeds_0_39():
     """Task 20: for seeds 0-39 an outdoor dungeon's World (``world_for`` alone, no TER and no
     planning) takes its Spawn, regions and water from the placed Landform's landscape, the one

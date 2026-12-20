@@ -688,6 +688,7 @@ class TestRaceWithNoTheme:
         assert "elf" in text and "an unknown race" in text
         assert "castle" in text and "a theme" in text
 
+    @pytest.mark.slow
     @pytest.mark.parametrize("zone_type", ["dungeon", "city", "outdoor_dungeon"])
     def test_no_fortress_rooms_where_the_race_has_its_own(self, zone_type):
         from ai.schema import VALID_DUNGEON_RACES

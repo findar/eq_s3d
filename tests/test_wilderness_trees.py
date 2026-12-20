@@ -53,6 +53,7 @@ def _archive(result):
     return arc, ZonFile.from_bytes(arc.get(f"{result.spec.name}.zon"))
 
 
+@pytest.mark.slow
 def test_property_t5_ter_is_identical_at_every_level(tmp_path):
     ters = []
     for level in LEVELS:

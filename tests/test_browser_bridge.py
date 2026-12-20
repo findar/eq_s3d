@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 
 CHILD = r"""
@@ -42,6 +44,7 @@ asyncio.run(main())
 """
 
 
+@pytest.mark.slow
 def test_generate_and_fetch_glb_without_threads():
     proc = subprocess.run([sys.executable, "-c", CHILD, str(ROOT)], cwd=ROOT,
                           capture_output=True, text=True, timeout=600)

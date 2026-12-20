@@ -142,6 +142,7 @@ def _summary(values):
     return statistics.fmean(values), statistics.median(values), dec[0], dec[-1]
 
 
+@pytest.mark.slow
 def test_g6_classic_eq_grows_into_the_classic_bands(classic):
     """One sweep, every measure; failures are collected so one run shows them all."""
     ctx = BuildContext(race_scale=1.0)

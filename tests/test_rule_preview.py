@@ -182,6 +182,7 @@ def test_a_temples_drawn_graphs_show_its_crypt_as_the_engine_claims_it():
         assert sorted(n.id for n in g.rooms() if "crypt" in n.tags) == rooms
 
 
+@pytest.mark.slow
 def test_a_base_set_offers_the_themes_that_layer_onto_it():
     rel = "topology/classic_eq.toml"
     plain = rule_schema.preview(rel, _text(rel))

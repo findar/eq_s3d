@@ -488,6 +488,7 @@ def test_a_cut_keeps_the_face_whole():
         assert abs(p[2] - (p[0] / 10 + p[1] / 5)) < 1e-9
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("seed", [2001, 2002])
 def test_every_dug_breach_into_a_built_room_has_its_band(seed, monkeypatch):
     """S-281 task 2: each breach from a natural-floored intruder into a built host has a

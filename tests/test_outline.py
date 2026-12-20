@@ -392,6 +392,7 @@ def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     assert not O._pinches(before, after, cells)
 
 
+@pytest.mark.slow
 @settings(max_examples=scaled(40), deadline=None)
 @given(w=BOX_SIDE, d=BOX_SIDE, shape=st.sampled_from(SHAPES), seed=st.integers(0, 10 ** 6),
        picks=st.lists(st.tuples(st.sampled_from("NSEW"), st.floats(0.0, 1.0)), max_size=4))

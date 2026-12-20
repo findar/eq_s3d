@@ -616,6 +616,7 @@ POOL_CLAMP = ("narrowed room_4 by 9% of the 25% asked; any more and room_4's lav
               "longer fit")
 
 
+@pytest.mark.slow
 def test_a_pool_that_no_longer_fits_clamps_the_narrow():
     # P-6-38: step 250 refused the narrow outright; it now goes as far as the pool allows, and
     # the note names the pool as what stops it.

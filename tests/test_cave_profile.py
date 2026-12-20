@@ -102,6 +102,7 @@ def test_only_the_cave_profile_sets_a_corridor_run():
     assert LayoutGenerator("city", seed=1).run_factor is None
 
 
+@pytest.mark.slow
 def test_cave_rooms_stand_further_apart_with_the_profile(monkeypatch):
     """Same seeds: the cave's own run lengthens its corridors."""
     def mean_length():

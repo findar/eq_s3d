@@ -308,6 +308,7 @@ def _od_seeds_with_sites():
     return tuple(hits)
 
 
+@pytest.mark.slow
 def test_some_outdoor_dungeons_get_sites():
     """Req 7.1: outdoor dungeons get Sites on their landscape, on some seeds at least."""
     assert len(_od_seeds_with_sites()) >= 2, _od_seeds_with_sites()

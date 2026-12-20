@@ -54,6 +54,7 @@ def test_w3_classic_and_cities_draw_no_outlines(zone_type, layout):
     assert all(r.outline is None for r in spec.rooms)
 
 
+@pytest.mark.slow
 def test_kinds_take_the_shapes_their_style_allows():
     styles = load_styles()
     for seed in range(6):
@@ -81,6 +82,7 @@ def test_built_keeps_most_rooms_plain():
     assert plain > 0 and shaped > 0
 
 
+@pytest.mark.slow
 def test_a_rule_can_fix_a_shape():
     """The temple's nave stays a long hall, whatever the style's table says."""
     found = 0

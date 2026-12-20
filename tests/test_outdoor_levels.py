@@ -111,6 +111,7 @@ def test_v8_outdoor_dungeon_goes_down(tmp_path, case, verticality):
     assert report.corridors_passed
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("verticality", ["moderate", "dramatic"])
 def test_entrance_is_the_rules_entrance_on_the_top_level(verticality):
     """Step 21 regression: case a's prompt now plans Purpose ``cave``, whose rooms

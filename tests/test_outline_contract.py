@@ -199,6 +199,7 @@ def _sides(data, tpl):
     return a, a / b, data.draw(st.booleans(), label="across")
 
 
+@pytest.mark.slow
 def test_the_new_shapes_hold_the_contract_and_read_at_their_band_corners():
     """S-402-Req-1, S-433: the dog bone, the T and the clover hold the contract outside
     ``KNOWN`` and read as themselves, drawn per room and at every corner of their bands, in

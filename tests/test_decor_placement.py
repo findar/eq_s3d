@@ -1106,6 +1106,7 @@ def test_a_blocked_far_end_tries_the_rest_of_the_room(rules, fixture, monkeypatc
         assert check(c, d) == []
 
 
+@pytest.mark.slow
 def test_a_moved_seat_keeps_off_the_lights(rules, decorated, hand):
     """S-384-Req-1 (step 365's follow-up): the room tools' move (``move_spots``, ``group_moves``)
     could put a stool under a torch; a moved seat keeps ``SEAT_LIGHT_GAP`` off every light that
@@ -1187,6 +1188,7 @@ def test_two_cultures_share_a_room_only_where_allowed(rules, fixture):
     assert rules.sets.may_share("goblin", "undead") and not rules.sets.may_share("froglok", "undead")
 
 
+@pytest.mark.slow
 def test_a_room_never_mixes_ruined_and_pristine(rules, fixture):
     """Archive decision 25: every model also comes ruined and pristine; a room's Props keep
     to one of the two, chosen on its own stream, with ``unknown`` ones alongside either."""
@@ -1298,6 +1300,7 @@ def test_dressing_comes_first(decorated):
         assert steps == sorted(steps, key=order.index)
 
 
+@pytest.mark.slow
 def test_pois_stay_on_reached_floor(decorated):
     from generators.decor.placement import POI_REACH
     for c, d, _ in decorated:

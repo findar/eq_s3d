@@ -419,6 +419,7 @@ def test_the_door_sweep_finds_a_bridge_beside_a_door():
         "no Bridge beside another door on one wall in the sweep"
 
 
+@pytest.mark.slow
 def test_a_slot_keeps_off_a_door_on_the_bridged_rooms_wall():
     """Cave graph moderate 27 rooms, Winding 2 (winding-control task 10): at seed 2071938654
     corr_8 bridged room_5 with a slot reaching its west wall, where corr_12's straight door

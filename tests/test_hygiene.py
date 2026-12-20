@@ -165,6 +165,7 @@ def test_deleted_field_modules_absent():
         assert not p.exists(), f"deleted cave field module reappeared: {p}"
 
 
+@pytest.mark.slow
 def test_no_import_of_deleted_field_modules():
     """No tracked source imports the deleted cave field modules.
 

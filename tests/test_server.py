@@ -750,6 +750,7 @@ def test_target_shortname_is_ignored(client):
 # Wilderness map edges in controls mode (wilderness spec task 3)
 # ---------------------------------------------------------------------------
 
+@pytest.mark.slow
 def test_controls_edges_reach_the_wilderness_build(client):
     """``controls.edges`` declares the Rim; the built zone carries it (and the
     zoneline/river regions it implies)."""

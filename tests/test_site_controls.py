@@ -93,6 +93,7 @@ def test_prompt_words_pick_them(prompt, sites, inhabitant):
         assert plan_to_spec(plan, seed=1).sites_source == ("prompt" if moved else "default")
 
 
+@pytest.mark.slow
 def test_cli_options_reach_the_build(monkeypatch, tmp_path):
     monkeypatch.setattr(tempfile, "tempdir", tempfile.tempdir)
     main.main(["generate", "s8", "--zone-type", "wilderness", "--seed", "31337",

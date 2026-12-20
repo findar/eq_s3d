@@ -254,16 +254,17 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
 `-n auto`; run one heavy suite at a time on the machine):
 
 - **Quick, on every edit:** `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`
-  (~210 s, 3029 tests, ~6.7 GB).
-- **Full, alone, once at a task's close:** `python -m pytest tests/ -q` (~1320 s, ~13 GB).
+  (~580 s, 6111 tests, ~6.7 GB).
+- **Full, alone, once at a task's close:** `python -m pytest tests/ -q` (~4900 s, 8600 tests, ~13 GB).
 - **Gate, after geometry, layout or gate changes:** `python -m pytest tests/ -q -m gate`
-  (~770 s, 702 tests; the same sweeps also run in full).
+  (~1770 s, 943 tests; the same sweeps also run in full).
 - **Leave the user a fifth of the CPU.** A heavy run that takes the whole machine makes the
   user's looks unreliable, so tests leave at least 20% of the CPU free. `-n auto` takes 80%
   of the cores (9 of 12, `pytest_xdist_auto_num_workers` in
   [`tests/conftest.py`](tests/conftest.py)), and every test process and `heavy.py` run sits at
-  below-normal priority. Don't pass a bigger `-n`. The tier times above were measured at 12
-  workers.
+  below-normal priority. Don't pass a bigger `-n`. The tier times above were measured at 9
+  workers (2026-12-20), alone on the machine. To find what a run spends, set
+  `EQ_S3D_BUILD_LOG` (below): its report counts builds and plan draws made more than once.
 - `--hypothesis-profile thorough` only where a card asks for it.
 - **Wrap every gate, full and sweep run in the heavy-run lock:**
   `python scripts/heavy.py run -- python -m pytest tests/ -q` (or `... -m gate`, or a
@@ -275,7 +276,10 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
   it fits: a module or session fixture in its own file, or `shared_results` in
   [`tests/conftest.py`](tests/conftest.py) (`gated_attempts` for sweeps) for a zone other files
   build too. Keep the test's own seed and assertions; a test that changes a build takes a copy.
-  A card that adds a build of its own says why none fits. To count the repeats, set
+  A card that adds a build of its own says why none fits. A sweep that several tests read
+  (a 40-seed `plan_to_spec` draw is one) goes through `shared_results` too: a module fixture,
+  `lru_cache` or module dict is per worker, so each test that lands on another worker draws
+  it again (two such files cost 7 of a full run's 82 minutes). To count the repeats, set
   `EQ_S3D_BUILD_LOG=<folder>` for a run, then `python scripts/build_log_report.py <folder>`.
 
 ### Batched gate and full runs (parallel steps)

@@ -336,6 +336,7 @@ def _tree_spec(seed, level, edges):
     (424242, "normal", {"W": "zoneline", "E": "zoneline"}),
     (31337, "sparse", {"N": "zoneline", "E": "river"}),
 ])
+@pytest.mark.slow
 def test_p2_trees_footprints_agree_with_trees_block_on_builds(seed, level, edges):
     spec = _tree_spec(seed, level, edges)
     spec.sites = "none"  # P2 is about tree-only zones
@@ -372,6 +373,7 @@ def _ring_zon(spec, ground, n, radius, species="broadleaf", scale=1.0):
 
 # A ring of 200 u round Spawn: n >= 180 trunks (spacing <= 7 u) close it under
 # either check; n <= 90 (spacing >= 14 u) leaves gaps both see open.
+@pytest.mark.slow
 @given(n=st.one_of(st.integers(180, 260), st.integers(30, 90)),
        radius=st.floats(150.0, 220.0))
 @example(n=240, radius=200.0)

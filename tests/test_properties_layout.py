@@ -216,6 +216,7 @@ def test_connectivity_and_roles(seed, zone_type, n, semantic):
     semantic=semantic_inputs,
     expect_fallback=st.just(False),
 )
+@pytest.mark.slow
 def test_gating_solvable(seed, zone_type, n, locks, semantic, expect_fallback):
     """Feature: zone-generator-m0-hygiene, Property 6: Gating is solvable.
 

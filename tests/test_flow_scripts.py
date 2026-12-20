@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -33,6 +35,7 @@ def test_count_skips_fixed(tmp_path):
     assert counts["Open"] == 1 and counts["Someday"] == 1 and counts["Fixed"] == 1
 
 
+@pytest.mark.slow
 def test_repo_tables_are_current():
     assert open_summary.main(["--check"]) == 0
     assert roadmap_slices.main(["--check"]) == 0
