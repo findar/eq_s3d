@@ -26,7 +26,7 @@
 # docs/research/stock_zone_research.md.
 #
 # Open: there is no velium or crystal setting (Velketor, Sleeper, Thurgadin, Skyshrine lean
-# on it), no palace kind, and Befallen waits on the user's reading.
+# on it) and no palace kind.
 
 [kinds]
 fortress = "a castle, keep or military stronghold"
@@ -76,9 +76,9 @@ sources = ["https://wiki.project1999.com/Ak'Anon", "https://www.everquest.com/ne
 name = "Befallen"
 outdoor = false
 parts = [
-  { part = "three floors of halls", kind = "temple", setting = "stone", races = "undead, necromancers and shadow knights", race = "", look = "grey stone block halls (text)" },
+  { part = "three floors of halls", kind = "fortress", setting = "stone", races = "undead, necromancers and shadow knights", race = "", look = "grey stone block halls (text)" },
 ]
-note = "The sources call it a monks' temple overrun by undead and necromancers; the user called it a human fortress (Dec 20). Kept as the sources have it until the user decides."
+note = "The user's example of a generic humanoid dungeon: a fortress, with nothing deific or shrine-like (Dec 20). The sources call it a monks' temple overrun by necromancers."
 sources = ["https://wiki.project1999.com/Befallen", "https://vegarlson-server.org/atlas/befallen.html"]
 
 [zones.blackburrow]
