@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The scene, saved and loaded
+- [x] 1. The scene, saved and loaded
   - Card: [cards/01-scene.md](cards/01-scene.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scene/`, `tests/test_scene.py`, `scripts/parts.toml`, `scripts/build_pages.py`, `mypy.ini`
 
-- [ ] 2. A build to a scene and back to its archive
+- [x] 2. A build to a scene and back to its archive
   - Card: [cards/02-round-trip.md](cards/02-round-trip.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/to_scene.py`, `exporters/eq/`, `scripts/scene_check.py`, `tests/test_scene_eq.py`, `scripts/parts.toml`, `scripts/build_pages.py`
