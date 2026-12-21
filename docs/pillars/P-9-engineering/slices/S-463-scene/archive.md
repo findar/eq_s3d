@@ -54,7 +54,7 @@
 
 ### The phase check (task 9), at `7f808db7`
 
-A fresh session's own runs. "Old" is the code at `rearch-phase-3-start`, "new" is `7f808db7`. **One check fails (hole 1), so the task is not ticked.**
+A fresh session's own runs. "Old" is the code at `rearch-phase-3-start`, "new" is `7f808db7`. **One check failed there (hole 1). It holds since the fix, `2c6acec9`, which the same session checked again ([below](#the-fixes-checked-again)); every other row is as found at `7f808db7`.**
 
 | Clause | Command or method | Result |
 |---|---|---|
@@ -63,7 +63,7 @@ A fresh session's own runs. "Old" is the code at `rearch-phase-3-start`, "new" i
 | Commit rules | `python scripts/check_commits.py rearch-phase-3-start..master` | Holds: 49 commits, 0 bad |
 | Zones outside the corpus | 10 builds, 4 through the retry pipeline (maps, one export), 2 Props rebuilds; old against new | Holds: every archive entry, sidecar, preview, map file and verdict the same, apart from the write time and the request's clock fields. New code also rebuilds Props from versions old code saved, to the same bytes |
 | Nothing on the gate's path reads the archive | the plan's `grep` | Holds: what is left is the format gate and moving the file |
-| The gate judges what ships | faults planted in the scene and the spec of five zones, old gate against new | **Fails: hole 1.** Every other fault the old gate refused, the new one refuses, except hole 2's lost markers. It also refuses oversized trees and structures on open ground that the old one passed |
+| The gate judges what ships | faults planted in the scene and the spec of five zones, old gate against new | **Holds at `2c6acec9`;** at `7f808db7` it failed (holes 1 and 2). Every fault planted that the old gate refused, the new one now refuses. It also refuses oversized trees and structures on open ground that the old one passed |
 | glTF (S-463-Req-3) | Khronos validator, and a reader of our own, on 2 dungeons, a city, a wilderness and an outdoor dungeon, all with decor | Holds: 0 errors, 0 warnings. All 72 floors at the spec's height, no wall faces out, collision is exactly the solid triangles, no EverQuest picture or model |
 | Opens in Godot | the owner's look ([task 8](cards/08-godot-look.md)) | **Waiting** |
 | Scene saves and loads (S-463-Req-1) | `save`, `load`, export again, on the same five | Holds: equal scene, same archive, same glTF. `scene/` imports nothing of the project's |
@@ -84,5 +84,15 @@ Holes, worst first:
 5. **Older than the phase, the same in both gates:** a Prop model's mesh swollen 6 times passes when the decor stage's verdict is reused (`placed_key` leaves the mesh out); a safe point far off the map passes in a plain dungeon or wilderness (the nearest floor is taken); a solid wall standing inside a room passes.
 
 Holes 1 to 3 were fixed after the check. `test_a_kept_shell_does_not_hide_a_panel_that_ships_as_a_plain_wall` (hole 1) and `test_the_gate_reads_the_sites_that_ship` (hole 2, and a barn moved over the hut's doorway) both fail on `7f808db7`; `test_builds_pass_the_gate_with_sites` now judges the build's scene, as the pipeline does (hole 3). Holes 4 and 5 stand.
+
+#### The fixes, checked again
+
+At `2c6acec9`, by the session that found the holes, with its own scripts. The gate and full suites over it wait on the lead's runs.
+
+- **Hole 1 is closed.** A panel that ships as a plain wall is refused at seeds 3026, 3029, 3044, 3047, 3051 and 3086, and the clean builds pass. On five zones (three dungeon kinds, a city, one-way walls) the walk reads nothing from the mesh that `mesh_print` leaves out, and moving a vertex, turning a triangle or changing its material or solid flag each changes the print.
+- **Kept shells are still used.** On the same five the gate takes the decor stage's shell and walks nothing itself, and that shell equals a fresh one in every result. Four outdoor dungeons' Props rebuilds needed no fresh walk in the gate either.
+- **Hole 2 is closed, and no good zone was refused.** 11 open-ground builds, 9 Props rebuilds from disk, 3 wildernesses with re-rolled Sites and a version the old code saved all pass. Losing one Site point or all of them is refused, and so are points moved away. Over 33 more plans (353 points) the names are unique and the same after a spec is saved and loaded.
+- **The two new tests fail** with the analyzer files of `7f808db7` and pass with the fix.
+- **Left over, small:** a scene that has lost every marker, its safe point too, is taken for an archive read back, so the plan's points are judged and it passes. A lost safe point marker alone passes as well. The start of the phase had no markers to lose.
 
 Not checked: Godot itself, the RoF2 client, and `texture_preview_fallback` through a whole build (no test asserts it any more; an undecodable picture now stops the build instead).

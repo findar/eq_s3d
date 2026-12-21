@@ -46,7 +46,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: human · Size: S · Depends: 4
   - Owns: —
 
-- [ ] 9. A fresh session checks the phase
+- [x] 9. A fresh session checks the phase
   - Card: [cards/09-phase-check.md](cards/09-phase-check.md)
   - Type: agent · Size: S · Depends: 7
   - Owns: this slice's `archive.md`
