@@ -16,6 +16,7 @@ from __future__ import annotations
 import struct
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -23,15 +24,19 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from core.eqg import EqgZone  # noqa: E402
+from core.paths import OutputRoot  # noqa: E402
 from core.pfs import PfsArchive  # noqa: E402
-from core.ter import FLAG_PASSABLE, PROP_DIFFUSE, TerFile  # noqa: E402
+from core.ter import (FLAG_PASSABLE, PROP_DIFFUSE, SHADER_OPAQUE, Material, Polygon,  # noqa: E402
+                      TerFile, Vertex)
 from core.wld import _parse_mesh  # noqa: E402
-from core.zon import ZonFile, ZonObject  # noqa: E402
+from exporters import eq  # noqa: E402
+from exporters.eq.read import placed_models  # noqa: E402
 from generators.decor.stock import (SHADERS, TRANSLUCENT, USER_DEFINED,  # noqa: E402
                                     Importer, NotImportable, decode_texture,
                                     eq_path_from_env, material_class, texture_rgba)
 from generators.textures.dds import dds_to_rgb  # noqa: E402
+from generators.to_scene import to_scene  # noqa: E402
+from generators.zone_spec import ZoneSpec  # noqa: E402
 
 #: One or two per Category: Category -> catalogue keys.
 SAMPLE = {
@@ -213,26 +218,22 @@ def test_masked_bmp_index_zero_is_clear():
 
 
 def test_room_gate_reads_imported_models(importer: Importer, tmp_path: Path):
-    """Smoke: imported models packed into an ``.eqg`` read back through the room gate's
-    model reader (``analyzer.traverse.placed_models``) as they were written."""
+    """Smoke: imported models exported into an ``.eqg`` read back through the archive's
+    model reader (``exporters.eq.read.placed_models``) as they were imported."""
     from analyzer.footprints import collidable_triangles
-    from analyzer.traverse import placed_models
 
     keys = ["TORCH1", "CHAIR", "BARREL4", "CDWEB502", "FFPLANT302@abysmal"]
-    eqg = EqgZone("stocktest")
-    zon = ZonFile()
-    zon.models.append("ter_stocktest.ter")
-    for i, key in enumerate(keys):
-        m = importer.get(key)
-        eqg.add_model(m.model_file, m.ter.to_bytes())
-        for fname, dds in m.textures.items():
-            eqg.add_texture(fname, dds)
-        zon.models.append(m.model_file)
-        zon.objects.append(ZonObject(name=f"prop_{i}", model_id=len(zon.models) - 1,
-                                     x=20.0 * i, y=0.0, z=0.0, scale=1.0))
-    eqg.set_placement(zon)
-    path = tmp_path / "stocktest.eqg"
-    eqg.write(path)
+    props = [importer.get(k) for k in keys]
+    decor = SimpleNamespace(
+        models={m.model_file: m.ter for m in props},
+        textures={f: dds for m in props for f, dds in m.textures.items()},
+        placed=[(m.model_file, SimpleNamespace(x=20.0 * i, y=0.0, z=0.0, yaw=0.0, roll=0.0, scale=1.0))
+                for i, m in enumerate(props)])
+    spec = ZoneSpec("stocktest")
+    ground = TerFile("ter_stocktest", materials=[Material(0, "floor", SHADER_OPAQUE)],
+                     vertices=[Vertex(0, 0, 0), Vertex(1, 0, 0), Vertex(0, 1, 0)],
+                     polygons=[Polygon(0, 1, 2, 0)])
+    path, = eq.export(to_scene(spec, ground, textures={}, decor=decor), spec, OutputRoot(tmp_path))
     placed = placed_models(path)
     assert [p.model_name for p in placed] == [importer.get(k).model_file for k in keys]
     for p, key in zip(placed, keys):
