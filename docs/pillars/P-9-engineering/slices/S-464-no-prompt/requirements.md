@@ -1,6 +1,6 @@
 # Requirements — S-464 Remove the prompt layer (roadmap step 464)
 
-> **STATUS: roadmap step 464, in flight.** Opened 2026-12-21 by the lead, beside [step 463](../S-463-scene/tasks.md).
+> **STATUS: roadmap step 464, done 2026-12-21.** Opened 2026-12-21 by the lead, beside [step 463](../S-463-scene/tasks.md).
 > Serves: Priority 0; G-3
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md), [P-1 Web app](../../../P-1-web-app/PLAN.md).
 

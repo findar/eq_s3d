@@ -4,7 +4,7 @@ analyzer/style_builder.py
 Build style profile JSON files by analyzing a corpus of existing EQ zones.
 
 Run this once against your EQ install to populate the styles/ directory.
-Those profiles are then used by the AI generator to keep output in-bounds.
+Those profiles are then used by the generator to keep output in-bounds.
 
 Usage (CLI)::
 

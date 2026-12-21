@@ -1,9 +1,8 @@
 # rules/topology/linear.toml -- one way through, few side rooms (roadmap step 75).
 #
 # The third base rule set for the graph layout engine, written only as data
-# (read classic_eq.toml first: its comments cover the format). The prompt
-# words "linear", "straightforward", "one path" ... pick it (ai/rule_planner.py
-# _TOPOLOGY_SETS), as "maze" picks warren.
+# (read classic_eq.toml first: its comments cover the format). A plan or the page's
+# Rule set control picks it.
 #
 # What it aims for: a dungeon you walk from the entrance to the deep end with
 # almost no choice of way, a crypt or a mine adit rather than a warren. No

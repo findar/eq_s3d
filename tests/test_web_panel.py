@@ -357,7 +357,7 @@ def test_generate_is_unfocused_once_a_build_loads():
 ])
 def test_an_old_described_link_opens_the_controls_and_says_why(tmp_path, search, described,
                                                               generate, notes):
-    """S-464-Req-2: one line says descriptions are gone, and the link generates nothing."""
+    """S-464-Req-4: one line says descriptions are gone, and the link generates nothing."""
     out = _run(tmp_path, "address", f"""
 globalThis.document = {{ getElementById: () => ({{ value: "", checked: false, min: "", max: "",
   options: [], dispatchEvent() {{}} }}) }};

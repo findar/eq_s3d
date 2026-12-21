@@ -28,8 +28,8 @@ tile is seen from above. The whole build's GLB is in the gallery folder as ``zon
 
 ``--theme`` keeps the rooms of one theme (a set, its District variants and the doorways the
 theme frames in); ``--material`` the rooms that show one Material_Name or library picture.
-``--textures`` draws with one Texture_Mode (``library``, ``procedural``, ``placeholder``,
-``ai``); the default is a generated zone's default rules, which need no API key.
+``--textures`` draws with one Texture_Mode (``library``, ``procedural``, ``placeholder``);
+the default is a generated zone's default rules.
 Nothing is written to the EQ install or the server: the user copies the files in by hand.
 """
 

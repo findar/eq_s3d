@@ -30,16 +30,16 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 
 | Pillar | Open | In flight | Parked | Waiting | Someday | Total | Already fixed |
 |---|---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 2 | 15 | 23 | 38 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 2 | 13 | 21 | 41 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 4 | 0 | 3 | 1 | 55 | 63 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 9 | 16 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 39 | 27 | 5 | 186 | 276 | 141 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 10 | 8 | 6 | 77 | 118 | 93 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 10 | 8 | 6 | 76 | 117 | 94 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 0 | 0 | 2 | 1 | 20 | 23 | 69 |
-| **All** | **47** | **52** | **45** | **27** | **405** | **576** | **472** |
+| **All** | **47** | **52** | **45** | **27** | **402** | **573** | **476** |
 
 ## Waiting on the user
 
@@ -126,7 +126,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Decor off by default not looked at in the browser | waiting | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-1-54](docs/pillars/P-1-web-app/OPEN.md#p-1-54) | Rule editor forms for every family | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
-| [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56) | Linear crypt seed 58 fails | open | [S-58-prompt-words look](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) |
+| [P-1-59](docs/pillars/P-1-web-app/OPEN.md#p-1-59) | No topology control before a build | open | [step 464 archive](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -264,7 +264,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | ID | Item | Status | Source |
 |---|---|---|---|
 | [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4) | Look: [step 18](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/tasks.md)'s resizes, tint, "the boss room" | waiting | [step 18 archive](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md) |
-| [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page or a prompt | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
+| [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8) | The authoring hand-off: nothing supports the manual finishing pass | open | gap 2026-11-27 |
 | [P-6-52](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-52) | Flood water leaks past doors | open | [S-61-edit-ops look](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) |
 
@@ -336,6 +336,10 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56): Linear crypt seed 58 fails | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |
+| [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38): Outdoor loop words pick the rule set | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |
+| [P-1-36](docs/pillars/P-1-web-app/OPEN.md#p-1-36): Stale "only an edit sets it" comments | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |
+| [P-7-147](docs/pillars/P-7-engaging/OPEN.md#p-7-147): No see-through one-way wall word | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-7 |
 | [P-7-187](docs/pillars/P-7-engaging/OPEN.md#p-7-187): Loader should refuse a boss type off the deep room | `0c0e7007` ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) task 2: the loader refuses a boss type off the deep room; filed from the [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups)) | P-7 |
 | [P-7-186](docs/pillars/P-7-engaging/OPEN.md#p-7-186): Wing layers crowd out base side rooms | `6a044d2b` ([step 439](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) task 1: wings claim grown branches, so the base set keeps its side rooms; filed from the [step 436 archive](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/archive.md#follow-ups)) | P-7 |
 | [P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48): Outdoor dungeon entrances sit close to the zone's edge (about 340 u); no approach | `cb44a471` ([step 42](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) task 2: the hill moves back until stock's 352 u gap holds, the Spawn about 708 u out on the approach) | P-7 |

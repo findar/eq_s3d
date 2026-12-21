@@ -434,6 +434,8 @@ def _edit_op(name: str, params: list[str]) -> dict:
         key, is_pair, value = param.partition("=")
         if not is_pair:
             raise ValueError(f"{param!r} is not KEY=VALUE")
+        if key == "op":
+            raise ValueError("the op is the word before its KEY=VALUE pairs")
         try:
             op[key] = json.loads(value)              # a number stays one
         except ValueError:

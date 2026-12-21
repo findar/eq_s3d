@@ -79,8 +79,7 @@ loader refuses a `[[purpose]]` entry naming one for any other kind (step 439).
 
 ## Districts ([`generators/districts.py`](../../../generators/districts.py))
 
-Off by default; on from the Controls box, `--districts`, or a prompt phrase ("fallen to the
-dead", "upper and lower"). A dungeon of 8+ rooms is cut into 2 Districts (3 from 14 rooms) by a
+Off by default; on from the Controls box or `--districts`. A dungeon of 8+ rooms is cut into 2 Districts (3 from 14 rooms) by a
 tree cut of the room graph, before pacing, so each District gets its own climax. Each District
 has a Purpose (by relationship: `sequential`, `factional`, `abandoned_vs_active`, `intrusion`, or
 pinned), palette, light mood, race and Threshold corridor. Since [step 22](slices/S-22-district-looks/tasks.md) a room's wall style and

@@ -20,6 +20,8 @@
 
 ## Follow-ups
 
+- **[P-1-59](../../../P-1-web-app/OPEN.md#p-1-59)**: the page has no topology control before a build.
+
 ## Notes
 
 - `bark_description` and `leaf_description` in the vegetation kit are read by nothing now.
@@ -46,7 +48,7 @@ Every clause holds. The zones compared below are three saved ones, made from a d
 | `main.py --edit` | 17 calls on a copy, 15 of them wrong or odd | works; each error names the fault |
 | The deleted tests | the diff of the changed tests; seven of the files run (267 passed) | no guard of code that remains was lost, none loosened. 13 plans that tests used to make from words give the same zone from the fields that replaced them (one differs only in its `sites_source` label) |
 
-Holes, worst first. None fails a clause.
+Holes, worst first. None fails a clause. At the close: 1 is filed (its `regions` and `mood` are left to the Element control, the rule sets and `add_region`), 2, 3, 6 and 7 are fixed, 4 but for `generators/builder.py` (step 463 task 7 holds it), and 5 but for `click`, which uvicorn needs.
 
 1. **The page has no field for the plan's `topology`, `regions` or `mood`**, which words used to set ("a maze" gave looped, "flooded" gave water). `/api/generate` still takes all three, but `/api/controls` doesn't list them, though the 400 for a description sends people there. Decision 4 leaves this out. What softens it: a dungeon can take a rule set, `set_topology` and `add_region` work afterwards, and in the four wordings tried the Element control gave the same regions as the words.
 2. **[P-7-Req-2](../../../P-7-engaging/PLAN.md#p-7-req-2) still promises topology "by a control or by words"**, and the page has neither at generate time (only the edit).

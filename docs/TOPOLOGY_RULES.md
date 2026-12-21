@@ -1,8 +1,8 @@
 # Writing topology rules
 
 This guide is for anyone writing a rule set for the graph layout engine
-(roadmap step 6): a person editing TOML by hand, or a model generating rules
-from a prompt. It covers what the rules do, the file format field by field,
+(roadmap step 6): a person editing TOML by hand, or a model generating
+rules. It covers what the rules do, the file format field by field,
 the shipped files as worked examples, the check, dry-run and draw loop, and
 the traps that are easy to fall into.
 

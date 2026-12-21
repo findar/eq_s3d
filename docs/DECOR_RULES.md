@@ -1,7 +1,7 @@
 # Writing decor rules
 
 This guide is for anyone writing decor rules: a person editing TOML by hand, or
-a model writing a layer from a prompt. It covers what the rules do, the file
+a model writing a layer. It covers what the rules do, the file
 format field by field, how a room finds its recipe and how the Weights blend,
 how decor layers merge onto the shared file, the tomb layer as a worked
 example, how to try a layer on a build, the check and draw loop, and the traps.

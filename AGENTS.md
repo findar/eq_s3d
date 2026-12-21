@@ -39,7 +39,7 @@ Code:
 - `generators/`: `zone_spec.py` (the IR), `geometry.py` (box backend), `layout.py`, `builder.py`
   (orchestrator), `pipeline.py`, `mapview.py`, `field/`, `wilderness/`, `textures/`, and more
   ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has the full module map)
-- `ai/`: `schema.py`, `rule_planner.py`, `llm_planner.py`, `expand.py`, `planner.py`
+- `ai/`: `schema.py` (the plan), `expand.py` (plan to ZoneSpec), `edits.py` (the edit ops)
 - `server/`: FastAPI backend (`app.py`); `web/`: the TypeScript Three.js app (`src/`)
 - `styles/`, `rules/`: measured style profiles and rule data; `tests/`: pytest; `scripts/`: tools
 
@@ -60,7 +60,7 @@ Docs:
 
 ## Architecture conventions
 
-- The **ZoneSpec** (`generators/zone_spec.py`) is the IR everything flows through: planner →
+- The **ZoneSpec** (`generators/zone_spec.py`) is the IR everything flows through: plan →
   ZoneSpec → geometry/textures/placement → `.eqg` + `.glb`.
 - Geometry backends are selected by zone type in `builder.py`: box (dungeon, city) and
   heightfield terrain (wilderness). All consume the same layout output unchanged; keep it that way.
@@ -116,8 +116,7 @@ points there.
 - **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
   it. Held now, by phase 3
   ([step 463](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md)): `generators/builder.py`,
-  `generators/pipeline.py`, `core/eqg.py`, `analyzer/traverse.py`, `server/app.py`, `web/src/`; by phase 4
-  ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md)): `ai/` (the lead updates this line in the integration step). If your task
+  `generators/pipeline.py`, `core/eqg.py`, `analyzer/traverse.py`, `server/app.py`, `web/src/` (the lead updates this line in the integration step). If your task
   needs a held file and is not part of that phase, stop and say so.
 - **Two kinds of commit** in plan work. A `Move:` commit relocates or re-wires code and
   changes no build. A `Behaviour:` commit changes output on purpose, re-records the corpus and

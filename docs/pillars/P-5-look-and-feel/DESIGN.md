@@ -31,8 +31,8 @@ not a bug.
 - Provider per surface (`factory.get_provider`): a room surface with a recipe
   ([`styles/texture_recipes.json`](../../../styles/texture_recipes.json)) gets the **recipe painter** (dressed stone, brick, flagstone,
   cobble, cave rock, planks, plaster, ice, sky); otherwise the **placeholder painter** (base colour,
-  a pattern per surface class, the name in a 5×7 font). `EQ_S3D_TEXTURE_PROVIDER` = `procedural`
-  or [`ai`](../../../ai) overrides. Trees and Structures have their own painters. The **library** mode draws Kenney's CC0
+  a pattern per surface class, the name in a 5×7 font). `EQ_S3D_TEXTURE_PROVIDER` overrides
+  the choice. Trees and Structures have their own painters. The **library** mode draws Kenney's CC0
   Retro Textures Fantasy (`generators/textures/library.py`) ([step 219](slices/S-219-library-textures/tasks.md)), the default for
   every zone type: a surface draws its pick, else its recipe, else a Placeholder ([step 241](slices/S-241-library-default/tasks.md)).
   Dry grass recolours the grass picture to straw ([step 257](slices/S-257-grass-pictures/tasks.md)).
@@ -234,7 +234,7 @@ One of the 12 archetypes ([`generators/semantics.py`](../../../generators/semant
 `cavern` (hub), `grotto`, `flooded_gallery`, `sump`, `crystal_grotto` (climax), with `passage`,
 `collapsed_gallery`, `warren`. Cold and crystal light; damp-rock palette; never lit warm, no
 torches, chests or urns; rough walls on most Graph rooms; footprints from [`styles/cave.json`](../../../styles/cave.json) (a
-size shift, ceilings kept). Prompt words for caves choose the Purpose, not the zone type.
+size shift, ceilings kept).
 
 ## Water
 

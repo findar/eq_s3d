@@ -3,7 +3,7 @@ analyzer/extractor.py
 ---------------------
 Extract measurable style metrics from an existing .eqg zone archive.
 
-These metrics are used to build style profiles that constrain the AI generator,
+These metrics are used to build style profiles that constrain the generator,
 ensuring generated zones stay within the aesthetic bounds of real EQ zones.
 
 Metrics extracted per zone:

@@ -6,8 +6,8 @@ floors and ceilings move, and what the walls should look like. Lengths are in H,
 the race's body height, so an ogre's cave has bigger bends for its bigger body.
 
 Failures are collected and named by file, table and field, in the same form as
-the topology rules (``generators/topology/ruleset.py``). These files will one day
-be written by a prompt; a wrong value must say what was expected. The guide is
+the topology rules (``generators/topology/ruleset.py``). A wrong value must
+say what was expected. The guide is
 ``docs/TOPOLOGY_RULES.md``.
 """
 

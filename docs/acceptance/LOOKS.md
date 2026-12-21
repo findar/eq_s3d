@@ -151,7 +151,7 @@ Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-458-stock-size/c
 #### What changed
 
 - **A zone can have up to 60 rooms now, not 30.** Big stock dungeons have 40 to 60 rooms.
-- **The page starts at 16 rooms, not 8.** A "medium" zone in a prompt is 16 rooms, "large" is
+- **The page starts at 16 rooms, not 8.** A "medium" zone is 16 rooms, "large" is
   24 and "huge" is 40.
 
 #### How to test
@@ -2237,8 +2237,7 @@ wall's two sides alike, and a one-way wall needs another build.
 
 #### Known, not this step
 
-- A one-way wall you can see through from one side (step 329's kind) is not offered any more. A prompt asking for a
-  visible one isn't read yet.
+- A one-way wall you can see through from one side (step 329's kind) is not offered any more.
 - The walk check in the build reads a one-way wall as open both ways; which way it is walked is kept by the room graph
   (the never-a-trap check and the key check), as at step 329.
 - The server's map is built from the solid faces too, so NPCs are blocked by a one-way wall both ways.
