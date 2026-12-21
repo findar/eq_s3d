@@ -7,7 +7,6 @@ A TextureProvider turns a TextureSpec (a description + palette + hints) into
 DDS bytes. Concrete providers:
   - PlaceholderProvider — labelled pattern per surface (default for surfaces)
   - ProceduralProvider — layered noise, no network, deterministic, always works
-  - AIProvider         — image-model API (optional, needs a key)
 """
 
 from __future__ import annotations
@@ -20,7 +19,7 @@ from typing import Tuple
 class TextureSpec:
     """A request for a single texture."""
     name: str                              # logical material name
-    description: str = ""                  # prompt hint, e.g. "wet cave rock, mossy"
+    description: str = ""                  # what it shows, e.g. "wet cave rock, mossy"
     base_color: Tuple[int, int, int] = (120, 112, 104)
     kind: str = "stone"                    # stone | dirt | rock | grass | organic | flat
     size: int = 256

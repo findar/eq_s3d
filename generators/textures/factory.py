@@ -12,20 +12,18 @@ no pick keeps what it drew before: a dungeon or city surface with a recipe
 ``liquid_lava``, the wilderness's ``wild_lava``) its own painted lava
 (``procedural``, S-419: the pack has none), anything else a labelled
 Placeholder, as in step 3.
-``EQ_S3D_TEXTURE_PROVIDER`` = ``placeholder`` | ``procedural`` | ``ai`` |
+``EQ_S3D_TEXTURE_PROVIDER`` = ``placeholder`` | ``procedural`` |
 ``library`` overrides that (``procedural`` gives room surfaces their recipe
 painters, a covered floor its floor's recipe with its ground's over it, and
 wilderness surfaces the old layered noise; ``library`` is the default rules).
 A build can choose the same modes for itself (``texture_mode``, S-223: the
 page's Textures field): the choice holds for the build's thread while the
 ``with`` lasts, and the env override, when set, still wins over it.
-Anything without a surface class (tree bark and leaf) keeps the old order: AI
-if a key is present and it succeeds, else procedural noise. The procedural
-providers always work (no network), so generation never fails for lack of a
-key.
+Anything without a surface class is procedural noise. Every provider draws here,
+with no network and no key.
 
 Caching: identical TextureSpecs produce identical DDS, so results are memoised
-in-process to avoid repeat work (and repeat API cost for the AI provider).
+in-process to avoid repeat work.
 """
 
 from __future__ import annotations
@@ -43,10 +41,9 @@ from .procedural import ProceduralProvider, RecipeProvider
 from .placeholder import PlaceholderProvider
 from .recipes import (covered_recipes as _covered_recipes, painted as _painted,
                       resolve as _resolve_recipe)
-from .ai import AIProvider
 from .library import LibraryProvider, pick as _library_pick
 
-TEXTURE_MODES = ("placeholder", "procedural", "ai", "library")
+TEXTURE_MODES = ("placeholder", "procedural", "library")
 
 _cache: Dict[Tuple, bytes] = {}
 _forced: Optional[TextureProvider] = None
@@ -89,8 +86,7 @@ def _crafted(name: str, surface_class: str) -> bool:
     return r is not None and r.source != "fallback" and r.family in CRAFTED_FAMILIES
 
 
-def get_provider(prefer_ai: bool = True, surface_class: str = "",
-                 name: str = "") -> TextureProvider:
+def get_provider(surface_class: str = "", name: str = "") -> TextureProvider:
     """
     Return the provider for a request (see the module docstring for the
     rules). A provider forced with ``set_provider`` wins over everything.
@@ -101,8 +97,6 @@ def get_provider(prefer_ai: bool = True, surface_class: str = "",
     override = (env_value("EQ_S3D_TEXTURE_PROVIDER") or _build_mode.get() or "").lower()
     if override == "procedural":
         return RecipeProvider() if _has_recipe(name, surface_class) else ProceduralProvider()
-    if override == "ai":
-        return AIProvider()
     if surface_class:
         # A painted liquid (lava S-419, step 421) is its own animated loop, before any
         # library picture of water that its name would otherwise pick.
@@ -119,10 +113,6 @@ def get_provider(prefer_ai: bool = True, surface_class: str = "",
             return RecipeProvider()
         return PlaceholderProvider()
 
-    if prefer_ai:
-        ai = AIProvider()
-        if ai.available():
-            return ai
     return ProceduralProvider()
 
 
@@ -157,7 +147,7 @@ def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
     try:
         data = provider.generate(spec)
     except Exception as e:
-        # AI (or any) provider failed → fall back to procedural: the recipe
+        # A provider that failed falls back to procedural: the recipe
         # painter for a dungeon or city surface, layered noise otherwise.
         if provider.name != "procedural":
             print(f"[textures] {provider.name} failed ({e}); falling back to procedural")

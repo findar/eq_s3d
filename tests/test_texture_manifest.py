@@ -153,12 +153,6 @@ def test_procedural_override_restores_noise_textures(tmp_path, no_api_keys, monk
         assert arc.get(e["texture"]) != placeholder_dds(e["material"], colour, e["surface_class"])
 
 
-def test_ai_override_without_a_key_falls_back_to_procedural(tmp_path, no_api_keys, monkeypatch):
-    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "ai")
-    _, _, side = _build(tmp_path, "city")
-    assert {e["texture_mode"] for e in side["textures"]} == {"procedural"}
-
-
 def test_tree_textures_keep_their_own_path(tmp_path, no_api_keys, monkeypatch):
     """Bark and leaf carry no Surface_Class, so the default mode leaves them on
     the procedural path: identical to a build forced to ``procedural``."""

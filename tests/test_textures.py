@@ -1,7 +1,7 @@
 """
 tests/test_textures.py
 ----------------------
-Tests for the texture provider system (procedural default + AI fallback).
+Tests for the texture provider system (the procedural default).
 """
 
 import os
@@ -10,7 +10,6 @@ import pytest
 
 from generators.textures import generate_texture, get_provider, TextureSpec
 from generators.textures.procedural import ProceduralProvider
-from generators.textures.ai import AIProvider
 from generators.textures import factory
 from generators.textures.dds import make_tileable
 
@@ -73,9 +72,7 @@ class TestFactory:
     def teardown_method(self):
         factory.set_provider(None)  # restore auto-select
 
-    def test_default_is_procedural_without_key(self, monkeypatch):
-        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-        monkeypatch.delenv("STABILITY_API_KEY", raising=False)
+    def test_no_surface_class_is_procedural(self, monkeypatch):
         monkeypatch.delenv("EQ_S3D_TEXTURE_PROVIDER", raising=False)
         factory.set_provider(None)
         assert get_provider().name == "procedural"
@@ -93,22 +90,3 @@ class TestFactory:
         a = generate_texture("stone floor", (110, 100, 92), size=64, name="floor", seed=3)
         b = generate_texture("stone floor", (110, 100, 92), size=64, name="floor", seed=3)
         assert a == b
-
-
-class TestAIProvider:
-    def test_unavailable_without_keys(self, monkeypatch):
-        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-        monkeypatch.delenv("STABILITY_API_KEY", raising=False)
-        assert AIProvider().available() is False
-
-    def test_available_with_key(self, monkeypatch):
-        monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-        assert AIProvider().available() is True
-
-    def test_prompt_anchors_to_eq_aesthetic(self):
-        prov = AIProvider()
-        spec = TextureSpec(name="wall", description="wet cave rock", kind="rock")
-        prompt = prov._build_prompt(spec)
-        assert "seamless" in prompt
-        assert "tileable" in prompt
-        assert "wet cave rock" in prompt

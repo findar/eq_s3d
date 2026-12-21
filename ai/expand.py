@@ -5,8 +5,8 @@ Expand a ZonePlan into a full ZoneSpec by driving the existing LayoutGenerator
 with the plan's parameters, then layering on plan-specific extras (regions,
 mood-driven material descriptions).
 
-This is the bridge: planners produce a small plan, and this turns it into the
-same ZoneSpec the dropdowns produce — so everything downstream is unchanged.
+This is the bridge: the controls fill in a small plan, and this turns it into the
+ZoneSpec everything downstream reads.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from generators.layout_engine import GraphEngine
 from generators.zone_spec import ZoneSpec, RegionSpec
 from generators.zone_types import STYLE_PROFILE
 from .schema import (
-    DEFAULT_SITES, DISTRICT_ZONE_TYPES, MAX_DISTRICT_PROPOSALS, SCALE_CONTROLS, ZonePlan,
+    DISTRICT_ZONE_TYPES, MAX_DISTRICT_PROPOSALS, SCALE_CONTROLS, ZonePlan,
     LAYOUT_ZONE_TYPES,
 )
 
@@ -93,16 +93,15 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
     ``edges`` declares the Rim of a wilderness or outdoor-dungeon zone
     (``{"N": "zoneline", ...}``; undeclared sides are mountain). ``trees`` is
     their Density_Level set by ``trees_source`` (``"controls"`` or ``"cli"``);
-    it beats a level the prompt's wording asks for. Both are ignored for
+    left ``None`` the build's default applies. Both are ignored for
     room-graph zone types.
 
     The plan's ``sites`` / ``inhabitant`` reach the spec on those two types;
     its ``decor`` / ``decor_seed`` / ``rooms_seed`` reach any spec when chosen.
     ``seed`` makes the World; the plan's ``rooms_seed`` (unset: ``seed``) lays out
     the rooms, their walls, Scales and Features, and the Sites (world-sockets Req 4).
-    ``sites_source`` says who set them (``"controls"`` or ``"cli"``); left
-    ``None`` it is ``"prompt"`` when a prompt plan moved them off their
-    defaults, else ``"default"``.
+    ``sites_source`` says who set them (``"controls"`` or ``"cli"``; left ``None``,
+    ``"default"``).
 
     The plan's Districts (districts spec Req 4) reach the layout on a dungeon only (A2);
     on any other zone type the switch is kept on the plan but ignored. ``warnings`` is an
@@ -130,20 +129,18 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
     # (generators/outdoor_dungeon.py); room count, theme, race, tint and locks
     # apply to the dungeon as for a dungeon zone.
     if plan.zone_type in ("wilderness", "outdoor_dungeon"):
-        from generators.wilderness.biome_resolve import resolve_biome
-        intent = resolve_biome(plan)
         if plan.zone_type == "wilderness":
             from generators.wilderness.build import wilderness_spec
             from generators.wilderness.matrix import draw_zone_extent, wants_lava
             # The area's extent from the plan's Size, drawn on the World's seed (step 35
             # task 6): unset draws from stock's whole range.
-            spec = wilderness_spec(plan.name, rng_seed, edges, biome=intent.biome,
+            spec = wilderness_spec(plan.name, rng_seed, edges,
                                    zone_size=draw_zone_extent(plan.size, rng_seed),
                                    lava=wants_lava(plan.elemental_tint, plan.dungeon_theme))
         else:
             from generators.outdoor_dungeon import outdoor_dungeon_spec
             spec = outdoor_dungeon_spec(
-                plan.name, rng_seed, edges, biome=intent.biome,
+                plan.name, rng_seed, edges,
                 room_count=plan.room_count, locks=plan.locks,
                 dungeon_theme=plan.dungeon_theme, dungeon_race=plan.dungeon_race,
                 elemental_tint=(plan.elemental_tint or None),
@@ -158,23 +155,14 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
                 from generators.outdoor_dungeon import tunnel_doors
                 _dress_rooms(spec, plan, rooms_seed, extra_doors=tunnel_doors(spec),
                              overlay="" if asked_theme else "natural_cave")
-        # Keep the fallback record (Req 1.4) for the sidecar; only when one fired.
-        if intent.substitution is not None:
-            spec.wilderness["biome_substitution"] = intent.substitution.to_dict()
         if trees is not None:
             from generators.vegetation.kit import DENSITY_LEVELS
             if trees not in DENSITY_LEVELS:
                 raise ValueError(f"trees must be one of {', '.join(DENSITY_LEVELS)}")
             spec.wilderness["trees"] = trees
             spec.wilderness["trees_source"] = trees_source
-        elif intent.trees is not None:
-            spec.wilderness["trees"] = intent.trees
-            spec.wilderness["trees_source"] = "prompt"
         spec.sites, spec.inhabitant = plan.sites, plan.inhabitant
-        if sites_source is None:
-            moved = (plan.sites, plan.inhabitant) != (DEFAULT_SITES, "")
-            sites_source = "prompt" if moved and plan.prompt else "default"
-        spec.sites_source = sites_source
+        spec.sites_source = sites_source or "default"
         return _decor(spec, plan)
 
     engine = layout_engine(plan.layout, plan.rule_set, plan.verticality) \

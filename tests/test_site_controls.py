@@ -88,9 +88,6 @@ def test_the_plan_carries_them_to_the_spec_and_rejects_bad_values():
 def test_prompt_words_pick_them(prompt, sites, inhabitant):
     plan = RulePlanner().plan(prompt)
     assert (plan.sites, plan.inhabitant) == (sites, inhabitant)
-    if plan.zone_type == "wilderness":
-        moved = (sites, inhabitant) != ("normal", "")
-        assert plan_to_spec(plan, seed=1).sites_source == ("prompt" if moved else "default")
 
 
 @pytest.mark.slow

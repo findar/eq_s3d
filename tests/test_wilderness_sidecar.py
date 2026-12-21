@@ -29,15 +29,14 @@ def _build(tmp_path, plan, **kw):
 @pytest.fixture
 def karana(tmp_path):
     # A lava element keeps the interior lava patch (step 35 task 2: off otherwise).
-    plan = ZonePlan(name="karana", zone_type="wilderness",
-                    prompt="the rolling plains of the karanas", elemental_tint="lava")
+    plan = ZonePlan(name="karana", zone_type="wilderness", elemental_tint="lava")
     return _build(tmp_path, plan, edges={"N": "zoneline", "E": "river"})
 
 
 def test_wilderness_sidecar_carries_the_advisory_data(karana):
     spec, result, data = karana
     assert data["biome"] == "plains"
-    assert "biome_substitution" not in data  # plains asked for, plains given
+    assert "biome_substitution" not in data
     assert data["edge_connections"] == {
         "N": "zoneline", "E": "river", "S": "mountain", "W": "mountain"}
 
@@ -66,8 +65,7 @@ def test_wilderness_sidecar_carries_the_advisory_data(karana):
 
 
 def test_a_plain_karana_has_no_lava(tmp_path):
-    plan = ZonePlan(name="karana", zone_type="wilderness",
-                    prompt="the rolling plains of the karanas")
+    plan = ZonePlan(name="karana", zone_type="wilderness")
     _, _, data = _build(tmp_path, plan, edges={"N": "zoneline", "E": "river"})
     assert data["lava"] == []
 
@@ -84,8 +82,10 @@ def test_glb_sidecar_matches_and_the_binary_carries_none_of_it(karana):
 
 
 def test_biome_fallback_is_recorded(tmp_path):
-    plan = ZonePlan(name="dunes", zone_type="wilderness", prompt="a windswept desert")
-    _, _, data = _build(tmp_path, plan)
+    """A version saved from a description that named another biome: its spec says so."""
+    spec = plan_to_spec(ZonePlan(name="dunes", zone_type="wilderness"), seed=1337)
+    spec.wilderness["biome_substitution"] = {"requested": "desert", "resolved": "plains"}
+    data = json.loads(ZoneBuilder(spec).build(output_dir=tmp_path).sidecar_path.read_text())
     assert data["biome"] == "plains"
     assert data["biome_substitution"] == {"requested": "desert", "resolved": "plains"}
 

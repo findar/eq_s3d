@@ -2,7 +2,7 @@
 tests/test_wilderness_trees_controls.py
 ---------------------------------------
 Tree density control (trees spec Req 3.1-3.3): ``trees`` reaches
-``spec.wilderness`` from the prompt, ``--trees`` and ``controls.trees`` like
+``spec.wilderness`` from ``--trees`` and ``controls.trees`` like
 ``edges`` does, its source is recorded, and a bad or misplaced value is refused
 before any write.
 """
@@ -18,40 +18,20 @@ import main
 import server.app as app_mod
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.wilderness.biome_resolve import named_tree_density
 
 
-def _wild_plan(prompt: str = "") -> ZonePlan:
-    return ZonePlan(name="trees", zone_type="wilderness", prompt=prompt)
+def _wild_plan() -> ZonePlan:
+    return ZonePlan(name="trees", zone_type="wilderness")
 
 
-@pytest.mark.parametrize("prompt, level", [
-    ("a treeless karana", "none"),
-    ("barren plains", "none"),
-    ("open grassland", "none"),
-    ("sparse plains", "sparse"),
-    ("scattered trees on the plains", "sparse"),
-    ("a karana with forest", "dense"),
-    ("wooded hills", "dense"),
-    ("plains with woods", "dense"),
-    ("dense grassland", "dense"),
-    ("sparse woods", "sparse"),
-    ("rolling karana", None),
-    ("an opening in the plains", None),
-])
-def test_prompt_words_map_to_levels(prompt, level):
-    assert named_tree_density(prompt) == level
-    trees = plan_to_spec(_wild_plan(prompt), seed=1).wilderness
-    if level is None:
-        assert "trees" not in trees and "trees_source" not in trees
-    else:
-        assert (trees["trees"], trees["trees_source"]) == (level, "prompt")
+def test_an_unset_level_is_left_to_the_build():
+    wild = plan_to_spec(_wild_plan(), seed=1).wilderness
+    assert "trees" not in wild and "trees_source" not in wild
 
 
 @pytest.mark.parametrize("source", ["controls", "cli"])
-def test_explicit_level_beats_the_prompt(source):
-    spec = plan_to_spec(_wild_plan("a dense forest"), seed=1, trees="none",
-                        trees_source=source)
+def test_a_set_level_and_who_set_it_reach_the_spec(source):
+    spec = plan_to_spec(_wild_plan(), seed=1, trees="none", trees_source=source)
     assert (spec.wilderness["trees"], spec.wilderness["trees_source"]) == ("none", source)
 
 

@@ -3,7 +3,7 @@ Req 4.4, 5, 7; property Y5).
 
 Recipe textures are graded into the theme's classic Look_Stats band (except a
 family's listed exemptions); dungeon and city builds draw them by default and
-record family and Look_Stats; placeholder and ai still work by override;
+record family and Look_Stats; placeholder still works by override;
 wilderness surfaces and trees are as in step 3; and procedural textures are
 the same in any process.
 """
@@ -26,7 +26,8 @@ from ai.schema import ZonePlan
 from core.eqg import dds_to_rgb
 from core.pfs import PfsArchive
 from generators.builder import ZoneBuilder, paint_name
-from generators.textures.base import TextureSpec
+from generators.textures import factory
+from generators.textures.base import TextureProvider, TextureSpec
 from generators.textures.conformance import (
     EXEMPT, LOOK_KEYS, grade, look_band, look_stats, out_of_band, theme_for)
 from generators.textures.painters import paint, seed_for
@@ -205,11 +206,23 @@ def test_placeholder_override_still_draws_placeholders(tmp_path, no_api_keys, mo
     assert {e["texture_mode"] for e in side["textures"]} == {"placeholder"}
 
 
-def test_ai_override_without_a_key_falls_back_to_recipes(tmp_path, no_api_keys, monkeypatch):
-    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "ai")
-    _, _, side = _build(tmp_path, "city")
-    assert all(e["texture_mode"] == "procedural" and e.get("texture_family")
-               for e in side["textures"])
+def test_a_failing_provider_falls_back_to_the_recipe_or_noise(monkeypatch):
+    """A provider that can't draw never stops a build: a room surface with a recipe takes it,
+    anything else the layered noise."""
+    class Broken(TextureProvider):
+        name = "broken"
+
+        def available(self):
+            return True
+
+        def generate(self, spec):
+            raise RuntimeError("no picture")
+
+    monkeypatch.setattr(factory, "_forced", Broken())
+    wall = TextureSpec(name="gnoll_temple_wall", base_color=(135, 122, 100), surface_class="wall")
+    bark = TextureSpec(name="veg_broadleaf_bark", base_color=(90, 70, 50))
+    assert factory.generate_with_mode(wall) == (RecipeProvider().generate(wall), "procedural")
+    assert factory.generate_with_mode(bark) == (ProceduralProvider().generate(bark), "procedural")
 
 
 def test_unresolvable_names_fall_back_to_noise():

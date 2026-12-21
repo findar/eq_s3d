@@ -24,8 +24,8 @@ Job sets (``--set``, several allowed):
   flat/moderate/dramatic, 5 seeds per cell from rng seed 32 (60 zones each).
 - ``sweep31``: every 4th job of the ``--intrusion`` sweep seed 31 (16 and 24 rooms, 10
   seeds per cell; 60 of its 240 zones).
-- ``prompt``: "a towering giant fortress the goblins tunnelled into, with 16 rooms" through
-  the rule planner and the server's factory, generate rng seeds 2020-2029.
+- ``broken_into``: a dramatic 16-room giant fortress a goblin warren tunnelled into, through the
+  server's factory, generate rng seeds 2020-2029.
 - ``raceless``: 20 zones without a District race: dungeon classic, dungeon graph, cave
   (graph) and city, 5 each, rooms and verticality drawn from rng seed 33.
 
@@ -60,7 +60,11 @@ sys.path.insert(0, str(ROOT))
 
 PAIRS = ("fortress/giant+warren/goblin", "cave/giant+warren/goblin")
 VERTS = ("flat", "moderate", "dramatic")
-PROMPT = "a towering giant fortress the goblins tunnelled into, with 16 rooms"
+BROKEN_INTO = {"zone_type": "dungeon", "room_count": 16, "size": "medium", "layout": "graph",
+               "verticality": "dramatic", "dungeon_theme": "fortress", "dungeon_race": "giant",
+               "districts": True, "district_relationship": "intrusion",
+               "district_plan": [{"purpose": "fortress", "race": "giant"},
+                                 {"purpose": "warren", "race": "goblin"}]}
 
 #: Gate failure classes: (regex on the failure text, class, the 2D plan check that sees it,
 #: or why only the mesh can). First match wins. "plan" = a check on the laid-out spec could
@@ -130,9 +134,9 @@ def jobs_for(name):
         return _sweep_jobs(name, 32, [24], 5, "sequential")
     if name == "sweep31":
         return _sweep_jobs(name, 31, [16, 24], 10, "intrusion")[::4]
-    if name == "prompt":
-        return [{"set": name, "kind": "prompt", "prompt": PROMPT, "seed": s,
-                 "label": f"prompt {s}", "verticality": None} for s in range(2020, 2030)]
+    if name == "broken_into":
+        return [{"set": name, "kind": "controls", "controls": BROKEN_INTO, "seed": s,
+                 "label": f"broken_into {s}", "verticality": None} for s in range(2020, 2030)]
     if name == "raceless":
         rng = random.Random(33)
         out = []
@@ -290,17 +294,13 @@ def run_job(job):
     import dataclasses
 
     from ai.expand import plan_to_spec
-    from ai.rule_planner import RulePlanner
     from ai.schema import ZonePlan
     from generators.builder import with_district_notes
     from generators.outdoor_dungeon import PLAN_ERRORS
     from generators.pipeline import GenerationFailed, generate_validated
 
     EV.clear()
-    if job["kind"] == "prompt":
-        plan = RulePlanner().plan(job["prompt"], name="prof")
-    else:
-        plan = ZonePlan.from_controls(dict(job["controls"]), [])
+    plan = ZonePlan.from_controls(dict(job["controls"]), [])
     plan.name = f"prof_{job['seed']}"
     verticality = job["verticality"]
     zone_type = plan.zone_type
