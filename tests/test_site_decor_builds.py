@@ -3,15 +3,15 @@
 - Decor ``none`` builds step 10's bytes for the wilderness and the outdoor dungeon (the
   ``tests/test_layout_engine.py`` goldens), and so does Sites ``none`` with Decor wanted: a
   wilderness with no Sites has nothing to dress.
-- With the install (``EQ_PATH``; these skip without it): a built wilderness carries its Sites'
+- A built wilderness carries its Sites'
   Props as ZON objects (each model packed once), a ZON light per light-bearing Prop, and per
   Site ``props``/``dressing``/``decor_drops`` rows on the sidecar's ``sites`` block; the TER is
   the same whatever the Props; the gate takes the build. An outdoor dungeon carries both its
   rooms' Props and its Sites'.
 - Only models the open-ground screen took (the catalogue's ``open_ground``) stand at a Site.
 
-The 40-seed gate run (P11) is ``tests/test_site_props.py``. Built ``.eqg`` files here hold
-the client's art: they live in ``tmp_path`` only.
+The 40-seed gate run (P11) is ``tests/test_site_props.py``. Built ``.eqg`` files live in
+``tmp_path`` only.
 """
 
 from __future__ import annotations
@@ -26,10 +26,8 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.zon import ZonFile
 from generators.builder import ZoneBuilder
-from generators.decor.stock import eq_path_from_env
 from tests.test_layout_engine import GOLDENS
 
-EQ = eq_path_from_env()
 
 #: Pinned builds: label -> (ZonePlan fields, seed).
 BUILDS = {
@@ -168,17 +166,6 @@ def test_only_screened_models_stand_at_a_site(built):
         _spec_, result = built[label, "dense"]
         _arc, _zon, side = _loaded(result)
         assert all(models[p["key"]].open_ground is True for p in _site_props(side))
-
-
-def test_the_screen_is_in_the_catalogue():
-    """Every floor and raised model (skeletal aside) carries the measured flag; no other."""
-    from generators.decor.catalogue import load
-
-    models = load().models.values()
-    for m in models:
-        screened = m.animation != "skeletal" and m.tags.mount in ("floor", "raised")
-        assert (m.open_ground is not None) == screened, m.key
-    assert any(m.open_ground for m in models) and any(m.open_ground is False for m in models)
 
 
 def test_decor_applies_to_the_wilderness():

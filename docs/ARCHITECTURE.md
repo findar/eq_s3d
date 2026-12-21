@@ -120,12 +120,12 @@ stage it blames, at most twice per World.
 | [`analyzer/`](../analyzer) | stock-zone measurement, the inspector, the walk gate (with the bowl gate), the format gate, known short names, placed-model footprints | [`analyzer/traverse.py`](../analyzer/traverse.py) 5974, [`analyzer/footprints.py`](../analyzer/footprints.py) 2373, [`analyzer/rof2check.py`](../analyzer/rof2check.py) 932 |
 | [`ai/`](../ai) | controls → `ZonePlan` → `ZoneSpec`; the edit ops; no geometry | [`ai/schema.py`](../ai/schema.py) 661, [`ai/expand.py`](../ai/expand.py) 479, [`ai/edits.py`](../ai/edits.py) 364 |
 | [`generators/`](../generators) | the IR, layout, content, geometry, textures, decor, Sites, trees, the scene converter, maps, quality, pipeline, versions, export | [`generators/geometry.py`](../generators/geometry.py) 10362, [`generators/layout.py`](../generators/layout.py) 10319, [`generators/decor/placement.py`](../generators/decor/placement.py) 3749, [`generators/semantics.py`](../generators/semantics.py) 3484 |
-| [`rules/`](../rules) | data the generator reads, checked on load: [`rules/topology/`](../rules/topology), [`rules/walls/`](../rules/walls), [`rules/rooms/`](../rules/rooms), [`rules/tags/`](../rules/tags), [`rules/materials/`](../rules/materials), [`rules/lights/`](../rules/lights), [`rules/shapes/`](../rules/shapes), [`rules/doors/`](../rules/doors), [`rules/sites/`](../rules/sites), [`rules/zones/`](../rules/zones), [`rules/decor/`](../rules/decor), [`rules/packs.toml`](../rules/packs.toml); the rule editor's form templates are in [`rules/_templates/`](../rules/_templates) | [`rules/decor/catalogue.json`](../rules/decor/catalogue.json) (4,651 stock models) |
+| [`rules/`](../rules) | data the generator reads, checked on load: [`rules/topology/`](../rules/topology), [`rules/walls/`](../rules/walls), [`rules/rooms/`](../rules/rooms), [`rules/tags/`](../rules/tags), [`rules/materials/`](../rules/materials), [`rules/lights/`](../rules/lights), [`rules/shapes/`](../rules/shapes), [`rules/doors/`](../rules/doors), [`rules/sites/`](../rules/sites), [`rules/zones/`](../rules/zones), [`rules/decor/`](../rules/decor), [`rules/packs.toml`](../rules/packs.toml); the rule editor's form templates are in [`rules/_templates/`](../rules/_templates) | [`rules/decor/rooms.toml`](../rules/decor/rooms.toml) 813 |
 | [`styles/`](../styles) | measured style profiles per theme and biome, and the texture sheet | [`styles/dungeon.json`](../styles/dungeon.json) (10 zones), [`styles/cave.json`](../styles/cave.json) (8), [`styles/city.json`](../styles/city.json) (6) |
 | [`server/`](../server) | the FastAPI app: generate, rebuild, edit, versions, room decor, export, version, the rule editor; [`server/browser.py`](../server/browser.py) runs the same app in the browser for the GitHub Pages build | [`server/app.py`](../server/app.py) 2569 |
 | [`web/`](../web) | the browser app (TypeScript, Three.js), with the rule editor and texture pages | [`web/src/main.ts`](../web/src/main.ts) 1633, [`web/src/scene.ts`](../web/src/scene.ts) 1093, [`web/src/autoform.ts`](../web/src/autoform.ts) 1028, [`web/src/api.ts`](../web/src/api.ts) 903 |
 | [`godot/`](../godot/README.md) | a small Godot project to walk a zone exported with `--gltf` | 2 scripts |
-| [`scripts/`](../scripts) | stock surveys, sweeps, the stage runner, the link and pack checks, worktree helpers, [`scripts/task_status.py`](../scripts/task_status.py) | 76 scripts |
+| [`scripts/`](../scripts) | stock surveys, sweeps, the stage runner, the link and pack checks, worktree helpers, [`scripts/task_status.py`](../scripts/task_status.py) | 75 scripts |
 | [`tests/`](../tests) | pytest and Hypothesis tests, in tiers (quick, full, gate) | — |
 
 ## North-star rules
@@ -136,7 +136,7 @@ conventions". Every pillar follows them.
 1. **Indistinguishable from a hand-crafted zone**: natural geometry over clean architecture.
 2. **Classic–PoP look by default.** That era ships as `.s3d`/WLD. We read both formats and write `.eqg` (and glTF for game engines).
 3. **Navigable**: every room is reachable by an EQ-scale player (slope at most 40°, step-up at most 3 u), proven on the mesh.
-4. **No manual modelling**: everything comes from parameters, and zones are no longer built from a text prompt. The one exception today is stock Props copied from the user's own install ([umbrella decision 31](umbrella/design.md#decisions-made-in-this-revision)); [step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md) replaces them with asset packs.
+4. **No manual modelling**: everything comes from parameters, and zones are no longer built from a text prompt. Props are the one thing made by hand: models from asset packs ([step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md)), placed by parameters. Nothing a build makes comes from an EverQuest install.
 5. **No API**: the controls and procedural textures need no keys and no network.
 6. **Randomness is a feature**: a fresh seed per generate unless one is pinned; a pinned seed reproduces.
 7. **Under about 5 minutes per generate.**
@@ -246,7 +246,7 @@ one, and give the umbrella's word in brackets where it differs.
 | PFS | The archive container used by both `.s3d` and `.eqg`, with EQ's own filename CRC (a checksum) |
 | TER | The terrain mesh file inside an `.eqg`: every triangle, its collision flag and material |
 | ZON | The placement file inside an `.eqg`: models, objects, lights, regions |
-| MOD, `.mod` | A model file (a tree, a Structure, a stock Prop) placed by the ZON |
+| MOD, `.mod` | A model file (a tree, a Structure, a Prop) placed by the ZON |
 | DDS | The texture image format the client reads |
 | GLB | The 3D file the browser preview loads (`<name>.glb`) |
 | glTF | The open 3D format game engines read. `generate --gltf` writes the whole zone as `gltf/<name>.glb` in the build folder, solid walls included; the browser preview one folder up is not that file |
@@ -287,9 +287,9 @@ one, and give the umbrella's word in brackets where it differs.
 | Spine | The paths joining a room's doors; Features keep off it |
 | Transition: Seam, Frame, Breach | What a corridor carries where two wall styles meet |
 | POI | Point of interest: an advisory spot in the sidecar |
-| Prop | A model placed as decor. Today it is a stock model copied from the user's install; [step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md) moves Props to asset packs |
+| Prop | A model placed as decor, from an asset pack ([step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md)) |
 | Asset pack | A folder of glTF models with a `pack.toml` that says what kind of Prop each is ([`packs/`](../packs), [`rules/packs.toml`](../rules/packs.toml)). `python scripts/check_pack.py <folder>` says what is wrong with one |
-| Catalogue | [`rules/decor/catalogue.json`](../rules/decor/catalogue.json): every stock model with its tags (Category, kind, Mount, Set) |
+| Catalogue | The models a build may place, each with its tags (Category, kind, Mount, Set): the asset packs' it reads ([`generators/decor/catalogue.py`](../generators/decor/catalogue.py)) |
 | RoomContext | How decor placement reads a room: its floor, walls and doors, the same way the gate sees them |
 | Site | A small built place in a wilderness: camp, hut, farmstead, watchtower, shrine, ruin |
 | Structure | A building or object a Site is made of, written as a `.mod` |

@@ -31,9 +31,7 @@ from ai.schema import ZonePlan
 from generators import builder
 from generators.builder import BareCap, ZoneBuilder, decor_layers_of
 from generators.decor.rules import BARE
-from generators.decor.stock import eq_path_from_env
 
-EQ = eq_path_from_env()
 
 #: A pinned seed whose fortress-then-cave dungeon builds first time with both Districts.
 SEED = 3
@@ -183,7 +181,7 @@ def test_the_room_view_gives_each_district_the_build_s_props(districted_build):
     assert {theme[k] for k, v in want.items() if v} == {"fortress", "cave"}
     for cid, props in want.items():
         _glb, rep = decorate_room(b.contexts, cid, seed=b.seed, control=b.control, layers=b.layers,
-                                  eq_path=EQ, mesh=b.mesh, room_seeds=b.room_seeds,
+                                  mesh=b.mesh, room_seeds=b.room_seeds,
                                   districts=b.districts)
         assert _same_props(rep["props"], props), (cid, rep["props"], props)
         assert rep["layers"] == layers[theme[cid]], cid
@@ -200,7 +198,7 @@ def test_without_the_record_the_room_view_takes_the_zone_s_layers(districted_bui
     got = {}
     for cid in cave:
         _glb, rep = decorate_room(b.contexts, cid, seed=b.seed, control=b.control, layers=b.layers,
-                                  eq_path=EQ, mesh=b.mesh, room_seeds=b.room_seeds)
+                                  mesh=b.mesh, room_seeds=b.room_seeds)
         assert rep["layers"] == list(b.layers), cid
         assert "cave.toml" not in {_file(p) for p in rep["props"]}, cid
         got[cid] = rep["props"]

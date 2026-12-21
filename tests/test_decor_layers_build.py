@@ -36,9 +36,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import builder
 from generators.builder import ZoneBuilder, decor_layers_of, with_decor_layers
-from generators.decor.stock import eq_path_from_env
 
-EQ = eq_path_from_env()
 
 LAYER = "deco_test"
 DESCRIPTION = "Two more lights on every room's walls (a test layer)"
@@ -59,7 +57,7 @@ def rules_dir(tmp_path, monkeypatch):
     shipped = Path(schema.RULES_DECOR_DIR)
     d = tmp_path / "decor"
     (d / "layers").mkdir(parents=True)
-    for name in ("rooms.toml", "sets.toml", "tags.toml"):
+    for name in ("rooms.toml", "sets.toml"):
         shutil.copy(shipped / name, d / name)
     (d / "layers" / f"{LAYER}.toml").write_text(LAYER_TOML, encoding="utf-8")
     monkeypatch.setattr(schema, "RULES_DECOR_DIR", d)

@@ -114,7 +114,7 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path, monkeypatch):
     build = load_build(vb.build_dir, "cutfloor")
     want = [(p["key"], p["x"], p["y"], p["z"]) for p in rec["props"]]
     for seed in (None, ROOM_SEED):
-        _glb, rep = view_room(build, ROOM, eq_path=None, room_seed=seed)
+        _glb, rep = view_room(build, ROOM, room_seed=seed)
         got = [(p["key"], p["x"], p["y"], p["z"]) for p in rep["props"]]
         assert [g[0] for g in got] == [w[0] for w in want], seed
         for g, w in zip(got, want):
@@ -133,7 +133,7 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path, monkeypatch):
         for local in (True, False):
             room_view.CutCheck.LOCAL = local
             calls.clear()
-            _glb, rep = view_room(build, ROOM, eq_path=None, room_seed=ROOM_SEED)
+            _glb, rep = view_room(build, ROOM, room_seed=ROOM_SEED)
             got.append(([(p["key"], p["x"], p["y"], p["z"]) for p in rep["props"]], rep["drops"], len(calls)))
     finally:
         footprints.check_room_props = real

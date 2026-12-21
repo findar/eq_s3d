@@ -36,16 +36,11 @@ violations = [
     "analyzer.rof2check -> analyzer.traverse",
     # generators -> app
     "generators.covered -> generators.builder",
-    "generators.decor.stock -> core.env",
     "generators.textures.factory -> core.env",
     "generators.wilderness.build -> generators.builder",
     # generators -> core
     "generators.backends -> core.ter",
-    "generators.decor.stock -> core.pfs",
-    "generators.decor.stock -> core.ter",
-    "generators.decor.stock -> core.wld",
     "generators.door_model -> core.ter",
-    "generators.doors -> core.ter",
     "generators.field.terrain -> core.ter",
     "generators.geometry -> core.ter",
     "generators.ladder -> core.ter",
@@ -61,7 +56,6 @@ violations = [
     "generators.wilderness.build -> core.ter",
     "generators.wilderness.water -> core.ter",
     # generators -> exporters.eq
-    "generators.decor.stock -> generators.textures.dds",
     "generators.door_model -> generators.textures.dds",
     "generators.ladder -> generators.textures.dds",
     "generators.textures.factory -> generators.textures.dds",
@@ -176,10 +170,9 @@ modules = [
     "generators.decor.looks",
     "generators.decor.placement",
     "generators.decor.rules",
-    "generators.decor.stock",  # the stock-model import, deleted in phase 4b
     "generators.districts",
     "generators.door_model",  # builds the door model the export packs
-    "generators.doors",  # which door model a Gate takes; the export reads it
+    "generators.doors",  # the doors rule file's check, for the rule editor
     "generators.envelope",
     "generators.field",
     "generators.field.terrain",

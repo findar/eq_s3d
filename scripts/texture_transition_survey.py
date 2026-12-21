@@ -9,7 +9,7 @@ the first bitmap of its material (0x36 -> 0x31 -> 0x30 -> 0x05 -> 0x04 -> 0x03),
 vertex colours from the 0x36 colour list, the placed objects from ``objects.wld``.
 ``.eqg`` with a ``.ter`` (GoD on): the ``.ter`` mesh, each face's texture its material
 (and the material's shader). ``EQTZ`` zones (no ``.ter``): the ``.dat`` terrain's per-tile
-texture layers. Era: ``prop_catalogue.ZONE_ERA`` for ``.s3d`` (``later`` when not
+texture layers. Era: ``wld_walk.ZONE_ERA`` for ``.s3d`` (``later`` when not
 listed); ``.eqg`` zones are grouped by format (``ter`` version 1-2, version 3, ``eqtz``).
 Type: ``city`` by ``decor_survey.CITY_ZONES``; else ``dungeon`` when a ceiling covers at
 least half the floor (:func:`covered_share`), ``outdoor`` otherwise.
@@ -448,7 +448,7 @@ def measure_mesh(m: Mesh, objects: Optional[np.ndarray] = None, detail: bool = F
 # ---------------------------------------------------------------------------
 
 def _wld_classes():
-    from prop_catalogue import _Wld   # noqa: WPS433 - the WLD fragment walker
+    from wld_walk import _Wld   # noqa: WPS433 - the WLD fragment walker
     return _Wld
 
 
@@ -705,7 +705,7 @@ def zone_list(eq_path: Path, only=None) -> list:
 
 def era_of(zone: str, fmt: str, ter_version: Optional[int] = None) -> str:
     if fmt == "s3d":
-        from prop_catalogue import ZONE_ERA
+        from wld_walk import ZONE_ERA
         return ZONE_ERA.get(zone, "later")
     if fmt == "eqtz":
         return "eqtz"

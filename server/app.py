@@ -1864,7 +1864,7 @@ def _room_view_start() -> None:
     left for the draw to meet again."""
     from generators.decor.room_view import preload
     try:
-        preload(None)
+        preload()
         newest = _newest_room_build()
         if newest is None:
             return
@@ -1878,7 +1878,7 @@ def _warm_build(zone: str, version: str, build_dir: Path) -> None:
     It gives way to a room being drawn between one model and the next (S-109-Req-1)."""
     from generators.decor.room_view import built_keys, meshes_for, preload
     build = _room_build(zone, version, build_dir)
-    preload(None)
+    preload()
     meshes = meshes_for()
     for key in built_keys(build.side()):
         _give_way()
@@ -2135,7 +2135,7 @@ def room_decor(req: RoomDecorRequest):
     # one redraw ``scripts/decor_room.py`` uses too.
     try:
         with _drawing():                    # the warms give way while it draws (S-109-Req-1)
-            glb, report = view_room(build, req.room, eq_path=None, control=req.control,
+            glb, report = view_room(build, req.room, control=req.control,
                                     extra_layers=extra, room_seed=req.decor_seed,
                                     rules_dir=rules_dir)
     except NoRoom:

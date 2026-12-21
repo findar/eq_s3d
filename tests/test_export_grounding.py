@@ -8,48 +8,29 @@ never write to it; without an install they skip, as the survey tests do.
 
 from __future__ import annotations
 
-import numpy as np
+import sys
+from pathlib import Path
+
 import pytest
 
+from analyzer.zonelist import _install_from_env
 from core.pfs import PfsArchive
 from core.zon import ZonFile
-from generators.decor.stock import Importer, _Wld, eq_path_from_env
 
-EQ = eq_path_from_env()
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from wld_walk import _Wld  # noqa: E402
+
+EQ = _install_from_env()
 pytestmark = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
-
-#: The Door model a takeover's doors rows name (archive decision 8): the classic plain door,
-#: imported from its s3d object archive and packed into our .eqg by the build (task 5).
-DOOR_KEY = "BBDOOR1"
-DOOR_ARCHIVE = "ecommons_obj.s3d"
-DOOR_WLD = "ecommons_obj.wld"
-DOOR_MESH_HASH = "b29f16cdfe7d32a6"
 
 
 def _names(archive: str) -> set[str]:
     return {f.name.lower() for f in PfsArchive.from_file(EQ / archive).files}
 
 
-def test_door_model_exists_where_the_decision_says():
-    """BBDOOR1 is an actor in ecommons_obj.s3d, imports unchanged (hash), and is a
-    12-triangle slab 1 x 10 x 10.05 units hinged at its origin."""
-    files = {f.name.lower(): f.data for f in PfsArchive.from_file(EQ / DOOR_ARCHIVE).files}
-    assert DOOR_KEY in _Wld(files[DOOR_WLD]).actors
-    model = Importer(EQ).get(DOOR_KEY)          # refuses a mesh that no longer matches
-    assert model.archive == DOOR_ARCHIVE
-    assert model.mesh_hash == DOOR_MESH_HASH
-    assert len(model.ter.polygons) == 12
-    pts = np.array([(v.x, v.y, v.z) for v in model.ter.vertices])
-    lo, hi = pts.min(axis=0), pts.max(axis=0)
-    np.testing.assert_allclose(hi - lo, [1.0, 10.0, 10.0], atol=0.1)
-    # The hinge edge is at the origin: the slab runs from x -1..0, y -10..0, z 0..10.
-    np.testing.assert_allclose(hi, [0.0, 0.0, 10.05], atol=0.1)
-    assert len(model.textures) == 1
-
-
 def test_no_door_model_is_global():
     """The client's always-loaded object archive holds only the PoK stone, and the global
-    load list names no door archive, so a takeover must pack its own Door model."""
+    load list names no door archive, so a build must pack its own Door model (step 423)."""
     wlds = [f.data for f in PfsArchive.from_file(EQ / "global_obj.s3d").files
             if f.name.lower().endswith(".wld")]
     assert [sorted(_Wld(d).actors) for d in wlds] == [["POKTELE500"]]

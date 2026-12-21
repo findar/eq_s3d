@@ -207,7 +207,7 @@ def sky_faces(eq_path: Path, zone: str) -> np.ndarray:
 
     from core.pfs import PfsArchive
     from core.wld import _parse_mesh
-    from prop_catalogue import _Wld
+    from wld_walk import _Wld
 
     w = _Wld(PfsArchive.from_file(Path(eq_path) / f"{zone}.s3d").get(f"{zone}.wld"))
     out = []

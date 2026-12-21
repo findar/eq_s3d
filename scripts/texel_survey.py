@@ -155,7 +155,7 @@ def race_heights(eq_path: Path) -> Dict[int, float]:
 # ---------------------------------------------------------------------------
 
 def _s3d_faces(eq_path: Path, zone: str):
-    from prop_catalogue import _Wld   # the WLD fragment walker
+    from wld_walk import _Wld   # the WLD fragment walker
     arc = PfsArchive.from_file(eq_path / f"{zone}.s3d")
     data = arc.get(f"{zone}.wld")
     if data is None:

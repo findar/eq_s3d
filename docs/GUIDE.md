@@ -14,7 +14,7 @@ client outside the EQ install that `EQ_PATH` points at.
 | Server | `F:\emu\server` |
 | Test client (a copy of RoF2) | `F:\emu\rof2_client` |
 | Stock files moved aside | `F:\emu\backups\<short>-stock` |
-| EQ install eq_s3d reads | `F:\everquest_rof2` (`EQ_PATH`) |
+| EQ install (`EQ_PATH`): eq_s3d never writes into it; its stock-zone tools read it | `F:\everquest_rof2` |
 
 ## 1. Install the server
 

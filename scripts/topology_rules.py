@@ -26,8 +26,8 @@ that fit the set).
 
 ``check`` exits 1 with the full report when any file fails; ``dry-run``
 exits 1 when any graph raised ``TopologyError``. A decor recipe line whose
-Tags have no ``use = "yes"`` model is reported as ``unmet``; it fails the
-check only with ``--strict`` (until the tag review, every line is unmet).
+kind no model of the packs a build reads has is reported as ``unmet``; it
+fails the check only with ``--strict``.
 """
 
 from __future__ import annotations
@@ -86,8 +86,7 @@ def _kind_of(path: Path) -> str:
         if (path / DECOR_ROOMS_FILE).is_file():
             return "decor"
         return "sites" if (path / SITES_FILE).is_file() else "folder"
-    if (path.name in (DECOR_ROOMS_FILE, DECOR_SETS_FILE, decor_catalogue.TAGS_FILE, decor_catalogue.CATALOGUE_FILE)
-            and (path.parent / DECOR_ROOMS_FILE).is_file()):
+    if path.name in (DECOR_ROOMS_FILE, DECOR_SETS_FILE) and (path.parent / DECOR_ROOMS_FILE).is_file():
         return "decor"
     if path.name == DECOR_THEMES_FILE and (path.parent / DECOR_ROOMS_FILE).is_file():
         return "decor"          # the decor theme map, checked with its folder
@@ -175,13 +174,11 @@ def _expand(paths: Sequence[Path]) -> List[Path]:
     return out
 
 
-def _decor_catalogue(folder: Path):
-    """The catalogue a decor folder's recipes are checked against: the folder's own
-    ``catalogue.json`` and ``tags.toml`` where it has them, else the shipped ones."""
-    def pick(name: str) -> Path:
-        own = folder / name
-        return own if own.is_file() else decor_catalogue.DECOR_DIR / name
-    return decor_catalogue.load(pick(decor_catalogue.CATALOGUE_FILE), pick(decor_catalogue.TAGS_FILE))
+def _decor_catalogue():
+    """The catalogue decor recipes are checked against: the packs' a build reads
+    (``builder.shelf``: the fixture pack unless ``EQ_S3D_PACKS`` names others)."""
+    from generators.builder import shelf
+    return shelf().catalogue
 
 
 def _decor_layer_entries(path: Path) -> List[str]:
@@ -212,11 +209,11 @@ def _decor_layer_entries(path: Path) -> List[str]:
     return out
 
 
-def _decor_merged(folder: Path, tags: Optional[Path], label: str, layers: Sequence[str]
+def _decor_merged(folder: Path, label: str, layers: Sequence[str]
                   ) -> Tuple[int, List[str], Optional[DecorRules]]:
     """(failures, report lines, the merged rules) for the base with ``layers`` merged on."""
     try:
-        return 0, [], load_decor(folder, tags, layers=layers)
+        return 0, [], load_decor(folder, layers=layers)
     except RuleSetError as exc:
         return 1, [f"FAIL  {label}: {len(exc.errors)} problem(s)"] + [f"      {e}" for e in exc.errors], None
 
@@ -227,14 +224,12 @@ def check_decor(folder: Path, strict: bool = False) -> Tuple[int, List[str]]:
     then each layer in ``layers/`` merged onto the base on its own, and each theme and race
     ``themes.toml`` maps, with its layers merged (Req 3.3)."""
     out: List[str] = []
-    tags = folder / decor_catalogue.TAGS_FILE
-    tags = tags if tags.is_file() else None
-    rules = load_decor(folder, tags)
+    rules = load_decor(folder)
     failures, report = _check_decor_base(folder, rules, strict)
     out += report
     for name in layer_names(folder):
         label = f"{folder.name}/{DECOR_LAYERS_DIR}/{name}.toml"
-        failed, report, merged = _decor_merged(folder, tags, label, [name])
+        failed, report, merged = _decor_merged(folder, label, [name])
         failures += failed
         out += report
         if merged is None:
@@ -242,10 +237,10 @@ def check_decor(folder: Path, strict: bool = False) -> Tuple[int, List[str]]:
         entries = _decor_layer_entries(folder / DECOR_LAYERS_DIR / f"{name}.toml")
         out.append(f"ok    {label}: decor layer, {len(entries)} entr{'y' if len(entries) == 1 else 'ies'}"
                    + (f": {', '.join(entries)}" if entries else ""))
-        mine = [e for e in unmet(merged, _decor_catalogue(folder)) if e.file == f"{name}.toml"]
+        mine = [e for e in unmet(merged, _decor_catalogue()) if e.file == f"{name}.toml"]
         if mine:
-            out.append(f"{'FAIL ' if strict else 'unmet'} {label}: {len(mine)} of its lines ask for Tags no "
-                       f"use = \"yes\" model has")
+            out.append(f"{'FAIL ' if strict else 'unmet'} {label}: {len(mine)} of its lines ask for kinds no "
+                       f"pack's model has")
             out.extend(f"      {e}" for e in mine)
             failures += 1 if strict else 0
     try:
@@ -259,7 +254,7 @@ def check_decor(folder: Path, strict: bool = False) -> Tuple[int, List[str]]:
     for what, table in (("theme", themes.themes), ("race", themes.races)):
         for name, layers in sorted(table.items()):
             label = f"{what} {name} ({' + '.join([DECOR_ROOMS_FILE] + [f'{n}.toml' for n in layers])})"
-            failed, report, merged = _decor_merged(folder, tags, label, layers)
+            failed, report, merged = _decor_merged(folder, label, layers)
             failures += failed
             out += report or [f"ok    {label}: merged"]
     return failures, out
@@ -274,18 +269,17 @@ def _check_decor_base(folder: Path, rules: DecorRules, strict: bool) -> Tuple[in
                f"{len(rules.dressing)} POI purposes; {len(ROOM_TYPES) - len(falls)} of {len(ROOM_TYPES)} room "
                f"types have their own recipe" + (f", {', '.join(falls)} fall back to their kind's or the default"
                                                   if falls else ""))
-    cat = _decor_catalogue(folder)
+    cat = _decor_catalogue()
     missing = unmet(rules, cat)
     asked = sum(1 for _ in asks(rules))
     usable = len(cat.usable())
     if missing:
         label = "FAIL " if strict else "unmet"
         out.append(f"{label} {folder.name}/: {len(missing)} of {asked} recipe lines and Group members ask for "
-                   f"Tags no use = \"yes\" model has ({usable} of {len(cat.models)} models usable; "
-                   f"the tag review, task 4, sets use)")
+                   f"kinds no pack's model has ({usable} models in the packs)")
         out.extend(f"      {e}" for e in missing)
     else:
-        out.append(f"ok    {folder.name}/: every Tag asked for has a usable model ({usable} usable)")
+        out.append(f"ok    {folder.name}/: every kind asked for has a pack's model ({usable} models)")
     return (1 if missing and strict else 0), out
 
 
@@ -960,9 +954,9 @@ def cmd_draw_decor(out: Path, layers: Sequence[str] = ()) -> int:
         body.append(f"<tr><th>{_esc(race)}</th><td style='text-align:left'>"
                     f"{_esc(', '.join(rules.sets.sets_for('dungeon', race)))}</td></tr>")
     body.append("</table>")
-    missing = unmet(rules, _decor_catalogue(decor_catalogue.DECOR_DIR))
-    body.append(f"<h2>Unmet ({len(missing)})</h2><p>Lines with no use = \"yes\" model yet (the tag review sets "
-                "use); at build time they drop.</p><ul>" + "".join(f"<li>{_esc(e)}</li>" for e in missing) + "</ul>")
+    missing = unmet(rules, _decor_catalogue())
+    body.append(f"<h2>Unmet ({len(missing)})</h2><p>Lines no model of the packs a build reads meets; at build "
+                "time they drop.</p><ul>" + "".join(f"<li>{_esc(e)}</li>" for e in missing) + "</ul>")
     page = ("<!doctype html><meta charset=utf-8><title>Decor recipes</title><style>"
             "body{font:14px sans-serif;margin:24px;color:#222;background:#fff}"
             ".row{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0}"

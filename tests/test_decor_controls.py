@@ -35,12 +35,10 @@ from core.pfs import PfsArchive
 from core.ter import TerFile
 from core.zon import ZonFile
 from generators.builder import ZoneBuilder
-from generators.decor.stock import eq_path_from_env
 from generators.eqmap import (PROP_COLOUR, MapLine, PropFootprint, PropMarks, build_map_file,
                               parse_map_layer, prop_marks)
 from generators.mapview import render_map_svg
 
-EQ = eq_path_from_env()
 
 
 @pytest.fixture

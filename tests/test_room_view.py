@@ -25,7 +25,6 @@ from fastapi.testclient import TestClient
 
 import server.app as app_module
 from ai import schema
-from generators.decor.stock import eq_path_from_env
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "rooms" / "war_city_troll.json"
@@ -33,7 +32,6 @@ ZONE = "rv_troll"
 #: war_city_troll's throne room: Dressing at its POI and a dozen Props at Normal.
 ROOM = "room_6"
 
-EQ = eq_path_from_env()
 
 
 @pytest.fixture
@@ -210,7 +208,7 @@ def test_the_command_takes_the_theme_maps_layers(built, tmp_path):
     spec = importlib.util.spec_from_file_location("decor_room", ROOT / "scripts" / "decor_room.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    mod.main([str(build_dir / "rv_tomb.rooms.json"), "--room", "room_0", "--out", str(tmp_path), "--boxes"])
+    mod.main([str(build_dir / "rv_tomb.rooms.json"), "--room", "room_0", "--out", str(tmp_path)])
     rep = json.loads((tmp_path / "rv_tomb_room_0.decor.json").read_text(encoding="utf-8"))
     assert rep["layers"] == ["tomb"]
 
@@ -254,7 +252,7 @@ def test_a_theme_mapped_layer_gives_the_builds_props(tmp_path, client, monkeypat
     _same_props(client, plan.name, vb.build_dir, decor_layers=[])
     # The base alone gives other Props: the layer is what makes them match.
     b = load_build(vb.build_dir, plan.name)
-    base = [decorate_room(b.contexts, c.id, seed=b.seed, control=b.control, layers=(), eq_path=EQ,
+    base = [decorate_room(b.contexts, c.id, seed=b.seed, control=b.control, layers=(),
                           mesh=b.mesh)[1]["props"] for c in b.contexts if c.source == "room"]
     want = [r.get("props", []) for r in side["rooms"]]
     assert base != want

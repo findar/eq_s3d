@@ -171,9 +171,9 @@ _STOCK = ("anguish", "arena", "bazaar", "oldcommons")
 
 def _stock_entries():
     from core.pfs import PfsArchive
-    from generators.decor.stock import eq_path_from_env
+    from analyzer.zonelist import _install_from_env
 
-    eq = eq_path_from_env()
+    eq = _install_from_env()
     if eq is None:
         pytest.skip("EQ_PATH is not set (no EQ install to read)")
     for zone in _STOCK:

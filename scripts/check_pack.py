@@ -5,12 +5,16 @@ Check asset packs (``packs/``: what a pack is, and what its ``pack.toml`` may sa
 
     python scripts/check_pack.py <folder> ...               # every fault; exits 1 on one
     python scripts/check_pack.py --recipes <folder> ...     # and the recipes they can't fill
+    python scripts/check_pack.py --recipes                  # the packs a build reads
+
+With no folder it checks the packs a build reads (``builder.pack_folders``): the fixture pack,
+``packs/fixture``, unless ``EQ_S3D_PACKS`` names others.
 
 A good pack's models are listed with their sizes: a player is 6 units, 1.83 metres, tall. A pack is
 refused for what ``packs.load`` refuses, and for what needs more than the pack to see:
 
 - a model for the floor or a table that would trap a player on open ground (the wilderness gate's
-  measure) and isn't marked ``indoors = true``;
+  measure, :func:`open_ground`) and isn't marked ``indoors = true``;
 - a ``looks`` that is no room tag;
 - a model the EverQuest export can't write.
 
@@ -47,10 +51,65 @@ def ter_of(pack: Pack, model: PackModel) -> TerFile:
     return TerFile.from_bytes(files[name], name=name)
 
 
+#: The fine raster a model is judged on alone (u), and how far it reaches past the model.
+JUDGE_STEP = 0.5
+JUDGE_PAD = 12.0
+
+
+def open_ground(ter, scale: float) -> bool:
+    """Whether the wilderness Footprint gate takes this model (its TER, model space) at
+    ``scale`` on open ground, whatever its yaw or the raster's offset.
+
+    Judged on a fine raster: the ground a player (half-width 1.5 u) stands on beside it must
+    all lie within reach of open ground a body twice as wide (3 u: a strip the gate's 2 u
+    raster always keeps joined, at any angle) reaches from outside; a pocket fails. And the
+    gate's own opening measure must not find it Enterable. The model is judged standing on its
+    bottom, as placement stands it (task 13), not on its origin. A Prop stands at the lowest of its
+    ground, so it may sit up to ``placement.FLAT`` below the ground round it, which moves
+    the gate's band up its model: the ground stood on is read with the band's least (its
+    floor raised by ``FLAT``), the way out with its most (its head raised by ``FLAT``), and
+    the opening at both heights."""
+    from scipy.ndimage import binary_dilation, label
+
+    from analyzer.footprints import (PLAYER_HALF_WIDTH, HEAD_HEIGHT, collidable_triangles,
+                                     coverage, flat_raster, measure_opening)
+    from analyzer.traverse import AgentModel
+    from generators.decor.placement import FLAT, LIFT
+
+    local = collidable_triangles(ter)
+    if not len(local):
+        return True
+    # Placement stands a model on its bottom, LIFT over the ground (room-decor task 13).
+    bottom = min(p.z for p in ter.vertices)
+    local = local - np.array([0.0, 0.0, bottom - LIFT / scale])
+    tris = local * scale
+    low = AgentModel().max_step_up
+    # Where the band's floor or head crosses a corner of the model as it sinks, and between.
+    zs = np.unique(np.round(tris[:, :, 2], 2))
+    events = {round(z - edge + d, 2) for z in zs for edge in (low, HEAD_HEIGHT) for d in (-0.02, 0.02)}
+    sinks = sorted({0.0, FLAT / 2, FLAT} | {e for e in events if 0.0 < e < FLAT})
+    for dz in (0.0, FLAT / 2, FLAT):
+        if measure_opening(local - np.array([0.0, 0.0, dz / scale]), scale).enterable:
+            return False
+    reach = float(np.abs(tris[:, :, :2]).max()) + JUDGE_PAD
+    ground = flat_raster(-reach, -reach, reach, reach, JUDGE_STEP)
+    owners = np.zeros(len(tris), dtype=np.int32)
+    grow = int(np.ceil((PLAYER_HALF_WIDTH + JUDGE_STEP) / JUDGE_STEP))
+    for dz in sinks:
+        def free(radius):
+            return ~coverage(ground, tris, owners, radius, low + dz, HEAD_HEIGHT + dz).covered
+        stand, wide = free(PLAYER_HALF_WIDTH), free(2 * PLAYER_HALF_WIDTH)
+        labels, _ = label(wide)
+        border = set(np.unique(np.r_[labels[0], labels[-1], labels[:, 0], labels[:, -1]])) - {0}
+        near = binary_dilation(np.isin(labels, list(border)), iterations=grow)
+        if (stand & ~near).any():
+            return False
+    return True
+
+
 def faults(pack: Pack) -> List[Fault]:
     """What ``packs.load`` can't see is wrong with it."""
     from generators.tags import tag_names
-    from prop_catalogue import open_ground
 
     out, tags = [], tag_names()
     for model in pack.models.values():
@@ -99,10 +158,15 @@ def report(pack: Pack) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("folder", nargs="+", type=Path)
+    ap.add_argument("folder", nargs="*", type=Path,
+                    help="pack folders (default: the packs a build reads, the fixture pack unless "
+                         "EQ_S3D_PACKS names others)")
     ap.add_argument("--recipes", action="store_true",
                     help="also name the recipe lines these packs together can't fill")
     args = ap.parse_args(argv)
+    if not args.folder:
+        from generators.builder import pack_folders
+        args.folder = list(pack_folders())
     good, bad = [], 0
     for folder in args.folder:
         try:

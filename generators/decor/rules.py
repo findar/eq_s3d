@@ -34,10 +34,10 @@ debris, Structure furniture) scales it as step 9's do: 5 is the line as written,
 10 twice as much, and under ``from`` the line isn't there.
 
 **The usable-model check** (Req 7.3): every kind a line asks for, at its Mount, should have at
-least one ``use = "yes"`` model in the catalogue; ``unmet`` names each line with none. At
-build time such a line drops (archive decision 14), so an unmet line is a report, not a load
+least one model in the catalogue (the packs a build reads); ``unmet`` names each line with none.
+At build time such a line drops (archive decision 14), so an unmet line is a report, not a load
 failure: ``scripts/topology_rules.py check rules/decor`` prints them, and fails on them only
-with ``--strict`` (meant for after the tag review, task 4).
+with ``--strict``.
 
 **Decor layers** (step 15): ``layers/<name>.toml`` files, each a ``[layer]`` header (``name``,
 ``description``) and any of ``rooms.toml``'s sections but ``default`` and ``moves``, merged onto
@@ -60,7 +60,7 @@ from pathlib import Path
 from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES, VALID_ZONE_TYPES, available_inhabitants
-from generators.decor.catalogue import CATEGORIES, DECOR_DIR, TAGS_FILE, Catalogue, read_reviews
+from generators.decor.catalogue import CATEGORIES, DECOR_DIR, KINDS, SETS, Catalogue
 from generators.room_scales import SCALES, Layer, combine
 from generators.semantics import ROOM_TYPES
 from generators.sites.rules import POI_PURPOSES as SITE_POI_PURPOSES, SITE_KINDS, SITES_DIR, SITES_FILE
@@ -397,7 +397,7 @@ def _kinds(chk: _Checker, v: Any, where: str, fld: str, kinds: Mapping[str, str]
         return None
     bad = [x for x in vals if not isinstance(x, str) or x not in kinds]
     if bad:
-        chk.fail(where, fld, bad[0], "a kind of generators/decor/catalogue.py KINDS or tags.toml's kinds "
+        chk.fail(where, fld, bad[0], "a kind of generators/decor/catalogue.py KINDS "
                  f"(e.g. {', '.join(sorted(kinds)[:6])}, ...)")
         return None
     return tuple(dict.fromkeys(vals))
@@ -632,7 +632,7 @@ def _set_names(chk: _Checker, v: Any, where: str, fld: str, sets: Sequence[str])
         return ()
     bad = [x for x in v if x not in sets]
     if bad:
-        chk.fail(where, fld, bad[0], "a Set of generators/decor/catalogue.py SETS or tags.toml's sets ("
+        chk.fail(where, fld, bad[0], "a Set of generators/decor/catalogue.py SETS ("
                  + ", ".join(sets) + ")")
         return ()
     return tuple(dict.fromkeys(v))
@@ -782,12 +782,12 @@ def _rules(parsed: Tuple[Any, ...], set_rules: SetRules, layers: Tuple[str, ...]
                       set_rules, named["zones"], once, layers=layers, corridors=named["corridors"], when=when)
 
 
-def load_decor(path=DECOR_DIR, tags: Optional[Path] = None, layers: Sequence[str] = ()) -> DecorRules:
+def load_decor(path=DECOR_DIR, layers: Sequence[str] = ()) -> DecorRules:
     """Load and check ``rooms.toml`` and ``sets.toml`` from ``path`` (a folder), with the decor
     ``layers`` named (``path/layers/<name>.toml``) merged onto ``rooms.toml``; raises
     ``RuleSetError`` with every failure. Kinds and Sets are the catalogue's
-    (``generators/decor/catalogue.py``) with whatever ``tags`` (default: the folder's
-    ``tags.toml``, else the shipped one) adds. The usable-model check is ``unmet``.
+    (``generators/decor/catalogue.py`` ``KINDS`` and ``SETS``). The usable-model check is
+    ``unmet``.
 
     **Layers** merge in the order given (a name given twice counts once, where it first
     stands). A build's order is the theme's layers, then its race's (both from
@@ -803,12 +803,7 @@ def load_decor(path=DECOR_DIR, tags: Optional[Path] = None, layers: Sequence[str
     nothing to join or replace, so the entry is simply added. ``once`` kinds join the base's.
     With no layers this is the base alone, as before layers existed."""
     path = Path(path)
-    if tags is None:
-        tags = path / TAGS_FILE if (path / TAGS_FILE).is_file() else DECOR_DIR / TAGS_FILE
-    t_chk = _Checker(TAGS_FILE)
-    _, kinds, sets = read_reviews(Path(tags), None, t_chk)
-    if t_chk.errors:
-        raise RuleSetError(t_chk.errors)
+    kinds, sets = KINDS, SETS
     r_chk, s_chk = _Checker(ROOMS_FILE), _Checker(SETS_FILE)
     rooms, set_data = _read_toml(path / ROOMS_FILE, r_chk), _read_toml(path / SETS_FILE, s_chk)
 
@@ -1131,7 +1126,7 @@ def asks(rules: DecorRules) -> Iterator[Tuple[Tuple[str, str, str], Tuple[str, .
 
 
 def usable_kinds(catalogue: Catalogue) -> Dict[str, set]:
-    """Mount -> the kinds with at least one ``use = "yes"`` model there."""
+    """Mount -> the kinds with at least one usable model there."""
     out: Dict[str, set] = {}
     for m in catalogue.usable().values():
         out.setdefault(m.tags.mount, set()).add(m.tags.kind)
@@ -1139,9 +1134,9 @@ def usable_kinds(catalogue: Catalogue) -> Dict[str, set]:
 
 
 def unmet(rules: DecorRules, catalogue: Catalogue) -> List[CheckError]:
-    """Every line (and Group member) none of whose kinds has a ``use = "yes"`` model at its
-    Mount, named by file, entry and field. Such a line drops at build time (archive
-    decision 14); the tag review (task 4) is what meets it."""
+    """Every line (and Group member) none of whose kinds has a usable model at its Mount, named
+    by file, entry and field. Such a line drops at build time (archive decision 14); a pack with
+    a model of the kind is what meets it."""
     have = usable_kinds(catalogue)
     out = []
     for (file, where, fld), kinds, mount in asks(rules):
@@ -1149,7 +1144,7 @@ def unmet(rules: DecorRules, catalogue: Catalogue) -> List[CheckError]:
         if not any(k in ok for k in kinds):
             found = " or ".join(kinds) + f" ({mount})"
             out.append(CheckError(file, where, fld + ".kind", found,
-                                  f'a kind with a use = "yes" model at Mount {mount} (rules/decor/tags.toml)'))
+                                  f"a kind with a pack's model at Mount {mount} (packs/<pack>/pack.toml)"))
     return out
 
 
@@ -1171,25 +1166,20 @@ from generators.rule_registry import RuleFamily as _RuleFamily  # noqa: E402
 
 def _decor_files():
     d = Path(DECOR_DIR)
-    from generators.decor import catalogue as _cat
-    return ([d / ROOMS_FILE, d / SETS_FILE, d / THEMES_FILE, d / _cat.TAGS_FILE]
-            + sorted((d / LAYERS_DIR).glob("*.toml")))
+    return [d / ROOMS_FILE, d / SETS_FILE, d / THEMES_FILE] + sorted((d / LAYERS_DIR).glob("*.toml"))
 
 
 def _check_decor(folder, name):
-    from generators.decor import catalogue as _cat
     if folder.name == LAYERS_DIR:
         return load_decor(folder.parent, layers=(Path(name).stem,))
     if name == THEMES_FILE:
         return load_decor_themes(folder)
-    if name == _cat.TAGS_FILE:
-        _cat.load(Path(DECOR_DIR) / _cat.CATALOGUE_FILE, folder / name)
     return load_decor(folder)
 
 
 def _decor_kinds() -> Tuple[str, ...]:
-    """The kinds a prop may ask for: the catalogue's own and the ones tags.toml adds."""
-    return tuple(sorted(read_reviews(DECOR_DIR / TAGS_FILE)[1]))
+    """The kinds a prop may ask for: the catalogue's (``catalogue.KINDS``)."""
+    return tuple(sorted(KINDS))
 
 
 RULE_FAMILY = _RuleFamily(

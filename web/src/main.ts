@@ -483,8 +483,8 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
 
 // Props: the sidecar's decor block (control, decor seed, counts) and the
 // placed Props by Category and by kind, read from the build: the rooms' and
-// (wilderness, outdoor dungeon) the Sites'. A build without the install on
-// the server has none, with a warning; the section shows only with Props.
+// (wilderness, outdoor dungeon) the Sites'. The models are the asset packs'
+// the server reads; the section shows only with Props.
 function addRow(parent: HTMLElement, k: string, v: string, title = ""): void {
   const div = document.createElement("div");
   div.className = "row";

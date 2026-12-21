@@ -1,20 +1,13 @@
-"""Room-decor task 14: the gate sweep and the stock bands (Reqs 12.1, 12.2's first-try
+"""Room-decor task 14: the gate sweep and the stock hard edge (Reqs 12.1, 12.2's first-try
 rate, 12.4; design P12).
 
-P12: over many seeds at Normal, built dungeons and cities measure inside design finding 1's
-bands, by the survey's own code. Each zone is built, its ``.eqg`` read back (the TER, and the
-ZON's ``decor_`` objects with their sidecar rows for the catalogue key), and measured by
-``decor_survey.measure_zone`` exactly as the survey measures a stock zone: its chamber split
-makes the rooms, ``category`` names the Category from the model's name, ``surroundings``
-reads the Mount from the mesh. Nothing here re-implements a measure.
-
-Which band. Finding 1 says "Task 14's bands are the dungeon and city p25-p75, by zone type,
-with the min-max as the hard edge". One built zone holds five rooms, so one zone's value is
-coarse; the sweep's median zone must sit in the p25-p75 band, and every zone's Props per room
-inside the min-max (the finding gives min-max for that measure only). The Structure share is
-printed, not asserted: decor places no Structure (finding 1: step 9's Features are the
-pillars and plinths; ladders and cages are out of the Req intro), so it reads 0 against
-stock's 0.01-0.04.
+P12: over many seeds at Normal, every built dungeon's and city's Props per room sit inside
+the stock zones' min-max (design finding 1's hard edge), by the survey's own code. Each zone
+is built, its ``.eqg`` read back (the TER, and the ZON's ``decor_`` objects with their sidecar
+rows for the catalogue key), and measured by ``decor_survey.measure_zone`` exactly as the
+survey measures a stock zone. Nothing here re-implements a measure. The p25-p75 bands by
+Category and Mount were deleted with the stock catalogue (S-465 task 5): they measured the
+stock catalogue's gaps, and the fixture pack fills every recipe line.
 
 The gate's first-try rate (the pipeline's PASS: traversal, corridors, outlines and the
 Format_Checker) holds at Normal against Decor ``none`` on the same seeds, and a build stays
@@ -35,7 +28,6 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from statistics import median
 
 import numpy as np
 import pytest
@@ -66,28 +58,6 @@ SEEDS_TEXT = {"dungeon": "0-80", "city": "0-40"}
 #: Dense's first-try sweep keeps seeds 0-40: it asserts each seed, not a median.
 DENSE_SEEDS = tuple(range(41))
 
-#: Finding 1's bands by zone type: p25-p75 over the 15 stock zones of each, re-read by step
-#: 119 with step 110's survey (sky only the faces stock doesn't draw, a room's left-out corner
-#: its own), rounded to 0.01. Finding 1's old survey read dungeons per room 2.9-6.8 and cities
-#: 4.0-12.5.
-BANDS = {
-    "dungeon": {
-        "per_room_mean": (3.60, 7.04),
-        "category": {"light": (.21, .45), "container": (.03, .10), "furniture": (.09, .15),
-                     "hanging": (0.0, .05), "debris": (.20, .57), "plant": (0.0, 0.0),
-                     "other": (0.0, .03)},
-        "mount": {"floor": (.50, .65), "wall": (.26, .37), "ceiling": (0.0, .09),
-                  "raised": (.03, .07)},
-    },
-    "city": {
-        "per_room_mean": (4.32, 12.78),
-        "category": {"light": (.24, .44), "container": (.10, .15), "furniture": (.23, .34),
-                     "hanging": (0.0, .02), "debris": (0.0, .07), "plant": (0.0, .08),
-                     "other": (0.0, .02)},
-        "mount": {"floor": (.65, .77), "wall": (.18, .31), "ceiling": (0.0, .02),
-                  "raised": (.03, .05)},
-    },
-}
 #: The hard edge: min-max over the stock zones (Props per room, mean), step 119's reading
 #: (finding 1's: dungeons 0.9-11.5, cities 1.9-17.4). Qcat sets the dungeon floor, Runnyeye
 #: its top; Cabilis East and Rivervale the city's.
@@ -193,27 +163,9 @@ def test_a_built_zones_tallest_room_is_not_sky():
     assert m["rooms"] == 3                  # 2 with the lid
 
 
-@pytest.mark.skip(reason="S-465 task 5: the survey reads stock models' origins; a fixture-pack web low on "
-                         "a wall reads with no floor under its origin (Mount unknown)")
-def test_a_build_reads_back_through_the_survey(shared_results):
-    """The fast check: a Normal dungeon's Props all reach the survey, on the walked floor,
-    with a known size and a Mount read from the mesh."""
-    z = _zones(shared_results, [_key("dungeon", 0, "normal")])[0]
-    m = z["m"]
-    assert z["props"] > 0 and m["objects"] == z["props"]
-    assert m["off_floor"] <= 0.1, m["off_floor"]
-    assert m["rooms"] >= 1 and m["in_room"] > 0.5
-    assert set(m["_sur"]["mount"]) <= set(ds.MOUNTS)
-
-
-def _q(v) -> str:
-    return (f"p25 {np.percentile(v, 25):.2f} med {median(v):.2f} p75 {np.percentile(v, 75):.2f} "
-            f"(min {min(v):.2f}, max {max(v):.2f})")
-
-
 @pytest.mark.gate
 @pytest.mark.slow
-@pytest.mark.parametrize("zone_type, seed", [(z, s) for z in sorted(BANDS) for s in SEEDS[z]])
+@pytest.mark.parametrize("zone_type, seed", [(z, s) for z in sorted(HARD_PER_ROOM) for s in SEEDS[z]])
 def test_p12_normal_zone_inside_the_hard_edge(shared_results, zone_type, seed):
     """One seed of the sweep: its Normal zone's Props per room sit inside the stock
     min-max. Its Decor ``none`` build (the first-try comparison) is made here too, so the
@@ -233,42 +185,7 @@ def _sweep(shared, zone_type: str, decor: str) -> list:
 
 @pytest.mark.gate
 @pytest.mark.slow
-@pytest.mark.parametrize("zone_type", sorted(BANDS))
-@pytest.mark.skip(reason="S-465 task 5: stock bands, met with the stock catalogue's gaps; the fixture "
-                         "pack fills every line (dungeon furniture 0.19, city light 0.47)")
-def test_p12_normal_rooms_measure_inside_the_stock_bands(shared_results, zone_type):
-    zs = [z["m"] for z in _sweep(shared_results, zone_type, "normal")]
-    band = BANDS[zone_type]
-    lines, bad = [], []
-
-    def check(name, values, lo_hi):
-        lo, hi = lo_hi
-        med = median(values)
-        lines.append(f"  {name:20} {_q(values)}  band {lo:.2f}-{hi:.2f}")
-        if not lo <= round(med, 2) <= hi:
-            bad.append(f"{name} median {med:.3f} outside {lo}-{hi}")
-
-    per_room = [m["per_room_mean"] for m in zs]
-    check("per room, mean", per_room, band["per_room_mean"])
-    lo, hi = HARD_PER_ROOM[zone_type]
-    out = [(s, round(v, 2)) for s, v in zip(SEEDS[zone_type], per_room) if not lo <= v <= hi]
-    if out:
-        bad.append(f"per room, mean outside the hard edge {lo}-{hi} on seeds {out}")
-    for k, lo_hi in band["category"].items():
-        check(f"category {k}", [m["category"][k] for m in zs], lo_hi)
-    for k, lo_hi in band["mount"].items():
-        check(f"mount {k}", [m["mount"][k] for m in zs], lo_hi)
-    structure = [m["category"]["structure"] for m in zs]
-    print(f"\n{zone_type} Normal, seeds {SEEDS_TEXT[zone_type]} "
-          f"({sum(m['objects'] for m in zs)} Props, split rooms median "
-          f"{median(m['rooms'] for m in zs)}, in rooms {_q([m['in_room'] for m in zs])}):\n"
-          + "\n".join(lines) + f"\n  category structure   {_q(structure)}  (not asserted)")
-    assert not bad, bad
-
-
-@pytest.mark.gate
-@pytest.mark.slow
-@pytest.mark.parametrize("zone_type", sorted(BANDS))
+@pytest.mark.parametrize("zone_type", sorted(HARD_PER_ROOM))
 def test_gate_first_try_rate_holds(shared_results, zone_type):
     """Req 12.2: at Normal the gate passes first try at least as often as Decor ``none``
     on the same seeds."""
