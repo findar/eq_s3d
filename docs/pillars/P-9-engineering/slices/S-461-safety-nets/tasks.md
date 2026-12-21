@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/parts.toml`, `scripts/check_parts.py`, `tests/test_check_parts.py`
 
-- [ ] 2. The equivalence corpus
+- [x] 2. The equivalence corpus
   - Card: [cards/02-corpus.md](cards/02-corpus.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/equiv.py`, `tests/fixtures/equiv/`, `tests/test_equiv.py`

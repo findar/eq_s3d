@@ -1,0 +1,127 @@
+{
+ "case": "dungeon_levels",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 12,
+   "dungeon_theme": "mine_delve",
+   "verticality": "dramatic"
+  },
+  "seed": 6,
+  "install": true
+ },
+ "seconds": 6.9,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "8dc5abde8eae3ff4",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "12/12",
+  "faces": "3730/3879/11812",
+  "failed": [],
+  "detail": "1fe032f7b6888310"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "dungeon_levels.attach.json": {
+   "attachments": "db5465cc2980610e",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_levels.eqg": {
+   "liquid_lava_f07.dds": "f31d99c6469cc91d",
+   "liquid_dark_water_f06.dds": "c617b05b3602861c",
+   "liquid_lava_f10.dds": "3bcdf4fb189bf84c",
+   "liquid_lava_f11.dds": "bfac49daa26956cc",
+   "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
+   "liquid_lava_f06.dds": "a5dafbfd3dbd6b4a",
+   "liquid_lava_f13.dds": "e7b8362ea5d938e4",
+   "liquid_lava_f04.dds": "9192435087d0f3a3",
+   "liquid_dark_water_f05.dds": "4ae22e4666d72ba7",
+   "liquid_dark_water_f04.dds": "ccfca98c485bbc88",
+   "liquid_lava_f05.dds": "f7801a36cff98e37",
+   "liquid_lava_f12.dds": "40883113badf78ba",
+   "water_rock_wall.dds": "29274b2063095318",
+   "liquid_dark_water_f01.dds": "ec068a1a59e4f5b6",
+   "water_floor.dds": "47586c21b4da3ef4",
+   "dungeon_floor.dds": "4a5787b171bc8753",
+   "liquid_lava_f01.dds": "76988f19cac1a5ab",
+   "liquid_lava_f14.dds": "01b0af42eea1bdb5",
+   "liquid_lava_f03.dds": "4fed631154d64cea",
+   "dungeon_rock_floor.dds": "7b99c3b078844c8a",
+   "liquid_dark_water_f02.dds": "e30cead56b097a72",
+   "liquid_lava.dds": "8d4e0923116f711d",
+   "liquid_dark_water_f03.dds": "e7a0bac526fc4248",
+   "liquid_lava_f02.dds": "49a5f31a597ea901",
+   "liquid_dark_water.dds": "55090bdb5e9ef6fb",
+   "liquid_lava_f15.dds": "46490c73d90a029f",
+   "liquid_lava_f09.dds": "fb034ecf8d096de7",
+   "ter_dungeon_levels.ter": "e4b75db477e2975b",
+   "liquid_lava_f08.dds": "df8d0ce16acc51e0",
+   "liquid_dark_water.txt": "0757c9f601c552f1",
+   "liquid_lava.txt": "e5777a2103322c2e",
+   "dungeon_rock_wall.dds": "0ce71ad002d0889f",
+   "dungeon_levels.zon": "3e3f0d8c767352a3",
+   "dungeon_floor_covered_rubble.dds": "e6b8edabf1e4259f",
+   "dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "dungeon_wall.dds": "5c9887e5f5a4493b",
+   "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500"
+  },
+  "dungeon_levels.glb": "553ee417aa0f038b",
+  "dungeon_levels.rooms.json": {
+   "recipe": "1c46a9ad545042ab",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_levels.spec.json": {
+   "name": "94a328d92999153f",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "e7f6c011776e8db7",
+   "dungeon_theme": "aa77a80c7a44bbfb",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "c7f689d81921e79b",
+   "materials": "c0e839c68cf22020",
+   "rooms": "c8e26519e073cea0",
+   "corridors": "f2b7d8671fdf18b1",
+   "lights": "c4f92598f4d384e7",
+   "regions": "cc7561c1cd4a6cf0",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "2ecb9d2ee742055b",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "5cf4e26bd3d87da5",
+   "rooms_seed": "482d9673cfee5de3",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "dungeon_levels.world.json": {
+   "recipe": "2bc68d6c0cac21df",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_levels.zone.json": {
+   "name": "94a328d92999153f",
+   "bounds": "5836538c5cbd0494",
+   "metrics": "b23229619f70fc6e",
+   "lights": "9adf86f5b826e68c",
+   "regions": "46fa2bc1cc2871f6",
+   "rooms": "56c5234fee9be39c",
+   "gates": "4f53cda18c2baa0c",
+   "content": "6044cc7c6515afd8",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "447471e9a0025b17",
+   "sockets": "d4ed677fb9d526cc",
+   "seeds": "c4b43ce461508717",
+   "layout": "6d7b34391c0bb26c"
+  }
+ }
+}

@@ -1,0 +1,123 @@
+{
+ "case": "wilderness_small_bare",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "wilderness",
+   "size": "small"
+  },
+  "seed": 4,
+  "install": false
+ },
+ "seconds": 1.7,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "1bc48be0515a706e",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "1/1",
+  "faces": "12978/15092/15762",
+  "failed": [],
+  "detail": "98c08b24d8764239"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "wilderness_small_bare.attach.json": {
+   "attachments": "7eed6ee86f7906b9",
+   "version": "d4735e3a265e16ee"
+  },
+  "wilderness_small_bare.eqg": {
+   "site_monument_burial_mound_hide_canvas.mod": "5a30779ffa01f3aa",
+   "site_fire_ring_stone_hide.mod": "5df9591a57b4c8c1",
+   "veg_conifer_leaf.dds": "da4cb2a577c0d169",
+   "site_hut_timber_timber_thatch.mod": "9aec82c50aa62cf6",
+   "wild_cliff.dds": "51e10742cd98e437",
+   "site_crude_timber.dds": "6a8c4e74decf5903",
+   "site_timber.dds": "3987912821d4c338",
+   "veg_broadleaf_bark.dds": "a3a7a7c6a55f708b",
+   "veg_sapling_leaf.dds": "b69dbd109fd88d35",
+   "veg_conifer.mod": "9d40604ae3b69258",
+   "veg_conifer_bark.dds": "f177cc149f78bd8b",
+   "ter_wilderness_small_bare.ter": "931d894de7f66939",
+   "site_fence_rail_timber_thatch.mod": "574b21c44b8c1355",
+   "site_thatch.dds": "60091e7f30b22ad7",
+   "veg_broadleaf_leaf.dds": "3ec67ce06d8bc2d3",
+   "veg_sapling_bark.dds": "22eed39dcfdd4642",
+   "site_monument_obelisk_crude_timber.mod": "8b41e2b1579f82de",
+   "wild_plains.dds": "eec9307e46a6757a",
+   "site_hide.dds": "f9ca5dae088f6c18",
+   "wild_dirt.dds": "58ea14ce15cc87c9",
+   "veg_broadleaf.mod": "3d91f881763959df",
+   "wild_drygrass.dds": "cfe4d02ba1cc9826",
+   "site_stone.dds": "31b8d986a5fe7fdb",
+   "veg_sapling.mod": "8bd609ff22c822be",
+   "wilderness_small_bare.zon": "addc11a82ae7a6a0",
+   "wild_rim.dds": "60e7fcdb5b330a5b",
+   "site_tent_hide_hide.mod": "d18ee9592a5ac5e4",
+   "wild_rock.dds": "98e894592bee2267"
+  },
+  "wilderness_small_bare.glb": "977a95866bcf05c7",
+  "wilderness_small_bare.rooms.json": {
+   "recipe": "382129043bdcd2ab",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "wilderness_small_bare.spec.json": {
+   "name": "b62676f9011cecf2",
+   "zone_type": "1d5705b5b2f25b14",
+   "style_profile": "b9ad41cddfa11157",
+   "seed": "4b227777d4dd1fc6",
+   "dungeon_theme": "12ae32cb1ec02d01",
+   "dungeon_race": "12ae32cb1ec02d01",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "2627f740776053a7",
+   "safe_point": "4838bba55a68b9b5",
+   "materials": "9b181a996c41d421",
+   "rooms": "4f53cda18c2baa0c",
+   "corridors": "4f53cda18c2baa0c",
+   "lights": "4f53cda18c2baa0c",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "wilderness": "5d289d31bd4a5a8c",
+   "water_level": "8aed642bf5118b9d",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "fc56dbc6d4652b31",
+   "rooms_seed": "5ef6fdf32513aa7c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "wilderness_small_bare.world.json": {
+   "recipe": "affe20ed3c18120e",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "7a8cd5f32992c2ab",
+   "spawn": "4838bba55a68b9b5",
+   "terrain": "86b602d6ec9fdfdf",
+   "version": "d4735e3a265e16ee"
+  },
+  "wilderness_small_bare.zone.json": {
+   "name": "b62676f9011cecf2",
+   "bounds": "1b11d5a7a9fea0bb",
+   "metrics": "a325769ee8fbd45c",
+   "lights": "4f53cda18c2baa0c",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "content": "d53299108cfb9587",
+   "zone_type": "1d5705b5b2f25b14",
+   "biome": "b7450cd26257a759",
+   "edge_connections": "2f45a07741d35371",
+   "invisible_walls": "4f53cda18c2baa0c",
+   "lava": "4f53cda18c2baa0c",
+   "region_intent": "4f53cda18c2baa0c",
+   "poi_anchors": "d966a467870a25c5",
+   "vegetation": "4d619074fdba8c0a",
+   "sites": "1e4b393fd9c1cc48",
+   "textures": "b0d5d70431a4bbe7",
+   "sockets": "e2cbc62f1f99d534",
+   "seeds": "1833ae11a9b48f92"
+  }
+ }
+}

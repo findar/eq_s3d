@@ -1,0 +1,138 @@
+{
+ "case": "districts_switchback",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 14,
+   "districts": true,
+   "district_plan": [
+    {
+     "purpose": "tomb"
+    },
+    {
+     "purpose": "temple"
+    }
+   ],
+   "district_relationship": "intrusion"
+  },
+  "seed": 1794,
+  "install": true
+ },
+ "seconds": 9.1,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "f796d4238a597c1e",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "14/14",
+  "faces": "3542/3577/14283",
+  "failed": [],
+  "detail": "6cab99d8108197e7"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "districts_switchback.attach.json": {
+   "attachments": "4d9bfc5c6a48f956",
+   "version": "d4735e3a265e16ee"
+  },
+  "districts_switchback.eqg": {
+   "temple_abandoned_doorframe_wall.dds": "ac6147da77415b31",
+   "liquid_ectoplasm_fall.dds": "09589b50233a4dfe",
+   "craft_trim_sill_wall.dds": "39ebb12b7914f2b2",
+   "ter_districts_switchback.ter": "21bafb1938397f02",
+   "wizard_lair_abandoned_wall.dds": "c112d1a43292193b",
+   "wizard_lair_abandoned_floor.dds": "8a5a92f19bc95c16",
+   "liquid_ectoplasm.dds": "f8c450b0a10487ef",
+   "wizard_lair_abandoned_doorframe_wall.dds": "4f36c8ef10cf15c9",
+   "wizard_lair_abandoned_rock_floor.dds": "27fb1ca87f20cc66",
+   "temple_abandoned_wall.dds": "9d7ad219470584e9",
+   "liquid_ectoplasm_f04.dds": "be27109a6fe5e95f",
+   "liquid_ectoplasm_f05.dds": "bd1e77fd631143a9",
+   "temple_abandoned_floor.dds": "f25ff4ef7a4459b2",
+   "liquid_ectoplasm_fall_f01.dds": "a7ebea354f364be3",
+   "liquid_ectoplasm_f07.dds": "6474c3ca58357c8a",
+   "tomb_doorframe_wall.dds": "de87b963e6e548c9",
+   "tomb_floor.dds": "a666141eff0f9e64",
+   "liquid_ectoplasm_fall_f03.dds": "3fb9b9de6ba9cc60",
+   "craft_trim_knuckles_wall.dds": "51145db2720b5ab5",
+   "liquid_ectoplasm_fall_f02.dds": "8fff7ac73bd183db",
+   "liquid_ectoplasm.txt": "19451e48885082b9",
+   "tomb_wall.dds": "24f222b78a37b1ec",
+   "liquid_ectoplasm_f06.dds": "121cff518a24707a",
+   "liquid_ectoplasm_fall_f07.dds": "1e3e54fd69848734",
+   "liquid_ectoplasm_fall.txt": "8c1254d7c9cae4c8",
+   "liquid_ectoplasm_f03.dds": "17d9f8dd9f5b49e5",
+   "liquid_ectoplasm_f02.dds": "68c6a1b0fc199828",
+   "dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "districts_switchback.zon": "803e62e93192692d",
+   "liquid_ectoplasm_fall_f06.dds": "c9b7c6c32f9c40bd",
+   "temple_abandoned_rock_wall.dds": "a6d2a99b50011c88",
+   "liquid_ectoplasm_fall_f04.dds": "fd2b24bb6587504e",
+   "temple_abandoned_rock_floor.dds": "5540577d81637d7f",
+   "liquid_ectoplasm_fall_f05.dds": "568e5c2d22622974",
+   "wizard_lair_abandoned_rock_wall.dds": "45f645cb0f8d9d86",
+   "liquid_ectoplasm_f01.dds": "5eef7c2332de20af",
+   "craft_skull_wall_wall.dds": "8face8f16bb07048"
+  },
+  "districts_switchback.glb": "9e0a5fe233147230",
+  "districts_switchback.rooms.json": {
+   "recipe": "15bf91a088224795",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "districts_switchback.spec.json": {
+   "name": "7ec9fe8e0fcf97b0",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "cca40327e9be88bd",
+   "dungeon_theme": "c530def46af8f840",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "9536971011cce8ff",
+   "materials": "39b59432a76a4430",
+   "rooms": "6d5d9e4979705411",
+   "corridors": "58dae0b6c895f728",
+   "lights": "a6bf90f6b0cd9809",
+   "regions": "65ec65a9f3665cf7",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "f425e945a46ef840",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "1bc3201a9f24a2fe",
+   "rooms_seed": "12fb7b835d44de11",
+   "districts": "7afc1cdcccf290c5",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "districts_switchback.world.json": {
+   "recipe": "5df277257483d82d",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "districts_switchback.zone.json": {
+   "name": "7ec9fe8e0fcf97b0",
+   "bounds": "9fed69b161ce427d",
+   "metrics": "4bfeddf63a28a931",
+   "lights": "ff2afad31190d3b2",
+   "regions": "c6be236ded0fc588",
+   "rooms": "7f65e11c3bce76ef",
+   "gates": "4f53cda18c2baa0c",
+   "content": "915c294380c0f8ef",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "c9317013e0f1a6ed",
+   "districts": "7afc1cdcccf290c5",
+   "corridors": "0e90e623ee4b020f",
+   "sockets": "70725cac22ca7562",
+   "seeds": "c1f560b641371af7",
+   "layout": "de65b22ebe38c24a"
+  }
+ }
+}

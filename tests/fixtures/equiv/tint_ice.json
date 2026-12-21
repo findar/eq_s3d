@@ -1,0 +1,96 @@
+{
+ "case": "tint_ice",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 12,
+   "dungeon_theme": "ice_keep",
+   "elemental_tint": "ice"
+  },
+  "seed": 3,
+  "install": true
+ },
+ "seconds": 1.6,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "c67ee26c91279f34",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "12/12",
+  "faces": "2964/2964/9237",
+  "failed": [],
+  "detail": "cbc998c99fba50ba"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "tint_ice.attach.json": {
+   "attachments": "d67b22407845ecb3",
+   "version": "d4735e3a265e16ee"
+  },
+  "tint_ice.eqg": {
+   "ice_rock_floor.dds": "a64116cbb22fe846",
+   "ice_wall.dds": "ae1b80ed0e86de04",
+   "ter_tint_ice.ter": "847cfcbb8c1605b2",
+   "tint_ice.zon": "76e203c34d51649e",
+   "dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "ice_floor.dds": "9436ef4c0dc13aa3"
+  },
+  "tint_ice.glb": "03c3ad42c3a48af8",
+  "tint_ice.rooms.json": {
+   "recipe": "6070e02824be8a7c",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "tint_ice.spec.json": {
+   "name": "d12a6b4555e22339",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "4e07408562bedb8b",
+   "dungeon_theme": "17283e10c4f270ae",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "2971a5bd3940af03",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "5919a4fb033d4d80",
+   "materials": "69a0add61cb599e6",
+   "rooms": "e19f1fc6407ead0e",
+   "corridors": "e81b4692c402ef37",
+   "lights": "361a553cc7e62fef",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "8a735ef982403b13",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "4621c1d55fa4e86c",
+   "rooms_seed": "454f63ac30c83229",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "tint_ice.world.json": {
+   "recipe": "1feff1e346ea9940",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "tint_ice.zone.json": {
+   "name": "d12a6b4555e22339",
+   "bounds": "11148f50d0978fbd",
+   "metrics": "ced4ef0c8b30303a",
+   "lights": "a7dc157d66366314",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "4d4cec5855b83954",
+   "gates": "4f53cda18c2baa0c",
+   "content": "575cbd07d6fafa6e",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "ae190a47e8f3da95",
+   "sockets": "d4ed677fb9d526cc",
+   "seeds": "9b68206a62dcef36",
+   "layout": "04f12f34dc2a418f"
+  }
+ }
+}

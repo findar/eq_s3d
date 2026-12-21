@@ -1,0 +1,130 @@
+{
+ "case": "districts_sequential",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 12,
+   "districts": true,
+   "district_plan": [
+    {
+     "purpose": "temple"
+    },
+    {
+     "purpose": "war_city"
+    }
+   ],
+   "district_relationship": "sequential"
+  },
+  "seed": 1411,
+  "install": true
+ },
+ "seconds": 2.7,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "9834a7b569daa9ae",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "12/12",
+  "faces": "1843/1843/8885",
+  "failed": [],
+  "detail": "11670ab8a1c2a19f"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "districts_sequential.attach.json": {
+   "attachments": "452a92a78c991e1b",
+   "version": "d4735e3a265e16ee"
+  },
+  "districts_sequential.eqg": {
+   "liquid_holy_water_f03.dds": "dabb0dc818d31e4d",
+   "ter_districts_sequential.ter": "0a83adb465dddeb9",
+   "liquid_holy_water_f02.dds": "12a513aed8d8440d",
+   "liquid_holy_water_f01.dds": "349bcb15c82f9b0b",
+   "war_city_ruined_wall.dds": "ac0af31b583064cc",
+   "liquid_holy_water_f04.dds": "6ab81c4493ca7f27",
+   "war_city_ruined_floor.dds": "78f71509ef08b7ad",
+   "liquid_holy_water_f05.dds": "94bc69625e48f3be",
+   "liquid_holy_water_fall.txt": "061c5f107762c00b",
+   "liquid_holy_water_f07.dds": "538b8a3ec80fee78",
+   "liquid_holy_water.txt": "900b9493ce22f2c2",
+   "liquid_holy_water_f06.dds": "338b47ae9820c35e",
+   "temple_doorframe_wall.dds": "c7dc977ddb626a62",
+   "liquid_holy_water_fall.dds": "bcbd329cfa7e8b94",
+   "liquid_holy_water_fall_f06.dds": "6f50321314d6ebf6",
+   "liquid_holy_water_fall_f07.dds": "c7d978f4022b2932",
+   "temple_floor.dds": "7415c05d01155800",
+   "liquid_holy_water_fall_f05.dds": "13f3a46f13bfdccd",
+   "temple_panel_wall.dds": "e80825c3e91030dc",
+   "war_city_ruined_doorframe_wall.dds": "f90c1ae0657b3493",
+   "temple_wall.dds": "f22d4d0f6a27d3be",
+   "liquid_holy_water_fall_f04.dds": "2801725c4530e106",
+   "liquid_holy_water.dds": "f3ec358f24db1340",
+   "temple_frieze_wall.dds": "85bf387b41768e59",
+   "liquid_holy_water_fall_f01.dds": "ef04dd42d91c6c47",
+   "dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "liquid_holy_water_fall_f02.dds": "2f7f82acc9c0b62a",
+   "districts_sequential.zon": "a36fa41ee8498371",
+   "liquid_holy_water_fall_f03.dds": "0a36f901389253eb"
+  },
+  "districts_sequential.glb": "07810ce346fdab4d",
+  "districts_sequential.rooms.json": {
+   "recipe": "1e83f7e367692408",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "districts_sequential.spec.json": {
+   "name": "1dcce76570833e32",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "90dbca35cc682d5b",
+   "dungeon_theme": "89c3d2e806303c90",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "c45645107beec136",
+   "materials": "a258e330b4ac22c9",
+   "rooms": "b79fb763fd3e978a",
+   "corridors": "3de139d891ea23d9",
+   "lights": "468b21b02abd6893",
+   "regions": "a32577a72cb5a98c",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "0e8d62501aada2a3",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "68722dedde84631c",
+   "rooms_seed": "0d0c9bc37ae955b2",
+   "districts": "53909bfb04caaac7",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "districts_sequential.world.json": {
+   "recipe": "144ebe887ee054db",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "districts_sequential.zone.json": {
+   "name": "1dcce76570833e32",
+   "bounds": "c282c1db38724c50",
+   "metrics": "a787c838c8f51c57",
+   "lights": "1537d23c5579bdc3",
+   "regions": "3b73c7e40bbccaf3",
+   "rooms": "08e279868c5daa4c",
+   "gates": "4f53cda18c2baa0c",
+   "content": "16287b5d0ca74618",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "88a2f4f8a09a2c8e",
+   "districts": "53909bfb04caaac7",
+   "corridors": "0cf5c31be860d118",
+   "sockets": "d4ed677fb9d526cc",
+   "seeds": "af2b272a002dead1",
+   "layout": "a07d94438c4bf571"
+  }
+ }
+}
