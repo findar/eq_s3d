@@ -57,6 +57,7 @@ All seven are decided: the owner took every default on 2026-12-21.
 | D-5 | A new priority in [`GOALS.md`](../GOALS.md) that this work serves, above the look-and-feel priorities | **Decided: yes.** It is [Priority 0](../GOALS.md#priority-0), numbered so that the older `Serves:` lines still name what they served |
 | D-6 | The slices waiting on a look (83 at the time of writing) | **Decided:** drop the ones later work replaced; the rest are looked at in batches, and no new look-and-feel slice opens until under 10 wait |
 | D-7 | One top-level package name in place of `core`, `generators`, `analyzer`, `server` | **Decided: yes,** as the last phase. A library that installs a package called `core` will clash with its host. If the owner says no, phase 8 is dropped and the rest stands |
+| D-8 | Decor, the map and the room context treat a floor cut as a solid today, because they test "not a dais". Is that meant? | Assumed: keep it. Phase 5 writes it down as a named flag in the feature kind table, so no build changes; changing it is content work |
 
 `GOALS.md` and the north-star lines in `AGENTS.md` are the owner's to edit. G-3 ("made from a
 prompt or controls") becomes "made from controls".
@@ -245,7 +246,7 @@ Sizes are relative: S is a slice of a few tasks, L is several slices.
 | 4 | Remove the prompt layer | S | 1 |
 | 4b | Props from asset packs; stock props removed | M | 3, 4 |
 | 4c | Texture sheets from packs | S | 4, 4b step 1 |
-| 5 | Split `MeshBuilder` | L | 3 |
+| 5 | Split `MeshBuilder`; connector parts and feature kinds | L | 3 |
 | 6 | Split `LayoutGenerator` | L | 1 |
 | 7 | Installable, versioned, orchestration out of the server | M | 3, 4 |
 | 8 | One package name | M | 5, 6, 7 |
@@ -527,17 +528,77 @@ a build pointed at a pack with one replaced wall texture shows it in the `.glb` 
 
 ### Phase 5: split `MeshBuilder`
 
-1. One module per feature family, as plain functions that take the builder and a piece of the
-   spec: rooms and walls; corridors and winding; stairs and spirals; pits and wells; bridges
-   and rails; breaches and doors. One family per task, each a move commit, fewest callers
-   first. `geometry.py` re-exports what moved (rule 6).
-2. The geometry helpers the walk gate imports by private name (`_bridge_slots`,
-   `_door_openings`) move to `shapes` under public names.
-3. **Then** the builder's storage switches from `core.ter` types to scene types, dungeons
+The goal is that changing how one kind of passage or room piece is built means editing one
+small module, and adding one means adding a module and a line of data. Two traces of the code
+(2026-12-21) set what that can and can't mean here.
+
+**How passages and rooms are really made.**
+
+- **A passage is a body plus modifiers, not one kind.** The body sits on the leg that carries
+  the rise: ramp, stepped, a planned stair, a bridge leg, a ladder leg. Modifiers stack on
+  it: per leg (rough, winding, a seam that splits a leg into two looks), per end (a frame or
+  breach opening, a cave mouth, a drop's sill, a hidden wall) and between two passages (a
+  junction). A rough stepped corridor with a breach is ordinary.
+- **A planned stair's shape is worked out, not stored.** Straight, switchback, tower, spiral,
+  pit and dug ramp come from fit tests and a hash of the route in `_layout_stair`, with an
+  ordered fallback between them. Layout, the builder and the walk gate all call that one
+  planner, so they always agree. That is a stated invariant ([`LESSONS.md`](LESSONS.md); P-2
+  Traversable's design), and it stays.
+- **One funnel on purpose.** `_emit_route` puts the whole rise on one leg so both openings
+  land flush. It stays as the one place that orders a passage's parts.
+- **A room is already a composition, and most of it is data:** a box, a wall style, a shape
+  template, a recipe of several features with their arrangements, liquids, and its scales. What
+  is not data is what each feature kind *means*: about 30 sites in 12 files test for a dais by
+  name, and the rules for how features share a room (cuts before solids, a dais gives way to a
+  cut, solids keep off the spine) live in one function, `place`.
+- **Some room modes have no name.** A stage and a sunken aisle are stored as a plain dais, and
+  geometry tells them apart by probing past their ends.
+
+So the phase does not add a stored `kind` to a corridor, and does not make each kind a set of
+free-standing functions. It gives each part its own module behind the orchestrators that
+exist, and makes what a kind means a row in a table.
+
+1. **Moves by family.** One module per feature family, as plain functions that take the
+   builder and a piece of the spec: rooms and walls; corridors and winding; stairs and
+   spirals; pits and wells; bridges and rails; breaches and doors. One family per task, each a
+   move commit, fewest callers first. `geometry.py` re-exports what moved (rule 6).
+2. **Shared geometry goes to `shapes`:** the helpers the walk gate imports by private name
+   (`_bridge_slots`, `_door_openings`), the planners other parts call as if they were a
+   library (`stair_layout`, `bridge_layout`, `_waypoint_zs`, `_leg_ends`), and **one
+   classifier** for a passage's worked-out shape, made from `builder.stair_shape` and
+   `builder.connector_record`. The sidecar, maps, edits and the gate take the label from
+   there as each is next touched; corridor flags are read at 227 sites today.
+3. **An explicit build context** (move commits). The values `add_corridor` stashes on the
+   builder and clears afterwards (`_opening`, `_doors`, `_mouths`, `_mouths_done`,
+   `_shaft_wall`, `_cuts`), and the ones a room leaves for its corridors (`_reveals`,
+   `_plane_runs`, `_breach_rims`), become one context object passed to what reads them.
+4. **Passage bodies and modifiers as modules** (move commits). Each body and each modifier is
+   a module with one build function that takes the context, as
+   [`generators/ladders.py`](../generators/ladders.py) and
+   [`generators/shafts.py`](../generators/shafts.py) already do. `_emit_route` keeps the
+   order, the carry-leg rule, the bend squares and the door run-outs. The passes that run
+   after each corridor work on the run of polygons it just added, and several rewrite that
+   run, so every part must emit in today's order; the corpus pins it.
+5. **Feature kinds as a table** in [`generators/room_features.py`](../generators/room_features.py).
+   Each kind declares what the scattered tests ask today: is it solid, can it be walked on, is
+   it a cut, does it lift the room's ceiling, its map colour, how decor treats it (D-8). Each
+   kind registers its placer and its mesh function, and an assert at import fails if a kind
+   lacks either, as [`generators/backends.py`](../generators/backends.py) does for zone types.
+   The name tests (`== "dais"`, `!= "dais"`, a height's sign) are replaced by the flags.
+   Where a flag gives today's answer it is a move commit.
+6. **A feature's form is stored.** `Feature` gains `form` (dais, stage, aisle side), set where
+   placement already knows it, and geometry reads it in place of probing. The saved spec gains
+   a field, so the corpus's spec hashes change while no archive entry does: one `Behaviour:`
+   commit that says so.
+7. **`place` stays the orchestrator.** It keeps the cross-kind rules and the order of every
+   random draw, and calls the registered placers. Draw order and count do not change; giving
+   each kind its own stream would be cleaner and would re-record every room fixture, so it is
+   not done.
+8. **Then** the builder's storage switches from `core.ter` types to scene types, dungeons
    first, and the same for the terrain path's vertex and polygon lists
    ([`generators/wilderness/build.py`](../generators/wilderness/build.py),
    `generators/field/terrain.py`, [`generators/outdoor_dungeon.py`](../generators/outdoor_dungeon.py)).
-4. **Then the stage hand-offs.** Sites, vegetation and decor take a scene mesh in place of a
+9. **Then the stage hand-offs.** Sites, vegetation and decor take a scene mesh in place of a
    `TerFile`. **Partial rebuild stays as it is.** Its saved stages are the parent version's
    `.eqg` (its TER bytes and DDS entries, [`generators/rebuild.py`](../generators/rebuild.py)),
    and its staleness check and the shell cache key hash those TER bytes. That check moves
@@ -546,14 +607,25 @@ a build pointed at a pack with one replaced wall texture shows it in the `.glb` 
    no partial rebuild. Saving a scene file per version, so a rebuild needs no archive, is not
    in this plan.
 
-Each numbered step is its own slice with its own merge. Steps 3 and 4 are where EverQuest
-types leave the generator; if the owner stops after step 2, the class is still split and
-nothing is half-done.
+Each numbered step is its own slice with its own merge. The phase holds `geometry.py`,
+`room_layouts.py` and `room_features.py`. Steps 1 to 7 make the code editable a piece at a
+time; steps 8 and 9 are where EverQuest types leave the generator. The owner can stop after
+step 2, 4 or 7 with nothing half-done.
 
-Done when: an AST check finds no feature-family method on `MeshBuilder` (the check names the
-methods allowed to stay); the import checker's count of `generators` importing `core.ter` is
-zero outside the modules the map assigns to `exporters.eq`; the full corpus passes; the gate
-tier passes.
+What this buys, and what it doesn't. A new stair shape is already a three-file change and
+stays one. A new feature or mode (10 to 26 files today, most of them name tests) becomes a
+table row, a placer, a mesh function and recipe data. A new passage that is a new idea for the
+graph (a bridge, a water column: 5 to 14 files, most outside geometry) stays a change to
+layout, the gate and the maps; hooks for those per passage part are a redesign of layout and
+the gate, and are not in this plan.
+
+Done when: an AST check finds no feature-family method on `MeshBuilder` and no per-corridor
+attribute set on it (the check names what may stay); `grep -rnE '[!=]= *"dais"|[!=]= *DAIS'`
+over `generators` and `analyzer` finds only `room_features.py` and the dais's own placer and
+mesh modules; the kind table's completeness assert has a test that fails with a kind missing
+its mesh function; the import checker's count of `generators` importing `core.ter` is zero
+outside the modules the map assigns to `exporters.eq`; the full corpus passes, with the one
+spec-field re-record named; the gate tier passes.
 
 ### Phase 6: split `LayoutGenerator`
 
@@ -631,6 +703,8 @@ only when later work has to touch it anyway.
 - A custom Godot import script, and Unity and Unreal importers. A glTF that validates and opens
   in Godot's stock importer is the proof; engine scripts wait for a real need.
 - A type checker across the old code.
+- A `kind` stored on a corridor, per-kind random streams for room placement, and a registry for
+  room shells (wall styles are already data). Phase 5 says why.
 - Renames for taste.
 
 ## Risks
@@ -728,3 +802,16 @@ pack provider, and turns the one hard-coded library folder into the first pack, 
 the provider against the corpus with no change to any build. This change was not sent back
 to the reviewer; its claims about `factory.py`, `library.py` and the texture sheet were read
 from the code.
+
+### Change after acceptance (2026-12-21): phase 5, parts and kinds
+
+The owner asked whether rooms and passages could each be built by their own function, so that
+editing or adding one doesn't mean editing one giant file. Two traces of the code answered:
+passages combine (a body plus modifiers), a stair's shape is computed by one planner that
+layout, the builder and the gate share, and room features carry a kind whose meaning is
+spread over about 12 files. Phase 5 now adds an explicit build context, passage bodies and
+modifiers as modules behind the existing funnel, one shared classifier, a feature kind table
+with registered placers and mesh functions, and a stored feature form. It rejects a stored
+corridor kind, which would break the one-plan rule. D-8 records the floor-cut question with a
+default that changes no build. This change was not sent back to the reviewer; its claims come
+from the two traces, which cited the code line by line.
