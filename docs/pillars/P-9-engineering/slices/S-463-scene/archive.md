@@ -50,3 +50,36 @@
 ## Notes
 
 - Batch over tasks 1 to 4 and 6 and all of step 464, at `18fb8735`: gate 889 passed, 10 xfailed; full 8227 passed, 1 failed. The failure is `test_y7_recipe_textures_add_at_most_2s` (3.12 s added, limit 2), run while another worker was timing builds: every build in it was slow alike. Alone it passes, and four quiet runs of its two builds, before the phase and after, add 1.58 to 1.69 s either way.
+
+### The phase check (task 9), at `7f808db7`
+
+A fresh session's own runs. "Old" is the code at `rearch-phase-3-start`, "new" is `7f808db7`. **One check fails (hole 1), so the task is not ticked.**
+
+| Clause | Command or method | Result |
+|---|---|---|
+| Corpus unchanged (S-463-Req-2, S-463-Req-4) | `python scripts/heavy.py run -- python scripts/equiv.py check` | Holds: 57 of 57 the same, 261 s of builds against 266 s recorded, nothing re-recorded |
+| Records untouched since phase 1 | `git diff rearch-phase-3-start..master -- tests/fixtures/equiv`; `git log` of the folder | Holds: only step 464's `server_dungeon` changed (request, answer fields, seconds), in `303a6289`, a `Behaviour:`. `rearch-phase-1-done` is the same commit as the phase's start |
+| Commit rules | `python scripts/check_commits.py rearch-phase-3-start..master` | Holds: 49 commits, 0 bad |
+| Zones outside the corpus | 10 builds, 4 through the retry pipeline (maps, one export), 2 Props rebuilds; old against new | Holds: every archive entry, sidecar, preview, map file and verdict the same, apart from the write time and the request's clock fields. New code also rebuilds Props from versions old code saved, to the same bytes |
+| Nothing on the gate's path reads the archive | the plan's `grep` | Holds: what is left is the format gate and moving the file |
+| The gate judges what ships | faults planted in the scene and the spec of five zones, old gate against new | **Fails: hole 1.** Every other fault the old gate refused, the new one refuses, except hole 2's lost markers. It also refuses oversized trees and structures on open ground that the old one passed |
+| glTF (S-463-Req-3) | Khronos validator, and a reader of our own, on 2 dungeons, a city, a wilderness and an outdoor dungeon, all with decor | Holds: 0 errors, 0 warnings. All 72 floors at the spec's height, no wall faces out, collision is exactly the solid triangles, no EverQuest picture or model |
+| Opens in Godot | the owner's look ([task 8](cards/08-godot-look.md)) | **Waiting** |
+| Scene saves and loads (S-463-Req-1) | `save`, `load`, export again, on the same five | Holds: equal scene, same archive, same glTF. `scene/` imports nothing of the project's |
+| One packer; preview and sidecar from the scene (S-463-Req-5) | `grep` for `PfsArchive()` and the writers | Holds. `generators/export.py` also packs one: it renames a finished archive for the server, and the part map counts it as `exporters.eq` |
+| Part map | `python scripts/check_parts.py`; both versions of `parts.toml` compared | Holds: 89 recorded violations down to 76. Three were added: `analyzer.traverse` to `exporters.eq.read` replaces three older ones; `analyzer.bowl_gate` to `wilderness.bowl` and to `wilderness.build` are not splits, they came with moving the gate, as two the other way went |
+| Tests | the diff of every test file the phase changed | Holds: no assertion loosened. See holes 2 and 3 for what none covers |
+| Speed | three big builds with their gate, machine quiet, one run each, old then new | Holds: 18.7 and 18.7 s, 15.1 and 9.8 s, 23.5 and 23.2 s |
+| Memory | arrays and bytes held by the result of a 48-room dense war city | A result now also holds its scene, 74 MB, 65 of it pictures; the process's peak is the same (1.70 GB). By reading the code, the server and the retry loop keep no list of results |
+| Gate suite | the lead's log | Green: 889 passed, 10 xfailed |
+| Full suite | the lead's log | 1 failed, 8226 passed: `test_y7_recipe_textures_add_at_most_2s` (2.06 s added, limit 2), the known flake [P-9-46](../../OPEN.md#p-9-46). Not the phase's: with the machine quiet the test passes, and its builds add 1.45 s new against 1.52 s old |
+
+Holes, worst first:
+
+1. **A kept shell can hide a wall that ships solid. New in this phase.** `Shell.is_of` (`analyzer/traverse.py:5639`) compares only the solid triangles, but the walk also reads their materials to know a hidden wall from a plain one, and the key is the generator's TER (`generators/pipeline.py:271`), not the scene's. Take a build with decor and a one-way hidden wall (10-room looped wizard lair, seeds 3026, 3044, 3051) and give the panel the plain wall's material in the scene: the new gate passes all three, the old one refuses all three, and the new one refuses them too once the kept shell is dropped. So decision 24 is not enough. No build today is wrong, since the archives are the same bytes; it would hide a later fault in `to_scene`.
+2. **Lost Site markers go unnoticed.** `bowl_report` (`analyzer/bowl_gate.py:72`) takes the Sites' points from the scene when it has any marker at all, and every scene has its safe point. Drop only the Sites' markers and the gate passes with none checked; the old gate worked them out from the spec. Today the two agree (8 of 8 and 1 of 1).
+3. **The open ground's tests don't run what the pipeline runs.** `tests/test_site_builds.py:211` says it does, but hands `bowl_report` a TER, so it judges trees and Sites placed again, not the ones that ship. No test in the repo plants a fault in a wilderness's shipped objects, or a material that differs from the kept shell's.
+4. **The texture budget test fails in full runs, twice out of two here.** It measures CPU time, which its docstring says load can't swing; it does. The second failure had none of this check's builds beside it.
+5. **Older than the phase, the same in both gates:** a Prop model's mesh swollen 6 times passes when the decor stage's verdict is reused (`placed_key` leaves the mesh out); a safe point far off the map passes in a plain dungeon or wilderness (the nearest floor is taken); a solid wall standing inside a room passes.
+
+Not checked: Godot itself, the RoF2 client, and `texture_preview_fallback` through a whole build (no test asserts it any more; an undecodable picture now stops the build instead).
