@@ -1,0 +1,157 @@
+# rules/packs.toml -- what an asset pack may hold, and what is taken for granted about a kind of
+# Prop when the pack's manifest says nothing. Read by packs/ (its docstring has the manifest).
+#
+# Lengths are units: a foot, and a player is 6 of them tall.
+
+# ==== What is refused, and what is warned of (python scripts/check_pack.py <pack>)
+[limits]
+triangles = 1500        # a model over this is warned of: half of stock's Props have under 130
+triangles_most = 20000  # and over this is refused
+texture = 1024          # a picture's longest side, in pixels: 1024 x 1024 is 4 MB in an .eqg
+file_mb = 16            # any one file of a pack
+longest = 100.0         # a Prop's longest side: over it the scale is wrong, or it is no Prop
+shortest = 0.2          # and under this
+
+# ==== What a kind is like, unless a model's manifest entry says otherwise
+#
+# [kinds.<category>]
+# <kind> = { ... }
+#   mount   where it goes: "floor" (the default), "wall", "ceiling" or "raised" (on a table)
+#   solid   false: a player walks through it. true is the default
+#   middle  on a wall, how high its middle hangs over the floor
+#   sink    on a floor, the share of its height that stands in the ground
+#   least   the smallest it may be drawn to fit under a low roof, against its own size
+[defaults]
+mount = "floor"
+solid = true
+middle = 8.0
+sink = 0.0
+least = 0.7
+
+[kinds.light]
+torch = { mount = "wall", middle = 9.0 }
+tiki = {}
+brazier = {}
+fire = { solid = false }
+candle = { mount = "raised" }
+candelabra = {}
+chandelier = { mount = "ceiling" }
+lantern = { mount = "wall", middle = 9.0 }
+lamp = { mount = "wall", middle = 9.0 }
+light_pole = {}
+glow = { solid = false }
+light = {}
+
+[kinds.container]
+barrel = {}
+keg = {}
+crate = {}
+box = {}
+chest = {}
+urn = {}
+vase = {}
+jar = {}
+pot = {}
+sack = {}
+basket = {}
+bucket = {}
+container = {}
+
+[kinds.furniture]
+table = {}
+desk = {}
+chair = {}
+stool = {}
+bench = {}
+couch = {}
+throne = {}
+bed = {}
+bookcase = {}
+shelf = {}
+dresser = {}
+rug = { solid = false }
+anvil = {}
+forge = {}
+loom = {}
+altar = {}
+podium = {}
+workbench = {}
+fur_stack = {}
+rack = {}
+furniture = {}
+
+[kinds.hanging]
+banner = { mount = "wall", solid = false, middle = 10.0 }
+sign = { mount = "wall" }
+hook = { mount = "ceiling", solid = false }
+chain = { mount = "ceiling", solid = false }
+shackle = { mount = "wall", middle = 6.5 }
+rope = { solid = false }
+wall_gizmo = { mount = "wall" }
+hanging = { mount = "ceiling", solid = false }
+
+[kinds.structure]
+pillar = {}
+statue = {}
+ladder = {}
+cage = {}
+door = {}
+plank = {}
+beam = {}
+post = {}
+tent = {}
+cart = {}
+boat = {}
+fence = {}
+fountain = {}
+stair = {}
+stocks = {}
+gallows = {}
+building = {}
+machine = {}
+structure = {}
+
+[kinds.debris]
+rock = { sink = 0.15, least = 0.4 }
+brick = { solid = false }
+bones = { solid = false }
+bone_pile = {}
+skull = { solid = false }
+web = { mount = "wall", solid = false, middle = 10.0, least = 0.5 }
+mushroom = { least = 0.5 }
+crystal = { least = 0.5 }
+crystal_cluster = { least = 0.5 }
+stalactite = { mount = "ceiling", sink = 0.1, least = 0.4 }
+slime = { solid = false }
+book = { mount = "raised" }
+food = { mount = "raised" }
+tool = {}
+weapon = {}
+spike = {}
+mound = { least = 0.5 }
+trophy = { mount = "wall", middle = 10.0 }
+log = { sink = 0.15 }
+ice = { sink = 0.1, least = 0.5 }
+hay = {}
+tableware = { mount = "raised" }
+gem = {}
+corpse = {}
+debris = {}
+
+[kinds.plant]
+tree = {}
+bush = { solid = false }
+plant = { solid = false }
+vine = { mount = "wall", solid = false }
+grass = { solid = false }
+reed = { solid = false }
+root = { mount = "ceiling", solid = false, least = 0.4 }
+cactus = {}
+
+[kinds.other]
+effect = { solid = false }
+lever = { mount = "wall", middle = 5.0 }
+grate = {}
+creature = {}
+terrain = {}
+other = {}

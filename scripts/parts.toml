@@ -6,7 +6,7 @@
 # A module that holds two parts' code is in the part most of it is; its comment says what else
 # it holds. A package's name (`ai`) is its __init__.py.
 
-folders = ["ai", "analyzer", "core", "exporters", "generators", "scene", "server"]
+folders = ["ai", "analyzer", "core", "exporters", "generators", "packs", "scene", "server"]
 # Folders of modules that are tools, not the product, and are in no part.
 outside = ["scripts", "tests"]
 
@@ -140,10 +140,15 @@ modules = [
     "scene.types",
 ]
 
-# Reads asset packs from disk. No modules until phase 4b.
+# Reads asset packs from disk.
 [parts.packs]
 may_import = ["model", "scene"]
-modules = []
+modules = [
+    "packs",
+    "packs.gltf",
+    "packs.measure",
+    "packs.rules",
+]
 
 # Geometry both the generator and the gate need.
 [parts.shapes]
@@ -188,6 +193,7 @@ modules = [
     "generators.material_zone",
     "generators.materials",
     "generators.outdoor_dungeon",
+    "generators.pack_rules",  # rules/packs.toml in the rule editor
     "generators.purposes",
     "generators.room_context",
     "generators.room_layouts",

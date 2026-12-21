@@ -6,7 +6,7 @@ bytes and :func:`export` writes them. Godot is the engine it is tried in, and ne
 
 **Axes and scale.** A scene is Z up and glTF is Y up, both right-handed, so (x, y, z) becomes
 (x, z, -y): a quarter turn, which mirrors nothing and keeps every triangle's front. Lengths are
-metres (:data:`METRES_PER_UNIT`). Texture v runs down the picture in both.
+metres (``scene.METRES_PER_UNIT``). Texture v runs down the picture in both.
 
 **The top of the tree** is ``world``, the drawn zone; a node for each kind of placed model
 (``trees``, ``structures``, ``ladders``), every placement a node on its model's one shared mesh;
@@ -36,13 +36,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from scene import CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Instance, Material, Mesh, Model, Scene
+from scene import (CUTOUT, HIDDEN, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Instance, Material, Mesh,
+                   Model, Scene)
 
 from .glb import Glb
-
-#: An EverQuest unit is a foot: the walk gate's player is 6 of them tall
-#: (``AgentModel.player_height``), 1.83 m here, the height of the body engines give a player.
-METRES_PER_UNIT = 0.3048
 
 #: Godot's importer makes a static collider of a mesh so named and does not draw it
 #: ("Node type customization using name suffixes" in its manual).

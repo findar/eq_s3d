@@ -34,8 +34,8 @@ An Instance and a Light need no key today: the ZON takes their own names and val
 """
 
 from .store import VERSION, load, save
-from .types import (CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Instance, Light, Marker, Material, Mesh,
-                    Model, Scene, Texture, Volume)
+from .types import (CUTOUT, HIDDEN, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Instance, Light, Marker,
+                    Material, Mesh, Model, Scene, Texture, Volume)
 
-__all__ = ["CUTOUT", "HIDDEN", "OPAQUE", "SEE_THROUGH", "VERSION", "Instance", "Light", "Marker",
-           "Material", "Mesh", "Model", "Scene", "Texture", "Volume", "load", "save"]
+__all__ = ["CUTOUT", "HIDDEN", "METRES_PER_UNIT", "OPAQUE", "SEE_THROUGH", "VERSION", "Instance",
+           "Light", "Marker", "Material", "Mesh", "Model", "Scene", "Texture", "Volume", "load", "save"]
