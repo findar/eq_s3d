@@ -1,17 +1,18 @@
 # Walk an exported zone in Godot
 
-A small Godot project that puts you inside a zone exported with `--gltf`. It holds no zone and no
-EverQuest art: only two scripts and a scene.
+This small Godot project lets you walk around inside a zone exported with `--gltf`
+(`python main.py generate ... --gltf`). It holds no zone and no EverQuest art, only two scripts
+and a scene.
 
-1. Get **Godot 4.8, Standard** from <https://godotengine.org/download>. It is a zip with no
+1. Get **Godot 4.8, Standard** from <https://godotengine.org/download>. It comes as a zip with no
    installer: unzip it anywhere and run it.
-2. In its project manager press **Import**, pick this folder's `project.godot`, and open it.
+2. In the project manager, press **Import**, pick this folder's `project.godot`, and open it.
 3. Copy an exported `.glb` into [`zones/`](zones/README.md) and let the editor import it.
 4. Press **Play** (F5).
 
-The newest `.glb` in `zones/` is the one you walk, from its own start point. So a later export is
-one more copy, then Play. The exported file is `<build folder>/gltf/<name>.glb`; the `.glb` one
-folder up is only the browser's preview and has no solid walls.
+You walk the newest `.glb` in `zones/`, starting from its own start point. To try a later export,
+copy it in and press Play again. The file to copy is `<build folder>/gltf/<name>.glb`. The `.glb`
+one folder up is only the browser's preview, and its walls aren't solid.
 
 | Key | Does |
 |---|---|
@@ -21,4 +22,4 @@ folder up is only the browser's preview and has no solid walls.
 | R | back to the start |
 | Esc | free the mouse; a click takes it again |
 
-Ladders can't be climbed (fly instead), and water and lava stand still.
+You can't climb ladders (fly instead), and water and lava don't move.
