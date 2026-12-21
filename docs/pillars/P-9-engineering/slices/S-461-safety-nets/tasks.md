@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The part map and the import checker
+- [x] 1. The part map and the import checker
   - Card: [cards/01-part-map.md](cards/01-part-map.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/parts.toml`, `scripts/check_parts.py`, `tests/test_check_parts.py`

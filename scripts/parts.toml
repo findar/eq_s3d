@@ -1,0 +1,322 @@
+# The part map: which part of the target shape (docs/REARCHITECTURE.md, "Target shape") every
+# module is in, what each part may import, and today's imports that break that.
+# Checked by scripts/check_parts.py.
+#
+# A part may import itself and the parts in its `may_import`, which must stand above it here.
+# A module that holds two parts' code is in the part most of it is; its comment says what else
+# it holds. A package's name (`ai`) is its __init__.py.
+
+folders = ["ai", "analyzer", "core", "generators", "server"]
+
+# ==== Recorded violations. Imports that break the table today, by part pair.
+# This list only gets shorter. When an import goes, delete its line or run
+# `python scripts/check_parts.py --write`; a new line needs `--record-new`, on purpose.
+violations = [
+    # app -> core
+    "generators.builder -> core.ter",
+    "generators.builder -> core.zon",
+    "generators.decor.room_view -> core.pfs",
+    "generators.decor.room_view -> core.ter",
+    "generators.mapgeom -> core.ter",
+    "generators.pipeline -> core.pfs",
+    "generators.pipeline -> core.ter",
+    "generators.rebuild -> core.pfs",
+    # exporters.eq -> app
+    "analyzer.zonelist -> core.env",
+    "analyzer.zonelist -> core.paths",
+    "generators.eqmap -> core.paths",
+    "generators.eqmap -> generators.builder",
+    "generators.eqmap -> generators.mapgeom",
+    "generators.export -> core.paths",
+    # exporters.eq -> generators
+    "generators.eqmap -> generators.geometry",
+    "generators.eqmap -> generators.layout",
+    "generators.sqlexport -> generators.door_model",
+    "generators.sqlexport -> generators.doors",
+    "generators.sqlexport -> generators.geometry",
+    # exporters.eq -> validate
+    "analyzer.rof2check -> analyzer.traverse",
+    # exporters.gltf -> app
+    "core.eqg -> core.paths",
+    # exporters.gltf -> core
+    "core.eqg -> core.pfs",
+    "core.eqg -> core.ter",
+    "core.eqg -> core.zon",
+    # generators -> app
+    "ai -> ai.planner",
+    "generators.covered -> generators.builder",
+    "generators.decor.stock -> core.env",
+    "generators.textures.ai -> core.env",
+    "generators.textures.factory -> core.env",
+    "generators.wilderness.biome_resolve -> ai.planner",
+    "generators.wilderness.build -> generators.builder",
+    # generators -> core
+    "generators.backends -> core.ter",
+    "generators.decor.stock -> core.pfs",
+    "generators.decor.stock -> core.ter",
+    "generators.decor.stock -> core.wld",
+    "generators.door_model -> core.ter",
+    "generators.doors -> core.ter",
+    "generators.field.terrain -> core.ter",
+    "generators.geometry -> core.ter",
+    "generators.ladder -> core.ter",
+    "generators.layout -> core.ter",
+    "generators.outdoor_dungeon -> core.ter",
+    "generators.room_context -> core.ter",
+    "generators.semantics -> core.ter",
+    "generators.shafts -> core.ter",
+    "generators.sites.models -> core.ter",
+    "generators.vegetation.models -> core.ter",
+    "generators.vegetation.placement -> core.ter",
+    "generators.wilderness.bowl -> core.ter",
+    "generators.wilderness.build -> core.ter",
+    "generators.wilderness.water -> core.ter",
+    # generators -> exporters.eq
+    "generators.decor.stock -> generators.textures.dds",
+    "generators.door_model -> generators.textures.dds",
+    "generators.ladder -> generators.textures.dds",
+    "generators.textures.ai -> generators.textures.dds",
+    "generators.textures.factory -> generators.textures.dds",
+    "generators.textures.library -> generators.textures.dds",
+    "generators.textures.placeholder -> generators.textures.dds",
+    "generators.textures.procedural -> generators.textures.dds",
+    "generators.textures.sites -> generators.textures.dds",
+    "generators.vegetation.textures -> generators.textures.dds",
+    # generators -> validate
+    "generators.geometry -> analyzer.traverse",
+    "generators.layout -> generators.quality",
+    "generators.outdoor_dungeon -> analyzer.traverse",
+    "generators.wilderness.bowl -> analyzer.traverse",
+    "generators.wilderness.build -> analyzer.traverse",
+    # model -> generators
+    "ai.edits -> generators.semantics",
+    # model -> shapes
+    "generators.zone_spec -> generators.outline",
+    # shapes -> core
+    "analyzer.footprints -> core.ter",
+    "analyzer.footprints -> core.zon",
+    # shapes -> generators
+    "generators.routing -> generators.geometry",
+    "generators.routing -> generators.wall_styles",
+    "generators.shape_templates -> generators.rule_registry",
+    "generators.shape_templates -> generators.topology.ruleset",
+    # shapes -> validate
+    "analyzer.footprints -> analyzer.traverse",
+    # validate -> core
+    "analyzer.traverse -> core.pfs",
+    "analyzer.traverse -> core.ter",
+    "analyzer.traverse -> core.zon",
+    # validate -> generators
+    "analyzer.floor_seams -> generators.covered",
+    "analyzer.floor_seams -> generators.geometry",
+    "analyzer.floor_seams -> generators.outdoor_dungeon",
+    "analyzer.floor_seams -> generators.textures.library",
+    "analyzer.floor_seams -> generators.transitions",
+    "analyzer.traverse -> generators.geometry",
+    "analyzer.traverse -> generators.layout",
+    "analyzer.traverse -> generators.semantics",
+    "analyzer.traverse -> generators.topology.embed",
+    "generators.outline_contract -> generators.geometry",
+    "generators.outline_contract -> generators.semantics",
+]
+
+# EverQuest's own binary formats. Not a row of the plan's table: it stands for the
+# "core" that only exporters.eq may import.
+[parts.core]
+may_import = []
+modules = [
+    "core",
+    "core.pfs",
+    "core.ter",
+    "core.terrain_dat",
+    "core.wld",
+    "core.zon",
+]
+
+# The plan, the spec (the IR), the vocabulary, the edit ops.
+[parts.model]
+may_import = []
+modules = [
+    "ai.edits",  # the edit ops; also holds the text interpreter, which phase 4 deletes
+    "ai.schema",
+    "generators.room_features",  # Feature and POI: fields of the spec, read by the gate too
+    "generators.zone_spec",  # imports outline (shapes): a named knot, settled in phase 7
+    "generators.zone_types",
+]
+
+# The neutral output. No modules until phase 3.
+[parts.scene]
+may_import = ["model"]
+modules = []
+
+# Reads asset packs from disk. No modules until phase 4b.
+[parts.packs]
+may_import = ["model", "scene"]
+modules = []
+
+# Geometry both the generator and the gate need.
+[parts.shapes]
+may_import = ["model", "scene"]
+modules = [
+    "analyzer.footprints",  # also holds the gate's verdicts on placed models, which are validate
+    "generators.field.noise",  # imports nothing of ours; outlines need it, and so does terrain
+    "generators.outline",
+    "generators.routing",  # also draws the winding of tunnels, which is generators
+    "generators.shape_templates",  # outlines and the spec need it; loads rules/shapes, so it needs the rule checker
+]
+
+# Spec in, scene out. Rule loaders are here, with the registry they declare to.
+[parts.generators]
+may_import = ["model", "scene", "packs", "shapes"]
+modules = [
+    "ai",  # keeps exporting ZonePlan and plan_to_spec once the planners go
+    "ai.expand",  # plan_to_spec, the generator's front door
+    "generators",
+    "generators.backends",
+    "generators.conditions",
+    "generators.covered",
+    "generators.decor",
+    "generators.decor.catalogue",
+    "generators.decor.looks",
+    "generators.decor.placement",
+    "generators.decor.rules",
+    "generators.decor.stock",  # the stock-model import, deleted in phase 4b
+    "generators.districts",
+    "generators.door_model",  # builds the door model the export packs
+    "generators.doors",  # which door model a Gate takes; the export reads it
+    "generators.envelope",
+    "generators.field",
+    "generators.field.terrain",
+    "generators.geometry",  # also holds helpers the gate needs, which phase 5 moves to shapes
+    "generators.ladder",
+    "generators.ladders",
+    "generators.layout",
+    "generators.layout_engine",
+    "generators.liquid_looks",
+    "generators.material_zone",
+    "generators.materials",
+    "generators.outdoor_dungeon",  # also holds outdoor_dungeon_report, which phase 3 names as gate code
+    "generators.purposes",
+    "generators.room_context",
+    "generators.room_layouts",
+    "generators.room_scales",
+    "generators.rule_registry",  # what a rule loader declares; the rule editor reads it
+    "generators.semantics",
+    "generators.shafts",
+    "generators.sites",
+    "generators.sites.models",
+    "generators.sites.placement",
+    "generators.sites.points",
+    "generators.sites.rules",
+    "generators.stages",  # drives the stages inside a build: the World, then what attaches to it
+    "generators.stock_zones",
+    "generators.tags",
+    "generators.textures",
+    "generators.textures.ai",  # the AI texture provider, deleted in phase 4
+    "generators.textures.base",
+    "generators.textures.conformance",  # grades a painted texture while it is drawn
+    "generators.textures.factory",
+    "generators.textures.font",
+    "generators.textures.library",
+    "generators.textures.matched",
+    "generators.textures.painters",
+    "generators.textures.painters.crafted",
+    "generators.textures.painters.foliage",
+    "generators.textures.painters.liquids",
+    "generators.textures.painters.natural",
+    "generators.textures.painters.stone",
+    "generators.textures.placeholder",
+    "generators.textures.procedural",
+    "generators.textures.recipes",
+    "generators.textures.sheet",
+    "generators.textures.sites",
+    "generators.textures.variety",
+    "generators.topology",
+    "generators.topology.embed",
+    "generators.topology.graph",
+    "generators.topology.rewrite",
+    "generators.topology.ruleset",
+    "generators.topology.wings",
+    "generators.transitions",
+    "generators.vegetation",
+    "generators.vegetation.kit",
+    "generators.vegetation.models",
+    "generators.vegetation.placement",
+    "generators.vegetation.planted",
+    "generators.vegetation.textures",
+    "generators.wall_styles",
+    "generators.wilderness",
+    "generators.wilderness.biome",
+    "generators.wilderness.biome_resolve",
+    "generators.wilderness.bowl",
+    "generators.wilderness.build",  # also holds bowl_report, which phase 3 names as gate code
+    "generators.wilderness.matrix",
+    "generators.wilderness.rewrite",
+    "generators.wilderness.synth",
+    "generators.wilderness.water",
+    "generators.world",
+]
+
+# The walk gate and the quality checks.
+[parts.validate]
+may_import = ["model", "scene", "shapes"]
+modules = [
+    "analyzer",  # the empty package file
+    "analyzer.floor_seams",  # a check on a built floor; tests and sweeps call it
+    "analyzer.traverse",
+    "generators.outline_contract",  # checks what every room Outline must hold; only tests call it
+    "generators.quality",
+]
+
+# EverQuest files, the format gate, stock-zone measurement.
+[parts."exporters.eq"]
+may_import = ["core", "model", "scene", "shapes"]
+modules = [
+    "analyzer.extractor",
+    "analyzer.inspect",
+    "analyzer.rof2check",
+    "analyzer.style_builder",
+    "analyzer.zonelist",  # the stock zone names an Export can take over
+    "generators.eqmap",
+    "generators.export",
+    "generators.sqlexport",
+    "generators.textures.dds",  # DDS encoding; its seamless-tiling helper is generators
+]
+
+# glTF and the browser preview.
+[parts."exporters.gltf"]
+may_import = ["model", "scene"]
+modules = [
+    "core.eqg",  # mostly the GLB and sidecar writers; what stays after phase 3 is exporters.eq
+]
+
+# Orchestration, edits, versions, the map drawing, the server, the rule editor. "All of the
+# above" in the plan is its table's parts, so not core.
+[parts.app]
+may_import = ["model", "scene", "packs", "shapes", "generators", "validate", "exporters.eq", "exporters.gltf"]
+modules = [
+    "ai.llm_edits",  # prompt layer, deleted in phase 4
+    "ai.llm_planner",  # prompt layer, deleted in phase 4
+    "ai.planner",  # prompt layer, deleted in phase 4
+    "ai.rule_planner",  # prompt layer, deleted in phase 4
+    "core.env",  # reads .env settings (API keys, EQ_PATH)
+    "core.paths",  # keeps every write inside the output folder
+    "generators.builder",
+    "generators.decor.room_view",
+    "generators.edit_tint",  # the page's tint over an edit
+    "generators.edits",
+    "generators.mapgeom",
+    "generators.mapview",
+    "generators.pipeline",
+    "generators.rebuild",
+    "generators.resize",  # the resize edit ops: they redraw a saved spec
+    "generators.rule_refs",  # the rule editor
+    "generators.rule_schema",  # the rule editor
+    "generators.textures.brief",  # writes an artist's brief to a folder; the build never calls it
+    "generators.topology.draw",  # SVG drawings for the rule editor and scripts
+    "generators.topology.preview",  # the rule editor
+    "server",
+    "server.app",
+    "server.browser",
+    "server.browser_edits",
+]
