@@ -1,0 +1,99 @@
+{
+ "case": "rebuild_decor_bare",
+ "inputs": {
+  "kind": "rebuild",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 6,
+   "dungeon_theme": "tomb",
+   "decor": "normal"
+  },
+  "seed": 4,
+  "install": false
+ },
+ "seconds": 1.2,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "6/6",
+  "faces": "1098/1105/4033",
+  "failed": [],
+  "detail": "215861b27fb23a9f"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [
+  "decor_none:no_install (EQ_PATH unset or missing), built with Decor none"
+ ],
+ "files": {
+  "rebuild_decor_bare.attach.json": {
+   "attachments": "f661d83afdeb38f1",
+   "version": "d4735e3a265e16ee"
+  },
+  "rebuild_decor_bare.eqg": {
+   "tomb_rock_wall.dds": "dfc1fba27709001f",
+   "tomb_floor_covered_rubble.dds": "83b907db97738f40",
+   "ter_rebuild_decor_bare.ter": "7c7df0125d30e4af",
+   "tomb_ceiling.dds": "ae50ea43e6313e94",
+   "tomb_doorframe_wall.dds": "de87b963e6e548c9",
+   "tomb_floor.dds": "a666141eff0f9e64",
+   "tomb_wall.dds": "24f222b78a37b1ec",
+   "rebuild_decor_bare.zon": "7fd7b688cd994425"
+  },
+  "rebuild_decor_bare.glb": "5b11352b7756507a",
+  "rebuild_decor_bare.rooms.json": {
+   "recipe": "507cfdbce256d80a",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "rebuild_decor_bare.spec.json": {
+   "name": "ea0a5b2910b40ca8",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "4b227777d4dd1fc6",
+   "dungeon_theme": "c530def46af8f840",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "58acab7ac59b7496",
+   "materials": "2735a925ab686ebf",
+   "rooms": "972b1fdf65cb034d",
+   "corridors": "b1da29f9e07c400d",
+   "lights": "58f4fe5c8f0f6413",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "386b1dfced0804d6",
+   "decor": "82fbb169e7983248",
+   "decor_seed": "d874e4e4a5df2117",
+   "rooms_seed": "5ef6fdf32513aa7c",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "rebuild_decor_bare.world.json": {
+   "recipe": "772837223e1c18d5",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "rebuild_decor_bare.zone.json": {
+   "name": "ea0a5b2910b40ca8",
+   "bounds": "e2e3a069346bae40",
+   "metrics": "d27f3317e78aebdb",
+   "lights": "6a3f2a20174857cb",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "e9104f4770ae39f7",
+   "gates": "4f53cda18c2baa0c",
+   "content": "915c294380c0f8ef",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "4c1ba0b3840e81d0",
+   "sockets": "880e3435a115ffeb",
+   "seeds": "e736e3b1ced53739",
+   "layout": "b8bf33d4d77c6741"
+  }
+ }
+}

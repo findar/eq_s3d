@@ -18,6 +18,12 @@
 5. **Splitting a module needs `--record-new`.** A recorded break is a pair of module names, so
    code moved to a new module brings its old breaks back as new ones. The commit that moves it
    records them and drops the old lines; one old break may become several.
+6. **The corpus's lists are data in `scripts/equiv.py`,** each case with its reason (`python scripts/equiv.py list`). Fast: 34 cases, every zone type, both layout engines, the three wall styles, the tints, the four District relationships, a partial rebuild and a replayed edit. Full: those, 5 big zones, a 16-room ogre dungeon, 2 `generate_validated` runs (map files, one SQL export), [step 462](../S-462-client-proof/archive.md)'s 3 client builds with their exports, and 10 twins built with no install. The plan's "about 30" became 55 because a case takes about 5 s.
+7. **The fast list's recorded time is 174 s** (the full list's 260 s), one process under the heavy lock. The 15% guard is a warning on the list's total, never a failure.
+8. **The `.glb` is hashed by its bytes.** Three builds of every case agreed, as did fresh processes and other orders. Nothing recorded was unstable.
+9. **Three things are kept out of the comparison:** the `.eqg` footer, the saved request's `took_ms` and `created`, and the sidecar's `format` block. The format verdict is recorded as passed or failed with the failed checks' names, so a check added to the gate changes no record.
+10. **The odd seeds were searched for** by which generator functions a build enters. Still reached by no case: a ladder through a hatch, a corridor dug as a pit ramp (`geometry._layout_dug_ramp`), stepped corridors and corridor junctions. A move that touches those leans on their own tests.
+11. **The three client builds are the ones the owner loads.** Each case's exported archive (entry by entry) and SQL equal the files step 462 made, so a result in the client speaks for the corpus.
 
 ## Follow-ups
 

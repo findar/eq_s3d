@@ -1,0 +1,102 @@
+{
+ "case": "classic_dramatic",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 12,
+   "layout": "classic",
+   "dungeon_theme": "tomb",
+   "verticality": "dramatic",
+   "locks": 2
+  },
+  "seed": 6,
+  "install": true
+ },
+ "seconds": 4.0,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "4530179dcd0d8e72",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "12/12",
+  "faces": "599/599/4113",
+  "failed": [],
+  "detail": "7df432369841e1b4"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "classic_dramatic.attach.json": {
+   "attachments": "f9ab69108d0ef52e",
+   "version": "d4735e3a265e16ee"
+  },
+  "classic_dramatic.eqg": {
+   "craft_trim_sill_wall.dds": "39ebb12b7914f2b2",
+   "ter_classic_dramatic.ter": "ac0372f2072625f7",
+   "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
+   "classic_dramatic.zon": "aa5e9097bfb33aa3",
+   "tomb_ceiling.dds": "ae50ea43e6313e94",
+   "tomb_doorframe_wall.dds": "de87b963e6e548c9",
+   "tomb_floor.dds": "a666141eff0f9e64",
+   "craft_trim_knuckles_wall.dds": "51145db2720b5ab5",
+   "tomb_wall.dds": "24f222b78a37b1ec",
+   "eqs_door_tomb.dds": "6617cf52e79d6f8f",
+   "craft_ossuary_shelves_wall.dds": "5eaf1d19684d8e34"
+  },
+  "classic_dramatic.glb": "00b69a612555b7b9",
+  "classic_dramatic.rooms.json": {
+   "recipe": "f4de2387c8229fd6",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "classic_dramatic.spec.json": {
+   "name": "fbbd68d1bdfe2f41",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "e7f6c011776e8db7",
+   "dungeon_theme": "c530def46af8f840",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "aa4ad01e5215b740",
+   "materials": "e0396638944e7af6",
+   "rooms": "3ff34654757da675",
+   "corridors": "41c7cc47af779bef",
+   "lights": "7218d6cc6bba40c3",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "ee48b31858c8de4f",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "5cf4e26bd3d87da5",
+   "rooms_seed": "482d9673cfee5de3",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "classic_dramatic.world.json": {
+   "recipe": "2bc68d6c0cac21df",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "classic_dramatic.zone.json": {
+   "name": "fbbd68d1bdfe2f41",
+   "bounds": "aa2a68182d5ea7c5",
+   "metrics": "f293fafc61d08658",
+   "lights": "7fed1f15d4b41eac",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "0f02e36f98954b8e",
+   "gates": "80219080d340faf9",
+   "content": "915c294380c0f8ef",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "680929977255bb06",
+   "sockets": "d4ed677fb9d526cc",
+   "seeds": "c4b43ce461508717",
+   "layout": "fc6202986e1cc3fc"
+  }
+ }
+}

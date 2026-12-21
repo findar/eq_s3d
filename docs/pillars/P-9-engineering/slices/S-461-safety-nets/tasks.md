@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/parts.toml`, `scripts/check_parts.py`, `tests/test_check_parts.py`
 
-- [ ] 2. The equivalence corpus
+- [x] 2. The equivalence corpus
   - Card: [cards/02-corpus.md](cards/02-corpus.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/equiv.py`, `tests/fixtures/equiv/`, `tests/test_equiv.py`
@@ -24,17 +24,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 4. Measure the gate pass rate and generate time
   - Card: [cards/04-pass-rate.md](cards/04-pass-rate.md)
   - Type: agent · Size: S · Depends: —
-  - Owns: this slice's `archive.md`, a measuring script under `scripts/` only if none fits
+  - Owns: this slice's `archive.md`, `scripts/gate_pass_rate.py`
 
 - [ ] 5. The quick tier on every push
   - Card: [cards/05-ci.md](cards/05-ci.md)
   - Type: agent · Size: M · Depends: 1
-  - Owns: `.github/workflows/tests.yml`, `requirements-dev.txt`, tests that fail only for want of an install
+  - Owns: `.github/workflows/tests.yml`, `requirements-dev.txt`, `scripts/ci_report.py`, tests that fail only for want of an install
 
 - [ ] 6. A linter and a type check on core
   - Card: [cards/06-lint.md](cards/06-lint.md)
   - Type: agent · Size: S · Depends: 5
-  - Owns: `ruff.toml`, `mypy.ini`, `scripts/lint_baseline.*`, `.github/workflows/tests.yml`, `requirements-dev.txt`
+  - Owns: `ruff.toml`, `mypy.ini`, `scripts/lint.py`, `scripts/lint_baseline.json`, `.github/workflows/tests.yml`, `requirements-dev.txt`
 
 - [ ] 7. A fresh session checks the phase
   - Card: [cards/07-phase-check.md](cards/07-phase-check.md)

@@ -1,0 +1,99 @@
+{
+ "case": "dungeon_classic_bare",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 8,
+   "layout": "classic",
+   "decor": "normal",
+   "regions": [
+    "water"
+   ]
+  },
+  "seed": 5,
+  "install": false
+ },
+ "seconds": 0.1,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "542000baa160df01",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "8/8",
+  "faces": "168/168/774",
+  "failed": [],
+  "detail": "ce21cff49631893f"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [
+  "decor_none:no_install (EQ_PATH unset or missing), built with Decor none"
+ ],
+ "files": {
+  "dungeon_classic_bare.attach.json": {
+   "attachments": "d1c38ccd47c7ecbe",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_classic_bare.eqg": {
+   "ter_dungeon_classic_bare.ter": "3a95dc6d483b6968",
+   "dungeon_floor.dds": "4a5787b171bc8753",
+   "dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "dungeon_wall.dds": "5c9887e5f5a4493b",
+   "dungeon_classic_bare.zon": "330d6b3ee04a0c55"
+  },
+  "dungeon_classic_bare.glb": "005f7748c1d7cd4e",
+  "dungeon_classic_bare.rooms.json": {
+   "recipe": "73c499aa94a95da7",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_classic_bare.spec.json": {
+   "name": "2f4e7a84cd294274",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "ef2d127de37b942b",
+   "dungeon_theme": "12ae32cb1ec02d01",
+   "dungeon_race": "12ae32cb1ec02d01",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "8032ddb1593d9e9d",
+   "materials": "84d078f48483a311",
+   "rooms": "74372098980dc155",
+   "corridors": "c4dfce3cae99d1a2",
+   "lights": "4ac16402eb31f8d2",
+   "regions": "c551d17be7f54d57",
+   "gates": "4f53cda18c2baa0c",
+   "decor": "82fbb169e7983248",
+   "decor_seed": "f8809aff4d69bece",
+   "rooms_seed": "1253e9373e781b75",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "dungeon_classic_bare.world.json": {
+   "recipe": "e90bb7890e64ec4e",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_classic_bare.zone.json": {
+   "name": "2f4e7a84cd294274",
+   "bounds": "e09c27a4ca9a1a89",
+   "metrics": "68a06276d17d345f",
+   "lights": "7a76af7648515eac",
+   "regions": "4d3cffc21b43a5e2",
+   "rooms": "eb5bbab323c9bd6b",
+   "gates": "4f53cda18c2baa0c",
+   "content": "d53299108cfb9587",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "da5cebdf4791ed2c",
+   "sockets": "e0e7ae68acd56877",
+   "seeds": "567a93bd541c8497",
+   "layout": "6c44dcd2797af6b0"
+  }
+ }
+}

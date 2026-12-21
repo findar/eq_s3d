@@ -1,0 +1,132 @@
+{
+ "case": "cp_city",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "city",
+   "room_count": 14,
+   "decor": "none",
+   "rooms_seed": 462,
+   "decor_seed": 462
+  },
+  "seed": 462,
+  "install": false,
+  "export": "arena2"
+ },
+ "seconds": 0.5,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "3cee53bde0e06f84",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "14/14",
+  "faces": "262/262/1216",
+  "failed": [],
+  "detail": "dc503cfd68fa99db"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "export": {
+  "format": {
+   "passed": true,
+   "failed": []
+  },
+  "sql": true,
+  "warnings": [
+   "no_map_files"
+  ]
+ },
+ "files": {
+  "cp_city.attach.json": {
+   "attachments": "688a81363864b40f",
+   "version": "d4735e3a265e16ee"
+  },
+  "cp_city.eqg": {
+   "city_ceiling.dds": "981c46bc67a0dde1",
+   "cp_city.zon": "967f56f10770a696",
+   "city_wall.dds": "4b29ecbb69551d61",
+   "ter_cp_city.ter": "a719a84bdda87374",
+   "city_floor.dds": "27f5f5d0b56c5839"
+  },
+  "cp_city.glb": "0e439c3ac09404bc",
+  "cp_city.rooms.json": {
+   "recipe": "a95628886d183e57",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "cp_city.spec.json": {
+   "name": "f377cbf5ea4de913",
+   "zone_type": "b295162ccd7483bc",
+   "style_profile": "b295162ccd7483bc",
+   "seed": "da4d43f295ce9263",
+   "dungeon_theme": "12ae32cb1ec02d01",
+   "dungeon_race": "12ae32cb1ec02d01",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "5e4d1428a04193e2",
+   "materials": "2f9e559afee80529",
+   "rooms": "24dbf456e9c4c38b",
+   "corridors": "09ea90bc70a74ea7",
+   "lights": "e9ba423d164ae948",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "da4d43f295ce9263",
+   "rooms_seed": "da4d43f295ce9263",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "cp_city.world.json": {
+   "recipe": "10839e69377bc85e",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "cp_city.zone.json": {
+   "name": "f377cbf5ea4de913",
+   "bounds": "0509b7bb44d1246e",
+   "metrics": "1b24cd05e0a2d408",
+   "lights": "f113e918fe2c5a30",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "5a82f24367935242",
+   "gates": "4f53cda18c2baa0c",
+   "content": "d53299108cfb9587",
+   "zone_type": "b295162ccd7483bc",
+   "textures": "3baa03cfc32c0b6c",
+   "sockets": "f87a9bd040835b65",
+   "seeds": "d57eaeb442f9c07c",
+   "layout": "6892a960005ef2f6"
+  },
+  "export/arena2/arena2.eqg": {
+   "city_ceiling.dds": "981c46bc67a0dde1",
+   "city_wall.dds": "4b29ecbb69551d61",
+   "city_floor.dds": "27f5f5d0b56c5839",
+   "arena2.zon": "ba0402b5a106ad53",
+   "ter_arena2.ter": "a719a84bdda87374"
+  },
+  "export/arena2/arena2.sql": "9fca75d9e658e48f",
+  "export/arena2/arena2.zone.json": {
+   "name": "f377cbf5ea4de913",
+   "bounds": "0509b7bb44d1246e",
+   "metrics": "1b24cd05e0a2d408",
+   "lights": "f113e918fe2c5a30",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "5a82f24367935242",
+   "gates": "4f53cda18c2baa0c",
+   "content": "d53299108cfb9587",
+   "zone_type": "b295162ccd7483bc",
+   "textures": "3baa03cfc32c0b6c",
+   "sockets": "f87a9bd040835b65",
+   "seeds": "d57eaeb442f9c07c",
+   "layout": "6892a960005ef2f6",
+   "shortname": "98d17d684b561b52",
+   "export": "4dbee24d6f4a35ac"
+  },
+  "export/arena2/INSTALL.txt": "0b3c736a1791d853"
+ }
+}
