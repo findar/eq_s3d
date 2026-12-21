@@ -36,7 +36,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 5
   - Owns: `ruff.toml`, `mypy.ini`, `scripts/lint.py`, `scripts/lint_baseline.json`, `.github/workflows/tests.yml`, `requirements-dev.txt`
 
-- [ ] 7. A fresh session checks the phase
+- [x] 7. A fresh session checks the phase
   - Card: [cards/07-phase-check.md](cards/07-phase-check.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6
   - Owns: this slice's `archive.md`
