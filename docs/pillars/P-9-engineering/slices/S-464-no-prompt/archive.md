@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The biome comes from the plan's fields; the AI texture provider and the packages it needed are gone | def953db |
+| 2 | The generate route takes controls and the edit route takes ops; the page has one way to generate and an Edit section that lists the ops; a described version still builds from its saved plan | 303a6289 |
+| 3 | The planners, the text reader for edits and their tests are gone; `ai/` holds the plan, its expansion and the edit ops | f0a70db7 |
 
 ## Decisions
 
