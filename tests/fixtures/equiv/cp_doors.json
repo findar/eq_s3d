@@ -13,10 +13,9 @@
    "decor_seed": 462
   },
   "seed": 462,
-  "install": false,
   "export": "brellsarena"
  },
- "seconds": 3.0,
+ "seconds": 2.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "5b3f91733e081af4",
  "walk": {

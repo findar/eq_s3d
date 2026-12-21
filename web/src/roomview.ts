@@ -563,7 +563,7 @@ export class RoomView {
     const seq = ++this.seq;
     const slow = setTimeout(() => {
       if (seq === this.seq) {
-        this.loading.textContent = "Decorating… (the first room after a server start reads the install, ~15 s)";
+        this.loading.textContent = "Decorating… (the first room after a server start reads the packs)";
       }
     }, 1500);
     this.setBusy(true, "Decorating…");

@@ -3,17 +3,16 @@ tests/test_decor_builds.py
 --------------------------
 Decor in builds (room-decor spec task 9; Reqs 6.4, 9, 10.3, 10.5, 10.6, 12.2, 12.3).
 
-- Decor ``none`` (and Decor wanted with no install) builds step 10's bytes: the
-  ``tests/test_layout_engine.py`` goldens, for every zone type (P6, Req 10.6).
-- With the install (``EQ_PATH``; these skip without it, as the survey tests do):
-  dungeon, city and outdoor-dungeon builds place Props, pack each model in use
+- Decor ``none`` builds step 10's bytes: the ``tests/test_layout_engine.py`` goldens, for
+  every zone type (P6). Props come from the packs (S-465), so no build needs an install.
+- Dungeon, city and outdoor-dungeon builds place Props, pack each model in use
   once with one ZON object per Prop, keep the TER unchanged, write the sidecar's
   ``props``/``dressing``/``decor_drops`` and the GLB ``decor`` mesh, give the same
   ``.eqg`` for the same inputs, and pass the gate, where decor's own room check
   agrees with it (P13).
 - P9: one ZON light per light-bearing Prop, and every room's own light stays.
 
-Built ``.eqg`` files here hold the client's art: they live in ``tmp_path`` only.
+Built ``.eqg`` files live in ``tmp_path`` only.
 """
 
 from __future__ import annotations
@@ -28,12 +27,13 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.zon import ZonFile
-from generators.builder import NO_INSTALL, ZoneBuilder
+from generators.builder import ZoneBuilder
 from generators.decor.stock import eq_path_from_env
 from tests.test_layout_engine import GOLDENS
 
 EQ = eq_path_from_env()
-needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
+#: A test of a stock model, which builds no longer place (S-465): deleted in task 5.
+stock_only = pytest.mark.skip(reason="S-465 task 5: a test of a stock model, which builds no longer use")
 
 #: Decorated builds: zone type -> (ZonePlan fields, seed). Pinned seeds whose
 #: Normal build passes the gate first time (see the commit body for the rate).
@@ -156,8 +156,10 @@ DECORATED = {
 # c7c8a063 and d41ac698 (doorway frames), S-459's halls by theme and kept links, 55e0df1e (a slanted
 # wall's corner), 7e32331b (a frame's foot), 5a33a152 and 42e2e1ab (the wings; frames from the wall's
 # picture), b50bc42f (the tomb floor in running bond).
+# Recaptured by S-465 task 4: its Props are the fixture pack's (their models, textures, ZON
+# objects and lights); with the stock catalogue and an install it is 3eba4f31.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "3eba4f315d8ecb64c5c17fa1344a0fa5a489c3338375b278515fd0a9ce06c478")
+        "74fd05833e79fa85245975f928a83c8b0cff185dc945f69caf073c633b72f5ad")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -195,15 +197,16 @@ def test_decor_none_is_step_10_bytes(tmp_path, label):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("label", ["dungeon", "city", "outdoor_dungeon"])
-def test_no_install_falls_back_to_none_with_a_warning(tmp_path, monkeypatch, label):
-    """Req 10.6: Decor wanted, no install: Decor ``none``'s bytes and a warning."""
+def test_props_need_no_install(tmp_path, monkeypatch, label):
+    """S-465-Req-5: Decor wanted with no install places the packs' Props, with no warning."""
     monkeypatch.setenv("EQ_PATH", str(tmp_path / "no_install_here"))
     fields, seed, _spec_golden, eqg_golden = GOLDENS[label]
     spec = plan_to_spec(ZonePlan(name=f"g_{label}", **fields).validate(), seed=seed)
     spec.decor = "normal"
     result = ZoneBuilder(spec).build(output_dir=tmp_path / "out", write_glb=False)
-    assert _eqg_hash(result.eqg_path) == eqg_golden
-    assert NO_INSTALL in result.warnings
+    side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
+    assert side["decor"]["props"] > 0 and _eqg_hash(result.eqg_path) != eqg_golden
+    assert not [w for w in result.warnings if w.startswith("decor_none")]
 
 
 def test_decor_rides_in_the_spec_json():
@@ -231,14 +234,12 @@ def test_pipeline_resolves_an_unset_control_to_the_default():
 
 
 # ---------------------------------------------------------------------------
-# With the install
+# Decorated builds
 # ---------------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
 def decorated(tmp_path_factory):
     """Each zone type built with Decor ``none`` and ``normal`` (GLB on)."""
-    if EQ is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     out = {}
     for label, (fields, seed) in DECORATED.items():
         for decor in ("none", "normal"):
@@ -264,7 +265,24 @@ def _loaded(result):
 
 
 @pytest.mark.slow
-@needs_install
+def test_a_decorated_dungeons_gltf_holds_its_props(decorated):
+    """S-465: a build's Props come from the packs, so the glTF for game engines holds every one
+    as a mesh where the ZON places it, and leaves nothing out."""
+    from exporters import gltf
+    from tests.test_gltf_export import Read
+
+    _spec_, result = decorated["dungeon", "normal"]
+    _arc, zon, side = _loaded(result)
+    got = Read(gltf.glb(result.scene))
+    assert got.doc["asset"]["extras"]["left_out"] == {"models": 0, "placements": 0}
+    props = [got.doc["nodes"][k] for k in got.nodes["props"]["children"]]
+    assert len(props) == side["decor"]["props"] > 0
+    meshes = {got.doc["meshes"][n["mesh"]]["name"] for n in props}
+    assert len(meshes) == side["decor"]["models"]
+    assert all(m.startswith("prop_") for m in meshes)
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_props_are_packed_once_and_placed_one_object_each(decorated, label):
     """Req 10.5: each model in use packed once, one ZON object per Prop; the
@@ -277,7 +295,7 @@ def test_props_are_packed_once_and_placed_one_object_each(decorated, label):
     objs = [o for o in zon.objects if o.name.startswith("decor_")]
     assert len(objs) == len(props) == side["decor"]["props"]
     used = [zon.models[o.model_id] for o in objs]
-    assert all(f.startswith("stock_") and f.endswith(".mod") for f in used)
+    assert all(f.startswith("prop_") and f.endswith(".mod") for f in used)     # the packs' models
     assert len(zon.models) == len(set(zon.models))
     files = set(arc.list_files())
     assert set(used) <= files
@@ -293,7 +311,6 @@ def test_props_are_packed_once_and_placed_one_object_each(decorated, label):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_sidecar_lists_props_dressing_and_drops(decorated, label):
     """Req 10.3: per room ``props``, ``dressing`` by POI and ``decor_drops``."""
@@ -315,7 +332,6 @@ def test_sidecar_lists_props_dressing_and_drops(decorated, label):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_props_pass_the_gate_and_decor_agrees(decorated, label):
     """The gate on a decorated build (Req 2, 12.2), and decor's own room check
@@ -331,7 +347,6 @@ def test_props_pass_the_gate_and_decor_agrees(decorated, label):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label, seed", [("dungeon", 101), ("dungeon", 105), ("outdoor_dungeon", 119),
                                          ("outdoor_dungeon", 4)])
 def test_decor_agrees_with_the_gate_where_it_once_didnt(tmp_path, label, seed):
@@ -351,7 +366,6 @@ def test_decor_agrees_with_the_gate_where_it_once_didnt(tmp_path, label, seed):
 
 
 @pytest.mark.slow
-@needs_install
 def test_a_dais_tops_edge_is_no_way_through(tmp_path):
     """Cave graph dramatic 28 rooms, seed 1752055716 (winding-routes task 5): room_11's boss
     stands on a dais, and decor read a strip of the dais top 0.5 u from its edge as the one
@@ -392,7 +406,6 @@ def _cave_graph(tmp_path, verticality, rooms, seed, room_id):
 
 
 @pytest.mark.slow
-@needs_install
 def test_a_diagonal_lane_is_a_way_through(tmp_path, monkeypatch):
     """Cave graph flat 19 rooms, seed 2096692951, Winding 2: room_17's top floor joins its
     doors by a lane one cell wide running corner to corner between the dais and the wall. Decor
@@ -423,7 +436,6 @@ def test_a_diagonal_lane_is_a_way_through(tmp_path, monkeypatch):
 
 
 @pytest.mark.slow
-@needs_install
 def test_a_hollow_prop_over_the_core_keeps_the_doors_wide(tmp_path):
     """Cave graph dramatic 26 rooms, seed 770923935, Winding 2: a rock over room_7's middle is
     hollow at head height, and the gate took a 10-sample hole in it for the core, which no door
@@ -445,7 +457,6 @@ def test_a_hollow_prop_over_the_core_keeps_the_doors_wide(tmp_path):
 
 
 @pytest.mark.slow
-@needs_install
 def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
     """Cave graph dramatic 21 rooms, seed 644918873, Winding 2 (winding-control task 10): a
     dais over room_12's middle, its steps the gate's core (the nearest sample at the room's
@@ -472,7 +483,6 @@ def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
 
 
 @pytest.mark.slow
-@needs_install
 def test_same_inputs_same_eqg(tmp_path):
     """Req 12.3: the same inputs and install give the same ``.eqg`` (footer aside)."""
     fields, seed = DECORATED["dungeon"]
@@ -482,7 +492,6 @@ def test_same_inputs_same_eqg(tmp_path):
 
 
 @pytest.mark.slow
-@needs_install
 def test_a_tomb_build_keeps_its_bytes(tmp_path):
     """The Theme Tomb golden: a decorated tomb build's ``.eqg`` (footer aside)."""
     fields, seed, golden = TOMB
@@ -491,7 +500,6 @@ def test_a_tomb_build_keeps_its_bytes(tmp_path):
 
 
 @pytest.mark.slow
-@needs_install
 def test_the_tomb_layer_darkens_a_temple(tmp_path):
     """The shipped tomb layer chosen on a Theme Temple build changes its Props (its own Weights
     reach every room, not only tomb-themed ones): fewer lights, the rooms the same. Before the
@@ -514,7 +522,6 @@ def test_the_tomb_layer_darkens_a_temple(tmp_path):
 
 
 @pytest.mark.slow
-@needs_install
 def test_decor_seed_changes_only_props(tmp_path):
     """A decor seed rerolls Props and leaves the TER alone (Req 10.2, P10)."""
     fields, seed = DECORATED["dungeon"]
@@ -538,7 +545,6 @@ def _own_lights(spec) -> list:
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_light_one_zon_light_per_light_bearing_prop(decorated, label):
     """P9 (Req 9.1): one ZON point light per light-bearing Prop, near it, and
@@ -588,7 +594,6 @@ def _placed(result):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_floor_props_stand_on_the_floor_under_them(decorated, label):
     """Task 13 finding 3 (a box below the world): every floor and raised Prop's model, as
@@ -596,11 +601,11 @@ def test_floor_props_stand_on_the_floor_under_them(decorated, label):
     under its plan, less as deep as stock sinks it (S-359-Req-1: a floor stalagmite or rock
     stands sunk its ``observed.foot``), and its top over the highest."""
     import numpy as np
-    from generators.decor.catalogue import load as load_catalogue
+    from generators.builder import shelf
     from generators.decor.placement import _foot_sink, rescaled, size_of
     from generators.room_context import _sample
 
-    cat = load_catalogue()
+    cat = shelf().catalogue
 
     _spec_, result = decorated[label, "normal"]
     props, tri, normal = _placed(result)
@@ -659,7 +664,6 @@ def _wall_samples(tri, normal, w):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_wall_props_are_flush_with_the_wall_mesh(decorated, label):
     """Task 13 finding 2: every wall Prop's back is within 1 u of the built wall mesh (on a
@@ -686,7 +690,6 @@ def test_wall_props_are_flush_with_the_wall_mesh(decorated, label):
 
 
 @pytest.mark.slow
-@needs_install
 def test_banners_show_in_the_glb_in_front_of_their_wall(decorated):
     """Task 13 finding 1: banners were placed (the sidecar had them) but hung behind the
     wall face (MISTBANNER's cloth is 0.9 u behind its origin, which stood 0.14 u off the
@@ -751,7 +754,7 @@ def test_a_wall_prop_is_set_on_the_wall_mesh_at_its_own_height():
     assert WALL_MOVE < 3.0 and _on_wall(prop, model, (-1.0, 0.0), wall(-3.0, foot=-3.0)) is None
 
 
-@needs_install
+@stock_only
 def test_mistbanner_hangs_in_front_of_its_wall():
     """Task 13 finding 1, the banner the user missed: MISTBANNER's cloth is a plane 0.9 u
     behind its origin (-X), and its origin stood 0.14 u off the wall, so the cloth hung
@@ -791,7 +794,6 @@ def test_mistbanner_hangs_in_front_of_its_wall():
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_a_built_rooms_lights_share_a_height_and_once_kinds_stand_once(decorated, label):
     """Task 22 on a built zone, as the ZON places them: a room's wall lights hang at one
@@ -816,7 +818,6 @@ def test_a_built_rooms_lights_share_a_height_and_once_kinds_stand_once(decorated
 
 
 @pytest.mark.slow
-@needs_install
 def test_corridors_are_lit_on_their_walls(decorated):
     """World-sockets task 14 (Req 8): each corridor but a stair or Bridge has a context, so
     decor lights it on its walls; the sidecar lists them after the rooms, and ``decor.rooms``
@@ -840,7 +841,6 @@ def test_corridors_are_lit_on_their_walls(decorated):
 
 
 @pytest.mark.slow
-@needs_install
 def test_light_none_adds_no_lights(decorated):
     """With Decor ``none`` the ZON lights are the rooms' own."""
     spec, result = decorated["dungeon", "none"]

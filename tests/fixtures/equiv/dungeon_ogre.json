@@ -7,10 +7,9 @@
    "room_count": 16,
    "dungeon_race": "ogre"
   },
-  "seed": 2031,
-  "install": true
+  "seed": 2031
  },
- "seconds": 3.7,
+ "seconds": 3.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "87a2237bb0dc13c0",
  "walk": {

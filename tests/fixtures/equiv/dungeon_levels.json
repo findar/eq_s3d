@@ -8,10 +8,9 @@
    "dungeon_theme": "mine_delve",
    "verticality": "dramatic"
   },
-  "seed": 6,
-  "install": true
+  "seed": 6
  },
- "seconds": 6.5,
+ "seconds": 7.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8dc5abde8eae3ff4",
  "walk": {

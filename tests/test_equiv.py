@@ -21,9 +21,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import equiv  # noqa: E402
 
-#: Two rooms and no Props, so it needs no EverQuest install.
-TINY = equiv.Case("tiny", "a test's own", {"zone_type": "dungeon", "room_count": 2}, 4,
-                  install=False)
+#: Two rooms and no Props: a quick build.
+TINY = equiv.Case("tiny", "a test's own", {"zone_type": "dungeon", "room_count": 2}, 4)
 
 
 @pytest.fixture(scope="module")

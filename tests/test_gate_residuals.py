@@ -9,14 +9,11 @@ continuous) and the RoF2 Format_Checker.
 - cave classic moderate 8 s1728424002, room_2: a door jamb missing from decor's room data.
 """
 
-import os
 from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.slow,
-              pytest.mark.skipif(not os.environ.get("EQ_PATH"),
-                                 reason="EQ_PATH is not set (no EQ install to read)")]
+pytestmark = [pytest.mark.slow]
 
 CASES = [
     ("warren", "classic", "flat", 23, 490919952, "room_3"),

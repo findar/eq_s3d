@@ -2,8 +2,9 @@
 generators/decor/looks.py
 -------------------------
 How a room's tags filter the catalogue's models (rule design change 2): the decor side of
-``generators/tags.py``. A model's looks come from ``rules/tags/tags.toml`` (the stock zones it is
-placed in, or its own line under ``[models]``); a room's tags say which looks it prefers,
+``generators/tags.py``. A pack's model's looks are its manifest's own; a stock model's come
+from ``rules/tags/tags.toml`` (the stock zones it is placed in, or its own line under
+``[models]``); a room's tags say which looks it prefers,
 requires or excludes.
 """
 
@@ -23,10 +24,13 @@ def room_looks(tags: Iterable[str]) -> Looks:
 
 
 def model_looks(m) -> frozenset:
-    """A catalogue model's looks, worked out once per model."""
+    """A catalogue model's looks, worked out once per model: a pack's model's own
+    (``observed.looks``, its manifest's ``looks``), else from the stock zones it is placed in."""
     got = _LOOKS.get(m.key)
     if got is None:
-        got = _LOOKS[m.key] = default_tags().looks_of(m.key, (m.observed or {}).get("zones") or {})
+        obs = m.observed or {}
+        got = _LOOKS[m.key] = (frozenset(obs["looks"]) if "looks" in obs
+                               else default_tags().looks_of(m.key, obs.get("zones") or {}))
     return got
 
 

@@ -7,8 +7,7 @@
    "size": "small",
    "elemental_tint": "lava"
   },
-  "seed": 6,
-  "install": true
+  "seed": 6
  },
  "seconds": 1.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",

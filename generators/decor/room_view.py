@@ -14,9 +14,10 @@ faces as they were sampled, its Features, a marker on each POI, and each Prop as
 ``prop_<n>``, ``n`` its index in the report) and a report (``props``, ``pois``, ``drops``,
 ``seed``, ``control``, ``layers``, ``took_ms``, ...).
 
-Props are the client's own models read from the install, each coloured by its textures' mean
-colour. Without the install each Prop is a box of the catalogue's measured size, coloured by
-its Category, placed as placement put it (nothing to settle it with), and the report says so.
+Props are the models of the packs a build reads (``builder.shelf``, S-465), each coloured by its
+textures' mean colour. A model no pack holds (a stock model's key, in a build made before packs)
+is drawn as a box of its measured size, coloured by its Category. The ``eq_path`` arguments are
+no longer read; S-465 task 5 removes them.
 
 ``load_build`` reads a build folder once (its RoomContexts, its sidecar's decor block and the
 built TER's wall mesh, from the ``.eqg``); the Server keeps it per build so a reroll is quick.
@@ -36,7 +37,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 
 from generators.decor.catalogue import Catalogue
-from generators.decor.placement import Prop, check, place
+from generators.decor.placement import Prop, place
 from generators.room_context import WALL_STEP, RoomContext
 
 DEFAULT_EQ = Path(r"F:\everquest_rof2")
@@ -50,8 +51,6 @@ THROAT_RGB = (160, 150, 135)
 WALL_RGB = (110, 105, 100)
 FEATURE_RGB = (95, 95, 110)
 POI_RGB = (220, 30, 30)
-#: Why the Props are boxes, in the report's ``notes``.
-NO_INSTALL_NOTE = "no EverQuest install (EQ_PATH): Props drawn as boxes of their measured size, as placed"
 
 Part = Tuple[np.ndarray, np.ndarray, np.ndarray]        # vertices (V, 3), faces (F, 3), colours (V, 4)
 
@@ -161,25 +160,21 @@ def _mean_rgb(dds: bytes) -> Tuple[int, int, int]:
 
 
 class Meshes:
-    """Each catalogue entry's mesh in model space with per-vertex colours, from the install, or
-    None when it can't be read (the Prop is drawn as a box). ``eq_path`` None: no install,
-    every Prop a box. The importer is the build's shared one (``builder._importer``)."""
+    """Each catalogue entry's mesh in model space with per-vertex colours, from the packs a build
+    reads (``builder.shelf``, its ``importer``), or None when no pack holds it (the Prop is drawn
+    as a box). ``eq_path`` is no longer read."""
 
-    def __init__(self, eq_path: Optional[Path]):
-        self.importer = None
+    def __init__(self, eq_path: Optional[Path] = None):
+        from generators.builder import shelf
+        self.importer = shelf()
         self.failed: Dict[str, str] = {}
         self._cache: Dict[str, Optional[Part]] = {}
         self._rgb: Dict[str, Tuple[int, int, int]] = {}
         # One reader at a time: a draw asking for a model the Server's start is reading waits
         # for it rather than reading it alongside (S-92-Req-1).
         self._lock = threading.RLock()
-        if eq_path is not None:
-            from generators.builder import _importer
-            self.importer = _importer(eq_path)
 
     def get(self, key: str) -> Optional[Part]:
-        if self.importer is None:
-            return None
         with self._lock:
             return self._get(key)
 
@@ -209,13 +204,14 @@ _MESHES: Dict[str, Meshes] = {}
 _LOADS_LOCK = threading.Lock()
 
 
-def meshes_for(eq_path: Optional[Path]) -> Meshes:
-    """One ``Meshes`` per install per process, so a room's models are read once, whichever
-    build asks for them."""
-    key = str(eq_path)
+def meshes_for(eq_path: Optional[Path] = None) -> Meshes:
+    """One ``Meshes`` per list of pack folders per process, so a room's models are read once,
+    whichever build asks for them. ``eq_path`` is no longer read."""
+    from generators.builder import pack_folders
+    key = str(pack_folders())
     with _LOADS_LOCK:
         if key not in _MESHES:
-            _MESHES[key] = Meshes(eq_path)
+            _MESHES[key] = Meshes()
         return _MESHES[key]
 
 
@@ -231,13 +227,12 @@ def built_keys(side: Mapping[str, Any]) -> List[str]:
 
 def preload(eq_path: Optional[Path], build: Optional["Build"] = None) -> None:
     """Make the room view's one-time loads now (S-92-Req-1), so a first draw doesn't pay
-    them: the GLB writer's import, the shipped catalogue, the install's model importer and its
-    stock catalogue and, with ``build``, every model the build kept. Each is kept per process,
-    shared by every build."""
+    them: the GLB writer's import, the packs (their catalogue and models) and, with ``build``,
+    every model the build kept. Each is kept per process, shared by every build."""
     glb_bytes({"room": _box(0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, FLOOR_RGB)})
     shipped_catalogue()
     meshes = meshes_for(eq_path)
-    if build is not None and meshes.importer is not None:
+    if build is not None:
         for key in built_keys(build.side()):
             meshes.get(key)
 
@@ -322,27 +317,12 @@ class NoRoom(KeyError):
     """The contexts hold no room of that id."""
 
 
-_CATALOGUES: Dict[tuple, Catalogue] = {}
-
-
 def shipped_catalogue() -> Catalogue:
-    """The shipped catalogue (what a build loads), read again whenever its file or
-    ``tags.toml`` changes on disk: fresh as the rules are, without its half-second load on a
-    reroll."""
-    from generators.decor.catalogue import CATALOGUE_FILE, DECOR_DIR, TAGS_FILE, load
-
-    def stamp(p: Path):
-        try:
-            st = p.stat()
-        except OSError:
-            return None
-        return st.st_mtime_ns, st.st_size
-    key = (stamp(DECOR_DIR / CATALOGUE_FILE), stamp(DECOR_DIR / TAGS_FILE))
+    """The catalogue a build loads: the packs' (``builder.shelf``), read once per process for
+    each list of pack folders."""
+    from generators.builder import shelf
     with _LOADS_LOCK:                       # read once, however many draws ask at once
-        if key not in _CATALOGUES:
-            _CATALOGUES.clear()
-            _CATALOGUES[key] = load()
-        return _CATALOGUES[key]
+        return shelf().catalogue
 
 
 def district_rules(rules, districts: Optional[Sequence[Mapping[str, Any]]], load):
@@ -432,7 +412,7 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
     seed); ``control`` is the Decor level; ``layers`` the decor layers to merge on, in merge
     order (a build's are its sidecar's ``decor.layers``). The rules are read from
     ``rules_dir`` (default ``ai.schema.RULES_DECOR_DIR``) on every call; a failing rule file
-    raises ``RuleSetError``. ``eq_path`` is the install (None: boxes, said in the report);
+    raises ``RuleSetError``. ``eq_path`` is no longer read (the Props are the packs');
     ``mesh`` the built TER's ``room_context._Mesh`` that wall Props settle onto (None: they
     stay where placement put them). Raises ``NoRoom`` for an id the contexts don't hold.
 
@@ -453,7 +433,7 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
     enter (``spill``, task 8): those rooms take their share from it (``district_spill``) and the
     report lists the lines spilled (``spill``).
 
-    ``judge`` (a build's :class:`CutCheck`; with the install only) runs the build's floor-cut
+    ``judge`` (a build's :class:`CutCheck`) runs the build's floor-cut
     check on the settled Props, before they are drawn: one that cuts floor off drops, recorded
     with the build's reason (``builder.CUT_FLOOR``), and the report's ``cut`` counts them."""
     from ai import schema
@@ -478,23 +458,19 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
     notes: List[str] = []
     meshes = meshes_for(eq_path)
     cut = 0
-    if eq_path is not None:
-        imported: dict = {}
-        d, problems, files = settle_room(ctx, d, cat, meshes.importer, mesh, imported)
-        if mesh is None:
-            notes.append("no wall mesh: wall Props stand where placement put them")
-        if judge is not None:
-            cut = judge(contexts, k, d, files, imported)
-    else:
-        problems = check(ctx, d)
-        notes.append(NO_INSTALL_NOTE)
+    imported: dict = {}
+    d, problems, files = settle_room(ctx, d, cat, meshes.importer, mesh, imported)
+    if mesh is None:
+        notes.append("no wall mesh: wall Props stand where placement put them")
+    if judge is not None:
+        cut = judge(contexts, k, d, files, imported)
 
     parts: Dict[str, Part] = {"room": room_parts(ctx)}
     boxes = 0
     for n, p in enumerate(d.props):
         parts[f"prop_{n}"], boxed = prop_part(p, meshes)
         boxes += boxed
-    if eq_path is not None and boxes:
+    if boxes:
         notes.append(f"{boxes} Props drawn as boxes: "
                      + "; ".join(sorted({meshes.failed[p.key] for p in d.props if p.key in meshes.failed})[:3]))
     glb = glb_bytes(parts)
@@ -522,7 +498,6 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
         "pois": pois,
         "drops": [x.to_dict() for x in d.drops],
         "check": list(problems),
-        "install": eq_path is not None,
         "bare_replayed": replayed,
         **({"cut": cut} if cut else {}),
         "notes": notes,
@@ -938,14 +913,14 @@ def view_room(build: Build, room_id: str, *, eq_path: Optional[Path], control: O
                      for d in build.districts]
     as_built = (room_seed is None and control == build.control and tuple(layers) == tuple(build.layers)
                 and not preview_any_use)
-    judge = build.cut_check() if (not as_built and eq_path is not None) else None
+    judge = build.cut_check() if not as_built else None
     glb, report = decorate_room(build.contexts, room_id, seed=build.seed, control=control, layers=layers,
-                                eq_path=eq_path, mesh=build.mesh if eq_path is not None else None,
+                                eq_path=eq_path, mesh=build.mesh,
                                 rules_dir=rdir, catalogue=catalogue, preview_any_use=preview_any_use,
                                 room_seed=room_seed, room_seeds=build.room_seeds, districts=districts,
                                 judge=judge)
     ctx = next(c for c in build.contexts if c.id == room_id)
-    record = room_record(build.side(), room_id) if as_built and eq_path is not None else None
+    record = room_record(build.side(), room_id) if as_built else None
     # A Prop the build moved off a spot that cut floor stands where the build kept it (S-109-Req-2).
     moves = built_moves(report["props"], record) if record is not None else []
     if moves:

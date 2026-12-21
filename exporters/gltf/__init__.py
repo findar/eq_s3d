@@ -24,8 +24,9 @@ volume     ``kind`` (``scene.Volume``) and ``size``, the box's full lengths
 marker     ``kind`` (``scene.Marker``) and its data
 =========  ====================================================================================
 
-A model with no placement (a door) is in the file as a mesh no node uses. A copied stock model
-(``prop``) is EverQuest's art and never exported: :func:`left_out` counts them.
+A model with no placement (a door) is in the file as a mesh no node uses. A Prop copied from
+EverQuest (a ``prop`` whose file is ``stock_...``, in a build made before asset packs) is
+EverQuest's art and never exported: :func:`left_out` counts them. A pack's Prop is exported.
 """
 
 from __future__ import annotations
@@ -58,6 +59,12 @@ SHEET_ALPHA = 180 / 255
 
 #: Copied from an EverQuest install.
 STOCK = "prop"
+#: How a copied stock model's file is named (``generators.decor.stock.model_file``).
+STOCK_FILE = "stock_"
+
+
+def _stock(model: Model) -> bool:
+    return model.kind == STOCK and model.name.lower().startswith(STOCK_FILE)
 
 
 def export(scene: Scene, spec, out) -> List[Path]:
@@ -68,7 +75,7 @@ def export(scene: Scene, spec, out) -> List[Path]:
 
 def left_out(scene: Scene) -> Dict[str, int]:
     """How many stock ``models`` the file leaves out, and how many ``placements`` of them."""
-    stock = {m.name for m in scene.models if m.kind == STOCK}
+    stock = {m.name for m in scene.models if _stock(m)}
     return {"models": len(stock), "placements": sum(i.model in stock for i in scene.instances)}
 
 
@@ -87,7 +94,7 @@ class _Writer:
             "metres_per_unit": METRES_PER_UNIT, "left_out": left_out(scene)}})
         self.textures: Dict[Tuple[str, bool], int] = {}
         self.materials: Dict[tuple, int] = {}
-        self.models = {m.name: m for m in scene.models if m.kind != STOCK}
+        self.models = {m.name: m for m in scene.models if not _stock(m)}
         self.placed = [i for i in scene.instances if i.model in self.models]
 
         self.top: List[int] = [self.node("world", **self.mesh(scene.world))]

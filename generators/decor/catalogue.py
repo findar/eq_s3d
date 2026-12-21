@@ -228,6 +228,35 @@ class Catalogue:
         return out
 
 
+def from_pack(m) -> Model:
+    """A pack's model (``packs.PackModel``, S-465) as placement reads a catalogue entry: the facts
+    the catalogue measured and observed in stock zones, taken from the pack's manifest, its kind's
+    rules (``rules/packs.toml``) and its mesh. It has no stock counts (``placed``), so each model
+    of a kind is as likely as the next; its usual scale is 1 (the loader gives it its real size).
+    Its looks are its manifest's own (``observed.looks``), not read from stock zones."""
+    return Model(
+        key=m.key, name=m.key, archive="", wld="", animation="static", placed={}, textures=(),
+        measured={"w": m.width, "d": m.depth, "h": m.height, "below": m.below,
+                  "walk_in": m.walk_in},
+        observed={"scale": [m.least_scale, 1.0, 1.0], "foot": [m.sink] * 3,
+                  "looks": list(m.looks), **({"over": [m.over] * 3} if m.over is not None else {})},
+        tags=Tags(category=m.category, kind=m.kind, mount=m.mount, set=m.set, era="",
+                  collision=m.collision, suits=(), use="yes", condition=m.condition),
+        open_ground=not m.indoors if m.mount in ("floor", "raised") else None, outline=m.outline,
+        wall_side={"side": m.wall_side, "back": m.back} if m.mount == "wall" else None,
+        hang={"n": 1, "share": 1.0} if m.upside_down else None, front={"side": m.front},
+        column={"n": 1, "share": 1.0, "points": list(m.points)} if m.column else None)
+
+
+def of_packs(models) -> Catalogue:
+    """The catalogue of packs' models (``packs.PackModel`` by key): each :func:`from_pack`, the
+    kinds :data:`KINDS` and the packs' own, the Sets ``neutral`` and the ones the models name."""
+    sets = sorted({m.set for m in models.values()} - {"neutral"})
+    return Catalogue(models={k: from_pack(m) for k, m in models.items()},
+                     kinds={**KINDS, **{m.kind: m.category for m in models.values()}},
+                     sets=("neutral", *sets))
+
+
 # --- checking one Tag value ------------------------------------------------------------------
 
 

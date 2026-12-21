@@ -19,7 +19,7 @@ import pytest
 from generators.decor.catalogue import KINDS, Catalogue, Model, Tags
 from generators.decor.placement import (CORRIDOR, FRAME, HEAD_HEIGHT, LAYERS, PLAYER_HALF_WIDTH, Decorated, Room, check,
                                         place, size_of)
-from generators.decor.rules import MOUNTS_FILLING, NEUTRAL, asks, load_decor
+from generators.decor.rules import DECOR_DIR, MOUNTS_FILLING, NEUTRAL, ROOMS_FILE, SETS_FILE, asks, load_decor
 from generators.room_context import Door, RoomContext, WallFace, load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,9 +95,24 @@ def fixture_catalogue(rules) -> Catalogue:
     return Catalogue(models=models, kinds=dict(KINDS), sets=(NEUTRAL,) + CULTURES)
 
 
+#: The Sets file the stock catalogue's cultures took (S-465 task 4: the shipped one names only
+#: the packs' Sets): the Set rules these tests check, with the fixture's cultures.
+CULTURE_SETS = Path(__file__).parent / "fixtures" / "sets_cultures.toml"
+
+
+def with_cultures(rules):
+    """``rules`` with the Set rules of :data:`CULTURE_SETS` in place of the shipped ones."""
+    import shutil
+    import tempfile
+    with tempfile.TemporaryDirectory() as t:
+        shutil.copy(DECOR_DIR / ROOMS_FILE, Path(t) / ROOMS_FILE)
+        shutil.copy(CULTURE_SETS, Path(t) / SETS_FILE)
+        return replace(rules, sets=load_decor(t).sets)
+
+
 @pytest.fixture(scope="module")
 def rules():
-    return load_decor()
+    return with_cultures(load_decor())
 
 
 @pytest.fixture(scope="module")
@@ -1547,17 +1562,18 @@ def test_a_decorated_room_is_plain_data(decorated):
 # --- Req 13.5: one room to a GLB --------------------------------------------------------------------
 
 def test_decor_room_writes_a_glb_of_one_room(tmp_path, capsys):
-    """The look command, drawing Props as boxes so it needs no install."""
+    """The look command, with no install: the Props are the packs' models (S-465), none a box."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("decor_room", ROOT / "scripts" / "decor_room.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     path = FIXTURES / "war_city_troll.json"
-    assert mod.main([str(path), "--room", "room_6", "--out", str(tmp_path), "--boxes", "--any-use"]) == 0
+    assert mod.main([str(path), "--room", "room_6", "--out", str(tmp_path), "--any-use"]) == 0
     glb = tmp_path / "war_city_troll_room_6.glb"
     assert glb.read_bytes()[:4] == b"glTF"
     assert (tmp_path / "war_city_troll_room_6.decor.json").is_file()
-    assert "drawn as boxes" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert " Props: " in out and "drawn as boxes" not in out
 
 
 def test_a_door_edges_corridor_wall_shuts_a_slot():

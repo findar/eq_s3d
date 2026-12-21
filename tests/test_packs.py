@@ -422,19 +422,9 @@ def test_the_fixture_pack_fills_every_recipe(fixture, tmp_path, capsys):
 
 
 def as_decor(m: PackModel):
-    """A pack's model as ``generators.decor`` reads one."""
-    from generators.decor.catalogue import Model, Tags
-    return Model(
-        key=m.key, name=m.key, archive="", wld="", animation="static", placed={}, textures=(),
-        measured={"w": m.width, "d": m.depth, "h": m.height, "below": m.below, "walk_in": m.walk_in},
-        observed={"scale": [m.least_scale, 1.0, 1.0], "foot": [m.sink] * 3, "zones": list(m.looks),
-                  **({"over": [m.over] * 3} if m.over is not None else {})},
-        tags=Tags(category=m.category, kind=m.kind, mount=m.mount, set=m.set, era="", collision=m.collision,
-                  suits=(), use="yes", condition=m.condition),
-        open_ground=not m.indoors if m.mount in ("floor", "raised") else None, outline=m.outline,
-        wall_side={"side": m.wall_side, "back": m.back} if m.mount == "wall" else None,
-        hang={"n": 1, "share": 1.0} if m.upside_down else None, front={"side": m.front},
-        column={"n": 1, "share": 1.0, "points": list(m.points)} if m.column else None)
+    """A pack's model as ``generators.decor`` reads one (``catalogue.from_pack`` since S-465 task 4)."""
+    from generators.decor.catalogue import from_pack
+    return from_pack(m)
 
 
 def test_placement_furnishes_rooms_from_the_pack(fixture):

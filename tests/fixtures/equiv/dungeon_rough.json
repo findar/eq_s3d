@@ -8,8 +8,7 @@
    "dungeon_theme": "cave",
    "walls": "rough"
   },
-  "seed": 3,
-  "install": true
+  "seed": 3
  },
  "seconds": 2.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",

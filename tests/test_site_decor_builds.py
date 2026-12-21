@@ -30,7 +30,6 @@ from generators.decor.stock import eq_path_from_env
 from tests.test_layout_engine import GOLDENS
 
 EQ = eq_path_from_env()
-needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 #: Pinned builds: label -> (ZonePlan fields, seed).
 BUILDS = {
@@ -102,8 +101,6 @@ def test_sites_none_with_decor_is_decor_none(tmp_path):
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     """Each pinned build with Decor ``none`` and ``dense`` (GLB on)."""
-    if EQ is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     out = {}
     for label, (fields, seed) in BUILDS.items():
         for decor in ("none", "dense"):
@@ -114,7 +111,6 @@ def built(tmp_path_factory):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(BUILDS))
 def test_site_props_are_zon_objects_lights_and_sidecar_rows(built, label):
     _spec_, plain = built[label, "none"]
@@ -153,7 +149,6 @@ def test_site_props_are_zon_objects_lights_and_sidecar_rows(built, label):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(BUILDS))
 def test_a_built_zone_with_site_props_passes_the_gate(built, label):
     from generators.pipeline import _traversal_report
@@ -165,11 +160,10 @@ def test_a_built_zone_with_site_props_passes_the_gate(built, label):
 
 
 @pytest.mark.slow
-@needs_install
 def test_only_screened_models_stand_at_a_site(built):
-    from generators.decor.catalogue import load
+    from generators.builder import shelf
 
-    models = load().models
+    models = shelf().catalogue.models
     for label in BUILDS:
         _spec_, result = built[label, "dense"]
         _arc, _zon, side = _loaded(result)

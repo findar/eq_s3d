@@ -16,10 +16,9 @@
    ],
    "district_relationship": "intrusion"
   },
-  "seed": 1877,
-  "install": true
+  "seed": 1877
  },
- "seconds": 8.2,
+ "seconds": 8.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "ac943bb15afabbcf",
  "walk": {

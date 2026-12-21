@@ -55,6 +55,66 @@ def test_generate_and_fetch_glb_without_threads():
     assert out["glb"] == [200, "model/gltf-binary", "glTF"]
 
 
+CHILD_DECOR = r"""
+import _thread, asyncio, io, json, os, sys
+def no_threads(*a, **k):
+    raise RuntimeError("can't start new thread")
+_thread.start_new_thread = no_threads
+if hasattr(_thread, "start_joinable_thread"):
+    _thread.start_joinable_thread = no_threads
+os.environ.pop("EQ_PATH", None)
+sys.path.insert(0, sys.argv[1])
+from server import browser
+browser.patch_numpy_intp(force=True)
+import trimesh
+
+async def post(url, doc):
+    return await browser.handle("POST", url, [("content-type", "application/json")], json.dumps(doc).encode())
+
+async def main():
+    out = {}
+    status, _h, data = await post("/api/generate", {
+        "mode": "controls", "zone_type": "dungeon", "seed": 7,
+        "controls": {"zone_type": "dungeon", "room_count": 4, "decor": "normal"}})
+    out["generate"] = status
+    if status != 200:
+        out["error"] = data.decode("utf-8", "replace")[:500]
+        print(json.dumps(out))
+        return
+    result = json.loads(data)
+    _s, _h, glb = await browser.handle("GET", result["glb_url"])
+    scene = trimesh.load(io.BytesIO(glb), file_type="glb", force="scene")
+    out["zone_decor"] = len(scene.geometry["decor"].faces) if "decor" in scene.geometry else 0
+    status, _h, data = await post("/api/room_decor", {"zone": result["id"], "version": result["version"],
+                                                      "room": "room_1"})
+    out["room"] = status
+    if status == 200:
+        rep = json.loads(data)
+        out["room_props"] = [p["key"] for p in rep["props"]]
+        out["boxes"] = [n for n in rep["notes"] if "boxes" in n]
+    else:
+        out["error"] = data.decode("utf-8", "replace")[:500]
+    print(json.dumps(out))
+
+asyncio.run(main())
+"""
+
+
+@pytest.mark.slow
+def test_a_decorated_zone_and_room_draw_without_an_install():
+    """S-465: the page has no EverQuest install, and its Props come from the packs the Pages
+    build carries (``scripts/build_pages.py`` ships ``packs/``): a decorated zone's preview draws
+    them, and the room view redraws a room with them, none a box."""
+    proc = subprocess.run([sys.executable, "-c", CHILD_DECOR, str(ROOT)], cwd=ROOT,
+                          capture_output=True, text=True, timeout=900)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    out = json.loads(proc.stdout.strip().splitlines()[-1])
+    assert out["generate"] == 200 and out["room"] == 200, out.get("error")
+    assert out["zone_decor"] > 0
+    assert out["room_props"] and all(k.startswith("fixture.") for k in out["room_props"])
+    assert out["boxes"] == []
+
+
 def test_browser_edits_round_trip(tmp_path):
     """An edited config file is found, exported, imported into a fresh bundle and written
     back; a bundle that changed since is named as a conflict; other paths are refused."""

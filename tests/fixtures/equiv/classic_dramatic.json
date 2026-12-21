@@ -10,10 +10,9 @@
    "verticality": "dramatic",
    "locks": 2
   },
-  "seed": 6,
-  "install": true
+  "seed": 6
  },
- "seconds": 3.8,
+ "seconds": 3.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "4530179dcd0d8e72",
  "walk": {

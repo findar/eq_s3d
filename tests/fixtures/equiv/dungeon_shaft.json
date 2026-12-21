@@ -7,10 +7,9 @@
    "room_count": 12,
    "dungeon_theme": "wizard_lair"
   },
-  "seed": 955,
-  "install": true
+  "seed": 955
  },
- "seconds": 2.9,
+ "seconds": 2.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "4641a367350722f7",
  "walk": {

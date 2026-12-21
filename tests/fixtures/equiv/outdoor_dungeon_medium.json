@@ -7,10 +7,9 @@
    "size": "medium",
    "room_count": 16
   },
-  "seed": 4,
-  "install": true
+  "seed": 4
  },
- "seconds": 4.6,
+ "seconds": 4.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "499f26d5a35810b4",
  "walk": {

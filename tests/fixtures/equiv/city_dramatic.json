@@ -7,8 +7,7 @@
    "room_count": 12,
    "verticality": "dramatic"
   },
-  "seed": 7,
-  "install": true
+  "seed": 7
  },
  "seconds": 0.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",

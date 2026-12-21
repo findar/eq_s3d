@@ -16,11 +16,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
-from generators.decor.stock import eq_path_from_env
 from generators.edits import _tree, _way_in, apply_edits, gate_graph
 
-pytestmark = pytest.mark.skipif(eq_path_from_env() is None,
-                                reason="EQ_PATH is not set (no EQ install to read)")
 
 #: A small dungeon that passes the gate on its pinned seed (test_edit_route's), no decor.
 CONTROLS = {"zone_type": "dungeon", "room_count": 5, "decor": "none"}

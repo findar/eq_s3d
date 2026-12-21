@@ -74,7 +74,6 @@ def test_entries_sharing_a_mesh_keep_their_own_textures(order):
         assert other not in names, f"{key} imported with {names}"
 
 
-@needs_install
 @pytest.mark.slow
 def test_zone_after_another_builds_as_alone(tmp_path):
     _build(*ZONE_A, "order_a", tmp_path / "a")

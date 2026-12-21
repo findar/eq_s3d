@@ -41,7 +41,6 @@ from generators.eqmap import (PROP_COLOUR, MapLine, PropFootprint, PropMarks, bu
 from generators.mapview import render_map_svg
 
 EQ = eq_path_from_env()
-needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 
 @pytest.fixture
@@ -147,7 +146,6 @@ def test_a_bad_value_is_a_400_naming_the_choices(client, body, named):
 
 
 @pytest.mark.slow
-@needs_install
 def test_reroll_decor_changes_only_the_props_and_both_maps_show_them(client):
     """What the page's "Reroll decor" sends: the same request, its seed pinned,
     a fresh top-level decor seed. Same zone, other Props, on both maps."""
@@ -245,7 +243,6 @@ def _not_props(zon: ZonFile) -> dict:
 
 
 @pytest.mark.slow
-@needs_install
 def test_p10_a_decor_seed_changes_only_props(tmp_path):
     builds = [_build(tmp_path, s) for s in (1, 2)]
     arcs = [PfsArchive.from_file(b.eqg_path) for b in builds]

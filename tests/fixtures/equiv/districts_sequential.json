@@ -16,8 +16,7 @@
    ],
    "district_relationship": "sequential"
   },
-  "seed": 1411,
-  "install": true
+  "seed": 1411
  },
  "seconds": 2.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",

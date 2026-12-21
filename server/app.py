@@ -1814,12 +1814,6 @@ ROOM_BUILDS_KEPT = 4
 ROOM_GLBS_KEPT = 8
 
 
-def _room_eq_path() -> Optional[Path]:
-    """The install the room view reads models from: the build's (``EQ_PATH``)."""
-    from generators.decor.stock import eq_path_from_env
-    return eq_path_from_env()
-
-
 def _room_build(zone: str, version: str, build_dir: Path):
     """The build's room view inputs, read once per (zone, version) while its rooms file is
     unchanged."""
@@ -1827,7 +1821,7 @@ def _room_build(zone: str, version: str, build_dir: Path):
     rooms = _file(build_dir, zone, ".rooms.json")
     if not rooms.is_file():
         raise HTTPException(404, f"build {zone}/{version} has no RoomContexts "
-                                 "(built with Decor none, or without the install)")
+                                 "(built with Decor none)")
     mtime = rooms.stat().st_mtime_ns
     key = (zone, version)
     with _ROOM_BUILDS_LOCK:                 # the start's warm and a draw read it once between them
@@ -1864,35 +1858,31 @@ def _newest_room_build() -> Optional[tuple[str, str, Path]]:
 
 def _room_view_start() -> None:
     """The room view's warm at Server start (S-92-Req-1), in the background: its one-time
-    loads (``room_view.preload``: the GLB writer, the shipped catalogue, the install's model
-    importer), then the newest build's inputs, every model it kept and its floor warm, so the
+    loads (``room_view.preload``: the GLB writer, the packs' catalogue and models), then the
+    newest build's inputs, every model it kept and its floor warm, so the
     room view opens and rerolls at once once the Server has started. A failure is logged and
     left for the draw to meet again."""
     from generators.decor.room_view import preload
     try:
-        eq_path = _room_eq_path()
-        preload(eq_path)
-        if eq_path is None:
-            return
+        preload(None)
         newest = _newest_room_build()
         if newest is None:
             return
-        _warm_build(*newest, eq_path)
+        _warm_build(*newest)
     except Exception:  # noqa: BLE001 - a warm never fails the Server
         logger.exception("warming the room view at start failed")
 
 
-def _warm_build(zone: str, version: str, build_dir: Path, eq_path: Path) -> None:
+def _warm_build(zone: str, version: str, build_dir: Path) -> None:
     """One build's room view warm: its inputs, every model it kept and its floor (joined).
     It gives way to a room being drawn between one model and the next (S-109-Req-1)."""
     from generators.decor.room_view import built_keys, meshes_for, preload
     build = _room_build(zone, version, build_dir)
-    preload(eq_path)
-    meshes = meshes_for(eq_path)
-    if meshes.importer is not None:
-        for key in built_keys(build.side()):
-            _give_way()
-            meshes.get(key)
+    preload(None)
+    meshes = meshes_for()
+    for key in built_keys(build.side()):
+        _give_way()
+        meshes.get(key)
     _give_way()
     _room_warm((zone, version), build).join()
 
@@ -1977,9 +1967,9 @@ def _warm_trace(frame, event, arg):
 _SHOWN_WARM: dict[tuple[str, str], threading.Thread] = {}
 
 
-def _shown_warm(zone: str, version: str, build_dir: Path, eq_path: Path) -> None:
+def _shown_warm(zone: str, version: str, build_dir: Path) -> None:
     try:
-        _warm_build(zone, version, build_dir, eq_path)
+        _warm_build(zone, version, build_dir)
     except Exception:  # noqa: BLE001 - a warm never fails the Server
         logger.exception("warming the room view of %s/%s failed", zone, version)
 
@@ -1996,8 +1986,8 @@ class RoomWarmRequest(BaseModel):
 def room_warm(req: RoomWarmRequest):
     """Warm the room view of a build the page shows (S-100-Req-1): its inputs, the models it
     kept and its floor, in the background, so its first open and a reroll sent at once don't
-    make them. The answer comes at once; ``warming`` is False when there's nothing to warm (no
-    install, or a build with no RoomContexts). A build already warm, or warming, starts
+    make them. The answer comes at once; ``warming`` is False when there's nothing to warm (a
+    build with no RoomContexts). A build already warm, or warming, starts
     nothing new. The ids are checked as ``/api/room_decor`` checks them (400, unknown 404)."""
     from core.paths import OutsideOutputError
     zone = req.zone
@@ -2011,8 +2001,7 @@ def room_warm(req: RoomWarmRequest):
     if not build_dir.is_dir():
         raise HTTPException(404, f"no build {zone}/{version}")
     from generators.decor.room_view import _file
-    eq_path = _room_eq_path()
-    if eq_path is None or not _file(build_dir, zone, ".rooms.json").is_file():
+    if not _file(build_dir, zone, ".rooms.json").is_file():
         return {"zone": zone, "version": version, "warming": False}
     key = (zone, version)
     with _ROOM_WARM_LOCK:
@@ -2021,7 +2010,7 @@ def room_warm(req: RoomWarmRequest):
             for k in [k for k, t in _SHOWN_WARM.items() if not t.is_alive()]:
                 _SHOWN_WARM.pop(k)
             running = _SHOWN_WARM[key] = threading.Thread(
-                target=_shown_warm, args=(zone, version, build_dir, eq_path), daemon=True,
+                target=_shown_warm, args=(zone, version, build_dir), daemon=True,
                 name=f"room-shown-{zone}-{version}")
             running.start()
     return {"zone": zone, "version": version, "warming": True}
@@ -2128,7 +2117,6 @@ def room_decor(req: RoomDecorRequest):
     if not build_dir.is_dir():
         raise HTTPException(404, f"no build {zone}/{version}")
     build = _room_build(zone, version, build_dir)
-    eq_path = _room_eq_path()
     # The floor-cut check's floor, made in the background so a reroll finds it kept
     # (S-69-Req-2), started after the draw so the draw doesn't share the CPU with it
     # (S-87-Req-2). A draw that runs the check (a reroll, another Decor level or layers) judges
@@ -2137,7 +2125,7 @@ def room_decor(req: RoomDecorRequest):
     # than make the same floor alongside. The check itself (its walk surface) is made before
     # the draw counts, so a warm making it isn't held up giving way to the draw waiting for it.
     redraw = req.decor_seed is not None or req.control is not None or req.decor_layers is not None
-    if eq_path is not None and redraw:
+    if redraw:
         check = build.cut_check()
         if check is not None:
             check.before_global = functools.partial(_floor_wait, (zone, version), build)
@@ -2147,7 +2135,7 @@ def room_decor(req: RoomDecorRequest):
     # one redraw ``scripts/decor_room.py`` uses too.
     try:
         with _drawing():                    # the warms give way while it draws (S-109-Req-1)
-            glb, report = view_room(build, req.room, eq_path=eq_path, control=req.control,
+            glb, report = view_room(build, req.room, eq_path=None, control=req.control,
                                     extra_layers=extra, room_seed=req.decor_seed,
                                     rules_dir=rules_dir)
     except NoRoom:
@@ -2156,8 +2144,7 @@ def room_decor(req: RoomDecorRequest):
     except RuleSetError as exc:
         raise HTTPException(400, {"message": "the decor rules fail their check",
                                   "errors": [str(e) for e in exc.errors]})
-    if eq_path is not None:
-        _room_warm((zone, version), build)
+    _room_warm((zone, version), build)
 
     fname = f"room_{req.room}_{hashlib.sha1(glb).hexdigest()[:10]}.glb"
     target = root.write_bytes(f"{zone}/{version}/{fname}", glb)

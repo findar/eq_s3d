@@ -24,7 +24,6 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import geometry as geo
 from generators.builder import ZoneBuilder, assign_texel_densities
-from generators.decor.stock import eq_path_from_env
 from generators.edits import FULL, apply_edits
 from generators.resize import _note, fit, redress, resize_room
 from generators.routing import corridor_route
@@ -498,8 +497,6 @@ def test_rooms_under_a_hill_need_the_hills_check():
     ("city_s5", "room_1", "widen_room"),
 ])
 def test_a_resized_build_passes_the_gate(tmp_path, label, room, op):
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     from generators.pipeline import generate_validated
     doc = _doc(label)
     res = apply_edits(doc, [{"op": op, "target": room, "by": OPS[op]}], 7, 1)
@@ -641,8 +638,6 @@ def test_a_pool_that_no_longer_fits_clamps_the_narrow():
 
 @pytest.mark.slow
 def test_a_narrow_clamped_to_its_pool_passes_the_gate(tmp_path):
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     from generators.pipeline import generate_validated
     doc = _region_doc(POOL_CLAMP_LABEL)
     res = resize_room(doc, POOL_CLAMP_ROOM, "narrow_room", 0.25)
@@ -660,8 +655,6 @@ def test_a_narrow_clamped_to_its_pool_passes_the_gate(tmp_path):
 @pytest.mark.parametrize("label, room, op, anchor", [CARRIES[1], CARRIES[2], CARRIES[4],
                                                      CARRIES[5], CARRIES[6]])
 def test_a_resized_room_with_regions_passes_the_gate(tmp_path, label, room, op, anchor):
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     from generators.pipeline import generate_validated
     doc = _region_doc(label)
     res = resize_room(doc, room, op, OPS[op], anchor=anchor)
