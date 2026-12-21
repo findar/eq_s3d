@@ -14,5 +14,5 @@
 
 ## Follow-ups
 
-- **A linear rule set** (task 1): no shipped base set grows a line of rooms, so the linear words ("linear", "straightforward", "one path") change nothing yet. A `rules/topology/linear.toml` with its own band test, then `_TOPOLOGY_SETS["linear"]` in [`ai/rule_planner.py`](../../../../../ai/rule_planner.py), would close [ZG-Req-22.6](../../../../umbrella/requirements.md#requirement-22-topology-control).
+- **A linear rule set** (task 1): no shipped base set grows a line of rooms, so the linear words ("linear", "straightforward", "one path") change nothing yet. A `rules/topology/linear.toml` with its own band test, then `_TOPOLOGY_SETS["linear"]` in `ai/rule_planner.py`, would close [ZG-Req-22.6](../../../../umbrella/requirements.md#requirement-22-topology-control).
 - **The panel doesn't show the rule set a description chose** (task 2): the plan carries it, the page's plan readout leaves it out ([`web/src/main.ts`](../../../../../web/src/main.ts) `updatePanel`).

@@ -76,7 +76,7 @@ a time; a second request gets HTTP 429 (too many requests). An edit outside the 
 
 ## On the page
 
-[`web/src/feedback.ts`](../../../web/src/feedback.ts): the Feedback box, the ops it got, notes, and a tint over the affected
+[`web/src/edits.ts`](../../../web/src/edits.ts): the Feedback box, the ops it got, notes, and a tint over the affected
 rooms and halls (graph rooms fill their outline; classic and city rooms get a disc; a hall's tint lies on its floor,
 trimmed off every box room's floor on its level by [`generators/edit_tint.py`](../../../generators/edit_tint.py)). The
 tint flashes: full for 0.3 s from the first frame drawn after the edit opens, fading to nothing over 1.7 s, then

@@ -6,13 +6,13 @@ CLI entry point for eq_s3d.
 Commands:
     generate   — procedurally generate a zone from parameters
     export     — export a build as a takeover of an existing zone (default arena)
-    --edit     — the next version of a Server zone from feedback on one of its versions
+    --edit     — the next version of a Server zone, one edit made to one of its versions
 
 Usage::
 
     python main.py generate myrealm --zone-type dungeon --rooms 5
     python main.py export output/myrealm/v1 --shortname arena
-    python main.py --edit gen_20261118_ab12cd 1 "make the boss room a forge"
+    python main.py --edit gen_20261118_ab12cd 1 set_purpose target=room_3 type=forge
 """
 
 from __future__ import annotations
@@ -427,18 +427,32 @@ def cmd_export(args) -> None:
     print(f"  Read {res.dir / 'INSTALL.txt'} before installing; apply the SQL by hand.")
 
 
-def cmd_edit(zone: str, version: str, text: str) -> None:
-    """``--edit <zone> <version> "<text>"`` (zone-generator-edits Req 3.6): the edit route's
-    own path (``server.app.edit_zone``) on a zone in the Server's output folder. Prints the new
-    version, its ops and notes; an edit that applies nothing exits 1 with why, a bad zone or
-    version exits 2."""
+def _edit_op(name: str, params: list[str]) -> dict:
+    """An edit op from its words on the command line: ``widen_room target=room_3 by=0.5``."""
+    op: dict = {"op": name}
+    for param in params:
+        key, is_pair, value = param.partition("=")
+        if not is_pair:
+            raise ValueError(f"{param!r} is not KEY=VALUE")
+        try:
+            op[key] = json.loads(value)              # a number stays one
+        except ValueError:
+            op[key] = value
+    return op
+
+
+def cmd_edit(zone: str, version: str, name: str, params: list[str]) -> None:
+    """``--edit <zone> <version> <op> [key=value ...]`` (zone-generator-edits Req 3.6): the edit
+    route's own path (``server.app.edit_zone``) with one op of ``ai.edits.OPS``, on a zone in the
+    Server's output folder. Prints the new version, its op and notes; an edit that applies
+    nothing exits 1 with why, a bad zone, version or parameter exits 2."""
     from fastapi import HTTPException
 
     import server.app as app_mod
 
     v = int(version) if version.isdigit() else version
     try:
-        req = app_mod.EditRequest(zone=zone, version=v, text=text)
+        req = app_mod.EditRequest(zone=zone, version=v, ops=[_edit_op(name, params)])
         res = app_mod.edit_zone(req)
     except HTTPException as exc:
         print(f"error: {exc.detail}", file=sys.stderr)
@@ -447,8 +461,7 @@ def cmd_edit(zone: str, version: str, text: str) -> None:
         print(f"error: {exc}", file=sys.stderr)
         sys.exit(2)
     if res.applied:
-        print(f"Edited {zone} v{res.parent} -> v{res.version} ({res.how}, "
-              f"interpreter {res.interpreter})")
+        print(f"Edited {zone} v{res.parent} -> v{res.version} ({res.how})")
         for op in res.ops:
             print(f"  op: {json.dumps(op)}")
         if res.build is not None:
@@ -476,9 +489,10 @@ _ROOM_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
 def build_parser() -> argparse.ArgumentParser:
     """The CLI: one ``generate`` flag per Controls value the page has (step 46)."""
     parser = argparse.ArgumentParser(prog="eq_s3d", description="Agentic EverQuest zone generator")
-    parser.add_argument("--edit", nargs=3, metavar=("ZONE", "VERSION", "TEXT"), default=None,
-                        help="Make the next version of a Server zone (output/web/<zone>) from "
-                             "feedback on VERSION (2 or v2), e.g. --edit <zone> 1 \"less decor\"")
+    parser.add_argument("--edit", nargs="+", metavar="ARG", default=None,
+                        help="ZONE VERSION OP [KEY=VALUE ...]: make the next version of a Server "
+                             "zone (output/web/<zone>) by one edit of VERSION (2 or v2), e.g. "
+                             "--edit <zone> 1 set_decor_level level=sparse")
     sub = parser.add_subparsers(dest="command")
 
     g = sub.add_parser("generate", help="Procedurally generate a zone")
@@ -627,7 +641,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.edit is not None:
         if args.command is not None:
             parser.error("--edit takes no command")
-        cmd_edit(*args.edit)
+        if len(args.edit) < 3:
+            parser.error("--edit needs ZONE VERSION OP")
+        zone, version, op, *params = args.edit
+        cmd_edit(zone, version, op, params)
         return
     if args.command is None:
         parser.error("a command is required (generate, export) or --edit")

@@ -12,8 +12,8 @@ and every version stays reachable.
 
 - Versions of a zone (`output/web/<zone>/v<n>/`, parent links) and the version stepper.
 - Rerolls and partial rebuilds from saved stages ([`generators/rebuild.py`](../../../generators/rebuild.py)).
-- Chat edits: interpretation ([`ai/edits.py`](../../../ai/edits.py), [`ai/llm_edits.py`](../../../ai/llm_edits.py)), application
-  ([`generators/edits.py`](../../../generators/edits.py), [`generators/resize.py`](../../../generators/resize.py)), the Feedback box ([`web/src/feedback.ts`](../../../web/src/feedback.ts)).
+- Chat edits: interpretation ([`ai/edits.py`](../../../ai/edits.py), `ai/llm_edits.py`), application
+  ([`generators/edits.py`](../../../generators/edits.py), [`generators/resize.py`](../../../generators/resize.py)), the Feedback box ([`web/src/edits.ts`](../../../web/src/edits.ts)).
 - Undo and redo.
 - Keeping one room's decor from the room view ("Use in zone").
 

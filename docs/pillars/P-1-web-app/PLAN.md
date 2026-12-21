@@ -13,7 +13,7 @@ a control, normalised the same way whichever path set it.
 
 - The page ([`web/`](../../../web)): the Describe | Controls switch, one Generate button, the Controls groups,
   the 3D view, the side panel, the version stepper, and warnings in words.
-- The planner surface ([`ai/planner.py`](../../../ai/planner.py), [`ai/rule_planner.py`](../../../ai/rule_planner.py), [`ai/llm_planner.py`](../../../ai/llm_planner.py),
+- The planner surface (`ai/planner.py`, `ai/rule_planner.py`, `ai/llm_planner.py`,
   [`ai/schema.py`](../../../ai/schema.py)): words and controls become one `ZonePlan`.
 - The CLI ([`main.py`](../../../main.py)), the secondary surface.
 - The zone vocabulary ([umbrella decision 19](../../umbrella/design.md#decisions-made-in-this-revision)): field names and value lists.

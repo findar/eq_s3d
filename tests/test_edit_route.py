@@ -316,12 +316,15 @@ def test_the_edit_list_validates_as_the_page_sends_it(server):
                                                            "set_decor_level"}
 
 
-def test_cli_edit_says_edits_are_ops(server, capsys):
-    """``--edit`` still sends words, so it exits 2 with the route's refusal and builds nothing."""
+def test_cli_edit_applies_one_op(server, capsys):
+    """``--edit ZONE VERSION OP KEY=VALUE`` writes the next version; words are no op, and write
+    nothing."""
     _client, root, zone = server
     before = _hashes(root)
     with pytest.raises(SystemExit) as exc:
         main_mod.main(["--edit", zone, "1", "more decor"])
-    assert exc.value.code == 2 and _hashes(root) == before
-    said = capsys.readouterr()
-    assert "send ops" in said.out + said.err
+    assert exc.value.code == 1 and _hashes(root) == before
+    assert "unknown op 'more decor'" in capsys.readouterr().err
+    main_mod.main(["--edit", zone, "1", "taller_room", "target=room_1", "by=0.5"])
+    out = capsys.readouterr().out
+    assert f"Edited {zone} v1 -> v" in out and '"by": 0.5' in out

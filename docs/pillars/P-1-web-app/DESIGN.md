@@ -24,7 +24,7 @@ How the request side works now. Checked against the code at master `c3d9b99` (20
   (whole numbers, ranges, known values) and answers HTTP 400 naming the field before anything is
   written. `/api/controls` lists rule sets, wall styles, overlays and decor layers;
   `/api/zone_types` (alias `/api/themes`) lists the zone types with any disabled reason.
-- **Planner** ([`ai/rule_planner.py`](../../../ai/rule_planner.py)): keyword scoring for zone type, room count, size,
+- **Planner** (`ai/rule_planner.py`): keyword scoring for zone type, room count, size,
   verticality, locks, theme (Purpose), race, tint, Districts, winding and hall-length words. "hill" with a dungeon word or a
   race makes a would-be dungeon an outdoor dungeon ([step 104](slices/S-104-hill-words/tasks.md)); landscape words (hilly,
   plain, marsh, tundra and kin) plan a wilderness when no zone-type word is named ([step 115](slices/S-115-landscape-words/tasks.md)). A dungeon
@@ -34,7 +34,7 @@ How the request side works now. Checked against the code at master `c3d9b99` (20
   types whose layout reads it (`TOPOLOGY_ZONE_TYPES`: dungeon, city, outdoor dungeon): "no loops", "without loops",
   "loopless" plan linear, "few loops", "fewer loops", "less loops" branching, and a looped word elsewhere still wins
   ([step 82](slices/S-82-page-words/tasks.md)).
-  [`ai/llm_planner.py`](../../../ai/llm_planner.py) asks a model for the same `ZonePlan` JSON (`ZONE_PLAN_JSON_SCHEMA`) and
+  `ai/llm_planner.py` asks a model for the same `ZonePlan` JSON (`ZONE_PLAN_JSON_SCHEMA`) and
   falls back to the rules without a key.
 - **ZonePlan** ([`ai/schema.py`](../../../ai/schema.py)): the contract. `validate` normalises aliases and legacy keys
   (`theme` → `zone_type`, `outdoor` → `wilderness`), clamps, and appends warnings in words
@@ -76,7 +76,7 @@ new `condition` axis) are not in the code; read the legacy names through the tab
 - The server sends the page's scripts as JavaScript whatever the Windows registry maps `.js` to
   (`serve_scripts_as_javascript`); sent as `text/plain` the browser ran none of it, which is why the page once hung
   in a hidden pane ([step 77](slices/S-77-page-readout/tasks.md)).
-- Files panel ([`artifacts.ts`](../../../web/src/artifacts.ts)), Export row ([`exportrow.ts`](../../../web/src/exportrow.ts)), Feedback box ([`feedback.ts`](../../../web/src/feedback.ts)),
+- Files panel ([`artifacts.ts`](../../../web/src/artifacts.ts)), Export row ([`exportrow.ts`](../../../web/src/exportrow.ts)), Feedback box ([`edits.ts`](../../../web/src/edits.ts)),
   room view ([`roomview.ts`](../../../web/src/roomview.ts)), Socket markers ([`sockets.ts`](../../../web/src/sockets.ts)): see P-3, P-4, P-5, P-6.
 - Build identity: `/api/version` gives the server's commit and a source fingerprint; the page
   shows `server <hash> · web <hash>`. Its banner, a row of the top bar with a × that hides it
