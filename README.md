@@ -1,62 +1,68 @@
-# eq_s3d — EverQuest Zone Generator
+# eq_s3d: an EverQuest zone generator
 
-Generate EverQuest zone files from a set of controls, targeting the
-**RoF2 client**, and walk through the result in your browser — no 3D modelling
-required. The tool handles geometry, textures, lighting, and packaging, and
-produces a `.eqg` for the client plus a `.glb` preview.
+eq_s3d builds EverQuest zones from a set of controls and lets you walk through them in your
+browser. You don't model anything by hand. You pick a zone type, a Purpose, a race, a size and
+a layout, and the tool makes the geometry, textures, lights and regions. It writes a `.eqg` for
+the **RoF2 client**, a `.glb` for the browser preview, and, if you ask, a glTF file you can open
+in a game engine such as Godot.
 
-The output is meant as a **starting point for a manual authoring pass**, not a
-finished zone: layouts, pacing, and lock/key placement are generated as
-suggestions you can accept, move, or ignore.
+Treat what it makes as a starting point for your own authoring pass. The layout, the pacing and
+the lock and key placement are suggestions that you can keep, move or ignore.
 
-> **Project status and roadmap:** see **[`ROADMAP.md`](ROADMAP.md)**; open items are in
-> [`OPEN.md`](OPEN.md). The work is organised by pillar under
-> [`docs/pillars/`](docs/pillars/README.md), each step's spec a slice inside its pillar; the system
-> is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Agents start at
-> [`AGENTS.md`](AGENTS.md).
+Where to go next:
 
----
+- [`ROADMAP.md`](ROADMAP.md) shows what's in progress and what's done. Open items are in
+  [`OPEN.md`](OPEN.md).
+- [`GOALS.md`](GOALS.md) has the project's goals and current priorities.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains how the system works and defines the
+  project's terms. The work is organised into nine pillars under
+  [`docs/pillars/`](docs/pillars/README.md).
+- [`AGENTS.md`](AGENTS.md) is where coding agents start.
 
-## Features
+## What it does
 
-- **Generation from controls** — pick a zone type, theme, race, size and layout
-  and get a playable zone.
-- **Era-accurate geometry** — box dungeons and cities plus eroded outdoor
-  terrain, sized and detailed to match the Classic–Planes-of-Power look. Every
-  dungeon is checked walkable end to end before it's returned.
-- **Walk it in the browser** — a first-person Three.js viewer with WASD movement
-  at EQ scale, a top-down map, room-id labels, and toggleable light/region/gate
-  overlays. The side panel shows which server and frontend build are running
-  and warns when either is stale.
-- **Composed layouts** — a TinyKeep-style room graph with pacing (entrance / hub
-  / climax / dead-end) and optional, solvability-guaranteed lock-and-key gating.
-- **Theme-conforming rooms (dungeon)** — a content layer gives each room a
-  semantic type drawn from a zone archetype (fortress, temple, tomb,
-  wizard-lair, sunken ruin, forge, ice keep, …), scaled by an inhabiting race
-  (giant halls dwarf a froglok warren) with optional lava/ice/water tint. Shape,
-  region volumes, lighting mood, and palette are realised into geometry; props,
-  encounters, and boss placement are carried as written suggestions (no new
-  art, no placed props).
-- **No API, no key, no network** — textures and layouts are procedural.
-- **Random by default** — every generation uses a fresh seed, so identical
-  inputs still produce a different zone (pin a seed to reproduce one).
+- **Builds zones from controls.** Choose a zone type (`dungeon`, `city`, `wilderness` or
+  `outdoor_dungeon`), a Purpose (fortress, temple, tomb, wizard lair, sunken ruin, lava forge,
+  ice keep, cave and more), a race, a size and a layout, then generate.
+- **Matches the Classic to Planes of Power look.** Dungeons and cities are built from rooms and
+  halls; outdoor zones are eroded terrain. Sizes and detail are measured from the era's own
+  zones.
+- **Checks every zone can be walked.** Before a build is returned, a walk gate checks that you
+  can reach every room on foot. Wilderness gets a check for pits and bowls you can't climb out
+  of.
+- **Lays out rooms with intent.** By default, dungeons grow from rule-driven room graphs
+  (Layout **Graph**); the older TinyKeep-style layout is still there as Layout **Classic**. Each
+  room gets a pacing role (entrance, hub, climax, dead end), and locks and keys are placed so
+  the zone can always be solved.
+- **Fits rooms to their Purpose.** Each room gets a type that suits the zone's Purpose, sized
+  for the race that lives there (giant halls dwarf a froglok warren), with an optional lava, ice
+  or water tint. For now, rooms are furnished with stock EverQuest models (Props) copied from
+  your own install; [step 465](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) is
+  replacing them with models from asset packs (`packs/`). Encounters and boss spots are written
+  down as suggestions; nothing is spawned.
+- **Lets you walk it in the browser.** The Three.js viewer has WASD movement at EverQuest scale,
+  a top-down map, room labels, and overlays for lights, regions and gates. The side panel shows
+  which server and frontend build are running, and warns when either is out of date.
+- **Needs no API key or network.** Textures and layouts are procedural.
+- **Gives you a new zone each time.** Every build uses a fresh seed, so the same controls give
+  a different zone. Pin a seed to rebuild one.
 
 ## How it works
 
 ```
-Controls → ZonePlan → ZoneSpec → ┬─ Geometry (TER)
-                                 ├─ Textures (DDS)
-                                 └─ Lights / Regions (ZON)
+Controls → ZonePlan → ZoneSpec → geometry, textures, lights, regions, Props
                                            │
-                                 PFS packer → .eqg  +  .glb (browser preview)
+                                       the scene ─┬─ exporters/eq   → .eqg (RoF2 client)
+                                                  └─ exporters/gltf → .glb preview, .zone.json sidecar,
+                                                                      glTF for game engines
 ```
 
-The **ZoneSpec** is a serialisable JSON intermediate; a geometry backend (box
-for dungeons and cities, heightfield terrain for outdoor) is chosen by theme. The
-full target design is the umbrella spec in [`docs/umbrella/`](docs/umbrella/requirements.md); see
-[`ROADMAP.md`](ROADMAP.md) for status.
-
----
+The **ZoneSpec** is a JSON description of the zone that everything flows through. The zone type
+picks the geometry backend: boxes for dungeons and cities, heightfield terrain for outdoor
+zones. The build makes one neutral scene, and each exporter writes its file format from that
+scene. The re-architecture that brought in the scene and the exporters is described in
+[`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md). The full target design is the umbrella spec
+in [`docs/umbrella/`](docs/umbrella/requirements.md).
 
 ## Setup
 
@@ -74,17 +80,16 @@ cp .env.example .env
 # Edit .env — set EQ_PATH to your RoF2 install
 ```
 
-**Requirements:** Python 3.11+, and a legally-obtained RoF2 client install (used
-only for style analysis — no game assets are distributed).
-
----
+You need Python 3.11 or newer. A legally obtained RoF2 client install is optional: the tool
+reads it to measure style and, until asset packs take over, to copy stock models into your own
+builds. No game assets are distributed with this repo.
 
 ## Usage
 
-### Web app — generate and walk zones (recommended)
+### Web app (recommended)
 
-One command starts everything (it spawns the Python backend, waits for it to be
-healthy, then starts the front-end bundler; one Ctrl+C stops both):
+One command starts everything. It starts the Python backend, waits until it's healthy, then
+starts the frontend. One Ctrl+C stops both.
 
 ```bash
 cd web && npm install   # first time only
@@ -92,13 +97,12 @@ npm run dev
 #    → open http://localhost:5173
 ```
 
-Set the *Controls* (zone type, theme, room count, elevation and more) and hit
-**Generate**. Click the viewport to capture the mouse,
-then walk with **WASD** (Shift sprint, Q/E down/up, R reset). Press **M** for a
-top-down map. Toggle wireframe / light / region / gate overlays in the side
-panel.
+Set the Controls (zone type, Purpose, room count, verticality and more) and press **Generate**.
+Click the viewport to capture the mouse, then walk with **WASD**: Shift to sprint, Q and E to
+go down and up, R to reset. Press **M** for the top-down map. The side panel toggles wireframe
+and the light, region and gate overlays.
 
-Production build (served entirely by the Python backend, no Node needed to run):
+To run a production build, which the Python backend serves on its own with no Node needed:
 
 ```bash
 cd web && npm run build
@@ -106,29 +110,27 @@ python -m server.app          # binds 127.0.0.1:8000
 #    → open http://localhost:8000
 ```
 
-The server doesn't auto-reload: restart it after pulling or editing code. If
-it's stale, the viewer's side panel shows a warning banner.
+The server doesn't reload by itself, so restart it after you pull or edit code. If it's out of
+date, the side panel shows a warning banner.
 
-### In the browser, no install (GitHub Pages)
+### In the browser with nothing to install (GitHub Pages)
 
-**<https://findar.github.io/eq_s3d/>** runs the whole app in the page: the same
-Python (`server/app.py` and everything it imports) runs under
-[Pyodide](https://pyodide.org) in a web worker, and the viewer's `/api/` requests go
-to it instead of a server. Anyone can generate, walk and download zones there. The
-first load fetches the Python runtime (a minute or so), and builds run slower than
-on the local server. No EverQuest install is used, so the room view's
-stock models are off.
+**<https://findar.github.io/eq_s3d/>** runs the whole app in the page. The same Python
+(`server/app.py` and everything it imports) runs under [Pyodide](https://pyodide.org) in a web
+worker, and the viewer sends its `/api/` requests there instead of to a server. Anyone can
+generate, walk and download zones on the site. The first visit downloads the Python runtime,
+which takes a minute or so, and builds run slower than on a local server. There's no EverQuest
+install behind the site, so stock models are off there.
 
-Edits saved to the config files there (the rules page today) are kept in that
-browser and come back on the next visit. The **Your edits** button at the bottom
-left downloads them as a zip of repo-relative files (unzip it at the repo root to
-commit them), loads such a zip, or resets to the site's own files. If a later
-deploy changed a file you edited, the page says so and keeps your edit
-(`server/browser_edits.py`).
+Edits you save to the config files on the site (today that's the rules page) are kept in your
+browser and come back on your next visit. The **Your edits** button at the bottom left
+downloads them as a zip of repo-relative files (unzip it at the repo root to commit them), loads
+such a zip, or resets to the site's own files. If a later deploy changed a file you edited, the
+page tells you and keeps your edit (`server/browser_edits.py`).
 
-The site is rebuilt on every push to `master` that touches the code
-(`.github/workflows/pages.yml`), and only deployed after headless Chromium has
-generated and drawn a dungeon on it. To build and try it locally:
+Every push to `master` that touches the code rebuilds the site
+(`.github/workflows/pages.yml`). It's only deployed after headless Chromium has generated and
+drawn a dungeon on it. To build and try it locally:
 
 ```bash
 cd web && npm install && cd ..
@@ -136,121 +138,126 @@ python scripts/build_pages.py          # → web/dist, with py/eq_s3d.zip
 python -m http.server -d web/dist 8080 #    → open http://localhost:8080/
 ```
 
-How it fits together: `scripts/build_pages.py` runs the frontend build in its
-`pages` mode, which adds `web/src/browser/boot.ts` to each page, and zips the
-Python and its rule and style data into `web/dist/py/`. `boot.ts` routes `/api/`
-requests (and download links) to `web/src/browser/worker.ts`, which loads Pyodide
-and calls the FastAPI app through `server/browser.py`. That module runs the app
-without threads or subprocesses, which the browser doesn't have.
+How the pieces fit: `scripts/build_pages.py` runs the frontend build in its `pages` mode, which
+adds `web/src/browser/boot.ts` to each page, and zips the Python with its rule and style data
+into `web/dist/py/`. `boot.ts` sends `/api/` requests (and download links) to
+`web/src/browser/worker.ts`, which loads Pyodide and calls the FastAPI app through
+`server/browser.py`. That module runs the app without threads or subprocesses, since the
+browser has neither.
 
 ### Command line
 
 ```bash
-python main.py generate myrealm --theme dungeon --rooms 5 --seed 42
+python main.py generate myrealm --zone-type dungeon --rooms 5 --seed 42
 ```
 
-Output lands in `output/`: `myrealm.eqg` (for the client), `myrealm.glb`
-(browser preview), `myrealm.zone.json` (lights/regions/pacing sidecar), and
-`myrealm.json` (the editable ZoneSpec).
+`generate` has one option for each control the web page has. Run
+`python main.py generate --help` to see them all.
 
-Dungeon zones pass through the **traversability gate** (shared with the web
-`/api/generate`): the generator builds, checks every room is reachable on foot,
-and retries on a fresh seed until one passes (bounded by an attempt cap and a
-timeout). A pinned `--seed` that fails errors out rather than shipping a broken
-zone; rejected attempts are logged to `output/validation_failures.jsonl`. Pass
-`--no-validate` to build an invalid zone anyway (for debugging a broken seed).
-City and outdoor are ungated for now (outdoor's mesh is in a different
-coordinate frame — see the old roadmap's [Known issues](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes)).
+Each run gets its own folder, `output/myrealm_<time>_<id>/v1/`, so two runs never overwrite each
+other. Inside it you'll find `myrealm.eqg` (for the client), `myrealm.glb` (the browser
+preview), `myrealm.zone.json` (the sidecar with lights, regions and pacing) and `myrealm.json`
+(the ZoneSpec you can edit). Add `--gltf` to also write `gltf/myrealm.glb` for a game engine;
+[`godot/`](godot/README.md) is a small Godot project for walking it.
 
-### Inspect a zone against the style profile
+Every zone goes through the walk gate, the same one the web app's `/api/generate` uses. The
+generator builds the zone, checks it, and tries again on a fresh seed until one passes, within
+a cap on attempts and time. If you pinned a `--seed` and it fails, you get an error instead of a
+broken zone, and the rejected attempts are logged to `output/validation_failures.jsonl`. Pass
+`--no-validate` to build it anyway, which helps when you're debugging a bad seed.
+
+To install a build into a local EQEmu server for testing, use `python main.py export <build dir>`
+and see [`docs/GUIDE.md`](docs/GUIDE.md).
+
+### Compare a zone with the style profile
 
 ```bash
-# Single zone, compared to its theme's measured style profile
+# One zone, compared with its zone type's measured style profile
 python -m analyzer.inspect F:/everquest_rof2/bertoxtemple.eqg --theme dungeon
 
 # Two zones side by side
 python -m analyzer.inspect zone_a.eqg --compare zone_b.eqg
 ```
 
-### Rebuild style profiles from your EQ install (optional, one-time)
+### Rebuild the style profiles from your EQ install (optional)
 
 ```bash
 python -m analyzer.style_builder --eq-path "F:/everquest_rof2" --all
 ```
 
-Reads reference zones and writes empirical style profiles to `styles/`.
-Pre-built RoF2 profiles are already included in the repo.
+This reads reference zones and writes measured style profiles to `styles/`. The repo already
+includes profiles built from RoF2, so you only need this if you want to measure them again.
 
 ### Run the tests
 
 ```bash
-python -m pytest tests/ -q                                   # full suite
-python -m pytest tests/ -q -m "not slow"                     # skip build-level properties
-python -m pytest tests/ -q --hypothesis-profile=thorough    # 5x randomised property runs
+python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick   # quick, on every edit
+python -m pytest tests/ -q                                                         # full suite
+python -m pytest tests/ -q -m gate                                                 # gate sweeps
 ```
 
----
+The full suite is heavy (about 13 GB of memory). [`AGENTS.md`](AGENTS.md) has the test tiers and
+how to run heavy suites one at a time.
 
 ## Project layout
 
 ```
 core/       Binary I/O: PFS container, TER terrain, ZON placement, WLD reader
-analyzer/   Extract style metrics from existing EQ zones; terminal inspector
-generators/ ZoneSpec (IR), geometry backends, layout, textures, top-down map
+analyzer/   Style metrics from existing EQ zones, the walk gate, the terminal inspector
+generators/ ZoneSpec, geometry backends, layouts, textures, decor, the top-down map
   field/      Heightfield terrain (outdoor) and value noise
   textures/   Procedural textures
 ai/         Controls → ZonePlan → ZoneSpec, and the edit ops
-server/     FastAPI backend wrapping the generators for the web UI
-web/        Vite + TypeScript browser app (Three.js first-person viewer)
-styles/     Empirically-derived style profiles per theme
+scene/      The neutral scene a build makes
+exporters/  eq/ writes the .eqg; gltf/ writes the preview, the sidecar and glTF
+packs/      Asset packs for Props (in progress)
+rules/      Rule data: topology, decor, rooms, walls, doors, lights and more
+styles/     Measured style profiles and the texture sheet
+server/     FastAPI backend for the web app
+web/        TypeScript browser app (Three.js first-person viewer)
+godot/      A small Godot project to walk a glTF export
+scripts/    Tools: surveys, checks, the texture brief, the Pages build
 tests/      pytest suite
 ```
 
----
-
 ## File format reference
 
-Targets **EQG Standard (v1–v3)**, the format used by the RoF2 client.
+The tool writes **EQG Standard (v1 to v3)**, the format the RoF2 client uses.
 
-| File | Magic | Description |
+| File | Magic | What it is |
 |------|-------|-------------|
 | `.eqg` | `PFS ` | PFS container archive (zlib-deflated chunks, `STEVE` footer) |
 | `.ter` | `EQGT` | Zone terrain mesh: string table → materials → vertices → triangles |
 | `.zon` | `EQGZ` | Zone placement: model list → object instances → regions → lights |
 | `.dds` | `DDS ` | DirectX texture (DXT1 opaque / DXT5 alpha) |
 
-- TER vertex (v2): `float x,y,z` + `float nx,ny,nz` + `float u,v` = 32 bytes
-- TER polygon: `uint32 v1,v2,v3` + `int32 material` + `uint32 flags` = 20 bytes
-- Region name prefixes encode type: `AWT_`=water, `ALV_`=lava, `ATP_`=zoneline,
-  `APK_`=PvP, `ASL_`=ice
-- EverQuest is **Z-up**; collision is per-triangle (no BSP tree).
-
----
+- A TER vertex (v2) is `float x,y,z` + `float nx,ny,nz` + `float u,v`, 32 bytes.
+- A TER polygon is `uint32 v1,v2,v3` + `int32 material` + `uint32 flags`, 20 bytes.
+- A region's name prefix gives its type: `AWT_` water, `ALV_` lava, `ATP_` zone line, `APK_`
+  PvP, `ASL_` ice.
+- EverQuest is **Z-up**. Collision is per triangle, with no binary space partitioning (BSP)
+  tree.
 
 ## Reference material
 
-- [WLD File Reference by Windcatcher](https://vegaseq.com/docs/client/guides/file-formats/wld-by-windcatcher/) — legacy S3D format
-- [EQEmu/zone-utilities](https://github.com/EQEmu/zone-utilities) — C++ structs and loaders (ground truth for EQG format)
-- [xackery/quail](https://github.com/xackery/quail) — Go PFS implementation (archived Oct 2025)
-- [EQGZI Getting Started](https://vegaseq.com/docs/client/eqgzi/getting-started-advanced/) — existing zone creation pipeline
-- [knervous/eqsage](https://github.com/knervous/eqsage) — browser-based S3D/EQG viewer
+- [WLD File Reference by Windcatcher](https://vegaseq.com/docs/client/guides/file-formats/wld-by-windcatcher/): the older S3D format
+- [EQEmu/zone-utilities](https://github.com/EQEmu/zone-utilities): C++ structs and loaders, the ground truth for the EQG format
+- [xackery/quail](https://github.com/xackery/quail): a PFS implementation in Go (archived October 2025)
+- [EQGZI Getting Started](https://vegaseq.com/docs/client/eqgzi/getting-started-advanced/): an existing way to make zones
+- [knervous/eqsage](https://github.com/knervous/eqsage): a browser-based S3D and EQG viewer
 
-For the procedural-generation approaches we investigated and why we chose what we
-chose (TinyKeep, BSP/WFC/CA, Dormans graph rewriting, Labyrinth, SDF caves), see
-[`docs/RESEARCH.md`](docs/RESEARCH.md).
-
----
+[`docs/RESEARCH.md`](docs/RESEARCH.md) covers the procedural generation approaches we looked at
+(TinyKeep, BSP, wave function collapse, cellular automata, Dormans graph rewriting, Labyrinth,
+SDF caves) and why we chose what we did.
 
 ## Contributing
 
-Contributions welcome. Open an issue before starting significant work, and run
-`python -m pytest tests/ -q` before submitting a PR — all tests must pass. See
-[`ROADMAP.md`](ROADMAP.md) for what's in flight and what's open.
-
----
+Contributions are welcome. Please open an issue before you start on anything big, and run the
+tests before you send changes. [`ROADMAP.md`](ROADMAP.md) shows what's in progress and what's
+open.
 
 ## License
 
-MIT. EverQuest is a registered trademark of Daybreak Game Company LLC. This
-project is not affiliated with or endorsed by Daybreak Game Company LLC. No
-EverQuest game assets are included or distributed.
+MIT. EverQuest is a registered trademark of Daybreak Game Company LLC. This project is not
+affiliated with or endorsed by Daybreak Game Company LLC. No EverQuest game assets are included
+or distributed.
