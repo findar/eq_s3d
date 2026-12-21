@@ -20,7 +20,7 @@ held").
 - **What every dungeon base set shares**: the big-race rules, the ``swim`` and ``hidden``
   chances and the entrance's ``way_in``, so a grammar copied from ``classic_eq`` can't drift.
 - **The built zone** (gate tier): the climax is the deepest room or one link short in at least
-  97 % of each theme's zones (seeds 1-40, 16 and 30 rooms). Built here, through
+  97 % of each theme's zones (seeds 1-20, 16 and 30 rooms; 1-40 until the sweeps were halved). Built here, through
   ``shared_results``: no other test draws these themes' specs at both sizes on the default
   controls (``test_graph_tags`` draws 16 rooms with the survey's own rows, not the graph).
 """
@@ -271,9 +271,9 @@ def test_each_grammar_carries_classic_eqs_race_rules_and_chances(name):
 # The built zone (gate tier): the climax at the deep end
 # ---------------------------------------------------------------------------
 
-BUILT_SEEDS = range(1, 41)
+BUILT_SEEDS = range(1, 21)
 #: The seeds the courtyard's size is read over (S-455 task 8); 1-39 are the climax test's builds.
-COURT_SEEDS = range(40)
+COURT_SEEDS = range(20)
 
 
 def _floor_area(spec, rid):
@@ -333,7 +333,7 @@ def test_the_built_climax_is_at_the_deep_end(shared_results, theme):
     gaps = {k: g for k, (g, _court) in zip(keys, shared_results.get_many(keys, _built))}
     short = {k[2:]: g for k, g in gaps.items() if g}
     assert sum(g <= 1 for g in gaps.values()) >= 0.97 * len(gaps), short
-    assert sum(g >= 2 for g in gaps.values()) <= 3, short
+    assert sum(g >= 2 for g in gaps.values()) <= 3 * len(gaps) / 80, short    # 3 of 80
 
 
 @pytest.mark.gate

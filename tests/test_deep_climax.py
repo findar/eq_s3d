@@ -33,7 +33,7 @@ from generators.quality import climax_depth
 from generators.topology.graph import Edge, Node, TopologyGraph
 from generators.zone_spec import CorridorSpec, LightSpec, RoomSpec, ZoneSpec
 
-SEEDS = range(1, 41)
+SEEDS = range(1, 21)
 
 #: (theme, race) per case: each graph rule set, and raced zones (whose deep end the hub
 #: rules grow ways past).

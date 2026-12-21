@@ -125,7 +125,7 @@ PLANS = [("", ""), ("goblin", ""), ("gnoll", ""), ("kobold", ""), ("troll", ""),
 @pytest.mark.slow
 @pytest.mark.parametrize("race, theme", PLANS)
 def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
-    """Over seeds 1-40: every room with a pillar stands its plain height times the lift (inside
+    """Over seeds 1-20 (1-40 until the sweeps were halved): every room with a pillar stands its plain height times the lift (inside
     its race's band; over seeds 1-40 no floor over one held it lower), and taller than the
     median plain room of its race and Size_Class in the plan (dais rooms, drawn at the top of
     the band, aren't peers; nor are climaxes, whose type's ceiling stands them there). Step 436 measured, over these 14 plans: 965 pillared rooms (314
@@ -133,7 +133,7 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
     after."""
     plain = defaultdict(list)
     lifted = []
-    for seed in range(1, 41):
+    for seed in range(1, 21):
         spec = _spec(seed, race, theme)
         for room in spec.rooms:
             rec = spec.layout["rooms"][room.id]

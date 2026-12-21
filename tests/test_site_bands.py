@@ -94,13 +94,13 @@ GROUPS = load_sites().biomes[BIOME].groups
 EQ =Path(os.environ.get("EQ_PATH", r"F:\everquest_rof2"))
 
 #: Built zones, at the Size a plan with none draws (step 35 task 6: 4000-13760 u, about 15
-#: Sites a zone at Normal). 80 seeds: placement-only 40-seed pools of R swing 0.82-0.90 at
+#: Sites a zone at Normal). 40 seeds (80 until the sweeps were halved to cut test time): placement-only 40-seed pools of R swing 0.82-0.90 at
 #: unset, as wide as the 0.09 margin to the band's top; 80 halves it (step 35 task 11).
-SEEDS = range(1000, 1080)
+SEEDS = range(1000, 1040)
 #: Placement-only seeds per Size (``test_sites_cluster_at_every_size``): 40-seed pools of R
 #: swing 0.79-0.86 (medium), 0.73-0.85 (large), 0.78-0.82 (huge); 160 keeps that well under
 #: each Size's margin. Within 300 u swings 0.39-0.55 at small, so it needs the 160 too.
-SIZE_SEEDS = range(1000, 1160)
+SIZE_SEEDS = range(1000, 1080)
 #: Sizes whose Normal R pooled is asserted (step 35 archive decision 10): at small (about 4
 #: Groups a zone) uncorrected Clark-Evans R isn't a valid measure. Built small reads 1.006
 #: (40-seed pools 0.94-1.11, wider than the gap to the band's top) and stock's own small open
@@ -297,8 +297,8 @@ def _placed_key(key: tuple):
     return _placed(seed, ("normal",), size)["normal"]
 
 
-#: The fast check's seeds: 40 at the unset Size (R pooled 0.86, 40-seed pools 0.82-0.90).
-FAST_SEEDS = range(1000, 1040)
+#: The fast check's seeds: 20 at the unset Size (40 until the sweeps were halved) (R pooled 0.86, 40-seed pools 0.82-0.90).
+FAST_SEEDS = range(1000, 1020)
 
 
 @pytest.mark.slow

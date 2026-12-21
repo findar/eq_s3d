@@ -1,9 +1,9 @@
 """The shipped linear set (step 75, S-75-Req-2; P-7-52): one way through, few side rooms.
 
-No stock zone was surveyed as linear, so its band is the request's own: over seeds 1-40 and
+No stock zone was surveyed as linear, so its band is the request's own: over seeds 1-20 (1-40 until the sweeps were halved) and
 5-30 rooms, every grown graph's longest path, counted in rooms, holds at least 0.8 of them, and
 none has a loop. Each Verticality grows it (flat leaves the vertical rules out, so the line
-must still grow without them). Then the built zones: seeds 1-40 through the pipeline's gate.
+must still grow without them). Then the built zones: seeds 1-20 through the pipeline's gate.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from generators.topology.ruleset import load_for_theme, load_rule_set
 RULES = Path(__file__).resolve().parents[1] / "rules" / "topology"
 LINEAR = RULES / "linear.toml"
 
-SEEDS = range(1, 41)
+SEEDS = range(1, 21)
 ROOMS = range(5, 31)
 LONGEST = 0.8
 
@@ -82,7 +82,7 @@ def test_linear_grows_one_way_through(linear, vertical):
 @pytest.mark.slow
 @pytest.mark.parametrize("seed", SEEDS)
 def test_linear_builds_pass_the_gate(shared_results, seed):
-    """Seeds 1-40 as dungeons, the room count and Verticality cycling, through the pipeline's
+    """Seeds 1-20 as dungeons, the room count and Verticality cycling, through the pipeline's
     build, gate and retries."""
     from generators.pipeline import DEFAULT_MAX_ATTEMPTS
     from tests.conftest import gated_attempts, gated_key

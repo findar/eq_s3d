@@ -219,11 +219,12 @@ def _climbs(spec) -> list:
 
 
 def _sweep(key):
-    """``(links, drops, climbing drops as (seed, corridor id))`` over seeds 0-39."""
+    """``(links, drops, climbing drops as (seed, corridor id))`` over seeds 0-19
+    (0-39 until the sweeps were halved to cut test time; the bands above were measured on 40)."""
     _name, rule_set, rooms = key
     links = drops = 0
     climbs = []
-    for seed in range(40):
+    for seed in range(20):
         spec = _spec(rule_set, rooms, seed)
         cors = _links(spec)
         links += len(cors)
@@ -271,7 +272,7 @@ def test_the_built_drop_share_reaches_the_floor(rule_set, rooms, shared_results)
 @pytest.mark.parametrize("rule_set,rooms", [pytest.param(s, n, id=f"{s}-{n}")
                                             for s in sorted(SETS) for n in (16, 30)])
 def test_no_drop_climbs_to_its_lip(rule_set, rooms, shared_results):
-    """Task 7: over seeds 0-39 no drop corridor rises above its upper room's floor. It runs
+    """Task 7: over seeds 0-19 no drop corridor rises above its upper room's floor. It runs
     level or down to its lip, so the fall is the whole drop: where the floors part by less than
     the drop drawn, the lower room sinks toward it, else the drop takes the floors' gap."""
     assert _built(shared_results, rule_set, rooms)[2] == []

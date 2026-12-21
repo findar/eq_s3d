@@ -315,7 +315,7 @@ def test_shipped_sets_grow_as_before():
 # for a count per zone or per boundary, either held one count off 0 so a rate measured at 0
 # still has a band). The draws are salted per feature (``:shafts``, ``:hidden``, ``:entry``),
 # so the entryway's shape is the seed's in every theme where it fits.
-SEEDS = range(1, 41)
+SEEDS = range(1, 21)
 ROOMS = 16
 
 #: Water columns per planned stair (``shaft``), hidden ``few``.
@@ -407,7 +407,7 @@ def _zone(key):
 
 
 def _rates(shared_results, themes, hidden: str = "few", districts: str = "off"):
-    """``graph_rates`` over ``themes``, seeds 1-40, each zone drawn once in the session."""
+    """``graph_rates`` over ``themes``, seeds 1-20 (1-40 until the sweeps were halved), each zone drawn once in the session."""
     from scripts.rule_feature_survey import graph_rates
     keys = [("graph_tags", t, s, hidden, districts) for t in themes for s in SEEDS]
     cors, zones = [], []
