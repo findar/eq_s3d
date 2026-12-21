@@ -20,7 +20,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/doors.py`, `generators/door_model.py`, `generators/sqlexport.py`, `exporters/eq/`, `generators/builder.py`, `scripts/parts.toml`
 
-- [ ] 4. Builds take Props from packs and doors from the generator
+- [x] 4. Builds take Props from packs and doors from the generator
   - Card: [cards/04-switch.md](cards/04-switch.md)
   - Type: agent · Size: M · Depends: 2, 3
   - Owns: `generators/builder.py`, `generators/decor/`, `generators/doors.py`, `rules/decor/`, `server/app.py`, `web/src/`, `scripts/equiv.py`, `tests/`
