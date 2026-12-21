@@ -11,7 +11,7 @@ Everything here is a pure function of ``(seed, edges, biome)``:
 ``plan_to_spec`` calls :func:`wilderness_spec` to describe the zone (regions,
 materials, Spawn as the safe point); ``TerrainBackend.build`` calls
 :func:`build_wilderness_ter` to make the mesh; the pipeline calls
-:func:`bowl_report` to gate the built mesh. All three re-derive the same
+``analyzer.bowl_gate.bowl_report`` to gate the built mesh. All three re-derive the same
 landscape from the spec's ``wilderness`` payload + seed, so the spec JSON stays
 small and the three can never disagree. A small cache makes the repeat calls
 free (a full landscape is ~50 ms anyway).
@@ -31,7 +31,7 @@ from typing import Dict, List, Mapping, Optional, Tuple
 import numpy as np
 from scipy.ndimage import distance_transform_cdt
 
-from analyzer.traverse import AgentModel, RoomResult, TraversalReport
+from analyzer.shipped import ColumnMesh
 from core.ter import (
     MAGIC_TERRAIN,
     PROP_DIFFUSE1,
@@ -53,7 +53,6 @@ from generators.wilderness.bowl import (
     _spawn_world_point,
     add_shell,
     assemble_bowl,
-    check_bowl,
 )
 from generators.wilderness.matrix import (
     DEFAULT_SIDES,
@@ -77,6 +76,7 @@ from generators.wilderness.water import (
     water_regions,
 )
 from generators.zone_spec import MaterialSpec, ZoneSpec
+from scene import Scene
 
 DEFAULT_BIOME = "plains"
 
@@ -1118,73 +1118,12 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     return ter
 
 
-def bowl_report(spec: ZoneSpec, ter: TerFile,
-                agent: Optional[AgentModel] = None, *,
-                zon=None, models: Optional[Mapping[str, TerFile]] = None,
-                pois=None, surface=None) -> TraversalReport:
-    """Run the bowl gate on a built wilderness TER, phrased as a
-    ``TraversalReport`` so the pipeline's retry, logging and CLI output work
-    unchanged: the whole bowl is one "room" that passes or fails.
-
-    The placed models are judged by ``analyzer.footprints`` (POIs spec task 2)
-    from their own triangles, placed by the ZON objects the builder writes.
-    ``zon`` and ``models`` (archive filename -> model) give those objects
-    instead (a hand-built zone, or one read back from an archive); ``pois``
-    (``footprints.POI`` items) are the points that must stand on reached
-    ground. With no ``zon`` the gate judges what the builder ships, trees and
-    Sites, and (``pois`` None) every Site's POIs. ``surface`` is a walk surface already
-    built on ``ter`` for ``agent`` (an outdoor dungeon's room gate), else one is built."""
-    agent = agent or AgentModel()
-    land = landscape_for(spec)
-    res = check_bowl(land.bowl, land.synth, land.matrix, agent=agent,
-                     ter=welded(ter, *land.synth.heights.shape), surface=surface, spec=spec)
-    # The Footprint checks below read the same flood on the same TER: hand it on, so the
-    # walk surface (pure Python per triangle, growing with the area) is built once.
-    flood = (res.surface, res.reached)
-    problems = [str(x) for x in (*res.leaks, *res.zoneline_failures)]
-    if res.unreachable:
-        problems.append(f"{len(res.unreachable)} playable cell(s) unreachable "
-                        f"from Spawn, e.g. {res.unreachable[0].region}")
-    problems.extend(res.notes if not res.passed else [])
-    passed = res.passed
-    if passed:
-        # Placed models (trees since step 2, Structures in step 10): their
-        # Footprints must not cut anything off; Enterables let a player in;
-        # every POI stands on reached ground.
-        if zon is None:
-            zon, models = _gate_zon(spec, ter)
-            if pois is None:
-                pois = sites_for(spec, ter).pois()
-        for failure in structure_failures(spec, ter, zon, models or {}, pois or (), agent,
-                                          flood=flood):
-            passed = False
-            problems.append(failure)
-    room = RoomResult(room_id="bowl", role="bowl", reachable=passed,
-                      floor_faces=res.playable_faces,
-                      reached_faces=res.reachable_faces,
-                      reason="; ".join(problems))
-    return TraversalReport(
-        zone_name=spec.name, agent=agent, total_rooms=1,
-        reachable_rooms=1 if passed else 0, rooms=[room],
-        total_faces=res.total_faces, standable_faces=res.standable_faces,
-        reachable_faces=res.reachable_faces, seed_face=res.seed_face,
-        notes=list(res.notes),
-        # The walk surface the bowl flooded, for the map writer's outline (step 56 task 1):
-        # the same ``build_walk_surface(ter, agent)`` it would build again.
-        surface=res.surface,
-    )
-
-
 # ---------------------------------------------------------------------------
 # Trees (roadmap step 2, spec zone-generator-wilderness-trees)
 # ---------------------------------------------------------------------------
 
 #: The Density_Level when the spec doesn't name one (Req 3.1).
 DEFAULT_TREES = "normal"
-#: Half the player's width: trunks grow by this much for the walkability check.
-PLAYER_HALF_WIDTH = 1.5
-#: Raster step of the walkability check (world units).
-TREE_CHECK_STEP = 2.0
 
 
 def _salted_seed(*parts) -> int:
@@ -1448,25 +1387,7 @@ def _sites(seed: int, edges: Tuple[Tuple[str, str], ...], biome: str, control: s
                  structures=tuple(structures), report=report)
 
 
-def _reached_faces(spec: ZoneSpec, ter: TerFile, agent: AgentModel, flood=None):
-    """The walk surface and the faces reached from Spawn, flooded exactly as the
-    bowl gate floods them (the invisible walls in the mesh, S-326). ``flood`` is the bowl gate's own
-    ``(surface, reached)`` on this TER and agent (``check_bowl``), taken as it is."""
-    if flood is not None and flood[0] is not None:
-        return flood
-    from analyzer.traverse import _nearest_standable_face, build_walk_surface, flood_reachable
-
-    land = landscape_for(spec)
-    surf = build_walk_surface(welded(ter, *land.synth.heights.shape), agent, spec=spec)
-    spawn = _spawn_world_point(land.synth, land.matrix, land.bowl.heights)
-    seed = _nearest_standable_face(surf, np.asarray(spawn, dtype=np.float64),
-                                   xy_radius=float(land.synth.resolution) * 8.0)
-    if seed is None:
-        return surf, set()
-    return surf, flood_reachable(surf, seed)
-
-
-def _grid_ids(ter: TerFile, nx: int, ny: int) -> np.ndarray:
+def _grid_ids(ter: ColumnMesh, nx: int, ny: int) -> np.ndarray:
     """For each TER vertex, the grid vertex it is: itself for the first ``nx * ny``, the
     grid vertex at the same point for a fading quad's or a wall's copy of a corner (steps
     268 and 321), else -1 (a water surface's, a Mouth's or a dungeon's vertex). A copy
@@ -1475,10 +1396,10 @@ def _grid_ids(ter: TerFile, nx: int, ny: int) -> np.ndarray:
     (``v == -z / UV_REPEAT``). A water surface's or a Mouth's vertex has neither (a
     Mouth's jamb is laid up its face too, but its normal is level)."""
     g = nx * ny
-    out = np.arange(len(ter.vertices), dtype=np.int64)
+    x, y, z = (ter.column(k) for k in ("x", "y", "z"))
+    out = np.arange(len(x), dtype=np.int64)
     if len(out) <= g:
         return out
-    x, y, z = (ter.column(k) for k in ("x", "y", "z"))
     res = float(x[ny] - x[0]) if nx > 1 else 1.0
     i = np.rint((x[g:] - x[0]) / res).astype(np.int64)
     j = np.rint((y[g:] - y[0]) / res).astype(np.int64)
@@ -1493,116 +1414,15 @@ def _grid_ids(ter: TerFile, nx: int, ny: int) -> np.ndarray:
     return out
 
 
-def welded(ter: TerFile, nx: int, ny: int) -> TerFile:
-    """``ter`` with every fading quad's corner copies (step 268) put back on their grid
-    vertices, for the walk gate: the copies sit exactly on the grid's points (the
-    client's collision is per triangle, by position), but the walk surface joins faces
-    by shared vertex index. Same polygons in the same order, so a face index is the
-    same in both. ``ter`` itself when it has no copies."""
-    gid = _grid_ids(ter, nx, ny)
-    own = np.arange(len(gid), dtype=np.int64)
-    if not np.any((gid >= 0) & (gid != own)):
-        return ter
-    to = np.where(gid >= 0, gid, own)
-    cols = [to[ter.column(k)] for k in ("v1", "v2", "v3")]
-    out = TerFile(name=ter.name, magic=ter.magic, version=ter.version)
-    out.materials = ter.materials
-    out.vertices = ter.vertices
-    out.polygons = [Polygon(a, b, c, m, f) for a, b, c, m, f in zip(
-        *(x.tolist() for x in cols), ter.column("material").tolist(),
-        ter.column("flags").tolist())]
-    return out
-
-
-def _grid_faces(ter: TerFile, nx: int, ny: int) -> np.ndarray:
-    """For each grid triangle (quad q's a-b-c is 2q, its a-c-d 2q+1, as
-    ``build_wilderness_ter`` builds them), its index among the TER's polygons, or -1
-    when the TER has no such triangle (an outdoor dungeon's notch quad). The identity
-    for a plain wilderness TER. A fading quad's triangles use copies of its corners
-    (step 268): they count as the grid's (``_grid_ids``)."""
-    n = 2 * (nx - 1) * (ny - 1)
-    head = ter.polygons[:n]
-    gid = _grid_ids(ter, nx, ny)
-    if len(head) == n and all(_is_grid_tri(p, k, ny, gid)
-                              for k, p in ((0, head[0]), (n - 1, head[-1]))):
-        return np.arange(n)
-    out = np.full(n, -1, dtype=np.int64)
-    for k, p in enumerate(ter.polygons[:n]):
-        p = Polygon(int(gid[p.v1]), int(gid[p.v2]), int(gid[p.v3]), p.material, p.flags)
-        if p.v1 < 0:
-            continue
-        qi, qj = divmod(p.v1, ny)
-        if qi >= nx - 1 or qj >= ny - 1:
-            continue
-        b = (qi + 1) * ny + qj
-        g = 2 * (qi * (ny - 1) + qj)
-        if (p.v2, p.v3) == (b, b + 1):
-            out[g] = k
-        elif (p.v2, p.v3) == (b + 1, p.v1 + 1):
-            out[g + 1] = k
-    return out
-
-
-def _is_grid_tri(p, g: int, ny: int, gid: Optional[np.ndarray] = None) -> bool:
-    """Is polygon ``p`` grid triangle ``g``? ``gid`` maps a vertex to its grid vertex
-    (``_grid_ids``); without it each vertex is its own."""
-    qi, qj = divmod(g // 2, ny - 1)
-    a, b = qi * ny + qj, (qi + 1) * ny + qj
-    tri = (p.v1, p.v2, p.v3) if gid is None else tuple(int(gid[k]) for k in (p.v1, p.v2, p.v3))
-    return tri == ((a, b, b + 1) if g % 2 == 0 else (a, b + 1, a + 1))
-
-
-def _ground_raster(spec: ZoneSpec, ter: TerFile, agent: AgentModel,
-                   step: float = TREE_CHECK_STEP, flood=None):
-    """The reached ground of the grid TER as a ``footprints.GroundRaster`` at
-    ``step``, or ``None`` when Spawn reaches nothing. Pixel centres over the
-    vertex grid, each mapped to its grid triangle (quad q holds triangles 2q
-    (a-b-c, fx >= fy) and 2q+1 (a-c-d), as ``build_wilderness_ter`` builds)."""
-    from analyzer.footprints import GroundRaster
-
-    land = landscape_for(spec)
-    nx, ny = land.synth.heights.shape
-    res = float(land.synth.resolution)
-    ox, oy = land.synth.origin
-    surf, reached = _reached_faces(spec, ter, agent, flood)
-    if not reached:
-        return None
-    on = np.zeros(len(surf.faces), dtype=bool)
-    on[list(reached)] = True
-
-    x0, y0 = ox + 0.5 * res, oy + 0.5 * res
-    xs = x0 + step * (np.arange(int((nx - 1) * res / step)) + 0.5)
-    ys = y0 + step * (np.arange(int((ny - 1) * res / step)) + 0.5)
-    gx = (xs - x0) / res
-    gy = (ys - y0) / res
-    qi, fx = np.floor(gx).astype(int), gx - np.floor(gx)
-    qj, fy = np.floor(gy).astype(int), gy - np.floor(gy)
-    tri = 2 * (qi[:, None] * (ny - 1) + qj[None, :]) + (fx[:, None] < fy[None, :])
-    # The TER's own index of each grid triangle: an outdoor dungeon's TER drops the
-    # notch quad's two (``outdoor_dungeon.build_outdoor_ter``), so every grid triangle
-    # after it sits two places earlier, and the notch has none (random-placement task 4:
-    # a shrine's altar read the quad north of it, the bowl's rim, and wasn't reached).
-    faces = _grid_faces(ter, nx, ny)
-    walk = on[np.maximum(faces[tri], 0)] & (faces[tri] >= 0)
-    tri = np.maximum(faces[tri], 0)
-
-    sx, sy = spec.safe_point[0], spec.safe_point[1]
-    si = min(max(int((sx - x0) / step), 0), len(xs) - 1)
-    sj = min(max(int((sy - y0) / step), 0), len(ys) - 1)
-    return GroundRaster(xs=xs, ys=ys, walk=walk, spawn=(si, sj), face_of=tri,
-                        face_verts=surf.verts[surf.faces], cell_origin=(ox, oy),
-                        cell_res=res)
-
-
-def _gate_zon(spec: ZoneSpec, ter: TerFile):
-    """The ZON objects and models the builder would write for this spec and
-    TER: the builder's own ``_build_zon``, so the gate sees what ships, the
-    Sites' Props included (room-decor task 20; a room's Props are the room
-    gate's). A Vegetation missing a Species' model (hand-built in tests) gets
+def ground_scene(spec: ZoneSpec, ter: TerFile) -> Scene:
+    """What a build of ``spec`` on ``ter`` stands on the open ground, as a scene, for a caller
+    with a mesh and no build (tests, sweeps): the trees, the Sites and the Sites' Props
+    (room-decor task 20). A Vegetation missing a Species' model (hand-built in tests) gets
     the kit's, the model the builder would pack."""
     from dataclasses import replace
 
-    from generators.builder import ZoneBuilder, decor_for
+    from generators.builder import decor_for
+    from generators.to_scene import to_scene
 
     veg = vegetation_for(spec, ter)
     missing = sorted({t.species for t in veg.placement.instances} - set(veg.model_index))
@@ -1621,97 +1441,13 @@ def _gate_zon(spec: ZoneSpec, ter: TerFile):
         veg = replace(veg, models=models, model_index=index)
     sites = sites_for(spec, ter)
     decor = decor_for(spec, ter, [], rooms=False)
-    zon = ZoneBuilder(spec)._build_zon(f"ter_{spec.name.lower()}.ter", veg, sites, decor)
-    return zon, {**veg.models, **sites.models, **(decor.models if decor is not None else {})}
+    return to_scene(spec, ter, textures={}, trees=veg, sites=sites, decor=decor)
 
 
-def structure_failures(spec: ZoneSpec, ter: TerFile, zon, models: Mapping[str, TerFile],
-                       pois=(), agent: Optional[AgentModel] = None,
-                       flood=None) -> List[str]:
-    """The Footprint gate's failures on this TER, phrased for the bowl report
-    (empty when it passes). A cut made by trunks alone reads as step 2's
-    "tree trunks cut off ..."; everything else is ``footprints.GateFailure``.
-    ``flood`` is the bowl gate's ``(surface, reached)`` on this TER (``_reached_faces``)."""
-    from analyzer.footprints import check_footprints, placed_from_zon
-
-    placed = placed_from_zon(zon, models)
-    if not placed and not pois:
-        return []
-    agent = agent or AgentModel()
-    ground = _ground_raster(spec, ter, agent, flood=flood)
-    if ground is None:
-        return []
-    by_name = {p.name: p for p in placed}
-    out = []
-    for f in check_footprints(ground, placed, pois, agent).failures:
-        trees = f.subjects and all(by_name[s].model_name.lower().startswith("veg_")
-                                   for s in f.subjects if s in by_name)
-        if f.kind == "footprint_cut" and trees:
-            out.append("tree trunks " + f.detail.replace("cuts off", "cut off", 1))
-        else:
-            out.append(str(f))
-    return out
-
-
-def trees_block(spec: ZoneSpec, ter: TerFile, trees, agent: Optional[AgentModel] = None,
-                step: float = TREE_CHECK_STEP) -> Optional[str]:
-    """Req 6.1 of step 2: with every Trunk_Disc grown by the player's
-    half-width removed, is every walkable point still connected to Spawn?
-    Returns ``None`` when it is, else names a cut-off fine cell.
-
-    No longer on the gate's path: ``bowl_report`` judges trees by their
-    Footprints (``analyzer.footprints``), and this disc check is the reference
-    it's proven against on tree-only zones (POIs spec P2).
-
-    The reached faces of the grid TER are rasterised at ``step``; pixels
-    connected to Spawn WITHOUT trees must stay connected WITH them (outside the
-    grown discs), so raster artefacts can't fail a zone.
-    """
-    from scipy.ndimage import label
-
-    if not trees:
-        return None
-    agent = agent or AgentModel()
-    land = landscape_for(spec)
-    res = float(land.synth.resolution)
-    ox, oy = land.synth.origin
-    ground = _ground_raster(spec, ter, agent, step)
-    if ground is None:
-        return None
-    xs, ys, walk = ground.xs, ground.ys, ground.walk
-    x0, y0 = ox + 0.5 * res, oy + 0.5 * res
-
-    covered = np.zeros_like(walk)
-    for t in trees:
-        r = t.radius + PLAYER_HALF_WIDTH
-        i0 = max(int((t.x - r - x0) / step) - 1, 0)
-        i1 = min(int((t.x + r - x0) / step) + 2, len(xs))
-        j0 = max(int((t.y - r - y0) / step) - 1, 0)
-        j1 = min(int((t.y + r - y0) / step) + 2, len(ys))
-        if i0 >= i1 or j0 >= j1:
-            continue
-        dx = xs[i0:i1, None] - t.x
-        dy = ys[None, j0:j1] - t.y
-        covered[i0:i1, j0:j1] |= dx * dx + dy * dy <= r * r
-
-    si, sj = ground.spawn
-
-    def spawn_component(mask):
-        labels, _ = label(mask)
-        lab = labels[si, sj]
-        if lab == 0:  # Spawn's own pixel isn't in the mask: use the nearest one
-            ii, jj = np.nonzero(mask)
-            if len(ii) == 0:
-                return np.zeros_like(mask)
-            k = int(np.argmin((ii - si) ** 2 + (jj - sj) ** 2))
-            lab = labels[ii[k], jj[k]]
-        return labels == lab
-
-    before = spawn_component(walk)
-    after = spawn_component(walk & ~covered)
-    cut = before & ~covered & ~after
-    if not cut.any():
-        return None
-    ci, cj = (int(v[0]) for v in np.nonzero(cut))
-    return f"playable cell ({int((xs[ci] - ox) // res)},{int((ys[cj] - oy) // res)})"
-
+def __getattr__(name: str):
+    """The gate's parts under the names they had here, until step 463 task 7."""
+    if name in ("_grid_faces", "_ground_raster", "_reached_faces", "bowl_report", "ground_objects",
+                "structure_failures", "trees_block", "welded"):
+        from analyzer import bowl_gate
+        return getattr(bowl_gate, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

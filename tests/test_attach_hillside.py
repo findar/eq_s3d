@@ -46,17 +46,20 @@ def forbid_world_and_build(monkeypatch) -> None:
     """From here on, landscape synthesis (and so the World stage), every TER build and the
     zone gate (traversal, the outdoor-dungeon report, the walk flood, the format check)
     raise."""
+    import analyzer.bowl_gate as bg
     import analyzer.rof2check as rc
     import analyzer.traverse as tr
     import core.ter as ct
     import generators.wilderness.build as wb
 
     for name in ("synthesize_landscape", "_landscape", "landscape_for",
-                 "build_wilderness_ter", "_reached_faces", "_gate_zon"):
+                 "build_wilderness_ter", "ground_scene"):
         monkeypatch.setattr(wb, name, _forbidden)
     for name in ("landscape_for", "build_wilderness_ter", "build_outdoor_dungeon_ter",
-                 "build_outdoor_ter", "outdoor_dungeon_report"):
+                 "build_outdoor_ter"):
         monkeypatch.setattr(od, name, _forbidden)
+    for name in ("_reached_faces", "bowl_report", "outdoor_dungeon_report"):
+        monkeypatch.setattr(bg, name, _forbidden)
     monkeypatch.setattr(ct.TerFile, "__init__", _forbidden)
     monkeypatch.setattr(tr, "validate", _forbidden)
     monkeypatch.setattr(rc, "check_eqg", _forbidden)

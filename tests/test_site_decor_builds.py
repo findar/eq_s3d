@@ -159,7 +159,7 @@ def test_a_built_zone_with_site_props_passes_the_gate(built, label):
     from generators.pipeline import _traversal_report
 
     spec, result = built[label, "dense"]
-    report = _traversal_report(result.eqg_path, spec, None)
+    report = _traversal_report(result.scene, spec, None)
     failures = [o.reason for o in report.outlines if not o.ok]
     assert report.passed and not failures, ([r.reason for r in report.rooms if not r.reachable], failures)
 

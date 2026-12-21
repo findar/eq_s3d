@@ -65,7 +65,7 @@ from analyzer.traverse import AgentModel, build_walk_surface  # noqa: E402
 from core.pfs import PfsArchive  # noqa: E402
 from core.zon import ZonFile  # noqa: E402
 from generators.builder import ZoneBuilder  # noqa: E402
-from generators.pipeline import load_ter_from_eqg  # noqa: E402
+from exporters.eq.read import load_ter_from_eqg  # noqa: E402
 from generators import stages  # noqa: E402
 from generators.sites.rules import STRUCTURE_KINDS, load_sites  # noqa: E402
 from generators.world import world_of  # noqa: E402

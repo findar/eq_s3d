@@ -18,7 +18,7 @@ today's code becomes in step 12, so the same script reads the new stages later:
   cold, also loading the catalogue).
 - **Pack**: ``EqgZone.write`` (the PFS archive).
 - **Rest of build**: ``ZoneBuilder.build`` less the above (textures, ZON, sidecar).
-- **Gate**: ``pipeline._traversal_report`` plus ``check_eqg``.
+- **Gate**: ``pipeline.judge_walk`` plus ``check_eqg``.
 
 Each zone type runs in a fresh Python process. **Cold** is the first seed there,
 with imports, the decor catalogue and the stock model importer all loading for the
@@ -121,7 +121,7 @@ def _worker(zone_type: str, seeds: list, decor: str) -> dict:
     from ai.schema import ZonePlan
     from analyzer.rof2check import check_eqg
     from generators.outdoor_dungeon import PLAN_ERRORS
-    from generators.pipeline import _traversal_report, _with_decor
+    from generators.pipeline import _with_decor, judge_walk
     imports = time.perf_counter() - t0
 
     clock = _Clock()
@@ -161,7 +161,7 @@ def _worker(zone_type: str, seeds: list, decor: str) -> dict:
             build_t = time.perf_counter() - t
             clock.armed = False                       # the gate re-reads cached stages
             t = time.perf_counter()
-            report = _traversal_report(r.eqg_path, spec, None)
+            report = judge_walk(r, spec)
             fmt = check_eqg(r.eqg_path, spec, sidecar_path=r.sidecar_path)
             gate_t = time.perf_counter() - t
         s = dict(clock.t)

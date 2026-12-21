@@ -14,6 +14,7 @@ import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface, check_outline, outline_checks
 from generators.geometry import MeshBuilder, _ensure_materials
 from generators.outline import Outline
+from generators.to_scene import to_scene
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -150,12 +151,11 @@ def test_floor_in_a_box_corner_outside_the_outline_is_not_the_rooms():
     assert len(faces) and not (surf.centroids[faces, 0] > 20)[surf.centroids[faces, 1] > 20].any()
 
 
-def test_a_bad_outline_fails_the_report(monkeypatch):
+def test_a_bad_outline_fails_the_report():
     """The pipeline gates on ``report.passed``, so a bad room fails the build."""
     spec = _spec(_outline())
     ter = _build(spec, skip_wall=(0, 4, "W"))
-    monkeypatch.setattr(T, "load_ter_from_eqg", lambda _p: (ter, "o"))
-    report = T.validate("o.eqg", spec=spec, agent=AGENT)
+    report = T.validate(to_scene(spec, ter, textures={}), spec=spec, agent=AGENT)
     assert report.reachable_rooms == report.total_rooms
     assert not report.passed
     assert "XX outline a" in report.summary() and "open seam" in report.summary()

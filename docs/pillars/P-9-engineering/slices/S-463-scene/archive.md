@@ -26,6 +26,13 @@
 17. **Light strength is 5 candela for each metre of radius,** times the colour's brightness. No engine has EverQuest's even falloff, so this is judged by eye in rooms of both sizes, and Godot reads candela as energy over distance squared from 4.5 on (before that it falls with the distance alone, so 4.4 shows it far too bright).
 18. **Painted water with no alpha of its own goes out at the preview's 180 of 255.** `Texture` holds 255 for it, which is what the archive ships.
 19. **A model with no placement (a door) is a mesh no node uses.** The validator notes it, as it does a loop's later frames and a blend's second picture: information, not a warning.
+20. **`analyzer/shipped.py` is the scene as it ships,** and the gate and the maps read only that. Values are narrowed to 32 bits, and a mesh is read by a `TerFile`'s column names, so the same checks take a scene or a mesh the generator is still working on.
+21. **A path still works, by one way in:** `analyzer.traverse.scene_of` loads an archive through `exporters.eq.read.read_scene`. An archive holds no markers, so the bowl gate then takes the Sites' points from the spec.
+22. **The bowl gate judges the objects that ship.** It used to place its trees, Sites and Props again from the TER, so a fault in the archive's own went unseen (planted: a ring of trees round Spawn). `_gate_zon` is gone, and `_build_zon` has one user left, the preview (this replaces that part of decision 12). A failing bowl names a Site's Props as the build does, not counted from 0.
+23. **An outdoor dungeon's room Props are told from its Sites' by place:** within 8 u of a room or corridor's box. Both are `prop`. Over 12 dense builds, room Props stand at most 4.9 u from a box and Site Props at least 30 u.
+24. **A kept shell is checked against the mesh.** Its key is the TER's bytes, not the scene's, so `Shell.is_of` compares the solid triangles before the gate takes it. A partial rebuild is no slower.
+25. **The format gate still reads the archive,** since the archive is what it checks: `result.eqg_path` in `generators/pipeline.py` is for that and for moving the file.
+26. **The open ground's gate is `analyzer/bowl_gate.py`.** The old names in `wilderness/build.py`, `outdoor_dungeon.py` and `analyzer/traverse.py` forward to their new homes until task 7.
 
 ## Follow-ups
 

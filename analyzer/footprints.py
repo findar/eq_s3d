@@ -89,6 +89,7 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 from scipy.ndimage import binary_dilation, label
 
+from analyzer.shipped import ColumnMesh
 from analyzer.traverse import AgentModel
 from core.ter import FLAG_PASSABLE, TerFile
 from core.zon import ZonFile
@@ -127,11 +128,11 @@ _BATCH = 20_000
 
 @dataclass(frozen=True)
 class Placed:
-    """One ZON object with the model it places."""
+    """One object standing in the zone with the model it places."""
 
     name: str
     model_name: str
-    model: TerFile
+    model: ColumnMesh
     x: float = 0.0
     y: float = 0.0
     z: float = 0.0
@@ -139,6 +140,7 @@ class Placed:
     pitch: float = 0.0
     roll: float = 0.0
     scale: float = 1.0
+    kind: str = ""                          # ``scene.Model.kind``, where the reader knows it
 
 
 def placed_from_zon(zon: ZonFile, models: Mapping[str, TerFile]) -> List[Placed]:

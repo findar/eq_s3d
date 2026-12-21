@@ -51,7 +51,8 @@ from core.pfs import PfsArchive  # noqa: E402
 from core.zon import ZonFile  # noqa: E402
 from generators.builder import ZoneBuilder  # noqa: E402
 from generators.decor.stock import eq_path_from_env  # noqa: E402
-from generators.pipeline import _traversal_report, load_ter_from_eqg  # noqa: E402
+from exporters.eq.read import load_ter_from_eqg  # noqa: E402
+from generators.pipeline import _traversal_report  # noqa: E402
 import decor_survey as ds  # noqa: E402
 
 EQ = eq_path_from_env()
@@ -154,7 +155,7 @@ def _make_zone(key: tuple) -> dict:
     spec = _spec(zone_type, seed, decor, rooms)
     with tempfile.TemporaryDirectory() as tmp:
         r = ZoneBuilder(spec).build(output_dir=Path(tmp), write_glb=False)
-        report = _traversal_report(r.eqg_path, spec, None)
+        report = _traversal_report(r.scene, spec, None)
         fmt = check_eqg(r.eqg_path, spec, sidecar_path=r.sidecar_path)
         gate = (report.passed and report.corridors_passed and fmt.passed
                 and all(o.ok for o in getattr(report, "outlines", ())))

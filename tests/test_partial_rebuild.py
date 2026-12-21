@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -28,11 +29,13 @@ import generators.builder as builder_mod
 import generators.pipeline as pipeline_mod
 import generators.rebuild as rebuild_mod
 import server.app as app_mod
-from analyzer.footprints import Placed
 from analyzer.traverse import _door_strips
+from exporters.eq.read import read_scene, ter_bytes_from_eqg
 from generators.decor.stock import eq_path_from_env
 from generators.outdoor_dungeon import outdoor_dungeon_report
+from generators.to_scene import to_scene
 from generators.zone_spec import ZoneSpec
+from scene import Instance
 from tests.test_gate_props import _door, crate
 
 pytestmark = [pytest.mark.slow,
@@ -268,51 +271,52 @@ def _v1_spec(root, zone):
     return builder_mod.with_decor_layers(ZoneSpec.from_dict(doc), layers)
 
 
-def _over_a_throat(spec):
-    """A Prop (``decor_`` named, as the builder names Props) filling a room's first door
-    but for a gap narrower than the clear width: the room gate's ``throat_narrow``."""
+def _over_a_throat(spec, scene):
+    """Stand a Prop in ``scene`` filling a room's first door but for a gap
+    narrower than the clear width: the room gate's ``throat_narrow``."""
     rid = next(r.id for r in spec.rooms if _door_strips(r, spec))
     _side, c0, c1, at, yaw = _door(spec, rid)
-    return Placed("decor_forced", "props_crate.mod", crate(c1 - c0 - 2.0), *at, yaw)
+    made = to_scene(spec, crate(c1 - c0 - 2.0), textures={}).world
+    scene.models.append(replace(made, name="props_crate", kind="prop"))
+    scene.instances.append(Instance("decor_forced", "props_crate", at, yaw=yaw))
 
 
 @pytest.mark.parametrize("force", [False, True], ids=["passes", "prop_fails"])
 @pytest.mark.parametrize("label", [k for k in CASES if k != "wilderness"])
-def test_kept_shell_gives_the_full_gates_verdict(server, label, force, monkeypatch):
+def test_kept_shell_gives_the_full_gates_verdict(server, label, force):
     """The gate a partial rebuild runs (the Props judged against a kept shell) equals the
     full gate on the same build, failures included, and so does the stage it blames."""
     client, root, v1 = server
     zone = v1(label)
     eqg = _dir(root, zone, 1) / f"{zone}.eqg"
     spec = _v1_spec(root, zone)
-    placed = traverse_mod.placed_models(eqg)
+    scene = read_scene(eqg)
     if force:
-        placed = placed + [_over_a_throat(spec)]
-    monkeypatch.setattr(traverse_mod, "placed_models", lambda _p, **_k: list(placed))
-    monkeypatch.setattr(pipeline_mod, "placed_models", lambda _p, **_k: list(placed))
+        _over_a_throat(spec, scene)
+    built = SimpleNamespace(ter_bytes=ter_bytes_from_eqg(eqg)[0])
 
     if label == "outdoor_dungeon":
-        full = outdoor_dungeon_report(eqg, spec, None)
+        full = outdoor_dungeon_report(scene, spec, None)
     else:
-        full = traverse_mod.validate(eqg, spec=spec, check_corridors=True)
+        full = traverse_mod.validate(scene, spec=spec, check_corridors=True)
     assert full.passed is not force, full.summary()
     if force:
         assert any(not o.ok and o.reason.startswith("throat_narrow") and "decor_forced" in o.reason
                    for o in full.outlines), full.summary()
 
     rebuild_mod.SHELLS.clear()
-    first = pipeline_mod._traversal_report(eqg, spec, None, reuse=True)     # none kept: made
+    first = pipeline_mod._traversal_report(scene, spec, None, reuse=True, built=built)     # none kept: made
     kept = rebuild_mod.SHELLS.shell(first.shell.key)
     assert kept is first.shell
-    again = pipeline_mod._traversal_report(eqg, spec, None, reuse=True)     # the kept one
+    again = pipeline_mod._traversal_report(scene, spec, None, reuse=True, built=built)     # the kept one
     assert again.shell is kept
     for rep in (first, again):
         assert rep == full
         assert rep.summary() == full.summary()
         assert (rep.passed, rep.corridors_passed) == (full.passed, full.corridors_passed)
 
-    bare = pipeline_mod._report_without_props(eqg, spec, None, again)
-    bare_full = pipeline_mod._report_without_props(eqg, spec, None, replace(full, shell=None))
+    bare = pipeline_mod._report_without_props(scene, spec, None, again)
+    bare_full = pipeline_mod._report_without_props(scene, spec, None, replace(full, shell=None))
     assert bare == bare_full and bare.passed is bare_full.passed
 
 

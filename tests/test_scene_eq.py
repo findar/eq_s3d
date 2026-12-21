@@ -15,12 +15,14 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from core.ter import (FLAG_PASSABLE, PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, SHADER_CHROMA,
-                      Material, MaterialProperty, Polygon, TerFile, Vertex)
+from analyzer.shipped import ShippedMesh, placed_in
+from core.ter import (FLAG_PASSABLE, POLYGON, PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND,
+                      SHADER_CHROMA, VERTEX_V3, Material, MaterialProperty, Polygon, TerFile, Vertex)
 from core.zon import ZonFile
 from exporters.eq import archive, entries
+from exporters.eq.read import load_ter_from_eqg, placed_models, read_scene
 from generators import to_scene
-from generators.builder import ZoneBuilder
+from generators.builder import ZoneBuilder, placed_key
 from generators.textures.dds import rgba_to_dds
 from generators.zone_spec import ZoneSpec
 from scene import CUTOUT, Instance, Mesh, Model, Scene, Texture, load, save
@@ -37,6 +39,34 @@ def test_a_builds_scene_saved_and_loaded_gives_its_archive(tmp_path):
     assert back == built.scene
     # Less the archive's last four bytes, its write time.
     assert archive(back).to_bytes()[:-4] == built.eqg_path.read_bytes()[:-4]
+
+
+def test_the_gate_reads_what_the_archive_holds(tmp_path):
+    """The walk gate judges a build's scene, so what it reads must be the archive's to the last
+    bit: a build with ground that fades, trees, Sites and rooms. The archive is read here by
+    ``TerFile`` and the ZON, by no code the gate uses."""
+    spec = plan_to_spec(ZonePlan(name="ships", zone_type="outdoor_dungeon", size="small", room_count=5), seed=2)
+    built = ZoneBuilder(spec).build(tmp_path, write_glb=False)
+
+    def same(mesh, ter):
+        assert [m.name for m in mesh.materials] == [m.name for m in ter.materials]
+        for name in (*VERTEX_V3.names, *POLYGON.names):
+            if name != "color":                     # the gate reads none
+                assert np.array_equal(mesh.column(name), ter.column(name)), name
+
+    ter, _name = load_ter_from_eqg(built.eqg_path)
+    assert any(m.second for m in built.scene.world.materials)
+    same(ShippedMesh(built.scene.world), ter)
+    here, there = placed_in(built.scene), placed_models(built.eqg_path)
+    assert placed_key(here) == placed_key(there)
+    assert {p.kind for p in here} == {"tree", "structure"}
+    for a, b in {p.model_name: (p, q) for p, q in zip(here, there)}.values():
+        same(a.model, b.model)
+    # And the scene made of the archive, for a caller with only the file, is the same again.
+    back = read_scene(built.eqg_path)
+    same(ShippedMesh(back.world), ter)
+    assert [(k, p.kind) for k, p in zip(placed_key(here), here)] == [
+        (k, p.kind) for k, p in zip(placed_key(placed_in(back)), placed_in(back))]
 
 
 @pytest.mark.parametrize("alpha", [False, True])

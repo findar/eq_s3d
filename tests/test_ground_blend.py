@@ -358,11 +358,10 @@ def test_weights_are_binary_and_only_on_blend_quads(blend_build):
     assert np.array_equal(on_blend[:nx * ny], blend_only[:nx * ny])
     # The gate's welded view puts every copy back on its grid vertex.
     w = welded(ter, nx, ny)
-    assert max(max(p.v1, p.v2, p.v3) for p in w.polygons[:2 * (nx - 1) * (ny - 1)]) < nx * ny
     pos = np.column_stack([ter.column(k) for k in "xyz"])
-    for p, q in zip(ter.polygons, w.polygons):
-        for a, b in ((p.v1, q.v1), (p.v2, q.v2), (p.v3, q.v3)):
-            assert np.array_equal(pos[a], pos[b])
+    for k in ("v1", "v2", "v3"):
+        assert w.column(k)[:2 * (nx - 1) * (ny - 1)].max() < nx * ny
+        assert np.array_equal(pos[ter.column(k)], pos[w.column(k)])
 
 
 @pytest.mark.parametrize("edges", [None, {"N": "zoneline"}])

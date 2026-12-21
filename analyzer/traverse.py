@@ -74,10 +74,9 @@ from typing import TYPE_CHECKING, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from core.pfs import PfsArchive
-from core.ter import FLAG_PASSABLE, TerFile
 from scipy.ndimage import binary_dilation, binary_erosion, label
 
+from analyzer.shipped import FLAG_PASSABLE, ColumnMesh, ShippedMesh, placed_in
 from generators.geometry import (MeshBuilder, _bridge_slots, _door_openings, _solid_ring,
                                  bridge_layout, drop_end, feature_top_faces, is_auto_stair,
                                  mouth_strips, stair_layout)
@@ -85,6 +84,7 @@ from generators.outline import contains_many
 from generators.routing import Rect, corridor_route, route_footprint
 from generators.semantics import body_height, corridor_race
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
+from scene import Scene
 
 if TYPE_CHECKING:
     from analyzer.footprints import Placed
@@ -446,64 +446,24 @@ class TraversalReport:
 
 
 # ---------------------------------------------------------------------------
-# Mesh loading
+# What is judged
 # ---------------------------------------------------------------------------
 
-def load_ter_from_eqg(eqg_path: str | Path) -> Tuple[TerFile, str]:
-    """
-    Load the zone's terrain TER out of its .eqg. Returns (ter, zone_name).
-
-    The builder packs the ground mesh as ``ter_<zone>.ter`` (RoF2 convention),
-    so try that first, then any .ter in the archive.
-    """
-    ter_data, zone_name = ter_bytes_from_eqg(eqg_path)
-    return TerFile.from_bytes(ter_data, name=zone_name), zone_name
+def scene_of(zone: "Scene | str | Path") -> Scene:
+    """``zone`` itself when it is a scene, as a build's own gate hands over; else the archive at
+    that path, read into one for a caller that has only the file."""
+    if isinstance(zone, Scene):
+        return zone
+    from exporters.eq.read import read_scene
+    return read_scene(zone)
 
 
-def ter_bytes_from_eqg(eqg_path: str | Path, *,
-                       arc: Optional[PfsArchive] = None) -> Tuple[bytes, str]:
-    """The raw bytes of the TER :func:`load_ter_from_eqg` loads, and the zone name.
-    ``arc`` is the archive already read from ``eqg_path``, if the caller has it."""
-    path = Path(eqg_path)
-    zone_name = path.stem.lower()
-    if arc is None:
-        arc = PfsArchive.from_file(path)
-
-    ter_data = arc.get(f"ter_{zone_name}.ter")
-    if ter_data is None:
-        ter_data = arc.get(f"{zone_name}.ter")
-    if ter_data is None:
-        ter_files = arc.get_by_extension("ter")
-        if not ter_files:
-            raise ValueError(f"No .ter mesh found in {path}")
-        ter_data = ter_files[0].data
-    return ter_data, zone_name
-
-
-def placed_models(eqg_path: str | Path, *,
-                  arc: Optional[PfsArchive] = None) -> List["Placed"]:
-    """Every ZON object the ``.eqg`` places with the model it places
-    (``analyzer.footprints.placed_from_zon``), the terrain's own object left
-    out. Empty when there is no archive at ``eqg_path`` (a test handing
-    ``validate`` its own mesh), it has no ZON, or the ZON places only terrain.
-    ``arc`` is the archive already read from ``eqg_path``, if the caller has it."""
-    from analyzer.footprints import placed_from_zon
-    from core.zon import ZonFile
-
-    if arc is None:
-        if not Path(eqg_path).is_file():
-            return []
-        arc = PfsArchive.from_file(Path(eqg_path))
-    zon_name = next((f for f in arc.list_files() if f.lower().endswith(".zon")), None)
-    if zon_name is None:
-        return []
-    zon = ZonFile.from_bytes(arc.get(zon_name))
-    wanted = {zon.models[o.model_id] for o in zon.objects}
-    wanted = {f for f in wanted if not f.lower().endswith(".ter")}
-    if not wanted:
-        return []
-    models = {f: TerFile.from_bytes(arc.get(f), name=f) for f in wanted if arc.get(f) is not None}
-    return placed_from_zon(zon, models)
+def __getattr__(name: str):
+    """The archive's own readers under the names they had here, until step 463 task 7."""
+    if name in ("load_ter_from_eqg", "placed_models", "ter_bytes_from_eqg"):
+        from exporters.eq import read
+        return getattr(read, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -1191,21 +1151,16 @@ def _first_seen_rank(a: np.ndarray) -> np.ndarray:
     return out
 
 
-def _ter_arrays(ter: TerFile) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _ter_arrays(ter: ColumnMesh) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Vertex positions (N, 3) float64, faces (M, 3) int64 and polygon flags (M,) of
-    ``ter``, read as whole arrays (``TerFile.column``, step 52): a parsed TER makes no
-    Python object per vertex. Shapes as the per-object read gave them: an empty mesh's
-    arrays are 1-D and empty. Any other mesh-like object is read per object."""
-    if isinstance(ter, TerFile):
-        verts = (np.column_stack([ter.column(k) for k in ("x", "y", "z")])
-                 if len(ter.vertices) else np.array([], dtype=np.float64))
-        if len(ter.polygons):
-            faces = np.column_stack([ter.column(k) for k in ("v1", "v2", "v3")])
-            flags = ter.column("flags")
-        else:
-            faces = np.array([], dtype=np.int64)
-            flags = np.array([], dtype=np.int64)
-        return verts, faces, flags
+    ``ter``, read as whole arrays (``column``, step 52): no Python object per vertex.
+    Shapes as the per-object read gave them: an empty mesh's arrays are 1-D and empty. Any
+    other mesh-like object is read per object."""
+    if hasattr(ter, "column"):
+        verts = np.column_stack([ter.column(k) for k in ("x", "y", "z")])
+        faces = np.column_stack([ter.column(k) for k in ("v1", "v2", "v3")])
+        return (verts if len(verts) else np.array([], dtype=np.float64),
+                faces if len(faces) else np.array([], dtype=np.int64), ter.column("flags"))
     verts = np.array([[v.x, v.y, v.z] for v in ter.vertices], dtype=np.float64)
     faces = np.array([[p.v1, p.v2, p.v3] for p in ter.polygons], dtype=np.int64)
     flags = np.array([p.flags for p in ter.polygons], dtype=np.int64)
@@ -1481,12 +1436,13 @@ def _hidden_faces(ter, n: int) -> np.ndarray:
     material); none for a mesh with no materials to read."""
     mats = getattr(ter, "materials", None) or ()
     ids = [i for i, m in enumerate(mats) if str(getattr(m, "name", "")).startswith(_HIDDEN_PREFIX)]
-    if not ids or not isinstance(ter, TerFile) or n != len(ter.polygons):
+    material = ter.column("material") if ids and hasattr(ter, "column") else ()
+    if len(material) != n:
         return np.zeros(n, bool)
-    return np.isin(ter.column("material"), ids)
+    return np.isin(material, ids)
 
 
-def build_walk_surface(ter: TerFile, agent: AgentModel, *,
+def build_walk_surface(ter: ColumnMesh, agent: AgentModel, *,
                        skip_passable: bool = True,
                        floors_up: bool = True,
                        spec: Optional[ZoneSpec] = None,
@@ -5672,9 +5628,9 @@ class Shell:
     # and the placed ladders they were read from (``ladders_key``).
     climbs: Dict[int, List[int]] = field(default_factory=dict, repr=False)
     ladders: tuple = field(default=(), repr=False)
-    # The TER this shell was made from, kept until ``mesh`` is first read (the
+    # The mesh this shell was made from, kept until ``mesh`` is first read (the
     # collidable triangles are only needed when there are placed models).
-    ter: Optional[TerFile] = field(default=None, repr=False)
+    ter: Optional[ColumnMesh] = field(default=None, repr=False)
     # What a caller files the shell under when it keeps it (``generators.rebuild``).
     key: Optional[object] = field(default=None, repr=False)
     _mesh: Optional[np.ndarray] = field(default=None, repr=False)
@@ -5687,6 +5643,12 @@ class Shell:
             self._mesh = collidable_triangles(self.ter)
             self.ter = None
         return self._mesh
+
+    def is_of(self, mesh: ColumnMesh) -> bool:
+        """Whether this shell was made from a mesh with ``mesh``'s collidable triangles, to the
+        last bit. A shell stands in for the walk of the mesh judged, so it must be that mesh's."""
+        from analyzer.footprints import collidable_triangles
+        return np.array_equal(self.mesh, collidable_triangles(mesh))
 
     def keep(self) -> "Shell":
         """This shell made ready to be kept across builds: its mesh triangles drawn now and
@@ -5708,7 +5670,7 @@ class Shell:
         return int(arrays + adj + reached + mesh)
 
 
-def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = None,
+def shell_report(ter: ColumnMesh, spec: ZoneSpec, agent: Optional[AgentModel] = None,
                  check_corridors: bool = False, *, zone_name: str = "",
                  bowl: Optional[BowlGateParams] = None, floor_only: bool = False,
                  ladders: Sequence["Placed"] = ()) -> Shell:
@@ -5875,7 +5837,7 @@ def report_with_props(shell: Shell, spec: ZoneSpec, placed: Sequence["Placed"], 
     return report
 
 
-def validate(eqg_path: str | Path,
+def validate(zone: "Scene | str | Path",
              spec: Optional[ZoneSpec] = None,
              spec_path: Optional[str | Path] = None,
              agent: Optional[AgentModel] = None,
@@ -5884,8 +5846,8 @@ def validate(eqg_path: str | Path,
              bowl: Optional[BowlGateParams] = None,
              placed: Optional[Sequence["Placed"]] = None) -> TraversalReport:
     """
-    Load the mesh and room graph, walk the mesh from the safe point, and report
-    per-room reachability.
+    Walk the mesh of ``zone`` (a build's scene, or the path of an archive:
+    :func:`scene_of`) from the safe point, and report per-room reachability.
 
     When ``check_corridors`` is True, also fill ``report.corridors`` (per-corridor
     floor continuity, Requirement 5.2) and ``report.conflicts`` (corridor pairs
@@ -5904,7 +5866,7 @@ def validate(eqg_path: str | Path,
     the parameters through (flood seed + the reachable set are exposed on the
     report for 10.2 to test) and does not yet compute a bowl pass/fail verdict.
 
-    Placed models (room-decor task 5): the ZON objects the ``.eqg`` places, or
+    Placed models (room-decor task 5): the objects standing in the zone, or
     ``placed`` when given, are judged from their own collidable triangles as
     obstacles beside the mesh's (``analyzer.footprints.check_room_props``).
     Each failure is one more failed entry in ``report.outlines``, its
@@ -5915,12 +5877,14 @@ def validate(eqg_path: str | Path,
     Props' part); a partial rebuild keeps the shell and runs the second alone.
     """
     agent = agent or AgentModel()
-    ter, zone_name = load_ter_from_eqg(eqg_path)
+    scene = scene_of(zone)
 
     if spec is None:
         if spec_path is None:
             # Default: sibling <zone>.json next to the .eqg
-            spec_path = Path(eqg_path).with_suffix(".json")
+            if isinstance(zone, Scene):
+                raise ValueError("a scene needs its spec handed over with it")
+            spec_path = Path(zone).with_suffix(".json")
         spec_path = Path(spec_path)
         if not spec_path.exists():
             raise ValueError(
@@ -5929,8 +5893,8 @@ def validate(eqg_path: str | Path,
         spec = ZoneSpec.load(spec_path)
 
     if placed is None:
-        placed = placed_models(eqg_path)
-    shell = shell_report(ter, spec, agent, check_corridors, zone_name=zone_name, bowl=bowl,
+        placed = placed_in(scene)
+    shell = shell_report(ShippedMesh(scene.world), spec, agent, check_corridors, zone_name=scene.name, bowl=bowl,
                          ladders=placed)
     return report_with_props(shell, spec, placed or ())
 
