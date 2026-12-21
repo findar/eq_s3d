@@ -27,7 +27,7 @@ and writes the time in the footer, so two writes differ in their last 4 bytes on
 a failed check naming its cause, and dependent checks are marked skipped. The checks:
 `pfs_reads`, `required_files`, `ter_roundtrip`, `zon_roundtrip`, `zon_model_ref`,
 `material_indices`, `diffuse_textures`, `collision_policy`, `safe_point`, `bounds_sane`,
-`name_consistent`. The report rides in the sidecar as `format`.
+`name_consistent`. The report rides in the sidecar as `format`. A ZON or TER version, or a DDS pixel format, that no stock RoF2 file uses fails its check (`STOCK_VERSIONS`, [step 462](../P-9-engineering/slices/S-462-client-proof/archive.md)).
 
 ## Export
 

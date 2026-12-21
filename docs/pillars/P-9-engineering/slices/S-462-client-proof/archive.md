@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The format gate fails a ZON or TER version, or a DDS pixel format, that no stock RoF2 file uses | c796fe46 |
+| 2 | A mine, a city and a fortress with the generator's own doors, exported for the client at corpus seeds | 38963148 |
+| 3 | Passed by the owner on the client testing done before this step | — |
 
 ## Decisions
 
@@ -17,3 +20,5 @@
 ## Follow-ups
 
 ## Notes
+
+- **What the pass rests on.** The owner counted the client look as passed on the strength of the earlier loads in the RoF2 client (two outdoor dungeons, the ZON version 1 fix), not on loading these three exports. So a city and the generator's own doors have still not been seen in the client. The format gate (task 1) holds every export to versions and pixel formats stock uses; the exports stay under `output/client_proof/` for a later load.

@@ -16,11 +16,11 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1
   - Owns: this slice's cards and `archive.md`, its section in `docs/acceptance/LOOKS.md`
 
-- [ ] 3. HUMAN: load them in the client
+- [x] 3. HUMAN: load them in the client
   - Card: [cards/03-load.md](cards/03-load.md)
   - Type: human · Depends: 2
 
-- [ ] 4. Close
+- [x] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-3, P-9), this slice

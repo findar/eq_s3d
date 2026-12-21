@@ -6,10 +6,10 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 Close by [`AGENTS.md`](../../../../../../AGENTS.md), "Closing a slice".
 
 ## Done when
-- [ ] The four doc checks are clean; pushed.
+- [x] The four doc checks are clean; pushed.
 
 ## Pitfalls
 - It blocks nothing else in phase 1 or phase 3.
 
 ## Result
-—
+✔ closed 2026-12-21
