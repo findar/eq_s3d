@@ -530,8 +530,9 @@ def _records(cases: Sequence[Case], work: Path, jobs: int = 1) -> Iterator[dict]
         yield from pool.imap(_run_named, todo, chunksize=1)
 
 
-def check(cases: Sequence[Case], work: Path, jobs: int = 1) -> int:
-    """Build each case and compare it with its record. 1 on any difference."""
+def check(cases: Sequence[Case], work: Path, jobs: int = 1, whole: bool = True) -> int:
+    """Build each case and compare it with its record. 1 on any difference. The speed guard
+    is for a ``whole`` list: a case run alone also pays for loading what the others share."""
     began = time.perf_counter()
     bad, took, recorded = [], 0.0, 0.0
     for case, new in zip(cases, _records(cases, work, jobs)):
@@ -559,7 +560,7 @@ def check(cases: Sequence[Case], work: Path, jobs: int = 1) -> int:
           f"against {recorded:.0f} s recorded; {time.perf_counter() - began:.0f} s in all")
     if jobs > 1:
         print("(built side by side: the times say nothing about speed)")
-    elif recorded and took > SLOWER * recorded:
+    elif whole and recorded and took > SLOWER * recorded:
         print(f"WARNING: {took / recorded - 1:.0%} slower than recorded (the guard is "
               f"{SLOWER - 1:.0%}). Run it again with the machine idle; if it stays, find the "
               "cause before going on (docs/REARCHITECTURE.md, \"Speed\").")
@@ -662,7 +663,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return record(cases, work, args.force)
     if args.command == "stable":
         return stable(cases, work)
-    return check(cases, work, args.jobs)
+    return check(cases, work, args.jobs, whole=not args.cases)
 
 
 if __name__ == "__main__":
