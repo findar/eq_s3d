@@ -1,0 +1,135 @@
+# The asset packs template: every field rules/packs.toml takes, what it is and what it does.
+# The rule editor builds its form from this; rules/_templates/lights.toml's head says how a
+# template reads. tests/test_rule_templates.py checks that every field the file uses is here.
+
+family = "packs"
+
+[fields."limits"]
+label = "What a pack may hold"
+type = "table"
+help = "What a pack is refused for, and warned of"
+keys = ["triangles", "triangles_most", "texture", "file_mb", "longest", "shortest"]
+
+[fields."limits.triangles"]
+type = "int"
+help = "A model over this many triangles is warned of"
+unit = "count"
+min = 0
+marks = [[130, "half of stock's Props"], [1500, "a heavy model"]]
+
+[fields."limits.triangles_most"]
+type = "int"
+help = "A model over this many triangles is refused"
+unit = "count"
+min = 0
+marks = [[1500, "refuses a merely heavy model"], [20000, "refuses only what can't be a Prop"]]
+
+[fields."limits.texture"]
+type = "int"
+help = "The most pixels a side of a picture may have: 1024 x 1024 is 4 MB in an .eqg"
+min = 0
+marks = [[256, "a Classic zone's sharpest"], [1024, "4 MB in an .eqg"], [2048, "16 MB in an .eqg"]]
+
+[fields."limits.file_mb"]
+type = "int"
+help = "The most megabytes any one file of a pack may be"
+min = 0
+marks = [[1, "small models only"], [16, "a large picture fits"]]
+
+[fields."limits.longest"]
+type = "number"
+help = "A Prop's longest side at most: over it, its scale is wrong"
+unit = "u"
+min = 0
+marks = [[6, "a player's height"], [100, "a hall's length"]]
+
+[fields."limits.shortest"]
+type = "number"
+help = "A Prop's longest side at least: under it, its scale is wrong"
+unit = "u"
+min = 0
+marks = [[0, "nothing is too small"], [0.2, "a coin"]]
+
+[fields."defaults"]
+label = "Any kind"
+type = "table"
+help = "What a kind is like where its own line doesn't say"
+keys = ["mount", "solid", "middle", "sink", "least"]
+
+[fields."kinds"]
+label = "Kinds"
+type = "map"
+help = "The kinds of Prop there are, by Category"
+
+[fields."kinds.*"]
+type = "map"
+help = "A Category's kinds"
+
+[fields."kinds.*.*"]
+type = "table"
+help = "What a model of this kind is like when its pack doesn't say"
+keys = ["mount", "solid", "middle", "sink", "least"]
+
+[fields."defaults.mount"]
+type = "text"
+help = "Where it goes: on the floor, a wall, the ceiling or a table"
+values = ["floor", "wall", "ceiling", "raised"]
+
+[fields."defaults.solid"]
+type = "bool"
+help = "Whether a player bumps into it; off, they walk through"
+
+[fields."defaults.middle"]
+type = "number"
+help = "On a wall, how high its middle hangs over the floor"
+unit = "u"
+min = 0
+marks = [[0, "at the floor"], [6, "at a player's head"], [10, "well over it"]]
+
+[fields."defaults.sink"]
+type = "number"
+help = "On a floor, the share of its height that stands in the ground"
+unit = "share"
+min = 0
+max = 1
+marks = [[0, "stands on the floor"], [0.5, "half buried"]]
+
+[fields."defaults.least"]
+type = "number"
+help = "The smallest it may be drawn to fit under a low roof, against its own size"
+unit = "x"
+min = 0
+max = 1
+marks = [[0, "as small as it takes"], [1, "always its own size"]]
+
+[fields."kinds.*.*.mount"]
+type = "text"
+help = "Where it goes: on the floor, a wall, the ceiling or a table"
+values = ["floor", "wall", "ceiling", "raised"]
+
+[fields."kinds.*.*.solid"]
+type = "bool"
+help = "Whether a player bumps into it; off, they walk through"
+
+[fields."kinds.*.*.middle"]
+type = "number"
+help = "On a wall, how high its middle hangs over the floor"
+unit = "u"
+min = 0
+marks = [[0, "at the floor"], [6, "at a player's head"], [10, "well over it"]]
+
+[fields."kinds.*.*.sink"]
+type = "number"
+help = "On a floor, the share of its height that stands in the ground"
+unit = "share"
+min = 0
+max = 1
+marks = [[0, "stands on the floor"], [0.5, "half buried"]]
+
+[fields."kinds.*.*.least"]
+type = "number"
+help = "The smallest it may be drawn to fit under a low roof, against its own size"
+unit = "x"
+min = 0
+max = 1
+marks = [[0, "as small as it takes"], [1, "always its own size"]]
