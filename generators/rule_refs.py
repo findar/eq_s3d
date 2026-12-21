@@ -44,6 +44,7 @@ STAGES: Mapping[str, Tuple[str, str]] = {
     "doors": ("Doors", "Which stock zones' door models each theme uses."),
     "lights": ("Lights", "Each room purpose's own light in a zone with Districts."),
     "decor": ("Decor", "The props that furnish a room, which models stand for them, and the theme and race layers."),
+    "packs": ("Asset packs", "What a pack of props is refused for, and what each kind of prop is like when its pack doesn't say."),
     "sites": ("Outdoor Sites", "Sites in outdoor zones: what they are, who built them, which biomes hold them."),
     "stock_zones": ("Stock zones", "What each stock zone is, part by part: its kind of place, setting and races. Textures and palettes are matched against it; dungeons are not built from it yet."),
 }
@@ -311,6 +312,8 @@ def reach(rel: str) -> Dict[str, Any]:
         return {"effect": "Outdoor zones with Sites read this file; a dungeon build doesn't.", "build": {}, "unused": False}
     if fam == "lights":
         return {"effect": "Zones with Districts read this file.", "build": {}, "unused": False}
+    if fam == "packs":
+        return {"effect": "Loading an asset pack reads this file.", "build": {}, "unused": False}
     return {"effect": "Every dungeon build reads this file.", "build": {}, "unused": False}
 
 

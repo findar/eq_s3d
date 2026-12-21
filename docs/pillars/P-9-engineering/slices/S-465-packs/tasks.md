@@ -8,7 +8,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 1. The pack format, its loader and its check
   - Card: [cards/01-pack.md](cards/01-pack.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `packs/`, `scripts/check_pack.py`, `rules/packs.toml`, `tests/test_packs.py`, `scripts/parts.toml`, `scripts/build_pages.py`, `mypy.ini`, `generators/pack_rules.py`, `rules/_templates/packs.toml`, `scene/` and `exporters/gltf/` (the `METRES_PER_UNIT` constant only)
+  - Owns: `packs/`, `scripts/check_pack.py`, `rules/packs.toml`, `tests/test_packs.py`, `scripts/parts.toml`, `scripts/build_pages.py`, `mypy.ini`, `generators/pack_rules.py`, `rules/_templates/packs.toml`, `generators/rule_refs.py` (the family's line only), `scene/` and `exporters/gltf/` (the `METRES_PER_UNIT` constant only)
 
 - [ ] 2. The fixture pack
   - Card: [cards/02-fixture-pack.md](cards/02-fixture-pack.md)
