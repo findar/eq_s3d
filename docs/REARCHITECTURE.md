@@ -695,6 +695,26 @@ the name parsers, when the texture plan first adds an axis; then the rest of the
 brief); then layout work. A seed-pinned test is rewritten as a rule that holds for every seed
 only when later work has to touch it anyway.
 
+**Input for DXT and mipmaps** (notes from 2026-12-21; nothing is opened from them). The parked
+branch `parked/texture-dxt-mips` (`b4561447`, never merged) holds `docs/parked/texture_path_step2/`:
+a numpy BC1/BC3 encoder with a full mip chain, written before the exporter split, its tests, and
+two reviews. Take the encoder and its tests from it, not its wiring. The second review's call:
+build around that encoder (Pillow writes no mips and scores lower), pack from the scene's pixels
+in `exporters/eq` `entries`, make the format an exporter parameter rather than an environment
+variable, and keep the glTF's pictures PNG. It comes in two parts:
+
+1. **DXT with one level.** Stock ships one level in 977 of the 992 DXT textures of the ten zones
+   measured. The colour fit must start from the channel with the most variance (colour pairs
+   with equal sums collapse today) and be weighted by alpha, and a texture can be marked never
+   to compress: painted liquids, their frames, and sparse cut-out masks.
+2. **Shipped mips,** only after a client look shows whether RoF2 makes its own. If they ship,
+   each level keeps alpha-weighted colour and a mask's coverage, and strip atlases get a cap on
+   levels.
+
+Before any default changes, `analyzer/rof2check.py` checks the header and mip count against
+stock, and tests cover equal-sum colour pairs, sparse masks, non-square and tiny textures, and
+the header against stock.
+
 ## Not in this plan
 
 - A rewrite from scratch.
