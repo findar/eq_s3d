@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/builder.py`, `exporters/`, `scripts/parts.toml`, `scripts/scene_check.py`, `tests/test_scene_eq.py`, and one line each in `server/app.py` (`SOURCE_DIRS`), `generators/rule_schema.py` (`_CODE_PACKAGES`), `scripts/design_metrics.py`
 
-- [ ] 4. The glTF export
+- [x] 4. The glTF export
   - Card: [cards/04-gltf.md](cards/04-gltf.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: `exporters/gltf/`, `tests/test_gltf_export.py`, `main.py`

@@ -41,6 +41,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 378: District fill](#step-378-district-fill): 378.1
 - [In the RoF2 client](#in-the-rof2-client)
   - [Step 462: Client proof](#step-462-client-proof): 462.1, 462.2, 462.3
+  - [Step 463: A zone in Godot](#step-463-a-zone-in-godot): 463.1
   - [Step 364: Zone-in marker](#step-364-zone-in-marker): 364.3
   - [Step 363: Entry light](#step-363-entry-light): 363.4
   - [Step 349: Prop facing](#step-349-prop-facing): 349.2
@@ -1747,6 +1748,59 @@ gate and the format gate on its first attempt. Seeds and commands:
 [S-462 archive](../pillars/P-9-engineering/slices/S-462-client-proof/archive.md#decisions).
 In mesh coordinates the ladder's foot is (25.6, -87.1, 18.1), the doors (587.4, 85.1, 180.1) and
 (481.9, -227.3, 84.1); `#goto` takes the mesh's y, then its x.
+
+</details>
+
+### Step 463: A zone in Godot
+
+[Step 463](../pillars/P-9-engineering/slices/S-463-scene/tasks.md) is part of
+[P-9, Engineering](../pillars/P-9-engineering/PLAN.md), for
+[S-463-Req-3](../pillars/P-9-engineering/slices/S-463-scene/requirements.md#s-463-req-3).
+Waiting on your look ([task 8](../pillars/P-9-engineering/slices/S-463-scene/cards/08-godot-look.md)).
+
+#### What changed
+
+A zone can now be saved as a file that game engines read, next to its EverQuest file. A checker
+says the file is correct, and it looks right in a web viewer. Nobody has opened one in Godot yet:
+it isn't on the lead's machine.
+
+#### How to test
+
+You need Godot 4.5 or newer (4.4 shows the lights far too bright). The file is already made, on
+the lead's machine, and holds no EverQuest art:
+`output/gltf_look/mine_1797861523_06aa05/v1/gltf/mine.glb` in the repo. Another `mine.glb` one
+folder up is only the browser's preview.
+
+1. Make a new Godot project with the **Forward+** renderer.
+2. Copy `mine.glb` into the project's folder, and drag it from Godot's file list into an empty 3D
+   scene.
+3. To walk: add a `CharacterBody3D` at (-162.4, 1.5, 2.4). Give it a `CollisionShape3D` with a
+   capsule 1.8 high and a `Camera3D`, and attach a new script made from the **Basic Movement**
+   template. Then play the scene.
+
+#### 463.1 The mine reads right and can be walked
+
+This is the same mine as [462.1](#4621-a-mine-loads-with-its-ladder-water-and-lava).
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=classic&dungeon_theme=mine_delve&room_count=14&decor=none&seed=467&generate=1)
+  (the same zone in the browser, to compare)
+
+- [ ] **[MUST]** Is the mine the right way up, with brick on its walls and none of them see-through
+  from inside?
+- [ ] **[MUST]** Do you stand on the floor, and do the walls stop you?
+- [ ] **[MUST]** Next to a person 1.8 m tall, do the rooms and halls feel like the right size?
+- [ ] **[SHOULD]** Is the light about right: orange lamps, neither black nor washed out?
+- [ ] **[SHOULD]** Do you see a pool of water, glowing lava, and a ladder at (7.8, 5.5, 26.5)?
+
+Not faults: the simple script can't climb the ladder, and the water and lava don't move.
+
+<details>
+<summary>Reference</summary>
+
+- Made by `python main.py generate mine --zone-type dungeon --layout classic --dungeon-theme mine_delve --rooms 14 --decor none --seed 467 --gltf --output output/gltf_look`.
+- One EverQuest unit is 0.3048 m: the walk check's player is 6 units tall, 1.83 m.
+- Khronos glTF validator 2.0.0-dev.3.10: 0 errors, 0 warnings.
+- Light strength (5 candela per metre of radius) was judged by eye in a web viewer.
 
 </details>
 

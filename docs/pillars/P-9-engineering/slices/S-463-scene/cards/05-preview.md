@@ -12,6 +12,7 @@ Index entry: [`tasks.md`](../tasks.md) task 5.
 - [ ] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
+- `exporters/gltf/glb.py` is a plain GLB writer to build on. The export's `extras` name textures; the viewer reads indices.
 - The sidecar takes its lights and regions from `ZoneBuilder._build_zon`: read them from the scene instead, so that task 7 can delete it.
 - The scene doesn't hold which materials are pixel art, their base colours or the preview's water opacity: they are the preview's options, passed in. `rail_clear` arrives as `see_through`, not `hidden`.
 - **Don't start until phase 4 ([step 464](../../S-464-no-prompt/tasks.md)) has merged:** both edit `server/app.py` and `web/src`. The lead says when.
