@@ -13,6 +13,7 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - [ ] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
+- A copied stock model is `Model.kind == "prop"`. The safe point marker is where a player arrives; there is no other spawn marker.
 - Run the validator from the scratch folder on F:, not as a dependency of the repo.
 - Godot takes a node named with `-col` or `-colonly` as a collider: check the suffix against its import docs.
 - A passable face (water's surface) is not collision.

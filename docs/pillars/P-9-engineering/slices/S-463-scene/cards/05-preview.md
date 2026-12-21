@@ -12,6 +12,7 @@ Index entry: [`tasks.md`](../tasks.md) task 5.
 - [ ] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
+- The scene doesn't hold which materials are pixel art, their base colours or the preview's water opacity: they are the preview's options, passed in. `rail_clear` arrives as `see_through`, not `hidden`.
 - **Don't start until phase 4 has merged:** both edit `server/app.py` and `web/src`. The lead says when.
 - The liquids session works on what the preview shows: check `git log` on `core/eqg.py` first.
 - The sidecar's bytes don't change either way.

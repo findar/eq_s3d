@@ -1,4 +1,4 @@
-"""ruff over the repository and mypy over core/, failing on new findings only (S-461-Req-5).
+"""ruff over the repository and mypy over core/ and scene/, failing on new findings only (S-461-Req-5).
 
 What was there when the check began is in ``scripts/lint_baseline.json``: how many times each
 file has each finding, by its rule and message, not its line, so moving code inside a file
