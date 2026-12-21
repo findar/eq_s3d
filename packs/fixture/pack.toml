@@ -1,0 +1,123 @@
+# Written by scripts/make_fixture_pack.py: change that, not this.
+
+[pack]
+name = "fixture"
+source = "made by scripts/make_fixture_pack.py in this repository"
+author = "eq_s3d"
+licence = "CC0-1.0"
+may_commit = true
+
+[models]
+torch = { kind = "torch" }
+torch_standing = { kind = "torch", mount = "floor" }
+tiki = { kind = "tiki" }
+brazier = { kind = "brazier" }
+fire = { kind = "fire", looks = ["fire"] }
+candle = { kind = "candle" }
+candle_stand = { kind = "candle", mount = "floor" }
+candelabra = { kind = "candelabra" }
+lantern = { kind = "lantern" }
+lantern_post = { kind = "lantern", mount = "floor" }
+lamp = { kind = "lamp" }
+lamp_standing = { kind = "lamp", mount = "floor" }
+light_pole = { kind = "light_pole" }
+glow = { kind = "glow", looks = ["arcane"] }
+barrel = { kind = "barrel" }
+keg = { kind = "keg" }
+crate = { kind = "crate" }
+crate_broken = { kind = "crate", condition = "ruined" }
+crate_small = { kind = "crate", mount = "raised" }
+box = { kind = "box" }
+box_small = { kind = "box", mount = "raised" }
+chest = { kind = "chest" }
+chest_gilded = { kind = "chest", condition = "pristine", looks = ["treasury"] }
+urn = { kind = "urn" }
+vase = { kind = "vase" }
+jar = { kind = "jar" }
+pot = { kind = "pot" }
+sack = { kind = "sack" }
+basket = { kind = "basket" }
+bucket = { kind = "bucket" }
+table = { kind = "table" }
+desk = { kind = "desk" }
+chair = { kind = "chair" }
+stool = { kind = "stool" }
+bench = { kind = "bench" }
+couch = { kind = "couch" }
+throne = { kind = "throne" }
+bed = { kind = "bed" }
+bookcase = { kind = "bookcase" }
+shelf = { kind = "shelf" }
+rug = { kind = "rug" }
+anvil = { kind = "anvil" }
+forge = { kind = "forge", looks = ["fire", "workshop"] }
+workbench = { kind = "workbench", indoors = true }
+fur_stack = { kind = "fur_stack" }
+rack = { kind = "rack" }
+banner = { kind = "banner" }
+sign = { kind = "sign" }
+chain = { kind = "chain" }
+chain_on_a_wall = { kind = "chain", mount = "wall" }
+hook = { kind = "hook" }
+hook_on_a_wall = { kind = "hook", mount = "wall" }
+hook_stand = { kind = "hook", mount = "floor" }
+shackle = { kind = "shackle" }
+shackle_post = { kind = "shackle", mount = "floor" }
+statue = { kind = "statue", looks = ["sacred"] }
+cage = { kind = "cage", looks = ["prison"], indoors = true }
+plank = { kind = "plank" }
+beam = { kind = "beam", looks = ["mine"], indoors = true }
+post = { kind = "post" }
+cart = { kind = "cart" }
+rock = { kind = "rock" }
+brick = { kind = "brick" }
+bones = { kind = "bones", looks = ["bone"] }
+bone_pile = { kind = "bone_pile", looks = ["bone"] }
+skull = { kind = "skull", looks = ["bone"] }
+skull_on_a_wall = { kind = "skull", mount = "wall", looks = ["bone"] }
+web = { kind = "web" }
+web_overhead = { kind = "web", mount = "ceiling" }
+web_low = { kind = "web", mount = "floor" }
+mushroom = { kind = "mushroom", looks = ["fungus"] }
+crystal = { kind = "crystal", looks = ["arcane"] }
+crystal_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_cluster = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+stalactite = { kind = "stalactite" }
+stalagmite = { kind = "stalactite", mount = "floor" }
+slime = { kind = "slime", looks = ["water"] }
+book = { kind = "book" }
+book_pile = { kind = "book", mount = "floor" }
+food = { kind = "food", mount = "floor" }
+tool = { kind = "tool", looks = ["mine", "workshop"] }
+weapon = { kind = "weapon", looks = ["garrison"] }
+spike = { kind = "spike" }
+spike_overhead = { kind = "spike", mount = "ceiling" }
+spike_on_a_wall = { kind = "spike", mount = "wall" }
+mound = { kind = "mound" }
+trophy = { kind = "trophy" }
+trophy_stand = { kind = "trophy", mount = "floor" }
+log = { kind = "log" }
+ice = { kind = "ice", looks = ["ice"], indoors = true }
+hay = { kind = "hay" }
+tableware = { kind = "tableware" }
+gem = { kind = "gem", looks = ["treasury"] }
+corpse = { kind = "corpse", looks = ["bone"] }
+debris = { kind = "debris" }
+plant = { kind = "plant" }
+reed = { kind = "reed", looks = ["water"] }
+vine = { kind = "vine" }
+root = { kind = "root" }
+root_on_a_wall = { kind = "root", mount = "wall" }
+goblin_torch = { kind = "torch", set = "goblin" }
+goblin_brazier = { kind = "brazier", set = "goblin" }
+goblin_barrel = { kind = "barrel", set = "goblin" }
+goblin_crate = { kind = "crate", set = "goblin" }
+goblin_sack = { kind = "sack", set = "goblin" }
+goblin_table = { kind = "table", set = "goblin" }
+goblin_chair = { kind = "chair", set = "goblin" }
+goblin_stool = { kind = "stool", set = "goblin" }
+goblin_bench = { kind = "bench", set = "goblin" }
+goblin_bed = { kind = "bed", set = "goblin" }
+goblin_fur_stack = { kind = "fur_stack", set = "goblin" }
+goblin_banner = { kind = "banner", set = "goblin" }
+goblin_rack = { kind = "rack", set = "goblin" }

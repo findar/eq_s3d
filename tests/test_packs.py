@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import json
 import struct
+import shutil
 import sys
 from pathlib import Path
 
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_pack  # noqa: E402
+import make_fixture_pack  # noqa: E402
 from exporters.gltf.glb import Glb  # noqa: E402
 from packs import PackError, PackModel, default_rules, load, measure  # noqa: E402
 from scene import CUTOUT, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Mesh  # noqa: E402
@@ -388,3 +390,70 @@ def test_the_kinds_are_decors():
     from generators.decor.rules import DECOR_DIR, read_reviews
     kinds = read_reviews(DECOR_DIR / "tags.toml")[1]
     assert {k.name: k.category for k in default_rules().kinds.values()} == kinds
+
+
+# -- the fixture pack (scripts/make_fixture_pack.py) ------------------------------------------------
+
+FIXTURE = make_fixture_pack.FOLDER
+
+
+@pytest.fixture(scope="module")
+def fixture():
+    return load(FIXTURE)
+
+
+def test_the_fixture_pack_is_what_its_script_writes():
+    made = make_fixture_pack.files()
+    assert sorted(made) == sorted(p.name for p in FIXTURE.iterdir() if p.suffix in (".glb", ".toml"))
+    for name, data in made.items():         # git may give the manifest this system's line ends
+        assert (FIXTURE / name).read_bytes().replace(b"\r\n", b"\n" if name == "pack.toml" else b"\r\n") == data, name
+
+
+def test_the_fixture_pack_fills_every_recipe(fixture, tmp_path, capsys):
+    """Nothing is wrong with it, and no recipe line goes without; a copy with no licence fails."""
+    assert check_pack.faults(fixture) == [] and not fixture.warnings
+    assert check_pack.recipe_gaps([fixture]) == []
+    assert {m.set for m in fixture.models.values()} == {"neutral", "goblin"}
+    copy = Path(shutil.copytree(FIXTURE, tmp_path / "copy"))
+    text = (copy / "pack.toml").read_text(encoding="utf-8")
+    (copy / "pack.toml").write_text(text.replace('licence = "CC0-1.0"\n', ""), encoding="utf-8")
+    assert check_pack.main([str(copy)]) == 1
+    assert "pack.toml: licence: missing" in capsys.readouterr().out
+
+
+def as_decor(m: PackModel):
+    """A pack's model as ``generators.decor`` reads one."""
+    from generators.decor.catalogue import Model, Tags
+    return Model(
+        key=m.key, name=m.key, archive="", wld="", animation="static", placed={}, textures=(),
+        measured={"w": m.width, "d": m.depth, "h": m.height, "below": m.below, "walk_in": m.walk_in},
+        observed={"scale": [m.least_scale, 1.0, 1.0], "foot": [m.sink] * 3, "zones": list(m.looks),
+                  **({"over": [m.over] * 3} if m.over is not None else {})},
+        tags=Tags(category=m.category, kind=m.kind, mount=m.mount, set=m.set, era="", collision=m.collision,
+                  suits=(), use="yes", condition=m.condition),
+        open_ground=not m.indoors if m.mount in ("floor", "raised") else None, outline=m.outline,
+        wall_side={"side": m.wall_side, "back": m.back} if m.mount == "wall" else None,
+        hang={"n": 1, "share": 1.0} if m.upside_down else None, front={"side": m.front},
+        column={"n": 1, "share": 1.0, "points": list(m.points)} if m.column else None)
+
+
+def test_placement_furnishes_rooms_from_the_pack(fixture):
+    """A pack's model answers all placement asks of one: rooms of two peoples, a store and a shrine
+    are lit and furnished, the goblins from their own Set first."""
+    from tests.test_decor_placement import box_room
+    from generators.decor.catalogue import KINDS, Catalogue
+    from generators.decor.placement import check, place
+    from generators.decor.rules import load_decor
+
+    models = {k: as_decor(m) for k, m in fixture.models.items()}
+    decor = Catalogue(models=models, kinds=dict(KINDS), sets=("neutral", "goblin"))
+    rules, sets = load_decor(), {}
+    for race, room in (("goblin", "barracks"), ("human", "barracks"), ("", "storeroom"), ("", "shrine")):
+        context = box_room(room_type=room, race=race)
+        got = place(context, rules, decor, "dense", may_be_bare=False)
+        assert check(context, got) == []
+        assert not [d for d in got.drops if "no model" in d.reason]
+        placed = [models[p.key] for p in got.props]
+        assert len(placed) >= 6 and {"light"} < {m.tags.category for m in placed}, (race, room)
+        sets[race, room] = {m.tags.set for m in placed}
+    assert "goblin" in sets["goblin", "barracks"] and sets["human", "barracks"] == {"neutral"}
