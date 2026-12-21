@@ -41,7 +41,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 5, 6
   - Owns: `core/eqg.py`, `generators/builder.py`, `generators/pipeline.py`, `scripts/parts.toml`, `tests/test_properties_core.py`, `tests/test_wilderness_water.py`
 
-- [ ] 8. Look: an exported dungeon in Godot
+- [x] 8. Look: an exported dungeon in Godot
   - Card: [cards/08-godot-look.md](cards/08-godot-look.md)
   - Type: human · Size: S · Depends: 4
   - Owns: —
@@ -51,7 +51,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 7
   - Owns: this slice's `archive.md`
 
-- [ ] 10. Close
+- [x] 10. Close
   - Card: [cards/10-close.md](cards/10-close.md)
   - Type: agent · Size: S · Depends: 8, 9
   - Owns: ROADMAP.md, OPEN.md, AGENTS.md ("The re-architecture"), docs/pillars/P-9-engineering/, this slice

@@ -49,8 +49,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-462 task 3](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | In the game on the local server: a mine, a city and a fortress with doors each load, draw and can be walked; the ladder shows; the doors open ([462.1 to 462.3](docs/acceptance/LOOKS.md#step-462-client-proof)). The re-architecture's known-good baseline | P-9 |
-| [S-463 task 8](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md) | Open an exported mine in Godot: right way up, right size, lit, and solid enough to walk ([463.1](docs/acceptance/LOOKS.md#step-463-a-zone-in-godot)) | P-9 |
 | [S-459 task 4](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | Look at step 459: a warren's and a tomb's rooms that open into each other read hand-made, and a mine delve's long galleries read like a mine ([459.1 to 459.3](docs/acceptance/LOOKS.md#step-459-halls-that-vary)) | P-7 |
 | [S-458 task 4](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | Look at step 458: a 60-room dungeon and a 45-room cave each read as one place, and the page's 16-room default feels right ([458.1 to 458.3](docs/acceptance/LOOKS.md#step-458-stock-sized-dungeons)) | P-7 |
 | [S-457 task 5](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | Look at step 457: a drop reads as a fall you can't climb back up, and a zone one way past a drop feels meant ([457.1 and 457.2](docs/acceptance/LOOKS.md#step-457-drops)) | P-7 |

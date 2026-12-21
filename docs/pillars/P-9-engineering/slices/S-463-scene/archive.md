@@ -4,6 +4,14 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1, 2 | `scene/`: meshes, materials, textures, models, instances, lights, volumes and markers, saved and loaded; `generators/to_scene.py` makes one from a build, and `exporters/eq` writes its archive byte for byte | 71d8f80f |
+| 3 | A build writes its archive through `exporters/eq`, from the scene alone | 8e0d84b1 |
+| 4 | `exporters/gltf`: a glTF 2.0 scene for engines (Y up, metres, collision, lights, volumes, markers), `main.py generate --gltf` | 0c37843e |
+| 6 | The walk gate and the map files read the scene (`analyzer/shipped.py`, `analyzer/bowl_gate.py`) | 3c6d5d02 |
+| 5 | The browser preview and the sidecar are written from the scene (`exporters/gltf/preview.py`, `sidecar.py`) | 43e14146 |
+| 7 | `core/eqg.py` and the builder's old packing and preview code are gone | d7f9ac22 |
+| 9 | The fresh check; its two holes in the gate fixed (decisions 24 and 33) | 67ae1ce8, be7737b7 |
+| 8 | The owner walked a mine in Godot, with the small project in `godot/` | — |
 
 ## Decisions
 
@@ -51,6 +59,8 @@
 ## Notes
 
 - Batch over tasks 1 to 4 and 6 and all of step 464, at `18fb8735`: gate 889 passed, 10 xfailed; full 8227 passed, 1 failed. The failure is `test_y7_recipe_textures_add_at_most_2s` (3.12 s added, limit 2), run while another worker was timing builds: every build in it was slow alike. Alone it passes, and four quiet runs of its two builds, before the phase and after, add 1.58 to 1.69 s either way.
+
+- Batch over the gate fixes, at `2c6acec9`: fast corpus 38 of 38 the same (197 s against 195 s recorded, the machine quiet); gate 889 passed, 10 xfailed; full 8227 passed, 2 failed. Both failures are timing under a loaded machine and pass alone: `test_y7_recipe_textures_add_at_most_2s` (P-9-46 again) and `test_edit_interpreter::test_any_target_gives_valid_ops_and_never_raises`, one example over Hypothesis's 200 ms deadline (366 ms, then 0.7 ms on its retry; three runs alone pass).
 
 ### The phase check (task 9), at `7f808db7`
 

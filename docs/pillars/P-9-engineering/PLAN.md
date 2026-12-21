@@ -122,8 +122,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 437 | [`S-437-one-look-list`](slices/S-437-one-look-list/tasks.md) | in flight | — | One running look list; decisions as problem and approach, no quotes |
 | 460 | [`S-460-rearch-decisions`](slices/S-460-rearch-decisions/tasks.md) | done 2026-12-21 | 2 | Re-architecture phase 0: decisions, branches settled, replaced looks dropped |
 | 461 | [`S-461-safety-nets`](slices/S-461-safety-nets/tasks.md) | done 2026-12-21 | 21 | Re-architecture phase 1: the equivalence corpus, the part map, the commit check, checks on push |
-| 462 | [`S-462-client-proof`](slices/S-462-client-proof/tasks.md) | in flight | — | Re-architecture phase 2: three exports loaded in the RoF2 client |
-| 463 | [`S-463-scene`](slices/S-463-scene/tasks.md) | in flight | — | Re-architecture phase 3: a neutral scene at the build's edge, with an EverQuest and a glTF export written from it |
+| 462 | [`S-462-client-proof`](slices/S-462-client-proof/tasks.md) | done 2026-12-21 | 1 | Re-architecture phase 2: three exports loaded in the RoF2 client |
+| 463 | [`S-463-scene`](slices/S-463-scene/tasks.md) | done 2026-12-21 | 8 | Re-architecture phase 3: a neutral scene at the build's edge, with an EverQuest and a glTF export written from it |
 | 464 | [`S-464-no-prompt`](slices/S-464-no-prompt/tasks.md) | done 2026-12-21 | 10 | Re-architecture phase 4: zones come from controls only; the planners, the text edits and the AI textures go |
 | 465 | [`S-465-packs`](slices/S-465-packs/tasks.md) | in flight | — | Re-architecture phase 4b: Props come from asset packs; the EverQuest prop and door import goes |
 

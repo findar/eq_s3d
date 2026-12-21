@@ -12,7 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Steps 462, 463 and 465**, re-architecture phases 2, 3 and 4b ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-21: [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) (waiting on the user's load in the client), [scene](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md) (waiting on the user's look in Godot), [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md). The plan is [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md).
+- **Step 465**, re-architecture phase 4b ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-21: [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md). The plan is [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -506,8 +506,8 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
 | 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
 | 461 | [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md) | P-9 | done 2026-12-21 |
-| 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | waiting on the user's look |
-| 463 | [scene](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md) | P-9 | waiting on the user's look |
+| 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | done 2026-12-21 |
+| 463 | [scene](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md) | P-9 | done 2026-12-21 |
 | 464 | [no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md) | P-9 | done 2026-12-21 |
 | 465 | [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) | P-9 | in flight |
 
@@ -523,6 +523,8 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-462 client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/archive.md) | Re-architecture phase 2: the format gate holds exports to stock's versions and pixel formats; three client exports, passed on earlier client testing (not loaded again) | `c796fe46` (1 merge) |
+| [S-463 scene](docs/pillars/P-9-engineering/slices/S-463-scene/archive.md) | Re-architecture phase 3: a build makes a neutral scene; the `.eqg`, a glTF for game engines, the browser preview and the sidecar are written from it, and the walk gate and maps read it | `be7737b7` (8 merges) |
 | [S-464 no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md) | Re-architecture phase 4: zones come from controls only and edits are ops; the planners, typed edits and AI textures are gone, and zones saved from a description still build | `41a9fe7e` (2 merges) |
 | [S-461 safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/archive.md) | Re-architecture phase 1: 57 pinned builds compared byte for byte, the part map and import checker, the commit check, the quick tier on every push | `aa814a6b` (4 merges) |
 | [S-460 re-architecture phase 0](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/archive.md) | The owner's seven decisions and Priority 0 recorded; branches, worktrees and a stash cleared; 36 replaced looks dropped | `130db146` (3 commits) |
