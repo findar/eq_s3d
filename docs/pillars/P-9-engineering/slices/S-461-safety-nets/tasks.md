@@ -24,12 +24,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 4. Measure the gate pass rate and generate time
   - Card: [cards/04-pass-rate.md](cards/04-pass-rate.md)
   - Type: agent · Size: S · Depends: —
-  - Owns: this slice's `archive.md`, a measuring script under `scripts/` only if none fits
+  - Owns: this slice's `archive.md`, `scripts/gate_pass_rate.py`
 
 - [ ] 5. The quick tier on every push
   - Card: [cards/05-ci.md](cards/05-ci.md)
   - Type: agent · Size: M · Depends: 1
-  - Owns: `.github/workflows/tests.yml`, `requirements-dev.txt`, tests that fail only for want of an install
+  - Owns: `.github/workflows/tests.yml`, `requirements-dev.txt`, `scripts/ci_report.py`, tests that fail only for want of an install
 
 - [ ] 6. A linter and a type check on core
   - Card: [cards/06-lint.md](cards/06-lint.md)

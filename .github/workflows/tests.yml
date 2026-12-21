@@ -1,0 +1,44 @@
+# The quick tier and the import checker on every push, with no EverQuest install (EQ_PATH
+# unset), so tests that need one skip themselves. scripts/ci_report.py puts the failures and
+# the skips on the run as annotations, which anyone can read.
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements-dev.txt
+
+      - name: Imports point down the part map
+        run: python scripts/check_parts.py
+
+      - name: The quick tier
+        run: python -m pytest tests/ -q -n 4 -m "not slow and not gate" --hypothesis-profile quick --junitxml=quick.xml
+
+      - name: What failed and what skipped
+        if: always()
+        run: python scripts/ci_report.py quick.xml
