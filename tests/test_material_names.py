@@ -84,7 +84,9 @@ GOLDEN = {
     # 2026-12-18: the head became a flat arch of upright stones, a temple corridor took the
     # temple's ceiling (the shared ceiling's faces renamed), and the frame cuts weld to the
     # walk gate's 0.01 u reading.
-    "dungeon_gnoll_temple": "5cb7f7efd1621ab52e2145a9",
+    # Recaptured 2026-12-21 for d41ac698 (larger frame stones, wrapped into the opening): the pin
+    # that commit set was recorded on another machine and never matched here.
+    "dungeon_gnoll_temple": "163ed2499b002f863339c5bb",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat
@@ -101,7 +103,8 @@ GOLDEN = {
     # Recaptured for 6446e2dd (S-453, laid walls frame their doors in their own courses): the
     # frame is the wall's own stone, cut on its bed joints, so the faces split elsewhere; its
     # own pin (02ed37e1) never matched its tree. With 6446e2dd^ (d167552e) it is 1a7e0d44 again.
-    "dungeon_temple_no_race": "0de5db7439f803eb9c366072",
+    # Recaptured 2026-12-21: moved by d41ac698 alone, as the gnoll temple's.
+    "dungeon_temple_no_race": "a4f289e9c92e86924a811839",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);

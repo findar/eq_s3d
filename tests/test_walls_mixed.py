@@ -105,7 +105,11 @@ from generators.layout import room_links
 # became rough rock (rough, hewn) no longer keeps the frame it had been given.
 # Recaptured for that commit (6446e2dd): its own pins never matched its tree. With 6446e2dd^
 # (d167552e) the hashes are fa507244 (rough), a77530e7 (hewn) and cc060a64 (built) again.
-NAMED = {"rough": "449cba6af8448c54919091805322abe4d58faa2c4703b2c330ed3e5d1fb4c5e6", "hewn": "8c458a924e7cede338d2516367ca03f697b2f7b3b63eaea40628b655fd45183a", "built": "1b3514bf8c34b62e17eaded427388cb55e4b8b209fe3c3e1cd19d7cdf2fc14b7"}
+# Recaptured 2026-12-21. Checked commit by commit since the last capture; what moved them, each on
+# purpose: c7c8a063 (all; passages take their room's ceiling), d41ac698 (built; larger frame stones),
+# S-459's halls by theme, adjoining rooms and kept links (all; the layout), 9f134590 (built; walls in
+# matched tiles), S-459's seam cut and 42e2e1ab (built; the frames), 5a33a152 (all; the sacred wing).
+NAMED = {"rough": "e2b0c962fb5794306094d12540ff0309ba316d72bd89c2a759a8b8e8407d79c3", "hewn": "dc0ee692254e464e5ebe866bb6041f365f9119bcce205a7a62887ab0042d2420", "built": "55f93ecdef850b941c6315b2a66fbee620452493d457d1749cb11755dbb2f262"}
 
 
 def _plan(**fields):
