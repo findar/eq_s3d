@@ -82,7 +82,7 @@ class Case:
     kind: str = "build"             # one of KINDS
     install: bool = True            # False: built as if there were no EverQuest install
     ops: Tuple[Mapping[str, object], ...] = ()      # ``edit``: the ops replayed
-    export: str = ""                # ``generate``: also exported (SQL) as this short name
+    export: str = ""                # also exported (SQL) as this short name
     args: Mapping[str, object] = field(default_factory=dict)    # more ``plan_to_spec`` arguments
 
     def inputs(self) -> dict:
@@ -101,6 +101,12 @@ class Case:
 def _dungeon(rooms: int, **fields) -> dict:
     return {"zone_type": "dungeon", "room_count": rooms, **fields}
 
+
+
+def _client(name: str, why: str, seed: int, short: str, plan: dict) -> Case:
+    """A step 462 build: its three seeds are one, with no install, exported as ``short``."""
+    return Case(name, why, {**plan, "rooms_seed": seed, "decor_seed": seed}, seed,
+                install=False, export=short)
 
 
 #: The fast list: every zone type, layout engine, wall style, tint, District relationship and
@@ -215,8 +221,14 @@ MORE: Tuple[Case, ...] = (
     Case("generate_outdoor", "``generate_validated`` on an outdoor dungeon: the bowl gate and "
          "Site marks on the map", {"zone_type": "outdoor_dungeon", "size": "small",
                                    "room_count": 5}, 12, kind="generate"),
-    # Step 462's three builds, loaded in the RoF2 client, go here once S-462 task 2 has
-    # picked their seeds (its archive.md): a dungeon, a city and a dungeon with our doors.
+    # Step 462's three builds, loaded in the RoF2 client (its archive.md, decision 2).
+    _client("cp_dungeon", "the dungeon loaded in the client: a ladder, water, lava", 467, "arena",
+            _dungeon(14, dungeon_theme="mine_delve", layout="classic", decor="none")),
+    _client("cp_city", "the city loaded in the client", 462, "arena2",
+            {"zone_type": "city", "room_count": 14, "decor": "none"}),
+    _client("cp_doors", "the zone loaded in the client for its doors, our own model", 462,
+            "brellsarena", _dungeon(14, dungeon_theme="fortress", layout="graph", locks=2,
+                                    decor="none")),
 )
 
 #: Cases built a second time with no EverQuest install (case name -> why). These go when no
@@ -307,11 +319,23 @@ def _gates(result, spec, reuse: bool = False):
     return walk, check_eqg(result.eqg_path, spec, sidecar_path=result.sidecar_path)
 
 
+def _exported(case: Case, build_dir: Path) -> dict:
+    """The export of the build in ``build_dir``, written under it, when ``case`` asks for one."""
+    from generators.export import export_build
+
+    if not case.export:
+        return {}
+    export = export_build(build_dir, case.export)
+    return {"export": {"format": _format_verdict(export.format), "sql": export.sql_written,
+                       "warnings": list(export.warnings)}}
+
+
 def _run_build(case: Case, out: Path) -> dict:
     spec = _factory(case)(case.seed)
     planned = _hash_json(spec.to_dict())
     result = _build(spec, out)
-    return _outcome(*_gates(result, spec), result.warnings, planned=planned)
+    return {**_outcome(*_gates(result, spec), result.warnings, planned=planned),
+            **_exported(case, out)}
 
 
 def _run_edit(case: Case, out: Path) -> dict:
@@ -351,7 +375,6 @@ def _run_rebuild(case: Case, out: Path) -> dict:
 def _run_generate(case: Case, out: Path) -> dict:
     """The whole pipeline, its seeds drawn from ``case.seed`` and its time limits out of the
     way, so what it redraws depends on the zone alone."""
-    from generators.export import export_build
     from generators.pipeline import generate_validated
 
     plan = dict(case.plan)
@@ -361,10 +384,7 @@ def _run_generate(case: Case, out: Path) -> dict:
         timeout_s=36000.0, failure_log=None, request={"plan": plan})
     record = _outcome(built.report, built.format, built.warnings, seed=built.seed,
                       attempts=built.attempts)
-    if case.export:
-        export = export_build(built.build_dir, case.export)
-        record["export"] = {"format": _format_verdict(export.format), "sql": export.sql_written,
-                            "warnings": list(export.warnings)}
+    record.update(_exported(case, built.build_dir))
     shutil.copytree(built.build_dir, out, dirs_exist_ok=True)
     return record
 
