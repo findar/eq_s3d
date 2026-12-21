@@ -33,54 +33,19 @@ from generators import doors, semantics
 from generators.builder import ZoneBuilder
 from generators.decor.stock import eq_path_from_env
 from generators.zone_spec import GateSpec, ZoneSpec
+from tests.test_layout_engine import GOLDENS
 
 EQ = eq_path_from_env()
 needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
-#: A build with Locks 2, and its bytes (``temple_locks``; with no Door model before step 423).
-# Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
-# written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
-# Recaptured by S-241 task 1 (room surfaces drawn from the texture library: the .dds alone).
-# Recaptured by S-252 task 1 (a corridor's end floor stops at the room's wall plane): the TER
-# alone; with the trim switched off the build is the old hash.
-# Again by S-256 (door joins: corridor walls, ceilings and slopes end at the wall plane);
-# with geometry.py, transitions.py and sqlexport.py as before step 256 the build is the old hash.
-# Again by S-270 (the elevation relax settles its residual exactly): a temple's room floors move by
-# under 0.001 u; the step 270 branch alone moved it, the step 268 branch alone did not.
-# Again recaptured by S-292 task 1 (a built room's floor UVs laid from its wall corner): the
-# TER's floor UVs alone; with geometry's _lay_floor_grid switched off the build is the old hash.
-# Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
-# floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
-# Recaptured again by S-301 task 1 (a door sill where a corridor's floor grid jumps): the TER's
-# floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
-# geometry's _lay_door_sills
-# switched off the build is the old hash.
-# The no-install hash recaptured after S-317 (floor variety: the room floor's .dds); it is test_layout_engine's temple_locks build.
-# Recaptured by S-327 task 1 with that build (the troll's texture scale 1.24).
-# Recaptured by S-346 task 2 with that build (its entryway passage and end wall).
-# Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
-# a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
-# Recaptured at the batch after S-369 (the entryway's turn), which moved test_layout_engine's temple_locks build
-# but missed this copy of it.
-# Recaptured by S-397 task 1 with that build (each race's own room height: rooms lower).
-# Recaptured by S-401 task 1 with that build (the trolls' doors off their walls' middles).
-# Recaptured by S-406 tasks 1-2 with that build (the trolls' doors cut 4.7 H wide; domed rooms).
-# Recaptured by S-423 task 1: the build packs our own door (obj_eqsdoor_084.mod and
-# eqs_door_temple.dds) with or without an install; every other entry identical.
-# Recaptured after S-435 (a wall's texture runs on round its rooms: wall UVs only) and S-433.
-# Recaptured by step 439's texel fix with that build (a closed mouth's wall UVs only).
-# Recaptured after origin's S-453 doorway surrounds and frames (4a8e2e29, then 2e052e2c, d2400c7d
-# and f2df3317) with that build: its walls cut round each doorway in craft_door_architrave_wall.
-# With 4a8e2e29^ (3e75e3f2) the hash is b0fe2a74 again.
-# Recaptured after origin's 6446e2dd (laid walls frame their doors in their own courses): 6446e2dd
-# alone builds this hash; master without it (d167552e) builds 8c3f45da.
+#: A build with Locks 2 (``temple_locks``). Its no-install bytes are test_layout_engine's, read
+#: from there: a copy kept here was twice left behind when that one was recaptured.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
-              dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "81b32096d3594a597ac6209ec47a2b6224a416f2acd59e4e5c792d87ab72449f")
+              dungeon_race="troll", verticality="dramatic", layout="classic"), 11)
 
 
 def _gated_spec(name="door"):
-    fields, seed, _golden = GATED
+    fields, seed = GATED
     return plan_to_spec(ZonePlan(name=name, **fields).validate(), seed=seed)
 
 
@@ -261,7 +226,8 @@ def test_no_install_build_packs_our_door(tmp_path, monkeypatch):
     monkeypatch.setenv("EQ_PATH", str(tmp_path / "no_install_here"))
     result = ZoneBuilder(_gated_spec("g_temple_locks")).build(output_dir=tmp_path / "out",
                                                               write_glb=False)
-    assert _hash(result.eqg_path) == GATED[2]
+    assert GOLDENS["temple_locks"][:2] == GATED
+    assert _hash(result.eqg_path) == GOLDENS["temple_locks"][3]
     assert not any(w.startswith("doors_none") for w in result.warnings)
 
 
