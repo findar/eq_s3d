@@ -114,14 +114,16 @@ are working in before you start; a worker reads its card, and the plan only when
 points there.
 
 - **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
-  it. Held now: *none* (the lead updates this line in the integration step). If your task
+  it. Held now, by phase 3
+  ([step 463](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md)): `generators/builder.py`,
+  `generators/pipeline.py`, `core/eqg.py`, `analyzer/traverse.py` (the lead updates this line in the integration step). If your task
   needs a held file and is not part of that phase, stop and say so.
 - **Two kinds of commit** in plan work. A `Move:` commit relocates or re-wires code and
   changes no build. A `Behaviour:` commit changes output on purpose, re-records the corpus and
   says which builds changed and why. No commit is both. If a move can't keep the bytes, stop
   and split it: the behaviour change first, in the old place, then the move.
 - **Before every `Move:` commit** run `python scripts/equiv.py check --fast`. It must pass
-  with no re-record. (The script lands in phase 1; until then no code moves.)
+  with no re-record.
 - **Never re-record to make a check pass.** A corpus difference in a move is a bug in the
   move. `scripts/check_commits.py` (also phase 1) rejects a change under
   `tests/fixtures/equiv/` in a commit not marked `Behaviour:`, and a `Move:` that changes the

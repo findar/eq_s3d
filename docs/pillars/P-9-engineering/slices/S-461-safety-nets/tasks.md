@@ -46,7 +46,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 7
   - Owns: `scripts/equiv.py`, `scripts/check_commits.py`, `scripts/check_parts.py`, `scripts/parts.toml`, `scripts/lint.py`, `tests/fixtures/equiv/`, their tests, `.github/workflows/tests.yml`
 
-- [ ] 8. Close
+- [x] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9
   - Owns: ROADMAP.md, OPEN.md, AGENTS.md ("The re-architecture"), docs/pillars/P-9-engineering/, this slice

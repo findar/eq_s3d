@@ -4,6 +4,13 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The part map (`scripts/parts.toml`) and the import checker | `8c42a36e` |
+| 2, 9 | The equivalence corpus: 57 builds, 38 of them in the fast list, compared entry by entry and as whole archives | `e480ee0b`, `7903faae`, `135c0513`, `aa814a6b` |
+| 3, 9 | The commit check and its hook | `85558663`, `aa814a6b` |
+| 4 | The first-build pass rate per zone type: 200 of 200 | `9d5fc909`, `cbc152d5` |
+| 5, 6 | The quick tier, the import, commit, lint and type checks on every push | `9d5fc909`, `4b08d56d`, `dafd451b`, `aa814a6b` |
+| 7 | A fresh session's check of the phase | `c2c7e60c` |
+| found on the way | A goblin tomb's passage wears one wall on both sides of a seam | `7a839af6` |
 
 ## Decisions
 
@@ -24,21 +31,21 @@
 9. **Three things are kept out of the comparison:** the `.eqg` footer, the saved request's `took_ms` and `created`, and the sidecar's `format` block. The format verdict is recorded as passed or failed with the failed checks' names, so a check added to the gate changes no record.
 10. **The odd seeds were searched for** by which generator functions a build enters. Still reached by no case: a ladder through a hatch, a corridor dug as a pit ramp (`geometry._layout_dug_ramp`), stepped corridors and corridor junctions. A move that touches those leans on their own tests.
 11. **The three client builds are the ones the owner loads.** Each case's exported archive (entry by entry) and SQL equal the files step 462 made, so a result in the client speaks for the corpus.
-6. **The push run is on Windows, not Linux, with `OPENBLAS_CORETYPE=Haswell`.** Measured on GitHub's
+12. **The push run is on Windows, not Linux, with `OPENBLAS_CORETYPE=Haswell`.** Measured on GitHub's
    machines over the 58 tests of six files that failed there: Windows as it is fails 7, with numpy's
    AVX-512 off 7, with OpenBLAS on its Haswell routines 0; Linux as it is 14, with Haswell 9. The
    Linux case of the card (paths by letter case) stays covered by the Pages build, which runs there.
-7. **`requirements.txt` pins the versions the hashes were recorded with.** Its old pins were never
+13. **`requirements.txt` pins the versions the hashes were recorded with.** Its old pins were never
    the ones installed here.
 
-8. **What the phase check's holes became (task 9).** Closed: 1 (`generate_dungeon`, `generate_outdoor`
+14. **What the phase check's holes became (task 9).** Closed: 1 (`generate_dungeon`, `generate_outdoor`
    and a new `server_dungeon` are in the fast list), 3, 5 (each archive's own hash, less its time), 6,
    7 (the push run checks the commits; `--amend` still gets past the hook alone) and 8. Left: 2, 4 and 9.
-9. **Before phase 6 moves `layout.py`, the corpus needs cases for the functions no case runs** (hole 2:
+15. **Before phase 6 moves `layout.py`, the corpus needs cases for the functions no case runs** (hole 2:
    51 of 360, the `branching` topology and a raced District's halls first). Its first card.
-10. **A move that touches a gate runs that gate's own tests too** (hole 4): the corpus sees a verdict
+16. **A move that touches a gate runs that gate's own tests too** (hole 4): the corpus sees a verdict
    change, not a check that stopped looking. Phases 3 and 7.
-11. **The 15% speed guard stays a warning** (hole 9): other work on the machine trips it. The lead reads it.
+17. **The 15% speed guard stays a warning** (hole 9): other work on the machine trips it. The lead reads it.
 
 ## The gate pass rate (task 4)
 

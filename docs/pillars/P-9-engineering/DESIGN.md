@@ -52,6 +52,17 @@ A room's floor and ceiling height grids are written compactly ([step 405](slices
 floor, else from its left, else whole; `_` is no floor and `v*n` a run. Reading a grid back gives the same array, NaNs
 included, and the corpus stays text that diffs by room: 4.99 to 2.80 MB under the unchanged 5.0 MB budget.
 
+## The re-architecture's checks
+
+[`docs/REARCHITECTURE.md`](../../REARCHITECTURE.md) moves code without changing what it builds. Four checks prove it ([step 461](slices/S-461-safety-nets/archive.md)):
+
+- **The corpus**, [`scripts/equiv.py`](../../../scripts/equiv.py): 57 pinned builds, each kept in `tests/fixtures/equiv/` as hashes of every archive entry, the archive itself (less its write time), the spec, the sidecar and the `.glb`, and the gates' verdicts. `check --fast` runs 38 of them in about 200 s: every zone type, both layout engines, a partial rebuild, a replayed edit, the whole pipeline and a generate through the server. `list` gives each case's reason. Hashes hold on the recording machine and on the push run.
+- **The part map**, [`scripts/parts.toml`](../../../scripts/parts.toml): the part each module is in and what a part may import. [`scripts/check_parts.py`](../../../scripts/check_parts.py) fails on an import that breaks it and isn't on the recorded list, and on a folder of modules the map doesn't name.
+- **The commit check**, [`scripts/check_commits.py`](../../../scripts/check_commits.py): a corpus record changes only in a `Behaviour:` commit, and a `Move:` never changes the checks it is judged by. It is a git hook (`scripts/install_hooks.py`) and a push check.
+- **The push run**, [`.github/workflows/tests.yml`](../../../.github/workflows/tests.yml): the import, commit and lint checks and the quick tier, on Windows with no install and with `OPENBLAS_CORETYPE=Haswell`, so its hashes match ([LESSONS](../../LESSONS.md#environment--tooling-windows--powershell)). The lint check, [`scripts/lint.py`](../../../scripts/lint.py), is ruff everywhere and mypy on `core`, failing on new findings only.
+
+A corridor with a set number of steps, a ladder through a hatch and a fifth of `layout.py` are in no case: their own tests guard them.
+
 ## Reproducibility
 
 Seeds are 31-bit; stable sub-seeds use `zlib.crc32` of their parts, never Python's salted

@@ -13,4 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 9.
 - A re-record may add only the new field: compare old and new records field by field.
 
 ## Result
-✔ 57 cases, 37 of them fast; the re-record adds the archive's own hash and nothing else
+✔ 57 cases, 38 of them fast; the re-record adds the archive's own hash and nothing else

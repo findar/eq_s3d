@@ -1,6 +1,6 @@
 # Requirements — S-461 Safety nets (roadmap step 461)
 
-> **STATUS: roadmap step 461, in flight.** Opened 2026-12-21 at master `f67a3870` by the lead.
+> **STATUS: roadmap step 461, done 2026-12-21.** Opened 2026-12-21 at master `f67a3870` by the lead.
 > Serves: Priority 0; G-2, G-4
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 

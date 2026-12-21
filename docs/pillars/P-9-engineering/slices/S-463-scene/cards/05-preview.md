@@ -1,0 +1,20 @@
+# 5 — The preview and the sidecar move onto the scene
+
+Index entry: [`tasks.md`](../tasks.md) task 5.
+
+## Goal
+[S-463-Req-5](../requirements.md#s-463-req-5). The GLB and sidecar writers leave `core/eqg.py` for `exporters/gltf`, written from the scene, keeping the preview's own options (lit lava, see-through water, pixel art, the blend and frame data the viewer reads).
+
+## Done when
+- [ ] If the bytes hold, one `Move:` commit. If they can't, one `Behaviour:` commit that re-records only the `.glb` hash: `git diff` of the records shows no other field.
+- [ ] `python scripts/build_pages.py` and the Pages smoke pass; the viewer shows a dungeon, a liquid zone and a wilderness as before (screenshots in the session, no look).
+- [ ] `python scripts/equiv.py check --fast` passes with no re-record after it.
+- [ ] Quick tier ✔; gate and full: lead batch.
+
+## Pitfalls
+- **Don't start until phase 4 has merged:** both edit `server/app.py` and `web/src`. The lead says when.
+- The liquids session works on what the preview shows: check `git log` on `core/eqg.py` first.
+- The sidecar's bytes don't change either way.
+
+## Result
+—

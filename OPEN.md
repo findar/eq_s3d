@@ -36,10 +36,10 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 39 | 27 | 5 | 186 | 276 | 141 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 10 | 8 | 6 | 77 | 117 | 93 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 10 | 8 | 6 | 77 | 118 | 93 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 0 | 0 | 2 | 1 | 20 | 23 | 69 |
-| **All** | **46** | **52** | **45** | **27** | **405** | **575** | **472** |
+| **All** | **47** | **52** | **45** | **27** | **405** | **576** | **472** |
 
 ## Waiting on the user
 
@@ -311,6 +311,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-196](docs/pillars/P-7-engaging/OPEN.md#p-7-196) | Junctions rarer after the wing claim | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-197](docs/pillars/P-7-engaging/OPEN.md#p-7-197) | Temple dead ends out of band at one attempt | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-199](docs/pillars/P-7-engaging/OPEN.md#p-7-199) | Drops under stock's share in five base sets | parked (low value) | [step 457 archive](docs/pillars/P-7-engaging/slices/S-457-drops/archive.md#follow-ups) |
+| [P-7-200](docs/pillars/P-7-engaging/OPEN.md#p-7-200) | A 60-room graph map stacks its middle Levels | open | [step 459 archive](docs/pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#follow-ups) |
 
 ### P-8 World
 
