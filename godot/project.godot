@@ -1,0 +1,24 @@
+; Engine configuration file. Open it with Godot's project manager: see README.md.
+
+config_version=5
+
+[application]
+
+config/name="eq_s3d zone walk"
+config/description="Walk a zone exported by eq_s3d."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/aspect="expand"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"

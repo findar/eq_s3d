@@ -42,6 +42,7 @@ Code:
   (orchestrator), `pipeline.py`, `mapview.py`, `field/`, `wilderness/`, `textures/`, and more
   ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has the full module map)
 - `ai/`: `schema.py` (the plan), `expand.py` (plan to ZoneSpec), `edits.py` (the edit ops)
+- `godot/`: a small Godot project to walk a zone exported with `--gltf`
 - `server/`: FastAPI backend (`app.py`); `web/`: the TypeScript Three.js app (`src/`)
 - `styles/`, `rules/`: measured style profiles and rule data; `tests/`: pytest; `scripts/`: tools
 

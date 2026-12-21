@@ -1766,17 +1766,21 @@ it isn't on the lead's machine.
 
 #### How to test
 
-You need Godot 4.5 or newer (4.4 shows the lights far too bright). The file is already made, on
-the lead's machine, and holds no EverQuest art:
-`output/gltf_look/mine_1797861523_06aa05/v1/gltf/mine.glb` in the repo. Another `mine.glb` one
-folder up is only the browser's preview.
+The mine is already in a small Godot project, on the lead's machine: [`godot/`](../../godot/README.md)
+in the repo. It holds no EverQuest art.
 
-1. Make a new Godot project with the **Forward+** renderer.
-2. Copy `mine.glb` into the project's folder, and drag it from Godot's file list into an empty 3D
-   scene.
-3. To walk: add a `CharacterBody3D` at (-162.4, 1.5, 2.4). Give it a `CollisionShape3D` with a
-   capsule 1.8 high and a `Camera3D`, and attach a new script made from the **Basic Movement**
-   template. Then play the scene.
+1. Download **Godot 4.8**, the **Standard** build, from <https://godotengine.org/download>. It is a
+   zip with no installer: unzip it and run it.
+2. Press **Import**, pick `godot/project.godot` in the repo, and open it. The first time, wait until
+   it has finished importing.
+3. Press **Play** (F5). You start at the mine's entrance.
+
+Walk with W A S D and the mouse. Space jumps, Shift runs, F flies through walls and back, R goes
+back to the start, and Esc frees the mouse.
+
+If it says there is no zone, copy `output/gltf_look/mine_1797861523_06aa05/v1/gltf/mine.glb` into
+`godot/zones/` and press Play again. Any later export works the same way: the newest file there is
+the one you walk.
 
 #### 463.1 The mine reads right and can be walked
 
@@ -1792,7 +1796,7 @@ This is the same mine as [462.1](#4621-a-mine-loads-with-its-ladder-water-and-la
 - [ ] **[SHOULD]** Is the light about right: orange lamps, neither black nor washed out?
 - [ ] **[SHOULD]** Do you see a pool of water, glowing lava, and a ladder at (7.8, 5.5, 26.5)?
 
-Not faults: the simple script can't climb the ladder, and the water and lava don't move.
+Not faults: you can't climb the ladder (fly up with F), and the water and lava don't move.
 
 <details>
 <summary>Reference</summary>

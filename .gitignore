@@ -62,3 +62,9 @@ web/package-lock.json
 output/web/
 
 
+
+# The Godot walk project (godot/): the editor's cache, script ids, and the zones dropped into it
+godot/.godot/
+godot/*.uid
+godot/zones/*
+!godot/zones/README.md
