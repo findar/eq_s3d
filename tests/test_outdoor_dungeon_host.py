@@ -10,6 +10,7 @@ from generators.builder import ZoneBuilder
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer import bowl_gate
 from generators import outdoor_dungeon as od
 from generators.wilderness.matrix import (DEFAULT_CELL_SIZE, DEFAULT_HOST_HILL, DEFAULT_SIDES,
                                           ENTRANCE_GAP, HOST_MARGIN, HOST_SIDE_RATIO,
@@ -72,7 +73,7 @@ def test_spawn_on_open_ground_walks_to_the_apron(tmp_path, race, rooms, vertical
     cx, cy = hill["centre"]
     assert math.hypot(sx - cx, sy - cy) > hill["radius"] + hill["flank"] / 2
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
-    report = od.outdoor_dungeon_report(result.eqg_path, spec)
+    report = bowl_gate.outdoor_dungeon_report(result.eqg_path, spec)
     assert report.passed, report.summary()
     first = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"]).room_id
     assert next(r for r in report.rooms if r.room_id == first).reachable
@@ -354,7 +355,7 @@ def test_a_built_unbacked_zone_keeps_its_open_ground(tmp_path, rooms, seed):
     to_edge = (len(line) - 1 - e.portal) if e.outward > 0 else e.portal
     assert to_edge * t.res - 4 * t.res >= ENTRANCE_GAP          # less the Rim's ring cell
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
-    report = od.outdoor_dungeon_report(result.eqg_path, spec)
+    report = bowl_gate.outdoor_dungeon_report(result.eqg_path, spec)
     assert report.passed, report.summary()
 
 

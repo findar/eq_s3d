@@ -81,9 +81,7 @@ violations = [
     # generators -> validate
     "generators.geometry -> analyzer.traverse",
     "generators.layout -> generators.quality",
-    "generators.outdoor_dungeon -> analyzer.bowl_gate",
     "generators.wilderness.bowl -> analyzer.traverse",
-    "generators.wilderness.build -> analyzer.bowl_gate",
     # model -> generators
     "ai.edits -> generators.semantics",
     # model -> shapes

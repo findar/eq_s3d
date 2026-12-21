@@ -624,7 +624,7 @@ def zon_rotation(x: LadderSpec) -> Tuple[float, float, float]:
 def placed(spec: ZoneSpec, built: Optional[Dict[str, object]] = None) -> list:
     """``spec``'s ladders as the ZON places them (``analyzer.footprints.Placed``, float32 as
     the ZON stores them), named ``ladder_0000`` on: what the walk gate reads back from the
-    ``.eqg`` (``analyzer.traverse.placed_models``). ``built``: the models, if made already."""
+    ``.eqg`` (``exporters.eq.read.placed_models``). ``built``: the models, if made already."""
     import numpy as np
     from analyzer.footprints import Placed
 

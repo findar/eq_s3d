@@ -16,6 +16,7 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer.bowl_gate import bowl_report, trees_block
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from core.zon import ZonFile
@@ -25,9 +26,7 @@ from generators.vegetation.kit import load_vegetation_kit
 from generators.vegetation.placement import TreeInstance
 from generators.wilderness import build as wbuild
 from generators.wilderness.build import (
-    bowl_report,
     build_wilderness_ter,
-    trees_block,
     vegetation_for,
     wilderness_spec,
 )

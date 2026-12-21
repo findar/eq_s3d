@@ -15,6 +15,7 @@ import pytest
 
 from ai.expand import layout_engine, plan_to_spec
 from ai.schema import ZonePlan
+from analyzer import bowl_gate
 from generators import outdoor_dungeon as od
 from generators.builder import ZoneBuilder
 from generators.layout import LayoutGenerator
@@ -96,7 +97,7 @@ def test_v8_outdoor_dungeon_goes_down(tmp_path, case, verticality):
 
     # Every room reached from the Outdoor_Spawn on the built mesh.
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
-    report = od.outdoor_dungeon_report(result.eqg_path, spec)
+    report = bowl_gate.outdoor_dungeon_report(result.eqg_path, spec)
     assert report.passed, report.summary()
     assert report.reachable_rooms == report.total_rooms == len(spec.rooms) + 1
     assert report.corridors_passed

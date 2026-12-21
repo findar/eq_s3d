@@ -10,6 +10,7 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer import bowl_gate
 from generators import outdoor_dungeon as od
 from generators.backends import TerrainBackend
 from generators.builder import ZoneBuilder
@@ -33,7 +34,7 @@ def test_every_room_reached_from_outdoor_spawn(tmp_path, seed):
     its own (rooms in the Envelope, the Tunnel, the Apron) is tested on the
     World corpus in ``test_attach_hillside.py``."""
     spec, result = _build(tmp_path / "a", seed)
-    report = od.outdoor_dungeon_report(result.eqg_path, spec)
+    report = bowl_gate.outdoor_dungeon_report(result.eqg_path, spec)
     assert report.rooms[0].room_id == "bowl"
     assert report.total_rooms == len(spec.rooms) + 1
     assert report.passed, report.summary()

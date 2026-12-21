@@ -61,6 +61,7 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from analyzer import bowl_gate  # noqa: E402
 from analyzer.traverse import AgentModel, build_walk_surface  # noqa: E402
 from core.pfs import PfsArchive  # noqa: E402
 from core.zon import ZonFile  # noqa: E402
@@ -185,7 +186,7 @@ def _make_zone(key: tuple) -> dict:
         r = ZoneBuilder(spec).build(output_dir=Path(tmp), write_glb=False)
         ter, _ = load_ter_from_eqg(r.eqg_path)
         zon = ZonFile.from_bytes(PfsArchive.from_file(r.eqg_path).get(f"{spec.name}.zon"))
-    gate = wb.bowl_report(spec, ter).passed
+    gate = bowl_gate.bowl_report(spec, ter).passed
     if sites == "none":
         return {"gate": gate}
     objs = [(o.x, o.y, o.z, zon.models[o.model_id], _kind(zon.models[o.model_id]))
@@ -495,7 +496,7 @@ def _timed(seed: int, sites: str, out: Path) -> float:
     t0 = time.process_time()
     r = ZoneBuilder(spec).build(output_dir=out, write_glb=True)
     ter, _ = load_ter_from_eqg(r.eqg_path)
-    assert wb.bowl_report(spec, ter).passed
+    assert bowl_gate.bowl_report(spec, ter).passed
     return time.process_time() - t0
 
 

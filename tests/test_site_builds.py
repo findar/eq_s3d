@@ -10,6 +10,7 @@ from functools import lru_cache
 
 import pytest
 
+from analyzer import bowl_gate
 from core.pfs import PfsArchive
 from core.zon import ZonFile
 from exporters.eq.read import load_ter_from_eqg
@@ -207,7 +208,7 @@ def test_builds_pass_the_gate_with_sites(tmp_path, seed, sites):
     spec = _spec("wild", seed, sites)
     r = _build(tmp_path, spec, "b")
     ter, _ = load_ter_from_eqg(r.eqg_path)
-    report = wb.bowl_report(spec, ter)  # what the pipeline runs: Site POIs included
+    report = bowl_gate.bowl_report(spec, ter)  # what the pipeline runs: Site POIs included
     assert report.passed, report.rooms[0].reason
 
     placed = wb.sites_for(spec, ter)
@@ -255,7 +256,7 @@ def _od_zone(key: tuple) -> dict:
         return {"plan": False}
     with tempfile.TemporaryDirectory() as tmp:
         r = ZoneBuilder(spec).build(output_dir=Path(tmp), write_glb=False)
-        gate = od.outdoor_dungeon_report(r.eqg_path, spec).passed
+        gate = bowl_gate.outdoor_dungeon_report(r.eqg_path, spec).passed
         side = json.loads(r.sidecar_path.read_text(encoding="utf-8"))["sites"]["sites"]
     return {"plan": True, "gate": bool(gate), "kinds": [s["kind"] for s in side]}
 
@@ -338,7 +339,7 @@ def test_outdoor_dungeons_keep_step5_with_sites(tmp_path, pick):
             for c in s.clear:
                 assert gap(c.shape, keep) >= 0.0, (s.kind, c.what, keep)
 
-    report = od.outdoor_dungeon_report(r.eqg_path, spec)
+    report = bowl_gate.outdoor_dungeon_report(r.eqg_path, spec)
     assert report.rooms[0].room_id == "bowl"
     assert report.passed, report.summary()
     assert report.checked_corridors and report.corridors_passed

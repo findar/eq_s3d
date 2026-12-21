@@ -266,9 +266,10 @@ def _build_outdoor(theme, layout, verticality, rooms, seed, out_dir, winding, ha
     """One outdoor-dungeon build (``--outdoor``): plan, build, the outdoor gate."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
+    from analyzer.bowl_gate import outdoor_dungeon_report
     from analyzer.rof2check import check_eqg
     from generators.builder import ZoneBuilder
-    from generators.outdoor_dungeon import PLAN_ERRORS, outdoor_dungeon_report
+    from generators.outdoor_dungeon import PLAN_ERRORS
     from generators.pipeline import _with_decor
 
     c = {"zone_type": "outdoor_dungeon", "room_count": rooms, "verticality": verticality,

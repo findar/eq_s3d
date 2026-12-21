@@ -31,6 +31,7 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer import bowl_gate
 from analyzer.rof2check import check_eqg
 from generators import outdoor_dungeon as od
 from generators.builder import ZoneBuilder
@@ -158,7 +159,7 @@ def test_no_room_under_the_map_edge(tmp_path, seed):
     for r in spec.rooms:
         assert x0 <= r.center_x - r.width / 2 and r.center_x + r.width / 2 <= x1, r.id
         assert y0 <= r.center_y - r.depth / 2 and r.center_y + r.depth / 2 <= y1, r.id
-    report = od.outdoor_dungeon_report(result.eqg_path, spec)
+    report = bowl_gate.outdoor_dungeon_report(result.eqg_path, spec)
     assert report.passed, report.summary()
 
 

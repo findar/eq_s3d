@@ -30,6 +30,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from scipy.spatial import cKDTree
 
+from analyzer.bowl_gate import _reached_faces
 from analyzer.traverse import AgentModel
 from generators.sites import placement as sp
 from generators.sites.placement import gap, place_sites, reach
@@ -37,7 +38,6 @@ from generators.sites.rules import load_sites
 from generators.vegetation.kit import load_vegetation_kit
 from generators.vegetation.placement import SPAWN_CLEARING, place_trees
 from generators.wilderness.build import (
-    _reached_faces,
     build_wilderness_ter,
     synthesize_landscape,
     wilderness_spec,

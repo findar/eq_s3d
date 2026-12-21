@@ -11,6 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from analyzer.bowl_gate import _grid_faces, welded
 from core.ter import (
     PROP_DIFFUSE,
     PROP_DIFFUSE1,
@@ -28,7 +29,6 @@ from generators.wilderness.build import (
     UV_REPEAT,
     PATH_REGIONS,
     ROCK_REGIONS,
-    _grid_faces,
     _quad_materials,
     _shown_materials,
     WALL_DEGREES,
@@ -40,7 +40,6 @@ from generators.wilderness.build import (
     grid_heights,
     landscape_for,
     wall_quads,
-    welded,
     wilderness_spec,
 )
 

@@ -34,6 +34,7 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive, _filename_crc32
 from core.ter import TerFile
 from core.zon import ZonFile
+from exporters.eq.read import load_ter_from_eqg
 from generators.builder import ZoneBuilder
 
 from tests.pbt_helpers import (
@@ -635,7 +636,7 @@ def test_walk_surface_equivalence(zone_type, n, vert, s):
 
     with fresh_dir() as out:
         result, _ter_bytes, _zon_bytes = build_raw(spec, out)
-        ter, _zone_name = T.load_ter_from_eqg(result.eqg_path)
+        ter, _zone_name = load_ter_from_eqg(result.eqg_path)
 
         # The fork point's seam rule has no wall test (step 83 added it): the speed-up
         # is compared with the walls left out of the live seam rule too.

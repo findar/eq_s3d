@@ -12,12 +12,13 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer.bowl_gate import bowl_report
 from analyzer.rof2check import _check_collision_policy
 from analyzer.traverse import AgentModel, build_walk_surface
 from core.ter import FLAG_PASSABLE
 from generators.builder import _REGION_PREFIX, ZoneBuilder
 from generators.textures.procedural import painted_rgb
-from generators.wilderness.build import bowl_report, build_wilderness_ter, wilderness_spec
+from generators.wilderness.build import build_wilderness_ter, wilderness_spec
 from generators.wilderness.water import WATER_SURFACE_MATERIAL
 from generators.zone_spec import ZoneSpec
 
