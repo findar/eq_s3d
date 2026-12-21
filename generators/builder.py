@@ -3,8 +3,9 @@ generators/builder.py
 ---------------------
 Orchestrates the full generation pipeline:
 
-    ZoneSpec  →  TER (geometry)  +  ZON (placement)  +  DDS (textures)
-              →  .eqg archive  +  .glb preview
+    ZoneSpec  →  the stages (geometry, Sites, trees, Decor, textures)
+              →  Scene  →  .eqg archive  (``exporters.eq``)
+              →  .glb preview  +  .zone.json sidecar
 
 This is the single entry point the CLI and (later) the AI agent call.
 """
@@ -21,9 +22,11 @@ from core.eqg import EqgZone, blend_textures
 from core.paths import OutputRoot
 from core.zon import ZonFile, ZonLight, ZonObject, ZonRegion
 from core.ter import TerFile
+from exporters import eq
 from .zone_spec import ZoneSpec
 from .textures.factory import texture_with_mode
 from .textures.library import covered_parts
+from .to_scene import to_scene
 from .backends import backend_for, BoxBackend
 
 # Region kind → ZON name prefix
@@ -1510,8 +1513,8 @@ class ZoneBuilder:
         Texture_Mode are the parent's. The geometry still runs, because the stages after it
         read the mesh at the precision it was built in (a TER read back from the ``.eqg``
         holds float32, which moves Props), and it must give the parent's TER bytes, else
-        ``StaleStages``. Everything after (Sites, trees, Decor, the ZON, the Pack, the
-        sidecar, the GLB) runs as in any build."""
+        ``StaleStages``. Everything after (Sites, trees, Decor, the scene and its
+        archive, the sidecar, the GLB) runs as in any build."""
         # Build_Name gate (Req 8.2): validate BEFORE any mkdir / write, so an
         # invalid name produces no partial output. The Build_Name is the one
         # stem every artifact is named by.
@@ -1526,12 +1529,10 @@ class ZoneBuilder:
         # (Req 10.1): a path that resolves outside ``output_dir`` raises
         # ``OutsideOutputError`` and nothing is written. ``out_dir`` is the
         # resolved root; the artifact paths below are built from it so they are
-        # inside by construction, but ``EqgZone``/the sidecar/map writers are
+        # inside by construction, but the exporters and the sidecar/map writers are
         # handed the ``OutputRoot`` so the check is enforced at the write.
         root = OutputRoot(output_dir)
         out_dir = root.mkdir()
-
-        ter_filename = f"ter_{name}.ter"
 
         # The safe point in the entryway (step 346), on its centreline as the walls wound it.
         from .layout import entryway_landing, entryway_of
@@ -1595,101 +1596,17 @@ class ZoneBuilder:
         # The ladders' models, placed as ZON objects (step 308).
         lads = LadderBuild(self.spec, self._base_seed(name))
 
-        # 2. Placement → ZON. The terrain is registered as the ZON's first model
-        #    (RoF2 convention: ZON model[0] == "TER_<zone>.TER").
-        zon = self._build_zon(ter_filename, veg, sites, decor, lads)
-
-        # 3. Assemble archive. Store the terrain under its ter_ filename.
-        eqg = EqgZone(name)
-        eqg.set_placement(zon)
-        # Store TER with the correct ter_ filename
-        eqg.add_model(ter_filename, ter_bytes)
-        # Keep a handle so GLB export can use the geometry (pack=False avoids
-        # writing a duplicate <zone>.ter — the model is already added above)
-        eqg.set_terrain(ter, pack=False)
-
-        # 4. Textures → DDS. Surfaces are labelled Placeholders by default
-        #    (Texture_Mode, placeholder textures spec Req 4); the mode that
-        #    drew each one goes in the Texture_Manifest.
-        modes: Dict[str, str] = {}
-        dds_by_name: Dict[str, bytes] = {}
-        for mat_name, mat_spec in self.spec.materials.items():
-            if saved is not None:
-                dds = saved.textures.get(mat_spec.texture.lower())
-                if dds is None:
-                    raise StaleStages(f"{name}: the parent has no texture {mat_spec.texture}")
-                modes[mat_name] = saved.modes.get(mat_name, "procedural")
-                eqg.add_texture(mat_spec.texture, dds)
-                dds_by_name[mat_name] = dds
-                continue
-            wall = hidden_base(mat_name)
-            if wall in dds_by_name:
-                # A hidden wall is its wall's own picture (step 329), packed under its name.
-                dds, modes[mat_name] = dds_by_name[wall], modes[wall]
-                eqg.add_texture(mat_spec.texture, dds)
-                dds_by_name[mat_name] = dds
-                continue
-            dds, modes[mat_name] = texture_with_mode(
-                mat_spec.description,
-                mat_spec.color,
-                size=256,
-                name=paint_name(mat_name, mat_spec.texture),
-                seed=_stable_seed(self._base_seed(name), mat_name),
-                surface_class=surface_of(mat_name)[2] or "",
-            )
-            eqg.add_texture(mat_spec.texture, dds)
-            dds_by_name[mat_name] = dds
-
-        # Painted lava flips frames (S-419): its loop's other frames and list.
+        # 2. Textures → DDS, and the loops of the painted ones.
+        textures, modes, dds_by_name = self._draw_textures(name, ter, saved)
         flips = painted_flips(self.spec.materials, modes)
-        for flip in flips.values():
-            for fname, data in flip["files"].items():
-                eqg.add_texture(fname, data)
 
-        # Tree models and their bark/leaf textures (Req 8.1).
-        if veg is not None:
-            for fname, model in veg.models.items():
-                eqg.add_model(fname, model.to_bytes())
-            for fname, dds in veg.textures.items():
-                eqg.add_texture(fname, dds)
-        # Structure models and their textures (POIs spec Req 8.4).
-        if sites is not None:
-            for fname, model in sites.models.items():
-                eqg.add_model(fname, model.to_bytes())
-            for fname, dds in sites.textures.items():
-                eqg.add_texture(fname, dds)
-        # Stock models in use and their textures, copied from the install (Req 10.5).
-        if decor is not None:
-            for fname in sorted(decor.models):
-                eqg.add_model(fname, decor.models[fname].to_bytes())
-            for fname in sorted(decor.textures):
-                eqg.add_texture(fname, decor.textures[fname])
-        # The ladders' models and their wood (step 308).
-        for fname in sorted(lads.models):
-            eqg.add_model(fname, lads.models[fname].to_bytes())
-        for fname in sorted(lads.textures):
-            eqg.add_texture(fname, lads.textures[fname])
-        # A railed well's panel is drawn clear (step 322, ``geometry.RAIL_CLEAR``).
-        from .geometry import RAIL_CLEAR, RAIL_CLEAR_TEXTURE
-        if any(m.name == RAIL_CLEAR for m in ter.materials):
-            import numpy as np
-            from .textures.dds import rgba_to_dds
-            eqg.add_texture(RAIL_CLEAR_TEXTURE, rgba_to_dds(np.zeros((8, 8, 3), np.uint8),
-                                                            np.zeros((8, 8), np.uint8)))
-        # A zone's invisible shell is drawn clear (S-326, ``textures.library.HIDDEN_MATERIAL``).
-        from .textures.library import HIDDEN_MATERIAL, HIDDEN_TEXTURE, hidden_texture
-        if any(m.name == HIDDEN_MATERIAL for m in ter.materials):
-            eqg.add_texture(HIDDEN_TEXTURE, hidden_texture())
-        # The door models and their wood (step 423): packed, never in the ZON, as stock
-        # packs a door's model (``generators.door_model``, "How a row names it").
-        for fname in sorted(door.models):
-            eqg.add_model(fname, door.models[fname].to_bytes())
-        for fname in sorted(door.textures):
-            eqg.add_texture(fname, door.textures[fname])
+        # 3. The build as a neutral scene, made once. Every export is written from it.
+        scene = to_scene(self.spec, ter, textures=textures, flips=flips,
+                         lights=self._lights(decor), trees=veg, sites=sites, decor=decor,
+                         ladders=lads, doors=door)
 
-        # 5. Pack .eqg (confinement-checked through the OutputRoot).
-        eqg_path = out_dir / f"{name}.eqg"
-        eqg.write(eqg_path, root=root)
+        # 4. The .eqg. Every build writes it, because the gates read it.
+        eqg_path, = eq.export(scene, self.spec, root)
 
         # Advisory pacing/gating + content layer for the sidecar. These ride
         # in the .zone.json sidecar (and the GLB sidecar), never in the binary.
@@ -1784,6 +1701,14 @@ class ZoneBuilder:
         if oneway:
             side_meta["oneway"] = oneway
 
+        # 5. The preview and the sidecar keep their old writer, which takes the mesh, the
+        #    surfaces' own pictures and the placed lights and regions, until step 463 task 5.
+        preview = EqgZone(name)
+        preview.set_terrain(ter)
+        preview.set_placement(self._build_zon(f"ter_{name}.ter", veg, sites, decor, lads))
+        for fname, dds in textures.items():
+            preview.add_texture(fname, dds)
+
         # 6. GLB preview — pass per-material base colours so the preview shows
         #    the real palette rather than arbitrary hues. The GLB path also
         #    writes its own <name>.zone.json next to the .glb.
@@ -1791,24 +1716,24 @@ class ZoneBuilder:
         if write_glb:
             glb_path = out_dir / f"{name}.glb"
             mat_colors = self._material_color_map(ter)
-            result = eqg.write_glb(glb_path, material_colors=mat_colors,
-                                   room_pacing=room_pacing, gates=gates,
-                                   content=content_meta,
-                                   zone_type=self.spec.zone_type,
-                                   extra=side_meta,
-                                   root=root,
-                                   extra_meshes=_extra_meshes(veg, sites, decor, lads),
-                                   textures={m.index: dds_by_name[m.name]
-                                             for m in ter.materials
-                                             if m.name in dds_by_name},
-                                   nearest=sorted(
-                                       n for n, m in modes.items()
-                                       if pixel_art(n, m, self.spec.materials[n].texture)),
-                                   frames={n: (f["frames"], f["ms"])
-                                           for n, f in flips.items()})
+            result = preview.write_glb(glb_path, material_colors=mat_colors,
+                                       room_pacing=room_pacing, gates=gates,
+                                       content=content_meta,
+                                       zone_type=self.spec.zone_type,
+                                       extra=side_meta,
+                                       root=root,
+                                       extra_meshes=_extra_meshes(veg, sites, decor, lads),
+                                       textures={m.index: dds_by_name[m.name]
+                                                 for m in ter.materials
+                                                 if m.name in dds_by_name},
+                                       nearest=sorted(
+                                           n for n, m in modes.items()
+                                           if pixel_art(n, m, self.spec.materials[n].texture)),
+                                       frames={n: (f["frames"], f["ms"])
+                                               for n, f in flips.items()})
             if result is None:
                 glb_path = None  # trimesh not available
-            warnings.extend(eqg.glb_warnings)
+            warnings.extend(preview.glb_warnings)
 
         # 7. Sidecar on EVERY build (not only when a GLB is written). When the
         #    GLB path ran it already wrote an identical <name>.zone.json; this
@@ -1816,7 +1741,7 @@ class ZoneBuilder:
         #    (e.g. the Pipeline's scratch attempts, which merge gate results in
         #    via `extra`). Content shape is shared with the GLB sidecar.
         sidecar_path = out_dir / f"{name}.zone.json"
-        eqg.write_sidecar(
+        preview.write_sidecar(
             sidecar_path,
             rooms=room_pacing,
             gates=gates,
@@ -1830,6 +1755,7 @@ class ZoneBuilder:
 
         return BuildResult(
             spec=self.spec,
+            scene=scene,
             eqg_path=eqg_path,
             glb_path=glb_path,
             sidecar_path=sidecar_path,
@@ -1845,6 +1771,68 @@ class ZoneBuilder:
             shell=decor.shell if decor is not None else None, ter_bytes=ter_bytes,
             judged=decor.judged if decor is not None else None,
         )
+
+    def _draw_textures(self, name: str, ter: TerFile, saved: Optional[SavedStages]
+                       ) -> Tuple[Dict[str, bytes], Dict[str, str], Dict[str, bytes]]:
+        """The zone's own pictures: ``(DDS by file name, the Texture_Mode that drew each
+        material, DDS by material)``. Surfaces are labelled Placeholders by default (placeholder
+        textures spec Req 4). With ``saved`` they are the parent's, and nothing is drawn."""
+        textures: Dict[str, bytes] = {}
+        modes: Dict[str, str] = {}
+        dds_by_name: Dict[str, bytes] = {}
+        for mat_name, mat_spec in self.spec.materials.items():
+            if saved is not None:
+                dds = saved.textures.get(mat_spec.texture.lower())
+                if dds is None:
+                    raise StaleStages(f"{name}: the parent has no texture {mat_spec.texture}")
+                modes[mat_name] = saved.modes.get(mat_name, "procedural")
+                textures[mat_spec.texture] = dds
+                dds_by_name[mat_name] = dds
+                continue
+            wall = hidden_base(mat_name)
+            if wall in dds_by_name:
+                # A hidden wall is its wall's own picture (step 329), packed under its name.
+                dds, modes[mat_name] = dds_by_name[wall], modes[wall]
+                textures[mat_spec.texture] = dds
+                dds_by_name[mat_name] = dds
+                continue
+            dds, modes[mat_name] = texture_with_mode(
+                mat_spec.description,
+                mat_spec.color,
+                size=256,
+                name=paint_name(mat_name, mat_spec.texture),
+                seed=_stable_seed(self._base_seed(name), mat_name),
+                surface_class=surface_of(mat_name)[2] or "",
+            )
+            textures[mat_spec.texture] = dds
+            dds_by_name[mat_name] = dds
+
+        # A railed well's panel is drawn clear (step 322, ``geometry.RAIL_CLEAR``).
+        from .geometry import RAIL_CLEAR, RAIL_CLEAR_TEXTURE
+        if any(m.name == RAIL_CLEAR for m in ter.materials):
+            import numpy as np
+            from .textures.dds import rgba_to_dds
+            textures[RAIL_CLEAR_TEXTURE] = rgba_to_dds(np.zeros((8, 8, 3), np.uint8),
+                                                       np.zeros((8, 8), np.uint8))
+        # A zone's invisible shell is drawn clear (S-326, ``textures.library.HIDDEN_MATERIAL``).
+        from .textures.library import HIDDEN_MATERIAL, HIDDEN_TEXTURE, hidden_texture
+        if any(m.name == HIDDEN_MATERIAL for m in ter.materials):
+            textures[HIDDEN_TEXTURE] = hidden_texture()
+        return textures, modes, dds_by_name
+
+    def _lights(self, decor) -> List[ZonLight]:
+        """Every light of the zone, in the order written: the spec's, the entryway's (step 363,
+        S-363-Req-1), one more per light-bearing Prop (the room's own stays, Req 9.1), then a
+        fill light over a room's Props none of those reaches (S-363-Req-2)."""
+        lights = [ZonLight(name=lt.id, x=lt.x, y=lt.y, z=lt.z, r=lt.r, g=lt.g, b=lt.b,
+                           radius=lt.radius) for lt in self.spec.lights]
+        entry = entry_light(self.spec)
+        if entry is not None:
+            lights.append(entry)
+        if decor is not None:
+            lights.extend(decor.lights())
+            lights.extend(fill_lights(self.spec, decor.rooms, lights))
+        return lights
 
     def _wilderness_sidecar(self) -> dict:
         """The wilderness advisory keys for the ``.zone.json`` sidecar
@@ -1985,6 +1973,9 @@ class ZoneBuilder:
 
     def _build_zon(self, ter_filename: str, veg=None, sites=None, decor=None,
                    ladders=None) -> ZonFile:
+        """The placements as a ZON, for the two readers not on the scene yet: the sidecar's
+        lights and regions (step 463 task 5) and the outdoor gate, which works a build's own
+        out again (``wilderness.build._gate_zon``, task 6). The archive's is ``exporters.eq``'s."""
         zon = ZonFile()
 
         # The terrain mesh is the ZON's first model (RoF2 convention):
@@ -2049,22 +2040,7 @@ class ZoneBuilder:
                     yaw=p.yaw, pitch=p.pitch, roll=p.roll, scale=p.scale,
                 ))
 
-        for light in self.spec.lights:
-            zon.lights.append(ZonLight(
-                name=light.id,
-                x=light.x, y=light.y, z=light.z,
-                r=light.r, g=light.g, b=light.b,
-                radius=light.radius,
-            ))
-        # The entryway's light by the landing (step 363, S-363-Req-1).
-        entry = entry_light(self.spec)
-        if entry is not None:
-            zon.lights.append(entry)
-        # One more per light-bearing Prop; the room's own light stays (Req 9.1).
-        if decor is not None:
-            zon.lights.extend(decor.lights())
-            # A fill light over a room's Props no light reaches (S-363-Req-2).
-            zon.lights.extend(fill_lights(self.spec, decor.rooms, zon.lights))
+        zon.lights = self._lights(decor)
 
         for region in self.spec.regions:
             prefix = _REGION_PREFIX.get(region.kind, "APV")
@@ -2084,13 +2060,16 @@ class ZoneBuilder:
 class BuildResult:
     """Summary of a completed build."""
 
-    def __init__(self, spec, eqg_path, glb_path,
+    def __init__(self, spec, scene, eqg_path, glb_path,
                  vertex_count, polygon_count, material_count,
                  backend="box", warnings=None,
                  sidecar_path=None, map_path=None,
                  world=None, attachments=None, rooms=None, decor_seed=None,
                  shell=None, ter_bytes=None, judged=None):
         self.spec = spec
+        # The build as a neutral ``scene.Scene``, which its archive was written from. Any other
+        # export is written from it too (``exporters``), with nothing built again.
+        self.scene = scene
         # The decor cut check's gate shell of the TER written (``ter_bytes``), or None: the
         # gate takes it rather than work the walk surface out again (step 49 task 1).
         self.shell = shell

@@ -162,7 +162,7 @@ def _safe_segment(seg: str) -> bool:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent   # works in worktrees too
 # Python source the server imports; edits here change generated output.
-SOURCE_DIRS = ("ai", "analyzer", "core", "generators", "server")
+SOURCE_DIRS = ("ai", "analyzer", "core", "exporters", "generators", "scene", "server")
 UNKNOWN = "unknown"
 
 

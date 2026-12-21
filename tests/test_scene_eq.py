@@ -1,58 +1,42 @@
 """
 tests/test_scene_eq.py
 ----------------------
-A build to a scene and back to its archive, byte for byte (step 463 task 2). The corpus proves it
-on real zones (``python scripts/scene_check.py``); here one tiny zone proves the check itself can
-fail, and hand-made meshes cover what a tiny zone has none of.
+A scene to an archive, byte for byte (step 463 tasks 2 and 3). The corpus (``scripts/equiv.py``)
+proves it on real zones; here one tiny zone goes through a saved scene, and hand-made meshes cover
+what a tiny zone has none of.
 """
 
 from __future__ import annotations
 
 import random
-import sys
-from pathlib import Path
 
 import numpy as np
 import pytest
 
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
 from core.ter import (FLAG_PASSABLE, PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, SHADER_CHROMA,
                       Material, MaterialProperty, Polygon, TerFile, Vertex)
 from core.zon import ZonFile
-from exporters.eq import entries
+from exporters.eq import archive, entries
 from generators import to_scene
+from generators.builder import ZoneBuilder
 from generators.textures.dds import rgba_to_dds
 from generators.zone_spec import ZoneSpec
-from scene import CUTOUT, Instance, Mesh, Model, Scene, Texture
+from scene import CUTOUT, Instance, Mesh, Model, Scene, Texture, load, save
 from scene import Material as SceneMaterial
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
 
-import equiv  # noqa: E402
-import scene_check  # noqa: E402
-
-#: Two rooms and no Props, so it needs no EverQuest install.
-TINY = equiv.Case("tiny", "a test's own", {"zone_type": "dungeon", "room_count": 2}, 4,
-                  install=False)
-
-
-def test_a_tiny_build_comes_back_whole(tmp_path, capsys):
-    assert scene_check.check([TINY], tmp_path) == 0, capsys.readouterr().out
-    assert "1 archives" in capsys.readouterr().out
-
-
-def test_a_dropped_hint_is_named(tmp_path, capsys, monkeypatch):
-    convert = to_scene.to_scene
-
-    def forgetful(*args, **kwargs):
-        made = convert(*args, **kwargs)
-        del made.world.extras["eq"]["listed"]       # the ZON writes the terrain in upper case
-        return made
-    monkeypatch.setattr(to_scene, "to_scene", forgetful)
-    assert scene_check.check([TINY], tmp_path) == 1
-    out = capsys.readouterr().out
-    assert "tiny: tiny.zon: differs from byte" in out and "DIFFERENT: tiny" in out
-    assert "ter_tiny.ter" not in out
+def test_a_builds_scene_saved_and_loaded_gives_its_archive(tmp_path):
+    """The corpus pins what a build writes from the scene in memory; this is the scene it hands
+    on, through a file. Two rooms and no Props, so it needs no EverQuest install."""
+    spec = plan_to_spec(ZonePlan(name="tiny", zone_type="dungeon", room_count=2), seed=4)
+    built = ZoneBuilder(spec).build(tmp_path, write_glb=False)
+    save(built.scene, tmp_path / "tiny.scene")
+    back = load(tmp_path / "tiny.scene")
+    assert back == built.scene
+    # Less the archive's last four bytes, its write time.
+    assert archive(back).to_bytes()[:-4] == built.eqg_path.read_bytes()[:-4]
 
 
 @pytest.mark.parametrize("alpha", [False, True])

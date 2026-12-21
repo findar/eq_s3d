@@ -1,8 +1,8 @@
 """
 exporters/eq
 ------------
-A scene as an EverQuest ``.eqg``: :func:`entries` gives its files, :func:`archive` packs them.
-They are written from the scene alone. ``extras["eq"]`` (listed in the ``scene`` package) says how
+A scene as an EverQuest ``.eqg``: :func:`entries` gives its files, :func:`archive` packs them and
+:func:`export` writes the archive. They are written from the scene alone. ``extras["eq"]`` (listed in the ``scene`` package) says how
 a build spelled and ordered things; a scene without it gets plain defaults.
 
 Positions, normals and UVs are 64-bit in a scene and 32-bit here, rounded to nearest.
@@ -11,6 +11,7 @@ Positions, normals and UVs are 64-bit in a scene and 32-bit here, rounded to nea
 from __future__ import annotations
 
 import struct
+from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
@@ -34,6 +35,12 @@ _PREFIX_OF = {"water": REGION_WATER, "lava": REGION_LAVA, "pvp": REGION_PVP,
 #: Where a TER's vertex and triangle counts are, after its magic, version, string table size
 #: and material count.
 _COUNTS_AT = 16
+
+
+def export(scene: Scene, spec, out) -> List[Path]:
+    """Write the scene's ``<name>.eqg`` (the exporters' one interface: ``exporters``). It needs
+    nothing of ``spec``."""
+    return [out.write_bytes(f"{scene.name}.eqg", archive(scene).to_bytes())]
 
 
 def entries(scene: Scene) -> Dict[str, bytes]:

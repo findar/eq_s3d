@@ -346,7 +346,7 @@ def _write(path: Path, data: bytes) -> None:
 
 
 #: The packages whose cached reads a save clears.
-_CODE_PACKAGES = ("ai", "analyzer", "core", "generators", "server")
+_CODE_PACKAGES = ("ai", "analyzer", "core", "exporters", "generators", "scene", "server")
 
 
 def forget_cached_reads() -> int:
