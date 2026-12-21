@@ -152,8 +152,12 @@ DECORATED = {
 # Recaptured by S-455 task 4's room view fix (wall Props settle on the TER as written, float32,
 # as the room view reads it): the .zon alone, one light's y by one float32 step (3.8e-6 u);
 # every object, Prop and other entry identical. With builder.py before the fix it is 7204d648.
-TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "fe65a8cb68dbe20869258025a98348547536793b2982bf97c76b7ec06faef4ef")
+# Recaptured 2026-12-21, traced merge by merge since the last capture; what moved it, each on purpose:
+# c7c8a063 and d41ac698 (doorway frames), S-459's halls by theme and kept links, 55e0df1e (a slanted
+# wall's corner), 7e32331b (a frame's foot), 5a33a152 and 42e2e1ab (the wings; frames from the wall's
+# picture), b50bc42f (the tomb floor in running bond).
+TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
+        "3eba4f315d8ecb64c5c17fa1344a0fa5a489c3338375b278515fd0a9ce06c478")
 
 
 def _spec(fields, seed, decor, name="dec"):
