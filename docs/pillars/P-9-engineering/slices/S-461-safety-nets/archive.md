@@ -25,6 +25,23 @@
 10. **The odd seeds were searched for** by which generator functions a build enters. Still reached by no case: a ladder through a hatch, a corridor dug as a pit ramp (`geometry._layout_dug_ramp`), stepped corridors and corridor junctions. A move that touches those leans on their own tests.
 11. **The three client builds are the ones the owner loads.** Each case's exported archive (entry by entry) and SQL equal the files step 462 made, so a result in the client speaks for the corpus.
 
+## The gate pass rate (task 4)
+
+Measured 2026-12-21 at `9d5fc909` by `python scripts/heavy.py run -- python scripts/gate_pass_rate.py`:
+50 generates per zone type, every page control left alone (16 rooms, no dungeon theme, no Props), one
+at a time. Generate `n` (1 to 50) draws its seeds from `random.Random(f"{zone_type}:{n}")`, so a later
+run builds the same zones while the planner is unchanged.
+
+| Zone type | Passed first time | Median | Worst |
+|---|---|---|---|
+| dungeon | 50 of 50 | 2.7 s | 10.2 s |
+| city | 50 of 50 | 0.3 s | 0.6 s |
+| wilderness | 50 of 50 | 4.6 s | 16.7 s |
+| outdoor_dungeon | 50 of 50 | 6.5 s | 9.0 s |
+
+"First time" is the first build; a Draw the quality meter refuses is never built, and isn't counted.
+None failing in 50 still allows a true rate of about 1 in 17, and themes, Props and Districts are not in it.
+
 ## Follow-ups
 
 ## Notes

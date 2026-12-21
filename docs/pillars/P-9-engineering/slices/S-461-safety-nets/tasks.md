@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/check_commits.py`, `scripts/install_hooks.py`, `tests/test_check_commits.py`
 
-- [ ] 4. Measure the gate pass rate and generate time
+- [x] 4. Measure the gate pass rate and generate time
   - Card: [cards/04-pass-rate.md](cards/04-pass-rate.md)
   - Type: agent · Size: S · Depends: —
   - Owns: this slice's `archive.md`, `scripts/gate_pass_rate.py`
