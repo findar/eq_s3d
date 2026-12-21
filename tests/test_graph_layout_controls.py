@@ -141,9 +141,7 @@ def test_server_takes_theme_and_race_into_the_plan(client, monkeypatch):
 
 def test_new_requests_default_to_graph(client, monkeypatch, tmp_path):
     """Task 21: a request that names no layout plans graph on a dungeon and an
-    outdoor dungeon through the CLI and the server's controls and prompt
-    modes; other zone types stay classic. Stops before any build."""
-    import ai.planner as planner_mod
+    outdoor dungeon through the CLI and the server; other zone types stay classic. Stops before any build."""
     seen = []
 
     def stop(plan, **kwargs):
@@ -154,27 +152,16 @@ def test_new_requests_default_to_graph(client, monkeypatch, tmp_path):
     monkeypatch.setattr(main, "generate_validated",
                         lambda factory, **kw: factory(1))
     monkeypatch.setattr(tempfile, "tempdir", tempfile.tempdir)
-    planner_mod.set_planner(RulePlanner())
-    try:
-        for zone_type, want in [("dungeon", "graph"), ("outdoor_dungeon", "graph"),
-                                ("city", "classic")]:
-            resp = client.post("/api/generate", json={
-                "mode": "controls", "seed": 1, "controls": {"zone_type": zone_type}})
-            assert resp.status_code == 418, resp.text
-            assert seen.pop().layout == want, ("controls", zone_type)
-            with pytest.raises(app_mod.HTTPException):
-                main.main(["generate", "d", "--zone-type", zone_type,
-                           "--output", str(tmp_path)])
-            assert seen.pop().layout == want, ("cli", zone_type)
-        for prompt, want in [("a dungeon with 6 rooms", "graph"),
-                             ("a cave in a hill where kobolds live", "graph"),
-                             ("a city with 6 rooms", "classic")]:
-            resp = client.post("/api/generate", json={
-                "mode": "prompt", "seed": 1, "prompt": prompt})
-            assert resp.status_code == 418, resp.text
-            assert seen.pop().layout == want, prompt
-    finally:
-        planner_mod.set_planner(None)
+    for zone_type, want in [("dungeon", "graph"), ("outdoor_dungeon", "graph"),
+                            ("city", "classic")]:
+        resp = client.post("/api/generate", json={
+            "mode": "controls", "seed": 1, "controls": {"zone_type": zone_type}})
+        assert resp.status_code == 418, resp.text
+        assert seen.pop().layout == want, ("controls", zone_type)
+        with pytest.raises(app_mod.HTTPException):
+            main.main(["generate", "d", "--zone-type", zone_type,
+                       "--output", str(tmp_path)])
+        assert seen.pop().layout == want, ("cli", zone_type)
 
 
 # --- builds -------------------------------------------------------------------

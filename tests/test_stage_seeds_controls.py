@@ -68,7 +68,6 @@ def test_cli_bad_rooms_seed_is_a_usage_error(value, tmp_path, capsys):
     {"controls": {"zone_type": "dungeon"}, "rooms_seed": 2 ** 31},
     {"controls": {"zone_type": "dungeon"}, "rooms_seed": 1.5},
     {"controls": {"zone_type": "dungeon"}, "rooms_seed": "9"},
-    {"mode": "prompt", "prompt": "a goblin warren", "rooms_seed": -1},
 ])
 def test_a_bad_rooms_seed_is_a_400_naming_it_and_writes_nothing(client, body):
     r = client.post("/api/generate", json={"mode": "controls", **body})

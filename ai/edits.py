@@ -101,10 +101,34 @@ OPS: Dict[str, Dict[str, Param]] = {
 _ONE_OF = {"set_verticality": ("level", "delta"), "set_topology": ("shape", "delta")}
 
 #: Shown when an edit gives no ops (umbrella 18.4).
-HELP = ("Try: \"make the boss room bigger\", \"lock the way into the crypt\", "
-        "\"redecorate the entrance\", \"less decor\", \"make room 3 a forge\", "
-        "\"flood the hub\", \"flatter\", \"more loops\" or \"start over\". "
-        "Edits: " + ", ".join(OPS) + ".")
+HELP = "Nothing to change. Edits: " + ", ".join(OPS) + "."
+
+#: Ops a zone without rooms takes too: they plan or dress the zone, not its rooms.
+_ANY_ZONE = ("regenerate", "reroll_decor", "set_decor_level")
+#: Parameters the page doesn't ask for: the seeds and the ``join`` are set on the op applied,
+#: and ``delta`` says as a step what ``level`` and ``shape`` say by name.
+_UNLISTED = ("seed", "join", "delta")
+
+
+def listing() -> List[Dict[str, Any]]:
+    """The ops as the page offers them (``/api/controls`` ``edit_ops``): ``op``, whether it
+    works on ``rooms``, and its ``params`` in order, each with its ``name``, ``kind``,
+    ``required``, and its ``choices`` or its ``lo``, ``hi`` and ``default``."""
+    out = []
+    for op, schema in OPS.items():
+        params = []
+        for name, p in schema.items():
+            if name in _UNLISTED:
+                continue
+            d: Dict[str, Any] = {"name": name, "kind": p.kind,
+                                 "required": p.required or name in _ONE_OF.get(op, ())}
+            if p.kind == "choice":
+                d["choices"] = list(p.choices)
+            elif p.kind in ("float", "int"):
+                d.update(lo=p.lo, hi=p.hi, default=p.default)
+            params.append(d)
+        out.append({"op": op, "rooms": op not in _ANY_ZONE, "params": params})
+    return out
 
 
 # ---------------------------------------------------------------------------

@@ -1,13 +1,13 @@
 """
 tests/test_edit_route.py
 ------------------------
-The edit route (zone-generator-edits Req 3, task 4): ``POST /api/edit`` with feedback text or
+The edit route (zone-generator-edits Req 3, task 4): ``POST /api/edit`` with
 ops makes the next version of a zone, with step 16's ``version`` block and an ``edit`` block in
 its sidecar, and ``GET /api/zones/<zone>/versions`` shows the edit. Every ``applied: false``
 answer leaves the zone folder byte-identical; a partial edit equals a full build of the edited
 spec (and one whose saved stages are stale is built in full); an edit that draws seeds tries
 up to five candidates and a deterministic one exactly one; a second edit while one builds is a
-429. Also the CLI's ``--edit``. Built ``.eqg`` files hold the client's art: they live in
+429; an edit in words is refused (S-464). Also the CLI's ``--edit``. Built ``.eqg`` files hold the client's art: they live in
 ``tmp_path`` only.
 """
 
@@ -24,7 +24,7 @@ import generators.builder as builder_mod
 import generators.rebuild as rebuild_mod
 import main as main_mod
 import server.app as app_mod
-from ai.edits import HELP, RuleEditInterpreter
+from ai.edits import HELP, OPS, validate
 from generators.decor.stock import eq_path_from_env
 from generators.edit_tint import edit_tint
 from generators.pipeline import AttemptFailure, GenerationFailed, generate_validated
@@ -35,6 +35,7 @@ pytestmark = pytest.mark.skipif(eq_path_from_env() is None,
 #: A small decorated dungeon that passes the gate on its pinned seed (as test_versions').
 CONTROLS = {"zone_type": "dungeon", "room_count": 5, "decor": "normal"}
 SEED = 4
+LESS = [{"op": "set_decor_level", "level": "sparse"}]
 
 
 def _dir(root, zone, n):
@@ -57,14 +58,12 @@ def _hashes(folder):
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
-    """The Server writing into its own output folder, with the rule interpreter (whatever keys
-    the machine has) and one controls-mode v1."""
+    """The Server writing into its own output folder, with one v1."""
     mp = pytest.MonkeyPatch()
     root = tmp_path_factory.mktemp("edits") / "web"
     root.mkdir()
     mp.setattr(app_mod, "OUTPUT_DIR", root)
     mp.setattr(app_mod, "FAILURE_LOG", root.parent / "failures.jsonl")
-    mp.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
     assert r.status_code == 200, r.text
@@ -93,12 +92,13 @@ def _full_build_of_spec(root, zone, n, tmp_path):
     return other
 
 
-def test_text_edit_is_the_next_version_with_its_edit_block(server):
+def test_an_edit_is_the_next_version_with_its_edit_block(server):
     client, root, zone = server
-    r = client.post("/api/edit", json={"zone": zone, "version": 1, "text": "much less decor"})
+    r = client.post("/api/edit", json={"zone": zone, "version": 1, "ops": [
+        {"op": "set_decor_level", "level": "sparse"}]})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["applied"] is True and body["interpreter"] == "rule"
+    assert body["applied"] is True
     n = body["version"]
     assert n >= 2 and body["parent"] == 1 and body["how"] == "partial"
     assert body["ops"] and body["ops"][0]["op"] == "set_decor_level"
@@ -111,14 +111,14 @@ def test_text_edit_is_the_next_version_with_its_edit_block(server):
     assert side["version"] == block
     tint = edit_tint(_json(root, zone, n, "spec"), rooms)
     assert set(tint["rooms"]) == set(rooms)
-    assert side["edit"] == {"text": "much less decor", "ops": body["ops"], "interpreter": "rule",
+    assert side["edit"] == {"ops": body["ops"],
                             "notes": body["notes"], "affected": body["affected"], "tint": tint}
     assert _json(root, zone, n, "spec")["decor"] == body["ops"][0]["level"]
     assert _json(root, zone, n, "request")["controls"]["decor"] == body["ops"][0]["level"]
 
     listing = {v["n"]: v for v in client.get(f"/api/zones/{zone}/versions").json()["versions"]}
     assert listing[1]["edit"] is None
-    assert listing[n]["edit"] == {"text": "much less decor", "ops": body["ops"]}
+    assert listing[n]["edit"] == {"text": None, "ops": body["ops"]}
     assert (listing[n]["parent"], listing[n]["how"]) == (1, "partial")
 
 
@@ -138,11 +138,11 @@ def test_ops_edit_equals_a_full_build_of_the_edited_spec(server, fault, monkeypa
     body = r.json()
     n = body["version"]
     how = "full" if fault else "partial"
-    assert body["applied"] is True and body["how"] == how and body["interpreter"] is None
+    assert body["applied"] is True and body["how"] == how
     assert body["affected"] == {"rooms": [room], "corridors": []}
     side = _json(root, zone, n, "zone")
     assert side["version"] == {"n": n, "parent": 1, "changed": ["semantic_type"], "how": how}
-    assert side["edit"]["text"] is None and side["edit"]["ops"] == body["ops"]
+    assert "text" not in side["edit"] and side["edit"]["ops"] == body["ops"]
     spec = _json(root, zone, n, "spec")
     assert next(x for x in spec["rooms"] if x["id"] == room)["semantic_type"] == kind
     monkeypatch.undo()
@@ -168,9 +168,6 @@ def test_regenerate_plans_again_at_the_new_seed(server):
 
 
 @pytest.mark.parametrize("body, field", [
-    ({"text": ""}, "help"),
-    ({"text": "   \n\t"}, "help"),
-    ({"text": "zzz qqq"}, "help"),
     ({"ops": []}, "help"),
     ({"ops": [{"op": "bogus"}]}, "invalid"),
     ({"ops": [{"op": "set_decor_level"}]}, "invalid"),
@@ -239,14 +236,15 @@ def test_a_second_edit_while_one_builds_is_a_429(server, monkeypatch):
 
     def first():
         results["first"] = client.post("/api/edit", json={"zone": zone, "version": 1,
-                                                          "text": "less decor"})
+                                                          "ops": LESS})
 
     t = threading.Thread(target=first)
     t.start()
     try:
         assert started.wait(120)
         before = _hashes(root / zone)
-        second = client.post("/api/edit", json={"zone": zone, "version": 1, "text": "more decor"})
+        second = client.post("/api/edit", json={"zone": zone, "version": 1,
+                                               "ops": [{"op": "set_decor_level", "level": "dense"}]})
         assert second.status_code == 429, second.text
         rebuild = client.post("/api/rebuild", json={"zone": zone, "version": 1, "decor_seed": 31})
         assert rebuild.status_code == 429, rebuild.text
@@ -258,17 +256,15 @@ def test_a_second_edit_while_one_builds_is_a_429(server, monkeypatch):
 
 
 @pytest.mark.parametrize("body, status", [
-    ({"version": 1}, 400),                                      # neither text nor ops
-    ({"version": 1, "text": "less decor", "ops": []}, 400),     # both
-    ({"version": 1, "text": 5}, 400),
+    ({"version": 1}, 400),                                      # no ops
     ({"version": 1, "ops": "less decor"}, 400),
-    ({"version": 1, "text": "less decor", "seed": -1}, 400),
-    ({"version": "1", "text": "less decor"}, 400),
-    ({"version": "v1\n", "text": "less decor"}, 400),
-    ({"version": 99, "text": "less decor"}, 404),
-    ({"zone": "gen_nope", "version": 1, "text": "less decor"}, 404),
-    ({"zone": "..", "version": 1, "text": "less decor"}, 400),
-    ({"zone": "gen_x\n", "version": 1, "text": "less decor"}, 400),
+    ({"version": 1, "ops": LESS, "seed": -1}, 400),
+    ({"version": "1", "ops": LESS}, 400),
+    ({"version": "v1\n", "ops": LESS}, 400),
+    ({"version": 99, "ops": LESS}, 404),
+    ({"zone": "gen_nope", "version": 1, "ops": LESS}, 404),
+    ({"zone": "..", "version": 1, "ops": LESS}, 400),
+    ({"zone": "gen_x\n", "version": 1, "ops": LESS}, 400),
 ])
 def test_bad_edits(server, body, status):
     client, root, zone = server
@@ -278,18 +274,54 @@ def test_bad_edits(server, body, status):
     assert _hashes(root) == before
 
 
-def test_cli_edit_takes_the_same_path(server, capsys):
-    _client, root, zone = server
-    main_mod.main(["--edit", zone, "1", "more decor"])
-    out = capsys.readouterr().out
-    n = max(app_mod._version_dirs(root / zone))
-    assert f"v{n}" in out and "set_decor_level" in out
-    assert _json(root, zone, n, "zone")["edit"]["text"] == "more decor"
+@pytest.mark.parametrize("body", [{"text": "less decor"}, {"text": ""},
+                                  {"text": "less decor", "ops": LESS}])
+def test_an_edit_in_words_is_refused(server, body):
+    """S-464-Req-1: nothing reads an edit from text; the 400 says to send ops."""
+    client, root, zone = server
+    before = _hashes(root)
+    r = client.post("/api/edit", json={"zone": zone, "version": 1, **body})
+    assert r.status_code == 400 and "send ops" in r.json()["detail"], r.text
+    assert _hashes(root) == before
 
+
+def test_a_version_edited_in_words_still_lists_them(server):
+    """A version edited before S-464 keeps the text its sidecar recorded."""
+    client, root, zone = server
+    path = _dir(root, zone, 1) / f"{zone}.zone.json"
+    was = path.read_text(encoding="utf-8")
+    try:
+        path.write_text(json.dumps({**json.loads(was), "edit": {
+            "text": "less decor", "ops": LESS, "interpreter": "rule"}}), encoding="utf-8")
+        listing = {v["n"]: v for v in client.get(f"/api/zones/{zone}/versions").json()["versions"]}
+        assert listing[1]["edit"] == {"text": "less decor", "ops": LESS}
+    finally:
+        path.write_text(was, encoding="utf-8")
+
+
+def test_the_edit_list_validates_as_the_page_sends_it(server):
+    """``/api/controls`` lists every op, and each one with its required fields filled from its own
+    listing passes the schema: the page offers no edit the route would call invalid."""
+    client, root, zone = server
+    spec = _json(root, zone, 1, "spec")
+    listed = client.get("/api/controls").json()["edit_ops"]
+    assert [o["op"] for o in listed] == list(OPS)
+    ops = [{"op": o["op"], **{p["name"]: spec["rooms"][1]["id"] if p["kind"] == "room"
+                              else p["choices"][0] if p["kind"] == "choice" else p["default"]
+                              for p in o["params"] if p["required"] or p["kind"] in ("int", "float")}}
+           for o in listed]
+    good, bad = validate(ops, spec)
+    assert bad == [] and len(good) == len(OPS)
+    assert {o["op"] for o in listed if not o["rooms"]} == {"regenerate", "reroll_decor",
+                                                           "set_decor_level"}
+
+
+def test_cli_edit_says_edits_are_ops(server, capsys):
+    """``--edit`` still sends words, so it exits 2 with the route's refusal and builds nothing."""
+    _client, root, zone = server
     before = _hashes(root)
     with pytest.raises(SystemExit) as exc:
-        main_mod.main(["--edit", zone, "v1", "zzz qqq"])
-    assert exc.value.code == 1 and _hashes(root) == before
-    with pytest.raises(SystemExit) as exc:
-        main_mod.main(["--edit", "gen_nope", "1", "less decor"])
-    assert exc.value.code == 2
+        main_mod.main(["--edit", zone, "1", "more decor"])
+    assert exc.value.code == 2 and _hashes(root) == before
+    said = capsys.readouterr()
+    assert "send ops" in said.out + said.err

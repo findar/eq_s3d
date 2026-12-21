@@ -16,7 +16,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
-from ai.edits import RuleEditInterpreter
 from generators.decor.stock import eq_path_from_env
 from generators.edits import _tree, _way_in, apply_edits, gate_graph
 
@@ -61,7 +60,6 @@ def test_a_rooms_seed_rebuild_keeps_the_purpose_and_lock_edits(tmp_path, monkeyp
     root.mkdir()
     monkeypatch.setattr(app_mod, "OUTPUT_DIR", root)
     monkeypatch.setattr(app_mod, "FAILURE_LOG", tmp_path / "failures.jsonl")
-    monkeypatch.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
     assert r.status_code == 200, r.text

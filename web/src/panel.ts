@@ -181,13 +181,13 @@ export function ruleSetLabel(plan: ZonePlan, sidecar: ZoneSidecar): string {
   return grown ? `${grown} (from theme)` : "from theme";
 }
 
-/** How the plan's rooms join (P-1-34): its topology (prompt words or an edit),
+/** How the plan's rooms join (P-1-34): its topology (an edit sets it),
  *  else the engine's graph "as drawn". */
 export function topologyLabel(plan: ZonePlan): string {
   return plan.topology || "as drawn";
 }
 
-/** The plan readout's rows past mode, zone type and rooms: [label, value]. */
+/** The plan readout's rows past zone type and rooms: [label, value]. */
 export function planRows(plan: ZonePlan, sidecar: ZoneSidecar): [string, string][] {
   const p = plan;
   // Size and verticality only where the zone type reads them.

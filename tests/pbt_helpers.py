@@ -16,6 +16,7 @@ pytest FIXTURE and lives in `tests/conftest.py` (task 2.3), NOT here.
 from __future__ import annotations
 
 import contextlib
+import json
 import math
 import struct
 import tempfile
@@ -990,3 +991,23 @@ def doorway_spans(spec):
                 if hi > lo:
                     spans.append(((lo, y, z), (hi, y, z)))
     return spans
+
+
+# ---------------------------------------------------------------------------
+# Versions saved from a description
+# ---------------------------------------------------------------------------
+
+def save_as_described(version_dir: Path, prompt: str, **extra) -> dict:
+    """Rewrite the request a version saved into the one a description left before S-464: the
+    plan and its words, and no controls. ``extra`` joins it (``planned_zone_type``). Returns
+    it. The shape is a real saved request's."""
+    path = next(version_dir.glob("*.request.json"))
+    now = json.loads(path.read_text(encoding="utf-8"))
+    was = {"mode": "prompt", "prompt": prompt, "seed": now["seed"],
+           "plan": {**now["plan"], "mood": "", "prompt": prompt}, "planner": "rule",
+           "rooms_seed": None, "decor_seed": None, "seeds": now["seeds"],
+           "took_ms": now["took_ms"], "created": now["created"], **extra}
+    if "textures" in now:
+        was["textures"] = now["textures"]
+    path.write_text(json.dumps(was, indent=2), encoding="utf-8")
+    return was

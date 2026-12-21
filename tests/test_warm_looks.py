@@ -12,6 +12,7 @@ from __future__ import annotations
 import shutil
 import time
 
+import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
@@ -24,7 +25,7 @@ LINK = ("http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&roo
 
 def test_a_link_reads_as_the_page_body():
     body = warm_looks.link_body(LINK)
-    assert body["mode"] == "controls" and body["seed"] == 2002 and body["warm"] is True
+    assert "mode" not in body and body["seed"] == 2002 and body["warm"] is True
     assert body["textures"] == "library"
     c = body["controls"]
     assert c["zone_type"] == "dungeon" and c["room_count"] == 4 and c["winding"] == 0.5
@@ -32,8 +33,10 @@ def test_a_link_reads_as_the_page_body():
     assert c["district_plan"] == [{"purpose": "fortress", "race": "giant"}, {"purpose": ""},
                                   {"purpose": "warren"}]
     assert "focus" not in c and "generate" not in c
-    described = warm_looks.link_body("http://x/?mode=describe&prompt=a%20crypt&seed=3&generate=1")
-    assert described == {"mode": "prompt", "warm": True, "seed": 3, "prompt": "a crypt"}
+    # A new link names no mode; it is the same body. One that asks in words has none.
+    assert warm_looks.link_body(LINK.replace("mode=controls&", "")) == body
+    with pytest.raises(ValueError, match="description"):
+        warm_looks.link_body("http://x/?mode=describe&prompt=a%20crypt&seed=3&generate=1")
 
 
 class _Stop(Exception):

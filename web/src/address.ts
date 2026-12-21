@@ -1,14 +1,15 @@
-// address.ts: the Controls and Describe fields from the page address, and back
-// (step 41 task 7). A test case is one link:
+// address.ts: the Controls from the page address, and back (step 41 task 7). A
+// test case is one link:
 //
-//   /?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=1&generate=1
+//   /?zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=1&generate=1
 //
-// Keys are the /api/generate body's own names: `mode` (controls | describe),
-// `seed`, `prompt` (Describe) and each Controls field by its `controls` key. An
+// Keys are the /api/generate body's own names: `seed` and each Controls field by
+// its `controls` key (older links carry `mode=controls` too, which says nothing
+// more). An
 // absent key leaves its control at its default; a value that isn't one of the
 // control's options is a warning naming the key (never dropped silently).
 // `generate=1` generates once the address is applied. After a generate the
-// address bar becomes the link that rebuilds that zone: the mode, the fields
+// address bar becomes the link that rebuilds that zone: the fields
 // that differ from their defaults, and the seed it used.
 //
 // Two fields are nested in the body and flat here:
@@ -17,12 +18,15 @@
 //
 // One field rides at the body's top level, not in `controls`, and keeps its name here:
 //   textures=library                    the Textures field (S-223): recipe or library
-//                                       (either mode: Describe's box mirrors it, S-229)
 //
 // One key is not a build input: where to look once the build is in (S-342):
 //   focus=room_2                        a room, corridor (corr_3) or region (lava_6) id, or
 //   focus=120,-40,0                     a point x,y,z: the view frames it and hides the rest
 //                                       (scene.ts focusView); the rebuilt link keeps it
+//
+// A link from when a zone could be asked for in words (`mode=describe`, `prompt`)
+// opens the page on the Controls and says so. It generates nothing: the zone it
+// asked for can't be made from it.
 
 type Kind = "select" | "int" | "number" | "check";
 
@@ -111,8 +115,8 @@ function allIds(): [string, Kind][] {
 }
 
 export interface AddressRequest {
-  mode: "prompt" | "controls" | null;   // null: the address named none
-  generate: boolean;
+  described: boolean;                   // an old link that asks for a zone in words
+  generate: boolean;                    // never on a described link
   any: boolean;                         // the address carried any key at all
   notes: string[];                      // a value refused, in words naming its key
   focus: string | null;                 // what to frame once the build is in (S-342), or null
@@ -131,26 +135,20 @@ export function parseFocus(raw: string): string | null {
 // /api/zone_types): a value is checked against the options on screen.
 // ``again``: a later fill (the rule editor's Build): the page's defaults stay those it opened with.
 export function applyAddress(
-  search: string, prompt: HTMLInputElement, seed: HTMLInputElement, again = false,
+  search: string, seed: HTMLInputElement, again = false,
 ): AddressRequest {
   if (!again || !defaults) defaults = new Map(allIds().map(([id, kind]) => [id, read(id, kind)]));
   const q = new URLSearchParams(search);
   const notes: string[] = [];
   const refuse = (key: string, value: string, why: string) =>
     notes.push(`Address: ${key}=${JSON.stringify(value)} isn't ${why}; left at its default.`);
-  let mode: AddressRequest["mode"] = null;
 
   const m = q.get("mode");
-  if (m !== null) {
-    if (m === "controls") mode = "controls";
-    else if (m === "describe" || m === "prompt") mode = "prompt";
-    else refuse("mode", m, "controls or describe");
-  }
-  const p = q.get("prompt");
-  if (p !== null) {
-    prompt.value = p;
-    prompt.dispatchEvent(new Event("input", { bubbles: true }));
-  }
+  const described = m === "describe" || m === "prompt" || q.has("prompt");
+  if (described) {
+    notes.push("This link asks for a zone from a description. Descriptions are gone: " +
+      "set the Controls and press Generate.");
+  } else if (m !== null && m !== "controls") refuse("mode", m, "controls");
   const s = q.get("seed");
   if (s !== null) {
     const n = Number(s);
@@ -207,43 +205,33 @@ export function applyAddress(
     }
   }
   const g = q.get("generate");
-  return { mode, generate: g === "1" || g === "true", any: [...q.keys()].length > 0, notes, focus };
+  return { described, generate: !described && (g === "1" || g === "true"), any: [...q.keys()].length > 0, notes, focus };
 }
 
-// The link that rebuilds what is being sent: the mode and each control that
+// The link that rebuilds what is being sent: each control that
 // applies and differs from its default, read when the request goes out.
 // `applies` is the page's own rule (a control that doesn't apply is not sent).
 // The caller adds the seed the build used (withSeed) once it's back.
 export function rebuildQuery(
-  mode: "prompt" | "controls", prompt: string, applies: (id: string) => boolean,
+  applies: (id: string) => boolean,
 ): URLSearchParams {
   const q = new URLSearchParams();
-  q.set("mode", mode === "prompt" ? "describe" : "controls");
   const changed = (id: string, kind: Kind) =>
     applies(id) && (!defaults || read(id, kind) !== defaults.get(id));
-  if (mode === "prompt") {
-    q.set("prompt", prompt);
-    // The Textures choice rides with a description too (S-229): the box beside it
-    // mirrors the Controls' one.
-    for (const [key, id] of TOP_FIELDS) {
-      if (changed(id, "select")) q.set(key, read(id, "select"));
-    }
-  } else {
-    for (const [key, id, kind] of FIELDS) {
-      if (changed(id, kind)) q.set(key, kind === "check" ? (el(id).checked ? "1" : "0") : read(id, kind));
-    }
-    for (const [key, id] of TOP_FIELDS) {
-      if (changed(id, "select")) q.set(key, read(id, "select"));
-    }
-    const sides = SIDES.filter((s) => changed(`edge-${s.toLowerCase()}`, "select"));
-    if (sides.length) q.set("edges", sides.map((s) => `${s}:${el(`edge-${s.toLowerCase()}`).value}`).join(","));
-    const slots = DISTRICT_SLOTS.map((n) => {
-      const t = el(`district-theme-${n}`).value, r = el(`district-race-${n}`).value;
-      return applies(`district-theme-${n}`) ? (r ? `${t}:${r}` : t) : "";
-    });
-    while (slots.length && !slots[slots.length - 1]) slots.pop();
-    if (slots.length) q.set("district_plan", slots.join(","));
+  for (const [key, id, kind] of FIELDS) {
+    if (changed(id, kind)) q.set(key, kind === "check" ? (el(id).checked ? "1" : "0") : read(id, kind));
   }
+  for (const [key, id] of TOP_FIELDS) {
+    if (changed(id, "select")) q.set(key, read(id, "select"));
+  }
+  const sides = SIDES.filter((s) => changed(`edge-${s.toLowerCase()}`, "select"));
+  if (sides.length) q.set("edges", sides.map((s) => `${s}:${el(`edge-${s.toLowerCase()}`).value}`).join(","));
+  const slots = DISTRICT_SLOTS.map((n) => {
+    const t = el(`district-theme-${n}`).value, r = el(`district-race-${n}`).value;
+    return applies(`district-theme-${n}`) ? (r ? `${t}:${r}` : t) : "";
+  });
+  while (slots.length && !slots[slots.length - 1]) slots.pop();
+  if (slots.length) q.set("district_plan", slots.join(","));
   return q;
 }
 

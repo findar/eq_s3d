@@ -35,6 +35,7 @@ from fastapi.testclient import TestClient
 
 import main
 import server.app as app_mod
+from tests.pbt_helpers import save_as_described
 from generators.textures.factory import get_provider, texture_mode
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -146,17 +147,18 @@ def test_the_env_override_wins_on_the_server(client, monkeypatch):
     assert r.json()["textures"] == "library" and r.json()["texture_override"] == ""
 
 
-def test_a_described_zone_takes_library_and_every_answer_names_it(client):
+def test_a_described_version_keeps_library_and_every_answer_names_it(client):
     c, out = client
-    r = c.post("/api/generate", json={"mode": "prompt", "prompt": "a small crypt with three rooms",
-                                      "seed": 7, "textures": "library"})
+    r = c.post("/api/generate", json={"controls": {"zone_type": "dungeon", "room_count": 3, "size": "small",
+                                                   "dungeon_theme": "tomb"}, "seed": 7, "textures": "library"})
     assert r.status_code == 200, r.text
     first = r.json()
     zone = first["id"]
-    assert first["mode"] == "prompt" and first["textures"] == "library"
+    assert first["textures"] == "library"
     modes = _modes(out, zone, 1)
     walls = [m for m in modes if m.endswith(("_floor", "_wall"))]
     assert len(walls) >= 2 and all(modes[m] == "library" for m in walls), modes
+    assert save_as_described(out / zone / "v1", "a small crypt with three rooms")["textures"] == "library"
     r = c.post("/api/rebuild", json={"zone": zone, "version": 1, "rooms_seed": 12345})
     assert r.status_code == 200, r.text
     assert r.json()["textures"] == "library"
@@ -248,23 +250,16 @@ def test_the_textures_key_round_trips(tmp_path):
                    cwd=WEB, check=True)
     run = tmp_path / "run.mjs"
     run.write_text(FAKE_PAGE + f"const m = await import({json.dumps(bundle.as_uri())});\n" + """
-const a = m.applyAddress("?mode=controls&textures=library&generate=1", input(), input());
+const a = m.applyAddress("?mode=controls&textures=library&generate=1", input());
 const set = tx.value;
-const link = m.rebuildQuery("controls", "", () => true).get("textures");
+const link = m.rebuildQuery(() => true).get("textures");
 tx.value = "";
-const back = m.rebuildQuery("controls", "", () => true).get("textures");
-tx.value = "library";
-const described = m.rebuildQuery("prompt", "a crypt", () => true);
-tx.value = "";
-const describedBack = m.rebuildQuery("prompt", "a crypt", () => true).get("textures");
-const bad = m.applyAddress("?textures=shiny", input(), input());
-console.log(JSON.stringify({ notes: a.notes, set, link, back, bad: bad.notes, after: tx.value,
-  described: [described.get("mode"), described.get("prompt"), described.get("textures")],
-  describedBack }));
+const back = m.rebuildQuery(() => true).get("textures");
+const bad = m.applyAddress("?textures=shiny", input());
+console.log(JSON.stringify({ notes: a.notes, set, link, back, bad: bad.notes, after: tx.value }));
 """, encoding="utf-8")
     got = json.loads(subprocess.run(["node", str(run)], capture_output=True, encoding="utf-8",
                                     check=True).stdout)
     assert got["notes"] == [] and got["set"] == "library" and got["link"] == "library"
     assert got["back"] is None
-    assert got["described"] == ["describe", "a crypt", "library"] and got["describedBack"] is None
     assert len(got["bad"]) == 1 and "textures" in got["bad"][0] and got["after"] == ""

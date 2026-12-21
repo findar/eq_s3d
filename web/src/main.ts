@@ -4,8 +4,8 @@ import * as THREE from "three";
 import {
   generateZone, fetchControls, fetchSidecar, fetchVersion, fetchZoneTypes, rebuildZone,
   fetchZoneVersions, editZone,
-  type DecorLayerListing, type DistrictProposal, type EditResult, type GenerateParams, type GenerateResult,
-  type RebuildParams, type ZoneSidecar, type ZoneVersionEntry, type ControlListing,
+  type DecorLayerListing, type DistrictProposal, type EditOp, type EditResult, type GenerateParams, type GenerateResult,
+  type RebuildParams, type ZoneRoom, type ZoneSidecar, type ZoneVersionEntry, type ControlListing,
   setWords, wordsFor, textureModeWords, textureReadout,
 } from "./api";
 import { ZoneScene, focusView } from "./scene";
@@ -19,7 +19,7 @@ import {
   setMapLayerState, shownMapSvgUrl,
 } from "./artifacts";
 import { setExportBuild } from "./exportrow";
-import { initFeedback, setFeedbackBuild, setFeedbackBusy } from "./feedback";
+import { initEdits, setEditBuild, setEditBusy, setEditOps } from "./edits";
 import { drawSockets } from "./sockets";
 import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
@@ -28,17 +28,11 @@ import { openGallery } from "./gallery";
 import { initRulesLink } from "./ruleslink";
 import { maybeStartTour, startTour, VIEWER_TOUR } from "./tour";
 
-// The two generation modes, chosen explicitly by the Describe | Controls
-// switch (or which field's Enter fired) — the server no longer infers it from
-// the body shape.
-type Mode = "prompt" | "controls";
-
 // ---- DOM ----
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $("viewport") as HTMLCanvasElement;
 const statusEl = $("status");
 const generateBtn = $("generate") as HTMLButtonElement;
-const promptInput = $("prompt") as HTMLInputElement;
 const hintOverlay = $("hint-overlay");
 const seedInput = $("seed") as HTMLInputElement;
 const reproduceBtn = $("reproduce") as HTMLButtonElement;
@@ -48,10 +42,6 @@ const versionNav = $("version-nav");
 const versionLabel = $("version-label");
 const versionPrev = $("version-prev") as HTMLButtonElement;
 const versionNext = $("version-next") as HTMLButtonElement;
-// Textures (S-223 in the Controls, S-229 beside the description): one choice, two boxes.
-const texturesSel = $("textures") as HTMLSelectElement;
-const describeTextures = $("describe-textures") as HTMLSelectElement;
-const describeTexturesBox = $("describe-textures-box");
 
 // Latest generated map URL, shown by the Map modal.
 let currentMapUrl: string | null = null;
@@ -335,12 +325,7 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const wy = (b.max[1] - b.min[1]).toFixed(0);
   const wz = (b.max[2] - b.min[2]).toFixed(0);
 
-  // Plan readout. The resolved mode comes back from the server; show
-  // "description (<planner>)" for prompt mode, "controls" otherwise.
-  const modeLabel = result.mode === "prompt"
-    ? `description (${result.planner})`
-    : "controls";
-  $("m-mode").textContent = modeLabel;
+  // Plan readout.
   $("m-zone-type").textContent = result.zone_type;
   $("m-rooms").textContent = String(result.rooms);
   // A wilderness lays out no rooms: its plan's count is a default nobody set.
@@ -351,7 +336,7 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const extra = $("m-plan-extra");
   extra.innerHTML = "";
   if (result.plan) {
-    // The rows past mode, zone type and rooms, the rule set among them (panel.ts).
+    // The rows past zone type and rooms, the rule set among them (panel.ts).
     for (const [k, v] of planRows(result.plan, sidecar)) {
       const div = document.createElement("div");
       div.className = "row";
@@ -549,7 +534,7 @@ function updatePropsPanel(result: GenerateResult, sidecar: ZoneSidecar): void {
 }
 
 // The Districts box mirrors the build on screen: a dungeon whose plan had
-// Districts on (a ticked box, or a prompt that asked for areas) ticks it, one
+// Districts on ticks it, one
 // without unticks it (districts spec Req 6.1). Other zone types leave it be.
 const districtsBox = $("districts") as HTMLInputElement;
 
@@ -686,8 +671,6 @@ function syncControlVisibility(): void {
 // panel.ts watchControlWrites). So a value shows at once, as it is sent
 // (P-1-6, P-1-22). Generate runs it once more as it reads the panel.
 function syncControls(): void {
-  // Describe mode's Textures box shows the Controls' value (S-229).
-  describeTextures.value = texturesSel.value;
   syncControlVisibility();
   syncReadouts((id) => $(id) as HTMLInputElement);
 }
@@ -704,158 +687,135 @@ new ResizeObserver(() => {
   }
 }).observe(headerEl);
 
-async function doGenerate(mode: Mode) {
+// Generate: the controls that apply, as they stand, with the seed when one is set.
+async function doGenerate() {
   const seed = readSeed();
-  const prompt = promptInput.value.trim();
-
-  // Prompt mode needs a description: with none, nothing is sent (Generate is
-  // disabled then; this catches Enter in an empty box). No silent fallback to
-  // the Controls, which are off screen in Describe mode.
-  if (mode === "prompt" && prompt === "") return;
-
-  // Build the request body per the server's explicit-mode contract: prompt mode
-  // sends {mode, prompt}, controls mode sends {mode, controls:{…}}; seed rides
-  // on either when set.
-  let params: GenerateParams;
   const seedNote = seed !== undefined ? ` seed=${seed}` : " seed=random";
-  if (mode === "prompt") {
-    // Textures (S-229): the box beside the description, "Default" ("") left out.
-    const textures = describeTextures.value;
-    params = {
-      mode, prompt,
-      ...(textures === "recipe" || textures === "library" ? { textures } : {}),
-      ...(seed !== undefined ? { seed } : {}),
-    };
-    console.log(`[input] description: "${prompt}"` + (textures ? ` textures=${textures}` : "") + seedNote);
-  } else {
-    syncControls();   // the panel on screen is what goes out
-    const state = readControlState();
-    const zoneType = state.zoneType;
-    const on = (id: string) => applies(id, state);
-    const sel = (id: string) => ($(id) as HTMLSelectElement).value;
-    // Only controls that apply are sent (Req 2.3); the server ignores the rest
-    // and builds the same zone, sidecar and all, without them (two exceptions
-    // below). Rooms/locks are free number
-    // inputs; clamp to the server's accepted ranges and fall back to a sane
-    // default if blank/unparseable so an out-of-range value never trips the
-    // backend's validation.
-    const roomsRaw = parseInt(($("rooms") as HTMLInputElement).value, 10);
-    const rooms = !on("rooms") ? undefined
-      : Number.isFinite(roomsRaw) ? Math.min(60, Math.max(1, roomsRaw)) : 16;
-    const locksRaw = parseInt(($("locks") as HTMLInputElement).value, 10);
-    const locks = !on("locks") ? undefined
-      : Number.isFinite(locksRaw) ? Math.min(5, Math.max(0, locksRaw)) : 0;
-    const size = on("size") ? sel("size") : undefined;
-    const verticality = on("verticality") ? sel("verticality") : undefined;
-    const windingRaw = Number(($("winding") as HTMLInputElement).value);
-    const winding = !on("winding") ? undefined
-      : Number.isFinite(windingRaw) ? Math.min(2, Math.max(0, windingRaw)) : 1;
-    const hallRaw = Number(($("hall-length") as HTMLInputElement).value);
-    const hallLength = !on("hall-length") ? undefined
-      : Number.isFinite(hallRaw) ? Math.min(3, Math.max(0.5, hallRaw)) : 1;
-    // Hidden walls (step 329): None is left out (the server's default).
-    const hiddenWalls = on("hidden-walls") ? sel("hidden-walls") : "none";
-    const edges = on("edge-n") ? readEdges() : undefined;
-    const trees = on("trees") ? sel("trees") : undefined;
-    // Sites and who builds them: landscape only; "" is the biome's mix. With
-    // Sites None the Inhabitants box hides but is still sent: the build is the
-    // same either way, but the sidecar's sites block records it.
-    const sites = on("sites") ? sel("sites") : undefined;
-    const inhabitant = on("sites") ? sel("inhabitant") : undefined;
-    // Left out, the server's defaults: graph on a dungeon / outdoor dungeon,
-    // the theme's set; the rule set rides only with the graph engine.
-    const layout = on("layout") ? sel("layout") : undefined;
-    const ruleSet = on("rule-set") ? sel("rule-set") : undefined;
-    // Scale controls: "" is the rules alone.
-    const scales: Record<string, string> = Object.fromEntries(
-      SCALE_CONTROLS.filter(on).map((id) => [id, sel(id)]));
-    // Theme and race: "" (None) is sent as-is.
-    const dungeonTheme = on("dungeon-theme") ? sel("dungeon-theme") : undefined;
-    const dungeonRace = on("dungeon-race") ? sel("dungeon-race") : undefined;
-    // The element: "From theme" ("") is left out (the theme's).
-    const tint = on("elemental-tint") ? sel("elemental-tint") : "";
-    // Decor and its seed. An empty list (no /api/controls) or a blank seed is
-    // left out: the server's defaults. Under Decor None the seed box hides but
-    // is still sent: no Props either way, but the sidecar's seeds block
-    // records it.
-    const decor = on("decor") ? sel("decor") || undefined : undefined;
-    const decorSeed = on("decor") ? readDecorSeed() : undefined;
-    // Decor rules: "From theme" ("") sends nothing.
-    const decorLayer = on("decor-layers") ? sel("decor-layers") : "";
-    // The rooms seed: blank is left out (the zone's).
-    const roomsSeed = on("rooms-seed") ? readStageSeed("rooms-seed") : undefined;
-    // Districts: sent only ticked (left out, the server's default: off).
-    const districts = on("districts") && districtsBox.checked;
-    // Their relationship and proposals: sent only with Districts on, and only
-    // when chosen (left out, the server's defaults: sequential, every theme
-    // the relationship's and every race the zone's).
-    const districtRel = districts ? sel("district-relationship") : "";
-    const districtPlan = districts ? readDistrictPlan() : [];
-    // Textures (S-223): "Default" ("") is left out (the server's rules).
-    const textures = on("textures") ? sel("textures") : "";
-    params = {
-      mode,
-      controls: {
-        zone_type: zoneType,
-        ...(rooms !== undefined ? { room_count: rooms } : {}),
-        ...(size !== undefined ? { size } : {}),
-        ...(verticality !== undefined ? { verticality } : {}),
-        ...(winding !== undefined ? { winding } : {}),
-        ...(hallLength !== undefined ? { hall_length: hallLength } : {}),
-        ...(locks !== undefined ? { locks } : {}),
-        ...(hiddenWalls !== "none" ? { hidden_walls: hiddenWalls } : {}),
-        ...(edges ? { edges } : {}),
-        ...(trees ? { trees } : {}),
-        ...(sites ? { sites } : {}),
-        ...(inhabitant !== undefined ? { inhabitant } : {}),
-        ...(layout ? { layout } : {}),
-        ...(ruleSet !== undefined ? { rule_set: ruleSet } : {}),
-        ...scales,
-        ...(dungeonTheme !== undefined ? { dungeon_theme: dungeonTheme } : {}),
-        ...(dungeonRace !== undefined ? { dungeon_race: dungeonRace } : {}),
-        ...(tint ? { elemental_tint: tint } : {}),
-        ...(decor !== undefined ? { decor } : {}),
-        ...(decorSeed !== undefined ? { decor_seed: decorSeed } : {}),
-        ...(decorLayer ? { decor_layers: [decorLayer] } : {}),
-        ...(roomsSeed !== undefined ? { rooms_seed: roomsSeed } : {}),
-        ...(districts ? { districts: true } : {}),
-        ...(districtRel ? { district_relationship: districtRel } : {}),
-        ...(districtPlan.length ? { district_plan: districtPlan } : {}),
-      },
-      ...(textures === "recipe" || textures === "library" ? { textures } : {}),
-      ...(seed !== undefined ? { seed } : {}),
-    };
-    console.log(
-      `[input] controls: zone_type=${zoneType}` +
-      (rooms !== undefined ? ` rooms=${rooms}` : "") +
-      (size !== undefined ? ` size=${size}` : "") +
-      (verticality !== undefined ? ` verticality=${verticality}` : "") +
-      (winding !== undefined ? ` winding=${winding}` : "") +
-      (hallLength !== undefined ? ` hall_length=${hallLength}` : "") +
-      (locks !== undefined ? ` locks=${locks}` : "") +
-      (edges ? ` edges=${JSON.stringify(edges)}` : "") +
-      (trees ? ` trees=${trees}` : "") +
-      (sites ? ` sites=${sites}` : "") +
-      (inhabitant !== undefined ? ` inhabitant=${inhabitant || "(biome)"}` : "") +
-      (layout ? ` layout=${layout}` : "") +
-      (ruleSet !== undefined ? ` rule_set=${ruleSet || "(theme)"}` : "") +
-      Object.entries(scales).map(([id, v]) => ` ${id}=${v || "(rules)"}`).join("") +
-      (dungeonTheme !== undefined ? ` theme=${dungeonTheme || "(none)"}` : "") +
-      (dungeonRace !== undefined ? ` race=${dungeonRace || "(none)"}` : "") +
-      (tint ? ` elemental_tint=${tint}` : "") +
-      (decor !== undefined ? ` decor=${decor}` : "") +
-      (decorSeed !== undefined ? ` decor_seed=${decorSeed}` : "") +
-      (decorLayer ? ` decor_layers=${decorLayer}` : "") +
-      (roomsSeed !== undefined ? ` rooms_seed=${roomsSeed}` : "") +
-      (districts ? " districts=on" : "") +
-      (districtRel ? ` district_relationship=${districtRel}` : "") +
-      (districtPlan.length ? ` district_plan=${JSON.stringify(districtPlan)}` : "") +
-      (textures ? ` textures=${textures}` : "") + seedNote,
-    );
-  }
-  // The link that rebuilds this request, read as it goes out (address.ts).
+  syncControls();   // the panel on screen is what goes out
   const state = readControlState();
-  const link = rebuildQuery(mode, prompt, (id) => applies(id, state));
+  const zoneType = state.zoneType;
+  const on = (id: string) => applies(id, state);
+  const sel = (id: string) => ($(id) as HTMLSelectElement).value;
+  // Only controls that apply are sent (Req 2.3); the server ignores the rest
+  // and builds the same zone, sidecar and all, without them (two exceptions
+  // below). Rooms/locks are free number
+  // inputs; clamp to the server's accepted ranges and fall back to a sane
+  // default if blank/unparseable so an out-of-range value never trips the
+  // backend's validation.
+  const roomsRaw = parseInt(($("rooms") as HTMLInputElement).value, 10);
+  const rooms = !on("rooms") ? undefined
+    : Number.isFinite(roomsRaw) ? Math.min(60, Math.max(1, roomsRaw)) : 16;
+  const locksRaw = parseInt(($("locks") as HTMLInputElement).value, 10);
+  const locks = !on("locks") ? undefined
+    : Number.isFinite(locksRaw) ? Math.min(5, Math.max(0, locksRaw)) : 0;
+  const size = on("size") ? sel("size") : undefined;
+  const verticality = on("verticality") ? sel("verticality") : undefined;
+  const windingRaw = Number(($("winding") as HTMLInputElement).value);
+  const winding = !on("winding") ? undefined
+    : Number.isFinite(windingRaw) ? Math.min(2, Math.max(0, windingRaw)) : 1;
+  const hallRaw = Number(($("hall-length") as HTMLInputElement).value);
+  const hallLength = !on("hall-length") ? undefined
+    : Number.isFinite(hallRaw) ? Math.min(3, Math.max(0.5, hallRaw)) : 1;
+  // Hidden walls (step 329): None is left out (the server's default).
+  const hiddenWalls = on("hidden-walls") ? sel("hidden-walls") : "none";
+  const edges = on("edge-n") ? readEdges() : undefined;
+  const trees = on("trees") ? sel("trees") : undefined;
+  // Sites and who builds them: landscape only; "" is the biome's mix. With
+  // Sites None the Inhabitants box hides but is still sent: the build is the
+  // same either way, but the sidecar's sites block records it.
+  const sites = on("sites") ? sel("sites") : undefined;
+  const inhabitant = on("sites") ? sel("inhabitant") : undefined;
+  // Left out, the server's defaults: graph on a dungeon / outdoor dungeon,
+  // the theme's set; the rule set rides only with the graph engine.
+  const layout = on("layout") ? sel("layout") : undefined;
+  const ruleSet = on("rule-set") ? sel("rule-set") : undefined;
+  // Scale controls: "" is the rules alone.
+  const scales: Record<string, string> = Object.fromEntries(
+    SCALE_CONTROLS.filter(on).map((id) => [id, sel(id)]));
+  // Theme and race: "" (None) is sent as-is.
+  const dungeonTheme = on("dungeon-theme") ? sel("dungeon-theme") : undefined;
+  const dungeonRace = on("dungeon-race") ? sel("dungeon-race") : undefined;
+  // The element: "From theme" ("") is left out (the theme's).
+  const tint = on("elemental-tint") ? sel("elemental-tint") : "";
+  // Decor and its seed. An empty list (no /api/controls) or a blank seed is
+  // left out: the server's defaults. Under Decor None the seed box hides but
+  // is still sent: no Props either way, but the sidecar's seeds block
+  // records it.
+  const decor = on("decor") ? sel("decor") || undefined : undefined;
+  const decorSeed = on("decor") ? readDecorSeed() : undefined;
+  // Decor rules: "From theme" ("") sends nothing.
+  const decorLayer = on("decor-layers") ? sel("decor-layers") : "";
+  // The rooms seed: blank is left out (the zone's).
+  const roomsSeed = on("rooms-seed") ? readStageSeed("rooms-seed") : undefined;
+  // Districts: sent only ticked (left out, the server's default: off).
+  const districts = on("districts") && districtsBox.checked;
+  // Their relationship and proposals: sent only with Districts on, and only
+  // when chosen (left out, the server's defaults: sequential, every theme
+  // the relationship's and every race the zone's).
+  const districtRel = districts ? sel("district-relationship") : "";
+  const districtPlan = districts ? readDistrictPlan() : [];
+  // Textures (S-223): "Default" ("") is left out (the server's rules).
+  const textures = on("textures") ? sel("textures") : "";
+  const params: GenerateParams = {
+    controls: {
+      zone_type: zoneType,
+      ...(rooms !== undefined ? { room_count: rooms } : {}),
+      ...(size !== undefined ? { size } : {}),
+      ...(verticality !== undefined ? { verticality } : {}),
+      ...(winding !== undefined ? { winding } : {}),
+      ...(hallLength !== undefined ? { hall_length: hallLength } : {}),
+      ...(locks !== undefined ? { locks } : {}),
+      ...(hiddenWalls !== "none" ? { hidden_walls: hiddenWalls } : {}),
+      ...(edges ? { edges } : {}),
+      ...(trees ? { trees } : {}),
+      ...(sites ? { sites } : {}),
+      ...(inhabitant !== undefined ? { inhabitant } : {}),
+      ...(layout ? { layout } : {}),
+      ...(ruleSet !== undefined ? { rule_set: ruleSet } : {}),
+      ...scales,
+      ...(dungeonTheme !== undefined ? { dungeon_theme: dungeonTheme } : {}),
+      ...(dungeonRace !== undefined ? { dungeon_race: dungeonRace } : {}),
+      ...(tint ? { elemental_tint: tint } : {}),
+      ...(decor !== undefined ? { decor } : {}),
+      ...(decorSeed !== undefined ? { decor_seed: decorSeed } : {}),
+      ...(decorLayer ? { decor_layers: [decorLayer] } : {}),
+      ...(roomsSeed !== undefined ? { rooms_seed: roomsSeed } : {}),
+      ...(districts ? { districts: true } : {}),
+      ...(districtRel ? { district_relationship: districtRel } : {}),
+      ...(districtPlan.length ? { district_plan: districtPlan } : {}),
+    },
+    ...(textures === "recipe" || textures === "library" ? { textures } : {}),
+    ...(seed !== undefined ? { seed } : {}),
+  };
+  console.log(
+    `[input] controls: zone_type=${zoneType}` +
+    (rooms !== undefined ? ` rooms=${rooms}` : "") +
+    (size !== undefined ? ` size=${size}` : "") +
+    (verticality !== undefined ? ` verticality=${verticality}` : "") +
+    (winding !== undefined ? ` winding=${winding}` : "") +
+    (hallLength !== undefined ? ` hall_length=${hallLength}` : "") +
+    (locks !== undefined ? ` locks=${locks}` : "") +
+    (edges ? ` edges=${JSON.stringify(edges)}` : "") +
+    (trees ? ` trees=${trees}` : "") +
+    (sites ? ` sites=${sites}` : "") +
+    (inhabitant !== undefined ? ` inhabitant=${inhabitant || "(biome)"}` : "") +
+    (layout ? ` layout=${layout}` : "") +
+    (ruleSet !== undefined ? ` rule_set=${ruleSet || "(theme)"}` : "") +
+    Object.entries(scales).map(([id, v]) => ` ${id}=${v || "(rules)"}`).join("") +
+    (dungeonTheme !== undefined ? ` theme=${dungeonTheme || "(none)"}` : "") +
+    (dungeonRace !== undefined ? ` race=${dungeonRace || "(none)"}` : "") +
+    (tint ? ` elemental_tint=${tint}` : "") +
+    (decor !== undefined ? ` decor=${decor}` : "") +
+    (decorSeed !== undefined ? ` decor_seed=${decorSeed}` : "") +
+    (decorLayer ? ` decor_layers=${decorLayer}` : "") +
+    (roomsSeed !== undefined ? ` rooms_seed=${roomsSeed}` : "") +
+    (districts ? " districts=on" : "") +
+    (districtRel ? ` district_relationship=${districtRel}` : "") +
+    (districtPlan.length ? ` district_plan=${JSON.stringify(districtPlan)}` : "") +
+    (textures ? ` textures=${textures}` : "") + seedNote,
+  );
+  // The link that rebuilds this request, read as it goes out (address.ts).
+  const link = rebuildQuery(on);
   await runGenerate(params, link);
 }
 
@@ -917,9 +877,7 @@ async function runGenerate(params: GenerateParams, link?: URLSearchParams): Prom
     await refreshVersions(result.id);
     console.info(
       `[generate] seed=${result.seed} zone_type=${result.zone_type} rooms=${result.rooms} ` +
-      `mode=${result.mode}` +
-      (result.planner ? ` planner=${result.planner}` : "") +
-      ` build=${result.build_commit ?? "unknown"}`,
+      `build=${result.build_commit ?? "unknown"}`,
     );
   } catch (err) {
     failed("error", err);
@@ -959,13 +917,13 @@ async function runRebuild(
   }
 }
 
-// Feedback (feedback.ts): the edit route on the open version. An accepted edit
+// Edits (edits.ts): the edit route on the open version. An accepted edit
 // opens the new version with the camera where it is and flashes the rooms and
 // corridors it touched, the tint fading out in about 2 s (scene.ts flashLevel, S-373-Req-1);
 // a name in its notes flashes that one again until the next edit, undo, redo or version
 // change (showBuild clears it). One that isn't keeps the open version. Rejects with the
 // error's words.
-async function runEdit(text: string): Promise<EditResult> {
+async function runEdit(op: EditOp): Promise<EditResult> {
   if (generating || !lastResult) throw new Error("another request is running");
   const from = lastResult;
   beginBusy(`editing v${from.version}…`);
@@ -973,7 +931,7 @@ async function runEdit(text: string): Promise<EditResult> {
   zoneScene.clearHighlight();
   await refreshVersion();
   try {
-    const res = await editZone({ zone: from.id, version: from.version, text });
+    const res = await editZone({ zone: from.id, version: from.version, ops: [op] });
     if (res.applied && res.build) {
       const result = res.build;
       results.set(versionKey(result.id, result.version), result);
@@ -998,7 +956,7 @@ async function runEdit(text: string): Promise<EditResult> {
   }
 }
 
-initFeedback({
+initEdits({
   edit: runEdit,
   open: (n) => { openVersion(n); },
   flash: (id) => { zoneScene.flashEdited(id); },
@@ -1147,7 +1105,7 @@ function syncVersionNav(): void {
   versionNext.disabled = generating || i < 0 || i >= versions.length - 1;
 
   // The Version row: v3 of 3 · from v2 · decor seed (the sidecar's block,
-  // else the listing's); an edit's version names its text.
+  // else the listing's); an edit's version names its ops.
   const block = currentSidecar?.version ?? versions[i];
   const made = i >= 0 ? versions[i].edit : null;
   const last = versions.length ? versions[versions.length - 1].n : n;
@@ -1176,15 +1134,17 @@ function syncVersionNav(): void {
     : "The version of this zone on screen";
 
   const zone = lastResult?.id ?? null;
-  setFeedbackBuild(lastResult ? n : null, block?.parent ?? null, versions, zone !== feedbackZone);
-  feedbackZone = zone;
-  setFeedbackBusy(generating);
+  setEditBuild(lastResult ? n : null, block?.parent ?? null, versions,
+    currentSidecar?.rooms ?? NO_ROOMS, zone !== editZoneId);
+  editZoneId = zone;
+  setEditBusy(generating);
 }
 
-// The zone the Feedback section last showed: a new one clears its notes.
-let feedbackZone: string | null = null;
+// The zone the Edit section last showed: a new one clears its notes.
+let editZoneId: string | null = null;
+const NO_ROOMS: ZoneRoom[] = [];
 
-// An edit as words: its text in quotes, else its ops.
+// An edit as words: its ops; a version edited in words, before edits were picked, its text.
 function editWords(e: NonNullable<ZoneVersionEntry["edit"]>): string {
   return e.text ? `“${e.text}”` : (e.ops ?? []).map((o) => o.op.replace(/_/g, " ")).join(", ");
 }
@@ -1262,6 +1222,7 @@ async function refreshControls(): Promise<void> {
     fillList("elemental-tint", listing.elemental_tint);
     copyDistrictOptions();
     fillDecorLayers(listing.decor_layers ?? []);
+    setEditOps(listing.edit_ops ?? []);
     const decor = listing.decor;
     if (decor?.values?.length) {
       const sel = $("decor") as HTMLSelectElement;
@@ -1356,13 +1317,11 @@ for (const type of ["input", "change"]) {
 }
 watchControlWrites($("controls-panel"), syncControls);
 
-// ---- Generate mode ----
-// Describe shows the description box, Controls the Controls panel (folded
-// away by the chevron when the user wants the view); the one Generate button
-// sends the chosen mode. Both the mode and the panel's open state are
-// remembered per browser; storage can throw (private windows, blocked site
-// data), so every access is guarded and the page works without it.
-const MODE_KEY = "eq_s3d.mode";
+// ---- What is open ----
+// The Controls panel folds away with its button in the bar when the user wants
+// the view. Whether it is open is remembered per browser; storage can throw
+// (private windows, blocked site data), so every access is guarded and the page
+// works without it.
 const OPEN_KEY = "eq_s3d.controlsOpen";
 const PANEL_KEY = "eq_s3d.panelOpen";
 // A phone-size window (style.css's 760px break): the Controls and the side
@@ -1377,39 +1336,21 @@ function savePref(key: string, value: string): void {
   try { localStorage.setItem(key, value); } catch { /* the page works without it */ }
 }
 
-// Controls is the default with nothing remembered (archive decision 2).
-let mode: Mode = loadPref(MODE_KEY) === "prompt" ? "prompt" : "controls";
 let controlsOpen = (loadPref(OPEN_KEY) ?? String(!NARROW)) !== "false";
 // True while a request is in flight: Generate stays disabled.
 let generating = false;
 
-const modeButtons: Record<Mode, HTMLButtonElement> = {
-  prompt: $("mode-describe") as HTMLButtonElement,
-  controls: $("mode-controls") as HTMLButtonElement,
-};
 const controlsToggle = $("controls-toggle") as HTMLButtonElement;
 const controlsPanel = $("controls-panel");
-let controlsShown = false;   // whether body has .controls-open (applyMode)
+let controlsShown = false;   // whether body has .controls-open (applyControls)
 
-// Generate is disabled while a request runs, and in Describe mode while the
-// description is empty (archive decision 3).
+// Generate is disabled while a request runs.
 function syncGenerateButton(): void {
-  generateBtn.disabled = generating || (mode === "prompt" && promptInput.value.trim() === "");
-  generateBtn.title = mode === "prompt"
-    ? (promptInput.value.trim() === "" ? "Type a description first" : "Generate from the description")
-    : "Generate from the Controls";
+  generateBtn.disabled = generating;
 }
 
-function applyMode(): void {
-  for (const m of ["prompt", "controls"] as Mode[]) {
-    const on = m === mode;
-    modeButtons[m].setAttribute("aria-checked", String(on));
-    modeButtons[m].tabIndex = on ? 0 : -1;
-  }
-  promptInput.hidden = mode !== "prompt";
-  describeTexturesBox.hidden = mode !== "prompt";
-  controlsToggle.hidden = mode !== "controls";
-  controlsPanel.hidden = mode !== "controls" || !controlsOpen;
+function applyControls(): void {
+  controlsPanel.hidden = !controlsOpen;
   // The open Controls are a column at the left of the 3D view, which starts
   // beside it (style.css --controls-w), so they never cover the view (P-1-2).
   if (document.body.classList.toggle("controls-open", !controlsPanel.hidden) !== controlsShown) {
@@ -1417,29 +1358,15 @@ function applyMode(): void {
     window.dispatchEvent(new Event("resize"));   // the scene re-fits its canvas
   }
   controlsToggle.setAttribute("aria-expanded", String(controlsOpen));
-  controlsToggle.textContent = controlsOpen ? "▾" : "▸";
-  syncGenerateButton();
+  controlsToggle.textContent = controlsOpen ? "Controls ▾" : "Controls ▸";
 }
 
-function setMode(m: Mode, focus = false): void {
-  mode = m;
-  savePref(MODE_KEY, m);
-  applyMode();
-  if (focus) modeButtons[m].focus();
+// Open the Controls without changing what the browser remembers.
+function openControls(): void {
+  controlsOpen = true;
+  applyControls();
 }
 
-modeButtons.prompt.addEventListener("click", () => setMode("prompt"));
-modeButtons.controls.addEventListener("click", () => setMode("controls"));
-// Radio-group keys: the arrows move the choice. They stop here so they never
-// reach the camera (controls.ts only skips form fields).
-$("mode-switch").addEventListener("keydown", (e) => {
-  const ev = e as KeyboardEvent;
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(ev.key)) {
-    ev.preventDefault();
-    ev.stopPropagation();
-    setMode(mode === "prompt" ? "controls" : "prompt", true);
-  }
-});
 controlsToggle.addEventListener("click", () => {
   controlsOpen = !controlsOpen;
   savePref(OPEN_KEY, String(controlsOpen));
@@ -1448,7 +1375,7 @@ controlsToggle.addEventListener("click", () => {
     panelOpen = false;
     applyPanel();
   }
-  applyMode();
+  applyControls();
 });
 
 // The side panel folds away with the tab on its edge, so the 3D view can take
@@ -1466,26 +1393,16 @@ function applyPanel(): void {
 panelToggle.addEventListener("click", () => {
   panelOpen = !panelOpen;
   savePref(PANEL_KEY, String(panelOpen));
-  if (panelOpen && narrowQuery.matches && controlsOpen && mode === "controls") {
+  if (panelOpen && narrowQuery.matches && controlsOpen) {
     controlsOpen = false;
-    applyMode();
+    applyControls();
   }
   applyPanel();
 });
 applyPanel();
-promptInput.addEventListener("input", syncGenerateButton);
-// The box beside the description sets the Controls' Textures (S-229), so the
-// link, the Controls and a switch of mode all keep the one choice.
-describeTextures.addEventListener("change", () => {
-  texturesSel.value = describeTextures.value;
-  syncControls();
-});
-describeTextures.addEventListener("keydown", (e) => {
-  if ((e as KeyboardEvent).key === "Enter") doGenerate("prompt");
-});
-applyMode();
+applyControls();
 
-generateBtn.addEventListener("click", () => doGenerate(mode));
+generateBtn.addEventListener("click", () => doGenerate());
 
 // Reset View button — return the camera to its starting position/orientation
 $("reset-view").addEventListener("click", () => {
@@ -1493,14 +1410,9 @@ $("reset-view").addEventListener("click", () => {
   console.log("[input] reset view");
 });
 
-// Enter routing is per field: Enter in the description → prompt mode; Enter in
-// any Controls-panel field → controls mode; Enter in the shared seed box →
-// the chosen mode.
-promptInput.addEventListener("keydown", (e) => {
-  if ((e as KeyboardEvent).key === "Enter") doGenerate("prompt");
-});
+// Enter in the seed box or any Controls field generates.
 seedInput.addEventListener("keydown", (e) => {
-  if ((e as KeyboardEvent).key === "Enter") doGenerate(mode);
+  if ((e as KeyboardEvent).key === "Enter") doGenerate();
 });
 
 // Size starts unset ("any"): medium rooms on a dungeon or city, and on a wilderness or
@@ -1521,7 +1433,7 @@ for (const id of ["zone-type", "rooms", "size", "verticality", "winding", "hall-
                   "elemental-tint", "decor", "decor-layers", "decor-seed", "rooms-seed", "districts",
                   "textures", ...DISTRICT_CONTROLS]) {
   $(id).addEventListener("keydown", (e) => {
-    if ((e as KeyboardEvent).key === "Enter") doGenerate("controls");
+    if ((e as KeyboardEvent).key === "Enter") doGenerate();
   });
 }
 
@@ -1650,7 +1562,7 @@ const MOVE_KEYS = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyR", "Space",
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight",
 ]);
-for (const id of ["artifacts", "map-dialog", "version-nav", "s-feedback"]) {
+for (const id of ["artifacts", "map-dialog", "version-nav", "s-edit"]) {
   $(id).addEventListener("keydown", (e) => {
     if (MOVE_KEYS.has((e as KeyboardEvent).code)) e.stopPropagation();
   });
@@ -1687,11 +1599,11 @@ animate();
 const rulesLink = initRulesLink({
   ruleSet: () => ($("rule-set") as HTMLSelectElement).value,
   build: (query) => {
-    const req = applyAddress(query, promptInput, seedInput, true);
+    const req = applyAddress(query, seedInput, true);
     for (const n of req.notes) console.warn("[rules build]", n);
-    setMode("controls");
+    openControls();
     syncControls();
-    doGenerate("controls");
+    doGenerate();
   },
   changed: () => refreshControls(),
 });
@@ -1709,14 +1621,13 @@ Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
   // A feature gallery (S-342, gallery.ts) covers the page and builds nothing.
   const gallery = new URLSearchParams(location.search).get("gallery");
   if (gallery) { openGallery(gallery); return; }
-  const req = applyAddress(location.search, promptInput, seedInput);
+  const req = applyAddress(location.search, seedInput);
   addressNotes = req.notes;
   focusTarget = req.focus;
   if (req.notes.length) {
     renderWarnings([]);
     for (const n of req.notes) console.warn("[address]", n);
   }
-  if (req.mode) setMode(req.mode);
-  if (req.generate) doGenerate(req.mode ?? mode);
-  else if (!req.any) doGenerate("controls");
+  if (req.described) openControls();
+  if (req.generate || !req.any) doGenerate();
 });

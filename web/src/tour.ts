@@ -18,10 +18,8 @@ export const VIEWER_TOUR: Tour = {
     { title: "Welcome to eq_s3d",
       text: "It builds EverQuest-style 3D zones right in your browser. This short tour shows the main " +
             "controls. On the website the first load takes about a minute while Python starts." },
-    { target: "#mode-switch", title: "Describe it, or set it",
-      text: "Describe a zone in words, or switch to Controls to choose each setting yourself." },
     { target: "#group-zone", title: "The Controls",
-      text: "Zone type, rooms, size and the rest. The ▾ button beside the mode switch hides and shows them." },
+      text: "Zone type, rooms, size and the rest. The Controls button above hides and shows them." },
     { target: "#rule-set", title: "Rule set",
       text: "The rules that grow a dungeon's layout. Edit rules, just below, opens them in the rule editor in a new tab." },
     { target: "#generate", title: "Seed and Generate",
@@ -30,7 +28,7 @@ export const VIEWER_TOUR: Tour = {
       text: "Click the view, then look with the mouse and move with WASD (E and Q go up and down). " +
             "R takes you back to the start, and M shows a map from above." },
     { target: "#panel", title: "About this zone",
-      text: "Its numbers, seeds and quality, and a Feedback box that builds the next version from a sentence." },
+      text: "Its numbers, seeds and quality, and an Edit box that changes one thing and builds the next version." },
     { target: "#open-rules", title: "Rules",
       text: "Opens the rule editor in a new tab. What you save there is kept in this browser and used " +
             "by your builds here. The ? button shows this tour again." },

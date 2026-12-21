@@ -18,6 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
+from tests.pbt_helpers import save_as_described
 from generators.pipeline import GenerationFailed
 from generators.zone_spec import ZoneSpec
 
@@ -25,7 +26,9 @@ from generators.zone_spec import ZoneSpec
 #: and rooms seed tried here (a pinned rebuild that fails the gate is a 503).
 CONTROLS = {"zone_type": "dungeon", "room_count": 5, "decor": "normal"}
 SEED = 4
-PROMPT = "a dark dungeon with a few rooms"
+#: The version saved from a description: a crypt of four rooms.
+CRYPT = {"zone_type": "dungeon", "room_count": 4, "dungeon_theme": "tomb"}
+PROMPT = "a crypt with four rooms"
 
 
 def _files(root, zone, n):
@@ -42,8 +45,8 @@ def _eqg(root, zone, n):
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
-    """The Server writing into its own output folder, with one controls-mode v1 and one
-    prompt-mode v1 built."""
+    """The Server writing into its own output folder, with a v1 built from controls
+    and one whose saved request is a description's."""
     mp = pytest.MonkeyPatch()
     root = tmp_path_factory.mktemp("versions") / "web"
     root.mkdir()
@@ -52,8 +55,9 @@ def server(tmp_path_factory):
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
     assert r.status_code == 200, r.text
-    p = client.post("/api/generate", json={"prompt": PROMPT, "seed": SEED})
+    p = client.post("/api/generate", json={"controls": CRYPT, "seed": SEED})
     assert p.status_code == 200, p.text
+    save_as_described(root / p.json()["id"] / "v1", PROMPT)
     yield client, root, r.json()["id"], p.json()["id"]
     mp.undo()
 
@@ -103,21 +107,72 @@ def test_rebuild_is_the_next_version_and_equals_a_generate(server, change, monke
     assert {k: v for k, v in side.items() if k != "version"} == ref_side
 
 
-def test_prompt_rebuild_takes_the_saved_plan(server, monkeypatch, tmp_path):
+def test_a_described_version_rebuilds_from_its_saved_plan(server, monkeypatch, tmp_path):
+    """S-464-Req-3: its words are never read again, and stay in the next request."""
     client, root, _, zone = server
-
-    def no_planner(*_a, **_k):
-        raise AssertionError("a rebuild called the planner")
-
-    with monkeypatch.context() as m:
-        m.setattr(app_mod, "make_plan", no_planner)
-        r = client.post("/api/rebuild", json={"zone": zone, "version": "v1", "decor_seed": 12})
+    r = client.post("/api/rebuild", json={"zone": zone, "version": "v1", "decor_seed": 12})
     assert r.status_code == 200, r.text
     n = r.json()["version"]
-    assert r.json()["plan"]["decor_seed"] == 12
+    assert r.json()["plan"]["decor_seed"] == 12 and r.json()["version_info"]["how"] == "partial"
+    saved = json.loads((_files(root, zone, n) / f"{zone}.request.json").read_text(encoding="utf-8"))
+    assert (saved["mode"], saved["prompt"]) == ("prompt", PROMPT) and "planner" not in saved
     ref = _reference(client, monkeypatch, tmp_path, zone,
-                     {"prompt": PROMPT, "seed": SEED, "decor_seed": 12})
+                     {"controls": CRYPT, "seed": SEED, "decor_seed": 12})
     assert _eqg(root, zone, n) == _eqg(ref, zone, 1)
+
+
+def test_a_described_version_replans_and_takes_an_edit(server, monkeypatch, tmp_path):
+    """The rooms again from the saved plan, then an edit of that version: both build what the
+    same controls would."""
+    client, root, _, zone = server
+    r = client.post("/api/rebuild", json={"zone": zone, "version": 1, "rooms_seed": 21})
+    assert r.status_code == 200, r.text
+    v2 = r.json()["version"]
+    ref = _reference(client, monkeypatch, tmp_path, zone,
+                     {"controls": CRYPT, "seed": SEED, "rooms_seed": 21})
+    assert _eqg(root, zone, v2) == _eqg(ref, zone, 1)
+    monkeypatch.undo()
+    r = client.post("/api/edit", json={"zone": zone, "version": v2,
+                                       "ops": [{"op": "set_decor_level", "level": "dense"}]})
+    assert r.status_code == 200 and r.json()["applied"], r.text
+    n = r.json()["version"]
+    saved = json.loads((_files(root, zone, n) / f"{zone}.request.json").read_text(encoding="utf-8"))
+    assert saved["plan"]["decor"] == "dense" and saved["prompt"] == PROMPT
+    r = client.post("/api/edit", json={"zone": zone, "version": n,
+                                       "ops": [{"op": "regenerate", "seed": SEED}]})
+    assert r.status_code == 200 and r.json()["applied"], r.text
+
+
+def test_a_described_versions_other_choices_are_kept(server, monkeypatch):
+    """What its words chose outside the plan (the trees, a swapped biome, the Sites' source,
+    a disabled zone type) comes off its saved spec, and reaches the plan made again."""
+    client, root, _, zone = server
+    folder = root / "gen_told" / "v1"
+    folder.mkdir(parents=True)
+    plan = {"name": "gen_told", "zone_type": "wilderness", "room_count": 8}
+    (folder / "gen_told.request.json").write_text(json.dumps(
+        {"mode": "prompt", "prompt": "a jungle", "seed": 3, "plan": plan,
+         "planned_zone_type": "cave"}), encoding="utf-8")
+    swap = {"asked": "jungle", "used": "forest"}
+    (folder / "gen_told.spec.json").write_text(json.dumps({"sites_source": "prompt", "wilderness": {
+        "trees": "dense", "trees_source": "prompt", "biome_substitution": swap}}), encoding="utf-8")
+    seen = {}
+
+    class Stop(Exception):
+        pass
+
+    def grab(factory, **k):
+        seen.update(k, spec=factory(3))
+        raise Stop
+
+    monkeypatch.setattr(app_mod, "generate_validated", grab)
+    with pytest.raises(Stop):
+        client.post("/api/rebuild", json={"zone": "gen_told", "version": 1, "rooms_seed": 5})
+    spec = seen["spec"]
+    assert spec.wilderness["trees"] == "dense" and spec.wilderness["trees_source"] == "prompt"
+    assert spec.wilderness["biome_substitution"] == swap and spec.sites_source == "prompt"
+    assert "zone_type_substituted:cave->wilderness" in seen["warnings"]
+    assert seen["planned_zone_type"] == "cave"
 
 
 def test_a_rebuild_of_a_rebuild_keeps_its_seeds(server):

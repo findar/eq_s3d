@@ -500,7 +500,6 @@ class RulePlanner:
             district_plan=list(districts[0]) if districts else [],
             district_relationship=districts[1] if districts else "",
             mood=mood,
-            prompt=prompt or "",
         ).validate()
 
     # ------------------------------------------------------------------

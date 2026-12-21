@@ -451,8 +451,6 @@ class ZonePlan:
     # Free-text mood/notes, passed through for texture descriptions / future use
     mood: str = ""
 
-    # The original prompt, retained for provenance
-    prompt: str = ""
 
     def validate(self, warnings: Optional[List[str]] = None) -> "ZonePlan":
         """Clamp/normalise fields to valid ranges. Returns self.

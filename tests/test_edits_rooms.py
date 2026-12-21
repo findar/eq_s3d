@@ -19,7 +19,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
-from ai.edits import RuleEditInterpreter
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.decor.stock import eq_path_from_env
@@ -99,17 +98,6 @@ def _depths_and_returns_true(doc: dict) -> None:
 # ---------------------------------------------------------------------------
 # The words
 # ---------------------------------------------------------------------------
-
-@pytest.mark.parametrize("text, op", [
-    ("add a room", {"op": "add_room", "count": 1}),
-    ("add a forge room off room 2", {"op": "add_room", "target": "room_2", "count": 1,
-                                     "type": "forge"}),
-    ("remove room 3", {"op": "remove_room", "target": "room_3"}),
-])
-def test_the_room_words(text, op):
-    doc = {"rooms": [{"id": f"room_{i}", "role": "standard"} for i in range(6)]}
-    assert RuleEditInterpreter().interpret(text, doc)[0] == [op]
-
 
 # ---------------------------------------------------------------------------
 # add_room on the spec
@@ -553,7 +541,6 @@ def server(tmp_path_factory):
     root.mkdir()
     mp.setattr(app_mod, "OUTPUT_DIR", root)
     mp.setattr(app_mod, "FAILURE_LOG", root.parent / "failures.jsonl")
-    mp.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     mp.setattr(app_mod, "EDIT_CANDIDATES", 1)      # the first placement must pass the gate
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
@@ -572,7 +559,7 @@ def test_add_room_builds_a_version_that_passes_the_gate_and_undo(server):
     client, root, zone = server
     v1 = _json(root, zone, 1, "spec")
     parent = _hashes(_dir(root, zone, 1))
-    out = _edit(client, zone, {"text": "add two rooms"})
+    out = _edit(client, zone, {"ops": [{"op": "add_room", "count": 2}]})
     assert out["applied"] and out["how"] == "full" and out["diagnostics"] == [], out
     v2 = _json(root, zone, out["version"], "spec")
     assert len(v2["rooms"]) == len(v1["rooms"]) + 2

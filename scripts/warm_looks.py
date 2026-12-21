@@ -34,7 +34,7 @@ from ai.schema import DEFAULT_DECOR  # noqa: E402
 
 #: The address keys that ride at the body's top level (web/src/address.ts TOP_KEYS); every
 #: other key is a ``controls`` key. ``focus`` and ``generate`` are the page's own.
-TOP = {"mode", "seed", "prompt", "textures"}
+TOP = {"mode", "seed", "textures"}
 PAGE_ONLY = {"generate", "focus"}
 INTS = {"room_count", "locks", "decor_seed", "rooms_seed"}
 FLOATS = {"winding", "hall_length"}
@@ -94,17 +94,16 @@ def _value(key: str, raw: str):
 def link_body(url: str) -> dict:
     """The generate body a look link sends (``web/src/main.ts`` ``doGenerate`` from the
     fields ``address.ts`` fills), plus ``warm``. The server keys on the resolved plan, so a
-    default the page spells out and this leaves out meet."""
+    default the page spells out and this leaves out meet. A link that asks for a zone in words
+    (S-464) is a ValueError."""
     q = dict(parse_qsl(urlsplit(url).query, keep_blank_values=True))
-    mode = "prompt" if q.get("mode") in ("describe", "prompt") else "controls"
-    body: dict = {"mode": mode, "warm": True}
+    if q.get("mode") in ("describe", "prompt") or "prompt" in q:
+        raise ValueError("the link asks for a zone from a description; the page builds none")
+    body: dict = {"warm": True}
     if "seed" in q:
         body["seed"] = int(q["seed"])
     if q.get("textures") in ("recipe", "library"):
         body["textures"] = q["textures"]
-    if mode == "prompt":
-        body["prompt"] = q.get("prompt", "")
-        return body
     controls: dict = {"zone_type": q.get("zone_type", "dungeon")}
     for key, raw in q.items():
         if key in TOP or key in PAGE_ONLY or key == "zone_type":
