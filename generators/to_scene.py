@@ -28,7 +28,7 @@ _PASSABLE = 0x01                        # a triangle's flag: nothing collides wi
 _WHITE = 0xFFFFFFFF
 
 
-def to_scene(spec, ter, *, textures: Mapping[str, bytes], lights: Iterable = (),
+def to_scene(spec, ter, *, textures: Mapping[str, bytes], lights: Iterable[Light] = (),
              flips: Optional[Mapping[str, dict]] = None, trees=None, sites=None, decor=None,
              ladders=None, doors=None) -> Scene:
     """The scene of one build.
@@ -87,8 +87,7 @@ def to_scene(spec, ter, *, textures: Mapping[str, bytes], lights: Iterable = (),
     if doors is not None:
         layer("door", doors, [], listed=False)
 
-    out.lights = [Light(x.name, (x.x, x.y, x.z), (x.r, x.g, x.b), float(x.radius))
-                  for x in lights]
+    out.lights = list(lights)
     out.volumes = [Volume(r.id, r.kind, (r.center_x, r.center_y, r.center_z),
                           (r.extent_x, r.extent_y, r.extent_z)) for r in spec.regions]
     out.markers = _markers(spec, sites)

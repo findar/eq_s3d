@@ -23,6 +23,7 @@ from core.zon import ZonFile, ZonLight, ZonObject, ZonRegion
 from core.ter import TerFile
 from exporters import eq
 from exporters.gltf import preview, sidecar
+from scene import Light
 from .zone_spec import ZoneSpec
 from .textures.dds import blend_textures, dds_to_rgb
 from .textures.factory import texture_with_mode
@@ -648,7 +649,7 @@ class LadderBuild:
 # Decor: Props in rooms (room-decor spec task 9, Reqs 9, 10.3, 10.5, 10.6)
 # ---------------------------------------------------------------------------
 
-#: A light-bearing Prop's ZON light: warm, a torch's reach (Req 9.1).
+#: A light-bearing Prop's light: warm, a torch's reach (Req 9.1).
 PROP_LIGHT_RGB = (1.0, 0.6, 0.25)
 PROP_LIGHT_RADIUS = 30.0
 #: The entryway's light (step 363, S-363-Req-1), from stock's zone-ins (35 Classic to PoP
@@ -680,11 +681,11 @@ def room_light_rgb(spec: ZoneSpec, room) -> Tuple[float, float, float]:
     return PROP_LIGHT_RGB
 
 
-def entry_light(spec: ZoneSpec) -> Optional[ZonLight]:
+def entry_light(spec: ZoneSpec) -> Optional[Light]:
     """The entryway's light (S-363-Req-1): on its centreline ``ENTRY_LIGHT_AHEAD`` u on from
     the landing toward the first room, ``ENTRY_LIGHT_UP`` H over its floor and at least 1 H
     under its ceiling, in the first room's colour; None for a zone with no entryway. Never
-    geometry: a ZON light only."""
+    geometry: a light only."""
     import math
     from . import semantics
     from .layout import ENTRY_LAND, ENTRY_LAND_MIN_H, _entry_line, entryway_of
@@ -709,8 +710,8 @@ def entry_light(spec: ZoneSpec) -> Optional[ZonLight]:
     up = max(0.0, min(ENTRY_LIGHT_UP * h, cor.height - h))
     room = next((r for r in spec.rooms if r.id == cor.from_room), None)
     r, g, b = room_light_rgb(spec, room) if room is not None else PROP_LIGHT_RGB
-    return ZonLight(name="entry_light", x=round(x, 4), y=round(y, 4), z=cor.to_z + up,
-                    r=r, g=g, b=b, radius=ENTRY_LIGHT_RADIUS)
+    return Light("entry_light", (round(x, 4), round(y, 4), cor.to_z + up), (r, g, b),
+                 ENTRY_LIGHT_RADIUS)
 
 
 def prop_middle(p) -> Tuple[float, float, float]:
@@ -720,7 +721,7 @@ def prop_middle(p) -> Tuple[float, float, float]:
     return (p.x, p.y, p.z + half)
 
 
-def fill_lights(spec: ZoneSpec, rooms, lights) -> List[ZonLight]:
+def fill_lights(spec: ZoneSpec, rooms, lights) -> List[Light]:
     """The rooms' fill lights (S-363-Req-2): for each ``(RoomContext, Decorated, _)`` of
     ``rooms`` that is a room of *spec*, its Props whose middle (:func:`prop_middle`) no light of
     *lights* (or a fill light before it) reaches, a light over the ones within ``FILL_REACH``
@@ -730,8 +731,8 @@ def fill_lights(spec: ZoneSpec, rooms, lights) -> List[ZonLight]:
     from . import semantics
 
     by_id = {r.id: r for r in spec.rooms}
-    reach = [((lt.x, lt.y, lt.z), lt.radius) for lt in lights]
-    out: List[ZonLight] = []
+    reach = [(lt.position, lt.radius) for lt in lights]
+    out: List[Light] = []
     for ctx, d, _ in rooms:
         room = by_id.get(ctx.id)
         if ctx.source != "room" or room is None:
@@ -749,8 +750,7 @@ def fill_lights(spec: ZoneSpec, rooms, lights) -> List[ZonLight]:
             z = min(max(z, room.floor_z + h), room.floor_z + 0.75 * room.height)
             c = (round(x, 4), round(y, 4), round(z, 4))
             radius = round(max(FILL_MIN, max(math.dist(c, m) for m in near) + FILL_MARGIN), 4)
-            out.append(ZonLight(name=f"decor_fill_{len(out):04d}", x=c[0], y=c[1], z=c[2],
-                                r=rgb[0], g=rgb[1], b=rgb[2], radius=radius))
+            out.append(Light(f"decor_fill_{len(out):04d}", c, rgb, radius))
             reach.append((c, radius))
             dark = [m for m in dark if math.dist(m, c) > radius]
     return out
@@ -979,19 +979,18 @@ class DecorBuild:
         # in id order; empty for a one-District zone, whose record is as it always was.
         self.districts: List[dict] = []
 
-    def lights(self) -> List[ZonLight]:
-        """One ZON point light per light-bearing Prop, at its flame (Req 9.1)."""
+    def lights(self) -> List[Light]:
+        """One point light per light-bearing Prop, at its flame (Req 9.1)."""
         import math
         out = []
         for k, (fname, p) in enumerate(f for f in self.placed if f[1].light):
             fx, fy, fz = _flame(self.models[fname])
             fy, fz = fy * math.cos(p.roll), fz * math.cos(p.roll)    # turned over (step 348)
             c, s = math.cos(p.yaw), math.sin(p.yaw)
-            out.append(ZonLight(
-                name=f"decor_light_{k:04d}",
-                x=p.x + (c * fx - s * fy) * p.scale, y=p.y + (s * fx + c * fy) * p.scale,
-                z=p.z + fz * p.scale, r=PROP_LIGHT_RGB[0], g=PROP_LIGHT_RGB[1],
-                b=PROP_LIGHT_RGB[2], radius=PROP_LIGHT_RADIUS))
+            out.append(Light(
+                f"decor_light_{k:04d}",
+                (p.x + (c * fx - s * fy) * p.scale, p.y + (s * fx + c * fy) * p.scale,
+                 p.z + fz * p.scale), PROP_LIGHT_RGB, PROP_LIGHT_RADIUS))
         return out
 
     def room_records(self) -> Dict[str, dict]:
@@ -1783,12 +1782,12 @@ class ZoneBuilder:
             textures[HIDDEN_TEXTURE] = hidden_texture()
         return textures, modes, dds_by_name
 
-    def _lights(self, decor) -> List[ZonLight]:
+    def _lights(self, decor) -> List[Light]:
         """Every light of the zone, in the order written: the spec's, the entryway's (step 363,
         S-363-Req-1), one more per light-bearing Prop (the room's own stays, Req 9.1), then a
         fill light over a room's Props none of those reaches (S-363-Req-2)."""
-        lights = [ZonLight(name=lt.id, x=lt.x, y=lt.y, z=lt.z, r=lt.r, g=lt.g, b=lt.b,
-                           radius=lt.radius) for lt in self.spec.lights]
+        lights = [Light(lt.id, (lt.x, lt.y, lt.z), (lt.r, lt.g, lt.b), float(lt.radius))
+                  for lt in self.spec.lights]
         entry = entry_light(self.spec)
         if entry is not None:
             lights.append(entry)
@@ -2016,7 +2015,8 @@ class ZoneBuilder:
                     yaw=p.yaw, pitch=p.pitch, roll=p.roll, scale=p.scale,
                 ))
 
-        zon.lights = self._lights(decor)
+        zon.lights = [ZonLight(lt.name, *lt.position, *lt.colour, lt.radius)
+                      for lt in self._lights(decor)]
 
         for region in self.spec.regions:
             prefix = _REGION_PREFIX.get(region.kind, "APV")
