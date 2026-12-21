@@ -60,14 +60,12 @@ from pathlib import Path
 from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence
 
 from analyzer.rof2check import FormatReport, check_eqg
+from analyzer.shipped import ShippedMesh, placed_in
 from analyzer.traverse import (
-    AgentModel, OutlineResult, RoomResult, TraversalReport, ladders_key, load_ter_from_eqg,
-    placed_models,
-    report_with_props, shell_report, ter_bytes_from_eqg, validate,
+    AgentModel, OutlineResult, RoomResult, TraversalReport, ladders_key, report_with_props,
+    shell_report, validate,
 )
 from core.paths import OutputRoot
-from core.pfs import PfsArchive
-from core.ter import TerFile
 from generators.builder import BuildResult, SavedStages, ZoneBuilder, placed_key
 from generators.eqmap import build_map_file, prop_marks, site_marks, write_map_files
 from generators.mapgeom import extract_outline, outline_summary, with_solids
@@ -79,6 +77,7 @@ from generators.quality import QualityReport, measure, quality_summary
 from generators.zone_spec import ZoneSpec
 from generators.zone_types import enabled_zone_types
 from generators.wilderness.matrix import StrandedAreaError
+from scene import Scene
 
 logger = logging.getLogger("eq_s3d.pipeline")
 
@@ -224,14 +223,15 @@ class GenerationFailed(Exception):
 
 def judge_walk(result: BuildResult, spec: ZoneSpec, agent: Optional[AgentModel] = None, *,
                reuse: bool = False) -> TraversalReport:
-    """The walk gate on a build: :func:`_traversal_report` on what ``result`` holds, so a caller
-    hands over the build and not which part of it the gate reads."""
-    return _traversal_report(result.eqg_path, spec, agent, reuse=reuse, built=result)
+    """The walk gate on a build: :func:`_traversal_report` on the scene its archive was written
+    from."""
+    return _traversal_report(result.scene, spec, agent, reuse=reuse, built=result)
 
 
-def _traversal_report(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel], *,
+def _traversal_report(scene: Scene, spec: ZoneSpec, agent: Optional[AgentModel], *,
                       reuse: bool = False, built=None) -> TraversalReport:
-    """The traversability verdict for a built zone.
+    """The traversability verdict for a built zone, read from its scene as it ships
+    (``analyzer.shipped``), never from the archive.
 
     Room-graph zones: every room reachable + corridor continuity
     (``analyzer.traverse.validate``). Open wilderness (the spec carries a
@@ -241,68 +241,65 @@ def _traversal_report(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel
     the dungeon's rooms reached from the outdoor Spawn and its corridors.
 
     The room gate (room-graph zones and an outdoor dungeon's rooms) is :func:`_room_gate`:
-    ``reuse`` (a partial rebuild) judges the Props against a kept shell of this TER when
+    ``reuse`` (a partial rebuild) judges the Props against a kept shell of its TER when
     there is one. An outdoor dungeon's bowl, and an open wilderness's, always run in full:
     the bowl judges the Sites' Props, which the decor seed places too. ``built`` (the
-    ``BuildResult``) hands the room gate the decor cut check's shell of this TER.
+    ``BuildResult``) hands the room gate its TER bytes, which the kept shells are filed
+    under, and the decor cut check's shell of them.
     """
     if is_outdoor_dungeon(spec):
-        # The TER is read and parsed once, for the room gate and the bowl (step 35 task 14).
-        arc = PfsArchive.from_file(eqg_path)
-        data, zone_name = ter_bytes_from_eqg(eqg_path, arc=arc)
-        ter = TerFile.from_bytes(data, name=zone_name)
-        rooms = _room_gate(eqg_path, spec, agent, reuse, arc=arc, ter=ter, built=built)
-        return outdoor_dungeon_report(eqg_path, spec, agent, rooms=rooms, ter=ter)
+        rooms = _room_gate(scene, spec, agent, reuse, built=built)
+        return outdoor_dungeon_report(scene, spec, agent, rooms=rooms)
     if spec.wilderness is not None:
         from generators.wilderness.build import bowl_report
-        data, name = ter_bytes_from_eqg(eqg_path)
-        return bowl_report(spec, TerFile.from_bytes(data, name=name), agent)
-    return _room_gate(eqg_path, spec, agent, reuse, built=built)
+        return bowl_report(spec, scene, agent)
+    return _room_gate(scene, spec, agent, reuse, built=built)
 
 
-def _room_gate(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel],
-               reuse: bool, *, arc: Optional[PfsArchive] = None,
-               ter: Optional[TerFile] = None, built=None) -> TraversalReport:
-    """``validate(eqg_path, spec=spec, agent=agent, check_corridors=True)``, as its two parts
+def _room_gate(scene: Scene, spec: ZoneSpec, agent: Optional[AgentModel],
+               reuse: bool, *, built=None) -> TraversalReport:
+    """``validate(scene, spec=spec, agent=agent, check_corridors=True)``, as its two parts
     (``shell_report`` then ``report_with_props``): the same verdict either way. With
     ``reuse`` the shell kept for this TER (``generators.rebuild.SHELLS``) stands in for the
     first part; with none kept it is made and kept for next time. The report's ``shell``
-    carries its cache key, so an accepted build can keep it (:func:`_keep_shell`). ``arc``
-    and ``ter``: the archive and its TER parsed, when the caller has read them. ``built``: the
-    build, whose decor cut check made this shell already when it judged the same TER bytes
-    with the same agent (step 49 task 1); it stands in as a kept one does, and when the ZON
-    places exactly the Props its check last judged, that verdict is the gate's."""
-    if arc is None:
-        arc = PfsArchive.from_file(eqg_path)      # read once, for the TER and the ZON
-    data, zone_name = ter_bytes_from_eqg(eqg_path, arc=arc)
-    key = SHELLS.key(data, spec, agent)
+    carries its cache key, so an accepted build can keep it (:func:`_keep_shell`). ``built``: the
+    build. Its ``ter_bytes`` key the kept shells (without them none is kept or taken), and its
+    decor cut check made this shell already when it judged the same TER bytes
+    with the same agent (step 49 task 1); it stands in as a kept one does, and when the scene
+    places exactly the Props its check last judged, that verdict is the gate's. A shell stands
+    in only for the mesh it was made from (``Shell.is_of``), whatever the key says."""
+    mesh = ShippedMesh(scene.world)
+    data = getattr(built, "ter_bytes", None)
+    key = SHELLS.key(data, spec, agent) if data is not None else None
     # The placed models, read once: the ladders among them prove the shell's climbs (step 308),
     # so a shell made with other ladders is not this build's.
-    placed_all = placed_models(eqg_path, arc=arc)
+    placed_all = placed_in(scene)
     lkey = ladders_key(placed_all)
-    shell = SHELLS.shell(key) if reuse else None
-    if shell is not None and shell.ladders != lkey:
+
+    def stands_in(kept) -> bool:
+        return kept is not None and kept.ladders == lkey and kept.is_of(mesh)
+
+    shell = SHELLS.shell(key) if reuse and key is not None else None
+    if not stands_in(shell):
         shell = None
     made, judged = getattr(built, "shell", None), None
-    if (shell is None and made is not None and built.ter_bytes == data
-            and repr(made.agent) == key[1] and made.ladders == lkey):
+    if (shell is None and key is not None and made is not None
+            and repr(made.agent) == key[1] and stands_in(made)):
         shell, judged = made, built.judged
         shell.key = key
         if reuse:
             SHELLS.keep_shell(key, shell)
     if shell is None:
-        if ter is None:
-            ter = TerFile.from_bytes(data, name=zone_name)
-        shell = shell_report(ter, spec, agent, True, zone_name=zone_name, ladders=placed_all)
+        shell = shell_report(mesh, spec, agent, True, zone_name=scene.name, ladders=placed_all)
         shell.key = key
-        if reuse:
+        if reuse and key is not None:
             SHELLS.keep_shell(key, shell)
     placed = placed_all if shell.seed_face is not None else ()
     if judged is None or judged[0] != placed_key(placed):
-        return report_with_props(shell, spec, placed, zone_name=zone_name)
+        return report_with_props(shell, spec, placed, zone_name=scene.name)
     # The cut check judged these very Props on this shell: its findings, as report_with_props
     # records them.
-    report = report_with_props(shell, spec, (), zone_name=zone_name)
+    report = report_with_props(shell, spec, (), zone_name=scene.name)
     report.outlines += [OutlineResult(f.where or "props", False, str(f)) for f in judged[1]]
     return report
 
@@ -439,8 +436,6 @@ STAGE_DECOR, STAGE_ROOMS, STAGE_ZONE = "decor", "rooms", "zone"
 #: Stage rerolls on one World before the retry draws a fresh ``seed``.
 MAX_STAGE_REROLLS = 2
 
-#: The ZON object names the builder gives Props (``ZoneBuilder._build_zon``).
-PROP_OBJECT_PREFIX = "decor_"
 
 
 def _takes_rooms_seed(factory: Callable[..., ZoneSpec]) -> bool:
@@ -454,16 +449,16 @@ def _takes_rooms_seed(factory: Callable[..., ZoneSpec]) -> bool:
     return any(p.name == "rooms_seed" or p.kind is p.VAR_KEYWORD for p in params)
 
 
-def _report_without_props(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel],
+def _report_without_props(scene: Scene, spec: ZoneSpec, agent: Optional[AgentModel],
                           report: TraversalReport) -> Optional[TraversalReport]:
-    """The room gate run again with the build's Props left out (its ``decor_``
-    ZON objects; the TER is the same whatever the Props, room-decor Req 6.4).
+    """The room gate run again with the build's Props left out (the mesh is
+    the same whatever the Props, room-decor Req 6.4).
     ``report`` itself when the build has no Props. An outdoor dungeon's bowl
     keeps the verdict ``report`` gave it (the bowl judges Site Props on its own
     terms, so a fault there is never put on the rooms' Props). ``None`` for an
     open wilderness, whose one gate can't leave Props out."""
-    placed = placed_models(eqg_path)
-    kept = [p for p in placed if not p.name.startswith(PROP_OBJECT_PREFIX)]
+    placed = placed_in(scene)
+    kept = [p for p in placed if p.kind != "prop"]
     if len(kept) == len(placed):
         return report
     shell = getattr(report, "shell", None)
@@ -472,7 +467,7 @@ def _report_without_props(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentM
         # The room gate's mesh part is the same whatever the Props: judge the rest
         # against the shell the gate just used (``validate``'s own two parts).
         if shell is None:
-            return validate(eqg_path, spec=spec, agent=agent, check_corridors=True, placed=kept)
+            return validate(scene, spec=spec, agent=agent, check_corridors=True, placed=kept)
         return report_with_props(shell, spec, kept, zone_name=report.zone_name)
 
     if is_outdoor_dungeon(spec):
@@ -511,7 +506,7 @@ def _blame(result: BuildResult, spec: ZoneSpec, report: TraversalReport,
     Attachment -> ``rooms``; otherwise (a format failure among them) ``zone``."""
     if not fmt.passed:
         return STAGE_ZONE
-    bare = _report_without_props(result.eqg_path, spec, agent, report)
+    bare = _report_without_props(result.scene, spec, agent, report)
     if bare is None:
         return STAGE_ZONE
     if bare.passed and bare.corridors_passed:
@@ -944,9 +939,7 @@ def generate_validated(
                 map_meta = _write_map_artifacts(root, result, scratch,
                                                 report.surface, agent,
                                                 all_warnings, keep=True,
-                                                reuse=stages is not None,
-                                                ter_bytes=(stages.ter_bytes if stages
-                                                           is not None else None))
+                                                reuse=stages is not None)
                 _write_handoffs(root, result, scratch)
                 _write_inputs(root, spec, scratch, use_seed, request, started)
                 moved = _finalize_build(
@@ -1045,7 +1038,7 @@ def _cause(e: BaseException) -> str:
 def _write_map_artifacts(root: OutputRoot, result: BuildResult, scratch: Path,
                          surface, agent: Optional[AgentModel],
                          warnings: List[str], *, keep: bool = False,
-                         reuse: bool = False, ter_bytes: Optional[bytes] = None) -> dict:
+                         reuse: bool = False) -> dict:
     """Write ``<name>.map.svg`` and ``maps/<name>*.txt`` into ``scratch``.
 
     Runs after the gates pass, before the move out of scratch (design
@@ -1057,24 +1050,17 @@ def _write_map_artifacts(root: OutputRoot, result: BuildResult, scratch: Path,
 
     The outline traced from the TER is kept per TER (``generators.rebuild.SHELLS``) with
     ``keep``, and with ``reuse`` (a partial rebuild) a kept one is used instead of tracing
-    it again (Req 4.4); the map files are drawn again with this build's Props. ``ter_bytes``
-    are the build's TER bytes when the caller has them (a partial rebuild's are the
-    parent's, ``ZoneBuilder.build`` checks they are), so the ``.eqg`` isn't read for them.
+    it again (Req 4.4); the map files are drawn again with this build's Props.
     """
     spec = result.spec
     name = spec.name.lower()
     scratch = scratch.resolve()
     try:
-        if ter_bytes is None:
-            data, zone_name = ter_bytes_from_eqg(result.eqg_path)
-        else:
-            data, zone_name = ter_bytes, Path(result.eqg_path).stem.lower()
-        key = SHELLS.key(data, spec, agent) if keep or reuse else None
+        key = SHELLS.key(result.ter_bytes, spec, agent) if keep or reuse else None
         traced = SHELLS.outline(key) if reuse else None
         if traced is None:
-            ter = TerFile.from_bytes(data, name=zone_name)
-            traced = extract_outline(ter, spec.safe_point, agent, surface=surface,
-                                     spec=spec)
+            traced = extract_outline(ShippedMesh(result.scene.world), spec.safe_point, agent,
+                                     surface=surface, spec=spec)
             if key is not None:
                 SHELLS.keep_outline(key, traced)
         outline = with_solids(traced, spec)
@@ -1083,7 +1069,7 @@ def _write_map_artifacts(root: OutputRoot, result: BuildResult, scratch: Path,
         outline = None
         warnings.append(f"outline_unavailable:{_cause(e)}")
     # Sites (wilderness / outdoor dungeon): what this build wrote, Footprints
-    # from the .eqg and labels from the sidecar, never a second placement.
+    # from the scene and labels from the sidecar, never a second placement.
     sites = None
     sidecar = None
     if result.sidecar_path is not None and (spec.wilderness is not None or spec.decor not in (None, "none")):
@@ -1094,16 +1080,16 @@ def _write_map_artifacts(root: OutputRoot, result: BuildResult, scratch: Path,
             warnings.append(f"{'sites' if spec.wilderness is not None else 'props'}_unmapped:{_cause(e)}")
     if spec.wilderness is not None and sidecar is not None:
         try:
-            sites = site_marks(result.eqg_path, sidecar)
+            sites = site_marks(result.scene, sidecar)
         except Exception as e:
             logger.warning("site marks failed for %s", name, exc_info=True)
             warnings.append(f"sites_unmapped:{_cause(e)}")
-    # Props (room-decor Req 10.4): the built ones, from the .eqg and the sidecar,
+    # Props (room-decor Req 10.4): the built ones, from the scene and the sidecar,
     # over the traced outline only (a failed trace stays the plain schematic).
     props = None
     if outline is not None and sidecar is not None and sidecar.get("decor"):
         try:
-            props = prop_marks(result.eqg_path, sidecar)
+            props = prop_marks(result.scene, sidecar)
         except Exception as e:
             logger.warning("prop marks failed for %s", name, exc_info=True)
             warnings.append(f"props_unmapped:{_cause(e)}")

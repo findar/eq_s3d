@@ -31,6 +31,7 @@ from analyzer.traverse import _door_strips, validate
 from core.pfs import PfsArchive
 from core.ter import MAGIC_MODEL, Material, Polygon, TerFile, Vertex
 from core.zon import ZonFile, ZonObject
+from exporters.eq.read import read_scene
 from generators.builder import ZoneBuilder
 from generators.pipeline import _traversal_report
 from tests.pbt_helpers import scaled
@@ -188,7 +189,7 @@ def test_each_failure_named(name, flips):
 
 
 def test_cut_judged_from_what_ships(built, tmp_path):
-    """The pipeline's own gate call reads the ZON objects and models packed
+    """The pipeline's own gate call, on the objects and models packed
     in the ``.eqg``: no ``placed`` passes in, so nothing takes the placer's
     word."""
     spec, eqg = built
@@ -204,7 +205,7 @@ def test_cut_judged_from_what_ships(built, tmp_path):
     arc.add(zon_name, zon.to_bytes())
     arc.write_file(shipped)
 
-    report = _traversal_report(shipped, spec, None)
+    report = _traversal_report(read_scene(shipped), spec, None)
     assert not report.passed
     fails = [o for o in report.outlines if not o.ok]
     assert _kinds(fails) == EXPECTED["cut"][0]

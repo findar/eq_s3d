@@ -12,10 +12,10 @@ import pytest
 
 from core.pfs import PfsArchive
 from core.zon import ZonFile
+from exporters.eq.read import load_ter_from_eqg
 from generators import outdoor_dungeon as od
 from generators import stages
 from generators.builder import ZoneBuilder
-from generators.pipeline import load_ter_from_eqg
 from generators.sites.placement import gap
 from generators.world import world_of
 import generators.wilderness.build as wb

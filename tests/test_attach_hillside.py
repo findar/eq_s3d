@@ -52,7 +52,7 @@ def forbid_world_and_build(monkeypatch) -> None:
     import generators.wilderness.build as wb
 
     for name in ("synthesize_landscape", "_landscape", "landscape_for",
-                 "build_wilderness_ter", "_reached_faces", "_gate_zon"):
+                 "build_wilderness_ter", "_reached_faces", "ground_scene"):
         monkeypatch.setattr(wb, name, _forbidden)
     for name in ("landscape_for", "build_wilderness_ter", "build_outdoor_dungeon_ter",
                  "build_outdoor_ter", "outdoor_dungeon_report"):

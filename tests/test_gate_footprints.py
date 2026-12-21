@@ -15,6 +15,7 @@ models.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -148,7 +149,7 @@ def _gate(zone, items, pois=()):
     """The whole bowl gate's verdict on a hand-built zone."""
     spec, ter, ground = zone
     zon, models = _zon(ground, items)
-    return wb.bowl_report(spec, ter, zon=zon, models=models, pois=pois).rooms[0]
+    return wb.bowl_report(spec, ter, placed=placed_from_zon(zon, models), pois=pois).rooms[0]
 
 
 def _site(zone, dx=90.0, dy=0.0):
@@ -342,10 +343,10 @@ def test_p2_trees_footprints_agree_with_trees_block_on_builds(seed, level, edges
     spec.sites = "none"  # P2 is about tree-only zones
     ter = wb.build_wilderness_ter(spec, "ter_karana", 2)
     veg = wb.vegetation_for(spec, ter)
-    zon, models = wb._gate_zon(spec, ter)
-    assert len(zon.objects) == len(veg.placement.instances) > 0
+    placed = wb.ground_objects(spec, wb.ground_scene(spec, ter))
+    assert len(placed) == len(veg.placement.instances) > 0
     disc = wb.trees_block(spec, ter, veg.placement.instances)
-    footprints = wb.structure_failures(spec, ter, zon, models)
+    footprints = wb.structure_failures(spec, ter, placed)
     assert (disc is None) == (not footprints), (disc, footprints)
 
 
@@ -384,7 +385,8 @@ def test_p2_trees_rings_agree_with_trees_block(zone, n, radius):
     n = int(n * radius / 200.0) or 1      # keep the spacing band whatever the radius
     trees, zon, models = _ring_zon(spec, ground, n, radius)
     disc = wb.trees_block(spec, ter, trees)
-    footprints = wb.structure_failures(spec, ter, zon, models)
+    placed = [replace(p, kind="tree") for p in placed_from_zon(zon, models)]
+    footprints = wb.structure_failures(spec, ter, placed)
     assert (disc is None) == (not footprints), (n, radius, disc, footprints)
     if footprints:
         assert footprints[0].startswith("tree trunks cut off playable cell")

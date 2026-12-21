@@ -160,11 +160,11 @@ P11_BLOCKS = [P11_SEEDS[i:i + 10] for i in range(0, len(P11_SEEDS), 10)]
 def test_p11_sites_with_props_pass_the_footprint_gate(rules, catalogue, control, block):
     """P11: at Normal and Dense (Sites and Decor both), Sites with their Props pass the
     wilderness Footprint gate with the trees and Structures, every POI reached and every
-    Site_Clear free, on 40 seeds (here one control, one block of them). The gate reads the ZON the builder writes (``_gate_zon``,
-    its Props from ``builder.decor_for``). Which models may stand on open ground is the
+    Site_Clear free, on 40 seeds (here one control, one block of them). The gate reads what a build
+    stands on the ground (``ground_scene``, its Props from ``builder.decor_for``). Which models may stand on open ground is the
     catalogue's measured ``open_ground`` (``prop_catalogue.py screen``), not judged here."""
     import generators.wilderness.build as wb
-    from analyzer.footprints import check_footprints, placed_from_zon
+    from analyzer.footprints import check_footprints
     from analyzer.traverse import AgentModel
     from generators.room_context import site_contexts
 
@@ -183,10 +183,10 @@ def test_p11_sites_with_props_pass_the_footprint_gate(rules, catalogue, control,
             assert all(catalogue.models[p.key].open_ground for p in d.props)
             failed += [f"{control} seed {seed} {ctx.id}: {why}"
                        for why in site_clear_problems(ctx, d.props) + check(ctx, d)]
-        zon, models = wb._gate_zon(spec, ter)
-        assert sum(1 for o in zon.objects if o.name.startswith("decor_")) == here
+        placed = wb.ground_objects(spec, wb.ground_scene(spec, ter))
+        assert sum(1 for p in placed if p.kind == "prop") == here
         ground = wb._ground_raster(spec, ter, agent)
-        report = check_footprints(ground, placed_from_zon(zon, models),
+        report = check_footprints(ground, placed,
                                   wb.sites_for(spec, ter).pois(), agent)
         failed += [f"{control} seed {seed}: {f}" for f in report.failures]
     print("Sites and Props by kind:", {k: (kinds[k], props[k]) for k in sorted(kinds)})

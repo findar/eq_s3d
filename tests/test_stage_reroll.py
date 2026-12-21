@@ -57,9 +57,9 @@ def gate(monkeypatch):
     queue, bare = [], {}
     real = pipeline._traversal_report
 
-    def traversal(eqg, spec, agent, **kw):
+    def traversal(scene, spec, agent, **kw):
         if not queue:
-            return real(eqg, spec, agent, **kw)
+            return real(scene, spec, agent, **kw)
         fail, without = FAULTS[queue.pop(0)]
         report = fail(spec)
         bare[id(report)] = without(spec) if without else report
@@ -67,7 +67,7 @@ def gate(monkeypatch):
 
     monkeypatch.setattr(pipeline, "_traversal_report", traversal)
     monkeypatch.setattr(pipeline, "_report_without_props",
-                        lambda eqg, spec, agent, report: bare[id(report)])
+                        lambda scene, spec, agent, report: bare[id(report)])
     return lambda *faults: queue.extend(faults)
 
 
@@ -173,7 +173,7 @@ def test_blame_reads_the_report(monkeypatch):
     spec = _factory(3)
 
     class Built:
-        eqg_path = None
+        scene = None
         attachments = [type("A", (), {"layout": spec})()]
 
     ok, bad = FormatReport(passed=True, checks=[]), FormatReport(passed=False, checks=[])

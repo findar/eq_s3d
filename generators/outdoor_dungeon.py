@@ -3028,31 +3028,27 @@ def build_outdoor_dungeon_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -
 SITE_CLEAR = FOOTPRINT_CLEAR_WIDTH
 
 
-def outdoor_dungeon_report(eqg_path, spec: ZoneSpec, agent=None, *, rooms=None, ter=None):
-    """The gate on a built outdoor dungeon, as one ``TraversalReport``: the
-    wilderness bowl check on the open ground (its "bowl" room), then every
-    dungeon room reached from the outdoor Spawn (the spec's safe point) and
-    every corridor continuous, on the same merged TER.
+def outdoor_dungeon_report(zone, spec: ZoneSpec, agent=None, *, rooms=None):
+    """The gate on a built outdoor dungeon (its scene, or its archive's path), as one
+    ``TraversalReport``: the wilderness bowl check on the open ground (its "bowl" room), then
+    every dungeon room reached from the outdoor Spawn (the spec's safe point) and
+    every corridor continuous, on the same one mesh.
 
     ``rooms`` is the room gate's report when the caller already has it (the
     pipeline judges a partial rebuild's Props against a kept shell); else it is
     ``validate``'s. The bowl always runs here in full: it judges the Sites'
     Props, which the decor seed places too."""
-    from analyzer.traverse import AgentModel, load_ter_from_eqg, validate
+    from analyzer.traverse import AgentModel, scene_of, validate
     from generators.wilderness.build import bowl_report
 
     agent = agent or AgentModel()
-    report = rooms if rooms is not None else validate(eqg_path, spec=spec, agent=agent,
+    scene = scene_of(zone)
+    report = rooms if rooms is not None else validate(scene, spec=spec, agent=agent,
                                                       check_corridors=True)
-    # ``ter``: the caller's parse of this build's TER (the pipeline's room gate read it).
-    # The room gate built its walk surface on the same TER for the same agent: the bowl
+    # The room gate built its walk surface on the same mesh for the same agent: the bowl
     # floods that one, not a second (step 35 task 14; the same verdict).
-    if ter is None:
-        ter, _ = load_ter_from_eqg(eqg_path)
-        surface = None
-    else:
-        surface = report.surface if report.agent == agent else None
-    bowl = bowl_report(spec, ter, agent, surface=surface)
+    surface = report.surface if report.agent == agent else None
+    bowl = bowl_report(spec, scene, agent, surface=surface)
     report.rooms = list(bowl.rooms) + list(report.rooms)
     report.total_rooms += bowl.total_rooms
     report.reachable_rooms += bowl.reachable_rooms

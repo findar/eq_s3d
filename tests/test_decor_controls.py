@@ -282,7 +282,7 @@ def test_p10_a_decor_seed_changes_only_props(tmp_path):
                if o.name.startswith("decor_")] for _, zon in zons]
     assert placed[0] and placed[0] != placed[1]
     side = json.loads(builds[1].sidecar_path.read_text(encoding="utf-8"))
-    marks = prop_marks(builds[1].eqg_path, side)
+    marks = prop_marks(builds[1].scene, side)
     rows = [p for r in side["rooms"] + side.get("corridors", []) for p in r.get("props", [])]
     assert len(marks.points) == len(rows) == side["decor"]["props"]
     assert len(marks.footprints) == sum(1 for p in rows if p["mount"] == "floor")

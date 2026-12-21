@@ -324,7 +324,7 @@ def test_props_pass_the_gate_and_decor_agrees(decorated, label):
 
     spec, result = decorated[label, "normal"]
     _arc, _zon_, side = _loaded(result)
-    report = _traversal_report(result.eqg_path, spec, None)
+    report = _traversal_report(result.scene, spec, None)
     failures = [o.reason for o in report.outlines if not o.ok]
     assert report.passed and report.corridors_passed and not failures, failures
     assert side["decor"]["check"] == []
@@ -345,7 +345,7 @@ def test_decor_agrees_with_the_gate_where_it_once_didnt(tmp_path, label, seed):
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
     assert side["decor"]["props"] > 0 and side["decor"]["check"] == []
-    report = _traversal_report(result.eqg_path, spec, None)
+    report = _traversal_report(result.scene, spec, None)
     failures = [o.reason for o in report.outlines if not o.ok]
     assert report.passed and not failures, failures
 
@@ -371,7 +371,7 @@ def test_a_dais_tops_edge_is_no_way_through(tmp_path):
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert any(p.purpose == "boss" for p in room.pois), "the layout moved: re-pin"
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
-    report = _traversal_report(result.eqg_path, spec, None)
+    report = _traversal_report(result.scene, spec, None)
     failures = [o.reason for o in report.outlines if not o.ok]
     assert report.passed and not failures, failures
 
@@ -387,7 +387,7 @@ def _cave_graph(tmp_path, verticality, rooms, seed, room_id):
     spec = _with_decor(plan_to_spec(plan, seed=seed, warnings=[]))
     room = next(r for r in spec.rooms if r.id == room_id)
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
-    report = _traversal_report(result.eqg_path, spec, None)
+    report = _traversal_report(result.scene, spec, None)
     return room, report, [o.reason for o in report.outlines if not o.ok]
 
 

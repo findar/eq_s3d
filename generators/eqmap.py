@@ -35,8 +35,10 @@ import numpy as np
 from core.paths import OutputRoot
 from core.pfs import PfsArchive
 from core.ter import TerFile
+from scene import Scene
 
 if TYPE_CHECKING:
+    from analyzer.shipped import ColumnMesh
     from generators.mapgeom import OutlineSet
     from generators.zone_spec import ZoneSpec
 
@@ -257,8 +259,8 @@ SITE_COLOUR = (160, 82, 45)   # sienna: Footprint lines and Site labels
 class SiteFootprint:
     """One placed Structure's Footprint: the plan hull of its collidable
     triangles as placed in the ZON (what the Footprint gate judged), at the
-    ground height of its ZON object."""
-    name: str                                  # ZON object (site_NNNN)
+    ground height it stands at."""
+    name: str                                  # its name in the scene (site_NNNN)
     z: float
     points: tuple[tuple[float, float], ...]    # world plan hull, counter-clockwise
 
@@ -329,15 +331,13 @@ def zoneline_marks(sidecar: dict) -> tuple[ZoneLineMark, ...]:
     return tuple(out)
 
 
-def site_marks(eqg_path: Path | str, sidecar: dict) -> Optional[SiteMarks]:
+def site_marks(scene: Scene, sidecar: dict) -> Optional[SiteMarks]:
     """The Sites of a built zone, from what the build wrote: Footprints from
-    the ``.eqg`` (each ``site_*`` ZON object's collidable triangles, placed by
-    ``analyzer.footprints.placed_from_zon``), labels from the sidecar's
+    its scene (each Structure's collidable triangles, where it stands as shipped:
+    ``analyzer.shipped.placed_in``), labels from the sidecar's
     ``sites`` block. ``None`` when the build has no Sites."""
-    from types import SimpleNamespace
-
-    from analyzer.footprints import _hull, placed_from_zon, world_triangles
-    from core.zon import ZonFile
+    from analyzer.footprints import _hull, world_triangles
+    from analyzer.shipped import placed_in
 
     zonelines = zoneline_marks(sidecar)
     block = sidecar.get("sites") or {}
@@ -346,14 +346,10 @@ def site_marks(eqg_path: Path | str, sidecar: dict) -> Optional[SiteMarks]:
         return SiteMarks(zonelines=zonelines) if zonelines else None
     labels = tuple(SiteLabel(f"{s['inhabitant'].capitalize()} {s['kind']}",
                              float(s["x"]), float(s["y"]), float(s["z"])) for s in sites)
-    arc = PfsArchive.from_file(Path(eqg_path))
-    zon_name = next(f for f in arc.list_files() if f.lower().endswith(".zon"))
-    zon = ZonFile.from_bytes(arc.get(zon_name))
-    objs = [o for o in zon.objects if o.name.lower().startswith("site_")]
-    wanted = {zon.models[o.model_id] for o in objs}
-    models = {f: TerFile.from_bytes(arc.get(f), name=f) for f in wanted}
     footprints = []
-    for p in placed_from_zon(SimpleNamespace(objects=objs, models=zon.models), models):
+    for p in placed_in(scene):
+        if p.kind != "structure":
+            continue
         tri = world_triangles(p)
         if not len(tri):
             continue
@@ -368,16 +364,16 @@ def site_marks(eqg_path: Path | str, sidecar: dict) -> Optional[SiteMarks]:
 # ---------------------------------------------------------------------------
 
 PROP_COLOUR = (120, 80, 150)  # muted purple: floor Props' Footprint lines
-#: How far (u) a ZON object may sit from its sidecar row and still be that Prop
-#: (the ZON stores float32; the sidecar rounds to 3 decimals).
+#: How far (u) a placed object may sit from its sidecar row and still be that Prop
+#: (it ships as float32; the sidecar rounds to 3 decimals).
 PROP_MATCH = 0.05
 
 
 @dataclass(frozen=True)
 class PropFootprint:
     """One floor Prop's Footprint: the plan hull of its model's triangles as
-    placed in the ZON, at the height of its ZON object."""
-    name: str                                  # ZON object (decor_NNNN)
+    it stands, at its own height."""
+    name: str                                  # its name in the scene (decor_NNNN)
     kind: str
     z: float
     points: tuple[tuple[float, float], ...]    # world plan hull, counter-clockwise
@@ -405,33 +401,24 @@ def _sidecar_props(sidecar: dict) -> list:
     return rows
 
 
-def prop_marks(eqg_path: Path | str, sidecar: dict) -> Optional[PropMarks]:
-    """The Props of a built zone, from what the build wrote: each ``decor_*``
-    ZON object in the ``.eqg``, its Mount and kind from the sidecar row at its
+def prop_marks(scene: Scene, sidecar: dict) -> Optional[PropMarks]:
+    """The Props of a built zone, from what the build wrote: each Prop standing
+    in its scene as shipped, its Mount and kind from the sidecar row at its
     position (rooms' ``props``). Floor Props get a Footprint, the plan hull of
     their model's triangles placed as the client places them. ``None`` when
     the build has no Props."""
-    from types import SimpleNamespace
-
-    import numpy as np
-
-    from analyzer.footprints import _hull, placed_from_zon, world_triangles
-    from core.zon import ZonFile
+    from analyzer.footprints import _hull, world_triangles
+    from analyzer.shipped import placed_in
 
     rows = _sidecar_props(sidecar)
     if not rows:
         return None
     at = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows], dtype=np.float64)
-    arc = PfsArchive.from_file(Path(eqg_path))
-    zon_name = next(f for f in arc.list_files() if f.lower().endswith(".zon"))
-    zon = ZonFile.from_bytes(arc.get(zon_name))
-    objs = [o for o in zon.objects if o.name.lower().startswith("decor_")]
-    if not objs:
+    placed = [p for p in placed_in(scene) if p.kind == "prop"]
+    if not placed:
         return None
-    wanted = {zon.models[o.model_id] for o in objs}
-    models = {f: TerFile.from_bytes(arc.get(f), name=f) for f in wanted}
     footprints, points = [], []
-    for p in placed_from_zon(SimpleNamespace(objects=objs, models=zon.models), models):
+    for p in placed:
         d = np.abs(at - (p.x, p.y, p.z)).max(axis=1)
         k = int(d.argmin())
         if d[k] > PROP_MATCH:
@@ -753,7 +740,7 @@ def write_map_files(mf: MapFile, maps_dir: Path, root: OutputRoot) -> list[Path]
 # Grounding_Check
 # ---------------------------------------------------------------------------
 
-def _triangles(ter: TerFile) -> np.ndarray:
+def _triangles(ter: ColumnMesh) -> np.ndarray:
     """Every triangle of ``ter`` (F, 3, 3), read as whole columns (``TerFile.column``)."""
     v = np.stack([ter.column(c) for c in ("x", "y", "z")], axis=1).reshape(-1, 3)
     f = np.stack([ter.column(c) for c in ("v1", "v2", "v3")], axis=1).reshape(-1, 3)

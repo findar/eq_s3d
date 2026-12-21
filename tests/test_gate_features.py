@@ -11,6 +11,7 @@ import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface, check_features, outline_checks
 from generators.room_features import POI, Feature
 from generators.geometry import MeshBuilder, _ensure_materials
+from generators.to_scene import to_scene
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -204,7 +205,7 @@ def test_a_poi_on_the_floor_passes():
     assert v.ok, v.reason
 
 
-def test_the_verdict_reaches_the_report(monkeypatch):
+def test_the_verdict_reaches_the_report():
     spec = _spec([PILLAR])
     mb = MeshBuilder()
     for r in spec.rooms:
@@ -213,8 +214,7 @@ def test_the_verdict_reaches_the_report(monkeypatch):
         mb.add_corridor(c, spec)
     _solid(mb, mb.material_id(spec.materials[spec.rooms[0].wall_material]), -2.0, -30.0, 2.0, 30.0)
     ter = mb.to_ter("f")
-    monkeypatch.setattr(T, "load_ter_from_eqg", lambda _p: (ter, "f"))
-    report = T.validate("f.eqg", spec=spec, agent=AGENT)
+    report = T.validate(to_scene(spec, ter, textures={}), spec=spec, agent=AGENT)
     assert not report.passed and "cut off" in report.summary()
 
 

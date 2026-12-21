@@ -218,7 +218,7 @@ def _timed_build_and_gate(tmp_path, spec, sub):
     """Process CPU seconds for one build (EQG + GLB) plus the bowl gate the pipeline runs."""
     import time
 
-    from generators.pipeline import load_ter_from_eqg
+    from exporters.eq.read import load_ter_from_eqg
 
     wbuild._vegetation.cache_clear()
     t0 = time.process_time()
