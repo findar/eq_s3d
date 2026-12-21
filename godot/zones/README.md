@@ -1,3 +1,3 @@
 # Zones to walk
 
-Copy an exported `.glb` here ([how](../README.md)). Everything else in this folder is ignored by git.
+Copy an exported `.glb` into this folder ([how](../README.md)). Git ignores everything else here.

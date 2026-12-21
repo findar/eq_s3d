@@ -1,7 +1,7 @@
 # Retro Textures Fantasy (Kenney)
 
-Third-party art, kept here as it was downloaded. Don't edit these files: put
-any change in the code that reads them.
+Third-party art, kept here just as it was downloaded. Please don't edit these files. If something
+needs to change, change the code that reads them.
 
 | | |
 |---|---|
@@ -11,6 +11,7 @@ any change in the code that reads them.
 | Credit | Not required; Kenney asks for "Kenney" or "www.kenney.nl" |
 | Source | [opengameart.org/content/retro-textures-fantasy](https://opengameart.org/content/retro-textures-fantasy) |
 | File | `kenney_retro-textures-fantasy.zip` (1,203,276 bytes, sha256 `46f30f2411dafa011f8e52e32d80be197f8ccfe1164818e664358ae6c78a38b9`) |
-| Fetched | 2026-12-04, at the user's request ("let's look at some of the work that's open source from https://opengameart.org/content/retro-textures-fantasy and add those") |
+| Fetched | 2026-12-04, when the user asked to add open-source art from that OpenGameArt page |
 
-Kept: the zip's `PNG/` folder and `License.txt`. Left out: its two `.url` shortcuts.
+Kept: the 117 PNGs from the zip's `PNG/` folder (they sit directly in this folder) and
+`License.txt`. Left out: the zip's two `.url` shortcuts.

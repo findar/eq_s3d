@@ -1,20 +1,23 @@
 # Architecture
 
-How eq_s3d turns a request into an EverQuest zone. The code was read at master `c3d9b99`
-(2026-11-27, the commit that opened the project-docs spec). This page is the map. Each pillar's
-`DESIGN.md` under [`docs/pillars/`](pillars/README.md) covers its own part in more depth. History
-(why things are the way they are) lives in each pillar's `DECISIONS.md`, not here. Terms in
-capitals (District, Socket, Draw) are defined in the [glossary](#glossary) at the end. The rules
-for IDs and links are in [`docs/STYLE.md`](STYLE.md).
+How eq_s3d turns your control settings into an EverQuest zone, and where each part lives in the
+code. It was last checked against master `d0e9e4b` (2026-12-21), partway through the
+[re-architecture](REARCHITECTURE.md). For more depth on one part, read that pillar's `DESIGN.md`
+under [`docs/pillars/`](pillars/README.md). For why things are the way they are, read its
+`DECISIONS.md`. Terms in capitals (District, Socket, Draw) are defined in the
+[glossary](#glossary) at the end. The rules for IDs and links are in
+[`docs/STYLE.md`](STYLE.md).
 
 ## In one paragraph
 
-A user sets the controls, which make a **ZonePlan**. The expander turns the plan into a **ZoneSpec**: every room, corridor, light,
-region, lock and material, as data. The builder turns the spec into files: a terrain mesh (TER),
-a placement file (ZON) and textures (DDS), all packed into one `.eqg` archive. It also writes a
-`.glb` preview for the browser and a `.zone.json` sidecar of advisory data. The pipeline then
-walks the real mesh with a player-sized agent and checks the file format. A zone that fails is
-thrown away and drawn again. Only a zone that passes is moved into `output/web/<zone>/v<n>/` and
+You set the controls, and they make a **ZonePlan**. The expander turns the plan into a
+**ZoneSpec**: every room, corridor, light, region, lock and material, as data. The builder turns
+the spec into a **scene**: plain meshes, textures, models and lights, in no game's format. The
+exporters write files from the scene. The `.eqg` archive the client loads holds a terrain mesh
+(TER), a placement file (ZON) and textures (DDS). Beside it go a `.glb` preview for the browser
+and a `.zone.json` sidecar of advisory data. The pipeline then walks the scene's mesh with a player-sized agent and
+checks the archive's format. A zone that fails is thrown away and drawn again. Only a zone that
+passes is moved into its version folder (`output/web/<zone>/v<n>/` from the web app) and
 shown.
 
 ## The pipeline
@@ -31,12 +34,12 @@ shown.
       |  pipeline.generate_validated
       |    1. quality.measure the spec; redraw a dull one (up to 32 Draws)
       |    2. ZoneBuilder.build in a scratch folder:
-      |         World → Attach → Build (TER) → textures → Decor → Pack (.eqg, .glb, sidecar)
-      |    3. gates: analyzer.traverse.validate (walk the mesh) + analyzer.rof2check (format)
+      |         World → Attach → Build (TER) → Decor → textures → Pack (scene → .eqg, .glb, sidecar)
+      |    3. gates: analyzer.traverse.validate (walk the scene) + analyzer.rof2check (format)
       |       fail → reroll the stage to blame (decor, rooms, else a fresh seed); pinned seed → error
-      |    4. pass → map outline, SVG map, EQ map files, saved inputs; move to v<n>/
+      |    4. pass → map outline, SVG map, EQ map files, hand-offs, saved inputs; move to v<n>/
       v
- output/web/<zone>/v<n>/   ──► rebuild / edit (v<n+1>) · export (export/<short>/) · room view
+ output/web/<zone>/v<n>/   ──► rebuild / edit (v<n+1>) · export (export/<short>/) · glTF · room view
 ```
 
 | Stage | Code | In | Out |
@@ -49,45 +52,48 @@ shown.
 | Content | [`generators/semantics.py`](../generators/semantics.py) (room types from [`rules/rooms/purposes.toml`](../rules/rooms/purposes.toml)), [`generators/tags.py`](../generators/tags.py) (room tags, [`rules/tags/tags.toml`](../rules/tags/tags.toml)), [`generators/materials.py`](../generators/materials.py) (material roles, [`rules/materials/materials.toml`](../rules/materials/materials.toml)), [`generators/wall_styles.py`](../generators/wall_styles.py), [`generators/room_layouts.py`](../generators/room_layouts.py), [`generators/room_scales.py`](../generators/room_scales.py), [`generators/transitions.py`](../generators/transitions.py) | theme, race, tint, Districts | room types, palettes, lights, regions, Outlines, Features, Transitions |
 | Landscape | [`generators/wilderness/`](../generators/wilderness) (Design_Matrix, synthesis, bowl), [`generators/outdoor_dungeon.py`](../generators/outdoor_dungeon.py), [`generators/envelope.py`](../generators/envelope.py) | biome, edges, seed | the `wilderness` payload on the spec; an outdoor dungeon's Envelope |
 | Quality | [`generators/quality.py`](../generators/quality.py) | the spec's room graph | `QualityReport` (pass, or degraded with the metrics that fell out of band) |
-| Build | [`generators/builder.py`](../generators/builder.py) `ZoneBuilder.build` | the spec, stage seeds | TER, ZON, DDS, `.eqg`, `.glb`, `.zone.json`, stage hand-offs |
-| Gate | [`analyzer/traverse.py`](../analyzer/traverse.py) `validate`; [`analyzer/rof2check.py`](../analyzer/rof2check.py) `check_eqg` | the built `.eqg` and the spec | `TraversalReport`, `FormatReport` |
-| Post-pass | [`generators/mapgeom.py`](../generators/mapgeom.py), [`generators/mapview.py`](../generators/mapview.py), [`generators/eqmap.py`](../generators/eqmap.py) | the accepted TER | `<name>.map.svg`, `maps/<name>.txt` and its layers `_1` to `_3` |
+| Build | [`generators/builder.py`](../generators/builder.py) `ZoneBuilder.build`; [`generators/to_scene.py`](../generators/to_scene.py) makes the scene; [`exporters/eq/`](../exporters/eq) writes the `.eqg`, [`exporters/gltf/`](../exporters/gltf) the `.glb` preview and the sidecar | the spec, stage seeds | the `Scene`, `.eqg` (TER, ZON, DDS inside), `.glb`, `.zone.json`, stage hand-offs |
+| Gate | [`analyzer/traverse.py`](../analyzer/traverse.py) `validate` and [`analyzer/bowl_gate.py`](../analyzer/bowl_gate.py) on the scene; [`analyzer/rof2check.py`](../analyzer/rof2check.py) `check_eqg` on the archive | the build's scene, its `.eqg` and the spec | `TraversalReport`, `FormatReport` |
+| Post-pass | [`generators/mapgeom.py`](../generators/mapgeom.py), [`generators/mapview.py`](../generators/mapview.py), [`generators/eqmap.py`](../generators/eqmap.py) | the accepted scene's mesh | `<name>.map.svg`, `maps/<name>.txt` and its layers `_1` to `_3` |
 | Versions | [`generators/rebuild.py`](../generators/rebuild.py), [`generators/edits.py`](../generators/edits.py), [`generators/resize.py`](../generators/resize.py), [`ai/edits.py`](../ai/edits.py) | a version's saved spec and stages | the next version `v<n+1>` |
 | Export | [`generators/export.py`](../generators/export.py), [`generators/sqlexport.py`](../generators/sqlexport.py), [`analyzer/zonelist.py`](../analyzer/zonelist.py) | a version, a known short name | `export/<short>/`: renamed `.eqg`, maps, `.sql`, `INSTALL.txt`, a bundle zip |
+| glTF | [`exporters/gltf/`](../exporters/gltf), from `generate --gltf` in [`main.py`](../main.py) | the build's scene | `gltf/<name>.glb` in the build folder, for game engines; [`godot/`](../godot/README.md) walks it |
 
 ## Zone types and backends
 
 | Zone type | Built by | Layout | Gate |
 |---|---|---|---|
-| `dungeon` | `BoxBackend` ([`generators/geometry.py`](../generators/geometry.py)) | Graph (default) or Classic | rooms reached from the safe point, corridors, Features, placed models |
+| `dungeon` | `BoxBackend`, which calls [`generators/geometry.py`](../generators/geometry.py) | Graph (default) or Classic | rooms reached from the safe point, corridors, Features, placed models |
 | `city` | `BoxBackend` | Classic | the same |
 | `wilderness` | `TerrainBackend`, which calls [`generators/wilderness/build.py`](../generators/wilderness/build.py) | none (open landscape) | the bowl gate: no fall out of the world, and the Spawn reaches the playable ground |
 | `outdoor_dungeon` | `TerrainBackend`: a wilderness host with a box dungeon merged under a hill | Graph (default) or Classic, inside an Envelope | the bowl gate, plus every room reached from the outdoor Spawn |
 
-All four types are defined and enabled ([`generators/zone_types.py`](../generators/zone_types.py)). Backends sit in a registry
-([`generators/backends.py`](../generators/backends.py)); an unknown zone type falls back to the box backend. There is no cave
-backend: a cave is the `cave` Purpose of a dungeon, drawn with the `rough` wall style.
+All four types are defined and enabled ([`generators/zone_types.py`](../generators/zone_types.py)). Both backends sit in a
+registry in [`generators/backends.py`](../generators/backends.py), and an unknown zone type falls back to the box backend.
+There is no cave backend. A cave is a dungeon with the `cave` Purpose, drawn with the `rough`
+wall style.
 
 ## The ZoneSpec (the IR)
 
 The ZoneSpec lives in [`generators/zone_spec.py`](../generators/zone_spec.py). Everything after the plan reads and writes
-this one structure. It round-trips through JSON: `<name>.spec.json` is saved with every build.
+this one structure. It round-trips through JSON, and every build saves it as `<name>.spec.json`.
 
 | Part | What it holds |
 |---|---|
 | zone | `name`, `zone_type`, `style_profile`, `seed`, `rooms_seed`, `decor_seed`, `room_decor_seeds`, `dungeon_theme` (the Purpose), `dungeon_race`, `elemental_tint`, `winding`, `hall_length`, `safe_point`, `ambient_light` |
-| `rooms` | `RoomSpec`: box (centre, size, floor height), materials, `role` and `graph_depth` (pacing), `semantic_type`, `kind`, `district`, `outline` (the wall style's shape), `features`, `pois`, advisory hints |
+| `rooms` | `RoomSpec`: box (centre, size, floor height), materials, `role` and `graph_depth` (pacing), `semantic_type`, `kind`, `tags`, `district`, `outline` (the wall style's shape), `features`, `pois`, advisory hints |
 | `corridors` | `CorridorSpec`: ends, floor heights, width, height, `steps` (stairs), `bridge`, `rough`, `wind` and `path` (winding), `transition`, `threshold`, `drop` (one-way) |
 | `lights`, `regions`, `materials` | ZON lights; water, lava and zone-line volumes; `MaterialSpec` (texture, shader, colour, texel density) |
-| `gates` | `GateSpec`: a lock on a corridor and its key room. Advisory; it becomes an EQEmu door on Export |
+| `gates` | `GateSpec`: a lock on a corridor and its key room. It is advisory, and becomes an EQEmu door on Export |
 | `districts` | `DistrictSpec`: Purpose, race, rooms, climax, Threshold corridor, palette, light mood |
 | `wilderness`, `layout`, `sites`, `decor` | the landscape payload; the layout engine's record; Site and Decor settings |
 
 ## Build stages and hand-offs
 
-A build runs **World → Attach → Build → Decor → Pack** ([`generators/world.py`](../generators/world.py),
-[`generators/stages.py`](../generators/stages.py), [`generators/builder.py`](../generators/builder.py)). Each stage is a function of its seed and the
-earlier stages' output. Each saves that output beside the build:
+A build runs World → Attach → Build → Decor → Pack ([`generators/world.py`](../generators/world.py),
+[`generators/stages.py`](../generators/stages.py), [`generators/builder.py`](../generators/builder.py)). Pack makes the build's scene once and has the
+exporters write every file from it. Each stage depends only on its seed and the earlier stages'
+output, and saves that output beside the build:
 
 | File | Stage | Read back by |
 |---|---|---|
@@ -96,37 +102,41 @@ earlier stages' output. Each saves that output beside the build:
 | `<name>.rooms.json` and the RoomContexts | the Rooms → Decor hand-off: what each room looks like to placement | room view, decor rebuild |
 | `<name>.spec.json`, `<name>.request.json` | the spec that was built, and the request with the seeds used | rebuild, edits, export |
 | `<name>.zone.json` | the sidecar: advisory data (pacing, Gates, POIs, quality, format, Districts, seeds, version) | the web page, export |
-| `<name>.eqg`, `<name>.glb` | Pack: the client archive and the browser preview | the client, the web page, gates |
+| `<name>.eqg`, `<name>.glb` | Pack: the client archive and the browser preview | the client, the web page, the format gate |
 | `<name>.map.svg`, `maps/<name>*.txt` | the maps made after the gates pass | the web page, the client's map window |
 
 Three seeds drive the stages: `seed` (World, trees), `rooms_seed` (rooms, Sites) and
-`decor_seed` (Props). Each defaults to `seed`. On a gate failure the pipeline rerolls only the
+`decor_seed` (Props). Each defaults to `seed`. When a gate fails, the pipeline rerolls only the
 stage it blames, at most twice per World.
 
 ## Module map
 
 | Folder | Owns | Biggest files (lines) |
 |---|---|---|
-| [`core/`](../core) | binary formats: the PFS archive (with EQ's CRC), TER, ZON, the WLD reader (packing is [`exporters/eq/`](../exporters/eq), the GLB [`exporters/gltf/`](../exporters/gltf)); [`core/paths.py`](../core/paths.py) keeps writes inside the output folder | [`core/pfs.py`](../core/pfs.py) 601, [`core/ter.py`](../core/ter.py) 478 |
-| [`analyzer/`](../analyzer) | stock-zone measurement, the inspector, the walk gate, the format gate, known short names, placed-model footprints | [`analyzer/traverse.py`](../analyzer/traverse.py) 3854, [`analyzer/footprints.py`](../analyzer/footprints.py) 1171, [`analyzer/rof2check.py`](../analyzer/rof2check.py) 808 |
-| [`ai/`](../ai) | controls → `ZonePlan` → `ZoneSpec`; the edit ops; no geometry | [`ai/schema.py`](../ai/schema.py) 661, [`ai/expand.py`](../ai/expand.py) 479, [`ai/edits.py`](../ai/edits.py) 363 |
-| [`generators/`](../generators) | the IR, layout, content, geometry, textures, decor, Sites, trees, maps, quality, pipeline, versions, export | [`generators/layout.py`](../generators/layout.py) 4643, [`generators/decor/placement.py`](../generators/decor/placement.py) 2532, [`generators/geometry.py`](../generators/geometry.py) 2147, [`generators/topology/embed.py`](../generators/topology/embed.py) 2068 |
-| [`rules/`](../rules) | data the generator reads, checked on load: [`rules/topology/`](../rules/topology), [`rules/walls/`](../rules/walls), [`rules/rooms/`](../rules/rooms), [`rules/sites/`](../rules/sites), [`rules/decor/`](../rules/decor) | [`rules/decor/catalogue.json`](../rules/decor/catalogue.json) (4,651 stock models) |
-| [`styles/`](../styles) | measured style profiles per theme and biome | [`styles/dungeon.json`](../styles/dungeon.json) (10 zones), [`styles/cave.json`](../styles/cave.json) (8), [`styles/city.json`](../styles/city.json) (6) |
-| [`server/`](../server) | the FastAPI app: generate, rebuild, edit, versions, room decor, export, version | [`server/app.py`](../server/app.py) 1967 |
-| [`web/`](../web) | the browser app (TypeScript, Three.js) | [`web/src/main.ts`](../web/src/main.ts) 1436, [`web/src/roomview.ts`](../web/src/roomview.ts) 768, [`web/src/api.ts`](../web/src/api.ts) 698 |
-| [`scripts/`](../scripts) | stock surveys, sweeps, the stage runner, worktree helpers, [`scripts/task_status.py`](../scripts/task_status.py) | 31 scripts |
+| [`core/`](../core) | binary formats: the PFS archive (with EQ's CRC), TER, ZON, the WLD reader; [`core/paths.py`](../core/paths.py) keeps writes inside the output folder | [`core/pfs.py`](../core/pfs.py) 603, [`core/ter.py`](../core/ter.py) 478 |
+| [`scene/`](../scene) | the Scene: a build's neutral output, and saving and loading it | [`scene/types.py`](../scene/types.py) 191, [`scene/store.py`](../scene/store.py) 100 |
+| [`exporters/`](../exporters) | files written from a scene: [`exporters/eq/`](../exporters/eq) the `.eqg` (and reading one back), [`exporters/gltf/`](../exporters/gltf) the glTF for game engines, the browser preview and the sidecar | [`exporters/gltf/preview.py`](../exporters/gltf/preview.py) 366, [`exporters/gltf/__init__.py`](../exporters/gltf/__init__.py) 303 |
+| [`packs/`](../packs) | asset packs: reading a pack's glTF models into scene models, measuring them, the pack rules. Builds don't use them yet ([step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md)) | [`packs/gltf.py`](../packs/gltf.py) 418, [`packs/__init__.py`](../packs/__init__.py) 367 |
+| [`analyzer/`](../analyzer) | stock-zone measurement, the inspector, the walk gate (with the bowl gate), the format gate, known short names, placed-model footprints | [`analyzer/traverse.py`](../analyzer/traverse.py) 5974, [`analyzer/footprints.py`](../analyzer/footprints.py) 2373, [`analyzer/rof2check.py`](../analyzer/rof2check.py) 932 |
+| [`ai/`](../ai) | controls → `ZonePlan` → `ZoneSpec`; the edit ops; no geometry | [`ai/schema.py`](../ai/schema.py) 661, [`ai/expand.py`](../ai/expand.py) 479, [`ai/edits.py`](../ai/edits.py) 364 |
+| [`generators/`](../generators) | the IR, layout, content, geometry, textures, decor, Sites, trees, the scene converter, maps, quality, pipeline, versions, export | [`generators/geometry.py`](../generators/geometry.py) 10362, [`generators/layout.py`](../generators/layout.py) 10319, [`generators/decor/placement.py`](../generators/decor/placement.py) 3749, [`generators/semantics.py`](../generators/semantics.py) 3484 |
+| [`rules/`](../rules) | data the generator reads, checked on load: [`rules/topology/`](../rules/topology), [`rules/walls/`](../rules/walls), [`rules/rooms/`](../rules/rooms), [`rules/tags/`](../rules/tags), [`rules/materials/`](../rules/materials), [`rules/lights/`](../rules/lights), [`rules/shapes/`](../rules/shapes), [`rules/doors/`](../rules/doors), [`rules/sites/`](../rules/sites), [`rules/zones/`](../rules/zones), [`rules/decor/`](../rules/decor), [`rules/packs.toml`](../rules/packs.toml); the rule editor's form templates are in [`rules/_templates/`](../rules/_templates) | [`rules/decor/catalogue.json`](../rules/decor/catalogue.json) (4,651 stock models) |
+| [`styles/`](../styles) | measured style profiles per theme and biome, and the texture sheet | [`styles/dungeon.json`](../styles/dungeon.json) (10 zones), [`styles/cave.json`](../styles/cave.json) (8), [`styles/city.json`](../styles/city.json) (6) |
+| [`server/`](../server) | the FastAPI app: generate, rebuild, edit, versions, room decor, export, version, the rule editor; [`server/browser.py`](../server/browser.py) runs the same app in the browser for the GitHub Pages build | [`server/app.py`](../server/app.py) 2569 |
+| [`web/`](../web) | the browser app (TypeScript, Three.js), with the rule editor and texture pages | [`web/src/main.ts`](../web/src/main.ts) 1633, [`web/src/scene.ts`](../web/src/scene.ts) 1093, [`web/src/autoform.ts`](../web/src/autoform.ts) 1028, [`web/src/api.ts`](../web/src/api.ts) 903 |
+| [`godot/`](../godot/README.md) | a small Godot project to walk a zone exported with `--gltf` | 2 scripts |
+| [`scripts/`](../scripts) | stock surveys, sweeps, the stage runner, the link and pack checks, worktree helpers, [`scripts/task_status.py`](../scripts/task_status.py) | 76 scripts |
 | [`tests/`](../tests) | pytest and Hypothesis tests, in tiers (quick, full, gate) | — |
 
 ## North-star rules
 
-These come from [`AGENTS.md`](../AGENTS.md) "North-star intent"
-and bind every pillar.
+Most of these come from [`AGENTS.md`](../AGENTS.md) "North-star intent" and "Architecture
+conventions". Every pillar follows them.
 
 1. **Indistinguishable from a hand-crafted zone**: natural geometry over clean architecture.
-2. **Classic–PoP look by default.** That era ships as `.s3d`/WLD. We read both formats and write `.eqg`.
+2. **Classic–PoP look by default.** That era ships as `.s3d`/WLD. We read both formats and write `.eqg` (and glTF for game engines).
 3. **Navigable**: every room is reachable by an EQ-scale player (slope at most 40°, step-up at most 3 u), proven on the mesh.
-4. **No manual modelling**: everything comes from parameters. The one exception is stock Props copied from the user's own install ([umbrella decision 31](umbrella/design.md#decisions-made-in-this-revision)).
+4. **No manual modelling**: everything comes from parameters, and zones are no longer built from a text prompt. The one exception today is stock Props copied from the user's own install ([umbrella decision 31](umbrella/design.md#decisions-made-in-this-revision)); [step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md) replaces them with asset packs.
 5. **No API**: the controls and procedural textures need no keys and no network.
 6. **Randomness is a feature**: a fresh seed per generate unless one is pinned; a pinned seed reproduces.
 7. **Under about 5 minutes per generate.**
@@ -161,14 +171,16 @@ yet are listed in [the pillar README](pillars/README.md#proposed-product-require
 - Format gotchas and hard-won lessons: [`docs/LESSONS.md`](LESSONS.md)
 - Authoring guides: [`docs/TOPOLOGY_RULES.md`](TOPOLOGY_RULES.md), [`docs/DECOR_RULES.md`](DECOR_RULES.md)
 - Research verdicts: [`docs/RESEARCH.md`](RESEARCH.md)
+- The re-architecture now under way: [`docs/REARCHITECTURE.md`](REARCHITECTURE.md)
+- Loading an export on a local EQEmu server: [`docs/GUIDE.md`](GUIDE.md)
 - The original target design, partly out of date (each pillar's `DESIGN.md` says what is true now): [`docs/umbrella/design.md`](umbrella/design.md)
 - House rules for these docs: [`docs/STYLE.md`](STYLE.md)
 
 ## Glossary
 
-The umbrella spec has its own [glossary](umbrella/requirements.md#glossary)
-that writes names with underscores (Zone_Plan, Traversal_Validator). These docs use the code's
-names where one exists. Where the umbrella's word differs, it is given in brackets.
+The umbrella spec has its own [glossary](umbrella/requirements.md#glossary), which writes names
+with underscores (Zone_Plan, Traversal_Validator). These docs use the code's name where there is
+one, and give the umbrella's word in brackets where it differs.
 
 ### Project and process
 
@@ -176,14 +188,14 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 |---|---|
 | Umbrella spec | [`docs/umbrella/`](umbrella): the whole-system requirements and target design. Its requirements are the product requirements (`ZG-Req-<n>`) |
 | Pillar | One outcome the project serves (P-1 to P-9). Each has a folder under [`docs/pillars/`](pillars) |
-| Step | One unit of roadmap work with its own spec, a slice under its pillar (`docs/pillars/<P-n>-<name>/slices/S-<step>-<name>/`). Steps are numbered 1 to 35, plus 1b. Its slice ID is `S-<step>` (for example S-31), and its requirements are written `S-31-Req-2` |
+| Step | One unit of roadmap work with its own spec, a slice under its pillar (`docs/pillars/<P-n>-<name>/slices/S-<step>-<name>/`). Steps are numbered upward from 1, plus 1b; the newest is step 465. Its slice ID is `S-<step>` (for example S-31), and its requirements are written `S-31-Req-2` |
 | Slice | A step seen from the pillar it served. "Slice" and "step" name the same spec |
 | Milestone ([M0](pillars/P-9-engineering/slices/S-M0-hygiene/tasks.md) to [M6](umbrella/design.md#delivery-plan)) | The umbrella's original delivery plan ([Delivery Plan](umbrella/design.md#delivery-plan)). M0 and [M1](pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) were built as specs; [step 1b](pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/tasks.md) was [M2](umbrella/design.md#delivery-plan); the rest was replaced by numbered steps |
 | Wave | A group of tasks inside the [M1](pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) spec (waves 1 to 6) |
 | Pre-spec phase | Work done before specs existed (Phase 0 to 3, the web app, layout). Described in [`ROADMAP.md`](../ROADMAP.md) [Completed-work detail](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#completed-work-detail) |
-| Card, card format | A spec whose `tasks.md` is an index with one card file per task. Rules in [`AGENTS.md`](../AGENTS.md) "Card-format specs" |
+| Card, card format | A spec whose `tasks.md` is an index with one card file per task. The rules are in [`AGENTS.md`](../AGENTS.md), "Slices and cards" |
 | Archive | A spec's `archive.md`: what landed, its numbered decisions and its follow-ups |
-| Acceptance pass, look | The manual check in the 3D view listed in [`docs/acceptance/`](acceptance/README.md), one file per slice. "Look skipped" means the user chose not to do it |
+| Acceptance pass, look | A manual check in the 3D view, listed in [`docs/acceptance/`](acceptance/README.md), one file per slice. "Look skipped" means the user chose not to do it |
 | Integration step | The single step, run from the main checkout, that writes the integration state ([`ROADMAP.md`](../ROADMAP.md), [`README.md`](../README.md), [`OPEN.md`](../OPEN.md) and the pillar files; [`AGENTS.md`](../AGENTS.md), "Trackers") after a branch lands, and opens and closes slices |
 | Worktree | A separate git checkout for one agent's branch ([`scripts/new-worktree.ps1`](../scripts/new-worktree.ps1)) |
 | Quick, full, gate tiers | The three ways the test suite is run; see [P-9 Engineering design](pillars/P-9-engineering/DESIGN.md#tests) |
@@ -200,14 +212,16 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 | API, API key | Here, a paid online service such as a language model or an image generator, and the key that unlocks it. The tool needs neither |
 | ZonePlan [Zone_Plan] | The small plan the controls make ([`ai/schema.py`](../ai/schema.py)) |
 | ZoneSpec, IR [Zone_Spec] | The full description of a zone as data, which every later stage reads ([`generators/zone_spec.py`](../generators/zone_spec.py)). IR stands for intermediate representation |
+| Scene | A build's neutral output: meshes, materials, textures, models and where they stand, lights, volumes and markers, in EverQuest units with Z up and in no game's file format ([`scene/`](../scene)). The gates read it and every export is written from it |
+| Exporter | A package under [`exporters/`](../exporters) that writes a scene as files for one game or engine: `eq` (the `.eqg`) or `gltf` |
 | Draw | One candidate plan-and-layout the pipeline makes for a seed before building it |
 | Gate | (1) The checks a build must pass to be shown: the walk gate and the format gate. (2) An advisory lock on a corridor plus the room that holds its key (`GateSpec`). The sense is clear from context; a lock is always written "Gate" with a capital |
-| Walk gate [Traversal_Validator] | [`analyzer/traverse.py`](../analyzer/traverse.py) `validate`: floods the built mesh from the safe point with a player-sized agent and fails if any room is unreachable |
-| Bowl gate | The walk gate's check for landscapes: no fall out of the world, and the Spawn reaches the playable ground |
+| Walk gate [Traversal_Validator] | [`analyzer/traverse.py`](../analyzer/traverse.py) `validate`: floods the build's mesh from the safe point with a player-sized agent and fails if any room is unreachable |
+| Bowl gate | The walk gate's check for landscapes ([`analyzer/bowl_gate.py`](../analyzer/bowl_gate.py)): no fall out of the world, and the Spawn reaches the playable ground |
 | Format gate [Format_Checker] | [`analyzer/rof2check.py`](../analyzer/rof2check.py) `check_eqg`: the named checks that the `.eqg` reads back and is well formed (Tier 1) |
 | Tier 1, Tier 2 | The two levels of "usable in RoF2" ([umbrella decision 4](umbrella/design.md#decisions-made-in-this-revision)): Tier 1 is the automated format gate; Tier 2 is the EQEmu SQL plus a manual load in the game |
 | Blame, reroll | On a gate failure the pipeline guesses which stage caused it and draws a new seed for that stage only |
-| Pinned seed | A seed the user gave. It is never swapped; if it fails, the generate fails |
+| Pinned seed | A seed the user gave. It is never swapped, so if it fails, the generate fails |
 | Quality bands, degraded | Ranges the quality metrics must fall in. A build outside them is "degraded": still shown, with a banner listing the metrics |
 | Version | One build of a zone, stored in `output/web/<zone>/v<n>/`. Rebuilds and edits make the next version |
 | Partial rebuild | A rebuild that reuses the parent version's saved stages and redoes only decor and later steps |
@@ -235,6 +249,7 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 | MOD, `.mod` | A model file (a tree, a Structure, a stock Prop) placed by the ZON |
 | DDS | The texture image format the client reads |
 | GLB | The 3D file the browser preview loads (`<name>.glb`) |
+| glTF | The open 3D format game engines read. `generate --gltf` writes the whole zone as `gltf/<name>.glb` in the build folder, solid walls included; the browser preview one folder up is not that file |
 | `AWT` region | A ZON region that marks water |
 | `ztype` | An EQEmu `zone` table column for the zone's type (indoor, outdoor and so on) |
 | u | One EverQuest unit, about one foot. A player is about 6 u tall |
@@ -272,7 +287,8 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 | Spine | The paths joining a room's doors; Features keep off it |
 | Transition: Seam, Frame, Breach | What a corridor carries where two wall styles meet |
 | POI | Point of interest: an advisory spot in the sidecar |
-| Prop | A stock model copied from the user's install and placed as decor |
+| Prop | A model placed as decor. Today it is a stock model copied from the user's install; [step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md) moves Props to asset packs |
+| Asset pack | A folder of glTF models with a `pack.toml` that says what kind of Prop each is ([`packs/`](../packs), [`rules/packs.toml`](../rules/packs.toml)). `python scripts/check_pack.py <folder>` says what is wrong with one |
 | Catalogue | [`rules/decor/catalogue.json`](../rules/decor/catalogue.json): every stock model with its tags (Category, kind, Mount, Set) |
 | RoomContext | How decor placement reads a room: its floor, walls and doors, the same way the gate sees them |
 | Site | A small built place in a wilderness: camp, hut, farmstead, watchtower, shrine, ruin |

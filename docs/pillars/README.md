@@ -1,26 +1,28 @@
 # Pillars
 
-The project's work, organised by the outcome it serves rather than by the order it was done.
-Terms in capitals are defined in the [glossary](../ARCHITECTURE.md#glossary); ID and link rules
-are in [`docs/STYLE.md`](../STYLE.md). Each pillar has four files:
+The project's work, grouped by the outcome it serves instead of the order it was done in. Terms
+in capitals are defined in the [glossary](../ARCHITECTURE.md#glossary), and the rules for IDs and
+links are in [`docs/STYLE.md`](../STYLE.md). Each pillar has a `slices/` folder with its step
+specs, and four files:
 
 | File | What it holds |
 |---|---|
 | `PLAN.md` | Goal, scope, non-goals, the pillar's requirements with their parents and status, a traceability table, and the slices (steps) that served it |
 | `DESIGN.md` | How that part of the system works now, checked against the code |
-| `DECISIONS.md` | The settled calls, from the umbrella design's 48 decisions and the step archives |
+| `DECISIONS.md` | The settled calls, from the umbrella design's 49 decisions and the step archives |
 | `OPEN.md` | Its open items, each checked against the code; items found already fixed are listed at the end |
 
-Start with [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) for the whole system, and the root
-[`OPEN.md`](../../OPEN.md) for every open item in one list.
+For the whole system, start with [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md). For every open
+item in one list, see the root [`OPEN.md`](../../OPEN.md).
 
 ## Working order
 
 The user, 2026-11-27: "to be clear, we should be working top down. area map > dungeon > rooms > decor".
 Then, on what "area map" means: "i mean one zones area, so like a wilderness or outdoor dungeon. we
-should be generating the external area before anything we attach to it". Work is picked from the largest
-scale down; a finer layer waits until the one above it settles. The multi-zone world ([P-8](P-8-world/PLAN.md))
-sits above all of this and still waits on the user's design review:
+should be generating the external area before anything we attach to it". So work is picked from
+the largest scale down, and a finer layer waits until the one above it settles. The multi-zone
+world ([P-8](P-8-world/PLAN.md)) sits above all of this and still waits on the user's design
+review:
 
 | Order | Layer | Pillars |
 |---|---|---|
@@ -31,27 +33,30 @@ sits above all of this and still waits on the user's design review:
 
 [P-1](P-1-web-app/PLAN.md), [P-3](P-3-rof2-eqemu/PLAN.md), [P-4](P-4-true-layout/PLAN.md), [P-6](P-6-iterative-feedback/PLAN.md) and [P-9](P-9-engineering/PLAN.md) serve every layer.
 
-The user, 2026-12-09, reaffirming it: "we should be working from the highest level down. how we
-generate the graph, how we generate the rooms, then how we decorate". It had drifted: of steps 340
-to 389, 23 of 38 that changed the zones were surfaces or decor, each opened straight from a failed
-look. And the reason, in the user's words: "ultimately while the goal of decor is important, we
+The user, 2026-12-09, confirming it: "we should be working from the highest level down. how we
+generate the graph, how we generate the rooms, then how we decorate". Work had drifted: of steps
+340 to 389, 23 of the 38 that changed the zones were surfaces or decor, each opened straight from
+a failed look. The reason, in the user's words: "ultimately while the goal of decor is important, we
 want to have interesting rooms to decorate. and while rooms are important, we want interesting
 layouts for them to exist in. it all turtles down". So:
 
-- **A failed look files an item; it doesn't open a step by itself.** The lead opens a step from the
-  highest layer with open work, whatever arrived last.
+- **A failed look files an item; it doesn't open a step by itself.** The lead opens a step from
+  the highest layer with open work, no matter what arrived last.
 - **Decor and surface items are parked** (status `parked (top down)`) while the graph or rooms
-  layer has open work that changes what they sit on. Step 372 (Room_Types from the graph rewrite)
-  is that work now: room types decide what each room holds.
-- A look's failure in a finer layer is still fixed before that slice closes, when its layer's turn
-  comes.
+  layer has open work that changes what they sit on. [Step 372](P-7-engaging/slices/S-372-rule-features/tasks.md)
+  (rooms typed from the graph's tags, done 2026-12-16) was that work: room types decide what each
+  room holds.
+- A look's failure in a finer layer still gets fixed before that slice closes, when its layer's
+  turn comes.
+
+Today, work opens only for a priority listed in [`GOALS.md`](../../GOALS.md#priorities-now),
+highest first, and a failed look still only files an item ([`ROADMAP.md`](../../ROADMAP.md#next)).
 
 ## The pillars
 
-The "Requirements" column names each pillar's parent product requirements. All of them come
-from the umbrella spec's
-[`requirements.md`](../umbrella/requirements.md) (`ZG-Req-<n>`), except
-the proposed ones, which are drafts listed [below](#proposed-product-requirements).
+The "Requirements" column names each pillar's parent product requirements. They all come from
+the umbrella spec's [`requirements.md`](../umbrella/requirements.md) (`ZG-Req-<n>`), except the
+proposed ones, which are drafts listed [below](#proposed-product-requirements).
 
 | Pillar | Outcome | Requirements |
 |---|---|---|
@@ -67,10 +72,10 @@ the proposed ones, which are drafts listed [below](#proposed-product-requirement
 
 ## Proposed product requirements
 
-P-8 and P-9 have requirements with no parent in the umbrella spec. Each is written as a pillar
-requirement whose parent is proposed here, numbered on from the umbrella's last ([ZG-Req-33](../umbrella/requirements.md#requirement-33-the-cave-purpose)).
-They are drafts for the user's review. The umbrella adopts them later; until then they live
-only here.
+P-8 and P-9 have requirements with no parent in the umbrella spec. Each one is written as a
+pillar requirement whose parent is proposed here, numbered on from the umbrella's last
+([ZG-Req-33](../umbrella/requirements.md#requirement-33-the-cave-purpose)). They are drafts for the
+user to review. Until the umbrella adopts them, they live only here.
 
 | ID | Proposed requirement | Pillar requirement |
 |---|---|---|
@@ -86,12 +91,13 @@ only here.
 
 ## Balance
 
-A slice (one step spec, or a milestone spec) sits under the pillar whose outcome it mostly
-moved. A step that helped two pillars is counted once, and the other pillar's `PLAN.md` names it
-under "Also served by". Commits were counted with read-only `git log` at `c3d9b99` (the commit
-that opened the project-docs spec). A commit belongs to a step by its `Task:` trailer (929
-commits), else by the merge that brought it in (228), else by the spec folder it touched or the
-scope in its subject line (161).
+This is a snapshot of master `c3d9b99` (2026-11-27, the commit that opened the project-docs
+spec), and it hasn't been counted again since. A slice (one step spec, or a milestone spec) sits
+under the pillar whose outcome it mostly moved. A step that helped two pillars is counted once,
+and the other pillar's `PLAN.md` names it under "Also served by". The commits were counted with a
+read-only `git log`. A commit belongs to a step by its `Task:` trailer (929 commits), else by the
+merge that brought it in (228), else by the spec folder it touched or the scope in its subject
+line (161).
 
 | Pillar | Slices | Steps | Commits | Share |
 |---|---|---|---|---|
@@ -108,25 +114,29 @@ scope in its subject line (161).
 | Unattributed | | pre-spec phases, integration commits | 112 | |
 | **All non-merge commits** | | | **1430** | |
 
-Three more commits are left out of both rows: one in the umbrella spec and two tagged pre-spec.
+Three more commits are in neither row: one in the umbrella spec and two tagged pre-spec.
 
 ### What the balance shows
 
-- **P-5 and P-7 hold 68% of the commits.** Since [step 12](P-8-world/slices/S-12-world-sockets/tasks.md), nearly every step has been about the
+As of that snapshot:
+
+- **P-5 and P-7 hold 68% of the commits.** Since [step 12](P-8-world/slices/S-12-world-sockets/tasks.md), nearly every step had been about the
   look (P-5: caves, winding, clumps) or the layout (P-7: Districts, races, halls, intrusion).
-  Each was asked for and is real progress. But the other pillars have stood still.
-- **P-3 is proven only on paper.** One step built the SQL and door export. No zone has been
-  loaded in the RoF2 client or applied on an EQEmu server ([P-3-1](P-3-rof2-eqemu/OPEN.md#p-3-1)). Seven of its twelve open
-  items wait on the user.
-- **P-1 has had one step** ([step 14](P-1-web-app/slices/S-14-web-cleanup/tasks.md), the Controls). Its open list (17 items) is longer than that
-  suggests: the CLI lags the page, and some lists are hard-coded in the HTML.
-- **Requirements no slice ever served:** the conformance report ([ZG-Req-15](../umbrella/requirements.md#requirement-15-era-fidelity-and-measured-conformance)) and normal maps
+  Each was asked for and is real progress, but the other pillars stood still.
+- **P-3 was proven only on paper.** One step built the SQL and door export. No zone had been
+  loaded in the RoF2 client or applied on an EQEmu server ([P-3-1](P-3-rof2-eqemu/OPEN.md#p-3-1)), and seven of its twelve open
+  items waited on the user. The next day, 2026-11-28, two outdoor dungeon exports loaded in the
+  client on a local server ([`docs/GUIDE.md`](../GUIDE.md)).
+- **P-1 had had one step** ([step 14](P-1-web-app/slices/S-14-web-cleanup/tasks.md), the Controls). Its open list (17 items) was longer than that
+  suggests: the CLI lagged the page, and some lists were hard-coded in the HTML.
+- **Requirements no slice had served:** the conformance report ([ZG-Req-15](../umbrella/requirements.md#requirement-15-era-fidelity-and-measured-conformance)) and normal maps
   ([ZG-Req-16](../umbrella/requirements.md#requirement-16-procedural-normal-maps)) in P-5; topology control ([ZG-Req-22](../umbrella/requirements.md#requirement-22-topology-control)) in P-7; and the content renames of
   [umbrella decision 19](../umbrella/design.md#decisions-made-in-this-revision) in P-1.
-- **P-8 stopped after one step.** [Step 12](P-8-world/slices/S-12-world-sockets/tasks.md) built the World and Sockets. Multi-zone worlds wait on
+- **P-8 stopped after one step.** [Step 12](P-8-world/slices/S-12-world-sockets/tasks.md) built the World and Sockets. Multi-zone worlds waited on
   a design review ([P-8-1](P-8-world/OPEN.md#p-8-1)).
 
 ## Open items by pillar
 
-The counts by pillar are in the generated Summary table at the top of [`OPEN.md`](../../OPEN.md#summary);
-items that serve no priority now are in [`SOMEDAY.md`](../../SOMEDAY.md).
+The counts by pillar are in the generated Summary table at the top of
+[`OPEN.md`](../../OPEN.md#summary). Items that serve no priority right now are in
+[`SOMEDAY.md`](../../SOMEDAY.md).
