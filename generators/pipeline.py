@@ -222,6 +222,13 @@ class GenerationFailed(Exception):
 # Failure logging
 # ---------------------------------------------------------------------------
 
+def judge_walk(result: BuildResult, spec: ZoneSpec, agent: Optional[AgentModel] = None, *,
+               reuse: bool = False) -> TraversalReport:
+    """The walk gate on a build: :func:`_traversal_report` on what ``result`` holds, so a caller
+    hands over the build and not which part of it the gate reads."""
+    return _traversal_report(result.eqg_path, spec, agent, reuse=reuse, built=result)
+
+
 def _traversal_report(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel], *,
                       reuse: bool = False, built=None) -> TraversalReport:
     """The traversability verdict for a built zone.
@@ -925,8 +932,7 @@ def generate_validated(
                 saved=stages,
             )
             # A partial rebuild judges its Props against the shell kept for its TER.
-            report = _traversal_report(result.eqg_path, spec, agent, reuse=stages is not None,
-                                       built=result)
+            report = judge_walk(result, spec, agent, reuse=stages is not None)
             fmt = check_eqg(result.eqg_path, spec,
                             sidecar_path=scratch / f"{spec.name.lower()}.zone.json",
                             agent=agent)

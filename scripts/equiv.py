@@ -322,10 +322,9 @@ def _build(spec, out: Path, saved=None):
 
 def _gates(result, spec, reuse: bool = False):
     from analyzer.rof2check import check_eqg
-    from generators.pipeline import _traversal_report
+    from generators.pipeline import judge_walk
 
-    walk = _traversal_report(result.eqg_path, spec, None, reuse=reuse, built=result)
-    return walk, check_eqg(result.eqg_path, spec, sidecar_path=result.sidecar_path)
+    return judge_walk(result, spec, reuse=reuse), check_eqg(result.eqg_path, spec, sidecar_path=result.sidecar_path)
 
 
 def _exported(case: Case, build_dir: Path) -> dict:
