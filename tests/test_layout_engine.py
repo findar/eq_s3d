@@ -84,6 +84,10 @@ def _spec_hash(spec) -> str:
 # The wilderness and outdoor_dungeon .eqg (here and in WITH_INSTALL) recaptured for the
 # EverQuest-style foliage (Dec 2026): the plains trees' bark and leaf .dds alone; again when the
 # leaf cards' clear pixels took the nearest leaf's colour, not a dark fill.
+# temple_locks recaptured 2026-12-21, each move traced to a commit that meant it and didn't
+# recapture it: Zone_Spec by c7c8a063 (its passages take their room's ceiling); .eqg by that,
+# d41ac698 (larger frame stones), d87048ab (a laid frame's courses keep their own door's height)
+# and 42e2e1ab (frames from the wall's own picture).
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -101,8 +105,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "23e30be466f091fafd59f4fcc4455a6d0432944b0e810593b4cde4a9bb86b651",
-        "81b32096d3594a597ac6209ec47a2b6224a416f2acd59e4e5c792d87ab72449f"),
+        "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
+        "9af7518bc71e2b609ad2a1ca1b4d2038fef6c175734da8dac95b9d3e57709c86"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -264,7 +268,7 @@ _GOLDENS = {
 # (8c3f45da) never matched its tree. With 6446e2dd^ (d167552e) the hashes are 69db8d79 and
 # f05b893b again.
 WITH_INSTALL = {
-    "temple_locks": "81b32096d3594a597ac6209ec47a2b6224a416f2acd59e4e5c792d87ab72449f",
+    "temple_locks": "9af7518bc71e2b609ad2a1ca1b4d2038fef6c175734da8dac95b9d3e57709c86",
     "outdoor_dungeon": "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486",
 }
 

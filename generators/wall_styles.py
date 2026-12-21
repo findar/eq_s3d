@@ -389,6 +389,26 @@ def _dressed_passage(holder, spec: ZoneSpec, style: WallStyle) -> WallStyle:
     return style
 
 
+def _dress_passages(corridors: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> List[Tuple[object, WallStyle]]:
+    """:func:`_dressed_passage` over every holder. A plain seam's line stands mid-corridor with
+    nothing to frame it, so the part past it wears the same wall as the part before
+    (``transitions.draw_transitions``): it takes the dressed wall too. Past a frame, the other
+    room's look goes on as before."""
+    from .transitions import SEAM
+    seams = {id(c.transition): c for c in spec.corridors if c.transition is not None and c.transition.form == SEAM}
+    dressed = {id(h): (h, _dressed_passage(h, spec, style), style) for h, style in corridors}
+    out = []
+    for h, _ in corridors:
+        _, now, _ = dressed[id(h)]
+        cor = seams.get(id(h))
+        if cor is not None and id(cor) in dressed:
+            _, cor_now, cor_was = dressed[id(cor)]
+            if cor_now is not cor_was:
+                h.wall_material, now = cor.wall_material, cor_now
+        out.append((h, now))
+    return out
+
+
 def _is_frame(name: str) -> bool:
     from .textures.recipes import DOORFRAME_SUFFIX
     return name.startswith("craft_door_") or name.endswith(DOORFRAME_SUFFIX + "_wall")
@@ -495,7 +515,7 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                 [[round(x, 1), round(y, 1)] for x, y in (room.outline.verts[i] for i in loop)]
                 for loop in room.outline.wall_loops()]
     spec.layout["walls"] = name
-    corridors = [(h, _dressed_passage(h, spec, style)) for h, style in corridors]
+    corridors = _dress_passages(corridors, spec)
     _apply_look([(room, styles[room.id]) for room in spec.rooms] + corridors, spec)
     finish_transitions(spec, styles)
     # The walls' matched tiles, on the walls as they finally are (a rock wall takes none).

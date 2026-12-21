@@ -124,14 +124,15 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: (5a33a152; warren's infested wing claims by chance), the other session's matched tile sets
 #: (9f134590) and S-455 task 8's courtyard (fortress). The delve case again at S-456 task 6:
 #: its sequential Districts are laid in before placement (each opens off the far end of the
-#: one before).
+#: one before). Tomb again 2026-12-21: past its seam, corridor 7 wears the skull hall's dressed
+#: tomb wall like its near part, not the skulls; that one field is all that moves.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
         "5a2aa196fbdfd30df40f44f26715c2d8eb9e3588b883ad7cf57c66fd2c8c063d",
     ('tomb', 30, 3, ()):
-        "459266def060468f19bc1764178fd018c0b9002e838a4a1fd210d1dc5bf83666",
+        "897729181928debc88d221973a4f7233dbc0659d25ae8674d18c179cefe257ad",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
