@@ -13,6 +13,10 @@ import numpy as np
 
 Vec3 = Tuple[float, float, float]
 
+#: An EverQuest unit is a foot: the walk gate's player is 6 of them tall
+#: (``AgentModel.player_height``), 1.83 m here, the height of the body engines give a player.
+METRES_PER_UNIT = 0.3048
+
 # How a material's surface is drawn (``Material.surface``).
 OPAQUE = "opaque"
 CUTOUT = "cutout"               # each texel is drawn or not, by its alpha: leaves, a banner
