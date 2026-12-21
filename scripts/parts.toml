@@ -6,7 +6,7 @@
 # A module that holds two parts' code is in the part most of it is; its comment says what else
 # it holds. A package's name (`ai`) is its __init__.py.
 
-folders = ["ai", "analyzer", "core", "generators", "server"]
+folders = ["ai", "analyzer", "core", "generators", "scene", "server"]
 # Folders of modules that are tools, not the product, and are in no part.
 outside = ["scripts", "tests"]
 
@@ -146,10 +146,14 @@ modules = [
     "generators.zone_types",
 ]
 
-# The neutral output. No modules until phase 3.
+# The neutral output.
 [parts.scene]
 may_import = ["model"]
-modules = []
+modules = [
+    "scene",
+    "scene.store",
+    "scene.types",
+]
 
 # Reads asset packs from disk. No modules until phase 4b.
 [parts.packs]

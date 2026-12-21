@@ -33,7 +33,7 @@ WEB = ROOT / "web"
 DIST = WEB / "dist"
 
 # What the server imports and reads at run time. Tests, docs and scripts stay out.
-PY_DIRS = ("ai", "analyzer", "core", "generators", "server", "rules", "styles", "assets")
+PY_DIRS = ("ai", "analyzer", "core", "generators", "scene", "server", "rules", "styles", "assets")
 SKIP_DIRS = {"__pycache__", "generated"}            # styles/generated: built from an install
 SKIP_SUFFIXES = {".pyc", ".pyo"}
 
