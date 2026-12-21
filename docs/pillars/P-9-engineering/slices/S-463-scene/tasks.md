@@ -31,7 +31,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 4, 6
   - Owns: `core/eqg.py`, `exporters/gltf/`, `generators/builder.py`, `web/src/`, `tests/test_glb_textures.py`, `tests/fixtures/equiv/`
 
-- [ ] 6. The walk gate and the maps read the scene
+- [x] 6. The walk gate and the maps read the scene
   - Card: [cards/06-gate.md](cards/06-gate.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: `analyzer/traverse.py`, `generators/pipeline.py`, `generators/eqmap.py`, `generators/outdoor_dungeon.py`, `generators/wilderness/build.py`, `scripts/equiv.py`, `scripts/parts.toml`
