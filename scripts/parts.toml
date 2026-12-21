@@ -6,7 +6,7 @@
 # A module that holds two parts' code is in the part most of it is; its comment says what else
 # it holds. A package's name (`ai`) is its __init__.py.
 
-folders = ["ai", "analyzer", "core", "generators", "scene", "server"]
+folders = ["ai", "analyzer", "core", "exporters", "generators", "scene", "server"]
 # Folders of modules that are tools, not the product, and are in no part.
 outside = ["scripts", "tests"]
 
@@ -237,6 +237,7 @@ modules = [
     "generators.textures.sheet",
     "generators.textures.sites",
     "generators.textures.variety",
+    "generators.to_scene",  # what a build holds, as a scene
     "generators.topology",
     "generators.topology.embed",
     "generators.topology.graph",
@@ -283,6 +284,8 @@ modules = [
     "analyzer.rof2check",
     "analyzer.style_builder",
     "analyzer.zonelist",  # the stock zone names an Export can take over
+    "exporters",  # the empty package file
+    "exporters.eq",
     "generators.eqmap",
     "generators.export",
     "generators.sqlexport",
