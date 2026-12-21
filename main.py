@@ -40,6 +40,7 @@ from core.paths import (
     assert_output_allowed,
     new_zone_id,
 )
+from exporters import gltf
 from generators.builder import BUILD_NAME_RE, with_decor_layers, with_district_notes
 from generators.pipeline import generate_validated, GenerationFailed
 from generators.quality import quality_summary
@@ -373,6 +374,15 @@ def cmd_generate(args) -> None:
         print(f"  Traversability: ungated zone type '{zone_type}' (not validated)")
     if vb.quality is not None:
         print_quality(quality_summary(vb.quality))
+    if getattr(args, "gltf", False):
+        # A folder of its own: the browser preview beside it is <name>.glb too.
+        out = OutputRoot(OutputRoot(args.output).path(str(build_dir.resolve() / "gltf")))
+        for path in gltf.export(vb.result.scene, vb.spec, out):
+            print(f"  glTF: {path}")
+        skipped = gltf.left_out(vb.result.scene)
+        if skipped["models"]:
+            print(f"  glTF: left out {skipped['models']} copied stock models, placed "
+                  f"{skipped['placements']} times")
     for note in vb.spec.notes:          # District notes, also in the sidecar's warnings
         print(f"  note: {note}")
 
@@ -561,7 +571,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--decor", dest="decor", choices=VALID_DECOR, default=None,
                    help="Dungeon, city or outdoor dungeon: how many Props (furniture, lights, "
                         f"clutter) stand in the rooms (default {DEFAULT_DECOR}: no Props unless "
-                        "the prompt or this asks; needs EQ_PATH)")
+                        "this asks; needs EQ_PATH)")
     g.add_argument("--decor-seed", dest="decor_seed", type=_decor_seed_arg, default=None,
                    help="Reroll the Props alone (0-2147483647); default: the zone's seed")
     g.add_argument("--decor-layers", "--decor-layer", dest="decor_layers", type=_decor_layer_arg,
@@ -588,6 +598,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="How the surfaces are textured: default (the texture pack wherever it "
                         "has a picture, else painted), recipe (painted everywhere) or library "
                         "(the same as default); EQ_S3D_TEXTURE_PROVIDER, when set, still wins")
+    g.add_argument("--gltf", dest="gltf", action="store_true",
+                   help="Also write the zone for a game engine such as Godot, as "
+                        "<build dir>/gltf/<name>.glb (collision, lights, volumes and markers "
+                        "included; copied stock models left out)")
     g.add_argument("--output", default="output", help="Output directory")
     g.add_argument("--ter-version", type=int, default=2, choices=[2, 3])
     g.add_argument("--no-validate", "--allow-invalid", dest="no_validate",
