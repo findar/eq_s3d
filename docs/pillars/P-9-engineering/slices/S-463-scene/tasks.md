@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/to_scene.py`, `exporters/eq/`, `scripts/scene_check.py`, `tests/test_scene_eq.py`, `scripts/parts.toml`, `scripts/build_pages.py`
 
-- [ ] 3. The build writes through the exporter
+- [x] 3. The build writes through the exporter
   - Card: [cards/03-exporter.md](cards/03-exporter.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/builder.py`, `exporters/`, `scripts/parts.toml`, `scripts/scene_check.py`, `tests/test_scene_eq.py`, and one line each in `server/app.py` (`SOURCE_DIRS`), `generators/rule_schema.py` (`_CODE_PACKAGES`), `scripts/design_metrics.py`

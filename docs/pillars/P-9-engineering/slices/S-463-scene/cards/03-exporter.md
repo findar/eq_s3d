@@ -6,10 +6,10 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 One interface, `export(scene, spec, out_dir) -> files`. `ZoneBuilder.build` runs its stages, converts once and calls the exporters asked for; the archive comes from `exporters/eq`. The preview keeps its old writer until task 5. A `Move:` commit.
 
 ## Done when
-- [ ] `python scripts/equiv.py check --fast` passes with no re-record; so does the full list under `scripts/heavy.py run`.
-- [ ] The build result carries the scene.
-- [ ] The fast list's time is within 15 % of the recorded one: the conversion is not a second build.
-- [ ] Quick tier ✔; gate and full: lead batch.
+- [x] `python scripts/equiv.py check --fast` passes with no re-record; so does the full list under `scripts/heavy.py run`.
+- [x] The build result carries the scene.
+- [x] The fast list's time is within 15 % of the recorded one: the conversion is not a second build.
+- [x] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
 - The lights go in to `to_scene`: when `_build_zon` goes, keep how it gathers them (the spec's, the entryway's, the Props', the fills) in the builder, in that order.
@@ -21,4 +21,4 @@ One interface, `export(scene, spec, out_dir) -> files`. `ZoneBuilder.build` runs
 - Keep `EqgZone` importable: two scripts and three tests use it.
 
 ## Result
-—
+✔ e5daa310 · corpus 38 of 38 and 57 of 57 the same · quick ✔ 6185 passed; gate and full: lead batch
