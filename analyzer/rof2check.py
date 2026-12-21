@@ -49,6 +49,13 @@ also requires every ZON object's model index to resolve and every model after
 shader (TER and models) to be in :data:`KNOWN_SHADERS`; ``diffuse_textures``
 also covers each model's materials.
 
+The comparison with stock (S-462-Req-1) rides on existing checks too. A file's version must
+be one stock's files of that kind use (:data:`STOCK_VERSIONS`): ``ter_roundtrip`` for the
+TER, ``zon_roundtrip`` for the ZON, ``zon_model_ref`` for every packed ``.mod``, placed or
+not (a door's is placed by the server). ``diffuse_textures`` compares the pixel format of
+every packed DDS, named by a material or not (an animation's later frames), with
+:data:`STOCK_DDS_FORMATS`.
+
 ``passed = all(c.passed for c in checks)`` (Req 9.1). ``name_consistent`` is the
 build half of umbrella Req 9.7 by default. Given ``expected_name`` (an Export's
 Target_Shortname, step 17), the checks expect that name instead of the spec's
@@ -70,6 +77,7 @@ from core.pfs import RawEntry, read_directory
 from core.ter import (
     FLAG_PASSABLE,
     MAGIC_MODEL,
+    MAGIC_TERRAIN,
     PROP_DIFFUSE,
     PROP_DIFFUSE1,
     PROP_FALLBACK,
@@ -81,7 +89,7 @@ from core.ter import (
     SHADER_OPAQUE,
     TerFile,
 )
-from core.zon import ZonFile
+from core.zon import ZON_MAGIC, ZonFile
 from generators.zone_spec import ZoneSpec
 
 # AgentModel is only needed for its slope cap default; import lazily to keep the
@@ -122,6 +130,37 @@ KNOWN_SHADERS: Tuple[str, ...] = (
 #: Texture properties besides ``e_TextureDiffuse0`` that must name a packed DDS when a
 #: material has them (a blend's second texture and fallback, step 268).
 _OTHER_TEXTURES: Tuple[str, ...] = (PROP_DIFFUSE1, PROP_FALLBACK)
+
+#: The versions stock files have, by magic, each with its count of files over the 1057
+#: ``.eqg`` of a RoF2 install (S-462, 2026-12-21). ZON version 2 is left out on purpose:
+#: one stock file (``guardian.eqg``) has it, but the client loaded ours and hid every object
+#: (``docs/LESSONS.md``, "File formats").
+STOCK_VERSIONS: Dict[bytes, Dict[int, int]] = {
+    ZON_MAGIC: {1: 34},
+    MAGIC_TERRAIN: {1: 1, 2: 33, 3: 170},
+    MAGIC_MODEL: {1: 1331, 2: 2860, 3: 42981},
+}
+
+_DDPF_FOURCC = 0x4
+
+#: The DDS pixel formats stock textures have, with their count of files over the same
+#: install. A compressed format is its FourCC; an uncompressed one is ``(flags, bits per
+#: pixel, red, green, blue, alpha mask)`` as in the header, since the masks say which
+#: channel is which. We write A8R8G8B8 (``generators/textures/dds.py``).
+STOCK_DDS_FORMATS: Dict[object, int] = {
+    b"DXT5": 21550,
+    b"DXT1": 6037,
+    b"DXT3": 953,
+    b"\x3f\0\0\0": 4,                                             # Q8W8V8U8
+    b"\x75\0\0\0": 1,                                             # CxV8U8
+    (0x41, 32, 0xFF0000, 0xFF00, 0xFF, 0xFF000000): 10674,         # A8R8G8B8
+    (0x41, 16, 0xF00, 0xF0, 0xF, 0xF000): 1474,                    # A4R4G4B4
+    (0x40, 24, 0xFF0000, 0xFF00, 0xFF, 0): 1014,                   # R8G8B8
+    (0x40, 32, 0xFF0000, 0xFF00, 0xFF, 0): 7,                      # X8R8G8B8
+    (0x40, 16, 0xF800, 0x7E0, 0x1F, 0): 4,                         # R5G6B5
+    (0x41, 16, 0x7C00, 0x3E0, 0x1F, 0x8000): 2,                    # A1R5G5B5
+    (0x20001, 16, 0xFF, 0, 0, 0xFF00): 1,                          # A8L8
+}
 
 
 # ---------------------------------------------------------------------------
@@ -346,9 +385,26 @@ def _check_required_files(entries: List[RawEntry], ter_name: str,
     return _ok(name)
 
 
+def _version_problem(raw: bytes, magic: bytes, label: str) -> Optional[str]:
+    """Why ``raw`` isn't a ``magic`` file of a version stock uses, or ``None``."""
+    if raw[:4] != magic:
+        return f"{label} is not an {magic.decode()} file"
+    (version,) = struct.unpack_from("<I", raw, 4)
+    stock = STOCK_VERSIONS[magic]
+    if version not in stock:
+        return (
+            f"{label} is {magic.decode()} version {version}, not one the client is known "
+            f"to take ({', '.join(map(str, stock))})"
+        )
+    return None
+
+
 def _check_roundtrip(name: str, raw: bytes, parse: Callable[[bytes], object],
-                     entry_label: str) -> FormatCheck:
-    """``parse(raw).to_bytes() == raw`` for the named entry."""
+                     entry_label: str, magic: bytes) -> FormatCheck:
+    """The named entry has a stock version, and ``parse(raw).to_bytes() == raw``."""
+    problem = _version_problem(raw, magic, entry_label)
+    if problem:
+        return _fail(name, problem)
     obj = parse(raw)
     out = obj.to_bytes()
     if out != raw:
@@ -384,6 +440,11 @@ def _check_zon_model_ref(zon: ZonFile, expected: str,
         out = TerFile.from_bytes(entry.data).to_bytes()
         if out != entry.data:
             return _fail(name, f"model {model!r} does not round-trip")
+    for e in entries:
+        if e.name is not None and e.data is not None and e.name.lower().endswith(".mod"):
+            problem = _version_problem(e.data, MAGIC_MODEL, f"model {e.name!r}")
+            if problem:
+                return _fail(name, problem)
     return _ok(name)
 
 
@@ -435,7 +496,30 @@ def _check_diffuse_textures(ter: TerFile, entries: List[RawEntry],
         problem = _material_textures_problem(mesh, entries)
         if problem:
             return _fail(name, f"{label}{problem}")
+    for e in entries:
+        if e.name is not None and e.data is not None and (
+                e.name.lower().endswith(".dds") or e.data[:4] == b"DDS "):
+            problem = _pixel_format_problem(e.data)
+            if problem:
+                return _fail(name, f"{e.name!r} {problem}")
     return _ok(name)
+
+
+def _pixel_format_problem(dds: bytes) -> Optional[str]:
+    """Why ``dds``'s pixel format isn't one stock uses, or ``None``."""
+    if len(dds) < 128 or dds[:4] != b"DDS ":
+        return "is not a DDS file"
+    # DDS_PIXELFORMAT is at file offset 76: size, flags, FourCC, bits, then the R, G, B, A masks
+    flags, fourcc, bits, *masks = struct.unpack_from("<I4s5I", dds, 80)
+    if flags & _DDPF_FOURCC:
+        fmt, text = fourcc, f"FourCC {fourcc!r}"
+    else:
+        fmt = (flags, bits, *masks)
+        text = (f"{bits}-bit, flags 0x{flags:x}, RGBA masks "
+                + "/".join(f"{m:08x}" for m in masks))
+    if fmt in STOCK_DDS_FORMATS:
+        return None
+    return f"has a pixel format no stock texture uses ({text})"
 
 
 def _material_textures_problem(ter: TerFile, entries: List[RawEntry]) -> Optional[str]:
@@ -769,7 +853,8 @@ def check_eqg(eqg_path: Path, spec: ZoneSpec, *,
                       # The parse above is of these same bytes (step 35 task 14:
                       # a giant zone's TER takes most of a second to parse).
                       lambda b: ter_obj if ter_obj is not None
-                      else TerFile.from_bytes(b, name=build), ter_name))
+                      else TerFile.from_bytes(b, name=build), ter_name,
+                      MAGIC_TERRAIN))
         )
 
     # --- zon_roundtrip (depends on the ZON entry) -------------------------
@@ -779,7 +864,8 @@ def check_eqg(eqg_path: Path, spec: ZoneSpec, *,
         checks.append(
             _wrap("zon_roundtrip",
                   lambda: _check_roundtrip(
-                      "zon_roundtrip", zon_entry.data, ZonFile.from_bytes, zon_name))
+                      "zon_roundtrip", zon_entry.data, ZonFile.from_bytes, zon_name,
+                      ZON_MAGIC))
         )
 
     # --- zon_model_ref (depends on ZON parse) -----------------------------

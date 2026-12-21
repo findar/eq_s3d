@@ -16,4 +16,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Read the install only; never write there.
 
 ## Result
-—
+✔ `a944f9fb` · quick ✔ 6132 passed (7 failed, the same 7 on master `649e251c`); gate and full: lead batch

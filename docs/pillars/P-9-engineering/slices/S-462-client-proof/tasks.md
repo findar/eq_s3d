@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The format gate compares with stock
+- [x] 1. The format gate compares with stock
   - Card: [cards/01-stock-formats.md](cards/01-stock-formats.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `analyzer/rof2check.py`, its tests

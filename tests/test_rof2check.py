@@ -18,6 +18,7 @@ Property 14 (totality / specificity fuzzing) live in tasks 20.4 / 20.5:
 
 from __future__ import annotations
 
+import struct
 import tempfile
 from pathlib import Path
 
@@ -302,3 +303,56 @@ def test_a_passable_invisible_wall_fails(wooded):
 
     msg = _failed(_check_mutated(wooded, mutate), "collision_policy")
     assert HIDDEN_MATERIAL in msg and "must collide" in msg
+
+
+# ---------------------------------------------------------------------------
+# Formats compared with stock (S-462-Req-1)
+# ---------------------------------------------------------------------------
+
+def test_a_version_2_zon_fails(wooded):
+    """The client loads a version 2 ZON and hides every object (docs/LESSONS.md)."""
+    def mutate(arc):
+        raw = arc.get("woods.zon")
+        strings, models, objects = struct.unpack_from("<III", raw, 8)
+        pos = 28 + strings + 4 * models
+        end = pos + 36 * objects
+        # Version 2 is version 1 with a count (0 here) after every object record.
+        records = b"".join(raw[i:i + 36] + bytes(4) for i in range(pos, end, 36))
+        v2 = raw[:4] + struct.pack("<I", 2) + raw[8:pos] + records + raw[end:]
+        assert objects and len(ZonFile.from_bytes(v2).objects) == objects
+        arc.add("woods.zon", v2)
+
+    assert "version 2" in _failed(_check_mutated(wooded, mutate), "zon_roundtrip")
+
+
+def test_a_ter_version_stock_lacks_fails(wooded):
+    def mutate(arc):
+        ter = TerFile.from_bytes(arc.get("ter_woods.ter"))
+        ter.version = 4  # written and read back as version 3 is, so it round-trips
+        arc.add("ter_woods.ter", ter.to_bytes())
+
+    assert "version 4" in _failed(_check_mutated(wooded, mutate), "ter_roundtrip")
+
+
+def test_an_unplaced_model_version_stock_lacks_fails(wooded):
+    """A door's model is packed but not in the ZON: the server places it."""
+    def mutate(arc):
+        model = TerFile.from_bytes(arc.get("veg_sapling.mod"))
+        model.version = 4
+        arc.add("door.mod", model.to_bytes())
+
+    msg = _failed(_check_mutated(wooded, mutate), "zon_model_ref")
+    assert "door.mod" in msg and "version 4" in msg
+
+
+@pytest.mark.parametrize("name", ["veg_sapling_leaf.dds", "unused_f01.dds"])
+def test_a_dds_with_swapped_channels_fails(wooded, name):
+    """32 bits as stock's, but red and blue change places: no stock texture is A8B8G8R8.
+    A texture no material names (an animation's later frame) is held to it too."""
+    def mutate(arc):
+        dds = bytearray(arc.get("veg_sapling_leaf.dds"))
+        struct.pack_into("<III", dds, 92, 0xFF, 0xFF00, 0xFF0000)
+        arc.add(name, bytes(dds))
+
+    msg = _failed(_check_mutated(wooded, mutate), "diffuse_textures")
+    assert name in msg and "000000ff/0000ff00/00ff0000/ff000000" in msg
