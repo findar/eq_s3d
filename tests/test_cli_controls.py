@@ -74,8 +74,8 @@ def test_list_flags_offer_the_served_lists():
     flags = _flags()
     page = _page_controls()
     for key, body in listing.items():
-        if key in ("words", "topology_zone_types"):
-            continue                    # plain words (step 48), the readout's rows (step 98): no control
+        if key in ("words", "topology_zone_types", "edit_ops"):
+            continue    # plain words (step 48), the readout's rows (step 98), the Edit section's ops: no control
         assert key in page, f"/api/controls lists {key!r}, which the page has no field for"
         if key == "decor_layers":
             continue                    # a folder listing, checked by its converter
