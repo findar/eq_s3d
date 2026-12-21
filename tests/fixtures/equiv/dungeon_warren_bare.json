@@ -1,0 +1,106 @@
+{
+ "case": "dungeon_warren_bare",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 14,
+   "dungeon_race": "kobold",
+   "decor": "normal"
+  },
+  "seed": 2669,
+  "install": false
+ },
+ "seconds": 4.2,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "ab544d2399872ee2",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "14/14",
+  "faces": "6416/6416/19639",
+  "failed": [],
+  "detail": "61880584651bbb7a"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [
+  "decor_none:no_install (EQ_PATH unset or missing), built with Decor none"
+ ],
+ "files": {
+  "dungeon_warren_bare.attach.json": {
+   "attachments": "e5581c1636e40e5c",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_warren_bare.eqg": {
+   "ter_dungeon_warren_bare.ter": "2842d17c5d32ee92",
+   "kobold_dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "kobold_dungeon_rock_floor.dds": "7b99c3b078844c8a",
+   "liquid_bog_mud.dds": "af9dece3f996a794",
+   "liquid_bog_mud_f06.dds": "c1460add724e3962",
+   "liquid_bog_mud.txt": "006aa8d8ddd716b1",
+   "liquid_bog_mud_f07.dds": "53060220095af3f5",
+   "liquid_bog_mud_f05.dds": "99b4b7b761aefc6c",
+   "kobold_dungeon_rock_wall.dds": "0ce71ad002d0889f",
+   "liquid_bog_mud_f04.dds": "aac5335d088915ba",
+   "liquid_bog_mud_f01.dds": "74887d95c641a065",
+   "liquid_bog_mud_f02.dds": "438a0b4bcf1666f2",
+   "dungeon_warren_bare.zon": "51eff151c846d008",
+   "liquid_bog_mud_f03.dds": "51ec786de7ef572b"
+  },
+  "dungeon_warren_bare.glb": "7bc42e23bc0e0538",
+  "dungeon_warren_bare.rooms.json": {
+   "recipe": "a46f8b65c79eb96f",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_warren_bare.spec.json": {
+   "name": "eb56017101d2030a",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "154d72ced7915c97",
+   "dungeon_theme": "ea391c2516ddeb4e",
+   "dungeon_race": "b4ed6b427a01ffee",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "4a215559d15faaec",
+   "materials": "bfb9999ea1b7c3ea",
+   "rooms": "66bd77a8135e8fce",
+   "corridors": "6e1013949b800939",
+   "lights": "451b5ff1d1ca753f",
+   "regions": "83078d8cc7c5016a",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "2ec29ece4fcbba4a",
+   "decor": "82fbb169e7983248",
+   "decor_seed": "37d03b4246ba25e6",
+   "rooms_seed": "82f54bb9c5865534",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "dungeon_warren_bare.world.json": {
+   "recipe": "3d83a466b95a7387",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_warren_bare.zone.json": {
+   "name": "eb56017101d2030a",
+   "bounds": "75c5906c5066bba1",
+   "metrics": "30822da3322b8697",
+   "lights": "ba12d7e2dc165602",
+   "regions": "ea7e10a68186b94a",
+   "rooms": "c603e2efa20838a7",
+   "gates": "4f53cda18c2baa0c",
+   "content": "57ba798aedfc4bab",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "17fb29f3f1ab9529",
+   "sockets": "70725cac22ca7562",
+   "seeds": "e9f123afb59df53e",
+   "layout": "256f948147be9981"
+  }
+ }
+}

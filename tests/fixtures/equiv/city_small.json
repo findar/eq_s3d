@@ -1,0 +1,92 @@
+{
+ "case": "city_small",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "city",
+   "room_count": 8
+  },
+  "seed": 5,
+  "install": true
+ },
+ "seconds": 0.4,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "5d7938d24069404d",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "8/8",
+  "faces": "132/132/624",
+  "failed": [],
+  "detail": "8388d796ea6c2d87"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "city_small.attach.json": {
+   "attachments": "0b410bdf8f7cb15b",
+   "version": "d4735e3a265e16ee"
+  },
+  "city_small.eqg": {
+   "city_ceiling.dds": "981c46bc67a0dde1",
+   "city_wall.dds": "4b29ecbb69551d61",
+   "city_floor.dds": "27f5f5d0b56c5839",
+   "ter_city_small.ter": "e031e26068312502",
+   "city_small.zon": "f66d2ba936eeff4a"
+  },
+  "city_small.glb": "a4493aaa1feb36f3",
+  "city_small.rooms.json": {
+   "recipe": "8ba5a79cf0e57931",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "city_small.spec.json": {
+   "name": "efaaf294b743fe8f",
+   "zone_type": "b295162ccd7483bc",
+   "style_profile": "b295162ccd7483bc",
+   "seed": "ef2d127de37b942b",
+   "dungeon_theme": "12ae32cb1ec02d01",
+   "dungeon_race": "12ae32cb1ec02d01",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "4edd5a01b2a30f1d",
+   "materials": "2f9e559afee80529",
+   "rooms": "5c0e2f0554d53f5f",
+   "corridors": "ba23775378e757ff",
+   "lights": "0b1b9a92ffd0d65f",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "f8809aff4d69bece",
+   "rooms_seed": "1253e9373e781b75",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "city_small.world.json": {
+   "recipe": "eeb832180fdab975",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "city_small.zone.json": {
+   "name": "efaaf294b743fe8f",
+   "bounds": "04696b642437c039",
+   "metrics": "eb5d35c0f1ed5246",
+   "lights": "393364023caffdc5",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "eb5bbab323c9bd6b",
+   "gates": "4f53cda18c2baa0c",
+   "content": "d53299108cfb9587",
+   "zone_type": "b295162ccd7483bc",
+   "textures": "55c5bd4ecbcbae1d",
+   "sockets": "0faf39e5c09c3e2c",
+   "seeds": "567a93bd541c8497",
+   "layout": "6c44dcd2797af6b0"
+  }
+ }
+}

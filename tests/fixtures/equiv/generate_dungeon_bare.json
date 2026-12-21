@@ -1,0 +1,168 @@
+{
+ "case": "generate_dungeon_bare",
+ "inputs": {
+  "kind": "generate",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 10,
+   "dungeon_theme": "fortress",
+   "decor": "normal",
+   "locks": 2
+  },
+  "seed": 11,
+  "install": false,
+  "export": "arena"
+ },
+ "seconds": 2.9,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "seed": 1999951809,
+ "attempts": 1,
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "10/10",
+  "faces": "1772/1793/10600",
+  "failed": [],
+  "detail": "e553adb944e5d00e"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [
+  "decor_none:no_install (EQ_PATH unset or missing), built with Decor none"
+ ],
+ "export": {
+  "format": {
+   "passed": true,
+   "failed": []
+  },
+  "sql": true,
+  "warnings": []
+ },
+ "files": {
+  "export/arena/arena.eqg": {
+   "arena.zon": "246ce8d36b00d795",
+   "obj_eqsdoor_084.mod": "724b2f8124971363",
+   "ter_arena.ter": "0ea265b3bec704bb",
+   "fortress_wall.dds": "638d2821805ff8b5",
+   "fortress_ceiling.dds": "6edb4aaaee331cbe",
+   "eqs_door_fortress.dds": "307eb3984d7cebb1",
+   "fortress_frieze_wall.dds": "a602fc11c5019a9a",
+   "fortress_doorframe_wall.dds": "b940dc15970cdd81",
+   "fortress_floor.dds": "96618b7f2aac0056",
+   "fortress_panel_wall.dds": "8370696694069992"
+  },
+  "export/arena/arena.sql": "83262bbb0b117327",
+  "export/arena/arena.zone.json": {
+   "name": "43a2801457a3ad83",
+   "bounds": "389571beea232de3",
+   "metrics": "ecfb03eebce7a94a",
+   "lights": "430aa9fad999b1a9",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "8a1c65e947cc74a9",
+   "gates": "b941197b16ff4f49",
+   "content": "ffdc32c7e7d4e5f4",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "fc44e4cd53ecd460",
+   "sockets": "b784bf5148df7ad3",
+   "seeds": "01c3b68c06d3dd50",
+   "layout": "320b3006b8ebeed5",
+   "warnings": "fc43aff8e677b458",
+   "validated": "b5bea41b6c623f7c",
+   "attempts": "6b86b273ff34fce1",
+   "seed": "5b2aa78f95f21005",
+   "map_files": "57a9e4fbbb70a8bc",
+   "outline": "896650741e6dd789",
+   "quality": "92867542a8c90806",
+   "shortname": "18ce84eb2f536292",
+   "export": "d5f6138a89786f29"
+  },
+  "export/arena/INSTALL.txt": "4af8c58c76bbe246",
+  "export/arena/maps/arena.txt": "799eb26e92cead0e",
+  "export/arena/maps/arena_1.txt": "63beb3ca1a4e143b",
+  "generate_dungeon_bare.attach.json": {
+   "attachments": "a643fdfd660f53c6",
+   "version": "d4735e3a265e16ee"
+  },
+  "generate_dungeon_bare.eqg": {
+   "ter_generate_dungeon_bare.ter": "0ea265b3bec704bb",
+   "obj_eqsdoor_084.mod": "724b2f8124971363",
+   "generate_dungeon_bare.zon": "57b1bb127c75f4c8",
+   "fortress_wall.dds": "638d2821805ff8b5",
+   "fortress_ceiling.dds": "6edb4aaaee331cbe",
+   "eqs_door_fortress.dds": "307eb3984d7cebb1",
+   "fortress_frieze_wall.dds": "a602fc11c5019a9a",
+   "fortress_doorframe_wall.dds": "b940dc15970cdd81",
+   "fortress_floor.dds": "96618b7f2aac0056",
+   "fortress_panel_wall.dds": "8370696694069992"
+  },
+  "generate_dungeon_bare.glb": "00405bca0d0b9da8",
+  "generate_dungeon_bare.map.svg": "e4934c3cdbea81e5",
+  "generate_dungeon_bare.request.json": {
+   "plan": "19402738ba7660d6",
+   "seed": "5b2aa78f95f21005",
+   "rooms_seed": "74234e98afe7498f",
+   "decor_seed": "74234e98afe7498f",
+   "seeds": "01c3b68c06d3dd50"
+  },
+  "generate_dungeon_bare.rooms.json": {
+   "recipe": "96584abff4689730",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "generate_dungeon_bare.spec.json": {
+   "name": "43a2801457a3ad83",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "5b2aa78f95f21005",
+   "dungeon_theme": "5c6796ff9cab31e9",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "7d3fe6f8d8e462b7",
+   "materials": "d4fdab0057c49fe8",
+   "rooms": "2c8ffb07eee9167c",
+   "corridors": "ab4ab803b154b202",
+   "lights": "f29cf0012bad0146",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "2b80095900ce9db5",
+   "layout": "3425d1027467164e",
+   "decor": "82fbb169e7983248",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "generate_dungeon_bare.world.json": {
+   "recipe": "3895c5eca6ed944e",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "generate_dungeon_bare.zone.json": {
+   "name": "43a2801457a3ad83",
+   "bounds": "389571beea232de3",
+   "metrics": "ecfb03eebce7a94a",
+   "lights": "430aa9fad999b1a9",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "8a1c65e947cc74a9",
+   "gates": "b941197b16ff4f49",
+   "content": "ffdc32c7e7d4e5f4",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "fc44e4cd53ecd460",
+   "sockets": "b784bf5148df7ad3",
+   "seeds": "01c3b68c06d3dd50",
+   "layout": "320b3006b8ebeed5",
+   "warnings": "fc43aff8e677b458",
+   "validated": "b5bea41b6c623f7c",
+   "attempts": "6b86b273ff34fce1",
+   "seed": "5b2aa78f95f21005",
+   "map_files": "e4f50097b2e0f261",
+   "outline": "7d8b228c9bbf3839",
+   "quality": "92867542a8c90806"
+  },
+  "maps/generate_dungeon_bare.txt": "799eb26e92cead0e",
+  "maps/generate_dungeon_bare_1.txt": "63beb3ca1a4e143b"
+ }
+}

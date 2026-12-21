@@ -1,0 +1,126 @@
+{
+ "case": "wilderness_large",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "wilderness",
+   "size": "large"
+  },
+  "seed": 7,
+  "install": true
+ },
+ "seconds": 4.1,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "84dca5ee75324d4d",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "1/1",
+  "faces": "43554/47300/48514",
+  "failed": [],
+  "detail": "a7b9677626f8ce13"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "wilderness_large.attach.json": {
+   "attachments": "b610605c79c5db97",
+   "version": "d4735e3a265e16ee"
+  },
+  "wilderness_large.eqg": {
+   "site_fire_ring_stone_hide.mod": "59a9342fe9d1c9c7",
+   "veg_conifer_leaf.dds": "ae1e119ffc5320c9",
+   "site_hut_timber_timber_thatch.mod": "ca238bb999a3bf11",
+   "wild_cliff.dds": "51e10742cd98e437",
+   "site_crude_timber.dds": "4e20374eda05dbc4",
+   "site_timber.dds": "72a0eee7d00e0891",
+   "veg_broadleaf_bark.dds": "93628cd562f9ccc4",
+   "veg_sapling_leaf.dds": "a9ab45486303b5b7",
+   "veg_conifer.mod": "a7f0e4047c7c1ca2",
+   "veg_conifer_bark.dds": "4d280d8954fd0550",
+   "wilderness_large.zon": "efdcca94a700e281",
+   "site_fence_rail_timber_thatch.mod": "7cfe7f797da247f9",
+   "site_thatch.dds": "31ecee6a07e3616c",
+   "ter_wilderness_large.ter": "3743a163dd19b629",
+   "veg_broadleaf_leaf.dds": "b5c457ee772824d6",
+   "veg_sapling_bark.dds": "7d4486b00f2c1f07",
+   "wild_plains.dds": "eec9307e46a6757a",
+   "site_hide.dds": "335c7038be1c4671",
+   "site_fire_ring_stone_crude_timber.mod": "9ead79309dc79273",
+   "wild_dirt.dds": "58ea14ce15cc87c9",
+   "veg_broadleaf.mod": "b9934dda027bdac1",
+   "wild_drygrass.dds": "cfe4d02ba1cc9826",
+   "site_stone.dds": "184ba5a33012c2b1",
+   "site_monument_obelisk_timber_thatch.mod": "fa4597177f5c0b5e",
+   "veg_sapling.mod": "a8c222ca3881e22c",
+   "site_tower_timber_timber_thatch.mod": "12566d36287de18c",
+   "site_barn_timber_timber_thatch.mod": "af00b27dc49ead76",
+   "wild_rim.dds": "60e7fcdb5b330a5b",
+   "site_tent_hide_hide.mod": "5336cf97f805de4e",
+   "wild_rock.dds": "98e894592bee2267",
+   "site_tent_hide_crude_timber.mod": "1c97411ad63bcc41"
+  },
+  "wilderness_large.glb": "7086a3f7c4de231c",
+  "wilderness_large.rooms.json": {
+   "recipe": "389efb85e1fdf04e",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "wilderness_large.spec.json": {
+   "name": "75b17f6f851be12d",
+   "zone_type": "1d5705b5b2f25b14",
+   "style_profile": "b9ad41cddfa11157",
+   "seed": "7902699be42c8a8e",
+   "dungeon_theme": "12ae32cb1ec02d01",
+   "dungeon_race": "12ae32cb1ec02d01",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "2627f740776053a7",
+   "safe_point": "b214bfc7463f4270",
+   "materials": "9b181a996c41d421",
+   "rooms": "4f53cda18c2baa0c",
+   "corridors": "4f53cda18c2baa0c",
+   "lights": "4f53cda18c2baa0c",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "wilderness": "8a012cbf0ccc593d",
+   "water_level": "8aed642bf5118b9d",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "968076be2e38cf89",
+   "rooms_seed": "3346f2bbf6c34bd2",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "wilderness_large.world.json": {
+   "recipe": "238e74483c320783",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "716cf38fb7ae24be",
+   "spawn": "b214bfc7463f4270",
+   "terrain": "59114fda1dea742c",
+   "version": "d4735e3a265e16ee"
+  },
+  "wilderness_large.zone.json": {
+   "name": "75b17f6f851be12d",
+   "bounds": "346f1b793e3fca16",
+   "metrics": "0dc9eb59d19062e1",
+   "lights": "4f53cda18c2baa0c",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "4f53cda18c2baa0c",
+   "gates": "4f53cda18c2baa0c",
+   "content": "d53299108cfb9587",
+   "zone_type": "1d5705b5b2f25b14",
+   "biome": "b7450cd26257a759",
+   "edge_connections": "2f45a07741d35371",
+   "invisible_walls": "4f53cda18c2baa0c",
+   "lava": "4f53cda18c2baa0c",
+   "region_intent": "4f53cda18c2baa0c",
+   "poi_anchors": "00a2e53fd5edfc3d",
+   "vegetation": "44cffdc67adf8dfc",
+   "sites": "f64d254a7e1fdcc9",
+   "textures": "e7fa856e4b3c7127",
+   "sockets": "9bb32b234c5b5a50",
+   "seeds": "e87d6135f79efdda"
+  }
+ }
+}

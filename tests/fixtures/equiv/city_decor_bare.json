@@ -1,0 +1,98 @@
+{
+ "case": "city_decor_bare",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "city",
+   "room_count": 14,
+   "decor": "normal",
+   "locks": 1
+  },
+  "seed": 6,
+  "install": false
+ },
+ "seconds": 0.3,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "6298c53aa4e78417",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "14/14",
+  "faces": "248/248/1168",
+  "failed": [],
+  "detail": "989479ff611ca010"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [
+  "decor_none:no_install (EQ_PATH unset or missing), built with Decor none"
+ ],
+ "files": {
+  "city_decor_bare.attach.json": {
+   "attachments": "8ea4ed90753411b6",
+   "version": "d4735e3a265e16ee"
+  },
+  "city_decor_bare.eqg": {
+   "city_ceiling.dds": "981c46bc67a0dde1",
+   "city_wall.dds": "4b29ecbb69551d61",
+   "city_decor_bare.zon": "7eb2f583d8993723",
+   "obj_eqsdoor_084.mod": "4d854476eb8b7b7d",
+   "city_floor.dds": "27f5f5d0b56c5839",
+   "ter_city_decor_bare.ter": "18333e36ab04059a",
+   "eqs_door.dds": "d9d08a07fe8de46b"
+  },
+  "city_decor_bare.glb": "31df63d5eb1c0080",
+  "city_decor_bare.rooms.json": {
+   "recipe": "684ed79306d4ce2a",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "city_decor_bare.spec.json": {
+   "name": "ee31c95b411a38f4",
+   "zone_type": "b295162ccd7483bc",
+   "style_profile": "b295162ccd7483bc",
+   "seed": "e7f6c011776e8db7",
+   "dungeon_theme": "12ae32cb1ec02d01",
+   "dungeon_race": "12ae32cb1ec02d01",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "9c94f94218a1bbc2",
+   "materials": "2f9e559afee80529",
+   "rooms": "16a6ef6832f41a6b",
+   "corridors": "6ff38adfe82f70f2",
+   "lights": "7d91471104c93160",
+   "regions": "4f53cda18c2baa0c",
+   "gates": "87d3d14798fde63e",
+   "decor": "82fbb169e7983248",
+   "decor_seed": "5cf4e26bd3d87da5",
+   "rooms_seed": "482d9673cfee5de3",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "city_decor_bare.world.json": {
+   "recipe": "d4ab1a5aa39ea07d",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "city_decor_bare.zone.json": {
+   "name": "ee31c95b411a38f4",
+   "bounds": "c7d0549bc02881c0",
+   "metrics": "e7a19764ea64ce93",
+   "lights": "eb5ed40da3ded355",
+   "regions": "4f53cda18c2baa0c",
+   "rooms": "ae86266519670ffa",
+   "gates": "699ebf4805d655ec",
+   "content": "d53299108cfb9587",
+   "zone_type": "b295162ccd7483bc",
+   "textures": "9f14a1d86f54db48",
+   "sockets": "f87a9bd040835b65",
+   "seeds": "c4b43ce461508717",
+   "layout": "561e5a46eb437483"
+  }
+ }
+}

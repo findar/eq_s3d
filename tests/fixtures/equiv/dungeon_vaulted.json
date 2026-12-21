@@ -1,0 +1,108 @@
+{
+ "case": "dungeon_vaulted",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 14,
+   "dungeon_race": "lizardman",
+   "verticality": "dramatic"
+  },
+  "seed": 2134,
+  "install": true
+ },
+ "seconds": 3.8,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "8624e96aa98bbfae",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "14/14",
+  "faces": "3408/3430/16369",
+  "failed": [],
+  "detail": "56a3c496b6bfb1cb"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "dungeon_vaulted.attach.json": {
+   "attachments": "17898ab3cce06799",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_vaulted.eqg": {
+   "liquid_holy_water_f03.dds": "dabb0dc818d31e4d",
+   "lizardman_temple_wall.dds": "f22d4d0f6a27d3be",
+   "liquid_holy_water_f02.dds": "12a513aed8d8440d",
+   "liquid_holy_water_f01.dds": "349bcb15c82f9b0b",
+   "liquid_holy_water_f04.dds": "6ab81c4493ca7f27",
+   "lizardman_temple_ceiling.dds": "39ae22aaaf4f7d6a",
+   "liquid_holy_water_f05.dds": "94bc69625e48f3be",
+   "dungeon_vaulted.zon": "3528b47bc102223a",
+   "liquid_holy_water_f07.dds": "538b8a3ec80fee78",
+   "liquid_holy_water.txt": "900b9493ce22f2c2",
+   "lizardman_temple_panel_wall.dds": "e80825c3e91030dc",
+   "liquid_holy_water_f06.dds": "338b47ae9820c35e",
+   "ter_dungeon_vaulted.ter": "76fd8e8af1cd3cfc",
+   "liquid_holy_water.dds": "f3ec358f24db1340",
+   "lizardman_temple_frieze_wall.dds": "85bf387b41768e59",
+   "lizardman_temple_doorframe_wall.dds": "46cf9815d699362b",
+   "lizardman_temple_floor.dds": "9102dffe325698d9"
+  },
+  "dungeon_vaulted.glb": "b79f1a847e82482a",
+  "dungeon_vaulted.rooms.json": {
+   "recipe": "a28d1280ac1cd2b7",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_vaulted.spec.json": {
+   "name": "225d1ae07cf65b50",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "daab3aa68185b677",
+   "dungeon_theme": "89c3d2e806303c90",
+   "dungeon_race": "d40fc63c99618326",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "99c66e9a14121c46",
+   "materials": "d019c2730b0658ce",
+   "rooms": "afac21b04fec1e7d",
+   "corridors": "cf0b3901e191e083",
+   "lights": "c867fbb05a53483a",
+   "regions": "42a8e9440465caab",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "f3ec7a08a9e9de6d",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "44d39c6e5e7b45bf",
+   "rooms_seed": "9b21b03d9048a5e6",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "dungeon_vaulted.world.json": {
+   "recipe": "6a0af065333617c1",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_vaulted.zone.json": {
+   "name": "225d1ae07cf65b50",
+   "bounds": "a0f399142b24dc87",
+   "metrics": "2c0523233301e461",
+   "lights": "97e568436f258815",
+   "regions": "dce644157994ce88",
+   "rooms": "bd8365d757938770",
+   "gates": "4f53cda18c2baa0c",
+   "content": "8a71208e28559c2a",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "25b2bc9252d7b351",
+   "sockets": "70725cac22ca7562",
+   "seeds": "eeeffa10ee5854b3",
+   "layout": "0783a4a389f6b594",
+   "oneway": "96d36e60d9fed213"
+  }
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "case": "dungeon_hewn",
+ "inputs": {
+  "kind": "build",
+  "plan": {
+   "zone_type": "dungeon",
+   "room_count": 12,
+   "dungeon_theme": "mine_delve",
+   "walls": "hewn"
+  },
+  "seed": 2,
+  "install": true
+ },
+ "seconds": 6.6,
+ "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
+ "planned": "3b6138e7b6c15fdc",
+ "walk": {
+  "passed": true,
+  "corridors_passed": true,
+  "rooms": "12/12",
+  "faces": "2236/2413/7318",
+  "failed": [],
+  "detail": "ddce5ab5cbbcd2a6"
+ },
+ "format": {
+  "passed": true,
+  "failed": []
+ },
+ "warnings": [],
+ "files": {
+  "dungeon_hewn.attach.json": {
+   "attachments": "6f7fc3fb29de98e4",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_hewn.eqg": {
+   "liquid_lava_f07.dds": "f31d99c6469cc91d",
+   "liquid_acid_f07.dds": "95ba38cf0d461a80",
+   "liquid_lava_f10.dds": "3bcdf4fb189bf84c",
+   "liquid_lava_f11.dds": "bfac49daa26956cc",
+   "liquid_acid_f06.dds": "1937194074d0d640",
+   "liquid_lava_f06.dds": "a5dafbfd3dbd6b4a",
+   "liquid_acid_f04.dds": "36a37b2d2bf485ca",
+   "liquid_lava_f13.dds": "e7b8362ea5d938e4",
+   "liquid_lava_f04.dds": "9192435087d0f3a3",
+   "liquid_lava_f05.dds": "f7801a36cff98e37",
+   "liquid_lava_f12.dds": "40883113badf78ba",
+   "liquid_acid_f05.dds": "de2780665d289b84",
+   "water_rock_wall.dds": "29274b2063095318",
+   "water_floor.dds": "47586c21b4da3ef4",
+   "dungeon_hewn.zon": "952d686b0f1fdf37",
+   "liquid_acid_f01.dds": "8d4d8895df1e5c9b",
+   "dungeon_floor.dds": "4a5787b171bc8753",
+   "liquid_lava_f01.dds": "76988f19cac1a5ab",
+   "liquid_acid_f03.dds": "520976f0f38a70de",
+   "liquid_lava_f14.dds": "01b0af42eea1bdb5",
+   "liquid_lava_f03.dds": "4fed631154d64cea",
+   "liquid_lava.dds": "8d4e0923116f711d",
+   "liquid_lava_f02.dds": "49a5f31a597ea901",
+   "liquid_acid.dds": "83e02fcdfad73d40",
+   "liquid_lava_f15.dds": "46490c73d90a029f",
+   "liquid_acid_f02.dds": "b9e2c5f5d3bd5fd4",
+   "liquid_lava_f09.dds": "fb034ecf8d096de7",
+   "liquid_lava_f08.dds": "df8d0ce16acc51e0",
+   "liquid_acid.txt": "cb855cf2d934888e",
+   "liquid_lava.txt": "e5777a2103322c2e",
+   "dungeon_rock_wall.dds": "0ce71ad002d0889f",
+   "dungeon_floor_covered_rubble.dds": "2cd9056e52ed9080",
+   "dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "dungeon_wall.dds": "5c9887e5f5a4493b",
+   "ter_dungeon_hewn.ter": "0a96333a20c0d706"
+  },
+  "dungeon_hewn.glb": "13bcedd7364b5c99",
+  "dungeon_hewn.rooms.json": {
+   "recipe": "b1fc8a6485ac1248",
+   "rooms": "4f53cda18c2baa0c",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_hewn.spec.json": {
+   "name": "1caa91b00b8ed8fa",
+   "zone_type": "fa91629af8d2220d",
+   "style_profile": "fa91629af8d2220d",
+   "seed": "d4735e3a265e16ee",
+   "dungeon_theme": "aa77a80c7a44bbfb",
+   "dungeon_race": "1080a60800d9e5bd",
+   "elemental_tint": "12ae32cb1ec02d01",
+   "ambient_light": "6a946e1e3945d8b7",
+   "safe_point": "d787a1363c64c4cd",
+   "materials": "2c19c31c85acae4b",
+   "rooms": "6d9e48a8f2b01df9",
+   "corridors": "f5b65eccd7941d7a",
+   "lights": "4dc6d723972bea0a",
+   "regions": "69cb639122761df6",
+   "gates": "4f53cda18c2baa0c",
+   "layout": "dfa35e4d52e34e00",
+   "decor": "30a0924a3360be68",
+   "decor_seed": "c17edaae86e4016a",
+   "rooms_seed": "37834f2f25762f23",
+   "ladders": "4f53cda18c2baa0c",
+   "decor_layers": "4f53cda18c2baa0c"
+  },
+  "dungeon_hewn.world.json": {
+   "recipe": "012dba5bda4fd5d6",
+   "regions": "4f53cda18c2baa0c",
+   "sockets": "df6f313efcd1771d",
+   "spawn": "f73279a4a86d135a",
+   "terrain": "74234e98afe7498f",
+   "version": "d4735e3a265e16ee"
+  },
+  "dungeon_hewn.zone.json": {
+   "name": "1caa91b00b8ed8fa",
+   "bounds": "972ba31ba1f19b34",
+   "metrics": "3c8ebbcb28d8afc5",
+   "lights": "4cf3d270e429e622",
+   "regions": "c5732b49e7c869c4",
+   "rooms": "65d3d0a7d8274c67",
+   "gates": "4f53cda18c2baa0c",
+   "content": "6044cc7c6515afd8",
+   "zone_type": "fa91629af8d2220d",
+   "textures": "26b5930393585cdb",
+   "sockets": "d4ed677fb9d526cc",
+   "seeds": "cf27a48561229170",
+   "layout": "37c0122c91c6548c"
+  }
+ }
+}
