@@ -33,6 +33,15 @@
 24. **A kept shell is checked against the mesh.** Its key is the TER's bytes, not the scene's, so `Shell.is_of` compares the solid triangles before the gate takes it. A partial rebuild is no slower.
 25. **The format gate still reads the archive,** since the archive is what it checks: `result.eqg_path` in `generators/pipeline.py` is for that and for moving the file.
 26. **The open ground's gate is `analyzer/bowl_gate.py`.** The old names in `wilderness/build.py`, `outdoor_dungeon.py` and `analyzer/traverse.py` forward to their new homes until task 7.
+27. **The preview is `exporters/gltf/preview.py` and the sidecar `exporters/gltf/sidecar.py`,** both written from the scene. The bytes held, so nothing was re-recorded. The preview still goes through trimesh: writing it with `glb.py` would move every byte for nothing a viewer shows.
+28. **What the preview is told:** each of our materials' base colour and which are pixel art. Water, what is never drawn and the glow's strength are its own constants, by material name. Everything else it reads from the scene: a Prop's or ladder's colour is its picture's mean, and what glows is `Material.glows`.
+29. **A material with no picture is shown in its base colour, else grey,** no longer in a hue of its own. No build has one: every corpus record's warnings are free of `texture_preview_fallback`, and a picture that can't be decoded now stops `to_scene`.
+30. **What task 5 left for task 7,** none of it called by a build:
+    - `core/eqg.py`: `EqgZone.write_glb`, `write_sidecar` and their helpers and `PREVIEW_*` names. One test calls them, `test_without_textures_the_glb_has_no_images`, and goes with them.
+    - `core/eqg.py`: the rest of `EqgZone` (packing). Callers: `scripts/ladder_test_zone.py`, `tests/test_prop_import.py`.
+    - `core/eqg.py`: `dds_to_rgb`, `dds_alpha` and `blend_textures` need a new home first. Callers: `texture_manifest` in `generators/builder.py`, and eight test files.
+    - `generators/builder.py`: `_vegetation_meshes`, `_sites_mesh`, `_extra_meshes`, `DecorBuild.mesh`, `LadderBuild.mesh`, `_drawn_colour`, `_material_color_map`. No callers.
+    - `generators/builder.py`: `_build_zon` (`tests/test_properties_core.py`) and `_REGION_PREFIX` (`tests/test_wilderness_water.py`). The import of `core.zon` stays until `_lights` makes something other than a `ZonLight`.
 
 ## Follow-ups
 

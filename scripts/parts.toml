@@ -292,9 +292,11 @@ modules = [
 [parts."exporters.gltf"]
 may_import = ["model", "scene"]
 modules = [
-    "core.eqg",  # mostly the GLB and sidecar writers; what stays after phase 3 is exporters.eq
+    "core.eqg",  # the old GLB and sidecar writers and packing, which only tests and a script call
     "exporters.gltf",
     "exporters.gltf.glb",
+    "exporters.gltf.preview",  # the .glb the page shows
+    "exporters.gltf.sidecar",  # the .zone.json beside it
 ]
 
 # Orchestration, edits, versions, the map drawing, the server, the rule editor. "All of the

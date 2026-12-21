@@ -3,7 +3,7 @@ tests/test_frame_flip_view.py
 -----------------------------
 Frame-flip lava in the viewer (S-419), run under node as ``test_ground_blend_view``
 does: ``web/src/scene.ts`` ``applyFrameFlips`` finds a loaded material's
-``extras.frames`` (core/eqg.py ``_frame_textures``), fetches its other frames with the
+``extras.frames`` (exporters/gltf/preview.py ``_loop``), fetches its other frames with the
 first's wrapping and filtering, and shows each frame in turn, its glow with it; a plain
 material is left as it loads.
 """

@@ -15,10 +15,12 @@ from PIL import Image
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from core.eqg import (BLEND_ATTRIBUTE, NEAREST_SAMPLER, PREVIEW_HIDDEN, PREVIEW_LAVA_EMISSIVE, PREVIEW_WATER,
-                      EqgZone, blend_textures, dds_to_rgb, is_preview_lava)
+from core.eqg import EqgZone, blend_textures, dds_to_rgb
+from core.paths import OutputRoot
 from core.pfs import PfsArchive
 from core.ter import TerFile
+from exporters.gltf import preview
+from exporters.gltf.preview import BLEND_ATTRIBUTE, CLEAR, GLOW, NEAREST_SAMPLER, WATER
 from generators.builder import ZoneBuilder, _diffuse_of, pixel_art
 from generators.textures.procedural import painted_frames
 from generators.textures.recipes import frame_count, frame_ms
@@ -103,7 +105,7 @@ def test_x7_each_material_carries_its_packed_texture(built):
     prims = terrain_primitives(doc, blob)
     # The preview leaves out what the client never draws (S-326: a zone's invisible shell).
     assert set(prims) == {m.name for m in ter.materials
-                          if m.name not in PREVIEW_HIDDEN and any(p.material == m.index for p in ter.polygons)}
+                          if m.name not in CLEAR and any(p.material == m.index for p in ter.polygons)}
     for mat in ter.materials:
         if mat.name not in prims:
             continue
@@ -168,11 +170,11 @@ def test_blend_holds_both_textures_and_the_weight(built):
 def test_x7_triangles_and_uvs_equal_the_ter(built):
     _, _, ter, doc, blob = built
     prims = terrain_primitives(doc, blob)
-    hidden = {m.index for m in ter.materials if m.name in PREVIEW_HIDDEN}
+    hidden = {m.index for m in ter.materials if m.name in CLEAR}
     assert sum(len(p[0]) for p in prims.values()) == sum(p.material not in hidden for p in ter.polygons)
     for mat in ter.materials:
         polys = [p for p in ter.polygons if p.material == mat.index]
-        if not polys or mat.name in PREVIEW_HIDDEN:
+        if not polys or mat.name in CLEAR:
             continue
         want_pos = np.array([[[ter.vertices[i].x, ter.vertices[i].y, ter.vertices[i].z]
                               for i in (p.v1, p.v2, p.v3)] for p in polys])
@@ -223,12 +225,12 @@ def test_water_is_see_through_and_glossy(built):
 
     _, arc, ter, doc, _ = built
     by_name = {m["name"]: m for m in doc["materials"]}
-    water = [n for n in by_name if n in PREVIEW_WATER]
-    if not any(m.name in PREVIEW_WATER for m in ter.materials):
+    water = [n for n in by_name if n in WATER]
+    if not any(m.name in WATER for m in ter.materials):
         assert not water
     ters = {m.name: m for m in ter.materials}
     for name, mat in by_name.items():
-        if name in PREVIEW_WATER:
+        if name in WATER:
             assert mat["alphaMode"] == "BLEND" and mat["doubleSided"]
             # A see-through painted liquid (step 421) carries its own alpha, the
             # client's; any other water is faded by the factor.
@@ -242,9 +244,10 @@ def test_water_is_see_through_and_glossy(built):
 
 def test_only_lava_glows(built):
     """Step 251: no material of a lava-less zone is emissive."""
-    _, _, _, doc, _ = built
+    result, _, _, doc, _ = built
+    assert not [m.name for m in result.scene.world.materials if m.glows]
     for mat in doc["materials"]:
-        assert not is_preview_lava(mat["name"])
+        assert "_lava" not in mat["name"]
         assert "emissiveTexture" not in mat and "emissiveFactor" not in mat, mat["name"]
 
 
@@ -260,7 +263,8 @@ def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
     without = ZoneBuilder(spec).build(output_dir=tmp_path / "plain", write_glb=False)
     assert with_glb.eqg_path.read_bytes()[:-4] == without.eqg_path.read_bytes()[:-4]
     doc, blob = read_glb(with_glb.glb_path.read_bytes())
-    lava = [m for m in doc["materials"] if is_preview_lava(m["name"])]
+    glows = {m.name for m in with_glb.scene.world.materials if m.glows}
+    lava = [m for m in doc["materials"] if m["name"] in glows]
     assert [m["name"] for m in lava] == ["liquid_lava"]
     for mat in doc["materials"]:
         if mat in lava:
@@ -279,7 +283,7 @@ def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
                 view = doc["bufferViews"][image["bufferView"]]
                 png = blob[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
                 assert np.array_equal(np.array(Image.open(io.BytesIO(png)).convert("RGB")), rgb)
-            assert mat["emissiveFactor"] == PREVIEW_LAVA_EMISSIVE
+            assert mat["emissiveFactor"] == GLOW
         else:
             assert "emissiveTexture" not in mat and "emissiveFactor" not in mat, mat["name"]
 
@@ -294,28 +298,28 @@ def test_vegetation_node_keeps_base_colours(built):
     assert "COLOR_0" in prim["attributes"] and "TEXCOORD_0" not in prim["attributes"]
 
 
-def test_undecodable_texture_falls_back_to_base_colour(tmp_path):
+def test_a_material_without_a_picture_falls_back_to_its_base_colour(tmp_path):
+    """A scene can't hold a picture that doesn't decode, so what is left to fall back from is a
+    material that has none."""
     spec = SPECS["city"]()
-    result = ZoneBuilder(spec).build(output_dir=tmp_path / "src", write_glb=False)
-    arc = PfsArchive.from_file(result.eqg_path)
-    ter = TerFile.from_bytes(arc.get("ter_glbt.ter"))
-    textures = {m.index: arc.get(f"{m.name}.dds") for m in ter.materials}
-    broken = ter.materials[0]
-    textures[broken.index] = b"DDS " + b"\0" * 200
+    scene = ZoneBuilder(spec).build(output_dir=tmp_path / "src", write_glb=False).scene
+    broken = scene.world.materials[0]
+    broken.texture = None
 
-    zone = EqgZone("glbt")
-    zone.set_terrain(ter, pack=False)
-    out = zone.write_glb(tmp_path / "out" / "glbt.glb", textures=textures)
-    assert out is not None and out.exists()
-    assert zone.glb_warnings == [f"texture_preview_fallback:{broken.name}"]
+    out, = preview.export(scene, spec, OutputRoot(tmp_path / "out"),
+                          base_colours={broken.name: (10, 20, 30)})
+    assert preview.without_picture(scene) == [broken.name]
     doc, blob = read_glb(out.read_bytes())
     prims = terrain_primitives(doc, blob)
     _, _, image, has_colour = prims[broken.name]
     assert image is None and has_colour
+    prim, = next(m for m in doc["meshes"] if m["name"] == broken.name)["primitives"]
+    assert (accessor(doc, blob, prim["attributes"]["COLOR_0"]) == (10, 20, 30, 255)).all()
     assert all(p[2] is not None for n, p in prims.items() if n != broken.name)
 
 
 def test_without_textures_the_glb_has_no_images(tmp_path):
+    """The old writer's, which no build calls: it goes with it (step 463 task 7)."""
     spec = SPECS["city"]()
     result = ZoneBuilder(spec).build(output_dir=tmp_path / "src", write_glb=False)
     ter = TerFile.from_bytes(PfsArchive.from_file(result.eqg_path).get("ter_glbt.ter"))

@@ -353,11 +353,11 @@ function clearDisposed(group: THREE.Object3D): void {
 // Ground blend (step 268, S-268-Req-1): a wilderness's ground fades from one texture
 // to the next over one quad. The GLB carries a blend material's first texture as its
 // base colour, its second as `extras.blend.texture` (a texture index) and the weight per
-// vertex as the `_blend` attribute (core/eqg.py BLEND_ATTRIBUTE: 1 shows the first, 0
+// vertex as the `_blend` attribute (exporters/gltf/preview.py BLEND_ATTRIBUTE: 1 shows the first, 0
 // the second, as the client's MPLBlend shader reads the TER's second UV). The viewer
 // mixes the two by it.
 
-/** The weight attribute as three's GLTF loader names it (core/eqg.py BLEND_ATTRIBUTE). */
+/** The weight attribute as three's GLTF loader names it (exporters/gltf/preview.py BLEND_ATTRIBUTE). */
 export const BLEND_ATTRIBUTE = "_blend";
 
 /** `map_fragment` for a blend: the two textures mixed by the vertex's weight. */
@@ -419,7 +419,7 @@ export async function applyGroundBlend(model: THREE.Object3D,
 }
 
 /** Frame-flip liquids (S-419): a material whose `extras.frames` lists its loop (texture
- *  indices, the first its own map, and each frame's ms; core/eqg.py `_frame_textures`)
+ *  indices, the first its own map, and each frame's ms; exporters/gltf/preview.py `_loop`)
  *  shows each frame in turn, as stock EverQuest flips its lava. Each frame takes the
  *  first's wrapping and filtering; a glowing material's emissive map flips with it.
  *  Returns how many materials it animated. */
@@ -474,7 +474,7 @@ export async function applyFrameFlips(model: THREE.Object3D,
 }
 
 /** The GLB's meshes written without a material (the decor's, a Site's and the trees'
- *  vertex-coloured meshes, core/eqg.py `_extra_trimesh`) load with GLTFLoader's default,
+ *  vertex-coloured meshes, exporters/gltf/preview.py `_merged`) load with GLTFLoader's default,
  *  a full metal (metalness 1). A metal takes no diffuse light, the ambient's included, so
  *  every Prop read near black wherever the sun's highlight missed it (step 370: the user's
  *  348.2 spindle). Make each such material a dielectric, as the terrain's are
