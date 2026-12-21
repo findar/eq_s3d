@@ -26,7 +26,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 3
   - Owns: `exporters/gltf/`, `tests/test_gltf_export.py`, `main.py`
 
-- [ ] 5. The preview and the sidecar move onto the scene
+- [-] 5. The preview and the sidecar move onto the scene
   - Card: [cards/05-preview.md](cards/05-preview.md)
   - Type: agent · Size: M · Depends: 4, 6
   - Owns: `core/eqg.py`, `exporters/gltf/`, `generators/builder.py`, `web/src/`, `tests/test_glb_textures.py`, `tests/fixtures/equiv/`

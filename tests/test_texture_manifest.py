@@ -208,19 +208,21 @@ def test_x8_placeholders_and_preview_textures_add_at_most_2s(tmp_path, no_api_ke
     """Today's default (Placeholders, textures embedded in the GLB) against the
     step 2 behaviour (procedural textures, base-colour GLB), on a dense
     wilderness build with the landscape cache warm. Best of two each."""
-    from core.eqg import EqgZone
+    from dataclasses import replace
+
+    from exporters.gltf import preview
 
     _timed_build(tmp_path, "warm")
     now = min(_timed_build(tmp_path, f"now{i}") for i in range(2))
 
-    plain_glb = EqgZone.write_glb
+    textured = preview.export
 
-    def without_textures(self, *args, **kwargs):
-        kwargs.pop("textures", None)
-        return plain_glb(self, *args, **kwargs)
+    def without_textures(scene, *args, **look):
+        plain = [replace(m, texture=None, second=None) for m in scene.world.materials]
+        return textured(replace(scene, world=replace(scene.world, materials=plain)), *args, **look)
 
     monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "procedural")
-    monkeypatch.setattr(EqgZone, "write_glb", without_textures)
+    monkeypatch.setattr(preview, "export", without_textures)
     before = min(_timed_build(tmp_path, f"before{i}") for i in range(2))
     assert now - before <= TEXTURE_BUDGET_S, (
         f"default build {now:.2f}s vs step 2 behaviour {before:.2f}s: "

@@ -5,7 +5,7 @@ Orchestrates the full generation pipeline:
 
     ZoneSpec  →  the stages (geometry, Sites, trees, Decor, textures)
               →  Scene  →  .eqg archive  (``exporters.eq``)
-              →  .glb preview  +  .zone.json sidecar
+                        →  .glb preview  +  .zone.json sidecar  (``exporters.gltf``)
 
 This is the single entry point the CLI and (later) the AI agent call.
 """
@@ -18,11 +18,12 @@ from pathlib import Path
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
-from core.eqg import EqgZone, blend_textures
+from core.eqg import blend_textures
 from core.paths import OutputRoot
 from core.zon import ZonFile, ZonLight, ZonObject, ZonRegion
 from core.ter import TerFile
 from exporters import eq
+from exporters.gltf import preview, sidecar
 from .zone_spec import ZoneSpec
 from .textures.factory import texture_with_mode
 from .textures.library import covered_parts
@@ -1527,12 +1528,10 @@ class ZoneBuilder:
 
         # Every write this build performs is routed through an ``OutputRoot``
         # (Req 10.1): a path that resolves outside ``output_dir`` raises
-        # ``OutsideOutputError`` and nothing is written. ``out_dir`` is the
-        # resolved root; the artifact paths below are built from it so they are
-        # inside by construction, but the exporters and the sidecar/map writers are
-        # handed the ``OutputRoot`` so the check is enforced at the write.
+        # ``OutsideOutputError`` and nothing is written. The exporters are handed the
+        # ``OutputRoot``, not a path, so the check is made at the write.
         root = OutputRoot(output_dir)
-        out_dir = root.mkdir()
+        root.mkdir()
 
         # The safe point in the entryway (step 346), on its centreline as the walls wound it.
         from .layout import entryway_landing, entryway_of
@@ -1701,54 +1700,21 @@ class ZoneBuilder:
         if oneway:
             side_meta["oneway"] = oneway
 
-        # 5. The preview and the sidecar keep their old writer, which takes the mesh, the
-        #    surfaces' own pictures and the placed lights and regions, until step 463 task 5.
-        preview = EqgZone(name)
-        preview.set_terrain(ter)
-        preview.set_placement(self._build_zon(f"ter_{name}.ter", veg, sites, decor, lads))
-        for fname, dds in textures.items():
-            preview.add_texture(fname, dds)
-
-        # 6. GLB preview — pass per-material base colours so the preview shows
-        #    the real palette rather than arbitrary hues. The GLB path also
-        #    writes its own <name>.zone.json next to the .glb.
+        # 5. The browser preview: the zone's surfaces with their pictures, all else in flat colour.
         glb_path = None
         if write_glb:
-            glb_path = out_dir / f"{name}.glb"
-            mat_colors = self._material_color_map(ter)
-            result = preview.write_glb(glb_path, material_colors=mat_colors,
-                                       room_pacing=room_pacing, gates=gates,
-                                       content=content_meta,
-                                       zone_type=self.spec.zone_type,
-                                       extra=side_meta,
-                                       root=root,
-                                       extra_meshes=_extra_meshes(veg, sites, decor, lads),
-                                       textures={m.index: dds_by_name[m.name]
-                                                 for m in ter.materials
-                                                 if m.name in dds_by_name},
-                                       nearest=sorted(
-                                           n for n, m in modes.items()
-                                           if pixel_art(n, m, self.spec.materials[n].texture)),
-                                       frames={n: (f["frames"], f["ms"])
-                                               for n, f in flips.items()})
-            if result is None:
-                glb_path = None  # trimesh not available
-            warnings.extend(preview.glb_warnings)
+            glb_path = next(iter(preview.export(
+                scene, self.spec, root, base_colours=self._base_colours(veg),
+                pixel_art={n for n, m in modes.items()
+                           if pixel_art(n, m, self.spec.materials[n].texture)})), None)
+            if glb_path is not None:
+                warnings.extend(f"texture_preview_fallback:{n}"
+                                for n in preview.without_picture(scene))
 
-        # 7. Sidecar on EVERY build (not only when a GLB is written). When the
-        #    GLB path ran it already wrote an identical <name>.zone.json; this
-        #    rewrites the same content, and covers the write_glb=False case
-        #    (e.g. the Pipeline's scratch attempts, which merge gate results in
-        #    via `extra`). Content shape is shared with the GLB sidecar.
-        sidecar_path = out_dir / f"{name}.zone.json"
-        preview.write_sidecar(
-            sidecar_path,
-            rooms=room_pacing,
-            gates=gates,
-            content=content_meta,
-            extra={"zone_type": self.spec.zone_type, **side_meta},
-            root=root,
-        )
+        # 6. The sidecar, on every build: the Pipeline's scratch attempts write no preview and
+        #    still merge their gate results into it.
+        sidecar_path, = sidecar.export(scene, self.spec, root, rooms=room_pacing, gates=gates,
+                                       content=content_meta, extra=side_meta)
 
         # The map SVG and EQ map files are NOT written here: the Pipeline
         # post-pass writes them for the accepted build only (M2 Decision 8).
@@ -1921,6 +1887,20 @@ class ZoneBuilder:
         ]
         return max(sorted(set(tags)), key=tags.count) if tags else "playable"
 
+    def _base_colours(self, veg) -> Dict[str, Tuple[int, int, int]]:
+        """The preview's flat colour of each material of ours, by name: a surface's from the
+        spec, a Site's from its painter, a tree's bark and leaf from its Species."""
+        from .textures.sites import BASE_COLOR
+        out = {name: tuple(m.color) for name, m in self.spec.materials.items()}
+        out.update({f"site_{name}": rgb for name, rgb in BASE_COLOR.items()})
+        if veg is not None and veg.placement.instances:
+            from .vegetation.kit import load_vegetation_kit
+            kinds = (veg.species if veg.species is not None
+                     else load_vegetation_kit(veg.report["kit"]).species)
+            for name in veg.model_index:
+                out[f"veg_{name}_bark"], out[f"veg_{name}_leaf"] = kinds[name].bark, kinds[name].leaf
+        return out
+
     def _material_color_map(self, ter: TerFile) -> dict:
         """
         Map each TER material index → its spec base colour (r,g,b 0-255), so
@@ -1973,9 +1953,8 @@ class ZoneBuilder:
 
     def _build_zon(self, ter_filename: str, veg=None, sites=None, decor=None,
                    ladders=None) -> ZonFile:
-        """The placements as a ZON, for the two readers not on the scene yet: the sidecar's
-        lights and regions (step 463 task 5) and the outdoor gate, which works a build's own
-        out again (``wilderness.build._gate_zon``, task 6). The archive's is ``exporters.eq``'s."""
+        """The placements as a ZON. No build reads it any more (the archive's is
+        ``exporters.eq``'s): it goes in step 463 task 7, with the test that does."""
         zon = ZonFile()
 
         # The terrain mesh is the ZON's first model (RoF2 convention):

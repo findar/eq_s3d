@@ -2,15 +2,15 @@
 //
 // The GLB carries each water surface as its own primitive whose material is
 // named after the TER material (`liquid_water`: flooded rooms and the
-// wilderness's rivers), already see-through and glossy (core/eqg.py
-// PREVIEW_WATER). Here the viewer swaps that material for a moving one: a
+// wilderness's rivers), already see-through and glossy (exporters/gltf/preview.py
+// WATER). Here the viewer swaps that material for a moving one: a
 // procedural ripple texture (no API, drawn on a canvas), a matching normal map
 // so the sun's highlight breaks up into a sheen, and both drifting slowly.
 // Preview only: the .eqg never sees any of this.
 
 import * as THREE from "three";
 
-/** TER material names drawn as water (matches core/eqg.py PREVIEW_WATER). */
+/** TER material names drawn as water (matches exporters/gltf/preview.py WATER). */
 export const WATER_MATERIALS: ReadonlySet<string> = new Set(["liquid_water", "liquid_waterfall"]);
 
 const SIZE = 256;            // texture side, px; one tile spans one UV (~100-128 u)
