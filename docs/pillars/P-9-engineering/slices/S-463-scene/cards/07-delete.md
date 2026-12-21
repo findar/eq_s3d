@@ -11,7 +11,8 @@ What nothing reads any more goes, in its own commit so it can be reverted alone:
 - [ ] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
-- `scripts/ladder_test_zone.py` and `scripts/stage_timings.py` build archives themselves: move them to the exporter first.
+- `ZoneBuilder._build_zon` goes here, once tasks 5 and 6 stop calling it. `tests/test_properties_core.py` calls it and `tests/test_wilderness_water.py` imports `_REGION_PREFIX`.
+- `scripts/ladder_test_zone.py` builds an archive itself: move it to the exporter first.
 - Old saved versions must still load and rebuild.
 
 ## Result

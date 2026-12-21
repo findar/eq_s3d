@@ -120,7 +120,6 @@ def _worker(zone_type: str, seeds: list, decor: str) -> dict:
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from analyzer.rof2check import check_eqg
-    from core.eqg import EqgZone
     from generators.outdoor_dungeon import PLAN_ERRORS
     from generators.pipeline import _traversal_report, _with_decor
     imports = time.perf_counter() - t0
@@ -135,7 +134,7 @@ def _worker(zone_type: str, seeds: list, decor: str) -> dict:
     builder.decor_for = clock.wrap("decor", builder.decor_for)
     builder.ZoneBuilder._build_geometry = clock.wrap(
         "geometry", builder.ZoneBuilder._build_geometry)
-    EqgZone.write = clock.wrap("pack", EqgZone.write)
+    builder.eq.export = clock.wrap("pack", builder.eq.export)
 
     def clear_seed_caches():
         land_cached.cache_clear()

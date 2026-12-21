@@ -39,7 +39,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 7. Delete the old paths
   - Card: [cards/07-delete.md](cards/07-delete.md)
   - Type: agent · Size: S · Depends: 5, 6
-  - Owns: `core/eqg.py`, `generators/builder.py`, `generators/pipeline.py`, `scripts/parts.toml`
+  - Owns: `core/eqg.py`, `generators/builder.py`, `generators/pipeline.py`, `scripts/parts.toml`, `tests/test_properties_core.py`, `tests/test_wilderness_water.py`
 
 - [ ] 8. Look: an exported dungeon in Godot
   - Card: [cards/08-godot-look.md](cards/08-godot-look.md)

@@ -14,6 +14,7 @@ Index entry: [`tasks.md`](../tasks.md) task 6.
 - [ ] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
+- The outdoor gate also builds a ZON of its own, through `_gate_zon` in `generators/wilderness/build.py` and `ZoneBuilder._build_zon`: it reads the scene too.
 - Pick Props and Sites out by `Model.kind`, not by the `decor_` and `site_` names. Climbs are matched on the upper-case `OBJ_LADDER`, and a scene model's name is lower case.
 - The corpus sees a changed verdict, not a check that stopped looking ([step 461's archive](../../S-461-safety-nets/archive.md), decision 16): run the gate's tests before the commit, and plant a fault or two.
 - The shell cache is keyed on TER bytes: the build passes them in, or every partial rebuild is slow.
