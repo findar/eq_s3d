@@ -1,10 +1,10 @@
 """
 tests/test_edit_interpreter.py
 ------------------------------
-Edit ops and the rule interpreter (zone-generator-edits Req 1.1-1.4, task 1): every op has a
+Edit ops (zone-generator-edits Req 1.1-1.4, task 1): every op has a
 schema, validation clamps into range and rejects unknown ops and missing parameters, targets
-resolve by id, role and room type / kind (several rooms is ambiguous), a phrase table reads on a
-saved Graph dungeon spec, and any 0-2000 character string gives valid ops without raising.
+resolve by id, role and room type / kind (several rooms is ambiguous), and any 0-2000 character
+target gives a room or a reason without raising.
 
 The spec is a real Graph dungeon's ``ZoneSpec.to_dict()`` (the shape a version's
 ``spec.json`` holds), planned with a pinned seed: tomb theme, so rooms carry semantic types.
@@ -15,9 +15,7 @@ from __future__ import annotations
 import pytest
 from hypothesis import example, given, strategies as st
 
-from ai.edits import (
-    HELP, MAX_TEXT, OPS, RULE, RuleEditInterpreter, interpret, resolve_target, validate,
-)
+from ai.edits import HELP, MAX_TEXT, OPS, resolve_target, validate
 from ai.expand import plan_to_spec
 from ai.schema import VALID_DECOR, ZonePlan
 
@@ -192,125 +190,28 @@ def test_ambiguous_target_is_rejected_listing_the_rooms():
     assert bad[0]["reason"] == "widen_room: 'hub' is ambiguous, it matches 2 rooms: room_1, room_2"
 
 
-def test_no_room_is_a_note_naming_op_and_target_and_the_rest_apply():
-    ops, notes, name = interpret("lock the kitchen and make the boss room bigger", TOMB)
-    assert name == RULE
-    assert ops == [{"op": "widen_room", "target": "room_11", "by": 0.25}]
-    assert notes == ["add_lock: no room matches 'kitchen'"]
+def test_no_room_is_a_reason_naming_op_and_target():
     good, bad = validate([{"op": "add_lock", "target": "the kitchen"}], TOMB)
     assert good == [] and bad[0]["reason"] == "add_lock: no room matches 'the kitchen'"
-    ops, notes, _ = interpret("lock the way into the crypt", PLAIN)
-    assert ops == [] and notes == ["add_lock: no room matches 'crypt'"]
+    good, bad = validate([{"op": "add_lock", "target": "crypt"}], PLAIN)
+    assert good == [] and bad[0]["reason"] == "add_lock: no room matches 'crypt'"
+
+
+def test_a_target_is_cleaned_then_cut():
+    # Control characters go (newline and tab stay), then the text is cut at MAX_TEXT, so a
+    # name past the cut is never read.
+    assert resolve_target("the boss\x00 room", TOMB) == ["room_11"]
+    tail = "x" * (MAX_TEXT - len("climax") - 1) + " climax"
+    assert resolve_target(tail, TOMB) == ["room_11"]
+    assert resolve_target("y" + tail, TOMB) == []
 
 
 # ---------------------------------------------------------------------------
-# The phrase table (Req 1.2-1.4)
+# Any target (Req 1.3, 1.4)
 # ---------------------------------------------------------------------------
 
-PHRASES = [
-    ("make the boss room bigger", [{"op": "widen_room", "target": "room_11", "by": 0.25}]),
-    ("lock the way into the crypt", [{"op": "add_lock", "target": "room_1"}]),
-    ("redecorate the entrance", [{"op": "reroll_room", "target": "room_0"}]),
-    ("less decor", [{"op": "set_decor_level", "level": "sparse"}]),
-    ("start over", [{"op": "regenerate"}]),
-    ("make the boss room bigger and lock the way into the crypt",
-     [{"op": "widen_room", "target": "room_11", "by": 0.25}, {"op": "add_lock", "target": "room_1"}]),
-    ("redecorate the entrance and the boss room",
-     [{"op": "reroll_room", "target": "room_0"}, {"op": "reroll_room", "target": "room_11"}]),
-    ("make the vault 50% wider, then redecorate it",
-     [{"op": "widen_room", "target": "room_11", "by": 0.5}, {"op": "reroll_room", "target": "room_11"}]),
-    ("Make the climax MUCH bigger!", [{"op": "widen_room", "target": "room_11", "by": 1.0}]),
-    ("make the boss room a bit smaller", [{"op": "narrow_room", "target": "room_11", "by": 0.05}]),
-    ("raise the ceiling in room 6", [{"op": "taller_room", "target": "room_6", "by": 0.25}]),
-    ("lower the ceiling in room 2", [{"op": "lower_room", "target": "room_2", "by": 0.2}]),
-    ("give the vault more room", [{"op": "widen_room", "target": "room_11", "by": 0.25}]),
-    ("make room 3 a forge", [{"op": "set_purpose", "target": "room_3", "type": "forge"}]),
-    ("turn the entrance into a guard post",
-     [{"op": "set_purpose", "target": "room_0", "type": "guard_post"}]),
-    ("make the ossuary a throne room", [{"op": "set_purpose", "target": "room_1", "type": "throne"}]),
-    ("unlock the crypt", [{"op": "remove_lock", "target": "room_1"}]),
-    ("remove the locks", [{"op": "remove_lock"}]),
-    ("redecorate", [{"op": "reroll_decor"}]),
-    ("new decor please", [{"op": "reroll_decor"}]),
-    ("no decor", [{"op": "set_decor_level", "level": "none"}]),
-    ("more decor", [{"op": "set_decor_level", "level": "dense"}]),
-    ("sparse", [{"op": "set_decor_level", "level": "sparse"}]),
-    ("reroll the boss room", [{"op": "reroll_room", "target": "room_11"}]),
-    ("flood the vault", [{"op": "add_region", "target": "room_11", "kind": "water"}]),
-    ("add lava to room 9", [{"op": "add_region", "target": "room_9", "kind": "lava"}]),
-    ("drain the vault", [{"op": "remove_region", "target": "room_11", "kind": "water"}]),
-    # Step 328's floor pools (step 332): read before water's and lava's words.
-    ("add a basin to the vault", [{"op": "add_region", "target": "room_11", "kind": "basin"}]),
-    ("put a slime pool in room 9", [{"op": "add_region", "target": "room_9", "kind": "slime"}]),
-    ("add lava fissures to room 9", [{"op": "add_region", "target": "room_9", "kind": "fissure"}]),
-    ("remove the slime from the vault", [{"op": "remove_region", "target": "room_11", "kind": "slime"}]),
-    ("drain the basin in room 9", [{"op": "remove_region", "target": "room_9", "kind": "basin"}]),
-    ("no more fissures in room 9", [{"op": "remove_region", "target": "room_9", "kind": "fissure"}]),
-    ("add two rooms off the entrance", [{"op": "add_room", "target": "room_0", "count": 2}]),
-    ("add a room", [{"op": "add_room", "count": 1}]),
-    ("remove room 7", [{"op": "remove_room", "target": "room_7"}]),
-    ("flatter", [{"op": "set_verticality", "delta": -1}]),
-    ("more vertical", [{"op": "set_verticality", "delta": 1}]),
-    ("more loops", [{"op": "set_topology", "shape": "looped"}]),
-    ("make it linear", [{"op": "set_topology", "shape": "linear"}]),
-    ("regenerate the whole thing; less decor",
-     [{"op": "regenerate"}, {"op": "set_decor_level", "level": "sparse"}]),
-]
-
-
-@pytest.mark.parametrize("text, ops", PHRASES, ids=[t for t, _ in PHRASES])
-def test_phrase_table(text, ops):
-    # The table's decor steps start from normal (an unset level is the default, none:
-    # test_decor_steps_from_the_spec_level).
-    got, notes, name = RuleEditInterpreter().interpret(text, dict(TOMB, decor="normal"))
-    assert (got, notes, name) == (ops, [], RULE)
-
-
-def test_phrase_table_is_large_enough():
-    assert len(PHRASES) >= 25
-
-
-def test_ambiguous_phrase_gives_a_note_and_no_op():
-    ops, notes, _ = interpret("make the hub bigger", TOMB)
-    assert ops == []
-    assert notes == ["widen_room: 'hub' is ambiguous, it matches 2 rooms: room_1, room_2"]
-
-
-def test_decor_steps_from_the_spec_level():
-    assert interpret("less decor", dict(TOMB, decor="sparse"))[0] == \
-        [{"op": "set_decor_level", "level": "none"}]
-    assert interpret("more decor", dict(TOMB, decor="dense"))[0] == \
-        [{"op": "set_decor_level", "level": "dense"}]
-    # A spec with no level is at the default, none (step 34).
-    unset = {k: v for k, v in TOMB.items() if k != "decor"}
-    assert interpret("more decor", unset)[0] == [{"op": "set_decor_level", "level": "sparse"}]
-    assert interpret("less decor", unset)[0] == [{"op": "set_decor_level", "level": "none"}]
-
-
-@pytest.mark.parametrize("text", ["", "   ", "\n\t", "hello", "paint it blue", "42", "\x00\x07"])
-def test_unknown_text_gives_no_ops(text):
-    ops, notes, name = interpret(text, TOMB)
-    assert ops == [] and name == RULE
-    assert all(n.startswith("not understood") for n in notes)
-
-
-def test_text_is_cleaned_then_cut():
-    # Control characters go (newline and tab stay), then the text is cut at MAX_TEXT, so the
-    # clause past the cut is never read.
-    assert interpret("make the boss\x00 room big\x1bger", TOMB)[0] == \
-        [{"op": "widen_room", "target": "room_11", "by": 0.25}]
-    tail = "x" * (MAX_TEXT - len("start over") - 1) + "\nstart over"
-    assert interpret(tail, TOMB)[0] == [{"op": "regenerate"}]
-    assert interpret("y" + tail, TOMB)[0] == []
-
-
-# ---------------------------------------------------------------------------
-# Any string (Req 1.3, 1.4)
-# ---------------------------------------------------------------------------
-
-_WORDS = st.sampled_from(["make", "the", "boss", "room", "bigger", "and", "lock", "crypt", "hub",
-                          "redecorate", "less", "decor", "start over", "it", ",", "room 3",
-                          "a", "forge", "into", "flood", "50%", "then", "dead end", "remove"])
+_WORDS = st.sampled_from(["the", "boss", "room", "and", "crypt", "hub", ",", "room 3", "a",
+                          "forge", "dead end", "entry hall"])
 _TEXT = st.one_of(st.text(max_size=MAX_TEXT),
                   st.text(alphabet=st.characters(min_codepoint=0, max_codepoint=0x7F), max_size=200),
                   st.lists(_WORDS, max_size=40).map(" ".join))
@@ -320,11 +221,11 @@ _TEXT = st.one_of(st.text(max_size=MAX_TEXT),
 @example(text="", spec=TOMB)
 @example(text=" \t\n ", spec=TOMB)
 @example(text="\x00" * MAX_TEXT, spec=TOMB)
-@example(text="\ud800 make the boss room bigger \U0001F600", spec=TOMB)
+@example(text="\ud800 the boss room \U0001F600", spec=TOMB)
 @example(text="room " + "9" * 1999, spec=TOMB)
-def test_any_text_gives_valid_ops_and_never_raises(text, spec):
-    ops, notes, name = interpret(text, spec)
-    assert name == RULE
-    assert isinstance(notes, list) and all(isinstance(n, str) for n in notes)
-    assert validate(ops, spec) == (ops, [])
-    assert interpret(text, spec) == (ops, notes, name)
+def test_any_target_gives_valid_ops_and_never_raises(text, spec):
+    ids = {r["id"] for r in spec.get("rooms", ())}
+    assert set(resolve_target(text, spec)) <= ids
+    good, bad = validate([{"op": "add_lock", "target": text}], spec)
+    assert len(good) + len(bad) == 1
+    assert validate(good, spec) == (good, [])

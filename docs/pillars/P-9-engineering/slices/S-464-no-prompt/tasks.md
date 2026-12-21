@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Nothing a controls build runs calls a planner or an AI
+- [x] 1. Nothing a controls build runs calls a planner or an AI
   - Card: [cards/01-builds.md](cards/01-builds.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `ai/expand.py`, `generators/wilderness/biome_resolve.py`, `generators/wilderness/__init__.py`, `generators/textures/`, `scripts/generate_profile.py`, `requirements.txt`, `.env.example`, their tests, `scripts/parts.toml`
 
-- [ ] 2. The server and the page work from controls only
+- [-] 2. The server and the page work from controls only
   - Card: [cards/02-page.md](cards/02-page.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `server/`, `web/`, their tests, `tests/fixtures/equiv/server_dungeon.json`
 
-- [ ] 3. Delete the planners and their tests
+- [x] 3. Delete the planners and their tests
   - Card: [cards/03-delete.md](cards/03-delete.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `ai/`, `tests/`, `scripts/parts.toml`, `docs/ARCHITECTURE.md`, `docs/GUIDE.md`

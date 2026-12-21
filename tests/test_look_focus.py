@@ -122,19 +122,19 @@ globalThis.document = { getElementById: () => ({ value: "", checked: false, min:
 globalThis.location = { pathname: "/" };
 const input = () => ({ value: "", dispatchEvent() {} });
 """ + f"const m = await import({json.dumps(address.as_uri())});\n" + """
-const read = (s) => { const a = m.applyAddress(s, input(), input()); return [a.focus, a.notes.length]; };
+const read = (s) => { const a = m.applyAddress(s, input()); return [a.focus, a.notes.length]; };
 console.log(JSON.stringify({
   room: read("?focus=room_2&generate=1"),
   point: read("?focus=120,-40.5,0"),
   spaced: read("?focus=%20lava_6%20"),
   bad: read("?focus=room-2;drop"),
   none: read("?seed=3"),
-  link: m.withSeed(new URLSearchParams("mode=controls"), 7, "room_2"),
-  plain: m.withSeed(new URLSearchParams("mode=controls"), 7),
+  link: m.withSeed(new URLSearchParams("room_count=4"), 7, "room_2"),
+  plain: m.withSeed(new URLSearchParams("room_count=4"), 7),
 }));
 """)
     assert got["room"] == ["room_2", 0] and got["point"] == ["120,-40.5,0", 0]
     assert got["spaced"] == ["lava_6", 0]
     assert got["bad"] == [None, 1] and got["none"] == [None, 0]
-    assert got["link"] == "/?mode=controls&seed=7&generate=1&focus=room_2"
+    assert got["link"] == "/?room_count=4&seed=7&generate=1&focus=room_2"
     assert "focus" not in got["plain"]

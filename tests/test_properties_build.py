@@ -80,9 +80,9 @@ def _flat_human_case(entry):
     """An ``M0_HUMAN_PASS`` entry re-planned flat, as a ``(spec, label, key)``
     case."""
     spec = m0_human_spec(entry, verticality="flat")
-    prompt, seed = entry
-    label = f"M0 human pass (flat): {prompt!r} seed={seed}"
-    key = ("m0_human_flat", prompt, seed)
+    fields, seed = entry
+    label = f"M0 human pass (flat): {fields!r} seed={seed}"
+    key = ("m0_human_flat", str(fields), seed)
     return spec, label, key
 
 
@@ -91,16 +91,16 @@ def _human_case(entry):
     flat override), as a ``(spec, label, key)`` case.
 
     This is the elevation pass's half of Decision 13: the same 30-room dungeons
-    the human signed off on at the M0 3D pass, built as the rule planner would
-    actually plan them (whatever verticality the prompt implies), so the wave-1
+    the human signed off on at the M0 3D pass, built with the plan's
+    default verticality, so the wave-1
     fixes are proven to keep the known-good zones navigable with elevation on —
     not only when re-flattened. Keyed separately from the flat human case so the
     shared build cache never collides the two.
     """
     spec = m0_human_spec(entry, verticality=None)
-    prompt, seed = entry
-    label = f"M0 human pass: {prompt!r} seed={seed}"
-    key = ("m0_human", prompt, seed)
+    fields, seed = entry
+    label = f"M0 human pass: {fields!r} seed={seed}"
+    key = ("m0_human", str(fields), seed)
     return spec, label, key
 
 

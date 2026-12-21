@@ -13,7 +13,6 @@ from collections import Counter
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
@@ -24,7 +23,8 @@ from generators.textures.library import library_rgb, pick as library_pick, recol
 from generators.textures.placeholder import placeholder_dds
 
 SPECS = {
-    "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="tex"), seed=7),
+    "dungeon": lambda: plan_to_spec(ZonePlan(
+        name="tex", room_count=8, dungeon_theme="temple", dungeon_race="gnoll"), seed=7),
     "city": lambda: plan_to_spec(ZonePlan(name="tex", zone_type="city"), seed=7),
     "wilderness": lambda: plan_to_spec(ZonePlan(name="tex", zone_type="wilderness"), seed=7,
                                        edges={"N": "zoneline", "E": "river"}),
@@ -151,12 +151,6 @@ def test_procedural_override_restores_noise_textures(tmp_path, no_api_keys, monk
         assert e["texture_mode"] == "procedural"
         colour = spec.materials[e["material"]].color
         assert arc.get(e["texture"]) != placeholder_dds(e["material"], colour, e["surface_class"])
-
-
-def test_ai_override_without_a_key_falls_back_to_procedural(tmp_path, no_api_keys, monkeypatch):
-    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "ai")
-    _, _, side = _build(tmp_path, "city")
-    assert {e["texture_mode"] for e in side["textures"]} == {"procedural"}
 
 
 def test_tree_textures_keep_their_own_path(tmp_path, no_api_keys, monkeypatch):

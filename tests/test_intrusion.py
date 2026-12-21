@@ -111,7 +111,7 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
 
 
 def test_a_breach_may_climb_between_levels():
-    """Step 32 task 1 (step 31 decision 20: prompt seed 2023's goblin pairs sat on
+    """Step 32 task 1 (step 31 decision 20: seed 2023's goblin pairs sat on
     other Levels, so it joined the goblins by its Threshold alone): on a stacked build
     a breach between two Levels is a planned stair, as any edge across Levels. Seed 2024 since
     S-411 (a raced zone's great hall grows as a hub): seed 2023's goblin breaches all join rooms
@@ -123,9 +123,12 @@ def test_a_breach_may_climb_between_levels():
     rooms on one Level now; 2033 is the first seed from 2031 with one across Levels (corr_17,
     room_9-room_13)."""
     from ai.expand import plan_to_spec
-    from ai.planner import make_plan
-    plan = make_plan("a towering giant fortress the goblins tunnelled into, with 16 rooms",
-                     name="gf2023")
+    from ai.schema import ZonePlan
+    plan = ZonePlan(name="gf2023", room_count=16, verticality="dramatic",
+                    dungeon_theme="fortress", dungeon_race="giant", districts=True,
+                    district_plan=[{"purpose": "fortress", "race": "giant"},
+                                   {"purpose": "warren", "race": "goblin"}],
+                    district_relationship="intrusion").validate()
     spec = plan_to_spec(plan, seed=2033, warnings=[])
     by = {r.id: r for r in spec.rooms}
     race = {d.id: d.race for d in spec.districts}

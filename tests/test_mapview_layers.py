@@ -4,7 +4,7 @@ tests/test_mapview_layers.py
 The map's layers (district races task 18, Requirement 10): on the traced map (an outline
 given) every mark but the walls, corridors and room fills sits in one ``g.map-layer`` the
 viewer's dialog shows and hides, and the EQ export view draws exactly what the in-client
-``maps/*.txt`` carries. Case p is the step 31 prompt case (seed 2020), layout only.
+``maps/*.txt`` carries. Case p is the step 31 intrusion case (seed 2020), layout only.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
 from ai.schema import ZonePlan
 from generators.eqmap import (STAIR_TEXT, build_map_file, format_map_layer, map_to_world,
                               parse_map_layer, stair_marks)
@@ -28,7 +27,12 @@ from generators.mapview import MAP_LAYERS, render_map_svg
 from generators.semantics import room_race
 
 _NS = "{http://www.w3.org/2000/svg}"
-CASE_P = "a towering giant fortress the goblins tunnelled into, with 16 rooms"
+#: A dramatic giant fortress the goblins tunnelled into.
+CASE_P = ZonePlan(room_count=16, verticality="dramatic",
+                  dungeon_theme="fortress", dungeon_race="giant", districts=True,
+                  district_plan=[{"purpose": "fortress", "race": "giant"},
+                                 {"purpose": "warren", "race": "goblin"}],
+                  district_relationship="intrusion")
 
 
 def _outline(spec, bands=((0, 0),)):
@@ -49,7 +53,7 @@ def _outline(spec, bands=((0, 0),)):
 
 @pytest.fixture(scope="module")
 def case_p():
-    return plan_to_spec(RulePlanner().plan(CASE_P).validate(), seed=2020)
+    return plan_to_spec(CASE_P, seed=2020)
 
 
 def _layers(root):
@@ -359,10 +363,10 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
 def test_a_zone_without_a_return_writes_no_flag():
     """A zone with drops but no return writes no flag. The returns are cleared here rather
     than hoped absent: since stair towers (step 118) case p lays a real return (corr_15).
-    Since step 140's stair walls case p (seed 2020) lays no drop, so this is its prompt at
+    Since step 140's stair walls case p (seed 2020) lays no drop, so this is its plan at
     seed 2033: 2023 until step 150, whose breach round another wall left it none; 2033 is
     the first seed after it with a drop (corr_2)."""
-    spec = plan_to_spec(RulePlanner().plan(CASE_P).validate(), seed=2033)
+    spec = plan_to_spec(CASE_P, seed=2033)
     for c in spec.corridors:
         c.drop_return = False
     assert any(c.drop for c in spec.corridors)
@@ -371,7 +375,7 @@ def test_a_zone_without_a_return_writes_no_flag():
 
 
 # Step 31's acceptance cases (docs/acceptance/S-31-district-races.md): Controls
-# cases (layout, rooms, relationship, seed), and the prompt case p.
+# cases (layout, rooms, relationship, seed), and the intrusion case p.
 _STEP31 = {"i": ("graph", 16, "intrusion", 2008), "d": ("graph", 24, "intrusion", 2044),
            "r": ("classic", 16, "intrusion", 2048), "v": ("graph", 24, "intrusion", 2013),
            "f": ("graph", 12, "factional", 2000), "p": None}
@@ -382,7 +386,7 @@ def test_the_key_names_each_district_beside_its_colour(case):
     """S-375-Req-2 (step 31's cases): the key has one row per District, its name beside a
     swatch in its region's colour, and the map writes no District name over the zone."""
     if _STEP31[case] is None:
-        spec = plan_to_spec(RulePlanner().plan(CASE_P).validate(), seed=2027)
+        spec = plan_to_spec(CASE_P, seed=2027)
     else:
         layout, rooms, rel, seed = _STEP31[case]
         spec = _districts_spec(layout, rooms, rel, seed)

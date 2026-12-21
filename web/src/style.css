@@ -33,7 +33,7 @@ html, body {
   --field-label-w: 6.5rem;
   --field-ctl-w: 10rem;
   /* The open Controls' column at the left of the 3D view; 0 while they are
-     shut or in Describe mode (main.ts toggles body.controls-open). */
+     shut (main.ts toggles body.controls-open). */
   --controls-w: 0px;
   /* The side panel at the right of the 3D view: its width while shown
      (--panel-open-w), and the room the 3D view leaves for it (--panel-w), 0
@@ -84,8 +84,7 @@ body.panel-collapsed { --panel-w: 0px; }
 }
 
 #controls select,
-#controls input[type="number"],
-#prompt {
+#controls input[type="number"] {
   height: var(--ctl-h);
   background: #141822;
   color: var(--text);
@@ -97,16 +96,9 @@ body.panel-collapsed { --panel-w: 0px; }
 }
 #controls select { cursor: pointer; }
 #controls select:focus,
-#controls input[type="number"]:focus,
-#prompt:focus { outline: none; border-color: var(--accent); }
+#controls input[type="number"]:focus { outline: none; border-color: var(--accent); }
 #controls input::placeholder { color: #4a5464; }
 #seed { width: 8.5rem; }
-
-#prompt {
-  flex: 1 1 220px;
-  min-width: 220px;
-  padding: 0 12px;
-}
 
 /* Buttons: one style per role. Primary is Generate; secondary is the rest. */
 button.primary,
@@ -138,7 +130,6 @@ button.secondary {
   border: 1px solid #2a3040;
 }
 button.secondary:hover { border-color: var(--accent); color: var(--text); }
-button.secondary.chevron { width: var(--ctl-h); padding: 0; }
 /* The version arrows: square, disabled at the ends. */
 #version-nav { gap: 4px; }
 #version-nav button.secondary { width: var(--ctl-h); padding: 0; }
@@ -146,31 +137,6 @@ button.secondary.chevron { width: var(--ctl-h); padding: 0; }
 #version-label { font-size: 13px; min-width: 2.5em; text-align: center; font-variant-numeric: tabular-nums; }
 #version-nav.busy #version-label { color: var(--muted); }
 
-/* Generate mode switch: a two-way segmented control. */
-.segmented {
-  display: inline-flex;
-  height: var(--ctl-h);
-  border: 1px solid #2a3040;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.segmented > button {
-  background: transparent;
-  color: var(--muted);
-  border: none;
-  padding: 0 12px;
-  font-size: 13px;
-  font-family: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.segmented > button + button { border-left: 1px solid #2a3040; }
-.segmented > button:hover { color: var(--text); }
-.segmented > button[aria-checked="true"] {
-  background: var(--accent-dim);
-  color: #e8f2ff;
-}
-.segmented > button:focus-visible,
 button.primary:focus-visible,
 button.secondary:focus-visible {
   outline: 2px solid var(--accent);
@@ -506,9 +472,10 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
 }
 #artifact-list li { margin: 3px 0; }
 
-/* ---- Feedback (feedback.ts): text + Apply, Undo / Redo, the route's notes ---- */
-.feedback-field { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: center; }
-#feedback-text {
+/* ---- Edit (edits.ts): the edit, what it asks for and Apply, Undo / Redo, the route's notes ---- */
+.edit-field { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: center; }
+#s-edit select,
+#s-edit input {
   width: 100%;
   min-width: 0;
   background: #10131c;
@@ -518,26 +485,32 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
   padding: 3px 6px;
   font-size: 12px;
 }
-#feedback-text:focus { outline: none; border-color: var(--accent); }
-#feedback-apply { padding: 3px 10px; font-size: 11px; }
-#feedback-apply[aria-busy="true"] { cursor: progress; }
-.feedback-steps { display: flex; gap: 6px; margin-top: 6px; }
-.feedback-steps .seed-btn { flex: 1; padding: 3px 6px; font-size: 11px; }
-#feedback-msg { list-style: none; font-size: 11px; color: var(--muted); margin: 6px 0 2px; line-height: 1.45; }
-#feedback-msg:empty { display: none; }
-#feedback-msg li { margin: 2px 0; }
-#feedback-msg li.head { color: var(--text); }
-#feedback-msg li.refusal { color: var(--warn); }
-#feedback-msg li.help { white-space: pre-line; }
-#feedback-msg.warn li.head { color: var(--warn); }
-#feedback-msg.error li { color: #ff8a8a; }
+#s-edit select:focus,
+#s-edit input:focus { outline: none; border-color: var(--accent); }
+#s-edit select { cursor: pointer; }
+.edit-param {
+  display: grid; grid-template-columns: 5.5rem 1fr; column-gap: 6px; align-items: center;
+  margin-top: 5px; font-size: 12px; color: var(--muted);
+}
+#edit-apply { padding: 3px 10px; font-size: 11px; }
+#edit-apply[aria-busy="true"] { cursor: progress; }
+.edit-steps { display: flex; gap: 6px; margin-top: 6px; }
+.edit-steps .seed-btn { flex: 1; padding: 3px 6px; font-size: 11px; }
+#edit-msg { list-style: none; font-size: 11px; color: var(--muted); margin: 6px 0 2px; line-height: 1.45; }
+#edit-msg:empty { display: none; }
+#edit-msg li { margin: 2px 0; }
+#edit-msg li.head { color: var(--text); }
+#edit-msg li.refusal { color: var(--warn); }
+#edit-msg li.help { white-space: pre-line; }
+#edit-msg.warn li.head { color: var(--warn); }
+#edit-msg.error li { color: #ff8a8a; }
 /* The rooms and halls an edit changed (S-373-Req-2): each name flashes it again. */
-#feedback-msg li.changed { color: var(--text); }
-#feedback-msg .flash-name {
+#edit-msg li.changed { color: var(--text); }
+#edit-msg .flash-name {
   background: none; border: none; padding: 0; font: inherit; cursor: pointer;
   color: #4dd0e1; text-decoration: underline dotted;
 }
-#feedback-msg .flash-name:hover, #feedback-msg .flash-name:focus-visible { text-decoration: underline; outline: none; }
+#edit-msg .flash-name:hover, #edit-msg .flash-name:focus-visible { text-decoration: underline; outline: none; }
 
 /* ---- Export row (exportrow.ts): picker, spawn tick, note, Export, its files ---- */
 #export-row { margin-top: 12px; font-size: 12px; }
@@ -709,7 +682,7 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
 .rv-empty { color: var(--muted); font-size: 11px; }
 /* A phone-size window: the 3D view takes the whole width, and the Controls
    and the side panel open over it instead of beside it, each with its own
-   fold (the chevron in the bar, the tab on the panel). Folded, the zone has
+   fold (the Controls button in the bar, the tab on the panel). Folded, the zone has
    the whole screen. */
 @media (max-width: 760px) {
   body.controls-open { --controls-w: 0px; }

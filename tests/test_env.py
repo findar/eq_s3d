@@ -54,7 +54,7 @@ def test_env_precedence_and_no_mutation(tmp_path, monkeypatch):
 
 def test_env_value_returns_default_when_dotenv_missing(tmp_path, monkeypatch):
     """No-API-by-default: a missing .env and absent env var yields the default,
-    so the rule planner / procedural textures run with zero keys."""
+    so the procedural textures run with zero keys."""
     monkeypatch.setattr(core.env, "DOTENV_PATH", tmp_path / ".env.does-not-exist")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 

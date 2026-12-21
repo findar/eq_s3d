@@ -19,7 +19,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
-from ai.edits import RuleEditInterpreter
 from generators.decor.stock import eq_path_from_env
 from generators.edits import _in_room
 from generators.semantics import FLOOD_MATERIAL
@@ -61,7 +60,6 @@ def server(tmp_path_factory):
     root.mkdir()
     mp.setattr(app_mod, "OUTPUT_DIR", root)
     mp.setattr(app_mod, "FAILURE_LOG", root.parent / "failures.jsonl")
-    mp.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
     assert r.status_code == 200, r.text

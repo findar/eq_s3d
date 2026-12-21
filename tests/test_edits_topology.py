@@ -1,9 +1,9 @@
 """
 tests/test_edits_topology.py
 ----------------------------
-Step 73's ``set_topology`` (S-73-Req-1): "more loops", "fewer loops" and "linear" plan the
+Step 73's ``set_topology`` (S-73-Req-1): a looped or linear shape, or a step to fewer loops, plans the
 zone again at its parent's seeds with the plan's ``topology`` set, and the layout's loop
-control (``generators.layout.shape_topology``) joins the rooms that way. Each wording applies,
+control (``generators.layout.shape_topology``) joins the rooms that way. Each op applies,
 the loop count moves the way it asks, the parent's files are untouched (Undo opens them), and
 a bad argument is refused with nothing on disk changed. Built ``.eqg`` files hold the client's
 art: they live in ``tmp_path`` only.
@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
-from ai.edits import RuleEditInterpreter, validate
+from ai.edits import validate
 from generators.decor.stock import eq_path_from_env
 from generators.edits import apply_edits
 from generators.layout import cycle_rank, shape_topology, spec_cycle_rank, trim_topology
@@ -30,20 +30,8 @@ SEED = 6
 
 
 # ---------------------------------------------------------------------------
-# The words and the op (no build)
+# The op (no build)
 # ---------------------------------------------------------------------------
-
-@pytest.mark.parametrize("text, op", [
-    ("more loops", {"op": "set_topology", "shape": "looped"}),
-    ("fewer loops", {"op": "set_topology", "delta": -1}),
-    ("make it less loopy", {"op": "set_topology", "delta": -1}),
-    ("make it linear", {"op": "set_topology", "shape": "linear"}),
-    ("no loops", {"op": "set_topology", "shape": "linear"}),
-])
-def test_the_topology_words(text, op):
-    ops, _notes, _name = RuleEditInterpreter().interpret(text, {"rooms": []})
-    assert ops == [op]
-
 
 @pytest.mark.parametrize("op, reason", [
     ({"op": "set_topology"}, "needs one of shape, delta"),
@@ -174,7 +162,6 @@ def server(tmp_path_factory):
     root.mkdir()
     mp.setattr(app_mod, "OUTPUT_DIR", root)
     mp.setattr(app_mod, "FAILURE_LOG", root.parent / "failures.jsonl")
-    mp.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
     assert r.status_code == 200, r.text
@@ -184,8 +171,9 @@ def server(tmp_path_factory):
     mp.undo()
 
 
-def _edit(client, zone, n, text):
-    r = client.post("/api/edit", json={"zone": zone, "version": n, "text": text})
+def _edit(client, zone, n, **op):
+    r = client.post("/api/edit", json={"zone": zone, "version": n,
+                                       "ops": [{"op": "set_topology", **op}]})
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -208,7 +196,7 @@ def test_more_then_fewer_loops_and_undo(server):
     v1 = _json(root, zone, 1, "spec")
     parent = _hashes(_dir(root, zone, 1))
 
-    more = _edit(client, zone, 1, "more loops")
+    more = _edit(client, zone, 1, shape="looped")
     looped = _replanned(root, zone, 1, more, "looped")
     assert spec_cycle_rank(looped) > spec_cycle_rank(v1)
     assert looped["seed"] == v1["seed"] and len(looped["rooms"]) == len(v1["rooms"])
@@ -219,7 +207,7 @@ def test_more_then_fewer_loops_and_undo(server):
     # main way or its loops, so none does), on v1's rooms at v1's seed.
     n = more["version"]
     kept = _hashes(_dir(root, zone, n))
-    fewer = _edit(client, zone, n, "fewer loops")
+    fewer = _edit(client, zone, n, delta=-1)
     back = _replanned(root, zone, n, fewer, "branching")
     assert spec_cycle_rank(back) == spec_cycle_rank(v1) < spec_cycle_rank(looped)
     assert back["seed"] == v1["seed"] and len(back["rooms"]) == len(v1["rooms"])
@@ -235,12 +223,12 @@ def _dead_ends(spec):
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("text", ["make it linear", "fewer loops"])
-def test_linear_and_fewer_loops_take_every_loop_out(server, text):
+@pytest.mark.parametrize("op", [{"shape": "linear"}, {"delta": -1}])
+def test_linear_and_fewer_loops_take_every_loop_out(server, op):
     client, root, zone = server
     v1 = _json(root, zone, 1, "spec")
     parent = _hashes(_dir(root, zone, 1))
-    out = _edit(client, zone, 1, text)
+    out = _edit(client, zone, 1, **op)
     linear = _replanned(root, zone, 1, out, "linear")
     assert spec_cycle_rank(linear) == 0 < spec_cycle_rank(v1)
     links = [c for c in linear["corridors"] if not c.get("entryway")]   # step 346's way in is no link
@@ -298,13 +286,12 @@ def test_more_loops_on_a_small_zone_makes_no_version(tmp_path, monkeypatch):
     root.mkdir()
     monkeypatch.setattr(app_mod, "OUTPUT_DIR", root)
     monkeypatch.setattr(app_mod, "FAILURE_LOG", tmp_path / "failures.jsonl")
-    monkeypatch.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": SMALL, "seed": SMALL_SEED})
     assert r.status_code == 200, r.text
     zone = r.json()["id"]
     before = _hashes(root)
-    out = _edit(client, zone, 1, "more loops")
+    out = _edit(client, zone, 1, shape="looped")
     assert out["applied"] is False and out["version"] is None and out["build"] is None
     assert "no more loops fit these rooms" in out["rejected"][0]["reason"], out
     assert _hashes(root) == before

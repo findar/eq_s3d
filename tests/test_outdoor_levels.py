@@ -14,7 +14,6 @@ import itertools
 import pytest
 
 from ai.expand import layout_engine, plan_to_spec
-from ai.rule_planner import RulePlanner
 from ai.schema import ZonePlan
 from generators import outdoor_dungeon as od
 from generators.builder import ZoneBuilder
@@ -23,36 +22,28 @@ from generators.layout_engine import GraphEngine
 from generators.topology.embed import SLAB
 from generators.wilderness.build import build_wilderness_ter
 
-# docs/acceptance/S-5-outdoor-dungeon.md cases a-g: (prompt or room
-# count + locks, edges, seed). Case d is the acceptance file's seed 2: stacked, it
+# docs/acceptance/S-5-outdoor-dungeon.md cases a-g: (plan fields, edges, seed). Case d is the acceptance file's seed 2: stacked, it
 # plans (test_graph_layout_controls pins seed 3 for the one-Level dungeon).
 CASES = {
-    "a": ("a cave in a hill where kobolds live", None, None, 7),
-    "b": ("an old barrow on the moors", None, None, 11),
-    "c": ("a hillside cave temple with 6 rooms", None, None, 3),
-    "d": ("a gnoll warren in the hills", None, None, 2),
-    "e": (None, (5, 0), None, 5),
-    "f": (None, (4, 1), {"N": "zoneline", "E": "river"}, 2),
-    "g": (None, (6, 0), None, 42),
+    "a": ({"dungeon_theme": "cave", "dungeon_race": "kobold"}, None, 7),
+    "b": ({}, None, 11),
+    "c": ({"room_count": 6, "dungeon_theme": "temple"}, None, 3),
+    "d": ({"room_count": 9, "dungeon_theme": "warren", "dungeon_race": "gnoll",
+           "inhabitant": "gnoll"}, None, 2),
+    "e": ({"name": "od", "room_count": 5}, None, 5),
+    "f": ({"name": "od", "room_count": 4, "locks": 1}, {"N": "zoneline", "E": "river"}, 2),
+    "g": ({"name": "od", "room_count": 6}, None, 42),
 }
 
 
 def _plan(case, verticality, layout="graph"):
-    prompt, counts, _edges, _seed = CASES[case]
-    if prompt:
-        plan = RulePlanner().plan(prompt)
-        plan.zone_type = "outdoor_dungeon"
-    else:
-        plan = ZonePlan(name="od", zone_type="outdoor_dungeon",
-                        room_count=counts[0], locks=counts[1])
-    plan.name = f"odl{case}{verticality[0]}"
-    plan.layout = layout
-    plan.verticality = verticality
-    return plan.validate()
+    fields, _edges, _seed = CASES[case]
+    return ZonePlan(**{**fields, "name": f"odl{case}{verticality[0]}"}, zone_type="outdoor_dungeon",
+                    layout=layout, verticality=verticality).validate()
 
 
 def _spec(case, verticality, layout="graph"):
-    _p, _c, edges, seed = CASES[case]
+    _fields, edges, seed = CASES[case]
     return plan_to_spec(_plan(case, verticality, layout), seed=seed, edges=edges)
 
 
@@ -114,7 +105,7 @@ def test_v8_outdoor_dungeon_goes_down(tmp_path, case, verticality):
 @pytest.mark.slow
 @pytest.mark.parametrize("verticality", ["moderate", "dramatic"])
 def test_entrance_is_the_rules_entrance_on_the_top_level(verticality):
-    """Step 21 regression: case a's prompt now plans Purpose ``cave``, whose rooms
+    """Step 21 regression: case a plans Purpose ``cave``, whose rooms
     at seed 7 left the Tunnel no cover at the facings that turn the rules'
     entrance toward the way in. A facing turned away was then taken, and pacing
     made the ``deep`` room, a Level down, the entrance. Such a facing is now
@@ -145,10 +136,11 @@ def test_flat_is_the_step5_dungeon(case):
     """``flat`` lays the outdoor dungeon out as before task 7: one Level,
     stacking off, the vertical rules as ramp hints, step 5's floor limit."""
     spec = _spec(case, "flat")
-    _p, counts, edges, seed = CASES[case]
+    fields, edges, seed = CASES[case]
     # On the plan's zone (step 35 task 6: the zone is drawn from the plan's Size).
     before = od.outdoor_dungeon_spec(
-        "odl" + case + "f", seed, edges, room_count=counts[0], locks=counts[1],
+        "odl" + case + "f", seed, edges, room_count=fields["room_count"],
+        locks=fields.get("locks", 0),
         engine=GraphEngine(None, vertical_weight=1.0), size=_plan(case, "flat").size)
     assert _boxes(spec) == _boxes(before), "the layout is step 5's; only its walls differ"
     assert spec.wilderness[od.DUNGEON_KEY] == before.wilderness[od.DUNGEON_KEY]

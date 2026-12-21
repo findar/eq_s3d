@@ -26,7 +26,6 @@ from fastapi.testclient import TestClient
 import generators.pipeline as pl
 import main as main_mod
 import server.app as app_mod
-from ai.edits import RuleEditInterpreter
 from generators.decor.stock import eq_path_from_env
 
 pytestmark = pytest.mark.skipif(eq_path_from_env() is None,
@@ -58,7 +57,6 @@ def server(tmp_path_factory):
     bands = Bands()
     mp.setattr(app_mod, "OUTPUT_DIR", root)
     mp.setattr(app_mod, "FAILURE_LOG", root.parent / "failures.jsonl")
-    mp.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     mp.setattr(app_mod, "generate_validated", bands)
     yield TestClient(app_mod.app), root, bands
     mp.undo()
@@ -118,7 +116,7 @@ def test_rebuild_and_edits_carry_the_block(server):
     _check(rebuilt, root, degraded=True, reason=pl.REASON_PINNED)
 
     # A partial edit leaving the bands: accepted as edit_outside_bands (umbrella 18.7).
-    r = client.post("/api/edit", json={"zone": zone, "version": 1, "text": "much less decor"})
+    r = client.post("/api/edit", json={"zone": zone, "version": 1, "ops": [{"op": "set_decor_level", "level": "sparse"}]})
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["applied"] is True and body["how"] == "partial"

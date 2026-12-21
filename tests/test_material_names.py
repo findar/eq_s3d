@@ -18,7 +18,6 @@ import struct
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from analyzer.rof2check import KNOWN_SHADERS
@@ -39,11 +38,14 @@ CASES = {
     "dungeon_plain": lambda: plan_to_spec(ZonePlan(name="names", zone_type="dungeon",
                                                    layout="classic"), seed=7),
     "dungeon_gnoll_temple": lambda: plan_to_spec(_classic(
-        make_plan("a gnoll temple dungeon with 8 rooms", name="names")), seed=7),
+        ZonePlan(
+            name="names", room_count=8, dungeon_theme="temple", dungeon_race="gnoll")), seed=7),
     "dungeon_kobold_tomb_lava": lambda: plan_to_spec(_classic(
-        make_plan("a kobold tomb full of lava with 6 rooms", name="names")), seed=11),
+        ZonePlan(
+            name="names", room_count=6, dungeon_theme="tomb", dungeon_race="kobold",
+            elemental_tint="lava", regions=["lava"])), seed=11),
     "dungeon_temple_no_race": lambda: plan_to_spec(_classic(
-        make_plan("a temple dungeon with 6 rooms", name="names")), seed=5),
+        ZonePlan(name="names", room_count=6, dungeon_theme="temple")), seed=5),
     "city": lambda: plan_to_spec(ZonePlan(name="names", zone_type="city"), seed=7),
     "wilderness": lambda: plan_to_spec(ZonePlan(name="names", zone_type="wilderness"),
                                        seed=7, edges={"N": "zoneline", "E": "river"}),

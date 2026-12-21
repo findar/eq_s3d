@@ -10,6 +10,7 @@ The page fixes of step 63 (S-63-Req-1 to S-63-Req-3), run under node: ``web/src/
   with a header button focused (step 70, S-70-Req-1).
 - The plan readout names the rule set the plan chose, else the one the theme picked.
 - ``api.ts``'s ``ZonePlan`` names every plan field the server sends (S-70-Req-2).
+- A link that asks for a zone in words opens the Controls and says so (S-464).
 """
 
 from __future__ import annotations
@@ -104,7 +105,7 @@ const fire = (type, code, target) => (listeners[type] || []).forEach((fn) => fn(
 
 
 def _header_buttons() -> list[str]:
-    """Every button's id in the page header (Generate, Map, Reset View, the mode switch...)."""
+    """Every button's id in the page header (Generate, Map, Reset View, the Controls switch...)."""
     html = (WEB / "index.html").read_text(encoding="utf-8")
     header = html[html.index('<header id="controls">'):html.index("</header>")]
     return re.findall(r'<button[^>]*\bid="([^"]+)"', header)
@@ -182,7 +183,7 @@ def test_the_page_key_handlers_share_the_cameras_rule():
 
 
 PLAN = {"zone_type": "dungeon", "room_count": 8, "size": "medium", "elevation": True,
-        "verticality": "moderate", "regions": [], "mood": "", "prompt": "", "layout": "graph"}
+        "verticality": "moderate", "regions": [], "mood": "", "layout": "graph"}
 
 
 @pytest.mark.parametrize("plan, sidecar, want", [
@@ -197,18 +198,17 @@ def test_the_readout_names_the_rule_set(tmp_path, plan, sidecar, want):
     assert ["Rule set", want] in out
 
 
-def test_a_cave_warren_shows_its_rule_set(tmp_path):
-    """P-1-25 end to end: the rule planner's plan for "a cave warren" and the layout block its
+def test_a_warren_shows_its_rule_set(tmp_path):
+    """P-1-25 end to end: a warren's plan and the layout block its
     build's sidecar carries (``layout_sidecar``, as builder.py writes it) give the readout a
     Rule set row naming the set the warren grows by."""
     from ai.expand import plan_to_spec
-    from ai.rule_planner import RulePlanner
+    from ai.schema import ZonePlan
     from generators.builder import layout_sidecar
 
-    plan = RulePlanner().plan("a cave warren")
+    plan = ZonePlan(room_count=9, dungeon_theme="warren").validate()
     spec = plan_to_spec(plan, seed=5)
-    # "warren" is a Purpose word: the theme chooses it and grows by its own set
-    # (rules/topology/themes.toml), so the plan's own rule_set stays "".
+    # The theme grows by its own set (rules/topology/themes.toml), so the plan's own rule_set stays "".
     assert (plan.layout, plan.dungeon_theme, plan.rule_set) == ("graph", "warren", "")
     assert spec.layout["rule_set"] == "warren"
     sidecar = {"layout": layout_sidecar(spec)}
@@ -288,13 +288,14 @@ def test_the_readout_names_districts_as_the_map_does(tmp_path):
     assert row == "District 1 — corrupted sanctum, District 2 — sunken ruin"
 
 
-@pytest.mark.parametrize("prompt, want", [("a linear crypt", "linear"),
-                                          ("a looping goblin barrow", "looped")])
-def test_a_prompts_topology_shows(tmp_path, prompt, want):
-    """P-1-34 and P-1-38 end to end: the rule planner's plan reaches the readout, under a hill
-    too."""
-    from ai.rule_planner import RulePlanner
-    out = _rows(tmp_path, RulePlanner().plan(prompt).to_dict())
+@pytest.mark.parametrize("plan, want", [
+    ({"dungeon_theme": "tomb", "topology": "linear"}, "linear"),
+    ({"zone_type": "outdoor_dungeon", "dungeon_race": "goblin", "topology": "looped"}, "looped"),
+])
+def test_a_plans_topology_shows(tmp_path, plan, want):
+    """P-1-34 and P-1-38 end to end: a plan's topology reaches the readout, under a hill too."""
+    from ai.schema import ZonePlan
+    out = _rows(tmp_path, ZonePlan(**plan).validate().to_dict())
     assert ["Topology", want] in out
 
 
@@ -346,3 +347,34 @@ def test_generate_is_unfocused_once_a_build_loads():
     loaded = body.index("await showBuild(result, false)")
     blur = body.index("if (document.activeElement === generateBtn) generateBtn.blur();")
     assert loaded < blur < body.index("} catch")
+
+
+@pytest.mark.parametrize("search, described, generate, notes", [
+    ("?mode=describe&prompt=a+crypt&seed=3&generate=1", True, False, 1),
+    ("?prompt=a+crypt&generate=1", True, False, 1),
+    ("?mode=controls&seed=3&generate=1", False, True, 0),     # the links in older looks
+    ("?seed=3&generate=1", False, True, 0),
+])
+def test_an_old_described_link_opens_the_controls_and_says_why(tmp_path, search, described,
+                                                              generate, notes):
+    """S-464-Req-2: one line says descriptions are gone, and the link generates nothing."""
+    out = _run(tmp_path, "address", f"""
+globalThis.document = {{ getElementById: () => ({{ value: "", checked: false, min: "", max: "",
+  options: [], dispatchEvent() {{}} }}) }};
+const seed = {{ value: "" }};
+const a = m.applyAddress({json.dumps(search)}, seed);
+console.log(JSON.stringify({{ ...a, seed: seed.value }}));
+""")
+    assert (out["described"], out["generate"], len(out["notes"])) == (described, generate, notes)
+    assert not described or "Descriptions are gone" in out["notes"][0]
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    assert re.search(r"if \(\w+\.described\b", main), "main.ts opens the Controls on one"
+
+
+def test_the_edit_list_comes_from_the_server():
+    """The page lists no edit of its own: ``setEditOps`` takes /api/controls ``edit_ops``."""
+    from ai.edits import OPS
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    assert re.search(r"setEditOps\(\w+\.edit_ops", main)
+    edits = (WEB / "src" / "edits.ts").read_text(encoding="utf-8")
+    assert not [op for op in OPS if f'"{op}"' in edits]

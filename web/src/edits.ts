@@ -1,8 +1,10 @@
-// feedback.ts — the Feedback section in the side panel (zone-generator-edits
-// Req 4): a text field and Apply (Enter applies too), what the edit route said
+// edits.ts — the Edit section in the side panel (zone-generator-edits Req 4): pick
+// an edit, the room it is for and its amount, and Apply; what the edit route said
 // under it, and Undo / Redo through the zone's versions.
 //
-// Apply sends the text against the version on screen (POST /api/edit, through
+// The edits and what each one asks for come from the server (/api/controls
+// `edit_ops`, ai/edits.py), so the page lists none of its own. Apply sends the op
+// against the version on screen (POST /api/edit, through
 // the host: main.ts owns the busy state and opening versions). An accepted
 // edit opens the new version and flashes its Affected_Set rooms and halls (the
 // tint fades out in about 2 s, S-373-Req-1); its notes name them, and a name
@@ -12,15 +14,16 @@
 // links from the versions listing, no server call).
 //
 // The section lives inside #panel-body, so it shows only while a build is
-// open. Its field is an <input>, which controls.ts already keeps the movement
-// keys out of; main.ts stops them on the section's buttons.
+// open. controls.ts already keeps the movement keys out of its fields; main.ts
+// stops them on the section's buttons.
 
-import type { EditResult, ZoneVersionEntry } from "./api";
+import { wordsFor, type EditOp, type EditOpListing, type EditParam, type EditResult, type ZoneRoom,
+         type ZoneVersionEntry } from "./api";
 
-export interface FeedbackHost {
+export interface EditHost {
   /** Send the edit against the open version; resolves with the route's answer
    *  (the new version already open when it applied). Rejects with the error's words. */
-  edit: (text: string) => Promise<EditResult>;
+  edit: (op: EditOp) => Promise<EditResult>;
   /** Open version `n` of the open zone. */
   open: (n: number) => void;
   /** Flash one room or corridor the last edit touched again (scene.ts flashEdited). */
@@ -28,18 +31,22 @@ export interface FeedbackHost {
 }
 
 const $ = (id: string) => document.getElementById(id)!;
-const textEl = $("feedback-text") as HTMLInputElement;
-const applyBtn = $("feedback-apply") as HTMLButtonElement;
-const undoBtn = $("feedback-undo") as HTMLButtonElement;
-const redoBtn = $("feedback-redo") as HTMLButtonElement;
-const msgEl = $("feedback-msg");
+const opEl = $("edit-op") as HTMLSelectElement;
+const paramsEl = $("edit-params");
+const applyBtn = $("edit-apply") as HTMLButtonElement;
+const undoBtn = $("edit-undo") as HTMLButtonElement;
+const redoBtn = $("edit-redo") as HTMLButtonElement;
+const msgEl = $("edit-msg");
 
-let host: FeedbackHost | null = null;
+let host: EditHost | null = null;
 let open: number | null = null;
 let versions: ZoneVersionEntry[] = [];
+let listing: EditOpListing[] = [];
+let rooms: ZoneRoom[] = [];
 let parentOfOpen: number | null = null;
 let busy = false;        // any request of the page (Generate, a rebuild, opening a version)
 let sending = false;     // this section's edit
+let picked = false;      // an edit was chosen from the list, so a new build keeps it
 
 /** The version Undo opens: the open one's parent, when the zone still has it. */
 function undoTarget(): number | null {
@@ -53,9 +60,91 @@ function redoTarget(): number | null {
   return kids.length ? Math.max(...kids) : null;
 }
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** A room as the list names it: its id, then what it is. */
+function roomWords(r: ZoneRoom): string {
+  const what = [r.semantic_type ? wordsFor(r.semantic_type) : "", r.role ? wordsFor(r.role) : ""];
+  return [r.id, ...what.filter((w, i) => w && what.indexOf(w) === i)].join(" · ");
+}
+
+/** The field for one parameter: a list of rooms or of choices, or a number in its range. A
+ *  fraction shows as a percentage. An optional list starts on its blank "any" choice. */
+function paramField(p: EditParam): HTMLLabelElement {
+  const label = document.createElement("label");
+  label.className = "edit-param";
+  const name = document.createElement("span");
+  name.textContent = p.kind === "room" ? "Room" : p.name === "by" ? "By (%)" : cap(p.name);
+  let field: HTMLSelectElement | HTMLInputElement;
+  if (p.kind === "room" || p.kind === "choice") {
+    const sel = document.createElement("select");
+    if (!p.required) sel.add(new Option("any", ""));
+    if (p.kind === "room") for (const r of rooms) sel.add(new Option(roomWords(r), r.id));
+    else for (const c of p.choices ?? []) sel.add(new Option(cap(wordsFor(c)), c));
+    field = sel;
+  } else {
+    const scale = p.kind === "float" ? 100 : 1;
+    const num = document.createElement("input");
+    num.type = "number";
+    num.min = String(Math.round((p.lo ?? 0) * scale));
+    num.max = String(Math.round((p.hi ?? 0) * scale));
+    num.step = p.kind === "float" ? "5" : "1";
+    num.value = String(Math.round((p.default ?? p.lo ?? 0) * scale));
+    num.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        apply();
+      }
+    });
+    field = num;
+  }
+  field.dataset.param = p.name;
+  label.append(name, field);
+  return label;
+}
+
+/** The edits this zone can take: a landscape with no rooms offers none that work on rooms.
+ *  The chosen edit stays chosen, and so does its room, when the new version still has them. */
+function fillOps(): void {
+  const was = opEl.value;
+  opEl.innerHTML = "";
+  for (const o of listing) {
+    if (!o.rooms || rooms.length) opEl.add(new Option(cap(o.op.replace(/_/g, " ")), o.op));
+  }
+  if (picked && Array.from(opEl.options).some((o) => o.value === was)) opEl.value = was;
+  fillParams();
+}
+
+function fillParams(): void {
+  const was = new Map(paramFields().map((f) => [f.dataset.param, f.value]));
+  paramsEl.innerHTML = "";
+  for (const p of listing.find((o) => o.op === opEl.value)?.params ?? []) paramsEl.append(paramField(p));
+  for (const f of paramFields()) {
+    const v = was.get(f.dataset.param);
+    if (f instanceof HTMLSelectElement && v && Array.from(f.options).some((o) => o.value === v)) f.value = v;
+  }
+  sync();
+}
+
+function paramFields(): (HTMLSelectElement | HTMLInputElement)[] {
+  return Array.from(paramsEl.querySelectorAll<HTMLSelectElement | HTMLInputElement>("select, input"));
+}
+
+/** The op on screen, as the route takes it: a blank field is left out (the server's default). */
+function readOp(): EditOp {
+  const op: EditOp = { op: opEl.value };
+  const params = listing.find((o) => o.op === opEl.value)?.params ?? [];
+  for (const f of paramFields()) {
+    const p = params.find((q) => q.name === f.dataset.param);
+    if (!p || f.value === "") continue;
+    op[p.name] = p.kind === "float" ? Number(f.value) / 100 : p.kind === "int" ? Number(f.value) : f.value;
+  }
+  return op;
+}
+
 function sync(): void {
   const idle = !busy && !sending && open !== null;
-  applyBtn.disabled = !idle || textEl.value.trim() === "";
+  applyBtn.disabled = !idle || opEl.value === "";
   applyBtn.textContent = sending ? "Applying…" : "Apply";
   applyBtn.setAttribute("aria-busy", String(sending));
   const u = undoTarget(), r = redoTarget();
@@ -95,7 +184,7 @@ function addChanged(rooms: string[], corridors: string[]): void {
     b.textContent = id;
     b.title = `Flash ${id} again`;
     b.addEventListener("click", () => {
-      console.log(`[input] feedback: flash ${id}`);
+      console.log(`[input] edit: flash ${id}`);
       host?.flash(id);
     });
     li.append(b);
@@ -133,17 +222,15 @@ function showResult(res: EditResult): void {
 }
 
 async function apply(): Promise<void> {
-  const text = textEl.value.trim();
-  if (!host || busy || sending || open === null || text === "") return;
-  console.log(`[input] feedback: v${open} "${text}"`);
+  if (!host || busy || sending || open === null || opEl.value === "") return;
+  const op = readOp();
+  console.log(`[input] edit: v${open} ${JSON.stringify(op)}`);
   sending = true;
   sync();
   clearMsg();
   addLine("Applying…", "head");
   try {
-    const res = await host.edit(text);
-    showResult(res);
-    if (res.applied) textEl.value = "";
+    showResult(await host.edit(op));
   } catch (err) {
     clearMsg();
     msgEl.className = "error";
@@ -163,34 +250,38 @@ function step(target: () => number | null, what: string): void {
 }
 
 /** Wire the section to the page. */
-export function initFeedback(h: FeedbackHost): void {
+export function initEdits(h: EditHost): void {
   host = h;
   sync();
 }
 
-/** The open version, its parent and the zone's versions changed (or a new zone opened). */
-export function setFeedbackBuild(n: number | null, parent: number | null, list: ZoneVersionEntry[],
-                                 zoneChanged: boolean): void {
+/** The edits the server takes (/api/controls), listed for the open zone. */
+export function setEditOps(ops: EditOpListing[]): void {
+  listing = ops;
+  fillOps();
+}
+
+/** The open version, its parent, its rooms and the zone's versions changed (or a new zone opened). */
+export function setEditBuild(n: number | null, parent: number | null, list: ZoneVersionEntry[],
+                             zoneRooms: ZoneRoom[], zoneChanged: boolean): void {
   if (zoneChanged) clearMsg();
   open = n;
   parentOfOpen = parent;
   versions = list;
+  if (rooms !== zoneRooms) {
+    rooms = zoneRooms;
+    fillOps();
+  }
   sync();
 }
 
 /** A request of the page started or ended: Apply, Undo and Redo wait for it. */
-export function setFeedbackBusy(on: boolean): void {
+export function setEditBusy(on: boolean): void {
   busy = on;
   sync();
 }
 
-textEl.addEventListener("input", sync);
-textEl.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    apply();
-  }
-});
+opEl.addEventListener("change", () => { picked = true; fillParams(); });
 applyBtn.addEventListener("click", () => apply());
 undoBtn.addEventListener("click", () => step(undoTarget, "undo"));
 redoBtn.addEventListener("click", () => step(redoTarget, "redo"));

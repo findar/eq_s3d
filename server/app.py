@@ -53,8 +53,6 @@ from generators.zone_types import (
     ENABLED_ZONE_TYPES, is_enabled, zone_type_listing,
 )
 from analyzer.style_builder import REFERENCE_ZONES
-from ai.planner import make_plan, get_planner
-from ai.llm_edits import get_edit_interpreter
 from ai.expand import plan_to_spec
 from ai.schema import (
     LAYOUT_ZONE_TYPES, VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES, VALID_LAYOUTS,
@@ -360,7 +358,6 @@ SEED_MAX = 2_147_483_647
 # The integer kinds the controls dict may NOT carry for its numeric fields. A
 # JSON ``bool`` is an ``int`` subclass in Python, so it must be rejected
 # explicitly; floats, strings, lists and null are rejected as non-int kinds.
-VALID_MODES = ("prompt", "controls")
 
 
 def _require_int(d: dict, key: str) -> None:
@@ -413,7 +410,7 @@ def _require_edges(c: dict[str, Any], zone_type: Optional[str]) -> Optional[dict
 def _require_trees(c: dict[str, Any], zone_type: Optional[str]) -> Optional[str]:
     """Pop and validate ``controls.trees`` (the wilderness Density_Level).
 
-    Absent -> ``None`` (the prompt or the default decides). Present on a zone
+    Absent -> ``None`` (the default decides). Present on a zone
     type with no landscape, or not one of the four levels -> a 400 that names
     the field, before any build or write (mirrors :func:`_require_edges`).
     """
@@ -465,7 +462,7 @@ def _require_stage_seed(c: dict[str, Any], key: str, top_seed: Optional[int],
                         check: Callable[[Any], Optional[int]]) -> None:
     """Validate a stage seed in the controls (``decor_seed``, ``rooms_seed``) in place,
     before any build or write. The request's top-level field of the same name (what
-    "Reroll decor" / "Reroll rooms" send, in either mode) fills one the controls don't
+    "Reroll decor" / "Reroll rooms" send) fills one the controls don't
     give; ``null`` is unset (the zone's seed stands in); anything but a whole
     0..2^31-1 is a 400 naming ``key``."""
     if c.get(key) is None and top_seed is not None:
@@ -486,9 +483,8 @@ def _require_decor(c: dict[str, Any], zone_type: Optional[str],
 
     Absent, ``null`` or ``decor: ""`` -> the default (``DEFAULT_DECOR``, none; a
     chosen level's Props are salted by the zone's seed). The request's top-level
-    ``decor_seed`` (what "Reroll decor" sends, in either mode) fills a
-    ``controls.decor_seed`` that isn't
-    given. A value outside ``VALID_DECOR`` or a seed outside 0..2^31-1 is a 400
+    ``decor_seed`` (what "Reroll decor" sends) fills a
+    ``controls.decor_seed`` that isn't given. A value outside ``VALID_DECOR`` or a seed outside 0..2^31-1 is a 400
     naming the field; either on a zone type without rooms (wilderness) is a
     400, as ``sites`` is on a type without a landscape.
     """
@@ -645,14 +641,12 @@ class GenerateRequest(BaseModel):
     # any other non-field key rather than rejected (Req 8.1).
     model_config = ConfigDict(extra="ignore")
 
-    # Explicit mode selector. When absent the mode is inferred from the presence
-    # of ``prompt`` vs ``controls`` (see ``generate``). "prompt" | "controls".
-    mode: Optional[str] = Field(default=None, description="prompt | controls")
+    # A zone is made from its controls (S-464). These two are read only to refuse a request
+    # for a zone from a description, and to open a version that was saved from one.
+    mode: Optional[str] = Field(default=None, description="controls (or left out)")
+    prompt: Optional[str] = Field(default=None, description="Refused: send controls")
 
-    # If the resolved mode is ``prompt``, the planner derives zone_type/rooms/etc.
-    # from ``prompt``. In ``controls`` mode the ``controls`` sub-object (or the
-    # legacy flat fields) drive it.
-    prompt: Optional[str] = Field(default=None, description="Natural-language prompt")
+    # What drives the build, with the legacy flat fields below filling what it leaves out.
     controls: Optional[dict[str, Any]] = Field(
         default=None,
         description="Controls sub-object: zone_type, room_count, size (small/medium/"
@@ -687,18 +681,18 @@ class GenerateRequest(BaseModel):
     # via the RequestValidationError handler), never a silent coercion.
     seed: Optional[StrictInt] = Field(
         default=None, description="Pin a seed (omit for random)")
-    # Rerolls the Props alone (room-decor Req 10.2), in either mode: "Reroll
+    # Rerolls the Props alone (room-decor Req 10.2): "Reroll
     # decor" resends the last request with ``seed`` pinned and a fresh one.
     decor_seed: Optional[StrictInt] = Field(
         default=None, description="Decor seed: reroll the Props alone (omit for the zone's seed)")
-    # Rerolls the rooms and Sites on the same World (world-sockets Req 4.1), in
-    # either mode: "Reroll rooms" resends the last request with ``seed`` pinned
+    # Rerolls the rooms and Sites on the same World (world-sockets Req 4.1):
+    # "Reroll rooms" resends the last request with ``seed`` pinned
     # and a fresh one. The World is re-derived from ``seed``; nothing is read back.
     rooms_seed: Optional[StrictInt] = Field(
         default=None, description="Rooms seed: reroll the rooms and Sites on the same World "
                                   "(omit for the zone's seed)")
 
-    # How the build's surfaces are textured (S-223-Req-1), in either mode: "" or left out the
+    # How the build's surfaces are textured (S-223-Req-1): "" or left out the
     # default rules, ``recipe`` the recipe painters, ``library`` the texture library. Saved
     # with the request, so a rebuild or an edit keeps its parent's choice. The server's
     # ``EQ_S3D_TEXTURE_PROVIDER``, when set, wins over it.
@@ -710,18 +704,17 @@ class GenerateRequest(BaseModel):
     warm: Optional[StrictBool] = Field(
         default=None, description="Keep this pinned-seed build so the same request opens it")
 
-    # Legacy flat fields (mode absent -> inferred), kept for back-compat with
-    # pre-mode clients. ``zone_type`` is preferred over the legacy ``theme``;
+    # Legacy flat fields, kept for back-compat with old clients. ``zone_type`` is preferred over the legacy ``theme``;
     # both are mapped forward (Req 11.1, 11.2). ``rooms`` is StrictInt so a
     # non-integer is a 400, not a clamp.
     zone_type: Optional[str] = Field(
-        default=None, description="Legacy flat zone type (controls mode)")
+        default=None, description="Legacy flat zone type")
     theme: Optional[str] = Field(
         default=None, description="Legacy alias for zone_type (deprecated)")
     rooms: Optional[StrictInt] = Field(
-        default=None, description="Legacy flat room count (controls mode)")
+        default=None, description="Legacy flat room count")
     elevation: Optional[bool] = Field(
-        default=None, description="Legacy flat multi-level flag (controls mode)")
+        default=None, description="Legacy flat multi-level flag")
 
 
 class ArtifactRef(BaseModel):
@@ -735,7 +728,6 @@ class ArtifactRef(BaseModel):
 class GenerateResponse(BaseModel):
     id: str                          # the Build_Name (directory + file stem)
     version: int = 1                 # the per-build version (output/<id>/v<version>/)
-    mode: str                        # the resolved mode: "prompt" | "controls"
     zone_type: str
     rooms: int
     seed: int
@@ -748,18 +740,14 @@ class GenerateResponse(BaseModel):
     eqg_url: str = ""
     # Every file the build actually wrote, with its URL (M2 Req 9.5).
     artifacts: list[ArtifactRef] = Field(default_factory=list)
-    # What drove the generation (so the UI can show inferred choices). ``source``
-    # is kept as a back-compat mirror of ``mode`` for pre-mode clients.
-    source: str                      # "prompt" | "controls" (== mode)
-    planner: Optional[str] = None    # "rule" | "llm" when a prompt was used
-    plan: Optional[dict] = None      # the ZonePlan the planner produced
+    plan: Optional[dict] = None      # the ZonePlan the build was planned from
     gates: int = 0                   # number of lock-and-key gates (keyed dungeon)
     # Traversability gate provenance (see generators/pipeline.py).
     validated: bool = False          # did the traversability gate run AND pass?
     attempts: int = 1                # builds it took (fresh-seed retries on failure)
-    # Non-fatal advisories for the UI: e.g. ``zone_type_substituted:<planned>->
-    # dungeon`` when a prompt planned a disabled zone type, or a
-    # ``backend_fallback`` note from the builder (Req 3.3).
+    # Non-fatal advisories for the UI: e.g. a ``backend_fallback`` note from the builder, or
+    # ``zone_type_substituted:<planned>->dungeon`` on a version saved from a description
+    # that asked for a disabled zone type (Req 3.3).
     warnings: list[str] = Field(default_factory=list)
     # Whether the build cleared the Format_Checker (a passing stub until the
     # wave-6 rof2check lands).
@@ -775,7 +763,7 @@ class GenerateResponse(BaseModel):
     # request saved it, so a rebuild names its parent's. ``EQ_S3D_TEXTURE_PROVIDER`` still wins.
     textures: str = ""
     # The Texture_Mode that drew it when ``EQ_S3D_TEXTURE_PROVIDER`` won over the choice
-    # (S-238-Req-1): placeholder, procedural, ai or library; "" when the choice drew it.
+    # (S-238-Req-1): placeholder, procedural or library; "" when the choice drew it.
     texture_override: str = ""
 
 
@@ -846,22 +834,28 @@ def list_controls():
     theme, no race, the theme's element). The rule sets are read from ``rules/topology/``
     on every call, so a new rule-set file shows in the page's list with no page edit.
 
-    ``words`` (step 48, P-1-23): every name those four lists and the District relationships
-    hold, in plain words (``generators.mapview.plain_words``, the one rule the map's
+    ``words`` (step 48, P-1-23): every name those four lists, the District relationships and
+    the room types hold, in plain words (``generators.mapview.plain_words``, the one rule the map's
     District names use too), so the page shows each name the way the map prints it.
 
     ``topology_zone_types`` (step 98, P-1-37): the zone types whose layout reads the plan's
     topology (``generators.edits.TOPOLOGY_ZONE_TYPES``), where the page's plan readout shows
-    a Topology row. No control sets it: a prompt's words or an edit do.
+    a Topology row. No control sets it: an edit does.
 
-    ``hidden_walls`` (step 329): the Hidden walls control's levels, default and zone types."""
+    ``hidden_walls`` (step 329): the Hidden walls control's levels, default and zone types.
+
+    ``edit_ops`` (S-464): the edits a version takes and what each asks for
+    (``ai.edits.listing``), where the page's Edit list comes from."""
     from ai import schema
+    from ai.edits import listing
     from generators.decor.rules import layer_names
     from generators.edits import TOPOLOGY_ZONE_TYPES
     from generators.mapview import plain_words
+    from generators.semantics import ROOM_TYPES
     rule_sets = available_rule_sets()
     named = (rule_sets + list(schema.VALID_DUNGEON_THEMES) + list(schema.VALID_DUNGEON_RACES)
-             + list(schema.VALID_ELEMENTAL_TINTS) + list(schema.VALID_DISTRICT_RELATIONSHIPS))
+             + list(schema.VALID_ELEMENTAL_TINTS) + list(schema.VALID_DISTRICT_RELATIONSHIPS)
+             + sorted(ROOM_TYPES))
     return {
         "decor": {"values": list(VALID_DECOR), "default": DEFAULT_DECOR,
                   "zone_types": list(DECOR_ZONE_TYPES)},
@@ -879,22 +873,33 @@ def list_controls():
         "topology_zone_types": list(TOPOLOGY_ZONE_TYPES),
         "hidden_walls": {"values": list(VALID_HIDDEN_WALLS), "default": "none",
                          "zone_types": list(HIDDEN_WALL_ZONE_TYPES)},
+        "edit_ops": listing(),
     }
 
 
-def _resolve_mode(req: GenerateRequest) -> str:
-    """Resolve the request's mode BEFORE any build or write (Req 1.1, 1.3).
+def _refuse_description(req: GenerateRequest) -> None:
+    """A 400 for a request that asks for a zone in words, before any build or write
+    (S-464-Req-4): nothing plans from text."""
+    if req.mode == "prompt" or (req.prompt or "").strip():
+        raise HTTPException(400, "zones are made from controls, not from a description: "
+                                 "send controls (GET /api/controls lists them)")
+    if req.mode not in (None, "controls"):
+        raise HTTPException(400, "mode must be controls (or left out)")
 
-    An explicit ``mode`` wins and must be one of ``VALID_MODES`` (else 400).
-    When absent, infer: a non-empty ``prompt`` means ``prompt`` mode; otherwise
-    ``controls`` mode (the on-load / dropdown path).
-    """
-    if req.mode is not None:
-        if req.mode not in VALID_MODES:
-            raise HTTPException(
-                400, f"mode must be one of: {', '.join(VALID_MODES)}")
-        return req.mode
-    return "prompt" if (req.prompt or "").strip() else "controls"
+
+def _read_saved_request(parent_dir: Path, zone: str) -> Optional[dict]:
+    """A version's saved request, or None. One saved from a description gets a ``landscape``:
+    the trees, swapped biome and Sites' source its words chose, which its plan doesn't hold,
+    off its saved spec, so a version that plans it again keeps them (S-464-Req-3)."""
+    saved = _read_json(parent_dir / f"{zone}.request.json")
+    if saved is None or saved.get("mode") != "prompt" or "landscape" in saved:
+        return saved
+    spec = _read_json(parent_dir / f"{zone}.spec.json") or {}
+    wild = spec.get("wilderness") if isinstance(spec.get("wilderness"), dict) else {}
+    kept = {k: wild[k] for k in ("trees", "trees_source", "biome_substitution") if k in wild}
+    if spec.get("sites_source"):
+        kept["sites_source"] = spec["sites_source"]
+    return {**saved, "landscape": kept} if kept else saved
 
 
 @app.post("/api/generate", response_model=GenerateResponse)
@@ -906,13 +911,13 @@ def generate(req: GenerateRequest):
     return _generate(req, new_zone_id(), 1)
 
 
-def _saved_request(req: GenerateRequest, mode: str) -> dict:
+def _saved_request(req: GenerateRequest) -> dict:
     """The request as ``<name>.request.json`` keeps it (partial-rebuild Req 1.4), before the
     pipeline adds the seeds it built with: the body's fields, with ``controls`` as sent but
     for its stage seeds (the pipeline writes the resolved ones at the top level, where a
     resend applies them the same way)."""
     body = req.model_dump(exclude_none=True, exclude={"warm"})
-    body["mode"] = mode
+    body.setdefault("mode", "controls")
     if "controls" in body:
         body["controls"] = {k: v for k, v in body["controls"].items()
                             if k not in ("decor_seed", "rooms_seed")}
@@ -965,18 +970,15 @@ def _warm_dir() -> Path:
     return OUTPUT_DIR.parent / "warm"
 
 
-def warm_key(*, mode: str, plan: Optional[dict], prompt: Optional[str], planner: Optional[str],
-             landscape: dict, req: GenerateRequest, override: str) -> str:
+def warm_key(*, plan: Optional[dict], landscape: dict, req: GenerateRequest,
+             override: str) -> str:
     """The warm key of one generate (see above): a sha1 of its deciding inputs."""
     resolved = {k: v for k, v in (plan or {}).items() if k != "name"}
     if resolved.get("decor") == "":
         resolved["decor"] = DEFAULT_DECOR   # "" builds as the default (pipeline); the page sends it
     doc = {
-        "fp": BUILD_INFO["source_fingerprint"], "data": _data_fingerprint(), "mode": mode,
-        # A prompt's plan is the planner's to make, so the prompt itself is the input.
-        "plan": None if mode == "prompt" else resolved,
-        "prompt": (prompt or "").strip() if mode == "prompt" else None,
-        "planner": planner if mode == "prompt" else None,
+        "fp": BUILD_INFO["source_fingerprint"], "data": _data_fingerprint(),
+        "plan": resolved,
         "landscape": landscape, "seed": req.seed, "decor_seed": req.decor_seed,
         "rooms_seed": req.rooms_seed, "textures": TEXTURE_CHOICES.get(req.textures or "", ""),
         "override": override,
@@ -1016,8 +1018,8 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
               quality_reason: Optional[str] = None) -> GenerateResponse:
     """Generate (``version`` 1 of a new ``zone_id``) or a rebuild (the next version of an
     existing zone; ``saved`` is the request it is built from, its parent's ``request.json``
-    with the change applied). A prompt-mode rebuild takes the plan the parent's planner
-    produced from ``saved``: the planner is never called again. ``partial`` is a partial
+    with the change applied). A version saved from a description (S-464) has no controls to
+    plan from: its saved plan is what it is built from again. ``partial`` is a partial
     rebuild's ``(parent_dir, changes)``: the request is handled as here (its warnings, plan
     and saved request), and the zone is built from the parent's saved stages
     (``generators.rebuild.rebuild_decor``) instead of planned again. ``edited`` is an edit's
@@ -1027,8 +1029,10 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     candidate) instead of becoming a 503. ``quality_reason``: the reason a failing build is
     marked with when it isn't the pipeline's own (a ``regenerate`` edit's, a decor rebuild's
     full fallback); it measures without redrawing (zone-generator-quality A4)."""
-    # --- Mode + seed resolution: every 400 here happens BEFORE any build/write.
-    mode = _resolve_mode(req)
+    # --- Every 400 here happens BEFORE any build/write.
+    if saved is None:
+        _refuse_description(req)
+    described = saved is not None and req.mode == "prompt"
 
     # A pinned seed must be in the 32-bit non-negative Pinned_Seed domain. (Its
     # integer *kind* is already guaranteed by StrictInt via the 400 handler.)
@@ -1047,79 +1051,37 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
             400, f"textures must be one of {', '.join(repr(t) for t in TEXTURE_CHOICES)}")
 
     plan_dict = None
-    planner_name = None
     warnings: list[str] = []
     planned_zone_type: Optional[str] = None
-    landscape: dict = {}       # a controls build's Rim, trees and Sites (the warm key's)
+    landscape: dict = {}       # what the plan doesn't hold: the Rim, trees and Sites (the warm key's)
 
-    if mode == "prompt":
-        # Prompt-driven: the planner derives the full spec. A missing/blank
-        # prompt in prompt mode is a 400 before any build (Req 1.3). The plan is
-        # seed-independent (it comes from the prompt), so build it once and let
-        # the pipeline re-run spec expansion per fresh-seed retry.
-        prompt = (req.prompt or "").strip()
-        if not prompt:
-            raise HTTPException(400, "a description is required for mode=prompt")
-        replan = saved is not None and isinstance(saved.get("plan"), dict)
-        if replan:
-            # A rebuild: the parent's plan as it was built (named, substituted,
-            # canonical), so the planner isn't asked again.
-            planner_name = saved.get("planner")
-            plan = ZonePlan.from_dict(saved["plan"])
-            planned_zone_type = saved.get("planned_zone_type")
-            if planned_zone_type is not None:
-                warnings.append(
-                    f"zone_type_substituted:{planned_zone_type}->{plan.zone_type}")
-        else:
-            planner_name = get_planner().name
-            plan = make_plan(prompt, name=zone_id)
-        # Guard the Build_Name: no planner output chooses the directory/file stem.
+    if described:
+        # The plan as it was built (named, substituted, canonical); its words are never read.
+        if not isinstance(saved.get("plan"), dict):
+            raise HTTPException(400, f"{zone_id}'s saved request has no plan to build from")
+        plan = ZonePlan.from_dict(saved["plan"])
         plan.name = zone_id
-
-        # A prompt-planned DISABLED zone type is not refused — it is substituted
-        # to dungeon so the prompt still yields a zone, with a
-        # ``zone_type_substituted:<planned>->dungeon`` warning for the UI and the
-        # planned zone type recorded in the Sidecar (Req 3.3). A rebuild's saved
-        # plan was substituted when it was planned.
-        if not replan and not is_enabled(plan.zone_type):
-            planned_zone_type = plan.zone_type
-            plan.zone_type = DEFAULT_ZONE_TYPE
-            # The plan's layout was resolved for the planned type; re-resolve
-            # it for the substitute so it gets the new-request default too
-            # (a prompt plan names no layout, graph-layout task 21).
-            if planned_zone_type not in LAYOUT_ZONE_TYPES:
-                plan.layout = ""
-                plan.validate()
-            warnings.append(
-                f"zone_type_substituted:{planned_zone_type}->{DEFAULT_ZONE_TYPE}"
-            )
-        else:
-            # The planned type is enabled: canonicalise it so a legacy value
-            # (e.g. ``outdoor``) builds as its current name, mirroring the
-            # controls path. The built/returned zone_type is always a canonical
-            # member of the Enabled set.
-            plan.zone_type = canonical_zone_type(plan.zone_type)
-
-        # The plan as planned, before this request's stage seeds: what a rebuild
-        # starts from (``request.json``), so a seed it names replaces this one's.
+        planned_zone_type = saved.get("planned_zone_type")
+        if planned_zone_type is not None:
+            warnings.append(f"zone_type_substituted:{planned_zone_type}->{plan.zone_type}")
+        landscape = dict(saved.get("landscape") or {})
+        # The plan before this request's stage seeds: what the next rebuild starts from, so a
+        # seed it names replaces this one's.
         saved_plan = plan.to_dict()
-        # A decor seed rerolls the Props of whatever the prompt planned (a
-        # wilderness has none, so it changes nothing there).
         if req.decor_seed is not None:
             plan.decor_seed = req.decor_seed
-        # A rooms seed rerolls its rooms and Sites on the same World.
         if req.rooms_seed is not None:
             plan.rooms_seed = req.rooms_seed
         plan_dict = plan.to_dict()
-        zone_type = plan.zone_type
-        rooms = plan.room_count
 
         def factory(s: int, rooms_seed: Optional[int] = None):
-            # ``rooms_seed`` is the pipeline's rooms reroll on a gate failure (task 19).
-            # A fresh notes list per spec: a retry's District notes are its own.
             notes: list[str] = []
-            return with_district_notes(plan_to_spec(_rooms(plan, rooms_seed), seed=s,
-                                                    warnings=notes), notes)
+            spec = plan_to_spec(_rooms(plan, rooms_seed), seed=s, trees=landscape.get("trees"),
+                                trees_source=landscape.get("trees_source", "prompt"),
+                                sites_source=landscape.get("sites_source"), warnings=notes)
+            if spec.wilderness is not None and "biome_substitution" in landscape:
+                spec.wilderness["biome_substitution"] = landscape["biome_substitution"]
+            return with_district_notes(spec, notes)
     else:
         # Control-driven: the ``controls`` sub-object drives it, with the legacy
         # flat fields filling any key it doesn't name. The raw zone type is
@@ -1177,10 +1139,10 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         plan.name = zone_id
         plan_dict = plan.to_dict()
         saved_plan = plan_dict
-        zone_type = plan.zone_type
-        rooms = plan.room_count
 
         def factory(s: int, rooms_seed: Optional[int] = None):
+            # ``rooms_seed`` is the pipeline's rooms reroll on a gate failure (task 19). A
+            # fresh notes list per spec: a retry's District notes are its own.
             notes: list[str] = []
             spec = plan_to_spec(_rooms(plan, rooms_seed), seed=s, edges=edges, trees=trees,
                                 trees_source="controls", sites_source=sites_source,
@@ -1203,7 +1165,8 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     # timeout) and returns the first passing zone, or raises GenerationFailed.
     # S-238-Req-1: the env override that draws this build, read once, saved with its request.
     override = texture_override()
-    request = {**_saved_request(req, mode), "plan": saved_plan, "planner": planner_name,
+    request = {**_saved_request(req), "plan": saved_plan,
+               **({"landscape": landscape} if described and landscape else {}),
                **({"texture_override": override} if override else {}),
                **({"planned_zone_type": planned_zone_type} if planned_zone_type else {}),
                **({"edits": kept_edits} if kept_edits else {})}
@@ -1211,13 +1174,12 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     key = None
     if (req.seed is not None and version == 1 and saved is None and partial is None
             and edited is None and not kept_edits):
-        key = warm_key(mode=mode, plan=plan_dict, prompt=req.prompt, planner=planner_name,
-                       landscape=landscape, req=req, override=override)
+        key = warm_key(plan=plan_dict, landscape=landscape, req=req, override=override)
         kept = warm_answer(key)
         if kept is not None:
             return kept
     pipeline = dict(
-        zone_type=zone_type,
+        zone_type=plan.zone_type,
         zone_id=zone_id,
         seed=req.seed,
         output_dir=OUTPUT_DIR,
@@ -1226,7 +1188,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         failure_log=FAILURE_LOG,
         warnings=warnings,
         planned_zone_type=planned_zone_type,
-        mode=mode,
+        mode=request["mode"],
         request=request,
         version_meta=version_meta,
     )
@@ -1268,9 +1230,8 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     answer = GenerateResponse(
         id=zone_id,
         version=version,
-        mode=mode,
-        zone_type=zone_type,
-        rooms=rooms,
+        zone_type=plan.zone_type,
+        rooms=plan.room_count,
         seed=vb.seed,
         vertices=result.vertex_count,
         polygons=result.polygon_count,
@@ -1280,8 +1241,6 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         map_url=f"{base}/{zone_id}.map.svg",
         eqg_url=f"{base}/{zone_id}.eqg",
         artifacts=_build_artifacts(vb.build_dir, zone_id, version),
-        source=mode,
-        planner=planner_name,
         plan=plan_dict,
         gates=len(vb.spec.gates),
         validated=vb.validated,
@@ -1456,7 +1415,7 @@ def rebuild(req: RebuildRequest):
     parent_dir = _version_dirs(zone_dir).get(parent_n)
     if parent_dir is None:
         raise HTTPException(404, f"no version {req.zone}/{parent_seg}")
-    saved = _read_json(parent_dir / f"{req.zone}.request.json")
+    saved = _read_saved_request(parent_dir, req.zone)
     if saved is None:
         raise HTTPException(404, f"version {req.zone}/{parent_seg} has no saved request "
                                  "(built before versions)")
@@ -1524,7 +1483,7 @@ def rebuild(req: RebuildRequest):
 
 
 # ---------------------------------------------------------------------------
-# Edits (zone-generator-edits Req 3): the next version of a zone from feedback on a version
+# Edits (zone-generator-edits Req 3): the next version of a zone from an edit of a version
 # ---------------------------------------------------------------------------
 
 #: How many candidates an edit that draws seeds (``regenerate``, ``reroll_*``) builds before it
@@ -1533,9 +1492,9 @@ EDIT_CANDIDATES = 5
 
 
 class EditRequest(BaseModel):
-    """Feedback on one version of a zone: ``text`` (read by the edit interpreter) or ``ops``
-    (validated as they are, ``ai.edits``), exactly one. ``version`` is ``2`` or ``"v2"``.
-    ``seed`` salts the ops' random draws (omit for a fresh one)."""
+    """An edit of one version of a zone: its ``ops`` (``ai.edits``). ``version`` is ``2`` or
+    ``"v2"``. ``seed`` salts the ops' random draws (omit for a fresh one). ``text`` is read
+    only to refuse an edit in words (S-464)."""
     model_config = ConfigDict(extra="ignore")
 
     zone: StrictStr
@@ -1548,15 +1507,13 @@ class EditRequest(BaseModel):
 class EditResponse(BaseModel):
     """What an edit did. ``applied``: a new version was written (``version``, ``how``,
     ``build``: its files as a rebuild's response). Not applied: nothing on disk changed, and
-    ``help`` (no ops were given or understood), ``invalid`` (ops that fail the op schema),
+    ``help`` (no ops were given), ``invalid`` (ops that fail the op schema),
     ``rejected`` (ops that can't apply here, each with its reason) or ``diagnostics`` (every
     candidate failed the gate) says why. ``notes`` always lists what happened to each op."""
     applied: bool
     zone: str
     parent: int
     version: Optional[int] = None
-    interpreter: Optional[str] = None
-    text: Optional[str] = None
     ops: list[dict[str, Any]] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
     affected: dict[str, list[str]] = Field(default_factory=lambda: {"rooms": [], "corridors": []})
@@ -1674,14 +1631,16 @@ def edit_zone(req: EditRequest) -> EditResponse:
     zone_dir = _zone_dir(req.zone)
     parent_seg = _version_segment(req.version)
     parent_n = int(parent_seg[1:])
-    if (req.text is None) == (req.ops is None):
-        raise HTTPException(400, "an edit names text or ops (exactly one)")
+    if req.text is not None:
+        raise HTTPException(400, "an edit is a list of ops, not text: send ops")
+    if req.ops is None:
+        raise HTTPException(400, "an edit names its ops")
     if req.seed is not None and not (SEED_MIN <= req.seed <= SEED_MAX):
         raise HTTPException(400, f"seed must be between {SEED_MIN} and {SEED_MAX}")
     parent_dir = _version_dirs(zone_dir).get(parent_n)
     if parent_dir is None:
         raise HTTPException(404, f"no version {req.zone}/{parent_seg}")
-    saved = _read_json(parent_dir / f"{req.zone}.request.json")
+    saved = _read_saved_request(parent_dir, req.zone)
     if saved is None:
         raise HTTPException(404, f"version {req.zone}/{parent_seg} has no saved request "
                                  "(built before versions)")
@@ -1705,21 +1664,16 @@ def _edit_locked(req: EditRequest, zone_dir: Path, parent_n: int, parent_dir: Pa
     """``edit_zone`` once it holds the zone: read the ops, apply them, build the candidates."""
     import random
 
-    from ai.edits import HELP, _clean, validate as validate_ops
+    from ai.edits import HELP, validate as validate_ops
     from generators.edits import apply_edits
 
     out: dict[str, Any] = {"applied": False, "zone": req.zone, "parent": parent_n}
-    rejected: list[dict] = []
-    if req.text is not None:
-        ops, notes, name = get_edit_interpreter().interpret(req.text, spec_doc)
-        out.update(interpreter=name, text=_clean(req.text))
-    else:
-        ops, bad = validate_ops(req.ops, spec_doc)
-        notes = [b["reason"] for b in bad]
-        invalid = [{"op": b["op"], "reason": b["reason"]} for b in bad if b["why"] == "schema"]
-        if invalid:
-            return EditResponse(**out, notes=notes, invalid=invalid)
-        rejected = [{"op": b["op"], "reason": b["reason"]} for b in bad]
+    ops, bad = validate_ops(req.ops, spec_doc)
+    notes = [b["reason"] for b in bad]
+    invalid = [{"op": b["op"], "reason": b["reason"]} for b in bad if b["why"] == "schema"]
+    if invalid:
+        return EditResponse(**out, notes=notes, invalid=invalid)
+    rejected = [{"op": b["op"], "reason": b["reason"]} for b in bad]
     if not ops:
         return EditResponse(**out, notes=notes, rejected=rejected,
                             help=None if rejected else HELP)
@@ -1755,8 +1709,7 @@ def _edit_locked(req: EditRequest, zone_dir: Path, parent_n: int, parent_dir: Pa
             return EditResponse(**out, ops=result.applied, notes=notes, rejected=rejected,
                                 affected=result.affected, diagnostics=diagnostics)
         resp, info = built
-        _write_edit_block(req.zone, n, {"text": out.get("text"), "ops": result.applied,
-                                        "interpreter": out.get("interpreter"), "notes": notes,
+        _write_edit_block(req.zone, n, {"ops": result.applied, "notes": notes,
                                         "affected": result.affected})
     finally:
         _release_version(req.zone, n)
@@ -1768,12 +1721,11 @@ def _edit_locked(req: EditRequest, zone_dir: Path, parent_n: int, parent_dir: Pa
 
 @app.post("/api/edit", response_model=EditResponse)
 def edit(req: EditRequest):
-    """The next version of ``zone`` from ``version`` and feedback on it (zone-generator-edits
-    Req 3): ``text`` goes through the edit interpreter (``ai.llm_edits.get_edit_interpreter``),
-    ``ops`` are validated without it. The ops apply to the version's saved spec
+    """The next version of ``zone`` from ``version`` and the ``ops`` that edit it
+    (zone-generator-edits Req 3; ``/api/controls`` lists them). They are validated,
+    then apply to the version's saved spec
     (``generators.edits.apply_edits``) and the result is built as the next version, with
-    step 16's ``version`` block and an ``edit`` block (``{text, ops, interpreter, notes,
-    affected}``) in its sidecar.
+    step 16's ``version`` block and an ``edit`` block (``{ops, notes, affected}``) in its sidecar.
 
     ``applied: false`` (HTTP 200) when nothing was built: no ops (``help``), invalid ops,
     every op rejected, or every candidate failing the gate; nothing on disk changes then. An
@@ -1788,7 +1740,8 @@ def list_versions(zone: str):
     ``parent``, ``changed``, ``how`` (from its sidecar's ``version`` block; v1 has none),
     its ``seeds``, ``created`` and ``took_ms`` (from its ``request.json``; ``created``
     falls back to the sidecar's time), ``edit`` (an edit's ``{text, ops}``, from its sidecar's
-    ``edit`` block; ``None`` for a version no edit made), ``quality`` (``{degraded, reason}``
+    ``edit`` block, ``text`` only on one made in
+    words before S-464; ``None`` for a version no edit made), ``quality`` (``{degraded, reason}``
     from its sidecar's ``quality`` entry; ``None`` for a version with none), ``districts`` (its
     Districts' Purposes from its sidecar; ``[]`` when it has none), ``textures`` (its request's
     Textures choice, ``""`` for Default), ``texture_override`` (the env override that drew

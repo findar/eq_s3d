@@ -20,7 +20,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
-from ai.edits import RuleEditInterpreter
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.decor.stock import eq_path_from_env
@@ -336,7 +335,6 @@ def server(tmp_path_factory):
     root.mkdir()
     mp.setattr(app_mod, "OUTPUT_DIR", root)
     mp.setattr(app_mod, "FAILURE_LOG", root.parent / "failures.jsonl")
-    mp.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     mp.setattr(app_mod, "EDIT_CANDIDATES", 1)      # the first placement must pass the gate
     client = TestClient(app_mod.app)
     r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
@@ -355,9 +353,9 @@ def test_each_op_builds_a_version_that_passes_the_gate_and_undo(server, label):
     client, root, zone = server
     v1 = _json(root, zone, 1, "spec")
     parent = _hashes(_dir(root, zone, 1))
-    body = {"add a room": {"text": "add a room"},
+    body = {"add a room": {"ops": [{"op": "add_room"}]},
             "remove a room": {"ops": [{"op": "remove_room", "target": _removable(v1)}]},
-            "more loops": {"text": "more loops"},
+            "more loops": {"ops": [{"op": "set_topology", "shape": "looped"}]},
             "a bigger room": {"ops": [{"op": "widen_room", "target": "room_1", "by": 0.25}]}}[label]
     r = client.post("/api/edit", json={"zone": zone, "version": 1, "seed": 11, **body})
     assert r.status_code == 200, r.text

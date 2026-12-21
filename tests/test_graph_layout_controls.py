@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 import main
 import server.app as app_mod
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
 from ai.schema import (
     VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES, ZonePlan, available_rule_sets,
 )
@@ -141,9 +140,7 @@ def test_server_takes_theme_and_race_into_the_plan(client, monkeypatch):
 
 def test_new_requests_default_to_graph(client, monkeypatch, tmp_path):
     """Task 21: a request that names no layout plans graph on a dungeon and an
-    outdoor dungeon through the CLI and the server's controls and prompt
-    modes; other zone types stay classic. Stops before any build."""
-    import ai.planner as planner_mod
+    outdoor dungeon through the CLI and the server; other zone types stay classic. Stops before any build."""
     seen = []
 
     def stop(plan, **kwargs):
@@ -154,27 +151,16 @@ def test_new_requests_default_to_graph(client, monkeypatch, tmp_path):
     monkeypatch.setattr(main, "generate_validated",
                         lambda factory, **kw: factory(1))
     monkeypatch.setattr(tempfile, "tempdir", tempfile.tempdir)
-    planner_mod.set_planner(RulePlanner())
-    try:
-        for zone_type, want in [("dungeon", "graph"), ("outdoor_dungeon", "graph"),
-                                ("city", "classic")]:
-            resp = client.post("/api/generate", json={
-                "mode": "controls", "seed": 1, "controls": {"zone_type": zone_type}})
-            assert resp.status_code == 418, resp.text
-            assert seen.pop().layout == want, ("controls", zone_type)
-            with pytest.raises(app_mod.HTTPException):
-                main.main(["generate", "d", "--zone-type", zone_type,
-                           "--output", str(tmp_path)])
-            assert seen.pop().layout == want, ("cli", zone_type)
-        for prompt, want in [("a dungeon with 6 rooms", "graph"),
-                             ("a cave in a hill where kobolds live", "graph"),
-                             ("a city with 6 rooms", "classic")]:
-            resp = client.post("/api/generate", json={
-                "mode": "prompt", "seed": 1, "prompt": prompt})
-            assert resp.status_code == 418, resp.text
-            assert seen.pop().layout == want, prompt
-    finally:
-        planner_mod.set_planner(None)
+    for zone_type, want in [("dungeon", "graph"), ("outdoor_dungeon", "graph"),
+                            ("city", "classic")]:
+        resp = client.post("/api/generate", json={
+            "mode": "controls", "seed": 1, "controls": {"zone_type": zone_type}})
+        assert resp.status_code == 418, resp.text
+        assert seen.pop().layout == want, ("controls", zone_type)
+        with pytest.raises(app_mod.HTTPException):
+            main.main(["generate", "d", "--zone-type", zone_type,
+                       "--output", str(tmp_path)])
+        assert seen.pop().layout == want, ("cli", zone_type)
 
 
 # --- builds -------------------------------------------------------------------
@@ -250,42 +236,36 @@ def test_server_builds_a_themed_graph_dungeon(client, controls, layers):
 
 # --- the outdoor dungeon on the step 5 acceptance seeds ------------------------
 
-# docs/acceptance/S-5-outdoor-dungeon.md cases a-g: (prompt or room
-# count + locks, edges, seed).
+# docs/acceptance/S-5-outdoor-dungeon.md cases a-g: (plan fields, edges,
+# seed).
 STEP5_CASES = {
-    "a": ("a cave in a hill where kobolds live", None, None, 7),
-    "b": ("an old barrow on the moors", None, None, 11),
-    "c": ("a hillside cave temple with 6 rooms", None, None, 3),
+    "a": ({"dungeon_theme": "cave", "dungeon_race": "kobold"}, None, 7),
+    "b": ({}, None, 11),
+    "c": ({"room_count": 6, "dungeon_theme": "temple"}, None, 3),
     # d: seed 3 here, not the acceptance file's 2. On seed 2 the plan is a search
     # over 8 facings x shrinks for a Tunnel; with step 6's warren 11 of 12
     # tries already failed (entrance room 80 x 80 u, floor ~120 u down), and
     # task 6's warren recipe moves the rng so none succeeds. A retry case,
     # not a narrow room; task 17 re-verifies these seeds at stock scale.
-    "d": ("a gnoll warren in the hills", None, None, 3),
-    "e": (None, (5, 0), None, 5),
-    "f": (None, (4, 1), {"N": "zoneline", "E": "river"}, 2),
-    "g": (None, (6, 0), None, 42),
+    "d": ({"room_count": 9, "dungeon_theme": "warren", "dungeon_race": "gnoll",
+           "inhabitant": "gnoll"}, None, 3),
+    "e": ({"name": "od", "room_count": 5}, None, 5),
+    "f": ({"name": "od", "room_count": 4, "locks": 1}, {"N": "zoneline", "E": "river"}, 2),
+    "g": ({"name": "od", "room_count": 6}, None, 42),
 }
 
 
 
 def _plan(case, layout):
-    prompt, counts, _edges, _seed = STEP5_CASES[case]
-    if prompt:
-        plan = RulePlanner().plan(prompt)
-        plan.zone_type = "outdoor_dungeon"
-    else:
-        plan = ZonePlan(name="od", zone_type="outdoor_dungeon",
-                        room_count=counts[0], locks=counts[1])
-    plan.layout = layout
-    return plan.validate()
+    fields, _edges, _seed = STEP5_CASES[case]
+    return ZonePlan(zone_type="outdoor_dungeon", layout=layout, **fields).validate()
 
 
 @pytest.mark.parametrize("rule_set", ["", *SETS])
 @pytest.mark.parametrize("case", sorted(STEP5_CASES))
 def test_graph_outdoor_dungeon_plans_on_the_step5_seeds(case, rule_set):
     """Each case, on the theme's set and on each base set named."""
-    _prompt, _counts, edges, seed = STEP5_CASES[case]
+    _fields, edges, seed = STEP5_CASES[case]
     plan = _plan(case, "graph")
     plan.rule_set = rule_set
     plan.validate()

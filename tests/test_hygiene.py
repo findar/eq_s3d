@@ -608,14 +608,14 @@ _FORBIDDEN_CONTROLS = (
 _TOK_TARGET = "tar" + "get"
 _TOK_TARGET_SHORT = "tar" + "get_shortname"
 
-# The geometry-slice control ids the Web_App is allowed to carry, plus the two
-# header controls (description/prompt + seed) — the ONLY <... id="..."> values
+# The geometry-slice control ids the Web_App is allowed to carry, plus the
+# header's seed: the ONLY <... id="..."> values
 # that drive generation. Everything else in index.html is a display/overlay id
 # (m-*, t-*, status, panel, …) and is not an input control.
 _ALLOWED_WEB_INPUT_IDS = {
     "zone-type", "rooms", "size", "verticality", "locks",  # geometry slice
     "hidden-walls",  # walls a player walks through (step 329)
-    "prompt", "seed",                                      # description + seed
+    "seed",
     "edge-n", "edge-e", "edge-s", "edge-w",  # wilderness map edges (task 3)
     "trees",  # wilderness tree density (trees spec task 9)
     # Sites and who builds them (wilderness POIs task 8, step 10 decision 6).
@@ -636,16 +636,14 @@ _ALLOWED_WEB_INPUT_IDS = {
     # The Export row (export spec task 7): it exports a finished build and
     # never feeds a generate (umbrella Req 8.6).
     "export-filter", "export-shortname", "export-clear-spawns",
-    # The Feedback box (zone-generator-edits task 5): feedback on a finished
-    # version, sent to the edit route; it never feeds a generate.
-    "feedback-text",
+    # The Edit section's list (S-464): one edit op on a finished version, sent
+    # to the edit route; it never feeds a generate.
+    "edit-op",
     # The Element select (P-1-18, S-41 task 2): the plan's elemental_tint, as
     # Theme and Race joined above. The only id the "element" token lets through.
     "elemental-tint",
     # The Textures select (S-223 task 1): the build's Texture_Mode, every zone type.
     "textures",
-    # The same choice beside the description, mirroring it (S-229 task 1).
-    "describe-textures",
 }
 
 # Ids a forbidden token may appear in: each one a control a later step named
@@ -742,7 +740,7 @@ def test_no_forbidden_control_ids_in_web_app():
     None of topology / purpose / builder / inhabitants / condition /
     element may appear as a control id, and the input controls must be exactly
     the geometry slice (zone-type, rooms, size, verticality, locks) plus the
-    header description (prompt) and seed. A leak here means a control from a
+    header's seed. A leak here means a control from a
     wider surface slipped into the Web_App.
     """
     all_ids = _all_web_ids()
@@ -757,7 +755,7 @@ def test_no_forbidden_control_ids_in_web_app():
     extra = input_ids - _ALLOWED_WEB_INPUT_IDS
     assert not extra, (
         f"web/index.html has input/select controls outside the geometry slice "
-        f"+ description/seed: {sorted(extra)} (allowed: "
+        f"+ seed: {sorted(extra)} (allowed: "
         f"{sorted(_ALLOWED_WEB_INPUT_IDS)})"
     )
 

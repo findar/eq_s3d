@@ -6,8 +6,8 @@ Reqs 10.1-10.4).
 
 - The Decor control (none, sparse, normal, dense; unchosen builds none since decor-off
   step 34) and the
-  decor seed through the plan, the CLI, the server (``/api/controls`` lists the
-  values) and prompt words.
+  decor seed through the plan, the CLI and the server (``/api/controls`` lists
+  the values).
 - P10: a decor seed changes only Props: the ZON's ``decor_*`` objects and
   ``decor_light_*`` and ``decor_fill_*`` lights and the Prop models and their textures. Every other
   archive entry, and everything else in the ZON, is byte-identical.
@@ -30,7 +30,6 @@ from fastapi.testclient import TestClient
 import main
 import server.app as app_mod
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
 from ai.schema import DEFAULT_DECOR, VALID_DECOR, ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
@@ -91,20 +90,6 @@ def test_the_plan_carries_them_to_the_spec_only_when_chosen():
 def test_the_plan_refuses_bad_values(fields, message):
     with pytest.raises(ValueError, match=message):
         ZonePlan(zone_type="dungeon", **fields).validate()
-
-
-@pytest.mark.parametrize("prompt, decor", [
-    ("a cluttered goblin warren", "dense"),
-    ("a richly furnished keep", "dense"),
-    ("a bare tomb", "none"),                          # P-1-19 (step 41): bare is no decor
-    ("a sparsely furnished crypt", "sparse"),
-    ("an unfurnished fortress", "none"),
-    ("a goblin warren", ""),                           # no word: the default
-    ("a barely lit temple", ""),                       # "bare" only as a word
-    ("a cluttered forest with orc camps", "dense"),    # Site Props (task 20)
-])
-def test_prompt_words_pick_decor(prompt, decor):
-    assert RulePlanner().plan(prompt).decor == decor
 
 
 # ---------------------------------------------------------------------------

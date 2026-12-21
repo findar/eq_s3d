@@ -57,17 +57,13 @@ export interface DistrictProposal {
   race?: string;
 }
 
-// The /api/generate request body. The server resolves `mode` explicitly:
-// "prompt" uses `prompt`, "controls" uses `controls`. `seed` pins randomness
-// in either mode (omit for a fresh random seed).
+// The /api/generate request body. `seed` pins randomness (omit for a fresh random seed).
 export interface GenerateParams {
-  mode?: "prompt" | "controls";
-  prompt?: string;
   controls?: GenerateControls;
   seed?: number;
-  // Rerolls the Props alone, in either mode ("Reroll decor").
+  // Rerolls the Props alone ("Reroll decor").
   decor_seed?: number;
-  // Rerolls the rooms and Sites on the same World, in either mode ("Reroll rooms").
+  // Rerolls the rooms and Sites on the same World ("Reroll rooms").
   rooms_seed?: number;
   // How the surfaces are textured (S-223): left out the default, "recipe" or "library".
   // Saved with the request, so a rebuild or an edit keeps it.
@@ -89,7 +85,6 @@ export interface ZonePlan {
   hall_length?: number;
   regions: string[];
   mood: string;
-  prompt: string;
   locks?: number;
   // The content layer: "" for none (the generator's default archetype).
   dungeon_theme?: string;
@@ -99,8 +94,8 @@ export interface ZonePlan {
   // theme's), its wall style ("" for the theme's) and how much stands in its rooms.
   layout?: string;
   rule_set?: string;
-  // How the rooms join (step 73): "" | linear | branching | looped; a prompt's words
-  // (the rule planner, step 82) or an edit set it.
+  // How the rooms join (step 73): "" | linear | branching | looped; an edit
+  // sets it.
   topology?: string;
   walls?: string;
   features?: string;
@@ -143,7 +138,6 @@ export interface ArtifactRef {
 export interface GenerateResult {
   id: string;
   version: number;             // per-build version (output/<id>/v<version>/)
-  mode: string;                // resolved mode: "prompt" | "controls"
   zone_type: string;
   rooms: number;
   seed: number;
@@ -155,8 +149,6 @@ export interface GenerateResult {
   map_url: string;             // top-down SVG layout map
   eqg_url?: string;            // the zone archive ("" when none was written)
   artifacts?: ArtifactRef[];   // every file the build wrote, with its URL
-  source: string;              // back-compat mirror of `mode`
-  planner?: string | null;     // "rule" | "llm"
   plan?: ZonePlan | null;
   gates?: number;
   validated?: boolean;
@@ -173,7 +165,7 @@ export interface GenerateResult {
   // request saved it (a rebuild names its parent's); absent from a server before it.
   textures?: string;
   // The Texture_Mode that drew it when EQ_S3D_TEXTURE_PROVIDER won over the choice
-  // (S-238): placeholder, procedural, ai or library; "" when the choice drew it.
+  // (S-238): placeholder, procedural or library; "" when the choice drew it.
   texture_override?: string;
 }
 
@@ -286,6 +278,8 @@ export interface ControlsListing {
   // Step 98 (P-1-37): the zone types whose layout reads the plan's topology, where the
   // plan readout shows a Topology row (panel.ts CONTROL_ZONE_TYPES.topology).
   topology_zone_types?: string[];
+  // The edits the edit route takes, and what each asks for (edits.ts).
+  edit_ops?: EditOpListing[];
 }
 
 // A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): how the
@@ -729,7 +723,7 @@ export async function fetchZoneVersions(zone: string): Promise<ZoneVersions> {
   return res.json();
 }
 
-// ---- Edits: feedback on a version (zone-generator-edits Req 3, 4; decision 10) ----
+// ---- Edits: the next version from an open one (zone-generator-edits Req 3, 4; decision 10) ----
 
 // One edit op (ai/edits.py): {op, target?, ...its parameters}.
 export interface EditOp {
@@ -738,12 +732,31 @@ export interface EditOp {
   [param: string]: unknown;
 }
 
-// POST /api/edit: feedback `text` (or `ops`, exactly one) on `version` of `zone`.
+// One parameter an edit asks for (/api/controls `edit_ops`): a room of the zone, one of
+// `choices`, or a number from `lo` to `hi` (a `float` is a fraction).
+export interface EditParam {
+  name: string;
+  kind: "room" | "choice" | "float" | "int";
+  required: boolean;
+  choices?: string[];
+  lo?: number;
+  hi?: number;
+  default?: number;
+}
+
+// One edit the server takes. `rooms`: it works on rooms, so a landscape without any can't
+// take it.
+export interface EditOpListing {
+  op: string;
+  rooms: boolean;
+  params: EditParam[];
+}
+
+// POST /api/edit: `ops` on `version` of `zone`.
 export interface EditParams {
   zone: string;
   version: number | string;
-  text?: string;
-  ops?: EditOp[];
+  ops: EditOp[];
   seed?: number;
 }
 
@@ -760,8 +773,6 @@ export interface EditResult {
   zone: string;
   parent: number;
   version: number | null;
-  interpreter: string | null;
-  text: string | null;
   ops: EditOp[];
   notes: string[];
   affected: { rooms: string[]; corridors: string[] };

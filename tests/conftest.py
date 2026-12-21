@@ -83,7 +83,6 @@ _API_ENV_VARS = (
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
     "STABILITY_API_KEY",
-    "EQ_S3D_PLANNER",
     "EQ_S3D_TEXTURE_PROVIDER",
 )
 
@@ -93,13 +92,12 @@ def no_api_keys(monkeypatch):
     """Guarantee the no-API default selection path.
 
     Deletes every API-key / provider-override environment variable and resets
-    the forced planner and texture provider to ``None`` so auto-selection runs
+    the forced texture provider to ``None`` so auto-selection runs
     with no key present. Keys are read through ``core.env.env_value`` (``os``
     environment first, then ``.env``); this fixture also points
     ``core.env.DOTENV_PATH`` at a missing file so a developer's real ``.env``
     can never leak a key into a test asserting no-key behaviour.
     """
-    import ai.planner
     import core.env
     import generators.textures.factory as texture_factory
 
@@ -110,13 +108,11 @@ def no_api_keys(monkeypatch):
     # exist, so dotenv_values() returns an empty mapping.
     monkeypatch.setattr(core.env, "DOTENV_PATH", core.env.DOTENV_PATH.parent / ".env.nonexistent-for-tests")
 
-    ai.planner.set_planner(None)
     texture_factory.set_provider(None)
     try:
         yield
     finally:
         # Restore auto-select so a forced value can't leak into other tests.
-        ai.planner.set_planner(None)
         texture_factory.set_provider(None)
 
 

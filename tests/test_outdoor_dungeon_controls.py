@@ -1,4 +1,4 @@
-"""Outdoor-dungeon task 7: the zone type, prompt words, controls and sidecar."""
+"""Outdoor-dungeon task 7: the zone type, controls and sidecar."""
 
 import json
 import tempfile
@@ -9,27 +9,9 @@ from fastapi.testclient import TestClient
 import main
 import server.app as app_mod
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
 from ai.schema import ZonePlan
 from generators.backends import backend_for
 from generators.zone_types import is_enabled, zone_type_listing
-
-
-@pytest.mark.parametrize("prompt", [
-    "an outdoor dungeon full of gnolls",
-    "a cave in a hill where kobolds live",
-    "an old barrow on the moors",
-    "a warren in the hills",
-    "a hillside cave",
-])
-def test_prompt_words_plan_an_outdoor_dungeon(prompt):
-    assert RulePlanner().plan(prompt).zone_type == "outdoor_dungeon"
-
-
-def test_prompt_without_the_words_is_unchanged():
-    planner = RulePlanner()
-    assert planner.plan("a dark cave full of spiders").zone_type == "dungeon"
-    assert planner.plan("rolling hills and meadows").zone_type == "wilderness"
 
 
 def test_zone_type_is_defined_enabled_and_built_on_terrain():

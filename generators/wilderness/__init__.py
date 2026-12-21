@@ -4,17 +4,15 @@ generators/wilderness
 The terrain-first open-world wilderness zone generator (roadmap step 1 —
 the sealed, eroded open Karana).
 
-This package holds the wilderness-only pipeline: biome resolution
-(prompt → biome), the Design_Matrix IR, graph-replacement, matrix→heightfield
+This package holds the wilderness-only pipeline: the biome, the Design_Matrix IR, graph-replacement, matrix→heightfield
 synthesis, bowl assembly and the built-mesh bowl gate. Each stage is a seam
 that is testable and replaceable on its own.
 
 Public surface (re-exported here so tests and downstream code import from
 ``generators.wilderness`` directly, not the submodules):
 
-- Biome resolution (``biome_resolve``): the ``WildernessIntent`` carried from
-  prompt to matrix, its ``BiomeSubstitution`` record, the v1 biome vocabulary
-  and the resolver entry points.
+- The biome (``biome_resolve``): the ``WildernessIntent`` and its
+  ``BiomeSubstitution`` record, and the v1 biome vocabulary.
 - The Design_Matrix IR (``matrix``): the typed vocabularies (``NodeType`` /
   ``IntentTag`` / ``EdgeType`` and their runtime membership frozensets) and the
   data models (``MatrixCell`` / ``EdgeConnection`` / ``POIAnchor`` /
@@ -26,14 +24,12 @@ Public surface (re-exported here so tests and downstream code import from
 
 from __future__ import annotations
 
-# --- Biome resolution (task 2.1) ------------------------------------------
+# --- The biome (task 2.1) --------------------------------------------------
 from generators.wilderness.biome_resolve import (
     DEFAULT_BIOME,
     V1_BIOMES,
     BiomeSubstitution,
     WildernessIntent,
-    resolve_biome,
-    resolve_wilderness_intent,
 )
 
 # --- Design_Matrix IR (task 2.2) ------------------------------------------
@@ -51,13 +47,11 @@ from generators.wilderness.matrix import (
 )
 
 __all__ = [
-    # biome resolution
+    # the biome
     "DEFAULT_BIOME",
     "V1_BIOMES",
     "BiomeSubstitution",
     "WildernessIntent",
-    "resolve_biome",
-    "resolve_wilderness_intent",
     # matrix IR vocabularies
     "NodeType",
     "IntentTag",

@@ -17,32 +17,16 @@
       <button type="button" id="show-tour" class="secondary" title="Show the tutorial again" aria-label="Show the tutorial">?</button>
     </div>
 
-    <!-- Generate mode: Describe (the description box) or Controls (the
-         Controls panel). Only the chosen one shows and the one Generate
-         button sends it; the mode is remembered per browser (main.ts). The
-         chevron folds the Controls panel away without leaving the mode. -->
     <div class="hgroup">
-      <div id="mode-switch" class="segmented" role="radiogroup" aria-label="Generate from">
-        <button type="button" id="mode-describe" role="radio" aria-checked="false" title="Generate from a description">Describe</button>
-        <button type="button" id="mode-controls" role="radio" aria-checked="true" title="Generate from the Controls">Controls</button>
-      </div>
-      <button type="button" id="controls-toggle" class="secondary chevron" aria-controls="controls-panel" aria-expanded="true" title="Show or hide the Controls">▾</button>
+      <button type="button" id="controls-toggle" class="secondary" aria-controls="controls-panel" aria-expanded="true" title="Show or hide the Controls">Controls ▾</button>
     </div>
 
-    <input type="text" id="prompt" placeholder="e.g. a flooded temple with lots of chambers" hidden />
-    <!-- Describe mode's Textures (S-229): the Controls' Textures box beside the
-         description, one choice shown in either mode (main.ts mirrors the two). -->
-    <label class="inline" id="describe-textures-box" hidden title="How the surfaces are textured: Default (the pixel-art texture pack wherever it has a picture, else painted), Recipe (painted everywhere) or Library (the same as Default)">Textures
-      <select id="describe-textures"><option value="" selected>Default</option><option value="recipe">Recipe</option><option value="library">Library</option></select>
-    </label>
-
-    <!-- The seed box sends with either mode. -->
     <div class="hgroup">
       <label class="inline">Seed
         <input type="number" id="seed" min="0" step="1"
                placeholder="blank = random" />
       </label>
-      <button id="generate" class="primary" title="Generate a zone from the chosen mode">Generate</button>
+      <button id="generate" class="primary" title="Generate a zone from the Controls">Generate</button>
     </div>
 
     <div class="hgroup">
@@ -70,7 +54,7 @@
     </div>
 
     <!-- The Controls: six labelled groups, each a label/control grid, shown
-         in Controls mode as a column at the left of the 3D view (which starts
+         as a column at the left of the 3D view (which starts
          beside it). Every control keeps its element id
          (main.ts reads them by id); a control that doesn't apply hides, and
          a group left empty hides with it. -->
@@ -350,25 +334,25 @@
     <!-- What the shown build has. A section, row, button or toggle the build
          has nothing for hides (main.ts updatePanel). -->
     <div id="panel-body" hidden>
-    <!-- Feedback on the version on screen (zone-generator-edits Req 4; feedback.ts):
-         Apply (or Enter) builds the next version from the text, and the route's notes
-         show under it. Undo opens the parent version, Redo the newest one made from
-         this one. -->
-    <section id="s-feedback" aria-labelledby="feedback-h">
-    <h3 id="feedback-h">Feedback</h3>
-    <div class="feedback-field">
-      <input type="text" id="feedback-text" placeholder="e.g. make the boss room bigger" autocomplete="off" spellcheck="false" aria-label="Feedback on this version" />
-      <button type="button" id="feedback-apply" class="seed-btn" title="Build the next version of this zone from the feedback" disabled>Apply</button>
+    <!-- Edit the version on screen (zone-generator-edits Req 4; edits.ts): Apply builds
+         the next version with the edit, whose list and fields come from the server, and
+         the route's notes show under it. Undo opens the parent version, Redo the newest
+         one made from this one. -->
+    <section id="s-edit" aria-labelledby="edit-h">
+    <h3 id="edit-h">Edit</h3>
+    <div class="edit-field">
+      <select id="edit-op" aria-label="What to change in this version"></select>
+      <button type="button" id="edit-apply" class="seed-btn" title="Build the next version of this zone with this edit" disabled>Apply</button>
     </div>
-    <div class="feedback-steps">
-      <button type="button" id="feedback-undo" class="seed-btn" disabled>↶ Undo</button>
-      <button type="button" id="feedback-redo" class="seed-btn" disabled>↷ Redo</button>
+    <div id="edit-params"></div>
+    <div class="edit-steps">
+      <button type="button" id="edit-undo" class="seed-btn" disabled>↶ Undo</button>
+      <button type="button" id="edit-redo" class="seed-btn" disabled>↷ Redo</button>
     </div>
-    <ul id="feedback-msg" role="status"></ul>
+    <ul id="edit-msg" role="status"></ul>
     </section>
 
     <h3>Plan</h3>
-    <div class="row"><span>Mode</span><span id="m-mode">—</span></div>
     <div class="row"><span>Zone type</span><span id="m-zone-type">—</span></div>
     <div class="row" id="r-rooms"><span>Rooms</span><span id="m-rooms">—</span></div>
     <div id="m-plan-extra"></div>

@@ -368,24 +368,6 @@ class TestGating:
             assert depth_by_id[g.key_room_id] <= max(depth_by_id.values())
 
 
-class TestGatingPlanner:
-    def test_rule_planner_detects_keyed(self):
-        from ai.rule_planner import RulePlanner
-        p = RulePlanner().plan("a sealed vault with a locked sanctum")
-        assert p.locks >= 1
-
-    def test_rule_planner_open_is_zero(self):
-        from ai.rule_planner import RulePlanner
-        p = RulePlanner().plan("an open sprawling cave to explore")
-        assert p.locks == 0
-        assert p.zone_type == "dungeon"
-
-    def test_rule_planner_explicit_word_count(self):
-        from ai.rule_planner import RulePlanner
-        p = RulePlanner().plan("a dungeon with three locked doors")
-        assert p.locks == 3
-
-
 class TestMapView:
     def test_renders_svg_with_rooms(self):
         from generators.mapview import render_map_svg

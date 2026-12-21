@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
+from ai.schema import ZonePlan
 from analyzer.rof2check import (
     CHECK_NAMES,
     FormatCheck,
@@ -55,7 +55,7 @@ EXPECTED_CHECKS = (
 def valid_dungeon():
     """Build a small valid dungeon ``.eqg`` once and hand back its path + spec."""
     with tempfile.TemporaryDirectory() as d:
-        plan = RulePlanner().plan("create a dungeon with 6 rooms")
+        plan = ZonePlan(room_count=6)
         spec = plan_to_spec(plan, 7)
         spec.name = "checkme"
         result = ZoneBuilder(spec).build(output_dir=d, write_glb=False)
@@ -268,7 +268,7 @@ def test_placeholder_shader_name_fails(tmp_path):
     """``<fixed-function>`` (the style profiles' pre-shader marker) is not a
     shader the client knows (placeholder textures spec Req 2.2)."""
     with tempfile.TemporaryDirectory() as d:
-        plan = RulePlanner().plan("create a dungeon with 6 rooms")
+        plan = ZonePlan(room_count=6)
         spec = plan_to_spec(plan, 7)
         spec.name = "shaders"
         result = ZoneBuilder(spec).build(output_dir=d, write_glb=False)

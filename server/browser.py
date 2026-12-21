@@ -6,7 +6,7 @@ Run the FastAPI app (``server/app.py``) inside the browser, under Pyodide.
 The GitHub Pages build (``scripts/build_pages.py``, ``web/src/browser/``) ships this
 repository's Python to the page, where a web worker loads it into Pyodide and answers the
 viewer's ``/api/...`` requests by calling the same ASGI app the local server runs. Nothing is
-ported: the routes, the planner and the generators are the ones in this tree.
+ported: the routes and the generators are the ones in this tree.
 
 Pyodide has no threads and no subprocesses, so before ``server.app`` is imported this module:
 
