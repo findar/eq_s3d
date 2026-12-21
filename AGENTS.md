@@ -255,7 +255,7 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
 
 - **Quick, on every edit:** `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`
   (~580 s, 6111 tests, ~6.7 GB).
-- **Full, alone, once at a task's close:** `python -m pytest tests/ -q` (~4900 s, 8600 tests, ~13 GB).
+- **Full, alone, once at a task's close:** `python -m pytest tests/ -q` (~4060 s, 8550 tests, ~13 GB).
 - **Gate, after geometry, layout or gate changes:** `python -m pytest tests/ -q -m gate`
   (~1770 s, 943 tests; the same sweeps also run in full).
 - **Leave the user a fifth of the CPU.** A heavy run that takes the whole machine makes the
