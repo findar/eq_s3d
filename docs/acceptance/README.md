@@ -61,7 +61,7 @@ The section:
      `- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&...&generate=1)`, on the
      GitHub Pages site. When a test can't be a link (a page feature, the client), the bullet says
      what to open instead. A test that needs what the Pages site leaves off (an EverQuest install's
-     stock models, AI textures, the LLM planner, or a file a script writes into `output/`) links
+     stock models, or a file a script writes into `output/`) links
      the lead's local server, `http://localhost:5180/`, and says why. A wilderness
      or outdoor dungeon link always carries `size=small`, with a seed picked at that size: a big
      outdoor zone takes too long to walk. When the test looks at one room, corridor or region,
@@ -229,8 +229,8 @@ was removed in M0; these items return when the natural geometry style ships.
 
 ## F. Web viewer UX
 
-- [ ] **[MUST] Typing is safe** — While typing in the prompt box *or the seed
-      box*, WASD/Space/R edit the text and do NOT move the camera.
+- [ ] **[MUST] Typing is safe** — While typing in the seed
+      box, WASD/Space/R edit the text and do NOT move the camera.
 - [ ] **[SHOULD] Seed input reproduces** — Enter a seed in Controls, Generate,
       then "⟳ reproduce" (refills + copies the seed) and Generate again: the
       same seed + theme/rooms/elevation yields an identical zone (same polys /

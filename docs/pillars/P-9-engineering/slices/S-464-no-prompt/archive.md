@@ -23,5 +23,5 @@
 ## Notes
 
 - `bark_description` and `leaf_description` in the vegetation kit are read by nothing now.
-- `main.py --edit ZONE VERSION TEXT` still sends words, so it exits 2 with the route's "send ops". It needs an op argument or to go; `main.py` belongs to S-463.
+- `main.py --edit` takes an op since the merge (`9d04885d`): `--edit ZONE VERSION OP [KEY=VALUE ...]`.
 - `python -m http.server` on Windows serves `.js` as text, so a Pages build served that way stays blank there; the workflow's Linux run is not affected.

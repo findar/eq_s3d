@@ -107,7 +107,7 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
 - **The GLB preview is textured since step 3** (named materials, placeholder or recipe textures
   in the GLB, EQ's UV convention). Before step 3 it used per-material base colours only.
 - **Movement keys must be suppressed while typing** in a form field, or WASD flies the camera
-  instead of editing the prompt.
+  instead of editing the field.
 
 ## Environment / tooling (Windows + PowerShell)
 

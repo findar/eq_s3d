@@ -9,11 +9,11 @@ Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened
 - Generate makes `v1` of a zone in `output/web/<zone>/v1/`. Every reroll, rebuild or edit
   writes the next free `v<n+1>` beside it; versions are never overwritten or evicted.
 - Each version's sidecar has a `version` block (`n`, `parent`, `changed`, `how`); an edit adds an
-  `edit` block (`text`, `ops`, `interpreter`, `notes`, `affected`).
+  `edit` block (`ops`, `notes`, `affected`).
 - `GET /api/zones/{zone}/versions` lists them. The page's header steps through them (◂ v2 ▸) and
   names each one's parent and what changed.
 - **Undo** opens the parent version and **redo** the newest child, on the page, with no server
-  call. An edit typed against an older version branches from it.
+  call. An edit made against an older version branches from it.
 
 ## Rebuilds ([`generators/rebuild.py`](../../../generators/rebuild.py), `POST /api/rebuild`)
 
@@ -36,10 +36,12 @@ against the spec the edit started from, so an unmoved spec keeps its regions byt
 
 ## Edits (`POST /api/edit`, `main.py --edit`)
 
+An edit is a list of ops, never words ([step 464](../P-9-engineering/slices/S-464-no-prompt/tasks.md)). The page sends one;
+`main.py --edit <zone> <version> <op> [key=value ...]` takes one; the route takes several.
+
 ```
- text ──► ai/llm_edits.get_edit_interpreter ──► ops (validated against ai/edits.OPS)
-                 (LLM if a key is set, else RuleEditInterpreter)
- ops  ──► generators/edits.apply_edits(saved spec) ──► new spec + affected set
+ ops (checked against ai/edits.OPS)
+      ──► generators/edits.apply_edits(saved spec) ──► new spec + affected set
       ──► rebuild.build_spec ──► generate_validated (same gates) ──► v<n+1>
 ```
 
@@ -76,7 +78,7 @@ a time; a second request gets HTTP 429 (too many requests). An edit outside the 
 
 ## On the page
 
-[`web/src/edits.ts`](../../../web/src/edits.ts): the Feedback box, the ops it got, notes, and a tint over the affected
+[`web/src/edits.ts`](../../../web/src/edits.ts): the Edit section (one op and its fields, drawn from `/api/controls` `edit_ops`), the ops applied, notes, and a tint over the affected
 rooms and halls (graph rooms fill their outline; classic and city rooms get a disc; a hall's tint lies on its floor,
 trimmed off every box room's floor on its level by [`generators/edit_tint.py`](../../../generators/edit_tint.py)). The
 tint flashes: full for 0.3 s from the first frame drawn after the edit opens, fading to nothing over 1.7 s, then

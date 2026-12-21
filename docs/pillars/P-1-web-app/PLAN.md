@@ -5,16 +5,15 @@ Terms in capitals are defined in the [glossary](../../ARCHITECTURE.md#glossary);
 
 ## Goal
 
-The browser is the main way to make a zone. A user either describes it in words or sets the
-controls, and always knows which one produced the zone. Every parameter the plan understands is
-a control, normalised the same way whichever path set it.
+The browser is the main way to make a zone, and the controls are the only way in. Every
+parameter the plan understands is a control, normalised the same way whether the page or the
+command line set it.
 
 ## Scope
 
-- The page ([`web/`](../../../web)): the Describe | Controls switch, one Generate button, the Controls groups,
+- The page ([`web/`](../../../web)): one Generate button, the Controls groups,
   the 3D view, the side panel, the version stepper, and warnings in words.
-- The planner surface (`ai/planner.py`, `ai/rule_planner.py`, `ai/llm_planner.py`,
-  [`ai/schema.py`](../../../ai/schema.py)): words and controls become one `ZonePlan`.
+- The plan ([`ai/schema.py`](../../../ai/schema.py), [`ai/expand.py`](../../../ai/expand.py)): controls become one `ZonePlan`.
 - The CLI ([`main.py`](../../../main.py)), the secondary surface.
 - The zone vocabulary ([umbrella decision 19](../../umbrella/design.md#decisions-made-in-this-revision)): field names and value lists.
 
@@ -28,7 +27,7 @@ a control, normalised the same way whichever path set it.
 
 | ID | Requirement | Parent | Status now |
 |---|---|---|---|
-| <a id="p-1-req-1"></a>P-1-Req-1 | Two explicit ways to generate, by description and by controls, each producing the zone it says | [ZG-Req-1](../../umbrella/requirements.md#requirement-1-explicit-generation-modes) | Built in [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 5. [Step 14](slices/S-14-web-cleanup/tasks.md) turned the two buttons into a Describe / Controls switch with one Generate and no silent fallback |
+| <a id="p-1-req-1"></a>P-1-Req-1 | Two explicit ways to generate, by description and by controls, each producing the zone it says | [ZG-Req-1](../../umbrella/requirements.md#requirement-1-explicit-generation-modes) | Built in [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 5. [Step 14](slices/S-14-web-cleanup/tasks.md) turned the two buttons into one switch. **Replaced** by [step 464](../P-9-engineering/slices/S-464-no-prompt/tasks.md): the controls are the one way in |
 | <a id="p-1-req-2"></a>P-1-Req-2 | Every plan parameter is a control, and every plan is normalised the same predictable way | [ZG-Req-2](../../umbrella/requirements.md#requirement-2-control-coverage-and-plan-normalisation) | Mostly built: `ZonePlan.from_controls` feeds into `validate`. Gaps: the CLI has no theme, race, winding or hall-length flags ([P-1-8](OPEN.md#p-1-8)), and the rule-set, theme and race lists are hard-coded in [`web/index.html`](../../../web/index.html) ([P-1-4](OPEN.md#p-1-4)) |
 | <a id="p-1-req-3"></a>P-1-Req-3 | Only zone types that pass the gate are offered | [ZG-Req-3](../../umbrella/requirements.md#requirement-3-zone-type-availability) | Built: the server route `/api/zone_types`. All four types have been enabled since steps [1](../P-5-look-and-feel/slices/S-1-wilderness/tasks.md) and [5](../P-7-engaging/slices/S-5-outdoor-dungeon/tasks.md) |
 

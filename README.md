@@ -1,6 +1,6 @@
 # eq_s3d — EverQuest Zone Generator
 
-Generate EverQuest zone files from natural-language prompts, targeting the
+Generate EverQuest zone files from a set of controls, targeting the
 **RoF2 client**, and walk through the result in your browser — no 3D modelling
 required. The tool handles geometry, textures, lighting, and packaging, and
 produces a `.eqg` for the client plus a `.glb` preview.
@@ -19,9 +19,8 @@ suggestions you can accept, move, or ignore.
 
 ## Features
 
-- **Prompt-driven generation** — describe a zone ("a flooded temple with lots
-  of chambers") and get a playable layout. Works with no API key via a built-in
-  rule planner; an LLM planner is an optional drop-in.
+- **Generation from controls** — pick a zone type, theme, race, size and layout
+  and get a playable zone.
 - **Era-accurate geometry** — box dungeons and cities plus eroded outdoor
   terrain, sized and detailed to match the Classic–Planes-of-Power look. Every
   dungeon is checked walkable end to end before it's returned.
@@ -38,19 +37,18 @@ suggestions you can accept, move, or ignore.
   region volumes, lighting mood, and palette are realised into geometry; props,
   encounters, and boss placement are carried as written suggestions (no new
   art, no placed props).
-- **No-API by default** — procedural textures and the rule planner need no keys;
-  AI texture generation and the LLM planner activate only when a key is present.
+- **No API, no key, no network** — textures and layouts are procedural.
 - **Random by default** — every generation uses a fresh seed, so identical
   inputs still produce a different zone (pin a seed to reproduce one).
 
 ## How it works
 
 ```
-Prompt → Planner → ZoneSpec → ┬─ Geometry (TER)
-                              ├─ Textures (DDS)
-                              └─ Lights / Regions (ZON)
-                                        │
-                              PFS packer → .eqg  +  .glb (browser preview)
+Controls → ZonePlan → ZoneSpec → ┬─ Geometry (TER)
+                                 ├─ Textures (DDS)
+                                 └─ Lights / Regions (ZON)
+                                           │
+                                 PFS packer → .eqg  +  .glb (browser preview)
 ```
 
 The **ZoneSpec** is a serialisable JSON intermediate; a geometry backend (box
@@ -73,7 +71,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 cp .env.example .env
-# Edit .env — set EQ_PATH to your RoF2 install, and any AI/LLM API keys (optional)
+# Edit .env — set EQ_PATH to your RoF2 install
 ```
 
 **Requirements:** Python 3.11+, and a legally-obtained RoF2 client install (used
@@ -94,8 +92,8 @@ npm run dev
 #    → open http://localhost:5173
 ```
 
-Type a description and hit **Generate** (or use the dropdowns under *Controls*
-for theme / room count / elevation). Click the viewport to capture the mouse,
+Set the *Controls* (zone type, theme, room count, elevation and more) and hit
+**Generate**. Click the viewport to capture the mouse,
 then walk with **WASD** (Shift sprint, Q/E down/up, R reset). Press **M** for a
 top-down map. Toggle wireframe / light / region / gate overlays in the side
 panel.
@@ -118,8 +116,8 @@ Python (`server/app.py` and everything it imports) runs under
 [Pyodide](https://pyodide.org) in a web worker, and the viewer's `/api/` requests go
 to it instead of a server. Anyone can generate, walk and download zones there. The
 first load fetches the Python runtime (a minute or so), and builds run slower than
-on the local server. No EverQuest install or API key is used, so the features that
-need one (the room view's stock models, AI textures, the LLM planner) are off.
+on the local server. No EverQuest install is used, so the room view's
+stock models are off.
 
 Edits saved to the config files there (the rules page today) are kept in that
 browser and come back on the next visit. The **Your edits** button at the bottom
@@ -200,8 +198,8 @@ core/       Binary I/O: PFS container, TER terrain, ZON placement, WLD reader
 analyzer/   Extract style metrics from existing EQ zones; terminal inspector
 generators/ ZoneSpec (IR), geometry backends, layout, textures, top-down map
   field/      Heightfield terrain (outdoor) and value noise
-  textures/   Procedural (default) and AI texture providers
-ai/         Prompt → ZonePlan → ZoneSpec (rule planner default, LLM drop-in)
+  textures/   Procedural textures
+ai/         Controls → ZonePlan → ZoneSpec, and the edit ops
 server/     FastAPI backend wrapping the generators for the web UI
 web/        Vite + TypeScript browser app (Three.js first-person viewer)
 styles/     Empirically-derived style profiles per theme

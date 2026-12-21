@@ -122,6 +122,8 @@ the requirements.
 
 ### Requirement 1: Explicit generation modes
 
+> Replaced by [step 464](../pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md) (2026-12-21): zones are made from controls only, and nothing below about descriptions holds now.
+
 **User Story:** As a zone author, I want a description mode and a controls mode with separate Generate actions, so that I always know which input produced the zone.
 
 #### Acceptance Criteria
@@ -418,6 +420,8 @@ the requirements.
 
 ### Requirement 18: Sessions and feedback interpretation
 
+> Replaced by [step 464](../pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md) (2026-12-21): edits are chosen as ops, not read from text.
+
 **User Story:** As a zone author, I want to type follow-up instructions like "make the boss room bigger", so that I refine the current zone instead of starting over.
 
 #### Acceptance Criteria
@@ -578,6 +582,8 @@ the requirements.
 5. WHILE the zone type uses the Box_Backend, THE Zone_Builder SHALL produce after an `add_lock` or `remove_lock` edit a TER byte-identical to the prior version's.
 
 ### Requirement 28: No API required by default
+
+> Replaced by [step 464](../pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md) (2026-12-21): there is no API or LLM path left to be optional.
 
 **User Story:** As a zone author, I want the whole tool to work with no API keys and no network, so that it runs anywhere.
 
