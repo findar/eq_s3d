@@ -7,9 +7,9 @@ Index entry: [`tasks.md`](../tasks.md) task 5.
 
 ## Done when
 - [x] If the bytes hold, one `Move:` commit. If they can't, one `Behaviour:` commit that re-records only the `.glb` hash: `git diff` of the records shows no other field.
-- [ ] `python scripts/build_pages.py` and the Pages smoke pass; the viewer shows a dungeon, a liquid zone and a wilderness as before (screenshots in the session, no look).
+- [x] `python scripts/build_pages.py` and the Pages smoke pass; the viewer shows a dungeon, a liquid zone and a wilderness as before (screenshots in the session, no look).
 - [x] `python scripts/equiv.py check --fast` passes with no re-record after it.
-- [ ] Quick tier ✔; gate and full: lead batch.
+- [x] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
 - `exporters/gltf/glb.py` is a plain GLB writer to build on. The export's `extras` name textures; the viewer reads indices.
@@ -20,4 +20,4 @@ Index entry: [`tasks.md`](../tasks.md) task 5.
 - The sidecar's bytes don't change either way.
 
 ## Result
-71da6636 · corpus 57 of 57 the same, no re-record · quick ✔ 5834 passed; gate and full: lead batch · waiting on the push: the Pages smoke
+✔ `71da6636` · corpus 57 of 57 the same, no re-record · quick ✔ 5834 passed; gate and full: lead batch · Pages smoke ✔ at `43e14146`
