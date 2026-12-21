@@ -1,0 +1,95 @@
+# The Stock zones template: every field the stock zone list takes, what it is and what it
+# does. The rule editor builds its form from this: the fields it lists, their pick lists and
+# tooltips. tests/test_rule_templates.py checks that every field the rule file uses is here,
+# with help and a type.
+#
+# A field's key is its dotted path: `*` for any entry's name, `[]` for any element
+# of a list, and a leading `file.toml:` for a field only that file has.
+# type: text, int, number, bool, range ([low, high]), names (a list of names), numbers,
+#   pair ([u, v], each a number or a [low, high] band),
+#   table (fixed fields), map (named entries), list (a list of tables).
+# kind: the kind of name a text or names field takes (its pick list).
+# new: what an added entry starts as.
+
+family = "stock_zones"
+
+[fields."kinds"]
+label = "Kinds of place"
+type = "map"
+help = "The kinds of place a zone part can be (a fortress, a tomb, a cave ...), each with one line on what it is"
+
+[fields."kinds.*"]
+type = "text"
+help = "What this kind of place is, in a few words"
+
+[fields."settings"]
+label = "Settings"
+type = "map"
+help = "The settings a zone part can stand in (stone, ice, lava ...), each with one line on what it is"
+
+[fields."settings.*"]
+type = "text"
+help = "What this setting is, in a few words"
+
+[fields."zones"]
+label = "Zones"
+type = "map"
+help = "Each stock zone by its short name, described part by part"
+
+[fields."zones.*"]
+type = "table"
+help = "One stock zone: its long name, whether it is open terrain, its parts, a note and the pages read"
+keys = ["name", "outdoor", "parts", "note", "sources"]
+new = { name = "", outdoor = false, parts = [], sources = [] }
+
+[fields."zones.*.name"]
+type = "text"
+help = "The zone's long name, as the game shows it"
+
+[fields."zones.*.outdoor"]
+type = "bool"
+help = "The zone is open terrain, not an interior; its parts are the interiors in it, if any"
+
+[fields."zones.*.parts"]
+type = "list"
+help = "The zone's parts: each one kind of place in one setting, lived in by its races"
+
+[fields."zones.*.parts[]"]
+type = "table"
+help = "One part of the zone: one kind of place in one setting, lived in by its races"
+keys = ["part", "kind", "setting", "races", "race", "look"]
+new = { part = "", kind = "cave", setting = "stone", races = "", race = "", look = "" }
+
+[fields."zones.*.parts[].part"]
+type = "text"
+help = "Which part of the zone this is, in plain words (the castle, the catacombs below it)"
+
+[fields."zones.*.parts[].kind"]
+type = "text"
+help = "What kind of place the part is"
+kind = "zone_kind"
+
+[fields."zones.*.parts[].setting"]
+type = "text"
+help = "What the part stands in or is built of"
+kind = "zone_setting"
+
+[fields."zones.*.parts[].races"]
+type = "text"
+help = "Who mainly lives there, by numbers, in plain words"
+
+[fields."zones.*.parts[].race"]
+type = "text"
+help = "The generator's race that fits the part, or empty where none does"
+
+[fields."zones.*.parts[].look"]
+type = "text"
+help = "The part's main materials, from the sources; \"(text)\" where no picture was checked"
+
+[fields."zones.*.note"]
+type = "text"
+help = "What the sources disagree on, or a reading of the zone the owner has given"
+
+[fields."zones.*.sources"]
+type = "names"
+help = "The web pages the research read for this zone"

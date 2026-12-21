@@ -45,6 +45,7 @@ STAGES: Mapping[str, Tuple[str, str]] = {
     "lights": ("Lights", "Each room purpose's own light in a zone with Districts."),
     "decor": ("Decor", "The props that furnish a room, which models stand for them, and the theme and race layers."),
     "sites": ("Outdoor Sites", "Sites in outdoor zones: what they are, who built them, which biomes hold them."),
+    "stock_zones": ("Stock zones", "What each stock zone is, part by part: its kind of place, setting and races. Textures and palettes are matched against it; dungeons are not built from it yet."),
 }
 
 #: What a file is for when its first line doesn't say (``# rules/x.toml -- what it is``).
