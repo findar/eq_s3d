@@ -35,8 +35,8 @@ from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ("ai", "analyzer", "core", "generators", "server")
-CODE_RE = re.compile(r"^(ai|analyzer|core|generators|server)/.*\.py$|^main\.py$")
+PACKAGES = ("ai", "analyzer", "core", "exporters", "generators", "scene", "server")
+CODE_RE = re.compile(rf"^({'|'.join(PACKAGES)})/.*\.py$|^main\.py$")
 TASK_RE = re.compile(r"^Task:\s*([^/\s]+)/", re.M)
 
 
