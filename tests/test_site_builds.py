@@ -4,8 +4,10 @@ Builds place Sites and pass the gate with them; Sites ``none`` is step 9's
 bytes; the same inputs give the same ``.eqg``; outdoor dungeons keep step 5's
 guarantees and their Apron, Tunnel, Mouth and the dungeon under the hill clear (P8)."""
 
+import copy
 import hashlib
 import json
+from dataclasses import replace
 from functools import lru_cache
 
 import pytest
@@ -17,6 +19,7 @@ from exporters.eq.read import load_ter_from_eqg
 from generators import outdoor_dungeon as od
 from generators import stages
 from generators.builder import ZoneBuilder
+from generators.pipeline import judge_walk
 from generators.sites.placement import gap
 from generators.world import world_of
 import generators.wilderness.build as wb
@@ -207,10 +210,10 @@ def test_sites_with_decor_none_are_step10_bytes(tmp_path, kind, seed, sites, dec
 def test_builds_pass_the_gate_with_sites(tmp_path, seed, sites):
     spec = _spec("wild", seed, sites)
     r = _build(tmp_path, spec, "b")
-    ter, _ = load_ter_from_eqg(r.eqg_path)
-    report = bowl_gate.bowl_report(spec, ter)  # what the pipeline runs: Site POIs included
+    report = judge_walk(r, spec)            # what the pipeline runs, on the scene that ships
     assert report.passed, report.rooms[0].reason
 
+    ter, _ = load_ter_from_eqg(r.eqg_path)
     placed = wb.sites_for(spec, ter)
     assert placed.placement.sites and placed.pois()
     arc, zon = _archive(r)
@@ -229,6 +232,32 @@ def test_builds_pass_the_gate_with_sites(tmp_path, seed, sites):
     for s in side["sites"]:
         assert s["kind"] and s["inhabitant"] and s["structures"] and s["pois"]
     assert "drops" in side
+
+
+def _with_scene(result, **changes):
+    out = copy.copy(result)
+    out.scene = replace(result.scene, **changes)
+    return out
+
+
+def test_the_gate_reads_the_sites_that_ship(tmp_path):
+    """Faults in the scene alone, the plan untouched: a Site's points lost on the way, and its
+    barn moved onto the hut's doorway."""
+    spec = _spec("wild", 1955208177)
+    r = _build(tmp_path, spec, "f")
+    assert judge_walk(r, spec).passed
+    points = [m for m in r.scene.markers if m.kind == "poi" and "site" in m.data]
+    assert points
+
+    kept = [m for m in r.scene.markers if m not in points]
+    report = judge_walk(_with_scene(r, markers=kept), spec)
+    assert not report.passed and "Site point(s)" in report.rooms[0].reason
+
+    k = next(i for i, o in enumerate(r.scene.instances) if o.model.startswith("site_barn_"))
+    moved = list(r.scene.instances)
+    moved[k] = replace(moved[k], position=points[0].position)
+    report = judge_walk(_with_scene(r, instances=moved), spec)
+    assert not report.passed and moved[k].name in report.rooms[0].reason, report.rooms[0].reason
 
 
 def test_same_inputs_same_eqg(tmp_path):

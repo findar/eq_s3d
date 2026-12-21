@@ -68,8 +68,14 @@ def bowl_report(spec: ZoneSpec, ground: "Scene | ColumnMesh",
             scene = scene if scene is not None else ground_scene(spec, ground)
             placed = ground_objects(spec, scene)
             if pois is None:
-                # An archive read back has no markers: its Sites are the spec's.
-                pois = site_pois(scene) if scene.markers else sites_for(spec).pois()
+                pois = planned = sites_for(spec).pois()
+                if scene.markers:           # an archive read back has none
+                    pois = site_pois(scene)
+                    lost = {p.name for p in planned} - {p.name for p in pois}
+                    if lost:
+                        passed = False
+                        problems.append(f"{len(lost)} Site point(s) the plan has are not in the "
+                                        f"scene, e.g. {min(lost)}")
         for failure in structure_failures(spec, ter, placed, pois or (), agent, flood=flood):
             passed = False
             problems.append(failure)

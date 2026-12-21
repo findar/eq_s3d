@@ -4,12 +4,16 @@ texture, that a player walks through (``CorridorSpec.hidden``, ``geometry.add_hi
 
 import pytest
 
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
 from analyzer.rof2check import _check_collision_policy
 from analyzer.traverse import AgentModel, shell_report
 from core.ter import FLAG_PASSABLE
 from generators import layout as L
+from generators.builder import ZoneBuilder
 from generators.geometry import HIDDEN_DEPTH, build_mesh, hidden_door
 from generators.edits import solvable
+from generators.pipeline import judge_walk
 from generators.zone_spec import CorridorSpec, GateSpec, HiddenWall, RoomSpec, ZoneSpec
 from generators.layout import room_links
 
@@ -382,3 +386,23 @@ def test_a_zone_line_is_never_behind_a_hidden_wall():
     spec = _pair()
     spec.regions.append(RegionSpec("zoneline_0", "zoneline", 50.0, 50.0, 5.0))   # in a
     assert unhide_zonelines(spec) == ["corr_0"] and spec.corridors[0].hidden is None
+
+
+def test_a_kept_shell_does_not_hide_a_panel_that_ships_as_a_plain_wall(tmp_path):
+    """The decor stage's shell stands in for the gate's walk only when the scene ships its mesh,
+    materials too: a one-way panel whose scene lost its name is a wall nobody walks through."""
+    spec = plan_to_spec(ZonePlan(name="hidden_shell", room_count=10, dungeon_theme="wizard_lair",
+                                 topology="looped", hidden_walls="many", decor="sparse"), seed=20)
+    assert any(c.hidden and c.hidden.way == "one_way" for c in spec.corridors)
+    r = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    report = judge_walk(r, spec)
+    assert report.passed and report.corridors_passed
+    assert report.shell is r.shell, "the kept shell wasn't used: the case proves nothing"
+
+    names = [m.name for m in r.scene.world.materials]
+    material = r.scene.world.mesh.material
+    for i, name in enumerate(names):
+        if name.startswith("hidden_"):
+            material[material == i] = names.index(name[len("hidden_"):])
+    report = judge_walk(r, spec)
+    assert not (report.passed and report.corridors_passed)

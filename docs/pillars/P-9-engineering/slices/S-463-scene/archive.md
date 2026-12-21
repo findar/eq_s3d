@@ -30,7 +30,7 @@
 21. **A path still works, by one way in:** `analyzer.traverse.scene_of` loads an archive through `exporters.eq.read.read_scene`. An archive holds no markers, so the bowl gate then takes the Sites' points from the spec.
 22. **The bowl gate judges the objects that ship.** It used to place its trees, Sites and Props again from the TER, so a fault in the archive's own went unseen (planted: a ring of trees round Spawn). `_gate_zon` is gone, and `_build_zon` has one user left, the preview (this replaces that part of decision 12). A failing bowl names a Site's Props as the build does, not counted from 0.
 23. **An outdoor dungeon's room Props are told from its Sites' by place:** within 8 u of a room or corridor's box. Both are `prop`. Over 12 dense builds, room Props stand at most 4.9 u from a box and Site Props at least 30 u.
-24. **A kept shell is checked against the mesh.** Its key is the TER's bytes, not the scene's, so `Shell.is_of` compares the solid triangles before the gate takes it. A partial rebuild is no slower.
+24. **A kept shell is checked against the mesh.** Its key is the TER's bytes, not the scene's, so `Shell.is_of` compares the two before the gate takes it: every vertex, every triangle's corners, whether it is solid, and its material's name (`mesh_print`). Comparing the solid triangles alone hid a one-way wall that shipped as a plain one (the phase check's hole 1). A partial rebuild is no slower.
 25. **The format gate still reads the archive,** since the archive is what it checks: `result.eqg_path` in `generators/pipeline.py` is for that and for moving the file.
 26. **The open ground's gate is `analyzer/bowl_gate.py`.** The old names in `wilderness/build.py`, `outdoor_dungeon.py` and `analyzer/traverse.py` forward to their new homes until task 7.
 27. **The preview is `exporters/gltf/preview.py` and the sidecar `exporters/gltf/sidecar.py`,** both written from the scene. The bytes held, so nothing was re-recorded. The preview still goes through trimesh: writing it with `glb.py` would move every byte for nothing a viewer shows.
@@ -44,6 +44,7 @@
     - `generators/builder.py`: `_build_zon` (`tests/test_properties_core.py`) and `_REGION_PREFIX` (`tests/test_wilderness_water.py`). The import of `core.zon` stays until `_lights` makes something other than a `ZonLight`.
 31. **The readers of our own DDS files are in `generators/textures/dds.py`,** beside its writer: `dds_to_rgb`, `dds_alpha` and `blend_textures`. `core/eqg.py` is gone, and everything in decision 30 with it.
 32. **A build's lights are `scene.Light` from where they are made,** and `to_scene` takes them as they are, so the builder no longer imports `core.zon`. It still imports `core.ter`, as the generators do until phase 5.
+33. **The scene's Site points are held to the plan's.** The open ground's gate judges the points the scene ships, and fails when one the plan has is missing (the phase check's hole 2). An archive read back holds no points, so there the plan's are judged.
 
 ## Follow-ups
 
@@ -81,5 +82,7 @@ Holes, worst first:
 3. **The open ground's tests don't run what the pipeline runs.** `tests/test_site_builds.py:211` says it does, but hands `bowl_report` a TER, so it judges trees and Sites placed again, not the ones that ship. No test in the repo plants a fault in a wilderness's shipped objects, or a material that differs from the kept shell's.
 4. **The texture budget test fails in full runs, twice out of two here.** It measures CPU time, which its docstring says load can't swing; it does. The second failure had none of this check's builds beside it.
 5. **Older than the phase, the same in both gates:** a Prop model's mesh swollen 6 times passes when the decor stage's verdict is reused (`placed_key` leaves the mesh out); a safe point far off the map passes in a plain dungeon or wilderness (the nearest floor is taken); a solid wall standing inside a room passes.
+
+Holes 1 to 3 were fixed after the check. `test_a_kept_shell_does_not_hide_a_panel_that_ships_as_a_plain_wall` (hole 1) and `test_the_gate_reads_the_sites_that_ship` (hole 2, and a barn moved over the hut's doorway) both fail on `7f808db7`; `test_builds_pass_the_gate_with_sites` now judges the build's scene, as the pipeline does (hole 3). Holes 4 and 5 stand.
 
 Not checked: Godot itself, the RoF2 client, and `texture_preview_fallback` through a whole build (no test asserts it any more; an undecodable picture now stops the build instead).

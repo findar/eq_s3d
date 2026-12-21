@@ -66,6 +66,7 @@ Usage::
 
 from __future__ import annotations
 
+import hashlib
 import math
 import sys
 from dataclasses import dataclass, field, replace
@@ -5589,6 +5590,25 @@ def _diagnose_unreachable(surf: WalkSurface, agent: AgentModel,
 TRAPPED = "trapped: reached only by a drop, no way on to a climax or back to the entrance"
 
 
+def mesh_print(mesh: ColumnMesh) -> bytes:
+    """A digest of all the walk reads from a mesh: every vertex's place, and every triangle's
+    corners, whether it is solid, and its material's name (which tells a hidden wall from a
+    plain one). The names are digested, not their places in the mesh's list."""
+    h = hashlib.blake2b(digest_size=16)
+    for k in ("x", "y", "z"):
+        h.update((mesh.column(k).astype(np.float32) + np.float32(0)).tobytes())   # -0.0 is 0.0
+    for k in ("v1", "v2", "v3"):
+        h.update(mesh.column(k).astype(np.int64).tobytes())
+    h.update((mesh.column("flags").astype(np.int64) & 1).tobytes())
+    names = [m.name for m in mesh.materials]
+    order = {n: i for i, n in enumerate(sorted(set(names)))}
+    # The last slot is a triangle's with no material, -1.
+    slot = np.array([order[n] for n in names] + [-1], dtype=np.int64)
+    h.update(slot[mesh.column("material").astype(np.int64)].tobytes())
+    h.update("\0".join(order).encode("utf-8"))
+    return h.digest()
+
+
 @dataclass
 class Shell:
     """The part of the room gate the mesh alone decides (partial-rebuild Req 4.2): the walk
@@ -5626,6 +5646,7 @@ class Shell:
     # What a caller files the shell under when it keeps it (``generators.rebuild``).
     key: Optional[object] = field(default=None, repr=False)
     _mesh: Optional[np.ndarray] = field(default=None, repr=False)
+    _print: Optional[bytes] = field(default=None, repr=False)
 
     @property
     def mesh(self) -> np.ndarray:
@@ -5633,14 +5654,15 @@ class Shell:
         if self._mesh is None:
             from analyzer.footprints import collidable_triangles
             self._mesh = collidable_triangles(self.ter)
+            self._print = mesh_print(self.ter)
             self.ter = None
         return self._mesh
 
     def is_of(self, mesh: ColumnMesh) -> bool:
-        """Whether this shell was made from a mesh with ``mesh``'s collidable triangles, to the
-        last bit. A shell stands in for the walk of the mesh judged, so it must be that mesh's."""
-        from analyzer.footprints import collidable_triangles
-        return np.array_equal(self.mesh, collidable_triangles(mesh))
+        """Whether this shell was made from ``mesh``: the same :func:`mesh_print`. A shell stands
+        in for the walk of the mesh judged, so it must be that mesh's in all the walk reads."""
+        self.mesh  # noqa: B018 - the property fills ``_print``
+        return self._print == mesh_print(mesh)
 
     def keep(self) -> "Shell":
         """This shell made ready to be kept across builds: its mesh triangles drawn now and
