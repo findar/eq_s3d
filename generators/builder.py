@@ -7,7 +7,7 @@ Orchestrates the full generation pipeline:
               →  Scene  →  .eqg archive  (``exporters.eq``)
                         →  .glb preview  +  .zone.json sidecar  (``exporters.gltf``)
 
-This is the single entry point the CLI and (later) the AI agent call.
+``generators.pipeline`` calls it for every zone: the command line, the server and rebuilds.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def texel_density(theme: str, surface: str) -> float:
 
 def assign_texel_densities(spec: ZoneSpec) -> None:
     """Set ``texel_density`` on each room-graph surface material that a
-    recipe (or the AI provider) will draw: the theme profile's median for its
+    recipe or a library picture will draw: the theme profile's median for its
     surface, times its builder race's ``semantics.texture_scale`` (S-327: a
     giant's bricks are 2.65 times a human's). Placeholder-mode materials keep
     100 u so their labels stay readable; wilderness materials and any density
