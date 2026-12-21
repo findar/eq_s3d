@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `ai/expand.py`, `generators/wilderness/biome_resolve.py`, `generators/wilderness/__init__.py`, `generators/textures/`, `scripts/generate_profile.py`, `requirements.txt`, `.env.example`, their tests, `scripts/parts.toml`
 
-- [-] 2. The server and the page work from controls only
+- [x] 2. The server and the page work from controls only
   - Card: [cards/02-page.md](cards/02-page.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `server/`, `web/`, their tests, `tests/fixtures/equiv/server_dungeon.json`
