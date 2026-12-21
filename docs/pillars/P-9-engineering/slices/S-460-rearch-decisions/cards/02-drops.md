@@ -12,4 +12,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - A dropped look is not a passed one: never `[x]`. The slices' Close tasks stay open; each still needs its `DESIGN.md` and open items checked.
 
 ## Result
-✔ RESHASH
+✔ 130db146 · 10 passed (test_task_status, test_flow_scripts)

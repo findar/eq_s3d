@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 1
   - Owns: `scripts/task_status.py`, `scripts/roadmap_slices.py`, `tests/test_task_status.py`, `AGENTS.md`, the dropped tasks' index entries and cards
 
-- [ ] 3. Settle the branches and worktrees
+- [x] 3. Settle the branches and worktrees
   - Card: [cards/03-branches.md](cards/03-branches.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: this slice's `archive.md`
