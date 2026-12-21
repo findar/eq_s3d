@@ -50,6 +50,8 @@ from pathlib import Path
 from typing import Callable, Dict, List, Mapping, Optional, Tuple
 
 from core.ter import TerFile
+# Moved to the generated door's module (S-465 task 3); importable from here until task 5.
+from generators.door_model import HALF_TURN, Pick  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The stock door catalogue (step 55 task 1).
@@ -79,8 +81,6 @@ DOOR_THICKNESS = 1.0
 MAX_SINK = 0.25
 #: A door's leaves: one, or two meeting in the middle (the second turned a half-turn).
 LEAVES = (1, 2)
-#: A half-turn in EQ heading units (512 a circle).
-HALF_TURN = 256
 #: A door's ``size`` is at most this many times its model's own (step 171, S-171-Req-1). The
 #: themes' 20-wide doors span a giant's 66-wide doorway at 3.3 (step 105); a 10- or 14-wide
 #: one would take 4.7 to 6.6, its handle and bands blown up past what the model was made as.
@@ -139,30 +139,6 @@ def model_file(key: str, catalogue: Optional[Mapping[str, dict]] = None) -> str:
 def model_name(key: str, catalogue: Optional[Mapping[str, dict]] = None) -> str:
     """The name a ``doors`` row writes: the packed file name without ``.mod``, upper-cased."""
     return model_file(key, catalogue)[:-4].upper()
-
-
-@dataclass(frozen=True)
-class Pick:
-    """A doorway's door: the model, its leaves, their ``size``, and how to stand them.
-
-    ``turn`` (EQ heading units) turns the model so its latch lies on local ``-y``;
-    ``thickness`` is its ``x`` interval after the turn and ``top``/``bottom`` its ``z``
-    extent, all at ``size`` 100. ``sink`` is how far the door goes below the doorway's floor
-    (units, at its size); ``fit`` is the door's height over the doorway's (1 or more)."""
-    key: str
-    model: str
-    leaves: int
-    size: int
-    turn: int = 0
-    thickness: Tuple[float, float] = (-DOOR_THICKNESS, 0.0)
-    top: float = DOOR_HEIGHT
-    bottom: float = 0.0
-    sink: float = 0.0
-    fit: float = 1.0
-
-    @property
-    def scale(self) -> float:
-        return self.size / 100.0
 
 
 def _fit(key: str, m: Mapping, width: float, height: float, leaves: int,

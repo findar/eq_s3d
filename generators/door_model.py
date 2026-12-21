@@ -41,12 +41,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
 from core.ter import MAGIC_MODEL, SHADER_OPAQUE, Material, TerFile
-from generators.doors import Pick
 
 #: A leaf's width at ``size`` 100, hinge to latch (``BBDOOR1``'s: 10 u).
 WIDTH = 10.0
@@ -71,6 +70,33 @@ MATERIAL = "eqs_door_wood"
 MAX_TRIANGLES = 100
 #: The longest name a doors row holds (EQEmu ``m_door_name[32]``, null included).
 MAX_NAME = 31
+#: A half-turn in EQ heading units (512 a circle).
+HALF_TURN = 256
+
+
+@dataclass(frozen=True)
+class Pick:
+    """A doorway's door: the model a doors row names, its leaves, their ``size``, and how to
+    stand them.
+
+    ``turn`` (EQ heading units) turns the model so its latch lies on local ``-y``;
+    ``thickness`` is its ``x`` interval after the turn and ``top``/``bottom`` its ``z``
+    extent, all at ``size`` 100. ``sink`` is how far the door goes below the doorway's floor
+    (units, at its size); ``fit`` is the door's height over the doorway's (1 or more)."""
+    key: str
+    model: str
+    leaves: int
+    size: int
+    turn: int = 0
+    thickness: Tuple[float, float] = (-THICKNESS, 0.0)
+    top: float = 10.05                  # BBDOOR1's height, the first door the export wrote
+    bottom: float = 0.0
+    sink: float = 0.0
+    fit: float = 1.0
+
+    @property
+    def scale(self) -> float:
+        return self.size / 100.0
 
 
 def leaves_for(width: float, height: float) -> int:

@@ -31,7 +31,6 @@ violations = [
     "generators.eqmap -> generators.geometry",
     "generators.eqmap -> generators.layout",
     "generators.sqlexport -> generators.door_model",
-    "generators.sqlexport -> generators.doors",
     "generators.sqlexport -> generators.geometry",
     # exporters.eq -> validate
     "analyzer.rof2check -> analyzer.traverse",
