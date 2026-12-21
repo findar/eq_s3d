@@ -12,10 +12,11 @@ These hold for the life of the project. The detail is in
 
 | ID | Goal |
 |---|---|
-| <a id="g-1"></a>G-1 | **Looks hand-made.** A zone is hard to tell from a hand-built Classic to PoP zone; natural geometry over clean architecture. |
+| <a id="g-1"></a>G-1 | **Looks hand-made.** A level is hard to tell from a hand-built one; natural geometry over clean architecture. The Classic to PoP EverQuest look is the first style, not the only one. |
 | <a id="g-2"></a>G-2 | **Walkable.** Every build can be walked end to end, and the walk gate proves it. |
 | <a id="g-3"></a>G-3 | **Made from controls.** No manual modelling, no API key needed, a fresh seed every build. |
 | <a id="g-4"></a>G-4 | **A starting point for a person.** The output loads and is easy to finish by hand. |
+| <a id="g-5"></a>G-5 | **One generator, many outputs.** A build is a neutral scene. An EverQuest `.eqg` is one export of it and a glTF scene for game engines is another. The generator installs and runs as a library, with no EverQuest install and no EverQuest art. |
 
 ## Priorities now
 
@@ -33,6 +34,9 @@ Set 2026-12-12, Priority 0 added 2026-12-21; the owner changes them. Work is ope
 ## Not wanted
 
 - Writing Classic `.s3d`; `.eqg` is enough.
+- Building a level from a text prompt, and chat edits from text. Controls and edit ops only.
+- AI-made textures.
+- Props or any other art copied from an EverQuest install.
 
 ## When nothing serves a priority
 
