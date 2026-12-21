@@ -210,7 +210,10 @@ Every slice is in **card format**:
 - **`tasks.md` is an index only.** One checkbox per task, plus metadata bullets: `Card`, `Type`
   (agent | human), `Size` (S at most 2 files, M at most 5, L means split it), `Depends` (task
   numbers), `Owns` (the files and folders the task may edit), and optionally
-  `Where: MAIN checkout`. The checkbox is the ONLY status.
+  `Where: MAIN checkout`. The checkbox is the ONLY status:
+  `[ ]` open, `[-]` in progress, `[x]` done, `[~]` dropped. `[~]` is for a task later work
+  replaced or the owner no longer wants; its card's Result says which. On a human task an agent
+  sets it only on the owner's decision, and never uses it for a look that is still wanted.
 - **The card is what to do:** Goal, "Done when" (each item names the exact command that proves
   it), Pitfalls (link to [`docs/LESSONS.md`](docs/LESSONS.md); don't restate it), and a one-line
   **Result** that the worker fills in (`✔ <hash> · <N> passed`). Nothing else gets written back
@@ -269,7 +272,8 @@ in that one serialised step.
 
 A slice closes, in the integration step, only when:
 
-1. every agent task is ticked with its Result, and every human gate is ticked by the user;
+1. every agent task is ticked with its Result, and every human gate is ticked by the user
+   (or dropped, `[~]`);
 2. its pillar's `DESIGN.md` describes the behaviour the slice added (DESIGN is living: it says
    how the system works now);
 3. every item in its `archive.md` "Follow-ups" is in its pillar's `OPEN.md` and the root

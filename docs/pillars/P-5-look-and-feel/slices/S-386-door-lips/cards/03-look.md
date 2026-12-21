@@ -7,3 +7,5 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 ## Result
 
 ✘ failed 2026-12-09: the doorways look too boxy on walls that join corridors. Fix: [step 388](../../S-388-door-wander/tasks.md).
+
+~ dropped 2026-12-21: replaced by step 388.

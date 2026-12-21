@@ -7,3 +7,5 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 ## Result
 
 2026-12-06: the rail needs thickness, and could look like a real rail with gaps. Failed on the rail's look ([step 322](../../S-322-real-rails/tasks.md)); stays open until step 322's look.
+
+~ dropped 2026-12-21: replaced by step 322's rails, passed.

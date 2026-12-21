@@ -12,6 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
+- **Step 460, [re-architecture phase 0](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)): the owner's decisions recorded, branches settled, replaced looks dropped. [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md) is the plan; phase 1 opens when this closes.
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -95,7 +96,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | — | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | P-9 | done 2026-11-28 |
 | 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | done 2026-11-29 |
 | 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | done 2026-11-29 |
-| 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | waiting on the user's look |
+| 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | in flight |
 | 39 | [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | P-2 | waiting on the user's look |
 | 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | done 2026-11-29 |
 | 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | done 2026-11-29 |
@@ -103,11 +104,11 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | waiting on the user's look |
 | 44 | [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | P-1 | waiting on the user's look |
 | 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | waiting on the user's look |
-| 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | waiting on the user's look |
+| 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | in flight |
 | 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | waiting on the user's client check |
 | 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | waiting on the user's look |
 | 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | done 2026-11-30 |
-| 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | waiting on the user's look |
+| 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | in flight |
 | 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | done 2026-12-16 |
 | 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | done 2026-11-30 |
 | 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | waiting on the user's look |
@@ -115,10 +116,10 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | waiting on the user's client check |
 | 56 | [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) | P-9 | done 2026-11-30 |
 | 57 | [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | P-5 | waiting on the user's look |
-| 58 | [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | P-1 | waiting on the user's look |
+| 58 | [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | P-1 | retired: the prompt layer goes in the re-architecture's phase 4 |
 | 59 | [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | P-5 | waiting on the user's look |
 | 60 | [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | P-7 | waiting on the user's look |
-| 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | waiting on the user's look |
+| 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | in flight |
 | 62 | [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | P-7 | waiting on the user's look |
 | 63 | [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | P-1 | waiting on the user's look |
 | 64 | [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md) | P-9 | done 2026-12-01 |
@@ -137,7 +138,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 77 | [page readout](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) | P-1 | done 2026-12-09 |
 | 78 | [district map](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md) | P-4 | done 2026-12-09 |
 | 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | waiting on the user's look |
-| 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | waiting on the user's look |
+| 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | in flight |
 | 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | done 2026-12-01 |
 | 82 | [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | P-1 | done 2026-12-09 |
 | 83 | [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md) | P-2 | done 2026-12-01 |
@@ -174,7 +175,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 114 | [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | P-7 | done 2026-12-08 |
 | 115 | [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md) | P-1 | done 2026-12-02 |
 | 116 | [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md) | P-2 | done 2026-12-02 |
-| 117 | [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | P-2 | waiting on the user's look |
+| 117 | [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | P-2 | in flight |
 | 118 | [stair towers](docs/pillars/P-2-traversable/slices/S-118-stair-towers/tasks.md) | P-2 | done 2026-12-02 |
 | 119 | [stock bands](docs/pillars/P-5-look-and-feel/slices/S-119-stock-bands/tasks.md) | P-5 | done 2026-12-02 |
 | 120 | [breach marks](docs/pillars/P-7-engaging/slices/S-120-breach-marks/tasks.md) | P-7 | done 2026-12-02 |
@@ -182,7 +183,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 122 | [build speed](docs/pillars/P-9-engineering/slices/S-122-build-speed/tasks.md) | P-9 | done 2026-12-02 |
 | 123 | [prompt words](docs/pillars/P-1-web-app/slices/S-123-prompt-words/tasks.md) | P-1 | done 2026-12-02 |
 | 124 | [stacked sinks](docs/pillars/P-2-traversable/slices/S-124-stacked-sinks/tasks.md) | P-2 | done 2026-12-02 |
-| 125 | [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | P-2 | waiting on the user's look |
+| 125 | [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | P-2 | in flight |
 | 126 | [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | P-2 | waiting on the user's look |
 | 127 | [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md) | P-9 | done 2026-12-02 |
 | 128 | [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md) | P-2 | done 2026-12-02 |
@@ -196,7 +197,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 136 | [column count](docs/pillars/P-2-traversable/slices/S-136-column-count/tasks.md) | P-2 | done 2026-12-03 |
 | 137 | [hand-count down](docs/pillars/P-2-traversable/slices/S-137-handcount-down/tasks.md) | P-2 | done 2026-12-03 |
 | 138 | [outline speed](docs/pillars/P-9-engineering/slices/S-138-outline-speed/tasks.md) | P-9 | done 2026-12-03 |
-| 139 | [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | P-2 | waiting on the user's look |
+| 139 | [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | P-2 | in flight |
 | 140 | [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | P-2 | done 2026-12-08 |
 | 141 | [site band split](docs/pillars/P-9-engineering/slices/S-141-site-band-split/tasks.md) | P-9 | done 2026-12-03 |
 | 142 | [seat heights](docs/pillars/P-7-engaging/slices/S-142-seat-heights/tasks.md) | P-7 | done 2026-12-03 |
@@ -282,7 +283,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 222 | [dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md) | P-9 | done 2026-12-04 |
 | 223 | [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | P-1 | done 2026-12-08 |
 | 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | waiting on the user's look |
-| 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | waiting on the user's look |
+| 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | in flight |
 | 226 | [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) | P-7 | done 2026-12-04 |
 | 227 | [near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/tasks.md) | P-7 | done 2026-12-04 |
 | 228 | [corr 5 seam](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/tasks.md) | P-2 | done 2026-12-04 |
@@ -325,7 +326,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 265 | [inside bends](docs/pillars/P-2-traversable/slices/S-265-inside-bends/tasks.md) | P-2 | done 2026-12-05 |
 | 266 | [scarp notches](docs/pillars/P-5-look-and-feel/slices/S-266-scarp-notches/tasks.md) | P-5 | done 2026-12-05 |
 | 267 | [points by place](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/tasks.md) | P-5 | done 2026-12-05 |
-| 268 | [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | P-5 | waiting on the user's look |
+| 268 | [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | P-5 | in flight |
 | 269 | [scarp ends](docs/pillars/P-5-look-and-feel/slices/S-269-scarp-ends/tasks.md) | P-5 | done 2026-12-05 |
 | 270 | [relax residual](docs/pillars/P-2-traversable/slices/S-270-relax-residual/tasks.md) | P-2 | done 2026-12-05 |
 | 271 | [host blend](docs/pillars/P-5-look-and-feel/slices/S-271-host-blend/tasks.md) | P-5 | done 2026-12-05 |
@@ -338,7 +339,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 278 | [material kinds](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/tasks.md) | P-5 | done 2026-12-06 |
 | 279 | [stair tier cap](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/tasks.md) | P-7 | done 2026-12-06 |
 | 280 | [wall seams](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/tasks.md) | P-5 | done 2026-12-06 |
-| 281 | [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | P-5 | waiting on the user's look |
+| 281 | [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | P-5 | in flight |
 | 282 | [cap as built](docs/pillars/P-7-engaging/slices/S-282-cap-as-built/tasks.md) | P-7 | done 2026-12-06 |
 | 283 | [wild vertices](docs/pillars/P-5-look-and-feel/slices/S-283-wild-vertices/tasks.md) | P-5 | done 2026-12-06 |
 | 284 | [cover causes](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/tasks.md) | P-5 | done 2026-12-06 |
@@ -380,7 +381,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 320 | [floor features](docs/pillars/P-7-engaging/slices/S-320-floor-features/tasks.md) | P-7 | done 2026-12-07 |
 | 321 | [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | P-5 | done 2026-12-08 |
 | 322 | [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | P-2 | done 2026-12-08 |
-| 323 | [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | P-2 | waiting on the user's look |
+| 323 | [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | P-2 | in flight |
 | 324 | [zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/tasks.md) | P-8 | done 2026-12-07 |
 | 325 | [hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/tasks.md) | P-7 | done 2026-12-07 |
 | 326 | [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | P-8 | waiting on the user's look |
@@ -388,42 +389,42 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 328 | [floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) | P-7 | done 2026-12-08 |
 | 329 | [hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | P-7 | done 2026-12-08 |
 | 330 | [gate residuals](docs/pillars/P-2-traversable/slices/S-330-gate-residuals/tasks.md) | P-2 | done 2026-12-08 |
-| 331 | [giant bands](docs/pillars/P-5-look-and-feel/slices/S-331-giant-bands/tasks.md) | P-5 | waiting on the user's look |
+| 331 | [giant bands](docs/pillars/P-5-look-and-feel/slices/S-331-giant-bands/tasks.md) | P-5 | in flight |
 | 332 | [edit pools and locks](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/tasks.md) | P-7 | done 2026-12-08 |
 | 333 | [cut fit](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | P-7 | done 2026-12-09 |
 | 334 | [rock edge fade](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | P-5 | done 2026-12-16 |
-| 335 | [water column shape](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md) | P-5 | waiting on the user's look |
+| 335 | [water column shape](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md) | P-5 | in flight |
 | 336 | [breach break](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/tasks.md) | P-5 | done 2026-12-08 |
 | 337 | [floor seam](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/tasks.md) | P-5 | done 2026-12-08 |
-| 338 | [covered fades](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md) | P-5 | waiting on the user's look |
+| 338 | [covered fades](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md) | P-5 | in flight |
 | 339 | [cracks and basins](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | P-7 | done 2026-12-09 |
 | 340 | [hidden wall ends](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md) | P-7 | done 2026-12-09 |
 | 341 | [climb and slick](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/tasks.md) | P-3 | done 2026-12-08 |
 | 342 | [look focus](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md) | P-6 | done 2026-12-09 |
-| 343 | [dirt drifts](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | P-5 | waiting on the user's look |
-| 344 | [column top](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | P-5 | waiting on the user's look |
-| 345 | [tree feet and banks](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | P-5 | waiting on the user's look |
+| 343 | [dirt drifts](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | P-5 | in flight |
+| 344 | [column top](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | P-5 | in flight |
+| 345 | [tree feet and banks](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | P-5 | in flight |
 | 346 | [entryways](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | P-7 | done 2026-12-09 |
 | 347 | [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md) | P-9 | waiting on the user's look |
 | 348 | [hanging props](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | P-5 | done 2026-12-08 |
 | 349 | [prop facing](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | P-5 | waiting on the user's look |
-| 350 | [breach throat](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | P-5 | waiting on the user's look |
+| 350 | [breach throat](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | P-5 | in flight |
 | 351 | [grade cap](docs/pillars/P-2-traversable/slices/S-351-grade-cap/tasks.md) | P-2 | done 2026-12-08 |
 | 352 | [test bars](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) | P-9 | done 2026-12-08 |
 | 353 | [label speed](docs/pillars/P-7-engaging/slices/S-353-label-speed/tasks.md) | P-7 | done 2026-12-08 |
-| 354 | [pour join](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | P-5 | waiting on the user's look |
-| 355 | [door shape](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | P-5 | waiting on the user's look |
+| 354 | [pour join](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | P-5 | in flight |
+| 355 | [door shape](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | P-5 | in flight |
 | 356 | [dirt sources](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) | P-5 | done 2026-12-09 |
-| 357 | [wall spindle](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | P-5 | waiting on the user's look |
+| 357 | [wall spindle](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | P-5 | in flight |
 | 358 | [dry dirt edge](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md) | P-5 | done 2026-12-09 |
-| 359 | [sunk stalagmites](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | P-5 | waiting on the user's look |
+| 359 | [sunk stalagmites](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | P-5 | in flight |
 | 360 | [breach dirt](docs/pillars/P-5-look-and-feel/slices/S-360-breach-dirt/tasks.md) | P-5 | done 2026-12-09 |
 | 361 | [entryway edits](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/tasks.md) | P-7 | done 2026-12-09 |
 | 362 | [plan speed](docs/pillars/P-9-engineering/slices/S-362-plan-speed/tasks.md) | P-9 | done 2026-12-09 |
 | 363 | [entry light](docs/pillars/P-7-engaging/slices/S-363-entry-light/tasks.md) | P-7 | done 2026-12-09 |
 | 364 | [zone-in marker](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/tasks.md) | P-7 | done 2026-12-09 |
-| 365 | [seat spots](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md) | P-5 | waiting on the user's look |
-| 366 | [hanging stalactites](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) | P-5 | waiting on the user's look |
+| 365 | [seat spots](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md) | P-5 | in flight |
+| 366 | [hanging stalactites](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) | P-5 | in flight |
 | 367 | [green dirt corner](docs/pillars/P-5-look-and-feel/slices/S-367-green-dirt-corner/tasks.md) | P-5 | done 2026-12-09 |
 | 368 | [seep arc](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) | P-5 | done 2026-12-09 |
 | 369 | [entry turns](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | P-7 | waiting on the user's look |
@@ -438,37 +439,37 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 378 | [district fill](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | P-4 | waiting on the user's look |
 | 379 | [route reuse](docs/pillars/P-9-engineering/slices/S-379-route-reuse/tasks.md) | P-9 | done 2026-12-09 |
 | 380 | [typed room swap](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/tasks.md) | P-5 | done 2026-12-10 |
-| 381 | [typed room sets](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | P-5 | waiting on the user's look |
+| 381 | [typed room sets](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | P-5 | in flight |
 | 382 | [low roof decor](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) | P-5 | done 2026-12-10 |
 | 383 | [grid notches](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md) | P-5 | done 2026-12-10 |
-| 384 | [set tidy](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md) | P-5 | waiting on the user's look |
+| 384 | [set tidy](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md) | P-5 | in flight |
 | 385 | [blob notches](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/tasks.md) | P-5 | done 2026-12-10 |
-| 386 | [door lips](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md) | P-5 | waiting on the user's look |
-| 387 | [hewn door cuts](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md) | P-5 | waiting on the user's look |
+| 386 | [door lips](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md) | P-5 | in flight |
+| 387 | [hewn door cuts](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md) | P-5 | in flight |
 | 388 | [door wander](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) | P-5 | done 2026-12-15 |
-| 389 | [intruder links](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | P-7 | waiting on the user's look |
+| 389 | [intruder links](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | P-7 | in flight |
 | 390 | [layout review](docs/pillars/P-7-engaging/slices/S-390-layout-review/tasks.md) | P-7 | done 2026-12-15 |
-| 391 | [door places](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md) | P-7 | waiting on the user's look |
+| 391 | [door places](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md) | P-7 | in flight |
 | 392 | [dug mouths](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) | P-5 | done 2026-12-15 |
 | 393 | [hall lengths](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md) | P-7 | done 2026-12-15 |
 | 394 | [race homes](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/tasks.md) | P-5 | done 2026-12-10 |
 | 395 | [race baselines](docs/pillars/P-5-look-and-feel/slices/S-395-race-baselines/tasks.md) | P-5 | done 2026-12-10 |
 | 396 | [shape contract](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/tasks.md) | P-5 | done 2026-12-10 |
-| 397 | [race height and finish](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | P-5 | waiting on the user's look |
+| 397 | [race height and finish](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | P-5 | in flight |
 | 398 | [shape templates](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/tasks.md) | P-5 | done 2026-12-10 |
 | 399 | [contract fixes](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | P-5 | waiting on the user's look |
 | 400 | [template parts](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/tasks.md) | P-5 | done 2026-12-10 |
 | 401 | [size mix and door places](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | P-5 | in flight |
-| 402 | [new shapes](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | P-5 | waiting on the user's look |
+| 402 | [new shapes](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | P-5 | in flight |
 | 403 | [frame gap](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) | P-2 | done 2026-12-10 |
 | 404 | [hewn raised floor](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | P-5 | waiting on the user's look |
 | 405 | [room corpus size](docs/pillars/P-9-engineering/slices/S-405-room-corpus-size/tasks.md) | P-9 | done 2026-12-10 |
 | 406 | [door width and ceiling](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | P-5 | waiting on the user's look |
 | 407 | [dais size](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | P-5 | waiting on the user's look |
 | 408 | [great hall first](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/tasks.md) | P-5 | stopped: measured, no change (P-5-318) |
-| 409 | [varied roofs](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/tasks.md) | P-5 | waiting on the user's look |
+| 409 | [varied roofs](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/tasks.md) | P-5 | in flight |
 | 410 | [low room daises](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/tasks.md) | P-5 | done 2026-12-16 |
-| 411 | [great hall as a hub](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md) | P-5 | waiting on the user's look |
+| 411 | [great hall as a hub](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md) | P-5 | in flight |
 | 412 | [tile rounding](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | P-5 | waiting on the user's look |
 | 413 | [corridors round a hub hall](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) | P-5 | waiting on the user's look |
 | 414 | [clashing pairs moved together](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md) | P-5 | done 2026-12-16 |
@@ -502,7 +503,8 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 456 | [district shapes](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | P-7 | waiting on the user's look |
 | 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | waiting on the user's look |
 | 458 | [stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | P-7 | waiting on the user's look |
-| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | in flight |
+| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
+| 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

@@ -6,7 +6,7 @@ never edited by hand (``AGENTS.md``, "Closing a slice").
 
 Each slice's status comes from its checkboxes:
 
-- every box ticked: ``done <date>`` (the date of the last commit to its ``tasks.md``);
+- every box ticked or dropped (``[~]``): ``done <date>`` (the date of the last commit to its ``tasks.md``);
 - an agent task that can start now, or in progress: ``in flight``;
 - every open agent task waits on an open human task: ``waiting on the user's look``.
 
@@ -65,10 +65,10 @@ def derive(s: ts.Slice, root: Path) -> str | None:
     tasks, card_format = ts.parse(path)
     if not card_format or not tasks:
         return None
-    if all(t.state == "done" for t in tasks):
+    if all(t.state in ts.SETTLED for t in tasks):
         return f"done {_last_date(path, root)}"
-    done = {t.num for t in tasks if t.state == "done"}
-    open_ = [t for t in tasks if t.state != "done"]
+    done = {t.num for t in tasks if t.state in ts.SETTLED}
+    open_ = [t for t in tasks if t.state not in ts.SETTLED]
     ready = [t for t in open_ if t.kind != "human" and set(t.depends) <= done]
     if ready or not any(t.kind == "human" for t in open_):
         return "in flight"

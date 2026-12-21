@@ -13,7 +13,9 @@ A slice is in *card format* when its top-level tasks carry metadata bullets::
       - Owns: generators/backends.py, main.py
 
 Checkbox state is the only status: ``[ ]`` open, ``[-]`` in progress, ``[x]``
-done. A task is *ready* when it is open and every ``Depends`` task is done.
+done, ``[~]`` dropped (later work replaced it, or the owner no longer wants it; its
+card's Result says which). A task is *ready* when it is open and every ``Depends``
+task is done or dropped.
 Ready agent tasks can run now; ready agent tasks whose ``Owns`` don't overlap
 can run in parallel worktrees. Ready human tasks are listed apart, as waiting
 on the user (``AGENTS.md``, "Validation never blocks other work"). Slices in
@@ -55,10 +57,11 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 
-_TASK = re.compile(r"^- \[([ x\-])\]\*? (\d+)\. (.+?)\s*$")
+_TASK = re.compile(r"^- \[([ x~\-])\]\*? (\d+)\. (.+?)\s*$")
 _META = re.compile(r"^\s+- (Card|Type|Owns|Depends|Size|Where|Reqs)\b")
-_ANY_BOX = re.compile(r"^\s*- \[([ x\-])\]")
-_STATE = {" ": "open", "-": "doing", "x": "done"}
+_ANY_BOX = re.compile(r"^\s*- \[([ x~\-])\]")
+_STATE = {" ": "open", "-": "doing", "x": "done", "~": "dropped"}
+SETTLED = ("done", "dropped")
 _SLICE_DIR = re.compile(r"^S-(?:(M\d+|\d+[a-z]?)-)?(.+)$")
 _LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?")
 _OPEN_ID = re.compile(r"\bP-\d-\d+\b")
@@ -168,7 +171,7 @@ def has_open(s: Slice) -> bool:
     path = s.path / "tasks.md"
     if not path.exists():
         return False
-    return any(m.group(1) != "x" for line in path.read_text(encoding="utf-8").splitlines()
+    return any(m.group(1) not in "x~" for line in path.read_text(encoding="utf-8").splitlines()
                if (m := _ANY_BOX.match(line)))
 
 
@@ -187,7 +190,7 @@ def report(s: Slice) -> list[tuple[str, Task]]:
               f"{boxes.count(' ') + boxes.count('-')} open (all checkboxes)")
         return []
 
-    done = {t.num for t in tasks if t.state == "done"}
+    done = {t.num for t in tasks if t.state in SETTLED}
     print(f"{label}: {len(done)}/{len(tasks)} done")
     ready_agent: list[Task] = []
     waiting_user: list[tuple[str, Task]] = []
@@ -195,6 +198,8 @@ def report(s: Slice) -> list[tuple[str, Task]]:
         waiting = [d for d in t.depends if d not in done]
         if t.state == "done":
             note = ""
+        elif t.state == "dropped":
+            note = "dropped"
         elif t.state == "doing":
             note = "in progress"
         elif waiting:
@@ -205,7 +210,7 @@ def report(s: Slice) -> list[tuple[str, Task]]:
         else:
             note = "READY"
             ready_agent.append(t)
-        mark = {"done": "x", "doing": "-", "open": " "}[t.state]
+        mark = {"done": "x", "doing": "-", "open": " ", "dropped": "~"}[t.state]
         print(f"  [{mark}] {t.num:>2}. {t.title}  ({t.kind}){'  — ' + note if note else ''}")
 
     if ready_agent:

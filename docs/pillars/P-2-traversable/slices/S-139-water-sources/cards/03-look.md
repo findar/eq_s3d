@@ -7,3 +7,5 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 ## Result
 
 2026-12-06: the stream looks good, and the top of the waterfall should curve down to match it (139.2 passed; the curve is [step 323](../../S-323-spring-curve/tasks.md)). 139.1 (the seep) not answered yet; stays open for it.
+
+~ dropped 2026-12-21: replaced by step 368 (the seep passed there); 139.2 passed.

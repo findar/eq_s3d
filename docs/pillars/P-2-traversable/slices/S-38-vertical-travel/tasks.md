@@ -47,7 +47,7 @@ lists it in `Depends`.
   - Type: agent · Size: S · Depends: 6
   - Owns: docs/acceptance/S-38-vertical-travel.md, its row in docs/acceptance/README.md
 
-- [ ] 8. HUMAN: look
+- [~] 8. HUMAN: look
   - Card: [cards/08-look.md](cards/08-look.md)
   - Type: human · Depends: 7
 

@@ -46,18 +46,17 @@ split, one family at a time, and the EverQuest types pushed out of the generator
 
 ## What the owner decides first
 
-The plan assumes the defaults below. The owner confirms or changes each before phase 1 opens;
-the lead does not guess.
+All seven are decided: the owner took every default on 2026-12-21.
 
-| ID | Decision | Default assumed |
+| ID | Question | Decision |
 |---|---|---|
-| D-1 | Is EverQuest still a first-class output that must keep working? | Yes |
+| D-1 | Is EverQuest still a first-class output that must keep working? | **Decided: yes** |
 | D-2 | Does the AI texture provider go with the prompt layer? | **Decided: yes.** Texture art comes instead as texture sheets in asset packs ([phase 4c](#phase-4c-texture-sheets-from-packs)); the procedural textures stay as what a build draws when no pack covers a material |
-| D-3 | Do the edit ops stay as controls when the text interpreter goes? | Yes |
+| D-3 | Do the edit ops stay as controls when the text interpreter goes? | **Decided: yes** |
 | D-4 | Where do props come from? | **Decided: no EverQuest props at all.** Props come from asset packs the owner sources, loaded from disk as ordinary models, and export whole to every target. The stock-model import, its catalogue and the build's use of an EverQuest install are removed ([phase 4b](#phase-4b-props-from-asset-packs)) |
-| D-5 | A new priority in [`GOALS.md`](../GOALS.md) that this work serves, above the look-and-feel priorities | Yes. Without it the rules forbid opening any of this work |
-| D-6 | The slices waiting on a look (83 at the time of writing) | Drop the ones later work replaced; the rest are looked at in batches, and no new look-and-feel slice opens until under 10 wait |
-| D-7 | One top-level package name in place of `core`, `generators`, `analyzer`, `server` | Yes, as the last phase. A library that installs a package called `core` will clash with its host. If the owner says no, phase 8 is dropped and the rest stands |
+| D-5 | A new priority in [`GOALS.md`](../GOALS.md) that this work serves, above the look-and-feel priorities | **Decided: yes.** It is [Priority 0](../GOALS.md#priority-0), numbered so that the older `Serves:` lines still name what they served |
+| D-6 | The slices waiting on a look (83 at the time of writing) | **Decided:** drop the ones later work replaced; the rest are looked at in batches, and no new look-and-feel slice opens until under 10 wait |
+| D-7 | One top-level package name in place of `core`, `generators`, `analyzer`, `server` | **Decided: yes,** as the last phase. A library that installs a package called `core` will clash with its host. If the owner says no, phase 8 is dropped and the rest stands |
 
 `GOALS.md` and the north-star lines in `AGENTS.md` are the owner's to edit. G-3 ("made from a
 prompt or controls") becomes "made from controls".

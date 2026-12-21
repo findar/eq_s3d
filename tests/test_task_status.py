@@ -87,3 +87,15 @@ def test_check_flags_an_unknown_open_item_id(repo: Path) -> None:
     archive.write_text(archive.read_text(encoding="utf-8") + "- Gone (P-7-99).\n",
                        encoding="utf-8")
     assert any("P-7-99" in p for p in task_status.check(repo))
+
+
+def test_a_dropped_task_is_settled_not_waiting(repo: Path, capsys) -> None:
+    """``[~]``: no longer waiting on the user, and what depends on it can run."""
+    found = next(s for s in task_status.slices(repo) if s.name == "S-40-linked")
+    text = TASKS.replace("- [ ] 2.", "- [~] 2.").replace(
+        "Size: S · Depends: 1\n  - Owns: generators/b.py", "Size: S · Depends: 2\n  - Owns: generators/b.py")
+    (found.path / "tasks.md").write_text(text, encoding="utf-8")
+    assert task_status.report(found) == []
+    out = capsys.readouterr().out
+    assert "[~]  2. HUMAN: look at it  (human)  — dropped" in out
+    assert "3. Build it  (agent)  — READY" in out
