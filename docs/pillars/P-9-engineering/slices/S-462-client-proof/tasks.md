@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The format gate compares with stock
+- [x] 1. The format gate compares with stock
   - Card: [cards/01-stock-formats.md](cards/01-stock-formats.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `analyzer/rof2check.py`, its tests
 
-- [ ] 2. Export the three builds
+- [x] 2. Export the three builds
   - Card: [cards/02-exports.md](cards/02-exports.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: this slice's cards and `archive.md`, its section in `docs/acceptance/LOOKS.md`
