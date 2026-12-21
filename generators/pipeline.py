@@ -59,6 +59,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence
 
+from analyzer.bowl_gate import bowl_report, outdoor_dungeon_report
 from analyzer.rof2check import FormatReport, check_eqg
 from analyzer.shipped import ShippedMesh, placed_in
 from analyzer.traverse import (
@@ -71,8 +72,7 @@ from generators.eqmap import build_map_file, prop_marks, site_marks, write_map_f
 from generators.mapgeom import extract_outline, outline_summary, with_solids
 from generators.mapview import render_map_svg
 from generators.rebuild import SHELLS
-from generators.outdoor_dungeon import (PLAN_ERRORS, is_outdoor_dungeon,
-                                        outdoor_dungeon_report)
+from generators.outdoor_dungeon import PLAN_ERRORS, is_outdoor_dungeon
 from generators.quality import QualityReport, measure, quality_summary
 from generators.zone_spec import ZoneSpec
 from generators.zone_types import enabled_zone_types
@@ -251,7 +251,6 @@ def _traversal_report(scene: Scene, spec: ZoneSpec, agent: Optional[AgentModel],
         rooms = _room_gate(scene, spec, agent, reuse, built=built)
         return outdoor_dungeon_report(scene, spec, agent, rooms=rooms)
     if spec.wilderness is not None:
-        from generators.wilderness.build import bowl_report
         return bowl_report(spec, scene, agent)
     return _room_gate(scene, spec, agent, reuse, built=built)
 

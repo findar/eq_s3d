@@ -29,7 +29,7 @@ Spawn as safe point) carrying the dungeon's rooms, corridors, lights and
 materials, plus a ``dungeon`` section in the wilderness payload recording
 the Entrance. The terrain backend builds it with
 ``build_outdoor_dungeon_ter``; the pipeline gates it with
-``outdoor_dungeon_report`` (the bowl check on the open ground, then every
+``analyzer.bowl_gate.outdoor_dungeon_report`` (the bowl check on the open ground, then every
 room reached from the outdoor Spawn and every corridor continuous).
 
 The Mouth is built on the terrain grid so it stitches exactly. The Tunnel
@@ -3028,34 +3028,6 @@ def build_outdoor_dungeon_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -
 SITE_CLEAR = FOOTPRINT_CLEAR_WIDTH
 
 
-def outdoor_dungeon_report(zone, spec: ZoneSpec, agent=None, *, rooms=None):
-    """The gate on a built outdoor dungeon (its scene, or its archive's path), as one
-    ``TraversalReport``: the wilderness bowl check on the open ground (its "bowl" room), then
-    every dungeon room reached from the outdoor Spawn (the spec's safe point) and
-    every corridor continuous, on the same one mesh.
-
-    ``rooms`` is the room gate's report when the caller already has it (the
-    pipeline judges a partial rebuild's Props against a kept shell); else it is
-    ``validate``'s. The bowl always runs here in full: it judges the Sites'
-    Props, which the decor seed places too."""
-    from analyzer.traverse import AgentModel, scene_of, validate
-    from generators.wilderness.build import bowl_report
-
-    agent = agent or AgentModel()
-    scene = scene_of(zone)
-    report = rooms if rooms is not None else validate(scene, spec=spec, agent=agent,
-                                                      check_corridors=True)
-    # The room gate built its walk surface on the same mesh for the same agent: the bowl
-    # floods that one, not a second (step 35 task 14; the same verdict).
-    surface = report.surface if report.agent == agent else None
-    bowl = bowl_report(spec, scene, agent, surface=surface)
-    report.rooms = list(bowl.rooms) + list(report.rooms)
-    report.total_rooms += bowl.total_rooms
-    report.reachable_rooms += bowl.reachable_rooms
-    report.notes = list(bowl.notes) + list(report.notes)
-    return report
-
-
 def sidecar_block(spec: ZoneSpec) -> Dict:
     """The ``outdoor_dungeon`` block of the ``.zone.json`` sidecar (Req 6.3):
     the Envelope's bounds and Rock_Cover, each Entrance (Apron centre, Mouth,
@@ -3098,3 +3070,11 @@ def sidecar_block(spec: ZoneSpec) -> Dict:
         "rooms_requested": data["rooms_requested"],
         "rooms": len(spec.rooms),
     }
+
+
+def __getattr__(name: str):
+    """The gate's parts under the names they had here, until step 463 task 7."""
+    if name in ("outdoor_dungeon_report",):
+        from analyzer import bowl_gate
+        return getattr(bowl_gate, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -29,7 +29,7 @@ accepted build.
 
 ``--outdoor`` (zone-generator-random-placement task 4) sweeps outdoor dungeons
 (``zone_type`` ``outdoor_dungeon``) instead, judged with the outdoor gate
-(``generators.outdoor_dungeon.outdoor_dungeon_report``: the bowl, every room
+(``analyzer.bowl_gate.outdoor_dungeon_report``: the bowl, every room
 reached from the outdoor Spawn, every corridor continuous) and the Format_Checker.
 The archetype axis is the dungeon theme: ``default`` (none pinned) unless
 ``--only`` names themes. A plan error (``PLAN_ERRORS``, which the pipeline retries

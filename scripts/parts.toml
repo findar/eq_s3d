@@ -85,9 +85,9 @@ violations = [
     # generators -> validate
     "generators.geometry -> analyzer.traverse",
     "generators.layout -> generators.quality",
-    "generators.outdoor_dungeon -> analyzer.traverse",
+    "generators.outdoor_dungeon -> analyzer.bowl_gate",
     "generators.wilderness.bowl -> analyzer.traverse",
-    "generators.wilderness.build -> analyzer.traverse",
+    "generators.wilderness.build -> analyzer.bowl_gate",
     # model -> generators
     "ai.edits -> generators.semantics",
     # model -> shapes
@@ -105,6 +105,8 @@ violations = [
     # validate -> exporters.eq
     "analyzer.traverse -> exporters.eq.read",
     # validate -> generators
+    "analyzer.bowl_gate -> generators.wilderness.bowl",
+    "analyzer.bowl_gate -> generators.wilderness.build",
     "analyzer.floor_seams -> generators.covered",
     "analyzer.floor_seams -> generators.geometry",
     "analyzer.floor_seams -> generators.outdoor_dungeon",
@@ -198,7 +200,7 @@ modules = [
     "generators.liquid_looks",
     "generators.material_zone",
     "generators.materials",
-    "generators.outdoor_dungeon",  # also holds outdoor_dungeon_report, which phase 3 names as gate code
+    "generators.outdoor_dungeon",
     "generators.purposes",
     "generators.room_context",
     "generators.room_layouts",
@@ -253,7 +255,7 @@ modules = [
     "generators.wilderness.biome",
     "generators.wilderness.biome_resolve",
     "generators.wilderness.bowl",
-    "generators.wilderness.build",  # also holds bowl_report, which phase 3 names as gate code
+    "generators.wilderness.build",
     "generators.wilderness.matrix",
     "generators.wilderness.rewrite",
     "generators.wilderness.synth",
@@ -266,6 +268,7 @@ modules = [
 may_import = ["model", "scene", "shapes"]
 modules = [
     "analyzer",  # the empty package file
+    "analyzer.bowl_gate",  # bowl_report and outdoor_dungeon_report: the gate on open ground
     "analyzer.floor_seams",  # a check on a built floor; tests and sweeps call it
     "analyzer.traverse",
     "generators.outline_contract",  # checks what every room Outline must hold; only tests call it
