@@ -107,7 +107,7 @@ stage it blames, at most twice per World.
 
 | Folder | Owns | Biggest files (lines) |
 |---|---|---|
-| [`core/`](../core) | binary formats: the PFS archive (with EQ's CRC), TER, ZON, EQG assembly and GLB, the WLD reader; [`core/paths.py`](../core/paths.py) keeps writes inside the output folder | [`core/pfs.py`](../core/pfs.py) 601, [`core/eqg.py`](../core/eqg.py) 458 |
+| [`core/`](../core) | binary formats: the PFS archive (with EQ's CRC), TER, ZON, the WLD reader (packing is [`exporters/eq/`](../exporters/eq), the GLB [`exporters/gltf/`](../exporters/gltf)); [`core/paths.py`](../core/paths.py) keeps writes inside the output folder | [`core/pfs.py`](../core/pfs.py) 601, [`core/ter.py`](../core/ter.py) 478 |
 | [`analyzer/`](../analyzer) | stock-zone measurement, the inspector, the walk gate, the format gate, known short names, placed-model footprints | [`analyzer/traverse.py`](../analyzer/traverse.py) 3854, [`analyzer/footprints.py`](../analyzer/footprints.py) 1171, [`analyzer/rof2check.py`](../analyzer/rof2check.py) 808 |
 | [`ai/`](../ai) | controls → `ZonePlan` → `ZoneSpec`; the edit ops; no geometry | [`ai/schema.py`](../ai/schema.py) 661, [`ai/expand.py`](../ai/expand.py) 479, [`ai/edits.py`](../ai/edits.py) 363 |
 | [`generators/`](../generators) | the IR, layout, content, geometry, textures, decor, Sites, trees, maps, quality, pipeline, versions, export | [`generators/layout.py`](../generators/layout.py) 4643, [`generators/decor/placement.py`](../generators/decor/placement.py) 2532, [`generators/geometry.py`](../generators/geometry.py) 2147, [`generators/topology/embed.py`](../generators/topology/embed.py) 2068 |

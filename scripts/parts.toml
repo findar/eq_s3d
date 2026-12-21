@@ -16,7 +16,6 @@ outside = ["scripts", "tests"]
 violations = [
     # app -> core
     "generators.builder -> core.ter",
-    "generators.builder -> core.zon",
     "generators.decor.room_view -> core.pfs",
     "generators.decor.room_view -> core.ter",
     "generators.mapgeom -> core.ter",
@@ -36,12 +35,6 @@ violations = [
     "generators.sqlexport -> generators.geometry",
     # exporters.eq -> validate
     "analyzer.rof2check -> analyzer.traverse",
-    # exporters.gltf -> app
-    "core.eqg -> core.paths",
-    # exporters.gltf -> core
-    "core.eqg -> core.pfs",
-    "core.eqg -> core.ter",
-    "core.eqg -> core.zon",
     # generators -> app
     "generators.covered -> generators.builder",
     "generators.decor.stock -> core.env",
@@ -290,7 +283,6 @@ modules = [
 [parts."exporters.gltf"]
 may_import = ["model", "scene"]
 modules = [
-    "core.eqg",  # the old GLB and sidecar writers and packing, which only tests and a script call
     "exporters.gltf",
     "exporters.gltf.glb",
     "exporters.gltf.preview",  # the .glb the page shows

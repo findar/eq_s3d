@@ -25,7 +25,7 @@ Today it is not:
 | The mesh is an EverQuest file type, inside the generator and between its stages | `MeshBuilder` keeps `core.ter` `Vertex`, `Polygon` and `Material` objects ([`generators/geometry.py`](../generators/geometry.py), the import at line 25). The terrain path builds the same lists without `MeshBuilder` ([`generators/wilderness/build.py`](../generators/wilderness/build.py)). Sites, vegetation and decor are handed the built `TerFile`. 27 files in `generators` import `core` |
 | One function writes every output | `ZoneBuilder.build` writes TER, ZON, DDS, EQG, GLB and the sidecar inline, needs an output folder and changes the spec it is given ([`generators/builder.py`](../generators/builder.py)) |
 | The walk gate reads the archive | `_traversal_report` opens the `.eqg` for the TER, the ZON and the placed models ([`generators/pipeline.py`](../generators/pipeline.py)) |
-| The browser preview is made from the EverQuest archive object | the GLB and sidecar writers live in [`core/eqg.py`](../core/eqg.py) |
+| The browser preview is made from the EverQuest archive object | the GLB and sidecar writers live in `core/eqg.py` (phase 3 deleted it) |
 | Packages import each other in a ring | `generators` and `ai`, `generators` and `analyzer`; about 340 imports inside functions hide the rings |
 | Two classes hold most of the generator | `MeshBuilder` (5,744 lines, 122 methods) and `LayoutGenerator` (8,557 lines, 182 methods) |
 | Nothing can be installed | no `pyproject.toml`; 45 places find `rules/`, `styles/` and `assets/` from the repo root |

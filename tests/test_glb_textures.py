@@ -15,7 +15,6 @@ from PIL import Image
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from core.eqg import EqgZone
 from core.paths import OutputRoot
 from core.pfs import PfsArchive
 from core.ter import TerFile
@@ -315,17 +314,6 @@ def test_a_material_without_a_picture_falls_back_to_its_base_colour(tmp_path):
     prim, = next(m for m in doc["meshes"] if m["name"] == broken.name)["primitives"]
     assert (accessor(doc, blob, prim["attributes"]["COLOR_0"]) == (10, 20, 30, 255)).all()
     assert all(p[2] is not None for n, p in prims.items() if n != broken.name)
-
-
-def test_without_textures_the_glb_has_no_images(tmp_path):
-    """The old writer's, which no build calls: it goes with it (step 463 task 7)."""
-    spec = SPECS["city"]()
-    result = ZoneBuilder(spec).build(output_dir=tmp_path / "src", write_glb=False)
-    ter = TerFile.from_bytes(PfsArchive.from_file(result.eqg_path).get("ter_glbt.ter"))
-    zone = EqgZone("glbt")
-    zone.set_terrain(ter, pack=False)
-    doc, _ = read_glb(zone.write_glb(tmp_path / "plain.glb").read_bytes())
-    assert "images" not in doc and len(doc["meshes"]) == 1
 
 
 @pytest.mark.parametrize("bad", [b"", b"PNG", b"DDS " + b"\0" * 124])
