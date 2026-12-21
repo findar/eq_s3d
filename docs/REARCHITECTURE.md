@@ -5,8 +5,10 @@ know each step worked. It was written on 2026-12-20 against master `8c42de8b`, f
 code and docs; nothing in it was built or run. Check every file and line it names against the
 code before acting on it ([`AGENTS.md`](../AGENTS.md), "Working a task").
 
-Status: **draft 4.** Draft 3 was accepted after three review rounds. Draft 4 changes D-4: props
-no longer come from an EverQuest install ([phase 4b](#phase-4b-props-from-asset-packs)). The review log is at
+Status: **draft 5.** Draft 3 was accepted after three review rounds. Since then the owner
+decided D-4 (props come from asset packs, [phase 4b](#phase-4b-props-from-asset-packs)) and D-2
+(AI textures go; texture art comes as sheets in packs,
+[phase 4c](#phase-4c-texture-sheets-from-packs)). The review log is at
 [the end](#review-log).
 
 ## Why
@@ -50,7 +52,7 @@ the lead does not guess.
 | ID | Decision | Default assumed |
 |---|---|---|
 | D-1 | Is EverQuest still a first-class output that must keep working? | Yes |
-| D-2 | Does the AI texture provider go with the prompt layer? | Yes: its output is never saved, so its builds can't be repeated |
+| D-2 | Does the AI texture provider go with the prompt layer? | **Decided: yes.** Texture art comes instead as texture sheets in asset packs ([phase 4c](#phase-4c-texture-sheets-from-packs)); the procedural textures stay as what a build draws when no pack covers a material |
 | D-3 | Do the edit ops stay as controls when the text interpreter goes? | Yes |
 | D-4 | Where do props come from? | **Decided: no EverQuest props at all.** Props come from asset packs the owner sources, loaded from disk as ordinary models, and export whole to every target. The stock-model import, its catalogue and the build's use of an EverQuest install are removed ([phase 4b](#phase-4b-props-from-asset-packs)) |
 | D-5 | A new priority in [`GOALS.md`](../GOALS.md) that this work serves, above the look-and-feel priorities | Yes. Without it the rules forbid opening any of this work |
@@ -71,7 +73,7 @@ That list may only get shorter.
 |---|---|---|
 | `model` | the plan, the spec (the IR), the vocabulary (themes, races, zone types), the edit ops | the standard library, numpy |
 | `scene` | the neutral output (below) | `model` |
-| `packs` | reads an asset pack from disk into scene models, with their tags | `model`, `scene` |
+| `packs` | reads an asset pack from disk: models with their tags, and texture sheets as pixels | `model`, `scene` |
 | `shapes` | geometry both the generator and the gate need: door openings, bridge slots, outlines, routing, model footprints | `model`, `scene` |
 | `generators` | layout, content, geometry, textures as pixels, decor, Sites, vegetation: spec in, scene out | `model`, `scene`, `packs`, `shapes`, rule data |
 | `validate` | the walk gate and quality checks, on a scene in memory | `model`, `scene`, `shapes` |
@@ -243,6 +245,7 @@ Sizes are relative: S is a slice of a few tasks, L is several slices.
 | 3 | The scene at the build's edge; exporters; glTF | L | 1 |
 | 4 | Remove the prompt layer | S | 1 |
 | 4b | Props from asset packs; stock props removed | M | 3, 4 |
+| 4c | Texture sheets from packs | S | 4, 4b step 1 |
 | 5 | Split `MeshBuilder` | L | 3 |
 | 6 | Split `LayoutGenerator` | L | 1 |
 | 7 | Installable, versioned, orchestration out of the server | M | 3, 4 |
@@ -260,10 +263,10 @@ waits for that file's split.
 `layout.py`, which that phase holds for a large stretch. The owner should place phase 6
 against that work knowingly: before it, after it, or not at all.
 
-**The first stopping point is the end of phase 4b.** By then the project has a neutral output,
+**The first stopping point is the end of phase 4c.** By then the project has a neutral output,
 a glTF export, an in-memory gate, no prompt layer and no EverQuest art in its builds. Every
 build is byte-identical to today through phases 3 and 4; phase 4b changes decor on purpose,
-once.
+once; phase 4c changes nothing unless a pack with sheets is given.
 Phases 5 to 8 are maintainability; the owner can reorder them against content work.
 
 ### Phase 0: decisions and branches
@@ -377,8 +380,10 @@ nothing on the gate's path; and the part map names `bowl_report` and `outdoor_du
   `ai.planner.make_plan`, and `plan_to_spec` calls it. First find out what a controls request
   feeds it. If a controls-only path gives the same wilderness as today, it is a move; if not,
   it is a `Behaviour:` commit for the wilderness cases.
-- With D-2: remove the AI texture provider and the `openai` and `anthropic` requirements, and
-  `requests` (its only use is in `generators/textures/ai.py`).
+- D-2 is decided: remove the AI texture provider (`generators/textures/ai.py`, its branches in
+  `generators/textures/factory.py`'s `get_provider`, and the `prefer_ai` argument) and the
+  `openai`, `anthropic` and `requests` requirements (`requests` is used only there). The corpus
+  never uses the AI provider, so this changes no recorded build.
 - Tests that test prompt words are deleted. Tests that used a prompt only to get a plan switch
   to controls.
 
@@ -482,6 +487,45 @@ nothing; the quick tier on the runner with no install skips no decor test; an ex
 dungeon's glTF holds its props as meshes; the full corpus passes after its one re-record; the
 Pages smoke passes.
 
+### Phase 4c: texture sheets from packs
+
+Texture art will arrive as sheets, sourced or commissioned, in the same packs as props. The
+generator already says what art it can take: [`styles/texture_sheet.json`](../styles/texture_sheet.json)
+names every kind of texture a build draws as a slot (its layout, how it repeats, the tile
+size), and `python scripts/texture_brief.py --theme <theme>` writes the brief an artist works
+from. What is missing is the way back in: nothing reads art from disk except one hard-coded
+folder (`LIBRARY_DIR` and the stem tables in [`generators/textures/library.py`](../generators/textures/library.py)).
+
+1. **Sheets in the pack format.** A pack's manifest lists texture images, each with the slot
+   it fills and the material names it is for, in the brief's own names. The same licence and
+   source fields cover them.
+2. **The pack check learns slots**: an image must fit its slot's layout and tile size from the
+   texture sheet, be a power of two, and be under the size cap. A sheet that doesn't fit its
+   slot fails; the texture sheet stays whole ([`AGENTS.md`](../AGENTS.md), "Architecture
+   conventions").
+3. **A pack provider.** For a material a loaded pack covers, the pack's image is used; for
+   any other, the build draws what it draws today. Provider choice in
+   [`generators/textures/factory.py`](../generators/textures/factory.py) is an if-chain on the
+   environment and the name; the pack provider goes first in it. Providers return pixels from
+   here on, and the EverQuest exporter encodes them (the target shape's rule); a provider that
+   still returns DDS bytes is decoded at the edge until phase 5.
+4. **The existing library becomes the first pack** (a `Move:` commit). The Kenney folder and
+   its stem tables are re-expressed as a pack manifest read by the pack provider. Every corpus
+   build that used the library must come out byte for byte the same; that is the proof the
+   pack provider works, with no new test.
+5. A blend's second texture, an animated liquid's frames and a material's variants (worn,
+   ruined) are each just more images in a sheet; the manifest names which is which. Edge
+   layers and state as its own axis are content work (phase 9), built on this.
+
+With no pack that carries sheets, every build is unchanged, so the corpus is not re-recorded.
+A build that uses a local, uncommitted pack is not reproducible by anyone else, as with props.
+
+Done when: the full corpus passes with no re-record after step 4;
+`grep -n "LIBRARY_DIR\|kenney" generators/textures/*.py` finds no hard-coded folder or stem
+table; `python scripts/check_pack.py` fails a sheet whose image is the wrong size for its slot;
+a build pointed at a pack with one replaced wall texture shows it in the `.glb` and the `.eqg`
+(a test, not a look); the Pages smoke passes.
+
 ### Phase 5: split `MeshBuilder`
 
 1. One module per feature family, as plain functions that take the builder and a piece of the
@@ -573,8 +617,8 @@ pass.
 
 ### Phase 9: content work resumes
 
-Open from the end of phase 4b, outside files a split holds. In this order: real prop packs,
-tagged (the owner sources them); a loader for texture art from disk, in the same pack format; one structured material key replacing
+Open from the end of phase 4c, outside files a split holds. In this order: real prop packs,
+tagged, and real texture sheets (the owner sources or commissions them); one structured material key replacing
 the name parsers, when the texture plan first adds an axis; then the rest of the texture plan
 (mipmaps and DXT in the EverQuest exporter, edge layers, state as its own axis, the commission
 brief); then layout work. A seed-pinned test is rewritten as a rule that holds for every seed
@@ -599,7 +643,7 @@ only when later work has to touch it anyway.
 | Other work lands in a file being split | phase 0's branch list; rule 2 |
 | The scene is shaped by EverQuest and fits nothing else | the glTF exporter in phase 3 is a second real consumer before anything is built on the scene |
 | The scene loses something the EverQuest export needs | phase 3 step 2: the archive must come back byte for byte from the scene |
-| The refactor never ends | the stopping point after phase 4b; rule 8; each phase 5 step leaves nothing half-done |
+| The refactor never ends | the stopping point after phase 4c; rule 8; each phase 5 step leaves nothing half-done |
 | The browser page breaks | the Pages smoke on every push; folder lists updated in the moving commit |
 | Old saved versions stop loading | the version 0 migration; partial rebuild keeps reading the parent's archive |
 | Another session edits a held file anyway | not enforceable by this checkout; the owner tells the other sessions, and the lead checks `git log` on the held file before each merge |
@@ -676,3 +720,12 @@ the loader and rule data now cover everything placement read from the catalogue;
 needs all of phases 3 and 4; the exit checks name the install guard as staying and require
 that no recipe line drops on the fixture pack; the pack check fails, not warns, on what the
 tool can't load or write.
+
+### Change after acceptance (2026-12-20): D-2 and texture sheets
+
+The owner decided that AI textures go, and that texture art will come as sheets. Phase 4
+removes the AI provider outright. A new phase 4c adds texture sheets to the pack format, a
+pack provider, and turns the one hard-coded library folder into the first pack, which proves
+the provider against the corpus with no change to any build. This change was not sent back
+to the reviewer; its claims about `factory.py`, `library.py` and the texture sheet were read
+from the code.
