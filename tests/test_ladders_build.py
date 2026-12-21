@@ -17,6 +17,7 @@ from ai.schema import ZonePlan
 from analyzer.footprints import _rotation
 from core.pfs import PfsArchive
 from core.zon import ZonFile
+from exporters.eq.read import load_ter_from_eqg, placed_models
 from generators import ladder as model
 from generators import ladders
 from generators.builder import ZoneBuilder, connector_record
@@ -171,13 +172,13 @@ def _ends(spec, res):
     """(record, placed object, world top, the floor under the foot, the upper floor past the
     ladder's back) of the build's one ladder."""
     rec = spec.ladders[0]
-    p = next(q for q in T.placed_models(res.eqg_path) if q.name == "ladder_0000")
+    p = next(q for q in placed_models(res.eqg_path) if q.name == "ladder_0000")
     v = np.stack([p.model.column(c) for c in ("x", "y", "z")], axis=1).astype(float)
     R = _rotation(p.yaw, p.pitch, p.roll)
     o = np.array([p.x, p.y, p.z])
     top = o + R @ np.array([0.0, 0.0, v[:, 2].max()])
     back = R[:2, 1] / np.hypot(*R[:2, 1])
-    ter, _ = T.load_ter_from_eqg(res.eqg_path)
+    ter, _ = load_ter_from_eqg(res.eqg_path)
     surf = T.build_walk_surface(ter, AGENT, spec=spec)
 
     def floor_z(xy, zlo, zhi):
@@ -250,7 +251,7 @@ def test_the_gate_climbs_only_a_placed_ladder(built, seed):
     rep = T.validate(res.eqg_path, spec=spec, check_corridors=True)
     assert rep.passed and rep.corridors_passed, [
         (c.corridor_id, c.reason) for c in rep.corridors if not c.connected]
-    placed = T.placed_models(res.eqg_path)
+    placed = placed_models(res.eqg_path)
     lad = next(q for q in placed if q.name == "ladder_0000")
     others = [q for q in placed if q is not lad]
     shell = rep.shell

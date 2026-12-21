@@ -23,11 +23,10 @@ import pytest
 import generators.textures.painters.natural  # noqa: F401  (registers lava)
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from core.eqg import dds_to_rgb
 from core.pfs import PfsArchive
 from generators.builder import ZoneBuilder
 from generators.textures.base import TextureSpec
-from generators.textures.dds import rgba_to_dds
+from generators.textures.dds import dds_to_rgb, rgba_to_dds
 from generators.textures.factory import generate_with_mode, get_provider
 from generators.textures.painters import PAINTERS, paint, seed_for
 from generators.textures.placeholder import placeholder_dds

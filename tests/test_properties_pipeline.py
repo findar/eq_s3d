@@ -1180,7 +1180,7 @@ def test_writes_confined(zone_type, seed, rooms, pinned, k):
 import json as _json_m2  # noqa: E402
 from generators.eqmap import prop_marks  # noqa: E402
 
-from analyzer.traverse import load_ter_from_eqg  # noqa: E402
+from exporters.eq.read import load_ter_from_eqg  # noqa: E402
 from generators.eqmap import build_map_file, format_map_layer  # noqa: E402
 from generators.mapgeom import extract_outline, outline_summary  # noqa: E402
 from generators.mapview import render_map_svg  # noqa: E402

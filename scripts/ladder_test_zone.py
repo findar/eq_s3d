@@ -44,6 +44,7 @@ import os
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -52,19 +53,20 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from analyzer.footprints import _rotation  # noqa: E402
+from analyzer.footprints import Placed, _rotation  # noqa: E402
 from analyzer.rof2check import FormatReport, check_eqg  # noqa: E402
-from core.eqg import EqgZone  # noqa: E402
 from core.paths import OutputRoot, assert_output_allowed  # noqa: E402
 from core.ter import MAGIC_TERRAIN, SHADER_OPAQUE, Material, TerFile  # noqa: E402
-from core.zon import ZonFile, ZonLight, ZonObject  # noqa: E402
+from exporters import eq  # noqa: E402
 from generators import ladder as lad  # noqa: E402
 from generators.export import MOVE_ASIDE, SERVER_MAPS_ASIDE, resolve_shortname  # noqa: E402
 from generators.sqlexport import export_sql  # noqa: E402
 from generators.textures.dds import rgba_to_dds  # noqa: E402
 from generators.textures.font import text_mask  # noqa: E402
 from generators.textures.sites import site_texture  # noqa: E402
+from generators.to_scene import to_scene  # noqa: E402
 from generators.zone_spec import ZoneSpec  # noqa: E402
+from scene import Light, Scene  # noqa: E402
 
 #: The output folder under ``output/``.
 OUT_DIR = "ladder_test"
@@ -231,46 +233,34 @@ def room_mesh(sts: List[Station]) -> TerFile:
 # The zone
 # ---------------------------------------------------------------------------
 
-def build_archive(short: str, seed: int = DEFAULT_SEED) -> Tuple[EqgZone, List[Station]]:
-    """The zone ``short``'s archive (not written) and its stations."""
-    sts = stations()
-    ter = room_mesh(sts)
-    zon = ZonFile()
-    zon.models.append(f"TER_{short.upper()}.TER")
-    eqg = EqgZone(short)
-    eqg.add_model(f"ter_{short}.ter", ter.to_bytes())
-    eqg.set_terrain(ter, pack=False)
-    model_id: Dict[str, int] = {}
-    count: Dict[str, int] = {}
-    for st in sts:
-        stem = lad.model_stem(RACE, st.length, st.slab)
-        if stem not in model_id:
-            model_id[stem] = len(zon.models)
-            zon.models.append(lad.zon_model_name(RACE, st.length, st.slab))
-            eqg.add_model(lad.model_file(RACE, st.length, st.slab),
-                          lad.ladder_model(st.length, RACE, st.slab).to_bytes())
-        k = count[stem] = count.get(stem, -1) + 1
-        f = foot(st)
-        pitch, roll = lad.lean_angles(st.lean)
-        zon.objects.append(ZonObject(name=f"{stem}{k:02d}", model_id=model_id[stem],
-                                     x=float(f[0]), y=float(f[1]), z=float(f[2]),
-                                     yaw=st.yaw, pitch=pitch, roll=roll, scale=1.0))
-    for i, x in enumerate((30.0, 100.0, 170.0)):
-        for j, y in enumerate((30.0, 90.0)):
-            zon.lights.append(ZonLight(name=f"ladder_light_{i}{j}", x=x, y=y, z=CEILING - 8,
-                                       r=1.0, g=0.85, b=0.6, radius=120.0))
-    eqg.set_placement(zon)
-    eqg.add_texture("ladder_test_stone.dds", site_texture("stone", seed))
-    for name, dds in lad.ladder_textures(seed).items():
-        eqg.add_texture(name, dds)
-    for st in sts:
-        eqg.add_texture(_sign_name(st.number) + ".dds", _sign_texture(st.number))
-    return eqg, sts
-
-
 def spec_for(short: str) -> ZoneSpec:
     """The ZoneSpec the SQL and the format check read: a dungeon, its safe point."""
     return ZoneSpec(name=short, zone_type="dungeon", safe_point=SAFE_POINT)
+
+
+def zone_scene(short: str, seed: int = DEFAULT_SEED) -> Tuple[Scene, List[Station]]:
+    """The zone ``short`` as a scene, which the EverQuest exporter packs, and its stations."""
+    sts = stations()
+    textures = {"ladder_test_stone.dds": site_texture("stone", seed)}
+    textures.update((_sign_name(st.number) + ".dds", _sign_texture(st.number)) for st in sts)
+    models: Dict[str, TerFile] = {}
+    placed = []
+    count: Dict[str, int] = {}
+    for st in sts:
+        file = lad.model_file(RACE, st.length, st.slab)
+        if file not in models:
+            models[file] = lad.ladder_model(st.length, RACE, st.slab)
+        stem = lad.model_stem(RACE, st.length, st.slab)
+        k = count[stem] = count.get(stem, -1) + 1
+        x, y, z = (float(v) for v in foot(st))
+        pitch, roll = lad.lean_angles(st.lean)
+        placed.append(Placed(f"{stem}{k:02d}", file, models[file], x, y, z, st.yaw, pitch, roll,
+                             kind="ladder"))
+    lights = [Light(f"ladder_light_{i}{j}", (x, y, CEILING - 8), (1.0, 0.85, 0.6), 120.0)
+              for i, x in enumerate((30.0, 100.0, 170.0)) for j, y in enumerate((30.0, 90.0))]
+    ladders = SimpleNamespace(models=models, textures=lad.ladder_textures(seed), placed=placed)
+    return to_scene(spec_for(short), room_mesh(sts), textures=textures, lights=lights,
+                    ladders=ladders), sts
 
 
 def sidecar(short: str, sts: List[Station], seed: int) -> dict:
@@ -344,15 +334,13 @@ def write(short: Optional[str] = None, seed: int = DEFAULT_SEED,
         out.mkdir(exist_ok=True)
         root = OutputRoot(out)
     rel = f"{OUT_DIR}/{short}"
-    eqg, sts = build_archive(short, seed)
-    files = []
-    eqg_path = root.path(rel, f"{short}.eqg")
-    eqg.write(eqg_path, root=root)
-    files.append(eqg_path)
+    spec = spec_for(short)
+    scene, sts = zone_scene(short, seed)
+    eqg_path, = eq.export(scene, spec, OutputRoot(root.path(rel)))
+    files = [eqg_path]
     side = root.write_text(f"{rel}/{short}.zone.json",
                            json.dumps(sidecar(short, sts, seed), indent=2) + "\n")
     files.append(side)
-    spec = spec_for(short)
     report = check_eqg(eqg_path, spec, sidecar_path=side, expected_name=short)
     if not report.passed:
         bad = [m for c in report.checks if not c.passed for m in c.messages]

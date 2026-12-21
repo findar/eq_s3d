@@ -154,7 +154,7 @@ def test_the_clear_waters_are_see_through_and_the_rest_solid():
 
 
 def test_a_clear_liquid_carries_its_alpha_into_the_eqg_and_the_preview():
-    from core.eqg import dds_alpha
+    from generators.textures.dds import dds_alpha
 
     spec = _zone(zone_type="dungeon", dungeon_theme="temple")     # holy water, blood
     apply_liquid_looks(spec)

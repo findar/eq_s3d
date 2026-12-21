@@ -34,7 +34,10 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive, _filename_crc32
 from core.ter import TerFile
 from core.zon import ZonFile
+from exporters import eq
+from exporters.eq.read import load_ter_from_eqg
 from generators.builder import ZoneBuilder
+from generators.to_scene import to_scene
 
 from tests.pbt_helpers import (
     build_raw,
@@ -252,7 +255,7 @@ def test_pfs_crc_matches_reference(name):
 #   regions) survive. So this test asserts the round-trip on BOTH binaries:
 #     * TER: re-derived `ZoneBuilder._build_geometry` bytes == archived TER, then
 #       field-wise vertices/polygons/materials (floats bit-equal via `f32`);
-#     * ZON: re-derived `ZoneBuilder._build_zon` bytes == archived ZON, then
+#     * ZON: re-derived `to_scene` -> `exporters.eq` bytes == archived ZON, then
 #       field-wise models/objects/lights/regions (floats bit-equal via `f32`) --
 #       which is where the design's "objects, lights and regions" (and the
 #       elemental-tint regions) actually are.
@@ -261,9 +264,9 @@ def test_pfs_crc_matches_reference(name):
 #
 # Builder call shapes, verified against generators/builder.py:
 #   `ZoneBuilder.build` serialises geometry via
-#   `self._build_geometry(spec.name.lower(), ter_version=2)` and placement via
-#   `self._build_zon(f"ter_{spec.name.lower()}.ter")`, so the re-derivation here
-#   uses those exact arguments. `build_raw` archives the TER under
+#   `self._build_geometry(spec.name.lower(), ter_version=2)` and hands the TER, the
+#   spec and `self._lights(decor)` to `to_scene`, whose scene the exporter writes the
+#   placement from, so the re-derivation here does the same. `build_raw` archives the TER under
 #   `ter_<name>.ter` and the ZON under `<name>.zon` (name = spec.name.lower()).
 # ---------------------------------------------------------------------------
 
@@ -365,7 +368,7 @@ def test_ter_zon_roundtrip(zone_type, n, semantic):
          vertices, polygons and materials are field-for-field equal to the
          re-derived one, with every float bit-equal (snapped to IEEE-754 single
          precision via ``f32``).
-      3. The same two checks hold for the ZON (``ZoneBuilder._build_zon``):
+      3. The same two checks hold for the ZON (``to_scene``, then ``exporters.eq``):
          re-derived bytes equal the archived ZON, and parsing it back gives
          models, objects, regions and lights field-for-field equal with floats
          bit-equal. The ZON is where ``objects``, ``lights`` and ``regions``
@@ -417,7 +420,7 @@ def test_ter_zon_roundtrip(zone_type, n, semantic):
     # same byte + field-wise round-trip. This covers the design's "objects,
     # lights and regions" -- the ZON is where those actually live -- and the
     # elemental-tint regions the semantic layer emits.
-    re_zon = ZoneBuilder(spec)._build_zon(f"ter_{name}.ter")
+    re_zon = eq._zon(to_scene(spec, re_ter, textures={}, lights=ZoneBuilder(spec)._lights(None)))
     assert re_zon.to_bytes() == zon_bytes, (
         "re-derived ZON bytes differ from the ZON archived in the .eqg "
         "(builder placement serialisation is not stable)"
@@ -635,7 +638,7 @@ def test_walk_surface_equivalence(zone_type, n, vert, s):
 
     with fresh_dir() as out:
         result, _ter_bytes, _zon_bytes = build_raw(spec, out)
-        ter, _zone_name = T.load_ter_from_eqg(result.eqg_path)
+        ter, _zone_name = load_ter_from_eqg(result.eqg_path)
 
         # The fork point's seam rule has no wall test (step 83 added it): the speed-up
         # is compared with the walls left out of the live seam rule too.

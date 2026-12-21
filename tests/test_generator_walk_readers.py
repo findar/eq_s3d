@@ -1,7 +1,8 @@
 """Step 87 task 1 (S-87-Req-1): the readers in ``generators/`` that build a walk surface of their
 own build it with the zone's spec, as the gate does, so a shown Feature top (step 43) is not
 floor: ``mapgeom.extract_outline`` when no surface is handed in, the wilderness
-``bowl.check_bowl`` (and ``build.bowl_report``, which calls it) and ``build._reached_faces``.
+``bowl.check_bowl``, and in ``analyzer.bowl_gate`` ``bowl_report``, which calls it, and
+``_reached_faces``.
 
 An outdoor dungeon carries both: the wilderness bowl and the rooms' Features on one TER. Each
 reader's surface is caught where it seeds its flood.
@@ -12,6 +13,7 @@ import pytest
 import analyzer.traverse as traverse
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer import bowl_gate
 from analyzer.traverse import AgentModel, build_walk_surface
 from generators import mapgeom
 from generators import outdoor_dungeon as od
@@ -59,8 +61,8 @@ def caught(monkeypatch):
 READERS = {
     "mapgeom.extract_outline": lambda spec, ter: mapgeom.extract_outline(ter, spec.safe_point, spec=spec),
     "bowl.check_bowl": lambda spec, ter: check_bowl(*_land(spec), ter=ter, spec=spec),
-    "build.bowl_report": lambda spec, ter: wbuild.bowl_report(spec, ter),
-    "build._reached_faces": lambda spec, ter: wbuild._reached_faces(spec, ter, AgentModel()),
+    "bowl_gate.bowl_report": lambda spec, ter: bowl_gate.bowl_report(spec, ter),
+    "bowl_gate._reached_faces": lambda spec, ter: bowl_gate._reached_faces(spec, ter, AgentModel()),
 }
 
 

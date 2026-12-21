@@ -7,7 +7,7 @@ Orchestrates the full generation pipeline:
               →  Scene  →  .eqg archive  (``exporters.eq``)
                         →  .glb preview  +  .zone.json sidecar  (``exporters.gltf``)
 
-This is the single entry point the CLI and (later) the AI agent call.
+``generators.pipeline`` calls it for every zone: the command line, the server and rebuilds.
 """
 
 from __future__ import annotations
@@ -18,23 +18,17 @@ from pathlib import Path
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
-from core.eqg import blend_textures
 from core.paths import OutputRoot
-from core.zon import ZonFile, ZonLight, ZonObject, ZonRegion
 from core.ter import TerFile
 from exporters import eq
 from exporters.gltf import preview, sidecar
+from scene import Light
 from .zone_spec import ZoneSpec
+from .textures.dds import blend_textures, dds_to_rgb
 from .textures.factory import texture_with_mode
 from .textures.library import covered_parts
 from .to_scene import to_scene
 from .backends import backend_for, BoxBackend
-
-# Region kind → ZON name prefix
-_REGION_PREFIX = {
-    "water": "AWT", "lava": "ALV", "pvp": "APK",
-    "zoneline": "ATP", "ice": "ASL", "generic": "APV",
-}
 
 # The Build_Name alphabet (umbrella glossary; design "Build_Name artifact
 # naming", Req 8.1/8.2). Every artifact a build writes — the ``.eqg`` archive,
@@ -105,7 +99,7 @@ def texel_density(theme: str, surface: str) -> float:
 
 def assign_texel_densities(spec: ZoneSpec) -> None:
     """Set ``texel_density`` on each room-graph surface material that a
-    recipe (or the AI provider) will draw: the theme profile's median for its
+    recipe or a library picture will draw: the theme profile's median for its
     surface, times its builder race's ``semantics.texture_scale`` (S-327: a
     giant's bricks are 2.65 times a human's). Placeholder-mode materials keep
     100 u so their labels stay readable; wilderness materials and any density
@@ -444,7 +438,6 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
             add(ladders.models[fname], lambda n: "ladder")
 
     if dds_by_name:
-        from core.eqg import dds_to_rgb
         from .textures.conformance import look_stats
         from .textures.recipes import covered_recipes, painted as painted_recipe, resolve
         for name, e in entries.items():
@@ -488,116 +481,6 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     return [entries[k] for k in sorted(entries)]
 
 
-def _vegetation_meshes(veg) -> Optional[list]:
-    """The GLB ``vegetation`` mesh (Req 9.1): every tree's model, scaled,
-    turned by its yaw and moved to its spot, merged into one mesh coloured by
-    its Species' bark (trunk) and leaf (canopy) base colours. ``None`` when
-    there are no trees, so the GLB stays the single terrain mesh."""
-    if veg is None or not veg.placement.instances:
-        return None
-    import numpy as np
-    from generators.vegetation.kit import load_vegetation_kit
-
-    lookup = veg.species if veg.species is not None else load_vegetation_kit(veg.report["kit"]).species
-    parts = {}
-    for species, fname in veg.model_index.items():
-        model = veg.models[fname]
-        v = np.array([[p.x, p.y, p.z] for p in model.vertices], dtype=np.float64)
-        n = np.array([[p.nx, p.ny, p.nz] for p in model.vertices], dtype=np.float64)
-        f = np.array([[q.v1, q.v2, q.v3] for q in model.polygons], dtype=np.int64)
-        sp = lookup[species]
-        rgba = {0: (*sp.bark, 255), 1: (*sp.leaf, 255)}
-        col = np.full((len(v), 4), 255, dtype=np.uint8)
-        for q in model.polygons:
-            col[[q.v1, q.v2, q.v3]] = rgba.get(q.material, rgba[0])
-        parts[species] = (v, n, f, col)
-
-    # Each Species' trees turned in one stacked ``matmul`` (each tree's 3 x 3 slice is
-    # the same product as ``v @ rot.T`` alone, so the same floats), then laid out in
-    # placement order; one tree at a time cost ~0.15 s at huge dense (step 96).
-    trees = veg.placement.instances
-    by_species = {}
-    for k, tree in enumerate(trees):
-        by_species.setdefault(tree.species, []).append(k)
-    sizes = np.array([len(parts[t.species][0]) for t in trees], dtype=np.int64)
-    starts = np.concatenate(([0], np.cumsum(sizes)[:-1]))
-    total = int(sizes.sum())
-    verts = np.empty((total, 3))
-    norms = np.empty((total, 3))
-    cols = np.empty((total, 4), dtype=np.uint8)
-    fsizes = np.array([len(parts[t.species][2]) for t in trees], dtype=np.int64)
-    fstarts = np.concatenate(([0], np.cumsum(fsizes)[:-1]))
-    faces = np.empty((int(fsizes.sum()), 3), dtype=np.int64)
-    for species, ks in by_species.items():
-        v, n, f, col = parts[species]
-        rots = np.empty((len(ks), 3, 3))
-        moves = np.empty((len(ks), 3))
-        scales = np.empty(len(ks))
-        for m, k in enumerate(ks):
-            tree = trees[k]
-            c, s = np.cos(tree.yaw), np.sin(tree.yaw)
-            rots[m] = ((c, -s, 0.0), (s, c, 0.0), (0.0, 0.0, 1.0))
-            moves[m] = (tree.x, tree.y, tree.z)
-            scales[m] = tree.scale
-        rot_t = rots.transpose(0, 2, 1)
-        vv = np.matmul(v[None], rot_t) * scales[:, None, None] + moves[:, None, :]
-        nn = np.matmul(n[None], rot_t)
-        rows = (starts[ks][:, None] + np.arange(len(v))[None, :]).ravel()
-        verts[rows] = vv.reshape(-1, 3)
-        norms[rows] = nn.reshape(-1, 3)
-        cols[rows] = np.tile(col, (len(ks), 1))
-        frows = (fstarts[ks][:, None] + np.arange(len(f))[None, :]).ravel()
-        faces[frows] = (f[None] + starts[ks][:, None, None]).reshape(-1, 3)
-    return [("vegetation", verts, faces, cols, norms)]
-
-
-def _sites_mesh(sites) -> Optional[tuple]:
-    """The GLB ``sites`` mesh: every Structure's model turned by its yaw and
-    moved to its spot, merged, coloured by its materials' base colours.
-    ``None`` when there are no Structures."""
-    if sites is None or not sites.structures:
-        return None
-    import numpy as np
-    from generators.textures.sites import BASE_COLOR
-
-    parts = {}
-    for fname, model in sites.models.items():
-        v = np.array([[p.x, p.y, p.z] for p in model.vertices], dtype=np.float64)
-        n = np.array([[p.nx, p.ny, p.nz] for p in model.vertices], dtype=np.float64)
-        f = np.array([[q.v1, q.v2, q.v3] for q in model.polygons], dtype=np.int64)
-        rgba = {m.index: (*BASE_COLOR.get(m.name[len("site_"):], (128, 128, 128)), 255)
-                for m in model.materials}
-        col = np.full((len(v), 4), 255, dtype=np.uint8)
-        for q in model.polygons:
-            col[[q.v1, q.v2, q.v3]] = rgba[q.material]
-        parts[fname] = (v, n, f, col)
-    verts, norms, faces, cols = [], [], [], []
-    base = 0
-    for fname, st in sites.structures:
-        v, n, f, col = parts[fname]
-        c, s = np.cos(st.yaw), np.sin(st.yaw)
-        rot = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
-        verts.append(v @ rot.T + (st.x, st.y, st.z))
-        norms.append(n @ rot.T)
-        faces.append(f + base)
-        cols.append(col)
-        base += len(v)
-    return ("sites", np.vstack(verts), np.vstack(faces), np.vstack(cols), np.vstack(norms))
-
-
-def _extra_meshes(veg, sites, decor=None, ladders=None) -> Optional[list]:
-    """The GLB's meshes beyond the terrain: trees, then Structures, then Props, then ladders."""
-    meshes = list(_vegetation_meshes(veg) or [])
-    site_mesh = _sites_mesh(sites)
-    if site_mesh is not None:
-        meshes.append(site_mesh)
-    if decor is not None and decor.placed:
-        meshes.append(decor.mesh())
-    if ladders:
-        meshes.append(ladders.mesh())
-    return meshes or None
-
-
 class LadderBuild:
     """The ladders a build places (step 308, ``generators.ladders``): ``models`` by archive file
     name, ``textures`` (the wood and the slab's clear texture) and ``placed`` (the
@@ -615,42 +498,12 @@ class LadderBuild:
     def __bool__(self) -> bool:
         return bool(self.placed)
 
-    def mesh(self) -> tuple:
-        """The GLB ``ladders`` mesh: every ladder's model turned (yaw, then its lean) and moved,
-        its wood in the wood texture's mean colour; the invisible slab left out."""
-        import numpy as np
-        from analyzer.footprints import _rotation
-        from core.eqg import dds_to_rgb
-        from core.ter import SHADER_ALPHA
-
-        verts, norms, faces, cols = [], [], [], []
-        base = 0
-        for p in self.placed:
-            m = p.model
-            v = np.array([[q.x, q.y, q.z] for q in m.vertices], dtype=np.float64)
-            n = np.array([[q.nx, q.ny, q.nz] for q in m.vertices], dtype=np.float64)
-            hidden = {x.index for x in m.materials if x.shader == SHADER_ALPHA}
-            f = np.array([[q.v1, q.v2, q.v3] for q in m.polygons if q.material not in hidden],
-                         dtype=np.int64).reshape(-1, 3)
-            wood = next((_diffuse_of(x) for x in m.materials if x.index not in hidden), None)
-            rgb = (_drawn_colour(self.textures[wood], dds_to_rgb)
-                   if wood in self.textures else (120, 90, 60))
-            col = np.full((len(v), 4), 255, dtype=np.uint8)
-            col[:, :3] = rgb
-            rot = _rotation(p.yaw, p.pitch, p.roll)
-            verts.append(v @ rot.T * p.scale + (p.x, p.y, p.z))
-            norms.append(n @ rot.T)
-            faces.append(f + base)
-            cols.append(col)
-            base += len(v)
-        return ("ladders", np.vstack(verts), np.vstack(faces), np.vstack(cols), np.vstack(norms))
-
 
 # ---------------------------------------------------------------------------
 # Decor: Props in rooms (room-decor spec task 9, Reqs 9, 10.3, 10.5, 10.6)
 # ---------------------------------------------------------------------------
 
-#: A light-bearing Prop's ZON light: warm, a torch's reach (Req 9.1).
+#: A light-bearing Prop's light: warm, a torch's reach (Req 9.1).
 PROP_LIGHT_RGB = (1.0, 0.6, 0.25)
 PROP_LIGHT_RADIUS = 30.0
 #: The entryway's light (step 363, S-363-Req-1), from stock's zone-ins (35 Classic to PoP
@@ -682,11 +535,11 @@ def room_light_rgb(spec: ZoneSpec, room) -> Tuple[float, float, float]:
     return PROP_LIGHT_RGB
 
 
-def entry_light(spec: ZoneSpec) -> Optional[ZonLight]:
+def entry_light(spec: ZoneSpec) -> Optional[Light]:
     """The entryway's light (S-363-Req-1): on its centreline ``ENTRY_LIGHT_AHEAD`` u on from
     the landing toward the first room, ``ENTRY_LIGHT_UP`` H over its floor and at least 1 H
     under its ceiling, in the first room's colour; None for a zone with no entryway. Never
-    geometry: a ZON light only."""
+    geometry: a light only."""
     import math
     from . import semantics
     from .layout import ENTRY_LAND, ENTRY_LAND_MIN_H, _entry_line, entryway_of
@@ -711,8 +564,8 @@ def entry_light(spec: ZoneSpec) -> Optional[ZonLight]:
     up = max(0.0, min(ENTRY_LIGHT_UP * h, cor.height - h))
     room = next((r for r in spec.rooms if r.id == cor.from_room), None)
     r, g, b = room_light_rgb(spec, room) if room is not None else PROP_LIGHT_RGB
-    return ZonLight(name="entry_light", x=round(x, 4), y=round(y, 4), z=cor.to_z + up,
-                    r=r, g=g, b=b, radius=ENTRY_LIGHT_RADIUS)
+    return Light("entry_light", (round(x, 4), round(y, 4), cor.to_z + up), (r, g, b),
+                 ENTRY_LIGHT_RADIUS)
 
 
 def prop_middle(p) -> Tuple[float, float, float]:
@@ -722,7 +575,7 @@ def prop_middle(p) -> Tuple[float, float, float]:
     return (p.x, p.y, p.z + half)
 
 
-def fill_lights(spec: ZoneSpec, rooms, lights) -> List[ZonLight]:
+def fill_lights(spec: ZoneSpec, rooms, lights) -> List[Light]:
     """The rooms' fill lights (S-363-Req-2): for each ``(RoomContext, Decorated, _)`` of
     ``rooms`` that is a room of *spec*, its Props whose middle (:func:`prop_middle`) no light of
     *lights* (or a fill light before it) reaches, a light over the ones within ``FILL_REACH``
@@ -732,8 +585,8 @@ def fill_lights(spec: ZoneSpec, rooms, lights) -> List[ZonLight]:
     from . import semantics
 
     by_id = {r.id: r for r in spec.rooms}
-    reach = [((lt.x, lt.y, lt.z), lt.radius) for lt in lights]
-    out: List[ZonLight] = []
+    reach = [(lt.position, lt.radius) for lt in lights]
+    out: List[Light] = []
     for ctx, d, _ in rooms:
         room = by_id.get(ctx.id)
         if ctx.source != "room" or room is None:
@@ -751,8 +604,7 @@ def fill_lights(spec: ZoneSpec, rooms, lights) -> List[ZonLight]:
             z = min(max(z, room.floor_z + h), room.floor_z + 0.75 * room.height)
             c = (round(x, 4), round(y, 4), round(z, 4))
             radius = round(max(FILL_MIN, max(math.dist(c, m) for m in near) + FILL_MARGIN), 4)
-            out.append(ZonLight(name=f"decor_fill_{len(out):04d}", x=c[0], y=c[1], z=c[2],
-                                r=rgb[0], g=rgb[1], b=rgb[2], radius=radius))
+            out.append(Light(f"decor_fill_{len(out):04d}", c, rgb, radius))
             reach.append((c, radius))
             dark = [m for m in dark if math.dist(m, c) > radius]
     return out
@@ -949,16 +801,6 @@ def _flame(model: TerFile) -> Tuple[float, float, float]:
     return (float(lo[0] + hi[0]) / 2, float(lo[1] + hi[1]) / 2, float(hi[2]))
 
 
-def _drawn_colour(dds: bytes, dds_to_rgb) -> Tuple[int, int, int]:
-    """A texture's mean colour over the texels with any alpha (all of them when none has)."""
-    import numpy as np
-
-    rgb = dds_to_rgb(dds).reshape(-1, 3)
-    alpha = np.frombuffer(dds[128:128 + len(rgb) * 4], dtype=np.uint8)[3::4]
-    drawn = rgb[alpha > 0] if (alpha > 0).any() else rgb
-    return tuple(int(c) for c in drawn.mean(axis=0))
-
-
 class DecorBuild:
     """A build's Props: each room's placement, each model in use imported once
     (``models``/``textures``, packed as the ``site_`` path packs Structures)
@@ -981,19 +823,18 @@ class DecorBuild:
         # in id order; empty for a one-District zone, whose record is as it always was.
         self.districts: List[dict] = []
 
-    def lights(self) -> List[ZonLight]:
-        """One ZON point light per light-bearing Prop, at its flame (Req 9.1)."""
+    def lights(self) -> List[Light]:
+        """One point light per light-bearing Prop, at its flame (Req 9.1)."""
         import math
         out = []
         for k, (fname, p) in enumerate(f for f in self.placed if f[1].light):
             fx, fy, fz = _flame(self.models[fname])
             fy, fz = fy * math.cos(p.roll), fz * math.cos(p.roll)    # turned over (step 348)
             c, s = math.cos(p.yaw), math.sin(p.yaw)
-            out.append(ZonLight(
-                name=f"decor_light_{k:04d}",
-                x=p.x + (c * fx - s * fy) * p.scale, y=p.y + (s * fx + c * fy) * p.scale,
-                z=p.z + fz * p.scale, r=PROP_LIGHT_RGB[0], g=PROP_LIGHT_RGB[1],
-                b=PROP_LIGHT_RGB[2], radius=PROP_LIGHT_RADIUS))
+            out.append(Light(
+                f"decor_light_{k:04d}",
+                (p.x + (c * fx - s * fy) * p.scale, p.y + (s * fx + c * fy) * p.scale,
+                 p.z + fz * p.scale), PROP_LIGHT_RGB, PROP_LIGHT_RADIUS))
         return out
 
     def room_records(self) -> Dict[str, dict]:
@@ -1055,46 +896,6 @@ class DecorBuild:
                 **({"cut": self.cut} if self.cut else {}),
                 **({"moved": self.moved} if self.moved else {}),
                 "check": [f"{ctx.id}: {why}" for ctx, _, probs in self.rooms for why in probs]}
-
-    def mesh(self) -> tuple:
-        """The GLB ``decor`` mesh: every Prop's model scaled, turned and moved,
-        merged, each texture's mean colour (over the texels the client draws: a
-        masked banner's clear ground left out) on its triangles. Triangles the
-        client never draws (``Boundary`` materials) are left out."""
-        import numpy as np
-        from core.eqg import dds_to_rgb
-        from core.ter import SHADER_BOUNDARY
-
-        rgb_of: Dict[str, Tuple[int, int, int]] = {}
-        parts = {}
-        for fname, model in self.models.items():
-            v = np.array([[p.x, p.y, p.z] for p in model.vertices], dtype=np.float64)
-            n = np.array([[p.nx, p.ny, p.nz] for p in model.vertices], dtype=np.float64)
-            f = np.array([[q.v1, q.v2, q.v3] for q in model.polygons], dtype=np.int64).reshape(-1, 3)
-            mat_of = np.array([q.material for q in model.polygons], dtype=np.int64)
-            col = np.full((len(v), 4), 200, dtype=np.uint8)
-            col[:, 3] = 255
-            hidden = {m.index for m in model.materials if m.shader == SHADER_BOUNDARY}
-            for mat in model.materials:
-                tex = _diffuse_of(mat)
-                if tex not in self.textures or mat.index in hidden:
-                    continue
-                if tex not in rgb_of:
-                    rgb_of[tex] = _drawn_colour(self.textures[tex], dds_to_rgb)
-                col[f[mat_of == mat.index].ravel(), :3] = rgb_of[tex]
-            parts[fname] = (v, n, f[~np.isin(mat_of, list(hidden))], col)
-        verts, norms, faces, cols = [], [], [], []
-        base = 0
-        from analyzer.footprints import _rotation
-        for fname, p in self.placed:
-            v, n, f, col = parts[fname]
-            rot = _rotation(p.yaw, 0.0, p.roll)     # a roll turns a hanging model over (step 348)
-            verts.append(v @ rot.T * p.scale + (p.x, p.y, p.z))
-            norms.append(n @ rot.T)
-            faces.append(f + base)
-            cols.append(col)
-            base += len(v)
-        return ("decor", np.vstack(verts), np.vstack(faces), np.vstack(cols), np.vstack(norms))
 
 
 class BareCap:
@@ -1786,12 +1587,12 @@ class ZoneBuilder:
             textures[HIDDEN_TEXTURE] = hidden_texture()
         return textures, modes, dds_by_name
 
-    def _lights(self, decor) -> List[ZonLight]:
+    def _lights(self, decor) -> List[Light]:
         """Every light of the zone, in the order written: the spec's, the entryway's (step 363,
         S-363-Req-1), one more per light-bearing Prop (the room's own stays, Req 9.1), then a
         fill light over a room's Props none of those reaches (S-363-Req-2)."""
-        lights = [ZonLight(name=lt.id, x=lt.x, y=lt.y, z=lt.z, r=lt.r, g=lt.g, b=lt.b,
-                           radius=lt.radius) for lt in self.spec.lights]
+        lights = [Light(lt.id, (lt.x, lt.y, lt.z), (lt.r, lt.g, lt.b), float(lt.radius))
+                  for lt in self.spec.lights]
         entry = entry_light(self.spec)
         if entry is not None:
             lights.append(entry)
@@ -1901,26 +1702,6 @@ class ZoneBuilder:
                 out[f"veg_{name}_bark"], out[f"veg_{name}_leaf"] = kinds[name].bark, kinds[name].leaf
         return out
 
-    def _material_color_map(self, ter: TerFile) -> dict:
-        """
-        Map each TER material index → its spec base colour (r,g,b 0-255), so
-        the GLB preview reflects the zone's intended palette. Matches by
-        material name; the terrain backend uses a single 'ground' material, so
-        fall back to the dominant floor colour.
-        """
-        colors: dict = {}
-        for mat in ter.materials:
-            spec_mat = self.spec.materials.get(mat.name)
-            if spec_mat is not None:
-                colors[mat.index] = spec_mat.color
-            else:
-                # Terrain single-material meshes: use floor/wall colour
-                fallback = (self.spec.materials.get("wall")
-                            or self.spec.materials.get("floor"))
-                if fallback is not None:
-                    colors[mat.index] = fallback.color
-        return colors
-
     # ------------------------------------------------------------------
     # Geometry backend selection
     # ------------------------------------------------------------------
@@ -1950,90 +1731,6 @@ class ZoneBuilder:
         box = BoxBackend()
         ter = box.build(self.spec, ter_name, ter_version)
         return ter, box.name, warnings
-
-    def _build_zon(self, ter_filename: str, veg=None, sites=None, decor=None,
-                   ladders=None) -> ZonFile:
-        """The placements as a ZON. No build reads it any more (the archive's is
-        ``exporters.eq``'s): it goes in step 463 task 7, with the test that does."""
-        zon = ZonFile()
-
-        # The terrain mesh is the ZON's first model (RoF2 convention):
-        # ``TER_<NAME>.TER`` — the Build_Name upper-cased, the ONLY uppercase
-        # form of the stem (design "Build_Name artifact naming", Req 8.2). The
-        # ``ter_filename`` is already ``ter_<name>.ter`` so upper-casing it
-        # yields exactly ``TER_<NAME>.TER``.
-        zon.models.append(ter_filename.upper())
-
-        # Trees (Req 8.2): each packed model once after the TER, one object per
-        # tree, yaw in radians.
-        if veg is not None:
-            model_id = {}
-            for fname in sorted(veg.models):
-                model_id[fname] = len(zon.models)
-                zon.models.append(fname)
-            for i, tree in enumerate(veg.placement.instances):
-                zon.objects.append(ZonObject(
-                    name=f"veg_{i:04d}",
-                    model_id=model_id[veg.model_index[tree.species]],
-                    x=tree.x, y=tree.y, z=tree.z,
-                    yaw=tree.yaw, scale=tree.scale,
-                ))
-
-        # Structures (POIs spec Req 8.4): each packed model once after the
-        # trees', one object per Structure; yaw is the way its front faces
-        # (archive decision 10), Z the surface under its centre.
-        if sites is not None and sites.structures:
-            site_id = {}
-            for fname in sorted(sites.models):
-                site_id[fname] = len(zon.models)
-                zon.models.append(fname)
-            for i, (fname, st) in enumerate(sites.structures):
-                zon.objects.append(ZonObject(
-                    name=f"site_{i:04d}", model_id=site_id[fname],
-                    x=st.x, y=st.y, z=st.z, yaw=st.yaw, scale=1.0,
-                ))
-
-        # Props (room-decor Req 10.5): each stock model in use once after the
-        # Structures', one object per Prop at its scale.
-        if decor is not None and decor.placed:
-            prop_id = {}
-            for fname in sorted(decor.models):
-                prop_id[fname] = len(zon.models)
-                zon.models.append(fname)
-            for i, (fname, p) in enumerate(decor.placed):
-                zon.objects.append(ZonObject(
-                    name=f"decor_{i:04d}", model_id=prop_id[fname],
-                    x=p.x, y=p.y, z=p.z, yaw=p.yaw, roll=p.roll, scale=p.scale,
-                ))
-
-        # The ladders (step 308): each model once after the Props', one object per ladder,
-        # leaning by its pitch and roll (``ladder.lean_angles``).
-        if ladders:
-            lad_id = {}
-            for fname in sorted(ladders.models):
-                lad_id[fname] = len(zon.models)
-                zon.models.append(fname[:-len(".mod")].upper() + ".MOD")
-            for p in ladders.placed:
-                zon.objects.append(ZonObject(
-                    name=p.name, model_id=lad_id[p.model_name], x=p.x, y=p.y, z=p.z,
-                    yaw=p.yaw, pitch=p.pitch, roll=p.roll, scale=p.scale,
-                ))
-
-        zon.lights = self._lights(decor)
-
-        for region in self.spec.regions:
-            prefix = _REGION_PREFIX.get(region.kind, "APV")
-            zon.regions.append(ZonRegion(
-                name=f"{prefix}_{region.id}",
-                center_x=region.center_x,
-                center_y=region.center_y,
-                center_z=region.center_z,
-                extend_x=region.extent_x,
-                extend_y=region.extent_y,
-                extend_z=region.extent_z,
-            ))
-
-        return zon
 
 
 class BuildResult:

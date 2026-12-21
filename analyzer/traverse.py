@@ -458,14 +458,6 @@ def scene_of(zone: "Scene | str | Path") -> Scene:
     return read_scene(zone)
 
 
-def __getattr__(name: str):
-    """The archive's own readers under the names they had here, until step 463 task 7."""
-    if name in ("load_ter_from_eqg", "placed_models", "ter_bytes_from_eqg"):
-        from exporters.eq import read
-        return getattr(read, name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-
-
 # ---------------------------------------------------------------------------
 # Surface extraction + walkable adjacency
 # ---------------------------------------------------------------------------

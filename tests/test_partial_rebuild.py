@@ -29,10 +29,10 @@ import generators.builder as builder_mod
 import generators.pipeline as pipeline_mod
 import generators.rebuild as rebuild_mod
 import server.app as app_mod
+from analyzer.bowl_gate import outdoor_dungeon_report
 from analyzer.traverse import _door_strips
 from exporters.eq.read import read_scene, ter_bytes_from_eqg
 from generators.decor.stock import eq_path_from_env
-from generators.outdoor_dungeon import outdoor_dungeon_report
 from generators.to_scene import to_scene
 from generators.zone_spec import ZoneSpec
 from scene import Instance

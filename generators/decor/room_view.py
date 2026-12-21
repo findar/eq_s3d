@@ -777,9 +777,10 @@ class CutCheck:
     @classmethod
     def of(cls, build: Build) -> Optional["CutCheck"]:
         import json
-        from analyzer.traverse import placed_models, shell_report
+        from analyzer.traverse import shell_report
         from core.pfs import PfsArchive
         from core.ter import TerFile
+        from exporters.eq.read import placed_models
         from generators.rebuild import SHELLS
         from generators.zone_spec import ZoneSpec
 

@@ -6,9 +6,9 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
 What nothing reads any more goes, in its own commit so it can be reverted alone: the old packing in `EqgZone`, the gate's archive readers a script doesn't need, and the recorded import violations that went with them.
 
 ## Done when
-- [ ] The full list passes with no re-record before and after.
-- [ ] `python scripts/check_parts.py --write` drops lines and adds none.
-- [ ] Quick tier ✔; gate and full: lead batch.
+- [x] The full list passes with no re-record before and after.
+- [x] `python scripts/check_parts.py --write` drops lines and adds none.
+- [x] Quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
 - `ZoneBuilder._build_zon` goes here, once tasks 5 and 6 stop calling it. `tests/test_properties_core.py` calls it and `tests/test_wilderness_water.py` imports `_REGION_PREFIX`.
@@ -16,4 +16,4 @@ What nothing reads any more goes, in its own commit so it can be reverted alone:
 - Old saved versions must still load and rebuild.
 
 ## Result
-—
+✔ 973a484e · 57 of 57 the same before and after · quick ✔ 5833 passed; gate and full: lead batch

@@ -288,7 +288,8 @@ def test_a_kept_verdict_is_the_verdict(built, monkeypatch):
     import copy
 
     from analyzer import footprints
-    from analyzer.traverse import load_ter_from_eqg, shell_report
+    from analyzer.traverse import shell_report
+    from exporters.eq.read import load_ter_from_eqg
 
     spec, eqg = built
     ter, name = load_ter_from_eqg(eqg)
@@ -341,7 +342,8 @@ def test_a_kept_floor_judges_as_a_fresh_one(built):
     floor, each case's verdict is the one a fresh floor gives (a mutable ``reached`` is never
     kept); and each kept piece is what the module's own functions give from scratch."""
     from analyzer import footprints as F
-    from analyzer.traverse import load_ter_from_eqg, shell_report
+    from analyzer.traverse import shell_report
+    from exporters.eq.read import load_ter_from_eqg
 
     spec, eqg = built
     ter, name = load_ter_from_eqg(eqg)

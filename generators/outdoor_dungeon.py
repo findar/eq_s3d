@@ -3070,11 +3070,3 @@ def sidecar_block(spec: ZoneSpec) -> Dict:
         "rooms_requested": data["rooms_requested"],
         "rooms": len(spec.rooms),
     }
-
-
-def __getattr__(name: str):
-    """The gate's parts under the names they had here, until step 463 task 7."""
-    if name in ("outdoor_dungeon_report",):
-        from analyzer import bowl_gate
-        return getattr(bowl_gate, name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -555,8 +555,8 @@ class TestBuilder:
         reaches each; Props already lit get none."""
         import math
         from types import SimpleNamespace as NS
-        from core.zon import ZonLight
         from generators.builder import fill_lights, prop_middle
+        from scene import Light
 
         spec = ZoneSpec(name="fill", zone_type="dungeon")
         spec.rooms.append(RoomSpec("room_0", 0, 0, width=300, depth=100, height=60))
@@ -568,14 +568,14 @@ class TestBuilder:
         # One lit by the room's light; two near each other share a fill light; one alone.
         props = [prop(10, 0), prop(130, 30), prop(140, -30), prop(-140, 30)]
         rooms = [(NS(id="room_0", source="room"), NS(props=props), [])]
-        lights = [ZonLight(name=lt.id, x=lt.x, y=lt.y, z=lt.z, radius=lt.radius)
+        lights = [Light(lt.id, (lt.x, lt.y, lt.z), (1.0, 1.0, 1.0), lt.radius)
                   for lt in spec.lights]
         fill = fill_lights(spec, rooms, lights)
         assert [lt.name for lt in fill] == ["decor_fill_0000", "decor_fill_0001"]
-        assert all((lt.r, lt.g, lt.b) == (0.5, 0.4, 0.3) for lt in fill)
+        assert all(lt.colour == (0.5, 0.4, 0.3) for lt in fill)
         for p in props:
             m = prop_middle(p)
-            assert any(math.dist(m, (lt.x, lt.y, lt.z)) <= lt.radius for lt in lights + fill)
+            assert any(math.dist(m, lt.position) <= lt.radius for lt in lights + fill)
         assert fill_lights(spec, [(NS(id="room_0", source="room"), NS(props=props[:1]), [])],
                            lights) == []
 

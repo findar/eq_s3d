@@ -22,8 +22,9 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from analyzer.traverse import AgentModel, shell_report, ter_bytes_from_eqg
+from analyzer.traverse import AgentModel, shell_report
 from core.ter import TerFile
+from exporters.eq.read import ter_bytes_from_eqg
 from generators.builder import ZoneBuilder
 from generators.outline import _fans_sound
 from generators.pipeline import _with_decor

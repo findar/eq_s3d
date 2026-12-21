@@ -12,12 +12,14 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer.bowl_gate import bowl_report
 from analyzer.rof2check import _check_collision_policy
 from analyzer.traverse import AgentModel, build_walk_surface
 from core.ter import FLAG_PASSABLE
-from generators.builder import _REGION_PREFIX, ZoneBuilder
+from exporters.eq import _PREFIX_OF
+from generators.builder import ZoneBuilder
 from generators.textures.procedural import painted_rgb
-from generators.wilderness.build import bowl_report, build_wilderness_ter, wilderness_spec
+from generators.wilderness.build import build_wilderness_ter, wilderness_spec
 from generators.wilderness.water import WATER_SURFACE_MATERIAL
 from generators.zone_spec import ZoneSpec
 
@@ -44,7 +46,7 @@ def test_water_cells_get_a_flat_surface_material_and_awt_region(river_build):
     assert zs == {spec.water_level}
     assert WATER_SURFACE_MATERIAL in spec.materials
     water = [r for r in spec.regions if r.kind == "water"]
-    assert water and _REGION_PREFIX[water[0].kind] == "AWT"
+    assert water and _PREFIX_OF[water[0].kind] == "AWT"
 
 
 def test_water_polygons_are_not_collidable_and_not_standable(river_build):

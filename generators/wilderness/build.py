@@ -1442,12 +1442,3 @@ def ground_scene(spec: ZoneSpec, ter: TerFile) -> Scene:
     sites = sites_for(spec, ter)
     decor = decor_for(spec, ter, [], rooms=False)
     return to_scene(spec, ter, textures={}, trees=veg, sites=sites, decor=decor)
-
-
-def __getattr__(name: str):
-    """The gate's parts under the names they had here, until step 463 task 7."""
-    if name in ("_grid_faces", "_ground_raster", "_reached_faces", "bowl_report", "ground_objects",
-                "structure_failures", "trees_block", "welded"):
-        from analyzer import bowl_gate
-        return getattr(bowl_gate, name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -103,7 +103,7 @@ def test_a_covered_floor_breaks_its_ground_repeat_too():
 
 def test_walls_and_wild_ground_keep_the_plain_picture():
     from generators.textures.base import TextureSpec
-    from core.eqg import dds_to_rgb
+    from generators.textures.dds import dds_to_rgb
 
     for name, sc in (("temple_wall", "wall"), ("wild_dirt", "ground"), ("dungeon_ceiling", "ceiling")):
         assert not L.is_room_floor(name, sc)

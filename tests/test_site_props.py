@@ -164,6 +164,7 @@ def test_p11_sites_with_props_pass_the_footprint_gate(rules, catalogue, control,
     stands on the ground (``ground_scene``, its Props from ``builder.decor_for``). Which models may stand on open ground is the
     catalogue's measured ``open_ground`` (``prop_catalogue.py screen``), not judged here."""
     import generators.wilderness.build as wb
+    from analyzer import bowl_gate
     from analyzer.footprints import check_footprints
     from analyzer.traverse import AgentModel
     from generators.room_context import site_contexts
@@ -183,9 +184,9 @@ def test_p11_sites_with_props_pass_the_footprint_gate(rules, catalogue, control,
             assert all(catalogue.models[p.key].open_ground for p in d.props)
             failed += [f"{control} seed {seed} {ctx.id}: {why}"
                        for why in site_clear_problems(ctx, d.props) + check(ctx, d)]
-        placed = wb.ground_objects(spec, wb.ground_scene(spec, ter))
+        placed = bowl_gate.ground_objects(spec, wb.ground_scene(spec, ter))
         assert sum(1 for p in placed if p.kind == "prop") == here
-        ground = wb._ground_raster(spec, ter, agent)
+        ground = bowl_gate._ground_raster(spec, ter, agent)
         report = check_footprints(ground, placed,
                                   wb.sites_for(spec, ter).pois(), agent)
         failed += [f"{control} seed {seed}: {f}" for f in report.failures]

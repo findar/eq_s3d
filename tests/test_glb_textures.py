@@ -15,13 +15,13 @@ from PIL import Image
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from core.eqg import EqgZone, blend_textures, dds_to_rgb
 from core.paths import OutputRoot
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from exporters.gltf import preview
 from exporters.gltf.preview import BLEND_ATTRIBUTE, CLEAR, GLOW, NEAREST_SAMPLER, WATER
 from generators.builder import ZoneBuilder, _diffuse_of, pixel_art
+from generators.textures.dds import blend_textures, dds_alpha, dds_to_rgb
 from generators.textures.procedural import painted_frames
 from generators.textures.recipes import frame_count, frame_ms
 
@@ -221,8 +221,6 @@ def test_library_textures_take_the_nearest_sampler(built):
 def test_water_is_see_through_and_glossy(built):
     """Step 51: the water surface's material is blended, glossy and two-sided in the
     GLB (its image stays the packed DDS, checked above); every other material is opaque."""
-    from core.eqg import dds_alpha
-
     _, arc, ter, doc, _ = built
     by_name = {m["name"]: m for m in doc["materials"]}
     water = [n for n in by_name if n in WATER]
@@ -316,17 +314,6 @@ def test_a_material_without_a_picture_falls_back_to_its_base_colour(tmp_path):
     prim, = next(m for m in doc["meshes"] if m["name"] == broken.name)["primitives"]
     assert (accessor(doc, blob, prim["attributes"]["COLOR_0"]) == (10, 20, 30, 255)).all()
     assert all(p[2] is not None for n, p in prims.items() if n != broken.name)
-
-
-def test_without_textures_the_glb_has_no_images(tmp_path):
-    """The old writer's, which no build calls: it goes with it (step 463 task 7)."""
-    spec = SPECS["city"]()
-    result = ZoneBuilder(spec).build(output_dir=tmp_path / "src", write_glb=False)
-    ter = TerFile.from_bytes(PfsArchive.from_file(result.eqg_path).get("ter_glbt.ter"))
-    zone = EqgZone("glbt")
-    zone.set_terrain(ter, pack=False)
-    doc, _ = read_glb(zone.write_glb(tmp_path / "plain.glb").read_bytes())
-    assert "images" not in doc and len(doc["meshes"]) == 1
 
 
 @pytest.mark.parametrize("bad", [b"", b"PNG", b"DDS " + b"\0" * 124])

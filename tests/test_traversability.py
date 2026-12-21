@@ -28,6 +28,7 @@ import pytest
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface, classify_corridor, validate
 from core.ter import Polygon, TerFile, Vertex
+from exporters.eq.read import load_ter_from_eqg
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 from generators.layout import LayoutGenerator
 from generators.builder import ZoneBuilder
@@ -320,7 +321,7 @@ class TestCorridorContinuityExamples:
     def _walk_surface(spec, tmp_path):
         """Build ``spec`` through the box backend and return its walk surface."""
         result = ZoneBuilder(spec).build(output_dir=str(tmp_path), write_glb=False)
-        ter, _ = T.load_ter_from_eqg(result.eqg_path)
+        ter, _ = load_ter_from_eqg(result.eqg_path)
         return build_walk_surface(ter, AgentModel())
 
     @staticmethod

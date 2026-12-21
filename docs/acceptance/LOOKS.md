@@ -2584,7 +2584,7 @@ A small plains zone with a river on its east edge and a zone line to the north.
 
 - GLB: every material whose Texture_Mode is `library` has its base-colour texture point at one sampler,
   `magFilter` 9728 (NEAREST), `minFilter` 9987 (LINEAR_MIPMAP_LINEAR), `wrapS`/`wrapT` 10497 (REPEAT)
-  (`NEAREST_SAMPLER` in `core/eqg.py`). Every other texture has no sampler, so the glTF default (linear, mipmapped,
+  (`NEAREST_SAMPLER` in `exporters/gltf/preview.py`). Every other texture has no sampler, so the glTF default (linear, mipmapped,
   repeat) applies as before. The `.eqg` is unchanged.
 - Viewer: three.js's GLTFLoader reads the sampler; `web/src/scene.ts` only sets anisotropy and doesn't override the
   filters.

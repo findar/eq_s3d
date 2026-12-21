@@ -24,6 +24,7 @@ from hypothesis import strategies as st
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from analyzer import bowl_gate
 from analyzer.footprints import (
     CLEAR_WIDTH,
     CUT_MIN_AREA,
@@ -116,7 +117,7 @@ def zone():
     spec = plan_to_spec(ZonePlan(name="karana", zone_type="wilderness"), seed=5, edges=EDGES)
     spec.wilderness["trees"] = "none"
     ter = wb.build_wilderness_ter(spec, "ter_karana", 2)
-    ground = wb._ground_raster(spec, ter, AgentModel())
+    ground = bowl_gate._ground_raster(spec, ter, AgentModel())
     return spec, ter, ground
 
 
@@ -149,7 +150,7 @@ def _gate(zone, items, pois=()):
     """The whole bowl gate's verdict on a hand-built zone."""
     spec, ter, ground = zone
     zon, models = _zon(ground, items)
-    return wb.bowl_report(spec, ter, placed=placed_from_zon(zon, models), pois=pois).rooms[0]
+    return bowl_gate.bowl_report(spec, ter, placed=placed_from_zon(zon, models), pois=pois).rooms[0]
 
 
 def _site(zone, dx=90.0, dy=0.0):
@@ -272,7 +273,7 @@ def test_the_raster_reads_each_pixels_own_face_with_a_quad_cut(zone):
     notched.polygons = [p for k, p in enumerate(ter.polygons) if k not in (cut, cut + 1)]
     notched.polygons += [Polygon(p.v3, p.v2, p.v1, p.material, p.flags)     # stand-ins for the Mouth
                          for p in (ter.polygons[cut], ter.polygons[cut + 1])]
-    ground = wb._ground_raster(spec, notched, AgentModel())
+    ground = bowl_gate._ground_raster(spec, notched, AgentModel())
     v = np.array([(p.x, p.y) for p in notched.vertices])
     tris = np.array([(p.v1, p.v2, p.v3) for p in notched.polygons])
     ii, jj = np.nonzero(ground.walk)
@@ -343,10 +344,10 @@ def test_p2_trees_footprints_agree_with_trees_block_on_builds(seed, level, edges
     spec.sites = "none"  # P2 is about tree-only zones
     ter = wb.build_wilderness_ter(spec, "ter_karana", 2)
     veg = wb.vegetation_for(spec, ter)
-    placed = wb.ground_objects(spec, wb.ground_scene(spec, ter))
+    placed = bowl_gate.ground_objects(spec, wb.ground_scene(spec, ter))
     assert len(placed) == len(veg.placement.instances) > 0
-    disc = wb.trees_block(spec, ter, veg.placement.instances)
-    footprints = wb.structure_failures(spec, ter, placed)
+    disc = bowl_gate.trees_block(spec, ter, veg.placement.instances)
+    footprints = bowl_gate.structure_failures(spec, ter, placed)
     assert (disc is None) == (not footprints), (disc, footprints)
 
 
@@ -384,9 +385,9 @@ def test_p2_trees_rings_agree_with_trees_block(zone, n, radius):
     spec, ter, ground = zone
     n = int(n * radius / 200.0) or 1      # keep the spacing band whatever the radius
     trees, zon, models = _ring_zon(spec, ground, n, radius)
-    disc = wb.trees_block(spec, ter, trees)
+    disc = bowl_gate.trees_block(spec, ter, trees)
     placed = [replace(p, kind="tree") for p in placed_from_zon(zon, models)]
-    footprints = wb.structure_failures(spec, ter, placed)
+    footprints = bowl_gate.structure_failures(spec, ter, placed)
     assert (disc is None) == (not footprints), (n, radius, disc, footprints)
     if footprints:
         assert footprints[0].startswith("tree trunks cut off playable cell")

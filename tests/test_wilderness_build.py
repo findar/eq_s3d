@@ -15,13 +15,13 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from analyzer.traverse import load_ter_from_eqg
+from analyzer.bowl_gate import bowl_report
+from exporters.eq.read import load_ter_from_eqg
 from generators.pipeline import DEFAULT_TIMEOUT_S, generate_validated
 from generators.textures.library import HIDDEN_MATERIAL
 from generators.wilderness.build import (
     _landscape,
     blend_name,
-    bowl_report,
     build_wilderness_ter,
     normalise_edges,
     parse_edges,

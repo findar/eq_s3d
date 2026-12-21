@@ -22,13 +22,13 @@ import generators.textures.painters.natural  # noqa: F401
 from ai.expand import plan_to_spec
 from generators.textures.matched import carve, layout, matched_of
 from ai.schema import ZonePlan
-from core.eqg import dds_to_rgb
 from core.pfs import PfsArchive
 from generators.builder import ZoneBuilder, paint_name
 from generators.textures import factory
 from generators.textures.base import TextureProvider, TextureSpec
 from generators.textures.conformance import (
     EXEMPT, LOOK_KEYS, grade, look_band, look_stats, out_of_band, theme_for)
+from generators.textures.dds import dds_to_rgb
 from generators.textures.painters import paint, seed_for
 from generators.textures.library import pick as library_pick
 from generators.textures.placeholder import placeholder_dds

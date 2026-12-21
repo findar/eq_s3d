@@ -16,7 +16,7 @@ today's code becomes in step 12, so the same script reads the new stages later:
 - **RoomContexts**: ``room_context.contexts`` and ``site_contexts``.
 - **Decor**: ``builder.decor_for`` less its RoomContexts (placement, model import;
   cold, also loading the catalogue).
-- **Pack**: ``EqgZone.write`` (the PFS archive).
+- **Pack**: ``exporters.eq.export`` (the PFS archive).
 - **Rest of build**: ``ZoneBuilder.build`` less the above (textures, ZON, sidecar).
 - **Gate**: ``pipeline.judge_walk`` plus ``check_eqg``.
 
