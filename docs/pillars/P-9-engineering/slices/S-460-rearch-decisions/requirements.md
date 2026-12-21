@@ -1,6 +1,6 @@
 # Requirements — S-460 Re-architecture phase 0 (roadmap step 460)
 
-> **STATUS: roadmap step 460, in flight.** Opened 2026-12-21 at master `c8718a0e` by the lead.
+> **STATUS: roadmap step 460, done 2026-12-21.** Opened 2026-12-21 at master `c8718a0e` by the lead.
 > Serves: Priority 0; G-3, G-4
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 

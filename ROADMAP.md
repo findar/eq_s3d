@@ -12,7 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Step 460, [re-architecture phase 0](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)): the owner's decisions recorded, branches settled, replaced looks dropped. [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md) is the plan; phase 1 opens when this closes.
+- **Steps 461 and 462**, re-architecture phases 1 and 2 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-21: [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md), [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md). The plan is [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -504,7 +504,9 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | waiting on the user's look |
 | 458 | [stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | P-7 | waiting on the user's look |
 | 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
-| 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | waiting on the user's look |
+| 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
+| 461 | [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md) | P-9 | in flight |
+| 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -518,6 +520,7 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-460 re-architecture phase 0](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/archive.md) | The owner's seven decisions and Priority 0 recorded; branches, worktrees and a stash cleared; 36 replaced looks dropped | `130db146` (3 commits) |
 | [S-454 graph tags](docs/pillars/P-7-engaging/slices/S-454-graph-tags/archive.md) | Water columns, hidden walls and the entryway's shape come from topology rules at today's rates, checked at rewrite; cities and classic layouts keep their draws | `5f1c2d9b` batch (9 commits) |
 | [S-439 wing budget boss types](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md) | Wings claim grown branches; a boss type stands only on the deep room | `d44b9a59` batch (20 commits) |
 | [S-438 climax room branch band](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md) | The climax room is laid out as the climax where it ends up; branching builds inside its dead-end band | `9387f897` batch (13 commits) |
