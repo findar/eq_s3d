@@ -40,6 +40,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 417: Rule editor](#step-417-rule-editor): 417.1, 417.2, 417.3
   - [Step 378: District fill](#step-378-district-fill): 378.1
 - [In the RoF2 client](#in-the-rof2-client)
+  - [Step 462: Client proof](#step-462-client-proof): 462.1, 462.2, 462.3
   - [Step 364: Zone-in marker](#step-364-zone-in-marker): 364.3
   - [Step 363: Entry light](#step-363-entry-light): 363.4
   - [Step 349: Prop facing](#step-349-prop-facing): 349.2
@@ -1664,6 +1665,90 @@ No-District seeds 1-40 (graph and classic, traced, failed-trace and schematic, 2
 ## In the RoF2 client
 
 Looks only the game can answer, on the local server ([`docs/GUIDE.md`](../GUIDE.md)). Most also have a browser link to build the zone.
+
+### Step 462: Client proof
+
+[Step 462](../pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) is part of
+[P-9, Engineering](../pillars/P-9-engineering/PLAN.md), for
+[S-462-Req-2](../pillars/P-9-engineering/slices/S-462-client-proof/requirements.md#s-462-req-2).
+Waiting on your look ([task 3](../pillars/P-9-engineering/slices/S-462-client-proof/cards/03-load.md)).
+
+#### What changed
+
+Nothing yet, and that is the point. The next steps rebuild how the tool works inside
+([the plan](../REARCHITECTURE.md)). Before that we need to know that today's zones work in the
+real game, so that a break later can be told from one that was always there. Only two outdoor
+zones have ever been tried in the game.
+
+#### How to test
+
+These are in the game, on your local server ([setup](../GUIDE.md)). The three zones are already
+made, on the lead's machine, and none of them holds any EverQuest art. Each takes over a
+different arena, so you can load all three at once:
+
+| Test | Folder, under `output/client_proof/` in the repo | Takes over |
+|---|---|---|
+| 462.1 | `cp_dungeon_1797844428_7c969c/v1/export/arena/` | `arena` |
+| 462.2 | `cp_city_1797844211_e43fce/v1/export/arena2/` | `arena2` |
+| 462.3 | `cp_doors_1797844211_8ecf2b/v1/export/brellsarena/` | `brellsarena` |
+
+For each one:
+
+1. Follow the `INSTALL.txt` in its folder: move the old zone's files aside, copy the new ones
+   in, and run its `.sql` file.
+2. Restart the server, or type `#reload zone arena` (or the other name) and `#reload doors`.
+3. Type `#zone arena` (or the other name).
+
+If the game crashes, or a zone doesn't draw, note which one and stop there: that is an answer too.
+
+#### 462.1 A mine loads, with its ladder, water and lava
+
+A mine with 14 rooms. The ladder matters most: a mistake in the file once hid every object in a
+zone, and the ladder is this zone's one object.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=classic&dungeon_theme=mine_delve&room_count=14&decor=none&seed=467&generate=1)
+  (the same zone in the browser, to compare)
+
+- [ ] **[MUST]** Does the mine draw, with rock on its walls and no white or missing surfaces?
+- [ ] **[MUST]** Do you arrive standing on the floor, and can you walk to the next room?
+- [ ] **[MUST]** Type `#goto -87 18 23`. Is there a ladder in front of you?
+- [ ] **[SHOULD]** Can you climb it?
+- [ ] **[SHOULD]** Type `#goto -206 124 37`. Is there water here, and does it look like water?
+
+#### 462.2 A city loads
+
+A small city with 14 rooms. No city has been tried in the game.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=city&room_count=14&decor=none&seed=462&generate=1)
+
+- [ ] **[MUST]** Does the city draw, with no white or missing surfaces?
+- [ ] **[MUST]** Do you arrive standing on the ground, and can you walk to the next room?
+
+#### 462.3 Doors stand in their doorways and open
+
+A fortress with two locked doors. The door is one this tool makes itself. No door has been tried
+in the game.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&dungeon_theme=fortress&room_count=14&decor=none&locks=2&seed=462&generate=1)
+  (the browser doesn't show the doors)
+
+- [ ] **[MUST]** Does the fortress draw, and do you arrive standing on the floor?
+- [ ] **[MUST]** Type `#goto 100 588 185`. Is there a door filling a doorway near you?
+- [ ] **[MUST]** Type `#goto -212 473 89`. Is there a door here too?
+- [ ] **[MUST]** Does a door stop you when you walk into it?
+- [ ] **[MUST]** Type `#gm on` and click the door. Does it swing open? Type `#gm off` after.
+- [ ] **[SHOULD]** Does the door swing on its edge, and not through the wall?
+
+<details>
+<summary>Reference</summary>
+
+Made at master `c796fe46`, with no `EQ_PATH`, `--decor none`; each passed the walk
+gate and the format gate on its first attempt. Seeds and commands:
+[S-462 archive](../pillars/P-9-engineering/slices/S-462-client-proof/archive.md#decisions).
+In mesh coordinates the ladder's foot is (25.6, -87.1, 18.1), the doors (587.4, 85.1, 180.1) and
+(481.9, -227.3, 84.1); `#goto` takes the mesh's y, then its x.
+
+</details>
 
 ### Step 364: Zone-in marker
 
