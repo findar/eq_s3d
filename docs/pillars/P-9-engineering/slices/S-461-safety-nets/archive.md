@@ -65,3 +65,8 @@ fixture that could stand in for it.
 ## Follow-ups
 
 ## Notes
+
+- **Shapes the corpus does not build.** A ladder through a hatch came up in none of about 4,100
+  classic plans, and a corridor with a set number of steps in none of 285, so no case has one. Their
+  own tests are the guard when the code that builds them moves. Pit ramps are in `dungeon_warren` and
+  `dungeon_ogre` (four each), and two halls crossing in `dungeon_junction` (1 plan in 285).

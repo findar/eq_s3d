@@ -154,6 +154,8 @@ FAST: Tuple[Case, ...] = (
                   hidden_walls="many"), 6),
     Case("dungeon_winding", "winding rough corridors and dense Features",
          _dungeon(12, dungeon_theme="cave", winding=2.0, features="dense"), 7),
+    Case("dungeon_junction", "two halls that cross at one square, about one zone in 300",
+         _dungeon(10, dungeon_theme="cave", dungeon_race="goblin", rooms_seed=963), 963),
     Case("tint_lava", "the lava tint: lava volumes and the animated lava texture",
          _dungeon(12, dungeon_theme="lava_forge", elemental_tint="lava"), 2),
     Case("tint_ice", "the ice tint", _dungeon(12, dungeon_theme="ice_keep",
