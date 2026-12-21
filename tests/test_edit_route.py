@@ -25,12 +25,9 @@ import generators.rebuild as rebuild_mod
 import main as main_mod
 import server.app as app_mod
 from ai.edits import HELP, OPS, validate
-from generators.decor.stock import eq_path_from_env
 from generators.edit_tint import edit_tint
 from generators.pipeline import AttemptFailure, GenerationFailed, generate_validated
 
-pytestmark = pytest.mark.skipif(eq_path_from_env() is None,
-                                reason="EQ_PATH is not set (no EQ install to read)")
 
 #: A small decorated dungeon that passes the gate on its pinned seed (as test_versions').
 CONTROLS = {"zone_type": "dungeon", "room_count": 5, "decor": "normal"}

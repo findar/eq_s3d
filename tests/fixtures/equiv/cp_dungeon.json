@@ -12,10 +12,9 @@
    "decor_seed": 467
   },
   "seed": 467,
-  "install": false,
   "export": "arena"
  },
- "seconds": 5.2,
+ "seconds": 5.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8dd0ab16c85ca28f",
  "walk": {

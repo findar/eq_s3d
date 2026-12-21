@@ -19,7 +19,6 @@ from fastapi.testclient import TestClient
 
 import server.app as app_mod
 from ai.edits import validate
-from generators.decor.stock import eq_path_from_env
 from generators.edits import apply_edits
 from generators.layout import cycle_rank, shape_topology, spec_cycle_rank, trim_topology
 from generators.zone_spec import RoomSpec
@@ -155,8 +154,6 @@ def _diff(a: dict, b: dict) -> set:
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     mp = pytest.MonkeyPatch()
     root = tmp_path_factory.mktemp("edit_topology") / "web"
     root.mkdir()
@@ -280,8 +277,6 @@ def test_more_loops_with_no_room_for_one_is_refused_on_the_spec():
 
 
 def test_more_loops_on_a_small_zone_makes_no_version(tmp_path, monkeypatch):
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     root = tmp_path / "web"
     root.mkdir()
     monkeypatch.setattr(app_mod, "OUTPUT_DIR", root)

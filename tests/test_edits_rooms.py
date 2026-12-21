@@ -21,7 +21,6 @@ from fastapi.testclient import TestClient
 import server.app as app_mod
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.decor.stock import eq_path_from_env
 from generators.edits import _walkable_both_ways, apply_edits, replay_edits, solvable
 from generators.routing import corridor_route
 from generators.zone_spec import CorridorSpec, DistrictSpec, RoomSpec, ZoneSpec
@@ -534,8 +533,6 @@ def _hashes(folder):
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     mp = pytest.MonkeyPatch()
     root = tmp_path_factory.mktemp("edit_rooms") / "web"
     root.mkdir()

@@ -28,16 +28,19 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture(scope="module")
 def rules():
-    return load_decor()
+    from tests.test_decor_placement import with_cultures
+    return with_cultures(load_decor())
 
 
 def _copy(tmp_path, file="", old="", new=""):
-    """The shipped decor rule files in a scratch folder (no catalogue), with one edit."""
+    """The shipped decor rule files in a scratch folder (no catalogue), with one edit. The Sets
+    file is the stock cultures' (``tests/fixtures/sets_cultures.toml``; S-465 task 4)."""
+    from tests.test_decor_placement import CULTURE_SETS
     d = tmp_path / "decor"
     if not d.exists():
         d.mkdir(parents=True)
-        for f in (ROOMS_FILE, SETS_FILE):
-            shutil.copy(DECOR_DIR / f, d / f)
+        shutil.copy(DECOR_DIR / ROOMS_FILE, d / ROOMS_FILE)
+        shutil.copy(CULTURE_SETS, d / SETS_FILE)
     if file:
         p = d / file
         text = p.read_text(encoding="utf-8")
@@ -398,9 +401,6 @@ def test_a_cave_build_has_crystals_in_its_climax_and_no_furniture(tmp_path):
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators.builder import ZoneBuilder
-    from generators.decor.stock import eq_path_from_env
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     spec = plan_to_spec(ZonePlan(name="cave_decor", zone_type="dungeon", dungeon_theme="cave").validate(), seed=4)
     spec.decor = "normal"
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)

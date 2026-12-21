@@ -10,10 +10,9 @@ sampled from the built walls, its Features, a marker on each POI, and the Props.
 ``<out>/<recording>_<room>.decor.json`` holds the report (Props, POIs, drops). A look in seconds
 instead of a zone build.
 
-Props are the client's own models, read from the install (``EQ_PATH``, or ``--eq-path``;
-``F:\everquest_rof2`` here), each coloured by its textures' mean colour. Without the install
-(or with ``--boxes``) each Prop is a box of the catalogue's measured size, coloured by its
-Category, and the script says so. A recording has no built wall mesh, so wall Props stand where
+Props are the packs' models (``builder.shelf``, S-465), each coloured by its textures' mean
+colour; one no pack holds is a box of its measured size, coloured by its Category, and the
+report says so (``--boxes`` and ``--eq-path`` are no longer read; S-465 task 5 removes them). A recording has no built wall mesh, so wall Props stand where
 placement put them.
 
 A build's rooms file (its sidecar ``<name>.zone.json`` beside it) is drawn by the Server's room
@@ -47,7 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from generators.decor.catalogue import load as load_catalogue  # noqa: E402
+from generators.builder import shelf  # noqa: E402
 from ai import schema  # noqa: E402
 from generators.decor.rules import CONTROLS, DEFAULT_CONTROL, layers_for  # noqa: E402
 from generators.decor.room_view import (  # noqa: E402,F401 - Meshes, prop_parts, room_parts: scripts/stage.py's
@@ -89,7 +88,7 @@ def main(argv=None) -> int:
         raise SystemExit(f"no room {room!r}; the file holds {', '.join(c.id for c in rooms)}")
     ctx = next(c for c in rooms if c.id == room)
     eq = None if args.boxes else eq_path_of(args.eq_path)
-    cat = load_catalogue()
+    cat = shelf().catalogue
     build = _build_beside(path)
     if build is None:
         # A recording: the layers a build of it takes, its theme's and race's (themes.toml),
@@ -125,12 +124,8 @@ def main(argv=None) -> int:
     usable = len(cat.usable())
     if usable < 200 and not args.any_use:
         print(f"  note: only {usable} models are use = \"yes\"; --any-use previews with every catalogued model")
-    if eq is None:
-        why = "--boxes" if args.boxes else "no EverQuest install (EQ_PATH)"
-        print(f"  note: {why}: Props drawn as boxes of their measured size")
     for note in report["notes"]:
-        if eq is not None:
-            print(f"  note: {note}")
+        print(f"  note: {note}")
     problems = report["check"]
     print("  room check: " + ("ok" if not problems else "; ".join(problems)))
     print(f"  wrote {glb_path} in {report['took_ms'] / 1000:.1f} s")

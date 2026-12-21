@@ -25,7 +25,6 @@ from generators.decor.stock import eq_path_from_env
 from generators.zone_spec import ZoneSpec
 
 EQ = eq_path_from_env()
-needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 #: The room's own seed the builds below give one room.
 OWN = 123457
@@ -83,7 +82,6 @@ def _room_view(tmp, room, **kw):
 
 
 @pytest.mark.slow
-@needs_install
 @pytest.mark.parametrize("label", sorted(CASES))
 def test_a_rooms_own_seed_moves_that_room_alone(tmp_path, label):
     fields, seed = CASES[label]

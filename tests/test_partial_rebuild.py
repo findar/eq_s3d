@@ -32,15 +32,12 @@ import server.app as app_mod
 from analyzer.bowl_gate import outdoor_dungeon_report
 from analyzer.traverse import _door_strips
 from exporters.eq.read import read_scene, ter_bytes_from_eqg
-from generators.decor.stock import eq_path_from_env
 from generators.to_scene import to_scene
 from generators.zone_spec import ZoneSpec
 from scene import Instance
 from tests.test_gate_props import _door, crate
 
-pytestmark = [pytest.mark.slow,
-              pytest.mark.skipif(eq_path_from_env() is None,
-                                 reason="EQ_PATH is not set (no EQ install to read)")]
+pytestmark = [pytest.mark.slow]
 
 #: label -> (controls, seed): pinned builds whose rebuilds below pass the gate. Each chooses
 #: Decor normal (off by default since decor-off step 34): the rebuilds reroll its Props.

@@ -8,10 +8,9 @@
    "dungeon_race": "lizardman",
    "verticality": "dramatic"
   },
-  "seed": 2134,
-  "install": true
+  "seed": 2134
  },
- "seconds": 3.8,
+ "seconds": 3.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8624e96aa98bbfae",
  "walk": {

@@ -396,7 +396,7 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     TER and of every packed tree, Structure and Prop model, sorted by name, with its
     polygon count and the Texture_Mode that drew its texture (``vegetation``
     for the trees' own bark/leaf generator, ``sites`` for the Structures'
-    materials, ``decor`` for the Props' stock textures). A texture drawn from a recipe also
+    materials, ``decor`` for the Props' pack textures). A texture drawn from a recipe also
     records its ``texture_family`` and ``look_stats`` (interesting textures
     spec Req 5.2). A ground blend (step 268) names both its textures in ``blend`` and
     takes the mode of the material its first texture is (step 272). A covered floor (step
@@ -608,28 +608,22 @@ def fill_lights(spec: ZoneSpec, rooms, lights) -> List[Light]:
             reach.append((c, radius))
             dark = [m for m in dark if math.dist(m, c) > radius]
     return out
-#: The warning a build gives when it wanted Props but has no install to copy them from.
-NO_INSTALL = "decor_none:no_install (EQ_PATH unset or missing), built with Decor none"
 
 
 def _decor_data(layers: Tuple[str, ...] = ()):
-    """The decor rules with ``layers`` merged on (``load_decor``) and the catalogue, each
-    loaded once per process: the rules once per tuple of layer names (and rules folder,
-    ``ai.schema.RULES_DECOR_DIR``), the catalogue once."""
-    global _CATALOGUE
+    """The decor rules with ``layers`` merged on (``load_decor``) and the catalogue of the packs
+    the build reads (:func:`shelf`), each loaded once per process: the rules once per tuple of
+    layer names (and rules folder, ``ai.schema.RULES_DECOR_DIR``), the packs once per list of
+    folders."""
     from ai import schema
     from generators.decor.rules import load_decor
     key = (str(schema.RULES_DECOR_DIR), tuple(layers))
     if key not in _DECOR_RULES:
         _DECOR_RULES[key] = load_decor(schema.RULES_DECOR_DIR, layers=key[1])
-    if _CATALOGUE is None:
-        from generators.decor.catalogue import load
-        _CATALOGUE = load()
-    return _DECOR_RULES[key], _CATALOGUE
+    return _DECOR_RULES[key], shelf().catalogue
 
 
 _DECOR_RULES: Dict[Tuple[str, Tuple[str, ...]], object] = {}
-_CATALOGUE = None
 
 
 def with_decor_layers(spec: ZoneSpec, layers) -> ZoneSpec:
@@ -688,16 +682,107 @@ def district_themes(spec: ZoneSpec) -> List[Tuple[int, str]]:
                      d.purpose or "")
         out.append((d.id, theme))
     return out
-_IMPORTERS: Dict[str, object] = {}
+# ---------------------------------------------------------------------------
+# Where Props come from: asset packs (S-465)
+# ---------------------------------------------------------------------------
+
+#: The pack every build reads unless :data:`PACKS_SETTING` names others: plain models for every
+#: recipe line (``scripts/make_fixture_pack.py``).
+FIXTURE_PACK = Path(__file__).resolve().parents[1] / "packs" / "fixture"
+#: The setting (the environment, else ``.env``) naming the pack folders a build reads instead.
+PACKS_SETTING = "EQ_S3D_PACKS"
 
 
-def _importer(eq_path):
-    """One ``Importer`` per install per process: it caches the archives and models it read."""
-    from generators.decor.stock import Importer
-    key = str(eq_path)
-    if key not in _IMPORTERS:
-        _IMPORTERS[key] = Importer(eq_path)
-    return _IMPORTERS[key]
+class NotInPacks(KeyError):
+    """A Prop's model no pack the build reads holds: a stock model's key, from a build made
+    before packs."""
+
+
+def pack_folders() -> Tuple[Path, ...]:
+    """The pack folders a build reads: the fixture pack, unless :data:`PACKS_SETTING` names
+    folders, separated by ``os.pathsep`` (``;`` on Windows), each a pack (a folder with a
+    ``pack.toml``) or a folder of packs. A pack that may not be committed lives in such a folder
+    outside the repository; a build made with it can't be made again without it. A setting that
+    names no pack is refused, naming it."""
+    import os
+    from core.env import env_value
+    from packs import MANIFEST
+
+    raw = (env_value(PACKS_SETTING) or "").strip()
+    if not raw:
+        return (FIXTURE_PACK,)
+    out: List[Path] = []
+    for part in filter(None, (p.strip() for p in raw.split(os.pathsep))):
+        folder = Path(part)
+        if (folder / MANIFEST).is_file():
+            out.append(folder)
+        elif folder.is_dir():
+            out += sorted(d for d in folder.iterdir() if (d / MANIFEST).is_file())
+    if not out:
+        raise ValueError(f"{PACKS_SETTING}={raw!r} names no pack: a folder with a {MANIFEST}, "
+                         "or a folder of them")
+    return tuple(dict.fromkeys(out))
+
+
+class Packed:
+    """A pack's model as a build packs it: its ``.mod`` (``ter``, named by its file) and its
+    textures' DDS files, by name."""
+
+    def __init__(self, ter: TerFile, textures: Dict[str, bytes]):
+        self.ter = ter
+        self.textures = textures
+
+    @property
+    def model_file(self) -> str:
+        return self.ter.name
+
+
+class Shelf:
+    """The packs in ``folders`` (``packs.load``): their models as decor's ``catalogue``
+    (``catalogue.of_packs``), and each as the build packs it (:meth:`get`)."""
+
+    def __init__(self, folders: Tuple[Path, ...]):
+        import threading
+        from generators.decor.catalogue import of_packs
+        from packs import load
+
+        self.folders = tuple(folders)
+        self.models: Dict[str, object] = {}
+        self.textures: Dict[str, object] = {}
+        for folder in self.folders:
+            pack = load(folder)
+            twice = sorted(set(pack.models) & set(self.models))
+            if twice:
+                raise ValueError(f"{folder}: a second pack named {pack.name!r} "
+                                 f"({', '.join(twice[:3])})")
+            self.models.update(pack.models)
+            self.textures.update(pack.textures)
+        self.catalogue = of_packs(self.models)
+        self._packed: Dict[str, Packed] = {}
+        self._lock = threading.Lock()
+
+    def get(self, key: str) -> Packed:
+        """Model ``key`` as the build packs it, made once: the EverQuest export's ``.mod`` of
+        its scene model, read back (``exporters.eq.model_ter``). :class:`NotInPacks` for a key
+        no pack holds."""
+        with self._lock:
+            if key not in self._packed:
+                if key not in self.models:
+                    raise NotInPacks(f"{key}: no pack holds it")
+                from exporters.eq import model_ter
+                self._packed[key] = Packed(*model_ter(self.models[key].model, self.textures))
+            return self._packed[key]
+
+
+_SHELVES: Dict[Tuple[Path, ...], Shelf] = {}
+
+
+def shelf() -> Shelf:
+    """The packs a build reads now (:func:`pack_folders`), loaded once per process."""
+    folders = pack_folders()
+    if folders not in _SHELVES:
+        _SHELVES[folders] = Shelf(folders)
+    return _SHELVES[folders]
 
 
 def _plan_centre(model: TerFile) -> Tuple[float, float]:
@@ -939,8 +1024,8 @@ class BareCap:
 
 
 def settle_room(ctx, d, catalogue, importer, mesh, imported: dict):
-    """A placed room's Props as the build keeps them: each one's model imported (one that
-    can't be drops, ``not importable``), decor's room check on the footprints placement
+    """A placed room's Props as the build keeps them: each one's model from the packs
+    (``importer``: a :class:`Shelf`; one no pack holds drops, ``not importable``), decor's room check on the footprints placement
     reserved, then each moved so its model fills its footprint and a wall Prop onto the built
     wall ``mesh`` (``room_context._Mesh``; None leaves wall Props where placement put them;
     one with no wall there drops, ``OFF_THE_WALL``). ``imported`` (model file -> its import)
@@ -948,13 +1033,12 @@ def settle_room(ctx, d, catalogue, importer, mesh, imported: dict):
     file."""
     from dataclasses import replace
     from generators.decor.placement import Drop, check, size_of
-    from generators.decor.stock import NotImportable
 
     kept, files = [], []
     for p in d.props:
         try:
             stock = importer.get(p.key)
-        except NotImportable as e:
+        except NotInPacks as e:
             d.drops.append(Drop(p.step, p.line, p.key, f"not importable: {e}"[:200], p.poi))
             continue
         imported.setdefault(stock.model_file, stock)
@@ -998,18 +1082,16 @@ def _spill_hosts(spec: ZoneSpec) -> Dict[int, Tuple[str, List[str]]]:
 
 
 def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
-              eq_path=None, rooms: bool = True,
+              rooms: bool = True,
               ter_bytes: Optional[bytes] = None) -> Optional[DecorBuild]:
     """Props for a built zone's rooms (dungeon, city, outdoor dungeon) and
-    Sites (wilderness, outdoor dungeon; room-decor task 20), or ``None`` with
-    Decor ``none``, a zone with neither, or no install (then with a warning,
-    Req 10.6). Contexts come from ``room_context.contexts`` then
+    Sites (wilderness, outdoor dungeon; room-decor task 20), from the packs the build reads
+    (:func:`shelf`), or ``None`` with Decor ``none`` or a zone with neither. Contexts come from ``room_context.contexts`` then
     ``site_contexts``; each is placed on its own stream, so the geometry is
     the same whatever the Props (Req 6.4). ``rooms=False`` places the Sites
-    alone (the wilderness gate's view). A Prop whose model can't be imported
+    alone (the wilderness gate's view). A Prop whose model no pack holds
     drops, recorded as ``not importable``. ``ter_bytes``: ``ter`` as the build writes it,
     when the caller has it (the cut check judges that, :func:`drop_cutting_props`)."""
-    from generators.decor.stock import eq_path_from_env
     from generators.room_context import _Mesh, contexts, site_contexts
 
     control = spec.decor or "none"
@@ -1017,12 +1099,8 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
     rooms = rooms and bool(spec.rooms)
     if control == "none" or not (rooms or sited):
         return None
-    eq = eq_path if eq_path is not None else eq_path_from_env()
-    if eq is None:
-        warnings.append(NO_INSTALL)
-        return None
     rules, catalogue = _decor_data(decor_layers_of(spec))
-    importer = _importer(eq)
+    importer = shelf()
     seed = spec.decor_seed if spec.decor_seed is not None else int(spec.seed or 0)
     out = DecorBuild(control, seed, rules.layers)
     mesh = _Mesh(ter) if rooms else None
@@ -1078,16 +1156,7 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
         if fname not in out.models:
             out.models[fname] = imported[fname].ter
             out.textures.update(imported[fname].textures)
-    # Keep the imported models for the next build, and a few archives (a few MB
-    # each; a long-lived Server would otherwise gather them all).
-    if len(importer._files) > ARCHIVES_KEPT:
-        importer._files.clear()
-        importer._wlds.clear()
     return out
-
-
-#: Archives the shared importer keeps between builds before it lets them go.
-ARCHIVES_KEPT = 32
 
 
 #: A Prop the build left out because it cut floor off (step 39 task 7), as its Drop's reason.

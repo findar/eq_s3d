@@ -96,8 +96,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
-from .door_model import door_pick
-from .doors import HALF_TURN, Pick
+from .door_model import HALF_TURN, Pick, door_pick
 from .zone_spec import CorridorSpec, GateSpec, RoomSpec, ZoneSpec
 
 #: The pinned EQEmu ``doors`` columns (``common/repositories/base/

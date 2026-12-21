@@ -568,7 +568,6 @@ export interface RoomDecorReport {
   pois: RoomPoi[];
   drops: RoomDrop[];
   check: string[];
-  install: boolean;
   bare_replayed: number;
   notes: string[];
   took_ms: number;

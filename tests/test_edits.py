@@ -21,7 +21,6 @@ import generators.edits as edits_mod
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.builder import ZoneBuilder
-from generators.decor.stock import eq_path_from_env
 from generators.edits import FULL, PARTIAL, apply_edits, behind_panels, gate_graph, solvable
 from generators.layout import LayoutGenerator
 from generators.rebuild import saved_stages
@@ -446,8 +445,6 @@ def _ops(doc: dict) -> dict:
 def parents(tmp_path_factory):
     """The graph dungeon and the city, each built once in full: the saved spec dict (as the
     pipeline writes it) and the build folder holding its stages."""
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     out = {}
     for label in ("graph", "city"):
         fields, seed = PLANS[label]

@@ -8,10 +8,9 @@
    "dungeon_theme": "war_city",
    "verticality": "flat"
   },
-  "seed": 5,
-  "install": true
+  "seed": 5
  },
- "seconds": 0.9,
+ "seconds": 1.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "d4fd0c5010305ede",
  "walk": {

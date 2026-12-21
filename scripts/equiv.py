@@ -45,7 +45,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
+from typing import Iterator, List, Mapping, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -58,9 +58,11 @@ MAX_JOBS = 6
 #: Differences printed per case before the rest are only counted.
 SHOWN = 25
 
-#: Settings that would change a build's textures from outside the case; blank for every case.
+#: Settings that would change a build from outside the case; blank for every case. With
+#: ``EQ_S3D_PACKS`` blank every case takes its Props from the fixture pack, and with ``EQ_PATH``
+#: blank none can read an EverQuest install (none does since S-465).
 PINNED_ENV = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "STABILITY_API_KEY", "EQ_S3D_PLANNER",
-              "EQ_S3D_TEXTURE_PROVIDER")
+              "EQ_S3D_TEXTURE_PROVIDER", "EQ_S3D_PACKS", "EQ_PATH")
 #: Top-level fields holding a time, by file ending.
 TIME_FIELDS = {".request.json": ("took_ms", "created")}
 #: An archive's own hash, beside its entries'.
@@ -84,15 +86,13 @@ class Case:
     seed: int                       # with rooms_seed seed + 100 and decor_seed seed + 200, unless
     #                                 ``plan`` names its own
     kind: str = "build"             # one of KINDS
-    install: bool = True            # False: built as if there were no EverQuest install
     ops: Tuple[Mapping[str, object], ...] = ()      # ``edit``: the ops replayed
     export: str = ""                # also exported (SQL) as this short name
     args: Mapping[str, object] = field(default_factory=dict)    # more ``plan_to_spec`` arguments
 
     def inputs(self) -> dict:
         """What the case builds, as its record keeps it."""
-        out = {"kind": self.kind, "plan": dict(self.plan), "seed": self.seed,
-               "install": self.install}
+        out = {"kind": self.kind, "plan": dict(self.plan), "seed": self.seed}
         if self.ops:
             out["ops"] = [dict(op) for op in self.ops]
         if self.args:
@@ -108,9 +108,8 @@ def _dungeon(rooms: int, **fields) -> dict:
 
 
 def _client(name: str, why: str, seed: int, short: str, plan: dict) -> Case:
-    """A step 462 build: its three seeds are one, with no install, exported as ``short``."""
-    return Case(name, why, {**plan, "rooms_seed": seed, "decor_seed": seed}, seed,
-                install=False, export=short)
+    """A step 462 build: its three seeds are one, exported as ``short``."""
+    return Case(name, why, {**plan, "rooms_seed": seed, "decor_seed": seed}, seed, export=short)
 
 
 #: The fast list: every zone type, layout engine, wall style, tint, District relationship and
@@ -120,7 +119,7 @@ def _client(name: str, why: str, seed: int, short: str, plan: dict) -> Case:
 FAST: Tuple[Case, ...] = (
     Case("dungeon_graph", "the default dungeon: graph layout, built walls, Gates and their doors",
          _dungeon(10, dungeon_theme="fortress", locks=2), 4),
-    Case("dungeon_classic", "the classic layout engine, which cities use too; stock Props",
+    Case("dungeon_classic", "the classic layout engine, which cities use too; Props",
          _dungeon(8, layout="classic", decor="normal", regions=["water"]), 5),
     Case("dungeon_rough", "rough walls: the outline and tunnel code",
          _dungeon(8, dungeon_theme="cave", walls="rough"), 3),
@@ -240,31 +239,8 @@ MORE: Tuple[Case, ...] = (
                                     decor="none")),
 )
 
-#: Cases built a second time with no EverQuest install (case name -> why). These go when no
-#: build reads an install (the re-architecture's phase 4b).
-NO_INSTALL: Dict[str, str] = {
-    "dungeon_graph": "a zone that asks for no Props reads nothing from the install",
-    "dungeon_classic": "Props asked for on the classic engine, with none to copy",
-    "wilderness_small": "trees and Sites are our own models",
-    "rebuild_decor": "a partial rebuild whose parent has no Props",
-    "dungeon_big": "Props asked for on a big zone: the warning and the bare rooms",
-    "dungeon_warren": "the same with a race's decor layers",
-    "districts_factional": "the same with a layer set per District",
-    "city_decor": "the same in a city",
-    "outdoor_dungeon_decor": "the same under a hill, where Sites are dressed too",
-    "generate_dungeon": "the pipeline, the export and the SQL with no install",
-}
-
-
-def twin(case: Case, why: str) -> Case:
-    """``case`` built with no install."""
-    return dataclasses.replace(case, name=f"{case.name}_bare", why=why, install=False)
-
-
 def full_list() -> List[Case]:
-    cases = [*FAST, *MORE]
-    by_name = {c.name: c for c in cases}
-    return cases + [twin(by_name[name], why) for name, why in NO_INSTALL.items()]
+    return [*FAST, *MORE]
 
 
 # ---------------------------------------------------------------------------
@@ -272,12 +248,11 @@ def full_list() -> List[Case]:
 # ---------------------------------------------------------------------------
 
 @contextlib.contextmanager
-def _pinned_environment(install: bool) -> Iterator[None]:
-    """The settings a case builds under: no key or override of the caller's, and with
-    ``install`` False no EverQuest install. (A blank variable also hides ``.env``'s.)"""
-    names = PINNED_ENV if install else (*PINNED_ENV, "EQ_PATH")
-    saved = {name: os.environ.get(name) for name in names}
-    os.environ.update({name: "" for name in names})
+def _pinned_environment() -> Iterator[None]:
+    """The settings a case builds under: no key, override, pack folder or install of the
+    caller's. (A blank variable also hides ``.env``'s.)"""
+    saved = {name: os.environ.get(name) for name in PINNED_ENV}
+    os.environ.update({name: "" for name in PINNED_ENV})
     try:
         yield
     finally:
@@ -493,7 +468,7 @@ def run_case(case: Case, work: Path) -> dict:
         out = folder / "out"
         out.mkdir()
         SHELLS.clear()              # kept gate results are a rebuild's, never another case's
-        with _pinned_environment(case.install):
+        with _pinned_environment():
             start = time.perf_counter()
             outcome = KINDS[case.kind](case, out)
             seconds = time.perf_counter() - start
@@ -703,11 +678,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return show_list()
     cases = choose(args.cases, args.fast)
 
-    from generators.decor.stock import eq_path_from_env
-    if eq_path_from_env() is None and any(case.install for case in cases):
-        print("equiv: set EQ_PATH to the EverQuest install: the cases are recorded with one",
-              file=sys.stderr)
-        return 2
     work = work_folder(args.out)
     if args.command == "record":
         return record(cases, work, args.force)

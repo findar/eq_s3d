@@ -113,21 +113,15 @@ def test_a_blend_takes_its_first_textures_mode(tmp_path, no_api_keys):
 
 @pytest.mark.slow
 def test_decor_textures_are_listed_as_decor(tmp_path, no_api_keys, monkeypatch):
-    """Room-decor task 9: a decorated build's stock models are in the manifest,
-    their materials' Texture_Mode ``decor``, each texture packed, and the
-    polygons still add up (needs the install; skips without it)."""
-    from generators.decor.stock import eq_path_from_env
-
-    eq = eq_path_from_env()
-    if eq is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
-    monkeypatch.setenv("EQ_PATH", str(eq))
+    """Room-decor task 9: a decorated build's Prop models (the packs', S-465) are in the
+    manifest, their materials' Texture_Mode ``decor``, each texture packed, and the polygons
+    still add up."""
     spec = SPECS["dungeon"]()
     spec.decor = "normal"
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     arc = PfsArchive.from_file(result.eqg_path)
     manifest = json.loads(result.sidecar_path.read_text(encoding="utf-8"))["textures"]
-    stock = [n for n in arc.list_files() if n.startswith("stock_") and n.endswith(".mod")]
+    stock = [n for n in arc.list_files() if n.startswith("prop_") and n.endswith(".mod")]
     assert stock
     names = set()
     expected = Counter()

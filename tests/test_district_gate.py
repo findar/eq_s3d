@@ -71,9 +71,6 @@ def test_bridge_slot_ceiling_hole_stays_on_the_slot():
 def test_props_see_a_slit_in_the_wall(tmp_path):
     """seed 1146655999: a wedge-shaped slit in room_1's wall, narrower than decor's cells,
     read as open floor, and rocks walled floor off behind it."""
-    from generators.decor.stock import eq_path_from_env
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     from analyzer.traverse import validate
     from generators.builder import ZoneBuilder
     from generators.pipeline import _with_decor

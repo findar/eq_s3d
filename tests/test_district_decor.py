@@ -34,7 +34,6 @@ from generators.decor.rules import BARE
 from generators.decor.stock import eq_path_from_env
 
 EQ = eq_path_from_env()
-needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 #: A pinned seed whose fortress-then-cave dungeon builds first time with both Districts.
 SEED = 3
@@ -74,7 +73,6 @@ def districted(districted_build):
     return spec, side
 
 
-@needs_install
 def test_each_district_s_rooms_take_its_own_layers(districted):
     spec, side = districted
     theme = {r.id: r.room_theme for r in spec.rooms}
@@ -93,7 +91,6 @@ def test_each_district_s_rooms_take_its_own_layers(districted):
     assert fortress_files                           # and the fortress was dressed at all
 
 
-@needs_install
 def test_corridors_take_their_from_room_s_layers(districted):
     spec, side = districted
     theme = {r.id: r.room_theme for r in spec.rooms}
@@ -113,7 +110,6 @@ def test_corridors_take_their_from_room_s_layers(districted):
     assert seen == {"fortress", "cave"}
 
 
-@needs_install
 def test_the_record_names_each_district_s_layers(districted):
     _spec, side = districted
     decor = side["decor"]
@@ -122,7 +118,6 @@ def test_the_record_names_each_district_s_layers(districted):
                                   {"id": 1, "theme": "cave", "layers": ["cave"]}]
 
 
-@needs_install
 def test_a_one_district_build_records_no_districts(tmp_path):
     spec = plan_to_spec(ZonePlan(name="one", zone_type="dungeon", room_count=8,
                                  dungeon_theme="cave").validate(), seed=SEED)
@@ -175,7 +170,6 @@ def _built_props(side) -> dict:
     return want
 
 
-@needs_install
 def test_the_room_view_gives_each_district_the_build_s_props(districted_build):
     """Room view per District (task 9): every room and corridor re-decorated from the build
     folder, with the record, gives the build's Props and names its own District's layers."""
@@ -195,7 +189,6 @@ def test_the_room_view_gives_each_district_the_build_s_props(districted_build):
         assert rep["layers"] == layers[theme[cid]], cid
 
 
-@needs_install
 def test_without_the_record_the_room_view_takes_the_zone_s_layers(districted_build):
     """An old sidecar (no ``decor.districts``): every room as before, on the zone's layers, so a
     cave room is dressed as a fortress one (the build's Props differ there)."""
@@ -214,7 +207,6 @@ def test_without_the_record_the_room_view_takes_the_zone_s_layers(districted_bui
     assert got != {cid: want[cid] for cid in cave}
 
 
-@needs_install
 def test_stage_decor_on_the_hand_off_equals_the_build(districted_build, tmp_path):
     """``scripts/stage.py decor`` on the build's rooms file (its sidecar beside it) places each
     room and corridor as the build did: the same Props from the same rule lines. The stage

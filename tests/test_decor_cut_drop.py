@@ -14,10 +14,14 @@ shows it where the build kept it, as built and on a reroll with the build's seed
 The spec is that seed's, saved from master at 151f63a1 (``fixtures/decor_cut_floor_spec.json``,
 ``plan_to_spec(...).to_dict()``): step 38 task 2's bigger stairwells moved the seed's whole
 layout by a translation, and the cutting Prop with it, so the test pins the spec, not the seed.
+
+S-465 task 4: the build's Props are the fixture pack's, and none of them cuts floor in this spec
+(no room's own decor seed of 0-39 gives a cut), so the cut is said, as for the wall and stacked
+Props below (:func:`said_cut`): the cut check is told that room_4's throne cuts floor where it
+was drawn. Moving it, dropping it and drawing it again in the room view are the build's own.
 """
 
 import json
-import os
 from pathlib import Path
 
 import numpy as np
@@ -36,13 +40,52 @@ ROOM = "room_4"
 #: room_4's decor seed (19), whose CDTHRONE101 cuts the same neck. Re-pinned by S-355 task 1 (each
 #: decor line rolls its chance on a stream of its own, so the room's draws move): seed 16, the first
 #: of 0-39 whose CDTHRONE101 cuts it.
-THRONE = "CDTHRONE101"
+THRONE = "fixture.throne"
+#: The throne's model file in the ``.eqg`` (``packs``: ``prop_<pack>_<name>``).
+THRONE_FILE = "prop_fixture_throne.mod"
 #: room_4's own decor seed, as the spec pins it: a reroll with it is the build's draw of the room.
 ROOM_SEED = json.loads(FIXTURE.read_text(encoding="utf-8"))["room_decor_seeds"][ROOM]
 
-pytestmark = [pytest.mark.slow,
-              pytest.mark.skipif(not os.environ.get("EQ_PATH"),
-                                 reason="EQ_PATH is not set (no EQ install to read)")]
+pytestmark = [pytest.mark.slow]
+
+
+def said_cut(mp) -> dict:
+    """Tell the cut check (``footprints.check_room_props``, through ``mp``) that ROOM's throne
+    cuts floor where it was drawn: the spot the build's ``drop_cutting_props`` first sees it at,
+    kept in the dict returned (``xy``). Any check after that, the build's own, a stage's or the
+    room view's, finds ``footprint_cut`` for a throne placed at that spot, and nothing more. The
+    room view's look at the floor round the room alone (``footprints.cuts_nothing_new``) never
+    shows such a throne cutting nothing, so it judges the whole floor, as for a real cut."""
+    from analyzer import footprints
+    from generators import builder
+
+    target: dict = {}
+    real_drop, real_check = builder.drop_cutting_props, footprints.check_room_props
+    real_local = footprints.cuts_nothing_new
+
+    def said(q) -> bool:
+        return bool(target) and q.model_name.lower() == THRONE_FILE and (q.x, q.y) == target["xy"]
+
+    def drop(spec, ter, out, *a, **k):
+        if not target:
+            for ctx, d, _p in out.rooms:
+                p = next((p for p in d.props if p.key == THRONE), None) if ctx.id == ROOM else None
+                if p is not None:
+                    target["xy"] = (float(np.float32(p.x)), float(np.float32(p.y)))
+        return real_drop(spec, ter, out, *a, **k)
+
+    def check(surf, reached, spec, placed, *a, **k):
+        found = real_check(surf, reached, spec, placed, *a, **k)
+        return found + [footprints.GateFailure("footprint_cut", (q.name,), "cuts floor (said)")
+                        for q in placed if said(q)]
+
+    def local(surf, reached, spec, common, old, new, *a, **k):
+        return not any(said(q) for q in new) and real_local(surf, reached, spec, common, old, new, *a, **k)
+
+    mp.setattr(builder, "drop_cutting_props", drop)
+    mp.setattr(footprints, "check_room_props", check)
+    mp.setattr(footprints, "cuts_nothing_new", local)
+    return target
 
 
 def _spec(name="cutfloor"):
@@ -53,10 +96,10 @@ def _cut_drops(rec):
     return [d for d in rec.get("decor_drops", []) if d["reason"].startswith(CUT_FLOOR)]
 
 
-def test_a_prop_that_cuts_floor_is_moved(tmp_path):
+def test_a_prop_that_cuts_floor_is_moved(tmp_path, monkeypatch):
     from generators.decor.room_view import load_build, view_room
-    from generators.decor.stock import eq_path_from_env
 
+    target = said_cut(monkeypatch)
     vb = generate_validated(lambda s, rs=None: _spec(), zone_type="outdoor_dungeon", zone_id="cutfloor",
                             seed=2, output_dir=tmp_path, write_glb=False, max_attempts=1, failure_log=None)
     assert vb.validated
@@ -64,13 +107,14 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path):
     assert side["decor"].get("moved") == 1 and "cut" not in side["decor"], side["decor"]
     rec = next(r for r in side["rooms"] if r["id"] == ROOM)
     assert THRONE in [p["key"] for p in rec["props"]] and not _cut_drops(rec)
+    assert target and not any((float(np.float32(p["x"])), float(np.float32(p["y"]))) == target["xy"]
+                              for p in rec["props"] if p["key"] == THRONE), "moved off the said spot"
 
     # The room view: as built, and a reroll with the build's own seed, show it where it was kept.
-    eq = eq_path_from_env()
     build = load_build(vb.build_dir, "cutfloor")
     want = [(p["key"], p["x"], p["y"], p["z"]) for p in rec["props"]]
     for seed in (None, ROOM_SEED):
-        _glb, rep = view_room(build, ROOM, eq_path=eq, room_seed=seed)
+        _glb, rep = view_room(build, ROOM, eq_path=None, room_seed=seed)
         got = [(p["key"], p["x"], p["y"], p["z"]) for p in rep["props"]]
         assert [g[0] for g in got] == [w[0] for w in want], seed
         for g, w in zip(got, want):
@@ -89,7 +133,7 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path):
         for local in (True, False):
             room_view.CutCheck.LOCAL = local
             calls.clear()
-            _glb, rep = view_room(build, ROOM, eq_path=eq, room_seed=ROOM_SEED)
+            _glb, rep = view_room(build, ROOM, eq_path=None, room_seed=ROOM_SEED)
             got.append(([(p["key"], p["x"], p["y"], p["z"]) for p in rep["props"]], rep["drops"], len(calls)))
     finally:
         footprints.check_room_props = real
@@ -100,12 +144,13 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path):
 
 def test_with_no_spot_to_try_it_drops(tmp_path, monkeypatch):
     monkeypatch.setattr(placement, "MOVE_TRIES", 0)
+    said_cut(monkeypatch)
     spec = _spec()
     res = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     assert f"{CUT_WARNING}: 1" in res.warnings
     side = json.loads(res.sidecar_path.read_text(encoding="utf-8"))
     assert side["decor"]["cut"] == 1 and "moved" not in side["decor"]
-    assert _cut_drops(next(r for r in side["rooms"] if r["id"] == ROOM))
+    assert [d["what"] for d in _cut_drops(next(r for r in side["rooms"] if r["id"] == ROOM))] == [THRONE]
     report = validate(res.eqg_path, spec=spec)
     assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]
 
@@ -207,9 +252,11 @@ def _group_cut_build(tmp_path, monkeypatch, sub, movable=True):
     monkeypatch.setattr(builder, "drop_cutting_props", drop)
     monkeypatch.setattr(footprints, "check_room_props", check)
     # Seed 1 since S-355 task 1 (per-line chance streams): seed 3's dense city stacks no Prop now;
-    # seed 1's has one whose Group has a spot to move to and others whose Groups have none.
+    # seed 1's had one whose Group has a spot to move to and others whose Groups have none. With
+    # the fixture pack's Props (S-465 task 4) seed 1's stacked Props all have a spot; seed 17,
+    # the first of 1-20 with a stacked Prop whose Group has none, is the unmovable case.
     spec = _with_decor(plan_to_spec(ZonePlan(name="groupcut", zone_type="city", decor="dense").validate(),
-                                    seed=1))
+                                    seed=1 if movable else 17))
     res = ZoneBuilder(spec).build(output_dir=tmp_path / sub, write_glb=False)
     monkeypatch.setattr(footprints, "check_room_props", real_check)
     return json.loads(res.sidecar_path.read_text(encoding="utf-8")), spec, res, target

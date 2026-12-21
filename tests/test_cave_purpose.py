@@ -174,10 +174,7 @@ TREASURE_KINDS = frozenset({"chest", "urn", "vase"})
 @pytest.mark.parametrize("seed", [1, 2, 3, 4, 5])
 def test_a_cave_build_places_no_torch_and_no_chest_or_urn(tmp_path, seed):
     from generators.builder import ZoneBuilder
-    from generators.decor.stock import eq_path_from_env
     import json
-    if eq_path_from_env() is None:
-        pytest.skip("EQ_PATH is not set (no EQ install to read)")
     spec = _spec("cave", "graph", 12, seed)
     spec.decor = "normal"
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)

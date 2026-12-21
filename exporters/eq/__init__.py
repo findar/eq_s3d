@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import struct
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Mapping, Tuple
 
 import numpy as np
 
@@ -57,6 +57,20 @@ def entries(scene: Scene) -> Dict[str, bytes]:
     for model in scene.models:
         out[_model_file(model)] = _ter(model, scene, MAGIC_MODEL)
     return out
+
+
+def model_ter(model: Model, textures: Mapping[str, Texture]) -> Tuple[TerFile, Dict[str, bytes]]:
+    """``model`` as the ``.mod`` the archive holds, read back as a ``TerFile`` named by its file,
+    and the files of the textures it wears (``textures``: by name, at least those), by name."""
+    worn = {m.texture: textures[m.texture] for m in model.materials if m.texture}
+    worn.update({m.second: textures[m.second] for m in model.materials if m.second})
+    none = np.zeros((0, 3))
+    world = Model("world", "world", Mesh(none, none, none[:, :2], np.zeros((0, 3), np.int32),
+                                         np.zeros(0, np.int32), np.zeros(0, bool)))
+    files = entries(Scene("model", world, [model], textures=worn))
+    name = _model_file(model)
+    return (TerFile.from_bytes(files[name], name=name),
+            {file: files[file] for file in map(_texture_file, worn.values())})
 
 
 def archive(scene: Scene) -> PfsArchive:

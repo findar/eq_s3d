@@ -4,12 +4,12 @@ tests/test_room_view.py
 Re-decorating one room of a build (decor-rules task 4, Req 4): ``generators/decor/room_view.py``
 and ``POST /api/room_decor``.
 
-- Fast, no install (Props drawn as boxes, said in the report): the route answers a report and a
+- Fast, no install (the Props are the packs', S-465): the route answers a report and a
   GLB the build-file route serves; a fresh decor seed changes the Props; an edited rule file
   shows on the next call (rules read fresh, no restart); a rule file that fails its check is a
   400 listing the failures; a bad zone, version or room id is a 400 or 404 and nothing is
   written outside the output root.
-- With the install (``EQ_PATH``; slow): for the decor goldens' builds
+- Slow: for the decor goldens' builds
   (``tests/test_decor_builds.DECORATED``), the route's Props for every room and corridor, with
   the build's own seed, level and layers, equal the sidecar's ``props`` (Req 4.2).
 """
@@ -34,19 +34,17 @@ ZONE = "rv_troll"
 ROOM = "room_6"
 
 EQ = eq_path_from_env()
-needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 
 @pytest.fixture
 def out(tmp_path, monkeypatch):
     """A Server output root holding one build folder with a recorded rooms file (no sidecar,
-    no ``.eqg``) and no install: the route answers boxes."""
+    no ``.eqg``) and no install: the route draws the packs' Props."""
     root = tmp_path / "web"
     build = root / ZONE / "v1"
     build.mkdir(parents=True)
     shutil.copy(FIXTURE, build / f"{ZONE}.rooms.json")
     monkeypatch.setattr(app_module, "OUTPUT_DIR", root)
-    monkeypatch.setattr(app_module, "_room_eq_path", lambda: None)
     monkeypatch.setattr(app_module, "_ROOM_BUILDS", {})
     return root
 
@@ -65,7 +63,7 @@ def test_route_answers_the_report_and_a_served_glb(out, client):
     assert r.status_code == 200, r.text
     rep = r.json()
     assert rep["room"]["id"] == ROOM and rep["control"] == "normal" and rep["seed"] == 102
-    assert rep["install"] is False and any("boxes" in n for n in rep["notes"])
+    assert "install" not in rep and not any("boxes" in n for n in rep["notes"])
     assert rep["props"], "the throne room at seed 102 holds Props"
     assert any(poi["dressing"] for poi in rep["pois"])
     for p in rep["props"]:
@@ -185,14 +183,13 @@ def _same_props(client, name, build_dir, **body):
         r = client.post("/api/room_decor", json={"zone": name, "version": 1, "room": room_id, **body})
         assert r.status_code == 200, r.text
         rep = r.json()
-        assert rep["install"] is True and rep["seed"] == side["decor"]["seed"]
+        assert rep["seed"] == side["decor"]["seed"]
         assert rep["layers"] == side["decor"].get("layers", [])
         assert rep["props"] == props, f"{name} {room_id}"
     return side
 
 
 @pytest.mark.slow
-@needs_install
 def test_the_builds_seed_gives_the_builds_props(built, client, monkeypatch):
     root, names = built
     monkeypatch.setattr(app_module, "OUTPUT_DIR", root)
@@ -204,7 +201,6 @@ def test_the_builds_seed_gives_the_builds_props(built, client, monkeypatch):
 
 
 @pytest.mark.slow
-@needs_install
 def test_the_command_takes_the_theme_maps_layers(built, tmp_path):
     """``scripts/decor_room.py`` on a tomb build's rooms file merges the tomb layer, as the
     build did (its theme from a corridor's context)."""
@@ -232,7 +228,6 @@ props = [ {{ kind = ["torch", "lantern", "lamp"], at = "on_wall", count = 2 }} ]
 
 
 @pytest.mark.slow
-@needs_install
 def test_a_theme_mapped_layer_gives_the_builds_props(tmp_path, client, monkeypatch):
     """A build whose theme takes a layer (``themes.toml``): the room view merges the build's
     layers, so its Props are the build's; the base alone would not give them."""

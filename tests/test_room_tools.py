@@ -6,10 +6,11 @@ A room staged or viewed as built (S-57 task 1, S-57-Req-1): ``scripts/stage.py d
 and position, with its District's layers, its own decor seed and the build's cut drops; the room
 view of a Site draws its Structures.
 
-Two builds, as the pipeline leaves them (gate off, the install needed):
+Two builds, as the pipeline leaves them (gate off; the Props are the packs'):
 
 - the outdoor dungeon of ``tests/test_decor_cut_drop.py`` (5 rooms, Decor normal, seed 2), whose
-  build leaves one Prop of ``room_4`` out for cutting floor, and whose ground has Sites. Its spec
+  build leaves one Prop of ``room_4`` out for cutting floor (since S-465 a cut said to the check,
+  ``test_decor_cut_drop.said_cut``), and whose ground has Sites. Its spec
   is pinned (``fixtures/decor_cut_floor_spec.json``, as that test pins it): step 38 task 2's
   bigger stairwells moved seed 2's layout, and its build no longer cuts a Prop. Since step 349
   the spec also pins room_4's own decor seed (19), whose throne cuts the neck the old one did;
@@ -40,8 +41,7 @@ from generators.zone_spec import ZoneSpec
 
 ROOT = Path(__file__).resolve().parent.parent
 EQ = eq_path_from_env()
-pytestmark = [pytest.mark.slow,
-              pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")]
+pytestmark = [pytest.mark.slow]
 
 
 def _script(name: str):
@@ -90,10 +90,15 @@ def _build(root, name, zt, seed, pinned=False):
 def _drops_only():
     """A Prop that cuts floor drops here, as step 39 left it: the builds, the staged chain and the
     rerolls try no other spot (``placement.MOVE_TRIES`` 0), so the cut one stays the drop these
-    tests follow. S-109-Req-2 moves it first: ``test_decor_cut_drop.py`` checks that."""
+    tests follow. S-109-Req-2 moves it first: ``test_decor_cut_drop.py`` checks that.
+
+    S-465 task 4: no fixture-pack Prop cuts floor in the pinned spec, so the cut is said
+    (``test_decor_cut_drop.said_cut``): room_4's throne, where the build drew it."""
     from generators.decor import placement
+    from tests.test_decor_cut_drop import said_cut
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(placement, "MOVE_TRIES", 0)
+        said_cut(mp)
         yield
 
 

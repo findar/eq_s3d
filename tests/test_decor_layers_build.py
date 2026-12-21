@@ -39,7 +39,6 @@ from generators.builder import ZoneBuilder, decor_layers_of, with_decor_layers
 from generators.decor.stock import eq_path_from_env
 
 EQ = eq_path_from_env()
-needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 LAYER = "deco_test"
 DESCRIPTION = "Two more lights on every room's walls (a test layer)"
@@ -186,7 +185,6 @@ def _build(out, layers=None):
 
 
 @pytest.mark.slow
-@needs_install
 def test_a_build_naming_a_layer_gets_its_props(rules_dir, tmp_path):
     plain, side_plain = _build(tmp_path / "plain")
     none, side_none = _build(tmp_path / "none", ())
@@ -204,7 +202,6 @@ def test_a_build_naming_a_layer_gets_its_props(rules_dir, tmp_path):
 
 
 @pytest.mark.slow
-@needs_install
 def test_the_server_builds_with_the_layer(rules_dir, client):
     body = {"mode": "controls", "seed": 4,
             "controls": {"zone_type": "dungeon", "room_count": 3, "decor": "normal",
@@ -219,7 +216,6 @@ def test_the_server_builds_with_the_layer(rules_dir, client):
 
 
 @pytest.mark.slow
-@needs_install
 def test_the_cli_builds_with_the_layer(rules_dir, tmp_path, monkeypatch):
     monkeypatch.setattr(tempfile, "tempdir", tempfile.tempdir)
     main.main(["generate", "d15", "--zone-type", "dungeon", "--seed", "4", "--rooms", "3",

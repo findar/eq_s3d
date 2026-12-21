@@ -8,10 +8,9 @@
    "dungeon_theme": "sunken_ruin",
    "elemental_tint": "water"
   },
-  "seed": 4,
-  "install": true
+  "seed": 4
  },
- "seconds": 4.5,
+ "seconds": 4.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "2ce0cc93671dcdf6",
  "walk": {

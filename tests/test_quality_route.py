@@ -26,10 +26,7 @@ from fastapi.testclient import TestClient
 import generators.pipeline as pl
 import main as main_mod
 import server.app as app_mod
-from generators.decor.stock import eq_path_from_env
 
-pytestmark = pytest.mark.skipif(eq_path_from_env() is None,
-                                reason="EQ_PATH is not set (no EQ install to read)")
 
 CONTROLS = {"zone_type": "dungeon", "room_count": 5, "decor": "normal"}
 SEED = 4

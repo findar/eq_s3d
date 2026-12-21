@@ -86,12 +86,12 @@ def small_scene() -> Scene:
          Material("shell", surface=HIDDEN)])
     bush = Model("bush", "tree", _flat(2, [True, False]),
                  [Material("bark", "floor"), Material("leaf", "leaf", surface=CUTOUT)])
-    lamp = Model("lamp", "prop", _flat(1, [True]), [Material("brass", "brass")])
+    lamp = Model("stock_lamp", "prop", _flat(1, [True]), [Material("brass", "brass")])
     door = Model("door", "door", _flat(1, [True]), [Material("plank", "floor")])
     return Scene(
         "small", world, [bush, lamp, door],
         [Instance("bush_0", "bush", (100.0, 200.0, 30.0), yaw=0.7, pitch=-0.4, roll=0.3, scale=2.0),
-         Instance("bush_1", "bush", (0.0, 0.0, 0.0)), Instance("lamp_0", "lamp", (1.0, 2.0, 3.0))],
+         Instance("bush_1", "bush", (0.0, 0.0, 0.0)), Instance("lamp_0", "stock_lamp", (1.0, 2.0, 3.0))],
         [Light("torch", (1.0, 2.0, 3.0), (0.5, 0.25, 0.0), 40.0)],
         [Volume("pool", "water", (10.0, 20.0, -5.0), (3.0, 4.0, 5.0))],
         [Marker("safe_point", "safe_point", (5.0, 6.0, 7.0)),
@@ -130,6 +130,21 @@ def test_everything_is_there_but_the_stock_art(made):
     assert [m["name"] for m in made.doc["meshes"]] == ["ter_small", "bush", "door", "collision"]
     assert "brass" not in [t["name"] for t in made.doc["textures"]]
     assert made.doc["asset"]["extras"]["left_out"] == {"models": 1, "placements": 1}
+
+
+def test_a_packs_prop_is_exported():
+    """S-465: a Prop from a pack (``prop_<pack>_<name>``) is the generator's own art, so it is
+    drawn with its picture, a node where it stands and its collision; only stock art is left out."""
+    scene = small_scene()
+    stock = next(m for m in scene.models if m.name == "stock_lamp")
+    scene.models.append(Model("prop_fixture_lamp", "prop", stock.mesh, stock.materials))
+    scene.instances.append(Instance("lamp_1", "prop_fixture_lamp", (4.0, 5.0, 6.0)))
+    got = Read(gltf.glb(scene))
+    assert got.doc["asset"]["extras"]["left_out"] == {"models": 1, "placements": 1}
+    assert [m["name"] for m in got.doc["meshes"]] == ["ter_small", "bush", "door", "prop_fixture_lamp", "collision"]
+    assert [got.doc["nodes"][k]["name"] for k in got.nodes["props"]["children"]] == ["lamp_1"]
+    assert "brass" in [t["name"] for t in got.doc["textures"]]
+    assert len(got.parts(gltf.COLLISION)["collision"]["corners"]) == 6
 
 
 def test_a_light(made):

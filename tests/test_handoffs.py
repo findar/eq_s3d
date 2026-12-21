@@ -16,7 +16,6 @@ from ai.expand import layout_engine, plan_to_spec
 from ai.schema import ZonePlan
 from generators import room_context, stages, world as world_mod
 from generators.builder import ZoneBuilder
-from generators.decor.stock import eq_path_from_env
 from generators.pipeline import generate_validated
 
 ZONE_TYPES = ("dungeon", "city", "wilderness", "outdoor_dungeon")
@@ -129,9 +128,6 @@ def test_the_rooms_rerun_from_their_file(builds, zone_type):
     recipe, rooms = room_context.load(path)
     assert stages.rooms_json(recipe, rooms) == text
     assert [c.to_dict() for c in rooms] == [c.to_dict() for c in vb.result.rooms]
-    if eq_path_from_env() is None:
-        assert rooms == []
-        return
     from generators.decor.placement import place
     assert rooms, "Decor normal with the install hands decor its rooms"
     for live, read in zip(vb.result.rooms, rooms):
