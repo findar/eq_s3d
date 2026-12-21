@@ -21,7 +21,7 @@
   "seed": 5,
   "install": true
  },
- "seconds": 12.5,
+ "seconds": 12.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "1ebb4992cc1bcd17",
  "walk": {
@@ -260,7 +260,8 @@
    "brazierinlaytwo200_f1cb65f9.dds": "11d66f813627141f",
    "holderl_d2133ba2.dds": "e4f89ab8f4978f1e",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "genstool601_baae49b5.dds": "6e7175c85d52dad4"
+   "genstool601_baae49b5.dds": "6e7175c85d52dad4",
+   "(the archive)": "59bcb17f52e86b77"
   },
   "districts_intrusion.glb": "f8baeaf3bb76f601",
   "districts_intrusion.rooms.json": {

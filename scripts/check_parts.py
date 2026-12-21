@@ -10,6 +10,7 @@ Today's breaks are recorded in the map, as ``module -> module`` lines. The list
 may only shrink, so all of these fail:
 
 - a module in no part, in two parts, or in the map but not on disk;
+- a folder of modules that is neither in the map's ``folders`` nor in its ``outside``;
 - an import that breaks the table and isn't recorded;
 - a recorded line that no longer breaks the table (delete it, or run ``--write``).
 
@@ -119,6 +120,10 @@ def check(root: Path, map_file: Path) -> Report:
                 report.problems.append(f"{module} is listed twice ({report.modules[module]} and {part})")
             report.modules[module] = part
 
+    known = {*data["folders"], *data.get("outside", [])}
+    for folder in sorted({p.parent.name for p in root.glob("*/*.py")} - known):
+        report.problems.append(f"{folder}/ holds modules but is not in {map_file.name}: add it to "
+                               "`folders`, or to `outside` if no part may import it")
     modules = find_modules(root, data["folders"])
     for module in sorted(modules.keys() - report.modules.keys()):
         report.problems.append(f"{module} has no part; add it to {map_file.name}")

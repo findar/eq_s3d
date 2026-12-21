@@ -12,7 +12,7 @@
   "seed": 1,
   "install": true
  },
- "seconds": 11.7,
+ "seconds": 11.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "b974d276c0512941",
  "walk": {
@@ -341,7 +341,8 @@
    "shortbench302_f42db8cf.dds": "45d0e232a9ced808",
    "holderl_d2133ba2.dds": "e4f89ab8f4978f1e",
    "sesidchest_feaadd91.dds": "46e357b53ec9cd25",
-   "genstool601_baae49b5.dds": "6e7175c85d52dad4"
+   "genstool601_baae49b5.dds": "6e7175c85d52dad4",
+   "(the archive)": "97f9038a59eb3a97"
   },
   "dungeon_big.glb": "865a052cd0f406e6",
   "dungeon_big.rooms.json": {

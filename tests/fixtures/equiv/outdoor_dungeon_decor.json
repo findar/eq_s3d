@@ -13,7 +13,7 @@
   "seed": 3,
   "install": true
  },
- "seconds": 12.0,
+ "seconds": 11.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "9a6f93ef3b153098",
  "walk": {
@@ -167,7 +167,8 @@
    "craft_skull_wall_wall.dds": "8face8f16bb07048",
    "wild_rock.dds": "98e894592bee2267",
    "gothbedend301_d44896bc.dds": "bdef74c1dc21e720",
-   "holderl_d2133ba2.dds": "e4f89ab8f4978f1e"
+   "holderl_d2133ba2.dds": "e4f89ab8f4978f1e",
+   "(the archive)": "6e8489172f2a45b8"
   },
   "outdoor_dungeon_decor.glb": "590f46e996cc1de9",
   "outdoor_dungeon_decor.rooms.json": {

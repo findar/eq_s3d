@@ -11,7 +11,7 @@
   "seed": 2,
   "install": true
  },
- "seconds": 10.3,
+ "seconds": 10.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8d9efc8968349ba3",
  "walk": {
@@ -56,7 +56,8 @@
    "doorway_floor_stone_trimsheet_wall.dds": "45b3609957c0d753",
    "ter_tint_lava.ter": "5365b1973a762e9a",
    "lava_floor.dds": "d07f726c6ea69fd3",
-   "dungeon_ceiling.dds": "145fdebab8d1c69a"
+   "dungeon_ceiling.dds": "145fdebab8d1c69a",
+   "(the archive)": "fdcf9b555dc69565"
   },
   "tint_lava.glb": "e35ebf0537aa975b",
   "tint_lava.rooms.json": {

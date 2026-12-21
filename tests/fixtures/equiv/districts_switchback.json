@@ -19,7 +19,7 @@
   "seed": 1794,
   "install": true
  },
- "seconds": 9.1,
+ "seconds": 9.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "f796d4238a597c1e",
  "walk": {
@@ -77,7 +77,8 @@
    "liquid_ectoplasm_fall_f05.dds": "568e5c2d22622974",
    "wizard_lair_abandoned_rock_wall.dds": "45f645cb0f8d9d86",
    "liquid_ectoplasm_f01.dds": "5eef7c2332de20af",
-   "craft_skull_wall_wall.dds": "8face8f16bb07048"
+   "craft_skull_wall_wall.dds": "8face8f16bb07048",
+   "(the archive)": "3d546d65812fd8ad"
   },
   "districts_switchback.glb": "9e0a5fe233147230",
   "districts_switchback.rooms.json": {

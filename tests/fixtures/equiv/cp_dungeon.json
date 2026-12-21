@@ -15,7 +15,7 @@
   "install": false,
   "export": "arena"
  },
- "seconds": 7.0,
+ "seconds": 5.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8dd0ab16c85ca28f",
  "walk": {
@@ -80,7 +80,8 @@
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
    "ladder_slab.dds": "87a1bae81b4e74e0",
-   "ladder_mine_delve.dds": "e6d84f0d1d41b166"
+   "ladder_mine_delve.dds": "e6d84f0d1d41b166",
+   "(the archive)": "c71f7e91c439b594"
   },
   "cp_dungeon.glb": "4e4fae896117c85a",
   "cp_dungeon.rooms.json": {
@@ -168,7 +169,8 @@
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
    "ladder_slab.dds": "87a1bae81b4e74e0",
-   "ladder_mine_delve.dds": "e6d84f0d1d41b166"
+   "ladder_mine_delve.dds": "e6d84f0d1d41b166",
+   "(the archive)": "f7a00d6f0eabf184"
   },
   "export/arena/arena.sql": "5d779031baecad35",
   "export/arena/arena.zone.json": {

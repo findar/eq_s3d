@@ -11,7 +11,7 @@
   "seed": 6,
   "install": true
  },
- "seconds": 6.9,
+ "seconds": 6.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8dc5abde8eae3ff4",
  "walk": {
@@ -69,7 +69,8 @@
    "dungeon_floor_covered_rubble.dds": "e6b8edabf1e4259f",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
-   "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500"
+   "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
+   "(the archive)": "f23ee83d26dda39d"
   },
   "dungeon_levels.glb": "553ee417aa0f038b",
   "dungeon_levels.rooms.json": {

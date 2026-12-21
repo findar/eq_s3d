@@ -51,7 +51,8 @@
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
    "fortress_floor.dds": "96618b7f2aac0056",
-   "fortress_panel_wall.dds": "8370696694069992"
+   "fortress_panel_wall.dds": "8370696694069992",
+   "(the archive)": "b777b26556c8a463"
   },
   "export/arena/arena.sql": "83262bbb0b117327",
   "export/arena/arena.zone.json": {
@@ -95,7 +96,8 @@
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
    "fortress_floor.dds": "96618b7f2aac0056",
-   "fortress_panel_wall.dds": "8370696694069992"
+   "fortress_panel_wall.dds": "8370696694069992",
+   "(the archive)": "2fb80e9c8149f3da"
   },
   "generate_dungeon_bare.glb": "00405bca0d0b9da8",
   "generate_dungeon_bare.map.svg": "e4934c3cdbea81e5",

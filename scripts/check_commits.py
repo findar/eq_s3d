@@ -3,6 +3,7 @@ scripts/check_commits.py
 ------------------------
 A commit that changes the equivalence corpus (``tests/fixtures/equiv/``) must say it changes
 output on purpose: its subject starts ``Behaviour:`` (``AGENTS.md``, "The re-architecture").
+And a ``Move:`` commit may not change the checks a move is judged by (:data:`CHECKERS`).
 
 Two callers, one rule:
 
@@ -27,6 +28,9 @@ from pathlib import Path
 
 CORPUS = "tests/fixtures/equiv/"
 PREFIX = "Behaviour:"
+MOVE = "Move:"
+#: What a move is judged by, so a move may not change it.
+CHECKERS = ("scripts/equiv.py", "scripts/check_commits.py", "scripts/check_parts.py", "scripts/lint.py")
 
 
 def _git(*args: str, root: Path) -> str:
@@ -36,6 +40,9 @@ def _git(*args: str, root: Path) -> str:
 
 def problem(subject: str, files: list[str]) -> str | None:
     """Why a commit with this subject may not change these files, or None."""
+    checkers = [f for f in files if f in CHECKERS]
+    if checkers and subject.startswith(MOVE):
+        return f"is a '{MOVE}' but changes a check it is judged by ({', '.join(checkers)})"
     corpus = [f for f in files if f.startswith(CORPUS)]
     if not corpus or subject.startswith(PREFIX):
         return None
@@ -48,7 +55,7 @@ def check_range(commits: str, root: Path) -> list[str]:
     bad = []
     for rev in _git("rev-list", "--reverse", commits, root=root).split():
         files = _git("-c", "core.quotepath=off", "diff-tree", "--root", "--cc", "--no-commit-id",
-                     "--name-only", "-r", rev, root=root).splitlines()
+                     "--name-only", "--no-renames", "-r", rev, root=root).splitlines()
         subject = _git("log", "-1", "--format=%s", rev, root=root).strip()
         why = problem(subject, files)
         if why:
@@ -60,7 +67,7 @@ def staged(root: Path) -> list[str]:
     """The files the commit being made changes; for a merge, only those that differ from
     every parent."""
     def against(rev: list[str]) -> set[str]:
-        return set(_git("-c", "core.quotepath=off", "diff", "--cached", "--name-only",
+        return set(_git("-c", "core.quotepath=off", "diff", "--cached", "--name-only", "--no-renames",
                         *rev, root=root).splitlines())
 
     files = against([])
@@ -90,7 +97,13 @@ def main(argv: list[str] | None = None) -> int:
         why = problem(subject_of(text), staged(root))
         bad = [f"this commit {why}"] if why else []
     else:
+        count = len(_git("rev-list", args.range, root=root).split())
+        first, dots, last = args.range.partition("..")
+        if not count and dots and _git("rev-parse", first, root=root) != _git("rev-parse", last or "HEAD", root=root):
+            print(f"{args.range} holds no commits: are its ends the wrong way round?", file=sys.stderr)
+            return 2
         bad = check_range(args.range, root)
+        print(f"{count} commits checked, {len(bad)} bad")
     for line in bad:
         print(line, file=sys.stderr)
     return 1 if bad else 0

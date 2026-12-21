@@ -51,6 +51,12 @@ def repo(tmp_path: Path) -> Repo:
     return r
 
 
+def test_a_move_may_not_change_its_own_checks(repo: Repo) -> None:
+    repo.write("scripts/equiv.py", "FAST = ()\n")
+    repo.commit("Move: a thing")
+    assert len(repo.bad("HEAD~1..HEAD")) == 1
+
+
 @pytest.mark.parametrize("subject, passes", [
     ("Behaviour: new record", True), ("Move: a thing", False), ("Tidy the corpus", False)])
 def test_a_corpus_change_needs_the_prefix(repo: Repo, subject: str, passes: bool) -> None:

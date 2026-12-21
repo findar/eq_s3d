@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # the commit check reads the history
 
       - uses: actions/setup-python@v5
         with:
@@ -44,6 +46,10 @@ jobs:
 
       - name: Imports point down the part map
         run: python scripts/check_parts.py
+
+      - name: A changed corpus record says so in its commit
+        if: always()
+        run: python scripts/check_commits.py rearch-phase-1-start..HEAD
 
       - name: No new lint or type findings
         if: always()

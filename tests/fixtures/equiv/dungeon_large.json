@@ -11,7 +11,7 @@
   "seed": 2,
   "install": true
  },
- "seconds": 12.4,
+ "seconds": 12.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "95e0512f23af9ac2",
  "walk": {
@@ -48,7 +48,8 @@
    "liquid_bog_mud_f02.dds": "438a0b4bcf1666f2",
    "eqs_door_warren.dds": "4df92090323f663d",
    "dungeon_large.zon": "ae728d14711d1493",
-   "liquid_bog_mud_f03.dds": "51ec786de7ef572b"
+   "liquid_bog_mud_f03.dds": "51ec786de7ef572b",
+   "(the archive)": "1b54f4a33de38b55"
   },
   "dungeon_large.glb": "4b5e7d793602dcc3",
   "dungeon_large.rooms.json": {

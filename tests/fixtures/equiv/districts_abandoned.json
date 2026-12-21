@@ -20,7 +20,7 @@
   "seed": 2851,
   "install": true
  },
- "seconds": 7.9,
+ "seconds": 7.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "ccdc26d2c9191038",
  "walk": {
@@ -69,7 +69,8 @@
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "mine_delve_rock_wall.dds": "a9268ca6253dcddc",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "temple_ruined_doorframe_wall.dds": "9d9c6bda3592d36e"
+   "temple_ruined_doorframe_wall.dds": "9d9c6bda3592d36e",
+   "(the archive)": "6885cc35bdc79f75"
   },
   "districts_abandoned.glb": "5e294833a757801c",
   "districts_abandoned.rooms.json": {

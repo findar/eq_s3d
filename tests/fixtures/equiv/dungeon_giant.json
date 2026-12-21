@@ -10,7 +10,7 @@
   "seed": 3,
   "install": true
  },
- "seconds": 8.0,
+ "seconds": 7.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6c9dbda8a4283732",
  "walk": {
@@ -40,7 +40,8 @@
    "giant_fortress_doorframe_wall.dds": "34540baa408fc9d8",
    "giant_fortress_ceiling.dds": "50d0b0f6cfeea927",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "giant_fortress_panel_wall.dds": "8370696694069992"
+   "giant_fortress_panel_wall.dds": "8370696694069992",
+   "(the archive)": "3d0f2ce078d09a95"
   },
   "dungeon_giant.glb": "9c455bc43b9d6929",
   "dungeon_giant.rooms.json": {

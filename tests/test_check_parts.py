@@ -93,6 +93,15 @@ def test_module_with_no_part_fails(tree, capsys):
     assert "pkg.stray has no part" in capsys.readouterr().out
 
 
+def test_a_folder_not_in_the_map_fails(tree, capsys):
+    """A new part's folder is checked from its first module, or the check would pass over it."""
+    folder = tree / "scene"
+    folder.mkdir()
+    (folder / "api.py").write_text("import json\n", encoding="utf-8")
+    assert run(tree) == 1
+    assert "scene/ holds modules" in capsys.readouterr().out
+
+
 def test_a_violation_that_went_fails_until_its_line_goes(tree, capsys):
     (tree / "pkg" / "low.py").write_text("", encoding="utf-8")
     assert run(tree) == 1

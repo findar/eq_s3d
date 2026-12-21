@@ -11,6 +11,7 @@ then takes it out of the baseline.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
@@ -32,6 +33,9 @@ def _run(*args: str) -> str:
 
 def findings() -> dict:
     """Each finding's key and the lines it is on."""
+    missing = [name for name in ("ruff", "mypy") if importlib.util.find_spec(name) is None]
+    if missing:
+        sys.exit(f"{' and '.join(missing)} not installed: pip install -r requirements-dev.txt")
     out: dict = {}
     for item in json.loads(_run("ruff", "check", ".", "--output-format", "json")):
         file = Path(item["filename"]).relative_to(ROOT).as_posix()

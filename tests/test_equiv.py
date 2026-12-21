@@ -76,6 +76,10 @@ def test_every_part_of_a_record_is_compared(corpus, capsys, edit, line):
     assert f"tiny: {line}" in capsys.readouterr().out
 
 
+def test_an_empty_list_is_not_a_pass(corpus):
+    assert equiv.check([], corpus) == 2
+
+
 def test_a_slower_run_warns_and_passes(corpus, capsys):
     _change(lambda d: d.update(seconds=d["seconds"] / 2))
     assert equiv.check([TINY], corpus) == 0

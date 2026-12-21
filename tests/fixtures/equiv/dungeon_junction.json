@@ -12,7 +12,7 @@
   "seed": 963,
   "install": true
  },
- "seconds": 5.0,
+ "seconds": 3.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "c560caa5af745b9d",
  "walk": {
@@ -49,7 +49,8 @@
    "liquid_dark_water.dds": "55090bdb5e9ef6fb",
    "liquid_dark_water.txt": "0757c9f601c552f1",
    "goblin_cave_wall.dds": "a26ab68bac682ae8",
-   "goblin_cave_floor.dds": "4f5d06d305d0835d"
+   "goblin_cave_floor.dds": "4f5d06d305d0835d",
+   "(the archive)": "a0d50b94a69814ec"
   },
   "dungeon_junction.glb": "24cbd25c795df573",
   "dungeon_junction.rooms.json": {

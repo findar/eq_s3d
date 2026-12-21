@@ -124,8 +124,8 @@ points there.
   with no re-record. (The script lands in phase 1; until then no code moves.)
 - **Never re-record to make a check pass.** A corpus difference in a move is a bug in the
   move. `scripts/check_commits.py` (also phase 1) rejects a change under
-  `tests/fixtures/equiv/` in a commit not marked `Behaviour:`, and the lead runs it over every
-  merged range.
+  `tests/fixtures/equiv/` in a commit not marked `Behaviour:`, and a `Move:` that changes the
+  checks it is judged by; the push run and the lead run it over every merged range.
 - **Names stay importable during a split.** The old module re-exports what moved until the
   phase's last commit.
 - **One merge per step.** Each numbered step of a phase lands as one merge commit, so it can

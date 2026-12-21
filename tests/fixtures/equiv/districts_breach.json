@@ -19,7 +19,7 @@
   "seed": 1877,
   "install": true
  },
- "seconds": 8.4,
+ "seconds": 8.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "ac943bb15afabbcf",
  "walk": {
@@ -74,7 +74,8 @@
    "liquid_fountain_water_fall_f03.dds": "60602a2a8f89c708",
    "liquid_fountain_water.txt": "395a28559b81df43",
    "ter_districts_breach.ter": "25299331175f90cf",
-   "liquid_fountain_water_f07.dds": "4e227dd4ed5c789d"
+   "liquid_fountain_water_f07.dds": "4e227dd4ed5c789d",
+   "(the archive)": "f30ec0ca0c6e6fa7"
   },
   "districts_breach.glb": "ad378172cdc3f7f4",
   "districts_breach.rooms.json": {

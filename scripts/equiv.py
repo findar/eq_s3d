@@ -17,8 +17,8 @@ A case is a plan, its three seeds and a kind (``KINDS``). It is planned with
 ``generate_validated``, whose redraws would turn one flipped verdict into "everything
 differs"; only the ``generate`` cases, which are there for that pipeline, call it.
 
-Recorded in ``tests/fixtures/equiv/<case>.json``: a hash of every ``.eqg`` entry (not the
-file: its footer holds the write time), of each top-level field of the spec and the sidecar,
+Recorded in ``tests/fixtures/equiv/<case>.json``: a hash of every ``.eqg`` entry and of the
+file (less its last four bytes, the write time), of each top-level field of the spec and the sidecar,
 of the ``.glb``'s bytes and of every other file the case writes; the walk gate's and the
 format gate's verdicts; the build's warnings; and how long the case took. The time is never
 part of a match: ``check`` warns when a list takes over 15% longer than recorded.
@@ -63,6 +63,10 @@ PINNED_ENV = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "STABILITY_API_KEY", "EQ_S3
               "EQ_S3D_TEXTURE_PROVIDER")
 #: Top-level fields holding a time, by file ending.
 TIME_FIELDS = {".request.json": ("took_ms", "created")}
+#: An archive's own hash, beside its entries'.
+WHOLE = "(the archive)"
+#: Fields of the server's answer that say what code ran, not what it made.
+ANSWER_SKIPS = ("build_commit",)
 #: The format gate's verdict is the record's own ``format``, so a check added to the gate
 #: does not read as a changed sidecar.
 VERDICT_FIELDS = {".zone.json": ("format",)}
@@ -202,9 +206,18 @@ FAST: Tuple[Case, ...] = (
     Case("outdoor_dungeon_decor", "a grown dungeon under a hill with Props and Gates",
          {"zone_type": "outdoor_dungeon", "size": "small", "room_count": 10, "decor": "normal",
           "dungeon_theme": "tomb", "locks": 1}, 3),
+    Case("generate_dungeon", "``generate_validated``: a redraw for quality, the map files, "
+         "the saved inputs and an SQL export",
+         _dungeon(10, dungeon_theme="fortress", decor="normal", locks=2), 11,
+         kind="generate", export="arena"),
+    Case("generate_outdoor", "``generate_validated`` on an outdoor dungeon: the bowl gate and "
+         "Site marks on the map", {"zone_type": "outdoor_dungeon", "size": "small",
+                                   "room_count": 5}, 12, kind="generate"),
+    Case("server_dungeon", "a generate as the page asks for one: ``server/app.py`` from the "
+         "request to its answer", _dungeon(8, dungeon_theme="mine_delve"), 13, kind="server"),
 )
 
-#: The rest of the full list, run at a phase's close: big zones and the whole pipeline.
+#: The rest of the full list, run at a phase's close: big zones and the client's.
 MORE: Tuple[Case, ...] = (
     Case("dungeon_big", "a 24-room zone with normal Props, the size a user generates",
          _dungeon(24, dungeon_theme="fortress", decor="normal", locks=2), 1),
@@ -217,13 +230,6 @@ MORE: Tuple[Case, ...] = (
          {"zone_type": "wilderness", "size": "large"}, 7),
     Case("outdoor_dungeon_medium", "a medium area with a 16-room dungeon under its hill",
          {"zone_type": "outdoor_dungeon", "size": "medium", "room_count": 16}, 4),
-    Case("generate_dungeon", "``generate_validated``: a redraw for quality, the map files, "
-         "the saved inputs and an SQL export",
-         _dungeon(10, dungeon_theme="fortress", decor="normal", locks=2), 11,
-         kind="generate", export="arena"),
-    Case("generate_outdoor", "``generate_validated`` on an outdoor dungeon: the bowl gate and "
-         "Site marks on the map", {"zone_type": "outdoor_dungeon", "size": "small",
-                                   "room_count": 5}, 12, kind="generate"),
     # Step 462's three builds, loaded in the RoF2 client (its archive.md, decision 2).
     _client("cp_dungeon", "the dungeon loaded in the client: a ladder, water, lava", 467, "arena",
             _dungeon(14, dungeon_theme="mine_delve", layout="classic", decor="none")),
@@ -392,9 +398,25 @@ def _run_generate(case: Case, out: Path) -> dict:
     return record
 
 
+def _run_server(case: Case, out: Path) -> dict:
+    """The server's own generate, called as its route calls it, its builds going under ``out``'s
+    folder. The answer is recorded field by field, less its commit."""
+    from server import app
+
+    home, app.OUTPUT_DIR = app.OUTPUT_DIR, out.parent / f"{out.name}_root"
+    try:
+        answer = app._generate(app.GenerateRequest(mode="controls", controls=dict(case.plan),
+                                                   seed=case.seed), case.name, 1)
+        shutil.copytree(app.OUTPUT_DIR / case.name / "v1", out, dirs_exist_ok=True)
+    finally:
+        app.OUTPUT_DIR = home
+    fields = json.loads(answer.model_dump_json())
+    return {"answer": {k: _hash_json(v) for k, v in fields.items() if k not in ANSWER_SKIPS}}
+
+
 #: How each kind of case is built.
 KINDS = {"build": _run_build, "edit": _run_edit, "rebuild": _run_rebuild,
-         "generate": _run_generate}
+         "generate": _run_generate, "server": _run_server}
 
 
 # ---------------------------------------------------------------------------
@@ -447,7 +469,10 @@ def file_hashes(path: Path):
     field (less its times and verdicts), so a difference has a name; else the bytes' hash."""
     if path.suffix == ".eqg":
         from core.pfs import PfsArchive
-        return {f.name: _digest(f.data) for f in PfsArchive.from_file(path).files}
+        entries = {f.name: _digest(f.data) for f in PfsArchive.from_file(path).files}
+        # The container too (its order, CRCs, version and footer), which our reader forgives:
+        # the whole file but the write time it ends with.
+        return {**entries, WHOLE: _digest(path.read_bytes()[:-4])}
     data = path.read_bytes()
     if path.suffix == ".json":
         doc = json.loads(data.decode("utf-8"))
@@ -556,6 +581,9 @@ def _records(cases: Sequence[Case], work: Path, jobs: int = 1) -> Iterator[dict]
 def check(cases: Sequence[Case], work: Path, jobs: int = 1, whole: bool = True) -> int:
     """Build each case and compare it with its record. 1 on any difference. The speed guard
     is for a ``whole`` list: a case run alone also pays for loading what the others share."""
+    if not cases:
+        print("equiv: no cases to check", file=sys.stderr)
+        return 2
     began = time.perf_counter()
     bad, took, recorded = [], 0.0, 0.0
     for case, new in zip(cases, _records(cases, work, jobs)):
@@ -626,7 +654,7 @@ def stable(cases: Sequence[Case], work: Path, times: int = 3) -> int:
               + ", ".join(f"{run.get('seconds', 0):.1f} s" for run in runs), flush=True)
         for line in lines[:SHOWN]:
             print(f"    {case.name}: {line}")
-        if not lines:
+        if not lines and "walk" in runs[0]:
             walk, fmt = runs[0]["walk"], runs[0]["format"]
             if not (walk["passed"] and walk["corridors_passed"] and fmt["passed"]):
                 print(f"    {case.name}: fails its gates: {walk['failed'][:3]} {fmt['failed']}")

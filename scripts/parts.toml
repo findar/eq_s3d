@@ -7,6 +7,8 @@
 # it holds. A package's name (`ai`) is its __init__.py.
 
 folders = ["ai", "analyzer", "core", "generators", "server"]
+# Folders of modules that are tools, not the product, and are in no part.
+outside = ["scripts", "tests"]
 
 # ==== Recorded violations. Imports that break the table today, by part pair.
 # This list only gets shorter. When an import goes, delete its line or run

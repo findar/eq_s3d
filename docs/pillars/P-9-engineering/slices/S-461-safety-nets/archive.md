@@ -31,6 +31,15 @@
 7. **`requirements.txt` pins the versions the hashes were recorded with.** Its old pins were never
    the ones installed here.
 
+8. **What the phase check's holes became (task 9).** Closed: 1 (`generate_dungeon`, `generate_outdoor`
+   and a new `server_dungeon` are in the fast list), 3, 5 (each archive's own hash, less its time), 6,
+   7 (the push run checks the commits; `--amend` still gets past the hook alone) and 8. Left: 2, 4 and 9.
+9. **Before phase 6 moves `layout.py`, the corpus needs cases for the functions no case runs** (hole 2:
+   51 of 360, the `branching` topology and a raced District's halls first). Its first card.
+10. **A move that touches a gate runs that gate's own tests too** (hole 4): the corpus sees a verdict
+   change, not a check that stopped looking. Phases 3 and 7.
+11. **The 15% speed guard stays a warning** (hole 9): other work on the machine trips it. The lead reads it.
+
 ## The gate pass rate (task 4)
 
 Measured 2026-12-21 at `9d5fc909` by `python scripts/heavy.py run -- python scripts/gate_pass_rate.py`:

@@ -13,7 +13,7 @@
   "install": true,
   "export": "arena"
  },
- "seconds": 8.6,
+ "seconds": 9.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 1999951809,
  "attempts": 1,
@@ -238,7 +238,8 @@
    "shortbench302_f42db8cf.dds": "45d0e232a9ced808",
    "bradec1_50faf8b3.dds": "d7ebadef5bd5ba7e",
    "holderl_d2133ba2.dds": "e4f89ab8f4978f1e",
-   "sesidchest_feaadd91.dds": "46e357b53ec9cd25"
+   "sesidchest_feaadd91.dds": "46e357b53ec9cd25",
+   "(the archive)": "a2df4784325137b3"
   },
   "export/arena/arena.sql": "83262bbb0b117327",
   "export/arena/arena.zone.json": {
@@ -473,7 +474,8 @@
    "shortbench302_f42db8cf.dds": "45d0e232a9ced808",
    "bradec1_50faf8b3.dds": "d7ebadef5bd5ba7e",
    "holderl_d2133ba2.dds": "e4f89ab8f4978f1e",
-   "sesidchest_feaadd91.dds": "46e357b53ec9cd25"
+   "sesidchest_feaadd91.dds": "46e357b53ec9cd25",
+   "(the archive)": "a45acb72f6a86ed5"
   },
   "generate_dungeon.glb": "63546c124c1584b0",
   "generate_dungeon.map.svg": "895833233e5ec14d",

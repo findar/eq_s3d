@@ -11,7 +11,7 @@
   "seed": 4,
   "install": true
  },
- "seconds": 4.9,
+ "seconds": 4.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
@@ -98,7 +98,8 @@
    "stock_mistwebs.mod": "986d95eb07c13efa",
    "shortbench302_f42db8cf.dds": "45d0e232a9ced808",
    "sesidchest_feaadd91.dds": "46e357b53ec9cd25",
-   "ter_rebuild_decor.ter": "7c7df0125d30e4af"
+   "ter_rebuild_decor.ter": "7c7df0125d30e4af",
+   "(the archive)": "63a98c5c19d117a3"
   },
   "rebuild_decor.glb": "5d9b1d1959822bfe",
   "rebuild_decor.rooms.json": {

@@ -11,7 +11,7 @@
   "seed": 6,
   "install": false
  },
- "seconds": 0.3,
+ "seconds": 0.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6298c53aa4e78417",
  "walk": {
@@ -41,7 +41,8 @@
    "obj_eqsdoor_084.mod": "4d854476eb8b7b7d",
    "city_floor.dds": "27f5f5d0b56c5839",
    "ter_city_decor_bare.ter": "18333e36ab04059a",
-   "eqs_door.dds": "d9d08a07fe8de46b"
+   "eqs_door.dds": "d9d08a07fe8de46b",
+   "(the archive)": "d7cf1a01e40c050a"
   },
   "city_decor_bare.glb": "31df63d5eb1c0080",
   "city_decor_bare.rooms.json": {

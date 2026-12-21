@@ -11,7 +11,7 @@
   "seed": 2669,
   "install": true
  },
- "seconds": 8.2,
+ "seconds": 7.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "3dcb162318d986b3",
  "walk": {
@@ -186,7 +186,8 @@
    "stock_popcrate500.mod": "684d9f7ee2358aaa",
    "stock_mistwebs.mod": "986d95eb07c13efa",
    "liquid_bog_mud_f03.dds": "51ec786de7ef572b",
-   "holderl_d2133ba2.dds": "e4f89ab8f4978f1e"
+   "holderl_d2133ba2.dds": "e4f89ab8f4978f1e",
+   "(the archive)": "3e877b45c376244c"
   },
   "dungeon_warren.glb": "4fb2f4350a43d023",
   "dungeon_warren.rooms.json": {

@@ -19,7 +19,7 @@
    "trees": "dense"
   }
  },
- "seconds": 13.3,
+ "seconds": 13.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6ebfb3a0796ee83c",
  "walk": {
@@ -184,7 +184,8 @@
    "cartwheel_9e4eff45.dds": "600b9e8df7d8c877",
    "stock_vsbench304.mod": "6122386f00e43a7d",
    "shortbench302_f42db8cf.dds": "45d0e232a9ced808",
-   "wild_rock.dds": "98e894592bee2267"
+   "wild_rock.dds": "98e894592bee2267",
+   "(the archive)": "3b5243b443042fd2"
   },
   "wilderness_medium.glb": "9faedf6e27cfe7df",
   "wilderness_medium.rooms.json": {

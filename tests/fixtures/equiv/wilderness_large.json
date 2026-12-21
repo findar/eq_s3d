@@ -9,7 +9,7 @@
   "seed": 7,
   "install": true
  },
- "seconds": 4.1,
+ "seconds": 4.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "84dca5ee75324d4d",
  "walk": {
@@ -61,7 +61,8 @@
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "site_tent_hide_hide.mod": "5336cf97f805de4e",
    "wild_rock.dds": "98e894592bee2267",
-   "site_tent_hide_crude_timber.mod": "1c97411ad63bcc41"
+   "site_tent_hide_crude_timber.mod": "1c97411ad63bcc41",
+   "(the archive)": "7372f0cc326ddbd2"
   },
   "wilderness_large.glb": "7086a3f7c4de231c",
   "wilderness_large.rooms.json": {

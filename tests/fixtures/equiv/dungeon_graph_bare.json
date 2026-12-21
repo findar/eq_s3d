@@ -11,7 +11,7 @@
   "seed": 4,
   "install": false
  },
- "seconds": 1.9,
+ "seconds": 2.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "df9ea02ee64afb88",
  "walk": {
@@ -43,7 +43,8 @@
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
    "fortress_floor.dds": "96618b7f2aac0056",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "fortress_panel_wall.dds": "8370696694069992"
+   "fortress_panel_wall.dds": "8370696694069992",
+   "(the archive)": "47e0ab4f6435901b"
   },
   "dungeon_graph_bare.glb": "318253153a2a9b0f",
   "dungeon_graph_bare.rooms.json": {

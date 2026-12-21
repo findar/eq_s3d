@@ -10,7 +10,7 @@
   "seed": 6,
   "install": true
  },
- "seconds": 2.0,
+ "seconds": 1.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "353f4b91731e89be",
  "walk": {
@@ -62,7 +62,8 @@
    "veg_sapling.mod": "e93d4207d0ef55f4",
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "wild_lava.txt": "916105c32316cab2",
-   "wild_rock.dds": "98e894592bee2267"
+   "wild_rock.dds": "98e894592bee2267",
+   "(the archive)": "1eb24c32c72f48d3"
   },
   "wilderness_lava.glb": "4b384e851c3e8a8d",
   "wilderness_lava.rooms.json": {
