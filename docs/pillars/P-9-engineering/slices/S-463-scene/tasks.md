@@ -36,7 +36,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 3
   - Owns: `analyzer/traverse.py`, `generators/pipeline.py`, `generators/eqmap.py`, `generators/outdoor_dungeon.py`, `generators/wilderness/build.py`, `scripts/equiv.py`, `scripts/parts.toml`
 
-- [ ] 7. Delete the old paths
+- [x] 7. Delete the old paths
   - Card: [cards/07-delete.md](cards/07-delete.md)
   - Type: agent · Size: S · Depends: 5, 6
   - Owns: `core/eqg.py`, `generators/builder.py`, `generators/pipeline.py`, `scripts/parts.toml`, `tests/test_properties_core.py`, `tests/test_wilderness_water.py`

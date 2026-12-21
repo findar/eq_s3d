@@ -42,6 +42,8 @@
     - `core/eqg.py`: `dds_to_rgb`, `dds_alpha` and `blend_textures` need a new home first. Callers: `texture_manifest` in `generators/builder.py`, and eight test files.
     - `generators/builder.py`: `_vegetation_meshes`, `_sites_mesh`, `_extra_meshes`, `DecorBuild.mesh`, `LadderBuild.mesh`, `_drawn_colour`, `_material_color_map`. No callers.
     - `generators/builder.py`: `_build_zon` (`tests/test_properties_core.py`) and `_REGION_PREFIX` (`tests/test_wilderness_water.py`). The import of `core.zon` stays until `_lights` makes something other than a `ZonLight`.
+31. **The readers of our own DDS files are in `generators/textures/dds.py`,** beside its writer: `dds_to_rgb`, `dds_alpha` and `blend_textures`. `core/eqg.py` is gone, and everything in decision 30 with it.
+32. **A build's lights are `scene.Light` from where they are made,** and `to_scene` takes them as they are, so the builder no longer imports `core.zon`. It still imports `core.ter`, as the generators do until phase 5.
 
 ## Follow-ups
 
