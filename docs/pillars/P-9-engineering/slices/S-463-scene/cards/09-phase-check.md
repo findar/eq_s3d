@@ -12,4 +12,4 @@ A session that did none of the work checks [phase 3's "Done when"](../../../../.
 - It doesn't take the workers' reports as proof.
 
 ## Result
-—
+✘ not closed: the gate has a regression ([hole 1](../archive.md#the-phase-check-task-9-at-7f808db7)); every other clause holds, Godot waits on the owner. Corpus 57 of 57; gate ✔ 889 passed; full 8226 passed, 1 known flake (P-9-46)
