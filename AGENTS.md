@@ -34,7 +34,9 @@ point for a human authoring pass, not a finished zone.
 
 Code:
 
-- `core/`: binary I/O (`pfs.py`, `ter.py`, `zon.py`, `eqg.py`, `wld.py`)
+- `core/`: binary I/O (`pfs.py`, `ter.py`, `zon.py`, `wld.py`)
+- `scene/`: the neutral scene a build makes; `exporters/`: `eq/` writes the `.eqg` from it, `gltf/`
+  the browser preview, the sidecar and the glTF for game engines
 - `analyzer/`: style metrics; `inspect.py`, `style_builder.py`, the walk gate (`traverse.py`)
 - `generators/`: `zone_spec.py` (the IR), `geometry.py` (box backend), `layout.py`, `builder.py`
   (orchestrator), `pipeline.py`, `mapview.py`, `field/`, `wilderness/`, `textures/`, and more
@@ -116,7 +118,7 @@ points there.
 - **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
   it. Held now, by phase 3
   ([step 463](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md)): `generators/builder.py`,
-  `generators/pipeline.py`, `core/eqg.py`, `analyzer/traverse.py`, `server/app.py`, `web/src/` (the lead updates this line in the integration step). If your task
+  `generators/pipeline.py`, `analyzer/traverse.py`, `server/app.py`, `web/src/` (the lead updates this line in the integration step). If your task
   needs a held file and is not part of that phase, stop and say so.
 - **Two kinds of commit** in plan work. A `Move:` commit relocates or re-wires code and
   changes no build. A `Behaviour:` commit changes output on purpose, re-records the corpus and
