@@ -19,6 +19,13 @@
 10. **`BuildResult.scene` is the scene the archive was written from,** set on every build, positions still 64-bit. The pipeline hands on the same result, so an accepted build's `result.scene` is there after its files have moved.
 11. **`ZoneBuilder.build` has no list of exporters.** It always writes the archive, because the gates read it, and the preview when `write_glb` asks. Any other export is called on the accepted build's `result.scene`, so a rejected Draw is never exported.
 12. **`_build_zon` stays until tasks 5 and 6:** the sidecar takes its lights and regions, and the outdoor gate (`wilderness/build.py`, `_gate_zon`) works its placements out with it. The archive's ZON is the exporter's.
+13. **The glTF is `<name>.glb` in a folder of its own** (`<build dir>/gltf/`), because the browser preview beside the archive has that name. `main.py generate --gltf` writes it from the accepted build's `result.scene`. Its two modules are in `scripts/parts.toml`, and the flag needs a line in `tests/test_hygiene.py`'s list of allowed options; task 4's `Owns` left out both files.
+14. **An EverQuest unit is 0.3048 m** (`METRES_PER_UNIT`): the walk gate's player is 6 units tall, 1.83 m. (x, y, z) becomes (x, z, -y), a turn and not a mirror; texture v is the same way in both.
+15. **Collision is one node, `collision-colonly`,** checked against Godot's manual and its 4.5 importer. Stock Props' triangles are left out of it with the Props.
+16. **A blend's weight is `COLOR_0`'s alpha, with white in its colour.** In the colour it would darken the picture in every viewer. The scene's one grey over a whole blended mesh (128 of 255) is EverQuest's neutral, so it is not written as a tint.
+17. **Light strength is 5 candela for each metre of radius,** times the colour's brightness. No engine has EverQuest's even falloff, so this is judged by eye in rooms of both sizes, and Godot reads candela as energy over distance squared from 4.5 on (before that it falls with the distance alone, so 4.4 shows it far too bright).
+18. **Painted water with no alpha of its own goes out at the preview's 180 of 255.** `Texture` holds 255 for it, which is what the archive ships.
+19. **A model with no placement (a door) is a mesh no node uses.** The validator notes it, as it does a loop's later frames and a blend's second picture: information, not a warning.
 
 ## Follow-ups
 

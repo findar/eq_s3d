@@ -297,6 +297,8 @@ modules = [
 may_import = ["model", "scene"]
 modules = [
     "core.eqg",  # mostly the GLB and sidecar writers; what stays after phase 3 is exporters.eq
+    "exporters.gltf",
+    "exporters.gltf.glb",
 ]
 
 # Orchestration, edits, versions, the map drawing, the server, the rule editor. "All of the
