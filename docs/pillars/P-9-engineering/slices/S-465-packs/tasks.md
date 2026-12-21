@@ -15,7 +15,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 1
   - Owns: `packs/`, `scripts/make_fixture_pack.py`, `scripts/check_pack.py`, the pack's own folder, `tests/test_packs.py`
 
-- [ ] 3. The door names and the EverQuest model leave the stock code
+- [x] 3. The door names and the EverQuest model leave the stock code
   - Card: [cards/03-moves.md](cards/03-moves.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/doors.py`, `generators/door_model.py`, `generators/sqlexport.py`, `exporters/eq/`, `generators/builder.py`, `scripts/parts.toml`

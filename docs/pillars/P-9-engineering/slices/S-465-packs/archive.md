@@ -14,6 +14,7 @@
 8. **`open_ground` is `indoors = true` in the manifest**, and `scripts/check_pack.py` refuses a pack whose floor model would trap a player and doesn't say so. It calls `prop_catalogue.open_ground`, so task 5 moves that function before it deletes the script.
 9. **`packs` hands out its own `PackModel`, not the decor catalogue's `Model`** (it may import only `model` and `scene`). `as_decor` in `tests/test_packs.py` turns one into the other, and placement runs on it unchanged; task 4 can lift it into `generators/decor`.
 10. **The fixture pack is `packs/fixture/`**, written by `scripts/make_fixture_pack.py` and checked against it by a test. Its Sets are `neutral` (every kind and Mount the recipes ask for) and `goblin`; a kind's floor model also fills `raised`, as `MOUNTS_FILLING` has it.
+11. **`Pick` and `HALF_TURN` live in `generators/door_model.py`** (task 3); `doors.py` re-exports them until task 5. `exporters.eq.model_ter` is how a build packs a scene model as a `TerFile` and its textures' files.
 
 ## Follow-ups
 
