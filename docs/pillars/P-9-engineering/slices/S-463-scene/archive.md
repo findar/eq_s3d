@@ -90,8 +90,8 @@ Holes 1 to 3 were fixed after the check. `test_a_kept_shell_does_not_hide_a_pane
 At `2c6acec9`, by the session that found the holes, with its own scripts. The gate and full suites over it wait on the lead's runs.
 
 - **Hole 1 is closed.** A panel that ships as a plain wall is refused at seeds 3026, 3029, 3044, 3047, 3051 and 3086, and the clean builds pass. On five zones (three dungeon kinds, a city, one-way walls) the walk reads nothing from the mesh that `mesh_print` leaves out, and moving a vertex, turning a triangle or changing its material or solid flag each changes the print.
-- **Kept shells are still used.** On the same five the gate takes the decor stage's shell and walks nothing itself, and that shell equals a fresh one in every result. Two outdoor dungeons' Props rebuilds took the kept shell too.
-- **Hole 2 is closed, and no good zone was refused.** 10 open-ground builds, 8 Props rebuilds from disk, 3 wildernesses with re-rolled Sites and a version the old code saved all pass. Losing one Site point or all of them is refused, and so are points moved away. Over 33 more plans (353 points) the names are unique and the same after a spec is saved and loaded.
+- **Kept shells are still used.** On the same five the gate takes the decor stage's shell and walks nothing itself, and that shell equals a fresh one in every result. Four outdoor dungeons' Props rebuilds needed no fresh walk in the gate either.
+- **Hole 2 is closed, and no good zone was refused.** 11 open-ground builds, 9 Props rebuilds from disk, 3 wildernesses with re-rolled Sites and a version the old code saved all pass. Losing one Site point or all of them is refused, and so are points moved away. Over 33 more plans (353 points) the names are unique and the same after a spec is saved and loaded.
 - **The two new tests fail** with the analyzer files of `7f808db7` and pass with the fix.
 - **Left over, small:** a scene that has lost every marker, its safe point too, is taken for an archive read back, so the plan's points are judged and it passes. A lost safe point marker alone passes as well. The start of the phase had no markers to lose.
 
