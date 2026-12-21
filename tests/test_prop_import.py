@@ -23,7 +23,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from core.eqg import EqgZone, dds_to_rgb  # noqa: E402
+from core.eqg import EqgZone  # noqa: E402
 from core.pfs import PfsArchive  # noqa: E402
 from core.ter import FLAG_PASSABLE, PROP_DIFFUSE, TerFile  # noqa: E402
 from core.wld import _parse_mesh  # noqa: E402
@@ -31,6 +31,7 @@ from core.zon import ZonFile, ZonObject  # noqa: E402
 from generators.decor.stock import (SHADERS, TRANSLUCENT, USER_DEFINED,  # noqa: E402
                                     Importer, NotImportable, decode_texture,
                                     eq_path_from_env, material_class, texture_rgba)
+from generators.textures.dds import dds_to_rgb  # noqa: E402
 
 #: One or two per Category: Category -> catalogue keys.
 SAMPLE = {

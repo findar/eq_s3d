@@ -18,13 +18,13 @@ from pathlib import Path
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
-from core.eqg import blend_textures
 from core.paths import OutputRoot
 from core.zon import ZonFile, ZonLight, ZonObject, ZonRegion
 from core.ter import TerFile
 from exporters import eq
 from exporters.gltf import preview, sidecar
 from .zone_spec import ZoneSpec
+from .textures.dds import blend_textures, dds_to_rgb
 from .textures.factory import texture_with_mode
 from .textures.library import covered_parts
 from .to_scene import to_scene
@@ -444,7 +444,6 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
             add(ladders.models[fname], lambda n: "ladder")
 
     if dds_by_name:
-        from core.eqg import dds_to_rgb
         from .textures.conformance import look_stats
         from .textures.recipes import covered_recipes, painted as painted_recipe, resolve
         for name, e in entries.items():
@@ -620,7 +619,6 @@ class LadderBuild:
         its wood in the wood texture's mean colour; the invisible slab left out."""
         import numpy as np
         from analyzer.footprints import _rotation
-        from core.eqg import dds_to_rgb
         from core.ter import SHADER_ALPHA
 
         verts, norms, faces, cols = [], [], [], []
@@ -1062,7 +1060,6 @@ class DecorBuild:
         masked banner's clear ground left out) on its triangles. Triangles the
         client never draws (``Boundary`` materials) are left out."""
         import numpy as np
-        from core.eqg import dds_to_rgb
         from core.ter import SHADER_BOUNDARY
 
         rgb_of: Dict[str, Tuple[int, int, int]] = {}

@@ -1,9 +1,10 @@
 """
 generators/textures/dds.py
 ---------------------------
-DDS encoding. Writes uncompressed A8R8G8B8 DDS, which the RoF2 client loads
-directly. (DXT1/DXT5 compression is a future optimisation; uncompressed is
-simplest and correct.)
+DDS encoding, and reading back what it wrote. Writes uncompressed A8R8G8B8 DDS, which
+the RoF2 client loads directly. (DXT1/DXT5 compression is a future optimisation;
+uncompressed is simplest and correct.) :func:`blend_textures` names the two DDS files a
+TER's blend material shows.
 
 Also provides the seamless-tiling helper used by the procedural provider.
 """
@@ -14,6 +15,8 @@ import struct
 from typing import Optional
 
 import numpy as np
+
+from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND
 
 _DDS_MAGIC = b"DDS "
 _DDSD_CAPS        = 0x1
@@ -64,6 +67,47 @@ def rgba_to_dds(rgb: np.ndarray, alpha: Optional[np.ndarray] = None) -> bytes:
     out[..., 2] = rgb[..., 0]  # R
     out[..., 3] = alpha if alpha is not None else 255
     return dds_header(w, h) + out.tobytes()
+
+
+def dds_to_rgb(data: bytes) -> np.ndarray:
+    """Decode an uncompressed 32-bit A8R8G8B8 DDS (the format the texture
+    providers write) to an (H, W, 3) uint8 RGB array, top row first. Raises
+    ``ValueError`` for anything else (compressed or other layouts)."""
+    if len(data) < 128 or data[:4] != b"DDS ":
+        raise ValueError("not a DDS file")
+    height, width = struct.unpack_from("<II", data, 12)
+    bits, rmask, gmask, bmask = struct.unpack_from("<IIII", data, 88)
+    if (bits, rmask, gmask, bmask) != (32, 0x00FF0000, 0x0000FF00, 0x000000FF):
+        raise ValueError(f"unsupported DDS pixel format ({bits} bpp)")
+    body = data[128:128 + width * height * 4]
+    if len(body) != width * height * 4:
+        raise ValueError("DDS pixel data is truncated")
+    bgra = np.frombuffer(body, dtype=np.uint8).reshape(height, width, 4)
+    return np.ascontiguousarray(bgra[..., 2::-1])
+
+
+def dds_alpha(data: bytes) -> Optional[np.ndarray]:
+    """The alpha of an A8R8G8B8 DDS as an (H, W) uint8 array, or ``None`` when it is
+    solid (every texel 255) or not that format. A see-through painted liquid's
+    (step 421) is the only kind the builders write."""
+    try:
+        dds_to_rgb(data)
+    except ValueError:
+        return None
+    height, width = struct.unpack_from("<II", data, 12)
+    alpha = np.frombuffer(data[128:128 + width * height * 4], dtype=np.uint8)[3::4]
+    return None if alpha.min() == 255 else alpha.reshape(height, width).copy()
+
+
+def blend_textures(mat) -> Optional[tuple]:
+    """A blend material's (``e_TextureDiffuse0``, ``e_TextureDiffuse1``) file names, or
+    ``None`` for any other material."""
+    if mat.shader != SHADER_BLEND:
+        return None
+    tex = {p.name: p.value_s for p in mat.properties}
+    if PROP_DIFFUSE not in tex or PROP_DIFFUSE1 not in tex:
+        return None
+    return tex[PROP_DIFFUSE], tex[PROP_DIFFUSE1]
 
 
 def make_tileable(img: np.ndarray, blend: float = 0.25) -> np.ndarray:

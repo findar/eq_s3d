@@ -15,13 +15,14 @@ from PIL import Image
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from core.eqg import EqgZone, blend_textures, dds_to_rgb
+from core.eqg import EqgZone
 from core.paths import OutputRoot
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from exporters.gltf import preview
 from exporters.gltf.preview import BLEND_ATTRIBUTE, CLEAR, GLOW, NEAREST_SAMPLER, WATER
 from generators.builder import ZoneBuilder, _diffuse_of, pixel_art
+from generators.textures.dds import blend_textures, dds_alpha, dds_to_rgb
 from generators.textures.procedural import painted_frames
 from generators.textures.recipes import frame_count, frame_ms
 
@@ -221,8 +222,6 @@ def test_library_textures_take_the_nearest_sampler(built):
 def test_water_is_see_through_and_glossy(built):
     """Step 51: the water surface's material is blended, glossy and two-sided in the
     GLB (its image stays the packed DDS, checked above); every other material is opaque."""
-    from core.eqg import dds_alpha
-
     _, arc, ter, doc, _ = built
     by_name = {m["name"]: m for m in doc["materials"]}
     water = [n for n in by_name if n in WATER]

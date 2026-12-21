@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from core.eqg import dds_to_rgb
 from generators.textures import library
 from generators.textures.base import TextureSpec
+from generators.textures.dds import dds_to_rgb
 from generators.textures.factory import generate_with_mode, get_provider
 from generators.textures.library import (GROUND, LIQUIDS, SURFACE_DEFAULTS, THEMES,
                                          LibraryProvider, floor_rgb, library_rgb, load_png, pick,

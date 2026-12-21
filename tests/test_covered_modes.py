@@ -9,12 +9,11 @@ import json
 import numpy as np
 import pytest
 
-from core.eqg import dds_to_rgb
 from core.pfs import PfsArchive
 from generators.builder import ZoneBuilder
 from generators.textures.base import TextureSpec
 from generators.textures.conformance import look_stats, out_of_band, theme_for
-from generators.textures.dds import rgba_to_dds
+from generators.textures.dds import dds_to_rgb, rgba_to_dds
 from generators.textures.factory import get_provider, texture_mode
 from generators.textures.library import (COVER_COLOURS, COVER_GROUNDS, LIBRARY_DIR, cover_share, covered_parts,
                                          pick)
