@@ -4,7 +4,6 @@ plan's Size within the stock bands (archive decision 2), random when unset, non-
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
 from ai.schema import ZonePlan
 from generators.wilderness.build import landscape_for
 from generators.wilderness.matrix import (ASPECT_RANGE, DEFAULT_CELL_SIZE, SIZES,
@@ -50,15 +49,6 @@ def test_unset_size_stays_unset_only_on_landscape_zones():
     assert ZonePlan(zone_type="city", size="").validate().size == "medium"
     assert ZonePlan(zone_type="wilderness", size="Huge").validate().size == "huge"
     assert ZonePlan(zone_type="wilderness", size="bogus").validate().size == "medium"
-
-
-@pytest.mark.parametrize("prompt, size", [
-    ("an open wilderness plain", ""), ("a vast wilderness plain", "huge"),
-    ("a small wilderness meadow", "small"), ("a medium wilderness plain", "medium")])
-def test_size_words_set_the_wilderness_size(prompt, size):
-    plan = RulePlanner().plan(prompt).validate()
-    assert plan.zone_type == "wilderness"
-    assert plan.size == size
 
 
 @pytest.mark.parametrize("size", ["small", ""])

@@ -9,8 +9,7 @@ for IDs and links are in [`docs/STYLE.md`](STYLE.md).
 
 ## In one paragraph
 
-A user describes a zone in words or sets the controls. The planner turns either one into a
-**ZonePlan**. The expander turns the plan into a **ZoneSpec**: every room, corridor, light,
+A user sets the controls, which make a **ZonePlan**. The expander turns the plan into a **ZoneSpec**: every room, corridor, light,
 region, lock and material, as data. The builder turns the spec into files: a terrain mesh (TER),
 a placement file (ZON) and textures (DDS), all packed into one `.eqg` archive. It also writes a
 `.glb` preview for the browser and a `.zone.json` sidecar of advisory data. The pipeline then
@@ -22,9 +21,9 @@ shown.
 
 ```
  web page / CLI
-      |  mode = prompt | controls
+      |  controls
       v
- ai/  planner ──────────────► ZonePlan  (validated, normalised)
+ ai/  from_controls ────────► ZonePlan  (validated, normalised)
       |  ai/expand.plan_to_spec
       v
  generators/  layout · districts · semantics · room dressing ──► ZoneSpec  (the IR)
@@ -42,8 +41,8 @@ shown.
 
 | Stage | Code | In | Out |
 |---|---|---|---|
-| Request | [`server/app.py`](../server/app.py) route `/api/generate`; [`main.py`](../main.py) command `generate` | prompt text or control values, seeds | a call to the planner |
-| Plan | [`ai/planner.py`](../ai/planner.py) (`RulePlanner` by default, `LLMPlanner` when an API key is set); [`ai/schema.py`](../ai/schema.py) `ZonePlan.from_controls` and `validate` | words or controls | `ZonePlan` |
+| Request | [`server/app.py`](../server/app.py) route `/api/generate`; [`main.py`](../main.py) command `generate` | control values, seeds | a call to the plan |
+| Plan | [`ai/schema.py`](../ai/schema.py) `ZonePlan.from_controls` and `validate` | controls | `ZonePlan` |
 | Expand | [`ai/expand.py`](../ai/expand.py) `plan_to_spec` | `ZonePlan`, seed, rooms seed | `ZoneSpec` |
 | Layout | [`generators/layout.py`](../generators/layout.py) `LayoutGenerator`, behind [`generators/layout_engine.py`](../generators/layout_engine.py): `ClassicEngine` (TinyKeep) or `GraphEngine` (graph rewriting from [`rules/topology/`](../rules/topology)) | zone type, room count, race, theme, verticality, hall length | rooms, corridors, Levels, pacing roles, Gates |
 | Districts | [`generators/districts.py`](../generators/districts.py) | the room graph | `DistrictSpec` list, Threshold corridors |
@@ -71,7 +70,7 @@ backend: a cave is the `cave` Purpose of a dungeon, drawn with the `rough` wall 
 
 ## The ZoneSpec (the IR)
 
-The ZoneSpec lives in [`generators/zone_spec.py`](../generators/zone_spec.py). Everything after the planner reads and writes
+The ZoneSpec lives in [`generators/zone_spec.py`](../generators/zone_spec.py). Everything after the plan reads and writes
 this one structure. It round-trips through JSON: `<name>.spec.json` is saved with every build.
 
 | Part | What it holds |
@@ -110,7 +109,7 @@ stage it blames, at most twice per World.
 |---|---|---|
 | [`core/`](../core) | binary formats: the PFS archive (with EQ's CRC), TER, ZON, EQG assembly and GLB, the WLD reader; [`core/paths.py`](../core/paths.py) keeps writes inside the output folder | [`core/pfs.py`](../core/pfs.py) 601, [`core/eqg.py`](../core/eqg.py) 458 |
 | [`analyzer/`](../analyzer) | stock-zone measurement, the inspector, the walk gate, the format gate, known short names, placed-model footprints | [`analyzer/traverse.py`](../analyzer/traverse.py) 3854, [`analyzer/footprints.py`](../analyzer/footprints.py) 1171, [`analyzer/rof2check.py`](../analyzer/rof2check.py) 808 |
-| [`ai/`](../ai) | prompt and controls → `ZonePlan`; chat edits → edit ops; no geometry | [`ai/schema.py`](../ai/schema.py) 755, [`ai/edits.py`](../ai/edits.py) 622, [`ai/rule_planner.py`](../ai/rule_planner.py) 579 |
+| [`ai/`](../ai) | controls → `ZonePlan` → `ZoneSpec`; the edit ops; no geometry | [`ai/schema.py`](../ai/schema.py) 661, [`ai/expand.py`](../ai/expand.py) 479, [`ai/edits.py`](../ai/edits.py) 363 |
 | [`generators/`](../generators) | the IR, layout, content, geometry, textures, decor, Sites, trees, maps, quality, pipeline, versions, export | [`generators/layout.py`](../generators/layout.py) 4643, [`generators/decor/placement.py`](../generators/decor/placement.py) 2532, [`generators/geometry.py`](../generators/geometry.py) 2147, [`generators/topology/embed.py`](../generators/topology/embed.py) 2068 |
 | [`rules/`](../rules) | data the generator reads, checked on load: [`rules/topology/`](../rules/topology), [`rules/walls/`](../rules/walls), [`rules/rooms/`](../rules/rooms), [`rules/sites/`](../rules/sites), [`rules/decor/`](../rules/decor) | [`rules/decor/catalogue.json`](../rules/decor/catalogue.json) (4,651 stock models) |
 | [`styles/`](../styles) | measured style profiles per theme and biome | [`styles/dungeon.json`](../styles/dungeon.json) (10 zones), [`styles/cave.json`](../styles/cave.json) (8), [`styles/city.json`](../styles/city.json) (6) |
@@ -127,8 +126,8 @@ and bind every pillar.
 1. **Indistinguishable from a hand-crafted zone**: natural geometry over clean architecture.
 2. **Classic–PoP look by default.** That era ships as `.s3d`/WLD. We read both formats and write `.eqg`.
 3. **Navigable**: every room is reachable by an EQ-scale player (slope at most 40°, step-up at most 3 u), proven on the mesh.
-4. **No manual modelling**: everything comes from prompts and parameters. The one exception is stock Props copied from the user's own install ([umbrella decision 31](umbrella/design.md#decisions-made-in-this-revision)).
-5. **No API by default**: the rule planner and procedural textures need no keys and no network.
+4. **No manual modelling**: everything comes from parameters. The one exception is stock Props copied from the user's own install ([umbrella decision 31](umbrella/design.md#decisions-made-in-this-revision)).
+5. **No API**: the controls and procedural textures need no keys and no network.
 6. **Randomness is a feature**: a fresh seed per generate unless one is pinned; a pinned seed reproduces.
 7. **Under about 5 minutes per generate.**
 8. **Suggestions stay suggestions**: pacing, Gates, POIs and hints ride in the sidecar, never in geometry or collision.
@@ -198,10 +197,9 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 | Term | Meaning |
 |---|---|
 | CLI | The command line: `python main.py` with its commands (`generate`, `export`, `--edit`) |
-| API, API key | Here, a paid online service such as a language model or an image generator, and the key that unlocks it. The tool needs neither by default |
-| ZonePlan [Zone_Plan] | The small plan the planner makes from words or controls ([`ai/schema.py`](../ai/schema.py)) |
+| API, API key | Here, a paid online service such as a language model or an image generator, and the key that unlocks it. The tool needs neither |
+| ZonePlan [Zone_Plan] | The small plan the controls make ([`ai/schema.py`](../ai/schema.py)) |
 | ZoneSpec, IR [Zone_Spec] | The full description of a zone as data, which every later stage reads ([`generators/zone_spec.py`](../generators/zone_spec.py)). IR stands for intermediate representation |
-| Planner | Turns a prompt into a ZonePlan: `RulePlanner` (keyword rules, no API) or `LLMPlanner` (a large language model, LLM, optional) |
 | Draw | One candidate plan-and-layout the pipeline makes for a seed before building it |
 | Gate | (1) The checks a build must pass to be shown: the walk gate and the format gate. (2) An advisory lock on a corridor plus the room that holds its key (`GateSpec`). The sense is clear from context; a lock is always written "Gate" with a capital |
 | Walk gate [Traversal_Validator] | [`analyzer/traverse.py`](../analyzer/traverse.py) `validate`: floods the built mesh from the safe point with a player-sized agent and fails if any room is unreachable |

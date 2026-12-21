@@ -19,9 +19,6 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from ai.expand import plan_to_spec
-from ai.rule_planner import (RulePlanner, _LANDSCAPE, _OUTDOOR_DUNGEON_PHRASES, _ZONE_TYPE_WORDS,
-                             _big_city_score, _names_a_big_city, _names_a_dungeon,
-                             _names_a_small_settlement)
 from ai.schema import MAX_ROOMS, ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, drop_end,
                                  is_auto_stair, stair_layout)
@@ -46,7 +43,6 @@ from .strategies import (
     verticality_all,
     semantic_inputs,
     zone_plan_dicts,
-    CAVE_WORDS,
     DEFINED_ZONE_TYPES,
 )
 
@@ -878,7 +874,7 @@ def test_zoneplan_normalisation(d):
     direct_field_keys = (
         "name", "room_count", "size", "elevation", "verticality",
         "regions", "locks", "dungeon_theme", "dungeon_race",
-        "elemental_tint", "mood", "prompt",
+        "elemental_tint", "mood",
     )
     dd = from_dict_plan.to_dict()
     dc = from_controls_plan.to_dict()
@@ -902,160 +898,6 @@ def test_zoneplan_normalisation(d):
     # --- (3) Both normalised plans are fixed points of validate() -----------
     assert_fixpoint(from_dict_plan, "from_dict")
     assert_fixpoint(from_controls_plan, "from_controls")
-
-
-# --- Property 19: Cave words never yield a cave zone type ---------------------
-#
-# Layout-tier, no binary build: `RulePlanner().plan(prompt)` is pure keyword
-# scoring (`ai.rule_planner`), so no `slow` marker and no `build_settings`.
-# Budget 100 per the design (default profile, scaled by the active profile).
-# `deadline=None` for parity with the other layout-tier tests -- the work is
-# trivial, but a cold import of `ai.rule_planner` on the first example can brush
-# the 200 ms deadline (warmup), which is timing variance, not a property failure.
-#
-# `cave_prompts` builds a prompt that ALWAYS contains >= 1 Cave_Word
-# (`CAVE_WORDS`), mixes in `st.text()` filler, and optionally salts in 0-3 words
-# drawn from the OTHER `_THEME_WORDS` buckets (the outdoor/city words plus the
-# non-cave dungeon words), then shuffles every token into a single string. The
-# cave words were folded into the dungeon bucket post-5.2, so a cave word
-# contributes to the dungeon score exactly as the planner counts it.
-#
-# The strictly-greater premise is computed IN THE TEST by mirroring the
-# planner's scoring verbatim: `sum(prompt_lower.count(w) for w in bucket)` for
-# each of the dungeon / outdoor / city buckets of `_THEME_WORDS` -- the same
-# `str.count` substring counting `RulePlanner._match_theme` uses. When the
-# dungeon score is strictly greater than BOTH the outdoor and city scores, the
-# theme must be `dungeon`; otherwise (ties, or outdoor/city outscoring) we only
-# assert theme in Defined_Themes, because the planner's tie rule -- unchanged in
-# M0 -- lets outdoor/city win ties, and over-constraining ties would be wrong.
-_OTHER_ZONE_TYPE_WORDS = sorted(
-    {
-        w
-        for bucket, words in _ZONE_TYPE_WORDS.items()
-        for w in words
-        if w not in set(CAVE_WORDS)
-    }
-)
-
-
-@st.composite
-def cave_prompts(draw) -> str:
-    """A prompt that always carries >= 1 Cave_Word, plus filler and optional
-    other-bucket salt, shuffled into one string."""
-    cave_picks = draw(
-        st.lists(st.sampled_from(CAVE_WORDS), min_size=1, max_size=3)
-    )
-    other_picks = draw(
-        st.lists(st.sampled_from(_OTHER_ZONE_TYPE_WORDS), min_size=0, max_size=3)
-    )
-    filler = draw(st.text(max_size=40))
-    tokens = cave_picks + other_picks + ([filler] if filler else [])
-    order = draw(st.permutations(tokens))
-    return " ".join(order)
-
-
-def _bucket_score(text_lower: str, bucket: list) -> int:
-    """Mirror `RulePlanner._match_theme` scoring: substring `str.count` per
-    bucket word, summed."""
-    return sum(text_lower.count(w) for w in bucket)
-
-
-@settings(deadline=None, max_examples=scaled(100))
-@given(prompt=cave_prompts())
-@example(prompt="cave outdoor dungeon")       # step 19's thorough failure (P-1-17)
-def test_cave_words_mean_dungeon(prompt):
-    """Feature: zone-generator-m0-hygiene, Property 19: Cave words never yield a cave zone type.
-
-    For any prompt containing one or more Cave_Words (mixed with random filler
-    and, optionally, outdoor/city/dungeon keywords), the rule planner's chosen
-    zone type (the M0 "theme") is always one of the Defined_Themes {dungeon,
-    outdoor, city} and NEVER "cave" -- the cave zone type was removed from the
-    surface in M0, and the cave words were folded into the dungeon bucket. Since
-    step 21 the same words also choose the `cave` Purpose (`dungeon_theme`);
-    that is the content layer, not the zone type, and this property doesn't
-    look at it. Beyond that, the theme EQUALS
-    "dungeon" whenever the prompt's dungeon-bucket score (Cave_Words included,
-    counted with `str.count` exactly as `RulePlanner._match_theme` does) is
-    STRICTLY GREATER than both its outdoor score and its city score. When the
-    dungeon score is not strictly greater (a tie, or outdoor/city outscoring),
-    only the Defined_Themes membership is asserted: the planner's tie rule is
-    unchanged in M0 and outdoor/city win ties, so over-constraining ties would
-    be wrong.
-
-    The dungeon/wilderness/city scores are computed in the test directly from
-    `ai.rule_planner._ZONE_TYPE_WORDS`, mirroring the planner's substring
-    counting, which is the design's "scores computed in the test from the word
-    buckets for the strictly greater premise". If a cave-word prompt ever yields
-    "cave" (or any out-of-domain value), or the strictly-greater-dungeon premise
-    fails to
-    give "dungeon", that is a REAL planner bug -- report the counterexample and
-    fix the planner at the root; do NOT narrow the strategy.
-
-    Validates: M0 Req 6.5.
-    """
-    zone_type = RulePlanner().plan(prompt).zone_type
-
-    # (1) The theme is always a Defined_Theme and never "cave".
-    assert zone_type in DEFINED_ZONE_TYPES, (
-        f"planner theme {zone_type!r} not in Defined_Themes {DEFINED_ZONE_TYPES} "
-        f"for prompt {prompt!r}"
-    )
-
-    text_lower = prompt.lower()
-
-    # (2) A prompt naming an outdoor dungeon ("cave outdoor dungeon", "a cave in a
-    # hill") plans one, whatever its word scores: the planner checks those phrases
-    # first, on purpose (they hold words the other buckets would claim). The
-    # outdoor dungeon became a zone type after this property was written (step 46
-    # task 3, P-1-17). The phrases are the planner's own list, so they can't drift.
-    if any(p in text_lower for p in _OUTDOOR_DUNGEON_PHRASES):
-        assert zone_type == "outdoor_dungeon", (
-            f"prompt {prompt!r} names an outdoor dungeon, but planner chose {zone_type!r}"
-        )
-        return
-
-    # (3) Strictly-greater dungeon score -> theme must be dungeon. Scores are
-    # computed here from _THEME_WORDS with the planner's own str.count scoring.
-    dungeon_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["dungeon"])
-    # The open-air bucket key is "wilderness" post-rename (word list unchanged).
-    outdoor_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["wilderness"])
-    city_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["city"])
-
-    # (3a) A big city word in open country is a city out in that land, whatever the scores
-    # (step 129, P-1-42; a small settlement isn't one since step 312, P-1-43). The predicates
-    # are the planner's own, so they can't drift.
-    open_country = outdoor_score > 0 or _LANDSCAPE.search(text_lower) is not None
-    if open_country and _names_a_big_city(text_lower):
-        assert zone_type == "city", (
-            f"prompt {prompt!r} names a city in open country, but planner chose {zone_type!r}"
-        )
-        return
-
-    # (3b) A dungeon word in open country is a dungeon under the land, an outdoor dungeon,
-    # whatever the scores (step 123, P-1-41), unless a big city word is said (a small
-    # settlement is one of its Sites, step 312). The predicates are the planner's own, so they
-    # can't drift.
-    if _big_city_score(text_lower) == 0 and _names_a_dungeon(text_lower) and open_country:
-        assert zone_type == "outdoor_dungeon", (
-            f"prompt {prompt!r} names a dungeon in open country, but planner chose {zone_type!r}"
-        )
-        return
-
-    # (3c) A small settlement in open country is a wilderness with that settlement as its
-    # Sites, whatever the scores (step 312, P-1-43).
-    if open_country and _names_a_small_settlement(text_lower):
-        assert zone_type == "wilderness", (
-            f"prompt {prompt!r} names a small settlement in open country, but planner chose "
-            f"{zone_type!r}"
-        )
-        return
-
-    if dungeon_score > outdoor_score and dungeon_score > city_score:
-        assert zone_type == "dungeon", (
-            f"dungeon score {dungeon_score} strictly beats outdoor "
-            f"{outdoor_score} and city {city_score}, but planner chose "
-            f"{zone_type!r} for prompt {prompt!r}"
-        )
 
 
 # --- Property 12: Legacy vocabulary load round-trip (M1-P3) ------------------

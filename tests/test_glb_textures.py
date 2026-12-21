@@ -14,7 +14,6 @@ import pytest
 from PIL import Image
 
 from ai.expand import plan_to_spec
-from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.eqg import (BLEND_ATTRIBUTE, NEAREST_SAMPLER, PREVIEW_HIDDEN, PREVIEW_LAVA_EMISSIVE, PREVIEW_WATER,
                       EqgZone, blend_textures, dds_to_rgb, is_preview_lava)
@@ -25,7 +24,8 @@ from generators.textures.procedural import painted_frames
 from generators.textures.recipes import frame_count, frame_ms
 
 SPECS = {
-    "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="glbt"), seed=7),
+    "dungeon": lambda: plan_to_spec(ZonePlan(
+        name="glbt", room_count=8, dungeon_theme="temple", dungeon_race="gnoll"), seed=7),
     "city": lambda: plan_to_spec(ZonePlan(name="glbt", zone_type="city"), seed=7),
     "wilderness": lambda: plan_to_spec(ZonePlan(name="glbt", zone_type="wilderness"), seed=7,
                                        edges={"N": "zoneline", "E": "river"}),

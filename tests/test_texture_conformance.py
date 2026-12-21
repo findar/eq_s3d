@@ -20,7 +20,6 @@ from hypothesis import given, settings, strategies as st
 
 import generators.textures.painters.natural  # noqa: F401
 from ai.expand import plan_to_spec
-from ai.planner import make_plan
 from generators.textures.matched import carve, layout, matched_of
 from ai.schema import ZonePlan
 from core.eqg import dds_to_rgb
@@ -133,7 +132,8 @@ def test_theme_for(name, theme):
 # ---------------------------------------------------------------------------
 
 SPECS = {
-    "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="conf"), seed=7),
+    "dungeon": lambda: plan_to_spec(ZonePlan(
+        name="conf", room_count=8, dungeon_theme="temple", dungeon_race="gnoll"), seed=7),
     "city": lambda: plan_to_spec(ZonePlan(name="conf", zone_type="city"), seed=7),
     "wilderness": lambda: plan_to_spec(ZonePlan(name="conf", zone_type="wilderness"), seed=7,
                                        edges={"N": "zoneline", "E": "river"}),
@@ -288,7 +288,8 @@ def test_y7_recipe_textures_add_at_most_2s(tmp_path, no_api_keys, monkeypatch):
     step 3's placeholders: placeholder/recipe pairs interleaved, best of three
     each, in CPU time (single-threaded), so the machine's load can't swing it
     (step 147)."""
-    spec = plan_to_spec(make_plan("a gnoll temple dungeon with 30 rooms", name="tbig"), seed=7)
+    spec = plan_to_spec(ZonePlan(
+        name="tbig", room_count=30, dungeon_theme="temple", dungeon_race="gnoll"), seed=7)
     _timed_build(spec, tmp_path / "warm", monkeypatch, "placeholder")
     runs = {"placeholder": [], "procedural": []}  # S-241: recipe is no longer the default
     for k in range(3):

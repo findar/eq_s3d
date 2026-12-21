@@ -14,7 +14,6 @@ import statistics
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
@@ -23,7 +22,8 @@ from generators.zone_spec import MaterialSpec, ZoneSpec
 from generators.layout import room_links
 
 SPECS = {
-    "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="tex7"), seed=7),
+    "dungeon": lambda: plan_to_spec(ZonePlan(
+        name="tex7", room_count=8, dungeon_theme="temple", dungeon_race="gnoll"), seed=7),
     "city": lambda: plan_to_spec(ZonePlan(name="tex7", zone_type="city"), seed=7),
 }
 

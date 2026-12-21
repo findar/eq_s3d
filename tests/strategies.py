@@ -40,10 +40,6 @@ from ai.schema import (
 # generators.zone_types.DEFINED_ZONE_TYPES.
 DEFINED_ZONE_TYPES = {"dungeon", "city", "wilderness", "outdoor_dungeon"}
 
-# Words that used to pick the `cave` theme and must now resolve to `dungeon`
-# (Property 19 / Req 6.5).
-CAVE_WORDS = ("cave", "cavern", "grotto", "underground", "tunnel")
-
 # ---------------------------------------------------------------------------
 # Scalar / vocab strategies
 # ---------------------------------------------------------------------------
@@ -94,10 +90,8 @@ build_names = st.one_of(
 # ---------------------------------------------------------------------------
 
 #: Non-empty subsets of ``DEFINED_ZONE_TYPES`` to install as the Enabled set in
-#: the availability property. Every subset INCLUDES ``dungeon`` because the
-#: server substitutes a prompt-planned disabled zone type to ``dungeon``
-#: (``DEFAULT_ZONE_TYPE``): if the substitution target were itself disabled the
-#: prompt path could not yield an enabled zone. The members are canonical
+#: the availability property. Every subset INCLUDES ``dungeon``, the
+#: ``DEFAULT_ZONE_TYPE``. The members are canonical
 #: ``DEFINED_ZONE_TYPES`` names, so the drawn set is a valid monkeypatch value
 #: for ``generators.zone_types.ENABLED_ZONE_TYPES``. Emitted as a ``frozenset``
 #: to match the production type (``is_enabled``/``zone_type_listing`` read it as
@@ -108,7 +102,7 @@ enabled_subsets = st.sets(
     max_size=len(_OPTIONAL_ZONE_TYPES),
 ).map(lambda extra: frozenset({"dungeon", *extra}))
 
-#: Zone-type NAMES a stubbed planner / controls request may pick: the
+#: Zone-type NAMES a controls request may pick: the
 #: defined names plus the removed ``cave`` word (which ``canonical_zone_type``
 #: maps to ``None`` — an undefined type that is never enabled) and the legacy
 #: ``outdoor`` value (canonicalises to ``wilderness``). This spans in-domain,
@@ -198,7 +192,6 @@ zone_plan_dicts = st.builds(
             "dungeon_race": _vocab_field(VALID_DUNGEON_RACES),
             "elemental_tint": _vocab_field(VALID_ELEMENTAL_TINTS),
             "mood": st.text(),
-            "prompt": st.text(),
         },
     ),
     st.dictionaries(

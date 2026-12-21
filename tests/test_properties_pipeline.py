@@ -255,26 +255,19 @@ def test_no_api_default_selection(no_api_keys, no_network):
     Feature: zone-generator-m0-hygiene, Property 16 (umbrella P16): No-API
     default selection.
 
-    With no API keys and no planner / texture-provider env override, and with
-    the forced globals reset (both done by the ``no_api_keys`` fixture),
-    auto-selection must pick the zero-key, no-network defaults:
+    With no API keys and no texture-provider env override, and with the forced
+    provider reset (both done by the ``no_api_keys`` fixture), auto-selection
+    must pick the zero-key, no-network default:
 
-    * ``ai.planner.get_planner()`` returns the rule planner (``.name == "rule"``).
     * ``generators.textures.factory.get_provider()`` returns the procedural
       provider (``.name == "procedural"``).
 
-    And making those selections must perform NO outbound network call: the
+    And making that selection must perform NO outbound network call: the
     ``no_network`` fixture yields its ``attempts`` list, which stays empty.
 
     Validates: M0 Req 5.4; umbrella Req 1.6.
     """
-    import ai.planner
     import generators.textures.factory as texture_factory
-
-    planner = ai.planner.get_planner()
-    assert planner.name == "rule", (
-        f"default planner is {planner.name!r}, expected 'rule' with no API keys"
-    )
 
     provider = texture_factory.get_provider()
     assert provider.name == "procedural", (

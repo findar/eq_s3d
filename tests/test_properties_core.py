@@ -775,7 +775,7 @@ import json as _json
 from pathlib import Path as _Path
 
 import analyzer.rof2check as _rof2
-from ai.rule_planner import RulePlanner as _RulePlanner
+from ai.schema import ZonePlan as _ZonePlan
 from tests.strategies import ALL_CHECKS as _ALL_CHECKS, archive_corruptions
 
 _FMT_BUILD_NAME = "fmtprobe"
@@ -857,7 +857,7 @@ def test_format_checker_total(corruption):
     label, apply, affected = corruption
 
     # --- Build ONE valid small dungeon and read its baseline report --------
-    plan = _RulePlanner().plan("create a dungeon with 6 rooms")
+    plan = _ZonePlan(room_count=6)
     spec = plan_to_spec(plan, seed=7)
     spec.name = _FMT_BUILD_NAME
 

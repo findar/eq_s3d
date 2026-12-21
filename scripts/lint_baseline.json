@@ -1,7 +1,5 @@
 {
  "ai/expand.py | F841 | Local variable `rng` is assigned to but never used": 1,
- "ai/llm_planner.py | F401 | `.schema.ZONE_PLAN_JSON_SCHEMA` imported but unused": 1,
- "ai/llm_planner.py | F401 | `typing.Optional` imported but unused": 1,
  "analyzer/extractor.py | F401 | `core.ter.MAGIC_MODEL` imported but unused": 1,
  "analyzer/extractor.py | F401 | `core.ter.MAGIC_TERRAIN` imported but unused": 1,
  "analyzer/extractor.py | F401 | `core.zon.ZonLight` imported but unused": 1,
@@ -136,7 +134,6 @@
  "tests/test_wilderness_bowl.py | F401 | `generators.wilderness.bowl.ZonelineFailure` imported but unused": 1,
  "tests/test_wilderness_bowl.py | F401 | `hypothesis.settings` imported but unused": 1,
  "tests/test_wilderness_bowl.py | F841 | Local variable `node_type` is assigned to but never used": 1,
- "tests/test_wilderness_matrix.py | F811 | Redefinition of unused `resolve_biome` from line 48: `resolve_biome` redefined here": 1,
  "tests/test_wilderness_rewrite.py | F401 | `hypothesis.strategies` imported but unused": 1,
  "tests/test_wilderness_rewrite.py | F401 | `tests.test_wilderness_matrix.interior_coords` imported but unused": 1,
  "tests/test_wilderness_rewrite.py | F401 | `tests.test_wilderness_matrix.seeds` imported but unused": 1,

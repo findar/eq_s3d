@@ -518,9 +518,7 @@ class TestZoneFileGuards:
 # "nothing written on a 400" assertions (``OUTPUT_DIR`` empty afterwards) are
 # reliable: a rejected request must leave the per-build output tree untouched.
 
-# A prompt that the rule planner turns into a small dungeon (verified: zone_type
-# "dungeon", room_count 3), so a prompt-mode build is the same small, gate-
-# passing 3-room dungeon the controls/legacy path uses with PINNED_SEED.
+# A description, as an old client sends one: refused whatever it says.
 DUNGEON_PROMPT = "a dungeon with 3 rooms"
 
 

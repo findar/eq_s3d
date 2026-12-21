@@ -198,18 +198,17 @@ def test_the_readout_names_the_rule_set(tmp_path, plan, sidecar, want):
     assert ["Rule set", want] in out
 
 
-def test_a_cave_warren_shows_its_rule_set(tmp_path):
-    """P-1-25 end to end: the rule planner's plan for "a cave warren" and the layout block its
+def test_a_warren_shows_its_rule_set(tmp_path):
+    """P-1-25 end to end: a warren's plan and the layout block its
     build's sidecar carries (``layout_sidecar``, as builder.py writes it) give the readout a
     Rule set row naming the set the warren grows by."""
     from ai.expand import plan_to_spec
-    from ai.rule_planner import RulePlanner
+    from ai.schema import ZonePlan
     from generators.builder import layout_sidecar
 
-    plan = RulePlanner().plan("a cave warren")
+    plan = ZonePlan(room_count=9, dungeon_theme="warren").validate()
     spec = plan_to_spec(plan, seed=5)
-    # "warren" is a Purpose word: the theme chooses it and grows by its own set
-    # (rules/topology/themes.toml), so the plan's own rule_set stays "".
+    # The theme grows by its own set (rules/topology/themes.toml), so the plan's own rule_set stays "".
     assert (plan.layout, plan.dungeon_theme, plan.rule_set) == ("graph", "warren", "")
     assert spec.layout["rule_set"] == "warren"
     sidecar = {"layout": layout_sidecar(spec)}
@@ -289,13 +288,14 @@ def test_the_readout_names_districts_as_the_map_does(tmp_path):
     assert row == "District 1 — corrupted sanctum, District 2 — sunken ruin"
 
 
-@pytest.mark.parametrize("prompt, want", [("a linear crypt", "linear"),
-                                          ("a looping goblin barrow", "looped")])
-def test_a_prompts_topology_shows(tmp_path, prompt, want):
-    """P-1-34 and P-1-38 end to end: the rule planner's plan reaches the readout, under a hill
-    too."""
-    from ai.rule_planner import RulePlanner
-    out = _rows(tmp_path, RulePlanner().plan(prompt).to_dict())
+@pytest.mark.parametrize("plan, want", [
+    ({"dungeon_theme": "tomb", "topology": "linear"}, "linear"),
+    ({"zone_type": "outdoor_dungeon", "dungeon_race": "goblin", "topology": "looped"}, "looped"),
+])
+def test_a_plans_topology_shows(tmp_path, plan, want):
+    """P-1-34 and P-1-38 end to end: a plan's topology reaches the readout, under a hill too."""
+    from ai.schema import ZonePlan
+    out = _rows(tmp_path, ZonePlan(**plan).validate().to_dict())
     assert ["Topology", want] in out
 
 

@@ -1,19 +1,13 @@
-"""Districts in the plan and the prompt (districts spec task 4, Req 4.1, 4.2, A2)."""
+"""Districts in the plan (districts spec task 4, Req 4.1, 4.2, A2)."""
 
 from __future__ import annotations
 
 import pytest
-from hypothesis import given, settings, strategies as st
 
 from ai.expand import layout_proposals, plan_to_spec
-from ai.llm_planner import system_prompt
-from ai.rule_planner import RulePlanner, _ARCHETYPE_WORDS, _ZONE_TYPE_WORDS, match_districts
-from ai.schema import (
-    VALID_DISTRICT_RELATIONSHIPS, VALID_DUNGEON_THEMES, ZONE_PLAN_JSON_SCHEMA, ZonePlan,
-)
+from ai.schema import VALID_DISTRICT_RELATIONSHIPS, VALID_DUNGEON_THEMES, ZonePlan
 from generators import districts as gd
 from generators import semantics
-from .pbt_helpers import scaled
 
 
 def _purposes(plan):
@@ -132,70 +126,7 @@ def test_open_proposals_before_a_named_one_are_filled():
     assert layout_proposals(_dungeon(district_plan=["", ""]), 7) == []
 
 
-# --- The rule planner ---------------------------------------------------------
-
-@pytest.mark.parametrize("prompt, theme, purposes, relationship, rooms", [
-    ("a temple fallen to the dead", "temple", ["temple", "tomb"], "abandoned_vs_active", 8),
-    ("two factions of goblins", "", ["", ""], "factional", 8),
-    ("the upper and lower mines", "mine_delve", ["mine_delve", "mine_delve"], "sequential", 8),
-    ("three warring clans in a fortress", "fortress", ["fortress", "", ""], "factional", 14),
-    ("a keep overrun by kobolds", "fortress", ["fortress", "warren"], "abandoned_vs_active", 8),
-    ("a crypt of the living and the dead", "tomb", ["", "tomb"], "factional", 8),
-    ("a temple fallen to the dead with 5 rooms", "temple", ["temple", "tomb"],
-     "abandoned_vs_active", 5),
-])
-def test_contrasting_area_phrases(prompt, theme, purposes, relationship, rooms):
-    plan = RulePlanner().plan(prompt)
-    assert plan.zone_type == "dungeon"
-    assert plan.dungeon_theme == theme
-    assert plan.districts is True
-    assert _purposes(plan) == purposes
-    assert plan.district_relationship == relationship
-    assert plan.room_count == rooms
-
-
-def test_the_upper_and_lower_mines_pin_their_purpose():
-    assert RulePlanner().plan("the upper and lower mines").pinned_purpose() == "mine_delve"
-
-
-@pytest.mark.parametrize("prompt", ["a dark damp cave", "a temple to the dead",
-                                    "a big fortress with many halls", "a sprawling forest"])
-def test_no_phrase_leaves_them_off(prompt):
-    plan = RulePlanner().plan(prompt)
-    assert (plan.districts, plan.district_plan, plan.district_relationship) == (False, [], "")
-    assert match_districts(prompt.lower()) is None
-
-
-_PHRASES = ["the living and the dead", "two factions", "three rival clans",
-            "upper and lower", "upper, middle and lower", "fallen to the dead",
-            "overrun by kobolds", "old and new", "lost to the shadows"]
-_WORDS = sorted({w for ws in _ZONE_TYPE_WORDS.values() for w in ws}
-                | {w for ws in _ARCHETYPE_WORDS.values() for w in ws}
-                | {"a", "the", "dark", "with", "of", "huge", "small", "rooms"})
-
-
-@settings(deadline=None, max_examples=scaled(100))
-@given(words=st.lists(st.sampled_from(_WORDS), max_size=6), phrase=st.sampled_from(_PHRASES))
-def test_a_phrase_never_moves_the_zone_type_or_the_theme(words, phrase):
-    base = " ".join(words)
-    plain, phrased = RulePlanner().plan(base), RulePlanner().plan(f"{base} {phrase}")
-    assert phrased.zone_type == plain.zone_type
-    assert phrased.dungeon_theme == plain.dungeon_theme
-    assert phrased.districts and not plain.districts
-    assert 2 <= len(phrased.district_plan) <= 3
-
-
-# --- The LLM planner ----------------------------------------------------------
-
-def test_the_llm_planner_carries_the_fields():
-    props = ZONE_PLAN_JSON_SCHEMA["properties"]
-    assert props["districts"]["type"] == "boolean"
-    assert props["district_plan"]["maxItems"] == 3
-    assert props["district_relationship"]["enum"] == VALID_DISTRICT_RELATIONSHIPS
-    text = system_prompt()
-    for word in ("districts", "district_plan", "district_relationship", "abandoned_vs_active",
-                 "corrupted_sanctum"):
-        assert word in text
+def test_from_dict_reads_the_districts():
     plan = ZonePlan.from_dict({"zone_type": "dungeon", "room_count": 10, "size": "large",
                                "districts": True,
                                "district_plan": [{"purpose": "temple"}, {"purpose": "tomb"}],

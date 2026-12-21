@@ -12,7 +12,7 @@ result is a composed hub-and-branch dungeon without overlaps or tangling. Room
 sizes track the theme's measured footprint; the result feeds all three geometry
 backends (box, organic cave, heightfield terrain) unchanged.
 
-Deterministic and seedable. The AI planner produces a ZonePlan which
+Deterministic and seedable. The controls make a ZonePlan which
 ai.expand.plan_to_spec drives through this generator.
 """
 
@@ -1981,7 +1981,7 @@ class LayoutGenerator:
         ``semantics.RACE_HEIGHT``);
         *elemental_tint* overrides the archetype's default tint ("" forces none,
         None uses the default). *room_type_overrides* maps room id → semantic
-        type for planner-driven assignment. Semantic labelling only runs for the
+        type for plan-driven assignment. Semantic labelling only runs for the
         box (dungeon/city) zone types — cave/wilderness backends are untouched.
 
         *envelope* (outdoor dungeons) confines the layout: every room box and

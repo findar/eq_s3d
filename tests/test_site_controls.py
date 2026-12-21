@@ -1,5 +1,5 @@
 """Wilderness POIs task 8 (Requirements 8.1, 8.3): the Sites and Inhabitants
-controls through the plan, CLI, server and prompt words; the EQ map's Footprint
+controls through the plan, CLI and server; the EQ map's Footprint
 lines and Site labels, and the Sites on the web map."""
 
 import json
@@ -11,7 +11,6 @@ from fastapi.testclient import TestClient
 import main
 import server.app as app_mod
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
 from ai.schema import VALID_SITES, ZonePlan, available_inhabitants
 from generators.eqmap import SITE_COLOUR, parse_map_layer
 
@@ -73,21 +72,6 @@ def test_the_plan_carries_them_to_the_spec_and_rejects_bad_values():
         ZonePlan(zone_type="wilderness", sites="lots").validate()
     with pytest.raises(ValueError, match="inhabitant 'elf' is not one of: centaur, gnoll, human, orc"):
         ZonePlan(zone_type="wilderness", inhabitant="elf").validate()
-
-
-@pytest.mark.parametrize("prompt, sites, inhabitant", [
-    ("an orc camp on the plains", "normal", "orc"),
-    ("farmsteads across the rolling hills", "normal", "human"),
-    ("empty wilderness plains, no camps", "none", ""),
-    ("lots of camps on the grassland", "dense", ""),
-    ("settled plains with gnolls", "dense", "gnoll"),
-    ("sparsely settled steppe", "sparse", ""),
-    ("torch-lit plains", "normal", ""),                 # "orc" only as a word
-    ("an orc fortress dungeon", "normal", ""),          # not a landscape zone
-])
-def test_prompt_words_pick_them(prompt, sites, inhabitant):
-    plan = RulePlanner().plan(prompt)
-    assert (plan.sites, plan.inhabitant) == (sites, inhabitant)
 
 
 @pytest.mark.slow

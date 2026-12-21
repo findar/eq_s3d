@@ -12,21 +12,21 @@ import re
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, _diffuse_of
 
-THEMED = [("a gnoll temple dungeon with 8 rooms", 7),
-          ("a kobold tomb full of lava with 6 rooms", 11),
-          ("a temple dungeon with 6 rooms", 5),
-          ("an ogre fortress with 20 rooms", 3)]
+THEMED = [({"room_count": 8, "dungeon_theme": "temple", "dungeon_race": "gnoll"}, 7),
+          ({"room_count": 6, "dungeon_theme": "tomb", "dungeon_race": "kobold",
+            "elemental_tint": "lava", "regions": ["lava"]}, 11),
+          ({"room_count": 6, "dungeon_theme": "temple"}, 5),
+          ({"room_count": 20, "dungeon_theme": "fortress", "dungeon_race": "ogre"}, 3)]
 
 
-@pytest.mark.parametrize("prompt, seed", THEMED)
-def test_corridors_take_their_rooms_theme_material(prompt, seed):
-    spec = plan_to_spec(make_plan(prompt, name="halls"), seed=seed)
+@pytest.mark.parametrize("plan, seed", THEMED)
+def test_corridors_take_their_rooms_theme_material(plan, seed):
+    spec = plan_to_spec(ZonePlan(name="halls", **plan), seed=seed)
     rooms = {r.id: r for r in spec.rooms}
     # Every floor is the theme's; a rough room takes its rock variant (step 8), so there can be two.
     floors = {r.floor_material for r in spec.rooms}
@@ -37,9 +37,9 @@ def test_corridors_take_their_rooms_theme_material(prompt, seed):
                    cor.wall_material == r.wall_material for r in ends), cor.id
 
 
-@pytest.mark.parametrize("prompt, seed", THEMED[:2])
-def test_no_unused_shared_floor_or_wall_is_packed(tmp_path, prompt, seed):
-    spec = plan_to_spec(make_plan(prompt, name="halls"), seed=seed)
+@pytest.mark.parametrize("plan, seed", THEMED[:2])
+def test_no_unused_shared_floor_or_wall_is_packed(tmp_path, plan, seed):
+    spec = plan_to_spec(ZonePlan(name="halls", **plan), seed=seed)
     r = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     arc = PfsArchive.from_file(r.eqg_path)
     ter = TerFile.from_bytes(arc.get("ter_halls.ter"))

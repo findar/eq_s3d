@@ -584,18 +584,18 @@ class TestCliArgs:
 
 
 # ---------------------------------------------------------------------------
-# Cave words plan a validated dungeon end-to-end (M0 6.9)
+# A cave plans a validated dungeon end-to-end (M0 6.9)
 # ---------------------------------------------------------------------------
 
 @pytest.mark.slow
-def test_cave_prompt_builds_validated_dungeon(tmp_path):
-    """An unpinned pipeline run on a cave-word prompt returns a validated build
-    whose zone_type is dungeon (M0 Req 6.9): the cave pipeline is gone, so cave
-    prompts plan and build as gated dungeons."""
-    from ai.rule_planner import RulePlanner
+def test_a_cave_builds_a_validated_dungeon(tmp_path):
+    """An unpinned pipeline run on a cave returns a validated build whose zone_type
+    is dungeon (M0 Req 6.9): the cave pipeline is gone, so a cave plans and builds
+    as a gated dungeon."""
     from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
 
-    plan = RulePlanner().plan("a dark underground cavern with many tunnels")
+    plan = ZonePlan(room_count=9, dungeon_theme="cave", mood="dark").validate()
     assert plan.zone_type == "dungeon"
 
     def factory(s):
@@ -822,9 +822,8 @@ class TestKeyNeverLeaks:
     """Req 10.2 — an API key in the environment never leaks into any artifact,
     response, captured log or stdout/stderr.
 
-    Sentinel key values are placed in the environment and the planner / texture
-    provider are pinned to their zero-network paths (rule planner + procedural
-    textures), so NO real API call is made. One prompt generate (Server) and one
+    Sentinel key values are placed in the environment and the texture
+    provider is pinned to procedural. One generate (Server) and one
     CLI generate are then run, and the sentinel string must appear in NO output
     file, NO response body, NO captured log and NO stdout/stderr. This is the
     log-redaction (task 19.2) + ``env_value`` not echoing keys, pinned.
@@ -833,17 +832,13 @@ class TestKeyNeverLeaks:
     SENTINEL = "sk-SENTINEL-do-not-leak-0123456789"
 
     def _set_sentinel_env(self, monkeypatch):
-        # Keys present in the env (sentinel values) ...
+        # Keys present in the env (sentinel values), which nothing should read.
         monkeypatch.setenv("OPENAI_API_KEY", self.SENTINEL)
         monkeypatch.setenv("ANTHROPIC_API_KEY", self.SENTINEL)
         monkeypatch.setenv("STABILITY_API_KEY", self.SENTINEL)
-        # ... but force the zero-network paths so no real request is made.
-        monkeypatch.setenv("EQ_S3D_PLANNER", "rule")
         monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "procedural")
         # Reset forced globals so the overrides above are honoured.
-        import ai.planner
         import generators.textures.factory as texture_factory
-        ai.planner.set_planner(None)
         texture_factory.set_provider(None)
 
     @staticmethod
@@ -857,7 +852,7 @@ class TestKeyNeverLeaks:
             assert needle_b not in data, (
                 f"sentinel key leaked into output file {p}")
 
-    def test_sentinel_key_never_leaks_through_prompt_or_cli(
+    def test_sentinel_key_never_leaks_through_server_or_cli(
             self, tmp_path, monkeypatch, capsys, caplog, no_network):
         import logging
         import main
@@ -867,7 +862,7 @@ class TestKeyNeverLeaks:
         self._set_sentinel_env(monkeypatch)
         caplog.set_level(logging.DEBUG)
 
-        # --- Server: one prompt generate (rule planner, procedural textures).
+        # --- Server: one generate (procedural textures).
         server_out = tmp_path / "server"
         server_out.mkdir()
         monkeypatch.setattr(app_mod, "OUTPUT_DIR", server_out)
@@ -876,11 +871,9 @@ class TestKeyNeverLeaks:
         client = TestClient(app_mod.app)
         resp = client.post(
             "/api/generate",
-            json={"prompt": "a dark dungeon with a few rooms"},
+            json={"controls": {"zone_type": "dungeon", "room_count": 3}},
         )
         assert resp.status_code == 200, resp.text
-        body = resp.json()
-        assert body["planner"] == "rule", body       # zero-network path
         # The sentinel must not be anywhere in the response body.
         assert self.SENTINEL not in resp.text, "sentinel leaked into the response"
 

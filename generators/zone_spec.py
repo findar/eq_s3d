@@ -2,10 +2,10 @@
 generators/zone_spec.py
 -----------------------
 The ZoneSpec: a structured, serialisable description of a zone that sits
-between the AI planner (Phase 3) and the binary generators (Phase 2).
+between the plan (``ai/schema.py``) and the generators.
 
-The AI produces a ZoneSpec from a prompt; the generators turn it into TER/ZON
-binary. The spec is also hand-editable JSON, so a user can tweak it directly.
+``ai.expand.plan_to_spec`` makes a ZoneSpec from a plan; the generators turn it
+into a zone. The spec is also hand-editable JSON, so a user can tweak it directly.
 
 Coordinate system: EverQuest units. 1 unit ≈ 1 foot. A player is ~6 units tall.
 EQ uses a right-handed system where Z is up.
@@ -404,7 +404,7 @@ class MaterialSpec:
     name: str                   # logical name referenced by rooms/corridors
     texture: str                # DDS filename, e.g. "stone_wall.dds"
     shader: str = "Opaque_MaxCB1.fx"
-    description: str = ""        # AI prompt hint for texture generation
+    description: str = ""        # what the texture shows, in words
     # Placeholder solid colour (RGBA 0-255) used until a real texture exists
     color: Tuple[int, int, int] = (128, 128, 128)
     # World units per texture repeat on surfaces using this material
@@ -546,7 +546,7 @@ class ZoneSpec:
     # outdoor-dungeon builds only). ``sites`` is the Sites control (none,
     # sparse, normal, dense); ``inhabitant`` pins one Inhabitant ("" = the
     # biome's mix); ``sites_source`` says who set the control (default, cli,
-    # prompt, web), as ``trees_source`` does. Left out of ``to_dict()`` at
+    # web; "prompt" in old saves), as ``trees_source`` does. Left out of ``to_dict()`` at
     # their defaults, so existing spec JSON is unchanged.
     sites: str = "normal"
     inhabitant: str = ""

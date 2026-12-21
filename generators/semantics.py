@@ -907,7 +907,7 @@ def label_rooms(spec: ZoneSpec,
     *archetype* selects the arc (defaults deterministically if unknown).
     *race* sizes the floor sink (its body height). *tint* overrides the archetype's
     default elemental tint ("" to force none; None to use the archetype default).
-    *overrides* maps room.id → semantic_type for planner-driven assignment.
+    *overrides* maps room.id → semantic_type for plan-driven assignment.
 
     *districts* (two or more, districts spec Req 2.2): each room takes its
     types from its own District's Purpose (``room.district`` -> the District
@@ -935,7 +935,7 @@ def label_rooms(spec: ZoneSpec,
 
     for r in rooms:
         kmap = _room_kind_types(arch.name, spec.dungeon_race, r, effective_tint, base=base_kmap)
-        # Choose the semantic type: planner override wins, then the theme's
+        # Choose the semantic type: the plan's override wins, then the theme's
         # map of the room's kind (graph layouts), else the arc by role/depth.
         if r.id in overrides and overrides[r.id] in ROOM_TYPES:
             type_name = overrides[r.id]

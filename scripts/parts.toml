@@ -45,7 +45,6 @@ violations = [
     "core.eqg -> core.ter",
     "core.eqg -> core.zon",
     # generators -> app
-    "ai -> ai.planner",
     "generators.covered -> generators.builder",
     "generators.decor.stock -> core.env",
     "generators.textures.factory -> core.env",
@@ -136,7 +135,7 @@ modules = [
 [parts.model]
 may_import = []
 modules = [
-    "ai.edits",  # the edit ops; also holds the text interpreter, which phase 4 deletes
+    "ai.edits",  # the edit ops
     "ai.schema",
     "generators.room_features",  # Feature and POI: fields of the spec, read by the gate too
     "generators.zone_spec",  # imports outline (shapes): a named knot, settled in phase 7
@@ -172,7 +171,7 @@ modules = [
 [parts.generators]
 may_import = ["model", "scene", "packs", "shapes"]
 modules = [
-    "ai",  # keeps exporting ZonePlan and plan_to_spec once the planners go
+    "ai",  # exports ZonePlan and plan_to_spec
     "ai.expand",  # plan_to_spec, the generator's front door
     "generators",
     "generators.backends",
@@ -300,10 +299,6 @@ modules = [
 [parts.app]
 may_import = ["model", "scene", "packs", "shapes", "generators", "validate", "exporters.eq", "exporters.gltf"]
 modules = [
-    "ai.llm_edits",  # prompt layer, deleted in phase 4
-    "ai.llm_planner",  # prompt layer, deleted in phase 4
-    "ai.planner",  # prompt layer, deleted in phase 4
-    "ai.rule_planner",  # prompt layer, deleted in phase 4
     "core.env",  # reads .env settings (API keys, EQ_PATH)
     "core.paths",  # keeps every write inside the output folder
     "generators.builder",

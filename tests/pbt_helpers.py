@@ -32,7 +32,7 @@ from generators.builder import ZoneBuilder
 from generators.layout import LayoutGenerator
 import ai.expand as _expand
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner
+from ai.schema import ZonePlan
 
 
 # ---------------------------------------------------------------------------
@@ -159,30 +159,30 @@ def build_and_validate_raw(spec, key):
 # M0 human-pass reproduction (Decision 13)
 # ---------------------------------------------------------------------------
 
-#: The two (prompt, seed) inputs a human signed off on at the M0 3D pass. The
+#: The two (plan fields, seed) inputs a human signed off on at the M0 3D pass. The
 #: wave-1 navigability / continuity properties pin these as ``@example``s so the
 #: M1 fixes are proven to keep the known-good zones navigable (Req 5.3).
 M0_HUMAN_PASS = (
-    ("create a dungeon with 30 rooms", 1949459644),
-    ("a dungeon with 30 rooms and long halls", 1510177507),
+    ({"room_count": 30}, 1949459644),
+    ({"room_count": 30, "hall_length": 2.0}, 1510177507),
 )
 
 
 def m0_human_spec(entry, verticality=None):
     """
     Turn an ``M0_HUMAN_PASS`` entry into a ``ZoneSpec`` the same way the pipeline
-    does: ``RulePlanner().plan(prompt)`` -> ``plan_to_spec(plan, seed)``.
+    does: a ``ZonePlan`` -> ``plan_to_spec(plan, seed)``.
 
-    ``entry`` is a ``(prompt, seed)`` pair. ``verticality`` optionally overrides
+    ``entry`` is a ``(plan fields, seed)`` pair. ``verticality`` optionally overrides
     the plan's verticality before expansion (e.g. ``"flat"`` to re-plan a
     known-good zone with no elevation, per the flat-first pass); when ``None``
     the plan's own verticality is kept. The override also sets ``plan.elevation``
-    consistently (flat => off, otherwise on), matching the rule-planner's own
+    consistently (flat => off, otherwise on), matching the plan's own
     ``elevation = verticality != "flat"`` invariant so ``plan_to_spec`` sees a
     coherent plan.
     """
-    prompt, seed = entry
-    plan = RulePlanner().plan(prompt)
+    fields, seed = entry
+    plan = ZonePlan(**fields).validate()
     if verticality is not None:
         plan.verticality = verticality
         plan.elevation = verticality != "flat"

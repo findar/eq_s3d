@@ -350,19 +350,10 @@ def test_the_sidecar_lists_the_panels(tmp_path):
     assert "hidden_walls" not in json.loads(res.sidecar_path.read_text())
 
 
-@pytest.mark.parametrize("prompt,level", [
-    ("a goblin warren with secret passages", "few"),
-    ("a crypt with a hidden door or two", "few"),
-    ("a castle riddled with hidden walls", "many"),
-    ("a temple full of secret doors", "many"),
-    ("a mine with no secret passages", "none"),
-    ("a kobold dungeon", "none"),
-    ("a forest with secret passages", "none"),          # a wilderness has no rooms to hide
-])
-def test_words_set_the_share(prompt, level):
-    from ai.rule_planner import RulePlanner
-    plan = RulePlanner().plan(prompt)
-    assert plan.hidden_walls == level
+@pytest.mark.parametrize("level", ["none", "few", "many"])
+def test_the_plan_leaves_out_no_hidden_walls(level):
+    from ai.schema import ZonePlan
+    plan = ZonePlan(hidden_walls=level).validate()
     assert ("hidden_walls" in plan.to_dict()) == (level != "none")
 
 

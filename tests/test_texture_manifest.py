@@ -13,7 +13,6 @@ from collections import Counter
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
@@ -24,7 +23,8 @@ from generators.textures.library import library_rgb, pick as library_pick, recol
 from generators.textures.placeholder import placeholder_dds
 
 SPECS = {
-    "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="tex"), seed=7),
+    "dungeon": lambda: plan_to_spec(ZonePlan(
+        name="tex", room_count=8, dungeon_theme="temple", dungeon_race="gnoll"), seed=7),
     "city": lambda: plan_to_spec(ZonePlan(name="tex", zone_type="city"), seed=7),
     "wilderness": lambda: plan_to_spec(ZonePlan(name="tex", zone_type="wilderness"), seed=7,
                                        edges={"N": "zoneline", "E": "river"}),

@@ -1,15 +1,13 @@
 """
 ai/schema.py
 ------------
-The JSON contract between a planner (rule-based or LLM) and the generators.
+The JSON contract between the controls and the generators.
 
-A planner's job is to turn a text prompt into a *plan* — a compact, high-level
-description of the zone — NOT geometry. The plan is then expanded into a full
-ZoneSpec by `ai.plan_to_spec`, which runs the same LayoutGenerator the dropdowns
-use, applying the plan's parameters.
+A *plan* is a compact, high-level description of the zone — NOT geometry. It is
+expanded into a full ZoneSpec by `ai.plan_to_spec`, which runs the LayoutGenerator
+with the plan's parameters.
 
-Keeping the plan small and declarative makes it reliable to produce (an LLM only
-has to fill a handful of fields) and easy to validate.
+Keeping the plan small and declarative makes it easy to save and to validate.
 """
 
 from __future__ import annotations
@@ -170,8 +168,7 @@ def rooms_seed(value: Any) -> Optional[int]:
 # Topology (step 73, S-73-Req-1): how a room-graph zone's rooms join, fewest loops first.
 # "" (unset) is the engine's graph as drawn; "branching" keeps its loops and draws more dead
 # ends and forks (step 432, S-432-Req-3); "linear" keeps no loop and "looped" adds some
-# (``generators.layout.shape_topology``). A prompt's words set it (the rule
-# planner's ``match_topology``, step 82) and so does an edit (``set_topology``).
+# (``generators.layout.shape_topology``). An edit sets it (``set_topology``).
 VALID_TOPOLOGIES = ("", "linear", "branching", "looped")
 
 
@@ -372,7 +369,7 @@ CONTROL_ALIASES = {"rooms": "room_count", "theme": "zone_type"}
 class ZonePlan:
     """
     A high-level zone plan. Every field has a sane default so a partial plan
-    (from a terse prompt or a sparse LLM response) still yields a valid zone.
+    still yields a valid zone.
     """
     name: str = "zone"
     zone_type: str = "dungeon"       # one of VALID_ZONE_TYPES
@@ -392,13 +389,12 @@ class ZonePlan:
 
     # Lock-and-key gating: number of locked gates (0 = open dungeon).
     locks: int = 0
-    # How the rooms join (step 73; a prompt's words or the ``set_topology`` edit): "" the
-    # engine's graph as drawn,
+    # How the rooms join (step 73; the ``set_topology`` edit): "" the engine's graph as drawn,
     # or one of VALID_TOPOLOGIES (``layout.shape_topology``). ``to_dict`` leaves it out at "".
     topology: str = ""
 
-    # Content / semantic layer (dungeon theme). All optional — a terse prompt
-    # or sparse plan still yields a valid zone (the generator falls back to a
+    # Content / semantic layer (dungeon theme). All optional — a sparse
+    # plan still yields a valid zone (the generator falls back to a
     # deterministic default archetype).
     dungeon_theme: str = ""          # archetype, from VALID_DUNGEON_THEMES
     dungeon_race: str = ""           # inhabiting race, from VALID_DUNGEON_RACES
@@ -458,7 +454,7 @@ class ZonePlan:
         ``warnings`` is an optional accumulator the Server/CLI pass so the
         shared ``cls(**clean).validate(warnings)`` path can record normalisation
         notes (e.g. a substituted zone type) for the response/Sidecar. It is
-        kept optional so the many bare ``.validate()`` callers (planners,
+        kept optional so the many bare ``.validate()`` callers (such as
         ``plan_to_spec``) are unaffected; normalisation itself is identical
         whether or not an accumulator is supplied.
         """
@@ -585,7 +581,7 @@ class ZonePlan:
         # are present. Every other unknown key (``target_shortname`` and
         # friends, Req 8.1) is dropped.
         #
-        # The dict is read as a NEW request (controls, the LLM planner's JSON):
+        # The dict is read as a NEW request (controls):
         # a missing ``layout`` takes the new-request default. Rebuilding a plan
         # saved before step 6 goes through ``from_saved``, which reads a
         # missing ``layout`` as classic (graph-layout task 21).
@@ -663,139 +659,3 @@ class ZonePlan:
         # Funnel into the SAME path as from_dict so the two agree by
         # construction and share one normalisation/validate step.
         return cls.from_dict(merged, warnings)
-
-
-# JSON schema an LLM is asked to fill (structured output / tool use).
-ZONE_PLAN_JSON_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "zone_type": {
-            "type": "string",
-            "enum": VALID_ZONE_TYPES,
-            "description": "The zone's environment type.",
-        },
-        "room_count": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": MAX_ROOMS,
-            "description": "How many distinct rooms/chambers/clearings.",
-        },
-        "size": {
-            "type": "string",
-            "enum": list(VALID_SIZES),
-            "description": "Overall footprint of the zone: a dungeon or city's rooms; a "
-                           "wilderness or outdoor dungeon's whole area too. Leave it out "
-                           "on a wilderness or outdoor dungeon the prompt gives no size "
-                           "for, and the area is drawn from stock's range.",
-        },
-        "elevation": {
-            "type": "boolean",
-            "description": "Whether the zone has multiple vertical levels.",
-        },
-        "verticality": {
-            "type": "string",
-            "enum": ["flat", "moderate", "dramatic"],
-            "description": "How much the floor height varies between rooms.",
-        },
-        "winding": {"type": "number", "minimum": 0, "maximum": WINDING_MAX, "description": "How far rough corridors stray: 0 straight, 1 the stock tunnel (omit then), 2 twisty."},
-        "hall_length": {"type": "number", "minimum": HALL_MIN, "maximum": HALL_MAX, "description": "How long the halls between rooms run, a multiple of the stock hall (1, omit then)."},
-        "regions": {
-            "type": "array",
-            "items": {"type": "string", "enum": VALID_REGION_KINDS},
-            "description": "Special region volumes to include (e.g. water pools, lava).",
-        },
-        "locks": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 5,
-            "description": "Number of locked gates for a keyed dungeon (0 = open/explorable).",
-        },
-        "mood": {
-            "type": "string",
-            "description": "Short mood/atmosphere note, e.g. 'dark and damp'.",
-        },
-        "dungeon_theme": {
-            "type": "string",
-            "enum": VALID_DUNGEON_THEMES,
-            "description": "Semantic archetype for a dungeon: what kind of place "
-                           "it is (a fortress, a temple, a flooded ruin, a mad "
-                           "wizard's lair, a tomb, a forge, an ice keep, …).",
-        },
-        "dungeon_race": {
-            "type": "string",
-            "enum": VALID_DUNGEON_RACES,
-            "description": "The race that built/inhabits the place. Sizes rooms "
-                           "and corridors to its body height (e.g. 'giant' or "
-                           "'dragon' = vast halls, "
-                           "'froglok'/'goblin' = smaller).",
-        },
-        "elemental_tint": {
-            "type": "string",
-            "enum": VALID_ELEMENTAL_TINTS,
-            "description": "Optional elemental overlay: lava, ice, or water "
-                           "regions + matching light mood.",
-        },
-        "sites": {
-            "type": "string",
-            "enum": VALID_SITES,
-            "description": "Wilderness / outdoor dungeon: how many Sites (camps, "
-                           "huts, farmsteads, towers, shrines, ruins) stand in "
-                           "the landscape.",
-        },
-        "inhabitant": {
-            "type": "string",
-            "enum": available_inhabitants(),
-            "description": "Wilderness / outdoor dungeon: who builds every Site; "
-                           "omit for the biome's mix.",
-        },
-        "decor": {
-            "type": "string",
-            "enum": VALID_DECOR,
-            "description": "How much furniture, lights and clutter stand in the "
-                           "rooms and at the Sites (bare rooms: "
-                           "sparse; cluttered or richly furnished: dense); omit "
-                           "for none (no Props) unless the prompt asks for them.",
-        },
-        "districts": {
-            "type": "boolean",
-            "description": "Dungeon only: split the dungeon into 2-3 contrasting "
-                           "areas (Districts) joined by one corridor each. Set it "
-                           "when the description names contrasting areas (the "
-                           "living and the dead, two factions, upper and lower "
-                           "halls, a temple fallen to the dead); omit otherwise.",
-        },
-        "district_plan": {
-            "type": "array",
-            "maxItems": MAX_DISTRICT_PROPOSALS,
-            "items": {
-                "type": "object",
-                "properties": {"purpose": {"type": "string",
-                                           "enum": VALID_DUNGEON_THEMES + [""]},
-                               "race": {"type": "string",
-                                        "enum": VALID_DUNGEON_RACES + [""]}},
-                "required": ["purpose"],
-            },
-            "description": "With districts: one entry per named area (2-3), the "
-                           "entrance's area first, each the dungeon_theme the "
-                           "words name for that area, or an empty string when "
-                           "they name none. The same purpose in every entry "
-                           "gives every area that purpose. An entry's race is "
-                           "who built or holds that area, when the words give "
-                           "the areas different races (a giant fortress the "
-                           "goblins tunnelled into: giant, then goblin); omit "
-                           "it for the zone's dungeon_race.",
-        },
-        "district_relationship": {
-            "type": "string",
-            "enum": VALID_DISTRICT_RELATIONSHIPS,
-            "description": "With districts: sequential (one area leads into the "
-                           "next), factional (opposed sides), "
-                           "abandoned_vs_active (the areas past the entrance's "
-                           "have fallen, been overrun or abandoned), or "
-                           "intrusion (a later area tunnelled, burrowed or dug "
-                           "into the entrance's and breaks into it at several "
-                           "places).",
-        },
-    },
-    "required": ["zone_type", "room_count"],
-}

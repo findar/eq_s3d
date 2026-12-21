@@ -558,9 +558,8 @@ def _set_verticality(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Ran
 
 
 #: The zone types whose layout reads the plan's topology: the ones a topology edit lays out
-#: again and a prompt's topology words set it on (``ai.rule_planner`` pins its own to these;
-#: ``/api/controls`` sends them to the page). An outdoor dungeon's layout under its hill takes
-#: it as a dungeon's does (step 93). A wilderness has no rooms.
+#: again (``/api/controls`` sends them to the page). An outdoor dungeon's layout under its hill
+#: takes it as a dungeon's does (step 93). A wilderness has no rooms.
 TOPOLOGY_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
 
 
