@@ -121,7 +121,9 @@ Turn GM speed off when you check walkability: at speed you skip over the seams y
   line of sight or pathing in the zone.
 - Doors aren't proven in the client yet. [Step 420](pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md)'s try showed no door
   ([P-3-33](pillars/P-3-rof2-eqemu/OPEN.md#p-3-33), since fixed by
-  [step 423](pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md)), and the door test in
-  [step 462's look](acceptance/LOOKS.md#step-462-client-proof) is still waiting.
+  [step 423](pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md)). Step 462 closed on the
+  earlier client loads, so the generator's own doors still haven't been seen in the client; its
+  exports wait under `output/client_proof/` for a later load
+  ([step 462 archive](pillars/P-9-engineering/slices/S-462-client-proof/archive.md)).
 - The generator's compass may not match EQ's. Nobody has checked a dungeon whose entrance the
   generator puts on the south side against the in-game compass yet.
