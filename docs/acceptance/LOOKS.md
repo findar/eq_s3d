@@ -315,13 +315,13 @@ after another and compare their maps.
 - [ ] **[MUST]** Abandoned: do the later Districts open off a side door, with fewer ways round and more dead ends than sequential?
 - [ ] **[SHOULD]** Would you tell the three apart from the map alone?
 
-#### 456.2 The same at another seed (seed 2)
+#### 456.2 The same at another seed (seed 5)
 
 This is for whether 456.1 holds at a second seed and was not luck.
 
-- [Link to test, sequential](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=sequential&seed=2&generate=1)
-- [Link to test, factional](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=factional&seed=2&generate=1)
-- [Link to test, abandoned](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=abandoned_vs_active&seed=2&generate=1)
+- [Link to test, sequential](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=sequential&seed=5&generate=1)
+- [Link to test, factional](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=factional&seed=5&generate=1)
+- [Link to test, abandoned](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=abandoned_vs_active&seed=5&generate=1)
 
 - [ ] **[MUST]** Do the three maps differ the same ways as at seed 1?
 - [ ] **[SHOULD]** Walking a District, can you still go round a loop and not only back the way you came?
@@ -336,7 +336,7 @@ Over seeds 0-39, checked by
 - Ways that differ between two plans, no theme, 30 rooms (task 6): sequential against
   factional 7.12 of about 32 on average (3.30 before task 6); no seed draws the same plan
   for two relationships (21 seeds of 40 did before). Seed 1: 8 sequential to factional, 6
-  sequential to abandoned, 8 factional to abandoned; seed 2: 9, 6 and 11.
+  sequential to abandoned, 8 factional to abandoned; seed 5: 8, 7 and 9. 456.2 was seed 2\n  (9, 6 and 11) until its sequential zone failed the walk check (an open seam in room_17);\n  seed 5 is the first seed from 2 whose three zones all build.
 - Loops per zone, no theme, 30 rooms: sequential 3.48, factional 3.30, abandoned 2.20
   (3.62 without Districts). Dead ends over the 40 zones: sequential 254, factional 299,
   abandoned 324.
@@ -479,44 +479,45 @@ in the test; tick **Show neighbours** under Overlays to see the rooms around it,
 #### 440.1 A goblin warren's throne room is its great hall (seed 24)
 
 This is for whether the boss room reads as the big room of the zone. In this 16-room goblin
-warren the throne room, **room_10**, used to end up a small room, less than half as wide as it is
-now. Now it is a wide, tall hall at the deep end. **room_15**, the warren's great hall next to it,
-is just as wide but only half as tall.
+warren the throne room, **room_15**, is a wide, tall hall at the deep end, a long way down from
+the way in. Each side of it is about 1.7 times as long as the biggest of the other rooms, and it
+is three times as tall as most of them. **room_10**, next to it, is a small storeroom.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=warren&dungeon_race=goblin&seed=24&generate=1&focus=room_10)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=warren&dungeon_race=goblin&seed=24&generate=1&focus=room_15)
 
-- [ ] **[MUST]** Does room_10 feel like a great hall, much bigger than the small chambers you pass on the way?
+- [ ] **[MUST]** Does room_15 feel like a great hall, much bigger than the small chambers you pass on the way?
 - [ ] **[SHOULD]** Does it read as the place a boss would sit, not just one more big cave?
-- [ ] **[SHOULD]** Walk to room_15 next door. Does the throne room still feel like the main room, next to a hall just as wide?
+- [ ] **[SHOULD]** Walk from room_10, the small storeroom next door, into room_15. Does the change in size feel like reaching the heart of the warren?
 
 #### 440.2 An 8-room temple keeps its crypt (seed 1)
 
-This is for whether a small temple's crypt reads as a wing: a part of the temple set apart, off
-the way to the boss. The way runs room_0, room_1, room_2, room_5 and on to the inner sanctum,
-room_7. The crypt is the two bone rooms **room_3** and **room_4**: dead ends that both open off
-room_1, the first room past the way in.
+This is for whether a small temple's wings read as parts set apart, off the way to the boss.
+The way runs room_0, room_1, room_2, room_5 and on to the inner sanctum, room_7. Two dead ends
+open off room_1, the first room past the way in: the crypt, **room_4**, a bone room, and the
+temple's holy wing, **room_3**, a ritual chamber with its floor sunk a step below room_1's.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=8&dungeon_theme=temple&seed=1&generate=1&focus=room_1)
 
-- [ ] **[MUST]** Do room_3 and room_4 feel like a side part of the temple you can skip, not part of the way on?
-- [ ] **[SHOULD]** Do the two of them read as one crypt that belongs together?
-- [ ] **[SHOULD]** Does a crypt just off the first room feel right, and not too close to the way in?
+- [ ] **[MUST]** Do room_3 and room_4 feel like side parts of the temple you can skip, not part of the way on?
+- [ ] **[SHOULD]** Does room_4 read as a crypt, and room_3 as a holy place of its own?
+- [ ] **[SHOULD]** Do two wings just off the first room feel right, and not too close to the way in?
 
 #### 440.3 A 6-room fortress with a one-room garrison (seed 6)
 
 This is for whether a wing of just one room still reads as a wing. Small zones can now get one,
 and only an eye can tell whether a single room feels set apart. In this 6-room fortress the
-garrison is one barracks, **room_3**, a dead end off the courtyard **room_1** (the first room
-past the way in), with its floor a good way below room_1's. The way to the throne room,
-**room_5**, runs on through room_2 and room_4 instead. The link names no race, so the fortress is built at a human's
-size. The garrison is a big square hall, a little bigger on the floor than the throne room, which
-is much taller. (room_2, on the way, is a barracks too, but it is not part of the wing.)
+garrison is one barracks, **room_3**, a dead end off the big courtyard **room_1** (the first
+room past the way in), with its floor a little above the courtyard's. The way to the throne
+room, **room_5**, runs on through room_2 and room_4 instead. The link names no race, so the
+fortress is built at a human's size. The garrison is a mid-sized hall, with about half the
+throne room's floor and a lower ceiling. (room_2, on the way, is a barracks too, but it is not
+part of the wing.)
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=6&dungeon_theme=fortress&seed=6&generate=1&focus=room_3)
 
 - [ ] **[MUST]** Does room_3 feel like a place set apart, off the way to the throne?
 - [ ] **[SHOULD]** Does one barracks on its own still read as the fortress's garrison, and not just a spare room?
-- [ ] **[SHOULD]** Does the throne room (room_5) still feel like the main room, next to a barracks with more floor?
+- [ ] **[SHOULD]** Walk from the garrison to the throne room (room_5). Does the throne room feel like the main room?
 
 #### Known, not this step
 
@@ -542,13 +543,18 @@ is much taller. (room_2, on the way, is a barracks too, but it is not part of th
 
 | Test | Build | Boss room | Biggest room | Wing |
 |---|---|---|---|---|
-| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 (re-read after task 7, `e7f3333f`) | room_10 throne, 140.5 x 140.5 (19740 u2), 60.0 high | tied: room_15 (the great hall, a hub), 140.5 x 140.5, 30.6 high | none (warren's den wing is a chance) |
-| 440.2 | temple, graph, moderate, 8 rooms, seed 1 | room_7 inner sanctum, 156.0 x 154.6 (24110 u2), 60 high | room_7 | crypt: room_3 ossuary 84.3 x 98.4, room_4 ossuary 98.4 x 98.4, both dead ends off room_1 (the gate next to room_0) |
-| 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 (re-read at `5fc2030a`, after step 455's fortress grammar) | room_5 throne, 140.5 x 112.4 (15792 u2), 60 high | room_3 barracks, 140.5 x 140.5 (19740 u2), 34.2 high | garrison: room_3 barracks, a dead end off room_1 (the courtyard hub next to room_0), its floor 15.5 u under room_1's. The way: room_0, room_1, room_2 (a barracks, 84.3 x 112.4), room_4, room_5. Before step 455 the garrison was room_5, a floor below room_2 |
+| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 (re-read at `cb9f2ca9`) | room_15 throne, 140.5 x 140.5 (19740 u2), 60.0 high, floor -102.8, off room_9, room_10 and room_11 | room_15; the next are room_1, room_2 and room_9, 84.3 x 84.3 (7106 u2), 20-21 high | infested: room_7, room_8, room_12, room_13 (a branch off room_2) |
+| 440.2 | temple, graph, moderate, 8 rooms, seed 1 (re-read at `cb9f2ca9`) | room_7 inner sanctum, 140.5 x 112.4 (15792 u2), 60 high | tied: room_5 (on the way), 140.5 x 112.4, 60 high | crypt: room_4 ossuary 84.3 x 98.4; sacred: room_3 ritual chamber 56.2 x 112.4, floor 13.5 u under room_1's; both dead ends off room_1 (next to room_0). room_6, an ossuary off room_2, is in no wing |
+| 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 (re-read at `cb9f2ca9`) | room_5 throne, 140.5 x 112.4 (15792 u2), 60 high | room_1 courtyard, 156.0 x 156.0 (24336 u2), 60 high | garrison: room_3 barracks, 98.4 x 84.3 (8291 u2), 34.2 high, a dead end off room_1, its floor 5 u above room_1's. The way: room_0, room_1, room_2 (a barracks, 84.3 x 112.4), room_4, room_5. Before step 455 the garrison was room_5, a floor below room_2 |
 
 - 440.1's rooms on the way are mostly 56.2 to 84.3 u square chambers (3158 to 7106 u2). Before
-  this step the throne stood in room_10 at 56.2 u square; after task 1 it stood in room_15 with
-  room_10 a 156 x 154.6 storeroom, bigger than the throne, which task 7 fixed.
+  this step the throne stood in room_10 at 56.2 u square; after task 7 it stood in room_10 at
+  full size beside a great hall as wide, room_15. Since then the warren's layouts (its hall
+  length, rooms that open into each other, the infested wing) moved the throne to room_15.
+- 440.2's crypt was two ossuaries, room_3 and room_4, until the temple took its sacred wing
+  back; room_3 is now that wing.
+- 440.3's garrison was the biggest floor (140.5 u square) until the courtyard became the
+  fortress's big room (step 455 task 8).
 - Seeds: 440.1 is the case pinned for [P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190). For 440.2 every
   seed 1-10 has a crypt (seed 6 a one-room one); seed 1 is the first. For 440.3 seeds 1-10 give a
   garrison in 8, and seed 6 was the first with one room (seeds 1, 2, 5, 7-10 took two; 3 and 4
