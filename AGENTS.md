@@ -6,9 +6,10 @@ Always-on context for any coding agent working in this repo, whatever the tool. 
 
 ## What this is
 
-A Python tool that procedurally generates EverQuest zone resources for the **RoF2 client**,
-driven by natural-language prompts, viewable in a browser. The output is a starting point for a
-human authoring pass, not a finished zone.
+A Python tool that procedurally generates game levels as a neutral scene, driven by controls
+and viewable in a browser. The scene is exported for the EverQuest **RoF2 client** and, under
+[the re-architecture](#the-re-architecture), as glTF for game engines. The output is a starting
+point for a human authoring pass, not a finished zone.
 
 ## North-star intent (from the user; don't drift from these)
 
@@ -18,9 +19,10 @@ human authoring pass, not a finished zone.
   We read both for analysis; we currently *write* EQG.
 - **Navigable.** Floors must be walkable: gentle undulation is fine, pits and slippery bowls are
   not. Verified by walkability tests; don't regress them.
-- **No manual modelling.** Everything is prompt-driven or parameter-driven.
-- **No API required by default.** Procedural textures and the rule planner work with zero keys;
-  AI (textures) and LLM (planner) are optional drop-ins.
+- **No manual modelling.** Everything is parameter-driven. Building from a text prompt is no
+  longer wanted; the prompt layer is removed in the re-architecture's phase 4.
+- **No API, no key, no network.** Procedural textures and controls need none. The optional AI
+  and LLM drop-ins go with the prompt layer.
 - **Randomness is a feature.** Same inputs should not give the same output (fresh seed per
   generate unless pinned).
 - **Generation under ~5 minutes is acceptable.** That relaxes the budget, but keep the
@@ -103,6 +105,38 @@ Docs:
   `python scripts/goal_check.py` and put its table in your report to the owner: the work opened
   in the last 7 days by what it serves. If more than half went to Priority 4 or named nothing,
   stop opening new work and ask the owner.
+
+## The re-architecture
+
+[`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md) is the plan for turning the generator into a
+library with a neutral output. It governs all work on the files it holds. Read the phase you
+are working in before you start; a worker reads its card, and the plan only when the card
+points there.
+
+- **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
+  it. Held now: *none* (the lead updates this line in the integration step). If your task
+  needs a held file and is not part of that phase, stop and say so.
+- **Two kinds of commit** in plan work. A `Move:` commit relocates or re-wires code and
+  changes no build. A `Behaviour:` commit changes output on purpose, re-records the corpus and
+  says which builds changed and why. No commit is both. If a move can't keep the bytes, stop
+  and split it: the behaviour change first, in the old place, then the move.
+- **Before every `Move:` commit** run `python scripts/equiv.py check --fast`. It must pass
+  with no re-record. (The script lands in phase 1; until then no code moves.)
+- **Never re-record to make a check pass.** A corpus difference in a move is a bug in the
+  move. `scripts/check_commits.py` (also phase 1) rejects a change under
+  `tests/fixtures/equiv/` in a commit not marked `Behaviour:`, and the lead runs it over every
+  merged range.
+- **Names stay importable during a split.** The old module re-exports what moved until the
+  phase's last commit.
+- **One merge per step.** Each numbered step of a phase lands as one merge commit, so it can
+  be reverted alone.
+- **The lead opens slices one phase at a time,** after reading the earlier phases' archives.
+  Cards are checked against the current code, not copied from the plan. "Keep working" picks
+  up plan work only from cards the lead has opened.
+- **Stop and report** when a move can't keep the bytes after one split, a phase reaches twice
+  the merges its slice expected, the build-time guard trips, or the client proof fails.
+- **A fresh session checks each phase's close:** it runs the full corpus and the commit check
+  itself against the phase's "Done when", and does not take the worker's report as proof.
 
 ## Working a task
 
