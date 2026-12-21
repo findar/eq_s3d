@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 2
   - Owns: `ai/`, `tests/`, `scripts/parts.toml`, `docs/ARCHITECTURE.md`, `docs/GUIDE.md`
 
-- [ ] 4. A fresh session checks the phase
+- [x] 4. A fresh session checks the phase
   - Card: [cards/04-phase-check.md](cards/04-phase-check.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: this slice's `archive.md`
