@@ -25,13 +25,21 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_SERVES = re.compile(r"^\s*(?:[-*]\s*)?\**Serves:?\**:?\s*(.+)$", re.I | re.M)
+_SERVES = re.compile(r"^\s*(?:[->*]\s*)?\**Serves:?\**:?\s*(.+)$", re.I | re.M)
 _PRIORITY = re.compile(r"Priority\s*(\d)", re.I)
 
 
 def _git(args: list[str], root: Path) -> str:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True,
                           check=False).stdout
+
+
+def serves(text: str) -> str | None:
+    """What a requirements header (quoted or not) or a commit message says it serves. A
+    message's line counts wherever it stands: git's own trailers are the last paragraph only,
+    and a co-author line often makes one of its own."""
+    m = _SERVES.search(text)
+    return m.group(1) if m else None
 
 
 def bucket(serves: str | None) -> str:
@@ -59,16 +67,15 @@ def new_slices(days: int, root: Path) -> list[tuple[str, str]]:
     for rel in dict.fromkeys(line.strip() for line in out.splitlines() if line.strip()):
         path = root / rel
         text = path.read_text(encoding="utf-8") if path.exists() else ""
-        m = _SERVES.search(text)
-        seen.append((path.parent.name, bucket(m.group(1) if m else None)))
+        seen.append((path.parent.name, bucket(serves(text))))
     return seen
 
 
 def commits(days: int, root: Path) -> list[str]:
-    """The bucket of each non-merge commit in the window, by its Serves trailer."""
+    """The bucket of each non-merge commit in the window, by its Serves line."""
     out = _git(["log", f"--since={since(days, root)}", "--no-merges",
-                "--format=%(trailers:key=Serves,valueonly,separator=%x2C)%x1e"], root)
-    return [bucket(rec.strip() or None) for rec in out.split("\x1e")[:-1]]
+                "--format=%B%x1e"], root)
+    return [bucket(serves(rec)) for rec in out.split("\x1e")[:-1]]
 
 
 def _line(name: str, counts: Counter, total: int) -> str:

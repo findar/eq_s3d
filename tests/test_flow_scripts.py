@@ -45,6 +45,8 @@ def test_goal_buckets():
     assert goal_check.bucket("Priority 2; G-1, G-3") == "Priority 2"
     assert goal_check.bucket("G-1") == "none"
     assert goal_check.bucket(None) == "none"
+    assert goal_check.serves("> STATUS: open.\n> Serves: Priority 0; G-3\n") == "Priority 0; G-3"
+    assert goal_check.serves("A fix\n\nServes: Priority 1; G-1\n\nCo-Authored-By: x\n") == "Priority 1; G-1"
 
 
 def test_step_order():
