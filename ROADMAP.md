@@ -506,7 +506,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
 | 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
 | 461 | [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md) | P-9 | in flight |
-| 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | in flight |
+| 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
