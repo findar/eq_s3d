@@ -11,6 +11,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from .rule_registry import RuleFamily as _RuleFamily
+
 PATH = Path(__file__).resolve().parent.parent / "rules" / "zones" / "stock_zones.toml"
 
 
@@ -41,3 +43,21 @@ def by_kind_and_setting(data: dict | None = None) -> dict[tuple[str, str], list[
     for p in parts(data):
         out[(p.kind, p.setting)].append(p)
     return dict(sorted(out.items()))
+
+
+def check(path: Path) -> dict:
+    """Load a zone list and raise ``ValueError`` where a part names an unknown kind or setting."""
+    data = load(path)
+    for p in parts(data):
+        if p.kind not in data.get("kinds", {}) or p.setting not in data.get("settings", {}):
+            raise ValueError(f"{p.zone}: {p.part!r} has unknown kind {p.kind!r} or setting {p.setting!r}")
+    return data
+
+
+RULE_FAMILY = _RuleFamily(
+    name="stock_zones", title="Stock zones", order=110,
+    files=lambda: [PATH],
+    check=lambda folder, name: check(folder / name),
+    names=lambda: {"zone_kind": tuple(load().get("kinds", {})),
+                   "zone_setting": tuple(load().get("settings", {}))},
+)
