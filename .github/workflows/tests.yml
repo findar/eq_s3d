@@ -17,12 +17,13 @@ concurrency:
 
 jobs:
   quick:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    # The recorded hashes are of builds made on Windows on an AVX2 processor. Linux's maths
+    # library rounds some calls another way, and OpenBLAS takes other routines on an AVX-512
+    # processor, as GitHub's are (docs/LESSONS.md, "Environment / tooling").
+    runs-on: windows-latest
+    env:
+      OPENBLAS_CORETYPE: Haswell
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +32,15 @@ jobs:
           python-version: "3.13"
           cache: pip
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - run: pip install -r requirements-dev.txt
+
+      - name: The frontend's packages, which the page's tests run on
+        working-directory: web
+        run: npm install --no-audit --no-fund
 
       - name: Imports point down the part map
         run: python scripts/check_parts.py

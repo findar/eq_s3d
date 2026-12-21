@@ -24,6 +24,12 @@
 9. **Three things are kept out of the comparison:** the `.eqg` footer, the saved request's `took_ms` and `created`, and the sidecar's `format` block. The format verdict is recorded as passed or failed with the failed checks' names, so a check added to the gate changes no record.
 10. **The odd seeds were searched for** by which generator functions a build enters. Still reached by no case: a ladder through a hatch, a corridor dug as a pit ramp (`geometry._layout_dug_ramp`), stepped corridors and corridor junctions. A move that touches those leans on their own tests.
 11. **The three client builds are the ones the owner loads.** Each case's exported archive (entry by entry) and SQL equal the files step 462 made, so a result in the client speaks for the corpus.
+6. **The push run is on Windows, not Linux, with `OPENBLAS_CORETYPE=Haswell`.** Measured on GitHub's
+   machines over the 58 tests of six files that failed there: Windows as it is fails 7, with numpy's
+   AVX-512 off 7, with OpenBLAS on its Haswell routines 0; Linux as it is 14, with Haswell 9. The
+   Linux case of the card (paths by letter case) stays covered by the Pages build, which runs there.
+7. **`requirements.txt` pins the versions the hashes were recorded with.** Its old pins were never
+   the ones installed here.
 
 ## The gate pass rate (task 4)
 
@@ -41,6 +47,20 @@ run builds the same zones while the planner is unchanged.
 
 "First time" is the first build; a Draw the quality meter refuses is never built, and isn't counted.
 None failing in 50 still allows a true rate of about 1 in 17, and themes, Props and Districts are not in it.
+
+## What the push run skips (task 5)
+
+No EverQuest install is on GitHub, so every test below needs one and runs only here. None has a
+fixture that could stand in for it.
+
+116 tests: `test_build_order` 2, `test_climb_slick_survey` 1, `test_decor_bands` 1,
+`test_decor_builds` 1, `test_district_decor` 7, `test_door_catalogue` 1, `test_door_models` 1,
+`test_edit_route` 26, `test_edits_outdoor` 4, `test_edits_rebuild` 1, `test_edits_rooms` 3,
+`test_edits_topology` 1, `test_eqmap` 1, `test_export_grounding` 4, `test_ground_blend` 1,
+`test_ladder_survey` 1, `test_pfs` 1, `test_prop_catalogue` 2, `test_prop_import` 30,
+`test_quality_route` 3, `test_site_placement` 1, `test_site_survey` 1, `test_survey_sky` 2,
+`test_ter` 1, `test_ter_readers` 1, `test_terrain_dat` 1, `test_texture_profile` 1,
+`test_texture_transition_survey` 1, `test_wld` 12, `test_zon` 2, `test_zonelist` 1.
 
 ## Follow-ups
 

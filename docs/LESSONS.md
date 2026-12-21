@@ -122,6 +122,13 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   (git writes the file itself, raw bytes), or `git diff | Out-File -Encoding utf8`. Same trap
   for any `git show`/`git cat-file` piped through PowerShell: to inspect raw bytes, go through
   Python `subprocess.run(..., capture_output=True).stdout`, not a PS pipe.
+- **A build's bytes depend on the processor and the system, so record hashes on one kind of
+  machine.** Ours are recorded on Windows, on an AVX2 processor, with `requirements.txt`'s
+  versions. On an AVX-512 processor OpenBLAS takes other routines and the last digit of some
+  sums moves: seven quick tests fail there, and pins recorded there never match here (step 453's
+  frames were re-pinned that way three times). `OPENBLAS_CORETYPE=Haswell`, set before Python
+  starts, gives our hashes on such a machine under Windows. Linux still differs in nine, in its
+  own maths library: don't record there. Found with the push run on 2026-12-21 (step 461 task 5).
 - **Never start long-running processes** (servers, watchers) with a blocking shell call; they
   hang. The user runs those manually.
 - **`git worktree remove` follows a junction and deletes the TARGET.** The parallel-agent
