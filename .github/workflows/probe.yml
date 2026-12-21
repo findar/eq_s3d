@@ -1,0 +1,41 @@
+# TEMPORARY (S-461 task 5): which processor feature moves a build's floats on GitHub's machines.
+name: Probe
+on:
+  push:
+    branches: [master]
+    paths: [".github/workflows/probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - shell: python
+        run: |
+          import os, re, subprocess, sys
+          import numpy as np
+          from numpy._core._multiarray_umath import __cpu_features__ as f, __cpu_dispatch__ as d
+          print("::notice title=cpu::" + "%0A".join([str([k for k, v in f.items() if v]), "dispatch " + str(d)]))
+          T = ["tests/test_material_names.py::test_x3_rename_moves_no_geometry", "tests/test_traverse_batch.py",
+               "tests/test_gate_features.py::test_the_grid_clear_test_judges_every_wall_and_cell_pair",
+               "tests/test_walls_mixed.py::test_a_named_style_keeps_its_bytes", "tests/test_topology_levels.py",
+               "tests/test_layout_engine.py::test_build_matches_golden"]
+          v4 = " ".join(x for x in d if x == "X86_V4" or x.startswith("AVX512"))
+          for name, env in {"as is": {}, "blas haswell": {"OPENBLAS_CORETYPE": "Haswell"},
+                            "numpy no avx512": {"NPY_DISABLE_CPU_FEATURES": v4},
+                            "both": {"OPENBLAS_CORETYPE": "Haswell", "NPY_DISABLE_CPU_FEATURES": v4}}.items():
+              o = subprocess.run([sys.executable, "-m", "pytest", "-q", "-n", "4", "--color=no", *T], capture_output=True,
+                                 text=True, encoding="utf8", errors="replace", env={**os.environ, **env})
+              lines = [x[:150] for x in (o.stdout + o.stderr).splitlines() if re.search(r"^FAILED|passed|failed|Error:", x)]
+              print(f"::notice title={name}::" + "%0A".join(lines or ["nothing", (o.stderr or o.stdout)[-500:].replace("\n", "%0A")]), flush=True)

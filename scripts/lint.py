@@ -5,7 +5,7 @@ file has each finding, by its rule and message, not its line, so moving code ins
 changes nothing. A finding beyond its count fails. One that is gone is reported; ``--record``
 then takes it out of the baseline.
 
-    pip install -r requirements-dev.txt
+    pip install -r requirements-dev.txt     # the pinned packages: their types decide mypy's findings
     python scripts/lint.py             # exit 0: nothing new
     python scripts/lint.py --record    # after a fix, or a split that moved old findings
 """
