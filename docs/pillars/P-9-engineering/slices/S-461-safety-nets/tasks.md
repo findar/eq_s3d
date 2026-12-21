@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/equiv.py`, `tests/fixtures/equiv/`, `tests/test_equiv.py`
 
-- [ ] 3. The commit check
+- [x] 3. The commit check
   - Card: [cards/03-commit-check.md](cards/03-commit-check.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/check_commits.py`, `scripts/install_hooks.py`, `tests/test_check_commits.py`
