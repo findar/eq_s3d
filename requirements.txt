@@ -1,16 +1,19 @@
+# numpy, scipy and Pillow decide a build's bytes: every recorded hash (tests/, the corpus) was
+# made with these versions. Changing one is a behaviour change: check the corpus, then re-record.
+
 # Core geometry & math
-numpy==2.2.1
+numpy==2.5.4
 trimesh==5.1.1
-scipy==1.15.1              # trimesh GLB export dependency
+scipy==1.18.1              # trimesh GLB export dependency
 
 # Image handling (DDS encoding via Pillow; DXT compression via imageio plugin)
-Pillow==11.1.0
-imageio==2.36.1
+Pillow==12.3.0
+imageio==2.38.1
 
 # API backend
-fastapi==0.115.6        # web UI backend
-uvicorn==0.34.0         # ASGI server for FastAPI
-python-multipart==0.0.20
+fastapi==0.143.1        # web UI backend
+uvicorn==0.54.0         # ASGI server for FastAPI
+python-multipart==0.0.32
 
 # AI / LLM (OPTIONAL — procedural texture provider is the default and needs
 # none of these. Only required if you set an API key to use AIProvider.)
@@ -19,12 +22,12 @@ anthropic==0.42.0
 requests==2.32.3        # Stability AI texture provider
 
 # CLI & terminal UI
-rich==13.9.4
+rich==15.0.0
 prompt_toolkit==3.0.48
-click==8.1.8
+click==8.5.0
 
 # Utilities
-pydantic==2.10.4
+pydantic==2.14.1
 python-dotenv==1.0.1
 
 # Testing
