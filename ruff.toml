@@ -1,0 +1,7 @@
+# Only rules that find mistakes (unused or undefined names, bad syntax); no style, no formatting.
+# Run through scripts/lint.py, which fails on findings not in scripts/lint_baseline.json.
+target-version = "py313"
+extend-exclude = ["output", "web"]
+
+[lint]
+select = ["F", "E9", "PLE"]

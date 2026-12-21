@@ -1,3 +1,5 @@
 # What the tests and checks need on top of requirements.txt (.github/workflows/tests.yml).
 -r requirements.txt
 pytest==9.1.1
+ruff==0.17.8
+mypy==2.5.0

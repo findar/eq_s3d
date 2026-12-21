@@ -34,7 +34,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 6. A linter and a type check on core
   - Card: [cards/06-lint.md](cards/06-lint.md)
   - Type: agent · Size: S · Depends: 5
-  - Owns: `ruff.toml`, `mypy.ini`, `scripts/lint_baseline.*`, `.github/workflows/tests.yml`, `requirements-dev.txt`
+  - Owns: `ruff.toml`, `mypy.ini`, `scripts/lint.py`, `scripts/lint_baseline.json`, `.github/workflows/tests.yml`, `requirements-dev.txt`
 
 - [ ] 7. A fresh session checks the phase
   - Card: [cards/07-phase-check.md](cards/07-phase-check.md)
