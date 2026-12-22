@@ -1098,13 +1098,10 @@ class MeshBuilder:
             ladder=self._ladder_leg(cor, spec, rooms), passage=passage)
         # A mouth the passage couldn't splay (too short a run out of its door) is closed on
         # the room's wall plane, where the room's wall stood back for it.
-        for key, mouth in passage.mouths.items():
-            if key not in passage.mouths_done:
-                self._close_mouth(*key, *mouth)
+        _part_mouth.close_mouths(self, passage=passage)
         # A raced door's splay (S-406-Req-1) reaches past the trim's reach off the corridor's
         # edges: its jambs' pieces inside the room are trimmed across the whole cut.
-        flared = {key: mouth[:2] for key, mouth in passage.mouths.items()
-                  if key in passage.mouths_done and self._flared_door(cor, spec, key)}
+        flared = _part_mouth.flared_mouths(self, cor, spec, passage=passage)
         self._trim_door_ends(doors, start, flared)
         self._wrap_reveals(cor, start, wall_mat, ceiling_mat)
         self._lay_corridor_grid(cor, spec, start)
@@ -1127,17 +1124,17 @@ class MeshBuilder:
 
     _trim_breach_head = _openings._trim_breach_head
 
-    _close_mouth = _openings._close_mouth
+    _close_mouth = _part_mouth._close_mouth
 
     _door_planes = staticmethod(_doors._door_planes)
 
-    _room_mouths = _openings._room_mouths
+    _room_mouths = _part_mouth._room_mouths
 
-    _flared_door = _openings._flared_door
+    _flared_door = _part_mouth._flared_door
 
-    _room_flares = _openings._room_flares
+    _room_flares = _part_mouth._room_flares
 
-    _corridor_mouths = _openings._corridor_mouths
+    _corridor_mouths = _part_mouth._corridor_mouths
 
     _door_runout = _openings._door_runout
 
@@ -1388,20 +1385,7 @@ class MeshBuilder:
             self._add_straight_leg(x0, y0, z0, x1, y1, z1, along_x, hw, height, steps,
                                    floor_mat, wall_mat, ceiling_mat, passage=passage)
 
-    def _leg_mouthed(self, x0, y0, x1, y1, along_x, passage=None) -> bool:
-        """Whether a door at either end of the leg (x0, y0)..(x1, y1) has a mouth to splay
-        (``_corridor_mouths``)."""
-        if passage is None:
-            passage = NO_PASSAGE
-        mouths = passage.mouths
-        if not mouths:
-            return False
-        axis = 0 if along_x else 1
-        a, b = (x0, y0)[axis], (x1, y1)[axis]
-        cross = y0 if along_x else x0
-        return any(p is not None and (axis, p) in mouths
-                   for p in (self._door_runout(axis, cross, a, b, passage=passage),
-                             self._door_runout(axis, cross, b, a, passage=passage)))
+    _leg_mouthed = _part_mouth._leg_mouthed
 
     _seam_leg = staticmethod(_routes._seam_leg)
 
