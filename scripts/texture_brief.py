@@ -37,6 +37,11 @@ def main(argv=None) -> int:
 
     plan = ZonePlan(name="brief", zone_type=a.zone_type, rule_set=a.rule_set,
                     dungeon_theme=a.theme, dungeon_race=a.race, room_count=a.rooms).validate()
+    # validate() drops a theme or race it doesn't know; the brief would then be labelled with a
+    # name its plans never used.
+    for flag, given, kept in (("--theme", a.theme, plan.dungeon_theme), ("--race", a.race, plan.dungeon_race)):
+        if given and kept != given:
+            ap.error(f"{flag} {given!r} is not one the plans know")
     from generators.textures.factory import texture_mode
     specs = []
     # In the painted mode, which lays every part the sheet can hold (a pack wall that shows no

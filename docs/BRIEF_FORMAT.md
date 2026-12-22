@@ -31,15 +31,19 @@ gathers from them what art those builds would draw. It writes one folder,
 | `pack.toml` | a pack manifest to fill in for the finished pictures ([below](#packtoml)) | the same | no |
 | `templates/<material>.png` | one template picture a material: today's picture under guide lines | the same | no |
 | `check_textures.py` | a copy of [`scripts/check_textures.py`](../scripts/check_textures.py), which checks finished pictures against `slots.json` with only Python, NumPy and Pillow | the same | no |
-| `brief.json` | the format number, the theme's colours, words and light, the room types, the art style ([below](#briefjson)) | `generators/theme_brief.py` (planned) | yes |
+| `brief.json` | the format number, the theme's colours, words and light, the room types, the art style ([below](#briefjson)) | [`generators/theme_brief.py`](../generators/theme_brief.py) | yes |
 | `props.json` | every kind of Prop the theme's decor rules ask for, with the pack limits ([below](#propsjson)) | the same | yes |
 
 A reader starts at `brief.json`: its `files` field names the other files.
 
-Every JSON file is UTF-8, indented by one space, with a final newline. Keys keep the order
-these tables give them (`art_style` keeps its file's order); lists are sorted. Colours in 0 to 255 are whole numbers; light colours in 0 to 1
-and other fractions are rounded to 4 places. No date, commit or path on this machine is written,
-so the same command on the same machine writes the same bytes.
+`brief.json` and `props.json` are UTF-8, indented by one space, with `\n` line ends and a final
+newline ([`slots.json`](#slotsjson) is older and differs). Keys keep the order
+these tables give them (`art_style` keeps its file's order). A list that is a set of names
+(`room_types`, `looks`, `mounts`, `asked_by`) is sorted; any other list keeps the order its row
+gives (`props` by category, `decor_layers` in merge order, `sets` best first). Colours in 0 to
+255 are whole numbers; light colours in 0 to 1 and other fractions are rounded to 4 places. No
+date, commit or path on this machine is written, so the same command on the same machine writes
+the same bytes.
 
 ## Units
 
@@ -87,14 +91,14 @@ so the same command on the same machine writes the same bytes.
 | Field | Type | Meaning | Unit | From |
 |---|---|---|---|---|
 | `format` | integer | the format number ([above](#the-format-number)) | | a constant in `generators/theme_brief.py`, `FORMAT` |
-| `title` | string | the folder's label with spaces (`dungeon classic_eq tomb`), as `brief.md`'s title | | the command's flags |
+| `title` | string | the folder's label with every `_` a space (`dungeon classic eq tomb`), as `brief.md`'s title | | the command's flags |
 | `zone_type` | string | the zone type of the sampled plans (`dungeon`) | | `--zone-type` |
 | `rule_set` | string | their rule set (`classic_eq`) | | `--rule-set` |
 | `theme` | string | the theme; `""` where none was given | | `--theme` |
 | `race` | string | the race; `""` where none was given | | `--race` |
 | `seeds` | integer | how many plans were sampled | plans | `--seeds` |
 | `rooms` | integer | each plan's room count | rooms | `--rooms` |
-| `colours` | object | `{"floor": {"rgb": [r, g, b], "words": "..."}, "wall": {...}}`: the theme's floor and wall base colour and a few words for each. `{}` for a theme with no palette (none of the 12 today) | `rgb` 0 to 255 | `generators/semantics.py` `PURPOSE_PALETTES[theme]` |
+| `colours` | object | `{"floor": {"rgb": [r, g, b], "words": "..."}, "wall": {...}}`: the theme's floor and wall base colour and a few words for each. `{}` for a theme with no palette (none of the 12 today) or when no theme was given | `rgb` 0 to 255 | `generators/semantics.py` `PURPOSE_PALETTES[theme]` |
 | `colours_hold` | string | where `colours` apply: `"every zone"`, or `"multi-District zones"` for a theme whose palette is a District's only (in a zone of one District it keeps the base materials) | | `"every zone"` when the theme is in `semantics._THEME_PALETTES` |
 | `faded` | object | `{"abandoned": {"floor": ..., "wall": ...}, "ruined": {...}}`: the same two colours faded for an abandoned and a ruined District, each `{"rgb", "words"}`, the words starting `"<level>, faded: "` | `rgb` 0 to 255 | `semantics._desaturate(rgb, level)` at `semantics.VARIANTS` levels 1 and 2 |
 | `light` | object | `{"as built": [r, g, b], "abandoned": [...], "ruined": [...]}`: the theme's light colour at each wear level. Holds in multi-District zones only | `rgb` 0 to 1, 4 places | `semantics.purpose_light(theme, level)`, levels 0 to 2, from [`rules/lights/districts.toml`](../rules/lights/districts.toml) |
@@ -132,8 +136,8 @@ so the same command on the same machine writes the same bytes.
 | `mount_default` | string | the mount a model of this kind has unless its manifest says | | `load_rules().kinds[kind]` |
 | `solid` | boolean | `true`: a player can't walk through a model of this kind unless its manifest says `solid = false` | | the same |
 | `first_choice` | boolean | `true` when some line names it first; `false` when it is only ever an alternative (in `kind = ["urn", "vase"]`, the vase) | | the line's order of kinds |
-| `rooms` | integer | how many of the sampled rooms and corridors ask for it: a rough share of how often a build wants one | rooms | counted over the plans ([below](#where-the-props-come-from)) |
-| `asked_by` | list of strings | every recipe entry that asks for it, named as the decor check names one (`"rooms.toml types.ossuary"`, `"rooms.toml every"`, `"rooms.toml dressing.treasure"`, `"layers/tomb.toml ..."`; a Group member as `groups.<name>`), sorted | | the line's `where` (file and entry) |
+| `rooms` | integer | how many of the sampled rooms and corridors ask for it (a plan's corridors count as one): a rough share of how often a build wants one | rooms | counted over the plans ([below](#where-the-props-come-from)) |
+| `asked_by` | list of strings | every recipe entry that asks for it, named as the decor check names one (`"rooms.toml types.ossuary"`, `"rooms.toml every"`, `"rooms.toml dressing.treasure"`; a layer's entry by its file's name, `"cave.toml types.grotto"`; a Group member as `groups.<name>`), sorted | | the line's `where` (file and entry) |
 | `stock` | object or null | the kind's row of `styles/art_style.json` `kinds` (stock sizes, triangles, texture size); `null` for a kind stock places fewer than 5 of | | `styles/art_style.json` |
 
 ### Where the Props come from
@@ -159,7 +163,9 @@ The tags in step 2 are the plan's, with no layout: see
 
 ## `slots.json`
 
-Written by the texture brief before format 1, and unchanged by it. The texture sheet,
+Written by the texture brief before format 1, and unchanged by it: UTF-8, indented by one space,
+with no final newline and the line ends of the machine that wrote it (`\r\n` on Windows; parse
+it, don't compare its bytes). The texture sheet,
 [`styles/texture_sheet.json`](../styles/texture_sheet.json), says what each slot is.
 
 | Field | Type | Meaning | Unit |
@@ -209,7 +215,7 @@ field is, not what the numbers are.
 |---|---|---|---|---|
 | `format` | integer | the format number | | |
 | `about` | string | one line on what the file is | | |
-| `sources` | object | where the numbers come from: the two guides, the stock catalogue's commit, how many stock models and Props were counted (`catalogue_models`, `catalogue_archives`, `placed_props`, `placed_props_classic`), when and on how many textures the looks were measured (`textures_measured`, `textures_measured_count`, `textures_measured_models`), and the files the format, the pack rules, the measures and the painting rules live in | counts of models and textures; a date | the guides' opening lines |
+| `sources` | object | where the numbers come from: the two guides (`style`, `budgets`), the stock catalogue's commit (`catalogue`), how many stock models and Props were counted (`catalogue_models`, `catalogue_archives`, `placed_props`, `placed_props_classic`), when and on how many textures the looks were measured (`textures_measured`, `textures_measured_count`, `textures_measured_models`), and the files the format, the pack rules, the measures and the painting rules live in (`pack_format`, `pack_rules`, `texture_measures`, `painting`) | counts of models and textures; a date | the guides' opening lines |
 | `era` | object | `default` (`classic`), what it `covers` (the original game through Velious) and the `upper_edge` (Luclin, Planes of Power) | | PROP_STYLE, ["The look in one paragraph"](PROP_STYLE.md#the-look-in-one-paragraph) |
 | `look` | list of strings | the look's rules, one short line each | | the same, and ["Textures"](PROP_STYLE.md#textures) |
 | `triangles.match_eras` | list of strings | the stock eras whose counts to match (`classic`, `kunark`) | | PROP_STYLE, ["Shape and triangles"](PROP_STYLE.md#shape-and-triangles) |
@@ -243,10 +249,10 @@ A change to the style goes in `styles/art_style.json` first, then in the guides.
 
 ## The fixture
 
-`tests/fixtures/brief/tomb/` (planned) holds the tomb brief's four data files, `brief.json`,
+[`tests/fixtures/brief/tomb/`](../tests/fixtures/brief/tomb/brief.json) holds the tomb brief's four data files, `brief.json`,
 `props.json`, `slots.json` and `pack.toml`, from `python scripts/texture_brief.py --theme tomb`
 (8 seeds, 16 rooms). Not `brief.md`, whose wording may change freely, nor the templates or the
-check script. `tests/test_theme_brief.py` (planned, a `slow` test, so in the full tier only)
+check script. [`tests/test_theme_brief.py`](../tests/test_theme_brief.py) (a `slow` test, so in the full tier only)
 writes a fresh tomb brief and compares the four files with the fixture, naming the first field
 that differs.
 
