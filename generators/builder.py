@@ -164,7 +164,7 @@ def room_levels(spec: ZoneSpec) -> Dict[str, int]:
 
 #: A stair's shapes and how a corridor climbs: defined in ``generators.shapes.passages``
 #: (S-468), read here under their old names.
-from .shapes.passages import STAIR_SHAPES, stair_shape  # noqa: E402, F401
+from .shapes.passages import STAIR_SHAPES, passage_shape, stair_shape  # noqa: E402, F401
 
 
 def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
@@ -172,7 +172,7 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
     ``bridge`` (``CorridorSpec.bridge`` set; the record's ``over`` names the
     lower room it crosses), ``stair`` (``steps`` != 0 with a rise), ``ramp``
     (a rise, ``steps`` 0) or ``flat``; ``rise`` the floor-height difference
-    |to_z - from_z|. A stair's ``stair`` is its shape (``stair_shape``:
+    |to_z - from_z| (``passage_shape``). A stair's ``stair`` is its shape (``stair_shape``:
     ``straight``, ``switchback``, ``tower``, ``spiral`` or ``water_column``),
     ``risers``, ``flights`` and ``landings`` what the builder lays;
     ``switchback`` is True for a Switchback only (not a tower, a spiral or a
@@ -182,19 +182,10 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
     rooms = {r.id: r for r in spec.rooms}
     out: Dict[str, dict] = {}
     for c in spec.corridors:
-        rise = abs(c.to_z - c.from_z)
-        shape = stair_shape(c, rooms)
-        if c.bridge:
-            kind = "bridge"
-        elif rise <= 0.01:
-            kind = "flat"
-        elif c.steps == 0:
-            kind = "ramp"
-        else:
-            kind = "stair"
-        name, risers, flights, landings = shape or (None, 0, 0, 0)
-        out[c.id] = {"kind": kind, "rise": round(rise, 2), "stair": name, "risers": risers,
-                     "flights": flights, "landings": landings,
+        p = passage_shape(c, rooms)
+        name = p.stair
+        out[c.id] = {"kind": p.kind, "rise": round(p.rise, 2), "stair": name,
+                     "risers": p.risers, "flights": p.flights, "landings": p.landings,
                      "switchback": name == "switchback"}
         if c.bridge:
             out[c.id]["over"] = c.bridge

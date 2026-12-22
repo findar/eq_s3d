@@ -10,6 +10,7 @@ of ours inside a body.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Optional, Tuple
 
 
@@ -55,6 +56,36 @@ def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
     else:
         shape = "straight"
     return (shape, lay.plan.risers, flights, flights - 1)
+
+
+@dataclass(frozen=True)
+class PassageShape:
+    """How corridor ``c`` is built, worked out from its fields and its stair's plan."""
+    kind: str               # "bridge", "stair", "ramp" or "flat" (connector_record's)
+    rise: float             # |to_z - from_z| (u), unrounded
+    stair: Optional[str]    # one of STAIR_SHAPES, or None (stair_shape's)
+    risers: int = 0
+    flights: int = 0
+    landings: int = 0
+
+
+def passage_shape(c, rooms) -> PassageShape:
+    """Corridor ``c``'s worked-out shape; ``rooms`` maps room id to RoomSpec. ``kind`` is
+    ``bridge`` (``CorridorSpec.bridge`` set), ``flat`` (0.01 u of rise or less), ``ramp`` (a
+    rise, ``steps`` 0) or ``stair``; ``stair``, ``risers``, ``flights`` and ``landings`` are
+    ``stair_shape``'s, or None and 0 where it gives None. A ladder, a water column and a pit
+    ramp are stair shapes. The Sidecar's connector record and both maps' stair marks read it."""
+    rise = abs(c.to_z - c.from_z)
+    if c.bridge:
+        kind = "bridge"
+    elif rise <= 0.01:
+        kind = "flat"
+    elif c.steps == 0:
+        kind = "ramp"
+    else:
+        kind = "stair"
+    name, risers, flights, landings = stair_shape(c, rooms) or (None, 0, 0, 0)
+    return PassageShape(kind, rise, name, risers, flights, landings)
 
 
 def shaft_fits(lay) -> bool:
