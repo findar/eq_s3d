@@ -29,10 +29,11 @@ SIDE = 256
 
 def main() -> None:
     src, textures, out = map(Path, sys.argv[1:4])
-    pictures = {name: Image.open(textures / name).convert("RGBA").resize((SIDE, SIDE), Image.NEAREST)
+    pictures = {name: Image.open(textures / name).convert("RGBA").resize((SIDE, SIDE), Image.Resampling.NEAREST)
                 for name in ("Mushrooms_T.png", "MushroomCluster_T.png")}
     for f in sorted(src.glob("*.glb")):
         m = trimesh.load(f, force="mesh")
+        assert isinstance(m, trimesh.Trimesh) and isinstance(m.visual, TextureVisuals)
         picture = pictures["MushroomCluster_T.png" if "Cluster" in f.name else "Mushrooms_T.png"]
         m.visual = TextureVisuals(uv=m.visual.uv, material=PBRMaterial(
             name=f.stem, baseColorTexture=picture, baseColorFactor=[255, 255, 255, 255],
