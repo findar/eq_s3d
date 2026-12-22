@@ -2470,20 +2470,6 @@ def _bridge_slots(room: RoomSpec, spec: ZoneSpec):
     return out
 
 
-def _ceiling_cells(x0, y0, x1, y1, holes):
-    """The rectangle (x0, y0, x1, y1) less the ``holes``, as grid cells."""
-    xs = sorted({x0, x1, *(min(x1, max(x0, v)) for h in holes for v in (h[0], h[2]))})
-    ys = sorted({y0, y1, *(min(y1, max(y0, v)) for h in holes for v in (h[1], h[3]))})
-    out = []
-    for xa, xb in zip(xs, xs[1:]):
-        for ya, yb in zip(ys, ys[1:]):
-            mx, my = (xa + xb) / 2, (ya + yb) / 2
-            if any(h[0] < mx < h[2] and h[1] < my < h[3] for h in holes):
-                continue
-            out.append((xa, ya, xb, yb))
-    return out
-
-
 # ---------------------------------------------------------------------------
 # Mesh builder
 # ---------------------------------------------------------------------------
@@ -3002,38 +2988,7 @@ class MeshBuilder:
     # Primitive: a hollow box room
     # ------------------------------------------------------------------
 
-    def add_room(self, room: RoomSpec, spec: ZoneSpec,
-                 extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None
-                 ) -> None:
-        """Build a hollow box with inward-facing walls, floor, and ceiling.
-
-        ``extra_doors`` adds openings no corridor in the spec makes, as
-        ``{side: [(c0, c1, top), ...]}`` like ``_door_openings`` (an outdoor
-        dungeon's Tunnel); the side must be in ``room.open_walls``. A room with
-        an Outline builds from that instead (``add_outline_room``). What stands in the room
-        (its Features) is built either way."""
-        first = len(self.polygons)
-        self._add_features(room, spec)
-        self._add_flood(room, spec)
-        start = len(self.polygons)
-        self._add_room_shell(room, spec, extra_doors)
-        self._band_walls(room, spec, start)
-        self._surround_doors(room, spec, start)
-        # After the frames: they stand clear of the frieze and the panels, and their cuts then
-        # read fewer faces.
-        self._set_walls(room, spec, start)
-        covers = self._covers_of(spec).get(room.id)
-        floor_mat = self.material_id(spec.materials[room.floor_material]) if covers else None
-        hard = [c for c in covers or () if not c.second]
-        if hard:
-            self._cover_floor(room, spec, start, floor_mat, hard)
-        lips = self._lay_lips(room, spec, first, start, covers or ())
-        fades = [c for c in covers or () if c.second]
-        if fades:
-            self._fade_faces(start, floor_mat, spec, fades, room)
-            self._bare_lips(room, start, lips, floor_mat,
-                            {self._material_index[c.material] for c in fades if c.material in self._material_index})
-        self._lay_floor_grid(room, spec, first, covers or ())
+    add_room = _rooms.add_room
 
     _lay_floor_grid = _floors._lay_floor_grid
 
@@ -3310,76 +3265,7 @@ class MeshBuilder:
         nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
         return nz > 0.5 * math.sqrt(nx * nx + ny * ny + nz * nz) > 0
 
-    def _add_room_shell(self, room: RoomSpec, spec: ZoneSpec,
-                        extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None
-                        ) -> None:
-        """``add_room``'s floor, ceiling and walls (an Outline room's or the box's)."""
-        pools = _room_cuts(room, spec)
-        if room.outline is not None:
-            self.add_outline_room(room, spec, extra_doors, pools=pools)
-            return
-        (x0, y0, z0), (x1, y1, z1) = room.bounds
-
-        floor_mat   = self.material_id(spec.materials[room.floor_material])
-        wall_mat    = self.material_id(spec.materials[room.wall_material])
-        ceiling_mat = self.material_id(spec.materials[room.ceiling_material])
-
-        # Floor — normal points up (+Z), CCW from above
-        if pools:
-            # A lava room's floor less its pools (step 246), the quad's own two triangles.
-            tris = [[(x0, y0, z0), (x1, y0, z0), (x1, y1, z0)],
-                    [(x0, y0, z0), (x1, y1, z0), (x0, y1, z0)]]
-            self._add_lava(room, spec, pools, tris, floor_mat)
-        else:
-            self.add_quad(
-                (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
-                normal=(0, 0, 1), material=floor_mat,
-            )
-        # Ceiling — normal points down (-Z), CCW from below. A room a Bridge
-        # crosses has the bridge's slot cut out of it (``bridge_layout``).
-        slots = _bridge_slots(room, spec)
-        for cx0, cy0, cx1, cy1 in (_ceiling_cells(x0, y0, x1, y1, slots) if slots
-                                   else [(x0, y0, x1, y1)]):
-            self.add_quad(
-                (cx0, cy1, z1), (cx1, cy1, z1), (cx1, cy0, z1), (cx0, cy0, z1),
-                normal=(0, 0, -1), material=ceiling_mat,
-            )
-
-        # Walls (inward-facing). A side in open_walls is cut only where a
-        # corridor meets it: wall pieces either side of each doorway and a
-        # lintel above it, so the floor never ends at a drop beside a door. An
-        # open side no corridor reaches (hand-authored specs) stays fully open. A rough
-        # passage's door stands splayed (``room_mouths``, S-392-Req-1).
-        doors = _wall_openings(room, spec, self._room_mouths(room, spec))
-        for side, cuts in (extra_doors or {}).items():
-            doors.setdefault(side, []).extend(cuts)
-        extents = {
-            "S": (x0, x1), "N": (x0, x1),   # along X
-            "W": (y0, y1), "E": (y0, y1),   # along Y
-        }
-        for side in ("S", "N", "W", "E"):
-            lo, hi = extents[side]
-            if side not in room.open_walls:
-                self._add_room_wall(room, side, lo, hi, z0, z1, wall_mat)
-                continue
-            cuts = _merge_openings(doors.get(side, []), lo, hi)
-            if not cuts:
-                continue
-            pos = lo
-            for c0, c1, top in cuts:
-                if c0 > pos:
-                    self._add_room_wall(room, side, pos, c0, z0, z1, wall_mat)
-                if top < z1:
-                    self._add_room_wall(room, side, c0, c1, top, z1, wall_mat)
-                pos = c1
-            if pos < hi:
-                self._add_room_wall(room, side, pos, hi, z0, z1, wall_mat)
-        # A drop's door keeps its wall from the floor up to the corridor's floor (step 31).
-        for side, sills in door_sills(room, spec).items():
-            lo, hi = extents[side]
-            for c0, c1, sill in sills:
-                if min(c1, hi) > max(c0, lo):
-                    self._add_room_wall(room, side, max(c0, lo), min(c1, hi), z0, sill, wall_mat)
+    _add_room_shell = _rooms._add_room_shell
 
     _add_flood = _liquids._add_flood
 
@@ -3547,185 +3433,7 @@ class MeshBuilder:
         for k in range(1, len(corners) - 1):
             self.polygons.append(Polygon(base, base + k, base + k + 1, material, 0))
 
-    def add_outline_room(self, room: RoomSpec, spec: ZoneSpec,
-                         extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None,
-                         pools=None) -> None:
-        """Vertical walls over the room's Outline, a floor and a ceiling meeting
-        them on shared vertices. Every Cell fans from its centre, so its edges
-        stay whole. Wall texture runs on round a bend: its U is the distance
-        along the wall, not each face's own projection."""
-        (x0, y0, z0), (x1, y1, z1) = room.bounds
-        outline = room.outline
-        floor_mat = self.material_id(spec.materials[room.floor_material])
-        wall_mat = self.material_id(spec.materials[room.wall_material])
-        ceiling_mat = self.material_id(spec.materials[room.ceiling_material])
-        slots = _bridge_slots(room, spec)
-
-        def under_slot(cx, cy):
-            return any(s[0] <= cx <= s[2] and s[1] <= cy <= s[3] for s in slots)
-
-        floor_uv = self._uv_scale[floor_mat]
-        ceiling_uv = self._uv_scale[ceiling_mat]
-        floor_at: Dict[Tuple[float, float], int] = {}
-        ceiling_at: Dict[Tuple[float, float], int] = {}
-
-        def vertex(at, x, y, z, nz, uv):
-            """One vertex per point, so the walk gate sees one welded floor."""
-            k = at.get((x, y))
-            if k is None:
-                k = at[(x, y)] = len(self.vertices)
-                u, v = uv
-                self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=nz, u=u, v=v))
-            return k
-
-        # A rough passage's door stands splayed (``room_mouths``, S-392-Req-1): the floor's,
-        # the ceiling's and the wall's edges on the door's plane split where the splay ends,
-        # so they still share their corners there.
-        doors = _wall_openings(room, spec, self._room_mouths(room, spec))
-        plain = _door_openings(room, spec)
-        for side, cuts in (extra_doors or {}).items():
-            doors.setdefault(side, []).extend(cuts)
-        extents = {"S": (x0, x1), "N": (x0, x1), "W": (y0, y1), "E": (y0, y1)}
-        merged = {side: _merge_openings(doors.get(side, []), *extents[side]) for side in doors}
-        splays = {side: sorted({c for c0, c1, _t in doors.get(side, []) for c in (c0, c1)}
-                               - {c for c0, c1, _t in plain.get(side, []) for c in (c0, c1)})
-                  for side in doors}
-        # A raced door is cut wider than its corridor (``door_flares``, S-406-Req-1): where its
-        # mouth stands short of the cut on a side, the wall's edge on the plane splits at the
-        # opening's end there too, and stands across the rest of the cut.
-        for cor, end, side, c0, c1, _top, _floor in _corridor_openings(room, spec):
-            if (cor.id, end) in self._room_flares(room, spec):
-                splays[side] = sorted(set(splays.get(side, ())) | {c0, c1})
-        planes = (("S", 1, y0), ("N", 1, y1), ("W", 0, x0), ("E", 0, x1))
-
-        def plane_cuts(a, b) -> List[float]:
-            """Where along the edge a..b (0 to 1) a splayed door's opening ends on it."""
-            cuts = []
-            for side, axis, plane in planes:
-                if abs(a[axis] - plane) > 0.01 or abs(b[axis] - plane) > 0.01:
-                    continue
-                span = b[1 - axis] - a[1 - axis]
-                if abs(span) > 1e-9:
-                    cuts += [t for t in ((c - a[1 - axis]) / span for c in splays.get(side, ()))
-                             if 1e-6 < t < 1 - 1e-6]
-            return sorted(cuts)
-
-        if pools is None:
-            pools = _room_cuts(room, spec)
-        lava_tris: List[List[Tuple[float, float, float]]] = []
-        for cell in outline.cells:
-            pts = [outline.verts[i] for i in cell]
-            lifts = [outline.lift_at(i) for i in cell]
-            drops = [outline.drop_at(i) for i in cell]
-            cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-            mid_lift, mid_drop = sum(lifts) / len(cell), sum(drops) / len(cell)
-            open_above = under_slot(cx, cy)
-            for k, ((ax0, ay0), (bx0, by0)) in enumerate(zip(pts, pts[1:] + pts[:1])):
-                k2 = (k + 1) % len(cell)
-                ts = [0.0] + plane_cuts((ax0, ay0), (bx0, by0)) + [1.0]
-                for t0, t1 in zip(ts, ts[1:]):
-                    ax, ay, lift_a, drop_a = ((ax0, ay0, lifts[k], drops[k]) if t0 == 0.0 else
-                                              (ax0 + (bx0 - ax0) * t0, ay0 + (by0 - ay0) * t0,
-                                               lifts[k] + (lifts[k2] - lifts[k]) * t0,
-                                               drops[k] + (drops[k2] - drops[k]) * t0))
-                    bx, by, lift_b, drop_b = ((bx0, by0, lifts[k2], drops[k2]) if t1 == 1.0 else
-                                              (ax0 + (bx0 - ax0) * t1, ay0 + (by0 - ay0) * t1,
-                                               lifts[k] + (lifts[k2] - lifts[k]) * t1,
-                                               drops[k] + (drops[k2] - drops[k]) * t1))
-                    if pools:
-                        lava_tris.append([(cx, cy, z0 + mid_lift), (ax, ay, z0 + lift_a),
-                                          (bx, by, z0 + lift_b)])
-                    else:
-                        f = [vertex(floor_at, x, y, z0 + rise, 1, (x * floor_uv, -y * floor_uv))
-                             for x, y, rise in ((cx, cy, mid_lift), (ax, ay, lift_a), (bx, by, lift_b))]
-                        self.polygons.append(Polygon(f[0], f[1], f[2], floor_mat, 0))
-                    if not open_above:
-                        c = [vertex(ceiling_at, x, y, z1 - fall, -1, (x * ceiling_uv, y * ceiling_uv))
-                             for x, y, fall in ((bx, by, drop_b), (ax, ay, drop_a), (cx, cy, mid_drop))]
-                        self.polygons.append(Polygon(c[0], c[1], c[2], ceiling_mat, 0))
-        if pools:
-            self._add_lava(room, spec, pools, lava_tris, floor_mat)
-
-
-        def door_top(a, b) -> Optional[float]:
-            """The lintel's underside if the wall edge a..b is in a doorway."""
-            for side, axis, plane in planes:
-                if abs(a[axis] - plane) > 0.01 or abs(b[axis] - plane) > 0.01:
-                    continue
-                lo, hi = sorted((a[1 - axis], b[1 - axis]))
-                for c0, c1, top in merged.get(side, ()):
-                    if lo >= c0 - 0.01 and hi <= c1 + 0.01:
-                        return top
-            return None
-
-        sills = door_sills(room, spec)
-
-        def door_sill(a, b) -> Optional[float]:
-            """The corridor's floor if the wall edge a..b is in a drop's doorway (step 31)."""
-            for side, axis, plane in planes:
-                if abs(a[axis] - plane) > 0.01 or abs(b[axis] - plane) > 0.01:
-                    continue
-                lo, hi = sorted((a[1 - axis], b[1 - axis]))
-                for c0, c1, sill in sills.get(side, ()):
-                    if lo >= c0 - 0.01 and hi <= c1 + 0.01:
-                        return sill
-            return None
-
-        scale = self._uv_scale[wall_mat]
-        rows = max(1, round((z1 - z0) / WALL_ROW))
-
-        def pieces(a, b, la, lb, ha, hb):
-            """The wall edge a..b, split where a splayed door's opening ends on it."""
-            ts = [0.0] + plane_cuts(a, b) + [1.0]
-
-            def at(t):
-                return ((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t),
-                        la + (lb - la) * t, ha + (hb - ha) * t)
-            for t0, t1 in zip(ts, ts[1:]):
-                (p, lp, hp), (q, lq, hq) = at(t0), at(t1)
-                yield ((a if t0 == 0.0 else p), (b if t1 == 1.0 else q),
-                       (la if t0 == 0.0 else lp), (lb if t1 == 1.0 else lq),
-                       (ha if t0 == 0.0 else hp), (hb if t1 == 1.0 else hq))
-
-        for loop in outline.wall_loops():
-            # The texture runs on round the loop, so it breaks only where the loop closes:
-            # start it at the sharpest corner, where the break can't show on one wall, and
-            # world-aligned there (``add_quad``'s ``u``), so the first wall lines up with any
-            # other on its plane (step 435: a loop that closed mid-wall left a seam on it).
-            # The faces still go in in the loop's own order; only the run's start moves.
-            runs_at = _loop_runs(outline.verts, loop)
-            for k, (i, i2) in enumerate(zip(loop, loop[1:] + loop[:1])):
-                along = runs_at[k]
-                for a, b, la, lb, ha, hb in pieces(outline.verts[i], outline.verts[i2],
-                                                   z0 + outline.lift_at(i), z0 + outline.lift_at(i2),
-                                                   z1 - outline.drop_at(i), z1 - outline.drop_at(i2)):
-                    run = math.hypot(b[0] - a[0], b[1] - a[1])
-                    normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
-                    for axis in (0, 1):
-                        if abs(a[axis] - b[axis]) < 1e-6:
-                            self._plane_runs.setdefault((axis, round(a[axis], 3), 1.0 if normal[axis] > 0 else -1.0),
-                                                        []).append((a[1 - axis], b[1 - axis], along,
-                                                                    min(la, lb), max(ha, hb)))
-                    top = door_top(a, b)
-                    if top is not None:
-                        bands = [(top, ha, top, hb)]
-                        sill = door_sill(a, b) if sills else None
-                        if sill is not None:
-                            bands.append((la, sill, lb, sill))
-                    else:
-                        # The top row ends exactly at the ceiling: a rounding hair here reads as an
-                        # open seam to the gate (a hewn room, found drawing samples for step 9).
-                        bands = [(la + (ha - la) * k / rows, ha if k == rows - 1 else la + (ha - la) * (k + 1) / rows,
-                                  lb + (hb - lb) * k / rows, hb if k == rows - 1 else lb + (hb - lb) * (k + 1) / rows)
-                                 for k in range(rows)]
-                    for lo_a, hi_a, lo_b, hi_b in bands:
-                        if hi_a <= lo_a or hi_b <= lo_b:
-                            continue
-                        self._add_face([(a[0], a[1], lo_a), (a[0], a[1], hi_a), (b[0], b[1], hi_b), (b[0], b[1], lo_b)],
-                                       [(-along * scale, -lo_a * scale), (-along * scale, -hi_a * scale),
-                                        (-(along + run) * scale, -hi_b * scale), (-(along + run) * scale, -lo_b * scale)],
-                                       normal, wall_mat)
-                    along += run
+    add_outline_room = _rooms.add_outline_room
 
     # ------------------------------------------------------------------
     # Primitive: a corridor (floor + ceiling + two side walls)
@@ -5558,21 +5266,6 @@ VENT_CRACK = 0.3            # the crack's share of its side's width
 VENT_PROUD = 0.05           # the crack stands this far off the rock (u)
 
 
-def _room_cuts(room: RoomSpec, spec: ZoneSpec) -> list:
-    """``room``'s pools (``_room_lava``) and its floor cuts (step 328: a sunken floor, a pit),
-    each a hole in its floor with sides down to a bed: a cut as a ``semantics.LavaPool`` of
-    kind ``dry`` (no sheet), its rim its plan, its bed its depth under the floor."""
-    from .room_features import CUT_KINDS
-    from .semantics import LavaPool
-    out = _room_lava(room, spec)
-    for k, feat in enumerate(room.features):
-        if feat.kind in CUT_KINDS and feat.height < 0:
-            bed = room.floor_z + feat.height
-            out.append(LavaPool(f"{feat.kind}_{k}", tuple(tuple(p) for p in feat.plan), bed, bed,
-                                room.id, "dry", feat.kind))
-    return out
-
-
 def sunken_step_plans(feat, n: int) -> List[List[Tuple[float, float]]]:
     """The footprints of a sunken floor's ``n`` steps, highest first: inside its plan along
     its ``steps_side``, the first against the rim (step 328)."""
@@ -6224,36 +5917,6 @@ def _run_sign(p, q, n, run_p: float, run_q: float) -> float:
     right goes (step 435)."""
     right = (q[0] - p[0]) * -n[1] + (q[1] - p[1]) * n[0]
     return 1.0 if (right >= 0) == (run_q >= run_p) else -1.0
-
-
-def _loop_runs(verts, loop: List[int]) -> List[float]:
-    """The texture's run (world units) at the start of each edge of a wall loop (edge ``k``
-    from ``loop[k]`` to ``loop[k + 1]``), counted on round the loop from its sharpest corner
-    (the first, on a tie), so the one break, where the run closes, stands in a corner and
-    not on a wall; it starts there world-aligned (``add_quad``'s ``u``: ``-u / scale`` is
-    the corner's distance along its wall's way), so that wall lines up with any other on
-    its plane (step 435: a loop that closed mid-wall left a seam on it)."""
-    n = len(loop)
-    pts = [verts[i] for i in loop]
-    lengths = [math.hypot(pts[(k + 1) % n][0] - pts[k][0], pts[(k + 1) % n][1] - pts[k][1])
-               for k in range(n)]
-    best, at = -1.0, 0
-    for k in range(n):
-        l1, l2 = lengths[k - 1], lengths[k]
-        if l1 < 1e-9 or l2 < 1e-9:
-            continue
-        (px, py), (qx, qy), (rx, ry) = pts[k - 1], pts[k], pts[(k + 1) % n]
-        turn = 1.0 - ((qx - px) * (rx - qx) + (qy - py) * (ry - qy)) / (l1 * l2)
-        if turn > best + 1e-9:
-            best, at = turn, k
-    (ax, ay), (bx, by) = pts[at], pts[(at + 1) % n]
-    run = (ax * (bx - ax) + ay * (by - ay)) / (lengths[at] or 1.0)
-    out = [0.0] * n
-    for j in range(n):
-        k = (at + j) % n
-        out[k] = run
-        run += lengths[k]
-    return out
 
 
 def _solid_ring(plan) -> List[Tuple[float, float]]:
@@ -6914,16 +6577,6 @@ def _corner_margin(wall: float) -> float:
 def _outline_collar() -> float:
     from .outline import DOOR_COLLAR
     return DOOR_COLLAR
-
-
-def _wall_openings(room: RoomSpec, spec: ZoneSpec, mouths) -> Dict[str, List[Tuple[float, float, float]]]:
-    """``_door_openings`` with each rough passage's mouth (``room_mouths``) splayed: wider by
-    its splay each side and higher by its head, where the room's wall stands back for it."""
-    out: Dict[str, List[Tuple[float, float, float]]] = {}
-    for cor, end, side, c0, c1, top, _floor in _corridor_openings(room, spec):
-        lo, hi, _depth, head = mouths.get((cor.id, end), (0.0, 0.0, 0.0, 0.0))
-        out.setdefault(side, []).append((c0 - lo, c1 + hi, top + head))
-    return out
 
 
 def _unit_xy(dx: float, dy: float) -> Tuple[float, float]:
