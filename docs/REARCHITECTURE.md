@@ -32,7 +32,7 @@ Today it is not:
 | The spec has no version | [`generators/zone_spec.py`](../generators/zone_spec.py) has no schema version; `wilderness` and `layout` are untyped dicts; an unknown zone type builds as a dungeon |
 | The library is the web server | version numbers and rebuild live in [`server/app.py`](../server/app.py); the CLI's `--edit` imports the server ([`main.py`](../main.py)) |
 | Tests don't run on push | the only workflows are Pages and the texture gallery; 58 test files name `EQ_PATH` |
-| Props are EverQuest's art | decor and swinging doors are stock models copied from the user's install at build time ([`generators/decor/stock.py`](../generators/decor/stock.py), [`generators/doors.py`](../generators/doors.py)), chosen from an 8.9 MB catalogue of 4,651 stock models; the build's output depends on whether an install is present; they can't ship to another engine |
+| Props are EverQuest's art | decor and swinging doors are stock models copied from the user's install at build time ([`generators/decor/stock.py`](https://github.com/findar/eq_s3d/blob/caa17cca/generators/decor/stock.py), [`generators/doors.py`](../generators/doors.py)), chosen from an 8.9 MB catalogue of 4,651 stock models; the build's output depends on whether an install is present; they can't ship to another engine |
 | A prompt layer no longer wanted | `ai/rule_planner.py`, `ai/llm_planner.py`, `ai/planner.py`, `ai/llm_edits.py`, and prompt mode in the server, page and CLI |
 
 ## The approach in one paragraph
@@ -434,7 +434,7 @@ phase 4 have merged.
    5), a pack model is turned into the builder's own model type, so phase 3's EverQuest
    exporter must offer scene model to `TerFile` object, not only to bytes.
 6. **The removal** (its own commits, after step 5 is proven):
-   - the stock importer ([`generators/decor/stock.py`](../generators/decor/stock.py)), the
+   - the stock importer ([`generators/decor/stock.py`](https://github.com/findar/eq_s3d/blob/caa17cca/generators/decor/stock.py)), the
      catalogue reader's stock half ([`generators/decor/catalogue.py`](../generators/decor/catalogue.py)),
      `rules/decor/catalogue.json` and `rules/decor/tags.toml`;
    - the stock door lookup in [`generators/doors.py`](../generators/doors.py) and
@@ -442,7 +442,7 @@ phase 4 have merged.
      out of `doors.py`: the generated door ([`generators/door_model.py`](../generators/door_model.py))
      and [`generators/sqlexport.py`](../generators/sqlexport.py) import them. The generated
      door and `rules/doors/themes.toml`, if the generated door reads it, stay;
-   - scripts: [`scripts/prop_catalogue.py`](../scripts/prop_catalogue.py), `scripts/decor_room.py`,
+   - scripts: [`scripts/prop_catalogue.py`](https://github.com/findar/eq_s3d/blob/caa17cca/scripts/prop_catalogue.py), `scripts/decor_room.py`,
      `scripts/door_survey.py`, and the stock paths in `scripts/stage.py` and
      `scripts/topology_rules.py`;
    - the install's use for props in `builder.py`, the room view, `server/app.py`, and the

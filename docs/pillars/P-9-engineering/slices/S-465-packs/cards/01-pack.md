@@ -16,7 +16,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The loader runs in the browser page, on what the page already loads: no new package.
 - The units: glTF is Y up in metres; the number for a metre is already in `exporters/gltf`. Keep it in one place.
 - A manifest and its files come from strangers: a path that leaves the pack's folder, a huge count in a buffer view or a corrupt picture must be a refusal, not a crash or a read elsewhere.
-- Measure as [`scripts/prop_catalogue.py`](../../../../../../scripts/prop_catalogue.py) measures the stock models, or placement's distances change meaning.
+- Measure as [`scripts/prop_catalogue.py`](https://github.com/findar/eq_s3d/blob/caa17cca/scripts/prop_catalogue.py) measures the stock models, or placement's distances change meaning.
 
 ## Result
 ✔ 1b2b3ef0 · quick 5919 passed; gate and full: lead batch

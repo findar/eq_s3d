@@ -83,7 +83,7 @@ themselves by terrain, or with placed models, which this survey did not read.
   Nothing stands behind it: the ground ends at the bowl's rim.
 - We already write invisible solid faces in two places: stock decor imports a render-method-0
   material as `Boundary.fx` over a clear texture
-  ([`generators/decor/stock.py`](../../../../../generators/decor/stock.py)), and the ladder's
+  ([`generators/decor/stock.py`](https://github.com/findar/eq_s3d/blob/caa17cca/generators/decor/stock.py)), and the ladder's
   slab is `Alpha` over a fully clear texture ([`generators/ladder.py`](../../../../../generators/ladder.py)).
   Neither has been walked into in the client as a wall.
 - The walk gate ([`analyzer/traverse.py`](../../../../../analyzer/traverse.py)) tests a wall only

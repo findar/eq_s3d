@@ -401,9 +401,9 @@ do, the stock catalogue, `rules/decor/tags.toml` and the stock importer go. The 
 keep choosing by tag.
 
 - **Catalogue**: every model in the install's 293 `_obj*.s3d` archives (4,651 models), in
-  [`rules/decor/catalogue.json`](../../../rules/decor/catalogue.json). Each is tagged by
+  [`rules/decor/catalogue.json`](https://github.com/findar/eq_s3d/blob/caa17cca/rules/decor/catalogue.json). Each is tagged by
   Category, kind, Mount, Set, era, collision, suits and condition, and you correct tags in
-  [`rules/decor/tags.toml`](../../../rules/decor/tags.toml). Vertex-animated models are frozen;
+  [`rules/decor/tags.toml`](https://github.com/findar/eq_s3d/blob/caa17cca/rules/decor/tags.toml). Vertex-animated models are frozen;
   skeletal ones are left out.
 - **Recipes** choose by tag: [`rules/decor/rooms.toml`](../../../rules/decor/rooms.toml) (by room
   type, kind, zone type and Site kind) and [`rules/decor/sets.toml`](../../../rules/decor/sets.toml).
