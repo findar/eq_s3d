@@ -57,7 +57,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 5, 6, 7
   - Owns: `generators/mesh/rooms.py`, `generators/geometry.py` (the rooms family's lines)
 
-- [ ] 11. A fresh session checks the step
+- [x] 11. A fresh session checks the step
   - Card: [cards/11-step-check.md](cards/11-step-check.md)
   - Type: agent · Size: S · Depends: 8, 9, 10
   - Owns: this slice's `archive.md`
