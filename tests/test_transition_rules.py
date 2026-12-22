@@ -591,6 +591,19 @@ def test_every_theme_has_doorway_pictures():
     assert set(VALID_DUNGEON_THEMES) <= set(table) and "default" in table
 
 
+@pytest.mark.parametrize("stem", ["Wall_Wood_Trimsheet", "../kenney-retro-fantasy/wall_wood_trimsheet"])
+def test_a_doorway_picture_is_one_the_library_pack_names(tmp_path, stem):
+    """A doorway stem is checked as ``library.pick`` and ``load_png`` read it, by the pack's own
+    picture names (S-466 task 5): a stem that only finds a file on a case-blind disk, or through
+    a path, is refused, not passed to a build that can't load it."""
+    from generators.transitions import load_doorways
+    p = tmp_path / "themes.toml"
+    p.write_text(f'[doorways]\ndefault = ["{stem}"]\n', encoding="utf-8")
+    with pytest.raises(RuleSetError) as exc:
+        load_doorways(p)
+    assert stem in str(exc.value)
+
+
 # The three vault themes, one per doorway picture (sand trim, grey trim, timber), raced: an
 # unraced one frames no vault's door over seeds 1-5, and the six themes this test first read
 # (S-428 task 1, by the Gates' frames) have no vault, so no frame (task 5).

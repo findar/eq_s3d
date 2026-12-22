@@ -916,7 +916,7 @@ def load_doorways(path=DOORWAYS_FILE) -> Dict[str, Tuple[str, ...]]:
 
 @lru_cache(maxsize=None)
 def _doorways_file(path: str) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
-    from .textures.library import _png_path, stem_kind
+    from .textures.library import _has, stem_kind
     chk = _Checker(Path(path).name)
     data = _read_toml(Path(path), chk)
     chk.raise_if_failed()
@@ -927,7 +927,7 @@ def _doorways_file(path: str) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
             chk.fail("doorways", theme, stems, "a list of pack texture names")
             continue
         for stem in stems:
-            if not _png_path(stem).is_file():
+            if not _has(stem):              # a picture the pack names, as pick reads it
                 chk.fail("doorways", theme, stem, "a pack texture", raw=True)
             elif stem_kind(stem) != "built":
                 chk.fail("doorways", theme, stem, "a built pack texture", raw=True)
