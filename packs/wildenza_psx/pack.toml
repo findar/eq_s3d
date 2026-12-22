@@ -1,4 +1,4 @@
-# Wildenza's PSX packs (Dark Fantasy Medieval, Deadly Traps, Eldritch, Meats & Flesh): the props,
+# Wildenza's PSX packs (Dark Fantasy Medieval, Deadly Traps, Eldritch, Meats & Flesh, Misc Items, Hospital): the props,
 # tagged for eq_s3d. The .glb files are Wildenza's, converted by convert.py (SOURCE.md).
 
 [pack]
@@ -77,8 +77,11 @@ chain_curled_1 = { file = "medieval/Chain_Curled_1.glb", kind = "chain", mount =
 chain_curled_2 = { file = "medieval/Chain_Curled_2.glb", kind = "chain", mount = "floor", looks = ["prison"] }
 chain_curled_3 = { file = "medieval/Chain_Curled_3.glb", kind = "chain", mount = "floor", looks = ["prison"] }
 chains_1 = { file = "medieval/Chains_1.glb", kind = "chain", looks = ["prison"] }
+chains_1_on_a_wall = { file = "medieval/Chains_1.glb", kind = "chain", mount = "wall", looks = ["prison"] }
 chains_2 = { file = "medieval/Chains_2.glb", kind = "chain", looks = ["prison"] }
+chains_2_on_a_wall = { file = "medieval/Chains_2.glb", kind = "chain", mount = "wall", looks = ["prison"] }
 chains_3 = { file = "medieval/Chains_3.glb", kind = "chain", looks = ["prison"] }
+chains_3_on_a_wall = { file = "medieval/Chains_3.glb", kind = "chain", mount = "wall", looks = ["prison"] }
 chains_1_003 = { file = "medieval/Chains_1.003.glb", kind = "shackle", mount = "floor", looks = ["prison"] }
 chair_1 = { file = "medieval/Chair_1.glb", kind = "chair" }
 chair_2 = { file = "medieval/Chair_2.glb", kind = "chair" }
@@ -121,6 +124,7 @@ iron_bars_broken = { file = "medieval/Iron_Bars_Broken.glb", kind = "grate", mou
 iron_maiden = { file = "medieval/Iron_Maiden.glb", kind = "cage", looks = ["prison"], indoors = true }
 iron_maiden_closed = { file = "medieval/Iron_Maiden_Closed.glb", kind = "cage", looks = ["prison"], indoors = true }
 lamp = { file = "medieval/Lamp.glb", kind = "lantern", mount = "raised" }
+lamp_on_a_wall = { file = "medieval/Lamp.glb", kind = "lantern", mount = "wall" }
 lamp_post = { file = "medieval/Lamp_Post.glb", kind = "light_pole" }
 lectern = { file = "medieval/Lectern.glb", kind = "podium" }
 long_carpet = { file = "medieval/Long_Carpet.glb", kind = "rug" }
@@ -131,7 +135,7 @@ painting_2 = { file = "medieval/Painting_2.glb", kind = "wall_gizmo" }
 painting_3 = { file = "medieval/Painting_3.glb", kind = "wall_gizmo" }
 piano_var_1 = { file = "medieval/Piano_Var_1.glb", kind = "furniture", indoors = true }
 piano_var_2 = { file = "medieval/Piano_Var_2.glb", kind = "furniture", indoors = true }
-post = { file = "medieval/Post.glb", kind = "log" }
+post = { file = "medieval/Post.glb", kind = "beam", looks = ["mine"] }
 shelf_1 = { file = "medieval/Shelf_1.glb", kind = "shelf" }
 shelf_2 = { file = "medieval/Shelf_2.glb", kind = "shelf" }
 shop_sign_1 = { file = "medieval/Shop_Sign_1.glb", kind = "sign", mount = "floor" }
@@ -152,7 +156,7 @@ table_3 = { file = "medieval/Table_3.glb", kind = "table", scale = 0.36 }
 tent_1 = { file = "medieval/Tent_1.glb", kind = "tent", indoors = true }
 torch_1 = { file = "medieval/Torch_1.glb", kind = "torch", mount = "floor", looks = ["fire"] }
 torch_2 = { file = "medieval/Torch_2.glb", kind = "torch", mount = "floor", looks = ["fire"] }
-vase_1 = { file = "medieval/Vase_1.glb", kind = "vase" }
+vase_1 = { file = "medieval/Vase_1.glb", kind = "pot" }
 vase_2 = { file = "medieval/Vase_2.glb", kind = "vase" }
 vase_3 = { file = "medieval/Vase_3.glb", kind = "vase" }
 vase_4 = { file = "medieval/Vase_4.glb", kind = "urn" }
@@ -192,3 +196,24 @@ eldritch_5 = { file = "eldritch/Creature_5.glb", kind = "stalactite", mount = "f
 eldritch_5_b = { file = "eldritch/Creature_5_var_2.glb", kind = "stalactite", mount = "floor", set = "eldritch", looks = ["profane"] }
 flesh_1 = { file = "flesh/Flesh_1.glb", kind = "food", mount = "floor", set = "eldritch", looks = ["den"] }
 flesh_2 = { file = "flesh/Flesh_2.glb", kind = "food", mount = "floor", set = "eldritch", looks = ["den"] }
+# -- misc items (drawn in feet, as the medieval pack)
+cooking_pot = { file = "misc/Pot.glb", kind = "pot" }
+frying_pan = { file = "misc/Pan.glb", kind = "tableware", scale = 0.15 }
+pickaxe = { file = "misc/Pickaxe.glb", kind = "tool", looks = ["mine"] }
+shovel_1 = { file = "misc/Shovel_1.glb", kind = "tool", looks = ["mine"] }
+shovel_2 = { file = "misc/Shovel_2.glb", kind = "tool", looks = ["mine"] }
+padlock_1 = { file = "misc/Lock_1.glb", kind = "tool", mount = "raised", scale = 0.15, looks = ["prison"] }
+padlock_2 = { file = "misc/Lock_2.glb", kind = "tool", mount = "raised", scale = 0.15, looks = ["prison"] }
+brick = { file = "misc/Brick.glb", kind = "brick" }
+# -- hospital (drawn in metres)
+bucket = { file = "hospital/Bucket.glb", kind = "bucket", scale = 1.0 }
+small_box_1 = { file = "hospital/Box.glb", kind = "box", scale = 1.0 }
+small_box_2 = { file = "hospital/Box_Variant_2.glb", kind = "box", scale = 1.0 }
+small_box_3 = { file = "hospital/Box_Variant_3.glb", kind = "box", scale = 1.0 }
+flask = { file = "hospital/Bottle_Variant_1.glb", kind = "jar", mount = "raised", scale = 0.6, looks = ["arcane"] }
+wooden_chair = { file = "hospital/Chair_Variant_3.glb", kind = "chair", scale = 1.0 }
+bone_saw = { file = "hospital/Saw.glb", kind = "tool", mount = "raised", scale = 1.0, looks = ["prison"] }
+brain = { file = "hospital/Brain.glb", kind = "food", mount = "raised", scale = 1.0, set = "eldritch", looks = ["den"] }
+heart = { file = "hospital/Heart.glb", kind = "food", mount = "raised", scale = 1.0, set = "eldritch", looks = ["den"] }
+lungs = { file = "hospital/Lungs.glb", kind = "food", mount = "raised", scale = 1.0, set = "eldritch", looks = ["den"] }
+eyeball = { file = "hospital/Eyeball.glb", kind = "food", mount = "raised", scale = 1.0, set = "eldritch", looks = ["arcane"] }

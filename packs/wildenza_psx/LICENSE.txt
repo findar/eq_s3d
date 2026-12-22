@@ -7,5 +7,7 @@ The downloads carry no licence file. Each pack's itch.io page states "License : 
   PSX- Deadly Traps                 https://wildenza.itch.io/psx-traps
   PSX-Eldritch Pack                 https://wildenza.itch.io/psx-eldritch-pack
   PSX-Meats&Flesh                   https://wildenza.itch.io/freepsx-meatsflesh
+  PSX-Misc Items                    https://wildenza.itch.io/psx-misc-items
+  PSX-Hospital Pack                 https://wildenza.itch.io/psx-hospital-pack
 
 Read on those pages on 2026-12-22.
