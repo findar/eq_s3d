@@ -30,7 +30,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 4
   - Owns: `generators/decor/`, `generators/doors.py`, `rules/decor/`, `rules/doors/`, `server/app.py`, `web/src/`, `scripts/`, `tests/`, `docs/ARCHITECTURE.md`, `docs/GUIDE.md`
 
-- [ ] 6. A fresh session checks the phase
+- [x] 6. A fresh session checks the phase
   - Card: [cards/06-phase-check.md](cards/06-phase-check.md)
   - Type: agent · Size: S · Depends: 5
   - Owns: this slice's `archive.md`
