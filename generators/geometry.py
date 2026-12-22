@@ -1262,6 +1262,8 @@ class MeshBuilder:
         (``routing.split_path``) and each part built in its own look, at the path's heights
         (``routing.path_zs``), the two meeting square on one section.
         """
+        if passage is None:
+            passage = NO_PASSAGE
         if path and steps == 0 and bridge is None and seam is None and (rough > 0 or angled) and \
                 self._add_winding_leg(path, from_z, to_z, hw, height, rough, floor_mat, wall_mat,
                                       ceiling_mat, flat_ends=True, passage=passage):
@@ -1327,7 +1329,7 @@ class MeshBuilder:
                 sx, sy = (sx, y0) if axes[k] else (x0, sy)
                 ex, ey = (x1, y0) if axes[k] else (x0, y1)
                 # On the leg's slope as built: flat to a door's wall plane (step 256).
-                share = slope_share(getattr(self, "_doors", ()), axes[k], ((x0, y0), (ex, ey)))                     if leg_steps >= 0 else (0.0, 1.0)
+                share = slope_share(passage.doors, axes[k], ((x0, y0), (ex, ey)))                     if leg_steps >= 0 else (0.0, 1.0)
                 sz = slope_z(zs[k], zs[k + 1], share,
                              (abs(sx - x0) + abs(sy - y0)) / (abs(ex - x0) + abs(ey - y0)))
                 self._add_leg(x0, y0, zs[k], sx, sy, sz, axes[k], hw, height, leg_steps, rough,
@@ -1357,10 +1359,12 @@ class MeshBuilder:
         """One leg, or one part of a leg split at a Seam: broken if it has a break. A leg
         through a junction's square (``_junction_cuts``) is built either side of it, each part
         ending square at its edge."""
+        if passage is None:
+            passage = NO_PASSAGE
         axis = 0 if along_x else 1
         a, b = (x0, y0)[axis], (x1, y1)[axis]
         cross = y0 if along_x else x0
-        for c_axis, c_cross, lo, hi, z in getattr(self, "_cuts", ()):
+        for c_axis, c_cross, lo, hi, z in passage.cuts:
             if c_axis != axis or abs(c_cross - cross) > 1e-6 or not min(a, b) < lo < hi < max(a, b):
                 continue
             near, far = ((lo, z), (hi, z)) if a < b else ((hi, z), (lo, z))
@@ -1386,7 +1390,9 @@ class MeshBuilder:
     def _leg_mouthed(self, x0, y0, x1, y1, along_x, passage=None) -> bool:
         """Whether a door at either end of the leg (x0, y0)..(x1, y1) has a mouth to splay
         (``_corridor_mouths``)."""
-        mouths = getattr(self, "_mouths", None)
+        if passage is None:
+            passage = NO_PASSAGE
+        mouths = passage.mouths
         if not mouths:
             return False
         axis = 0 if along_x else 1

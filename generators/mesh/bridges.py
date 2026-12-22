@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from .context import NO_PASSAGE
+
 if TYPE_CHECKING:
     from ..geometry import BridgeLayout
 
@@ -69,7 +71,9 @@ def _add_bridge_span(mb, bl: "BridgeLayout", height, floor_mat, wall_mat,
     the tube's mouths and the doorways, not at the room's ceiling line."""
     from ..geometry import DECK_THICKNESS, MAX_SEG_RISE, _uv_to_xy
 
-    shaft_mat = getattr(mb, "_shaft_wall", None)
+    if passage is None:
+        passage = NO_PASSAGE
+    shaft_mat = passage.shaft_wall
     shaft_mat = wall_mat if shaft_mat is None else shaft_mat
     ax = bl.along_x
     A = (1.0, 0.0, 0.0) if ax else (0.0, 1.0, 0.0)

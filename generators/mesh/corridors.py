@@ -16,6 +16,8 @@ import math
 import random
 from typing import TYPE_CHECKING, Dict, List, Tuple
 
+from .context import NO_PASSAGE
+
 if TYPE_CHECKING:
     from ..zone_spec import CorridorSpec, ZoneSpec
 
@@ -268,6 +270,8 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
     planned stair's leg built as a ramp) keeps the rise over the whole leg, as
     ``_corridor_openings`` reads its door."""
     from ..geometry import MAX_SEG_RISE, MOUTH_CLEAR, MOUTH_LEAST, Polygon, ROUGH_SPACING, Vertex
+    if passage is None:
+        passage = NO_PASSAGE
     axis = 0 if along_x else 1
     a, b = ((fx, fy), (tx, ty)) if (fx, fy)[axis] <= (tx, ty)[axis] else ((tx, ty), (fx, fy))
     a_z, b_z = (fz, tz) if a == (fx, fy) else (tz, fz)
@@ -300,7 +304,7 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
         s0[i] = rng.uniform(0.0, rough * 2 * hw)
         s1[i] = rng.uniform(0.0, rough * 2 * hw)
         fall[i] = rng.uniform(0.0, rough * height)
-    opening = getattr(mb, "_opening", None)
+    opening = passage.opening
     if opening is not None and opening[0] == along_x and abs(opening[2] - cross) < 0.01:
         # Across a frame or breach the walls come in no further than its jambs, at each
         # bend whose wall pieces reach the opening (the walls run straight between), or
@@ -325,7 +329,7 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
     # own at a knot ``depth`` in.
     e0, e1 = [0.0] * len(knots), [0.0] * len(knots)
     for plane, toward in ((pa, 1), (pb, -1)):
-        mouth = getattr(mb, "_mouths", {}).get((axis, plane))
+        mouth = passage.mouths.get((axis, plane))
         if mouth is None or plane in (a_pos, b_pos):
             continue
         lo, hi, depth, head = mouth[:4]
@@ -345,7 +349,7 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
                 arr.insert(at, v)
             cut = i if toward > 0 else i + 1
         e0[cut], e1[cut], fall[cut] = lo, hi, -head
-        mb._mouths_done.add((axis, plane))
+        passage.mouths_done.add((axis, plane))
     scale = mb._uv_scale[wall_mat]
 
     def point(pos, cross, z):
@@ -453,6 +457,8 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     from ..geometry import (DOOR_TRIM_EPS, MAX_SEG_RISE, MOUTH_CLEAR, MOUTH_LEAST, Polygon, ROUGH_SPACING,
                             Vertex, _start_run, path_zs, strip_corners)
     from ..routing import line_run
+    if passage is None:
+        passage = NO_PASSAGE
     pts = [(float(x), float(y)) for x, y in line]
     m = len(pts) - 1
     # The strip's corners at each vertex of the line: (left, right), mitred where it turns;
@@ -507,11 +513,11 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         door = mb._door_at(end, nxt, passage=passage)
         if door is None:
             # A route line's end already on a door's plane: its end section is the plane's.
-            on = [(axis, plane) for axis, plane, inward, c0, c1, _f, fits in getattr(mb, "_doors", ())
+            on = [(axis, plane) for axis, plane, inward, c0, c1, _f, fits in passage.doors
                   if fits and abs(end[axis] - plane) <= DOOR_TRIM_EPS
                   and c0 - DOOR_TRIM_EPS <= end[1 - axis] <= c1 + DOOR_TRIM_EPS
                   and inward * (nxt[axis] - plane) < -DOOR_TRIM_EPS]
-            if on and on[0] in getattr(mb, "_mouths", {}):
+            if on and on[0] in passage.mouths:
                 planes_at[first] = on[0]
             continue
         axis, plane = door
@@ -575,7 +581,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     # A mouth (S-392-Req-1): the square section on the wall plane splays out along it and
     # up, and a square section ``depth`` in brings the passage back to its width.
     for first in (True, False):
-        mouth = getattr(mb, "_mouths", {}).get(planes_at.get(first))
+        mouth = passage.mouths.get(planes_at.get(first))
         if mouth is None:
             continue
         axis, plane = planes_at[first]
@@ -607,7 +613,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
                 arr.insert(at, 0.0)
             cut = i if first else i + 1
         fall[cut] = -head
-        mb._mouths_done.add((axis, plane))
+        passage.mouths_done.add((axis, plane))
     count = len(sections)
 
     def inward(p, q, s):
