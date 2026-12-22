@@ -1,0 +1,194 @@
+# Wildenza's PSX packs (Dark Fantasy Medieval, Deadly Traps, Eldritch, Meats & Flesh): the props,
+# tagged for eq_s3d. The .glb files are Wildenza's, converted by convert.py (SOURCE.md).
+
+[pack]
+name = "wildenza_psx"
+source = "https://wildenza.itch.io"
+author = "Wildenza"
+licence = "CC0-1.0"
+may_commit = true
+scale = 0.3048        # the files are drawn in feet
+
+[models]
+amulet_1 = { file = "medieval/Amulet_1.glb", kind = "gem", mount = "raised", scale = 0.1, looks = ["treasury"] }
+amulet_2 = { file = "medieval/Amulet_2.glb", kind = "gem", mount = "raised", scale = 0.1, looks = ["treasury"] }
+anvil = { file = "medieval/Anvil.glb", kind = "anvil", looks = ["workshop"] }
+banner_1 = { file = "medieval/Banner_1.glb", kind = "banner" }
+banner_2 = { file = "medieval/Banner_2.glb", kind = "banner" }
+barrel_1 = { file = "medieval/Barrel_1.glb", kind = "barrel" }
+barrel_2 = { file = "medieval/Barrel_2.glb", kind = "barrel" }
+barrel_3 = { file = "medieval/Barrel_3.glb", kind = "barrel" }
+barrel_shelf = { file = "medieval/Barrel_Shelf.glb", kind = "rack" }
+wine_box = { file = "medieval/Wine_Box.glb", kind = "rack" }
+bed_1 = { file = "medieval/Bed_1.glb", kind = "bed", indoors = true }
+bed_double_1 = { file = "medieval/Bed_Double_1.glb", kind = "bed", indoors = true }
+bed_double_2 = { file = "medieval/Bed_Double_2.glb", kind = "bed", indoors = true }
+bench_1 = { file = "medieval/Bench_1.glb", kind = "bench" }
+book_1 = { file = "medieval/Book_1.glb", kind = "book", scale = 0.1 }
+book_2 = { file = "medieval/Book_2.glb", kind = "book", scale = 0.1 }
+book_3 = { file = "medieval/Book_3.glb", kind = "book", scale = 0.1 }
+scroll_1 = { file = "medieval/Scroll_1.glb", kind = "book", scale = 0.1 }
+scroll_2 = { file = "medieval/Scroll_2.glb", kind = "book", scale = 0.1 }
+scroll_3 = { file = "medieval/Scroll_3.glb", kind = "book", scale = 0.1 }
+quill = { file = "medieval/Quill.glb", kind = "book", scale = 0.1 }
+paper = { file = "medieval/Paper.glb", kind = "book", scale = 0.1 }
+bookshelf = { file = "medieval/Bookshelf.glb", kind = "bookcase" }
+bottle = { file = "medieval/Bottle.glb", kind = "jar", mount = "raised", scale = 0.1 }
+potion_var_2 = { file = "medieval/Potion_Var_2.glb", kind = "jar", mount = "raised", scale = 0.1 }
+vial = { file = "medieval/Vial.glb", kind = "jar", mount = "raised", scale = 0.1 }
+ink = { file = "medieval/Ink.glb", kind = "jar", mount = "raised", scale = 0.1 }
+holy_water = { file = "medieval/Holy_Water.glb", kind = "jar", mount = "raised", scale = 0.1 }
+glass_1 = { file = "medieval/Glass_1.glb", kind = "tableware", scale = 0.1 }
+glass_2 = { file = "medieval/Glass_2.glb", kind = "tableware", scale = 0.1 }
+mug = { file = "medieval/Mug.glb", kind = "tableware", scale = 0.1 }
+cheese = { file = "medieval/Cheese.glb", kind = "food", scale = 0.1 }
+garlic = { file = "medieval/Garlic.glb", kind = "food", scale = 0.1 }
+box_1 = { file = "medieval/Box_1.glb", kind = "box" }
+box_2 = { file = "medieval/Box_2.glb", kind = "crate" }
+box_3 = { file = "medieval/Box_3.glb", kind = "crate" }
+box_4 = { file = "medieval/Box_4.glb", kind = "crate" }
+box_5 = { file = "medieval/Box_5.glb", kind = "crate" }
+brazier_1 = { file = "medieval/Brazier_1.glb", kind = "brazier", looks = ["fire"] }
+brazier_2 = { file = "medieval/Brazier_2.glb", kind = "brazier", looks = ["fire"] }
+brazier_3 = { file = "medieval/Brazier_3.glb", kind = "brazier", looks = ["fire"] }
+brazier_4 = { file = "medieval/Brazier_4.glb", kind = "brazier", looks = ["fire"] }
+brazier_6 = { file = "medieval/Brazier_6.glb", kind = "brazier", looks = ["fire"] }
+brazier_5 = { file = "medieval/Brazier_5.glb", kind = "brazier", looks = ["fire"] }
+cage_1 = { file = "medieval/Cage_1.glb", kind = "cage", looks = ["prison"], indoors = true }
+cage_2 = { file = "medieval/Cage_2.glb", kind = "cage", looks = ["prison"], indoors = true }
+cage_3 = { file = "medieval/Cage_3.glb", kind = "cage", looks = ["prison"], indoors = true }
+cage_4 = { file = "medieval/Cage_4.glb", kind = "cage", looks = ["prison"], indoors = true }
+cage_post = { file = "medieval/Cage_Post.glb", kind = "cage", looks = ["prison"], indoors = true }
+candelabra_1 = { file = "medieval/Candelabra_1.glb", kind = "candelabra" }
+candelabra_2 = { file = "medieval/Candelabra_2.glb", kind = "candelabra" }
+candelabra_3 = { file = "medieval/Candelabra_3.glb", kind = "candelabra" }
+candelabra_4 = { file = "medieval/Candelabra_4.glb", kind = "candelabra" }
+candle_1 = { file = "medieval/Candle_1.glb", kind = "candle", mount = "floor" }
+candle_2 = { file = "medieval/Candle_2.glb", kind = "candle", mount = "floor" }
+candles = { file = "medieval/Candles.glb", kind = "candle", mount = "floor" }
+candle_1_small = { file = "medieval/Candle_1.glb", kind = "candle", scale = 0.1 }
+candle_2_small = { file = "medieval/Candle_2.glb", kind = "candle", scale = 0.1 }
+candle_shelf = { file = "medieval/Candle_Shelf.glb", kind = "shelf", looks = ["sacred"] }
+cart = { file = "medieval/Cart.glb", kind = "cart", indoors = true }
+cart_2 = { file = "medieval/Cart_2.glb", kind = "cart", indoors = true }
+cart_3 = { file = "medieval/Cart_3.glb", kind = "cart", indoors = true }
+cart_4 = { file = "medieval/Cart_4.glb", kind = "cart", indoors = true }
+chain_curled_1 = { file = "medieval/Chain_Curled_1.glb", kind = "chain", mount = "floor", looks = ["prison"] }
+chain_curled_2 = { file = "medieval/Chain_Curled_2.glb", kind = "chain", mount = "floor", looks = ["prison"] }
+chain_curled_3 = { file = "medieval/Chain_Curled_3.glb", kind = "chain", mount = "floor", looks = ["prison"] }
+chains_1 = { file = "medieval/Chains_1.glb", kind = "chain", looks = ["prison"] }
+chains_2 = { file = "medieval/Chains_2.glb", kind = "chain", looks = ["prison"] }
+chains_3 = { file = "medieval/Chains_3.glb", kind = "chain", looks = ["prison"] }
+chains_1_003 = { file = "medieval/Chains_1.003.glb", kind = "shackle", mount = "floor", looks = ["prison"] }
+chair_1 = { file = "medieval/Chair_1.glb", kind = "chair" }
+chair_2 = { file = "medieval/Chair_2.glb", kind = "chair" }
+chair_3 = { file = "medieval/Chair_3.glb", kind = "chair" }
+chandelier_1 = { file = "medieval/Chandelier_1.glb", kind = "chandelier" }
+chandelier_2 = { file = "medieval/Chandelier_2.glb", kind = "chandelier" }
+coal_pile_variant_1 = { file = "medieval/Coal_Pile_Variant_1.glb", kind = "mound", looks = ["workshop", "mine"] }
+coffin = { file = "medieval/Coffin.glb", kind = "container", looks = ["crypt", "bone"] }
+coffin_closed = { file = "medieval/Coffin-Closed.glb", kind = "container", looks = ["crypt", "bone"] }
+coffin_2 = { file = "medieval/Coffin_2.glb", kind = "container", looks = ["crypt", "bone"] }
+coin = { file = "medieval/Coin.glb", kind = "gem", mount = "raised", scale = 0.1, looks = ["treasury"] }
+coin_pile = { file = "medieval/Coin_Pile.glb", kind = "gem", looks = ["treasury"] }
+gold_pile = { file = "medieval/Gold_Pile.glb", kind = "gem", looks = ["treasury"] }
+column_1 = { file = "medieval/Column_1.glb", kind = "pillar" }
+column_2 = { file = "medieval/Column_2.glb", kind = "pillar" }
+column_3 = { file = "medieval/Column_3.glb", kind = "pillar" }
+cross = { file = "medieval/Cross.glb", kind = "statue", looks = ["sacred"] }
+cross_post = { file = "medieval/Cross_Post.glb", kind = "statue", looks = ["sacred"] }
+wardrobe_1 = { file = "medieval/Wardrobe_1.glb", kind = "dresser" }
+wardrobe_2 = { file = "medieval/Wardrobe_2.glb", kind = "dresser" }
+fountain_1 = { file = "medieval/Fountain_1.glb", kind = "fountain", looks = ["water"], indoors = true }
+fountain_2 = { file = "medieval/Fountain_2.glb", kind = "fountain", looks = ["water"], indoors = true }
+furnace = { file = "medieval/Furnace.glb", kind = "forge", looks = ["fire", "workshop"] }
+gargoyle_var_1 = { file = "medieval/Gargoyle_Var_1.glb", kind = "statue", indoors = false }
+gargoyle_var_2 = { file = "medieval/Gargoyle_Var_2.glb", kind = "statue", indoors = false }
+guardian_1 = { file = "medieval/Guardian_1.glb", kind = "statue", indoors = false }
+guardian_2 = { file = "medieval/Guardian_2.glb", kind = "statue", indoors = true }
+guardian_3 = { file = "medieval/Guardian_3.glb", kind = "statue", indoors = false }
+obelisk = { file = "medieval/Obelisk.glb", kind = "statue", indoors = false }
+obelisk_2 = { file = "medieval/Obelisk_2.glb", kind = "statue", indoors = false }
+gravestone_1 = { file = "medieval/Gravestone_1.glb", kind = "structure", looks = ["crypt"] }
+gravestone_2 = { file = "medieval/Gravestone_2.glb", kind = "structure", looks = ["crypt"] }
+gravestone_3 = { file = "medieval/Gravestone_3.glb", kind = "structure", looks = ["crypt"] }
+grain_sac_1 = { file = "medieval/Grain-Sac_1.glb", kind = "sack" }
+grain_sac_2 = { file = "medieval/Grain-Sac_2.glb", kind = "sack" }
+guillotine = { file = "medieval/Guillotine.glb", kind = "gallows", looks = ["prison"], indoors = true }
+holy_vase = { file = "medieval/Holy_Vase.glb", kind = "urn", looks = ["sacred"] }
+iron_bars = { file = "medieval/Iron_Bars.glb", kind = "grate", mount = "wall", looks = ["prison"] }
+iron_bars_broken = { file = "medieval/Iron_Bars_Broken.glb", kind = "grate", mount = "wall", looks = ["prison"] }
+iron_maiden = { file = "medieval/Iron_Maiden.glb", kind = "cage", looks = ["prison"], indoors = true }
+iron_maiden_closed = { file = "medieval/Iron_Maiden_Closed.glb", kind = "cage", looks = ["prison"], indoors = true }
+lamp = { file = "medieval/Lamp.glb", kind = "lantern", mount = "raised" }
+lamp_post = { file = "medieval/Lamp_Post.glb", kind = "light_pole" }
+lectern = { file = "medieval/Lectern.glb", kind = "podium" }
+long_carpet = { file = "medieval/Long_Carpet.glb", kind = "rug" }
+notice_board = { file = "medieval/Notice_Board.glb", kind = "sign", mount = "floor" }
+orb = { file = "medieval/Orb.glb", kind = "glow", looks = ["arcane"], solid = true }
+painting_1 = { file = "medieval/Painting_1.glb", kind = "wall_gizmo" }
+painting_2 = { file = "medieval/Painting_2.glb", kind = "wall_gizmo" }
+painting_3 = { file = "medieval/Painting_3.glb", kind = "wall_gizmo" }
+piano_var_1 = { file = "medieval/Piano_Var_1.glb", kind = "furniture", indoors = true }
+piano_var_2 = { file = "medieval/Piano_Var_2.glb", kind = "furniture", indoors = true }
+post = { file = "medieval/Post.glb", kind = "log" }
+shelf_1 = { file = "medieval/Shelf_1.glb", kind = "shelf" }
+shelf_2 = { file = "medieval/Shelf_2.glb", kind = "shelf" }
+shop_sign_1 = { file = "medieval/Shop_Sign_1.glb", kind = "sign", mount = "floor" }
+shop_sign_2 = { file = "medieval/Shop_Sign_2.glb", kind = "sign", mount = "floor" }
+spike_1 = { file = "medieval/Spike_1.glb", kind = "spike" }
+spike_2 = { file = "medieval/Spike_2.glb", kind = "spike" }
+spike_fence_1 = { file = "medieval/Spike_Fence_Variant_1.glb", kind = "spike", indoors = true }
+spike_fence_1_b = { file = "medieval/Spike_Fence_Variant_1_Alternative_2.glb", kind = "spike", indoors = true }
+spike_fence_2 = { file = "medieval/Spike_Fence_Variant_2.glb", kind = "spike", indoors = true }
+spike_fence_2_b = { file = "medieval/Spike_Fence_Variant_2_Alternative_2.glb", kind = "spike", indoors = true }
+spike_fence_3 = { file = "medieval/Spike_Fence_Variant_3.glb", kind = "spike", indoors = true }
+spike_fence_3_b = { file = "medieval/Spike_Fence_Variant_3_Alternative_2.glb", kind = "spike", indoors = true }
+stool_1 = { file = "medieval/Stool_1.glb", kind = "stool" }
+stool_2 = { file = "medieval/Stool_2.glb", kind = "stool" }
+table_1 = { file = "medieval/Table_1.glb", kind = "table", scale = 0.36 }
+table_2 = { file = "medieval/Table_2.glb", kind = "table", scale = 0.36 }
+table_3 = { file = "medieval/Table_3.glb", kind = "table", scale = 0.36 }
+tent_1 = { file = "medieval/Tent_1.glb", kind = "tent", indoors = true }
+torch_1 = { file = "medieval/Torch_1.glb", kind = "torch", mount = "floor", looks = ["fire"] }
+torch_2 = { file = "medieval/Torch_2.glb", kind = "torch", mount = "floor", looks = ["fire"] }
+vase_1 = { file = "medieval/Vase_1.glb", kind = "vase" }
+vase_2 = { file = "medieval/Vase_2.glb", kind = "vase" }
+vase_3 = { file = "medieval/Vase_3.glb", kind = "vase" }
+vase_4 = { file = "medieval/Vase_4.glb", kind = "urn" }
+whetstone = { file = "medieval/Whetstone.glb", kind = "tool", looks = ["workshop"] }
+trap_spikes_1 = { file = "traps/Spikes_1.glb", kind = "spike" }
+trap_spikes_2 = { file = "traps/Spikes_2.glb", kind = "spike" }
+trap_spikes_3 = { file = "traps/Spikes_3.glb", kind = "spike" }
+trap_spikes_variant1 = { file = "traps/Spikes_Variant1.glb", kind = "spike" }
+trap_spike_variant_1 = { file = "traps/Spike_Variant_1.glb", kind = "spike" }
+trap_spike_variant_2 = { file = "traps/Spike_Variant_2.glb", kind = "spike" }
+trap_spike_variant_3 = { file = "traps/Spike_Variant_3.glb", kind = "spike" }
+trap_log_spiked1 = { file = "traps/Log_Spiked_Variant1.glb", kind = "log" }
+trap_log_spiked2 = { file = "traps/Log_Spiked_Variant2.glb", kind = "log" }
+trap_log_spiked3 = { file = "traps/Log_Spiked_Variant3.glb", kind = "log" }
+trap_stone_ball = { file = "traps/Stone_Ball_Spiked.glb", kind = "spike" }
+trap_lever = { file = "traps/Lever.glb", kind = "lever" }
+trap_lever_base = { file = "traps/Leverbase_Variant_1.glb", kind = "machine" }
+trap_grate = { file = "traps/Base.glb", kind = "grate", solid = false }
+trap_blade_guillotine = { file = "traps/Blade_Guillotine.glb", kind = "machine", indoors = true }
+trap_blades_rotating = { file = "traps/Blades_Rotating.glb", kind = "machine", indoors = true }
+trap_spinningblade_1 = { file = "traps/Spinningblade_Variant_1.glb", kind = "machine", indoors = true }
+trap_spinningblade_2 = { file = "traps/Spinningblade_Variant_2.glb", kind = "machine", indoors = true }
+trap_spinningblade_up_1 = { file = "traps/Trap_SpinningBlade_Upgraded_Variant_1.glb", kind = "machine", indoors = true }
+trap_spinningblade_up_2 = { file = "traps/Trap_SpinningBlade_Upgraded_Variant_2.glb", kind = "machine", indoors = true }
+eldritch_1 = { file = "eldritch/Creature_1.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_3 = { file = "eldritch/Creature_3.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_4 = { file = "eldritch/Creature_4.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_6 = { file = "eldritch/Creature_6.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_7 = { file = "eldritch/Creature_7.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_8 = { file = "eldritch/Creature_8.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_9 = { file = "eldritch/Creature_9.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_10 = { file = "eldritch/Creature_10.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_11 = { file = "eldritch/Creature_11.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_12 = { file = "eldritch/Creature_12.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_13 = { file = "eldritch/Creature_13.glb", kind = "mound", set = "eldritch", looks = ["profane", "infested"] }
+eldritch_5 = { file = "eldritch/Creature_5.glb", kind = "stalactite", mount = "floor", set = "eldritch", looks = ["profane"] }
+eldritch_5_b = { file = "eldritch/Creature_5_var_2.glb", kind = "stalactite", mount = "floor", set = "eldritch", looks = ["profane"] }
+flesh_1 = { file = "flesh/Flesh_1.glb", kind = "food", mount = "floor", set = "eldritch", looks = ["den"] }
+flesh_2 = { file = "flesh/Flesh_2.glb", kind = "food", mount = "floor", set = "eldritch", looks = ["den"] }

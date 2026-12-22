@@ -6,6 +6,7 @@ it came from, its licence, and the file it was taken from.
 | What | Author | Licence | Where it lives | Source |
 |---|---|---|---|---|
 | Retro Textures Fantasy (textures) | Kenney ([kenney.nl](https://www.kenney.nl)) | CC0 1.0 | [`assets/textures/kenney-retro-fantasy/`](assets/textures/kenney-retro-fantasy/SOURCE.md) | [OpenGameArt](https://opengameart.org/content/retro-textures-fantasy) |
+| PSX Dark Fantasy Medieval, Deadly Traps, Eldritch and Meats & Flesh (props) | Wildenza ([wildenza.itch.io](https://wildenza.itch.io)) | CC0 1.0 | [`packs/wildenza_psx/`](packs/wildenza_psx/SOURCE.md) | [itch.io](https://wildenza.itch.io/psx-medieval-pack) |
 
 To add art or code from elsewhere:
 
