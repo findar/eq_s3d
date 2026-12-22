@@ -17,7 +17,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/shapes/routes.py`, `generators/geometry.py` (the routes lines)
 
-- [ ] 3. Feature tops move to `shapes/tops.py`
+- [x] 3. Feature tops move to `shapes/tops.py`
   - Card: [cards/03-tops.md](cards/03-tops.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/shapes/tops.py`, `generators/geometry.py` (the tops lines)
