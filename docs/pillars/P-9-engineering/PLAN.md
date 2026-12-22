@@ -127,7 +127,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 464 | [`S-464-no-prompt`](slices/S-464-no-prompt/tasks.md) | done 2026-12-21 | 10 | Re-architecture phase 4: zones come from controls only; the planners, the text edits and the AI textures go |
 | 465 | [`S-465-packs`](slices/S-465-packs/tasks.md) | done 2026-12-21 | 4 | Re-architecture phase 4b: Props come from asset packs; the EverQuest prop and door import goes |
 | 466 | [`S-466-texture-packs`](slices/S-466-texture-packs/tasks.md) | done 2026-12-21 | 5 | Re-architecture phase 4c: texture art from packs; the Kenney library becomes the first pack |
-| 467 | [`S-467-mesh-families`](slices/S-467-mesh-families/tasks.md) | in flight | — | Re-architecture phase 5 step 1: MeshBuilder's methods move to one module per family under generators/mesh/ |
+| 467 | [`S-467-mesh-families`](slices/S-467-mesh-families/tasks.md) | done 2026-12-22 | 1 merge | Re-architecture phase 5 step 1: MeshBuilder's methods move to one module per family under generators/mesh/ |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

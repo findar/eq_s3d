@@ -62,7 +62,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 8, 9, 10
   - Owns: this slice's `archive.md`
 
-- [ ] 12. Close
+- [x] 12. Close
   - Card: [cards/12-close.md](cards/12-close.md)
   - Type: agent · Size: S · Depends: 11
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, docs/ARCHITECTURE.md, this slice

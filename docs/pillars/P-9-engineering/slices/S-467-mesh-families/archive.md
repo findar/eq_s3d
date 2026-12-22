@@ -2,6 +2,15 @@
 
 ## What landed
 
+| Task | What | Commits |
+|---|---|---|
+| 1 | `generators/mesh/` with nine family modules, their imports in `geometry.py`, the part-map lines, `scripts/check_mesh.py` | `cbf8dcfa` |
+| 2 to 10 | the 99 family methods and 27 private helpers moved, one family per task, each method an alias line on `MeshBuilder`; every build byte for byte | `c9dae0de` to `df9bf018`, `a1cf6d78` (lint baseline) |
+| 11 | the fresh check: full corpus 47 of 47, names and bodies audited | `f924afc8` |
+| — | the hygiene test resolves relative imports (it read `from .mesh` as the deleted cave module) | `34157be4` |
+
+One merge for the step, `64591110`; `geometry.py` went from 10,362 lines to 5,108.
+
 ## Decisions
 
 - Task 1: `geometry.py` imports each family module on its own line, `from .mesh import <family> as _<family>  # noqa: F401`; the `noqa` stops ruff counting the import as unused until the family's aliases use it. A family task may leave it or drop it; it touches no other task's line.
