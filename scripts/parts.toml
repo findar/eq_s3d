@@ -65,7 +65,6 @@ violations = [
     "generators.textures.sites -> generators.textures.dds",
     "generators.vegetation.textures -> generators.textures.dds",
     # generators -> validate
-    "generators.geometry -> analyzer.traverse",
     "generators.layout -> generators.quality",
     "generators.wilderness.bowl -> analyzer.traverse",
     # model -> generators
@@ -80,6 +79,8 @@ violations = [
     "generators.routing -> generators.wall_styles",
     "generators.shape_templates -> generators.rule_registry",
     "generators.shape_templates -> generators.topology.ruleset",
+    "generators.shapes.flights -> generators.geometry",  # well_gaps measures an open well on a Switchback's lanes built by MeshBuilder; settles when the lanes' record no longer needs the stair's mesh
+    "generators.shapes.flights -> generators.semantics",  # a stair is kept in a race's body height; settles when the race vocabulary moves to model
     # shapes -> validate
     "analyzer.footprints -> analyzer.traverse",
     # validate -> exporters.eq

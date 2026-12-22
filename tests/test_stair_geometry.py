@@ -1210,6 +1210,7 @@ def test_an_open_well_falls_no_further_than_a_safe_fall(args, kw, monkeypatch):
     giant's, up to 48 u). The gate's falls across the plane are never deeper
     than ``well_drop``, and as built never past ``SAFE_FALL``."""
     import generators.geometry as geo
+    import generators.shapes.flights as flights
     from generators.geometry import (SAFE_FALL, closed_well_pick, corridor_route,
                                      well_drop, well_gaps, well_opening)
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: "open")
@@ -1218,6 +1219,7 @@ def test_an_open_well_falls_no_further_than_a_safe_fall(args, kw, monkeypatch):
     rooms = {r.id: r for r in spec.rooms}
     with monkeypatch.context() as m:                 # the same stair left open
         m.setattr(geo, "SAFE_FALL", float("inf"))
+        m.setattr(flights, "SAFE_FALL", float("inf"))    # _part_open reads its own
         open_lay = stair_layout(cor, rooms)
         assert open_lay.well == "open" and open_lay.rail_over == float("inf")
         drop = well_drop(open_lay, cor.width / 2, cor.height)
