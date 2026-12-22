@@ -37,7 +37,7 @@ def _stair_piece(mb, along_x, u0, u1, v0, v1, fz, cz, edges,
     if ub - ua < 1e-6 or vb - va < 1e-6:
         return
     x0, y0, x1, y1 = _uv_rect(along_x, ua, ub, va, vb)
-    rec = getattr(mb, "_well_rec", None)
+    rec = mb.ctx.well_rec
     if rec is not None:             # a railed or open well's pieces (step 178)
         rec.append((ua, ub, va, vb, fz, cz))
 
@@ -274,7 +274,7 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
         return keep + tuple(extra)
 
     if bare:
-        mb._well_rec = []
+        mb.ctx.well_rec = []
     try:
         if lay.tower:
             mb._tower_lanes(lay, a1, a2, b2, a3, v_at, r, height, level,
@@ -284,10 +284,10 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
                                  level, walls, cap, far_end, near_end,
                                  mats)
     finally:
-        rec, mb._well_rec = getattr(mb, "_well_rec", None), None
+        rec, mb.ctx.well_rec = mb.ctx.well_rec, None
     if bare:
-        mb._well_last = (rec, a2)     # what ``well_drop`` reads (step 193)
-        if getattr(mb, "_well_measure", False):
+        mb.ctx.well_last = (rec, a2)     # what ``well_drop`` reads (step 193)
+        if mb.ctx.well_measure:
             return
         rail = RAIL_H * corridor_body_h(height)
         # Railed: every floor pair; open: those past ``rail_over`` (step 225).

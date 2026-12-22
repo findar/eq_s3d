@@ -127,9 +127,9 @@ def well_gaps(lay: StairLayout, hw: float, height: Optional[float]
             or lay.divider > 1e-9):
         return {}
     mb = MeshBuilder()
-    mb._well_measure = True
+    mb.ctx.well_measure = True
     mb._add_planned_stair(geo.replace(lay, well="open"), hw, height, 0, 0, 0)
-    last = getattr(mb, "_well_last", None)
+    last = mb.ctx.well_last
     if last is None:
         return {}
     rec, um = last
