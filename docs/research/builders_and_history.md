@@ -89,6 +89,40 @@ hand.
 history.** A holder is the result of a change of hands. A condition is the result of neglect.
 That keeps one source for each fact.
 
+### A people is a group; a race is a body
+
+Race does two jobs today: it is a body (how big the doors are) and a culture (how a people
+builds, furnishes and marks a place). The two come apart, so they are written apart. A group
+is not a set of races.
+
+| Thing | What it is | What it drives |
+|---|---|---|
+| Body | a size: today's race list, and a human | room and door sizes, texture scale |
+| Group | a people with a way of living | walls (if it builds), Props, its sign, light, how it lives in a place |
+
+A group's file says:
+
+- **Members:** one body, several, or any.
+- **Builds:** a way of building, or nothing. A group that builds nothing can only be a holder.
+- **Furnishing:** its Prop Set, its light, its sign.
+- **Habits:** whether it keeps a place up, whether it lights it, whether it fills a place or
+  camps in part of it, and which kinds of place it moves into.
+
+A builder is a group in the role of maker; a holder is a group in the role of who lives there
+now. Today's goblins are the simple case: one body, and it builds. A place may also have no
+builder at all: a natural cave.
+
+| Case | Builder | Holder | What shows |
+|---|---|---|---|
+| Cultists in an abandoned tower | the tower's makers | a group that builds nothing | the makers' walls, worn; the cult in part of it only, the rest left abandoned; one room turned to a new use (a hall as a shrine); the makers' sign struck and the cult's on one panel |
+| Bandits of mixed races in a cave | none | a group with several bodies | bare rock; bedrolls, crates, a fire, a timber barricade; anything they build fits the largest member; the mix shows in the sidecar's hints for a game, never on a surface |
+| The dead of a tomb | the tomb's makers | the same people | nothing changed hands: dust, bones, no fires |
+| A necromancer's servants | the makers | the necromancer's group | the group's Props and sign; the dead are a hint for a game |
+| A court of the dead | the makers | a group of its own | as any holder, with the habits below |
+
+The dead are not a race. Their body is what it was in life, and what marks them is a habit:
+they keep nothing up and light nothing. That is a condition and a Prop Set, not a culture.
+
 ### History comes from the District draw, not beside it
 
 The Districts already say most of what happened. The history is read from them, so the two
@@ -107,16 +141,25 @@ A District's Purpose is its theme, and its race is its builder. A relationship d
 and conditions; it never draws a race (a race is set only by the plan). So two Districts differ
 in builder only where the plan says so.
 
+**History is made for each build, from what exists.** It is drawn from the group files that
+are present, so adding a group is adding a file and removing one is deleting it; a removed
+group stops appearing and nothing else has to change. Nothing remembers an earlier build, and
+there is no record of a wider world here. A tool that wants several zones to agree pins the
+builder, holders and events of each. A pin that names a group that is gone is an error when
+the rules load, never a silent swap.
+
 Two things are new:
 
 - **A District may be held by a people who did not build it** (a new field beside its race).
   Its rooms keep the builder's walls and take the holder's marks and Props. A holder is set
   only by a pin, or drawn for one of two cases the plan already has: the host District at an
   intrusion's breach (the intruder holds it), and an abandoned District (someone moved in).
-  A `sequential` zone never draws one. A drawn holder is the intruding District's race where
-  the plan set one. For an abandoned District it is drawn from the theme's race rules
-  (`[races]` in [`rules/topology/themes.toml`](../../rules/topology/themes.toml)), on the
-  events' own stream. Where neither gives a people other than the builder, no holder is set.
+  A `sequential` zone never draws one. A drawn holder is the intruding District's group where
+  the plan set one. For an abandoned District it is drawn, on the events' own stream, from
+  the groups whose habits say they move into such a place. (The `[races]` table in
+  [`rules/topology/themes.toml`](../../rules/topology/themes.toml) can't serve: it gives each
+  race its home theme, not who might move in.) Where neither gives a people other than the
+  builder, no holder is set.
 - **A zone may have one to three extra events** that only leave marks: a fire, a flood.
 
 ### History explains the structure; it never adds any
@@ -165,8 +208,10 @@ A builder is more than a material. Its file would hold three groups, read by dif
 | Shape | opening silhouette (arch, or post and lintel), proportion, and the shapes race picks today (ceiling form, pit ramps, sizes) | shape look: data picks, code builds, the walk gate judges |
 | Furnishing | Prop Sets, light colour, what a light is (a sconce, a fire pit) | decor |
 
-The builder list is its own list, with a `default` file for a human; it is not the race list
-renamed. Step 2 below fills the surface group only. The shape group stays where it is until
+These are the fields of a group that builds
+([above](#a-people-is-a-group-a-race-is-a-body)). The group list is its own list, with a
+`default` file for a human; it is not the race list renamed. Step 2 below fills the surface
+fields only. The shape group stays where it is until
 the plan's phase 5 gives shapes their modules.
 
 ### A builder's sign, and its defacement
@@ -280,6 +325,10 @@ The output is a starting point for a person
 - **The history is in the sidecar as plain data,** so an author can read what was chosen. To
   change it, the author pins it in the plan's controls or the spec; the sidecar is only
   written.
+- **The sidecar also carries hints for a game,** as advice the generator never applies: for
+  each District its builder, its holder and the holder's members (for spawns and faction), its
+  condition, and each event with its kind and place; a fallen or walled-up way as a gate
+  suggestion. Like pacing and gates, none of it is in the binary.
 
 ## Three kinds of data, kept apart
 
@@ -319,9 +368,9 @@ draws today.
 
 1. **The stock look:** how three stock zones show two peoples (the era rule). It comes first
    because it says what a builder's fields should be.
-2. **A builder file per builder** (planned: `rules/builders/<name>.toml`, with a `default`):
-   the surface group only. Says how the builder list maps onto `dungeon_race` and a
-   District's race.
+2. **A group file per people** (planned: `rules/groups/<name>.toml`, with a `default`): its
+   members and, where it builds, the surface fields only. Says how groups and bodies map onto
+   `dungeon_race` and a District's race.
 3. **Intents, words and lore in the theme file** (planned: `rules/themes/<name>.toml`, the
    plan's phase 4d).
 4. **The brief joins them:** for each slot, the family, pattern and motif the pair comes to,
@@ -330,7 +379,8 @@ draws today.
 6. **One structured material key** in place of the name parsers (the plan's phase 9 puts it
    first when an axis is added; builder, holder and mark are such axes).
 7. **The history in the spec.** It lives in the `ZoneSpec`, written to its JSON only when set,
-   and is copied to the sidecar. A holder field on a District.
+   and is copied to the sidecar with the hints for a game. A holder field on a District; "no
+   builder" as a legal value.
 8. **Mark carriers, one at a time:** variants and the band and panel first (they exist), then
    vertex colour, then the patch slot. Each new kind of picture adds its slot to the texture
    sheet first, and the first carrier's "done" includes the material ceiling.
@@ -383,12 +433,12 @@ It must be able to fail, and it must not pass on what a build already shows.
 
 ## Open questions for the owner
 
-- Can a holder be a group with no race (cultists, undead, a wizard's constructs)?
-- Does a history belong to one zone, or to a wider world that several zones share?
-- Should the sidecar's history also carry hints for a game (who holds each District, for
-  spawns and faction; a sealed way as a gate suggestion), never applied by the generator?
 - Is history on by default once a look passes, or always asked for?
 - May steps 1 to 4 join the plan's phase 4d, which Priority 0 covers, or do they wait?
+
+Answered (2026-12-22): a holder can be a group with no one race; a history belongs to one
+build, and a shared world comes only through pins; the sidecar carries the hints for a game;
+packs made by an outside art tool are wanted.
 
 ## Kept for later
 
@@ -396,6 +446,8 @@ It must be able to fail, and it must not pass on what a build already shows.
 - **Wear that follows use:** floors worn along the paths between doors.
 - **Rank inside one place:** fine work in a shrine, rough work in stores, by one builder.
 - **Magic you can see:** marks thicker near the source of power, dark where it failed.
+- **A room turned to a new use** by a holder (a hall as a shrine): decor's layer, and it needs
+  the holder's Props in a pack. Until then a holder shows only by its sign and the condition.
 - **What a sign stands for:** gods and events, once there is somewhere to say it in words.
 
 ## Review log
@@ -456,4 +508,17 @@ further review asked for; both are in. Consensus reached.
 | A drawn holder had no source for who it is | engineer | the intruding District's race, or the theme's race rules; none where neither differs from the builder |
 | "More right than the baseline" can't be met when the baseline already scores three | designer | then the owner must name walls or marks, not Props or sizes, as what gave it away |
 | The answer list could narrow the answer | art director | it holds every builder in the draw, not only those used |
+
+### Changes after acceptance (2026-12-22)
+
+Owner decisions, written in after round 3. The reviewers have not read these.
+
+- **Groups and bodies.** A holder may be a group with no one race, so a people is a group and
+  a race is a body; a group may build nothing, and a place may have no builder.
+- **History is per build and derived** from the group files present; a shared world comes
+  only through pins.
+- **The sidecar carries hints for a game:** who built and who holds each District, and each
+  event.
+- **A fix:** an abandoned District's holder is drawn from the groups' habits, not from the
+  theme's race table, which maps a race to its home theme.
 
