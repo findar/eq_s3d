@@ -1,0 +1,208 @@
+"""
+tests/test_pack_textures.py
+---------------------------
+The pack provider (S-466 task 2, ``generators/textures/packed.py``): a material a sheet pack
+names is drawn from its picture as it is, in Texture_Mode ``pack``; everything else draws what
+it drew with no pack. Most checks ask the factory directly, under ``factory.texture_packs``;
+one build (a lava forge, as ``test_lava_texture`` builds it, with a pack of its own) checks the
+loop, the archive, the scene and the sidecar.
+"""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from generators.textures import factory
+from generators.textures.base import TextureSpec
+from generators.textures.dds import dds_to_rgb
+from generators.textures.factory import generate_with_mode, texture_mode, texture_packs
+from generators.textures.library import library_rgb
+from generators.textures.factory import picture_dds
+from generators.textures.packed import read
+
+COLOUR = (150, 130, 100)
+SIZE = 256
+
+
+def _png(folder, file, rgba) -> None:
+    (folder / file).parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.ascontiguousarray(rgba), "RGBA").save(folder / file)
+
+
+def _noise(seed: int) -> np.ndarray:
+    rgba = np.random.default_rng(seed).integers(0, 256, (SIZE, SIZE, 4), dtype=np.uint8)
+    rgba[..., 3] = 255
+    return rgba
+
+
+def _opaque(rgb: np.ndarray) -> np.ndarray:
+    return np.dstack([rgb, np.full(rgb.shape[:2], 255, np.uint8)])
+
+
+def _pack(folder, name: str, textures: str, pictures: dict, models: str = ""):
+    """A sheet pack in ``folder``: its ``[textures]`` lines and its pictures by file."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "pack.toml").write_text(
+        f'[pack]\nname = "{name}"\nsource = "a test"\nauthor = "us"\nlicence = "CC0-1.0"\n\n'
+        f"{models}[textures]\n{textures}", encoding="utf-8")
+    for file, rgba in pictures.items():
+        _png(folder, file, rgba)
+    return folder
+
+
+@pytest.fixture
+def sheet(tmp_path):
+    """A pack naming a temple's wall (a brick picture, with an abandoned one), its frieze,
+    and a liquid with a loop."""
+    wall = _opaque(library_rgb("wall_brick_sand_center", COLOUR, SIZE))
+    pictures = {"temple_wall.png": wall, "worn.png": _noise(1), "frieze.png": _noise(2),
+                "water.png": _noise(3), "water_2.png": _noise(4), "water_3.png": _noise(5)}
+    folder = _pack(tmp_path / "sheet", "sheet", (
+        'temple_wall = { slot = "surface", abandoned = "worn.png" }\n'
+        'temple_frieze_wall = { slot = "surface", file = "frieze.png" }\n'
+        'liquid_water = { slot = "liquid", file = "water.png", '
+        'frames = ["water_2.png", "water_3.png"], frame_ms = 150 }\n'), pictures)
+    return read(folder), pictures
+
+
+def _draw(name: str, surface_class: str):
+    return generate_with_mode(TextureSpec(name=name, base_color=COLOUR, size=SIZE,
+                                          surface_class=surface_class))
+
+
+def test_a_named_material_draws_its_picture_and_the_rest_are_unchanged(sheet, no_api_keys):
+    pack, pictures = sheet
+    others = [("temple_floor", "floor"), ("tomb_wall", "wall"), ("wild_plains", "ground"),
+              ("liquid_lava", "liquid"), ("city_ceiling", "ceiling")]
+    before = {n: _draw(n, c) for n, c in others}
+    with texture_packs([pack]):
+        data, mode = _draw("temple_wall", "wall")
+        assert mode == "pack" and data == picture_dds(pack.sheets.named["temple_wall"].picture)
+        assert np.array_equal(dds_to_rgb(data), pictures["temple_wall.png"][..., :3])
+        assert {n: _draw(n, c) for n, c in others} == before
+    assert _draw("temple_wall", "wall")[1] == "library"
+
+
+@pytest.mark.parametrize("mode", ["procedural", "placeholder"])
+def test_procedural_and_placeholder_draw_no_pack_picture(sheet, no_api_keys, monkeypatch, mode):
+    pack, _ = sheet
+    with texture_packs([pack]):
+        with texture_mode(mode):
+            assert _draw("temple_wall", "wall")[1] == mode
+        monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", mode)
+        assert _draw("temple_wall", "wall")[1] == mode
+        monkeypatch.delenv("EQ_S3D_TEXTURE_PROVIDER")
+        # The library mode keeps the pack (design, "The pack provider").
+        with texture_mode("library"):
+            assert _draw("temple_wall", "wall")[1] == "pack"
+
+
+def test_a_forced_provider_wins(sheet, no_api_keys):
+    from generators.textures.placeholder import PlaceholderProvider
+    pack, _ = sheet
+    factory.set_provider(PlaceholderProvider())
+    try:
+        with texture_packs([pack]):
+            assert _draw("temple_wall", "wall")[1] == "placeholder"
+    finally:
+        factory.set_provider(None)
+
+
+def test_a_variant_takes_its_own_picture_or_the_plain_one(sheet, no_api_keys):
+    pack, pictures = sheet
+    with texture_packs([pack]):
+        worn, mode = _draw("temple_abandoned_wall", "wall")
+        assert mode == "pack" and np.array_equal(dds_to_rgb(worn), pictures["worn.png"][..., :3])
+        ruined, mode = _draw("temple_ruined_wall", "wall")
+        assert mode == "pack"
+        assert np.array_equal(dds_to_rgb(ruined), pictures["temple_wall.png"][..., :3])
+
+
+def test_a_pack_picture_for_a_carved_tile_wins_and_a_pack_wall_is_carved_as_a_library_one(
+        sheet, no_api_keys):
+    """The pack's wall is the library's own temple wall picture, so its carved panel and
+    doorway frame are the library's bytes, drawn ``pack``; its frieze has a picture of its own."""
+    pack, pictures = sheet
+    library = {n: _draw(n, "wall") for n in ("temple_panel_wall", "temple_doorframe_wall")}
+    assert {m for _, m in library.values()} == {"library"}
+    with texture_packs([pack]):
+        frieze, mode = _draw("temple_frieze_wall", "wall")
+        assert mode == "pack" and np.array_equal(dds_to_rgb(frieze), pictures["frieze.png"][..., :3])
+        for name, (data, _) in library.items():
+            assert _draw(name, "wall") == (data, "pack"), name
+        assert factory.pack_source("temple_panel_wall").picture.file == "temple_wall.png"
+
+
+def test_two_packs_in_one_process_share_no_cached_picture(sheet, tmp_path, no_api_keys):
+    """Same pack name, same file, other pixels: as a server building twice."""
+    first, _ = sheet
+    other = read(_pack(tmp_path / "other", "sheet", 'temple_wall = { slot = "surface" }\n',
+                       {"temple_wall.png": _noise(9)}))
+    with texture_packs([first]):
+        a = _draw("temple_wall", "wall")[0]
+        wall_a = factory.wall_picture("temple_wall", COLOUR)[0]
+    with texture_packs([other]):
+        b = _draw("temple_wall", "wall")[0]
+        wall_b = factory.wall_picture("temple_wall", COLOUR)[0]
+    assert np.array_equal(dds_to_rgb(b), _noise(9)[..., :3]) and a != b
+    assert not np.array_equal(wall_a, wall_b)
+    with texture_packs([other, first]):        # the first pack that names it wins
+        assert _draw("temple_wall", "wall")[0] == b
+
+
+def test_a_build_reads_sheets_without_loading_models(tmp_path, monkeypatch):
+    import packs
+    from generators import builder
+    sheet = _pack(tmp_path / "s", "s", 'temple_wall = { slot = "surface" }\n',
+                  {"temple_wall.png": _noise(1)})
+    monkeypatch.setenv(builder.PACKS_SETTING, f"{builder.FIXTURE_PACK};{sheet}")
+    monkeypatch.setattr(packs, "load", lambda *a, **k: pytest.fail("a model was loaded"))
+    monkeypatch.setattr(builder, "_SHEETS", {})
+    got = builder.pack_sheets()
+    assert [p.name for p in got] == ["fixture", "s"]
+    assert not got[0].sheets and "temple_wall" in got[1].sheets.named
+
+
+def test_a_build_packs_the_pictures_the_loop_and_names_the_pack(tmp_path, no_api_keys,
+                                                                monkeypatch):
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from core.pfs import PfsArchive
+    from generators import builder
+    from generators.builder import ZoneBuilder
+
+    pictures = {"wall.png": _noise(11), "lava.png": _noise(12), "lava_2.png": _noise(13)}
+    folder = _pack(tmp_path / "forge", "forge", (
+        'lava_wall = { slot = "surface", file = "wall.png" }\n'
+        'liquid_lava = { slot = "liquid", file = "lava.png", frames = ["lava_2.png"], '
+        'frame_ms = 120 }\n'), pictures)
+    monkeypatch.setenv(builder.PACKS_SETTING, str(folder))
+    plan = ZonePlan(name="lavapk", zone_type="dungeon", dungeon_theme="lava_forge",
+                    room_count=10, layout="graph").validate()
+    spec = plan_to_spec(plan, seed=1)
+    result = ZoneBuilder(spec).build(output_dir=tmp_path / "out", write_glb=False)
+
+    side = {e["material"]: e for e in json.loads(
+        result.sidecar_path.read_text(encoding="utf-8"))["textures"]}
+    arc = PfsArchive.from_file(result.eqg_path)
+    wall = side["lava_wall"]
+    assert wall["texture_mode"] == "pack" and (wall["pack"], wall["pack_file"]) == ("forge",
+                                                                                    "wall.png")
+    assert np.array_equal(dds_to_rgb(arc.get(wall["texture"])), pictures["wall.png"][..., :3])
+
+    lava = side["liquid_lava"]
+    assert lava["texture_mode"] == "pack" and lava["pack_file"] == "lava.png"
+    assert lava["frames"] == 2 and lava["frame_ms"] == 120
+    stem = lava["texture"][:-4]
+    files = [f"{stem}.dds", f"{stem}_f01.dds"]
+    assert arc.get(f"{stem}.txt").decode("ascii").split() == ["2", "120", *files]
+    for file, picture in zip(files, ("lava.png", "lava_2.png")):
+        assert np.array_equal(dds_to_rgb(arc.get(file)), pictures[picture][..., :3]), file
+    texture = result.scene.textures[stem]
+    assert texture.frames == (stem, f"{stem}_f01") and texture.frame_ms == 120
+    assert side["lava_floor"]["texture_mode"] == "library"
+    assert {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"} == {"forge"}

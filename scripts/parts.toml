@@ -218,6 +218,7 @@ modules = [
     "generators.textures.font",
     "generators.textures.library",
     "generators.textures.matched",
+    "generators.textures.packed",
     "generators.textures.painters",
     "generators.textures.painters.crafted",
     "generators.textures.painters.foliage",
