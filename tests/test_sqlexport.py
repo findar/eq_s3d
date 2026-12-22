@@ -23,10 +23,14 @@ from generators.sqlexport import (
 )
 from ai.schema import VALID_DUNGEON_THEMES
 from generators import door_model as own
-from generators.doors import LEAVES
 from generators.zone_types import DEFINED_ZONE_TYPES
-from scripts.door_survey import HINGE_SLACK
 from generators.zone_spec import CorridorSpec, GateSpec, RoomSpec, ZoneSpec
+
+#: A door's leaves: one, or two meeting in the middle.
+LEAVES = (1, 2)
+#: How far a door's slab may stand off its wall's line, as a share of its width (the stock door
+#: survey's hinge allowance, step 55).
+HINGE_SLACK = 0.05
 
 SHORT = "arena"
 

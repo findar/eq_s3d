@@ -1,8 +1,7 @@
 """Room decor task 7 (Reqs 5, 7; design P7): decor recipes and Sets as checked data.
 
-The usable-model check runs against FIXTURE Tags: until the tag review (task 4) lands,
-``rules/decor/tags.toml`` marks almost nothing ``use = "yes"``, so the live check reports
-nearly every line unmet, by design.
+The usable-model check runs against FIXTURE catalogues: one model of each kind a line asks for,
+with some taken out.
 """
 
 import importlib.util
@@ -183,15 +182,6 @@ def test_a_bad_toml_file_is_named(tmp_path):
     assert errs[0].file == SETS_FILE and errs[0].field == "toml"
 
 
-def test_kinds_and_sets_a_review_declares_are_accepted(tmp_path):
-    d = _copy(tmp_path, ROOMS_FILE, '{ kind = "bed", at = "anchor" }', '{ kind = "bunk", at = "anchor" }')
-    _copy(tmp_path, SETS_FILE, "orc = []", 'orc = ["crushbone"]')
-    assert {e.field for e in _errors(d)} >= {"members[0].kind", "orc"}
-    (d / "tags.toml").write_text('kinds = { bunk = "furniture" }\nsets = ["crushbone"]\n[models]\n', encoding="utf-8")
-    r = load_decor(d)
-    assert r.groups["bunks"].members[0].kinds == ("bunk",) and r.sets.sets_for(race="orc")[0] == "crushbone"
-
-
 # --- Req 7.3: every Tag asked for has a usable model, or the line is named ---------------------------
 
 
@@ -223,20 +213,6 @@ def test_a_model_meets_a_line_only_at_its_mount_and_with_use_yes(rules):
     models["TORCH_wall"] = _model("TORCH_wall", "torch", "wall")
     got = {(e.where, e.field) for e in unmet(rules, Catalogue(models, cat.kinds, cat.sets))}
     assert ("every", "props[0].kind") not in got
-
-
-def test_a_reviewed_use_yes_in_tags_toml_meets_a_line(tmp_path, rules):
-    """The live catalogue with a review: tags.toml's use = "yes" wins over the proposal."""
-    from generators.decor.catalogue import CATALOGUE_FILE, load
-    entries = json.loads((DECOR_DIR / CATALOGUE_FILE).read_text(encoding="utf-8"))["models"]
-    chest = next(k for k, e in sorted(entries.items())
-                 if e["tags"]["kind"] == "chest" and e["tags"]["mount"] == "floor")
-    none, tags = tmp_path / "none.toml", tmp_path / "tags.toml"
-    none.write_text("[models]\n", encoding="utf-8")
-    tags.write_text(f'[models]\n"{chest}" = {{ use = "yes" }}\n', encoding="utf-8")
-    before = {(e.where, e.field) for e in unmet(rules, load(DECOR_DIR / CATALOGUE_FILE, none))}
-    after = {(e.where, e.field) for e in unmet(rules, load(DECOR_DIR / CATALOGUE_FILE, tags))}
-    assert ("dressing.treasure", "props[0].kind") in before - after
 
 
 # --- Req 7.4: Weights by Layer -------------------------------------------------------------------------
@@ -388,7 +364,7 @@ def test_the_cave_layer_builds_nothing_and_puts_crystals_in_the_climax():
     for room_type in (arch.climax_type, arch.hub_type):
         own = r.recipe_for(room_type)[0]
         assert own.name == f"types.{room_type}" and any(set(ln.kinds) & CRYSTALS for ln in own.lines)
-    # The climax asks for the clusters (tags.toml crystal_cluster) before the shards, every time.
+    # The climax asks for the clusters (crystal_cluster) before the shards, every time.
     climax = r.recipe_for(arch.climax_type)[0]
     assert any(ln.kinds[:1] == ("crystal_cluster",) and ln.chance == 1 and ln.count[0] >= 1 for ln in climax.lines)
     assert r.weights_for("dungeon", theme="cave", kind="deep", room_type=arch.climax_type)[BARE] == 0
@@ -411,10 +387,6 @@ def test_a_cave_build_has_crystals_in_its_climax_and_no_furniture(tmp_path):
     assert props and not [p["key"] for p in props if p["category"] == "furniture"]
     climax = [room for room in side["rooms"] if room["role"] == "climax"]
     assert climax and all(any(p["kind"] == "crystal_cluster" for p in room["props"]) for room in climax)
-    # A plain cave build takes Runnyeye's crystals too (neutral in tags.toml).
-    from generators.decor.catalogue import load
-    assert {"CRYS2E", "CRYSTAL4"} <= set(load().find(kind="crystal", set="neutral")) | set(
-        load().find(kind="crystal_cluster", set="neutral"))
 
 
 # --- scripts/topology_rules.py ---------------------------------------------------------------------
@@ -427,33 +399,26 @@ def _script():
     return mod
 
 
-def _tiny_catalogue(folder: Path, kinds_mounts):
-    """A catalogue.json of one proposed-``use = "yes"`` model per (kind, Mount)."""
-    conf = {f: 0.9 for f in ("category", "kind", "mount", "set", "era", "collision", "suits", "use")}
-    models = {}
-    for kind, mount in kinds_mounts:
-        key = f"{kind.upper()}_{mount.upper()}"
-        models[key] = {"name": key, "source": {"archive": "x_obj.s3d", "wld": "x_obj.wld"},
-                       "tags": {"category": KINDS[kind], "kind": kind, "mount": mount, "set": "neutral",
-                                "era": "classic", "collision": "solid", "suits": ["dungeon"], "use": "yes",
-                                "conf": conf, "why": {}}}
-    (folder / "catalogue.json").write_text(json.dumps({"models": models}), encoding="utf-8")
-    (folder / "tags.toml").write_text("[models]\n", encoding="utf-8")
+def _tiny_catalogue(tr, monkeypatch, kinds_mounts):
+    """The script checks against a catalogue of one usable model per (kind, Mount)."""
+    models = {f"{k.upper()}_{m.upper()}": _model(f"{k.upper()}_{m.upper()}", k, m) for k, m in kinds_mounts}
+    monkeypatch.setattr(tr, "_decor_catalogue", lambda: Catalogue(models=models, kinds=dict(KINDS), sets=("neutral",)))
 
 
-def test_check_names_unmet_lines_and_fails_on_them_only_when_strict(tmp_path, capsys):
+def test_check_names_unmet_lines_and_fails_on_them_only_when_strict(tmp_path, capsys, monkeypatch):
     tr = _script()
     d = _copy(tmp_path)
     r = load_decor(d)
-    _tiny_catalogue(d, [(kinds[0], MOUNTS_FILLING[mount][0]) for _, kinds, mount in asks(r) if kinds[0] != "forge"])
+    _tiny_catalogue(tr, monkeypatch, [(kinds[0], MOUNTS_FILLING[mount][0]) for _, kinds, mount in asks(r)
+                                      if kinds[0] != "forge"])
     assert tr.main(["check", str(d)]) == 0
     out = capsys.readouterr().out
     assert "rooms.toml › groups.forge_set › members[0].kind: found forge (floor)" in out
     assert "1 of" in out and "all checks passed" in out
     assert tr.main(["check", str(d), "--strict"]) == 1
-    _tiny_catalogue(d, [(kinds[0], MOUNTS_FILLING[mount][0]) for _, kinds, mount in asks(r)])
+    _tiny_catalogue(tr, monkeypatch, [(kinds[0], MOUNTS_FILLING[mount][0]) for _, kinds, mount in asks(r)])
     assert tr.main(["check", str(d), "--strict"]) == 0
-    assert "every Tag asked for has a usable model" in capsys.readouterr().out
+    assert "every kind asked for has a pack's model" in capsys.readouterr().out
 
 
 def test_check_fails_on_a_bad_decor_file(tmp_path, capsys):

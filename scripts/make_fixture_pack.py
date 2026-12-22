@@ -910,14 +910,16 @@ def post() -> Shape:
 
 @model("cart")
 def cart() -> Shape:
-    s = Shape().box("wood", 3.2, 5, .3, z=1.6)
+    """A farm cart a real cart's height (its load 5.5 u up), well clear of a step a player could
+    climb onto: the Site step rule refuses a solid top within reach."""
+    s = Shape().box("wood", 3.2, 5, .3, z=2.6)
     for x in (-1.6, 1.6):
-        s.box("wood", .2, 5, 1.3, x, 0, 1.9)
-        s.put(Shape().turned("dark_wood", [(1.5, -.15), (1.5, .15)], 10).turned("iron", [(.35, -.25), (.35, .25)], 6), x * 1.2, .4, 1.5, roll=QUARTER)
-    s.box("wood", 3, .2, 1.3, y=2.4, z=1.9).box("dark_wood", .3, .3, 1.6, y=-2.2).box("dark_wood", 4.0, .3, .3, y=.4, z=1.35)
+        s.box("wood", .2, 5, 2.0, x, 0, 2.9)
+        s.put(Shape().turned("dark_wood", [(2.0, -.15), (2.0, .15)], 10).turned("iron", [(.45, -.25), (.45, .25)], 6), x * 1.2, .4, 2.0, roll=QUARTER)
+    s.box("wood", 3, .2, 2.0, y=2.4, z=2.9).box("dark_wood", .3, .3, 2.6, y=-2.2).box("dark_wood", 4.0, .3, .3, y=.4, z=1.85)
     for x in (-1, 1):
-        s.bar("dark_wood", (x, -2.4, 1.7), (x, -5, 1.9), .25)
-    return s.lump("hay", 2.8, 4.2, 1.4, 8, z=1.9)
+        s.bar("dark_wood", (x, -2.4, 2.6), (x, -5, 2.2), .25)
+    return s.lump("hay", 2.8, 4.2, 2.6, 8, z=2.9)
 
 
 # Debris.

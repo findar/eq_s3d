@@ -74,7 +74,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from core.pfs import PfsArchive  # noqa: E402
 from core.wld import _parse_mesh  # noqa: E402
-from prop_catalogue import _Wld  # noqa: E402
+from wld_walk import _Wld  # noqa: E402
 from site_survey import _frags, _name, _user_data, region_of  # noqa: E402
 
 #: Classic-Velious outdoor zones in the install as ``.s3d``, the Karanas first (the user's

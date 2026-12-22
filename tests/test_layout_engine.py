@@ -19,14 +19,12 @@ own; rule that out before suspecting the code.)
 
 import hashlib
 import json
-from collections.abc import Mapping
 
 import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.builder import ZoneBuilder
-from generators.decor.stock import eq_path_from_env
 from generators.layout import LayoutGenerator
 
 
@@ -267,31 +265,9 @@ _GOLDENS = {
 # cuts follow the wall's courses; nothing else in the Zone_Spec moves. 6446e2dd's own pin
 # (8c3f45da) never matched its tree. With 6446e2dd^ (d167552e) the hashes are 69db8d79 and
 # f05b893b again.
-WITH_INSTALL = {
-    "temple_locks": "9af7518bc71e2b609ad2a1ca1b4d2038fef6c175734da8dac95b9d3e57709c86",
-    "outdoor_dungeon": "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486",
-}
-
-
-class _Goldens(Mapping):
-    """``GOLDENS[label]``: the entry, with the with-install ``.eqg`` hash when
-    ``EQ_PATH`` names an install AT THE TIME OF THE LOOKUP, so a test that points
-    ``EQ_PATH`` at nothing first still reads the no-install bytes."""
-
-    def __getitem__(self, label):
-        fields, seed, spec_golden, eqg_golden = _GOLDENS[label]
-        if label in WITH_INSTALL and eq_path_from_env() is not None:
-            eqg_golden = WITH_INSTALL[label]
-        return fields, seed, spec_golden, eqg_golden
-
-    def __iter__(self):
-        return iter(_GOLDENS)
-
-    def __len__(self):
-        return len(_GOLDENS)
-
-
-GOLDENS = _Goldens()
+#: Since S-465 a build reads nothing from an install, so a build with one is the build without
+#: (the with-install hashes, here until S-465 task 5, were these).
+GOLDENS = _GOLDENS
 
 
 @pytest.mark.parametrize("label", sorted(GOLDENS))

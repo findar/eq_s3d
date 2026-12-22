@@ -35,12 +35,10 @@ import server.app as app_module
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.builder import CUT_FLOOR
-from generators.decor.stock import eq_path_from_env
 from generators.pipeline import generate_validated
 from generators.zone_spec import ZoneSpec
 
 ROOT = Path(__file__).resolve().parent.parent
-EQ = eq_path_from_env()
 pytestmark = [pytest.mark.slow]
 
 
@@ -321,7 +319,7 @@ def test_the_servers_start_warms_the_newest_build(builds, client, monkeypatch):
     build = app_module._ROOM_BUILDS[(name, "v1")][1]
     assert build._check, "the start made the build's cut check"
     assert footprints._FLOORS.of(build._check.shell.surface, build._check.shell.reachable)._fs is not None
-    meshes = room_view.meshes_for(EQ)
+    meshes = room_view.meshes_for()
     assert set(room_view.built_keys(side)) <= set(meshes._cache)
     rep = _view(client, name, CUT_ROOM, decor_seed=CUT_SEED)
     assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
@@ -353,7 +351,7 @@ def test_showing_a_build_warms_its_room_view(builds, client, monkeypatch):
     build = app_module._ROOM_BUILDS[(name, "v1")][1]
     assert build._check, "showing it made the build's cut check"
     assert footprints._FLOORS.of(build._check.shell.surface, build._check.shell.reachable)._fs is not None
-    assert set(room_view.built_keys(side)) <= set(room_view.meshes_for(EQ)._cache)
+    assert set(room_view.built_keys(side)) <= set(room_view.meshes_for()._cache)
     warm = app_module._ROOM_WARM[(name, "v1")]
     assert client.post("/api/room_warm", json={"zone": name, "version": "v1"}).status_code == 202
     app_module._SHOWN_WARM[(name, "v1")].join(600)
@@ -386,7 +384,7 @@ def test_a_reroll_that_cuts_nothing_reads_only_its_rooms_floor(builds, monkeypat
             for local in (True, False):
                 monkeypatch.setattr(room_view.CutCheck, "LOCAL", local)
                 calls.clear()
-                _glb, rep = room_view.view_room(build, rec["id"], eq_path=EQ, room_seed=seed)
+                _glb, rep = room_view.view_room(build, rec["id"], room_seed=seed)
                 got.append((rep["props"], rep["drops"], rep.get("cut"), len(calls)))
             assert got[0][:3] == got[1][:3], (name, rec["id"])
             rerolls += 1

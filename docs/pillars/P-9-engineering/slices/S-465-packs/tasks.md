@@ -25,7 +25,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 2, 3
   - Owns: `generators/builder.py`, `generators/decor/`, `generators/doors.py`, `rules/decor/`, `server/app.py`, `web/src/`, `scripts/equiv.py`, `tests/`
 
-- [ ] 5. Delete the stock import
+- [x] 5. Delete the stock import
   - Card: [cards/05-delete.md](cards/05-delete.md)
   - Type: agent · Size: M · Depends: 4
   - Owns: `generators/decor/`, `generators/doors.py`, `rules/decor/`, `rules/doors/`, `server/app.py`, `web/src/`, `scripts/`, `tests/`, `docs/ARCHITECTURE.md`, `docs/GUIDE.md`

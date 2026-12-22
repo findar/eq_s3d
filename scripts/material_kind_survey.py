@@ -66,7 +66,7 @@ _COS_WALL = math.cos(math.radians(WALL_DEG))
 B, N, C = "built", "natural", "covered"
 
 #: Each surveyed zone's floor textures by kind, from looking at the pictures (2026-12-05).
-#: Classic first, then Kunark and Velious. Era from ``prop_catalogue.ZONE_ERA``.
+#: Classic first, then Kunark and Velious. Era from ``wld_walk.ZONE_ERA``.
 KINDS: Dict[str, Dict[str, str]] = {
     # Classic
     "befallen": {"rnaflr04": B, "rnaxwl02": B, "rock": N},

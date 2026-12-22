@@ -13,8 +13,8 @@ a GLB of that stage alone, and prints its time:
             ``<name>.attach.glb`` (the attached rooms alone, as the box mesh of the layout,
             and the Sites as their ground and Structures).
 ``rooms``   a World and Attachments -> ``ter_<name>.ter``, ``<name>.rooms.glb`` (that TER),
-            ``<name>.rooms.json`` (the RoomContexts; none with Decor ``none`` or no
-            install, as a build) and ``<name>.spec.json`` (the spec, as a build writes it).
+            ``<name>.rooms.json`` (the RoomContexts; none with Decor ``none``, as a
+            build) and ``<name>.spec.json`` (the spec, as a build writes it).
 ``decor``   a rooms file -> ``<name>.decor.glb`` (every room and its Props) and
             ``<name>.decor.json``, as ``scripts/decor_room.py`` does for one room. A build's
             rooms file with its sidecar beside it dresses each District with its own layers;
@@ -431,12 +431,10 @@ def zone_spec(world, attachments, plan, spec=None):
     return ZoneSpec.from_dict(d)
 
 
-def rooms_stage(world, attachments, plan, eq_path=None, use_env: bool = True, spec=None):
+def rooms_stage(world, attachments, plan, spec=None):
     """The Build's TER and RoomContexts from the World and its Attachments: ``(spec, ter,
     recipe, rooms)``. RoomContexts are made as the build makes them for decor: none with
-    Decor ``none``. The Props come from the packs (S-465), so ``eq_path`` and ``use_env`` are
-    no longer read (S-465 task 5 removes them). ``spec``: a saved spec to build instead of the
-    plan's (S-69-Req-1)."""
+    Decor ``none``. ``spec``: a saved spec to build instead of the plan's (S-69-Req-1)."""
     from generators.builder import ZoneBuilder, assign_texel_densities
     from generators.room_context import _Mesh, contexts, site_contexts
 
@@ -733,7 +731,7 @@ def cmd_decor(args) -> List[Path]:
     recipe, rooms = load(path)
     if not rooms:
         print(f"decor {name}: the rooms file holds no RoomContexts (Decor none, or built before "
-              "the packs without an install)")
+              "asset packs without an EverQuest install)")
     # A build's rooms file has its sidecar beside it; its ``decor.districts`` record (a
     # districted build's) dresses each District with its own layers, as the build did.
     side = _file(path.parent, _stem(path, ".rooms.json"), ".zone.json")
@@ -825,7 +823,6 @@ def parser() -> argparse.ArgumentParser:
     d.add_argument("--control", help="the Decor control (default: the file's)")
     d.add_argument("--decor-seed", type=int, help="default: the file's")
     d.add_argument("--boxes", action="store_true", help="draw every Prop as a box")
-    d.add_argument("--eq-path", help="the EverQuest install (default EQ_PATH, else F:\\everquest_rof2)")
     d.set_defaults(run=cmd_decor)
 
     for p in (w, a, r, d):
@@ -839,9 +836,8 @@ IMPORTS = {
     "attach": ("trimesh", "ai.expand", "generators.wilderness.build", "generators.outdoor_dungeon",
                "generators.geometry", "generators.sites.placement", "generators.room_layouts",
                "generators.room_scales", "generators.wall_styles"),
-    "rooms": ("trimesh", "ai.expand", "generators.builder", "generators.room_context",
-              "generators.decor.stock"),
-    "decor": ("trimesh", "decor_room", "generators.decor.placement", "generators.decor.stock"),
+    "rooms": ("trimesh", "ai.expand", "generators.builder", "generators.room_context"),
+    "decor": ("trimesh", "decor_room", "generators.decor.placement", "generators.builder"),
 }
 
 

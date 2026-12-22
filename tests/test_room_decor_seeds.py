@@ -21,10 +21,8 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.builder import ZoneBuilder
-from generators.decor.stock import eq_path_from_env
 from generators.zone_spec import ZoneSpec
 
-EQ = eq_path_from_env()
 
 #: The room's own seed the builds below give one room.
 OWN = 123457
@@ -77,7 +75,7 @@ def _room_view(tmp, room, **kw):
     from generators.decor.room_view import decorate_room, load_build
     b = load_build(tmp, "rds")
     _glb, rep = decorate_room(b.contexts, room, seed=b.seed, control=b.control, layers=b.layers,
-                              eq_path=EQ, mesh=b.mesh, room_seeds=b.room_seeds, **kw)
+                              mesh=b.mesh, room_seeds=b.room_seeds, **kw)
     return rep
 
 

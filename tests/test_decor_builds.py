@@ -28,12 +28,8 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.zon import ZonFile
 from generators.builder import ZoneBuilder
-from generators.decor.stock import eq_path_from_env
 from tests.test_layout_engine import GOLDENS
 
-EQ = eq_path_from_env()
-#: A test of a stock model, which builds no longer place (S-465): deleted in task 5.
-stock_only = pytest.mark.skip(reason="S-465 task 5: a test of a stock model, which builds no longer use")
 
 #: Decorated builds: zone type -> (ZonePlan fields, seed). Pinned seeds whose
 #: Normal build passes the gate first time (see the commit body for the rate).
@@ -752,45 +748,6 @@ def test_a_wall_prop_is_set_on_the_wall_mesh_at_its_own_height():
     lean = _on_wall(prop, model, (-1.0, 0.0), wall(-1.2))        # 0.6 u back at z = 10 to 12
     assert lean.x - 0.5 == pytest.approx(-0.6 + WALL_FLUSH, abs=1e-6) and lean.y == prop.y
     assert WALL_MOVE < 3.0 and _on_wall(prop, model, (-1.0, 0.0), wall(-3.0, foot=-3.0)) is None
-
-
-@stock_only
-def test_mistbanner_hangs_in_front_of_its_wall():
-    """Task 13 finding 1, the banner the user missed: MISTBANNER's cloth is a plane 0.9 u
-    behind its origin (-X), and its origin stood 0.14 u off the wall, so the cloth hung
-    inside the wall. Placed now with its measured side and reach, every vertex of the real
-    model is on the room's side of a flat wall, the cloth within 0.25 u of it."""
-    from dataclasses import replace
-
-    import numpy as np
-    from generators.decor.catalogue import load
-    from generators.decor.rules import load_decor
-    from generators.decor.placement import place
-    from generators.decor.stock import Importer
-    from tests.test_decor_placement import box_room, fixture_catalogue
-
-    rules = load_decor()
-    real = load().models["MISTBANNER"]
-    fixture = fixture_catalogue(rules)
-    models = {k: (replace(real, key=k, tags=m.tags) if m.tags.kind == "banner" and m.tags.mount == "wall" else m)
-              for k, m in fixture.models.items()}
-    cat = type(fixture)(models=models, kinds=fixture.kinds, sets=fixture.sets)
-    v = np.array([(q.x, q.y, q.z) for q in Importer(EQ).get("MISTBANNER").ter.vertices])
-    c = box_room(room_type="throne", kind="deep", h=40.0)
-    n = 0
-    for seed in range(6):
-        for p in place(c, rules, cat, "dense", decor_seed=seed).props:
-            if p.kind != "banner":
-                continue
-            n += 1
-            cs, sn = math.cos(p.yaw), math.sin(p.yaw)
-            w = v[:, :2] @ np.array([[cs, sn], [-sn, cs]]) * p.scale + (p.x, p.y)
-            # MISTBANNER's side is -X: its wall faces the way its front (+X) does
-            face = min((f for f in c.walls if f.nx * cs + f.ny * sn > 0.999),
-                       key=lambda f: math.hypot(p.x - f.x, p.y - f.y))
-            ahead = (w[:, 0] - face.x) * face.nx + (w[:, 1] - face.y) * face.ny
-            assert ahead.min() >= 0.0 and ahead.min() <= 0.25, (p, float(ahead.min()))
-    assert n > 0
 
 
 @pytest.mark.slow

@@ -1,18 +1,19 @@
-# rules/doors/themes.toml -- which stock zones stand for each dungeon theme, for door models.
+# rules/doors/themes.toml -- which stock zones stood for each dungeon theme's door models, and
+# each theme's doorway frames.
+#
+# Builds pack our own door (generators/door_model.py, step 423) and read only [doorways] below.
+# [themes] and [wide] picked a stock door model for each theme's doorways (step 55, from
+# rules/doors/catalogue.json, which the deleted scripts/door_survey.py made); no build reads them
+# since asset packs (S-465). They are still checked while the rule editor's doors template names
+# them.
 #
 # [themes]
 # theme = { zones = ["<stock short name>", ...] }
 #
 # Theme names are the dungeon themes (ai/schema.py VALID_DUNGEON_THEMES). A door model's themes
-# (rules/doors/catalogue.json, scripts/door_survey.py) are the themes listing a zone whose stock
-# doors rows use it. A zone may stand for more than one theme. Classic to PoP zones (the
-# default look), chosen by what each zone is in the game; a zone with no swinging door the
-# survey keeps adds nothing.
-#
-# A theme's optional `kin` (step 173) names the themes whose doors suit it next best: a doorway
-# none of the theme's own doors fits takes the best fit of its kin before any other theme's.
-# A theme's optional `open = true` (step 307) leaves such a doorway open instead: no door of
-# another theme, nor the fallback.
+# were the themes listing a zone whose stock doors rows use it. A theme's optional `kin` (step
+# 173) named the themes whose doors suit it next best; its optional `open = true` (step 307) left
+# a doorway none of its own doors fits open.
 
 [themes]
 fortress = { zones = ["highkeep", "mistmoore", "chardok", "chardokb", "karnor", "kurn",

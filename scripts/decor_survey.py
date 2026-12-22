@@ -29,10 +29,10 @@ reports per zone and room style:
 It also works out every catalogue model's **observed** fields, over every zone that
 places it (outdoor zones from the terrain under them, rooms or not): height over the
 floor, distance to the nearest wall, under a ceiling or not, scale, mount, zone type,
-and what stands near it. ``--write`` puts them in ``rules/decor/catalogue.json``
-through ``prop_catalogue.put_observed``. Over a model's upright floor placements it also
-measures its **sunk foot** (step 359): how deep stock sinks its bottom under the floor
-(``foot``, model units); ``--write-sunk`` writes only that.
+and what stands near it, and over a model's upright floor placements its **sunk foot** (step
+359): how deep stock sinks its bottom under the floor (``foot``, model units). The stock
+catalogue it reads (``--catalogue``) and wrote them into was deleted with the stock import
+(S-465); a catalogue of the same form must be given.
 
 Floors, walls and ceilings come from the zone mesh only (``Surfaces``): a WLD floor
 winds down (``floors_up=False``), a built one up. Placed objects aren't in the mesh, so
@@ -43,15 +43,14 @@ judged by the same code (task 14).
 
 Usage::
 
-    python scripts/decor_survey.py --eq-path F:\everquest_rof2
-    python scripts/decor_survey.py --eq-path F:\everquest_rof2 --zones paw,qeynos --no-observe
-    python scripts/decor_survey.py --eq-path F:\everquest_rof2 --write
-    python scripts/decor_survey.py --eq-path F:\everquest_rof2 --write-sunk
+    python scripts/decor_survey.py --eq-path F:\everquest_rof2 --catalogue <catalogue.json>
+    python scripts/decor_survey.py --eq-path F:\everquest_rof2 --catalogue <catalogue.json> --zones paw,qeynos --no-observe
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import re
 import struct
@@ -902,23 +901,6 @@ def observed_entry(per_zone: dict, types: dict) -> dict:
     } | _sunk_foot(allrows)
 
 
-def put_sunk(cat: dict, observed: dict, out: Path) -> int:
-    """Write only each entry's observed ``foot`` (``_sunk_foot``) into the catalogue, keeping
-    every other field; the number of entries that have one."""
-    import prop_catalogue
-    n = 0
-    for key, entry in cat["models"].items():
-        obs = entry.get("observed")
-        if obs is None:
-            continue
-        obs.pop("foot", None)
-        if "foot" in observed.get(key, {}):
-            obs["foot"] = observed[key]["foot"]
-            n += 1
-    prop_catalogue.write(cat, out)
-    return n
-
-
 def _type_counts(zones: dict) -> dict:
     c = Counter()
     for v in zones.values():
@@ -1036,27 +1018,17 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--eq-path", required=True, type=Path)
     ap.add_argument("--zones", default=",".join(list(STYLES) + list(CITIES)))
-    ap.add_argument("--catalogue", type=Path, default=ROOT / "rules" / "decor" / "catalogue.json")
+    ap.add_argument("--catalogue", type=Path, required=True,
+                    help="a stock model catalogue (the deleted rules/decor/catalogue.json's form)")
     ap.add_argument("--cache", type=Path, default=ROOT / "output" / "decor_survey" / "cache",
                     help="keep each zone's walk-surface faces here")
     ap.add_argument("--no-observe", action="store_true",
                     help="skip the catalogue's observed fields (every placing zone)")
-    ap.add_argument("--write", action="store_true",
-                    help="write the observed fields into the catalogue")
-    ap.add_argument("--write-sunk", action="store_true",
-                    help="measure only the observed fields and write only their sunk foot "
-                         "(step 359) into the catalogue, every other field kept")
     ap.add_argument("--jobs", type=int, default=None)
     ap.add_argument("--layout", action="store_true",
                     help="also measure how rooms lay their lights out and which kinds they hold once")
     args = ap.parse_args(argv)
-    import prop_catalogue
-    cat = prop_catalogue.load(args.catalogue)
-    if args.write_sunk:
-        observed, _types = observe_all(args.eq_path, cat, args.jobs)
-        n = put_sunk(cat, observed, args.catalogue)
-        print(f"wrote sunk ends of {n} models to {args.catalogue}")
-        return 0
+    cat = json.loads(args.catalogue.read_text(encoding="utf-8"))
     rows = survey(args.eq_path, args.zones.split(","), cat, args.cache, args.layout)
     print_bands(rows)
     if args.layout:
@@ -1074,9 +1046,6 @@ def main(argv=None) -> int:
         tot = sum(mounts.values())
         print("  placements by mount: " + ", ".join(f"{m} {mounts[m] / tot:.2f}"
                                                     for m in MOUNTS + ("unknown",)))
-        if args.write:
-            prop_catalogue.put_observed(cat, observed, args.catalogue)
-            print(f"wrote observed fields to {args.catalogue}")
     return 0
 
 

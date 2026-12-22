@@ -21,12 +21,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from ai.expand import plan_to_spec  # noqa: E402
 from ai.schema import ZonePlan  # noqa: E402
 from analyzer.traverse import AgentModel  # noqa: E402
-from generators.decor.stock import eq_path_from_env  # noqa: E402
+from analyzer.zonelist import _install_from_env  # noqa: E402
 from generators.geometry import build_mesh  # noqa: E402
 import decor_survey as ds  # noqa: E402
 import wall_survey as ws  # noqa: E402
 
-EQ = eq_path_from_env()
+EQ = _install_from_env()
 needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 

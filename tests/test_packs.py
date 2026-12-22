@@ -184,25 +184,24 @@ def test_the_measures(make):
 
 
 def test_measured_as_the_stock_models_were():
-    """Placement's distances were tuned to the stock catalogue's measures, so these agree with it."""
+    """Placement's distances were tuned to the stock catalogue's measures, so these agree with it.
+    Its taper (``points``) is pinned: the stock catalogue's ``points_of`` read these meshes so before
+    it was deleted (S-465 task 5)."""
     from analyzer.footprints import _hull
-    from prop_catalogue import points_of
     from site_survey import measure_model
-    from types import SimpleNamespace as Bag
 
     spindle = Mesh([[0, 0, 0], [3, 0, 7], [-3, 3, 7], [-3, -3, 7], [0, 0, 20]], np.zeros((5, 3)), np.zeros((5, 2)),
                    [[0, 2, 1], [0, 3, 2], [0, 1, 3], [4, 1, 2], [4, 2, 3], [4, 3, 1]], np.zeros(6), np.ones(6))
     walled = mesh_of(*HUT[:3])
     closed = mesh_of(*HUT, ((0, 0, 0), (20, 1, 10)))
-    for mesh, inside in ((mesh_of(*HUT), True), (walled, False), (closed, False), (spindle, False)):
+    for mesh, inside, points in ((mesh_of(*HUT), True, [0, 0]), (walled, False, [0, 0]), (closed, False, [0, 0]),
+                                 (spindle, False, [3.5, 3.5])):
         old = measure_model(mesh.positions, mesh.triangles, ~mesh.solid)
         assert measure.walk_in(mesh) == old["walk_in"] == inside
         assert measure.solid_share(mesh) == pytest.approx(old["solid_share"])
         plan = mesh.positions[:, :2]
         assert np.allclose(measure.outline(mesh), _hull(plan - (plan.min(0) + plan.max(0)) / 2), atol=0.006)
-        ter = Bag(vertices=[Bag(x=x, y=y, z=z) for x, y, z in mesh.positions],
-                  polygons=[Bag(v1=a, v2=b, v3=c) for a, b, c in mesh.triangles])
-        assert list(measure.points(mesh)) == points_of(ter)
+        assert list(measure.points(mesh)) == points
 
 
 # -- refusals -----------------------------------------------------------------------------------
@@ -387,9 +386,8 @@ def test_a_trap_on_open_ground_must_say_it_is_for_indoors(make, capsys):
 
 def test_the_kinds_are_decors():
     """The kinds a pack may name are the ones recipes ask for, each in the same Category."""
-    from generators.decor.rules import DECOR_DIR, read_reviews
-    kinds = read_reviews(DECOR_DIR / "tags.toml")[1]
-    assert {k.name: k.category for k in default_rules().kinds.values()} == kinds
+    from generators.decor.catalogue import KINDS
+    assert {k.name: k.category for k in default_rules().kinds.values()} == KINDS
 
 
 # -- the fixture pack (scripts/make_fixture_pack.py) ------------------------------------------------

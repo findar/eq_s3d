@@ -12,8 +12,8 @@ instead of a zone build.
 
 Props are the packs' models (``builder.shelf``, S-465), each coloured by its textures' mean
 colour; one no pack holds is a box of its measured size, coloured by its Category, and the
-report says so (``--boxes`` and ``--eq-path`` are no longer read; S-465 task 5 removes them). A recording has no built wall mesh, so wall Props stand where
-placement put them.
+report says so. A recording has no built wall mesh, so wall Props stand where placement put
+them.
 
 A build's rooms file (its sidecar ``<name>.zone.json`` beside it) is drawn by the Server's room
 view's own redraw (``room_view.view_room``; S-57-Req-1, S-59-Req-2): dressed as the build dressed
@@ -32,7 +32,6 @@ Usage::
 The rules take the layers a build would: the theme's and race's (``rules/decor/themes.toml``;
 from the recording's plan, else a corridor's context, which carries the zone's), then each
 ``--layer``.
-    python scripts/decor_room.py <file> --any-use       # preview: count use = "review" models too
 """
 
 from __future__ import annotations
@@ -50,7 +49,7 @@ from generators.builder import shelf  # noqa: E402
 from ai import schema  # noqa: E402
 from generators.decor.rules import CONTROLS, DEFAULT_CONTROL, layers_for  # noqa: E402
 from generators.decor.room_view import (  # noqa: E402,F401 - Meshes, prop_parts, room_parts: scripts/stage.py's
-    Meshes, any_use, decorate_room, eq_path_of, prop_parts, room_parts, view_room, write_glb, zone_theme_race)
+    Meshes, decorate_room, prop_parts, room_parts, view_room, write_glb, zone_theme_race)
 from generators.room_context import load  # noqa: E402
 
 
@@ -76,9 +75,6 @@ def main(argv=None) -> int:
                     "default: as built); a recording: salt the decor stream (default: the room's seed)")
     ap.add_argument("--layer", action="append", default=[], help="a decor layer to merge on (repeatable; "
                     "a build's: on every District's theme)")
-    ap.add_argument("--any-use", action="store_true", help='count use = "review" models as usable (preview only)')
-    ap.add_argument("--boxes", action="store_true", help="draw every Prop as a box, without the install")
-    ap.add_argument("--eq-path", help="the EverQuest install (default EQ_PATH, else F:\\everquest_rof2)")
     args = ap.parse_args(argv)
 
     path = Path(args.context)
@@ -87,7 +83,6 @@ def main(argv=None) -> int:
     if room not in {c.id for c in rooms}:
         raise SystemExit(f"no room {room!r}; the file holds {', '.join(c.id for c in rooms)}")
     ctx = next(c for c in rooms if c.id == room)
-    eq = None if args.boxes else eq_path_of(args.eq_path)
     cat = shelf().catalogue
     build = _build_beside(path)
     if build is None:
@@ -96,11 +91,11 @@ def main(argv=None) -> int:
         theme, race = zone_theme_race(_recipe, rooms, ctx)
         layers = layers_for(theme, race, args.layer, schema.RULES_DECOR_DIR)
         glb, report = decorate_room(rooms, room, seed=args.decor_seed, control=args.control or DEFAULT_CONTROL,
-                                    layers=layers, eq_path=eq, catalogue=cat, preview_any_use=args.any_use)
+                                    layers=layers, catalogue=cat)
     else:
-        glb, report = view_room(build, room, eq_path=eq, control=args.control,
+        glb, report = view_room(build, room, control=args.control,
                                 extra_layers=tuple(args.layer) if args.layer else None,
-                                room_seed=args.decor_seed, catalogue=cat, preview_any_use=args.any_use)
+                                room_seed=args.decor_seed, catalogue=cat)
     out = Path(args.out)
     stem = f"{path.stem.removesuffix('.rooms')}_{room}"
     out.mkdir(parents=True, exist_ok=True)
@@ -121,9 +116,6 @@ def main(argv=None) -> int:
         for x in report["drops"]:
             reasons[x["reason"]] = reasons.get(x["reason"], 0) + 1
         print(f"  {len(report['drops'])} dropped: " + ", ".join(f"{k} x{n}" for k, n in sorted(reasons.items())))
-    usable = len(cat.usable())
-    if usable < 200 and not args.any_use:
-        print(f"  note: only {usable} models are use = \"yes\"; --any-use previews with every catalogued model")
     for note in report["notes"]:
         print(f"  note: {note}")
     problems = report["check"]

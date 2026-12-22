@@ -1,9 +1,10 @@
 """Room decor task 8 (Reqs 5, 6, 8, 13.4, 13.5; design P5, P8, P13): placing Props in a room.
 
 Every test here reads RoomContexts, from the recorded room corpus (``tests/fixtures/rooms/``)
-or built by hand; none builds a zone. The models come from a FIXTURE catalogue (``fixture``):
-until the tag review (task 4) lands, ``rules/decor/tags.toml`` marks only a few models
-``use = "yes"``, so the live catalogue would leave most lines unmet by design.
+or built by hand; none builds a zone. The models come from a FIXTURE catalogue (``fixture``): a
+plain model of each kind every line asks for. Tests of one shape (a mesh under its origin, a
+round rock, a spindle stalactite) read a stock model's measures from ``stock_models``
+(``tests/fixtures/stock_models.json``: the stock catalogue's entries before S-465 task 5).
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from generators.decor.catalogue import KINDS, Catalogue, Model, Tags
+from generators.decor.catalogue import KINDS, SETS, Catalogue, Model, Tags
 from generators.decor.placement import (CORRIDOR, FRAME, HEAD_HEIGHT, LAYERS, PLAYER_HALF_WIDTH, Decorated, Room, check,
                                         place, size_of)
 from generators.decor.rules import DECOR_DIR, MOUNTS_FILLING, NEUTRAL, ROOMS_FILE, SETS_FILE, asks, load_decor
@@ -108,6 +109,28 @@ def with_cultures(rules):
         shutil.copy(DECOR_DIR / ROOMS_FILE, Path(t) / ROOMS_FILE)
         shutil.copy(CULTURE_SETS, Path(t) / SETS_FILE)
         return replace(rules, sets=load_decor(t).sets)
+
+
+#: Stock catalogue entries kept as test data when the stock catalogue went (S-465 task 5).
+STOCK_MODELS = ROOT / "tests" / "fixtures" / "stock_models.json"
+
+
+def stock_models() -> Catalogue:
+    """The stock models the shape tests name (``STOCK_MODELS``), as the stock catalogue gave them."""
+    import json
+    raw = json.loads(STOCK_MODELS.read_text(encoding="utf-8"))["models"]
+    models = {}
+    for key, e in raw.items():
+        t = e["tags"]
+        models[key] = Model(
+            key=key, name=e["name"], archive="", wld="", animation=e["animation"], measured=e["measured"],
+            observed=e["observed"], placed=e["placed"], textures=(),
+            tags=Tags(category=t["category"], kind=t["kind"], mount=t["mount"], set=t["set"], era=t["era"],
+                      collision=t["collision"], suits=tuple(t["suits"]), use=t["use"], condition=t["condition"]),
+            open_ground=e.get("open_ground"), wall_side=e.get("wall_side"),
+            outline=tuple(map(tuple, e["outline"])) if e.get("outline") else None,
+            hang=e.get("hang"), column=e.get("column"), front=e.get("front"))
+    return Catalogue(models=models, kinds=dict(KINDS), sets=SETS)
 
 
 @pytest.fixture(scope="module")
@@ -523,10 +546,11 @@ def test_floor_and_raised_props_stand_on_their_bottom(decorated, hand):
 def test_a_site_prop_tops_out_clear_of_a_step(rules):
     """Room-decor task 13: at a Site, a solid floor Prop's top a step over the ground round it
     is half in the gate's band; the half out of it is a pocket walled in (wilderness seed 23,
-    dense: a crate 3 u tall). The shipped catalogue: the fixture's models don't suit Sites."""
-    from generators.decor.catalogue import load as load_catalogue
+    dense: a crate 3 u tall). The shipped catalogue, the fixture pack's: the fixture's models
+    don't suit Sites."""
+    from generators.decor.catalogue import shipped
     from generators.decor.placement import SITE_STEP_SLACK, STEP_UP
-    cat = load_catalogue()
+    cat = shipped()
     n = 0
     for c in CORPUS:
         if c.source != "site":
@@ -566,8 +590,7 @@ def test_a_model_is_drawn_at_stocks_scale():
     """Step 106 (P-5-22): stock places GENMETCRATE700 at 0.25 (p50 over 182 placements); a
     0.5-2 limit on the scale drew it at 0.5, twice its stock size. The shipped catalogue's
     entry draws at stock's median, its size the measured one times that."""
-    from generators.decor.catalogue import load as load_catalogue
-    m = load_catalogue().models["GENMETCRATE700"]
+    m = stock_models().models["GENMETCRATE700"]
     sz = size_of(m)
     assert sz.scale == m.observed["scale"][1] == 0.25
     assert sz.w == pytest.approx(m.measured["w"] * 0.25) and sz.below == pytest.approx(m.measured["below"] * 0.25)
@@ -579,9 +602,8 @@ def test_a_round_model_stands_on_the_floor_under_its_mesh(rules):
     it. Here a 1.5 u dip under that corner only: the rock stands on the floor its outline
     covers, not in the dip. The shipped catalogue's LROCK308 and its measured outline."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import LIFT, _foot_sink, _in_polygon, _Placer
-    cat = load_catalogue()
+    cat = stock_models()
     m = cat.models["LROCK308"]
     sz = size_of(m)
     assert sz.outline is not None
@@ -611,9 +633,8 @@ def test_a_round_model_leaves_no_pocket_by_a_wall(rules):
     didn't. Placement reads its outline: the spot is refused, and ``check`` finds the cut."""
     import random
     from dataclasses import replace
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import Prop, _Placer
-    cat = load_catalogue()
+    cat = stock_models()
     # At the scale the case was found at (2, the old 0.5-2 limit; stock's p50 is 5 and step 106
     # draws it so, 48 u across, more than this room's corner takes).
     m = replace(cat.models["GKROCKS401"], observed={**cat.models["GKROCKS401"].observed, "scale": [2.0, 2.0, 2.0]})
@@ -810,10 +831,9 @@ def test_a_model_drawn_standing_hangs_turned_over_flush_with_the_ceiling(rules):
     over, its base is flush with the ceiling and its points hang down. SLCSTALAG400 is drawn
     hanging, point down, and hangs as it is."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import _Placer
     from generators.decor.rules import Line
-    cat = load_catalogue()
+    cat = stock_models()
     line = Line(("crystal",), "", "ceiling", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
     ctx = box_room(w=60.0, d=60.0, h=60.0)
     for key, turned in (("POECRYST503", True), ("SLCSTALAG400", False)):
@@ -836,9 +856,8 @@ def test_nothing_stands_floor_to_ceiling(rules):
     open ground. SLCSTALAG404's spindle runs to a point at its top, so it stands free as a
     stalagmite, sunk as stock sinks it and showing at most ``HANG_SHARE`` of the room's height."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import HANG_SHARE, LIFT, _blunt_column, _Chooser, _foot_sink, _Placer
-    cat = load_catalogue()
+    cat = stock_models()
     blunt = cat.models["WARRENSTALAG200"]
     assert _blunt_column(blunt)
     sz = size_of(blunt)
@@ -865,9 +884,8 @@ def test_a_stalagmite_shows_at_most_three_quarters_of_the_room(rules):
     shows ``HANG_SHARE`` of it, never under stock's smallest (its ``observed.scale`` p10), and
     stands in no room too low for that."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import HANG_SHARE, _Placer
-    cat = load_catalogue()
+    cat = stock_models()
     m = cat.models["KDSTALAG202"]
     sz = size_of(m)
     least = m.observed["scale"][0]
@@ -889,9 +907,8 @@ def test_every_floor_prop_shows_at_most_three_quarters_of_the_room(rules):
     takes the smaller scale that keeps it to that share too (never under stock's p10), stands as
     it is where it fits, and stands nowhere too low for its smallest."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import HANG_SHARE, _least_rise, _Placer
-    cat = load_catalogue()
+    cat = stock_models()
     m = cat.models["TRTSTONE101"]
     sz = size_of(m)
     least = m.observed["scale"][0]
@@ -911,10 +928,9 @@ def test_a_boss_too_low_for_its_stalagmite_takes_a_lower_one(rules):
     rubble chip stood in. A lower stalagmite of the cave's takes its place behind the boss, no
     blunt column among them, within the room's share."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import HANG_SHARE, STALACTITE, _blunt_column, _least_rise, _Placer
     from generators.decor.rules import Line
-    cat = load_catalogue()
+    cat = stock_models()
     spindle = cat.models["SLCSTALAG404"]
     h = 40.0
     assert _least_rise(spindle) > HANG_SHARE * h
@@ -937,10 +953,9 @@ def test_a_hanging_prop_is_at_most_three_quarters_of_the_room(rules):
     with head room under it; any other hanging model (HFTACKLE400's 77 u rope) hangs only where
     it fits as it is."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import HANG_SHARE, _Placer
     from generators.decor.rules import Line
-    cat = load_catalogue()
+    cat = stock_models()
     line = Line(("stalactite",), "", "ceiling", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
     m = cat.models["STALAG101"]
     sz = size_of(m)
@@ -971,9 +986,8 @@ def test_a_floor_stalagmite_stands_sunk_as_stock_sinks_it(rules):
     (its ``observed.foot``), and placement stood it on its bottom. In a room it stands sunk its
     p50 deep, and its top, not its bottom, is what's fitted under the ceiling."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import FOOT_MIN, LIFT, _column, _foot_sink, _Placer
-    cat = load_catalogue()
+    cat = stock_models()
     m = cat.models["KDSTALAG202"]
     assert not _column(m)
     sz = size_of(m)
@@ -994,13 +1008,13 @@ def test_a_room_holds_rocks_up_to_stocks_count_for_its_floor(rules):
     the room unless this is dense decor"): at Sparse and Normal decor a room's rocks and rubble
     number at most stock's count for a room of its reached floor (``STOCK_ROCKS``); Dense goes
     above it."""
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import ROCK_CAP, ROCK_KINDS, STOCK_ROCKS, rock_cap
     from generators.decor.rules import load_decor
     assert rock_cap(box_room(w=60.0, d=50.0)) == 2                 # 3000 u^2
     assert rock_cap(box_room(w=80.0, d=80.0)) == 3                 # 6400 u^2
     assert rock_cap(box_room(w=200.0, d=200.0)) == STOCK_ROCKS[-1][1]
-    cat = load_catalogue()
+    from generators.decor.catalogue import shipped
+    cat = shipped()
     cave = load_decor(layers=["cave"])
     capped, over = 0, 0
     for seed in range(12):
@@ -1020,10 +1034,9 @@ def test_ceiling_props_hang_clear_of_the_walls(rules):
     """S-357-Req-1: a ceiling Prop's whole plan keeps ``HANG_WALL_GAP`` off every wall; the
     grid's cells reach the wall, so a plan over them alone could hang flat on it."""
     import random
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import HANG_WALL_GAP, _Placer
     from generators.decor.rules import Line
-    cat = load_catalogue()
+    cat = stock_models()
     line = Line(("stalactite",), "", "ceiling", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
     m = cat.models["SLCSTALAG402"]
     n = 0
@@ -1568,7 +1581,7 @@ def test_decor_room_writes_a_glb_of_one_room(tmp_path, capsys):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     path = FIXTURES / "war_city_troll.json"
-    assert mod.main([str(path), "--room", "room_6", "--out", str(tmp_path), "--any-use"]) == 0
+    assert mod.main([str(path), "--room", "room_6", "--out", str(tmp_path)]) == 0
     glb = tmp_path / "war_city_troll_room_6.glb"
     assert glb.read_bytes()[:4] == b"glTF"
     assert (tmp_path / "war_city_troll_room_6.decor.json").is_file()
@@ -1651,7 +1664,6 @@ def test_a_lone_prop_that_cuts_floor_has_a_spot_to_move_to(path):
     scattered rock in a full room were offered no spot on master, so each dropped. The move now
     tries a Dressing off the walkway as placing it does, and a scattered Prop at every free cell
     past its first draws; each finds one. (The build keeps each there: step 167's archive.)"""
-    from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import Prop, move_spots
 
     recipe, (ctx,) = load(path)
@@ -1659,7 +1671,7 @@ def test_a_lone_prop_that_cuts_floor_has_a_spot_to_move_to(path):
     props = [Prop(**{**d, "outline": tuple(map(tuple, d["outline"])) if d.get("outline") else None})
              for d in mv["props"]]
     p = props[mv["i"]]
-    spots = move_spots(ctx, props, mv["i"], load_catalogue(), salt=mv["salt"])
+    spots = move_spots(ctx, props, mv["i"], stock_models(), salt=mv["salt"])
     assert spots
     for q in spots:
         assert (q.key, q.line, q.mount) == (p.key, p.line, p.mount)

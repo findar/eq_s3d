@@ -16,7 +16,7 @@ r"""Measure how stock zones build ladders (ladders step 240, task 1).
 
 **Where they are.** ``.s3d``: every 0x15 instance in ``objects.wld`` of such an actor,
 its mesh from ``<zone>_obj.s3d`` or the global ``gequip*.s3d``, at its x, y, z, yaw
-(512ths of a turn, counter-clockwise, ``prop_catalogue``'s reading), pitch, roll and
+(512ths of a turn, counter-clockwise, as the stock catalogue read them), pitch, roll and
 scale. ``.eqg``: the binary ZON's objects (the archive's ``.zon`` or the loose
 ``<zone>.zon``, ``analyzer.footprints.world_triangles``) and the ``EQTZ`` zones'
 placeables and ``.tog`` groups (``core.terrain_dat``).
@@ -582,7 +582,7 @@ def nav_links(path: Path) -> np.ndarray:
 def _era(zone: str, fmt: str) -> str:
     if fmt == "eqg":
         return "god+"
-    from prop_catalogue import ZONE_ERA
+    from wld_walk import ZONE_ERA
     return ZONE_ERA.get(zone, "later")
 
 

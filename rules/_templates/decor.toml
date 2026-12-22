@@ -608,7 +608,7 @@ new = { kind = "", at = "round", count = [1, 2] }
 
 [fields."groups.*.members[].kind"]
 type = "text|names"
-help = "A catalogue kind, or a list of kinds best first"
+help = "A kind of Prop (packs name their models by it), or a list of kinds best first"
 kind = "decor_kind"
 
 [fields."groups.*.members[].at"]
@@ -693,7 +693,7 @@ new = { kind = "", at = "scatter" }
 
 [fields."*.props[].kind"]
 type = "text|names"
-help = "A catalogue kind, or a list of kinds best first"
+help = "A kind of Prop (packs name their models by it), or a list of kinds best first"
 kind = "decor_kind"
 
 [fields."*.props[].group"]
@@ -737,7 +737,7 @@ step = 1
 
 [fields."*.*.props[].kind"]
 type = "text|names"
-help = "A catalogue kind, or a list of kinds best first"
+help = "A kind of Prop (packs name their models by it), or a list of kinds best first"
 kind = "decor_kind"
 
 [fields."*.*.props[].group"]
@@ -1002,7 +1002,7 @@ new = { kind = "", at = "scatter" }
 
 [fields."rooms.toml:when[].props[].kind"]
 type = "text|names"
-help = "A catalogue kind, or a list of kinds best first"
+help = "A kind of Prop (packs name their models by it), or a list of kinds best first"
 kind = "decor_kind"
 
 [fields."rooms.toml:when[].props[].group"]
@@ -1110,89 +1110,6 @@ help = "A race's decor layers"
 type = "names"
 help = "Files in decor/layers laid over rooms.toml for this race's builds, in order"
 kind = "decor_layer"
-
-[fields."tags.toml:"]
-type = "table"
-keys = ["accept", "kinds", "sets", "models"]
-
-[fields."tags.toml:accept"]
-type = "text"
-help = "proposed lets models the auto-tagger left for review into builds; reviewed only use = yes"
-values = ["proposed", "reviewed"]
-
-[fields."tags.toml:kinds"]
-label = "Extra kinds"
-type = "map"
-help = "Kinds beyond the catalogue's built-in ones, each with its Category"
-
-[fields."tags.toml:kinds.*"]
-type = "text"
-help = "This kind's Category; the name is lowercase letters, digits and _"
-values = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
-new = "other"
-
-[fields."tags.toml:sets"]
-label = "Extra Sets"
-type = "names"
-help = "Sets (cultures) beyond the built-in ones, for models' set and sets.toml"
-
-[fields."tags.toml:models"]
-label = "Models"
-type = "map"
-help = "Your review of each catalogue model; a field here wins over the proposal"
-
-[fields."tags.toml:models.*"]
-type = "table"
-help = "One model's review, keyed by its catalogue entry (NAME or NAME@zone)"
-new = { use = "yes" }
-
-[fields."tags.toml:models.*.category"]
-type = "text"
-help = "The model's Category; it must match its kind's Category"
-values = ["light", "container", "furniture", "hanging", "structure", "debris", "plant", "other"]
-
-[fields."tags.toml:models.*.kind"]
-type = "text"
-help = "The model's kind: a catalogue kind, or one declared in kinds above; brings its Category"
-kind = "decor_kind"
-
-[fields."tags.toml:models.*.mount"]
-type = "text"
-help = "Where the model attaches: floor, wall, ceiling, or raised on another object"
-values = ["floor", "wall", "ceiling", "raised"]
-
-[fields."tags.toml:models.*.set"]
-type = "text"
-help = "The culture the model belongs to: a built-in Set or one declared in sets"
-
-[fields."tags.toml:models.*.era"]
-type = "text"
-help = "The expansion the model comes from"
-values = ["classic", "kunark", "velious", "luclin", "pop", "later"]
-
-[fields."tags.toml:models.*.collision"]
-type = "text"
-help = "solid or partial blocks placement and walking; passable doesn't"
-values = ["solid", "partial", "passable"]
-
-[fields."tags.toml:models.*.suits"]
-type = "names"
-help = "Zone types, room kinds, room types and dungeon themes the model suits"
-values = ["dungeon", "city", "outdoor", "entrance", "chamber", "passage", "hub", "lair", "hall", "deep", "armory", "barracks", "battle_arena", "cave_mouth", "cavern", "collapsed_gallery", "crystal_grotto", "dragon_lair", "entry_hall", "flooded_gallery", "forge", "gatehouse", "grotto", "guard_post", "inner_sanctum", "laboratory", "ossuary", "prison_cell", "ritual_chamber", "sacrifice_chamber", "shrine", "storeroom", "summoning_hall", "sump", "throne", "vault", "warren", "fortress", "war_city", "temple", "tomb", "wizard_lair", "corrupted_sanctum", "mine_delve", "sunken_ruin", "lava_forge", "ice_keep", "cave"]
-
-[fields."tags.toml:models.*.condition"]
-type = "text"
-help = "Ruined or pristine; a room never mixes the two, unknown goes with either"
-values = ["pristine", "ruined", "unknown"]
-
-[fields."tags.toml:models.*.use"]
-type = "text"
-help = "yes lets the model into builds, no keeps it out, review leaves it to accept"
-values = ["yes", "no", "review"]
-
-[fields."tags.toml:models.*.note"]
-type = "text"
-help = "Free text: why this line is here, such as what the user said"
 
 # What "New file" starts a decor layer as; {name} is the file's name without .toml.
 [[new_file]]

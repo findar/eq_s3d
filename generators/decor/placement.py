@@ -3393,8 +3393,8 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
         from generators.decor.rules import load_decor
         rules = load_decor()
     if catalogue is None:
-        from generators.decor.catalogue import load
-        catalogue = load()
+        from generators.decor.catalogue import shipped
+        catalogue = shipped()
     rng = stream(context, decor_seed)
     p = _Placer(context, rules, catalogue, rng, _salt(context, decor_seed))
     if control == "none":

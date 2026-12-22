@@ -43,7 +43,7 @@ STAGES: Mapping[str, Tuple[str, str]] = {
     "materials": ("Materials", "Which floor and wall textures a room takes for what it needs (frozen, polished ...)."),
     "doors": ("Doors", "Which stock zones' door models each theme uses."),
     "lights": ("Lights", "Each room purpose's own light in a zone with Districts."),
-    "decor": ("Decor", "The props that furnish a room, which models stand for them, and the theme and race layers."),
+    "decor": ("Decor", "The props that furnish a room, the Sets of each race, and the theme and race layers."),
     "packs": ("Asset packs", "What a pack of props is refused for, and what each kind of prop is like when its pack doesn't say."),
     "sites": ("Outdoor Sites", "Sites in outdoor zones: what they are, who built them, which biomes hold them."),
     "stock_zones": ("Stock zones", "What each stock zone is, part by part: its kind of place, setting and races. Textures and palettes are matched against it; dungeons are not built from it yet."),
@@ -52,7 +52,6 @@ STAGES: Mapping[str, Tuple[str, str]] = {
 #: What a file is for when its first line doesn't say (``# rules/x.toml -- what it is``).
 FILE_ABOUT: Mapping[str, str] = {
     "rooms/transitions.toml": "what stands in a corridor between two rooms' wall styles",
-    "decor/tags.toml": "the stock model catalogue's tags: which models stand for which kinds",
     "materials/materials.toml": "looks, the roles rooms ask for, and which rooms ask for which role",
 }
 

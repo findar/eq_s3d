@@ -70,7 +70,7 @@ def test_a_family_with_no_form_gets_the_built_form():
 
 def test_hints_are_the_familys_and_the_files_own():
     decor = rule_registry.family("decor")
-    assert "accept" in decor.hints_for("tags.toml") and "accept" not in decor.hints_for("rooms.toml")
+    assert "races" in decor.hints_for("themes.toml") and "races" not in decor.hints_for("rooms.toml")
     topo = rule_registry.family("topology")
     assert topo.hints_for("themes.toml")["*.layers"]["kind"] == "layer"
 

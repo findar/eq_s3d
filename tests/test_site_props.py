@@ -4,8 +4,9 @@ A Site's POIs and ground are dressed by decor's own placement from the Site's Ro
 haybales and a cart at a farmstead, crates at a camp, offerings at a shrine. Props keep off
 the Site_Clear (the approach, each opening's apron, the margin round the Site's ground) and
 every Structure, and decor's own check holds on every recorded Site (these run on the corpus,
-no build). P11 (``slow``, needs the install): on 40 seeds at Normal and Dense, the Sites with
-their Props pass the wilderness Footprint gate, trees and Structures included.
+no build). P11 (``slow``): on 40 seeds at Normal and Dense, the Sites with their Props pass the
+wilderness Footprint gate, trees and Structures included. The models are the shipped catalogue's,
+the fixture pack's (``catalogue.shipped``).
 """
 
 from __future__ import annotations
@@ -16,10 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from generators.decor.catalogue import load as load_catalogue
+from generators.decor.catalogue import shipped
 from generators.decor.placement import SITE_MARGIN, check, place
 from generators.decor.rules import load_decor
-from generators.decor.stock import eq_path_from_env
 from generators.room_context import load
 from generators.sites.rules import load_sites
 
@@ -38,7 +38,7 @@ def rules():
 
 @pytest.fixture(scope="module")
 def catalogue():
-    return load_catalogue()
+    return shipped()
 
 
 @pytest.fixture(scope="module")
@@ -142,10 +142,9 @@ def test_decor_none_places_nothing_at_a_site(rules, catalogue):
 
 
 # ---------------------------------------------------------------------------
-# P11: the Footprint gate on 40 seeds (slow, needs the install)
+# P11: the Footprint gate on 40 seeds (slow)
 # ---------------------------------------------------------------------------
 
-EQ = eq_path_from_env()
 P11_SEEDS = range(1, 41)
 #: P11 runs in blocks of seeds so the parallel runner spreads it (about 20 s a block).
 P11_BLOCKS = [P11_SEEDS[i:i + 10] for i in range(0, len(P11_SEEDS), 10)]
@@ -154,7 +153,6 @@ P11_BLOCKS = [P11_SEEDS[i:i + 10] for i in range(0, len(P11_SEEDS), 10)]
 
 @pytest.mark.gate
 @pytest.mark.slow
-@pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 @pytest.mark.parametrize("control", CONTROLS)
 @pytest.mark.parametrize("block", range(len(P11_BLOCKS)))
 def test_p11_sites_with_props_pass_the_footprint_gate(rules, catalogue, control, block):
@@ -162,7 +160,8 @@ def test_p11_sites_with_props_pass_the_footprint_gate(rules, catalogue, control,
     wilderness Footprint gate with the trees and Structures, every POI reached and every
     Site_Clear free, on 40 seeds (here one control, one block of them). The gate reads what a build
     stands on the ground (``ground_scene``, its Props from ``builder.decor_for``). Which models may stand on open ground is the
-    catalogue's measured ``open_ground`` (``prop_catalogue.py screen``), not judged here."""
+    catalogue's ``open_ground`` (a pack's model not marked ``indoors``, which ``scripts/check_pack.py``
+    screens), not judged here."""
     import generators.wilderness.build as wb
     from analyzer import bowl_gate
     from analyzer.footprints import check_footprints

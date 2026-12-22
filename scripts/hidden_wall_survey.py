@@ -93,7 +93,7 @@ FAR = 600.0              # u: a ray that hits nothing this near
 
 def _wld_faces(data: bytes):
     """Every zone triangle of a WLD: (T,3,3) corners, passable, bitmap stem, render method."""
-    from prop_catalogue import _Wld
+    from wld_walk import _Wld
     w = _Wld(data)
     tris, passable, bitmap, method = [], [], [], []
     for i in range(1, len(w.frags)):

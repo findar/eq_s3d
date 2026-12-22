@@ -189,8 +189,8 @@ def load_app():
     patch_runtime()
     from server import app as server_app
     from core.paths import OutputRoot
-    # What the server's startup (its lifespan) does, minus the room view's warm, which needs
-    # an EverQuest install the browser never has.
+    # What the server's startup (its lifespan) does, minus the room view's warm: in the page a
+    # first room draw makes its loads.
     tempfile.tempdir = str(OutputRoot(server_app.OUTPUT_DIR).mkdir(".tmp"))
     _app = server_app.app
     return _app

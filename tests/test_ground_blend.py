@@ -407,9 +407,9 @@ def test_reads_back_as_stock_blend_reads():
     write one: the same property names and types, the weight binary in su with sv = 1 - su,
     and the texture UV (u, v) the tiling."""
     from core.pfs import PfsArchive
-    from generators.decor.stock import eq_path_from_env
+    from analyzer.zonelist import _install_from_env
 
-    eq = eq_path_from_env()
+    eq = _install_from_env()
     if eq is None:
         pytest.skip("EQ_PATH is not set (no EQ install to read)")
     arc = PfsArchive.from_file(eq / "beastdomain.eqg")

@@ -56,8 +56,6 @@
  "generators/wilderness/synth.py | F401 | `typing.Optional` imported but unused": 1,
  "scripts/decor_survey.py | F401 | `math` imported but unused": 1,
  "scripts/decor_survey.py | F841 | Local variable `pa` is assigned to but never used": 1,
- "scripts/door_survey.py | F401 | `math` imported but unused": 1,
- "scripts/door_survey.py | F401 | `typing.Tuple` imported but unused": 1,
  "scripts/dungeon_vertical_survey.py | F841 | Local variable `hi` is assigned to but never used": 1,
  "scripts/entryway_survey.py | F541 | f-string without any placeholders": 4,
  "scripts/generate_profile.py | F401 | `statistics` imported but unused": 1,

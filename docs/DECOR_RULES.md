@@ -14,13 +14,13 @@ The designs are
 [`generators/decor/rules.py`](../generators/decor/rules.py) loads and checks the
 files, [`generators/decor/placement.py`](../generators/decor/placement.py) places
 Props from them, and [`generators/decor/catalogue.py`](../generators/decor/catalogue.py)
-holds the model Tags. Topology rules have their own guide,
+holds the kinds and the models' Tags, read from the asset packs. Topology rules have their own guide,
 [`docs/TOPOLOGY_RULES.md`](TOPOLOGY_RULES.md).
 
 ## What decor rules do
 
-Decor furnishes a built zone's rooms, corridors and Sites with stock models
-(Props). Each room is placed on its own from its RoomContext (its floor, walls,
+Decor furnishes a built zone's rooms, corridors and Sites with models from
+asset packs (Props). Each room is placed on its own from its RoomContext (its floor, walls,
 Features and POIs), so Props never change the geometry. Each room takes, in
 order:
 
@@ -34,9 +34,9 @@ order:
 A corridor takes its zone type's corridor recipe instead, and a Site takes its
 Site kind's recipe.
 
-A line asks for Props by **Tag**: a catalogue kind (`torch`, or a list of kinds,
-best first) or a **Group** of kinds placed together. Only models with
-`use = "yes"` in the catalogue can fill it. The number of Props a line places is
+A line asks for Props by **Tag**: a kind (`torch`, or a list of kinds, best
+first) or a **Group** of kinds placed together. A pack's model of that kind, at
+the line's Mount and in the room's Set, can fill it. The number of Props a line places is
 its `count`, times its Category's **Weight** for this room, times its **Scale**,
 times the **Decor control** (none, sparse, normal or dense). `chance` is how
 likely the line is to appear at all. `bare` is the chance that a room takes only
@@ -56,7 +56,6 @@ Everything is in `rules/decor/`:
 |---|---|
 | `rooms.toml` | the base: recipes, Groups, Dressing, Weights, `moves`, `once` |
 | `sets.toml` | which culture's models (Sets) a room takes, by race, Purpose and zone type |
-| `tags.toml`, `catalogue.json` | every stock model and its Tags (kind, Category, Mount, Set, `use`) |
 | `themes.toml` | which decor layers each Purpose and race takes |
 | `layers/<name>.toml` | a decor layer; [`rules/decor/layers/README.md`](../rules/decor/layers/README.md) is the short form of this guide |
 
@@ -64,10 +63,10 @@ Scales (`by`) are the ones in
 [`rules/rooms/scales.toml`](../rules/rooms/scales.toml): `finish`, `structure`
 and `clutter`.
 
-The stock catalogue (`catalogue.json`, `tags.toml`) is planned to give way to
-asset packs in `packs/`
-([step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md), in progress).
-The recipes will keep choosing models by Tag.
+The models are the asset packs' in `packs/`
+([step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md)): each pack's
+`pack.toml` names each model's kind, and [`rules/packs.toml`](../rules/packs.toml)
+says what a kind is like when its pack doesn't. The recipes choose models by Tag.
 
 ## The format, field by field
 
@@ -101,7 +100,7 @@ nothing.
 
 | Field | Required | Values |
 |---|---|---|
-| `kind` | one of `kind`, `group` | a catalogue kind, or a list of them, best first |
+| `kind` | one of `kind`, `group` | a kind, or a list of them, best first |
 | `group` | one of `kind`, `group` | a Group name; a Group stands on the floor |
 | `at` | yes | room lines: `on_wall`, `ceiling` (their own Mounts); `along_wall`, `corners`, `centre`, `far_end`, `scatter`, `rows`, `by_door`, `on_dais` (floor). Dressing: `beside`, `behind`, `flank`, `round` (floor), `wall` |
 | `count` | | a number or `[low, high]` (default 1), at most 12 |
@@ -381,7 +380,7 @@ python scripts/topology_rules.py draw-decor --layer tomb      # ... with layers 
 1. **check** loads the base, then each file in `layers/` merged onto it alone,
    then each Purpose and race in `themes.toml` with its layers. It prints `ok`
    or `FAIL` for each step (a layer's line lists its entries). It lists the
-   lines that no `use = "yes"` model meets as `unmet`; these fail the check
+   lines that no pack's model meets as `unmet`; these fail the check
    only with `--strict`, and at build time they drop. It exits with code 1 if
    anything failed:
 
@@ -431,8 +430,8 @@ nope.toml › layer › name: found "nope", expected a decor layer in decor/laye
 - **The merged set is checked as a whole.** A layer can be fine alone and
   still break the set: replacing `weights.default` without every Category fails
   as `rooms.toml + <layer>.toml`.
-- **Unmet lines drop without a warning at build time.** A kind with no
-  `use = "yes"` model at the line's Mount places nothing. `check` lists these
+- **Unmet lines drop without a warning at build time.** A kind with no pack's
+  model at the line's Mount places nothing. `check` lists these
   lines, and `--strict` fails on them.
 - **The build caches the rules per process.** After you edit a layer, restart
   the server. (The room view, step 15 task 4, reads the files fresh.)
@@ -451,8 +450,8 @@ nope.toml › layer › name: found "nope", expected a decor layer in decor/laye
    stand instead of it. A look over the whole build (lighter, darker, more
    debris) goes in `[weights.layer]`. A `weights.themes.<theme>` entry reaches
    only that Purpose's rooms, so on any other build it does nothing.
-4. Use kinds that have `use = "yes"` models in the catalogue at the line's
-   Mount.
+4. Use kinds that a pack has a model of at the line's Mount
+   (`python scripts/check_pack.py --recipes` lists the lines none meets).
 5. Run `check rules/decor`, then `draw-decor --layer <name>`, and compare the
    Props per room and the shares with the base page.
 6. Try it on a build (`--decor-layer <name>`) and look at the rooms in the

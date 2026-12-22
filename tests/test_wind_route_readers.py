@@ -123,8 +123,8 @@ def test_path_corridors_have_floor():
 # --- Decor -------------------------------------------------------------------------------
 
 def _install():
-    from generators.decor.stock import eq_path_from_env
-    return eq_path_from_env()
+    from analyzer.zonelist import _install_from_env
+    return _install_from_env()
 
 
 def _check_props(seed, ctx, props, cor):
