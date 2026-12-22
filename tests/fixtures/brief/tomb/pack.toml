@@ -1,0 +1,25 @@
+# The dungeon classic eq tomb brief's pictures as an asset pack. Fill in [pack], put each PNG beside
+# this file, and check the folder: python scripts/check_pack.py <this folder>
+
+[pack]
+name = ""        # lower-case letters, digits and _, from a letter
+source = ""      # where the pictures came from
+author = ""      # who painted them
+licence = ""     # what lets you use them, as in "CC0-1.0"
+may_commit = false   # true when the licence lets them be in a public repository
+
+[textures]
+tomb_doorframe_wall = { slot = "doorframe" }
+tomb_frieze_wall = { slot = "frieze" }
+tomb_panel_wall = { slot = "panel" }
+craft_trim_knuckles_wall = { slot = "trim" }
+craft_trim_sill_wall = { slot = "trim" }
+doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
+craft_ossuary_cemented_wall = { slot = "crafted" }
+craft_ossuary_wall = { slot = "crafted" }
+craft_skull_wall_wall = { slot = "crafted" }
+liquid_water = { slot = "liquid" }
+tomb_ceiling = { slot = "surface" }
+tomb_floor = { slot = "surface" }
+tomb_rock_wall = { slot = "surface" }
+tomb_wall = { slot = "surface" }
