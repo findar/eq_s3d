@@ -12,7 +12,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/mesh/context.py` (new), `generators/geometry.py` (its import line after the `from .mesh import ...` lines, and `MeshBuilder.__init__`), `scripts/parts.toml` (one line), `scripts/check_context.py` (new)
 
-- [ ] 2. The build's hand-offs on `mb.ctx`
+- [x] 2. The build's hand-offs on `mb.ctx`
   - Card: [cards/02-handoffs.md](cards/02-handoffs.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/mesh/rooms.py` (the `_reveals` and `_plane_runs` lines), `generators/mesh/openings.py` (`_wrap_reveals`, `_close_mouth`, `_add_breach_rim`, `add_breach_break`: their `_reveals`, `_plane_runs` and `_breach_rims` lines)
