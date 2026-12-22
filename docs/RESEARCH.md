@@ -1366,3 +1366,22 @@ light pass over the whole tile.
 `brief.json` and join them to each slot itself. The scripts and pictures were kept in an
 ignored `output/` folder on the lead's machine and are not in the repository.
 
+**Timber and metal (Dec 22, 2026).** Three of the generator's own layouts went through the
+same workflow, two seeds at each of two strengths. "Lines kept" is the share of the layout's
+strongest edges still there (a new measure; the brick wall scores 0.75 to 0.78 at 0.42 on it,
+and 0.59 to 0.68 at 0.55).
+
+| Layout | Lines kept at 0.42 | At 0.55 | What it looked like |
+|---|---|---|---|
+| plank floor (`craft_deck`) | 0.79, 0.84 | 0.72, 0.74 | boards and board ends held at 0.42; at 0.55 one seed added iron straps nobody asked for, the other lost its board ends |
+| riveted iron (`craft_iron_rust`) | 0.79, 0.81 | 0.65, 0.68 | plates and rivet rows held at 0.42, reading as painted metal; at 0.55 rust speckle drowned the rivets |
+| timber wall (`craft_beam`) | 0.38, 0.38 | 0.25, 0.26 | the layout is wavy grain with no boards or beams in it; at 0.55 the grain turned to swirls with no direction |
+
+- **Structure in the layout is what holds.** Planks and plates, which have lines, held better
+  than brick. The timber wall, which has none, was not held at all: words alone ("grain running
+  left to right") did not keep the grain's direction.
+- **So a timber wall needs boards or beams drawn in its layout first.** That is a change to the
+  generator's recipe, not to the prompt.
+- **0.42 is the working strength for all three,** as for brick.
+- **Not tried:** more than two seeds; any judging beyond the lead's eye; a look in 3D.
+

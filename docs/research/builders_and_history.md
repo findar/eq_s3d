@@ -213,7 +213,7 @@ do not carry them all.
 
 | The theme asks for | A human builder | A goblin builder | Carried by |
 |---|---|---|---|
-| walls | laid brick, even courses | placed rough stones, uneven | the picture (stone family, bond) |
+| walls | laid brick, even courses | placed rough stones, uneven | the picture (material family, pattern) |
 | marks of magic | runes cut in a band | bold signs gouged on a panel | the band and panel slots |
 | a grand doorway | a dressed stone arch | a big lintel on two posts | shape; the door frame slot |
 | light | wall sconces | fire pits | Props and the light's colour |
@@ -230,11 +230,15 @@ load, not a silent gap.
 
 ### What a builder is
 
+A builder is not only a mason. It reaches for a family of material (dressed stone, brick,
+timber, metal) and works it its own way: a wall may be a timber palisade, a door iron-bound
+planks or rough ones lashed with hide. The generator has recipes for all four families.
+
 A builder is more than a material. Its file would hold three groups, read by different parts:
 
 | Group | Fields | Layer |
 |---|---|---|
-| Surface | stone family, bond, how even, ornament set, its sign, colour temperature and how light or dark it works, edge quality (crisp or chipped) | surface look: data |
+| Surface | material family (stone, brick, timber, metal), pattern, how even, ornament set, its sign, colour temperature and how light or dark it works, edge quality (crisp or chipped) | surface look: data |
 | Shape | opening silhouette (arch, or post and lintel), proportion, and the shapes race picks today (ceiling form, pit ramps, sizes) | shape look: data picks, code builds, the walk gate judges |
 | Furnishing | Prop Sets, light colour, what a light is (a sconce, a fire pit) | decor |
 
