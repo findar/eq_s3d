@@ -37,7 +37,7 @@ def _stair_piece(mb, along_x, u0, u1, v0, v1, fz, cz, edges,
     if ub - ua < 1e-6 or vb - va < 1e-6:
         return
     x0, y0, x1, y1 = _uv_rect(along_x, ua, ub, va, vb)
-    rec = getattr(mb, "_well_rec", None)
+    rec = mb.ctx.well_rec
     if rec is not None:             # a railed or open well's pieces (step 178)
         rec.append((ua, ub, va, vb, fz, cz))
 
@@ -142,7 +142,7 @@ def _stair_flight(mb, along_x, axis, s0, d, z0, n, r, height, l0, l1,
 
 
 def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
-                       wall_mat, ceiling_mat, shaft=None):
+                       wall_mat, ceiling_mat, shaft=None, passage=None):
     """Build a planned stair (``stair_layout``) on its carry leg. ``shaft``
     (``(water material or None,)``) builds it as a water column instead
     (``generators.shafts``, step 38 task 5), where its layout can hold one."""
@@ -170,13 +170,14 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
     if lay.dug_ramp:
         # Step 304: a dug straight ramp, flat to each door's wall plane and
         # subdivided (``_add_straight_leg``'s ramp).
-        mb._add_straight_leg(sx, sy, z0, ex, ey, z1, along_x, hw, height, 0, *mats)
+        mb._add_straight_leg(sx, sy, z0, ex, ey, z1, along_x, hw, height, 0, *mats,
+                             passage=passage)
         return
     if lay.cramped:
         # No room for two lanes: the hand-count stair stretched over the
         # leg (its treads come out short; the gate names it).
         mb._add_straight_leg(sx, sy, z0, ex, ey, z1, along_x, hw,
-                             height, plan.risers, *mats)
+                             height, plan.risers, *mats, passage=passage)
         return
 
     def level(z):
@@ -274,7 +275,7 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
         return keep + tuple(extra)
 
     if bare:
-        mb._well_rec = []
+        mb.ctx.well_rec = []
     try:
         if lay.tower:
             mb._tower_lanes(lay, a1, a2, b2, a3, v_at, r, height, level,
@@ -284,10 +285,10 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
                                  level, walls, cap, far_end, near_end,
                                  mats)
     finally:
-        rec, mb._well_rec = getattr(mb, "_well_rec", None), None
+        rec, mb.ctx.well_rec = mb.ctx.well_rec, None
     if bare:
-        mb._well_last = (rec, a2)     # what ``well_drop`` reads (step 193)
-        if getattr(mb, "_well_measure", False):
+        mb.ctx.well_last = (rec, a2)     # what ``well_drop`` reads (step 193)
+        if mb.ctx.well_measure:
             return
         rail = RAIL_H * corridor_body_h(height)
         # Railed: every floor pair; open: those past ``rail_over`` (step 225).

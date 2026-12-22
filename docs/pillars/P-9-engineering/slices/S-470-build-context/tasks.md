@@ -7,32 +7,32 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
 
 ## Tasks
 
-- [ ] 1. The context module, the check and the builder's `ctx`
+- [x] 1. The context module, the check and the builder's `ctx`
   - Card: [cards/01-context.md](cards/01-context.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/mesh/context.py` (new), `generators/geometry.py` (its import line after the `from .mesh import ...` lines, and `MeshBuilder.__init__`), `scripts/parts.toml` (one line), `scripts/check_context.py` (new)
 
-- [ ] 2. The build's hand-offs on `mb.ctx`
+- [x] 2. The build's hand-offs on `mb.ctx`
   - Card: [cards/02-handoffs.md](cards/02-handoffs.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/mesh/rooms.py` (the `_reveals` and `_plane_runs` lines), `generators/mesh/openings.py` (`_wrap_reveals`, `_close_mouth`, `_add_breach_rim`, `add_breach_break`: their `_reveals`, `_plane_runs` and `_breach_rims` lines)
 
-- [ ] 3. The memos on `mb.ctx`
+- [x] 3. The memos on `mb.ctx`
   - Card: [cards/03-memos.md](cards/03-memos.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/mesh/corridors.py` (`_junctions`), `generators/mesh/openings.py` (`_room_mouths`, `_room_flares`), `generators/mesh/floors.py` (`_floor_grids`, `_covers_of`, `_cover_hall`)
 
-- [ ] 4. A planned stair's falls and the well gauge on `mb.ctx`
+- [x] 4. A planned stair's falls and the well gauge on `mb.ctx`
   - Card: [cards/04-stairs.md](cards/04-stairs.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/geometry.py` (`_shaft_water`'s `_fall_of` lines), `generators/shafts.py` (the `_fall_of` line), `generators/mesh/stairs.py` (`_stair_piece`'s `_well_rec` lines, `_add_planned_stair`'s well lines), `generators/shapes/flights.py` (`well_gaps`' gauge lines), `scripts/well_drop_survey.py` (its `well_gaps`' gauge lines)
 
-- [ ] 5. The passage context, passed down the funnel
+- [x] 5. The passage context, passed down the funnel
   - Card: [cards/05-passage.md](cards/05-passage.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/geometry.py` (`add_corridor`, `_emit_route`, `_add_leg`, `_leg_mouthed`), `generators/mesh/corridors.py` (its top import, `_add_straight_leg`, `_add_rough_leg`, `_add_winding_leg`), `generators/mesh/openings.py` (its top import, `_door_runout`, `_door_at`), `generators/mesh/bridges.py` (its top import, `_add_bridge_leg`, `_add_bridge_span`), `generators/mesh/stairs.py` (its top import, `_add_planned_stair`'s signature and its two `_add_straight_leg` calls)
 
-- [ ] 6. The old names go
+- [x] 6. The old names go
   - Card: [cards/06-aliases.md](cards/06-aliases.md)
   - Type: agent · Size: S · Depends: 2, 3, 4, 5
   - Owns: `generators/geometry.py` (`MeshBuilder.__init__`)

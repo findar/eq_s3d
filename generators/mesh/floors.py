@@ -28,9 +28,9 @@ def _floor_grids(mb, spec: ZoneSpec):
     """``covered.floor_grids`` for *spec*, worked out once per spec this builder builds."""
     from ..covered import floor_grids
     key = id(spec)
-    if getattr(mb, "_grids_key", None) != key:
-        mb._grids_key, mb._grids = key, floor_grids(spec)
-    return mb._grids
+    if mb.ctx.grids_key != key:
+        mb.ctx.grids_key, mb.ctx.grids = key, floor_grids(spec)
+    return mb.ctx.grids
 
 
 def _grid_faces(mb, first: int, names, origin) -> None:
@@ -223,10 +223,10 @@ def _covers_of(mb, spec: ZoneSpec):
     """The spec's covered floors (``generators.covered``), worked out once per spec this
     builder builds, their materials registered in ``spec.materials``."""
     key = id(spec)
-    if getattr(mb, "_covers_key", None) != key:
+    if mb.ctx.covers_key != key:
         from ..covered import register_covers
-        mb._covers_key, mb._covers = key, register_covers(spec)
-    return mb._covers
+        mb.ctx.covers_key, mb.ctx.covers = key, register_covers(spec)
+    return mb.ctx.covers
 
 
 def _cover_hall(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
@@ -235,11 +235,11 @@ def _cover_hall(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
     the District's drifts of dirt (S-338, ``_fade_faces``), on the grid it was laid on, the
     drifts running on from its rooms across the door."""
     key = id(spec)
-    if getattr(mb, "_halls_key", None) != key:
+    if mb.ctx.halls_key != key:
         from ..covered import hall_covers
         mb._covers_of(spec)                    # registers the covered materials
-        mb._halls_key, mb._halls = key, hall_covers(spec)
-    cover = mb._halls.get(cor.id)
+        mb.ctx.halls_key, mb.ctx.halls = key, hall_covers(spec)
+    cover = mb.ctx.halls.get(cor.id)
     if cover is None or cover.floor not in mb._material_index:
         return
     mb._fade_faces(start, mb._material_index[cover.floor], spec, [cover])

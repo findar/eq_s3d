@@ -1016,7 +1016,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
             cut_planes.add((axis, at))
             if laid:
                 span_ = ehi - elo
-                mb._reveals[(_cor.id, _end)] = {
+                mb.ctx.reveals[(_cor.id, _end)] = {
                     "axis": axis, "at": at, "out": 1.0 if side in "EN" else -1.0,
                     "c0": c0, "c1": c1, "top": top, "w": w, "elo": elo,
                     "run": span_ / max(1, round(span_ * laid["cols"] / tex_unit)) * laid["cols"],
@@ -1450,9 +1450,9 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                 normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
                 for axis in (0, 1):
                     if abs(a[axis] - b[axis]) < 1e-6:
-                        mb._plane_runs.setdefault((axis, round(a[axis], 3), 1.0 if normal[axis] > 0 else -1.0),
-                                                  []).append((a[1 - axis], b[1 - axis], along,
-                                                              min(la, lb), max(ha, hb)))
+                        mb.ctx.plane_runs.setdefault((axis, round(a[axis], 3), 1.0 if normal[axis] > 0 else -1.0),
+                                                     []).append((a[1 - axis], b[1 - axis], along,
+                                                                 min(la, lb), max(ha, hb)))
                 top = door_top(a, b)
                 if top is not None:
                     bands = [(top, ha, top, hb)]

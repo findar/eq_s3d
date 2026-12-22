@@ -16,6 +16,8 @@ import math
 import random
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
+from .context import NO_PASSAGE
+
 if TYPE_CHECKING:
     from ..geometry import Polygon
     from ..zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -224,7 +226,7 @@ def _wrap_reveals(mb, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat:
     the line the frame stops at is cut on it, so the faces either side share their edges."""
     from ..geometry import REVEAL_SHARE, SURROUND_SNAP, Polygon, _clip_keep
     for end in ("from", "to"):
-        r = mb._reveals.get((cor.id, end))
+        r = mb.ctx.reveals.get((cor.id, end))
         if r is None:
             continue
         axis, at, out, w = r["axis"], r["at"], r["out"], r["w"]
@@ -366,7 +368,7 @@ def _close_mouth(mb, axis: int, plane: float, lo: float, hi: float, _depth: floa
     # it counted along the plane's axis whichever way the wall faced, so half the mouths
     # were mirrored against the wall round them, and a shaped room's run was ignored).
     mid = (c0 + c1) / 2
-    edge = next((e for e in mb._plane_runs.get((axis, round(plane, 3), inward), ())
+    edge = next((e for e in mb.ctx.plane_runs.get((axis, round(plane, 3), inward), ())
                  if min(e[0], e[1]) - 1e-6 <= mid <= max(e[0], e[1]) + 1e-6
                  and e[3] < top + head and e[4] > floor), None)
     right = inward if axis == 0 else -inward
@@ -395,9 +397,9 @@ def _room_mouths(mb, room: RoomSpec, spec: ZoneSpec):
     """``room_mouths`` of ``room``, once per build."""
     from ..geometry import room_mouths
     key = (id(spec), room.id)
-    if key not in mb._mouth_cache:
-        mb._mouth_cache[key] = room_mouths(room, spec)
-    return mb._mouth_cache[key]
+    if key not in mb.ctx.mouth_cache:
+        mb.ctx.mouth_cache[key] = room_mouths(room, spec)
+    return mb.ctx.mouth_cache[key]
 
 
 def _flared_door(mb, cor: CorridorSpec, spec: ZoneSpec, key) -> bool:
@@ -417,9 +419,9 @@ def _room_flares(mb, room: RoomSpec, spec: ZoneSpec):
     """``door_flares`` of ``room``, once per build."""
     from ..geometry import door_flares
     key = (id(spec), room.id, "flares")
-    if key not in mb._mouth_cache:
-        mb._mouth_cache[key] = door_flares(room, spec)
-    return mb._mouth_cache[key]
+    if key not in mb.ctx.mouth_cache:
+        mb.ctx.mouth_cache[key] = door_flares(room, spec)
+    return mb.ctx.mouth_cache[key]
 
 
 def _corridor_mouths(mb, cor: CorridorSpec, spec: ZoneSpec):
@@ -446,16 +448,21 @@ def _corridor_mouths(mb, cor: CorridorSpec, spec: ZoneSpec):
     return out
 
 
-def _door_runout(mb, axis: int, cross: float, end: float, other: float) -> Optional[float]:
+def _door_runout(mb, axis: int, cross: float, end: float, other: float,
+                 passage=None) -> Optional[float]:
     """``door_runout`` over the doors of the corridor being built."""
     from ..geometry import door_runout
-    return door_runout(getattr(mb, "_doors", ()), axis, cross, end, other)
+    if passage is None:
+        passage = NO_PASSAGE
+    return door_runout(passage.doors, axis, cross, end, other)
 
 
-def _door_at(mb, p, q):
+def _door_at(mb, p, q, passage=None):
     """``door_at`` over the doors of the corridor being built."""
     from ..geometry import door_at
-    return door_at(getattr(mb, "_doors", ()), p, q)
+    if passage is None:
+        passage = NO_PASSAGE
+    return door_at(passage.doors, p, q)
 
 
 def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
@@ -621,8 +628,8 @@ def _add_breach_rim(mb, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float,
             mb._add_breach_spill(world, c0, c1, floor, ins,
                                  mb.material_id(spec.materials[cor.floor_material]), rng,
                                  line_u=(line - plane) * inward)
-        mb._breach_rims[cor.id] = (room, side, c0, c1, top, floor, ins, (rock, rock_rear), m_r,
-                                   random.Random(f"{t.x:.2f},{t.y:.2f},wall"))
+        mb.ctx.breach_rims[cor.id] = (room, side, c0, c1, top, floor, ins, (rock, rock_rear), m_r,
+                                      random.Random(f"{t.x:.2f},{t.y:.2f},wall"))
 
 
 def add_breach_break(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
@@ -637,7 +644,7 @@ def add_breach_break(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     every seam stays closed."""
     from ..geometry import (BREACH_BRICK, BREACH_RIM_OVER, breach_backed, breach_outline,
                             breach_slant)
-    rim = mb._breach_rims.get(cor.id)
+    rim = mb.ctx.breach_rims.get(cor.id)
     if rim is None:
         return
     room, side, c0, c1, top, floor, ins, rocks, m_r, rng = rim

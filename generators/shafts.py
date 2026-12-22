@@ -571,7 +571,7 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
     elif seep is not None:
         pour = (_uv_to_xy(along_x, 0.0, side), True, seep.r)
     # Step 420: the pillar and its pour are the liquid's falling form, where it has one.
-    fall_mat = getattr(mb, "_fall_of", {}).get(water_mat, water_mat)
+    fall_mat = mb.ctx.fall_of.get(water_mat, water_mat)
     _, ztop = _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE, pour,
                          fall_mat=fall_mat)
     if seep is not None:
