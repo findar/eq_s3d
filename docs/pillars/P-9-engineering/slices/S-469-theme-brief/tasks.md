@@ -17,7 +17,7 @@ Expected merges into master: 2, the step branch `agent/s469` (tasks 1 to 3) and 
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/theme_brief.py` (new), `scripts/texture_brief.py`, `scripts/parts.toml` (one line in the `app` part), `tests/test_theme_brief.py` (new), `tests/fixtures/brief/` (new)
 
-- [ ] 3. The format, written down
+- [x] 3. The format, written down
   - Card: [cards/03-format.md](cards/03-format.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `docs/BRIEF_FORMAT.md` (new)
