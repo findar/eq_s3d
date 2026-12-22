@@ -12,7 +12,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/mesh/passage/` (new), `generators/geometry.py` (its import lines only), `scripts/parts.toml` (the new lines)
 
-- [ ] 2. The passage check, and the two checks the moves would break
+- [x] 2. The passage check, and the two checks the moves would break
   - Card: [cards/02-checks.md](cards/02-checks.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `scripts/check_passage.py` (new), `scripts/check_mesh.py`, `scripts/check_context.py`
