@@ -36,8 +36,8 @@ gathers from them what art those builds would draw. It writes one folder,
 
 A reader starts at `brief.json`: its `files` field names the other files.
 
-Every JSON file is UTF-8, indented by one space, with a final newline. Keys are sorted wherever
-their order carries no meaning. Colours in 0 to 255 are whole numbers; light colours in 0 to 1
+Every JSON file is UTF-8, indented by one space, with a final newline. Keys keep the order
+these tables give them (`art_style` keeps its file's order); lists are sorted. Colours in 0 to 255 are whole numbers; light colours in 0 to 1
 and other fractions are rounded to 4 places. No date, commit or path on this machine is written,
 so the same command on the same machine writes the same bytes.
 
@@ -111,7 +111,7 @@ so the same command on the same machine writes the same bytes.
 | `zone_type`, `theme`, `race`, `seeds`, `rooms` | as in `brief.json` | the plans the Props were gathered from | | the command's flags |
 | `decor_layers` | list of strings | the decor layers the theme and race take, in merge order (`["tomb"]`); `[]` for none | | `generators.decor.rules.layers_for(theme, race)`, the files under [`rules/decor/layers/`](../rules/decor/layers/README.md) |
 | `sets` | list of strings | the Sets a room of this theme takes, best first (`["neutral"]`; a goblin zone `["goblin", "neutral"]`): a model's `set` should be one of them | | `load_decor(...).sets.sets_for(zone_type, race, theme)`, from [`rules/decor/sets.toml`](../rules/decor/sets.toml) |
-| `looks` | list of strings | the room tags the sampled rooms carry, sorted (`bone`, `ruined`): what a model's `looks` can name to be preferred in this theme's rooms | | `generators.tags.room_tags(spec, room, {}, "")`; tags are defined in [`rules/tags/tags.toml`](../rules/tags/tags.toml) |
+| `looks` | list of strings | the room tags the sampled rooms carry, sorted (`bone`, `ruined`): what a model's `looks` can name to be preferred in this theme's rooms | | `generators.tags.room_tags(spec, room, {}, race)`, with the room's race (`room_race`) as placement passes it; tags are defined in [`rules/tags/tags.toml`](../rules/tags/tags.toml) |
 | `limits` | object | what the pack check holds every model to, as written in [`rules/packs.toml`](../rules/packs.toml) `[limits]` | | `packs.rules.load_rules().limits` |
 | `limits.triangles` | integer | a model over this is warned of | triangles | the same |
 | `limits.triangles_most` | integer | a model over this is refused | triangles | the same |
@@ -151,7 +151,8 @@ ask them, with the room's facts from the plan. The rules are explained in
 3. A plan with corridors adds its zone type's corridor recipe once (a dungeon's: wall lights,
    benches, barrels, chains, webs and rubble).
 4. A line counts when its chance is above 0 and the room's Weights at the default controls
-   don't turn its category off. A Group counts each member, at the member's own mount.
+   don't turn its category off. Dressing lines and a typed room's defining Set skip the Weights,
+   as placement draws them. A Group counts each member, at the member's own mount.
 
 The tags in step 2 are the plan's, with no layout: see
 [what the brief doesn't promise](#what-the-brief-doesnt-promise).
