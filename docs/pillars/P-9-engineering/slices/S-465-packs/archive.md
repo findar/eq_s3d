@@ -31,3 +31,36 @@
 - **A saved zone with stock Props** (task 4) still opens and exports from its files: its `.eqg`, preview and sidecar are as written, and `export_build` packs its stock models (checked on a pre-switch build). Its room view and any rebuild draw the packs' Props, placed afresh from its seeds, not the stock ones its `.eqg` holds.
 - **No fixture-pack Prop cuts floor** in the cut-floor spec (no room decor seed of 0-39 for any of its rooms), so `test_decor_cut_drop` and `test_room_tools` say the cut to the check, as the wall and stacked cases already did. The unmovable stacked case moved to the dense city at seed 17.
 - **Two stock-survey tests are skipped for task 5**: the P12 stock bands (the fixture pack fills every recipe line: dungeon furniture 0.19 against 0.09-0.15, city light 0.47 against 0.24-0.44) and the read-back through the survey (a fixture web low on a wall reads with no floor under its origin).
+
+### Phase 4b check
+
+Task 6, a fresh session over `rearch-phase-4b-start..master` at `107f94b2`, every command run again (EQ_PATH unset unless the row says so; builds and packs under the scratch folder).
+
+| Clause | Command | Result |
+|---|---|---|
+| The pack check passes the fixture pack, fails it without a licence | `python scripts/check_pack.py packs/fixture`; the same on a copy with its `licence` line removed | good, exit 0 (113 models); `pack.toml: licence: missing`, exit 1 |
+| No recipe line drops on the fixture pack | `python scripts/check_pack.py --recipes` | `0 recipe lines have no model`, exit 0 |
+| The plan's grep finds nothing | `grep -rn "eq_path_from_env\|Importer\|NotImportable" generators server main.py` | no line, exit 1 |
+| The quick tier with no install skips no decor test | the Tests workflow on `107f94b2` (GitHub); here, the quick tier over the 33 decor, site, room, door, pack and glTF test files with EQ_PATH blank, `-rs` | success; 727 passed, 2 skipped, both stock-zone surveys (`test_site_survey.py:65` guktop, `test_site_placement.py:545` stock kind counts), no decor build or placement |
+| An exported dungeon's glTF holds its Props as meshes | `main.py generate --gltf` of a decorated dungeon, city, wilderness and outdoor dungeon (seeds 11-14, Decor normal), read back | format verdict passed on all four; glTF Props 43, 63, 53, 38 nodes, every one a mesh, `left_out` 0; each `.eqg` Prop's solid triangles equal its pack model's |
+| The full corpus passes after its re-record | `heavy.py run -- equiv.py check --jobs 6`; again with EQ_PATH set to the install and not pinned | 47 of 47 the same, both times; no `_bare` twin left. Two `Behaviour:` commits re-recorded: `ec6ed7f1` (the switch) and `4d9fa325` (one case, decision 20) |
+| The Pages smoke passes | the Pages workflow on `107f94b2` (GitHub) | success (not run here: no browser driver installed) |
+| Every commit is of its kind | `python scripts/check_commits.py rearch-phase-4b-start..master` | 38 commits checked, 0 bad |
+| Build time (the plan's speed guard) | `heavy.py run -- equiv.py check --fast`, one process | 38 of 38 the same; 173 s against 174 s recorded |
+| The batch | the lead's gate (EQ_PATH set) and full (unset) over `107f94b2` | gate 887 passed; full 8191 passed, 1 known timing flake that passes alone |
+
+Packs the tests don't have, written from numbers (`make_packs.py` in the scratch folder):
+
+- **A good pack** (four models: a stool in centimetres, a barrel under a scaled node, a wall lamp facing +x, a crate as `.gltf` text under a turned node) measures right (0.40 x 0.40 x 0.45 m, 0.60 x 0.90 m, the turn baked in). Built alone and beside the fixture pack, its models are placed, packed and exported whole (21 of its barrels in a dense city).
+- **Broken packs** (bad TOML, a missing file, no kind, an unknown kind, a negative, zero, text or 100-fold scale, a non-glTF file, a cut file, a path out of the folder) are each refused by name, every fault at once, by the check and by a build.
+- **Two packs of one name** were refused by a build only when they shared a model name, and never by the check. Fixed in `c82e4525`, with a test that fails before it.
+
+Found and not fixed:
+
+- `check_pack.open_ground` refuses a plain solid box turned 45 degrees and taller than a step (0.9 m and up) as a trap: its reach dilation uses the cross structure, so a diagonal face reads 1.41 times as far. With a 3 x 3 square structure the same boxes pass. The pack's owner gets "write indoors = true" for a harmless crate, and the model leaves Sites.
+- A bad pack or a clash stops `main.py generate` with a Python traceback; the last line is the clear message. Nothing in `main.py` or `server/app.py` catches `PackError`, so the page's server would answer with an error of its own.
+- `EQ_S3D_PACKS` drops a folder that doesn't exist when another one holds a pack, so a typo goes unnoticed.
+- Stale words: `main.py generate --help` says Decor needs EQ_PATH; `scripts/stage_timings.py` prints that Decor falls back to none without it.
+- The plan's step 6 removal list keeps two files on purpose: `rules/doors/catalogue.json` (decision 19) and `scripts/decor_room.py`, now drawn from the packs.
+
+Deleted and skipped tests, read through: nothing lost that guards today's builds, except one thing no test pins now: that a pack Prop's solid triangles read back from the `.eqg` as the pack has them (`test_room_gate_reads_imported_models` did that for stock). The corpus catches a change to those bytes, and the read-back here found none. The stock door choice, the catalogue, the importer and the stock bands guarded code that is gone. Order independence (`test_build_order`) and Props standing on the floor (`test_floor_props_stand_on_the_floor_under_them`) now run with no install.

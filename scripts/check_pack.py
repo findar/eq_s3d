@@ -168,6 +168,7 @@ def main(argv=None) -> int:
         from generators.builder import pack_folders
         args.folder = list(pack_folders())
     good, bad = [], 0
+    named: Dict[str, Path] = {}
     for folder in args.folder:
         try:
             pack = load(folder)
@@ -175,6 +176,12 @@ def main(argv=None) -> int:
             print(e)
             bad += len(e.faults)
             continue
+        if pack.name in named:          # a build refuses the two together (builder.Shelf)
+            print(f"{folder}: a second pack named {pack.name!r} (the first is {named[pack.name]}): "
+                  "rename one in its pack.toml")
+            bad += 1
+            continue
+        named[pack.name] = folder
         found = faults(pack)
         report(pack)
         for warning in pack.warnings:
