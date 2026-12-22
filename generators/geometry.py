@@ -1152,8 +1152,7 @@ class MeshBuilder:
         # Step 420: the column's falling water is its liquid's falling form.
         fall = fall_material(spec)
         if fall is not None:
-            self._fall_of = getattr(self, "_fall_of", {})
-            self._fall_of[wid] = self.material_id(fall)
+            self.ctx.fall_of[wid] = self.material_id(fall)
         return (wid,)
 
     @staticmethod
