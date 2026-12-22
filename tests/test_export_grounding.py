@@ -28,12 +28,18 @@ def _names(archive: str) -> set[str]:
     return {f.name.lower() for f in PfsArchive.from_file(EQ / archive).files}
 
 
+def _actors(wld) -> list[str]:
+    """The names of a WLD's actors (fragment 0x14), as the client names its models."""
+    return sorted(wld.name(b).upper().replace("_ACTORDEF", "")
+                  for fid, b, _size in wld.frags[1:] if fid == 0x14)
+
+
 def test_no_door_model_is_global():
     """The client's always-loaded object archive holds only the PoK stone, and the global
     load list names no door archive, so a build must pack its own Door model (step 423)."""
     wlds = [f.data for f in PfsArchive.from_file(EQ / "global_obj.s3d").files
             if f.name.lower().endswith(".wld")]
-    assert [sorted(_Wld(d).actors) for d in wlds] == [["POKTELE500"]]
+    assert [_actors(_Wld(d)) for d in wlds] == [["POKTELE500"]]
     load = (EQ / "Resources" / "GlobalLoad.txt").read_text(encoding="latin1").lower()
     assert "door" not in load
 
