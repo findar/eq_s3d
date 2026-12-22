@@ -47,7 +47,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 5, 6, 7
   - Owns: `generators/mesh/openings.py`, `generators/geometry.py` (the openings family's lines)
 
-- [ ] 9. Corridor legs and junctions move to `mesh/corridors.py`
+- [x] 9. Corridor legs and junctions move to `mesh/corridors.py`
   - Card: [cards/09-corridors.md](cards/09-corridors.md)
   - Type: agent · Size: S · Depends: 5, 6, 7
   - Owns: `generators/mesh/corridors.py`, `generators/geometry.py` (the corridors family's lines)
