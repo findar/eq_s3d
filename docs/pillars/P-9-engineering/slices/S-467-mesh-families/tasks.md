@@ -37,7 +37,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 2, 3, 4
   - Owns: `generators/mesh/features.py`, `generators/geometry.py` (the features family's lines)
 
-- [ ] 7. Stairs and spirals move to `mesh/stairs.py`
+- [x] 7. Stairs and spirals move to `mesh/stairs.py`
   - Card: [cards/07-stairs.md](cards/07-stairs.md)
   - Type: agent · Size: S · Depends: 2, 3, 4
   - Owns: `generators/mesh/stairs.py`, `generators/geometry.py` (the stairs family's lines)
