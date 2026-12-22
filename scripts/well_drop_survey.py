@@ -71,6 +71,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import generators.geometry as geo  # noqa: E402
 import generators.shapes.flights as flights  # noqa: E402
+import generators.shapes.stairs as stairs  # noqa: E402
 from generators.geometry import (  # noqa: E402
     RISER_CAP, SAFE_FALL, MeshBuilder, StairLayout, _layout_stair, _room_rects,
     _well_spans, corridor_body_h, corridor_route, is_auto_stair, stair_layout,
@@ -96,9 +97,9 @@ STOCK_ZONES = {"eqg": ("mechanotus", "riftseekers"), "s3d": ("karnor", "kurn", "
 # A generated stair's well
 # ---------------------------------------------------------------------------
 
-#: The modules that bind and read the values ``_patched`` sets: geometry (``_layout_stair``)
-#: and shapes.flights (``_part_open``), since S-468 moved the flights there.
-_PATCHED = (geo, flights)
+#: The modules that bind and read the values ``_patched`` sets: geometry, shapes.flights
+#: (``_part_open``) and shapes.stairs (``_layout_stair``), since S-468 moved them there.
+_PATCHED = (geo, flights, stairs)
 
 
 @contextmanager
