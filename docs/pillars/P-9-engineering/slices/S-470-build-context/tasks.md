@@ -32,7 +32,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/geometry.py` (`add_corridor`, `_emit_route`, `_add_leg`, `_leg_mouthed`), `generators/mesh/corridors.py` (its top import, `_add_straight_leg`, `_add_rough_leg`, `_add_winding_leg`), `generators/mesh/openings.py` (its top import, `_door_runout`, `_door_at`), `generators/mesh/bridges.py` (its top import, `_add_bridge_leg`, `_add_bridge_span`), `generators/mesh/stairs.py` (its top import, `_add_planned_stair`'s signature and its two `_add_straight_leg` calls)
 
-- [ ] 6. The old names go
+- [x] 6. The old names go
   - Card: [cards/06-aliases.md](cards/06-aliases.md)
   - Type: agent · Size: S · Depends: 2, 3, 4, 5
   - Owns: `generators/geometry.py` (`MeshBuilder.__init__`)
