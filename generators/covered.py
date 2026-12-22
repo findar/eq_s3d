@@ -596,7 +596,7 @@ def _floor_kind(name: str) -> Optional[str]:
     return material_kind(name, "floor") if name else None
 
 
-# ``wall_rock`` is a picture of the texture library pack (``rules/packs.toml`` [library]): a
+# ``wall_rock`` is a picture of the texture library pack (``textures.packed.library_pack``): a
 # library pack that names its rock otherwise changes which floors drop rubble.
 def ground_of(floor_material: str) -> str:
     """The ground a natural floor drops on a built one: ``rubble`` from rock, else ``dirt``."""

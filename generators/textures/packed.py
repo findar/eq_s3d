@@ -22,9 +22,10 @@ What a material takes (:func:`find`)
     (``builder.painted_flips`` packs it).
 
 ``[picks]`` (pictures chosen by rule, the library's way) is not read here but by
-``library.py``, from the texture library pack (:func:`library_pack`): the folder
-``rules/packs.toml`` names in ``[library]``, read in any process, since a plan and a spec pick
-its pictures outside a build too (S-466 task 3).
+``library.py``, from the texture library pack (:func:`library_pack`): the one pack in
+:data:`LIBRARY_HOME` whose manifest has ``[picks]``, read in any process, since a plan and a
+spec pick its pictures outside a build too (S-466 task 3). No code names its folder: the
+sidecar records its pictures' paths from :data:`ROOT`, so the folder must not move.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ import numpy as np
 
 from packs import MANIFEST, PackError
 from packs.fields import Fault
-from packs.rules import PACKS_FILE, default_rules
+from packs.rules import default_rules
 from packs.sheets import VARIANTS, Named, Picture, Sheets
 from packs.sheets import read as read_sheets
 
@@ -96,15 +97,28 @@ def read(folder: Path) -> SheetPack:
     return SheetPack(name, folder, sheets)
 
 
-#: The folder every path in ``rules/packs.toml`` is from: the repository's root.
-ROOT = PACKS_FILE.parent.parent
+#: The repository's root: the sidecar names a library picture by its path from here.
+ROOT = Path(__file__).resolve().parents[2]
+#: Where the texture library pack is: the one pack here with ``[picks]``.
+LIBRARY_HOME = ROOT / "assets" / "textures"
 
 
 def library_folder() -> Path:
-    """The texture library pack's folder: ``rules/packs.toml``'s ``[library] folder``, from
-    :data:`ROOT`."""
-    with open(PACKS_FILE, "rb") as f:
-        return ROOT / tomllib.load(f)["library"]["folder"]
+    """The texture library pack's folder: the one pack in :data:`LIBRARY_HOME` (a folder with a
+    ``pack.toml``) whose manifest has ``[picks]``. A :class:`packs.PackError` when there is
+    none, or more than one."""
+    found = []
+    for folder in sorted(d for d in LIBRARY_HOME.iterdir() if (d / MANIFEST).is_file()):
+        try:
+            data = tomllib.loads((folder / MANIFEST).read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError) as e:
+            raise PackError(folder, [Fault("", "", str(e))]) from e
+        if "picks" in data:
+            found.append(folder)
+    if len(found) != 1:
+        raise PackError(LIBRARY_HOME, [Fault("", "", f"the texture library is the one pack here "
+                                               f"with [picks]; there are {len(found)}")])
+    return found[0]
 
 
 @lru_cache(maxsize=1)

@@ -153,12 +153,12 @@ def test_the_bytes_are_the_same_in_a_fresh_process():
 
 
 def test_the_module_names_its_source():
-    """The module names where its pack is and how it is credited; the pack names its source
-    (S-466 task 3: the folder is named once, in ``rules/packs.toml``)."""
+    """The module says where its pack is and how it is credited; the pack names its source
+    (S-466 task 3: no code names the folder, and it must not move: the sidecar hashes its paths)."""
     import tomllib
 
     doc = library.__doc__
-    for needle in ("rules/packs.toml", "SOURCE.md", "License.txt", "CC0", "CREDITS.md"):
+    for needle in ("assets/textures/", "[picks]", "SOURCE.md", "License.txt", "CC0", "CREDITS.md"):
         assert needle in doc
     folder = library_pack().folder
     assert folder.relative_to(ROOT).as_posix() == "assets/textures/kenney-retro-fantasy"

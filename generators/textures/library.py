@@ -5,8 +5,8 @@ Texture_Mode ``library``: draws a material from a library of third-party
 pixel-art textures (S-219, roadmap step 219).
 
 Where the art comes from
-    The texture library pack (S-466): the folder ``rules/packs.toml`` names in
-    ``[library]``, read by ``packed.library_pack``. It is Kenney's "Retro Textures
+    The texture library pack (S-466): the one pack in ``assets/textures/`` whose
+    ``pack.toml`` has ``[picks]``, read by ``packed.library_pack``. It is Kenney's "Retro Textures
     Fantasy" pack, version 1.0, by Kenney, CC0 1.0 (public domain): its
     ``pack.toml``'s ``[pack]`` names its source and licence, its ``License.txt`` is
     the licence, its ``SOURCE.md`` the download, its checksum and what was kept,
