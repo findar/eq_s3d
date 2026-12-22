@@ -23,7 +23,9 @@ def test_survey_reads_the_open_well_as_well_drop(args, giant, monkeypatch):
     ``SAFE_FALL`` is part of the opening; a giant's tower drops past it, its
     flight cap can't bring it under, and only part of its opening is safe."""
     import generators.geometry as geo
+    import generators.shapes.stairs as stairs
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: "open")
+    monkeypatch.setattr(stairs, "well_pick", lambda waypoints: "open")    # stair_layout's own
     spec = stair_spec(*args)
     cor = spec.corridors[0]
     rooms = {r.id: r for r in spec.rooms}
