@@ -1098,13 +1098,10 @@ class MeshBuilder:
             ladder=self._ladder_leg(cor, spec, rooms), passage=passage)
         # A mouth the passage couldn't splay (too short a run out of its door) is closed on
         # the room's wall plane, where the room's wall stood back for it.
-        for key, mouth in passage.mouths.items():
-            if key not in passage.mouths_done:
-                self._close_mouth(*key, *mouth)
+        _part_mouth.close_mouths(self, passage=passage)
         # A raced door's splay (S-406-Req-1) reaches past the trim's reach off the corridor's
         # edges: its jambs' pieces inside the room are trimmed across the whole cut.
-        flared = {key: mouth[:2] for key, mouth in passage.mouths.items()
-                  if key in passage.mouths_done and self._flared_door(cor, spec, key)}
+        flared = _part_mouth.flared_mouths(self, cor, spec, passage=passage)
         self._trim_door_ends(doors, start, flared)
         self._wrap_reveals(cor, start, wall_mat, ceiling_mat)
         self._lay_corridor_grid(cor, spec, start)

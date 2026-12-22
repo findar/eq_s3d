@@ -130,3 +130,22 @@ def _leg_mouthed(mb, x0, y0, x1, y1, along_x, passage=None) -> bool:
     return any(p is not None and (axis, p) in mouths
                for p in (mb._door_runout(axis, cross, a, b, passage=passage),
                          mb._door_runout(axis, cross, b, a, passage=passage)))
+
+
+def close_mouths(mb, passage=None) -> None:
+    """Each of the corridor's mouths that didn't splay (``passage.mouths`` not in
+    ``passage.mouths_done``), closed on the room's wall plane (``_close_mouth``)."""
+    if passage is None:
+        passage = NO_PASSAGE
+    for key, mouth in passage.mouths.items():
+        if key not in passage.mouths_done:
+            mb._close_mouth(*key, *mouth)
+
+
+def flared_mouths(mb, cor: CorridorSpec, spec: ZoneSpec, passage=None) -> dict:
+    """The corridor's splayed raced doors (``_flared_door``): ``(axis, plane)`` -> the mouth's
+    ``(lo, hi)``, for ``_trim_door_ends``."""
+    if passage is None:
+        passage = NO_PASSAGE
+    return {key: mouth[:2] for key, mouth in passage.mouths.items()
+            if key in passage.mouths_done and mb._flared_door(cor, spec, key)}
