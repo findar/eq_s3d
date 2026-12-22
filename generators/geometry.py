@@ -38,6 +38,8 @@ from .mesh import openings as _openings  # noqa: F401
 from .mesh import corridors as _corridors  # noqa: F401
 from .mesh import rooms as _rooms  # noqa: F401
 
+from .mesh.context import NO_PASSAGE, BuildContext, PassageContext  # noqa: F401
+
 from .shapes import routes as _routes
 from .shapes.routes import SEAM_END  # noqa: F401
 
@@ -632,23 +634,17 @@ class MeshBuilder:
     """
 
     def __init__(self):
-        self._reveals: Dict[tuple, Dict[str, object]] = {}   # (corridor, end): a framed door
+        # What the build keeps besides its mesh (``generators/mesh/context.py``).
+        self.ctx = BuildContext()
+        self._reveals = self.ctx.reveals
         self.vertices: List[Vertex] = []
         self.polygons: List[Polygon] = []
         self._material_index: Dict[str, int] = {}
         self.materials: List[Material] = []
         self._uv_scale: Dict[int, float] = {}   # material index -> UV per world unit
-        # Each breach's rock at the door it broke through (S-336), for the host's broken wall
-        # (``add_breach_break``): corridor id -> (room, side, c0, c1, top, floor, reaches,
-        # drop, the rock's outlines, points a side, its rng).
-        self._breach_rims: Dict[str, tuple] = {}
-        # Each room's rough passages' mouths (``room_mouths``), worked out once per build.
-        self._mouth_cache: Dict[Tuple[int, str], Dict[Tuple[str, str], Tuple[float, ...]]] = {}
-        # Each shaped room's straight wall edges on an axis plane, with its texture's run there
-        # (``add_outline_room``), so a mouth closed on that plane (``_close_mouth``) carries the
-        # room's run on: (axis, plane, inward) -> [(a, b, along, z lo, z hi)], ``a`` and ``b``
-        # the edge's ends along the plane, ``along`` the run at ``a``.
-        self._plane_runs: Dict[Tuple[int, float, float], List[Tuple[float, float, float, float, float]]] = {}
+        self._breach_rims = self.ctx.breach_rims
+        self._mouth_cache = self.ctx.mouth_cache
+        self._plane_runs = self.ctx.plane_runs
 
     # ------------------------------------------------------------------
     # Material resolution
