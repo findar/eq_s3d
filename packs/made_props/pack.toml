@@ -1,0 +1,37 @@
+# Written by scripts/make_made_props.py: change that, not this.
+
+[pack]
+name = "made_props"
+source = "made by scripts/make_made_props.py in this repository"
+author = "eq_s3d"
+licence = "CC0-1.0"
+may_commit = true
+
+[models]
+web_corner_left = { kind = "web" }
+web_corner_right = { kind = "web" }
+web_round = { kind = "web" }
+web_tatters = { kind = "web" }
+web_overhead = { kind = "web", mount = "ceiling" }
+web_canopy = { kind = "web", mount = "ceiling" }
+web_low = { kind = "web", mount = "floor" }
+rock_large = { kind = "rock" }
+rock_medium = { kind = "rock" }
+rock_group = { kind = "rock" }
+rock_slab = { kind = "rock" }
+rubble = { kind = "rock" }
+stalactite_one = { kind = "stalactite" }
+stalactite_group = { kind = "stalactite" }
+stalagmite_one = { kind = "stalactite", mount = "floor" }
+stalagmite_group = { kind = "stalactite", mount = "floor", indoors = true }
+crystal_violet = { kind = "crystal", looks = ["arcane"] }
+crystal_violet_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_ice = { kind = "crystal", looks = ["ice", "frozen"] }
+crystal_ice_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["ice", "frozen"] }
+crystal_cluster_violet = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+crystal_cluster_ice = { kind = "crystal_cluster", looks = ["ice", "frozen"], indoors = true }
+slime_pool = { kind = "slime", looks = ["water"] }
+ice_chunks = { kind = "ice", looks = ["ice"], indoors = true }
+fur_pile = { kind = "fur_stack" }
+fur_pile_low = { kind = "fur_stack" }
+pelt_rug = { kind = "rug", solid = false }
