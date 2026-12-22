@@ -223,6 +223,61 @@ def stair_walls(hw: float, length: float, height: Optional[float],
     return lane, wall
 
 
+# Stair towers (step 118, S-118-Req-1/2; the user, 2026-12-02: "Turn at each
+# landing"). A Switchback of more than two flights turns at every landing like
+# a real stairwell: flight 1 out in lane 1, flight 2 back in lane 2, flight 3
+# out in lane 1 again over flight 1, and so on, turning at a far landing past
+# the flights and a near landing between them and the leg. Two flights in a
+# row then lie one over the other a tower's storey apart: their climb must
+# clear the lower flight's lid (a corridor height over the pitch line, a
+# riser over its tread's back) and a slab under the upper treads. A stair
+# whose flights climb less (a few flights rounded up to an even count) keeps
+# step 117's lanes of flights in a line.
+#: The least slab, in H, between a stair tower's ceiling and the floor over it
+#: (a stone stair's waist: 1 u for a human).
+TOWER_SLAB_H = 1.0 / 6.0
+
+
+# A short tower (step 126, S-126-Req-1, P-2-42). A mid-size climb (a human's
+# 32-36 u and 48-54 u) rounds up to four or six flights climbing under 1.5 H
+# each: two in a row clear a corridor's height and the slab, not the riser
+# more that a sloped lid reaches over a tread's upper end. A short tower
+# staggers its storeys a tread apart: in each lane every flight starts a tread
+# before the flight under it (in walk order: each lane's later flights start a
+# tread sooner), so wherever a flight lies over another it has climbed a riser
+# more, and two flights in a row need climb only the corridor's height and the
+# slab. Its stairwell is a tread deeper for every storey past the first. A
+# stair whose flights clear without it (a long climb's tower) is not
+# staggered.
+def tower_clears(plan: "StairPlan", height: float, stagger: bool = False) -> bool:
+    """Can ``plan`` (a Switchback of more than two flights) stack as a stair
+    tower in a corridor ``height`` tall: do every two flights in a row climb
+    at least ``height``, a riser and the slab (``TOWER_SLAB_H``)? With
+    ``stagger`` (a short tower), ``height`` and the slab."""
+    if not plan.switchback or plan.flights <= 2:
+        return False
+    need = (height + (0.0 if stagger else plan.riser)
+            + TOWER_SLAB_H * corridor_body_h(height))
+    c = plan.flight_counts
+    return all((a + b) * plan.riser >= need - 1e-9 for a, b in zip(c, c[1:]))
+
+
+def tower_starts(lay: "StairLayout") -> List[float]:
+    """Each flight's first tread, as a depth into a tower's stairwell (from the
+    leg's edge): lane 1's flights climb away from the leg from there, lane 2's
+    back toward it. Unstaggered, every flight starts at its turning landing's
+    edge; a short tower's (``lay.stagger``) start a tread sooner per storey up
+    their lane, in walk order."""
+    plan, T = lay.plan, lay.plan.tread
+    near, run, stag = lay.near, plan.flight_run, lay.stagger
+    storeys = plan.flights // 2
+    out = []
+    for i in range(plan.flights):
+        o = (storeys - 1 - i // 2) * T if stag > 0 else 0.0
+        out.append(near + o if i % 2 == 0 else near + run + stag - o)
+    return out
+
+
 @dataclass(frozen=True)
 class StairPlan:
     """How a stair climbs ``rise`` on a carry leg of a given length.
@@ -448,6 +503,29 @@ def lane_edges(lay: StairLayout) -> Tuple[float, float, float, float]:
     return a1, a2, b2, a1 + d * span
 
 
+def _uv_to_xy(along_x: bool, u: float, v: float) -> Tuple[float, float]:
+    """A leg's (along, cross) coordinates to world XY."""
+    return (u, v) if along_x else (v, u)
+
+
+def _uv_rect(along_x, u0, u1, v0, v1):
+    """An (along, cross) rectangle as a world (x0, y0, x1, y1)."""
+    ua, ub = min(u0, u1), max(u0, u1)
+    va, vb = min(v0, v1), max(v0, v1)
+    return (ua, va, ub, vb) if along_x else (va, ua, vb, ub)
+
+
+#: A spiral's square may touch its own route's other legs by this much (a wall line's
+#: rounding: the pinned Z-route spirals meet their far leg's bend 0.2 u deep), no more.
+LEG_TOUCH = 1.0
+
+
+def _overlap_depth(a, b) -> float:
+    """How deep rectangles ``a`` and ``b`` (x0, y0, x1, y1) overlap: the lesser of the
+    overlap's width and depth, 0 when apart."""
+    return max(0.0, min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])))
+
+
 def _well_spans(rec, um, eps: float = 1e-6):
     """A railed or open well's lane spaces at each depth (step 178): for each
     stretch ``p..q`` of the plane ``u = um`` between a Switchback's or tower's
@@ -590,3 +668,99 @@ def _part_open(lay: "StairLayout", hw: float, height: Optional[float],
     if safe <= 1e-9 or safe < well_opening(gaps) / 2:
         return None
     return replace(lay, rail_over=SAFE_FALL)
+
+
+def _overlap_area(a, b) -> float:
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    return w * h if w > 1e-6 and h > 1e-6 else 0.0
+
+
+def flight_levels(plan: StairPlan, z0: float, z1: float) -> List[float]:
+    """The floor height before each flight and after the last: from ``z0``,
+    each flight climbing its own risers (``plan.flight_counts``), to ``z1``."""
+    out, done = [z0], 0
+    for n in plan.flight_counts[:-1]:
+        done += n
+        out.append(z0 + (z1 - z0) * done / plan.risers)
+    out.append(z1)
+    return out
+
+
+def _lane_runs(plan: StairPlan, out: int) -> Tuple[float, float]:
+    """A Switchback's (not a tower's) two lanes' runs: lane 1's first ``out``
+    flights and lane 2's rest, a landing between the flights in a lane."""
+    gap = plan.landing if plan.flights > 2 else 0.0
+    runs = [n * plan.tread for n in plan.flight_counts]
+    return tuple(sum(r) + (len(r) - 1) * gap for r in (runs[:out], runs[out:]))
+
+
+def _fold_walk(lay: StairLayout, hw: float):
+    """A Switchback's or tower's ``path`` (the walk's centreline, out of the
+    leg's first square up the lanes and back into its second) and its
+    ``profile`` along it (``StairLayout``)."""
+    along_x, side, lane, plan = lay.along_x, lay.side, lay.lane, lay.plan
+    (sx, sy), (ex, ey) = lay.start, lay.end
+    us, ue = (sx, ex) if along_x else (sy, ey)
+    c = sy if along_x else sx
+    d = 1.0 if ue > us else -1.0
+    a1, _a2, b2, _a3 = lane_edges(lay)
+    ve = c + side * hw
+    u1 = a1 + d * lane / 2           # lane 1's centre line
+    u2 = b2 + d * lane / 2           # lane 2's, past the dividing wall
+    z0, z1 = lay.from_z, lay.to_z
+    zk = flight_levels(plan, z0, z1)
+    counts, T, f = plan.flight_counts, plan.tread, plan.flights
+
+    def at(u, t):
+        return _uv_to_xy(along_x, u, ve + side * t)
+
+    def arcs(pts):
+        cum = [0.0]
+        for p, q in zip(pts, pts[1:]):
+            cum.append(cum[-1] + abs(q[0] - p[0]) + abs(q[1] - p[1]))
+        return cum
+
+    profile = [(0.0, z0)]
+    if lay.tower:
+        near, run = lay.near, plan.flight_run
+        tf = near + run + lay.stagger + lay.far / 2     # across the landings
+        tn = near / 2
+        pts = [lay.start, _uv_to_xy(along_x, u1, c)]
+        starts = []          # (the path point a flight's stretch starts at, its t)
+        for i in range(f):
+            if i % 2 == 0:
+                starts.append((len(pts) - 1, -hw if i == 0 else tn))
+                pts += [at(u1, tf), at(u2, tf)]
+            else:
+                starts.append((len(pts) - 1, tf))
+                if i < f - 1:
+                    pts += [at(u2, tn), at(u1, tn)]
+                else:
+                    pts += [_uv_to_xy(along_x, u2, c), lay.end]
+        cum = arcs(pts)
+        first = tower_starts(lay)
+        for i, (k, t) in enumerate(starts):
+            s = cum[k] + (first[i] - t if i % 2 == 0 else t - first[i])
+            profile += [(s, zk[i]), (s + counts[i] * T, zk[i + 1])]
+        profile.append((cum[-1], z1))
+        return tuple(pts), tuple(profile)
+
+    out, far = lay.out, lay.far
+    gap = plan.landing if f > 2 else 0.0
+    run1, run2 = _lane_runs(plan, out)
+    depth = max(run1, run2)
+    vl = depth + far / 2                 # across the far landing
+    path = (lay.start, _uv_to_xy(along_x, u1, c), at(u1, vl), at(u2, vl),
+            _uv_to_xy(along_x, u2, c), lay.end)
+    cum = arcs(path)
+    s = cum[1] + hw
+    for i in range(out):                 # out in lane 1, from the leg's edge
+        profile += [(s, zk[i]), (s + counts[i] * T, zk[i + 1])]
+        s += counts[i] * T + gap
+    s = cum[3] + far / 2 + (depth - run2)   # a shorter lane 2 starts level
+    for i in range(out, f):              # back in lane 2, from the far landing
+        profile += [(s, zk[i]), (s + counts[i] * T, zk[i + 1])]
+        s += counts[i] * T + gap
+    profile.append((cum[-1], z1))
+    return path, tuple(profile)
