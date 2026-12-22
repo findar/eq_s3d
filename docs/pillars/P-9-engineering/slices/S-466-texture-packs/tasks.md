@@ -12,7 +12,7 @@ Expected merges: 4, one for each of tasks 1 to 4 (tasks 3 and 4 may land as one 
   - Type: agent · Size: M · Depends: —
   - Owns: `packs/`, `scripts/check_pack.py`, `rules/packs.toml`, `tests/test_packs.py`, `generators/textures/brief.py`, `tests/test_texture_sheet.py`, `scripts/parts.toml`
 
-- [ ] 2. The pack provider
+- [x] 2. The pack provider
   - Card: [cards/02-provider.md](cards/02-provider.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/textures/factory.py`, `generators/textures/packed.py` (new), `generators/builder.py`, `scripts/parts.toml`, `tests/test_pack_textures.py` (new)

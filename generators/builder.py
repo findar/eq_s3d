@@ -25,7 +25,7 @@ from exporters.gltf import preview, sidecar
 from scene import Light
 from .zone_spec import ZoneSpec
 from .textures.dds import blend_textures, dds_to_rgb
-from .textures.factory import texture_with_mode
+from .textures.factory import pack_found, pack_source, texture_packs, texture_with_mode
 from .textures.library import covered_parts
 from .to_scene import to_scene
 from .backends import backend_for, BoxBackend
@@ -334,30 +334,43 @@ def _diffuse_of(mat) -> Optional[str]:
 
 def painted_flips(materials, modes: Dict[str, str]) -> Dict[str, dict]:
     """The frame-flip loop of each painted material (lava, S-419) that was drawn
-    ``procedural``: {material: {"frames": its pictures (the first the packed texture),
+    ``procedural``, and of each liquid drawn from a sheet pack's picture with ``frames``
+    (``pack``, S-466): {material: {"frames": its pictures (the first the packed texture),
     "ms": each frame's time, "files": the ``.eqg`` entries to add}}. The entries are the
     frames after the first as ``<stem>_fNN.dds`` and ``<stem>.txt``, the list the client
     reads beside an animated texture (count, ms, then every frame's file, the first the
-    material's own), as the community EQGZI tool writes it."""
+    material's own), as the community EQGZI tool writes it. A pack's loop is read from the
+    build's packs (``factory.texture_packs``), so call it inside the build."""
     import numpy as np
 
     from .textures.dds import rgba_to_dds
+    from .textures.packed import frames_rgba
     from .textures.procedural import painted_alpha, painted_frames
     from .textures.recipes import frame_ms
 
     out: Dict[str, dict] = {}
     for name, mat in materials.items():
-        if modes.get(name) != "procedural":
+        mode = modes.get(name)
+        if mode == "pack":
+            found = pack_found(name)
+            frames = None if found is None else frames_rgba(found)
+            if frames is None:
+                continue
+            ms = found.named.frame_ms
+            alphas = [px[..., 3] for px in frames]
+            frames = [px[..., :3] for px in frames]
+        elif mode == "procedural":
+            drawn = paint_name(name, mat.texture)
+            frames = painted_frames(drawn, mat.color)
+            if frames is None:
+                continue
+            ms = frame_ms(drawn)
+            alphas = [painted_alpha(drawn, rgb) for rgb in frames]
+        else:
             continue
-        drawn = paint_name(name, mat.texture)
-        frames = painted_frames(drawn, mat.color)
-        if frames is None:
-            continue
-        ms = frame_ms(drawn)
         stem = mat.texture.lower()
         stem = stem[:-4] if stem.endswith(".dds") else stem
         files = [f"{stem}.dds"] + [f"{stem}_f{k:02d}.dds" for k in range(1, len(frames))]
-        alphas = [painted_alpha(drawn, rgb) for rgb in frames]
         entries = {f: rgba_to_dds(rgb, a)
                    for f, rgb, a in zip(files[1:], frames[1:], alphas[1:])}
         if alphas[0] is not None:   # a see-through liquid's preview frames carry it too
@@ -382,7 +395,8 @@ def pixel_art(name: str, mode: str, texture: str = "") -> bool:
     """Whether material *name*'s texture (*texture*, its file), drawn in Texture_Mode
     *mode*, is pixel art that the preview magnifies nearest (S-224): a ``library``
     picture, or lava or a liquid painted in the pack's style (S-419, step 421,
-    ``recipes.painted``)."""
+    ``recipes.painted``). A sheet pack's picture (``pack``, S-466) is not: a painted
+    sheet is drawn smooth."""
     from .textures.recipes import painted
 
     return mode == "library" or (mode == "procedural"
@@ -400,7 +414,10 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     records its ``texture_family`` and ``look_stats`` (interesting textures
     spec Req 5.2). A ground blend (step 268) names both its textures in ``blend`` and
     takes the mode of the material its first texture is (step 272). A covered floor (step
-    281) names its built and its ground picture in ``covered`` (step 285)."""
+    281) names its built and its ground picture in ``covered`` (step 285). A texture drawn
+    from a sheet pack names the pack (``pack``) and its file there (``pack_file``), as a pack
+    outside the repository has no path from its root (S-466); a carved tile names its wall's.
+    Call it inside the build, which reads the packs (``factory.texture_packs``)."""
     entries: Dict[str, dict] = {}
     blend_first: Dict[str, str] = {}     # a blend's name -> its first texture's material
 
@@ -462,6 +479,13 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
                                 src["surface_class"] or "")
             if stem is not None:
                 e["library_png"] = (LIBRARY_DIR / f"{stem}.png").relative_to(root).as_posix()
+    # A sheet pack's texture names its pack and file (S-466); a blend its first texture's.
+    for e in entries.values():
+        if e["texture_mode"] == "pack":
+            src = entries.get(blend_first.get(e["material"]), e)
+            found = pack_source(hidden_base(src["material"]) or src["material"])
+            if found is not None:
+                e["pack"], e["pack_file"] = found.pack.name, found.picture.file
     # A covered floor names both its pictures, built then ground (S-285, as a blend names
     # its two textures): the pack PNGs in library mode, else the materials it is painted as.
     from .textures.library import COVER_GROUNDS
@@ -784,6 +808,21 @@ def shelf() -> Shelf:
     if folders not in _SHELVES:
         _SHELVES[folders] = Shelf(folders)
     return _SHELVES[folders]
+
+
+_SHEETS: Dict[Tuple[Path, ...], tuple] = {}
+
+
+def pack_sheets() -> tuple:
+    """The texture sheets of the packs a build reads now (:func:`pack_folders`), in their
+    order, each ``textures.packed.read`` (no model measured, so a build with no Decor loads
+    none), read once per process."""
+    from .textures.packed import read
+
+    folders = pack_folders()
+    if folders not in _SHEETS:
+        _SHEETS[folders] = tuple(read(f) for f in folders)
+    return _SHEETS[folders]
 
 
 def _plan_centre(model: TerFile) -> Tuple[float, float]:
@@ -1386,7 +1425,17 @@ class ZoneBuilder:
         read the mesh at the precision it was built in (a TER read back from the ``.eqg``
         holds float32, which moves Props), and it must give the parent's TER bytes, else
         ``StaleStages``. Everything after (Sites, trees, Decor, the scene and its
-        archive, the sidecar, the GLB) runs as in any build."""
+        archive, the sidecar, the GLB) runs as in any build.
+
+        The whole build reads the texture sheets of the packs it reads (:func:`pack_sheets`,
+        S-466), with or without Decor: a wall's matched tiles are laid on the picture they
+        are carved from."""
+        with texture_packs(pack_sheets()):
+            return self._build(output_dir, write_glb, ter_version, saved)
+
+    def _build(self, output_dir: str | Path, write_glb: bool, ter_version: int,
+               saved: Optional[SavedStages]) -> "BuildResult":
+        """:meth:`build`, inside its packs' texture sheets."""
         # Build_Name gate (Req 8.2): validate BEFORE any mkdir / write, so an
         # invalid name produces no partial output. The Build_Name is the one
         # stem every artifact is named by.
@@ -1633,11 +1682,13 @@ class ZoneBuilder:
                 textures[mat_spec.texture] = dds
                 dds_by_name[mat_name] = dds
                 continue
+            # A sheet pack names a material by its own name (S-466), before its painted look.
             dds, modes[mat_name] = texture_with_mode(
                 mat_spec.description,
                 mat_spec.color,
                 size=256,
-                name=paint_name(mat_name, mat_spec.texture),
+                name=(mat_name if pack_found(mat_name) is not None
+                      else paint_name(mat_name, mat_spec.texture)),
                 seed=_stable_seed(self._base_seed(name), mat_name),
                 surface_class=surface_of(mat_name)[2] or "",
             )

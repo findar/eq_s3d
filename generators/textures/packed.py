@@ -1,0 +1,131 @@
+"""
+generators/textures/packed.py
+-----------------------------
+Texture_Mode ``pack`` (S-466): a material a sheet pack names is drawn from the pack's own
+picture, as it is: no tint, no recolour, no variety (``packs/sheets.py`` reads the pictures,
+``scripts/check_pack.py`` checks each against its slot).
+
+The pack gives pixels; the factory wraps them in DDS (``factory.PackProvider``), as every
+provider still returns DDS until phase 5 turns the chain to pixels.
+
+Which packs a build reads is the app's question (``generators.builder.pack_folders``). The
+builder reads their sheets with :func:`read` (the ``[textures]`` and ``[picks]`` tables only: no
+model is measured) and hands them to the factory for its thread (``factory.texture_packs``).
+The first pack that names a material wins.
+
+What a material takes (:func:`find`)
+    The picture of the entry that fills it (its key, or one of its ``materials``). Else, for a
+    wear variant (``<set>_abandoned_<surface>``, ``<set>_ruined_<surface>``), the entry that
+    fills its plain material (``<set>_<surface>``): the variant's own picture, or the plain one
+    where the entry has none, as the library takes the plain picture where Kenney has no
+    ``_damaged`` one. A liquid's ``frames`` are its loop after the picture
+    (``builder.painted_flips`` packs it).
+
+``[picks]`` (pictures chosen by rule, the library's way) is not read here: the Kenney library
+becomes such a pack in S-466 task 3.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from packs import MANIFEST, PackError
+from packs.fields import Fault
+from packs.rules import default_rules
+from packs.sheets import VARIANTS, Named, Picture, Sheets
+from packs.sheets import read as read_sheets
+
+
+
+@dataclass(frozen=True)
+class SheetPack:
+    """A pack's texture art as a build reads it: its name, its folder and its sheets."""
+
+    name: str
+    folder: Path
+    sheets: Sheets
+
+
+@dataclass(frozen=True)
+class Found:
+    """The picture a material is drawn with, and where it came from."""
+
+    pack: SheetPack
+    named: Named
+    picture: Picture
+    variant: str = ""                   # the VARIANTS name it was asked for as, or ""
+
+    @property
+    def token(self) -> Tuple:
+        """What tells this picture from any other: two builds with different packs never
+        share a cached texture (the pack and file alone don't: a pack's file can change)."""
+        return (self.pack.name, str(self.pack.folder), self.picture.file,
+                _digest(self.picture.pixels))
+
+
+def _digest(pixels: np.ndarray) -> str:
+    return hashlib.blake2b(np.ascontiguousarray(pixels).tobytes(), digest_size=16).hexdigest()
+
+
+def read(folder: Path) -> SheetPack:
+    """The sheets of the pack in ``folder``: its ``[pack]`` name and its ``[textures]`` and
+    ``[picks]``, read as ``packs.load`` reads them, with no model loaded. A
+    :class:`packs.PackError` names what is wrong with them."""
+    folder = Path(folder)
+    rules = default_rules()
+    try:
+        data = tomllib.loads((folder / MANIFEST).read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError) as e:
+        raise PackError(folder, [Fault("", "", str(e))]) from e
+    head = data.get("pack") if isinstance(data.get("pack"), dict) else {}
+    name = head.get("name") if isinstance(head.get("name"), str) else folder.name
+    tables = [data.get(t) if isinstance(data.get(t), dict) else {} for t in ("textures", "picks")]
+    faults: List[Fault] = []
+    sheets = read_sheets(folder, tables[0], tables[1], faults, rules.limits)
+    if faults:
+        raise PackError(folder, faults)
+    return SheetPack(name, folder, sheets)
+
+
+def _variant_of(name: str) -> Optional[Tuple[str, str]]:
+    """``(variant, plain material)`` of a wear variant's Material_Name, else None."""
+    head, _, surface = name.rpartition("_")
+    if not head or not surface:
+        return None
+    for v in VARIANTS:
+        if head == v:
+            return v, surface
+        if head.endswith("_" + v) and len(head) > len(v) + 1:
+            return v, f"{head[: -len(v) - 1]}_{surface}"
+    return None
+
+
+def find(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
+    """The picture that draws material ``name`` from ``packs`` (the first that names it), or
+    None (see the module docstring)."""
+    for pack in packs:
+        named = pack.sheets.for_material(name)
+        if named is not None:
+            return Found(pack, named, named.picture)
+    variant = _variant_of(name)
+    if variant is not None:
+        v, plain = variant
+        for pack in packs:
+            named = pack.sheets.for_material(plain)
+            if named is not None:
+                return Found(pack, named, named.variants.get(v, named.picture), v)
+    return None
+
+
+def frames_rgba(found: Found) -> Optional[List[np.ndarray]]:
+    """The loop of a liquid's picture, the picture first, or None where it has no frames. A
+    variant takes no loop: only a plain entry's picture has one."""
+    if not found.named.frames or found.picture is not found.named.picture:
+        return None
+    return [p.pixels for p in (found.picture, *found.named.frames)]

@@ -22,6 +22,13 @@ page's Textures field): the choice holds for the build's thread while the
 Anything without a surface class is procedural noise. Every provider draws here,
 with no network and no key.
 
+A sheet pack's picture (``pack``, S-466, ``packed.py``) goes before all of that: a
+material a pack the build reads names (``texture_packs``, handed in by the builder for the
+build's thread) is drawn from it, unless a provider is forced (``set_provider``) or the
+build or the env asks for ``procedural`` or ``placeholder``. It wins over a wall's carved
+tiles too (a frieze, a panel, a doorway frame): a pack wall with no picture for them is
+carved as a library wall is.
+
 Caching: identical TextureSpecs produce identical DDS, so results are memoised
 in-process to avoid repeat work.
 """
@@ -30,7 +37,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Dict, Iterator, Optional, Tuple
+from typing import Dict, Iterator, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -42,6 +49,7 @@ from .placeholder import PlaceholderProvider
 from .recipes import (covered_recipes as _covered_recipes, painted as _painted,
                       resolve as _resolve_recipe)
 from .library import LibraryProvider, pick as _library_pick
+from .packed import Found, Picture, SheetPack, find as _pack_find
 
 TEXTURE_MODES = ("placeholder", "procedural", "library")
 
@@ -49,6 +57,8 @@ _cache: Dict[Tuple, bytes] = {}
 _forced: Optional[TextureProvider] = None
 #: The build's own Texture_Mode (``texture_mode``); "" is the default rules.
 _build_mode: ContextVar[str] = ContextVar("texture_build_mode", default="")
+#: The sheet packs the build reads (``texture_packs``), first wins; none by default.
+_build_packs: ContextVar[Tuple[SheetPack, ...]] = ContextVar("texture_build_packs", default=())
 
 
 @contextmanager
@@ -64,6 +74,72 @@ def texture_mode(mode: Optional[str]) -> Iterator[None]:
         yield
     finally:
         _build_mode.reset(token)
+
+
+@contextmanager
+def texture_packs(packs: Sequence[SheetPack]) -> Iterator[None]:
+    """Draw a material any of ``packs`` names (``packed.find``, the first pack that names it
+    wins) from its picture, for the textures made inside the ``with`` on this thread."""
+    token = _build_packs.set(tuple(p for p in packs if p.sheets.named))
+    try:
+        yield
+    finally:
+        _build_packs.reset(token)
+
+
+def _override() -> str:
+    """The Texture_Mode the env or the build asks for; "" is the default rules."""
+    return (env_value("EQ_S3D_TEXTURE_PROVIDER") or _build_mode.get() or "").lower()
+
+
+def pack_found(name: str) -> Optional[Found]:
+    """The sheet pack picture that draws material *name* in this build, or None: none when
+    a provider is forced or the build draws ``procedural`` or ``placeholder``."""
+    packs = _build_packs.get()
+    if not packs or _forced is not None or _override() in ("procedural", "placeholder"):
+        return None
+    return _pack_find(packs, name)
+
+
+def pack_source(name: str) -> Optional[Found]:
+    """The sheet pack picture material *name* was drawn from in this build: its own
+    (``pack_found``), or for a carved tile (a frieze, a panel, a doorway frame) its wall's."""
+    found = pack_found(name)
+    if found is not None:
+        return found
+    from .matched import matched_of
+    from .recipes import DOORFRAME_SUFFIX
+    m = matched_of(name)
+    if m is not None:
+        return pack_found(m[0])
+    tex_set, _, surface = name.rpartition("_")
+    if surface == "wall" and tex_set.endswith(DOORFRAME_SUFFIX):
+        return pack_found(tex_set[: -len(DOORFRAME_SUFFIX)] + "_wall")
+    return None
+
+
+def picture_dds(picture: Picture) -> bytes:
+    """A sheet pack's picture as the DDS every provider still returns (phase 5 turns the chain
+    to pixels), pixel for pixel, its alpha kept."""
+    px = picture.pixels
+    return rgba_to_dds(px[..., :3], px[..., 3])
+
+
+class PackProvider(TextureProvider):
+    """Texture_Mode ``pack`` (``packed.py``): the picture ``packed.find`` gave, drawn as it
+    is: no tint, no recolour, no variety."""
+
+    name = "pack"
+
+    def __init__(self, found: Found):
+        self.found = found
+
+    @property
+    def token(self) -> Tuple:
+        return self.found.token
+
+    def generate(self, spec: TextureSpec) -> bytes:
+        return picture_dds(self.found.picture)
 
 
 def _has_recipe(name: str, surface_class: str) -> bool:
@@ -94,7 +170,10 @@ def get_provider(surface_class: str = "", name: str = "") -> TextureProvider:
     if _forced is not None:
         return _forced
 
-    override = (env_value("EQ_S3D_TEXTURE_PROVIDER") or _build_mode.get() or "").lower()
+    found = pack_found(name)
+    if found is not None:
+        return PackProvider(found)
+    override = _override()
     if override == "procedural":
         return RecipeProvider() if _has_recipe(name, surface_class) else ProceduralProvider()
     if surface_class:
@@ -122,8 +201,10 @@ def set_provider(provider: Optional[TextureProvider]) -> None:
     _forced = provider
 
 
-def _cache_key(spec: TextureSpec, provider_name: str) -> Tuple:
-    return (provider_name, spec.name, spec.description, spec.base_color,
+def _cache_key(spec: TextureSpec, provider: TextureProvider) -> Tuple:
+    # A pack's picture keys by its pack and pixels too (``Found.token``), so a server that
+    # builds twice with different packs never hands one build the other's art.
+    return (provider.name, getattr(provider, "token", ()), spec.name, spec.description, spec.base_color,
             spec.kind, spec.size, spec.seed, spec.tileable, spec.surface_class)
 
 
@@ -135,12 +216,14 @@ def generate(spec: TextureSpec) -> bytes:
 def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
     """``(DDS bytes, Texture_Mode that drew them)``: the provider's name, or
     ``procedural`` when a failing provider fell back. A wall's matched tile (its frieze or
-    panel, ``matched.py``) is its wall's own picture, however that is drawn, carved."""
-    carved = _matched_tile(spec) or _frame_from_wall(spec)
-    if carved is not None:
-        return carved
+    panel, ``matched.py``) is its wall's own picture, however that is drawn, carved, unless a
+    sheet pack has a picture of its own for it."""
+    if pack_found(spec.name) is None:
+        carved = _matched_tile(spec) or _frame_from_wall(spec)
+        if carved is not None:
+            return carved
     provider = get_provider(surface_class=spec.surface_class, name=spec.name)
-    key = _cache_key(spec, provider.name)
+    key = _cache_key(spec, provider)
     if key in _cache:
         return _cache[key], provider.name
 
@@ -154,7 +237,7 @@ def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
             fallback = (RecipeProvider() if _has_recipe(spec.name, spec.surface_class)
                         else ProceduralProvider())
             data = fallback.generate(spec)
-            key = _cache_key(spec, fallback.name)
+            key = _cache_key(spec, fallback)
             provider = fallback
         else:
             raise
@@ -177,7 +260,8 @@ def wall_picture(wall: str, base_color, size: int = 256) -> Optional[Tuple[np.nd
     provider = get_provider(surface_class="wall", name=wall)
     if provider.name == "placeholder":
         return None
-    key = (wall, tuple(int(c) for c in base_color), size, provider.name)
+    key = (wall, tuple(int(c) for c in base_color), size, provider.name,
+           getattr(provider, "token", ()))
     if key not in _walls:
         data, mode = generate_with_mode(TextureSpec(name=wall, base_color=key[1], size=size,
                                                     surface_class="wall"))
@@ -185,7 +269,8 @@ def wall_picture(wall: str, base_color, size: int = 256) -> Optional[Tuple[np.nd
     return _walls[key]
 
 
-#: Wall pictures read for their matched tiles and frames, by wall, colour, size and provider.
+#: Wall pictures read for their matched tiles and frames, by wall, colour, size and provider
+#: (a pack's picture by its ``token`` too).
 _walls: Dict[Tuple, Tuple] = {}
 
 
@@ -205,8 +290,9 @@ def matched_layout(wall: str, base_color):
 
 def _frame_from_wall(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
     """A laid doorway frame (``<set>_doorframe_wall``) round a wall this build draws from the
-    texture pack: the frame's painted layout in the wall's own pack stone (``matched.
-    frame_from_wall``; the user, Dec 19). A painted wall's frame is its recipe as it was."""
+    texture library or a sheet pack: the frame's painted layout in the wall's own pack stone
+    (``matched.frame_from_wall``; the user, Dec 19). A painted wall's frame is its recipe as
+    it was."""
     from .matched import frame_from_wall
     from .procedural import recipe_rgb
     from .recipes import DOORFRAME_SUFFIX
@@ -215,7 +301,7 @@ def _frame_from_wall(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
         return None
     wall = tex_set[: -len(DOORFRAME_SUFFIX)] + "_wall"
     got = wall_picture(wall, spec.base_color, spec.size)
-    if got is None or got[1] != "library":
+    if got is None or got[1] not in ("library", "pack"):
         return None
     structure = recipe_rgb(spec.name, spec.base_color)
     if structure is None:
