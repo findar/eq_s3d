@@ -12,6 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
+- **Step 466**, re-architecture phase 4c ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-21: [texture sheets from packs](docs/pillars/P-9-engineering/slices/S-466-texture-packs/tasks.md). Packs carry texture images checked against their slots, a pack provider draws them, and the Kenney library becomes the first pack with no build changed. The plan is [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -509,6 +510,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 463 | [scene](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md) | P-9 | done 2026-12-21 |
 | 464 | [no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md) | P-9 | done 2026-12-21 |
 | 465 | [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) | P-9 | done 2026-12-21 |
+| 466 | [texture packs](docs/pillars/P-9-engineering/slices/S-466-texture-packs/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

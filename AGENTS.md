@@ -117,8 +117,10 @@ are working in before you start; a worker reads its card, and the plan only when
 points there.
 
 - **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
-  it. Held now: none (phase 4b closed 2026-12-21; phase 4c's step names its files when it
-  opens; the lead updates this line in the integration step). If your task
+  it. Held now, by phase 4c
+  ([step 466](docs/pillars/P-9-engineering/slices/S-466-texture-packs/tasks.md)): `generators/textures/factory.py`,
+  `generators/textures/library.py`, `generators/builder.py`, `packs/`, `scripts/check_pack.py`, `rules/packs.toml`,
+  `assets/textures/kenney-retro-fantasy/` (the lead updates this line in the integration step). If your task
   needs a held file and is not part of that phase, stop and say so.
 - **Two kinds of commit** in plan work. A `Move:` commit relocates or re-wires code and
   changes no build. A `Behaviour:` commit changes output on purpose, re-records the corpus and
