@@ -37,7 +37,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
   - Type: agent · Size: S · Depends: 2, 3, 4, 5
   - Owns: `generators/geometry.py` (`MeshBuilder.__init__`)
 
-- [ ] 7. A fresh session checks the step
+- [x] 7. A fresh session checks the step
   - Card: [cards/07-step-check.md](cards/07-step-check.md)
   - Type: agent · Size: S · Depends: 6
   - Owns: this slice's `archive.md`
