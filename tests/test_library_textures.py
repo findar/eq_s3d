@@ -75,6 +75,38 @@ def test_every_table_entry_is_a_pack_png():
         assert (library.LIBRARY_DIR / f"{stem}.png").is_file(), stem
 
 
+def test_the_manifest_picks_are_the_tables_in_code():
+    """S-466 task 3: the Kenney pack's ``pack.toml`` holds every stem table of ``library.py`` as
+    ``[picks]`` (``""`` for None), in the same order, and the pack reader reads them back equal."""
+    import tomllib
+
+    from packs import load
+
+    folder = library.LIBRARY_DIR
+    picks = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))["picks"]
+
+    def blank(table):
+        return {k: "" if v is None else v for k, v in table.items()}
+
+    assert picks["tint"] == library.TINT
+    assert len(picks["natural"]) == len(set(picks["natural"]))
+    assert set(picks["natural"]) == library.NATURAL_STEMS
+    assert picks["surfaces"] == blank(SURFACE_DEFAULTS)
+    assert picks["ground"] == blank(GROUND) and list(picks["ground"]) == list(GROUND)
+    assert picks["liquids"] == blank(LIQUIDS)
+    assert picks["large"] == library.LARGE
+    assert {k: tuple(v) for k, v in picks["recolours"].items()} == library.RECOLOURS
+    assert picks["cover"] == library.COVER_GROUNDS
+    assert picks["themes"] == {t: blank(s) for t, s in THEMES.items()}
+    assert list(picks["themes"]) == list(THEMES)
+    read = load(folder).sheets.picks
+    assert (read.tint, set(read.natural), read.surfaces, read.ground, read.liquids, read.large,
+            read.recolours, read.cover, read.themes) == (
+        library.TINT, set(library.NATURAL_STEMS), SURFACE_DEFAULTS, GROUND, LIQUIDS, library.LARGE,
+        library.RECOLOURS, library.COVER_GROUNDS, THEMES)
+    assert set(read.pictures) == {p.stem for p in folder.glob("*.png")}
+
+
 def test_tiling_repeats_the_png_pixel_for_pixel():
     png = load_png("wall_brick_stone_center")          # 64 wide, 128 tall
     out = tile(png, 256)

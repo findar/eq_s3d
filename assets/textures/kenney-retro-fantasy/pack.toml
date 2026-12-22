@@ -1,0 +1,94 @@
+# Kenney's Retro Textures Fantasy as a texture pack for eq_s3d (S-466): Texture_Mode `library`.
+# The pictures are kept as downloaded (SOURCE.md); this file is ours. The rules that read these
+# tables are code (generators/textures/library.py): a theme by the longest suffix of the set, a big
+# race's `large` swap, a variant's `_damaged` picture where the pack has one, a doorway's picture
+# where the pack has it, a floor's variety seeded by its picture. "" is no picture: the factory
+# then draws what it would without this pack.
+
+[pack]
+name = "kenney_retro_fantasy"
+source = "https://opengameart.org/content/retro-textures-fantasy"
+author = "Kenney (www.kenney.nl)"
+licence = "CC0-1.0"
+may_commit = true
+
+[picks]
+# How far (0 none, 1 all the way) a tile's mean colour moves toward the material's base colour.
+tint = 0.5
+
+# The pictures that are natural ground or raw rock; every other is built (doors, windows, roofs and
+# timber too). A blend joins two natural materials only.
+natural = [
+    "floor_ground_dirt", "floor_ground_grass", "floor_ground_grass_overlay",
+    "floor_ground_sand", "floor_ground_water", "floor_ground_water_green", "wall_rock",
+]
+
+# A room surface whose set names no theme (a hand-built `floor`).
+surfaces = { floor = "floor_stone_pattern", wall = "wall_stone", ceiling = "wall_rock" }
+
+# Wilderness ground, by the tail of `wild_<tail>` (biome kits in styles/biomes.json).
+[picks.ground]
+plains = "floor_ground_grass"
+drygrass = "floor_ground_grass"
+dirt = "floor_ground_dirt"
+mud = "floor_ground_dirt"
+zoneline = "floor_ground_dirt"
+rock = "wall_rock"
+cliff = "wall_rock"
+rim = "wall_rock"                   # the land's own edge: rock, as its kind (S-281)
+water = "floor_ground_sand"         # wild_water is the river bed
+lava = ""                           # no lava in the pack: painted (S-419)
+
+# Liquids, by the tail of `liquid_<tail>`.
+[picks.liquids]
+water = "floor_ground_water"
+slime = "floor_ground_water"        # tinted green by its colour (step 328)
+
+# A big builder's picture of a small-motif one (S-315, S-327): fewer, bigger bricks, tiles or
+# planks, where the set's race is semantics.LARGE_MOTIF_SCALE times a human or more.
+[picks.large]
+wall_brick_small_stone = "wall_brick_stone_center"
+wall_brick_small_stone_depth = "wall_brick_stone_center_depth"
+wall_brick_small_sand = "wall_brick_sand_center"
+wall_brick_small_sand_depth = "wall_brick_sand_center_depth"
+floor_tiles_blue_small = "floor_tiles_blue_large"
+floor_tiles_sand_small = "floor_tiles_sand_large"
+floor_tiles_tan_small = "floor_tiles_tan_large"
+floor_stone_pattern_small = "floor_stone_pattern"
+floor_stone_pattern_small_depth = "floor_stone_pattern_depth"
+floor_wood_planks = "floor_wood_planks_wide"
+floor_wood_planks_damaged = "floor_wood_planks_wide_damaged"
+floor_wood_planks_depth = "floor_wood_planks_wide_depth"
+
+# Wilderness ground that shares a picture but must not look like it (S-257): [hue turn,
+# saturation scale, value scale]. Dry grass is the grass turned toward straw.
+[picks.recolours]
+drygrass = [-0.25, 0.8, 1.3]
+
+# A covered floor's ground (S-281): the picture drawn over the built floor.
+[picks.cover]
+dirt = "floor_ground_dirt"
+rubble = "wall_rock"
+
+# Room-graph themes, District purposes and tints (generators/semantics.py palettes), the bare
+# sets dungeon, city and wilderness, and the rock look. A surface missing here takes `surfaces`.
+[picks.themes]
+dungeon = { floor = "floor_stone_pattern", wall = "wall_stone", ceiling = "wall_rock" }
+fortress = { floor = "floor_stone_pattern_small", wall = "wall_brick_stone_center" }
+temple = { floor = "floor_tiles_tan_large", wall = "wall_brick_sand_center" }
+tomb = { floor = "floor_stone", wall = "wall_brick_small_stone" }
+wizard_lair = { floor = "floor_tiles_blue_small", wall = "wall_stone_depth" }
+sunken_ruin = { floor = "floor_stone_sand_random_depth", wall = "wall_brick_stone_center_depth" }
+water = { floor = "floor_stone_sand_random_depth", wall = "wall_brick_stone_center_depth" }
+ice_keep = { floor = "floor_tiles_blue_large", wall = "wall_stone" }
+ice = { floor = "floor_tiles_blue_large", wall = "wall_stone" }
+lava_forge = { floor = "floor_stone_pattern_depth", wall = "wall_rock" }
+lava = { floor = "floor_stone_pattern_depth", wall = "wall_rock" }
+cave = { floor = "floor_ground_dirt", wall = "wall_rock", ceiling = "wall_rock" }
+rock = { floor = "floor_ground_dirt", wall = "wall_rock", ceiling = "wall_rock" }
+mine_delve = { floor = "floor_ground_dirt", wall = "wall_rock" }
+war_city = { floor = "floor_stone_pattern_small_depth", wall = "wall_brick_stone_center" }
+warren = { floor = "floor_ground_dirt", wall = "floor_ground_dirt" }
+corrupted_sanctum = { floor = "floor_tiles_tan_small_damaged", wall = "wall_brick_sand_center_depth" }
+city = { floor = "floor_stone_sand_random", wall = "wall_brick_small_sand", ceiling = "" }  # the open sky
+wilderness = { floor = "floor_ground_grass", wall = "wall_rock", ceiling = "" }
