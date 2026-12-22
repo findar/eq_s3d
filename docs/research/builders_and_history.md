@@ -320,7 +320,7 @@ The output is a starting point for a person
 - **Each part can be pinned, supplied or turned off:** the builder, each District's holder,
   each event's kind and place.
 - **Names and lore are the author's.** The generator supplies kinds and places ("a fire, east
-  wing"), never a name, a god or a date. Lore text in a theme or builder file is the author's
+  wing"), never a name, a god or a date. Lore text in a theme or group file is the author's
   to write, goes to the brief, and is never read by the generator.
 - **The history is in the sidecar as plain data,** so an author can read what was chosen. To
   change it, the author pins it in the plan's controls or the spec; the sidecar is only
