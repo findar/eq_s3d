@@ -749,12 +749,13 @@ class Shelf:
         self.folders = tuple(folders)
         self.models: Dict[str, object] = {}
         self.textures: Dict[str, object] = {}
+        named: Dict[str, Path] = {}
         for folder in self.folders:
             pack = load(folder)
-            twice = sorted(set(pack.models) & set(self.models))
-            if twice:
-                raise ValueError(f"{folder}: a second pack named {pack.name!r} "
-                                 f"({', '.join(twice[:3])})")
+            if pack.name in named:      # its models' keys and pictures' names start with it
+                raise ValueError(f"{folder}: a second pack named {pack.name!r} (the first is "
+                                 f"{named[pack.name]}): rename one in its pack.toml")
+            named[pack.name] = folder
             self.models.update(pack.models)
             self.textures.update(pack.textures)
         self.catalogue = of_packs(self.models)

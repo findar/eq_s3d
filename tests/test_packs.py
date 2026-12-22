@@ -384,6 +384,24 @@ def test_a_trap_on_open_ground_must_say_it_is_for_indoors(make, capsys):
     assert check_pack.main([str(make('thing = { kind = "crate", indoors = true }', thing=file))]) == 0
 
 
+def test_two_packs_of_one_name_are_refused(tmp_path, capsys):
+    """Even with no model name in common: a model's key and its pictures' names start with its
+    pack's name, so a build can't tell the two apart (phase 4b check)."""
+    from generators.builder import Shelf
+    folders = []
+    for where, model in (("a", "barrel"), ("b", "keg")):
+        folder = tmp_path / where / "kit"
+        folder.mkdir(parents=True)
+        (folder / "pack.toml").write_text(f'{HEAD}\n[models]\n{model} = {{ kind = "{model}" }}\n',
+                                          encoding="utf-8")
+        (folder / f"{model}.glb").write_bytes(box().to_bytes())
+        folders.append(folder)
+    assert check_pack.main([str(f) for f in folders]) == 1
+    assert "a second pack named 'kit'" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="a second pack named 'kit'"):
+        Shelf(tuple(folders))
+
+
 def test_the_kinds_are_decors():
     """The kinds a pack may name are the ones recipes ask for, each in the same Category."""
     from generators.decor.catalogue import KINDS
