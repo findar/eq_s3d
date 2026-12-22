@@ -120,7 +120,7 @@ Task 1 adds eleven lines to the `shapes` part (the package and its ten modules).
 | 12 | go: `generators.routing -> generators.geometry`, `generators.sqlexport -> generators.geometry` | they read `routes` and `doors` |
 | — | stays: `analyzer.traverse -> generators.geometry` | the gate's `mouth_strips`, now its only import from `geometry` |
 
-So the list goes from 69 lines to 66. A new line is recorded with `python scripts/check_parts.py --record-new`, a deliberate act, and only these two; `--write` drops a line that no longer happens.
+So the list goes from 69 lines to 66. A new line is recorded with `python scripts/check_parts.py --record-new`, a deliberate act, and only these two; `--write` drops a line that no longer happens. The lead accepted the two new lines at opening (2026-12-22): each renames a dependency the moved code already had (the stair's body height on `semantics`, the open-well measure on `MeshBuilder`), and the list still shrinks by three.
 
 ## The check
 
