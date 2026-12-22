@@ -22,12 +22,12 @@ Expected merges into master: 2, the step branch `agent/s469` (tasks 1 to 3) and 
   - Type: agent · Size: S · Depends: 1
   - Owns: `docs/BRIEF_FORMAT.md` (new)
 
-- [-] 4. A fresh session checks the step
+- [x] 4. A fresh session checks the step
   - Card: [cards/04-step-check.md](cards/04-step-check.md)
   - Type: agent · Size: S · Depends: 2, 3
   - Owns: this slice's `archive.md`
 
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 4
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, docs/ARCHITECTURE.md, this slice

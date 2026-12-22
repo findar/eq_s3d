@@ -2,6 +2,18 @@
 
 ## What landed
 
+`python scripts/texture_brief.py --theme <theme>` writes, beside the texture brief it wrote before, `brief.json` (format 1: the theme's floor and wall colours and words, their abandoned and ruined versions, its light, the art style and the texture style) and `props.json` (every Prop kind the theme's sampled rooms, corridors and Dressings ask for, with category, mounts, solid, the rules that ask, a room count, the stock row and the pack limits), gathered by the new [`generators/theme_brief.py`](../../../../../generators/theme_brief.py) from the code as it is. The Prop art style is data in [`styles/art_style.json`](../../../../../styles/art_style.json) (78 kinds; [`PROP_STYLE.md`](../../../../PROP_STYLE.md) names it as the source). The format is [`docs/BRIEF_FORMAT.md`](../../../../BRIEF_FORMAT.md). A tomb brief is the fixture under `tests/fixtures/brief/tomb/`, compared by one slow test. The script now refuses a theme or race it would silently drop. No build changed.
+
+| Task | What | Commits |
+|---|---|---|
+| 1 | the art style as data | `0fe0bb30` |
+| 2 | `brief.json`, `props.json`, the fixture and its test | `c64189e9`, `45625add` |
+| 3 | the format doc, reconciled to the code by the lead | `54f9786f`, `db15e3d4` |
+| 4 | fresh check: the script refuses unknown names; seven doc fixes | `c4245ba4` |
+| merge | the step, one merge | `b9c1ccfe` |
+
+Batch over `b9c1ccfe`: gate 887 passed; full 8253 passed, 5 failed under memory pressure from three worker quick tiers run at the same time (3 MemoryError, 2 timing budgets); all 5 pass alone.
+
 ## Decisions
 
 - **`styles/art_style.json`'s shape** (task 1): top-level fields in the design's order (`format` 1, `about`, `sources`, `era`, `look`, `triangles`, `textures`, `wear`, `scale`, `model`, `kinds`). `kinds` is an object keyed by kind (78), each `{models, height_m, width_m, depth_m, mount, solid, triangles: {median, p90, max, classic_median, classic_max}, texture_px}`, a dash `null`; one kind a line. `textures.measures` is keyed by measure (`lum_mean`, `lum_std`, `saturation`, `edge_energy`), then era (`classic_to_velious`, `luclin_and_pop`), each `{middle_half: [lo, hi], median}` in percent (`measures_unit`), contrast's median `null`. `triangles.classes` is a list of `{class, examples, about: [lo, hi], at_most, note}` (`null` for no bound).
