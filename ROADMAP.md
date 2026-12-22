@@ -12,6 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
+- **Step 467**, re-architecture phase 5 step 1 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-21 on the owner's word: [mesh families](docs/pillars/P-9-engineering/slices/S-467-mesh-families/tasks.md). `MeshBuilder`'s methods move by family into `generators/mesh/`, `Move:` commits only. The plan is [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -510,6 +511,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 464 | [no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md) | P-9 | done 2026-12-21 |
 | 465 | [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) | P-9 | done 2026-12-21 |
 | 466 | [texture packs](docs/pillars/P-9-engineering/slices/S-466-texture-packs/tasks.md) | P-9 | done 2026-12-21 |
+| 467 | [mesh families](docs/pillars/P-9-engineering/slices/S-467-mesh-families/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
