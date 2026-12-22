@@ -468,9 +468,8 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
                 stats = look_stats(dds_to_rgb(dds_by_name[name]))
                 e["look_stats"] = {k: round(v, 4) for k, v in stats.items()}
     # A library texture names its pack PNG (step 224), so every texture is
-    # traced to its source (the pack's credit is beside ``LIBRARY_DIR``).
-    from .textures.library import LIBRARY_DIR, pick as library_pick
-    root = LIBRARY_DIR.parent.parent.parent
+    # traced to its source (the pack's credit is in its folder, beside the PNG).
+    from .textures.library import library_png, pick as library_pick
     for e in entries.values():
         if e["texture_mode"] == "library":
             # A blend names its first texture's PNG (its second is its own entry).
@@ -478,7 +477,7 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
             stem = library_pick(hidden_base(src["material"]) or src["material"],
                                 src["surface_class"] or "")
             if stem is not None:
-                e["library_png"] = (LIBRARY_DIR / f"{stem}.png").relative_to(root).as_posix()
+                e["library_png"] = library_png(stem)
     # A sheet pack's texture names its pack and file (S-466); a blend its first texture's.
     for e in entries.values():
         if e["texture_mode"] == "pack":
@@ -496,8 +495,7 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
             continue
         floor, ground = parts
         if e["texture_mode"] == "library" and "library_png" in e:
-            png = (LIBRARY_DIR / f"{COVER_GROUNDS[ground]}.png").relative_to(root).as_posix()
-            e["covered"] = [e["library_png"], png]
+            e["covered"] = [e["library_png"], library_png(COVER_GROUNDS[ground])]
         elif e["texture_mode"] == "procedural" and covered_recipes(e["material"]):
             e["covered"] = [floor, COVER_RECIPES[ground]]
         else:

@@ -21,8 +21,11 @@ What a material takes (:func:`find`)
     ``_damaged`` one. A liquid's ``frames`` are its loop after the picture
     (``builder.painted_flips`` packs it).
 
-``[picks]`` (pictures chosen by rule, the library's way) is not read here: the Kenney library
-becomes such a pack in S-466 task 3.
+``[picks]`` (pictures chosen by rule, the library's way) is not read here but by
+``library.py``, from the texture library pack (:func:`library_pack`): the one pack in
+:data:`LIBRARY_HOME` whose manifest has ``[picks]``, read in any process, since a plan and a
+spec pick its pictures outside a build too (S-466 task 3). No code names its folder: the
+sidecar records its pictures' paths from :data:`ROOT`, so the folder must not move.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from __future__ import annotations
 import hashlib
 import tomllib
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
@@ -91,6 +95,37 @@ def read(folder: Path) -> SheetPack:
     if faults:
         raise PackError(folder, faults)
     return SheetPack(name, folder, sheets)
+
+
+#: The repository's root: the sidecar names a library picture by its path from here.
+ROOT = Path(__file__).resolve().parents[2]
+#: Where the texture library pack is: the one pack here with ``[picks]``.
+LIBRARY_HOME = ROOT / "assets" / "textures"
+
+
+def library_folder() -> Path:
+    """The texture library pack's folder: the one pack in :data:`LIBRARY_HOME` (a folder with a
+    ``pack.toml``) whose manifest has ``[picks]``. A :class:`packs.PackError` when there is
+    none, or more than one."""
+    found = []
+    for folder in sorted(d for d in LIBRARY_HOME.iterdir() if (d / MANIFEST).is_file()):
+        try:
+            data = tomllib.loads((folder / MANIFEST).read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError) as e:
+            raise PackError(folder, [Fault("", "", str(e))]) from e
+        if "picks" in data:
+            found.append(folder)
+    if len(found) != 1:
+        raise PackError(LIBRARY_HOME, [Fault("", "", f"the texture library is the one pack here "
+                                               f"with [picks]; there are {len(found)}")])
+    return found[0]
+
+
+@lru_cache(maxsize=1)
+def library_pack() -> SheetPack:
+    """The texture library pack (Texture_Mode ``library``, ``library.py``), read once per
+    process. A :class:`packs.PackError` names what is wrong with it."""
+    return read(library_folder())
 
 
 def _variant_of(name: str) -> Optional[Tuple[str, str]]:

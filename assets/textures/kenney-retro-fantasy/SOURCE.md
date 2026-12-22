@@ -15,3 +15,6 @@ needs to change, change the code that reads them.
 
 Kept: the 117 PNGs from the zip's `PNG/` folder (they sit directly in this folder) and
 `License.txt`. Left out: the zip's two `.url` shortcuts.
+
+Added by us: `pack.toml`, which makes the folder a texture pack (S-466) and holds the tables
+that pick its pictures. It is the one file here that isn't Kenney's.

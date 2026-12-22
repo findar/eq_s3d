@@ -6,12 +6,12 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 [S-466-Req-4](../requirements.md#s-466-req-4), [the plan's step 4](../../../../../REARCHITECTURE.md#phase-4c-texture-sheets-from-packs), as `Move:` commits: `assets/textures/kenney-retro-fantasy/` gets a `pack.toml` whose `[picks]` holds every stem table of [`generators/textures/library.py`](../../../../../../generators/textures/library.py) (`THEMES`, `SURFACE_DEFAULTS`, `GROUND`, `LIQUIDS`, `LARGE`, `RECOLOURS`, `NATURAL_STEMS`, `COVER_GROUNDS`, `TINT`), and the pack provider draws it in Texture_Mode `library`. The folder stays where it is.
 
 ## Done when
-- [ ] `Move:` commits only; `python scripts/equiv.py check --fast` passes before each, with no re-record.
-- [ ] `python scripts/heavy.py run -- python scripts/equiv.py check` (all 47 cases) passes with no re-record after the last commit.
-- [ ] `grep -n "LIBRARY_DIR\|kenney" generators/textures/*.py` finds nothing, and no stem literal is left in a table there (`grep -n "floor_ground_\|wall_brick_\|floor_tiles_" generators/textures/*.py` finds nothing).
-- [ ] The first commit adds a test that the manifest's `[picks]` equals the tables in code (`""` for `None`); a later commit deletes the tables.
-- [ ] `python scripts/check_pack.py assets/textures/kenney-retro-fantasy` exits 0.
-- [ ] `python scripts/check_parts.py` clean; quick tier ✔; gate and full: lead batch.
+- [x] `Move:` commits only; `python scripts/equiv.py check --fast` passes before each, with no re-record.
+- [x] `python scripts/heavy.py run -- python scripts/equiv.py check` (all 47 cases) passes with no re-record after the last commit.
+- [x] `grep -n "LIBRARY_DIR\|kenney" generators/textures/*.py` finds nothing, and no stem literal is left in a table there (`grep -n "floor_ground_\|wall_brick_\|floor_tiles_" generators/textures/*.py` finds nothing).
+- [x] The first commit adds a test that the manifest's `[picks]` equals the tables in code (`""` for `None`); a later commit deletes the tables.
+- [x] `python scripts/check_pack.py assets/textures/kenney-retro-fantasy` exits 0.
+- [x] `python scripts/check_parts.py` clean; quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
 - Every rule must read the manifest exactly as it read the code: the longest theme suffix, the big race's swap, a variant's `_damaged` file and a doorway's stem only where the file exists (now: where the pack has the picture), a floor's variety seeded by its stem.
@@ -23,3 +23,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - The Pages build copies `assets/` whole, so the manifest reaches the page; check the page still builds a room.
 
 ## Result
+✔ 6ae9a624 · 5842 passed; gate and full: lead batch
