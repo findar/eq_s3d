@@ -5,6 +5,11 @@ and the generator can place it. It is written to be given to whoever makes the m
 an agent with a modelling or image tool. [The prompt block](#a-prompt-block-for-an-agent) at the end
 is the short form to paste into a prompt; the sections before it are the reasons and the numbers.
 
+The same numbers and rules, with the by-kind table of [`PROP_BUDGETS.md`](PROP_BUDGETS.md), are
+kept as data in [`styles/art_style.json`](../styles/art_style.json): that is the form the theme
+brief (`python scripts/texture_brief.py --theme <theme>`) reads and hands an art tool. A change
+goes in the JSON first, then in this guide, so the two never disagree.
+
 Everything here is measured from the stock game or read from the code, not taken from taste:
 
 - triangle counts and texture sizes: [`PROP_BUDGETS.md`](PROP_BUDGETS.md), from the 3,247 models
