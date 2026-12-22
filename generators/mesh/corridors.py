@@ -207,7 +207,7 @@ def _add_bend_wall(mb, side, plane, a, b, lo, hi, wall_mat):
 
 
 def _add_straight_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height,
-                      steps, floor_mat, wall_mat, ceiling_mat, runout=True):
+                      steps, floor_mat, wall_mat, ceiling_mat, runout=True, passage=None):
     """
     Build one straight axis-aligned leg between two points that share the
     cross coordinate (collinear along the run axis). Ramps or steps between
@@ -238,8 +238,8 @@ def _add_straight_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height,
     # keeps its rise, as ``_corridor_openings`` reads its door.
     if abs(b_z - a_z) > 0.01 and steps >= 0 and runout:
         axis = 0 if along_x else 1
-        pa = mb._door_runout(axis, cross, a_pos, b_pos)
-        pb = mb._door_runout(axis, cross, b_pos, a_pos)
+        pa = mb._door_runout(axis, cross, a_pos, b_pos, passage=passage)
+        pb = mb._door_runout(axis, cross, b_pos, a_pos, passage=passage)
         if pa is not None and pa < (b_pos if pb is None else pb):
             mb._add_ramp_corridor(a_pos, a_z, pa, a_z, c0, c1, height, along_x,
                                   floor_mat, wall_mat, ceiling_mat)
@@ -260,7 +260,7 @@ def _add_straight_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height,
 
 
 def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
-                   floor_mat, wall_mat, ceiling_mat, flat_runout=True):
+                   floor_mat, wall_mat, ceiling_mat, flat_runout=True, passage=None):
     """A leg with broken walls and a moving ceiling, square where it meets a room or
     a bend. The floor is the same floor at the same heights, its full width, so every
     route and continuity check holds; only what stands on it moves in, by up to
@@ -281,8 +281,8 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
     # ceiling level and its floor flat to the wall plane, so they meet the door's jambs,
     # lintel and the room's floor there (step 256): the walls bend and the floor rises
     # only between the planes. ``knots`` are the sections.
-    pa = mb._door_runout(axis, cross, a_pos, b_pos)
-    pb = mb._door_runout(axis, cross, b_pos, a_pos)
+    pa = mb._door_runout(axis, cross, a_pos, b_pos, passage=passage)
+    pb = mb._door_runout(axis, cross, b_pos, a_pos, passage=passage)
     pa = a_pos if pa is None else pa
     pb = b_pos if pb is None else pb
     share = 1.0 if flat_runout else (pb - pa) / run
@@ -427,7 +427,7 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
 
 
 def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, ceiling_mat,
-                     flat_ends=False, zs=None) -> bool:
+                     flat_ends=False, zs=None, passage=None) -> bool:
     """A rough leg built along a winding centreline (``routing.winding_legs``), winding-tunnels
     task 3. The floor is a strip ``hw`` either side of ``line``, mitred at each turn, its
     height running from ``fz`` to ``tz`` along the path and level across it. Each run between
@@ -504,7 +504,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     for first in (True, False):
         j = 0 if first else m - 1
         end, nxt = (pts[0], pts[1]) if first else (pts[m], pts[m - 1])
-        door = mb._door_at(end, nxt)
+        door = mb._door_at(end, nxt, passage=passage)
         if door is None:
             # A route line's end already on a door's plane: its end section is the plane's.
             on = [(axis, plane) for axis, plane, inward, c0, c1, _f, fits in getattr(mb, "_doors", ())

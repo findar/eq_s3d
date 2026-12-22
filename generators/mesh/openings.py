@@ -446,13 +446,14 @@ def _corridor_mouths(mb, cor: CorridorSpec, spec: ZoneSpec):
     return out
 
 
-def _door_runout(mb, axis: int, cross: float, end: float, other: float) -> Optional[float]:
+def _door_runout(mb, axis: int, cross: float, end: float, other: float,
+                 passage=None) -> Optional[float]:
     """``door_runout`` over the doors of the corridor being built."""
     from ..geometry import door_runout
     return door_runout(getattr(mb, "_doors", ()), axis, cross, end, other)
 
 
-def _door_at(mb, p, q):
+def _door_at(mb, p, q, passage=None):
     """``door_at`` over the doors of the corridor being built."""
     from ..geometry import door_at
     return door_at(getattr(mb, "_doors", ()), p, q)

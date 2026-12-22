@@ -142,7 +142,7 @@ def _stair_flight(mb, along_x, axis, s0, d, z0, n, r, height, l0, l1,
 
 
 def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
-                       wall_mat, ceiling_mat, shaft=None):
+                       wall_mat, ceiling_mat, shaft=None, passage=None):
     """Build a planned stair (``stair_layout``) on its carry leg. ``shaft``
     (``(water material or None,)``) builds it as a water column instead
     (``generators.shafts``, step 38 task 5), where its layout can hold one."""
@@ -170,13 +170,14 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
     if lay.dug_ramp:
         # Step 304: a dug straight ramp, flat to each door's wall plane and
         # subdivided (``_add_straight_leg``'s ramp).
-        mb._add_straight_leg(sx, sy, z0, ex, ey, z1, along_x, hw, height, 0, *mats)
+        mb._add_straight_leg(sx, sy, z0, ex, ey, z1, along_x, hw, height, 0, *mats,
+                             passage=passage)
         return
     if lay.cramped:
         # No room for two lanes: the hand-count stair stretched over the
         # leg (its treads come out short; the gate names it).
         mb._add_straight_leg(sx, sy, z0, ex, ey, z1, along_x, hw,
-                             height, plan.risers, *mats)
+                             height, plan.risers, *mats, passage=passage)
         return
 
     def level(z):

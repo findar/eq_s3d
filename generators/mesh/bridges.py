@@ -32,7 +32,7 @@ def _facing_quad(mb, pts, normal, material) -> None:
 
 
 def _add_bridge_leg(mb, ends, fz, tz, bl: "BridgeLayout", height,
-                    floor_mat, wall_mat, ceiling_mat) -> None:
+                    floor_mat, wall_mat, ceiling_mat, passage=None) -> None:
     """Leg ``bl.leg`` of a Bridge: the plain corridor up to the slot, the
     deck and its shaft over it (``_add_bridge_span``), the plain corridor
     after it. The leg's slope (``bl.slope``: flat from a door point to its wall plane,
@@ -54,12 +54,12 @@ def _add_bridge_leg(mb, ends, fz, tz, bl: "BridgeLayout", height,
                 (ax, ay), (bx, by) = xy(a), xy(b)
                 mb._add_straight_leg(ax, ay, bl.leg_z(a), bx, by, bl.leg_z(b), bl.along_x,
                                      bl.hw, height, 0, floor_mat, wall_mat,
-                                     ceiling_mat, runout=False)
-    mb._add_bridge_span(bl, height, floor_mat, wall_mat, ceiling_mat)
+                                     ceiling_mat, runout=False, passage=passage)
+    mb._add_bridge_span(bl, height, floor_mat, wall_mat, ceiling_mat, passage=passage)
 
 
 def _add_bridge_span(mb, bl: "BridgeLayout", height, floor_mat, wall_mat,
-                     ceiling_mat) -> None:
+                     ceiling_mat, passage=None) -> None:
     """The deck (floor, underside, edges and rails) and the shaft round
     it (side walls down to the lower room's ceiling, the corridor's
     ceiling across it, the two end walls), from ``bl.s0`` to ``bl.s1``.
