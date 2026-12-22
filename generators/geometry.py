@@ -38,6 +38,22 @@ from .mesh import openings as _openings  # noqa: F401
 from .mesh import corridors as _corridors  # noqa: F401
 from .mesh import rooms as _rooms  # noqa: F401
 
+from .shapes import routes as _routes  # noqa: F401
+
+from .shapes import tops as _tops  # noqa: F401
+
+from .shapes import flights as _flights  # noqa: F401
+
+from .shapes import doors as _doors  # noqa: F401
+
+from .shapes import spirals as _spirals  # noqa: F401
+
+from .shapes import bridges as _bridge_plans  # noqa: F401
+
+from .shapes import pits as _pit_plans  # noqa: F401
+
+from .shapes import stairs as _stair_plans  # noqa: F401
+
 
 # A sloped corridor floor is subdivided so each segment rises at most this much
 # in Z. A single tall ramp quad splits into two triangles whose centroids sit

@@ -163,6 +163,17 @@ modules = [
     "generators.outline",
     "generators.routing",  # also draws the winding of tunnels, which is generators
     "generators.shape_templates",  # outlines and the spec need it; loads rules/shapes, so it needs the rule checker
+    "generators.shapes",  # the shared planners phase 5 moves out of geometry, and the passage classifier
+    "generators.shapes.bridges",
+    "generators.shapes.doors",
+    "generators.shapes.flights",
+    "generators.shapes.measures",
+    "generators.shapes.passages",
+    "generators.shapes.pits",
+    "generators.shapes.routes",
+    "generators.shapes.spirals",
+    "generators.shapes.stairs",
+    "generators.shapes.tops",
 ]
 
 # Spec in, scene out. Rule loaders are here, with the registry they declare to.
