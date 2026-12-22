@@ -40,6 +40,23 @@ from .mesh import rooms as _rooms  # noqa: F401
 
 from .mesh.context import NO_PASSAGE, BuildContext, PassageContext
 
+from .mesh.passage import route as _part_route  # noqa: F401
+from .mesh.passage import straight as _part_straight  # noqa: F401
+from .mesh.passage import rough as _part_rough  # noqa: F401
+from .mesh.passage import winding as _part_winding  # noqa: F401
+from .mesh.passage import stair as _part_stair  # noqa: F401
+from .mesh.passage import ladder as _part_ladder  # noqa: F401
+from .mesh.passage import bridge as _part_bridge  # noqa: F401
+from .mesh.passage import bends as _part_bends  # noqa: F401
+from .mesh.passage import seam as _part_seam  # noqa: F401
+from .mesh.passage import junction as _part_junction  # noqa: F401
+from .mesh.passage import mouth as _part_mouth  # noqa: F401
+from .mesh.passage import door_ends as _part_door_ends  # noqa: F401
+from .mesh.passage import reveal as _part_reveal  # noqa: F401
+from .mesh.passage import opening as _part_opening  # noqa: F401
+from .mesh.passage import hidden as _part_hidden  # noqa: F401
+from .mesh.passage import end_wall as _part_end_wall  # noqa: F401
+
 from .shapes import routes as _routes
 from .shapes.routes import SEAM_END  # noqa: F401
 
