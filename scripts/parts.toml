@@ -31,7 +31,6 @@ violations = [
     "generators.eqmap -> generators.geometry",
     "generators.eqmap -> generators.layout",
     "generators.sqlexport -> generators.door_model",
-    "generators.sqlexport -> generators.geometry",
     # exporters.eq -> validate
     "analyzer.rof2check -> analyzer.traverse",
     # generators -> app
@@ -75,7 +74,6 @@ violations = [
     "analyzer.footprints -> core.ter",
     "analyzer.footprints -> core.zon",
     # shapes -> generators
-    "generators.routing -> generators.geometry",
     "generators.routing -> generators.wall_styles",
     "generators.shape_templates -> generators.rule_registry",
     "generators.shape_templates -> generators.topology.ruleset",

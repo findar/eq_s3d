@@ -524,16 +524,16 @@ def winding_legs(cor: CorridorSpec, rooms: Mapping[str, RoomSpec],
     n = len(route.waypoints) - 1
     if not any(cor.wind) or angled(cor):
         return [None] * n
-    from .geometry import MeshBuilder       # geometry imports this module
+    from .shapes.routes import _leg_ends, _waypoint_zs       # geometry imports this module
     if rules is None:
         from .wall_styles import tunnel_rules
         rules = tunnel_rules()
     waypoints = list(route.waypoints)
-    zs, _ = MeshBuilder._waypoint_zs(waypoints, None if route.carry < 0 else route.carry,
-                                     cor.from_z, cor.to_z)
+    zs, _ = _waypoint_zs(waypoints, None if route.carry < 0 else route.carry,
+                         cor.from_z, cor.to_z)
     out: List[Optional[List[Point]]] = []
     for k in range(n):
-        ends = MeshBuilder._leg_ends(waypoints, k, cor.width / 2, zs)
+        ends = _leg_ends(waypoints, k, cor.width / 2, zs)
         limit = cor.wind[k] if k < len(cor.wind) else 0.0
         if ends is None or limit <= 0 or rules is None:
             out.append(None)
@@ -1072,11 +1072,11 @@ def _leg_span(cor: CorridorSpec, rooms: Mapping[str, RoomSpec], route: Route, k:
     runs, from ``pa`` to ``pb``: between the wall planes of the doors its ends stand inside
     (``geometry.slope_share``, step 256), else its ends. None for a leg the bend squares
     cover."""
-    from .geometry import MeshBuilder       # geometry imports this module
+    from .shapes.routes import _leg_ends, _waypoint_zs       # geometry imports this module
     wps = list(route.waypoints)
-    zs, _carry = MeshBuilder._waypoint_zs(wps, None if route.carry < 0 else route.carry,
-                                          cor.from_z, cor.to_z)
-    ends = MeshBuilder._leg_ends(wps, k, cor.width / 2, zs)
+    zs, _carry = _waypoint_zs(wps, None if route.carry < 0 else route.carry,
+                              cor.from_z, cor.to_z)
+    ends = _leg_ends(wps, k, cor.width / 2, zs)
     if ends is None:
         return None
     axis = 0 if route.axes[k] else 1
