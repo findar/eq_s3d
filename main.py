@@ -587,7 +587,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--decor", dest="decor", choices=VALID_DECOR, default=None,
                    help="Dungeon, city or outdoor dungeon: how many Props (furniture, lights, "
                         f"clutter) stand in the rooms (default {DEFAULT_DECOR}: no Props unless "
-                        "this asks; needs EQ_PATH)")
+                        "this asks; the Props come from the asset packs)")
     g.add_argument("--decor-seed", dest="decor_seed", type=_decor_seed_arg, default=None,
                    help="Reroll the Props alone (0-2147483647); default: the zone's seed")
     g.add_argument("--decor-layers", "--decor-layer", dest="decor_layers", type=_decor_layer_arg,

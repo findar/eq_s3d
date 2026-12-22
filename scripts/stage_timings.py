@@ -27,8 +27,7 @@ again in that process after clearing the per-seed caches (landscape, Sites, tree
 so only process-wide state (imports, catalogue, imported models) carries over; it
 shows the median and the max over the seeds.
 
-Decor needs the install (``EQ_PATH`` or ``--eq-path``); without it the Decor control
-falls back to none with a warning, and the Decor rows read 0.
+Decor's Props come from the asset packs (``EQ_S3D_PACKS``, or the fixture pack).
 
 Usage::
 
@@ -250,8 +249,6 @@ def main(argv=None) -> int:
                     help="comma-separated zone types (default: all four)")
     ap.add_argument("--decor", default="",
                     help="Decor control (default: the pipeline's default)")
-    ap.add_argument("--eq-path", default=None,
-                    help="EverQuest install for Decor (default: $EQ_PATH)")
     ap.add_argument("--json", action="store_true", help="print the raw numbers as JSON")
     ap.add_argument("--worker", default=None, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -265,10 +262,6 @@ def main(argv=None) -> int:
     if bad:
         ap.error(f"unknown zone type(s) {bad}; expected {', '.join(ZONE_TYPES)}")
     env = dict(os.environ)
-    if a.eq_path:
-        env["EQ_PATH"] = a.eq_path
-    if not env.get("EQ_PATH"):
-        print("note: no EQ_PATH; Decor falls back to none", file=sys.stderr)
     results = [_run_type(t, a.seeds, a.decor, env) for t in types]
     print(json.dumps(results, indent=1) if a.json else render(results, a.seeds))
     return 0
