@@ -46,7 +46,7 @@ split, one family at a time, and the EverQuest types pushed out of the generator
 
 ## What the owner decides first
 
-D-1 to D-7 are decided: the owner took every default on 2026-12-21. D-8 and D-9 are open.
+D-1 to D-7 are decided: the owner took every default on 2026-12-21. D-9 was decided on 2026-12-22. D-8 is open.
 
 | ID | Question | Decision |
 |---|---|---|
@@ -58,7 +58,7 @@ D-1 to D-7 are decided: the owner took every default on 2026-12-21. D-8 and D-9 
 | D-6 | The slices waiting on a look (83 at the time of writing) | **Decided:** drop the ones later work replaced; the rest are looked at in batches, and no new look-and-feel slice opens until under 10 wait |
 | D-7 | One top-level package name in place of `core`, `generators`, `analyzer`, `server` | **Decided: yes,** as the last phase. A library that installs a package called `core` will clash with its host. If the owner says no, phase 8 is dropped and the rest stands |
 | D-8 | Decor, the map and the room context treat a floor cut as a solid today, because they test "not a dais". Is that meant? | Assumed: keep it. Phase 5 writes it down as a named flag in the feature kind table, so no build changes; changing it is content work |
-| D-9 | Does [phase 4d](#phase-4d-themes-as-data-and-the-brief) get a priority in [`GOALS.md`](../GOALS.md)? Priority 0 names phases 0 to 4c only | Not decided. Until the owner adds one, no slice opens for phase 4d |
+| D-9 | Does [phase 4d](#phase-4d-themes-as-data-and-the-brief) get a priority in [`GOALS.md`](../GOALS.md)? Priority 0 names phases 0 to 4c only | **Decided 2026-12-22: yes,** under [Priority 0](../GOALS.md#priority-0). Step 1 (the theme brief, format 1) runs now beside phase 5; steps 2 to 8 run when phase 5 stops after its step 4, before phase 5 step 5 edits `generators/semantics.py` |
 
 `GOALS.md` and the north-star lines in `AGENTS.md` are the owner's to edit. G-3 ("made from a
 prompt or controls") becomes "made from controls".
