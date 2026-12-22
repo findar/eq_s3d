@@ -2,6 +2,21 @@
 
 ## What landed
 
+`MeshBuilder` now carries only its mesh store (`vertices`, `polygons`, `materials`, `_material_index`, `_uv_scale`) and `ctx`. The 20 values it used to keep as private attributes moved to two objects in [`generators/mesh/context.py`](../../../../../generators/mesh/context.py): a `BuildContext` on `mb.ctx` for what lasts the build (the room and breach hand-offs `reveals`, `plane_runs`, `breach_rims`; the memos `mouth_cache`, `grids`, `covers`, `halls` with their keys; a planned stair's `fall_of` and the open-well gauge `well_rec`, `well_last`, `well_measure`), and a frozen `PassageContext` that `add_corridor` builds and passes down the funnel as `passage` (`opening`, `doors`, `mouths`, `mouths_done`, `shaft_wall`, `cuts`), with a read-only `NO_PASSAGE` for callers outside a corridor. [`scripts/check_context.py`](../../../../../scripts/check_context.py) proves no old name is read or set and every funnel call passes `passage`. Every build byte for byte: all 47 corpus cases the same (223 s against 216 s).
+
+| Task | What | Commits |
+|---|---|---|
+| 1 | the context module, the check, `mb.ctx` with four temporary aliases | `838139e9`, `2e2c27b2` |
+| 2 | the hand-offs on `mb.ctx` | `7e933c74` |
+| 3 | the memos on `mb.ctx` | `e59b6c13` |
+| 4 | the falls and the well gauge on `mb.ctx` | `02efd023`, `e85f857d` |
+| 5 | the passage context, in three moves | `fa853e6d`, `b902dc32`, `d0d348f6` |
+| 6 | the aliases go | `778c67ad` |
+| 7 | fresh check: corpus 47/47, old-and-new spy over 6,494 funnel calls, the stair-to-straight-leg hop proved on the pit-ramp and cramped-stair specs | `015a4a33` |
+| merge | the step, one merge | `dc9b6d4c` |
+
+Batch over `dc9b6d4c`: gate 887 passed; full 8257 passed, 1 failed (the known y7 timing test, P-9-46, passes alone).
+
 ## Decisions
 
 - Task 1: `check_context.py` allows an old name only as `self.<old> = self.ctx.<field>` in `MeshBuilder.__init__` (task 6 drops those; the no-part run still names them). Its builder scan takes `self` in `MeshBuilder`'s methods, `mb` and any name bound to `MeshBuilder(...)` as a builder, and leaves the 20 old names to the parts. `getattr`-like reads include attribute calls such as `monkeypatch.setattr`.

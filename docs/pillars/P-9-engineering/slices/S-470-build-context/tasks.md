@@ -43,7 +43,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
   - Owns: this slice's `archive.md`
   - Where: MAIN checkout
 
-- [ ] 8. Close
+- [x] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
   - Type: agent · Size: S · Depends: 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, docs/ARCHITECTURE.md, this slice

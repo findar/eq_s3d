@@ -118,8 +118,7 @@ points there.
 
 - **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
   it. Held now, by phase 5
-  ([step 470](docs/pillars/P-9-engineering/slices/S-470-build-context/tasks.md); it also edits a few named lines of
-  `generators/shafts.py`, `scripts/well_drop_survey.py` and `scripts/parts.toml`): `generators/geometry.py`,
+  ([step 471](docs/pillars/P-9-engineering/slices/S-471-passage-parts/tasks.md), with the new `generators/mesh/passage/`): `generators/geometry.py`,
   `generators/room_layouts.py`, `generators/room_features.py`, `generators/mesh/`, `generators/shapes/` (the lead updates this line in the integration step). If your task
   needs a held file and is not part of that phase, stop and say so.
 - **Two kinds of commit** in plan work. A `Move:` commit relocates or re-wires code and
