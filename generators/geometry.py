@@ -1119,11 +1119,13 @@ class MeshBuilder:
             if j.ids[1] == cor.id:
                 self.add_junction(j, spec)
 
-    _junctions = _corridors._junctions
+    _seam = _part_seam._seam
 
-    _junction_cuts = _corridors._junction_cuts
+    _junctions = _part_junction._junctions
 
-    add_junction = _corridors.add_junction
+    _junction_cuts = _part_junction._junction_cuts
+
+    add_junction = _part_junction.add_junction
 
     _trim_breach_head = _openings._trim_breach_head
 
@@ -1189,17 +1191,6 @@ class MeshBuilder:
         if room is None or room.wall_material not in spec.materials:
             return None
         return self.material_id(spec.materials[room.wall_material])
-
-    def _seam(self, cor: CorridorSpec, spec: ZoneSpec):
-        """Where a corridor's look changes: ((x, y), the materials past it, the break past it).
-        A stair or bridge has no Seam: its change stands at a door."""
-        t = cor.transition
-        if t is None or not t.floor_material or cor.steps != 0 or cor.bridge:
-            return None
-        return ((t.x, t.y),
-                tuple(self.material_id(spec.materials[m]) for m in (t.floor_material, t.wall_material,
-                                                                    t.ceiling_material)),
-                t.rough)
 
     _add_opening = _openings._add_opening
 

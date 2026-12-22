@@ -10,3 +10,20 @@ reaches them. ``MeshBuilder`` keeps each moved name as an alias of its function 
 """
 
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ...zone_spec import CorridorSpec, ZoneSpec
+
+
+def _seam(mb, cor: CorridorSpec, spec: ZoneSpec):
+    """Where a corridor's look changes: ((x, y), the materials past it, the break past it).
+    A stair or bridge has no Seam: its change stands at a door."""
+    t = cor.transition
+    if t is None or not t.floor_material or cor.steps != 0 or cor.bridge:
+        return None
+    return ((t.x, t.y),
+            tuple(mb.material_id(spec.materials[m]) for m in (t.floor_material, t.wall_material,
+                                                              t.ceiling_material)),
+            t.rough)
