@@ -15,7 +15,7 @@ from generators.textures.base import TextureSpec
 from generators.textures.conformance import look_stats, out_of_band, theme_for
 from generators.textures.dds import dds_to_rgb, rgba_to_dds
 from generators.textures.factory import get_provider, texture_mode
-from generators.textures.library import (COVER_COLOURS, COVER_GROUNDS, LIBRARY_DIR, cover_share, covered_parts,
+from generators.textures.library import (COVER_COLOURS, COVER_GROUNDS, cover_share, covered_parts,
                                          pick)
 from generators.textures.procedural import (ProceduralProvider, RecipeProvider, covered_recipe_rgb,
                                             recipe_rgb)
@@ -121,13 +121,12 @@ def test_a_recipe_build_draws_its_bands_as_floor_with_ground_over_it(builds):
 
 def test_a_library_build_lists_both_pictures_of_a_covered_floor(builds):
     _, _, manifest = builds["library"]
-    root = LIBRARY_DIR.parent.parent.parent
     covered = [e for e in manifest if covered_parts(e["material"])]
     assert covered
     for e in covered:
         floor, ground = covered_parts(e["material"])
         assert e["texture_mode"] == "library"
-        built = (LIBRARY_DIR / f"{pick(floor, 'floor')}.png").relative_to(root).as_posix()
-        over = (LIBRARY_DIR / f"{COVER_GROUNDS[ground]}.png").relative_to(root).as_posix()
+        built = f"assets/textures/kenney-retro-fantasy/{pick(floor, 'floor')}.png"
+        over = f"assets/textures/kenney-retro-fantasy/{COVER_GROUNDS[ground]}.png"
         assert e["library_png"] == built and e["covered"] == [built, over]
     assert all("covered" not in e for e in manifest if not covered_parts(e["material"]))

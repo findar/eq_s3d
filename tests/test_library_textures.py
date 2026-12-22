@@ -18,6 +18,7 @@ from generators.textures.factory import generate_with_mode, get_provider
 from generators.textures.library import (GROUND, LIQUIDS, SURFACE_DEFAULTS, THEMES,
                                          LibraryProvider, floor_rgb, library_rgb, load_png, pick,
                                          tile)
+from generators.textures.packed import ROOT, library_pack
 from generators.textures.placeholder import placeholder_dds
 
 
@@ -72,7 +73,7 @@ def test_every_table_entry_is_a_pack_png():
     stems = {s for table in (GROUND, LIQUIDS, SURFACE_DEFAULTS, *THEMES.values())
              for s in table.values() if s}
     for stem in stems:
-        assert (library.LIBRARY_DIR / f"{stem}.png").is_file(), stem
+        assert (library_pack().folder / f"{stem}.png").is_file(), stem
 
 
 def test_the_manifest_picks_are_the_tables_in_code():
@@ -82,7 +83,7 @@ def test_the_manifest_picks_are_the_tables_in_code():
 
     from packs import load
 
-    folder = library.LIBRARY_DIR
+    folder = library_pack().folder
     picks = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))["picks"]
 
     def blank(table):
@@ -152,17 +153,25 @@ def test_the_bytes_are_the_same_in_a_fresh_process():
 
 
 def test_the_module_names_its_source():
+    """The module names where its pack is and how it is credited; the pack names its source
+    (S-466 task 3: the folder is named once, in ``rules/packs.toml``)."""
+    import tomllib
+
     doc = library.__doc__
-    for needle in ("assets/textures/kenney-retro-fantasy", "SOURCE.md", "License.txt", "CC0",
-                   "opengameart.org/content/retro-textures-fantasy"):
+    for needle in ("rules/packs.toml", "SOURCE.md", "License.txt", "CC0", "CREDITS.md"):
         assert needle in doc
+    folder = library_pack().folder
+    assert folder.relative_to(ROOT).as_posix() == "assets/textures/kenney-retro-fantasy"
+    head = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))["pack"]
+    assert head["licence"] == "CC0-1.0"
+    assert head["source"] == "https://opengameart.org/content/retro-textures-fantasy"
+    assert (folder / "SOURCE.md").is_file() and (folder / "License.txt").is_file()
 
 
 def test_every_library_surface_has_a_kind():
     """S-278-Req-1: every material the library draws is built or natural: each
     wilderness ground and liquid tail, each theme's surfaces, and every pack texture."""
-    from generators.textures.library import (GROUND_KINDS, LIQUID_KINDS, LIBRARY_DIR,
-                                             kind, stem_kind)
+    from generators.textures.library import GROUND_KINDS, LIQUID_KINDS, kind, stem_kind
 
     kinds = {"built", "natural"}
     assert set(GROUND) <= set(GROUND_KINDS) and set(LIQUIDS) <= set(LIQUID_KINDS)
@@ -170,7 +179,7 @@ def test_every_library_surface_has_a_kind():
         assert kind(f"wild_{tail}", "ground") == "natural"
     for tail in LIQUID_KINDS:
         assert kind(f"liquid_{tail}", "liquid") == "natural"
-    for stem in (p.stem for p in LIBRARY_DIR.glob("*.png")):
+    for stem in (p.stem for p in library_pack().folder.glob("*.png")):
         assert stem_kind(stem) in kinds
     for theme, table in THEMES.items():
         for surface in ("floor", "wall", "ceiling"):

@@ -3,6 +3,12 @@
 #
 # Lengths are units: a foot, and a player is 6 of them tall.
 
+# ==== The texture library: the pack whose [picks] draw Texture_Mode "library" (S-466), every build
+# and plan. Its folder, from the repository's root. The sidecar records its pictures' paths from
+# the root too, so moving it changes every build's sidecar.
+[library]
+folder = "assets/textures/kenney-retro-fantasy"
+
 # ==== What is refused, and what is warned of (python scripts/check_pack.py <pack>)
 [limits]
 triangles = 1500        # a model over this is warned of: half of stock's Props have under 130

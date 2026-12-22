@@ -21,8 +21,10 @@ What a material takes (:func:`find`)
     ``_damaged`` one. A liquid's ``frames`` are its loop after the picture
     (``builder.painted_flips`` packs it).
 
-``[picks]`` (pictures chosen by rule, the library's way) is not read here: the Kenney library
-becomes such a pack in S-466 task 3.
+``[picks]`` (pictures chosen by rule, the library's way) is not read here but by
+``library.py``, from the texture library pack (:func:`library_pack`): the folder
+``rules/packs.toml`` names in ``[library]``, read in any process, since a plan and a spec pick
+its pictures outside a build too (S-466 task 3).
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from __future__ import annotations
 import hashlib
 import tomllib
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
@@ -37,7 +40,7 @@ import numpy as np
 
 from packs import MANIFEST, PackError
 from packs.fields import Fault
-from packs.rules import default_rules
+from packs.rules import PACKS_FILE, default_rules
 from packs.sheets import VARIANTS, Named, Picture, Sheets
 from packs.sheets import read as read_sheets
 
@@ -91,6 +94,24 @@ def read(folder: Path) -> SheetPack:
     if faults:
         raise PackError(folder, faults)
     return SheetPack(name, folder, sheets)
+
+
+#: The folder every path in ``rules/packs.toml`` is from: the repository's root.
+ROOT = PACKS_FILE.parent.parent
+
+
+def library_folder() -> Path:
+    """The texture library pack's folder: ``rules/packs.toml``'s ``[library] folder``, from
+    :data:`ROOT`."""
+    with open(PACKS_FILE, "rb") as f:
+        return ROOT / tomllib.load(f)["library"]["folder"]
+
+
+@lru_cache(maxsize=1)
+def library_pack() -> SheetPack:
+    """The texture library pack (Texture_Mode ``library``, ``library.py``), read once per
+    process. A :class:`packs.PackError` names what is wrong with it."""
+    return read(library_folder())
 
 
 def _variant_of(name: str) -> Optional[Tuple[str, str]]:

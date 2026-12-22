@@ -6,7 +6,8 @@ Provider selection, caching, and the back-compatible generate_texture().
 Texture_Mode (placeholder textures spec Req 4; interesting textures spec
 Req 7): every surface the texture library has a pick for is drawn from it by
 default (``library``, S-219, made the default for dungeons and cities by
-S-241: Kenney's CC0 pack, see ``library.py`` for its source). A surface with
+S-241: the texture library pack, Kenney's CC0 pictures, whose ``[picks]``
+``library.py`` reads, S-466). A surface with
 no pick keeps what it drew before: a dungeon or city surface with a recipe
 (the sky: ``city_ceiling``) its recipe painter (``procedural``), lava (a pool's
 ``liquid_lava``, the wilderness's ``wild_lava``) its own painted lava

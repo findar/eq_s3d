@@ -5,13 +5,20 @@ Texture_Mode ``library``: draws a material from a library of third-party
 pixel-art textures (S-219, roadmap step 219).
 
 Where the art comes from
-    ``assets/textures/kenney-retro-fantasy/``: Kenney's "Retro Textures
-    Fantasy" pack, version 1.0, by Kenney (www.kenney.nl), fetched from
-    https://opengameart.org/content/retro-textures-fantasy on 2026-12-04.
-    Licence: CC0 1.0 (public domain), in that folder's ``License.txt``; the
-    download, its checksum and what was kept are in that folder's
-    ``SOURCE.md``, and the root ``CREDITS.md`` credits it. The files are kept
-    as downloaded: never edit them, change this module instead.
+    The texture library pack (S-466): the folder ``rules/packs.toml`` names in
+    ``[library]``, read by ``packed.library_pack``. It is Kenney's "Retro Textures
+    Fantasy" pack, version 1.0, by Kenney, CC0 1.0 (public domain): its
+    ``pack.toml``'s ``[pack]`` names its source and licence, its ``License.txt`` is
+    the licence, its ``SOURCE.md`` the download, its checksum and what was kept,
+    and the root ``CREDITS.md`` credits it. The pictures are kept as downloaded:
+    never edit them, change this module or the pack's ``pack.toml`` instead.
+
+The tables
+    Which picture a material takes is the pack's ``[picks]`` (``packs/sheets.py``
+    reads it): ``TINT``, ``NATURAL_STEMS``, ``SURFACE_DEFAULTS``, ``GROUND``,
+    ``LIQUIDS``, ``LARGE``, ``RECOLOURS``, ``COVER_GROUNDS`` and ``THEMES`` are its
+    tables, read at import (``None`` where the manifest writes ``""``). The rules
+    that read them are here.
 
 How a material picks its texture
     ``pick(name, surface_class)`` reads the Material_Name the way
@@ -21,7 +28,7 @@ How a material picks its texture
     (``_abandoned``, ``_ruined``) from the set, then take the longest key of
     ``THEMES`` the set equals or ends in (``_<key>``, so ``temple`` covers
     ``gnoll_temple``), else the surface's entry in ``SURFACE_DEFAULTS``. A
-    variant swaps in the pack's ``_damaged`` texture where there is one. A
+    variant swaps in the pack's ``_damaged`` picture where the pack has one. A
     ``None`` in a table, or a name none of this reads, means no pack texture
     fits: the factory then draws what it would without this mode.
 
@@ -67,14 +74,14 @@ import numpy as np
 
 from .base import TextureProvider, TextureSpec
 from .dds import rgba_to_dds
+from .packed import ROOT, library_pack
 
-#: The pack's folder (see the module docstring for its source and licence).
-LIBRARY_DIR = (Path(__file__).resolve().parent.parent.parent
-               / "assets" / "textures" / "kenney-retro-fantasy")
+#: The library pack's ``[picks]`` (see the module docstring).
+_PICKS = library_pack().sheets.picks
 
 #: How far (0 none, 1 all the way) the tile's mean colour moves toward the
 #: material's base colour.
-TINT = 0.5
+TINT = _PICKS.tint
 
 ROOM_SURFACES = ("floor", "wall", "ceiling")
 VARIANTS = ("abandoned", "ruined")
@@ -102,61 +109,23 @@ def hidden_texture() -> bytes:
     return rgba_to_dds(np.zeros((8, 8, 3), np.uint8), np.zeros((8, 8), np.uint8))
 
 #: Wilderness ground and liquid materials, by the tail of ``wild_<tail>`` or
-#: ``liquid_<tail>`` (biome kits in ``styles/biomes.json``).
-GROUND: Dict[str, Optional[str]] = {
-    "plains": "floor_ground_grass",
-    "drygrass": "floor_ground_grass",
-    "dirt": "floor_ground_dirt",
-    "mud": "floor_ground_dirt",
-    "zoneline": "floor_ground_dirt",
-    "rock": "wall_rock",
-    "cliff": "wall_rock",
-    "rim": "wall_rock",                    # the land's own edge: rock, as its kind (S-281)
-    "water": "floor_ground_sand",          # wild_water is the river bed
-    "lava": None,                          # no lava in the pack: painted (S-419)
-}
-LIQUIDS: Dict[str, Optional[str]] = {
-    "water": "floor_ground_water",
-    "slime": "floor_ground_water",         # tinted green by its colour (step 328)
-}
+#: ``liquid_<tail>`` (biome kits in ``styles/biomes.json``): the pack's
+#: ``[picks.ground]`` and ``[picks.liquids]``.
+GROUND: Dict[str, Optional[str]] = dict(_PICKS.ground)
+LIQUIDS: Dict[str, Optional[str]] = dict(_PICKS.liquids)
 
 #: Wilderness ground that shares its pack picture with another material but
 #: must not look like it (S-257): the tail's picture is recoloured at load by
-#: ``recolour`` with (hue shift in turns, saturation scale, value scale). The
-#: pack has no dry grass, so dry grass is its grass turned from green toward
-#: straw (-90 degrees), a fifth less saturated and 30% lighter.
-RECOLOURS: Dict[str, Tuple[float, float, float]] = {
-    "drygrass": (-0.25, 0.8, 1.3),
-}
+#: ``recolour`` with (hue shift in turns, saturation scale, value scale), the
+#: pack's ``[picks.recolours]`` (dry grass is its grass turned toward straw).
+RECOLOURS: Dict[str, Tuple[float, float, float]] = dict(_PICKS.recolours)
 
 #: Room-graph themes, District purposes and tints (``generators/semantics.py``
 #: palettes), plus the bare sets ``dungeon``, ``city`` and ``wilderness`` and
 #: the ``rock`` look (``generators/wall_styles.py``). Each maps a surface to a
-#: pack texture; a surface missing here takes ``SURFACE_DEFAULTS``.
-THEMES: Dict[str, Dict[str, Optional[str]]] = {
-    "dungeon": {"floor": "floor_stone_pattern", "wall": "wall_stone", "ceiling": "wall_rock"},
-    "fortress": {"floor": "floor_stone_pattern_small", "wall": "wall_brick_stone_center"},
-    "temple": {"floor": "floor_tiles_tan_large", "wall": "wall_brick_sand_center"},
-    "tomb": {"floor": "floor_stone", "wall": "wall_brick_small_stone"},
-    "wizard_lair": {"floor": "floor_tiles_blue_small", "wall": "wall_stone_depth"},
-    "sunken_ruin": {"floor": "floor_stone_sand_random_depth",
-                    "wall": "wall_brick_stone_center_depth"},
-    "water": {"floor": "floor_stone_sand_random_depth", "wall": "wall_brick_stone_center_depth"},
-    "ice_keep": {"floor": "floor_tiles_blue_large", "wall": "wall_stone"},
-    "ice": {"floor": "floor_tiles_blue_large", "wall": "wall_stone"},
-    "lava_forge": {"floor": "floor_stone_pattern_depth", "wall": "wall_rock"},
-    "lava": {"floor": "floor_stone_pattern_depth", "wall": "wall_rock"},
-    "cave": {"floor": "floor_ground_dirt", "wall": "wall_rock", "ceiling": "wall_rock"},
-    "rock": {"floor": "floor_ground_dirt", "wall": "wall_rock", "ceiling": "wall_rock"},
-    "mine_delve": {"floor": "floor_ground_dirt", "wall": "wall_rock"},
-    "war_city": {"floor": "floor_stone_pattern_small_depth", "wall": "wall_brick_stone_center"},
-    "warren": {"floor": "floor_ground_dirt", "wall": "floor_ground_dirt"},
-    "corrupted_sanctum": {"floor": "floor_tiles_tan_small_damaged",
-                          "wall": "wall_brick_sand_center_depth"},
-    "city": {"floor": "floor_stone_sand_random", "wall": "wall_brick_small_sand",
-             "ceiling": None},         # the open sky: no sky in the pack
-    "wilderness": {"floor": "floor_ground_grass", "wall": "wall_rock", "ceiling": None},
-}
+#: pack picture; a surface missing here takes ``SURFACE_DEFAULTS``. The pack's
+#: ``[picks.themes]``.
+THEMES: Dict[str, Dict[str, Optional[str]]] = {t: dict(s) for t, s in _PICKS.themes.items()}
 
 #: What each Material_Name is made of (S-278): ``built`` (laid by hands: tile,
 #: flagstone, brick, planks, cobble) or ``natural`` (dirt, grass, mud, sand, rock,
@@ -173,12 +142,9 @@ GROUND_KINDS: Dict[str, str] = {
 }
 LIQUID_KINDS: Dict[str, str] = {"water": "natural", "lava": "natural", "slime": "natural"}
 
-#: Every pack texture's kind, by file stem (doors, windows, roofs and timber are
-#: built; only the pack's ground and raw rock are natural).
-NATURAL_STEMS = frozenset({
-    "floor_ground_dirt", "floor_ground_grass", "floor_ground_grass_overlay",
-    "floor_ground_sand", "floor_ground_water", "floor_ground_water_green", "wall_rock",
-})
+#: Every pack picture's kind, by file stem: the pack's ``[picks] natural`` are
+#: natural, every other built (doors, windows, roofs and timber too).
+NATURAL_STEMS = frozenset(_PICKS.natural)
 
 
 def stem_kind(stem: str) -> str:
@@ -188,9 +154,10 @@ def stem_kind(stem: str) -> str:
 
 #: A covered floor (S-281, step 278's design): a built floor with natural ground drawn
 #: over it where a cause put it there, ``<floor material>_covered_<ground>`` (so
-#: ``<set>_floor_covered_<ground>``). Each ground's pack picture and the colour its
-#: picture is tinted toward (the warren floor's packed earth, the mine's rock).
-COVER_GROUNDS: Dict[str, str] = {"dirt": "floor_ground_dirt", "rubble": "wall_rock"}
+#: ``<set>_floor_covered_<ground>``). Each ground's pack picture (the pack's
+#: ``[picks.cover]``) and the colour its picture is tinted toward (the warren floor's
+#: packed earth, the mine's rock).
+COVER_GROUNDS: Dict[str, str] = dict(_PICKS.cover)
 COVER_COLOURS: Dict[str, Tuple[int, int, int]] = {"dirt": (92, 78, 60), "rubble": (96, 88, 78)}
 #: The share of a covered tile's pixels the ground takes (step 278's design): a band at a
 #: door has two rows, the row at the door the most covered and the row behind it less, so
@@ -246,35 +213,30 @@ def cover_share(name: str) -> float:
 
 
 #: A room surface whose set names no theme (a hand-built ``floor``, a race's
-#: shared ``gnoll_dungeon_wall`` is ``dungeon`` already).
-SURFACE_DEFAULTS: Dict[str, Optional[str]] = {
-    "floor": "floor_stone_pattern", "wall": "wall_stone", "ceiling": "wall_rock",
-}
+#: shared ``gnoll_dungeon_wall`` is ``dungeon`` already): the pack's ``[picks] surfaces``.
+SURFACE_DEFAULTS: Dict[str, Optional[str]] = dict(_PICKS.surfaces)
 
 
 #: A big builder's picture of a small-motif texture (S-315 design "The rule", S-327): the
 #: pack's variant with fewer, bigger bricks, tiles or planks, taken where the set's race
 #: is ``semantics.LARGE_MOTIF_SCALE`` times a human or more (sarnak, ogre, giant, dragon),
 #: as stock's Kael and Sleeper hold 2 bricks across where a human city holds 4-5. A
-#: ``_damaged`` picture with no big form (``floor_tiles_tan_small_damaged``) keeps its own.
-LARGE: Dict[str, str] = {
-    "wall_brick_small_stone": "wall_brick_stone_center",
-    "wall_brick_small_stone_depth": "wall_brick_stone_center_depth",
-    "wall_brick_small_sand": "wall_brick_sand_center",
-    "wall_brick_small_sand_depth": "wall_brick_sand_center_depth",
-    "floor_tiles_blue_small": "floor_tiles_blue_large",
-    "floor_tiles_sand_small": "floor_tiles_sand_large",
-    "floor_tiles_tan_small": "floor_tiles_tan_large",
-    "floor_stone_pattern_small": "floor_stone_pattern",
-    "floor_stone_pattern_small_depth": "floor_stone_pattern_depth",
-    "floor_wood_planks": "floor_wood_planks_wide",
-    "floor_wood_planks_damaged": "floor_wood_planks_wide_damaged",
-    "floor_wood_planks_depth": "floor_wood_planks_wide_depth",
-}
+#: ``_damaged`` picture with no big form keeps its own. The pack's ``[picks.large]``.
+LARGE: Dict[str, str] = dict(_PICKS.large)
 
 
 def _png_path(stem: str) -> Path:
-    return LIBRARY_DIR / f"{stem}.png"
+    return library_pack().folder / f"{stem}.png"
+
+
+def _has(stem: str) -> bool:
+    """Whether the pack has picture *stem*."""
+    return stem in _PICKS.pictures
+
+
+def library_png(stem: str) -> str:
+    """Picture *stem*'s path from the repository's root, as the sidecar names it."""
+    return _png_path(stem).relative_to(ROOT).as_posix()
 
 
 def _big_race(tex_set: str) -> bool:
@@ -298,7 +260,7 @@ def _room_pick(tex_set: str, surface: str) -> Optional[str]:
     stem = table[surface] if surface in table else SURFACE_DEFAULTS[surface]
     if stem and big:
         stem = LARGE.get(stem, stem)
-    if stem and variant and _png_path(f"{stem}_damaged").is_file():
+    if stem and variant and _has(f"{stem}_damaged"):
         stem = f"{stem}_damaged"
     return stem
 
@@ -319,7 +281,7 @@ def pick(name: str, surface_class: str = "") -> Optional[str]:
         return SURFACE_DEFAULTS[name]
     if tail == "wall" and head.startswith(DOORWAY_PREFIX):
         stem = head[len(DOORWAY_PREFIX):]
-        return stem if stem and _png_path(stem).is_file() else None
+        return stem if stem and _has(stem) else None
     if tail in ROOM_SURFACES and head:
         if head.startswith(CRAFTED_PREFIX):
             # A crafted wall (bones, a trim, a door's frame) has no pack picture of its own:
@@ -347,11 +309,8 @@ def kind(name: str, surface_class: str = "") -> Optional[str]:
 
 @lru_cache(maxsize=None)
 def load_png(stem: str) -> np.ndarray:
-    """The pack PNG *stem* as an (H, W, 3) uint8 array (read-only)."""
-    from PIL import Image
-
-    with Image.open(_png_path(stem)) as im:
-        rgb = np.asarray(im.convert("RGB"), dtype=np.uint8).copy()
+    """The pack picture *stem* as an (H, W, 3) uint8 array (read-only)."""
+    rgb = np.ascontiguousarray(_PICKS.pictures[stem].pixels[..., :3])
     rgb.flags.writeable = False
     return rgb
 
@@ -507,7 +466,7 @@ class LibraryProvider(TextureProvider):
     name = "library"
 
     def available(self) -> bool:
-        return LIBRARY_DIR.is_dir()
+        return library_pack().folder.is_dir()
 
     def generate(self, spec: TextureSpec) -> bytes:
         stem = pick(spec.name, spec.surface_class)
