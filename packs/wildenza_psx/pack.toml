@@ -77,8 +77,11 @@ chain_curled_1 = { file = "medieval/Chain_Curled_1.glb", kind = "chain", mount =
 chain_curled_2 = { file = "medieval/Chain_Curled_2.glb", kind = "chain", mount = "floor", looks = ["prison"] }
 chain_curled_3 = { file = "medieval/Chain_Curled_3.glb", kind = "chain", mount = "floor", looks = ["prison"] }
 chains_1 = { file = "medieval/Chains_1.glb", kind = "chain", looks = ["prison"] }
+chains_1_on_a_wall = { file = "medieval/Chains_1.glb", kind = "chain", mount = "wall", looks = ["prison"] }
 chains_2 = { file = "medieval/Chains_2.glb", kind = "chain", looks = ["prison"] }
+chains_2_on_a_wall = { file = "medieval/Chains_2.glb", kind = "chain", mount = "wall", looks = ["prison"] }
 chains_3 = { file = "medieval/Chains_3.glb", kind = "chain", looks = ["prison"] }
+chains_3_on_a_wall = { file = "medieval/Chains_3.glb", kind = "chain", mount = "wall", looks = ["prison"] }
 chains_1_003 = { file = "medieval/Chains_1.003.glb", kind = "shackle", mount = "floor", looks = ["prison"] }
 chair_1 = { file = "medieval/Chair_1.glb", kind = "chair" }
 chair_2 = { file = "medieval/Chair_2.glb", kind = "chair" }
@@ -121,6 +124,7 @@ iron_bars_broken = { file = "medieval/Iron_Bars_Broken.glb", kind = "grate", mou
 iron_maiden = { file = "medieval/Iron_Maiden.glb", kind = "cage", looks = ["prison"], indoors = true }
 iron_maiden_closed = { file = "medieval/Iron_Maiden_Closed.glb", kind = "cage", looks = ["prison"], indoors = true }
 lamp = { file = "medieval/Lamp.glb", kind = "lantern", mount = "raised" }
+lamp_on_a_wall = { file = "medieval/Lamp.glb", kind = "lantern", mount = "wall" }
 lamp_post = { file = "medieval/Lamp_Post.glb", kind = "light_pole" }
 lectern = { file = "medieval/Lectern.glb", kind = "podium" }
 long_carpet = { file = "medieval/Long_Carpet.glb", kind = "rug" }
@@ -131,7 +135,7 @@ painting_2 = { file = "medieval/Painting_2.glb", kind = "wall_gizmo" }
 painting_3 = { file = "medieval/Painting_3.glb", kind = "wall_gizmo" }
 piano_var_1 = { file = "medieval/Piano_Var_1.glb", kind = "furniture", indoors = true }
 piano_var_2 = { file = "medieval/Piano_Var_2.glb", kind = "furniture", indoors = true }
-post = { file = "medieval/Post.glb", kind = "log" }
+post = { file = "medieval/Post.glb", kind = "beam", looks = ["mine"] }
 shelf_1 = { file = "medieval/Shelf_1.glb", kind = "shelf" }
 shelf_2 = { file = "medieval/Shelf_2.glb", kind = "shelf" }
 shop_sign_1 = { file = "medieval/Shop_Sign_1.glb", kind = "sign", mount = "floor" }
@@ -152,7 +156,7 @@ table_3 = { file = "medieval/Table_3.glb", kind = "table", scale = 0.36 }
 tent_1 = { file = "medieval/Tent_1.glb", kind = "tent", indoors = true }
 torch_1 = { file = "medieval/Torch_1.glb", kind = "torch", mount = "floor", looks = ["fire"] }
 torch_2 = { file = "medieval/Torch_2.glb", kind = "torch", mount = "floor", looks = ["fire"] }
-vase_1 = { file = "medieval/Vase_1.glb", kind = "vase" }
+vase_1 = { file = "medieval/Vase_1.glb", kind = "pot" }
 vase_2 = { file = "medieval/Vase_2.glb", kind = "vase" }
 vase_3 = { file = "medieval/Vase_3.glb", kind = "vase" }
 vase_4 = { file = "medieval/Vase_4.glb", kind = "urn" }
