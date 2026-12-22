@@ -27,7 +27,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/mesh/passage/seam.py`, `generators/mesh/passage/junction.py`, `generators/mesh/corridors.py` (`_junctions`, `_junction_cuts`, `add_junction`), `generators/geometry.py` (their three alias lines, `_seam`, `_emit_route`'s two Seam branches, `_add_leg`'s junction loop)
 
-- [ ] 5. The mouth to `passage/mouth.py`
+- [x] 5. The mouth to `passage/mouth.py`
   - Card: [cards/05-mouth.md](cards/05-mouth.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/mesh/passage/mouth.py`, `generators/mesh/openings.py` (`_close_mouth`, `_room_mouths`, `_flared_door`, `_room_flares`, `_corridor_mouths`), `generators/geometry.py` (their five alias lines, `_leg_mouthed`, `add_corridor`'s close loop and flared doors)
