@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
 
 ## Tasks
 
-- [ ] 1. The context module, the check and the builder's `ctx`
+- [x] 1. The context module, the check and the builder's `ctx`
   - Card: [cards/01-context.md](cards/01-context.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/mesh/context.py` (new), `generators/geometry.py` (its import line after the `from .mesh import ...` lines, and `MeshBuilder.__init__`), `scripts/parts.toml` (one line), `scripts/check_context.py` (new)
