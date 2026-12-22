@@ -27,7 +27,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/geometry.py` (`_shaft_water`'s `_fall_of` lines), `generators/shafts.py` (the `_fall_of` line), `generators/mesh/stairs.py` (`_stair_piece`'s `_well_rec` lines, `_add_planned_stair`'s well lines), `generators/shapes/flights.py` (`well_gaps`' gauge lines), `scripts/well_drop_survey.py` (its `well_gaps`' gauge lines)
 
-- [ ] 5. The passage context, passed down the funnel
+- [x] 5. The passage context, passed down the funnel
   - Card: [cards/05-passage.md](cards/05-passage.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/geometry.py` (`add_corridor`, `_emit_route`, `_add_leg`, `_leg_mouthed`), `generators/mesh/corridors.py` (its top import, `_add_straight_leg`, `_add_rough_leg`, `_add_winding_leg`), `generators/mesh/openings.py` (its top import, `_door_runout`, `_door_at`), `generators/mesh/bridges.py` (its top import, `_add_bridge_leg`, `_add_bridge_span`), `generators/mesh/stairs.py` (its top import, `_add_planned_stair`'s signature and its two `_add_straight_leg` calls)

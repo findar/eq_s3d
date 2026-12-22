@@ -16,6 +16,8 @@ import math
 import random
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
+from .context import NO_PASSAGE
+
 if TYPE_CHECKING:
     from ..geometry import Polygon
     from ..zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -446,16 +448,21 @@ def _corridor_mouths(mb, cor: CorridorSpec, spec: ZoneSpec):
     return out
 
 
-def _door_runout(mb, axis: int, cross: float, end: float, other: float) -> Optional[float]:
+def _door_runout(mb, axis: int, cross: float, end: float, other: float,
+                 passage=None) -> Optional[float]:
     """``door_runout`` over the doors of the corridor being built."""
     from ..geometry import door_runout
-    return door_runout(getattr(mb, "_doors", ()), axis, cross, end, other)
+    if passage is None:
+        passage = NO_PASSAGE
+    return door_runout(passage.doors, axis, cross, end, other)
 
 
-def _door_at(mb, p, q):
+def _door_at(mb, p, q, passage=None):
     """``door_at`` over the doors of the corridor being built."""
     from ..geometry import door_at
-    return door_at(getattr(mb, "_doors", ()), p, q)
+    if passage is None:
+        passage = NO_PASSAGE
+    return door_at(passage.doors, p, q)
 
 
 def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
