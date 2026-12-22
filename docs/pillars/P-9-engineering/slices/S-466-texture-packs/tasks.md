@@ -22,7 +22,7 @@ Expected merges: 4, one for each of tasks 1 to 4 (tasks 3 and 4 may land as one 
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/textures/library.py`, `generators/textures/factory.py`, `generators/textures/packed.py`, `generators/builder.py`, `generators/material_zone.py`, `generators/covered.py` (comments only), `assets/textures/kenney-retro-fantasy/` (its `pack.toml` and `SOURCE.md` only), `rules/packs.toml`, `scripts/texture_gallery.py`, `tests/test_library_textures.py`, `tests/test_covered_modes.py`, `tests/test_texture_manifest.py`
 
-- [ ] 4. A replaced wall shows in both exports
+- [x] 4. A replaced wall shows in both exports
   - Card: [cards/04-build-test.md](cards/04-build-test.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `tests/test_pack_sheet_build.py` (new)
