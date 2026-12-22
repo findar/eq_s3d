@@ -17,7 +17,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/mesh/rooms.py` (the `_reveals` and `_plane_runs` lines), `generators/mesh/openings.py` (`_wrap_reveals`, `_close_mouth`, `_add_breach_rim`, `add_breach_break`: their `_reveals`, `_plane_runs` and `_breach_rims` lines)
 
-- [ ] 3. The memos on `mb.ctx`
+- [x] 3. The memos on `mb.ctx`
   - Card: [cards/03-memos.md](cards/03-memos.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/mesh/corridors.py` (`_junctions`), `generators/mesh/openings.py` (`_room_mouths`, `_room_flares`), `generators/mesh/floors.py` (`_floor_grids`, `_covers_of`, `_cover_hall`)
