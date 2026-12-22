@@ -24,3 +24,17 @@
 ## Follow-ups
 
 ## Notes
+
+Task 13, the fresh check of the step, on master `5edfc929` over `6912d2c8..5edfc929` (2026-12-22):
+
+- `python scripts/heavy.py run -- python scripts/equiv.py check --jobs 1` (EQ_PATH unset): 47 of 47 the same, no re-record; builds 217 s against 216 s recorded.
+- `python scripts/check_shapes.py`: 154 of 154 names moved, exit 0. `python scripts/check_mesh.py`: 16 of 16 staying, 7 of 7 moved to shapes, exit 0.
+- `python scripts/check_parts.py`: clean, 66 lines. Against `6912d2c8` five lines went (`eqmap -> builder`, `eqmap -> geometry`, `sqlexport -> geometry`, `geometry -> analyzer.traverse`, `routing -> geometry`) and only the two accepted ones came (`shapes.flights -> geometry`, `shapes.flights -> semantics`); `traverse -> geometry` gained its `mouth_strips` comment (`8c1bcd38`).
+- `python scripts/check_commits.py 6912d2c8..5edfc929`: 47 commits, 0 bad. Two code commits there are not `Move:`, and neither changes a build: `22c4a331` (task 3's test adds the `shapes.tops` `_shows_top` patch) and `8c1bcd38` (the lead's part-map comment).
+- `git log --merges --first-parent 6912d2c8..master`: `5edfc929`, the step's one merge, and `ff17eedd`, S-469's opening (not this step).
+- Pages: the Pages run for `5edfc929` passed, its headless generate included; the push's Tests run (quick tier, part map, lint and types) passed. Locally `scripts/lint.py`: 0 new, 147 known.
+- Every name `generators.geometry`, `MeshBuilder`, `builder`, `shafts`, `topology.embed` and `analyzer.traverse` had at `6912d2c8` resolves at master (122 of 122 `MeshBuilder` members) but two imports no file reads: `geometry.dataclass` (task 9) and `traverse.MeshBuilder` (task 12). All 152 moved names are the `shapes` object on every old route, each defined once.
+- An AST read of every moved definition against `6912d2c8`: 134 the same; 18 differ only by the module style's re-wirings (`staticmethod`/`classmethod` gone, calls through `MeshBuilder`/`cls` to `routes`, in-body imports re-pointed, `well_gaps`' in-body `MeshBuilder` import, `_vertical_block`'s and `_well_share`'s `.parent`) and, in four former statics, the docstring's indent.
+- `passage_shape` against `6912d2c8`'s `connector_record` and `stair_shape` (the old code in its own process) over the 615 corridors the 47 cases plan: all agree field for field, and the specs hash the same. The plans hold no Switchback or ladder; `stair_shape`'s body is the same AST.
+- The patches: the three named test files alone (`-n 0`) pass (132). Removing each `shapes` patch line fails its test (`well_pick` four times; the two `SAFE_FALL` lines together), except four, which a spy shows reach their reader: either `SAFE_FALL` line alone (`stairs`'s stops `_part_open` being called, `flights`' makes it rail nothing), the survey test's `stairs.well_pick` (called once per row), and the `shapes.tops` `_shows_top` (`feature_tops` gives 3 tops patched on `geometry` alone, 0 with it). The survey's `_PATCHED` needs `stairs` (a giant tower's flight option reads 10 flights without it, 64 with). No patch sets a moved name only on `geometry`, `builder` or `shafts`.
+- Each `shapes` module imports first in a fresh process; at load they reach only `zone_spec`, `routing` and the recorded `semantics` knot.
