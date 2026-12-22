@@ -474,16 +474,16 @@ def stair_marks(spec: "ZoneSpec") -> list[StairMark]:
     """Every stair of ``spec`` in corridor order: the one stair finder both
     maps use (the layered map's Stairs layer, ``mapview._stair_labels``, and
     the client map, ``build_map_file``)."""
-    from generators.builder import stair_shape
-    from generators.geometry import stair_layout
+    from generators.shapes.passages import passage_shape
+    from generators.shapes.stairs import stair_layout
 
     rooms = {r.id: r for r in spec.rooms}
     out = []
     for c in spec.corridors:
-        shape = stair_shape(c, rooms)
-        if shape is None:
+        shape = passage_shape(c, rooms)
+        if shape.stair is None:
             continue
-        name, _risers, flights, landings = shape
+        name, flights, landings = shape.stair, shape.flights, shape.landings
         lay = stair_layout(c, rooms) if c.steps < 0 else None
         if lay is not None and lay.stairwell is not None and name != "straight":
             x0, y0, x1, y1 = lay.stairwell
@@ -605,7 +605,7 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
     # A hidden wall (step 329) keeps its secret: the wall's line runs straight across its
     # doorway, as stock's maps draw it across 113 of 120 walkable panels (the S-325 survey).
     # A back door's two panels (step 340, ``hidden_ends``) each keep theirs.
-    from generators.geometry import hidden_ends, hidden_line
+    from generators.shapes.doors import hidden_ends, hidden_line
     for cor in spec.corridors:
         for end in hidden_ends(cor):
             line = hidden_line(cor, spec, end)

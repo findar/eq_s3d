@@ -57,7 +57,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: M · Depends: 2, 4, 5, 7, 9
   - Owns: `generators/shapes/stairs.py`, `generators/geometry.py` (the stairs lines), `tests/test_stair_geometry.py`, `tests/test_well_drop_survey.py` and `scripts/well_drop_survey.py` (their patches)
 
-- [ ] 11. One passage classifier in `shapes/passages.py`; the Sidecar and the maps read it
+- [x] 11. One passage classifier in `shapes/passages.py`; the Sidecar and the maps read it
   - Card: [cards/11-passages.md](cards/11-passages.md)
   - Type: agent · Size: M · Depends: 6, 10
   - Owns: `generators/shapes/passages.py`, `generators/builder.py` (`STAIR_SHAPES`, `stair_shape`, `connector_record`), `generators/shafts.py` (`shaft_fits`), `generators/eqmap.py` (its imports and `stair_marks`), `scripts/parts.toml` (the `eqmap` lines)

@@ -162,49 +162,9 @@ def room_levels(spec: ZoneSpec) -> Dict[str, int]:
     return {r.id: int(levels.get(r.id, 0)) for r in spec.rooms}
 
 
-#: A stair's shapes (``stair_shape``), as the Sidecar and the map name them.
-STAIR_SHAPES = ("straight", "switchback", "tower", "spiral", "water_column", "pit", "ladder")
-
-
-def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
-    """How corridor ``c`` climbs, as the mesh builder builds it: ``(shape,
-    risers, flights, landings)``, or None when ``c`` is no stair (a bridge, a
-    ramp or a flat corridor). ``rooms`` maps room id to RoomSpec.
-
-    A planned stair reads ``geometry.stair_layout``, the builder's own plan:
-    a ``water_column`` where the layout chose one (``CorridorSpec.shaft``)
-    and its layout holds one (``shafts.shaft_fits``; no risers, flights or
-    landings: it is swum), else a ``spiral``, a stair ``tower`` (a
-    Switchback turning at every landing, step 118), a ``switchback`` or a
-    ``straight`` stair (a cramped one is built straight, one flight), its
-    ``plan.flights`` flights with a landing between each. A digging race's
-    climb laid as a pit ramp (step 218, ``CorridorSpec.pit``) is a ``pit``, a
-    ramp with no risers, flights or landings. A hand-picked count is one
-    straight flight of ``steps`` risers."""
-    from .geometry import stair_layout
-    from .shafts import shaft_fits
-
-    if getattr(c, "ladder", ""):
-        return ("ladder", 0, 0, 0)       # a ladder (step 308): no risers, flights or landings
-    if c.bridge or abs(c.to_z - c.from_z) <= 0.01 or c.steps == 0:
-        return None
-    lay = stair_layout(c, rooms) if c.steps < 0 else None
-    if lay is None:
-        return ("straight", max(c.steps, 0), 1, 0)
-    if getattr(c, "shaft", False) and shaft_fits(lay):
-        return ("water_column", 0, 0, 0)
-    if lay.pit:
-        return ("pit", 0, 0, 0)          # a dug ramp (step 218): no risers, flights or landings
-    flights = 1 if lay.cramped else lay.plan.flights
-    if lay.spiral:
-        shape = "spiral"
-    elif lay.tower:
-        shape = "tower"
-    elif lay.plan.switchback and not lay.cramped:
-        shape = "switchback"
-    else:
-        shape = "straight"
-    return (shape, lay.plan.risers, flights, flights - 1)
+#: A stair's shapes and how a corridor climbs: defined in ``generators.shapes.passages``
+#: (S-468), read here under their old names.
+from .shapes.passages import STAIR_SHAPES, passage_shape, stair_shape  # noqa: E402, F401
 
 
 def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
@@ -212,7 +172,7 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
     ``bridge`` (``CorridorSpec.bridge`` set; the record's ``over`` names the
     lower room it crosses), ``stair`` (``steps`` != 0 with a rise), ``ramp``
     (a rise, ``steps`` 0) or ``flat``; ``rise`` the floor-height difference
-    |to_z - from_z|. A stair's ``stair`` is its shape (``stair_shape``:
+    |to_z - from_z| (``passage_shape``). A stair's ``stair`` is its shape (``stair_shape``:
     ``straight``, ``switchback``, ``tower``, ``spiral`` or ``water_column``),
     ``risers``, ``flights`` and ``landings`` what the builder lays;
     ``switchback`` is True for a Switchback only (not a tower, a spiral or a
@@ -222,19 +182,10 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
     rooms = {r.id: r for r in spec.rooms}
     out: Dict[str, dict] = {}
     for c in spec.corridors:
-        rise = abs(c.to_z - c.from_z)
-        shape = stair_shape(c, rooms)
-        if c.bridge:
-            kind = "bridge"
-        elif rise <= 0.01:
-            kind = "flat"
-        elif c.steps == 0:
-            kind = "ramp"
-        else:
-            kind = "stair"
-        name, risers, flights, landings = shape or (None, 0, 0, 0)
-        out[c.id] = {"kind": kind, "rise": round(rise, 2), "stair": name, "risers": risers,
-                     "flights": flights, "landings": landings,
+        p = passage_shape(c, rooms)
+        name = p.stair
+        out[c.id] = {"kind": p.kind, "rise": round(p.rise, 2), "stair": name,
+                     "risers": p.risers, "flights": p.flights, "landings": p.landings,
                      "switchback": name == "switchback"}
         if c.bridge:
             out[c.id]["over"] = c.bridge

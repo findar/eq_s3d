@@ -24,11 +24,9 @@ violations = [
     "analyzer.zonelist -> core.env",
     "analyzer.zonelist -> core.paths",
     "generators.eqmap -> core.paths",
-    "generators.eqmap -> generators.builder",
     "generators.eqmap -> generators.mapgeom",
     "generators.export -> core.paths",
     # exporters.eq -> generators
-    "generators.eqmap -> generators.geometry",
     "generators.eqmap -> generators.layout",
     "generators.sqlexport -> generators.door_model",
     "generators.sqlexport -> generators.geometry",
