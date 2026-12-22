@@ -3,15 +3,18 @@ scripts/make_made_props.py
 --------------------------
 Writes ``packs/made_props``: props no shippable pack had, made here from code so that we own
 them outright (CC0). Webs, rocks, dripstone, crystals and fur piles, drawn the way EverQuest drew
-such things: few faces, small painted pictures, and webs and pelts as flat sheets whose picture
-has holes cut in it (alpha "MASK"), seen from both sides.
+such things: few faces, small painted pictures, and webs as flat sheets whose picture has holes
+cut in it (alpha "MASK"), seen from both sides. Crystals come in the gem colours EverQuest's own
+crystals are named for (amethyst, ruby, emerald, ...) and in three sizes, a size being the same
+file drawn at another scale. Puddles are one plain shape painted with each of the generator's own
+liquids (``generators/textures/painters/liquids.py``, first frame of its pool).
 
-Every picture is drawn by the code below from seeded noise and lines: no photograph, no
+Every picture is drawn by code in this repository from seeded noise and lines: no photograph, no
 picture made by an AI, nothing from EverQuest. The same code always writes the same bytes, so
 the pack in the repository can be checked against a fresh run.
 
 The shapes come from ``make_fixture_pack.Shape``; the pictures are bigger than the fixture's
-(64 pixels, 128 for webs and pelts) and have more shades, for the look of a late-90s game.
+(64 pixels, 128 for webs) and have more shades, for the look of a late-90s game.
 
 Usage::
 
@@ -25,7 +28,7 @@ import struct
 import sys
 import zlib
 from pathlib import Path
-from typing import Any, Callable, Dict, List, NamedTuple, Sequence, Tuple
+from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -203,34 +206,8 @@ def sheet_web(side: int, seed: int) -> Picture:
     return pic
 
 
-def pelt(side: int, seed: int) -> Picture:
-    """A skinned hide seen from above: body, four legs, head at the top and a tail; fur along it."""
-    rng = np.random.default_rng(seed)
-    y, x = (np.indices((side, side)) + .5) / side
-    wob = .05 * (noise(side, (12, 12), seed) - .5)
-
-    def blob(cx: float, cy: float, rx: float, ry: float, turn: float = 0.0) -> np.ndarray:
-        dx, dy = x - cx, y - cy
-        c, s = math.cos(turn), math.sin(turn)
-        u, v = (dx * c + dy * s) / rx, (-dx * s + dy * c) / ry
-        out: np.ndarray = 1 - np.sqrt(u * u + v * v)
-        return out
-
-    shape = np.maximum.reduce([
-        blob(.5, .52, .24, .34), blob(.5, .15, .11, .09), blob(.5, .06, .05, .05),
-        blob(.42, .1, .03, .04), blob(.58, .1, .03, .04),
-        blob(.22, .28, .24, .065, -.55), blob(.78, .28, .24, .065, .55),
-        blob(.22, .77, .24, .065, .55), blob(.78, .77, .24, .065, -.55),
-        blob(.5, .93, .035, .08)]) + wob
-    hair = layers(side, seed + 1, [(32, 6), (64, 12), (16, 4)], [1, .6, .4])
-    spine = np.exp(-((x - .5) / .12) ** 2)
-    rim = np.clip(shape / .12, 0, 1)
-    shade = .2 + .55 * hair + .25 * rng.uniform(.6, 1) * (1 - spine) * .6 - .3 * (1 - rim)
-    return np.where(shape > 0, np.clip(shade, .02, 1), -1.0)
-
-
 class Paint(NamedTuple):
-    draw: Callable[[int, int], Picture]
+    draw: Callable[[int, int], Picture]         # tones, or (side, side, 3) colours as they are
     side: int
     seed: int
     colours: Tuple[Tuple[int, int, int], ...]   # dark to light, blended between
@@ -238,43 +215,89 @@ class Paint(NamedTuple):
     glows: bool = False
 
 
+def liquid(key: str) -> Callable[[int, int], Picture]:
+    """The generator's liquid ``key``: the first picture of its pool's loop."""
+    def draw(side: int, seed: int) -> Picture:
+        from generators.textures.painters.liquids import paint_liquid
+        out: Picture = paint_liquid(key, "pool", 0, size=side)
+        return out
+    return draw
+
+
+#: The gems EverQuest's crystals are named for (their pictures: amythist, ruby, emerald,
+#: kalbluegem, veliumshine, cdgmyell, cdgmorng), as dark, middle and light; velium glows pale.
+GEMS: Dict[str, Tuple[Tuple[int, int, int], ...]] = {
+    "amethyst": ((40, 14, 80), (128, 70, 200), (240, 220, 255)),
+    "ruby": ((70, 6, 14), (190, 30, 46), (255, 190, 196)),
+    "emerald": ((6, 52, 26), (28, 160, 80), (196, 255, 214)),
+    "sapphire": ((10, 22, 90), (40, 90, 210), (200, 222, 255)),
+    "velium": ((40, 80, 120), (140, 200, 230), (244, 252, 255)),
+    "topaz": ((90, 64, 6), (220, 176, 40), (255, 246, 190)),
+    "amber": ((86, 34, 4), (214, 110, 20), (255, 220, 160)),
+}
+
+#: Liquids a puddle comes in: the generator's key, the kind it is placed as and the looks it
+#: suits. All are "slime", the decor rules' word for a spill on the floor.
+PUDDLES: Dict[str, Tuple[str, ...]] = {
+    "slime": ("fungus", "infested"),
+    "swamp_water": ("water", "flooded"),
+    "bog_mud": ("water", "flooded"),
+    "sewer_water": ("water", "flooded"),
+    "dark_water": ("water", "flooded"),
+    "icy_water": ("ice", "frozen"),
+    "tar": ("mine",),
+    "blood": ("profane", "bone"),
+    "acid": ("infested",),
+    "ectoplasm": ("crypt", "profane"),
+    "venom": ("infested", "den"),
+    "lava": ("fire",),
+}
+
+
 PAINT: Dict[str, Paint] = {
     "rock": Paint(stone, 64, 11, ((38, 34, 30), (92, 84, 74), (150, 140, 124))),
     "grey_rock": Paint(stone, 64, 12, ((36, 38, 40), (88, 88, 86), (150, 148, 140))),
     "dripstone": Paint(dripstone, 64, 21, ((70, 54, 36), (140, 116, 84), (206, 186, 150))),
-    "crystal": Paint(facets, 64, 31, ((40, 14, 80), (128, 70, 200), (240, 220, 255)), glows=True),
-    "ice_crystal": Paint(facets, 64, 32, ((20, 50, 90), (90, 160, 210), (236, 250, 255)), glows=True),
     "ice": Paint(facets, 64, 33, ((70, 110, 140), (150, 196, 222), (240, 252, 255))),
-    "slime": Paint(stone, 64, 34, ((10, 28, 8), (40, 78, 24), (112, 156, 62))),
     "web_corner": Paint(corner_web, 128, 41, ((150, 150, 156), (226, 226, 232)), "MASK"),
     "web_orb": Paint(orb_web, 128, 42, ((150, 150, 156), (226, 226, 232)), "MASK"),
     "web_sheet": Paint(sheet_web, 128, 43, ((140, 140, 146), (220, 220, 226)), "MASK"),
-    "bear_pelt": Paint(pelt, 128, 51, ((30, 20, 12), (92, 62, 36), (166, 120, 74)), "MASK"),
-    "wolf_pelt": Paint(pelt, 128, 52, ((40, 40, 42), (110, 106, 100), (196, 190, 178)), "MASK"),
-    "tawny_pelt": Paint(pelt, 128, 53, ((70, 50, 30), (154, 120, 78), (232, 210, 170)), "MASK"),
+    **{gem: Paint(facets, 64, 31 + k, ramp, glows=True) for k, (gem, ramp) in enumerate(GEMS.items())},
+    **{f"liquid_{key}": Paint(liquid(key), 64, 0, (), glows=key == "lava") for key in PUDDLES},
 }
 
 
 def png(paint: Paint) -> bytes:
-    """The picture as a PNG of ``SHADES`` colours, the first of them clear."""
+    """The picture as a PNG: its colours as they are, or ``SHADES`` of its ramp, the first clear."""
+    pic = paint.draw(paint.side, paint.seed)
+    if pic.ndim == 3:
+        rows = b"".join(b"\0" + row.tobytes() for row in np.ascontiguousarray(pic, dtype=np.uint8))
+        return _png(paint.side, 2, rows, b"", False)
     stops = np.array(paint.colours, dtype=float)
     at = np.linspace(0, 1, SHADES - 1) * (len(stops) - 1)
     lo = np.minimum(at.astype(int), len(stops) - 2)
     palette = np.round(stops[lo] + (stops[lo + 1] - stops[lo]) * (at - lo)[:, None]).astype(int)
-    pic = paint.draw(paint.side, paint.seed)
     index = np.where(pic < 0, 0, 1 + np.round(np.clip(pic, 0, 1) * (SHADES - 2))).astype(np.uint8)
     rows = b"".join(b"\0" + row.tobytes() for row in index)
+    return _png(paint.side, 3, rows, bytes(v for shade in [palette[0], *palette] for v in shade),
+                paint.alpha != "OPAQUE")
+
+
+def _png(side: int, colour: int, rows: bytes, plte: bytes, clear: bool) -> bytes:
+    """A PNG of ``rows``: ``colour`` 2 (RGB) or 3 (a palette, ``plte``, its first clear if
+    ``clear``)."""
     # Deflate's "stored" blocks: no packing, so no version of zlib to agree with.
     blocks, chunk = b"", 65535
     for k in range(0, len(rows), chunk):
         part = rows[k:k + chunk]
         blocks += bytes([1 if k + chunk >= len(rows) else 0]) + struct.pack("<HH", len(part), len(part) ^ 0xFFFF) + part
     data = b"\x78\x01" + blocks + struct.pack(">I", zlib.adler32(rows))
-    side = paint.side
-    parts = [(b"IHDR", struct.pack(">IIBBBBB", side, side, 8, 3, 0, 0, 0)),
-             (b"PLTE", bytes(v for shade in [palette[0], *palette] for v in shade)), (b"IDAT", data), (b"IEND", b"")]
-    if paint.alpha != "OPAQUE":
-        parts.insert(2, (b"tRNS", b"\0"))
+    parts = [(b"IHDR", struct.pack(">IIBBBBB", side, side, 8, colour, 0, 0, 0))]
+    if colour == 3:
+        parts.append((b"PLTE", plte))
+    if clear:
+        parts.append((b"tRNS", b"\0"))
+    parts += [(b"IDAT", data), (b"IEND", b"")]
     return b"\x89PNG\r\n\x1a\n" + b"".join(
         struct.pack(">I", len(body)) + name + body + struct.pack(">I", zlib.crc32(name + body))
         for name, body in parts)
@@ -312,7 +335,7 @@ def lying(w: float, d: float, z: Callable[[float, float], float], cols: int = 5,
 
 # -- the models -------------------------------------------------------------------------------
 
-MODELS: Dict[str, Tuple[Dict[str, Any], Callable[[], Shape]]] = {}
+MODELS: Dict[str, Tuple[Dict[str, Any], Optional[Callable[[], Shape]]]] = {}
 QUARTER = math.pi / 2
 
 
@@ -445,79 +468,62 @@ SMALL = ((3.4, .55, 0, 0), (2.4, .42, .6, .5), (1.9, .36, 2.6, .6), (2.2, .4, 4.
 BIG = ((9, 1.3, 0, 0), (6.5, 1.0, .3, .45), (6, .9, 1.7, .55), (5, .9, 3.1, .6), (6.8, 1.0, 4.4, .4), (4, .7, 5.4, .75))
 
 
-@model("crystal", "crystal_violet", looks=["arcane"])
-def crystal_violet() -> Shape:
-    return _crystals("crystal", SMALL).lump("rock", 2.4, 2.1, .6, 81, n=7)
+#: Each gem's crystals: on the floor, hanging (stood up in the file, turned over when placed) and a
+#: big cluster; each also drawn smaller and larger, from the same file.
+SIZES = {"crystal": (("small", .6), ("large", 1.5)), "overhead": (("small", .6),), "cluster": (("small", .7), ("large", 1.4))}
 
 
-@model("crystal", "crystal_violet_overhead", mount="ceiling", upside_down=True, looks=["arcane"])
-def crystal_violet_overhead() -> Shape:
-    return _crystals("crystal", SMALL).lump("rock", 3, 2.6, .5, 82, n=7)
+def _gem_models() -> None:
+    for gem in GEMS:
+        looks = ["ice", "frozen"] if gem == "velium" else ["arcane"]
+        rock = "grey_rock" if gem == "velium" else "rock"
+        seed = 80 + 3 * list(GEMS).index(gem)
+        made = {
+            "crystal": ({"kind": "crystal", "looks": looks},
+                        lambda g=gem, r=rock, k=seed: _crystals(g, SMALL).lump(r, 2.4, 2.1, .6, k, n=7)),
+            "overhead": ({"kind": "crystal", "mount": "ceiling", "upside_down": True, "looks": looks},
+                         lambda g=gem, r=rock, k=seed: _crystals(g, SMALL).lump(r, 3, 2.6, .5, k + 1, n=7)),
+            "cluster": ({"kind": "crystal_cluster", "looks": looks, "indoors": True},
+                        lambda g=gem, r=rock, k=seed: _crystals(g, BIG).lump(r, 7.5, 6.5, 1.3, k + 2, n=9)),
+        }
+        for form, (said, draw) in made.items():
+            name = f"crystal_{gem}" if form == "crystal" else f"crystal_{gem}_{form}"
+            MODELS[name] = (said, draw)
+            for size, scale in SIZES[form]:
+                big = {"indoors": True} if scale > 1 else {}
+                MODELS[f"{name}_{size}"] = ({**said, **big, "file": f"{name}.glb", "scale": scale}, None)
 
 
-@model("crystal", "crystal_ice", looks=["ice", "frozen"])
-def crystal_ice() -> Shape:
-    return _crystals("ice_crystal", SMALL).lump("grey_rock", 2.4, 2.1, .6, 83, n=7)
+_gem_models()
 
 
-@model("crystal", "crystal_ice_overhead", mount="ceiling", upside_down=True, looks=["ice", "frozen"])
-def crystal_ice_overhead() -> Shape:
-    return _crystals("ice_crystal", SMALL).lump("grey_rock", 3, 2.6, .5, 84, n=7)
+# Puddles: one plain shape, painted with each liquid.
+def _puddle(paint: str, seed: int, w: float = 5.0, d: float = 4.2, n: int = 12) -> Shape:
+    """A flat spill with a soft edge: a ragged rim on the floor and a top a little above it."""
+    rng = np.random.default_rng(seed)
+    reach = rng.uniform(.75, 1, n)
+    reach = (reach + np.roll(reach, 1) + np.roll(reach, -1)) / 3
+    turns = 2 * np.pi * (np.arange(n) + rng.uniform(-.2, .2, n)) / n
+    rim = [(w / 2 * r * math.cos(q), d / 2 * r * math.sin(q), 0.0) for r, q in zip(reach, turns)]
+    top = [(x * .9, y * .9, .08) for x, y, _ in rim]
+    s, within = Shape(), (0, 0, -1)
+    for k in range(n):
+        j = (k + 1) % n
+        s.face(paint, [rim[k], rim[j], top[j], top[k]], within)
+    s.face(paint, top, within)
+    return s
 
 
-@model("crystal_cluster", "crystal_cluster_violet", looks=["arcane"], indoors=True)
-def crystal_cluster_violet() -> Shape:
-    return _crystals("crystal", BIG).lump("rock", 7.5, 6.5, 1.3, 85, n=9)
+for _key, _looks in PUDDLES.items():
+    MODELS[f"puddle_{_key}"] = ({"kind": "slime", "looks": list(_looks)},
+                                lambda key=_key, k=len(MODELS): _puddle(f"liquid_{key}", 110 + k))
 
 
-@model("crystal_cluster", "crystal_cluster_ice", looks=["ice", "frozen"], indoors=True)
-def crystal_cluster_ice() -> Shape:
-    return _crystals("ice_crystal", BIG).lump("grey_rock", 7.5, 6.5, 1.3, 86, n=9)
-
-
-# Slime and ice.
-@model("slime", "slime_pool", looks=["water"])
-def slime_pool() -> Shape:
-    s = Shape().turned("slime", [(2.8, 0), (2.6, .12), (1.6, .22), (0, .26)], 9)
-    return s.lump("slime", 1.6, 1.3, .7, 101, .6, .4, n=6).lump("slime", .9, .8, .4, 102, -1.2, -.7, n=5)
-
-
+# Ice.
 @model("ice", "ice_chunks", looks=["ice"], indoors=True)
 def ice_chunks() -> Shape:
     s = Shape().lump("ice", 3.2, 2.6, 2.4, 103, n=6)
     return s.lump("ice", 2, 1.8, 1.4, 104, 2.2, .5, n=5).lump("ice", 1.3, 1.1, .8, 105, -1.8, -.9, n=5)
-
-
-# Fur: pelts laid flat like a banner on its back, piled.
-def _pelt(paint: str, w: float, d: float, top: float, droop: float, seed: int) -> Shape:
-    rng = np.random.default_rng(seed)
-    wave = rng.uniform(0, 2 * math.pi, 2)
-
-    def z(u: float, v: float) -> float:
-        out = max(abs(2 * u - 1), abs(2 * v - 1)) ** 2
-        return max(.03, top - droop * out + .06 * math.sin(5 * u + wave[0]) * math.sin(4 * v + wave[1]))
-    return sheet(Shape(), paint, lying(w, d, z))
-
-
-@model("fur_stack", "fur_pile")
-def fur_pile() -> Shape:
-    s = Shape()
-    for k, (paint, q) in enumerate((("bear_pelt", 0), ("wolf_pelt", .5), ("tawny_pelt", -.35), ("bear_pelt", .9))):
-        s.put(_pelt(paint, 5.2 - .4 * k, 6.4 - .4 * k, .45 + .3 * k, .4 + .25 * k, 90 + k), yaw=q)
-    return s
-
-
-@model("fur_stack", "fur_pile_low")
-def fur_pile_low() -> Shape:
-    s = Shape()
-    for k, (paint, q) in enumerate((("wolf_pelt", .2), ("tawny_pelt", 1.1))):
-        s.put(_pelt(paint, 4.6 - .3 * k, 5.6 - .3 * k, .3 + .25 * k, .3 + .2 * k, 95 + k), yaw=q)
-    return s
-
-
-@model("rug", "pelt_rug", solid=False)
-def pelt_rug() -> Shape:
-    return _pelt("bear_pelt", 6, 7.5, .06, .03, 99)
 
 
 # -- the file ---------------------------------------------------------------------------------
@@ -565,6 +571,8 @@ def glb(shape: Shape) -> bytes:
 def _toml(value: Any) -> str:
     if isinstance(value, bool):
         return str(value).lower()
+    if isinstance(value, (int, float)):
+        return repr(value)
     return f"[{', '.join(map(_toml, value))}]" if isinstance(value, list) else f'"{value}"'
 
 
@@ -574,7 +582,7 @@ def files() -> Dict[str, bytes]:
              for name, (said, _) in MODELS.items())
     return {"pack.toml": (HEAD + "".join(lines)).encode(),
             ".gitignore": b"# The repository ignores model files; these are the pack.\n!*.glb\n",
-            **{f"{name}.glb": glb(draw()) for name, (_, draw) in MODELS.items()}}
+            **{f"{name}.glb": glb(draw()) for name, (_, draw) in MODELS.items() if draw is not None}}
 
 
 def main() -> int:
@@ -586,7 +594,7 @@ def main() -> int:
             old.unlink()
     for name, data in made.items():
         (folder / name).write_bytes(data)
-    print(f"{folder}: {len(MODELS)} models, {sum(map(len, made.values())):,} bytes")
+    print(f"{folder}: {len(MODELS)} models, {sum(1 for _, d in MODELS.values() if d)} files, {sum(map(len, made.values())):,} bytes")
     return 0
 
 
