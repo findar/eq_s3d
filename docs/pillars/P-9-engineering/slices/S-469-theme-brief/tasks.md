@@ -7,7 +7,7 @@ Expected merges into master: 2, the step branch `agent/s469` (tasks 1 to 3) and 
 
 ## Tasks
 
-- [ ] 1. The Prop art style as data
+- [x] 1. The Prop art style as data
   - Card: [cards/01-art-style.md](cards/01-art-style.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `styles/art_style.json` (new), `docs/PROP_STYLE.md` (its opening lines)
