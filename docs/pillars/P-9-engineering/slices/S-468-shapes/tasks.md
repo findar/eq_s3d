@@ -7,7 +7,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
 
 ## Tasks
 
-- [ ] 1. The package, its part map lines and the check
+- [x] 1. The package, its part map lines and the check
   - Card: [cards/01-package.md](cards/01-package.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/shapes/` (new), `generators/geometry.py` (its placeholder import lines only), `scripts/parts.toml`, `scripts/check_shapes.py` (new), `scripts/check_mesh.py`

@@ -4,6 +4,9 @@
 
 ## Decisions
 
+- Task 1: `geometry.py`'s placeholder lines are `from .shapes import <module> as _<module>  # noqa: F401`, except bridges, pits and stairs, bound as `_bridge_plans`, `_pit_plans` and `_stair_plans`, because `_bridges`, `_pits` and `_stairs` already name the mesh family modules. Each move task replaces only its own line (routes and doors with `_routes` and `_doors`, as their cards say).
+- Task 1: `scripts/check_shapes.py` holds 154 names: 146 out of `geometry.py` and `MeshBuilder`, the three measures, `STAIR_SHAPES`, `stair_shape`, `shaft_fits`, and the two new ones. Pits' 46 are geometry's top-level names in lines 1522 to 2241, less `PIT_HOME`, `digging_races`, `_digging_races` and `digs`. The table matched the code at `6912d2c8`. The check compares the old and new objects only for names whose AST read already counts as moved.
+
 ## Follow-ups
 
 ## Notes
