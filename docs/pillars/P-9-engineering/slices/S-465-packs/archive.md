@@ -23,6 +23,7 @@
 17. **`rules/decor/sets.toml` names only the packs' Sets** (goblin's race); every other race, theme and zone type takes neutral. The stock cultures' file is `tests/fixtures/sets_cultures.toml`, which the Set rule tests load.
 18. **The stock import is gone** (task 5). The Tag vocabulary (`KINDS`, `SETS`) lives in `generators/decor/catalogue.py`; `catalogue.shipped()` is the fixture pack's catalogue, which placement takes when given none. Placement tests that name a stock shape read it from `tests/fixtures/stock_models.json` (60 entries of the old catalogue).
 19. **`rules/doors/catalogue.json` and `themes.toml`'s `[themes]` and `[wide]` stay**, read by no build: the rule editor's doors template (`rules/_templates/doors.toml`, outside the task) still names them. They go when that template does.
+20. **The fixture pack's cart is a real cart's height** (5.5 u, task 5): at 3.3 u its solid top sat where a player could step, and the Site step rule refused it at every farmstead. The rule stays; only `wilderness_medium`'s corpus record changed.
 
 ## Follow-ups
 
