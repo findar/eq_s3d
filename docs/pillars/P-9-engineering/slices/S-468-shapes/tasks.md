@@ -22,7 +22,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/shapes/tops.py`, `generators/geometry.py` (the tops lines)
 
-- [ ] 4. Three shared measures move to `shapes/measures.py`
+- [x] 4. Three shared measures move to `shapes/measures.py`
   - Card: [cards/04-measures.md](cards/04-measures.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/shapes/measures.py`, `analyzer/traverse.py` (the `BODY_RADIUS` line), `generators/topology/embed.py` (the `SLAB` line), `generators/shafts.py` (the `SHAFT_LANES` line)
