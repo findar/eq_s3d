@@ -14,6 +14,7 @@
 - Task 7: a moved helper that reads a name staying in `geometry` imports it inside its body (`_run_u`'s `_run_sign`, which pits' `_well_face` uses). A known lint finding in a moved body (`_add_planned_stair`'s unused `f`) moves with it; `lint.py` then reports it new until `scripts/lint.py --record` updates `lint_baseline.json`, which no family task owns: the lead records it once after the wave's merges.
 - Task 8: a moved signature can't read a geometry name as a default (the module imports nothing of ours at load): `_wall_beside`'s `reach` defaults to `None` and the body sets `BREACH_BESIDE`. When a move takes geometry's last use of a name other modules read through it (`FLAG_PASSABLE`, for `mesh/liquids`), geometry keeps the import with a `noqa: F401`.
 - Task 9: geometry's top import from `routing` drops the three names only the corridors family read (`JUNCTION_FLUSH`, `junctions`, `line_run`; nothing else reads them through geometry) and the moved bodies import them from `..routing`, as task 6 did for `PIT` and `SUNKEN`. The family moved in two `Move:` commits (the junctions, end wall, corners and plain legs, then the rough and winding legs with `_two_anchor_runs`), each checked.
+- Task 10: the rooms family moved in three `Move:` commits, each fast-checked; all six helpers went with it, and geometry's `import functools` and `import struct`, used only by `_f32` and `_f32_hundredths`, were dropped (as task 6 did) with `mesh/rooms.py` importing both.
 
 ## Follow-ups
 
