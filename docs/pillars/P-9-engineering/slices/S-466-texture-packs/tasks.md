@@ -7,7 +7,7 @@ Expected merges: 4, one for each of tasks 1 to 4 (tasks 3 and 4 may land as one 
 
 ## Tasks
 
-- [ ] 1. Sheets in the pack format, and the pack check learns slots
+- [x] 1. Sheets in the pack format, and the pack check learns slots
   - Card: [cards/01-sheets.md](cards/01-sheets.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `packs/`, `scripts/check_pack.py`, `rules/packs.toml`, `tests/test_packs.py`, `generators/textures/brief.py`, `tests/test_texture_sheet.py`, `scripts/parts.toml`
