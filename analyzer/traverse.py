@@ -2760,7 +2760,7 @@ class _RoomFloors:
 OUTLINE_TOL = 0.05    # how far a door, Throat or seam may be off (u)
 THROAT_CLEAR = 0.5    # a wall only counts as across a Throat this far in: cut pieces can
                       # graze a Throat's corner by a hair, and a real one spans it (u)
-BODY_RADIUS = 2.0     # how far a player's middle stays from a wall (u)
+from generators.shapes.measures import BODY_RADIUS  # noqa: E402  (S-468: moved to shapes)
 #: A Throat is read at least this wide (u) for the floor in it: ``_link``'s run from a stem
 #: ending a few thousandths short of the Core is a sliver no face's centroid lies in, so
 #: the floor joining Core and Throat read as missing (winding-tunnels task 5: a boulder took

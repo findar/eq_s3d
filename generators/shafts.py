@@ -84,9 +84,9 @@ PILLAR_MIN = 12.0
 #: past it.
 POOL_DEPTH = 0.5
 POOL_REACH = 0.5
-#: The dry shaft is this many lanes deep from the leg (never past the stairwell): a shaft
-#: round the waterfall, not the whole stairwell a stair of the same climb would need.
-SHAFT_LANES = 2.0
+#: The dry shaft's depth in lanes: defined in ``generators.shapes.measures`` (S-468), read
+#: here under its old name.
+from .shapes.measures import SHAFT_LANES  # noqa: E402
 #: The pillar's falling-water face toward the leg stands this far off the leg's edge, so it
 #: never lies in the plane of the leg's own wall.
 SHEET_GAP = 0.25
