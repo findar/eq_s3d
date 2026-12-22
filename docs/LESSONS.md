@@ -86,6 +86,13 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   into the walkable Z-band of ALL its neighbours (loop edges included) until the graph settles;
   rooms already consistent don't move, so verticality is preserved.
 
+- **A move out of `geometry` stops a test's patch reaching the moved code.** A test that does
+  `monkeypatch.setattr(G, "well_pick", ...)` changes `geometry`'s name only; once the reader lives in
+  `generators/shapes/` (or `mesh/`), it reads its own module's name and the patch silently does
+  nothing, so the test may still pass while testing the default. Phase 5 step 2 met it twice
+  (`_shows_top`, `well_pick`/`SAFE_FALL`). Patch the module that reads the name too, and prove it:
+  the test fails without the line, or a spy shows the reader sees the patched value.
+
 - **A layout change moves every open look's rooms.** A look names its rooms by id at a seed; a
   later step that re-lays zones (step 439's wing claim re-laid every graph zone) leaves the link
   building a different room there. The 2026-12-17 answers found five looks pointing at rooms that

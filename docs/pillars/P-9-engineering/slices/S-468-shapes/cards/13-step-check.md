@@ -13,7 +13,7 @@ A session that did none of tasks 1 to 12 checks [S-468-Req-1](../requirements.md
   - `python scripts/check_commits.py <start>..master` finds no bad commit, and every code commit of tasks 1 to 12 is a `Move:`;
   - one merge into master for tasks 1 to 12 (`git log --merges --first-parent <start>..master`);
   - the Pages smoke passes (the Pages workflow on GitHub for the merge).
-- [ ] The lead's batch gate and full runs are green, or their failures are known ones.
+- [x] The lead's batch gate and full runs are green, or their failures are known ones.
 
 ## Pitfalls
 - Read the moves, not only the checks. For each module, compare every moved definition's AST with its old form at the step's start (a short script in `F:\Dev Projects\eq_s3d-scratch\s468check\`), allowing only [the module style](../design.md#the-module-style)'s re-wirings: a call through `MeshBuilder` or `cls` to a `routes` function, `classmethod` and `staticmethod` dropped, an in-body import re-pointed, and `_vertical_block`'s and `_well_share`'s one more `.parent`. Any other difference is a finding, even with the corpus the same: code no corpus case reaches (a railed well, a giant's pit ramp, a hidden back door) is not proven by it.
@@ -23,4 +23,4 @@ A session that did none of tasks 1 to 12 checks [S-468-Req-1](../requirements.md
 - Delete the scratch folder when done.
 
 ## Result
-Checks ✔ (archive Notes): corpus 47/47 the same, 217 s vs 216 s; no defect found, nothing fixed. Lead's batch on `5edfc929`: gate exit 0 (1399 s), full exit 1 (3880 s): its failures are the lead's to name.
+Checks ✔ (archive Notes): corpus 47/47 the same, 217 s vs 216 s; no defect found, nothing fixed. Lead's batch on `5edfc929`: gate exit 0 (1399 s), full exit 1 (3880 s): 8256 passed, 1 failed, the known `test_y7_recipe_textures_add_at_most_2s` timing test, which passes alone (24.6 s).

@@ -12,7 +12,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Step 468**, re-architecture phase 5 step 2 ([P-9](docs/pillars/P-9-engineering/PLAN.md)): [shared geometry to `shapes`](docs/pillars/P-9-engineering/slices/S-468-shapes/tasks.md). The stair, spiral, pit and bridge planners, door openings, route helpers and feature tops move to `generators/shapes/`, with one passage classifier for the Sidecar and the maps; `Move:` commits only. The plan is [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md).
 - **Step 469**, re-architecture phase 4d step 1 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22 on the owner's D-9: [the theme brief, format 1](docs/pillars/P-9-engineering/slices/S-469-theme-brief/tasks.md). `scripts/texture_brief.py` also writes `brief.json` (a theme's colours, words, light and art style) and `props.json` (the Props its decor rules ask for), the Prop style becomes `styles/art_style.json`, and the format is written down in `docs/BRIEF_FORMAT.md`; no build changes. Runs beside phase 5; steps 2 to 8 wait for phase 5's stop after its step 4.
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
@@ -513,7 +512,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 465 | [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) | P-9 | done 2026-12-21 |
 | 466 | [texture packs](docs/pillars/P-9-engineering/slices/S-466-texture-packs/tasks.md) | P-9 | done 2026-12-21 |
 | 467 | [mesh families](docs/pillars/P-9-engineering/slices/S-467-mesh-families/tasks.md) | P-9 | done 2026-12-22 |
-| 468 | [shapes](docs/pillars/P-9-engineering/slices/S-468-shapes/tasks.md) | P-9 | in flight |
+| 468 | [shapes](docs/pillars/P-9-engineering/slices/S-468-shapes/tasks.md) | P-9 | done 2026-12-22 |
 | 469 | [theme brief](docs/pillars/P-9-engineering/slices/S-469-theme-brief/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
@@ -533,6 +532,7 @@ slice that closes from now on adds one row here.
 | [S-465 packs](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md) | Re-architecture phase 4b: Props come from asset packs (`EQ_S3D_PACKS`, else the committed fixture pack); the EverQuest prop and door import is deleted, so builds and the corpus need no install | `06826e4a` (4 merges) |
 | [S-466 texture packs](docs/pillars/P-9-engineering/slices/S-466-texture-packs/archive.md) | Re-architecture phase 4c, its first stopping point: packs carry texture art checked against the texture sheet, a build draws any material a pack names from it, and the Kenney library is the first pack with no build changed | `8ac21802` (5 merges) |
 | [S-467 mesh families](docs/pillars/P-9-engineering/slices/S-467-mesh-families/archive.md) | Re-architecture phase 5 step 1: MeshBuilder's 99 family methods moved into `generators/mesh/`, one module per family, with every build byte for byte | `64591110` (1 merge) |
+| [S-468 shapes](docs/pillars/P-9-engineering/slices/S-468-shapes/archive.md) | Re-architecture phase 5 step 2: the planners layout, the builder and the walk gate share moved to `generators/shapes/` (154 names, ten modules), with one passage classifier for the Sidecar and the maps; every build byte for byte | `5edfc929` (1 merge) |
 | [S-464 no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md) | Re-architecture phase 4: zones come from controls only and edits are ops; the planners, typed edits and AI textures are gone, and zones saved from a description still build | `41a9fe7e` (2 merges) |
 | [S-461 safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/archive.md) | Re-architecture phase 1: 57 pinned builds compared byte for byte, the part map and import checker, the commit check, the quick tier on every push | `aa814a6b` (4 merges) |
 | [S-460 re-architecture phase 0](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/archive.md) | The owner's seven decisions and Priority 0 recorded; branches, worktrees and a stash cleared; 36 replaced looks dropped | `130db146` (3 commits) |
