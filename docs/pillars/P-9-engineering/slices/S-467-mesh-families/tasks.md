@@ -42,7 +42,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 2, 3, 4
   - Owns: `generators/mesh/stairs.py`, `generators/geometry.py` (the stairs family's lines)
 
-- [ ] 8. Breaches and doors move to `mesh/openings.py`
+- [x] 8. Breaches and doors move to `mesh/openings.py`
   - Card: [cards/08-openings.md](cards/08-openings.md)
   - Type: agent · Size: S · Depends: 5, 6, 7
   - Owns: `generators/mesh/openings.py`, `generators/geometry.py` (the openings family's lines)
