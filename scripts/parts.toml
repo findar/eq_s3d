@@ -89,7 +89,7 @@ violations = [
     "analyzer.floor_seams -> generators.outdoor_dungeon",
     "analyzer.floor_seams -> generators.textures.library",
     "analyzer.floor_seams -> generators.transitions",
-    "analyzer.traverse -> generators.geometry",
+    "analyzer.traverse -> generators.geometry",  # mouth_strips only (step 468); the rest come from shapes
     "analyzer.traverse -> generators.layout",
     "analyzer.traverse -> generators.semantics",
     "analyzer.traverse -> generators.topology.embed",
