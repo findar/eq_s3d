@@ -70,6 +70,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import generators.geometry as geo  # noqa: E402
+import generators.shapes.flights as flights  # noqa: E402
+import generators.shapes.stairs as stairs  # noqa: E402
 from generators.geometry import (  # noqa: E402
     RISER_CAP, SAFE_FALL, MeshBuilder, StairLayout, _layout_stair, _room_rects,
     _well_spans, corridor_body_h, corridor_route, is_auto_stair, stair_layout,
@@ -95,17 +97,24 @@ STOCK_ZONES = {"eqg": ("mechanotus", "riftseekers"), "s3d": ("karnor", "kurn", "
 # A generated stair's well
 # ---------------------------------------------------------------------------
 
+#: The modules that bind and read the values ``_patched`` sets: geometry, shapes.flights
+#: (``_part_open``) and shapes.stairs (``_layout_stair``), since S-468 moved them there.
+_PATCHED = (geo, flights, stairs)
+
+
 @contextmanager
 def _patched(**values):
-    """``generators.geometry``'s module values set for a while (a what-if)."""
-    old = {k: getattr(geo, k) for k in values}
+    """The stair planner's module values set for a while (a what-if), on every module
+    in ``_PATCHED``."""
+    old = {(m, k): getattr(m, k) for m in _PATCHED for k in values}
     try:
-        for k, v in values.items():
-            setattr(geo, k, v)
+        for m in _PATCHED:
+            for k, v in values.items():
+                setattr(m, k, v)
         yield
     finally:
-        for k, v in old.items():
-            setattr(geo, k, v)
+        for (m, k), v in old.items():
+            setattr(m, k, v)
 
 
 def well_gaps(lay: StairLayout, hw: float, height: Optional[float]

@@ -84,9 +84,9 @@ PILLAR_MIN = 12.0
 #: past it.
 POOL_DEPTH = 0.5
 POOL_REACH = 0.5
-#: The dry shaft is this many lanes deep from the leg (never past the stairwell): a shaft
-#: round the waterfall, not the whole stairwell a stair of the same climb would need.
-SHAFT_LANES = 2.0
+#: The dry shaft's depth in lanes: defined in ``generators.shapes.measures`` (S-468), read
+#: here under its old name.
+from .shapes.measures import SHAFT_LANES  # noqa: E402
 #: The pillar's falling-water face toward the leg stands this far off the leg's edge, so it
 #: never lies in the plane of the leg's own wall.
 SHEET_GAP = 0.25
@@ -239,11 +239,9 @@ class Feed:
     v_in: float = 0.0
 
 
-def shaft_fits(lay) -> bool:
-    """Can stair layout ``lay`` be built as a water column? A Switchback with its stairwell
-    (not cramped, not a spiral)."""
-    return (lay is not None and lay.plan.switchback and not lay.cramped
-            and not getattr(lay, "spiral", False) and lay.stairwell is not None)
+#: Can a stair be a water column: defined in ``generators.shapes.passages`` (S-468), read
+#: here under its old name.
+from .shapes.passages import shaft_fits  # noqa: E402, F401
 
 
 def water_line(lay) -> float:

@@ -78,12 +78,15 @@ import numpy as np
 from scipy.ndimage import binary_dilation, binary_erosion, label
 
 from analyzer.shipped import FLAG_PASSABLE, ColumnMesh, ShippedMesh, placed_in
-from generators.geometry import (MeshBuilder, _bridge_slots, _door_openings, _solid_ring,
-                                 bridge_layout, drop_end, feature_top_faces, is_auto_stair,
-                                 mouth_strips, stair_layout)
+from generators.geometry import mouth_strips
 from generators.outline import contains_many
 from generators.routing import Rect, corridor_route, route_footprint
 from generators.semantics import body_height, corridor_race
+from generators.shapes.bridges import _bridge_slots, bridge_layout
+from generators.shapes.doors import _door_openings, drop_end
+from generators.shapes.routes import _waypoint_zs
+from generators.shapes.stairs import is_auto_stair, stair_layout
+from generators.shapes.tops import _solid_ring, feature_top_faces
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 from scene import Scene
 
@@ -2760,7 +2763,7 @@ class _RoomFloors:
 OUTLINE_TOL = 0.05    # how far a door, Throat or seam may be off (u)
 THROAT_CLEAR = 0.5    # a wall only counts as across a Throat this far in: cut pieces can
                       # graze a Throat's corner by a hair, and a real one spans it (u)
-BODY_RADIUS = 2.0     # how far a player's middle stays from a wall (u)
+from generators.shapes.measures import BODY_RADIUS  # noqa: E402  (S-468: moved to shapes)
 #: A Throat is read at least this wide (u) for the floor in it: ``_link``'s run from a stem
 #: ending a few thousandths short of the Core is a sliver no face's centroid lies in, so
 #: the floor joining Core and Throat read as missing (winding-tunnels task 5: a boulder took
@@ -4750,8 +4753,8 @@ def stacked_rooms(cor: CorridorSpec, route, crossed_ids,
     if not crossed_ids:
         return out
     wps = list(route.waypoints)
-    zs, _ = MeshBuilder._waypoint_zs(wps, None if route.carry < 0 else route.carry,
-                                     cor.from_z, cor.to_z)
+    zs, _ = _waypoint_zs(wps, None if route.carry < 0 else route.carry,
+                         cor.from_z, cor.to_z)
     hw = cor.width / 2
     for rid in crossed_ids:
         r = rooms.get(rid)

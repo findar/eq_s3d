@@ -7,62 +7,62 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
 
 ## Tasks
 
-- [ ] 1. The package, its part map lines and the check
+- [x] 1. The package, its part map lines and the check
   - Card: [cards/01-package.md](cards/01-package.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/shapes/` (new), `generators/geometry.py` (its placeholder import lines only), `scripts/parts.toml`, `scripts/check_shapes.py` (new), `scripts/check_mesh.py`
 
-- [ ] 2. The route planners move to `shapes/routes.py`
+- [x] 2. The route planners move to `shapes/routes.py`
   - Card: [cards/02-routes.md](cards/02-routes.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/shapes/routes.py`, `generators/geometry.py` (the routes lines)
 
-- [ ] 3. Feature tops move to `shapes/tops.py`
+- [x] 3. Feature tops move to `shapes/tops.py`
   - Card: [cards/03-tops.md](cards/03-tops.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/shapes/tops.py`, `generators/geometry.py` (the tops lines)
 
-- [ ] 4. Three shared measures move to `shapes/measures.py`
+- [x] 4. Three shared measures move to `shapes/measures.py`
   - Card: [cards/04-measures.md](cards/04-measures.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/shapes/measures.py`, `analyzer/traverse.py` (the `BODY_RADIUS` line), `generators/topology/embed.py` (the `SLAB` line), `generators/shafts.py` (the `SHAFT_LANES` line)
 
-- [ ] 5. A stair's flights and wells move to `shapes/flights.py`
+- [x] 5. A stair's flights and wells move to `shapes/flights.py`
   - Card: [cards/05-flights.md](cards/05-flights.md)
   - Type: agent · Size: M · Depends: 1, 4
   - Owns: `generators/shapes/flights.py`, `generators/geometry.py` (the flights lines), `scripts/parts.toml`, `tests/test_stair_geometry.py` and `scripts/well_drop_survey.py` (their `SAFE_FALL` patches)
 
-- [ ] 6. Door openings move to `shapes/doors.py`
+- [x] 6. Door openings move to `shapes/doors.py`
   - Card: [cards/06-doors.md](cards/06-doors.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/shapes/doors.py`, `generators/geometry.py` (the doors lines)
 
-- [ ] 7. Spirals move to `shapes/spirals.py`
+- [x] 7. Spirals move to `shapes/spirals.py`
   - Card: [cards/07-spirals.md](cards/07-spirals.md)
   - Type: agent · Size: S · Depends: 5
   - Owns: `generators/shapes/spirals.py`, `generators/geometry.py` (the spirals lines)
 
-- [ ] 8. Bridges move to `shapes/bridges.py`
+- [x] 8. Bridges move to `shapes/bridges.py`
   - Card: [cards/08-bridges.md](cards/08-bridges.md)
   - Type: agent · Size: S · Depends: 2, 4, 5, 6
   - Owns: `generators/shapes/bridges.py`, `generators/geometry.py` (the bridges lines)
 
-- [ ] 9. Pit and dug ramps move to `shapes/pits.py`
+- [x] 9. Pit and dug ramps move to `shapes/pits.py`
   - Card: [cards/09-pits.md](cards/09-pits.md)
   - Type: agent · Size: S · Depends: 5, 7
   - Owns: `generators/shapes/pits.py`, `generators/geometry.py` (the pits lines)
 
-- [ ] 10. The stair planner moves to `shapes/stairs.py`
+- [x] 10. The stair planner moves to `shapes/stairs.py`
   - Card: [cards/10-stairs.md](cards/10-stairs.md)
   - Type: agent · Size: M · Depends: 2, 4, 5, 7, 9
   - Owns: `generators/shapes/stairs.py`, `generators/geometry.py` (the stairs lines), `tests/test_stair_geometry.py`, `tests/test_well_drop_survey.py` and `scripts/well_drop_survey.py` (their patches)
 
-- [ ] 11. One passage classifier in `shapes/passages.py`; the Sidecar and the maps read it
+- [x] 11. One passage classifier in `shapes/passages.py`; the Sidecar and the maps read it
   - Card: [cards/11-passages.md](cards/11-passages.md)
   - Type: agent · Size: M · Depends: 6, 10
   - Owns: `generators/shapes/passages.py`, `generators/builder.py` (`STAIR_SHAPES`, `stair_shape`, `connector_record`), `generators/shafts.py` (`shaft_fits`), `generators/eqmap.py` (its imports and `stair_marks`), `scripts/parts.toml` (the `eqmap` lines)
 
-- [ ] 12. The gate, routing and the SQL export import from `shapes`
+- [x] 12. The gate, routing and the SQL export import from `shapes`
   - Card: [cards/12-rewire.md](cards/12-rewire.md)
   - Type: agent · Size: M · Depends: 2, 3, 6, 8, 10
   - Owns: `analyzer/traverse.py` (its imports and the one `MeshBuilder._waypoint_zs` call), `generators/routing.py` and `generators/sqlexport.py` (their in-body imports and calls), `scripts/parts.toml` (the `routing` and `sqlexport` lines)

@@ -122,9 +122,9 @@ def dais_size(size: Optional[str], race: str, rng, shift: float = 0.0,
 # Levels and the plan predicate (step 7, design "Levels", "Stacking")
 # ---------------------------------------------------------------------------
 
-#: The least solid thickness between a lower room's ceiling and the floor of
-#: a room over it (design finding 7: the stock median, band 11-39 u).
-SLAB = 14.0
+#: The least solid thickness between a lower room's ceiling and the floor of a room over
+#: it: defined in ``generators.shapes.measures`` (S-468), read here under its old name.
+from generators.shapes.measures import SLAB  # noqa: E402
 
 
 def cap_halls(sizes: Dict[str, Tuple[float, float, float]], race: str, top: float) -> bool:

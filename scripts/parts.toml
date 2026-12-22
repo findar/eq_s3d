@@ -24,14 +24,11 @@ violations = [
     "analyzer.zonelist -> core.env",
     "analyzer.zonelist -> core.paths",
     "generators.eqmap -> core.paths",
-    "generators.eqmap -> generators.builder",
     "generators.eqmap -> generators.mapgeom",
     "generators.export -> core.paths",
     # exporters.eq -> generators
-    "generators.eqmap -> generators.geometry",
     "generators.eqmap -> generators.layout",
     "generators.sqlexport -> generators.door_model",
-    "generators.sqlexport -> generators.geometry",
     # exporters.eq -> validate
     "analyzer.rof2check -> analyzer.traverse",
     # generators -> app
@@ -65,7 +62,6 @@ violations = [
     "generators.textures.sites -> generators.textures.dds",
     "generators.vegetation.textures -> generators.textures.dds",
     # generators -> validate
-    "generators.geometry -> analyzer.traverse",
     "generators.layout -> generators.quality",
     "generators.wilderness.bowl -> analyzer.traverse",
     # model -> generators
@@ -76,10 +72,11 @@ violations = [
     "analyzer.footprints -> core.ter",
     "analyzer.footprints -> core.zon",
     # shapes -> generators
-    "generators.routing -> generators.geometry",
     "generators.routing -> generators.wall_styles",
     "generators.shape_templates -> generators.rule_registry",
     "generators.shape_templates -> generators.topology.ruleset",
+    "generators.shapes.flights -> generators.geometry",  # well_gaps measures an open well on a Switchback's lanes built by MeshBuilder; settles when the lanes' record no longer needs the stair's mesh
+    "generators.shapes.flights -> generators.semantics",  # a stair is kept in a race's body height; settles when the race vocabulary moves to model
     # shapes -> validate
     "analyzer.footprints -> analyzer.traverse",
     # validate -> exporters.eq
@@ -92,7 +89,7 @@ violations = [
     "analyzer.floor_seams -> generators.outdoor_dungeon",
     "analyzer.floor_seams -> generators.textures.library",
     "analyzer.floor_seams -> generators.transitions",
-    "analyzer.traverse -> generators.geometry",
+    "analyzer.traverse -> generators.geometry",  # mouth_strips only (step 468); the rest come from shapes
     "analyzer.traverse -> generators.layout",
     "analyzer.traverse -> generators.semantics",
     "analyzer.traverse -> generators.topology.embed",
@@ -163,6 +160,17 @@ modules = [
     "generators.outline",
     "generators.routing",  # also draws the winding of tunnels, which is generators
     "generators.shape_templates",  # outlines and the spec need it; loads rules/shapes, so it needs the rule checker
+    "generators.shapes",  # the shared planners phase 5 moves out of geometry, and the passage classifier
+    "generators.shapes.bridges",
+    "generators.shapes.doors",
+    "generators.shapes.flights",
+    "generators.shapes.measures",
+    "generators.shapes.passages",
+    "generators.shapes.pits",
+    "generators.shapes.routes",
+    "generators.shapes.spirals",
+    "generators.shapes.stairs",
+    "generators.shapes.tops",
 ]
 
 # Spec in, scene out. Rule loaders are here, with the registry they declare to.

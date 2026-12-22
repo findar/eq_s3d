@@ -69,7 +69,11 @@ STAYS: tuple[str, ...] = (
     # the corridor funnel and what it keeps per corridor (steps 3 and 4)
     "add_corridor", "_emit_route", "_add_leg", "_leg_mouthed", "_seam", "_shaft_water",
     "_bridged_wall", "_ladder_leg",
-    # planners other parts call as a library (step 2)
+)
+
+#: The static planners other parts call as a library, which step 2 moves to ``generators/shapes/``
+#: (S-468; ``scripts/check_shapes.py`` checks them there). ``MeshBuilder`` keeps each as an alias.
+TO_SHAPES: tuple[str, ...] = (
     "_waypoint_zs", "_leg_ends", "_bend_square", "_seam_leg", "_wall_point", "_seg_len",
     "_door_planes",
 )
@@ -118,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
             for line in problems:
                 print(f"    {line}")
         return 1 if bad else 0
-    placed = {m for _, methods in FAMILIES.values() for m in methods} | set(STAYS)
+    placed = {m for _, methods in FAMILIES.values() for m in methods} | set(STAYS) | set(TO_SHAPES)
     left = 0
     for family, (_, methods) in FAMILIES.items():
         here = [m for m in methods if m in defined]
@@ -130,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"in no family and not staying ({len(unplaced)}): {', '.join(unplaced)}")
     kept = sum(m in defined for m in STAYS)
     print(f"{left} family methods still on MeshBuilder; {kept} of {len(STAYS)} staying")
+    gone = sum(m not in defined for m in TO_SHAPES)
+    print(f"moved to shapes: {gone} of {len(TO_SHAPES)} (python scripts/check_shapes.py)")
     return 1 if left or unplaced else 0
 
 

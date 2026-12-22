@@ -265,19 +265,20 @@ def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec],
     along a route line or an angled entry line is where that line's strip crosses the wall
     (step 263), not the route leg's line. An end with no cut (a closed wall) keeps the leg's.
     """
-    from .geometry import MeshBuilder, _corridor_openings
     from .routing import corridor_route
+    from .shapes.doors import _corridor_openings
+    from .shapes.routes import _leg_ends, _waypoint_zs
 
     route = corridor_route(cor, rooms)
     wps = list(route.waypoints)
-    zs, _ = MeshBuilder._waypoint_zs(wps, None if route.carry < 0 else route.carry,
-                                     cor.from_z, cor.to_z)
+    zs, _ = _waypoint_zs(wps, None if route.carry < 0 else route.carry,
+                         cor.from_z, cor.to_z)
     hw = cor.width / 2
     out = []
     for end, room_id in (("from", cor.from_room), ("to", cor.to_room)):
         k = 0 if end == "from" else len(wps) - 2
         along_x = route.axes[k]
-        built = MeshBuilder._leg_ends(wps, k, hw, zs)
+        built = _leg_ends(wps, k, hw, zs)
         if built is None:
             zb = zs[k + 1] if end == "from" else zs[k]
             built, (za, zb) = (wps[k], wps[k + 1]), (zb, zb)

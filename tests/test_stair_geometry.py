@@ -1052,7 +1052,9 @@ def test_each_well_builds_and_passes_the_gate(well, args, kw, monkeypatch):
     onto the lower, and the gate's drop pass reads every such fall (each a
     corridor's height at most, the lanes one walk, so nothing is stranded)."""
     import generators.geometry as geo
+    import generators.shapes.stairs as stairs
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: well)
+    monkeypatch.setattr(stairs, "well_pick", lambda waypoints: well)    # stair_layout reads its own
     spec = stair_spec(*args, **kw)
     cor = spec.corridors[0]
     lay = check_stair(spec)
@@ -1080,8 +1082,10 @@ def test_a_railed_well_is_a_rail_over_the_higher_lane(args, kw, monkeypatch):
     well railed its landing across the middle before, which the client can't
     step over); the gate walks the stair from end to end."""
     import generators.geometry as geo
+    import generators.shapes.stairs as stairs
     from generators.geometry import RAIL_H, corridor_body_h
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: "railed")
+    monkeypatch.setattr(stairs, "well_pick", lambda waypoints: "railed")    # stair_layout's own
     spec = stair_spec(*args, **kw)
     cor = spec.corridors[0]
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
@@ -1135,10 +1139,12 @@ def test_a_real_rail_has_posts_and_gaps_the_gate_cant_cross(args, kw, monkeypatc
     walk gate joins no floor of one lane to the other's across it (its seams and
     its drops)."""
     import generators.geometry as geo
+    import generators.shapes.stairs as stairs
     from generators.geometry import (RAIL_CLEAR, RAIL_GAP_H, RAIL_POST_H, RAIL_TOP_D_H,
                                      corridor_body_h)
     from generators.ladders import BODY_H
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: "railed")
+    monkeypatch.setattr(stairs, "well_pick", lambda waypoints: "railed")    # stair_layout's own
     spec = stair_spec(*args, **kw)
     cor = spec.corridors[0]
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
@@ -1210,14 +1216,19 @@ def test_an_open_well_falls_no_further_than_a_safe_fall(args, kw, monkeypatch):
     giant's, up to 48 u). The gate's falls across the plane are never deeper
     than ``well_drop``, and as built never past ``SAFE_FALL``."""
     import generators.geometry as geo
+    import generators.shapes.flights as flights
+    import generators.shapes.stairs as stairs
     from generators.geometry import (SAFE_FALL, closed_well_pick, corridor_route,
                                      well_drop, well_gaps, well_opening)
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: "open")
+    monkeypatch.setattr(stairs, "well_pick", lambda waypoints: "open")    # stair_layout's own
     spec = stair_spec(*args, **kw)
     cor = spec.corridors[0]
     rooms = {r.id: r for r in spec.rooms}
     with monkeypatch.context() as m:                 # the same stair left open
         m.setattr(geo, "SAFE_FALL", float("inf"))
+        m.setattr(flights, "SAFE_FALL", float("inf"))    # _part_open reads its own
+        m.setattr(stairs, "SAFE_FALL", float("inf"))     # and _layout_stair its own
         open_lay = stair_layout(cor, rooms)
         assert open_lay.well == "open" and open_lay.rail_over == float("inf")
         drop = well_drop(open_lay, cor.width / 2, cor.height)
