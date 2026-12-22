@@ -57,9 +57,9 @@ LIGHT_PER_METRE = 5.0
 #: water, shown as the browser preview shows it (180 of 255).
 SHEET_ALPHA = 180 / 255
 
-#: Copied from an EverQuest install.
+#: Copied from an EverQuest install (a build saved before asset packs, S-465).
 STOCK = "prop"
-#: How a copied stock model's file is named (``generators.decor.stock.model_file``).
+#: How a copied stock model's file was named (the stock importer, deleted in S-465).
 STOCK_FILE = "stock_"
 
 
