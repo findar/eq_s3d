@@ -323,7 +323,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Design review proposals | waiting | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
-| [P-9-90](docs/pillars/P-9-engineering/OPEN.md#p-9-90) | Pack check answers wrong or unclear | open | [step 465 archive](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md#follow-ups) |
+| [P-9-90](docs/pillars/P-9-engineering/OPEN.md#p-9-90) | Pack check answers wrong or unclear | open | [step 465 archive](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md#follow-ups), [step 466 archive](docs/pillars/P-9-engineering/slices/S-466-texture-packs/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 

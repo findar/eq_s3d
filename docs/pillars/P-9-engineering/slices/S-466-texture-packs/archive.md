@@ -4,6 +4,12 @@
 
 | Task | What | Commits |
 |---|---|---|
+| 1 | `[textures]` and `[picks]` in `pack.toml`, read into `Pack.sheets`; `check_pack.py` fits them to the texture sheet; the brief writes a `pack.toml` | `2e9d74f2`, merge `1efff59d` |
+| 2 | The pack provider: a material a pack names is drawn from its picture, frames and wear variants included | `ea13ce97`, merge `0a2dd2e1` |
+| 3 | The Kenney library is the first pack (`Move:`, the 47 corpus cases unchanged) | `c2e9cd9e`..`6ae9a624`, merge `d6c08ede` |
+| 4 | A test: a replaced wall shows in the `.eqg` and the `.glb`, nothing else changes | `a90554ee`, merge `e94b04a4` |
+| 5 | The fresh check; a doorway stem is checked by the pack's names | `2d061350`, merge `8ac21802` |
+| 6 | Close | this close |
 
 ## Decisions
 
@@ -16,8 +22,12 @@
 6. **`covered.ground_of` compares a pick with `"wall_rock"`** (task 3), a picture of this pack: a library pack that names its rock otherwise changes which floors drop rubble. The code is left as it was.
 
 ## Follow-ups
+- A build doesn't run the sheet check: a pack `packs.load` takes but `check_pack` refuses (a 128 px wall picture) crashes a build in `matched.courses` with an `IndexError` (task 5). Added to [P-9-90](../../OPEN.md#p-9-90), a pack owner's wrong or unclear answers.
 
 ## Notes
+- **The batch** over master `d6c08ede`: gate 887 passed, 10 xfailed (EQ_PATH unset); full 8252 passed, 11 skipped, 19 xfailed, 2 failed (EQ_PATH set): `test_y7_recipe_textures_add_at_most_2s`, the known timing test (alone, twice each before and after the phase: passes, about 26 s a run either way), and `test_export_grounding::test_no_door_model_is_global`, left broken by step 465 task 5 (it took a WLD reader with no actors table; only an install run reaches it), fixed in `503bf9d0` by listing the 0x14 actors itself.
+- **A pack wall with no brick courses gets no frieze or panel** (task 5's whole-theme pack): `apply_wall_sets` lays them only on a wall whose picture shows courses, so a pack's own frieze and panel pictures go unused there. The rule is older than the phase.
+- Wording, from the check: the unknown-field message leaves `abandoned` and `ruined` out of its list; the no-slot message reads "write a name is lower-case letters".
 
 ### Phase 4c check
 

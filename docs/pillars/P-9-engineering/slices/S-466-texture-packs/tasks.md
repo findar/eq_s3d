@@ -27,12 +27,12 @@ Expected merges: 4, one for each of tasks 1 to 4 (tasks 3 and 4 may land as one 
   - Type: agent · Size: S · Depends: 2
   - Owns: `tests/test_pack_sheet_build.py` (new)
 
-- [ ] 5. A fresh session checks the phase
+- [x] 5. A fresh session checks the phase
   - Card: [cards/05-phase-check.md](cards/05-phase-check.md)
   - Type: agent · Size: S · Depends: 3, 4
   - Owns: this slice's `archive.md`
 
-- [ ] 6. Close
+- [x] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 5
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, docs/ARCHITECTURE.md, this slice

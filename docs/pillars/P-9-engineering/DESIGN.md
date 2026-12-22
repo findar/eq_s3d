@@ -80,6 +80,8 @@ The walk gate and the map files read the scene through [`analyzer/shipped.py`](.
 
 **Asset packs** ([step 465](slices/S-465-packs/archive.md)). Props are models from packs: [`packs/`](../../../packs) reads a folder's `pack.toml` and glTF files, measures each model and refuses a bad one by name; two packs of one name are refused. [`scripts/check_pack.py`](../../../scripts/check_pack.py) checks a pack (and `--recipes`, every recipe line has a model). Builds read `packs/fixture/` unless `EQ_S3D_PACKS` names other folders, so the corpus and the tests need no EverQuest install; `EQ_PATH` is read only by the write guard and the offline stock-zone tools.
 
+**Texture art from packs** ([step 466](slices/S-466-texture-packs/archive.md)). A pack may also hold pictures: `[textures]` names a picture for a material by the artist's brief's name and slot (with a liquid's frames and the abandoned and ruined variants), and `[picks]` holds tables that choose a picture by rule. `scripts/check_pack.py` fits each picture to its slot in [`styles/texture_sheet.json`](../../../styles/texture_sheet.json). A build finds a material's art in this order: a pack in `EQ_S3D_PACKS` that names the material, then the Kenney library (itself a pack, `assets/textures/kenney-retro-fantasy/`, its tables in its `pack.toml`), then the painters and recipes; a `procedural` or `placeholder` mode skips the packs. With no sheet pack every build is as before.
+
 A corridor with a set number of steps, a ladder through a hatch and a fifth of `layout.py` are in no case; their own tests guard them.
 
 Two more workflows run on a push to master. [`.github/workflows/pages.yml`](../../../.github/workflows/pages.yml) builds the browser-only site
