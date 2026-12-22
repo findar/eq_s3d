@@ -24,14 +24,72 @@ stalactite_one = { kind = "stalactite" }
 stalactite_group = { kind = "stalactite" }
 stalagmite_one = { kind = "stalactite", mount = "floor" }
 stalagmite_group = { kind = "stalactite", mount = "floor", indoors = true }
-crystal_violet = { kind = "crystal", looks = ["arcane"] }
-crystal_violet_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
-crystal_ice = { kind = "crystal", looks = ["ice", "frozen"] }
-crystal_ice_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["ice", "frozen"] }
-crystal_cluster_violet = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
-crystal_cluster_ice = { kind = "crystal_cluster", looks = ["ice", "frozen"], indoors = true }
-slime_pool = { kind = "slime", looks = ["water"] }
+crystal_amethyst = { kind = "crystal", looks = ["arcane"] }
+crystal_amethyst_small = { kind = "crystal", looks = ["arcane"], file = "crystal_amethyst.glb", scale = 0.6 }
+crystal_amethyst_large = { kind = "crystal", looks = ["arcane"], indoors = true, file = "crystal_amethyst.glb", scale = 1.5 }
+crystal_amethyst_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_amethyst_overhead_small = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"], file = "crystal_amethyst_overhead.glb", scale = 0.6 }
+crystal_amethyst_cluster = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+crystal_amethyst_cluster_small = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_amethyst_cluster.glb", scale = 0.7 }
+crystal_amethyst_cluster_large = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_amethyst_cluster.glb", scale = 1.4 }
+crystal_ruby = { kind = "crystal", looks = ["arcane"] }
+crystal_ruby_small = { kind = "crystal", looks = ["arcane"], file = "crystal_ruby.glb", scale = 0.6 }
+crystal_ruby_large = { kind = "crystal", looks = ["arcane"], indoors = true, file = "crystal_ruby.glb", scale = 1.5 }
+crystal_ruby_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_ruby_overhead_small = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"], file = "crystal_ruby_overhead.glb", scale = 0.6 }
+crystal_ruby_cluster = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+crystal_ruby_cluster_small = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_ruby_cluster.glb", scale = 0.7 }
+crystal_ruby_cluster_large = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_ruby_cluster.glb", scale = 1.4 }
+crystal_emerald = { kind = "crystal", looks = ["arcane"] }
+crystal_emerald_small = { kind = "crystal", looks = ["arcane"], file = "crystal_emerald.glb", scale = 0.6 }
+crystal_emerald_large = { kind = "crystal", looks = ["arcane"], indoors = true, file = "crystal_emerald.glb", scale = 1.5 }
+crystal_emerald_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_emerald_overhead_small = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"], file = "crystal_emerald_overhead.glb", scale = 0.6 }
+crystal_emerald_cluster = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+crystal_emerald_cluster_small = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_emerald_cluster.glb", scale = 0.7 }
+crystal_emerald_cluster_large = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_emerald_cluster.glb", scale = 1.4 }
+crystal_sapphire = { kind = "crystal", looks = ["arcane"] }
+crystal_sapphire_small = { kind = "crystal", looks = ["arcane"], file = "crystal_sapphire.glb", scale = 0.6 }
+crystal_sapphire_large = { kind = "crystal", looks = ["arcane"], indoors = true, file = "crystal_sapphire.glb", scale = 1.5 }
+crystal_sapphire_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_sapphire_overhead_small = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"], file = "crystal_sapphire_overhead.glb", scale = 0.6 }
+crystal_sapphire_cluster = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+crystal_sapphire_cluster_small = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_sapphire_cluster.glb", scale = 0.7 }
+crystal_sapphire_cluster_large = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_sapphire_cluster.glb", scale = 1.4 }
+crystal_velium = { kind = "crystal", looks = ["ice", "frozen"] }
+crystal_velium_small = { kind = "crystal", looks = ["ice", "frozen"], file = "crystal_velium.glb", scale = 0.6 }
+crystal_velium_large = { kind = "crystal", looks = ["ice", "frozen"], indoors = true, file = "crystal_velium.glb", scale = 1.5 }
+crystal_velium_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["ice", "frozen"] }
+crystal_velium_overhead_small = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["ice", "frozen"], file = "crystal_velium_overhead.glb", scale = 0.6 }
+crystal_velium_cluster = { kind = "crystal_cluster", looks = ["ice", "frozen"], indoors = true }
+crystal_velium_cluster_small = { kind = "crystal_cluster", looks = ["ice", "frozen"], indoors = true, file = "crystal_velium_cluster.glb", scale = 0.7 }
+crystal_velium_cluster_large = { kind = "crystal_cluster", looks = ["ice", "frozen"], indoors = true, file = "crystal_velium_cluster.glb", scale = 1.4 }
+crystal_topaz = { kind = "crystal", looks = ["arcane"] }
+crystal_topaz_small = { kind = "crystal", looks = ["arcane"], file = "crystal_topaz.glb", scale = 0.6 }
+crystal_topaz_large = { kind = "crystal", looks = ["arcane"], indoors = true, file = "crystal_topaz.glb", scale = 1.5 }
+crystal_topaz_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_topaz_overhead_small = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"], file = "crystal_topaz_overhead.glb", scale = 0.6 }
+crystal_topaz_cluster = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+crystal_topaz_cluster_small = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_topaz_cluster.glb", scale = 0.7 }
+crystal_topaz_cluster_large = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_topaz_cluster.glb", scale = 1.4 }
+crystal_amber = { kind = "crystal", looks = ["arcane"] }
+crystal_amber_small = { kind = "crystal", looks = ["arcane"], file = "crystal_amber.glb", scale = 0.6 }
+crystal_amber_large = { kind = "crystal", looks = ["arcane"], indoors = true, file = "crystal_amber.glb", scale = 1.5 }
+crystal_amber_overhead = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"] }
+crystal_amber_overhead_small = { kind = "crystal", mount = "ceiling", upside_down = true, looks = ["arcane"], file = "crystal_amber_overhead.glb", scale = 0.6 }
+crystal_amber_cluster = { kind = "crystal_cluster", looks = ["arcane"], indoors = true }
+crystal_amber_cluster_small = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_amber_cluster.glb", scale = 0.7 }
+crystal_amber_cluster_large = { kind = "crystal_cluster", looks = ["arcane"], indoors = true, file = "crystal_amber_cluster.glb", scale = 1.4 }
+puddle_slime = { kind = "slime", looks = ["fungus", "infested"] }
+puddle_swamp_water = { kind = "slime", looks = ["water", "flooded"] }
+puddle_bog_mud = { kind = "slime", looks = ["water", "flooded"] }
+puddle_sewer_water = { kind = "slime", looks = ["water", "flooded"] }
+puddle_dark_water = { kind = "slime", looks = ["water", "flooded"] }
+puddle_icy_water = { kind = "slime", looks = ["ice", "frozen"] }
+puddle_tar = { kind = "slime", looks = ["mine"] }
+puddle_blood = { kind = "slime", looks = ["profane", "bone"] }
+puddle_acid = { kind = "slime", looks = ["infested"] }
+puddle_ectoplasm = { kind = "slime", looks = ["crypt", "profane"] }
+puddle_venom = { kind = "slime", looks = ["infested", "den"] }
+puddle_lava = { kind = "slime", looks = ["fire"] }
 ice_chunks = { kind = "ice", looks = ["ice"], indoors = true }
-fur_pile = { kind = "fur_stack" }
-fur_pile_low = { kind = "fur_stack" }
-pelt_rug = { kind = "rug", solid = false }
