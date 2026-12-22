@@ -42,19 +42,16 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 - [In the RoF2 client](#in-the-rof2-client)
   - [Step 364: Zone-in marker](#step-364-zone-in-marker): 364.3
   - [Step 363: Entry light](#step-363-entry-light): 363.4
-  - [Step 349: Prop facing](#step-349-prop-facing): 349.2
   - [Step 346: Entryways](#step-346-entryways): 346.4
   - [Step 340: Hidden wall ends](#step-340-hidden-wall-ends): 340.4
   - [Step 326: Zone walls build](#step-326-zone-walls-build): 326.1, 326.2, 326.3
   - [Step 242: Ladder model](#step-242-ladder-model): 242.1, 242.2, 242.3, 242.4
   - [Step 224: Sharp pixels](#step-224-sharp-pixels): 224.1
   - [Step 126: Stair follow-ups](#step-126-stair-follow-ups): 126.1, 126.2, 126.3
-  - [Step 105: Door fit](#step-105-door-fit): 105.1, 105.2
   - [Step 102: Stair labels](#step-102-stair-labels): 102.2
   - [Step 90: Stair maps](#step-90-stair-maps): 90.2
-  - [Step 84: Zone row and doors](#step-84-zone-row-and-doors): 84.1, 84.2
+  - [Step 84: Zone row and doors](#step-84-zone-row-and-doors): 84.1
   - [Step 79: Floor fingers](#step-79-floor-fingers): 79.2
-  - [Step 55: Door models](#step-55-door-models): 55.1, 55.2, 55.3
   - [Step 47: The zone row](#step-47-the-zone-row): 47.1, 47.2
 - [Questions for you](#questions-for-you)
   - [Step 347: Design review](#step-347-design-review): 347.1, 347.2, 347.3, 347.4, 347.5, 347.6
@@ -1833,113 +1830,6 @@ the floor, 34.4 u from the landing. Cave seed 17: the light 19.7 u from the land
 
 </details>
 
-### Step 349: Prop facing
-
-[Step 349](../pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) is part of
-[P-5, Look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
-[S-349-Req-1](../pillars/P-5-look-and-feel/slices/S-349-prop-facing/requirements.md#s-349-req-1) and
-[S-349-Req-2](../pillars/P-5-look-and-feel/slices/S-349-prop-facing/requirements.md#s-349-req-2). It comes from
-[109.1](../pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) (a throne faced away from the way in) and
-[106.2](../pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) (chests faced the wall, and chairs in room_0 and room_4
-clipped into the centre spot). Waiting on your look ([task 3](../pillars/P-5-look-and-feel/slices/S-349-prop-facing/cards/03-look.md)).
-
-#### What changed
-
-**Which side is the front.** We turned every chair, throne and chest as if its front was the same side of the model.
-It isn't: some EverQuest models are made facing another way. The stone throne with the two fire posts is made facing
-sideways, and so is the grey stone chest. So a throne we turned toward the door sat sideways or with its back to it.
-Now each model knows its own front. We learned it two ways. For chairs and thrones, the tall back is the back. For
-chests, crates and shelves, the side the real zones put against a wall is the back.
-
-**Thrones face the way in.** The throne behind a boss now faces the door you come in by, even when there was no room
-right behind the boss and it had to stand off to one side.
-
-**Chests back to the wall.** A chest, crate, box, shelf or rack near a wall now stands with its back to that wall and
-its front to the room. A treasure chest out in the open faces the way in.
-
-**Nothing in the middle spot.** A room's middle thing (a plinth, a pillar, the stone a guard stands by) was checked
-only roughly, so a stool or a throne could stick into it a little. Now the whole stool or throne keeps a small gap
-from it.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Use the Map or the side panel's room list to find the rooms
-named in each test.
-
-#### 349.2 The fortress's chests
-
-The fortress of [106.2](../pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md). The rooms
-were laid out again since this look was written (most lately by step 455, which gave fortresses
-their own room plan), and this zone has no storeroom now. Its barracks, **room_3**, has two
-chests: one against the east wall, and one against the short slanted wall that cuts off the
-room's south-west corner. A weapon rack stands against the east wall too. The room's doors are
-in the west and the east walls. Its armory, **room_2**, has three weapon racks: one by the
-south wall and two by the west wall. The grey stone chests of the first version are gone from
-this zone.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&decor=normal&seed=2&generate=1&focus=room_3)
-
-- [ ] **[MUST]** In room_3, does each chest have its back to the wall it stands by and its front (the side with the
-      lid's latch) to the room?
-- [ ] **[SHOULD]** Do the weapon racks in room_3 and room_2 stand with their backs to the wall?
-
-#### Known, not this step
-
-- **Nothing here has been looked at in the 3D viewer or the client yet.** The fronts were checked by drawing four
-  models from each side (the grey stone chest's latch and the fire-post throne's seat are on the side we now call
-  the front), not in the viewer.
-- **The fortress's throne moved.** In room_4 the old throne stuck into the stone block. Kept off it, that throne no
-  longer fits behind the boss, so the room now draws the fire-post throne, which stands on the floor in front of the
-  platform, between the door and the boss, facing the door. (Since the rooms were laid out again,
-  room_4 draws the stone throne again, on its platform, and still does after step 455.)
-- **Chairs that face a wall.** The real zones often set a chair at a table against a wall, so the chair faces the
-  wall. For chairs and thrones we trust the model's tall back, not the walls.
-
-<details>
-<summary>Reference</summary>
-
-<details>
-<summary>Measurements</summary>
-
-Dungeon, fortress and outdoor dungeon, seeds 1-40, Decor normal (built with `main.py generate`, as the page builds),
-every floor Prop judged with the catalogue's new `front` (before = master `9a10fbb9`, after = this step):
-
-| | before | after |
-|---|---|---|
-| thrones facing their room's way in (within 45°) | 65 of 120 | 120 of 120 |
-| chests, crates, boxes, shelves, racks by a wall, back to it | 164 of 350 | 363 of 363 |
-| floor Props whose plan meets a plinth, pillar or boulder, or covers a POI | 23 (14 furniture) | 0 |
-
-The models' fronts (`scripts/prop_catalogue.py front`): 211 floor models settled, 91 by a seat's back, 120 by stock's
-walls; by side -y 76, +x 69, -x 48, +y 18. SLTHRONE101 -y, SCHEST301 -y (28 of 28 stock placements by a wall), NTHRONE
-+x.
-
-Outdoor dungeon seed 2 room_4: SLTHRONE101 at (169.3, -53.0), facing the west door (before, at (164.1, -54.0), it faced east,
-its back to the door: 160° off). Fortress seed 2: room_0's BOTSTOOLS501 moved from (-20.8, 0.0), 1 u into the plinth, to
-(-24.6, 0.1); room_3's SCHEST301s at (200.0, 190.4) facing east (back to the west wall) and (204.3, 184.4) facing the
-south door; room_4's NTHRONE (2 u into the plinth) is now SLTHRONE101 at (368.9, 6.3), facing the west door.
-
-Re-read on master `b1a55bb2` (2026-12-17; fortress seed 2, Decor normal, validated in one attempt; Props read from
-the built ZON): five rooms, room_3 now a storeroom (56 x 84 u at (141, 112), its door corr_2 from room_1 on the
-south). Its Props: TCHESTS303 at (166.9, 145.7) yaw 270 and (160.9, 150.3) yaw 0; CRATEG, SERUCRATES302 and
-JPCCRATE801 at the west and east walls; HPBARREL401 three. room_1 (armory): MISTSKRACK701 three. No SCHEST301 in this
-zone, and in fortress seeds 3 to 38 only one (seed 32, a prison cell), so the test looks at the chests seed 2 has.
-
-Re-read on master `5fc2030a` after step 455's fortress grammar (fortress seed 2, Decor normal, through
-`scripts/stage.py` world, attach, rooms and decor, as the build places Props; no full build): five rooms,
-room_0 gatehouse, room_1 battle arena, room_2 armory (84 x 84 u at (334, 0)), room_3 barracks (56 x 84 u at
-(430, 0), doors west and east, its south-west corner cut by a slanted wall), room_4 throne room. room_3's
-Props: CHEST3 at (455.8, -13.3) yaw 3.14 (by the east wall) and (421.6, -32.8) yaw 0.93 (by the slanted
-wall), VSWRACKS303 at (455.8, 36.9) by the east wall, four beds, three sacks. room_2: MISTSKRACK701 at
-(324.1, -39.4) yaw 3.14 (south wall) and at (294.3, -14.5) and (294.3, -29.3) yaw 1.57 (west wall). room_4:
-NTHRONE. The case (chests and racks by walls) is still in seed 2, so the look keeps it. Over fortress seeds
-3 to 8, seed 3 has a grey stone chest (SCHEST301) by a wall in its barracks, room_3, and seed 7 is the only
-one with a storeroom (room_2: twelve crates, boxes or barrels, no chest).
-
-</details>
-
-</details>
-
 ### Step 346: Entryways
 
 [Step 346](../pillars/P-7-engaging/slices/S-346-entryways/tasks.md) is part of
@@ -2565,106 +2455,6 @@ Tests: `tests/test_stair_geometry.py` (`test_long_climb_rests_at_landings`, `tes
 
 </details>
 
-### Step 105: Door fit
-
-[Step 105](../pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) is part of
-[P-3, Usable in RoF2 and EQEmu](../pillars/P-3-rof2-eqemu/PLAN.md). It fixes
-[P-3-14](../pillars/P-3-rof2-eqemu/OPEN.md#p-3-14), for
-[S-105-Req-1](../pillars/P-3-rof2-eqemu/slices/S-105-door-fit/requirements.md#s-105-req-1).
-
-#### What changed
-
-Each locked doorway now gets the stock door closest to its own size, not just its shape. Before,
-a giant's huge doorway could get a small door blown up six and a half times, so its boards and
-nails looked giant and blurry. Now it gets the biggest door its theme has, blown up much less.
-Doors are still a little taller than their doorways, with the extra part under the floor
-([P-5-55](../pillars/P-5-look-and-feel/OPEN.md#p-5-55)).
-
-#### How to test
-
-These tests are in the game client, on the local EQEmu server. Follow
-[Testing an export on a local EQEmu server](../GUIDE.md) to set it up (the server, the test
-client and a GM account). Then, for each test:
-
-1. Click the test's **Link to test** to build the zone, as in
-   [How to run a test](README.md#how-to-run-a-test).
-2. In the side panel's **Export** row, leave the target at **arena** and press
-   **Export to arena**. The files land in the build's `export/arena/` folder.
-3. Follow its `INSTALL.txt` ([GUIDE step 4](../GUIDE.md#4-load-a-generated-zone)): move the
-   stock files aside once, copy the new ones in, and apply `arena.sql` to the `peq` database.
-   Keep the dump of the Arena's `zone` and `doors` rows from the first time: it is the undo.
-4. Restart the server, or type `#reload zone arena` in game.
-5. In game, type `#zone arena`.
-
-Use the build's **Map** to find the doors: each one sits where a locked hall meets a room.
-
-#### 105.1 A giant's door
-
-A fortress built for giants. Its locked doorways are huge, and each should hold one big door
-from Chardok, not a small door stretched to fit.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&dungeon_race=giant&locks=2&seed=105&generate=1)
-
-- [ ] **[MUST]** Do you see a door in each locked doorway (not an empty hole, and not floating
-      in the room)?
-- [ ] **[MUST]** Does each door reach from one side of the doorway to the other, with no gap a
-      player could squeeze through?
-- [ ] **[MUST]** Is the top of the door level with the top of the doorway, with no gap above it?
-- [ ] **[MUST]** Does the door stay shut when you walk into it?
-- [ ] **[SHOULD]** Up close, do the door's boards and bands look sharp enough, not smeared like a
-      tiny picture blown up?
-- [ ] **[SHOULD]** Does it look like a door a giant's fort would have?
-
-#### 105.2 A human's door
-
-The same fortress for people. Its doorways are a person's size, and each should hold the same
-Chardok door at about its own size.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&locks=2&seed=105&generate=1)
-
-- [ ] **[MUST]** Do you see a door in each locked doorway?
-- [ ] **[MUST]** Does each door reach from one side of the doorway to the other, with no gap?
-- [ ] **[MUST]** Is the top of the door level with the top of the doorway, with no gap above it?
-- [ ] **[MUST]** Does the door stay shut when you walk into it?
-- [ ] **[SHOULD]** Does the door look about the size of a stock door in a classic zone (a
-      player comes up to a bit over half its height)?
-
-#### Known, not this step
-
-- Doors are about a fifth taller than their doorways for most themes, because the doorways are
-  wider than they are tall and stock doors are square. The extra part is under the floor
-  ([P-5-55](../pillars/P-5-look-and-feel/OPEN.md#p-5-55),
-  [S-84 archive](../pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/archive.md), decision 3).
-- A lava forge has only small doors, so a giant's lava forge still blows one up six and a half
-  times ([S-105 archive](../pillars/P-3-rof2-eqemu/slices/S-105-door-fit/archive.md),
-  follow-ups).
-- Keys are placeholders, so no player can open the doors yet ([S-17 Export](../pillars/P-3-rof2-eqemu/slices/S-17-export/tasks.md)).
-
-<details>
-<summary>Reference</summary>
-
-The doors come from `rules/doors/catalogue.json` and `generators/doors.py` `pick`, which now ranks
-by `stretch`: the log of the door's scale either way plus the log of its height over the
-doorway's ([S-105 archive](../pillars/P-3-rof2-eqemu/slices/S-105-door-fit/archive.md)).
-
-| Test | Doorways | Door before (step 55) | Door now |
-|---|---|---|---|
-| 105.1 | two, 66 x 55 | `OBJ_KNDOOR102` (10 wide), 1 leaf, `size` 660, height ratio 1.20 | `OBJ_CDDOOR102` (20 wide, Chardok), 1 leaf, `size` 330, height ratio 1.20 |
-| 105.2 | two, 18 x 15 | `OBJ_KNDOOR102`, 1 leaf, `size` 180, height ratio 1.20 | `OBJ_CDDOOR102`, 1 leaf, `size` 90, height ratio 1.20 |
-
-Re-read on master `5fc2030a` after step 455's fortress grammar (both links build a 5-room graph fortress; spec
-with `plan_to_spec(ZonePlan.from_controls(...))` and the doors with `doors.picks_for`, no full build): each still
-has two locked doorways, `corr_1` (room_2 to room_3) and `corr_3` (room_4 to room_3), and the doors in the table.
-
-To see what the SQL set, in the `peq` database:
-
-```sql
-SELECT doorid, name, pos_x, pos_y, pos_z, heading, size FROM doors
-WHERE zone='arena' AND version=0 ORDER BY doorid;
-```
-
-</details>
-
 ### Step 102: Stair labels
 
 [Step 102](../pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) is part of
@@ -2847,11 +2637,10 @@ stacked builds); `tests/test_eqmap.py::test_map_files_mirror_outline_builds` and
 
 #### What changed
 
-Nothing new in the game. Two earlier steps already did this work:
-[step 47](#step-47-the-zone-row) gives an export the sky and fog of real zones of its kind, and
-[step 55](#step-55-door-models) puts a real door from a matching classic zone in each locked
-doorway. This step added tests for both. These two tests look at the kinds those steps did not:
-an outdoor dungeon's sky and fog, and a fortress's doors.
+Nothing new in the game. [Step 47](#step-47-the-zone-row) gives an export the sky and fog of
+real zones of its kind, and this step added tests for it. This test looks at a kind step 47 did
+not: an outdoor dungeon's sky and fog. (Its fortress door test went with the stock doors, which
+builds no longer use since [step 465](../pillars/P-9-engineering/slices/S-465-packs/tasks.md).)
 
 #### How to test
 
@@ -2882,44 +2671,14 @@ outdoors, with a sky, but with a dark, dusky fog closer in than open land's.
 - [ ] **[MUST]** Do the far walls of the fort fade into the fog, closer than open land would?
 - [ ] **[SHOULD]** Try to summon a mount (a horse), which only works outdoors. Does it work?
 
-#### 84.2 A fortress's doors
-
-A fortress gets a single door from a classic fort. Each one should fill its locked doorway.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&locks=2&seed=84&generate=1)
-
-Use the build's **Map** to find the doors: each one sits where a locked hall meets a room.
-
-- [ ] **[MUST]** Do you see a door in each locked doorway (not an empty hole, and not floating
-      in the room)?
-- [ ] **[MUST]** Does each door reach from one side of the doorway to the other, with no gap a
-      player could squeeze through?
-- [ ] **[MUST]** Is the top of the door level with the top of the doorway, with no gap above it?
-- [ ] **[MUST]** Does the door stay shut when you walk into it?
-- [ ] **[SHOULD]** Does it look like a door you'd expect in a castle or keep?
-
-#### Known, not this step
-
-- Doors are about a fifth taller than their doorways for most themes. The extra part is hidden
-  under the floor, so the door looks right from above it
-  ([S-84 archive](../pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/archive.md), decision 3).
-- Keys are placeholders, so no player can open the doors yet ([S-17 Export](../pillars/P-3-rof2-eqemu/slices/S-17-export/tasks.md)).
-- Which way a door swings was never checked in the client ([S-17 Export](../pillars/P-3-rof2-eqemu/slices/S-17-export/tasks.md)).
-
 <details>
 <summary>Reference</summary>
 
-The zone row values come from `styles/zone_row.json` ([step 47](#step-47-the-zone-row)); the doors
-from `rules/doors/catalogue.json` and `generators/doors.py` `pick` ([step 55](#step-55-door-models)).
+The zone row values come from `styles/zone_row.json` ([step 47](#step-47-the-zone-row)).
 
 | Test | What the SQL sets | Value |
 |---|---|---|
 | 84.1 | zone row, outdoor dungeon (8 stock zones: Crushbone, Mistmoore, Unrest, Karnor, ...) | `time_type` 5, `sky` 0, `castoutdoor` 1, clip 50-1350, fog 55, 25, 60 at 10-1150 |
-| 84.2 | two doors, fortress, doorways 18 x 15 | `OBJ_CDDOOR102` (Chardok, since [step 105](#step-105-door-fit); `OBJ_KNDOOR102` before), 1 leaf each, `size` 90, door height / doorway height 1.20 |
-
-84.2 re-read on master `5fc2030a` after step 455's fortress grammar (a 5-room graph fortress; spec with
-`plan_to_spec(ZonePlan.from_controls(...))` and the doors with `doors.picks_for`, no full build): two locked
-doorways, `corr_1` (room_2 to room_3) and `corr_3` (room_4 to room_3), so the look keeps seed 84.
 
 To see what the SQL set, in the `peq` database:
 
@@ -2995,115 +2754,6 @@ x -3 to 86, y 31 to 112) at about (60, 108), and one in room_15 (crystal grotto)
 through the server's generate, validated in one attempt.
 
 </details>
-
-</details>
-
-### Step 55: Door models
-
-[Step 55](../pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) is part of
-[P-3, Usable in RoF2 and EQEmu](../pillars/P-3-rof2-eqemu/PLAN.md). It fixes
-[P-3-11](../pillars/P-3-rof2-eqemu/OPEN.md#p-3-11), for
-[S-55-Req-1](../pillars/P-3-rof2-eqemu/slices/S-55-door-models/requirements.md#s-55-req-1).
-
-#### What changed
-
-A locked door in an export used to be the same plain wooden door every time, whatever the
-dungeon. Now each door is a real door from a classic zone that matches the dungeon's theme: a
-tomb gets Unrest's door, a sunken ruin a sea door, a city a pair of tall castle doors. The door
-is sized to fill its doorway from one side to the other and from the floor to the top. Some
-doors come as a pair that meet in the middle.
-
-#### How to test
-
-These tests are in the game client, on the local EQEmu server. Follow
-[Testing an export on a local EQEmu server](../GUIDE.md) to set it up (the server, the test
-client and a GM account). Then, for each test:
-
-1. Click the test's **Link to test** to build the zone, as in
-   [How to run a test](README.md#how-to-run-a-test). Each one is a dungeon with two locked doors.
-2. In the side panel's **Export** row, leave the target at **arena** and press
-   **Export to arena**. The files land in the build's `export/arena/` folder.
-3. Follow its `INSTALL.txt` ([GUIDE step 4](../GUIDE.md#4-load-a-generated-zone)): move the
-   stock files aside once, copy the new ones in, and apply `arena.sql` to the `peq` database.
-4. Restart the server, or type `#reload zone arena` in game.
-5. In game, type `#zone arena`. Use the build's **Map** to find the doors: each one sits where a
-   locked hall meets a room.
-
-Look at each door from both sides, then try to walk through it. You have no key, so it should
-stay shut. To see it swing, type `#gm on` and click it: a GM may open a locked door. Type
-`#gm off` after.
-
-#### 55.1 A tomb's door
-
-A tomb gets a single door from Unrest. It should fill its doorway: no gap at either side, and
-its top level with the top of the doorway.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=tomb&locks=2&seed=55&generate=1)
-
-- [ ] **[MUST]** Do you see a door in each locked doorway (not an empty hole, and not floating
-      in the room)?
-- [ ] **[MUST]** Does each door reach from one side of the doorway to the other, with no gap a
-      player could squeeze through?
-- [ ] **[MUST]** Is the top of the door level with the top of the doorway, with no gap above it
-      and no part sticking up into the wall?
-- [ ] **[MUST]** Does the door stay shut when you walk into it?
-- [ ] **[SHOULD]** Does it look like a door you'd expect in a tomb or crypt?
-
-#### 55.2 A city's pair of doors
-
-A city gets a pair of tall doors from Katta Castellum that meet in the middle.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=war_city&locks=2&seed=55&generate=1)
-
-- [ ] **[MUST]** Are there two doors in each locked doorway, one hanging from each side?
-- [ ] **[MUST]** Do the two meet in the middle, with no gap between them?
-- [ ] **[MUST]** Do they stand flat in the same line, not one in front of the other?
-- [ ] **[MUST]** Is their top level with the top of the doorway?
-- [ ] **[SHOULD]** With `#gm on`, click each one. Does each swing on its own side's hinge,
-      without passing through the other or the wall?
-
-#### 55.3 A sunken ruin's sea door
-
-A sunken ruin gets a door from the Abysmal Sea. This model is stored turned sideways, so this
-test checks it gets turned back to fit the doorway.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=sunken_ruin&locks=2&seed=55&generate=1)
-
-- [ ] **[MUST]** Does the door stand across the doorway (not along the hall, end-on to you)?
-- [ ] **[MUST]** Does it fill the doorway side to side and floor to top?
-- [ ] **[SHOULD]** With `#gm on`, click it. Does it swing open on its hinge?
-
-#### Known, not this step
-
-- Keys are placeholders: each door's key item is a made-up number the SQL's header names, so no
-  player can open them yet ([S-17 Export](../pillars/P-3-rof2-eqemu/slices/S-17-export/tasks.md)).
-- The doors open one at a time: a pair isn't linked, so opening one leaf leaves the other shut.
-- Which way a door swings was never checked in the client
-  ([S-17 Export](../pillars/P-3-rof2-eqemu/slices/S-17-export/tasks.md)).
-
-<details>
-<summary>Reference</summary>
-
-The door models are the stock door catalogue, `rules/doors/catalogue.json`, made by
-`scripts/door_survey.py` from the local server's `peq` database (its `doors` rows) and the client
-files ([step 55 task 1](../pillars/P-3-rof2-eqemu/slices/S-55-door-models/cards/01-catalogue.md)).
-Which door a doorway takes is `generators/doors.py` `pick` ([task 2](../pillars/P-3-rof2-eqemu/slices/S-55-door-models/cards/02-snap.md)):
-of the theme's doors, the one whose height comes closest to the doorway's once it spans the
-doorway's width (one leaf or two). The door's top meets the doorway's top; what is taller goes
-below the floor, at most a quarter of the door.
-
-| Test | Theme | Doorway (w x h) | Model | Leaves | `size` | Door height / doorway height |
-|---|---|---|---|---|---|---|
-| 55.1 | tomb | 18 x 15 | `OBJ_UNDOOR2` (Unrest) | 1 | 151 | 1.20 |
-| 55.2 | war_city | 18 x 15 | `OBJ_KATDOOR303A` (Katta Castellum) | 2 | 28 | 1.06 |
-| 55.3 | sunken_ruin | 18 x 15 | `OBJ_SCADOOR801` (Abysmal Sea; stored turned a quarter) | 1 | 129 | 1.03 |
-
-To see the rows the SQL wrote, in the `peq` database:
-
-```sql
-SELECT doorid, name, pos_x, pos_y, pos_z, heading, size, opentype, keyitem
-FROM doors WHERE zone='arena' AND version=0 ORDER BY doorid;
-```
 
 </details>
 

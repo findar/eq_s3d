@@ -2,6 +2,16 @@
 
 ## What landed
 
+| Task | What | Commits |
+|---|---|---|
+| 1 | The pack format (`pack.toml`, glTF models), its loader `packs/`, `rules/packs.toml` and `scripts/check_pack.py` | merge `5d48cfcc` |
+| 2 | The fixture pack: 113 CC0 models made from numbers by `scripts/make_fixture_pack.py` | merge `5d48cfcc` |
+| 3 | Moves: the door's Pick leaves the stock lookup; the EQ export offers a model as a TerFile | `0c865216`, merge `caa17cca` |
+| 4 | Builds take Props from packs (`EQ_S3D_PACKS`, else the fixture pack); one re-record of the 10 decorated cases | `ec6ed7f1`, merge `caa17cca` |
+| 5 | The stock importer, catalogue, door lookup and their scripts and tests deleted (about 9,800 lines); the fixture cart a real cart's height | `2c6d5983`, `4d9fa325`, merge `7a00849d` |
+| 6 | The fresh check: every "Done when" clause holds; two packs of one name are refused | `c82e4525`, merge `06826e4a` |
+| 7 | Close: the stock-model looks dropped by D-6 | this close |
+
 ## Decisions
 
 1. **Phase 4b is step 465.** Expected merges: 5, one for each of tasks 1 to 5; at 10 the phase stops and reports.
@@ -26,11 +36,15 @@
 20. **The fixture pack's cart is a real cart's height** (5.5 u, task 5): at 3.3 u its solid top sat where a player could step, and the Site step rule refused it at every farmstead. The rule stays; only `wilderness_medium`'s corpus record changed.
 
 ## Follow-ups
+- A pack owner gets wrong or unclear answers: `check_pack` refuses a solid box turned 45 degrees as a trap, a bad pack ends `main.py generate` with a traceback, and a missing `EQ_S3D_PACKS` folder is dropped without a word (task 6). Filed as [P-9-90](../../OPEN.md#p-9-90).
 
 ## Notes
 - **A saved zone with stock Props** (task 4) still opens and exports from its files: its `.eqg`, preview and sidecar are as written, and `export_build` packs its stock models (checked on a pre-switch build). Its room view and any rebuild draw the packs' Props, placed afresh from its seeds, not the stock ones its `.eqg` holds.
 - **No fixture-pack Prop cuts floor** in the cut-floor spec (no room decor seed of 0-39 for any of its rooms), so `test_decor_cut_drop` and `test_room_tools` say the cut to the check, as the wall and stacked cases already did. The unmovable stacked case moved to the dense city at seed 17.
 - **Two stock-survey tests are skipped for task 5**: the P12 stock bands (the fixture pack fills every recipe line: dungeon furniture 0.19 against 0.09-0.15, city light 0.47 against 0.24-0.44) and the read-back through the survey (a fixture web low on a wall reads with no floor under its origin).
+- **Looks dropped by D-6 at the close**, each judging stock models that builds no longer use: step 55's door models (55.1 to 55.3, S-55 task 4), step 105's door fit (105.1, 105.2, S-105 task 3), step 84's fortress doors (84.2; 84.1, the sky and fog, still waits) and step 349's fortress chests (349.2, S-349 task 3). Step 349.3 and the other decor looks judge where Props stand and stay.
+- **The stale Decor words** the check found (`main.py generate --help`, `scripts/stage_timings.py` and its `--eq-path`) were fixed at the close.
+- **The batch at the close** (master `107f94b2`): gate 887 passed, 10 xfailed (EQ_PATH set); full 8191 passed, 33 skipped, 19 xfailed, 1 failed, the known `test_y7` timing test, which passes alone. A push run after it failed on `eb98bc84` (a pack's converter with no part and a type finding), fixed in the close's merge.
 
 ### Phase 4b check
 

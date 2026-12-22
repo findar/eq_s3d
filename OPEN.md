@@ -38,8 +38,8 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 10 | 8 | 6 | 76 | 117 | 94 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 0 | 0 | 2 | 1 | 20 | 23 | 69 |
-| **All** | **47** | **52** | **45** | **27** | **404** | **575** | **476** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
+| **All** | **48** | **52** | **45** | **27** | **404** | **576** | **476** |
 
 ## Waiting on the user
 
@@ -70,16 +70,13 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [S-417 task 4](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | Look at step 417's rule editor in depth: the room recipes as a form, a bad number's message, a changed dais in a build ([417.1 to 417.3](docs/acceptance/LOOKS.md#step-417-rule-editor)) | P-1 |
 | [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill on a busy map ([378.1](docs/acceptance/LOOKS.md#step-378-district-fill)) | P-4 |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: the entry light ([363.4](docs/acceptance/LOOKS.md#step-363-entry-light)), the zone-in ([364.3](docs/acceptance/LOOKS.md#step-364-zone-in-marker)), a one-way wall ([340.4](docs/acceptance/LOOKS.md#step-340-hidden-wall-ends)), walking in from the zone-in ([346.4](docs/acceptance/LOOKS.md#step-346-entryways)), the map window's stair labels ([90.2](docs/acceptance/LOOKS.md#step-90-stair-maps)) | P-3 |
-| [S-349 task 3](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | Step 349's fortress chests in the client ([349.2](docs/acceptance/LOOKS.md#step-349-prop-facing)) | P-5 |
 | [S-326 task 5](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | Step 326's zone walls: one wall walked into on the local server, then two wilderness edges in 3D ([326.1 to 326.3](docs/acceptance/LOOKS.md#step-326-zone-walls-build)) | P-8 |
 | [S-242 task 3](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | Try step 242's ladders in the client ([242.1 to 242.4](docs/acceptance/LOOKS.md#step-242-ladder-model)) | P-2 |
 | [S-224 task 3](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | Step 224's sharp pixels in the client: crisp near, no shimmer far ([224.1](docs/acceptance/LOOKS.md#step-224-sharp-pixels)) | P-5 |
 | [S-126 task 4](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | Step 126's stair walks in the client ([126.1 to 126.3](docs/acceptance/LOOKS.md#step-126-stair-follow-ups)) | P-2 |
-| [S-105 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | Step 105's giant's and human's fortress doors in the client ([105.1, 105.2](docs/acceptance/LOOKS.md#step-105-door-fit)) | P-3 |
 | [S-102 task 3](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | Step 102's stair label on each layer of the game's map ([102.2](docs/acceptance/LOOKS.md#step-102-stair-labels)) | P-2 |
-| [S-84 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | Step 84's sky, fog and a fortress door in the client ([84.1, 84.2](docs/acceptance/LOOKS.md#step-84-zone-row-and-doors)) | P-3 |
+| [S-84 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | Step 84's sky and fog in the client ([84.1](docs/acceptance/LOOKS.md#step-84-zone-row-and-doors)) | P-3 |
 | [S-79 task 4](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | Step 79's short floor point in a cave room, in the client ([79.2](docs/acceptance/LOOKS.md#step-79-floor-fingers)) | P-2 |
-| [S-55 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | Step 55's door models in the client ([55.1 to 55.3](docs/acceptance/LOOKS.md#step-55-door-models)) | P-3 |
 | [S-47 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | Step 47's zone row in the client ([47.1, 47.2](docs/acceptance/LOOKS.md#step-47-the-zone-row)) | P-3 |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([347.1 to 347.6](docs/acceptance/LOOKS.md#step-347-design-review)) | P-9 |
 | [Retire on proof](docs/acceptance/LOOKS.md#retire-the-looks-a-test-proves) | Say yes to retiring the looks a test proves: 412, 413.2, 422, 407, 406.2, 404.2, 401.2, 399, 378.2-3, 375, 371, 98, 93, 89, 63, 62.2, 60, 59, 57, 54.2, 53.3, 48, 45, 43, 42.2/42.4/42.5, 39, 44, [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20), [P-5-34](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-34), [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4), [P-7-34](docs/pillars/P-7-engaging/OPEN.md#p-7-34) | P-9 |
@@ -326,6 +323,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Design review proposals | waiting | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
+| [P-9-90](docs/pillars/P-9-engineering/OPEN.md#p-9-90) | Pack check answers wrong or unclear | open | [step 465 archive](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 

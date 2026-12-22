@@ -35,7 +35,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 5
   - Owns: this slice's `archive.md`
 
-- [ ] 7. Close
+- [x] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
   - Type: agent · Size: S · Depends: 6
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/acceptance/LOOKS.md, docs/pillars/, this slice

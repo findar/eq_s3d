@@ -78,6 +78,8 @@ included, and the corpus stays text that diffs room by room: it went from 4.99 t
 
 The walk gate and the map files read the scene through [`analyzer/shipped.py`](../../../analyzer/shipped.py), narrowed to the 32 bits a file holds. A shell kept for a partial rebuild stands in only for a mesh with the same `mesh_print`. [`godot/`](../../../godot/README.md) walks an export in Godot 4.8.
 
+**Asset packs** ([step 465](slices/S-465-packs/archive.md)). Props are models from packs: [`packs/`](../../../packs) reads a folder's `pack.toml` and glTF files, measures each model and refuses a bad one by name; two packs of one name are refused. [`scripts/check_pack.py`](../../../scripts/check_pack.py) checks a pack (and `--recipes`, every recipe line has a model). Builds read `packs/fixture/` unless `EQ_S3D_PACKS` names other folders, so the corpus and the tests need no EverQuest install; `EQ_PATH` is read only by the write guard and the offline stock-zone tools.
+
 A corridor with a set number of steps, a ladder through a hatch and a fifth of `layout.py` are in no case; their own tests guard them.
 
 Two more workflows run on a push to master. [`.github/workflows/pages.yml`](../../../.github/workflows/pages.yml) builds the browser-only site

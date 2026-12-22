@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 2
   - Owns: docs/acceptance/S-55-door-models.md, its row in docs/acceptance/README.md
 
-- [ ] 4. HUMAN: in the client
+- [~] 4. HUMAN: in the client
   - Card: [cards/04-client.md](cards/04-client.md)
   - Type: human · Depends: 3
 

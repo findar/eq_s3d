@@ -19,7 +19,7 @@ exporter, [`exporters/eq`](../../../exporters/eq/__init__.py), writes that scene
 | `ter_<name>.ter` | the TER: the whole mesh, per-triangle collision flags and materials (file format in `core/ter.py`) |
 | `<name>.zon` | the ZON: the model reference `TER_<NAME>.TER`, objects (trees, Structures, Props, ladders), lights and regions (`core/zon.py`; rotations in radians, yaw first) |
 | `*.dds` | textures: one per material, plus model textures |
-| `veg_*.mod`, `site_*.mod`, Prop and door `.mod` models | generated trees and Structures; Props imported from the user's install with their geometry unchanged ([`generators/decor/stock.py`](https://github.com/findar/eq_s3d/blob/caa17cca/generators/decor/stock.py)); our own door models |
+| `veg_*.mod`, `site_*.mod`, Prop and door `.mod` models | generated trees and Structures; Props from the asset packs ([step 465](../P-9-engineering/slices/S-465-packs/tasks.md)), each a model with its pack's textures; our own door models |
 
 [`core/pfs.py`](../../../core/pfs.py) computes EQ's own filename CRC (big-endian, polynomial `0x04C11DB7`, over the name with its closing null byte)
 and writes the time in the footer, so two writes differ only in their last 4 bytes.

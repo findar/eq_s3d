@@ -117,9 +117,8 @@ are working in before you start; a worker reads its card, and the plan only when
 points there.
 
 - **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
-  it. Held now, by phase 4b
-  ([step 465](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md)): `generators/builder.py`,
-  `generators/pipeline.py`, `generators/decor/`, `server/app.py`, `web/src/` (the lead updates this line in the integration step). If your task
+  it. Held now: none (phase 4b closed 2026-12-21; phase 4c's step names its files when it
+  opens; the lead updates this line in the integration step). If your task
   needs a held file and is not part of that phase, stop and say so.
 - **Two kinds of commit** in plan work. A `Move:` commit relocates or re-wires code and
   changes no build. A `Behaviour:` commit changes output on purpose, re-records the corpus and

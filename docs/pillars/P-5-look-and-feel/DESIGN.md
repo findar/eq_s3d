@@ -391,20 +391,16 @@ drawn in the water. The column is low poly, `COLUMN_SIDES` 8 with a row every `C
 
 ## Decor ([`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor))
 
-Decor today places stock models copied from your EverQuest install. That is being replaced:
-[step 465](../P-9-engineering/slices/S-465-packs/tasks.md) moves Props to asset packs
-([`packs/`](../../../packs): a folder with a `pack.toml` and glTF models, checked by
+Props come from asset packs ([step 465](../P-9-engineering/slices/S-465-packs/tasks.md)):
+[`packs/`](../../../packs) holds folders, each with a `pack.toml` and glTF models, checked by
 [`scripts/check_pack.py`](../../../scripts/check_pack.py), with each kind's defaults in
-[`rules/packs.toml`](../../../rules/packs.toml)). The pack format, its loader and the committed
-fixture pack (`packs/fixture/`) are done, but builds don't take Props from packs yet. When they
-do, the stock catalogue, `rules/decor/tags.toml` and the stock importer go. The decor recipes
-keep choosing by tag.
+[`rules/packs.toml`](../../../rules/packs.toml). A build reads the committed fixture pack
+(`packs/fixture/`, 113 models made from numbers) unless `EQ_S3D_PACKS` names other folders. No
+build reads the EverQuest install for Props; the stock catalogue and importer are gone.
 
-- **Catalogue**: every model in the install's 293 `_obj*.s3d` archives (4,651 models), in
-  [`rules/decor/catalogue.json`](https://github.com/findar/eq_s3d/blob/caa17cca/rules/decor/catalogue.json). Each is tagged by
-  Category, kind, Mount, Set, era, collision, suits and condition, and you correct tags in
-  [`rules/decor/tags.toml`](https://github.com/findar/eq_s3d/blob/caa17cca/rules/decor/tags.toml). Vertex-animated models are frozen;
-  skeletal ones are left out.
+- **Catalogue**: every pack model, tagged by its manifest with kind, Mount, Set, condition and
+  looks; its size and footprint are measured from the glTF. `catalogue.shipped()` is the one a
+  build places from.
 - **Recipes** choose by tag: [`rules/decor/rooms.toml`](../../../rules/decor/rooms.toml) (by room
   type, kind, zone type and Site kind) and [`rules/decor/sets.toml`](../../../rules/decor/sets.toml).
   Layers in [`rules/decor/layers/`](../../../rules/decor/layers)

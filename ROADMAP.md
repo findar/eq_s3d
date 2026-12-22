@@ -12,7 +12,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Step 465**, re-architecture phase 4b ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-21: [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md). The plan is [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -113,7 +112,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | done 2026-11-30 |
 | 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | waiting on the user's look |
 | 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | waiting on the user's look |
-| 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | waiting on the user's client check |
+| 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | in flight |
 | 56 | [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) | P-9 | done 2026-11-30 |
 | 57 | [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | P-5 | waiting on the user's look |
 | 58 | [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | P-1 | retired: the prompt layer goes in the re-architecture's phase 4 |
@@ -163,7 +162,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | waiting on the user's look |
 | 103 | [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md) | P-2 | done 2026-12-02 |
 | 104 | [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md) | P-1 | done 2026-12-02 |
-| 105 | [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | P-3 | waiting on the user's look |
+| 105 | [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | P-3 | in flight |
 | 106 | [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | P-5 | done 2026-12-08 |
 | 107 | [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md) | P-7 | done 2026-12-02 |
 | 108 | [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md) | P-2 | done 2026-12-02 |
@@ -407,7 +406,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 346 | [entryways](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | P-7 | done 2026-12-09 |
 | 347 | [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md) | P-9 | waiting on the user's look |
 | 348 | [hanging props](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | P-5 | done 2026-12-08 |
-| 349 | [prop facing](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | P-5 | waiting on the user's look |
+| 349 | [prop facing](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | P-5 | in flight |
 | 350 | [breach throat](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | P-5 | in flight |
 | 351 | [grade cap](docs/pillars/P-2-traversable/slices/S-351-grade-cap/tasks.md) | P-2 | done 2026-12-08 |
 | 352 | [test bars](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) | P-9 | done 2026-12-08 |
@@ -509,7 +508,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | done 2026-12-21 |
 | 463 | [scene](docs/pillars/P-9-engineering/slices/S-463-scene/tasks.md) | P-9 | done 2026-12-21 |
 | 464 | [no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md) | P-9 | done 2026-12-21 |
-| 465 | [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) | P-9 | in flight |
+| 465 | [packs](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) | P-9 | done 2026-12-21 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -525,6 +524,7 @@ slice that closes from now on adds one row here.
 |---|---|---|
 | [S-462 client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/archive.md) | Re-architecture phase 2: the format gate holds exports to stock's versions and pixel formats; three client exports, passed on earlier client testing (not loaded again) | `c796fe46` (1 merge) |
 | [S-463 scene](docs/pillars/P-9-engineering/slices/S-463-scene/archive.md) | Re-architecture phase 3: a build makes a neutral scene; the `.eqg`, a glTF for game engines, the browser preview and the sidecar are written from it, and the walk gate and maps read it | `be7737b7` (8 merges) |
+| [S-465 packs](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md) | Re-architecture phase 4b: Props come from asset packs (`EQ_S3D_PACKS`, else the committed fixture pack); the EverQuest prop and door import is deleted, so builds and the corpus need no install | `06826e4a` (4 merges) |
 | [S-464 no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md) | Re-architecture phase 4: zones come from controls only and edits are ops; the planners, typed edits and AI textures are gone, and zones saved from a description still build | `41a9fe7e` (2 merges) |
 | [S-461 safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/archive.md) | Re-architecture phase 1: 57 pinned builds compared byte for byte, the part map and import checker, the commit check, the quick tier on every push | `aa814a6b` (4 merges) |
 | [S-460 re-architecture phase 0](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/archive.md) | The owner's seven decisions and Priority 0 recorded; branches, worktrees and a stash cleared; 36 replaced looks dropped | `130db146` (3 commits) |
