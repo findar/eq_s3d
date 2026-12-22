@@ -10,6 +10,7 @@
 - Task 3: the bridges family keeps its import line's `noqa` (dropping it would change the line next to pits' and floors', and their merges would touch). The moved continuation lines are re-aligned for the shorter `mb.` (`self.` was two characters longer); the bytes are the same.
 - Task 4: `_blend_id` imported `core.ter` names in its body; a mesh module can't import `core.ter` without a new part-map line, so `geometry.py` gained `from core import ter as _ter` (two lines at its top, outside the family's own lines) and the moved body reads `_ter.SHADER_BLEND` and the rest through it. Naming the four in geometry instead trips F811 against a later in-function import of `SHADER_BLEND`.
 - Task 5: the liquids family keeps its import line's `noqa` (its neighbours' lines belong to floors and features). All six helpers moved: the other `_weld`s and `_floor_z_at` (`outline.py`, `stair_survey.py`, `measure_corridors.py`) are their own functions. The section comment over `_add_lava` stays in `geometry.py` above its alias.
+- Task 6: geometry's `from .room_features import PIT, SUNKEN` served only `_add_features`, so it is dropped (ruff F401) and the moved body imports both from `..room_features`; nothing outside read `geometry.PIT` or `geometry.SUNKEN`. The features import line keeps its `noqa`, as bridges' does.
 
 ## Follow-ups
 

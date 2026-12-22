@@ -32,7 +32,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 2, 3, 4
   - Owns: `generators/mesh/liquids.py`, `generators/geometry.py` (the liquids family's lines)
 
-- [ ] 6. Feature solids move to `mesh/features.py`
+- [x] 6. Feature solids move to `mesh/features.py`
   - Card: [cards/06-features.md](cards/06-features.md)
   - Type: agent · Size: S · Depends: 2, 3, 4
   - Owns: `generators/mesh/features.py`, `generators/geometry.py` (the features family's lines)
