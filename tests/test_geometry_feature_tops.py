@@ -134,6 +134,9 @@ def test_the_readers_see_the_room_as_they_did_before_the_tops(shaped, relief, mo
     assert not surf.standable[:n][tops].any() and not surf.solid[:n][tops].any()
 
     monkeypatch.setattr(G, "_shows_top", lambda *_: False)
+    # The readers' feature_tops lives in shapes.tops since step 468 and reads its own name.
+    import generators.shapes.tops as tops_mod
+    monkeypatch.setattr(tops_mod, "_shows_top", lambda *_: False)
     old = _built(spec)
     old_surf = build_walk_surface(old, AGENT, spec=spec)
     # The same faces, the tops aside: the same floor, the same solids, the same verdict.
