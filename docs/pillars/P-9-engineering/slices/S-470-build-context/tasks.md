@@ -22,7 +22,7 @@ Expected merges into master: 1, the step branch `agent/s470` (tasks 1 to 6); the
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/mesh/corridors.py` (`_junctions`), `generators/mesh/openings.py` (`_room_mouths`, `_room_flares`), `generators/mesh/floors.py` (`_floor_grids`, `_covers_of`, `_cover_hall`)
 
-- [ ] 4. A planned stair's falls and the well gauge on `mb.ctx`
+- [x] 4. A planned stair's falls and the well gauge on `mb.ctx`
   - Card: [cards/04-stairs.md](cards/04-stairs.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/geometry.py` (`_shaft_water`'s `_fall_of` lines), `generators/shafts.py` (the `_fall_of` line), `generators/mesh/stairs.py` (`_stair_piece`'s `_well_rec` lines, `_add_planned_stair`'s well lines), `generators/shapes/flights.py` (`well_gaps`' gauge lines), `scripts/well_drop_survey.py` (its `well_gaps`' gauge lines)
