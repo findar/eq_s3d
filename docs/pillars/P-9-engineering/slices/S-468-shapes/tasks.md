@@ -32,7 +32,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: M · Depends: 1, 4
   - Owns: `generators/shapes/flights.py`, `generators/geometry.py` (the flights lines), `scripts/parts.toml`, `tests/test_stair_geometry.py` and `scripts/well_drop_survey.py` (their `SAFE_FALL` patches)
 
-- [ ] 6. Door openings move to `shapes/doors.py`
+- [x] 6. Door openings move to `shapes/doors.py`
   - Card: [cards/06-doors.md](cards/06-doors.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/shapes/doors.py`, `generators/geometry.py` (the doors lines)
