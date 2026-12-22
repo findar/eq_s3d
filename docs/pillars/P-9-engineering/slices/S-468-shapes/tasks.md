@@ -52,7 +52,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: S · Depends: 5, 7
   - Owns: `generators/shapes/pits.py`, `generators/geometry.py` (the pits lines)
 
-- [ ] 10. The stair planner moves to `shapes/stairs.py`
+- [x] 10. The stair planner moves to `shapes/stairs.py`
   - Card: [cards/10-stairs.md](cards/10-stairs.md)
   - Type: agent · Size: M · Depends: 2, 4, 5, 7, 9
   - Owns: `generators/shapes/stairs.py`, `generators/geometry.py` (the stairs lines), `tests/test_stair_geometry.py`, `tests/test_well_drop_survey.py` and `scripts/well_drop_survey.py` (their patches)
