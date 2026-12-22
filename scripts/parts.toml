@@ -204,6 +204,7 @@ modules = [
     "generators.materials",
     "generators.mesh",  # MeshBuilder's method families (phase 5); geometry imports them
     "generators.mesh.bridges",
+    "generators.mesh.context",
     "generators.mesh.corridors",
     "generators.mesh.features",
     "generators.mesh.floors",
