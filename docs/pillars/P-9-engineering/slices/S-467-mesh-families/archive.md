@@ -12,6 +12,7 @@
 - Task 5: the liquids family keeps its import line's `noqa` (its neighbours' lines belong to floors and features). All six helpers moved: the other `_weld`s and `_floor_z_at` (`outline.py`, `stair_survey.py`, `measure_corridors.py`) are their own functions. The section comment over `_add_lava` stays in `geometry.py` above its alias.
 - Task 6: geometry's `from .room_features import PIT, SUNKEN` served only `_add_features`, so it is dropped (ruff F401) and the moved body imports both from `..room_features`; nothing outside read `geometry.PIT` or `geometry.SUNKEN`. The features import line keeps its `noqa`, as bridges' does.
 - Task 7: a moved helper that reads a name staying in `geometry` imports it inside its body (`_run_u`'s `_run_sign`, which pits' `_well_face` uses). A known lint finding in a moved body (`_add_planned_stair`'s unused `f`) moves with it; `lint.py` then reports it new until `scripts/lint.py --record` updates `lint_baseline.json`, which no family task owns: the lead records it once after the wave's merges.
+- Task 10: the rooms family moved in three `Move:` commits, each fast-checked; all six helpers went with it, and geometry's `import functools` and `import struct`, used only by `_f32` and `_f32_hundredths`, were dropped (as task 6 did) with `mesh/rooms.py` importing both.
 
 ## Follow-ups
 

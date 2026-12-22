@@ -52,7 +52,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 5, 6, 7
   - Owns: `generators/mesh/corridors.py`, `generators/geometry.py` (the corridors family's lines)
 
-- [ ] 10. Rooms and walls move to `mesh/rooms.py`
+- [x] 10. Rooms and walls move to `mesh/rooms.py`
   - Card: [cards/10-rooms.md](cards/10-rooms.md)
   - Type: agent · Size: S · Depends: 5, 6, 7
   - Owns: `generators/mesh/rooms.py`, `generators/geometry.py` (the rooms family's lines)
