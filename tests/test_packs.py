@@ -408,6 +408,207 @@ def test_the_kinds_are_decors():
     assert {k.name: k.category for k in default_rules().kinds.values()} == KINDS
 
 
+# -- texture art: [textures] and [picks] (S-466) ---------------------------------------------------
+
+SHEET = HEAD + """
+[textures]
+temple_wall = { slot = "surface" }
+temple_floor = { slot = "surface", file = "floors/t.png", abandoned = "floors/t_worn.png", ruined = "floors/t_ruin.png" }
+liquid_water = { slot = "liquid", materials = ["liquid_slime"], frames = ["water_f02.png", "water_f03.png"], frame_ms = 150 }
+"""
+#: Each file of SHEET, and the colour it is painted.
+SHEET_FILES = {"temple_wall.png": (120, 110, 96), "floors/t.png": (60, 58, 60),
+               "floors/t_worn.png": (70, 60, 50), "floors/t_ruin.png": (80, 60, 40),
+               "liquid_water.png": (20, 60, 120), "water_f02.png": (22, 62, 122),
+               "water_f03.png": (24, 64, 124)}
+
+
+def png(path: Path, size=(256, 256), colour=(10, 20, 30)) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(picture(size, (*colour, 255))).save(path)
+
+
+@pytest.fixture
+def sheet(tmp_path):
+    """``sheet(manifest)``: a pack folder of texture pictures, every file of ``SHEET`` 256 px."""
+    def made(manifest: str = SHEET) -> Path:
+        folder = tmp_path / "sheet"
+        for file, colour in SHEET_FILES.items():
+            png(folder / file, colour=colour)
+        (folder / "pack.toml").write_text(manifest, encoding="utf-8")
+        return folder
+    return made
+
+
+def test_a_pack_of_textures_and_no_models(sheet):
+    pack = load(sheet())
+    assert pack.models == {} and pack.textures == {} and bool(pack.sheets) and pack.sheets.picks is None
+    named = pack.sheets.named
+    assert set(named) == {"temple_wall", "temple_floor", "liquid_water"}
+    wall, floor, water = named["temple_wall"], named["temple_floor"], named["liquid_water"]
+    assert (wall.slot, wall.picture.file, wall.fills) == ("surface", "temple_wall.png", ("temple_wall",))
+    assert floor.picture.file == "floors/t.png"
+    assert {v: p.file for v, p in floor.variants.items()} == {"abandoned": "floors/t_worn.png",
+                                                              "ruined": "floors/t_ruin.png"}
+    assert [f.file for f in water.frames] == ["water_f02.png", "water_f03.png"] and water.frame_ms == 150
+    assert water.fills == ("liquid_water", "liquid_slime")
+    assert pack.sheets.for_material("liquid_slime") is water and pack.sheets.for_material("x_wall") is None
+    # The pictures come out as their pixels, RGBA, and can't be changed by a reader.
+    for named_ in (wall, floor, water):
+        for _field, got in named_.pictures:
+            assert got.pixels.shape == (256, 256, 4) and not got.pixels.flags.writeable
+            assert (got.pixels == (*SHEET_FILES[got.file], 255)).all(), got.file
+
+
+PICKS = HEAD + """
+[picks]
+tint = 0.5
+natural = ["dirt", "rock"]
+surfaces = { floor = "tiles", wall = "bricks", ceiling = "rock" }
+ground = { plains = "dirt", lava = "" }
+liquids = { water = "dirt" }
+large = { bricks = "bricks_big" }
+recolours = { drygrass = [-0.25, 0.8, 1.3] }
+cover = { dirt = "dirt", rubble = "rock" }
+
+[picks.themes]
+temple = { floor = "tiles", wall = "bricks" }
+city = { floor = "tiles", ceiling = "" }
+"""
+PICTURES = {"dirt": (64, 64), "rock": (64, 128), "tiles": (64, 64), "bricks": (64, 64),
+            "bricks_big": (128, 128)}
+
+
+def picked(tmp_path, manifest: str = PICKS) -> Path:
+    folder = tmp_path / "picked"
+    for stem, size in PICTURES.items():
+        png(folder / f"{stem}.png", size)
+    (folder / "pack.toml").write_text(manifest, encoding="utf-8")
+    return folder
+
+
+def test_each_picks_table_is_read(tmp_path):
+    picks = load(picked(tmp_path)).sheets.picks
+    assert picks.tint == 0.5 and picks.natural == ("dirt", "rock")
+    assert picks.surfaces == {"floor": "tiles", "wall": "bricks", "ceiling": "rock"}
+    assert picks.ground == {"plains": "dirt", "lava": None} and picks.liquids == {"water": "dirt"}
+    assert picks.large == {"bricks": "bricks_big"} and picks.recolours == {"drygrass": (-0.25, 0.8, 1.3)}
+    assert picks.cover == {"dirt": "dirt", "rubble": "rock"}
+    assert picks.themes == {"temple": {"floor": "tiles", "wall": "bricks"},
+                            "city": {"floor": "tiles", "ceiling": None}}
+    assert {s: p.size for s, p in picks.pictures.items()} == PICTURES
+
+
+def _remove(file):
+    return lambda folder: (folder / file).unlink()
+
+
+def _resize(file, size):
+    return lambda folder: png(folder / file, size)
+
+
+def _write(file, data):
+    return lambda folder: (folder / file).write_bytes(data)
+
+
+#: (what changes in the manifest, what changes on disk, what is said): one fault each.
+BAD_SHEETS = [
+    (('temple_wall = { slot = "surface" }', "temple_wall = {}"), None, "temple_wall: slot: missing"),
+    (None, _remove("temple_wall.png"), "temple_wall: file: there is no file 'temple_wall.png'"),
+    (None, _remove("water_f03.png"), "liquid_water: frames: there is no file 'water_f03.png'"),
+    (None, _remove("floors/t_worn.png"), "temple_floor: abandoned: there is no file 'floors/t_worn.png'"),
+    (None, _resize("floors/t_ruin.png", (256, 100)),
+     "temple_floor: ruined: its picture is 256 x 100: each side must be a power of two"),
+    (None, _resize("temple_wall.png", (2048, 2048)),
+     "temple_wall: file: its picture is 2048 x 2048: 1024 pixels a side is the most"),
+    (None, _write("temple_wall.png", b"\x89PNG\r\n\x1a\n" + b"\0" * 40),
+     "temple_wall: file: its picture can't be read as PNG or JPEG"),
+    (('file = "floors/t.png"', 'file = "../t.png"'), None,
+     "temple_floor: file: '../t.png' is not a file inside the pack's folder"),
+    (("frame_ms = 150", 'frame_ms = "fast"'), None, "liquid_water: frame_ms: 'fast' won't do"),
+    ((", frame_ms = 150", ""), None, "liquid_water: frame_ms: missing"),
+    (('slot = "surface" }', 'slot = "surface", colour = "red" }'), None,
+     "temple_wall: colour: no such field"),
+    (('materials = ["liquid_slime"]', 'materials = ["temple_wall"]'), None,
+     "liquid_water: materials: temple_wall is filled twice"),
+    (("temple_wall = {", '"Temple Wall" = {'), None, "Temple Wall: a material's name"),
+]
+
+
+@pytest.mark.parametrize("change, disk, says", BAD_SHEETS)
+def test_a_bad_sheet_is_refused(sheet, change, disk, says):
+    folder = sheet(SHEET.replace(*change) if change else SHEET)
+    if disk:
+        disk(folder)
+    said = refused(folder)
+    assert says in said, said
+    assert said.count("\n") == 1, said          # this fault and no other
+
+
+BAD_PICKS = [
+    (('wall = "bricks" }', 'wall = "nothing" }'), "picks: themes.temple.wall: there is no picture 'nothing.png'"),
+    (('natural = ["dirt", "rock"]', 'natural = ["dirt", "mud"]'), "picks: natural[1]: there is no picture 'mud.png'"),
+    (('bricks = "bricks_big"', 'brick = "bricks_big"'), "picks: large.brick: there is no picture 'brick.png'"),
+    (('cover = { dirt = "dirt"', 'cover = { dirt = ""'), "picks: cover.dirt: '' won't do"),
+    (('ceiling = "rock" }', 'roof = "rock" }'), "picks: surfaces.roof: no such surface"),
+    (("tint = 0.5", "tint = 2"), "picks: tint: 2 won't do"),
+    (("[-0.25, 0.8, 1.3]", "[0.8, 1.3]"), "picks: recolours.drygrass: [0.8, 1.3] won't do"),
+    (("tint = 0.5", "tnt = 0.5"), "picks: tnt: no such field: did you mean tint?"),
+]
+
+
+@pytest.mark.parametrize("change, says", BAD_PICKS)
+def test_bad_picks_are_refused(tmp_path, change, says):
+    said = refused(picked(tmp_path, PICKS.replace(*change)))
+    assert says in said, said
+
+
+def test_a_bad_picked_picture_is_refused(tmp_path):
+    folder = picked(tmp_path)
+    png(folder / "odd.png", (48, 64))
+    assert "picks: odd.png: its picture is 48 x 64: each side must be a power of two" in refused(folder)
+
+
+def test_every_sheet_fault_is_named_at_once(sheet):
+    folder = sheet(SHEET.replace('temple_wall = { slot = "surface" }', "temple_wall = {}"))
+    (folder / "water_f02.png").unlink()
+    png(folder / "floors" / "t.png", (2048, 2048))
+    said = refused(folder)
+    for says in ("temple_wall: slot: missing", "liquid_water: frames: there is no file 'water_f02.png'",
+                 "temple_floor: file: its picture is 2048 x 2048"):
+        assert says in said, said
+
+
+def test_check_pack_fits_each_picture_to_its_slot(sheet, tmp_path, capsys):
+    """The texture sheet's slot and tile size: a 128 px wall and a wall in the wrong slot fail."""
+    from generators.textures.sheet import load_sheet, slot_of
+    assert slot_of("temple_wall")["kind"] == "surface" and load_sheet()["tile_px"] == 256
+    folder = sheet()
+    assert check_pack.main([str(folder)]) == 0
+    assert "kit: 0 models, 0 pictures, 3 named textures" in capsys.readouterr().out
+    png(folder / "temple_wall.png", (128, 128))
+    assert check_pack.main([str(folder)]) == 1
+    assert ("temple_wall: file: temple_wall.png is 128 x 128: the surface slot's picture is 256 x 256"
+            in capsys.readouterr().out)
+    folder = sheet(SHEET.replace('temple_wall = { slot = "surface" }', 'temple_wall = { slot = "ground" }'))
+    assert check_pack.main([str(folder)]) == 1
+    out = capsys.readouterr().out
+    assert "temple_wall: slot: temple_wall.png fills temple_wall, which takes the surface slot" in out
+    assert "not ground" in out
+    folder = sheet(SHEET.replace('slot = "liquid"', 'slot = "surface"'))
+    assert check_pack.main([str(folder)]) == 1
+    out = capsys.readouterr().out
+    assert "liquid_water: frames: only a liquid loops" in out and "takes the liquid slot" in out
+    # A picked picture's sides divide the tile.
+    folder = picked(tmp_path)
+    assert check_pack.main([str(folder)]) == 0
+    capsys.readouterr()
+    png(folder / "huge.png", (512, 512))
+    assert check_pack.main([str(folder)]) == 1
+    assert ("picks: huge.png: it is 512 x 512: a picked picture's sides each divide the tile"
+            in capsys.readouterr().out)
+
+
 # -- the fixture pack (scripts/make_fixture_pack.py) ------------------------------------------------
 
 FIXTURE = make_fixture_pack.FOLDER

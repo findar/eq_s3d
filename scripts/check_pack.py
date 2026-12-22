@@ -16,7 +16,11 @@ refused for what ``packs.load`` refuses, and for what needs more than the pack t
 - a model for the floor or a table that would trap a player on open ground (the wilderness gate's
   measure, :func:`open_ground`) and isn't marked ``indoors = true``;
 - a ``looks`` that is no room tag;
-- a model the EverQuest export can't write.
+- a model the EverQuest export can't write;
+- a texture picture that doesn't fit the texture sheet (``styles/texture_sheet.json``): a
+  ``[textures]`` entry whose ``slot`` is not the one its material takes, a picture of it that isn't
+  the sheet's ``tile_px`` square, or ``frames`` on a material that is no liquid; a ``[picks]``
+  picture with a side that doesn't divide ``tile_px``.
 
 ``--recipes`` names each line of ``rules/decor/rooms.toml`` and its layers that no model of these
 packs, together, can fill in every room: a kind and Mount with only models of a Set other than
@@ -107,11 +111,52 @@ def open_ground(ter, scale: float) -> bool:
     return True
 
 
+#: The texture sheet's slot of a material that loops.
+LOOPS = "liquid"
+
+
+def sheet_faults(pack: Pack) -> List[Fault]:
+    """What is wrong with its texture art against the texture sheet."""
+    from generators.textures.sheet import load_sheet, slot_of
+
+    tile = load_sheet()["tile_px"]
+    out = []
+    for named in pack.sheets.named.values():
+        for material in named.fills:
+            slot = slot_of(material)
+            where = "slot" if material == named.material else "materials"
+            if slot is None:
+                out.append(Fault(named.material, where, f"no slot of the texture sheet takes "
+                                                        f"{material}: is it a material a build names?"))
+            elif slot["kind"] != named.slot:
+                out.append(Fault(named.material, where, f"{named.picture.file} fills {material}, "
+                                                        f"which takes the {slot['kind']} slot "
+                                                        f"({slot['name']}), not {named.slot}"))
+            elif slot["layout"] == "none":
+                out.append(Fault(named.material, where, f"the {slot['kind']} slot draws no "
+                                                        "picture: leave it out"))
+        if named.frames and named.slot != LOOPS:
+            out.append(Fault(named.material, "frames", f"only a {LOOPS} loops, and this is in the "
+                                                       f"{named.slot} slot"))
+        for field, picture in named.pictures:
+            if picture.size != (tile, tile):
+                out.append(Fault(named.material, field,
+                                 f"{picture.file} is {picture.size[0]} x {picture.size[1]}: the "
+                                 f"{named.slot} slot's picture is {tile} x {tile} pixels"))
+    picks = pack.sheets.picks
+    for stem, picture in (picks.pictures if picks else {}).items():
+        if any(side > tile or tile % side for side in picture.size):
+            out.append(Fault("picks", picture.file,
+                             f"it is {picture.size[0]} x {picture.size[1]}: a picked picture's "
+                             f"sides each divide the tile, {tile} pixels"))
+    return out
+
+
 def faults(pack: Pack) -> List[Fault]:
     """What ``packs.load`` can't see is wrong with it."""
     from generators.tags import tag_names
 
-    out, tags = [], tag_names()
+    out, tags = sheet_faults(pack), tag_names()
     for model in pack.models.values():
         name = model.key.partition(".")[2]
         out += [Fault(name, "looks", f"{look!r} is no room tag: there are {', '.join(tags)}")
@@ -144,9 +189,16 @@ def recipe_gaps(packs: Sequence[Pack]) -> List[str]:
 
 
 def report(pack: Pack) -> None:
-    print(f"{pack.name}: {len(pack.models)} models, {len(pack.textures)} pictures; "
+    sheets = pack.sheets
+    art = (f", {len(sheets.named)} named textures" if sheets.named else "") + (
+        f", {len(sheets.picks.pictures)} picked pictures" if sheets.picks else "")
+    print(f"{pack.name}: {len(pack.models)} models, {len(pack.textures)} pictures{art}; "
           f"{pack.licence}, by {pack.author}, from {pack.source}"
           f"{'' if pack.may_commit else '; keep it out of a public repository'}")
+    for named in sheets.named.values():
+        print(f"  {named.material:<24} {named.slot:<14} {named.picture.file}"
+              + (f", {len(named.frames)} more frames" if named.frames else "")
+              + "".join(f", {v} {p.file}" for v, p in named.variants.items()))
     for m in pack.models.values():
         size = (m.width, m.depth, m.height + m.below)
         print(f"  {m.key.partition('.')[2]:<24} {m.kind + ', ' + m.mount:<24} {m.set:<10} "

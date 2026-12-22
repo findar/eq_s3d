@@ -146,9 +146,11 @@ modules = [
 may_import = ["model", "scene"]
 modules = [
     "packs",
+    "packs.fields",
     "packs.gltf",
     "packs.measure",
     "packs.rules",
+    "packs.sheets",
 ]
 
 # Geometry both the generator and the gate need.

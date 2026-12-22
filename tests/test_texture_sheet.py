@@ -173,3 +173,39 @@ def test_a_laid_walls_finish_is_measured_on_its_own_stones():
     assert f["joint_px"] == rec.params["joint"] + 1 and f["bevel_px"] == rec.params["bevel"]
     assert sum(f["joint_rgb"]) < sum(f["face_rgb"]) - 30
     assert 0 < f["stone_tone_pct"] < 10 and 0 < f["grain_pct"] < 10
+
+
+def test_the_brief_writes_a_pack_manifest_the_pack_check_passes(tmp_path, capsys):
+    """``pack.toml`` beside ``slots.json``: ``[pack]`` for the owner to fill, a ``[textures]``
+    line per file with its slot (none for a slot that draws no picture); filled in, with a plain
+    ``tile_px`` picture for each file, ``scripts/check_pack.py`` passes the folder."""
+    import sys
+    import tomllib
+    from pathlib import Path
+    from PIL import Image
+    from generators.textures.brief import Entry, write_brief
+    from generators.textures.recipes import resolve
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import check_pack
+    names = {"tomb_wall": (120, 110, 96), "tomb_floor": (60, 58, 60), "liquid_water": (30, 60, 110),
+             "zone_shell": (0, 0, 0)}
+    entries = [Entry(n, slot_of(n), (resolve(n).family if resolve(n) else None),
+                     dict(resolve(n).params) if resolve(n) else {}, c, 24.1) for n, c in names.items()]
+    folder = tmp_path / "brief"
+    write_brief(entries, folder, "tomb")
+    text = (folder / "pack.toml").read_text(encoding="utf-8")
+    doc = tomllib.loads(text)
+    slots = json.loads((folder / "slots.json").read_text(encoding="utf-8"))["slots"]
+    assert doc["pack"]["name"] == "" and doc["pack"]["licence"] == ""
+    assert doc["textures"] == {m["file"][:-4]: {"slot": m["kind"]} for m in slots
+                               if m["layout"] != "none"}
+    assert "zone_shell" not in doc["textures"] and doc["textures"]["tomb_wall"] == {"slot": "surface"}
+    assert check_pack.main([str(folder)]) == 1          # [pack] still to fill
+    capsys.readouterr()
+    filled = (text.replace('name = ""', 'name = "tomb_art"').replace('source = ""', 'source = "a test"')
+              .replace('author = ""', 'author = "a test"').replace('licence = ""', 'licence = "CC0-1.0"'))
+    (folder / "pack.toml").write_text(filled, encoding="utf-8")
+    tile = load_sheet()["tile_px"]
+    for name in doc["textures"]:
+        Image.new("RGB", (tile, tile), names[name]).save(folder / f"{name}.png")
+    assert check_pack.main([str(folder)]) == 0, capsys.readouterr().out
