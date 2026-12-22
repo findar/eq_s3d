@@ -17,7 +17,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/mesh/pits.py`, `generators/geometry.py` (the pits family's lines)
 
-- [ ] 3. Bridges and rails move to `mesh/bridges.py`
+- [x] 3. Bridges and rails move to `mesh/bridges.py`
   - Card: [cards/03-bridges.md](cards/03-bridges.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/mesh/bridges.py`, `generators/geometry.py` (the bridges family's lines)
