@@ -38,7 +38,7 @@ from .mesh import openings as _openings  # noqa: F401
 from .mesh import corridors as _corridors  # noqa: F401
 from .mesh import rooms as _rooms  # noqa: F401
 
-from .mesh.context import NO_PASSAGE, BuildContext, PassageContext  # noqa: F401
+from .mesh.context import NO_PASSAGE, BuildContext, PassageContext
 
 from .shapes import routes as _routes
 from .shapes.routes import SEAM_END  # noqa: F401
@@ -636,15 +636,11 @@ class MeshBuilder:
     def __init__(self):
         # What the build keeps besides its mesh (``generators/mesh/context.py``).
         self.ctx = BuildContext()
-        self._reveals = self.ctx.reveals
         self.vertices: List[Vertex] = []
         self.polygons: List[Polygon] = []
         self._material_index: Dict[str, int] = {}
         self.materials: List[Material] = []
         self._uv_scale: Dict[int, float] = {}   # material index -> UV per world unit
-        self._breach_rims = self.ctx.breach_rims
-        self._mouth_cache = self.ctx.mouth_cache
-        self._plane_runs = self.ctx.plane_runs
 
     # ------------------------------------------------------------------
     # Material resolution
