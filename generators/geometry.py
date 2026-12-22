@@ -27,6 +27,17 @@ from .zone_spec import ZoneSpec, RoomSpec, CorridorSpec, MaterialSpec
 from .room_features import PIT, SUNKEN
 from .routing import (JUNCTION_FLUSH, angled, built_line, corridor_route, junctions, line_run, path_zs,
                       split_path, strip_corners, tunnel_for, winding_legs)
+# MeshBuilder's method families (phase 5): each moved method stays a name on the class, set to
+# its family's function. The family modules import nothing of ours at load.
+from .mesh import pits as _pits  # noqa: F401
+from .mesh import bridges as _bridges  # noqa: F401
+from .mesh import floors as _floors  # noqa: F401
+from .mesh import liquids as _liquids  # noqa: F401
+from .mesh import features as _features  # noqa: F401
+from .mesh import stairs as _stairs  # noqa: F401
+from .mesh import openings as _openings  # noqa: F401
+from .mesh import corridors as _corridors  # noqa: F401
+from .mesh import rooms as _rooms  # noqa: F401
 
 
 # A sloped corridor floor is subdivided so each segment rises at most this much
