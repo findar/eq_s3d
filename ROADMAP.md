@@ -13,6 +13,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 ## In flight
 
 - **Step 470**, re-architecture phase 5 step 3 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [an explicit build context](docs/pillars/P-9-engineering/slices/S-470-build-context/tasks.md). The 20 attributes `MeshBuilder` carries besides its mesh go to a `BuildContext` (`mb.ctx`) and a per-corridor `PassageContext` passed as `passage`; every build byte for byte. One merge; step 4 (passage bodies and modifiers as modules) follows, then the phase's stop.
+- **Step 471**, re-architecture phase 5 step 4 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [passage parts as modules](docs/pillars/P-9-engineering/slices/S-471-passage-parts/tasks.md). Every body and modifier of a corridor moves to its own module under `generators/mesh/passage/`, and the funnel (`add_corridor`, `_emit_route`, `_add_leg`) to `route.py`, holding no part's code; byte for byte, every `MeshBuilder` name kept. Starts once step 470 closes. One merge; after it phase 5 stops so phase 4d's steps 2 to 8 can run.
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -515,6 +516,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 468 | [shapes](docs/pillars/P-9-engineering/slices/S-468-shapes/tasks.md) | P-9 | done 2026-12-22 |
 | 469 | [theme brief](docs/pillars/P-9-engineering/slices/S-469-theme-brief/tasks.md) | P-9 | done 2026-12-22 |
 | 470 | [build context](docs/pillars/P-9-engineering/slices/S-470-build-context/tasks.md) | P-9 | in flight |
+| 471 | [passage parts](docs/pillars/P-9-engineering/slices/S-471-passage-parts/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
