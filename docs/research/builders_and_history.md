@@ -24,9 +24,11 @@ where they let a visitor read a place, not where they only add variety.
   after them is look and feel, and
   [Priority 3](../../GOALS.md#priority-3) opens no new look-and-feel slice while 10 or more
   looks wait. The owner would add a priority for the rest.
-- **`GOALS.md` lists "AI-made textures" under "Not wanted".** This proposal does not need them.
-  It needs pictures in packs, whoever makes them: bought, painted, or made by a tool that lives
-  outside this project. Whether that line still stands is the owner's to say.
+- **"AI-made textures" under "Not wanted" in `GOALS.md` does not bar this** (decided
+  2026-12-22). That line means textures the generator makes itself during a build or a session.
+  Pictures that arrive in a pack are wanted whoever made them: bought, painted, or made by a
+  tool outside this project, an image model included. The generator still calls no model and
+  needs no network.
 - **The working order puts decor last**
   ([working order](../pillars/README.md#working-order)). Marks carried by Props wait for that
   layer's turn.
@@ -387,8 +389,6 @@ It must be able to fail, and it must not pass on what a build already shows.
   spawns and faction; a sealed way as a gate suggestion), never applied by the generator?
 - Is history on by default once a look passes, or always asked for?
 - May steps 1 to 4 join the plan's phase 4d, which Priority 0 covers, or do they wait?
-- Does "AI-made textures" under "Not wanted" in `GOALS.md` still stand for pictures a tool
-  outside the project puts in a pack?
 
 ## Kept for later
 
