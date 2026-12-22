@@ -18,3 +18,26 @@
 ## Follow-ups
 
 ## Notes
+
+### Phase 4c check
+
+Task 5, a fresh session over `rearch-phase-4c-start..master` (`d6c08ede`), 2026-12-21; scratch packs and scripts in `F:\Dev Projects\eq_s3d-scratch\s466check\`.
+
+| Clause | Command | Result |
+|---|---|---|
+| Full corpus, no re-record | `python scripts/heavy.py run -- python scripts/equiv.py check` (EQ_PATH unset) | 47 of 47 the same; builds 231 s against 216 s recorded |
+| No folder or stem table in textures | `grep -n "LIBRARY_DIR\|kenney" generators/textures/*.py` | nothing. Stem literals left only in `painters/liquids.py` and `painters/natural.py` (`load_png("floor_ground_water")`), there before the phase; no table |
+| A wrong-size sheet fails | `python scripts/check_pack.py <pack with a 128 px temple_wall.png>` | exit 1: "temple_wall.png is 128 x 128: the surface slot's picture is 256 x 256 pixels" |
+| Replaced wall in both exports | `python -m pytest tests/test_pack_sheet_build.py -q` | 2 passed (and 172 passed over `test_pack_sheet_build`, `test_pack_textures`, `test_packs`, `test_library_textures`, `test_texture_manifest`) |
+| Pages smoke | GitHub Actions, Pages run 50975746986 on `d6c08ede` | success, with the step "Generate a dungeon in headless Chromium" |
+| No bad commit | `python scripts/check_commits.py rearch-phase-4c-start..master` | 21 commits checked, 0 bad |
+| Build time | `python scripts/heavy.py run -- python scripts/equiv.py check --fast` | 38 of 38 the same; 194 s against 174 s recorded (+11%, under the 15% guard; run straight after the batch's full suite) |
+| Parts, packs | `python scripts/check_parts.py`; `check_pack.py assets/textures/kenney-retro-fantasy`, `packs/fixture` | clean; both good |
+| Batch gate and full | the lead's batch | not reported to this check |
+
+- **Old against new picks**: the old `library.py` (`git show rearch-phase-4c-start:...`) against the new one over 24,053 names (every theme key plus 15 near-misses, each race, each variant in three word orders, three surfaces, crafted, doorway for every stem and for odd ones, wild and liquid tails, covered floors) in 6 surface classes: `pick`, `kind`, `recolour_of`, `is_room_floor`, `cover_share`, `covered_parts` and 1,016 `LibraryProvider` draws are the same, as are every table, its order and value types, and `load_png` of all 117 pictures. The only difference was a doorway stem that finds its file only on a case-blind disk or through a path; fixed (`2d061350`): `transitions._doorways_file` now checks a stem by the pack's names, as `pick` and `load_png` read it, not the disk.
+- **A whole theme** from `texture_brief.py --theme temple`'s `pack.toml` (7 pictures, the liquid with 2 frames, a ruined wall): `check_pack` good. Temple seed 1 built with it: every material it drew is `pack`, the `.eqg` and `.glb` pictures are the PNGs, and the water's loop is in the sidecar (3 frames, 150 ms), the `.eqg` (`liquid_holy_water.txt` and `_f01`, `_f02`) and the `.glb`'s `extras.frames` (3 frames equal to the PNGs). The pack's frieze and panel were not drawn: its wall picture (a pattern) shows no courses, so the build lays no frieze or panel at all (`apply_wall_sets`' rule for a wall with no courses), whatever pictures the pack has for them.
+- **Broken packs**, 22 faults: refused with the field named by the loader (missing file, frame or variant, a path out, a corrupt picture, a side not a power of two, over the cap, filled twice, no slot, a bad name, an unknown field, `frames` with no `frame_ms`, `[picks]` stem missing, bad tint, bad surface) or by `check_pack` (wrong size, wrong slot, frames off a liquid, the `none` slot, a 512 px pick). A 16-bit grey picture is accepted.
+- **A build doesn't run the sheet check.** A pack that `packs.load` takes but `check_pack` refuses reaches a build: the 128 px wall crashed it in `matched.courses` (`IndexError: index 128 is out of bounds`, from `geometry._set_walls`); a wrong `slot` builds. Not fixed here: where the slot check should live for a build is a design call.
+- **Beside a pack of Props only** (`packs/fixture;packs/made_props`): every `.dds` and `.txt` in the `.eqg`, every `.glb` picture and every sidecar texture entry is the same as with no setting.
+- Wording: the unknown-field message lists `slot, file, materials, frames, frame_ms` and leaves out `abandoned` and `ruined`; the no-slot message reads "write a name is lower-case letters ...".
