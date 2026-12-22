@@ -47,7 +47,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: S · Depends: 2, 4, 5, 6
   - Owns: `generators/shapes/bridges.py`, `generators/geometry.py` (the bridges lines)
 
-- [ ] 9. Pit and dug ramps move to `shapes/pits.py`
+- [x] 9. Pit and dug ramps move to `shapes/pits.py`
   - Card: [cards/09-pits.md](cards/09-pits.md)
   - Type: agent · Size: S · Depends: 5, 7
   - Owns: `generators/shapes/pits.py`, `generators/geometry.py` (the pits lines)

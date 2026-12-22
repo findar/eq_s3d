@@ -14,6 +14,7 @@
 - Task 6: the card matched the code (`DOOR_TRIM_REACH` and `DOOR_FIT_TOL` at 2815 and 2818, `_door_planes` at 3333). The trim comment stays over `DOOR_TRIM_TOL` in geometry, `DOOR_TRIM_REACH` takes a two-line note in `doors.py`; `_doors` drops its `noqa`, as the alias uses it. No test or script patches a moved name or a name the moved code reads.
 - Task 7: the card matched the code but for line numbers (after tasks 5 and 6 they stood at 445 to 672 and 712 to 780); the comment block over `NEWEL_H` (from 423) moved with them. `SPIRAL_SHARE` reads 0.07 before and after, which is also its default, so it can't show the file was read; `_VERTICAL` is flights' (task 5's trace). No test or script patches a moved name or a name the moved code reads.
 - Task 8: the card's lines were master's; on the step branch the block stood at 1556 to 1756, `DECK_THICKNESS` at 1554. The Bridges overview comment stays over `DECK_THICKNESS` in geometry; `SLAB` stays an in-body import (`from .measures import SLAB`). No test or script patches a moved name or a name the moved code reads.
+- Task 9: the card's lines were master's; on the step branch the block stood at 465 to 1209. Two `Move:` commits (the draw and sections, then the screens, fits and layouts). The pit ramps' overview comment moved to `pits.py`; geometry keeps the header and a two-line pointer over `PIT_HOME`, and drops `dataclass` from its `dataclasses` import (only `_PitDraw` read it). No test or script patches a moved name or a name the moved code reads.
 
 ## Follow-ups
 
