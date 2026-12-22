@@ -37,7 +37,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/shapes/doors.py`, `generators/geometry.py` (the doors lines)
 
-- [ ] 7. Spirals move to `shapes/spirals.py`
+- [x] 7. Spirals move to `shapes/spirals.py`
   - Card: [cards/07-spirals.md](cards/07-spirals.md)
   - Type: agent · Size: S · Depends: 5
   - Owns: `generators/shapes/spirals.py`, `generators/geometry.py` (the spirals lines)
