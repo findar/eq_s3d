@@ -1072,12 +1072,6 @@ class MeshBuilder:
             shaft_wall=self._bridged_wall(cor, spec),
             # A junction's square (S-430-Req-2): the legs crossing there stop at its edges.
             cuts=self._junction_cuts(cor, spec))
-        self._opening = passage.opening
-        self._doors = passage.doors
-        self._mouths = passage.mouths
-        self._mouths_done = passage.mouths_done
-        self._shaft_wall = passage.shaft_wall
-        self._cuts = passage.cuts
         self._emit_route(
             list(route.waypoints), list(route.axes), carry=z_carry,
             from_z=cor.from_z, to_z=cor.to_z,
@@ -1089,20 +1083,15 @@ class MeshBuilder:
             path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
             shaft=self._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)),
             ladder=self._ladder_leg(cor, spec, rooms), passage=passage)
-        self._opening = None
-        self._doors = ()
-        self._shaft_wall = None
-        self._cuts = ()
         # A mouth the passage couldn't splay (too short a run out of its door) is closed on
         # the room's wall plane, where the room's wall stood back for it.
-        for key, mouth in self._mouths.items():
-            if key not in self._mouths_done:
+        for key, mouth in passage.mouths.items():
+            if key not in passage.mouths_done:
                 self._close_mouth(*key, *mouth)
         # A raced door's splay (S-406-Req-1) reaches past the trim's reach off the corridor's
         # edges: its jambs' pieces inside the room are trimmed across the whole cut.
-        flared = {key: mouth[:2] for key, mouth in self._mouths.items()
-                  if key in self._mouths_done and self._flared_door(cor, spec, key)}
-        self._mouths = {}
+        flared = {key: mouth[:2] for key, mouth in passage.mouths.items()
+                  if key in passage.mouths_done and self._flared_door(cor, spec, key)}
         self._trim_door_ends(doors, start, flared)
         self._wrap_reveals(cor, start, wall_mat, ceiling_mat)
         self._lay_corridor_grid(cor, spec, start)
