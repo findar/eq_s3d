@@ -1,0 +1,613 @@
+{
+ "title": "dungeon classic eq tomb",
+ "tile_px": 256,
+ "look_bands": {
+  "dungeon": {
+   "lum_mean": {
+    "p10": 0.091,
+    "p50": 0.2,
+    "p90": 0.38
+   },
+   "lum_std": {
+    "p10": 0.04,
+    "p50": 0.069,
+    "p90": 0.137
+   },
+   "saturation": {
+    "p10": 0.199,
+    "p50": 0.475,
+    "p90": 0.893
+   },
+   "edge_energy": {
+    "p10": 0.01,
+    "p50": 0.029,
+    "p90": 0.044
+   }
+  }
+ },
+ "slots": [
+  {
+   "file": "tomb_doorframe_wall.png",
+   "kind": "doorframe",
+   "slot": "Doorway frame (wall's own masonry)",
+   "repeats": "strips",
+   "layout": "frame_strips",
+   "size_px": 256,
+   "family": "dressed_stone",
+   "average_color": [
+    86,
+    73,
+    60
+   ],
+   "base_color": [
+    100,
+    96,
+    92
+   ],
+   "texel_density": 24.1,
+   "matches": "tomb_wall",
+   "pattern": "frame stones 85 px along the strip; strip heights: jamb 85 px, head 86 px, quoin 64 px",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "box",
+     [
+      0,
+      0,
+      256,
+      85,
+      "jamb strip (both jambs)"
+     ]
+    ],
+    [
+     "box",
+     [
+      0,
+      85,
+      256,
+      171,
+      "head strip"
+     ]
+    ],
+    [
+     "box",
+     [
+      0,
+      171,
+      256,
+      235,
+      "quoin strip (short stones, shallower across the jamb)"
+     ]
+    ],
+    [
+     "box",
+     [
+      0,
+      235,
+      256,
+      256,
+      "unused rows: never shown"
+     ]
+    ],
+    [
+     "vline",
+     85.33333333333333
+    ],
+    [
+     "vline",
+     170.66666666666666
+    ],
+    [
+     "note",
+     "each strip: stones 85 px along, its own height across (whole stones fit the tile, so the 1.75 x rule rounds)"
+    ],
+    [
+     "note",
+     "head laid as painted; jambs flipped across the diagonal (strip's left end at the head)"
+    ]
+   ]
+  },
+  {
+   "file": "tomb_frieze_wall.png",
+   "kind": "frieze",
+   "slot": "Wall with carved band",
+   "repeats": "across",
+   "layout": "frieze",
+   "size_px": 256,
+   "family": "dressed_stone",
+   "average_color": [
+    79,
+    69,
+    59
+   ],
+   "base_color": [
+    100,
+    96,
+    92
+   ],
+   "texel_density": 24.1,
+   "matches": "tomb_wall",
+   "pattern": "guilloche carving on the wall's courses",
+   "motif": "guilloche",
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "box",
+     [
+      0.0,
+      126.61904761904762,
+      256.0,
+      169.28571428571428,
+      "carved band: guilloche, 256 x 43 px"
+     ]
+    ],
+    [
+     "note",
+     "only the boxed area is drawn in game; the rest is tomb_wall as a guide"
+    ],
+    [
+     "hline",
+     41.28571428571429
+    ],
+    [
+     "hline",
+     83.95238095238096
+    ],
+    [
+     "hline",
+     126.61904761904762
+    ],
+    [
+     "hline",
+     169.28571428571428
+    ],
+    [
+     "hline",
+     211.95238095238093
+    ],
+    [
+     "hline",
+     254.6190476190476
+    ],
+    [
+     "note",
+     "bed joints every 42.6667 px, the first 41.2857 px down (whole courses fit the tile; a joint may fall between pixels)"
+    ]
+   ]
+  },
+  {
+   "file": "tomb_panel_wall.png",
+   "kind": "panel",
+   "slot": "Wall with carved panel",
+   "repeats": "none",
+   "layout": "panel",
+   "size_px": 256,
+   "family": "dressed_stone",
+   "average_color": [
+    80,
+    70,
+    59
+   ],
+   "base_color": [
+    100,
+    96,
+    92
+   ],
+   "texel_density": 24.1,
+   "matches": "tomb_wall",
+   "pattern": "urn carving on the wall's courses",
+   "motif": "urn",
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "box",
+     [
+      85.33333333333334,
+      83.95238095238096,
+      170.66666666666666,
+      169.28571428571428,
+      "carved panel: urn, 85 x 85 px"
+     ]
+    ],
+    [
+     "note",
+     "only the boxed area is drawn in game; the rest is tomb_wall as a guide"
+    ],
+    [
+     "hline",
+     41.28571428571429
+    ],
+    [
+     "hline",
+     83.95238095238096
+    ],
+    [
+     "hline",
+     169.28571428571428
+    ],
+    [
+     "hline",
+     211.95238095238093
+    ],
+    [
+     "hline",
+     254.6190476190476
+    ],
+    [
+     "note",
+     "bed joints every 42.6667 px, the first 41.2857 px down (whole courses fit the tile; a joint may fall between pixels)"
+    ]
+   ]
+  },
+  {
+   "file": "craft_trim_knuckles_wall.png",
+   "kind": "trim",
+   "slot": "Wall trim course",
+   "repeats": "across",
+   "layout": "trim_band",
+   "size_px": 256,
+   "family": "trim",
+   "average_color": [
+    89,
+    77,
+    60
+   ],
+   "base_color": [
+    122,
+    112,
+    98
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "knuckles",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "note",
+     "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
+    ]
+   ]
+  },
+  {
+   "file": "craft_trim_sill_wall.png",
+   "kind": "trim",
+   "slot": "Wall trim course",
+   "repeats": "across",
+   "layout": "trim_band",
+   "size_px": 256,
+   "family": "trim",
+   "average_color": [
+    81,
+    70,
+    60
+   ],
+   "base_color": [
+    100,
+    96,
+    92
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "sill",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "note",
+     "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
+    ]
+   ]
+  },
+  {
+   "file": "doorway_floor_stone_sand_trimsheet_wall.png",
+   "kind": "doorway_sheet",
+   "slot": "Corridor doorway sheet",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": null,
+   "average_color": [
+    108,
+    90,
+    77
+   ],
+   "base_color": [
+    158,
+    146,
+    137
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "craft_ossuary_cemented_wall.png",
+   "kind": "crafted",
+   "slot": "Crafted surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "bones",
+   "average_color": [
+    103,
+    93,
+    70
+   ],
+   "base_color": [
+    118,
+    108,
+    92
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "cemented",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "craft_ossuary_wall.png",
+   "kind": "crafted",
+   "slot": "Crafted surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "bones",
+   "average_color": [
+    87,
+    80,
+    64
+   ],
+   "base_color": [
+    110,
+    100,
+    86
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "stack",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "craft_skull_wall_wall.png",
+   "kind": "crafted",
+   "slot": "Crafted surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "bones",
+   "average_color": [
+    88,
+    80,
+    63
+   ],
+   "base_color": [
+    112,
+    102,
+    88
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "skulls",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "liquid_water.png",
+   "kind": "liquid",
+   "slot": "Liquid surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": null,
+   "average_color": null,
+   "base_color": [
+    58,
+    104,
+    128
+   ],
+   "texel_density": null,
+   "matches": null,
+   "pattern": "",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "tomb_ceiling.png",
+   "kind": "surface",
+   "slot": "Room surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "vault",
+   "average_color": [
+    91,
+    81,
+    64
+   ],
+   "base_color": [
+    128,
+    120,
+    108
+   ],
+   "texel_density": 28.0,
+   "matches": null,
+   "pattern": "barrel, herringbone",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "tomb_floor.png",
+   "kind": "surface",
+   "slot": "Room surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "polished",
+   "average_color": [
+    50,
+    49,
+    50
+   ],
+   "base_color": [
+    85,
+    82,
+    78
+   ],
+   "texel_density": 28.1,
+   "matches": null,
+   "pattern": "running, veined, slabs 85 x 43 px",
+   "motif": null,
+   "look": "dungeon, own brightness and colour strength",
+   "look_profile": "dungeon",
+   "own_targets": {
+    "lum_mean": 0.1922,
+    "saturation": 0.0429
+   },
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "tomb_rock_wall.png",
+   "kind": "surface",
+   "slot": "Room surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "cave_rock",
+   "average_color": [
+    83,
+    73,
+    62
+   ],
+   "base_color": [
+    100,
+    96,
+    92
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "cave_rock",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": []
+  },
+  {
+   "file": "tomb_wall.png",
+   "kind": "surface",
+   "slot": "Room surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "dressed_stone",
+   "average_color": [
+    80,
+    70,
+    60
+   ],
+   "base_color": [
+    100,
+    96,
+    92
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "third, courses 42.6667 px",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "hline",
+     41.28571428571429
+    ],
+    [
+     "hline",
+     83.95238095238096
+    ],
+    [
+     "hline",
+     126.61904761904762
+    ],
+    [
+     "hline",
+     169.28571428571428
+    ],
+    [
+     "hline",
+     211.95238095238093
+    ],
+    [
+     "hline",
+     254.6190476190476
+    ],
+    [
+     "note",
+     "bed joints every 42.6667 px, the first 41.2857 px down (whole courses fit the tile; a joint may fall between pixels)"
+    ]
+   ]
+  }
+ ]
+}

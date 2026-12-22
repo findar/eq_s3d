@@ -1,6 +1,8 @@
 """Write an artist's brief for a rule set and theme's textures (the user, Dec 19, 2026):
 ``brief.md``, ``slots.json`` and a template picture per material, from the texture sheet
-(``styles/texture_sheet.json``) and the recipes the generator builds with.
+(``styles/texture_sheet.json``) and the recipes the generator builds with; and, beside them,
+``brief.json`` and ``props.json``, the theme's colours, art style and Props as data
+(``generators/theme_brief.py``, format in ``docs/BRIEF_FORMAT.md``).
 
     python scripts/texture_brief.py --theme temple
     python scripts/texture_brief.py --zone-type dungeon --rule-set warren --theme tomb --race kobold
@@ -35,6 +37,11 @@ def main(argv=None) -> int:
 
     plan = ZonePlan(name="brief", zone_type=a.zone_type, rule_set=a.rule_set,
                     dungeon_theme=a.theme, dungeon_race=a.race, room_count=a.rooms).validate()
+    # validate() drops a theme or race it doesn't know; the brief would then be labelled with a
+    # name its plans never used.
+    for flag, given, kept in (("--theme", a.theme, plan.dungeon_theme), ("--race", a.race, plan.dungeon_race)):
+        if given and kept != given:
+            ap.error(f"{flag} {given!r} is not one the plans know")
     from generators.textures.factory import texture_mode
     specs = []
     # In the painted mode, which lays every part the sheet can hold (a pack wall that shows no
@@ -46,7 +53,11 @@ def main(argv=None) -> int:
             specs.append(spec)
     label = "_".join(x for x in (a.zone_type, a.rule_set, a.theme, a.race) if x)
     out = Path(a.output) if a.output else ROOT / "output" / "texture_brief" / label
-    path = write_brief(collect(specs), out, label.replace("_", " "))
+    title = label.replace("_", " ")
+    path = write_brief(collect(specs), out, title)
+    from generators import theme_brief
+    theme_brief.write(specs, out, {"zone_type": a.zone_type, "rule_set": a.rule_set, "theme": a.theme,
+                                   "race": a.race, "seeds": a.seeds, "rooms": a.rooms}, title)
     print(path)
     return 0
 

@@ -335,6 +335,7 @@ modules = [
     "generators.rule_refs",  # the rule editor
     "generators.rule_schema",  # the rule editor
     "generators.textures.brief",  # writes an artist's brief to a folder; the build never calls it
+    "generators.theme_brief",  # writes a theme's brief to a folder; the build never calls it
     "generators.topology.draw",  # SVG drawings for the rule editor and scripts
     "generators.topology.preview",  # the rule editor
     "server",

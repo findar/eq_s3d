@@ -1,0 +1,372 @@
+{
+ "format": 1,
+ "about": "The Prop art style as data: every number and rule of docs/PROP_STYLE.md and the by-kind table of docs/PROP_BUDGETS.md, for whoever makes a Prop. The theme brief (scripts/texture_brief.py) copies it whole; nothing in a build reads it. A change goes here first, then in the guides.",
+ "sources": {
+  "style": "docs/PROP_STYLE.md",
+  "budgets": "docs/PROP_BUDGETS.md",
+  "catalogue": "git show caa17cca:rules/decor/catalogue.json",
+  "catalogue_models": 4651,
+  "catalogue_archives": 293,
+  "placed_props": 3247,
+  "placed_props_classic": 741,
+  "textures_measured": "2026-12-21",
+  "textures_measured_count": 7653,
+  "textures_measured_models": 2263,
+  "texture_measures": "generators/textures/conformance.py",
+  "pack_format": "packs/__init__.py",
+  "pack_rules": "rules/packs.toml",
+  "painting": "styles/texture_sheet.json style"
+ },
+ "era": {
+  "default": "classic",
+  "covers": "the original game through Velious",
+  "upper_edge": [
+   "Luclin",
+   "Planes of Power"
+  ]
+ },
+ "look": [
+  "a few simple shapes with a painted texture doing the work",
+  "low polygon",
+  "flat faces, edges that read as edges, no bevel on every corner",
+  "light painted into the texture from the top left, joints and recesses dark",
+  "no normal map, height map, specular highlight or baked ambient occlusion",
+  "no light spot and no cast shadow: the game lights the room",
+  "colour in broad areas, not fine noise",
+  "nothing finer than about 2 px at 256 px",
+  "made by hand for a 2001 game, not scanned and not sculpted",
+  "painted, not photographic"
+ ],
+ "triangles": {
+  "match_eras": [
+   "classic",
+   "kunark"
+  ],
+  "classes": [
+   {
+    "class": "small clutter",
+    "examples": [
+     "crate",
+     "rock",
+     "rug",
+     "tool",
+     "book",
+     "food",
+     "gem"
+    ],
+    "about": [
+     null,
+     100
+    ],
+    "at_most": null,
+    "note": "under about 100; a crate is often 12",
+    "crate": 12
+   },
+   {
+    "class": "furniture",
+    "examples": [
+     "chair",
+     "table",
+     "barrel",
+     "chest",
+     "bed",
+     "bench",
+     "shelf"
+    ],
+    "about": [
+     50,
+     250
+    ],
+    "at_most": null,
+    "note": "about 50 to 250"
+   },
+   {
+    "class": "showpiece",
+    "examples": [
+     "statue",
+     "throne",
+     "cart",
+     "altar",
+     "forge",
+     "fountain"
+    ],
+    "about": [
+     null,
+     500
+    ],
+    "at_most": 1000,
+    "note": "up to about 500; 1,000 at most"
+   }
+  ],
+  "round_sides": [
+   8,
+   12
+  ],
+  "rules": [
+   "spend triangles on the silhouette, not on surface detail; planks, nails, carving and cracks are painted",
+   "flat cards for thin things: a banner, a web, a rug, a plank, a hanging chain's links",
+   "no hidden faces inside the model, no stray loose triangles, no faces at zero size",
+   "match the classic and Kunark rows of the budgets, not the pack check's limits"
+  ],
+  "pack_check": {
+   "warn_over": 1500,
+   "refuse_over": 20000,
+   "from": "rules/packs.toml [limits]"
+  }
+ },
+ "textures": {
+  "measures": {
+   "lum_mean": {
+    "classic_to_velious": {
+     "middle_half": [
+      17,
+      36
+     ],
+     "median": 26
+    },
+    "luclin_and_pop": {
+     "middle_half": [
+      18,
+      47
+     ],
+     "median": 30
+    }
+   },
+   "lum_std": {
+    "classic_to_velious": {
+     "middle_half": [
+      7,
+      15
+     ],
+     "median": null
+    },
+    "luclin_and_pop": {
+     "middle_half": [
+      7,
+      16
+     ],
+     "median": null
+    }
+   },
+   "saturation": {
+    "classic_to_velious": {
+     "middle_half": [
+      20,
+      58
+     ],
+     "median": 35
+    },
+    "luclin_and_pop": {
+     "middle_half": [
+      7,
+      36
+     ],
+     "median": 18
+    }
+   },
+   "edge_energy": {
+    "classic_to_velious": {
+     "middle_half": [
+      2,
+      4
+     ],
+     "median": 2
+    },
+    "luclin_and_pop": {
+     "middle_half": [
+      3,
+      6
+     ],
+     "median": 4
+    }
+   }
+  },
+  "measures_unit": "%",
+  "measures_about": "the texture sheet's style.measures defines each measure",
+  "reading": "classic props are dark, strongly coloured and soft: most of a texture in the bottom third of brightness, rich colours not grey, gentle change from pixel to pixel",
+  "size_px": {
+   "default": 256,
+   "large": 512,
+   "small": [
+    64,
+    128
+   ],
+   "max": 1024,
+   "power_of_two": true,
+   "stock_at_256": 2664,
+   "stock_at_512": 432,
+   "stock_at_1024": 2,
+   "stock_models": 3247
+  },
+  "per_prop": {
+   "usual": [
+    1,
+    2
+   ],
+   "stock_median": 2,
+   "stock_p90": 6,
+   "share": "share one sheet across a set of props where you can"
+  },
+  "alpha": {
+   "use": "only where something is cut out (a web, leaves, a banner's ragged edge)",
+   "cut_out_only": true,
+   "soft": false
+  }
+ },
+ "wear": {
+  "tiers": [
+   {
+    "tier": "as built",
+    "what": "clean, light grime in the joints"
+   },
+   {
+    "tier": "abandoned",
+    "what": "the same piece, darker joints, stains, chipped corners"
+   },
+   {
+    "tier": "ruined",
+    "what": "broken, missing pieces, moss or damp where it fits"
+   }
+  ],
+  "tiers_from": "styles/texture_sheet.json style.wear",
+  "conditions": [
+   "pristine",
+   "ruined"
+  ],
+  "rules": [
+   "a ruined version of a prop is its own model (condition = \"ruined\")",
+   "a room never mixes conditions; make both where a room could be either"
+  ]
+ },
+ "scale": {
+  "player_m": 1.83,
+  "player_u": 6,
+  "u_per_m": 3.28,
+  "export_unit": "m",
+  "longest_u": 100,
+  "longest_m": 30,
+  "shortest_u": 0.2,
+  "shortest_m": 0.06,
+  "limits_from": "rules/packs.toml [limits] longest and shortest",
+  "rule": "export at the size the prop should stand in the game; stock props run large against real life (a barrel stands 1.4 m), so follow kinds, not a tape measure"
+ },
+ "model": {
+  "format": "glTF 2.0",
+  "files": [
+   ".glb",
+   ".gltf"
+  ],
+  "one_per_file": true,
+  "triangles_only": true,
+  "not_inside": [
+   "animation",
+   "skin",
+   "lights",
+   "cameras"
+  ],
+  "up": "+Y",
+  "front": "+Z",
+  "unit": "m",
+  "origin": {
+   "floor": "the prop stands on its origin with nothing below it",
+   "wall": "the prop's back is on the origin, toward -Z",
+   "ceiling": "the prop hangs from its origin"
+  },
+  "measured_by_check": [
+   "footprint",
+   "height",
+   "top",
+   "solid share"
+  ],
+  "flags": {
+   "solid": "false: a player walks through it (a rug, a web, a banner, fire, grass), where its kind isn't already",
+   "indoors": "true: the model only works indoors and stays off open ground",
+   "column": "true: a ceiling-reaching model (a pillar, a stalagmite column)",
+   "upside_down": "true: a ceiling model built standing up",
+   "front": "the way the file faces, where it is not +Z, rather than re-exporting"
+  },
+  "rules": [
+   "nothing solid may leave a gap under it a player could slip into, or a hollow they could fall in"
+  ]
+ },
+ "kinds": {
+  "altar": {"models": 14, "height_m": 1.81, "width_m": 4.78, "depth_m": 3.72, "mount": "floor", "solid": "solid", "triangles": {"median": 375, "p90": 903, "max": 1790, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "banner": {"models": 89, "height_m": 7.62, "width_m": 0.98, "depth_m": 2.77, "mount": "wall", "solid": "passable", "triangles": {"median": 148, "p90": 281, "max": 392, "classic_median": 124, "classic_max": 268}, "texture_px": 256},
+  "barrel": {"models": 18, "height_m": 1.4, "width_m": 1.31, "depth_m": 1.37, "mount": "floor", "solid": "solid", "triangles": {"median": 96, "p90": 268, "max": 516, "classic_median": 88, "classic_max": 162}, "texture_px": 256},
+  "beam": {"models": 8, "height_m": 4.87, "width_m": 6.44, "depth_m": 3.1, "mount": "floor", "solid": "solid", "triangles": {"median": 50, "p90": 111, "max": 148, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "bed": {"models": 88, "height_m": 1.9, "width_m": 3.19, "depth_m": 3.83, "mount": "floor", "solid": "solid", "triangles": {"median": 180, "p90": 554, "max": 876, "classic_median": 80, "classic_max": 586}, "texture_px": 256},
+  "bench": {"models": 28, "height_m": 1.03, "width_m": 2.07, "depth_m": 1.54, "mount": "floor", "solid": "solid", "triangles": {"median": 72, "p90": 353, "max": 353, "classic_median": 44, "classic_max": 164}, "texture_px": 256},
+  "bones": {"models": 12, "height_m": 0.15, "width_m": 0.88, "depth_m": 0.67, "mount": "floor", "solid": "solid", "triangles": {"median": 184, "p90": 609, "max": 836, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "book": {"models": 25, "height_m": 0.52, "width_m": 0.63, "depth_m": 0.91, "mount": "floor", "solid": "solid", "triangles": {"median": 72, "p90": 172, "max": 288, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "bookcase": {"models": 6, "height_m": 3.41, "width_m": 0.76, "depth_m": 2.44, "mount": "floor", "solid": "solid", "triangles": {"median": 12, "p90": 188, "max": 189, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "box": {"models": 13, "height_m": 1.68, "width_m": 1.57, "depth_m": 1.24, "mount": "floor", "solid": "solid", "triangles": {"median": 44, "p90": 70, "max": 178, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "brazier": {"models": 31, "height_m": 3.01, "width_m": 1.87, "depth_m": 1.93, "mount": "floor", "solid": "partial", "triangles": {"median": 103, "p90": 121, "max": 478, "classic_median": 103, "classic_max": 121}, "texture_px": 256},
+  "building": {"models": 18, "height_m": 12.17, "width_m": 15.25, "depth_m": 12.19, "mount": "floor", "solid": "solid", "triangles": {"median": 121, "p90": 568, "max": 2091, "classic_median": 100, "classic_max": 262}, "texture_px": 256},
+  "bush": {"models": 7, "height_m": 2.29, "width_m": 3.06, "depth_m": 2.74, "mount": "floor", "solid": "passable", "triangles": {"median": 36, "p90": 590, "max": 752, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "cactus": {"models": 9, "height_m": 1.26, "width_m": 1.17, "depth_m": 0.91, "mount": "floor", "solid": "partial", "triangles": {"median": 288, "p90": 633, "max": 864, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "cage": {"models": 14, "height_m": 3.59, "width_m": 2.12, "depth_m": 2.36, "mount": "floor", "solid": "solid", "triangles": {"median": 136, "p90": 588, "max": 968, "classic_median": 78, "classic_max": 126}, "texture_px": 256},
+  "cart": {"models": 30, "height_m": 1.73, "width_m": 3.69, "depth_m": 2.48, "mount": "floor", "solid": "solid", "triangles": {"median": 184, "p90": 1806, "max": 2816, "classic_median": 132, "classic_max": 920}, "texture_px": 256},
+  "chain": {"models": 12, "height_m": 0.75, "width_m": 0.72, "depth_m": 0.61, "mount": "wall", "solid": "solid", "triangles": {"median": 90, "p90": 538, "max": 1280, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "chair": {"models": 72, "height_m": 1.88, "width_m": 1.06, "depth_m": 1.1, "mount": "floor", "solid": "solid", "triangles": {"median": 136, "p90": 355, "max": 516, "classic_median": 92, "classic_max": 516}, "texture_px": 256},
+  "chest": {"models": 19, "height_m": 1.45, "width_m": 1.52, "depth_m": 1.92, "mount": "floor", "solid": "solid", "triangles": {"median": 120, "p90": 144, "max": 346, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "container": {"models": 8, "height_m": 1.24, "width_m": 2.03, "depth_m": 2.05, "mount": "floor", "solid": "solid", "triangles": {"median": 416, "p90": 791, "max": 791, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "corpse": {"models": 6, "height_m": 2.05, "width_m": 2.25, "depth_m": 2.17, "mount": "floor", "solid": "solid", "triangles": {"median": 219, "p90": 378, "max": 384, "classic_median": 219, "classic_max": 384}, "texture_px": 256},
+  "couch": {"models": 6, "height_m": 1.66, "width_m": 1.67, "depth_m": 2.21, "mount": "floor", "solid": "solid", "triangles": {"median": 110, "p90": 130, "max": 148, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "crate": {"models": 37, "height_m": 0.91, "width_m": 1.42, "depth_m": 1.22, "mount": "floor", "solid": "solid", "triangles": {"median": 12, "p90": 58, "max": 206, "classic_median": 12, "classic_max": 206}, "texture_px": 256},
+  "crystal": {"models": 27, "height_m": 1.68, "width_m": 1.92, "depth_m": 1.94, "mount": "floor", "solid": "solid", "triangles": {"median": 320, "p90": 469, "max": 785, "classic_median": 20, "classic_max": 40}, "texture_px": 256},
+  "debris": {"models": 80, "height_m": 0.74, "width_m": 3.88, "depth_m": 2.92, "mount": "floor", "solid": "solid", "triangles": {"median": 166, "p90": 413, "max": 1572, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "desk": {"models": 7, "height_m": 1.52, "width_m": 2.65, "depth_m": 1.49, "mount": "floor", "solid": "solid", "triangles": {"median": 120, "p90": 217, "max": 280, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "dresser": {"models": 8, "height_m": 1.22, "width_m": 0.84, "depth_m": 2.16, "mount": "floor", "solid": "solid", "triangles": {"median": 20, "p90": 52, "max": 74, "classic_median": 20, "classic_max": 74}, "texture_px": 256},
+  "fire": {"models": 23, "height_m": 2.57, "width_m": 3.0, "depth_m": 2.71, "mount": "floor", "solid": "partial", "triangles": {"median": 168, "p90": 401, "max": 1012, "classic_median": 80, "classic_max": 408}, "texture_px": 256},
+  "food": {"models": 8, "height_m": 0.64, "width_m": 0.62, "depth_m": 0.75, "mount": "floor", "solid": "solid", "triangles": {"median": 71, "p90": 182, "max": 296, "classic_median": 71, "classic_max": 296}, "texture_px": 256},
+  "forge": {"models": 19, "height_m": 7.33, "width_m": 6.32, "depth_m": 4.65, "mount": "floor", "solid": "solid", "triangles": {"median": 368, "p90": 975, "max": 1130, "classic_median": null, "classic_max": null}, "texture_px": 512},
+  "fountain": {"models": 7, "height_m": 3.43, "width_m": 3.83, "depth_m": 3.79, "mount": "floor", "solid": "solid", "triangles": {"median": 167, "p90": 859, "max": 1022, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "gem": {"models": 11, "height_m": 1.24, "width_m": 1.71, "depth_m": 1.19, "mount": "floor", "solid": "solid", "triangles": {"median": 48, "p90": 100, "max": 302, "classic_median": 33, "classic_max": 90}, "texture_px": 256},
+  "grass": {"models": 7, "height_m": 1.11, "width_m": 1.25, "depth_m": 1.25, "mount": "floor", "solid": "passable", "triangles": {"median": 104, "p90": 104, "max": 104, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "ice": {"models": 7, "height_m": 10.22, "width_m": 4.57, "depth_m": 4.66, "mount": "floor", "solid": "solid", "triangles": {"median": 40, "p90": 77, "max": 92, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "jar": {"models": 5, "height_m": 0.95, "width_m": 0.61, "depth_m": 0.61, "mount": "floor", "solid": "solid", "triangles": {"median": 392, "p90": 584, "max": 584, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "keg": {"models": 5, "height_m": 1.09, "width_m": 0.82, "depth_m": 0.96, "mount": "floor", "solid": "solid", "triangles": {"median": 288, "p90": 301, "max": 308, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "ladder": {"models": 16, "height_m": 7.01, "width_m": 0.88, "depth_m": 1.14, "mount": "floor", "solid": "solid", "triangles": {"median": 131, "p90": 452, "max": 952, "classic_median": 78, "classic_max": 138}, "texture_px": 256},
+  "lamp": {"models": 12, "height_m": 2.01, "width_m": 0.89, "depth_m": 0.88, "mount": "wall", "solid": "passable", "triangles": {"median": 95, "p90": 165, "max": 222, "classic_median": 95, "classic_max": 160}, "texture_px": 256},
+  "lantern": {"models": 11, "height_m": 1.22, "width_m": 0.97, "depth_m": 0.64, "mount": "floor", "solid": "passable", "triangles": {"median": 100, "p90": 124, "max": 172, "classic_median": 100, "classic_max": 124}, "texture_px": 256},
+  "lever": {"models": 5, "height_m": 0.58, "width_m": 1.21, "depth_m": 0.61, "mount": "floor", "solid": "solid", "triangles": {"median": 26, "p90": 40, "max": 50, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "light": {"models": 8, "height_m": 2.13, "width_m": 0.9, "depth_m": 0.9, "mount": "floor", "solid": "solid", "triangles": {"median": 52, "p90": 157, "max": 368, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "log": {"models": 19, "height_m": 3.7, "width_m": 9.24, "depth_m": 4.89, "mount": "floor", "solid": "solid", "triangles": {"median": 60, "p90": 127, "max": 232, "classic_median": 42, "classic_max": 101}, "texture_px": 256},
+  "machine": {"models": 6, "height_m": 1.74, "width_m": 2.59, "depth_m": 3.3, "mount": "floor", "solid": "solid", "triangles": {"median": 61, "p90": 183, "max": 188, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "mound": {"models": 11, "height_m": 0.46, "width_m": 4.99, "depth_m": 4.11, "mount": "floor", "solid": "passable", "triangles": {"median": 84, "p90": 84, "max": 112, "classic_median": 84, "classic_max": 84}, "texture_px": 256},
+  "mushroom": {"models": 13, "height_m": 1.04, "width_m": 1.84, "depth_m": 1.38, "mount": "floor", "solid": "solid", "triangles": {"median": 828, "p90": 880, "max": 880, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "pillar": {"models": 49, "height_m": 10.67, "width_m": 5.28, "depth_m": 4.18, "mount": "floor", "solid": "solid", "triangles": {"median": 112, "p90": 1104, "max": 1149, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "plank": {"models": 14, "height_m": 0.22, "width_m": 2.51, "depth_m": 1.36, "mount": "floor", "solid": "solid", "triangles": {"median": 12, "p90": 28, "max": 732, "classic_median": 12, "classic_max": 12}, "texture_px": 256},
+  "plant": {"models": 63, "height_m": 2.13, "width_m": 1.99, "depth_m": 2.02, "mount": "floor", "solid": "passable", "triangles": {"median": 176, "p90": 980, "max": 1462, "classic_median": 132, "classic_max": 148}, "texture_px": 256},
+  "post": {"models": 6, "height_m": 15.09, "width_m": 1.22, "depth_m": 1.1, "mount": "floor", "solid": "solid", "triangles": {"median": 44, "p90": 890, "max": 1088, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "rack": {"models": 17, "height_m": 2.46, "width_m": 2.13, "depth_m": 1.36, "mount": "floor", "solid": "solid", "triangles": {"median": 456, "p90": 1823, "max": 2686, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "reed": {"models": 10, "height_m": 6.53, "width_m": 0.52, "depth_m": 0.59, "mount": "floor", "solid": "solid", "triangles": {"median": 52, "p90": 356, "max": 356, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "rock": {"models": 311, "height_m": 5.36, "width_m": 8.02, "depth_m": 7.94, "mount": "floor", "solid": "solid", "triangles": {"median": 80, "p90": 240, "max": 778, "classic_median": 20, "classic_max": 224}, "texture_px": 256},
+  "root": {"models": 12, "height_m": 7.27, "width_m": 2.77, "depth_m": 2.68, "mount": "ceiling", "solid": "passable", "triangles": {"median": 193, "p90": 364, "max": 367, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "rope": {"models": 5, "height_m": 1.63, "width_m": 1.0, "depth_m": 1.06, "mount": "floor", "solid": "solid", "triangles": {"median": 300, "p90": 659, "max": 888, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "rug": {"models": 30, "height_m": 0.02, "width_m": 4.57, "depth_m": 4.57, "mount": "floor", "solid": "solid", "triangles": {"median": 6, "p90": 64, "max": 216, "classic_median": 2, "classic_max": 26}, "texture_px": 256},
+  "sack": {"models": 15, "height_m": 1.15, "width_m": 1.26, "depth_m": 1.04, "mount": "floor", "solid": "solid", "triangles": {"median": 324, "p90": 340, "max": 352, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "shelf": {"models": 15, "height_m": 2.73, "width_m": 1.66, "depth_m": 3.35, "mount": "floor", "solid": "solid", "triangles": {"median": 256, "p90": 994, "max": 2028, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "sign": {"models": 72, "height_m": 3.07, "width_m": 2.01, "depth_m": 0.99, "mount": "wall", "solid": "solid", "triangles": {"median": 94, "p90": 490, "max": 976, "classic_median": 88, "classic_max": 88}, "texture_px": 256},
+  "slime": {"models": 5, "height_m": 2.29, "width_m": 7.59, "depth_m": 0.15, "mount": "floor", "solid": "solid", "triangles": {"median": 20, "p90": 74, "max": 84, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "spike": {"models": 10, "height_m": 3.0, "width_m": 1.07, "depth_m": 0.95, "mount": "floor", "solid": "solid", "triangles": {"median": 69, "p90": 376, "max": 2415, "classic_median": 75, "classic_max": 150}, "texture_px": 256},
+  "stalactite": {"models": 30, "height_m": 8.4, "width_m": 5.01, "depth_m": 4.16, "mount": "floor", "solid": "solid", "triangles": {"median": 80, "p90": 210, "max": 480, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "statue": {"models": 33, "height_m": 7.63, "width_m": 2.61, "depth_m": 2.61, "mount": "floor", "solid": "solid", "triangles": {"median": 497, "p90": 1745, "max": 3784, "classic_median": 465, "classic_max": 560}, "texture_px": 256},
+  "stool": {"models": 15, "height_m": 1.16, "width_m": 0.74, "depth_m": 0.74, "mount": "floor", "solid": "solid", "triangles": {"median": 176, "p90": 274, "max": 302, "classic_median": 52, "classic_max": 72}, "texture_px": 256},
+  "structure": {"models": 38, "height_m": 4.19, "width_m": 3.64, "depth_m": 5.94, "mount": "floor", "solid": "solid", "triangles": {"median": 64, "p90": 1017, "max": 2864, "classic_median": 20, "classic_max": 83}, "texture_px": 256},
+  "table": {"models": 108, "height_m": 1.38, "width_m": 2.56, "depth_m": 2.12, "mount": "floor", "solid": "solid", "triangles": {"median": 108, "p90": 361, "max": 944, "classic_median": 40, "classic_max": 944}, "texture_px": 256},
+  "tableware": {"models": 27, "height_m": 0.35, "width_m": 0.28, "depth_m": 0.34, "mount": "raised", "solid": "solid", "triangles": {"median": 120, "p90": 220, "max": 260, "classic_median": 81, "classic_max": 160}, "texture_px": 256},
+  "tent": {"models": 42, "height_m": 6.38, "width_m": 5.31, "depth_m": 5.75, "mount": "floor", "solid": "solid", "triangles": {"median": 110, "p90": 786, "max": 1491, "classic_median": 36, "classic_max": 110}, "texture_px": 256},
+  "throne": {"models": 25, "height_m": 3.9, "width_m": 2.67, "depth_m": 2.77, "mount": "floor", "solid": "solid", "triangles": {"median": 128, "p90": 1407, "max": 2231, "classic_median": 98, "classic_max": 290}, "texture_px": 256},
+  "tiki": {"models": 5, "height_m": 2.83, "width_m": 0.3, "depth_m": 0.3, "mount": "floor", "solid": "passable", "triangles": {"median": 40, "p90": 52, "max": 52, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "tool": {"models": 27, "height_m": 1.98, "width_m": 0.3, "depth_m": 0.57, "mount": "floor", "solid": "solid", "triangles": {"median": 68, "p90": 127, "max": 172, "classic_median": 48, "classic_max": 132}, "texture_px": 256},
+  "torch": {"models": 53, "height_m": 1.6, "width_m": 1.34, "depth_m": 0.84, "mount": "wall", "solid": "solid", "triangles": {"median": 94, "p90": 356, "max": 848, "classic_median": 57, "classic_max": 105}, "texture_px": 256},
+  "tree": {"models": 36, "height_m": 13.32, "width_m": 7.94, "depth_m": 7.84, "mount": "floor", "solid": "passable", "triangles": {"median": 31, "p90": 364, "max": 1266, "classic_median": 31, "classic_max": 40}, "texture_px": 256},
+  "trophy": {"models": 18, "height_m": 2.39, "width_m": 1.47, "depth_m": 1.97, "mount": "wall", "solid": "solid", "triangles": {"median": 207, "p90": 428, "max": 724, "classic_median": 163, "classic_max": 224}, "texture_px": 256},
+  "urn": {"models": 15, "height_m": 1.34, "width_m": 1.04, "depth_m": 1.06, "mount": "floor", "solid": "solid", "triangles": {"median": 120, "p90": 291, "max": 440, "classic_median": 112, "classic_max": 120}, "texture_px": 256},
+  "vase": {"models": 26, "height_m": 1.66, "width_m": 1.1, "depth_m": 1.21, "mount": "floor", "solid": "solid", "triangles": {"median": 688, "p90": 1400, "max": 1640, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "vine": {"models": 5, "height_m": 5.48, "width_m": 0.0, "depth_m": 5.49, "mount": "ceiling", "solid": "passable", "triangles": {"median": 4, "p90": 4, "max": 4, "classic_median": null, "classic_max": null}, "texture_px": 256},
+  "weapon": {"models": 27, "height_m": 2.18, "width_m": 0.63, "depth_m": 1.21, "mount": "floor", "solid": "solid", "triangles": {"median": 118, "p90": 882, "max": 1088, "classic_median": 12, "classic_max": 12}, "texture_px": 256},
+  "web": {"models": 15, "height_m": 2.06, "width_m": 0.79, "depth_m": 1.52, "mount": "ceiling", "solid": "passable", "triangles": {"median": 4, "p90": 4, "max": 755, "classic_median": 4, "classic_max": 4}, "texture_px": 256}
+ }
+}

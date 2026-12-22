@@ -25,3 +25,4 @@ A session that did none of tasks 1 to 3 checks [S-469-Req-1](../requirements.md#
 - Delete the scratch folder when done.
 
 ## Result
+◐ c4245ba4 · pre-merge lines pass (full corpus 47/47, fixture test, field and number checks; notes in archive); merge, Pages smoke and the lead batch wait on the merge

@@ -7,22 +7,22 @@ Expected merges into master: 2, the step branch `agent/s469` (tasks 1 to 3) and 
 
 ## Tasks
 
-- [ ] 1. The Prop art style as data
+- [x] 1. The Prop art style as data
   - Card: [cards/01-art-style.md](cards/01-art-style.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `styles/art_style.json` (new), `docs/PROP_STYLE.md` (its opening lines)
 
-- [ ] 2. The brief writes `brief.json` and `props.json`; the tomb fixture
+- [x] 2. The brief writes `brief.json` and `props.json`; the tomb fixture
   - Card: [cards/02-brief.md](cards/02-brief.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/theme_brief.py` (new), `scripts/texture_brief.py`, `scripts/parts.toml` (one line in the `app` part), `tests/test_theme_brief.py` (new), `tests/fixtures/brief/` (new)
 
-- [ ] 3. The format, written down
+- [x] 3. The format, written down
   - Card: [cards/03-format.md](cards/03-format.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `docs/BRIEF_FORMAT.md` (new)
 
-- [ ] 4. A fresh session checks the step
+- [-] 4. A fresh session checks the step
   - Card: [cards/04-step-check.md](cards/04-step-check.md)
   - Type: agent · Size: S · Depends: 2, 3
   - Owns: this slice's `archive.md`

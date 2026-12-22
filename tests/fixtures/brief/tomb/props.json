@@ -1,0 +1,1043 @@
+{
+ "format": 1,
+ "zone_type": "dungeon",
+ "theme": "tomb",
+ "race": "",
+ "seeds": 8,
+ "rooms": 16,
+ "decor_layers": [
+  "tomb"
+ ],
+ "sets": [
+  "neutral"
+ ],
+ "looks": [
+  "bone",
+  "ruined"
+ ],
+ "limits": {
+  "triangles": 1500,
+  "triangles_most": 20000,
+  "texture": 1024,
+  "file_mb": 16,
+  "longest": 100.0,
+  "shortest": 0.2
+ },
+ "units": {
+  "u_per_m": 3.28,
+  "player_u": 6
+ },
+ "props": [
+  {
+   "kind": "brazier",
+   "category": "light",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 128,
+   "asked_by": [
+    "rooms.toml dressing.altar",
+    "rooms.toml dressing.boss",
+    "rooms.toml every",
+    "rooms.toml types.entry_hall",
+    "rooms.toml types.ritual_chamber"
+   ],
+   "stock": {
+    "models": 31,
+    "height_m": 3.01,
+    "width_m": 1.87,
+    "depth_m": 1.93,
+    "mount": "floor",
+    "solid": "partial",
+    "triangles": {
+     "median": 103,
+     "p90": 121,
+     "max": 478,
+     "classic_median": 103,
+     "classic_max": 121
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "candelabra",
+   "category": "light",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 57,
+   "asked_by": [
+    "rooms.toml dressing.altar",
+    "rooms.toml dressing.boss",
+    "rooms.toml types.ritual_chamber"
+   ],
+   "stock": null
+  },
+  {
+   "kind": "candle",
+   "category": "light",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "raised",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 49,
+   "asked_by": [
+    "rooms.toml dressing.altar",
+    "rooms.toml types.ritual_chamber"
+   ],
+   "stock": null
+  },
+  {
+   "kind": "lamp",
+   "category": "light",
+   "mounts": [
+    "wall"
+   ],
+   "mount_default": "wall",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every"
+   ],
+   "stock": {
+    "models": 12,
+    "height_m": 2.01,
+    "width_m": 0.89,
+    "depth_m": 0.88,
+    "mount": "wall",
+    "solid": "passable",
+    "triangles": {
+     "median": 95,
+     "p90": 165,
+     "max": 222,
+     "classic_median": 95,
+     "classic_max": 160
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "lantern",
+   "category": "light",
+   "mounts": [
+    "wall"
+   ],
+   "mount_default": "wall",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every"
+   ],
+   "stock": {
+    "models": 11,
+    "height_m": 1.22,
+    "width_m": 0.97,
+    "depth_m": 0.64,
+    "mount": "floor",
+    "solid": "passable",
+    "triangles": {
+     "median": 100,
+     "p90": 124,
+     "max": 172,
+     "classic_median": 100,
+     "classic_max": 124
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "tiki",
+   "category": "light",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 128,
+   "asked_by": [
+    "rooms.toml every"
+   ],
+   "stock": {
+    "models": 5,
+    "height_m": 2.83,
+    "width_m": 0.3,
+    "depth_m": 0.3,
+    "mount": "floor",
+    "solid": "passable",
+    "triangles": {
+     "median": 40,
+     "p90": 52,
+     "max": 52,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "torch",
+   "category": "light",
+   "mounts": [
+    "floor",
+    "wall"
+   ],
+   "mount_default": "wall",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every",
+    "rooms.toml types.entry_hall"
+   ],
+   "stock": {
+    "models": 53,
+    "height_m": 1.6,
+    "width_m": 1.34,
+    "depth_m": 0.84,
+    "mount": "wall",
+    "solid": "solid",
+    "triangles": {
+     "median": 94,
+     "p90": 356,
+     "max": 848,
+     "classic_median": 57,
+     "classic_max": 105
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "barrel",
+   "category": "container",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml corridors.dungeon"
+   ],
+   "stock": {
+    "models": 18,
+    "height_m": 1.4,
+    "width_m": 1.31,
+    "depth_m": 1.37,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 96,
+     "p90": 268,
+     "max": 516,
+     "classic_median": 88,
+     "classic_max": 162
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "chest",
+   "category": "container",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 19,
+   "asked_by": [
+    "rooms.toml dressing.treasure",
+    "rooms.toml types.vault"
+   ],
+   "stock": {
+    "models": 19,
+    "height_m": 1.45,
+    "width_m": 1.52,
+    "depth_m": 1.92,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 120,
+     "p90": 144,
+     "max": 346,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "crate",
+   "category": "container",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml corridors.dungeon"
+   ],
+   "stock": {
+    "models": 37,
+    "height_m": 0.91,
+    "width_m": 1.42,
+    "depth_m": 1.22,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 12,
+     "p90": 58,
+     "max": 206,
+     "classic_median": 12,
+     "classic_max": 206
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "sack",
+   "category": "container",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml corridors.dungeon"
+   ],
+   "stock": {
+    "models": 15,
+    "height_m": 1.15,
+    "width_m": 1.26,
+    "depth_m": 1.04,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 324,
+     "p90": 340,
+     "max": 352,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "urn",
+   "category": "container",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 84,
+   "asked_by": [
+    "rooms.toml dressing.treasure",
+    "rooms.toml types.ossuary",
+    "rooms.toml types.ritual_chamber",
+    "rooms.toml types.vault"
+   ],
+   "stock": {
+    "models": 15,
+    "height_m": 1.34,
+    "width_m": 1.04,
+    "depth_m": 1.06,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 120,
+     "p90": 291,
+     "max": 440,
+     "classic_median": 112,
+     "classic_max": 120
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "vase",
+   "category": "container",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 39,
+   "asked_by": [
+    "rooms.toml dressing.treasure",
+    "rooms.toml types.ossuary"
+   ],
+   "stock": {
+    "models": 26,
+    "height_m": 1.66,
+    "width_m": 1.1,
+    "depth_m": 1.21,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 688,
+     "p90": 1400,
+     "max": 1640,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "bench",
+   "category": "furniture",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 24,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml dressing.boss",
+    "rooms.toml types.entry_hall"
+   ],
+   "stock": {
+    "models": 28,
+    "height_m": 1.03,
+    "width_m": 2.07,
+    "depth_m": 1.54,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 72,
+     "p90": 353,
+     "max": 353,
+     "classic_median": 44,
+     "classic_max": 164
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "chair",
+   "category": "furniture",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml dressing.boss"
+   ],
+   "stock": {
+    "models": 72,
+    "height_m": 1.88,
+    "width_m": 1.06,
+    "depth_m": 1.1,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 136,
+     "p90": 355,
+     "max": 516,
+     "classic_median": 92,
+     "classic_max": 516
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "couch",
+   "category": "furniture",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml dressing.boss"
+   ],
+   "stock": {
+    "models": 6,
+    "height_m": 1.66,
+    "width_m": 1.67,
+    "depth_m": 2.21,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 110,
+     "p90": 130,
+     "max": 148,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "fur_stack",
+   "category": "furniture",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml corridors.dungeon"
+   ],
+   "stock": null
+  },
+  {
+   "kind": "stool",
+   "category": "furniture",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml corridors.dungeon"
+   ],
+   "stock": {
+    "models": 15,
+    "height_m": 1.16,
+    "width_m": 0.74,
+    "depth_m": 0.74,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 176,
+     "p90": 274,
+     "max": 302,
+     "classic_median": 52,
+     "classic_max": 72
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "throne",
+   "category": "furniture",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml dressing.boss"
+   ],
+   "stock": {
+    "models": 25,
+    "height_m": 3.9,
+    "width_m": 2.67,
+    "depth_m": 2.77,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 128,
+     "p90": 1407,
+     "max": 2231,
+     "classic_median": 98,
+     "classic_max": 290
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "banner",
+   "category": "hanging",
+   "mounts": [
+    "wall"
+   ],
+   "mount_default": "wall",
+   "solid": false,
+   "first_choice": true,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml types.entry_hall"
+   ],
+   "stock": {
+    "models": 89,
+    "height_m": 7.62,
+    "width_m": 0.98,
+    "depth_m": 2.77,
+    "mount": "wall",
+    "solid": "passable",
+    "triangles": {
+     "median": 148,
+     "p90": 281,
+     "max": 392,
+     "classic_median": 124,
+     "classic_max": 268
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "chain",
+   "category": "hanging",
+   "mounts": [
+    "ceiling",
+    "wall"
+   ],
+   "mount_default": "ceiling",
+   "solid": false,
+   "first_choice": true,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every"
+   ],
+   "stock": {
+    "models": 12,
+    "height_m": 0.75,
+    "width_m": 0.72,
+    "depth_m": 0.61,
+    "mount": "wall",
+    "solid": "solid",
+    "triangles": {
+     "median": 90,
+     "p90": 538,
+     "max": 1280,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "hook",
+   "category": "hanging",
+   "mounts": [
+    "ceiling"
+   ],
+   "mount_default": "ceiling",
+   "solid": false,
+   "first_choice": false,
+   "rooms": 128,
+   "asked_by": [
+    "rooms.toml every"
+   ],
+   "stock": null
+  },
+  {
+   "kind": "bone_pile",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every",
+    "rooms.toml types.ossuary",
+    "rooms.toml types.passage"
+   ],
+   "stock": null
+  },
+  {
+   "kind": "bones",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": false,
+   "first_choice": true,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every",
+    "rooms.toml types.ossuary",
+    "rooms.toml types.passage"
+   ],
+   "stock": {
+    "models": 12,
+    "height_m": 0.15,
+    "width_m": 0.88,
+    "depth_m": 0.67,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 184,
+     "p90": 609,
+     "max": 836,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "book",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "raised",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 49,
+   "asked_by": [
+    "rooms.toml types.ritual_chamber"
+   ],
+   "stock": {
+    "models": 25,
+    "height_m": 0.52,
+    "width_m": 0.63,
+    "depth_m": 0.91,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 72,
+     "p90": 172,
+     "max": 288,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "brick",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": false,
+   "first_choice": false,
+   "rooms": 17,
+   "asked_by": [
+    "rooms.toml when.12"
+   ],
+   "stock": null
+  },
+  {
+   "kind": "debris",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 17,
+   "asked_by": [
+    "rooms.toml when.12"
+   ],
+   "stock": {
+    "models": 80,
+    "height_m": 0.74,
+    "width_m": 3.88,
+    "depth_m": 2.92,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 166,
+     "p90": 413,
+     "max": 1572,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "gem",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 19,
+   "asked_by": [
+    "rooms.toml dressing.treasure",
+    "rooms.toml types.vault"
+   ],
+   "stock": {
+    "models": 11,
+    "height_m": 1.24,
+    "width_m": 1.71,
+    "depth_m": 1.19,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 48,
+     "p90": 100,
+     "max": 302,
+     "classic_median": 33,
+     "classic_max": 90
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "log",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 29,
+   "asked_by": [
+    "rooms.toml types.collapsed_gallery"
+   ],
+   "stock": {
+    "models": 19,
+    "height_m": 3.7,
+    "width_m": 9.24,
+    "depth_m": 4.89,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 60,
+     "p90": 127,
+     "max": 232,
+     "classic_median": 42,
+     "classic_max": 101
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "mushroom",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 128,
+   "asked_by": [
+    "rooms.toml every"
+   ],
+   "stock": {
+    "models": 13,
+    "height_m": 1.04,
+    "width_m": 1.84,
+    "depth_m": 1.38,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 828,
+     "p90": 880,
+     "max": 880,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "rock",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": true,
+   "first_choice": true,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every",
+    "rooms.toml types.collapsed_gallery",
+    "rooms.toml types.passage",
+    "rooms.toml when.12"
+   ],
+   "stock": {
+    "models": 311,
+    "height_m": 5.36,
+    "width_m": 8.02,
+    "depth_m": 7.94,
+    "mount": "floor",
+    "solid": "solid",
+    "triangles": {
+     "median": 80,
+     "p90": 240,
+     "max": 778,
+     "classic_median": 20,
+     "classic_max": 224
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "skull",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "floor",
+   "solid": false,
+   "first_choice": false,
+   "rooms": 128,
+   "asked_by": [
+    "rooms.toml every",
+    "rooms.toml types.ossuary"
+   ],
+   "stock": null
+  },
+  {
+   "kind": "trophy",
+   "category": "debris",
+   "mounts": [
+    "floor"
+   ],
+   "mount_default": "wall",
+   "solid": true,
+   "first_choice": false,
+   "rooms": 8,
+   "asked_by": [
+    "rooms.toml types.vault"
+   ],
+   "stock": {
+    "models": 18,
+    "height_m": 2.39,
+    "width_m": 1.47,
+    "depth_m": 1.97,
+    "mount": "wall",
+    "solid": "solid",
+    "triangles": {
+     "median": 207,
+     "p90": 428,
+     "max": 724,
+     "classic_median": 163,
+     "classic_max": 224
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "web",
+   "category": "debris",
+   "mounts": [
+    "floor",
+    "wall"
+   ],
+   "mount_default": "wall",
+   "solid": false,
+   "first_choice": true,
+   "rooms": 136,
+   "asked_by": [
+    "rooms.toml corridors.dungeon",
+    "rooms.toml every",
+    "rooms.toml types.passage"
+   ],
+   "stock": {
+    "models": 15,
+    "height_m": 2.06,
+    "width_m": 0.79,
+    "depth_m": 1.52,
+    "mount": "ceiling",
+    "solid": "passable",
+    "triangles": {
+     "median": 4,
+     "p90": 4,
+     "max": 755,
+     "classic_median": 4,
+     "classic_max": 4
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "root",
+   "category": "plant",
+   "mounts": [
+    "wall"
+   ],
+   "mount_default": "ceiling",
+   "solid": false,
+   "first_choice": true,
+   "rooms": 17,
+   "asked_by": [
+    "rooms.toml when.12"
+   ],
+   "stock": {
+    "models": 12,
+    "height_m": 7.27,
+    "width_m": 2.77,
+    "depth_m": 2.68,
+    "mount": "ceiling",
+    "solid": "passable",
+    "triangles": {
+     "median": 193,
+     "p90": 364,
+     "max": 367,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  },
+  {
+   "kind": "vine",
+   "category": "plant",
+   "mounts": [
+    "wall"
+   ],
+   "mount_default": "wall",
+   "solid": false,
+   "first_choice": false,
+   "rooms": 17,
+   "asked_by": [
+    "rooms.toml when.12"
+   ],
+   "stock": {
+    "models": 5,
+    "height_m": 5.48,
+    "width_m": 0.0,
+    "depth_m": 5.49,
+    "mount": "ceiling",
+    "solid": "passable",
+    "triangles": {
+     "median": 4,
+     "p90": 4,
+     "max": 4,
+     "classic_median": null,
+     "classic_max": null
+    },
+    "texture_px": 256
+   }
+  }
+ ]
+}
