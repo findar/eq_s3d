@@ -67,6 +67,8 @@ The models are the asset packs' in `packs/`
 ([step 465](pillars/P-9-engineering/slices/S-465-packs/tasks.md)): each pack's
 `pack.toml` names each model's kind, and [`rules/packs.toml`](../rules/packs.toml)
 says what a kind is like when its pack doesn't. The recipes choose models by Tag.
+How detailed a new model should be, measured from EverQuest's own props, is in
+[`PROP_BUDGETS.md`](PROP_BUDGETS.md).
 
 ## The format, field by field
 
