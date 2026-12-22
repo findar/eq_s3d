@@ -395,9 +395,9 @@ def _room_mouths(mb, room: RoomSpec, spec: ZoneSpec):
     """``room_mouths`` of ``room``, once per build."""
     from ..geometry import room_mouths
     key = (id(spec), room.id)
-    if key not in mb._mouth_cache:
-        mb._mouth_cache[key] = room_mouths(room, spec)
-    return mb._mouth_cache[key]
+    if key not in mb.ctx.mouth_cache:
+        mb.ctx.mouth_cache[key] = room_mouths(room, spec)
+    return mb.ctx.mouth_cache[key]
 
 
 def _flared_door(mb, cor: CorridorSpec, spec: ZoneSpec, key) -> bool:
@@ -417,9 +417,9 @@ def _room_flares(mb, room: RoomSpec, spec: ZoneSpec):
     """``door_flares`` of ``room``, once per build."""
     from ..geometry import door_flares
     key = (id(spec), room.id, "flares")
-    if key not in mb._mouth_cache:
-        mb._mouth_cache[key] = door_flares(room, spec)
-    return mb._mouth_cache[key]
+    if key not in mb.ctx.mouth_cache:
+        mb.ctx.mouth_cache[key] = door_flares(room, spec)
+    return mb.ctx.mouth_cache[key]
 
 
 def _corridor_mouths(mb, cor: CorridorSpec, spec: ZoneSpec):

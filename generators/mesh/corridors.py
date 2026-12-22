@@ -78,9 +78,9 @@ def _junctions(mb, spec: ZoneSpec):
     """``routing.junctions`` of ``spec``, once per build."""
     from ..routing import junctions
     key = (id(spec), "junctions")
-    if key not in mb._mouth_cache:
-        mb._mouth_cache[key] = junctions(spec)
-    return mb._mouth_cache[key]
+    if key not in mb.ctx.mouth_cache:
+        mb.ctx.mouth_cache[key] = junctions(spec)
+    return mb.ctx.mouth_cache[key]
 
 
 def _junction_cuts(mb, cor: CorridorSpec, spec: ZoneSpec):
