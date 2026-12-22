@@ -12,7 +12,7 @@ Expected merges into master: 2, the step branch `agent/s469` (tasks 1 to 3) and 
   - Type: agent · Size: S · Depends: —
   - Owns: `styles/art_style.json` (new), `docs/PROP_STYLE.md` (its opening lines)
 
-- [ ] 2. The brief writes `brief.json` and `props.json`; the tomb fixture
+- [x] 2. The brief writes `brief.json` and `props.json`; the tomb fixture
   - Card: [cards/02-brief.md](cards/02-brief.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/theme_brief.py` (new), `scripts/texture_brief.py`, `scripts/parts.toml` (one line in the `app` part), `tests/test_theme_brief.py` (new), `tests/fixtures/brief/` (new)
