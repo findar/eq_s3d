@@ -787,9 +787,10 @@ only when later work has to touch it anyway.
 from it). [`docs/research/builders_and_history.md`](research/builders_and_history.md) proposes
 that a zone's look come from three things written apart and joined by a build: its theme, who
 built it, and a short made-up history whose events leave marks and say who holds it now. A
-people is a group, apart from a race's body size. A theme states an intent and a builder says
+people that is not a race (a cult, bandits, vermin) is a group with a file of its own; race
+stays the key everywhere it is today. A theme states an intent and a builder says
 how its people carry it out, so no pair is written by hand. Its first four steps (a look at
-stock zones, a group file per people, intents and lore in the theme file, the brief joining
+stock zones, the group file's format, intents and lore in the theme file, the brief joining
 them) add files and words and change no build; they fit
 [phase 4d](#phase-4d-themes-as-data-and-the-brief) step 3 if the owner wants them there. The
 rest changes builds on purpose, is content work, and starts with one small experiment.
