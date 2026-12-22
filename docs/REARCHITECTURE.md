@@ -783,6 +783,16 @@ the name parsers, when the texture plan first adds an axis; then the rest of the
 brief); then layout work. A seed-pinned test is rewritten as a rule that holds for every seed
 only when later work has to touch it anyway.
 
+**Input for builders, occupants and history** (a proposal from 2026-12-22; nothing is opened
+from it). [`docs/research/builders_and_history.md`](research/builders_and_history.md) proposes
+that a zone's look come from four things written apart and joined by a build: its theme, who
+built it, who holds it now, and a short made-up history whose events leave marks. A theme
+states an intent and a builder says how its people carry it out, so no pair is written by
+hand. Its first three steps (a builder file per race, intents and lore in the theme file, the
+brief joining them) add files and words and change no build; they fit
+[phase 4d](#phase-4d-themes-as-data-and-the-brief) step 3 if the owner wants them there. The
+rest changes builds on purpose, is content work, and starts with one small experiment.
+
 **Input for DXT and mipmaps** (notes from 2026-12-21; nothing is opened from them). The parked
 branch `parked/texture-dxt-mips` (`b4561447`, never merged) holds `docs/parked/texture_path_step2/`:
 a numpy BC1/BC3 encoder with a full mip chain, written before the exporter split, its tests, and

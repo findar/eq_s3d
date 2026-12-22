@@ -1250,3 +1250,119 @@ nothing is cut out with alpha or a key colour, laid in front of the wall, or ble
 - Catacombes de Paris, the ossuary (bone walls faced with rows of long-bone ends and skulls):
   https://catacombes.paris.fr/en/history/ossuary
 - Atlas Obscura, Sedlec Ossuary (bone chains and garlands): https://www.atlasobscura.com/places/sedlec-ossuary
+
+---
+
+## Who built it and what happened: making a generated place readable (Dec 2026)
+
+**The question.** A zone has a theme and may have a race, but nothing in it says who built it,
+who holds it now, or what happened there. With texture art about to be cheap to make, what
+should the extra pictures be spent on so that a place is interesting to walk through?
+
+### What others do
+
+- **Rules per culture, not random parts.** Ultima Ratio Regum generates religious buildings
+  that differ from one religion to the next and stay the same within one, and altars shaped by
+  each religion's beliefs. A visitor learns a culture's look and knows it again elsewhere.
+- **Make up the event, then explain it.** Caves of Qud doesn't simulate history. It generates
+  events for its rulers and then writes the accounts that justify them, which is far cheaper
+  and reads as well. Its historic sites are then held by groups tied to those rulers.
+- **Carvings that record events.** Dwarf Fortress engravings of good quality show things that
+  happened in that world or that fortress, so a wall is a record and not a pattern.
+- **The visitor builds the story.** The GDC 2010 talk "What Happened Here?" treats
+  environmental storytelling as a space whose properties can be read as a whole, with the
+  player doing the reading, and tells designers to think about how the parts connect.
+- **Repetition spoils it.** Bethesda's talk on Skyrim's kits names art fatigue: a level built
+  of repeated parts shows its grid. Clutter and one-off inserts hide it.
+- **Later builders reuse and overwrite.** In real buildings, stone from an older building is
+  set into a newer one (the Arch of Constantine's reliefs), sometimes for use and sometimes to
+  make a point, and later owners cut their own signs into earlier stones.
+
+### What we take from it: PROPOSED
+
+Spend pictures on what lets a visitor read a place: who built it, who came after, and what
+happened where. Keep the base materials of one zone few, and put the variety in marks laid
+over them. Make up a short history first and let each event pick a place and a mark; don't
+simulate. Give carvings a meaning so the same sign can come back, and be defaced. The proposal
+is [`docs/research/builders_and_history.md`](research/builders_and_history.md); nothing is
+built from it.
+
+### Sources
+
+- Ultima Ratio Regum: <https://en.wikipedia.org/wiki/Ultima_Ratio_Regum_(video_game)> and the
+  0.7 release notes, <https://www.moddb.com/news/ultima-ratio-regum-07-released>.
+- Grinblat and Bucklew, "Subverting Historical Cause & Effect: Generation of Mythic
+  Biographies in Caves of Qud" (2017): <https://pcgworkshop.com/archive/grinblat2017subverting.pdf>;
+  the GDC talk, <https://gdcvault.com/play/1025379/Procedurally-Generating-History-in-Caves>.
+- Dwarf Fortress wiki, "Engraving": <https://www.dwarffortresswiki.org/index.php/DF2014:Engraving>.
+  The wiki is kept by players; the rule for which events are shown is not written down there.
+- Smith and Worch, "What Happened Here? Environmental Storytelling" (GDC 2010):
+  <https://www.gdcvault.com/play/1012647>; a summary,
+  <https://niemanstoryboard.org/2011/01/14/harvey-smith-on-environmental-storytelling-and-embedding-narrative/>.
+- Burgess and Purkeypile, "Modular Level Design for Skyrim" (GDC 2013):
+  <https://gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design>; on art fatigue,
+  <https://80.lv/articles/building-huge-open-worlds-modularity-kits-art-fatigue>.
+- Spolia: <https://en.wikipedia.org/wiki/Spolia>.
+
+These were read as search summaries on Dec 22, 2026; the talks' slides and the paper's full
+text were not opened.
+
+---
+
+## Painting textures with an image model: steering against assembling (Dec 2026)
+
+**The question.** A tool outside this project is to paint a pack from a theme's brief
+([`docs/BRIEF_FORMAT.md`](BRIEF_FORMAT.md)). Can an image model paint a laid wall whose stones
+stay where the mesh expects them?
+
+**The set-up.** ComfyUI 0.49.3 on an 8 GB card, SDXL base 1.0, its built-in seamless tiling
+set from the slot's `repeats`. Each picture starts from the generator's own picture of the
+material (the layout), is repainted at 1024 px and scaled down to the 256 px tile. The temple
+wall was the test: 10 courses of 25.6 px, stones 51.2 px long, a 4 px joint. "Joints kept" is
+the overlap of the strongest fifth of edges in the result and in the picture it started from.
+
+### Steering: the model repaints the layout
+
+| Strength (denoise) | Joints kept, 3 pictures | What it looks like |
+|---|---|---|
+| 0.55 | 35%, 45%, 37% | a rich finish; two of three merge stones into long slabs |
+| 0.42 | 60%, 60%, 62% | every picture keeps the bond; a modest finish |
+| 0.32 | 70%, 70%, 71% | the bond kept; little more than the layout recoloured |
+
+Every picture tiled (the edge differed from its far edge no more than neighbouring pixels do)
+and landed within 2 levels of the brief's average colour, and the ones tried passed the
+brief's own check. Strength trades the bond against the finish, and at a low strength the
+model copies the layout's own faults.
+
+### Assembling: single stones painted, then laid
+
+24 stones were painted one at a time and laid in running bond with a drawn joint, then given a
+light pass over the whole tile.
+
+- Asked for "one stone block" at strength 0.72, the model painted interface panels, gems and
+  piles of rock. A weaker repaint (0.5) of a plain lit block gave usable faces; about a third
+  still had odd marks.
+- A tile holds 50 stones, so one odd face shows as a pattern. The 10 busiest of the 24 had to
+  be dropped.
+- A stone is 47 by 22 px in the tile. Almost none of a painted face's detail is left.
+- The light pass kept 78% of the joints at 0.2 and 69% at 0.3, but added no shared weathering.
+- The bond was exact, and the tile passed the brief's check. It looked less like one wall than
+  the steered picture at 0.42.
+
+### Verdict
+
+- **Small stones: steer** from the generator's layout at about 0.42. A fault in the pattern is
+  fixed in the generator's layout, since the model copies it.
+- **Large pieces** (flagstones, big dressed stone, door frame stones) may still be worth
+  assembling: a face has the pixels to carry a painting. Not tried.
+- **A set of stones needs a check of each face,** not only of the tile.
+- **No stone-set slot is added** to [`styles/texture_sheet.json`](../styles/texture_sheet.json)
+  on this evidence.
+- **Not tried:** a ControlNet fed the joints as lines, which should keep the bond at a higher
+  strength; any slot but the temple wall; a look in 3D.
+
+**Two gaps in the brief** showed up: it has no plain picture of each material at tile size
+(its templates are marked-up sheets), and a tool has to take the theme's words from
+`brief.json` and join them to each slot itself. The scripts and pictures were kept in an
+ignored `output/` folder on the lead's machine and are not in the repository.
+
