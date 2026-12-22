@@ -80,6 +80,7 @@ violations = [
     "generators.routing -> generators.wall_styles",
     "generators.shape_templates -> generators.rule_registry",
     "generators.shape_templates -> generators.topology.ruleset",
+    "generators.shapes.flights -> generators.semantics",  # a stair is kept in a race's body height; settles when the race vocabulary moves to model
     # shapes -> validate
     "analyzer.footprints -> analyzer.traverse",
     # validate -> exporters.eq
