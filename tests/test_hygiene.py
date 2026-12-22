@@ -191,10 +191,15 @@ def test_no_import_of_deleted_field_modules():
             elif isinstance(node, ast.ImportFrom):
                 mod = node.module or ""
                 mod_tail = mod.rsplit(".", 1)[-1]
-                # `from generators.field.sdf import X` / `from .sdf import X`
-                if mod_tail in _DELETED_FIELD_STEMS and (
-                    node.level > 0 or "field" in mod
-                ):
+                # A relative import names a module from the file's own package:
+                # `from .mesh import x` in generators/geometry.py is generators.mesh, not
+                # the deleted generators/field/mesh.py.
+                if node.level > 0:
+                    pkg = rel.replace("\\", "/").split("/")[:-1]
+                    pkg = pkg[:len(pkg) - (node.level - 1)]
+                    mod = ".".join(pkg + ([mod] if mod else []))
+                # `from generators.field.sdf import X` / `from .sdf import X` inside field/
+                if mod_tail in _DELETED_FIELD_STEMS and "field" in mod.split("."):
                     offenders.append((rel, node.lineno, f"from {mod}"))
                 # `from generators.field import sdf` / `from .field import sdf`
                 if mod_tail == "field" or mod.endswith("field"):
