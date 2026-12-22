@@ -44,6 +44,7 @@ def main() -> None:
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     scene = trimesh.load(a.source, force="scene")
+    assert isinstance(scene, trimesh.Scene)
     if not a.split:
         meshes = []
         for node in scene.graph.nodes_geometry:

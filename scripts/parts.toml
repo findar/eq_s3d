@@ -133,6 +133,13 @@ modules = [
     "scene.types",
 ]
 
+# A pack's own converter, run by hand on the downloaded files; imports none of ours.
+[parts.pack_tools]
+may_import = []
+modules = [
+    "packs.wildenza_psx.convert",
+]
+
 # Reads asset packs from disk.
 [parts.packs]
 may_import = ["model", "scene"]
