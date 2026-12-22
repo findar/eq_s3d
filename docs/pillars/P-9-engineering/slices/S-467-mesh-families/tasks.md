@@ -22,7 +22,7 @@ Expected merges into master: 2, the step branch `agent/s467` (tasks 1 to 10) and
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/mesh/bridges.py`, `generators/geometry.py` (the bridges family's lines)
 
-- [ ] 4. Floors, sills and covers move to `mesh/floors.py`
+- [x] 4. Floors, sills and covers move to `mesh/floors.py`
   - Card: [cards/04-floors.md](cards/04-floors.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/mesh/floors.py`, `generators/geometry.py` (the floors family's lines)
