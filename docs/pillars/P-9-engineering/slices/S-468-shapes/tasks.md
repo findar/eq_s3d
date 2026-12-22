@@ -67,7 +67,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: M · Depends: 2, 3, 6, 8, 10
   - Owns: `analyzer/traverse.py` (its imports and the one `MeshBuilder._waypoint_zs` call), `generators/routing.py` and `generators/sqlexport.py` (their in-body imports and calls), `scripts/parts.toml` (the `routing` and `sqlexport` lines)
 
-- [ ] 13. A fresh session checks the step
+- [-] 13. A fresh session checks the step
   - Card: [cards/13-step-check.md](cards/13-step-check.md)
   - Type: agent · Size: S · Depends: 11, 12
   - Owns: this slice's `archive.md`

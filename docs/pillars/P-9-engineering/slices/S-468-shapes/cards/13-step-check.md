@@ -6,7 +6,7 @@ Index entry: [`tasks.md`](../tasks.md) task 13.
 A session that did none of tasks 1 to 12 checks [S-468-Req-1](../requirements.md#s-468-req-1) to [S-468-Req-6](../requirements.md#s-468-req-6) itself, on master after the step branch's merge, over the step's range (from the merge's first parent to master). Phase 5 does not close here: its own "Done when" is checked after its last step.
 
 ## Done when
-- [ ] Each line has its command and result in [`archive.md`](../archive.md) "Notes":
+- [x] Each line has its command and result in [`archive.md`](../archive.md) "Notes":
   - the full corpus with no re-record, in time: `python scripts/heavy.py run -- python scripts/equiv.py check`;
   - `python scripts/check_shapes.py` exits 0, and `python scripts/check_mesh.py` exits 0 with 16 methods staying;
   - `python scripts/check_parts.py` is clean, its known list 66 lines, changed from the step's start by exactly the seven lines [the part map](../design.md#the-part-map) names;
@@ -23,3 +23,4 @@ A session that did none of tasks 1 to 12 checks [S-468-Req-1](../requirements.md
 - Delete the scratch folder when done.
 
 ## Result
+Checks ✔ (archive Notes): corpus 47/47 the same, 217 s vs 216 s; no defect found, nothing fixed. Lead's batch on `5edfc929`: gate exit 0 (1399 s), full exit 1 (3880 s): its failures are the lead's to name.
