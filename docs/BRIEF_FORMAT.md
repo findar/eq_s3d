@@ -1,0 +1,264 @@
+# The theme brief, format 1
+
+What the theme brief holds, file by file and field by field, for a tool outside this repository
+that reads it and makes an asset pack for a theme. It is written for that tool's author; nothing
+here needs this repository's code to read.
+
+A **theme** is a Purpose: what a dungeon is for (`tomb`, `fortress`, `cave` and 9 more), stored
+in the field `dungeon_theme` ([glossary](ARCHITECTURE.md#glossary)). This page says "theme"
+because the command and the folder do.
+
+Made by [step 469](pillars/P-9-engineering/slices/S-469-theme-brief/tasks.md), phase 4d step 1 of
+the [re-architecture](REARCHITECTURE.md#phase-4d-themes-as-data-and-the-brief). Its design is in
+the slice's [`design.md`](pillars/P-9-engineering/slices/S-469-theme-brief/design.md).
+
+## The command and the folder
+
+```
+python scripts/texture_brief.py --theme tomb
+```
+
+[`scripts/texture_brief.py`](../scripts/texture_brief.py) makes `--seeds` plans (8 by default) of
+`--rooms` rooms (16 by default) for the zone type, rule set, theme and race it is given, and
+gathers from them what art those builds would draw. It writes one folder,
+`output/texture_brief/<label>/`, where the label joins the flags given with `_`
+(`dungeon_classic_eq_tomb`), or `--output <folder>`.
+
+| File | Holds | Written by | New in format 1 |
+|---|---|---|---|
+| `brief.md` | the texture brief for a person: every rule and every material, with its template | [`generators/textures/brief.py`](../generators/textures/brief.py) | no |
+| `slots.json` | every texture the plans draw, one entry a material ([below](#slotsjson)) | the same | no |
+| `pack.toml` | a pack manifest to fill in for the finished pictures ([below](#packtoml)) | the same | no |
+| `templates/<material>.png` | one template picture a material: today's picture under guide lines | the same | no |
+| `check_textures.py` | a copy of [`scripts/check_textures.py`](../scripts/check_textures.py), which checks finished pictures against `slots.json` with only Python, NumPy and Pillow | the same | no |
+| `brief.json` | the format number, the theme's colours, words and light, the room types, the art style ([below](#briefjson)) | `generators/theme_brief.py` (planned) | yes |
+| `props.json` | every kind of Prop the theme's decor rules ask for, with the pack limits ([below](#propsjson)) | the same | yes |
+
+A reader starts at `brief.json`: its `files` field names the other files.
+
+Every JSON file is UTF-8, indented by one space, with a final newline. Keys are sorted wherever
+their order carries no meaning. Colours in 0 to 255 are whole numbers; light colours in 0 to 1
+and other fractions are rounded to 4 places. No date, commit or path on this machine is written,
+so the same command on the same machine writes the same bytes.
+
+## Units
+
+| Unit | Means |
+|---|---|
+| `u` | an EverQuest unit, about a foot: a player stands 6 u tall, and 1 m is 3.28 u |
+| `m` | metres, the unit a Prop's glTF file is drawn in |
+| `px` | pixels of a picture |
+| `rgb` 0 to 255 | a colour as 8-bit sRGB values, red, green, blue |
+| `rgb` 0 to 1 | a light colour, each channel a fraction |
+| `%` | a measure in percent |
+
+## The format number
+
+`brief.json`, `props.json` and `styles/art_style.json` each carry `format`, `1` today.
+
+- It goes up by one when a field is removed or renamed, or when a field's meaning or unit
+  changes.
+- A new field doesn't raise it. A reader ignores fields it doesn't know.
+- `slots.json` and `pack.toml` carry no number of their own: they change with the brief's
+  `format`.
+
+## What the brief doesn't promise
+
+- **The Props are what the sampled plans ask for, not every build's.** A kind joins `props.json`
+  only when one of the `--seeds` plans has a room (or corridor) whose decor rules ask for it. A
+  room type the plans never drew is missing; more seeds find more. The same holds for the
+  materials in `slots.json`.
+- **Tags the layout adds are missing.** The brief reads plans, not laid-out builds. A wing is
+  made when the layout runs, so a wing's tags (`garrison`, or `crypt` from a wing) are on no
+  room the brief sees, and a decor rule that tests one is never reached. The `looks` list has
+  the same gap.
+- **Props of wilderness Sites are not in it.** Their recipes are chosen by a build's placement,
+  which the brief doesn't run.
+- **A theme's flags are not in format 1.** What a theme does beyond its look (islands, lava, its
+  liquids) is keyed by its name in the code today; a later step of phase 4d makes those flags,
+  and a later format may carry them.
+- **Colour roles the code doesn't read** (ceiling, trim, accent, metal) are not in it. A theme's
+  vaulted ceiling is in `slots.json`, as a material.
+- **The brief is not the build.** Nothing in a build reads the brief, `props.json` or
+  `styles/art_style.json`.
+
+## `brief.json`
+
+| Field | Type | Meaning | Unit | From |
+|---|---|---|---|---|
+| `format` | integer | the format number ([above](#the-format-number)) | | a constant in `generators/theme_brief.py`, `FORMAT` |
+| `title` | string | the folder's label with spaces (`dungeon classic_eq tomb`), as `brief.md`'s title | | the command's flags |
+| `zone_type` | string | the zone type of the sampled plans (`dungeon`) | | `--zone-type` |
+| `rule_set` | string | their rule set (`classic_eq`) | | `--rule-set` |
+| `theme` | string | the theme; `""` where none was given | | `--theme` |
+| `race` | string | the race; `""` where none was given | | `--race` |
+| `seeds` | integer | how many plans were sampled | plans | `--seeds` |
+| `rooms` | integer | each plan's room count | rooms | `--rooms` |
+| `colours` | object | `{"floor": {"rgb": [r, g, b], "words": "..."}, "wall": {...}}`: the theme's floor and wall base colour and a few words for each. `{}` for a theme with no palette (none of the 12 today) | `rgb` 0 to 255 | `generators/semantics.py` `PURPOSE_PALETTES[theme]` |
+| `colours_hold` | string | where `colours` apply: `"every zone"`, or `"multi-District zones"` for a theme whose palette is a District's only (in a zone of one District it keeps the base materials) | | `"every zone"` when the theme is in `semantics._THEME_PALETTES` |
+| `faded` | object | `{"abandoned": {"floor": ..., "wall": ...}, "ruined": {...}}`: the same two colours faded for an abandoned and a ruined District, each `{"rgb", "words"}`, the words starting `"<level>, faded: "` | `rgb` 0 to 255 | `semantics._desaturate(rgb, level)` at `semantics.VARIANTS` levels 1 and 2 |
+| `light` | object | `{"as built": [r, g, b], "abandoned": [...], "ruined": [...]}`: the theme's light colour at each wear level. Holds in multi-District zones only | `rgb` 0 to 1, 4 places | `semantics.purpose_light(theme, level)`, levels 0 to 2, from [`rules/lights/districts.toml`](../rules/lights/districts.toml) |
+| `room_types` | list of strings | the room types the sampled plans' rooms take, sorted (`ossuary`, `vault`) | | each plan's `room.semantic_type` |
+| `art_style` | object | the whole of `styles/art_style.json` ([below](#stylesart_stylejson)) | | that file |
+| `texture_style` | object | the texture style guide: light, finish, wear and the four look measures, with what is still open | | [`styles/texture_sheet.json`](../styles/texture_sheet.json) `style`, whole |
+| `files` | object | the other files: `{"textures": "slots.json", "props": "props.json", "pack": "pack.toml", "templates": "templates/", "check": "check_textures.py", "readme": "brief.md"}` | | constants |
+
+## `props.json`
+
+| Field | Type | Meaning | Unit | From |
+|---|---|---|---|---|
+| `format` | integer | the format number | | `FORMAT` |
+| `zone_type`, `theme`, `race`, `seeds`, `rooms` | as in `brief.json` | the plans the Props were gathered from | | the command's flags |
+| `decor_layers` | list of strings | the decor layers the theme and race take, in merge order (`["tomb"]`); `[]` for none | | `generators.decor.rules.layers_for(theme, race)`, the files under [`rules/decor/layers/`](../rules/decor/layers/README.md) |
+| `sets` | list of strings | the Sets a room of this theme takes, best first (`["neutral"]`; a goblin zone `["goblin", "neutral"]`): a model's `set` should be one of them | | `load_decor(...).sets.sets_for(zone_type, race, theme)`, from [`rules/decor/sets.toml`](../rules/decor/sets.toml) |
+| `looks` | list of strings | the room tags the sampled rooms carry, sorted (`bone`, `ruined`): what a model's `looks` can name to be preferred in this theme's rooms | | `generators.tags.room_tags(spec, room, {}, "")`; tags are defined in [`rules/tags/tags.toml`](../rules/tags/tags.toml) |
+| `limits` | object | what the pack check holds every model to, as written in [`rules/packs.toml`](../rules/packs.toml) `[limits]` | | `packs.rules.load_rules().limits` |
+| `limits.triangles` | integer | a model over this is warned of | triangles | the same |
+| `limits.triangles_most` | integer | a model over this is refused | triangles | the same |
+| `limits.texture` | integer | a picture's longest side, at most | px | the same |
+| `limits.file_mb` | number | any one file of a pack, at most | MB | the same |
+| `limits.longest` | number | a Prop's longest side, at most | u | the same |
+| `limits.shortest` | number | a Prop's longest side, at least | u | the same |
+| `units` | object | `{"u_per_m": 3.28, "player_u": 6}`: 1 m is 3.28 u, and a player stands 6 u tall | u | `styles/art_style.json` `scale` |
+| `props` | list | one entry a kind, ordered by category as [`rules/packs.toml`](../rules/packs.toml) lists them (light, container, furniture, hanging, structure, debris, plant, other), then by kind | | [below](#each-entry-of-props) |
+
+### Each entry of `props`
+
+| Field | Type | Meaning | Unit | From |
+|---|---|---|---|---|
+| `kind` | string | the kind (`urn`): what a model's `kind` in `pack.toml` names | | the recipe line |
+| `category` | string | its category (`container`) | | `load_rules().kinds[kind].category` |
+| `mounts` | list of strings | where the theme's rules stand it, sorted: `floor`, `wall`, `ceiling` or `raised` (on a table) | | `generators.decor.rules.mount_of(line.at)` for each line that asks for it |
+| `mount_default` | string | the mount a model of this kind has unless its manifest says | | `load_rules().kinds[kind]` |
+| `solid` | boolean | `true`: a player can't walk through a model of this kind unless its manifest says `solid = false` | | the same |
+| `first_choice` | boolean | `true` when some line names it first; `false` when it is only ever an alternative (in `kind = ["urn", "vase"]`, the vase) | | the line's order of kinds |
+| `rooms` | integer | how many of the sampled rooms and corridors ask for it: a rough share of how often a build wants one | rooms | counted over the plans ([below](#where-the-props-come-from)) |
+| `asked_by` | list of strings | every recipe entry that asks for it, named as the decor check names one (`"rooms.toml types.ossuary"`, `"rooms.toml every"`, `"rooms.toml dressing.treasure"`, `"layers/tomb.toml ..."`; a Group member as `groups.<name>`), sorted | | the line's `where` (file and entry) |
+| `stock` | object or null | the kind's row of `styles/art_style.json` `kinds` (stock sizes, triangles, texture size); `null` for a kind stock places fewer than 5 of | | `styles/art_style.json` |
+
+### Where the Props come from
+
+For each sampled plan, and each room in it, the brief asks the decor rules what placement would
+ask them, with the room's facts from the plan. The rules are explained in
+[`docs/DECOR_RULES.md`](DECOR_RULES.md); in short:
+
+1. A room's theme is its own, or else the zone's. Its rules are the base
+   [`rules/decor/rooms.toml`](../rules/decor/rooms.toml) with the theme's and race's layers on
+   top.
+2. The room's lines: the recipe for its room type and kind, the `[[when]]` recipes whose
+   conditions hold for the room, the `every` lines, and the Dressing of each point of interest
+   in it (an altar, a boss, a treasure).
+3. A plan with corridors adds its zone type's corridor recipe once (a dungeon's: wall lights,
+   benches, barrels, chains, webs and rubble).
+4. A line counts when its chance is above 0 and the room's Weights at the default controls
+   don't turn its category off. A Group counts each member, at the member's own mount.
+
+The tags in step 2 are the plan's, with no layout: see
+[what the brief doesn't promise](#what-the-brief-doesnt-promise).
+
+## `slots.json`
+
+Written by the texture brief before format 1, and unchanged by it. The texture sheet,
+[`styles/texture_sheet.json`](../styles/texture_sheet.json), says what each slot is.
+
+| Field | Type | Meaning | Unit |
+|---|---|---|---|
+| `title` | string | the brief's title, as `brief.json`'s | |
+| `tile_px` | integer | every picture's side | px |
+| `look_bands` | object | by look profile, the band of the four look measures a picture keeps to (from `styles/<profile>.json` `textures.look`) | |
+| `slots` | list | one entry a material, by slot then name | |
+| `slots[].file` | string | the picture's file name: the game's material name and `.png` | |
+| `slots[].kind`, `slot` | string | the texture sheet's slot: its key and its name | |
+| `slots[].repeats` | string | how the tile repeats on the mesh: `both`, `across`, `strips` (a frame's strips) or `none` | |
+| `slots[].layout` | string | how the picture is laid out (`tile`, `frame_strips`, `frieze`, `panel`, `trim_band`, `none` for a face never seen) | |
+| `slots[].size_px` | integer | the picture's side | px |
+| `slots[].family` | string or null | the painted recipe's family (`dressed_stone`); `null` for none | |
+| `slots[].average_color` | list or null | today's picture's mean colour: keep within `color_tolerance` of it | `rgb` 0 to 255 |
+| `slots[].base_color` | list | the material's base colour | `rgb` 0 to 255 |
+| `slots[].texel_density` | number or null | the world size one tile covers on its surface | u |
+| `slots[].matches` | string or null | the wall a frame, band or panel must match | |
+| `slots[].pattern`, `motif`, `look` | string or null | the stones and pattern, the carving's motif, and which look band it keeps to, in words | |
+| `slots[].look_profile` | string or null | the look band's profile, a key of `look_bands` | |
+| `slots[].own_targets` | object or null | the measures this material keeps of its own, with today's value as its target | fraction |
+| `slots[].own_tolerance` | number | how far from an own target a picture may be | fraction |
+| `slots[].color_tolerance` | integer | how far from `average_color` a channel may be | `rgb` 0 to 255 |
+| `slots[].guides` | list | what the template draws: `["hline", y]`, `["vline", x]`, `["box", [x0, y0, x1, y1, label]]`, `["note", text]` | px |
+
+`check_textures.py`'s opening lines say how the four look measures are taken.
+
+## `pack.toml`
+
+Written by the texture brief before format 1, and unchanged by it: a pack manifest for the
+finished pictures. `[pack]` is left for the owner to fill in (`name`, `source`, `author`,
+`licence`, `may_commit`), and `[textures]` has a line a material that draws a picture,
+`<material> = { slot = "<slot>" }`. The format of a pack, its `[models]` for Props and its
+`[textures]`, is in [`packs/__init__.py`](../packs/__init__.py); `python scripts/check_pack.py
+<folder>` checks one ([`scripts/check_pack.py`](../scripts/check_pack.py)). A Prop's model entry
+names a `kind` from `props.json`.
+
+## `styles/art_style.json`
+
+[`styles/art_style.json`](../styles/art_style.json) is the Prop art style as data: every number
+and rule of [`docs/PROP_STYLE.md`](PROP_STYLE.md) and the by-kind table of
+[`docs/PROP_BUDGETS.md`](PROP_BUDGETS.md). The brief copies it whole into `brief.json`
+`art_style`. The guides are the prose for a person, with the reasons; this table says where each
+field is, not what the numbers are.
+
+| Field | Type | Meaning | Unit | From |
+|---|---|---|---|---|
+| `format` | integer | the format number | | |
+| `about` | string | one line on what the file is | | |
+| `sources` | object | where the numbers come from: the two guides, the stock catalogue's commit, how many stock models and Props were counted (`catalogue_models`, `catalogue_archives`, `placed_props`, `placed_props_classic`), when and on how many textures the looks were measured (`textures_measured`, `textures_measured_count`, `textures_measured_models`), and the files the format, the pack rules, the measures and the painting rules live in | counts of models and textures; a date | the guides' opening lines |
+| `era` | object | `default` (`classic`), what it `covers` (the original game through Velious) and the `upper_edge` (Luclin, Planes of Power) | | PROP_STYLE, ["The look in one paragraph"](PROP_STYLE.md#the-look-in-one-paragraph) |
+| `look` | list of strings | the look's rules, one short line each | | the same, and ["Textures"](PROP_STYLE.md#textures) |
+| `triangles.match_eras` | list of strings | the stock eras whose counts to match (`classic`, `kunark`) | | PROP_STYLE, ["Shape and triangles"](PROP_STYLE.md#shape-and-triangles) |
+| `triangles.classes` | list | each class of Prop: `class`, `examples` (kinds), `about` `[lo, hi]` (`null` for no bound), `at_most` (`null` for none), `note`; small clutter also has `crate` | triangles | the same |
+| `triangles.round_sides` | list | the sides a round part has | sides | the same |
+| `triangles.rules` | list of strings | where triangles go and where they don't | | the same |
+| `triangles.pack_check` | object | the pack check's `warn_over` and `refuse_over`, and the file they are `from` | triangles | [`rules/packs.toml`](../rules/packs.toml) `[limits]` |
+| `textures.measures` | object | by measure (`lum_mean` brightness, `lum_std` contrast, `saturation` colour strength, `edge_energy` fine detail), then era (`classic_to_velious`, `luclin_and_pop`): `{middle_half: [lo, hi], median}`; contrast's median is `null` | `%` | PROP_STYLE, ["Textures"](PROP_STYLE.md#textures) |
+| `textures.measures_unit`, `measures_about`, `reading` | string | the measures' unit (`%`), where each measure is defined (the texture sheet's `style.measures`), and what the numbers say in words | | the same |
+| `textures.size_px` | object | `default` 256, `large` 512, `small` `[64, 128]`, `max` 1,024, `power_of_two`; and how many stock textures are at 256, 512 and 1,024 (`stock_at_<n>`) of `stock_models` | px; counts | the same, and PROP_BUDGETS |
+| `textures.per_prop` | object | `usual` `[1, 2]` textures a Prop, the stock `stock_median` and `stock_p90`, and `share` (share one sheet across a set) | textures | the same |
+| `textures.alpha` | object | when a picture may have alpha: `use`, `cut_out_only`, `soft` | | PROP_STYLE, ["Textures"](PROP_STYLE.md#textures) |
+| `wear.tiers` | list | the three wear tiers (`as built`, `abandoned`, `ruined`), each `{tier, what}` | | the same; `tiers_from` names the texture sheet's `style.wear` |
+| `wear.conditions`, `wear.rules` | list of strings | the model conditions (`pristine`, `ruined`) and how a ruined model is made and used | | the same |
+| `scale` | object | `player_m` 1.83 and `player_u` 6 (a player's height), `u_per_m` 3.28, `export_unit` `m`, the pack check's `longest_u` 100 and `shortest_u` 0.2 with the guide's `longest_m` 30 and `shortest_m` 0.06, `limits_from`, and the `rule` on size | m and u, as named | PROP_STYLE, ["Size and scale"](PROP_STYLE.md#size-and-scale) |
+| `model` | object | the glTF rules: `format`, `files`, `one_per_file`, `triangles_only`, what is `not_inside`, `up` `+Y`, `front` `+Z`, `unit` `m`, the `origin` by mount, what the pack check measures (`measured_by_check`), the manifest `flags` (`solid`, `indoors`, `column`, `upside_down`, `front`) with what each means, and `rules` | | PROP_STYLE, ["Built so the generator can place it"](PROP_STYLE.md#built-so-the-generator-can-place-it) |
+| `kinds` | object | by kind, every kind stock places at least 5 of (78 today) | | the two guides' tables ([below](#each-entry-of-kinds)) |
+
+### Each entry of `kinds`
+
+| Field | Type | Meaning | Unit | From |
+|---|---|---|---|---|
+| `models` | integer | how many stock models of the kind were measured | models | PROP_STYLE's size table |
+| `height_m`, `width_m`, `depth_m` | number | a stock model's usual size | m | the same |
+| `mount` | string | where stock stands it: `floor`, `wall`, `ceiling` or `raised` | | the same |
+| `solid` | string | `solid`, `partial` or `passable`: how much of it stops a player | | the same |
+| `triangles` | object | `median`, `p90`, `max`, `classic_median`, `classic_max`; `null` where the guide shows none | triangles | PROP_BUDGETS, ["By kind"](PROP_BUDGETS.md#by-kind) |
+| `texture_px` | integer | the usual picture side | px | the same |
+
+A change to the style goes in `styles/art_style.json` first, then in the guides.
+
+## The fixture
+
+`tests/fixtures/brief/tomb/` (planned) holds the tomb brief's four data files, `brief.json`,
+`props.json`, `slots.json` and `pack.toml`, from `python scripts/texture_brief.py --theme tomb`
+(8 seeds, 16 rooms). Not `brief.md`, whose wording may change freely, nor the templates or the
+check script. `tests/test_theme_brief.py` (planned, a `slow` test, so in the full tier only)
+writes a fresh tomb brief and compares the four files with the fixture, naming the first field
+that differs.
+
+**Refreshing it** is only for a change that means to change a theme's look data (a palette, a
+texture recipe, a decor recipe a tomb room takes), never to make the test pass:
+
+1. Write the brief to a scratch folder:
+   `python scripts/texture_brief.py --theme tomb --output <scratch folder>`.
+2. Copy its `brief.json`, `props.json`, `slots.json` and `pack.toml` over
+   `tests/fixtures/brief/tomb/`.
+3. Say in the commit what changed in the files and why.
+
+The bytes are measured on this project's kind of machine, as every recorded hash here is
+([`docs/LESSONS.md`](LESSONS.md), "A build's bytes depend on the processor and the system"):
+`slots.json` holds numbers measured on painted pictures. Refresh the fixture on the same kind of
+machine.
