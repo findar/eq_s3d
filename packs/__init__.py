@@ -49,24 +49,54 @@ about that kind. It may say:
 
 Everything else is measured from the mesh (``packs/measure.py``). Of the models of a kind that
 suit a room, each is as likely as the next.
+
+A pack may also hold texture art, under the same licence and source (``packs/sheets.py``), and
+then needs no ``[models]``. ``[textures]`` names a picture for each material, by the material's
+name as the artist's brief writes it (``scripts/texture_brief.py``'s ``slots.json``), drawn as
+it is::
+
+    [textures]
+    temple_wall = { slot = "surface" }                  # its file is temple_wall.png
+    temple_floor = { slot = "surface", file = "floors/t.png", abandoned = "floors/t_worn.png" }
+    liquid_water = { slot = "liquid", frames = ["water_f02.png"], frame_ms = 150 }
+
+===============  =================================================================================
+``slot``         needed: the texture sheet's slot for the material, its ``kind`` in the brief
+``file``         its picture in the pack's folder; else ``<its name>.png``
+``materials``    more materials the same picture fills, as ``["liquid_water_deep"]``
+``frames``       a liquid's loop after the first picture; ``frame_ms``, each frame's time
+``abandoned``    the picture of its abandoned wear variant; ``ruined``, of its ruined one. A
+                 variant with none takes the plain picture
+===============  =================================================================================
+
+``[picks]`` holds tables that choose a picture by rule, the way the Kenney library does, from
+every PNG at the top of the pack's folder, by its file name without ``.png`` (``""`` is none):
+``tint`` (0 to 1), ``natural`` (a list), ``surfaces`` (``floor``, ``wall``, ``ceiling``),
+``ground``, ``liquids``, ``large`` (a picture to its big-builder form), ``recolours`` (a name to
+``[hue turn, saturation, value]``), ``cover`` and ``themes`` (a theme to its surfaces).
+
+A picture's sides are each a power of two, at most the size cap of ``rules/packs.toml``.
+``scripts/check_pack.py`` also checks it against the texture sheet: a named picture's slot is
+the one its material takes, and it is the sheet's tile size square; a picked one's sides divide
+the tile size.
 """
 
 from __future__ import annotations
 
-import difflib
-import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from scene import METRES_PER_UNIT, Model, Texture
 
 from . import measure
+from .fields import MANIFEST, NAME, NAMES, Fault, Table
 from .gltf import Refused, contents, read
 from .rules import MOUNTS, Kind, Limits, PackRules, default_rules
+from .sheets import Named, Picks, Picture, Sheets
+from .sheets import read as read_sheets
 
-MANIFEST = "pack.toml"
 NEUTRAL = "neutral"
 UNKNOWN = "unknown"
 CONDITIONS = ("ruined", "pristine")
@@ -75,19 +105,6 @@ FRONTS = {"+z": "-y", "-z": "+y", "+x": "+x", "-x": "-x"}
 _OPPOSITE = {"+x": "-x", "-x": "+x", "+y": "-y", "-y": "+y"}
 #: Over this share of its surface solid a model is solid, and under the other passable.
 SOLID, PASSABLE = 0.95, 0.05
-_NAME = re.compile(r"[a-z][a-z0-9_]{0,31}")
-
-
-@dataclass(frozen=True)
-class Fault:
-    """What is wrong, or worth a warning: with which model (none: the pack), in which field."""
-
-    model: str
-    field: str
-    text: str
-
-    def __str__(self) -> str:
-        return ": ".join(filter(None, (self.model or MANIFEST, self.field, self.text)))
 
 
 class PackError(ValueError):
@@ -151,6 +168,7 @@ class Pack:
     models: Dict[str, PackModel]        # by key
     textures: Dict[str, Texture]        # by name: every picture its models use
     warnings: Tuple[Fault, ...] = ()
+    sheets: Sheets = Sheets()           # its texture art: [textures] and [picks]
 
 
 def load(folder: Path, rules: Optional[PackRules] = None) -> Pack:
@@ -166,8 +184,8 @@ def load(folder: Path, rules: Optional[PackRules] = None) -> Pack:
     except (ValueError, OSError, RecursionError) as e:
         raise PackError(folder, [Fault("", "", str(e))]) from e
 
-    top = _Table("", data, faults)
-    head = _Table("", top.table("pack"), faults)
+    top = Table("", data, faults)
+    head = Table("", top.table("pack"), faults)
     name = head.name("name", 'as in name = "tavern"')
     pack = {f: head.text(f, needed) for f, needed in (
         ("source", "where the pack came from: a web address, or a few words"),
@@ -177,29 +195,32 @@ def load(folder: Path, rules: Optional[PackRules] = None) -> Pack:
     shared = _Shared(head.choice("front", FRONTS, "+z", _SIDES),
                      head.positive("scale", 1.0), head.name("set", default=NEUTRAL))
     head.rest()
-    entries = top.table("models")
+    entries = top.table("models", needed=False)
+    named, picks = top.table("textures", needed=False), top.table("picks", needed=False)
     top.rest()
-    if not entries and not faults:
+    if not entries and not named and not picks and not faults:
         faults.append(Fault("", "models", "missing: under [models], a line for each model, as in "
-                                          'chair = { kind = "chair" }'))
+                                          'chair = { kind = "chair" }; or [textures] for a pack '
+                                          "of pictures"))
+    sheets = read_sheets(folder, named, picks, faults, rules.limits)
 
     models: Dict[str, PackModel] = {}
     textures: Dict[str, Texture] = {}
     warnings: List[Fault] = []
     for key, entry in entries.items():
-        if not _NAME.fullmatch(key):
-            faults.append(Fault(key, "", _NAMES))
+        if not NAME.fullmatch(key):
+            faults.append(Fault(key, "", NAMES))
         elif not isinstance(entry, dict):
             faults.append(Fault(key, "", 'write what it is, as in { kind = "chair" }'))
         else:
-            made = _model(folder, name, key, _Table(key, entry, faults), shared, rules, textures,
+            made = _model(folder, name, key, Table(key, entry, faults), shared, rules, textures,
                           warnings)
             if made is not None:
                 models[made.key] = made
     if faults:
         raise PackError(folder, faults)
     return Pack(name, pack["source"], pack["author"], pack["licence"], may_commit, models, textures,
-                tuple(warnings))
+                tuple(warnings), sheets)
 
 
 @dataclass(frozen=True)
@@ -211,7 +232,7 @@ class _Shared:
     set: str
 
 
-def _model(folder: Path, pack: str, name: str, entry: _Table, shared: _Shared, rules: PackRules,
+def _model(folder: Path, pack: str, name: str, entry: Table, shared: _Shared, rules: PackRules,
            textures: Dict[str, Texture], warnings: List[Fault]) -> Optional[PackModel]:
     """One entry's model, or None with its faults filed."""
     before = len(entry.faults)
@@ -284,84 +305,10 @@ def _fits(positions: Any, limits: Limits) -> None:
 
 # -- the manifest's fields --------------------------------------------------------------------
 
-_NAMES = "a name is lower-case letters, digits and _, from a letter, 32 at most"
 _SIDES = ("the side its front is on, one of +z, -z, +x, -x as the file has them (glTF is Y up, so "
           "a side is never +y or -y)")
 
 
-@dataclass
-class _Table:
-    """A table of the manifest: each field is asked for once, and ``rest`` faults what nothing
-    asked for. A bad value is filed as a fault and its default given back."""
-
-    model: str
-    data: Mapping[str, Any]
-    faults: List[Fault]
-    asked: List[str] = field(default_factory=list)
-
-    def fault(self, name: str, text: str) -> None:
-        self.faults.append(Fault(self.model, name, text))
-
-    def get(self, name: str, default: Any, wanted: str, good: Callable[[Any], bool]) -> Any:
-        self.asked.append(name)
-        if name not in self.data:
-            if default is None:
-                self.fault(name, f"missing: write {wanted}")
-            return default
-        value = self.data[name]
-        if good(value):
-            return value
-        self.fault(name, f"{value!r} won't do: write {wanted}")
-        return default
-
-    def text(self, name: str, wanted: str, default: Optional[str] = None) -> str:
-        return self.get(name, default, wanted or "some text",
-                        lambda v: isinstance(v, str) and bool(v.strip())) or ""
-
-    def name(self, name: str, wanted: str = "", default: Optional[str] = None) -> str:
-        return self.get(name, default, ", ".join(filter(None, (_NAMES, wanted))),
-                        lambda v: isinstance(v, str) and bool(_NAME.fullmatch(v))) or ""
-
-    def names(self, name: str) -> Tuple[str, ...]:
-        return tuple(self.get(name, (), f'a list of names, as in ["ice"]: {_NAMES}', lambda v: (
-            isinstance(v, list)
-            and all(isinstance(x, str) and _NAME.fullmatch(x) for x in v))))
-
-    def flag(self, name: str, default: bool) -> bool:
-        return self.get(name, default, "true or false", lambda v: isinstance(v, bool))
-
-    def positive(self, name: str, default: float) -> float:
-        return float(self.get(name, default, "a number over 0", lambda v: (
-            isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v < 1e6)))
-
-    def choice(self, name: str, choices: Any, default: Optional[str], wanted: str) -> str:
-        value = self.data.get(name)
-        near = _nearest(value, choices)
-        return self.get(name, default, f"{near!r}?" if near else wanted,
-                        lambda v: isinstance(v, str) and v in choices) or ""
-
-    def table(self, name: str) -> Mapping[str, Any]:
-        self.asked.append(name)
-        value = self.data.get(name)
-        if isinstance(value, dict):
-            return value
-        if name != "models" or value is not None:
-            self.fault("", f"there is no [{name}] table in it")
-        return {}
-
-    def rest(self) -> None:
-        for name in self.data:
-            if name not in self.asked:
-                near = _nearest(name, self.asked)
-                self.fault(name, f"no such field{f': did you mean {near}?' if near else ''}"
-                                 + ("" if near else f": there are {', '.join(self.asked)}"))
-
-
-def _nearest(value: Any, choices: Any) -> Optional[str]:
-    if not isinstance(value, str) or value in choices:
-        return None
-    return next(iter(difflib.get_close_matches(value.lower(), list(choices), 1, 0.7)), None)
-
-
-__all__ = ["CONDITIONS", "FRONTS", "MANIFEST", "MOUNTS", "NEUTRAL", "UNKNOWN", "Fault", "Pack",
-           "PackError", "PackModel", "PackRules", "default_rules", "load"]
+__all__ = ["CONDITIONS", "FRONTS", "MANIFEST", "MOUNTS", "NEUTRAL", "UNKNOWN", "Fault", "Named",
+           "Pack", "PackError", "PackModel", "PackRules", "Picks", "Picture", "Sheets",
+           "default_rules", "load"]

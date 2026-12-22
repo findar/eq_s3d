@@ -444,8 +444,30 @@ def style_lines(entries: List[Entry], title: str = "") -> List[str]:
     return out
 
 
+def pack_manifest(entries: List[Entry], title: str) -> str:
+    """A ``pack.toml`` for the brief's pictures (``packs/``): ``[pack]`` for the owner to fill,
+    and a ``[textures]`` line per file with its slot. A slot that draws no picture has none."""
+    import re
+    lines = [f"# The {title} brief's pictures as an asset pack. Fill in [pack], put each PNG beside",
+             "# this file, and check the folder: python scripts/check_pack.py <this folder>",
+             "", "[pack]",
+             'name = ""        # lower-case letters, digits and _, from a letter',
+             'source = ""      # where the pictures came from',
+             'author = ""      # who painted them',
+             'licence = ""     # what lets you use them, as in "CC0-1.0"',
+             "may_commit = false   # true when the licence lets them be in a public repository",
+             "", "[textures]"]
+    for e in entries:
+        if e.slot["layout"] == "none":
+            continue
+        key = e.name if re.fullmatch(r"[A-Za-z0-9_-]+", e.name) else json.dumps(e.name)
+        lines.append(f'{key} = {{ slot = "{e.slot["kind"]}" }}')
+    return "\n".join(lines) + "\n"
+
+
 def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
-    """Write ``brief.md``, ``slots.json`` and ``templates/<material>.png`` to *out_dir*."""
+    """Write ``brief.md``, ``slots.json``, ``pack.toml`` and ``templates/<material>.png`` to
+    *out_dir*."""
     sheet = load_sheet()
     size = sheet["tile_px"]
     out_dir = Path(out_dir)
@@ -473,6 +495,9 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
              "- Average colour: today's picture's mean. Keep within 24 levels of it on each channel, "
              "so a set matches its wall; the style guide's look band is the limit no tile goes past, "
              "and where the two disagree the band wins.",
+             "- `pack.toml`, beside this brief, makes the finished pictures an asset pack: fill in its "
+             "`[pack]`, put each PNG beside it and check the folder with "
+             "`python scripts/check_pack.py <folder>`.",
              "- A file listed in more than one theme's brief (a liquid, a corridor doorway sheet) is "
              "one file those themes share.",
              "- The templates' pictures are today's procedural placeholders: they show the intended "
@@ -521,6 +546,7 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
         bands[prof] = json.loads((STYLES / f"{prof}.json").read_text(encoding="utf-8"))["textures"]["look"]
     (out_dir / "slots.json").write_text(json.dumps({"title": title, "tile_px": size, "look_bands": bands,
                                                     "slots": manifest}, indent=1), encoding="utf-8")
+    (out_dir / "pack.toml").write_text(pack_manifest(entries, title), encoding="utf-8")
     import shutil
     shutil.copyfile(Path(__file__).resolve().parents[2] / "scripts" / "check_textures.py",
                     out_dir / "check_textures.py")

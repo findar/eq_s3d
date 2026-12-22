@@ -317,8 +317,8 @@ class _File:
         said = json.dumps([surface, tint.round(6).tolist(), cut]).encode()
         name = f"{self.prefix}_{hashlib.sha1(data + said).hexdigest()[:10]}"
         if name not in self.textures:
-            pixels = self.pixels(data) if data else np.full((PLAIN, PLAIN, 4), 255, np.uint8)
-            self.textures[name] = Texture(name, _tinted(pixels, tint, surface, cut))
+            got = pixels(data, self.limits) if data else np.full((PLAIN, PLAIN, 4), 255, np.uint8)
+            self.textures[name] = Texture(name, _tinted(got, tint, surface, cut))
         slot = self.slots[which] = len(self.materials)
         label = re.sub(r"[^a-z0-9]+", "_", str(source.get("name", "")).lower()).strip("_")[:24]
         self.materials.append(Material(
@@ -336,20 +336,23 @@ class _File:
         image = self.item("images", source)
         return self.outside(image["uri"]) if "uri" in image else self.view(image["bufferView"])[0]
 
-    def pixels(self, data: bytes) -> np.ndarray:
-        most = self.limits.texture
-        try:
-            with Image.open(io.BytesIO(data), formats=("PNG", "JPEG")) as image:
-                size = f"its picture is {image.width} x {image.height}"
-                if max(image.size) > most:
-                    raise Refused(f"{size}: {most} pixels a side is the most, so shrink it")
-                if any(n & (n - 1) for n in image.size):
-                    raise Refused(f"{size}: each side must be a power of two (64, 128, 256, 512)")
-                return np.array(image.convert("RGBA"))
-        except Refused:
-            raise
-        except Exception as e:      # noqa: BLE001 - Pillow raises many things over a bad picture
-            raise Refused(f"its picture can't be read as PNG or JPEG ({e})") from e
+
+def pixels(data: bytes, limits: Limits) -> np.ndarray:
+    """A PNG or JPEG file's picture as (H, W, 4) RGBA; Refused when it can't be read, a side is
+    no power of two, or it is over the limit."""
+    most = limits.texture
+    try:
+        with Image.open(io.BytesIO(data), formats=("PNG", "JPEG")) as image:
+            size = f"its picture is {image.width} x {image.height}"
+            if max(image.size) > most:
+                raise Refused(f"{size}: {most} pixels a side is the most, so shrink it")
+            if any(n & (n - 1) for n in image.size):
+                raise Refused(f"{size}: each side must be a power of two (64, 128, 256, 512)")
+            return np.array(image.convert("RGBA"))
+    except Refused:
+        raise
+    except Exception as e:      # noqa: BLE001 - Pillow raises many things over a bad picture
+        raise Refused(f"its picture can't be read as PNG or JPEG ({e})") from e
 
 
 @dataclass
