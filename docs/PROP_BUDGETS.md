@@ -1,6 +1,7 @@
 # Prop budgets: how detailed a new Prop should be
 
-This guide is for anyone making Props for an asset pack. It says how many triangles and how
+This guide is for anyone making Props for an asset pack; the whole style, with a prompt block
+for an agent, is [`PROP_STYLE.md`](PROP_STYLE.md). It says how many triangles and how
 big a texture EverQuest's own props use, so a new model fits beside them and doesn't look
 over-detailed. The numbers are measured, not guessed: every model in the 293 `_obj*.s3d`
 archives of an RoF2 install (4,651 models) was read once by the stock catalogue, which
