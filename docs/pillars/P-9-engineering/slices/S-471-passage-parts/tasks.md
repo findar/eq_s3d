@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
 
 ## Tasks
 
-- [ ] 1. The package and its part map lines
+- [x] 1. The package and its part map lines
   - Card: [cards/01-package.md](cards/01-package.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/mesh/passage/` (new), `generators/geometry.py` (its import lines only), `scripts/parts.toml` (the new lines)
