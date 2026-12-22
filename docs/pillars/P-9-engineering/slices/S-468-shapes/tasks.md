@@ -12,7 +12,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/shapes/` (new), `generators/geometry.py` (its placeholder import lines only), `scripts/parts.toml`, `scripts/check_shapes.py` (new), `scripts/check_mesh.py`
 
-- [ ] 2. The route planners move to `shapes/routes.py`
+- [x] 2. The route planners move to `shapes/routes.py`
   - Card: [cards/02-routes.md](cards/02-routes.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/shapes/routes.py`, `generators/geometry.py` (the routes lines)
