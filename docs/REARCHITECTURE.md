@@ -46,7 +46,7 @@ split, one family at a time, and the EverQuest types pushed out of the generator
 
 ## What the owner decides first
 
-All seven are decided: the owner took every default on 2026-12-21.
+D-1 to D-7 are decided: the owner took every default on 2026-12-21. D-8 and D-9 are open.
 
 | ID | Question | Decision |
 |---|---|---|
@@ -58,6 +58,7 @@ All seven are decided: the owner took every default on 2026-12-21.
 | D-6 | The slices waiting on a look (83 at the time of writing) | **Decided:** drop the ones later work replaced; the rest are looked at in batches, and no new look-and-feel slice opens until under 10 wait |
 | D-7 | One top-level package name in place of `core`, `generators`, `analyzer`, `server` | **Decided: yes,** as the last phase. A library that installs a package called `core` will clash with its host. If the owner says no, phase 8 is dropped and the rest stands |
 | D-8 | Decor, the map and the room context treat a floor cut as a solid today, because they test "not a dais". Is that meant? | Assumed: keep it. Phase 5 writes it down as a named flag in the feature kind table, so no build changes; changing it is content work |
+| D-9 | Does [phase 4d](#phase-4d-themes-as-data-and-the-brief) get a priority in [`GOALS.md`](../GOALS.md)? Priority 0 names phases 0 to 4c only | Not decided. Until the owner adds one, no slice opens for phase 4d |
 
 `GOALS.md` and the north-star lines in `AGENTS.md` are the owner's to edit. G-3 ("made from a
 prompt or controls") becomes "made from controls".
@@ -246,6 +247,7 @@ Sizes are relative: S is a slice of a few tasks, L is several slices.
 | 4 | Remove the prompt layer | S | 1 |
 | 4b | Props from asset packs; stock props removed | M | 3, 4 |
 | 4c | Texture sheets from packs | S | 4, 4b step 1 |
+| 4d | Themes as data; the brief an art tool reads | M | 4c |
 | 5 | Split `MeshBuilder`; connector parts and feature kinds | L | 3 |
 | 6 | Split `LayoutGenerator` | L | 1 |
 | 7 | Installable, versioned, orchestration out of the server | M | 3, 4 |
@@ -267,7 +269,9 @@ against that work knowingly: before it, after it, or not at all.
 a glTF export, an in-memory gate, no prompt layer and no EverQuest art in its builds. Every
 build is byte-identical to today through phases 3 and 4; phase 4b changes decor on purpose,
 once; phase 4c changes nothing unless a pack with sheets is given.
-Phases 5 to 8 are maintainability; the owner can reorder them against content work.
+Phase 4d and phases 5 to 8 are maintainability; the owner can reorder them against content work.
+Phase 4d is best placed before phase 5: it is smaller, it changes no build, and it takes look
+data out of the code that phase 5 splits.
 
 ### Phase 0: decisions and branches
 
@@ -526,6 +530,89 @@ table; `python scripts/check_pack.py` fails a sheet whose image is the wrong siz
 a build pointed at a pack with one replaced wall texture shows it in the `.glb` and the `.eqg`
 (a test, not a look); the Pages smoke passes.
 
+### Phase 4d: themes as data, and the brief
+
+The goal is that the look of a zone can change without touching the code that builds it: a
+new theme is one new file, and a tool outside this project can read what art a theme needs
+and make a pack for it. Read on 2026-12-21, the code is not there yet:
+
+- **A theme is not one thing.** The 12 names are a Python list (`VALID_DUNGEON_THEMES` in
+  [`ai/schema.py`](../ai/schema.py)). A theme's name is written in quotes on 75 lines of 12
+  files under `generators/` (22 in `semantics.py`, 18 in `districts.py`, 13 in
+  `liquid_looks.py`, 11 in `ladder.py`), and eight files under `rules/` are keyed by it.
+- **Colours are code.** `_THEME_PALETTES`, `_TINT_PALETTES`, `_DISTRICT_PALETTES` and
+  `PURPOSE_PALETTES` in [`generators/semantics.py`](../generators/semantics.py) give a base
+  colour and a few words for a floor and a wall, and nothing else.
+- **Some behaviour hides behind a name:** `ISLAND_THEMES` and the cave's warm light in
+  `semantics.py`, `LAVA_THEMES` in `wilderness/matrix.py`, `WATER_BY_THEME` and
+  `SLIME_BY_THEME` in `liquid_looks.py`.
+- **Half a brief exists.** `python scripts/texture_brief.py --theme <theme>` writes
+  `brief.md`, `slots.json`, a `pack.toml` to fill in, a template picture per material and a
+  check script. It says nothing of props, and the style of the art is prose
+  ([`PROP_STYLE.md`](PROP_STYLE.md)).
+
+**Three layers.** Where a setting belongs follows one question: can changing it move a vertex?
+
+| Layer | Holds | Where it lives |
+|---|---|---|
+| Surface look | colours, texture patterns, light colour, which model a prop is | data and packs; this phase |
+| Shape look | wall style, ceiling form, stair and pillar forms, sizes by race | data picks and tunes; code builds; the walk gate judges ([phase 5](#phase-5-split-meshbuilder)) |
+| Structure | the room graph, layout, heights, links | code |
+
+A shape is never described in data: that would need a language for shapes, and a low-polygon
+style doesn't repay one.
+
+**Steps.** Each is one merge. Every commit is a `Move:` unless it says otherwise.
+
+1. **The theme brief, format 1.** One command writes one folder for a theme. It holds what
+   the texture brief writes today, and adds `brief.json` (a `format` number, the theme's
+   colours and words as the code has them, the art style) and `props.json` (each kind of prop
+   the theme's decor rules ask for: category, kind, mount, and the size and triangle limits
+   from [`rules/packs.toml`](../rules/packs.toml)). The art style moves from prose to a data
+   file, `styles/art_style.json`. The format is written down in `docs/BRIEF_FORMAT.md`, and
+   one brief is committed as a fixture. This step gathers from the code as it is and moves
+   nothing, so no build changes.
+2. **The "add one theme" test, written before the work.** It puts one made-up theme file in a
+   temporary folder, points the theme loader there, and builds a zone with it. It is marked as
+   expected to fail until step 6. What it takes to pass is this phase's list of work.
+3. **One file per theme,** `rules/themes/<name>.toml`, read by one loader. It holds the
+   colours by role, the words, the recipe rows for its surfaces (from
+   [`styles/texture_recipes.json`](../styles/texture_recipes.json)) and its flags. The four
+   palette tables leave `semantics.py`; the values don't change. Roles the code doesn't read
+   yet (ceiling, trim, accent, metal, light) may be listed for the brief, and are read by
+   content work later.
+4. **A name test becomes a flag.** `ISLAND_THEMES` becomes `islands = true` in the theme's
+   file, `LAVA_THEMES` a `lava` flag, the liquid looks a table in the file, and so on for each
+   place code asks which theme it is. After this step code asks what a theme has.
+5. **The tables keyed by theme stay where they are** (doors, topology, decor rooms, lights,
+   room purposes, scales): each belongs to its own reader. Each gets a default row, so a theme
+   with no row of its own still builds. A default that no shipped theme reads changes no
+   build. A check lists the themes that lean on a default.
+6. **The list comes from the folder.** `VALID_DUNGEON_THEMES` is built from `rules/themes/`.
+   The order of that list is part of a build's bytes wherever a draw picks by position, so
+   each file carries its place. The web page's list comes from the same source. The test from
+   step 2 loses its mark.
+7. **Checks that keep it true.** The part check fails on a theme's name in quotes under
+   `generators/` outside the loader. A test proves every theme has every colour role and every
+   surface. A test builds one seed twice, with and without a pack that carries texture sheets,
+   and compares the world mesh: positions and triangles must be the same. If they are not,
+   that is a finding to report, not a test to loosen.
+8. **The brief reads the theme files.** The fixture from step 1 must come out the same; that
+   is the proof, with no new test.
+
+**Held while it runs:** `generators/semantics.py`, `generators/districts.py`,
+`generators/liquid_looks.py`, `generators/ladder.py`, `ai/schema.py`,
+`styles/texture_recipes.json`. It also edits one line each in `geometry.py` and `layout.py`;
+if phase 5 or 6 holds those, the edits go through that phase. Another session has been
+changing the format of `rules/`; the lead checks its state before step 3.
+
+**Stop points:** after step 1 (the brief works, nothing moved), after step 4, or after step 8.
+
+Done when: `python scripts/equiv.py check` passes with no re-record over the whole phase;
+`python scripts/check_commits.py` is clean over its range; the "add one theme" test passes
+with no mark; `python scripts/check_parts.py` finds no theme name under `generators/`; the
+mesh comparison test passes; the brief fixture is unchanged between step 1 and step 8.
+
 ### Phase 5: split `MeshBuilder`
 
 The goal is that changing how one kind of passage or room piece is built means editing one
@@ -689,7 +776,8 @@ pass.
 ### Phase 9: content work resumes
 
 Open from the end of phase 4c, outside files a split holds. In this order: real prop packs,
-tagged, and real texture sheets (the owner sources or commissions them); one structured material key replacing
+tagged, and real texture sheets (the owner sources or commissions them, or an art tool makes
+them from a theme's brief: see "Not in this plan"); one structured material key replacing
 the name parsers, when the texture plan first adds an axis; then the rest of the texture plan
 (mipmaps and DXT in the EverQuest exporter, edge layers, state as its own axis, the commission
 brief); then layout work. A seed-pinned test is rewritten as a rule that holds for every seed
@@ -726,6 +814,12 @@ the header against stock.
 - A `kind` stored on a corridor, per-kind random streams for room placement, and a registry for
   room shells (wall styles are already data). Phase 5 says why.
 - Renames for taste.
+- **The art tool and the packs.** A tool that makes art (by hand, bought, or generated) is its
+  own repository. It reads a brief folder ([phase 4d](#phase-4d-themes-as-data-and-the-brief))
+  and writes a pack, and runs `scripts/check_pack.py` as a command; this project never imports
+  it, so builds keep needing no network and no key. Packs that hold bought or licensed art
+  stay out of this public repository; only the made fixture pack and art that may be passed on
+  live here.
 
 ## Risks
 
@@ -835,3 +929,14 @@ with registered placers and mesh functions, and a stored feature form. It reject
 corridor kind, which would break the one-plan rule. D-8 records the floor-cut question with a
 default that changes no build. This change was not sent back to the reviewer; its claims come
 from the two traces, which cited the code line by line.
+
+### Change after acceptance (2026-12-21): phase 4d, themes as data
+
+Look data was spread through the generator's code: a theme's name on 75 lines of 12 files,
+its colours in Python tables, some behaviour behind a name, and no list of the props a theme
+needs. That blocks two things the owner wants: adding a theme without editing code, and an
+art tool in its own repository that makes a pack from what a theme asks for. Phase 4d adds a
+versioned brief, one file per theme, flags in place of name tests, and three checks (add one
+theme, no theme names in code, the mesh unchanged by a pack). It rules out describing shapes
+in data. D-9 records that it needs a priority. This change was not sent to the reviewer; its
+counts were taken from the code on the day.
