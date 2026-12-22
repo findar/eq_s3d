@@ -224,7 +224,7 @@ def _wrap_reveals(mb, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat:
     the line the frame stops at is cut on it, so the faces either side share their edges."""
     from ..geometry import REVEAL_SHARE, SURROUND_SNAP, Polygon, _clip_keep
     for end in ("from", "to"):
-        r = mb._reveals.get((cor.id, end))
+        r = mb.ctx.reveals.get((cor.id, end))
         if r is None:
             continue
         axis, at, out, w = r["axis"], r["at"], r["out"], r["w"]
@@ -366,7 +366,7 @@ def _close_mouth(mb, axis: int, plane: float, lo: float, hi: float, _depth: floa
     # it counted along the plane's axis whichever way the wall faced, so half the mouths
     # were mirrored against the wall round them, and a shaped room's run was ignored).
     mid = (c0 + c1) / 2
-    edge = next((e for e in mb._plane_runs.get((axis, round(plane, 3), inward), ())
+    edge = next((e for e in mb.ctx.plane_runs.get((axis, round(plane, 3), inward), ())
                  if min(e[0], e[1]) - 1e-6 <= mid <= max(e[0], e[1]) + 1e-6
                  and e[3] < top + head and e[4] > floor), None)
     right = inward if axis == 0 else -inward
@@ -621,8 +621,8 @@ def _add_breach_rim(mb, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float,
             mb._add_breach_spill(world, c0, c1, floor, ins,
                                  mb.material_id(spec.materials[cor.floor_material]), rng,
                                  line_u=(line - plane) * inward)
-        mb._breach_rims[cor.id] = (room, side, c0, c1, top, floor, ins, (rock, rock_rear), m_r,
-                                   random.Random(f"{t.x:.2f},{t.y:.2f},wall"))
+        mb.ctx.breach_rims[cor.id] = (room, side, c0, c1, top, floor, ins, (rock, rock_rear), m_r,
+                                      random.Random(f"{t.x:.2f},{t.y:.2f},wall"))
 
 
 def add_breach_break(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
@@ -637,7 +637,7 @@ def add_breach_break(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     every seam stays closed."""
     from ..geometry import (BREACH_BRICK, BREACH_RIM_OVER, breach_backed, breach_outline,
                             breach_slant)
-    rim = mb._breach_rims.get(cor.id)
+    rim = mb.ctx.breach_rims.get(cor.id)
     if rim is None:
         return
     room, side, c0, c1, top, floor, ins, rocks, m_r, rng = rim
