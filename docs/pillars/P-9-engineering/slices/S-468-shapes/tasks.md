@@ -27,7 +27,7 @@ Expected merges into master: 2, the step branch `agent/s468` (tasks 1 to 12) and
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/shapes/measures.py`, `analyzer/traverse.py` (the `BODY_RADIUS` line), `generators/topology/embed.py` (the `SLAB` line), `generators/shafts.py` (the `SHAFT_LANES` line)
 
-- [ ] 5. A stair's flights and wells move to `shapes/flights.py`
+- [x] 5. A stair's flights and wells move to `shapes/flights.py`
   - Card: [cards/05-flights.md](cards/05-flights.md)
   - Type: agent · Size: M · Depends: 1, 4
   - Owns: `generators/shapes/flights.py`, `generators/geometry.py` (the flights lines), `scripts/parts.toml`, `tests/test_stair_geometry.py` and `scripts/well_drop_survey.py` (their `SAFE_FALL` patches)
