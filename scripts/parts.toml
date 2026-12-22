@@ -194,6 +194,16 @@ modules = [
     "generators.liquid_looks",
     "generators.material_zone",
     "generators.materials",
+    "generators.mesh",  # MeshBuilder's method families (phase 5); geometry imports them
+    "generators.mesh.bridges",
+    "generators.mesh.corridors",
+    "generators.mesh.features",
+    "generators.mesh.floors",
+    "generators.mesh.liquids",
+    "generators.mesh.openings",
+    "generators.mesh.pits",
+    "generators.mesh.rooms",
+    "generators.mesh.stairs",
     "generators.outdoor_dungeon",
     "generators.pack_rules",  # rules/packs.toml in the rule editor
     "generators.purposes",

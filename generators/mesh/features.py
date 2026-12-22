@@ -1,0 +1,187 @@
+"""Feature solids: a room's features built as solids, sunken steps, cut ramps and dais steps."""
+
+from __future__ import annotations
+
+import math
+from typing import TYPE_CHECKING, Dict, Tuple
+
+if TYPE_CHECKING:
+    from ..zone_spec import RoomSpec, ZoneSpec
+
+
+def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
+    from ..geometry import _shows_top
+    from ..room_features import PIT, SUNKEN
+    if not room.features:
+        return
+    wall_mat = mb.material_id(spec.materials[room.wall_material])
+    floor_mat = mb.material_id(spec.materials[room.floor_material])
+    for feat in room.features:
+        if feat.kind == SUNKEN:
+            mb._add_sunken_steps(feat, room, wall_mat, floor_mat)
+            continue
+        if feat.kind == PIT:
+            mb._add_cut_ramp(feat, room, spec, wall_mat, floor_mat)
+            continue
+        top = feat.height if feat.height > 0 else room.height
+        mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
+                      floor_mat if feat.kind == "dais" else wall_mat,
+                      walkable=feat.kind == "dais", shown_top=_shows_top(feat, room))
+        if feat.kind == "dais":
+            mb._add_dais_steps(feat, room, wall_mat, floor_mat)
+
+
+def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:
+    """A closed solid over ``plan``, from z0 to z1. Its foot and head stand past a moving
+    floor or ceiling, so those meet it with no gap. Its caps close it; only a walkable
+    top faces up as floor. A ``shown_top`` (a short Feature's, step 43) adds a face up on
+    the down-facing lid, so the top draws from above; it is collidable, as the lid is,
+    and every reader of floor leaves it out by its Feature (:func:`feature_top_faces`)."""
+    from ..geometry import SOLID_CORNER, WALL_ROW, Polygon, Vertex, _solid_ring, _start_run
+    pts = _solid_ring(plan)
+    rows = max(1, round((z1 - z0) / WALL_ROW))
+    scale = mb._uv_scale[side_mat]
+    # The texture's run round the ring, at ``pts[k]``: a face's ``u`` grows to a viewer's
+    # right, from ``pts[k]`` to ``pts[k + 1]``, so the run counts up the ring's way and
+    # every face carries on from the one before. Before step 435 it counted up but each
+    # face laid it from ``pts[k + 1]`` back, so the bricks of every piece of a long side
+    # (``_solid_ring`` splits them at ``WALL_ROW``) started off its neighbour's. At a
+    # corner (a turn over ``SOLID_CORNER``) it starts again where the world puts it, so a
+    # side lines up with any wall on its plane (two Features side by side, step 435); round
+    # a curve it runs on.
+    # The run starts at the ring's sharpest turn (its first, on a tie), so where it closes
+    # is a corner, never part way round a curve (step 439: a curved Feature whose ring
+    # began mid-curve broke its texture there, between two near-coplanar faces).
+    n = len(pts)
+    turns = []
+    for k in range(n):
+        prev, b, a = pts[k - 1], pts[k], pts[(k + 1) % n]
+        back_run, run = math.hypot(b[0] - prev[0], b[1] - prev[1]), math.hypot(a[0] - b[0], a[1] - b[1])
+        turns.append(None if back_run < 1e-9 or run < 1e-9 else
+                     1.0 - ((b[0] - prev[0]) * (a[0] - b[0]) + (b[1] - prev[1]) * (a[1] - b[1])) / (back_run * run))
+    first = 0
+    for k in range(n):
+        if turns[k] is not None and turns[k] > (turns[first] if turns[first] is not None else -1.0) + 1e-9:
+            first = k
+    alongs: Dict[int, float] = {}
+    along = 0.0
+    for j in range(n):
+        k = (first + j) % n
+        b, a = pts[k], pts[(k + 1) % n]
+        run = math.hypot(b[0] - a[0], b[1] - a[1])
+        if run < 1e-9:
+            continue
+        if j == 0 or turns[k] is None or turns[k] > 1.0 - SOLID_CORNER:
+            along = _start_run(b, a)
+        alongs[k] = along
+        along += run
+    for k in range(n):
+        b, a = pts[k], pts[(k + 1) % n]      # reversed, so the floor outside is on the left
+        run = math.hypot(b[0] - a[0], b[1] - a[1])
+        if run < 1e-9:
+            continue
+        along = alongs[k]
+        normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
+        for row in range(rows):
+            lo, hi = z0 + (z1 - z0) * row / rows, z0 + (z1 - z0) * (row + 1) / rows
+            mb._add_face([(a[0], a[1], lo), (a[0], a[1], hi), (b[0], b[1], hi), (b[0], b[1], lo)],
+                         [((along + run) * scale, -lo * scale), ((along + run) * scale, -hi * scale),
+                          (along * scale, -hi * scale), (along * scale, -lo * scale)],
+                         normal, side_mat)
+    cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    top_uv = mb._uv_scale[top_mat]
+    top_at: Dict[Tuple[float, float], int] = {}
+
+    def top_vertex(x, y):
+        """A walkable or shown top shares its vertices: one surface, with no seams."""
+        k = top_at.get((x, y))
+        if k is None:
+            k = top_at[(x, y)] = len(mb.vertices)
+            mb.vertices.append(Vertex(x=x, y=y, z=z1, nx=0, ny=0, nz=1, u=x * top_uv, v=-y * top_uv))
+        return k
+
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        if walkable:
+            mb.polygons.append(Polygon(top_vertex(cx, cy), top_vertex(*a), top_vertex(*b), top_mat, 0))
+        else:
+            tri = [(cx, cy), b, a]
+            mb._add_face([(x, y, z1) for x, y in tri], [(x * top_uv, -y * top_uv) for x, y in tri],
+                         (0, 0, -1), top_mat)
+        tri = [(cx, cy), b, a]
+        mb._add_face([(x, y, z0) for x, y in tri], [(x * top_uv, -y * top_uv) for x, y in tri],
+                     (0, 0, -1), top_mat)
+    if shown_top and not walkable:
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            mb.polygons.append(Polygon(top_vertex(cx, cy), top_vertex(*a), top_vertex(*b), top_mat, 0))
+
+
+def _add_sunken_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
+    """A sunken floor's steps (step 328): down its ``steps_side`` from the rim, each a
+    closed block standing on its bed, the highest at the rim (``sunken_step_plans``). Its
+    hole, sides and bed are the floor's (``_room_cuts``)."""
+    from ..geometry import dais_steps, sunken_step_plans
+    depth = -feat.height
+    n = dais_steps(depth)
+    for k, plan in enumerate(sunken_step_plans(feat, n)):
+        mb._add_solid(plan, room.floor_z - depth, room.floor_z - depth * (k + 1) / (n + 1),
+                      wall_mat, floor_mat, walkable=True)
+
+
+def _add_cut_ramp(mb, feat, room: RoomSpec, spec: ZoneSpec, wall_mat: int, floor_mat: int) -> None:
+    """A pit's ramp out (step 328): along its ``steps_side`` lane from the floor at the
+    rim (the high end, ``steps_side[1]``) down to the bed, in pieces that each fall no more
+    than ``MAX_SEG_RISE`` (LESSONS, "A ramp must be SUBDIVIDED"); its top is floor, its
+    side toward the pit's middle a wall from the bed up. Its outer side and high end lie
+    on the pit's own sides (``_room_cuts``)."""
+    from ..geometry import MAX_SEG_RISE, Polygon, Vertex, cut_ramp_lane
+    from ..semantics import body_height, room_race
+    lane = cut_ramp_lane(feat, body_height(room_race(spec, room)))
+    if lane is None:
+        return
+    (ax, ay), (bx, by), width, (nx, ny) = lane
+    z0, bed = room.floor_z, room.floor_z + feat.height
+    depth = z0 - bed
+    n = max(1, math.ceil(depth / MAX_SEG_RISE - 1e-9))
+    run = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / run, (by - ay) / run
+    top_uv, side_uv = mb._uv_scale[floor_mat], mb._uv_scale[wall_mat]
+    at: Dict[Tuple[float, float, float], int] = {}
+
+    def vertex(x, y, z):
+        k = at.get((x, y, z))
+        if k is None:
+            k = at[(x, y, z)] = len(mb.vertices)
+            mb.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * top_uv, v=-y * top_uv))
+        return k
+
+    # The lane's outer edge (on the pit's side) and its inner edge, high end to low end.
+    outer = [(ax + ux * run * k / n, ay + uy * run * k / n) for k in range(n + 1)]
+    inner = [(x + nx * width, y + ny * width) for x, y in outer]
+    zs = [z0 - depth * k / n for k in range(n + 1)]
+    ccw = ux * ny - uy * nx > 0         # outer -> along -> inner turns left: counter-clockwise
+    for k in range(n):
+        q = [vertex(*outer[k], zs[k]), vertex(*outer[k + 1], zs[k + 1]),
+             vertex(*inner[k + 1], zs[k + 1]), vertex(*inner[k], zs[k])]
+        if not ccw:
+            q = q[::-1]
+        mb.polygons.append(Polygon(q[0], q[1], q[2], floor_mat, 0))
+        mb.polygons.append(Polygon(q[0], q[2], q[3], floor_mat, 0))
+        # Its inner side: a wall from the bed up to the slope, facing the pit's middle.
+        (px, py), (qx, qy) = inner[k], inner[k + 1]
+        s0, s1 = run * k / n, run * (k + 1) / n
+        mb._add_face([(px, py, bed), (qx, qy, bed), (qx, qy, zs[k + 1]), (px, py, zs[k])],
+                     [(s0 * side_uv, -bed * side_uv), (s1 * side_uv, -bed * side_uv),
+                      (s1 * side_uv, -zs[k + 1] * side_uv), (s0 * side_uv, -zs[k] * side_uv)],
+                     (nx, ny, 0.0), wall_mat)
+
+
+def _add_dais_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
+    """Steps up the dais's ``steps_side``: each a closed block, the lowest furthest out. A
+    dais within one step-up needs none."""
+    from ..geometry import dais_steps, spans_walls, step_plans
+    n = dais_steps(feat.height)
+    if n == 0 or not feat.steps_side:
+        return
+    for k, plan in enumerate(step_plans(feat, n, across=spans_walls(feat, room))):
+        mb._add_solid(plan, room.floor_z, room.floor_z + feat.height * (k + 1) / (n + 1),
+                      wall_mat, floor_mat, walkable=True)
