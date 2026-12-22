@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ..context import NO_PASSAGE
+
 if TYPE_CHECKING:
     from ...zone_spec import CorridorSpec, ZoneSpec
 
@@ -72,3 +74,28 @@ def add_junction(mb, j, spec: ZoneSpec) -> None:
             sides = ((((x0, y0), (x1, y0)), (0.0, 1.0)), (((x0, y1), (x1, y1)), (0.0, -1.0)))
         for (p, q), inward in sides:
             mb._vwall(p, q, z + cor.height, top, inward, wall_mat)
+
+
+def split_at_junction(mb, x0, y0, z0, x1, y1, z1, along_x, hw, height, steps, rough,
+                      floor_mat, wall_mat, ceiling_mat, passage=None) -> bool:
+    """A leg through a junction's square (``_junction_cuts``), built either side of it, each
+    part ending square at its edge: True when the leg crossed one and was built (the funnel
+    returns), False to build it whole."""
+    if passage is None:
+        passage = NO_PASSAGE
+    axis = 0 if along_x else 1
+    a, b = (x0, y0)[axis], (x1, y1)[axis]
+    cross = y0 if along_x else x0
+    for c_axis, c_cross, lo, hi, z in passage.cuts:
+        if c_axis != axis or abs(c_cross - cross) > 1e-6 or not min(a, b) < lo < hi < max(a, b):
+            continue
+        near, far = ((lo, z), (hi, z)) if a < b else ((hi, z), (lo, z))
+
+        def at(u):
+            return (u, y0) if along_x else (x0, u)
+        mb._add_leg(x0, y0, z0, *at(near[0]), near[1], along_x, hw, height, steps, rough,
+                    floor_mat, wall_mat, ceiling_mat, passage=passage)
+        mb._add_leg(*at(far[0]), far[1], x1, y1, z1, along_x, hw, height, steps, rough,
+                    floor_mat, wall_mat, ceiling_mat, passage=passage)
+        return True
+    return False
