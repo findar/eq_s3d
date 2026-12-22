@@ -118,7 +118,8 @@ points there.
 
 - **Held files.** While a phase is splitting or re-wiring a file, only that phase's tasks edit
   it. Held now, by phase 5
-  (between steps 2 and 3; [step 468](docs/pillars/P-9-engineering/slices/S-468-shapes/archive.md) closed): `generators/geometry.py`,
+  ([step 470](docs/pillars/P-9-engineering/slices/S-470-build-context/tasks.md); it also edits a few named lines of
+  `generators/shafts.py`, `scripts/well_drop_survey.py` and `scripts/parts.toml`): `generators/geometry.py`,
   `generators/room_layouts.py`, `generators/room_features.py`, `generators/mesh/`, `generators/shapes/`; and by phase 4d
   ([step 469](docs/pillars/P-9-engineering/slices/S-469-theme-brief/tasks.md)): `scripts/texture_brief.py`,
   `generators/theme_brief.py`, `styles/art_style.json`, `docs/BRIEF_FORMAT.md`, `tests/fixtures/brief/` (the lead updates this line in the integration step). If your task
