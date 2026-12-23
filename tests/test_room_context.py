@@ -222,3 +222,23 @@ def test_the_corpus_still_matches_the_room_stage(name):
     now = record_rooms.record(record_rooms.recipe_named(name))
     assert [c.to_json() for c in now] == [c.to_json() for c in saved], \
         f"{name} differs from the room stage: re-record with scripts/record_rooms.py"
+
+
+def test_a_reached_floor_steps_and_drops_by_the_gates_limits():
+    """S-401 task 5: a room's reached floor climbs by the walk gate's step and goes down by any
+    drop the gate takes (war_city_troll's throne room, entered by a one-way drop, read as
+    reached only on the drop's ledge). The limits are the gate's agent's, not a copy."""
+    from analyzer.traverse import AgentModel
+    from generators import layout, room_context
+    agent = AgentModel()
+    assert room_context.STEP_UP == agent.max_step_up and layout.MAX_DROP == agent.max_drop
+    ledge = 120.0
+    floor = np.array([[ledge, ledge - 13.5, ledge - 13.5],
+                      [ledge, ledge - agent.max_drop, ledge - agent.max_drop - 1.0],
+                      [ledge + agent.max_drop + 1.0, np.nan, np.nan]])
+    none = np.zeros(floor.shape, bool)
+    seen = room_context._reached(floor, none, [(0, 0)])
+    assert seen[0, 1] and seen[0, 2] and seen[1, 1]       # down 13.5, then on; down the deepest
+    assert seen[1, 2]                                     # then a step down from there
+    assert not room_context._reached(floor, none, [(2, 0)])[1, 0]     # past the deepest drop
+    assert not room_context._reached(floor, none, [(0, 2)])[0, 0]     # 13.5 back up is no step
