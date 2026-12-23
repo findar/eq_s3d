@@ -695,13 +695,14 @@ pick).
 <details>
 <summary>Reference</summary>
 
-- Re-read at master `5fc2030a` with `plan_to_spec(ZonePlan.from_controls(...))` at each link's
+- Re-read at master `594e46e7` with `plan_to_spec(ZonePlan.from_controls(...))` at each link's
   settings (spec only, no mesh); the lift is the room's `pillar_lift` (`[plain, lifted]`) in
   `spec.layout["rooms"]` ([`generators/semantics.py`](../../generators/semantics.py) `pillar_lift`).
+  Both rooms are as the tests say; both links build and pass the walk check in one attempt.
 - Seed 5 room_4: a barracks, 140.5 x 112.4 u, four pillars, one door (north), lifted from 24.2
   to 34.2 u high.
-- Seed 8 room_4: a storeroom, 140.5 x 140.5 u, two plinths 6 u high and a dais 5.1 u high, one
-  door (north), lifted from 30.6 to 43.3 u high.
+- Seed 8 room_4: a storeroom, 98.4 x 112.4 u (140.5 u square at `5fc2030a`), two plinths 6 u
+  high and a dais 5.1 u high, one door (north), lifted from 30.6 to 43.3 u high.
 - The search, from each old seed: seeds 1-4 have rooms with four pillars, but none a barracks
   (seed 1's are two battle arenas, room_1 and room_8); seed 5 is the first with a barracks
   with four pillars. Seeds 6 and 7 have no storeroom with two plinths; seed 8 is the first.
@@ -1332,11 +1333,11 @@ Follow [How to run a test](README.md#how-to-run-a-test). Click **Map** to see wh
 
 A tomb (where you come in) joined to a sunken ruin. Before this step, the two rooms on either side of the hall between
 them were both lit the same cool blue. Walk from the way in to the sunken ruin: on the map it's the second District,
-and the hall into it starts at room_1.
+and the hall into it starts at room_5.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&verticality=moderate&districts=1&district_plan=tomb,sunken_ruin&seed=4&generate=1)
 
-- [ ] **[MUST]** When you cross from room_1 into room_3, does the light change colour (green in the tomb, blue-green
+- [ ] **[MUST]** When you cross from room_5 into room_6, does the light change colour (green in the tomb, blue-green
       in the sunken ruin)?
 - [ ] **[MUST]** Does each District keep one light colour through its rooms, so you can tell which one you're in by
       the light alone?
@@ -1359,6 +1360,7 @@ and the hall into it starts at room_1.
 | Boss rooms | `_label_districted`: the climax role takes the Purpose's climax type before the room's kind; a `deep` room that isn't a climax takes the arc at its depth |
 | Seeds 1–40 (and 1840275513), graph and classic, 490 Thresholds | ends alike 72 → 0; Districts alike 41 → 0; cave Districts whose boss isn't a crystal grotto 95 of 246 → 0; crystal grottos that aren't a boss 37 → 0 |
 | 62.1 through `/api/generate` (seed 4) | before (master `709e5fd`): `corr_8` room_1 ossuary and room_3 ossuary both hue 218, level 0.44 and 0.42. After: hue 145 (level 0.31) and hue 180 (level 0.29). Tomb mean hue 145, sunken ruin 180. Sunken ruin's boss room_11 was a ritual chamber, now an inner sanctum |
+| 62.1 as laid out now (seed 4) | re-read at master `594e46e7` with `plan_to_spec` at the link's settings (the link builds and passes the walk check in one attempt). The zone was laid out again since, so the hall between the Districts is `corr_5`, from room_5 (the tomb's vault, hue 145, level 0.44) to room_6 (a flooded gallery, hue 180, level 0.29); room_1 and room_3 are both tomb rooms now. Tomb room_0 to room_5 all hue 145, sunken ruin room_6 to room_11 all hue 180; its boss room_11 is still an inner sanctum |
 | 62.2 through `/api/generate` (seed 1840275513) | before: fortress boss room_8 armory, cave boss room_11 collapsed gallery, room_5 crystal grotto as a dead end. After: throne, crystal grotto, no other grotto. The cave is `cave_abandoned` (mean level 0.21) |
 
 </details>
@@ -1387,7 +1389,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). Click **Map** to see wh
 A temple dungeon in three Districts, all of them temple. District 0, where you come in, is as built. District 1 is
 ruined, and District 2 is abandoned. Walk from the way in to each of the other two.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=16&verticality=moderate&districts=1&district_plan=temple,temple,temple&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=16&verticality=moderate&districts=1&district_plan=temple,temple,temple&seed=11&generate=1)
 
 - [ ] **[MUST]** Do the three Districts look different from each other as you cross from one to the next?
 - [ ] **[MUST]** Is the ruined District the greyest and darkest of the three?
@@ -1409,7 +1411,8 @@ ruined, and District 2 is abandoned. Walk from the way in to each of the other t
 | The draw | [`generators/districts.py`](../../generators/districts.py) `draw_conditions`: weights as built 3 : abandoned 2 : ruined 1 for every District past District 0; a District with its parent's Purpose drops its parent's level; `abandoned_vs_active` drops as built. It uses a generator salted off the layout's (`condition_rng`), so nothing else in the build moves |
 | Seeds 1–40, 16 rooms, before → after | sequential: as built 116 → 78, abandoned 0 → 24, ruined 0 → 14; three temples: 64 / 52 / 0 → 56 / 35 / 25 |
 | Looks per level | [`generators/semantics.py`](../../generators/semantics.py) `VARIANTS`: saturation 1 / 0.5 / 0.25, value 1 / 0.85 / 0.7, light 1 / 0.65 / 0.45, light mood `lit` / `dim` / `faint` |
-| 54.1's zone | through `/api/generate` (seed 3): District 0 `temple` lit, District 1 `temple_ruined` faint, District 2 `temple_abandoned` dim; `layout.rooms` Districts 0, 1, 2, none differing from `rooms[*].district` |
+| 54.1's zone | seed 11, re-read at master `594e46e7` with `plan_to_spec` at the link's settings (the link builds and passes the walk check in one attempt): District 0 `temple` lit (room_0 to room_4), District 1 `temple_ruined` faint (room_5 to room_10, in from room_4), District 2 `temple_abandoned` dim (room_11 to room_15, in from room_9); `layout.rooms` Districts 0, 1, 2, none differing from `rooms[*].district`. Light saturation 0.50, 0.27 and 0.37; light level 0.61 to 1.00, 0.14 to 0.27 and 0.15 to 0.29 |
+| 54.1's seed | 54.1 was seed 3 until the zone was laid out again: there District 2 is now as built, so only two states show. Seeds 4 to 10 also give two states (District 2 as built in each); seed 11 is the first from 3 with all three |
 
 </details>
 
