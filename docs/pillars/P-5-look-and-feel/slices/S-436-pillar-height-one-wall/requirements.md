@@ -1,6 +1,6 @@
 # Requirements — S-436 Pillar height and one wall (roadmap step 436)
 
-> **STATUS: roadmap step 436, ready.** Drafted 2026-12-15 at master `efb53848` by the lead, on step 397's look, 2026-12-12: 397.1, any room with a pillar wants a taller ceiling.
+> **STATUS: roadmap step 436, done 2026-12-23.** Drafted 2026-12-15 at master `efb53848` by the lead, on step 397's look, 2026-12-12: 397.1, any room with a pillar wants a taller ceiling.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

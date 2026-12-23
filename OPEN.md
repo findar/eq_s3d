@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 4 | 0 | 3 | 1 | 55 | 63 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 9 | 16 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 39 | 27 | 5 | 188 | 278 | 141 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 37 | 27 | 5 | 188 | 276 | 143 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 6 | 76 | 110 | 101 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **46** | **46** | **46** | **27** | **404** | **569** | **483** |
+| **All** | **46** | **44** | **46** | **27** | **404** | **567** | **485** |
 
 ## Waiting on the user
 
@@ -229,8 +229,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-363](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-363) | Doorway material scale and painter | parked (low value) | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
 | [P-5-364](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-364) | Sarnak flat Box roofs | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
 | [P-5-365](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-365) | Shaped fall lowers headroom | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
-| [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373) | Pillared rooms need taller ceilings | in flight ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
-| [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374) | Fortress rooms' walls don't match the dungeon's | in flight ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-378](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-378) | Doorway roof hole at the wall | open | [step 406 look](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) |
 | [P-5-379](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-379) | Kobold throne floor uses fortress paving | open | [step 46 look](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) |
 | [P-5-380](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-380) | Covered dirt blurry, misses walls | open | [step 281 look](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) |
@@ -311,11 +309,13 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-466 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+468 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374): Fortress rooms' walls don't match the dungeon's | `5ff10939` ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) task 2: a room's surfaces take the look of its dungeon's middle drawn finish unless its own type sets it apart; rooms off their dungeon's wall 726 to 0 of 3840; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-5 |
+| [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373): Pillared rooms need taller ceilings | `1a1b3062`, `5f48bd29` ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) task 1: a room with a pillar, a plinth, or a boulder half its height stands one size-class step taller; looks 436.1 and 436.2 passed; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-5 |
 | [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195): Corridor clearance case no longer tested | `eacb48ef` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the unraced fortress case re-pinned to seed 301, which moves a pair through a corridor; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
 | [P-7-194](docs/pillars/P-7-engaging/OPEN.md#p-7-194): Rule preview shows no wings | `0fe7e1fb` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the rule preview and `scripts/topology_rules.py` finish a grown graph with the wing claim; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
 | [P-7-193](docs/pillars/P-7-engaging/OPEN.md#p-7-193): Topology rules doc describes old wings | `0fe7e1fb` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the guide's "Wing layers" describes the `[wing]` claim; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |

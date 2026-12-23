@@ -4,6 +4,13 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A room with a pillar, or a boulder half its height, stands one size-class step taller (`semantics.PILLAR_LIFT`), kept in its race's band; pillared rooms under their median plain peer 447 to 0 of 611 | `1a1b3062`, `aa120a4a`, `cbfd0e0b` |
+| 2 | One dungeon, one wall: a room's surfaces take the look of its dungeon's middle drawn finish (`look_finish`), unless its own type sets it apart; rooms off their dungeon's wall 726 to 0 of 3840 | `5ff10939` |
+| 3 | The look section | `dce56f51` |
+| batch fixes | The cases the wing layers and the batch moved: tag looks stay on their rooms, an outdoor dungeon's rooms dressed as its own, a pool clear of other pools' rims, a treasury's dead ends, re-pins | `8a880d19`, `9944a25d`, `8963d8a9`, `9dcddb31`, `e0ac34dd`, `ee8d8cac`, `a88fdd54`, `a8872b64` |
+| 4 | The look: 436.1 passed 2026-12-16; a plinth lifts its room as a pillar does after the first look; 436.2 passed 2026-12-23, both rooms stand clear over their pillars and plinths | `5f48bd29` |
+
+Committed on master (16 commits). Batch over `a88fdd54`: gate 855 passed; full 8095 passed. The lead's batch over `d69a8b60` holds it: gate 887 passed; full 8289 passed, 5 failed, all 5 pass alone.
 
 ## Decisions
 

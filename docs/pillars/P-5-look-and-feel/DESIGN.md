@@ -310,6 +310,20 @@ the most floor lift and ceiling drop the mesh draws there (`room_layouts._over`)
 .88) ([step 410](slices/S-410-low-room-daises/tasks.md)). Low rough rooms still lose more
 ([P-5-317](OPEN.md#p-5-317)).
 
+A room with a pillar stands taller ([step 436](slices/S-436-pillar-height-one-wall/tasks.md)). A room with a pillar
+Feature, a plinth, or a boulder whose top reaches half the room's plain height (`semantics.pillared`,
+`STUMP_SHARE`) stands one size-class step taller (`semantics.PILLAR_LIFT`, x1.41), kept in its race's band and a
+Slab under any room or corridor over it. The lift is applied when the Features stand
+(`room_layouts.apply_features`), and the layout record keeps `[plain, lifted]` as `pillar_lift`, so dressing the
+room again starts from the plain height and changes nothing. An outdoor dungeon's rooms and a waterfall pillar's
+stairwell take no lift ([P-5-384](OPEN.md#p-5-384), [P-5-385](OPEN.md#p-5-385)).
+
+One dungeon wears one wall (step 436). A room's wall style still comes from the finish it drew, but its surfaces'
+look (theme or rock) comes from `look_finish` on its layout record (`room_scales._set_look_finish`): the middle
+drawn finish of its dungeon's rooms (one District, theme and wing), so a dungeon's walls match. A room whose own
+type (a vault, a throne room, a dragon's lair) moves its peak finish into another style's band
+(`room_scales.apart`) wears that peak's look instead. A record saved before step 436 keeps its drawn style's look.
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline from door to door
