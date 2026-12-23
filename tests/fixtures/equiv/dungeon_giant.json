@@ -35,13 +35,13 @@
    "giant_fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "dungeon_giant.zon": "9c83d3e6fb192b37",
    "ter_dungeon_giant.ter": "e8c970ded351ca81",
-   "giant_fortress_floor.dds": "cd4069187f0953eb",
+   "giant_fortress_floor.dds": "4a5787b171bc8753",
    "giant_fortress_doorframe_wall.dds": "34540baa408fc9d8",
    "giant_fortress_ceiling.dds": "50d0b0f6cfeea927",
    "giant_fortress_panel_wall.dds": "254b1d477dbdbc42",
-   "(the archive)": "96e12e3f525d9530"
+   "(the archive)": "ec8e4051f33c7a01"
   },
-  "dungeon_giant.glb": "45f253d7fb972145",
+  "dungeon_giant.glb": "f125ab947eaef7d6",
   "dungeon_giant.rooms.json": {
    "recipe": "8f48d159d74f11dc",
    "rooms": "4f53cda18c2baa0c",
@@ -88,7 +88,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "2f26fe8447d27a9a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "7bb925a798c7a010",
+   "textures": "2d0282b7df362666",
    "sockets": "b784bf5148df7ad3",
    "seeds": "9b68206a62dcef36",
    "layout": "6a952c5bb50a9545"

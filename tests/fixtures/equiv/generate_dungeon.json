@@ -75,7 +75,7 @@
    "prop_fixture_db2ca98d7e.dds": "0a7de12130551372",
    "prop_fixture_a907851a01.dds": "1214bc5ccec7427d",
    "prop_fixture_843a8964ac.dds": "4585297eb0fc70b3",
-   "fortress_floor.dds": "96618b7f2aac0056",
+   "fortress_floor.dds": "10d1c5ce0b900f4a",
    "prop_fixture_stool.mod": "4cf8cea84133a61c",
    "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
@@ -85,7 +85,7 @@
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "21254cf867bb2d35"
+   "(the archive)": "459aaa070b2aac96"
   },
   "export/arena/arena.sql": "e19064672d674023",
   "export/arena/arena.zone.json": {
@@ -98,7 +98,7 @@
    "gates": "2e9fe5e2fb67638a",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "83a62d744f1498f4",
+   "textures": "10482737691f07a7",
    "decor": "5d1e44fcae0e94eb",
    "corridors": "3d5c2596b6ee5a1b",
    "sockets": "b784bf5148df7ad3",
@@ -157,7 +157,7 @@
    "ter_generate_dungeon.ter": "3d3dd5f5bebe2bf7",
    "prop_fixture_a907851a01.dds": "1214bc5ccec7427d",
    "prop_fixture_843a8964ac.dds": "4585297eb0fc70b3",
-   "fortress_floor.dds": "96618b7f2aac0056",
+   "fortress_floor.dds": "10d1c5ce0b900f4a",
    "prop_fixture_stool.mod": "4cf8cea84133a61c",
    "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
@@ -168,9 +168,9 @@
    "generate_dungeon.zon": "888c9c967bfdf7f8",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "7e979be4c694bbb3"
+   "(the archive)": "e6db9d5a8269e7b7"
   },
-  "generate_dungeon.glb": "f8a8fce22eafdd79",
+  "generate_dungeon.glb": "85b7314a647ff723",
   "generate_dungeon.map.svg": "5cc8d937af4cb5da",
   "generate_dungeon.request.json": {
    "plan": "19402738ba7660d6",
@@ -223,7 +223,7 @@
    "gates": "2e9fe5e2fb67638a",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "83a62d744f1498f4",
+   "textures": "10482737691f07a7",
    "decor": "5d1e44fcae0e94eb",
    "corridors": "3d5c2596b6ee5a1b",
    "sockets": "b784bf5148df7ad3",
