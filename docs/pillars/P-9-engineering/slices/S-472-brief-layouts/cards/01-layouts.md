@@ -66,3 +66,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Commit message from a file in your worktree.
 
 ## Result
+✔ `90b7b45e` · quick ✔ 5864 passed; gate and full: lead batch. Words are each slot's own (`slots[].words`), not a `slot_words` table: see the archive's Decisions. `scripts/lint.py` not run (ruff and mypy not installed).

@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s472`.
 
 ## Tasks
 
-- [ ] 1. The brief writes `layouts/`, `layout_file` and `slot_words`
+- [x] 1. The brief writes `layouts/`, `layout_file` and `slot_words`
   - Card: [cards/01-layouts.md](cards/01-layouts.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/textures/brief.py`, `generators/theme_brief.py`, `docs/BRIEF_FORMAT.md`, `tests/test_theme_brief.py`, `tests/fixtures/brief/tomb/`
