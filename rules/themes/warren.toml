@@ -5,6 +5,10 @@
 
 place = 30
 colours_hold = "multi-District zones"
+dug = true
+races_dig = true
+beside = ["sunken_ruin", "ice_keep", "cave"]
+against = ["fortress", "war_city", "tomb", "corrupted_sanctum", "mine_delve"]
 
 [colours.floor]
 rgb = [92, 78, 60]
@@ -13,3 +17,10 @@ words = "packed earth floor, straw and droppings"
 [colours.wall]
 rgb = [108, 90, 68]
 words = "dug earthen burrow wall, roots"
+
+[liquids]
+water = "swamp_water"
+slime = "bog_mud"
+
+[wood]
+painter = "crude_timber"

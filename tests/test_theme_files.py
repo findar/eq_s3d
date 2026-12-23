@@ -330,6 +330,21 @@ def test_the_shipped_files_rows_are_the_recipes_the_themes_resolve_to():
             assert got.params == want and repr(got.params) == repr(want), (t.name, row)
 
 
+def test_the_shipped_files_name_each_pair_on_both_sides():
+    """A pair holds when either file names it; the shipped files name it in both, so each file
+    reads whole. No pair is both beside and against."""
+    shipped = {t.name: t for t in _shipped()}
+    for key in ("beside", "against"):
+        for name, t in shipped.items():
+            listed = getattr(t, key)
+            assert len(set(listed)) == len(listed), (name, key)
+            for other in listed:
+                assert other in shipped, (name, key, other)
+                assert name in getattr(shipped[other], key), f"{other}.toml: {key} lacks {name!r}"
+    for name, t in shipped.items():
+        for other in t.beside:
+            assert other not in t.against and name not in shipped[other].against, (name, other)
+
 def test_the_rule_editor_lists_and_checks_every_theme_file():
     from generators import rule_schema
     listed = {f.path: f.family for f in rule_schema.rule_files()}

@@ -5,6 +5,8 @@
 
 place = 60
 colours_hold = "every zone"
+beside = ["tomb", "mine_delve", "lava_forge", "ice_keep"]
+against = ["temple", "corrupted_sanctum", "cave"]
 
 [colours.floor]
 rgb = [78, 74, 82]
@@ -13,6 +15,13 @@ words = "arcane-stained stone floor"
 [colours.wall]
 rgb = [92, 86, 100]
 words = "rune-etched dark stone wall"
+
+[liquids]
+water = "mana"
+
+[wood]
+painter = "planks"
+rgb = [86, 66, 62]
 
 [[surfaces]]
 surface = "wall"

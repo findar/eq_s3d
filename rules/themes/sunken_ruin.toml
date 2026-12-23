@@ -6,6 +6,9 @@
 place = 90
 colours_hold = "every zone"
 tint = "water"
+sump_slime = true
+beside = ["warren", "temple", "tomb", "corrupted_sanctum", "cave"]
+against = ["lava_forge", "ice_keep"]
 
 [colours.floor]
 rgb = [74, 82, 78]
@@ -14,6 +17,18 @@ words = "water-stained flagstone, algae"
 [colours.wall]
 rgb = [86, 96, 92]
 words = "damp ruined stone, waterline, moss"
+
+[liquids]
+water = "sea_water"
+
+[wood]
+painter = "planks"
+rgb = [76, 78, 64]
+
+[[pools]]
+room = "ossuary"
+form = "pool"
+chance = 0.2
 
 [[surfaces]]
 surface = "wall"
