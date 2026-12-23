@@ -11,11 +11,11 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [x] For each of the 12 themes and no theme, `--seeds 2`: exit 0; the commit body gives the count of slots with a structure, before and after.
 - [x] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes; the tomb fixture gains only new values of `structure_file`.
 - [x] `python scripts/check_parts.py` and `python scripts/check_links.py` show nothing new.
-- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: lead batch.
+- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: batch `d69a8b60` ✔.
 
 ## Pitfalls
 - **Don't edit a painter.** Call what it calls. Its private helpers may be imported, not changed.
 - **The seed.** Irregular stones come from the recipe's seed (`seed_for` of the material's name), drawn first from a new generator, as the painter does.
 - Geometry only; add, never change; commit message from a file in your worktree.
 
-## Result ✔ b81f3ca5 · quick ✔ 5894 passed; gate and full: lead batch
+## Result ✔ b81f3ca5 · quick ✔ 5894 passed; gate and full: batch `d69a8b60` ✔

@@ -6,6 +6,8 @@
 |---|---|---|
 | 1 | `b81f3ca5` | `generators/textures/structure.py` gives a structure for a barrel or corbelled vault, cobbles and setts, paving of irregular stones, and floor boards; the format document says how `dx` and `dy` read for a slanted or irregular piece |
 
+One merge into master: `01d00e2a`. Batch over `d69a8b60`: gate 887 passed, 10 xfailed; full 8289 passed, 5 failed, 11 skipped, 18 xfailed; the 5 passed when rerun alone.
+
 ## Decisions
 
 - **A slanted piece's offsets run along its own sides** (task 1): a herringbone brick's `dx` is along its length, `dy` across it, so a tool can carry a grain or a cut along the brick whatever way it lies.
