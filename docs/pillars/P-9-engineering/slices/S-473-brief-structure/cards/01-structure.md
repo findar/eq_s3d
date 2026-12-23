@@ -16,7 +16,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [x] For each of the 12 themes and no theme, `--seeds 2`: exit 0; the commit body lists which families got a structure and which did not.
 - [x] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes; the tomb fixture's `brief.json` and `slots.json` gain only the new keys.
 - [x] `python scripts/check_parts.py` and `python scripts/check_links.py` are clean.
-- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: lead batch.
+- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: batch `d69a8b60` ✔.
 
 ## Pitfalls
 - **Geometry only.** No height, bevel, lit edge or nail goes in the file: the art tool decides those.
@@ -26,4 +26,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The fixture test is `slow`; put the fast checks in the new test file, on entries built by hand, with no plan drawn.
 - Commit message from a file in your worktree.
 
-## Result ✔ 937c06ce · quick ✔ 5884 passed; gate and full: lead batch
+## Result ✔ 937c06ce · quick ✔ 5884 passed; gate and full: batch `d69a8b60` ✔

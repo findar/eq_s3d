@@ -6,6 +6,8 @@
 |---|---|---|
 | 1 | `4a0fcccd`, `937c06ce` | `generators/textures/structure.py`; the brief writes `structure/<material>.npz` and each slot's `structure_file`; the format document's new section; the module on the part map |
 
+One merge into master: `2321b132`. Batch over `d69a8b60`: gate 887 passed, 10 xfailed; full 8289 passed, 5 failed, 11 skipped, 18 xfailed; the 5 passed when rerun alone.
+
 ## Decisions
 
 - **Geometry only** (task 1): the file gives where the pieces are and nothing about how they are shaded. Height, bevels, proud or sunk stones, nails and a carving's shape are the art tool's; this project keeps no setting for them. A carved tile gets only `carved`, the area the carving takes.
