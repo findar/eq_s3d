@@ -10,11 +10,11 @@ Make a mine delve's level halls read as dug galleries: the line a gallery takes 
 Not this task: side cuts where the ore ran out, a gallery that swells into a worked chamber, timber props. If the line alone can't make a gallery read as one, say so in the Result and the archive's Notes.
 
 ## Done when
-- [ ] A test in `tests/test_hall_length.py`: over mine delve seeds 1-16 at 30 rooms, the share you set of the level halls longer than the length you set take a winding line (no square corner between their run-outs), and no other theme's corridors change (the counts before and after, and the share and length, in the commit body). `python -m pytest tests/test_hall_length.py -q` green.
-- [ ] The walk gate passes the new 459.3 link (`python -m analyzer.traverse` on its build, or the server's generate validated in one attempt), and the mine's median hall stays within 1.5 H of its 12 H target (task 1's measure).
-- [ ] `python scripts/equiv.py check --fast` differs only in mine delve builds, re-recorded in a `Behaviour:` commit that names them.
-- [ ] 459.3 in `docs/acceptance/LOOKS.md` names the new seed, hall and rooms; `python scripts/check_links.py` clean.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] A test in `tests/test_hall_length.py`: over mine delve seeds 1-16 at 30 rooms, the share you set of the level halls longer than the length you set take a winding line (no square corner between their run-outs), and no other theme's corridors change (the counts before and after, and the share and length, in the commit body). `python -m pytest tests/test_hall_length.py -q` green.
+- [x] The walk gate passes the new 459.3 link (`python -m analyzer.traverse` on its build, or the server's generate validated in one attempt), and the mine's median hall stays within 1.5 H of its 12 H target (task 1's measure).
+- [x] `python scripts/equiv.py check --fast` differs only in mine delve builds, re-recorded in a `Behaviour:` commit that names them.
+- [x] 459.3 in `docs/acceptance/LOOKS.md` names the new seed, hall and rooms; `python scripts/check_links.py` clean.
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../../docs/LESSONS.md). Bar raiser: no loosened tests or bands; trace a corpus change before re-recording it.
@@ -23,3 +23,4 @@ Not this task: side cuts where the ore ran out, a gallery that swells into a wor
 - `rules/` is being edited by other sessions: fetch origin before you start and before you merge.
 
 ## Result
+✔ deff8024 · quick 6003 passed; gate and full: lead batch. The line takes the square corners out (78 → 122 of 141 long level Z halls, seeds 1-16) but is two 45 degree bends on most halls; it may not be enough on its own to read as a dug gallery ([archive Notes](../archive.md#notes)). Not looked at in 3D.

@@ -237,3 +237,85 @@ def test_a_themes_rooms_adjoin(theme):
         made += found
     assert may > 100
     assert abs(made / may - ADJOIN[theme]) <= 0.1, (made, may)
+
+
+# --- S-459 task 10: a mine's galleries wind ------------------------------------------------------
+
+#: A level hall this long door to door on its route (u) is long enough to show its line.
+GALLERY_LENGTH = 60.0
+#: The least share of a mine's long, bending level halls that take a winding line.
+GALLERY_SHARE = 0.8
+
+
+def _mine(seed):
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "dungeon_theme": "mine_delve",
+                                   "layout": "graph", "room_count": 30,
+                                   "verticality": "moderate"}, [])
+    plan.name = "halls"
+    return plan_to_spec(plan, seed=seed, warnings=[])
+
+
+def _bending_level_halls(spec):
+    """(winds, corridor) for each plain level hall whose route has a square corner and runs
+    ``GALLERY_LENGTH`` or more door to door: it winds when it takes a route line or a wound
+    leg in place of its square legs."""
+    by = {r.id: r for r in spec.rooms}
+    out = []
+    for c in spec.corridors:
+        if c.from_room not in by or c.to_room not in by or c.steps != 0 or c.bridge \
+                or abs(c.to_z - c.from_z) >= 0.01:
+            continue
+        wps = list(corridor_route(c, by).waypoints)
+        if len(wps) > 2 and sum(math.dist(a, b) for a, b in zip(wps, wps[1:])) >= GALLERY_LENGTH:
+            out.append((len(c.path or ()) >= 2 or any(c.wind or ()), c))
+    return out
+
+
+def test_only_a_mine_digs_galleries():
+    """S-459 task 10: of the shipped themes only the mine delve's halls are galleries
+    (``ThemeEntry.galleries``, its ``hall`` at ``GALLERY_HALL``), so no other theme's
+    corridors take the gallery tunnel: a fortress spec gets none."""
+    from ai.schema import VALID_DUNGEON_THEMES
+    from generators.layout_engine import RULES_DIR
+    from generators.topology.ruleset import load_theme_map
+    from generators.transitions import gallery_tunnel
+    from generators.wall_styles import tunnel_rules
+    tmap = load_theme_map(RULES_DIR / "themes.toml")
+    assert [t for t in VALID_DUNGEON_THEMES if tmap.entry_for(t).galleries] == ["mine_delve"]
+    assert not tmap.entry_for(None).galleries
+    assert gallery_tunnel(_build("fortress", SEEDS[0])) is None
+    assert gallery_tunnel(ZoneSpec(name="g", dungeon_theme="mine_delve")) is tunnel_rules()
+
+
+@pytest.mark.slow
+def test_a_mines_galleries_wind(monkeypatch):
+    """S-459 task 10: over mine delve seeds 1-16 at 30 rooms (moderate), ``GALLERY_SHARE`` of
+    the plain level halls that bend and run ``GALLERY_LENGTH`` or more take a winding line
+    (a route line, no square corner between its run-outs): 122 of 141 at the task's commit,
+    78 before it, when a hall in hewn rock had no tunnel to wind by. Every line turns within
+    the tunnel's ``max_turn``. The galleries move no room and no door: without them seed 4 is
+    the same zone but for its halls' lines."""
+    from generators import transitions
+    from generators.wall_styles import tunnel_rules
+    halls = [h for s in range(1, 17) for h in _bending_level_halls(_mine(s))]
+    wound = [c for winds, c in halls if winds]
+    assert len(halls) >= 100
+    assert len(wound) / len(halls) >= GALLERY_SHARE, (len(wound), len(halls))
+    most = tunnel_rules().max_turn + 1e-6
+    for c in wound:
+        for p, q, r in zip(c.path, c.path[1:], c.path[2:]):
+            turn = math.atan2((q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]),
+                              (q[0] - p[0]) * (r[0] - q[0]) + (q[1] - p[1]) * (r[1] - q[1]))
+            assert abs(math.degrees(turn)) <= most, c.id
+
+    def bare(spec):
+        d = spec.to_dict()
+        for c in d["corridors"]:
+            c.pop("path", None)
+            c.pop("wind", None)
+        return d
+    dug = _mine(4)
+    monkeypatch.setattr(transitions, "gallery_tunnel", lambda spec: None)
+    plain = _mine(4)
+    assert sum(w for w, _ in _bending_level_halls(plain)) < sum(w for w, _ in _bending_level_halls(dug))
+    assert bare(plain) == bare(dug)
