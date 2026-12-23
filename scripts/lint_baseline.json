@@ -31,7 +31,7 @@
  "generators/materials.py | F401 | `generators.topology.ruleset.RuleSetError` imported but unused": 1,
  "generators/materials.py | F401 | `typing.List` imported but unused": 1,
  "generators/materials.py | F541 | f-string without any placeholders": 1,
- "generators/mesh/stairs.py | F841 | Local variable `f` is assigned to but never used": 1,
+ "generators/mesh/passage/stair.py | F841 | Local variable `f` is assigned to but never used": 1,
  "generators/quality.py | F401 | `typing.Sequence` imported but unused": 1,
  "generators/room_layouts.py | F401 | `.room_features.PIT` imported but unused": 1,
  "generators/room_layouts.py | F821 | Undefined name `Mapping`": 1,
