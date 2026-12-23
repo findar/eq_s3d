@@ -190,6 +190,14 @@ dirt. A breach onto tiles too big for a band (a giant's) spills a fade from its 
 `SOURCE_FALL` (`covered._breach_fade`); smaller tiles keep their two-row band
 ([step 360](slices/S-360-breach-dirt/tasks.md)).
 
+The material test zone ([step 431](slices/S-431-material-test-zone/tasks.md)) is where textures are judged.
+`python scripts/material_test_zone.py` builds one zone with a room for every wall, floor, ceiling and doorway
+material the rule tables and the library name ([`generators/material_zone.py`](../../../generators/material_zone.py)
+lists them and lays the rooms), through the normal pipeline, so each looks as it does in a generated zone. The
+page's gallery (`/?gallery=material_test`) shows a face-on swatch per material at real scale, the in-game map
+labels each room, and `INSTALL.txt` lists each room's `#goto`. Wilderness ground is not in it
+([P-5-366](OPEN.md#p-5-366)).
+
 ## Walls ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls))
 
 A Graph room keeps its Box and draws an **Outline** inside it from Cells: Voronoi Cells for

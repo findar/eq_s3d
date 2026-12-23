@@ -1,6 +1,6 @@
 # Requirements — S-431 Material test zone (roadmap step 431)
 
-> **STATUS: roadmap step 431, ready.** Drafted 2026-12-12 at master `efc16ec7` by the lead.
+> **STATUS: roadmap step 431, done 2026-12-23.** Drafted 2026-12-12 at master `efc16ec7` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
