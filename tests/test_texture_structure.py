@@ -25,6 +25,54 @@ def entry(name: str, wall: str = "") -> Entry:
 PIECED = [("tomb_wall", ""), ("wizard_lair_wall", ""), ("tomb_doorframe_wall", "tomb_wall"),
           ("tomb_frieze_wall", "tomb_wall"), ("war_city_floor", ""), ("tomb_floor", ""), ("craft_deck_floor", "")]
 
+#: S-474: vaults (a barrel in a running bond and in a herringbone, a corbelled one), cobbles laid
+#: as setts and as irregular stones, irregular paving, floor boards. Built by hand: (name, family, params).
+MORE = [("t_barrel_ceiling", "vault", {"layout": "barrel", "bond": "running"}),
+        ("t_herring_ceiling", "vault", {"layout": "barrel", "bond": "herringbone"}),
+        ("t_coursed_ceiling", "vault", {"layout": "barrel", "bond": "coursed"}),
+        ("t_corbel_ceiling", "vault", {"layout": "corbel"}),
+        ("t_setts_floor", "cobble", {}),
+        ("t_cobbles_floor", "cobble", {"layout": "natural"}),
+        ("t_crazy_floor", "flagstone", {"layout": "natural"}),
+        ("t_boards_floor", "planks", {})]
+
+
+def hand_entry(name, family, params):
+    import json
+    from pathlib import Path
+    from generators.textures.painters.crafted import DEFAULTS as CRAFTED
+    stone = json.loads((Path(__file__).parents[1] / "styles" / "texture_recipes.json").read_text(encoding="utf-8"))["families"]
+    full = {**{**stone, **CRAFTED}.get(family, {}), **params}
+    return Entry(name, slot_of("dungeon_floor"), family, full, (110, 104, 98), None, None)
+
+
+@pytest.mark.parametrize("name,family,params", MORE)
+def test_more_families_give_the_painters_own_joints(name, family, params):
+    from generators.textures.painters import natural, paint, seed_for  # noqa: F401  (natural: planks)
+    e = hand_entry(name, family, params)
+    got = S.structure(e)
+    assert got is not None and tuple(got) == S.ARRAYS
+    lum = (paint(family, e.params, e.color, seed_for(name))[..., :3].astype(np.float64) / 255.0) @ LUMA
+    joint = got["edge"] < float(got["joint"]) / 2
+    face = got["edge"] > float(got["joint"]) / 2 + 3
+    assert joint.mean() > 0.01 and face.mean() > 0.2
+    assert lum[joint].mean() < lum[face].mean() * 0.85, (lum[joint].mean(), lum[face].mean())
+    assert (got["dx"] >= -1e-3).all() and (got["dy"] >= -1e-3).all()
+    assert (got["dx"] <= got["piece_w"] + 1e-3).all() and (got["dy"] <= got["piece_h"] + 1e-3).all()
+
+
+def test_an_irregular_stone_cut_by_the_tiles_edge_is_one_stone():
+    got = S.structure(hand_entry("t_crazy_floor", "flagstone", {"layout": "natural"}))
+    # No stone is as wide or as tall as the tile: its box was worked out across the edge.
+    assert got["piece_w"].max() < S.SIZE * 0.75 and got["piece_h"].max() < S.SIZE * 0.75
+    left, right = got["piece"][:, 0], got["piece"][:, -1]
+    assert (left == right).mean() > 0.5
+
+
+@pytest.mark.parametrize("layout", ["rib", "coffered"])
+def test_a_vault_of_mouldings_has_no_pieces(layout):
+    assert S.structure(hand_entry("t_vault_ceiling", "vault", {"layout": layout})) is None
+
 
 @pytest.mark.parametrize("name,wall", PIECED)
 def test_the_joints_given_are_where_the_picture_is_darkest(name, wall):
@@ -56,7 +104,7 @@ def test_a_piece_keeps_its_number_across_the_tiles_edge():
     assert cut.any() and (got["piece"][cut, 0] == got["piece"][cut, -1]).all()
 
 
-@pytest.mark.parametrize("name", ["tomb_rock_wall", "tomb_ceiling", "craft_trim_sill_wall", "craft_ossuary_wall"])
+@pytest.mark.parametrize("name", ["tomb_rock_wall", "craft_trim_sill_wall", "craft_ossuary_wall"])
 def test_a_texture_with_no_pieces_read_out_gives_none(name):
     assert S.structure(entry(name)) is None
 
