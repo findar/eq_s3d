@@ -96,14 +96,14 @@ like a mistake.
 - [ ] **[SHOULD]** Do the warren's other halls feel shorter than a plain dungeon's, but still
   like halls?
 
-#### 459.2 A tomb's short halls and a row of rooms (seed 2)
+#### 459.2 A tomb's short halls and a row of rooms (seed 18)
 
 This is for whether a tomb's short halls and its rooms in a row read like a built tomb.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=2&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=18&generate=1)
 
-- [ ] **[MUST]** Walk room_8, room_12, room_16 and room_20: does each open straight into the
-  next, like a row of burial rooms?
+- [ ] **[MUST]** Walk room_3, room_8 and room_15: does each open straight into the next, like a
+  row of burial rooms?
 - [ ] **[MUST]** Are most halls in the tomb short, a few steps from door to door?
 - [ ] **[SHOULD]** Does the tomb feel tight and built, not cramped or broken?
 
@@ -129,6 +129,12 @@ over more seeds are in the
   room_10 and room_3, room_7 and room_14, one more).
 - Tomb seed 2: 31 halls, median 38, 3 pairs wall to wall (room_8, room_12, room_16, room_20
   in a row).
+- 459.2 re-pointed at S-455 task 9 (the tomb's way down laid out again): seed 2 no longer
+  passes the walk check (an open seam in room_29, a crypt), so the look moved to seed 18, the
+  first seed from 2 that builds with three or more rooms wall to wall in a row (no seed from 3
+  to 21 has four). Seed 18, straight lines door to door with `plan_to_spec`: 28 halls longer
+  than a doorway, median 35, 4 pairs wall to wall (room_3, room_8 and room_15 in a row, room_7
+  with room_14, room_24 with room_26).
 - Mine delve seed 4: 31 halls, median 91, longest 214 (corr_1), no rooms wall to wall.
 - 459.3 re-read on master `a42d14eb` (2026-12-22) with `plan_to_spec` at the link's settings
   (the link builds and passes the walk check in one attempt): corr_1, room_4 to room_8, is a
@@ -372,13 +378,13 @@ Waiting on your look ([task 6](../pillars/P-7-engaging/slices/S-455-theme-gramma
 Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms, so open the
 **Map** first to see the whole shape, then walk part of it in 3D.
 
-#### 455.1 A tomb is one long way down (seeds 2 and 3)
+#### 455.1 A tomb is one long way down (seeds 3 and 4)
 
 This is for whether a tomb's plan reads as a tomb: a way that keeps going down, crypts off it
 that end after a room or two, and the vault at the bottom.
 
-- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=2&generate=1)
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=3&generate=1)
+- [Link to test, seed 4](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=4&generate=1)
 
 - [ ] **[MUST]** On the map, is there one clear way from the entrance down to the vault?
 - [ ] **[MUST]** Do the side rooms feel like small crypts you poke into and come back out of?
@@ -431,8 +437,8 @@ full bands ([tomb](../../rules/topology/tomb.toml), [delve](../../rules/topology
 | measure | tomb | mine delve | fortress | classic_eq |
 |---|---|---|---|---|
 | loops per room | 0.067 | 0.066 | 0.151 | 0.13 |
-| dead-end share | 0.358 | 0.287 | 0.185 | 0.23 |
-| Level changes on the way | 3.2 | 3.9 | | 2.2 |
+| dead-end share | 0.36 | 0.287 | 0.185 | 0.23 |
+| Level changes on the way | 2.95 | 3.9 | | 2.2 |
 | farthest off the way | 2 | 3.3 | | 4.2 |
 | hubs (4 links or more) | | | 4.88 | 3.8 |
 
@@ -447,6 +453,15 @@ Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`
 
 455.4 moved to seed 5, the first seed where all three have their case. Every link above builds
 through the walk gate.
+
+S-455 task 9 laid the tomb's way down again: a lost stair's stand-in skips the fewest Levels
+(seed 3 at 16 rooms went down by one 277 u tower), the trunk grows a chamber in line instead of
+a second placeholder, and the vault is down a stair hall from its antechamber. Built with
+`plan_to_spec` over seeds 0-39 at 30 rooms, the tomb case above holds in 40 of 40, and at 16
+and 30 rooms no link on the way from the entrance to the vault is more than one Level apart
+(before: 1 and 9 zones). Seed 2 no longer passes the walk check (an open seam in room_29, a
+crypt), so 455.1 is seeds 3 and 4, the next that have the case and build; 455.4's tomb (seed
+5) still has it and builds.
 
 </details>
 

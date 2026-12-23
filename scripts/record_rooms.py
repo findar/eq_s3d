@@ -51,8 +51,10 @@ RECORDINGS: List[Dict] = [
     # 105 with one that holds every room type and wall style 105 did (111 has no hewn wall).
     # 136 since S-455 task 2 (the tomb grows its own grammar): 112 drew no collapsed gallery
     # and no framed corridor past its frame's band any more; 136 is the first seed from 112
-    # with both and every room type and wall style 112 held.
-    {"name": "tomb_froglok", "seed": 136,
+    # with both and every room type and wall style 112 held. 191 since S-455 task 9 (the tomb's
+    # way down laid out again): 136 drew no collapsed gallery any more; 191 is the first seed
+    # from 136 with every room type and wall style 136 held.
+    {"name": "tomb_froglok", "seed": 191,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "tomb", "dungeon_race": "froglok"}},
     # Seeds 107 and 110 since S-411 (a raced zone's great hall grows as a hub): 106 drew no
     # laboratory and 109 no sump any more; each is the first seed from its old one that does.

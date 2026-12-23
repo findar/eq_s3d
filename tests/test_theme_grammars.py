@@ -203,6 +203,42 @@ def _entrance(g):
     return next(r.id for r in g.rooms() if r.kind == ENTRANCE)
 
 
+def _route(adj, start, end):
+    """The way from *start* to *end*: the rooms of the shortest path over *adj* (room ->
+    neighbours), neighbours read in sorted order."""
+    prev, todo = {start: None}, deque([start])
+    while todo:
+        cur = todo.popleft()
+        for nxt in sorted(adj[cur]):
+            if nxt not in prev:
+                prev[nxt] = cur
+                todo.append(nxt)
+    way = [end]
+    while prev[way[-1]] is not None:
+        way.append(prev[way[-1]])
+    return way[::-1]
+
+
+@pytest.mark.parametrize("n", SIZES)
+def test_the_tomb_goes_down_to_its_vault_on_the_lowest_level(sweeps, n):
+    """S-455-Req-1 (task 9): in every tomb graph the vault is on the lowest Level, and the way
+    from the entrance to it never climbs a Level. Before task 9, over seeds 0-39: the vault
+    above another room in 2 graphs at 16 rooms (a crypt sunk under the trunk's last chamber)
+    and 1 at 30, and the way climbed in 3 at 30 (a stair down set in backwards after a
+    second placeholder on the trunk)."""
+    from generators.topology.embed import assign_levels
+    bad = {}
+    for seed, (g, _m) in zip(SEEDS, sweeps["tomb"][n]):
+        levels = assign_levels(g)
+        vault = next(r.id for r in g.rooms() if r.kind == "deep")
+        adj = {v: g.neighbours(v) for v in g.node_ids()}
+        way = _route(adj, _entrance(g), vault)
+        climbs = [(a, b) for a, b in zip(way, way[1:]) if levels[b] > levels[a]]
+        if levels[vault] != min(levels.values()) or climbs:
+            bad[seed] = (levels[vault], min(levels.values()), climbs)
+    assert not bad, bad
+
+
 # ---------------------------------------------------------------------------
 # What every dungeon base set shares
 # ---------------------------------------------------------------------------
@@ -274,6 +310,13 @@ def test_each_grammar_carries_classic_eqs_race_rules_and_chances(name):
 BUILT_SEEDS = range(1, 21)
 #: The seeds the courtyard's size is read over (S-455 task 8); 1-39 are the climax test's builds.
 COURT_SEEDS = range(20)
+#: The seeds a built tomb's way down is read over (S-455 task 9).
+WAY_SEEDS = range(40)
+#: The most a link on a built tomb's way down falls: one Level's floor-to-floor height plus
+#: the floor variation within a Level (``layout.LEVEL_VARIATION``), so a stair of one Level.
+#: Before task 9 the conflict pass's stand-in for a lost stair could join rooms two or three
+#: Levels apart (seed 3 at 30 rooms: a 277 u tower).
+WAY_FALL_LEVELS = 1
 
 
 def _floor_area(spec, rid):
@@ -287,9 +330,10 @@ def _floor_area(spec, rid):
 
 
 def _built(key):
-    """``("theme_grammar_built", theme, rooms, seed)`` -> ``(gap, court)``: the links between
-    the built zone's climax and its farthest room from the entrance, and the courtyard's rank
-    by floor area among the zone's rooms (1 the biggest; None with no courtyard). Spec only,
+    """``("theme_grammar_built", theme, rooms, seed)`` -> ``(gap, court, way)``: the links
+    between the built zone's climax and its farthest room from the entrance, the courtyard's
+    rank by floor area among the zone's rooms (1 the biggest; None with no courtyard), and
+    :func:`_way_down` of the way from the entrance to the vault (the deep room). Spec only,
     the controls' defaults on the graph layout at ``moderate``, as step 390 measured."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
@@ -319,7 +363,24 @@ def _built(key):
     if court:
         area = {r.id: _floor_area(spec, r.id) for r in spec.rooms}
         rank = 1 + sum(a > area[court[0]] for a in area.values())
-    return max(hops.values()) - hops[climax], rank
+    vault = next((r.id for r in spec.rooms if r.kind == "deep"), climax)
+    return max(hops.values()) - hops[climax], rank, _way_down(spec, adj, entrance, vault)
+
+
+def _way_down(spec, adj, entrance, vault):
+    """``(vault Level, lowest Level, [(from, to, Levels apart, fall in u)] on the way, most a
+    link may fall)``: the vault is the grammar's deep room (where the layout leaves the climax
+    unless a lost link moved the far end, ``test_the_built_climax_is_at_the_deep_end``); the
+    way is the shortest path from the entrance to it over the built links; a Level is the
+    stacked build's (``layout["levels"]``, all 0 on one Level)."""
+    from generators.layout import LEVEL_VARIATION
+    levels = spec.layout.get("levels") or {r.id: 0 for r in spec.rooms}
+    floor = {r.id: r.floor_z for r in spec.rooms}
+    way = _route(adj, entrance, vault)
+    links = [(a, b, abs(levels[a] - levels[b]), round(floor[a] - floor[b], 1))
+             for a, b in zip(way, way[1:])]
+    most = WAY_FALL_LEVELS * (spec.layout.get("level_height") or 0.0) + LEVEL_VARIATION
+    return levels[vault], min(levels.values()), links, most
 
 
 @pytest.mark.gate
@@ -330,7 +391,7 @@ def test_the_built_climax_is_at_the_deep_end(shared_results, theme):
     theme's built zones, as quality's ``climax_depth`` band asks, and two or more links short in
     no more than 3 of 80 (before step 455: mine delve 2, tomb and fortress none)."""
     keys = [("theme_grammar_built", theme, n, s) for n in SIZES for s in BUILT_SEEDS]
-    gaps = {k: g for k, (g, _court) in zip(keys, shared_results.get_many(keys, _built))}
+    gaps = {k: g for k, (g, _court, _way) in zip(keys, shared_results.get_many(keys, _built))}
     short = {k[2:]: g for k, g in gaps.items() if g}
     assert sum(g <= 1 for g in gaps.values()) >= 0.97 * len(gaps), short
     assert sum(g >= 2 for g in gaps.values()) <= 3 * len(gaps) / 80, short    # 3 of 80
@@ -344,6 +405,25 @@ def test_the_fortress_courtyard_is_among_its_biggest_rooms(shared_results):
     draw, and it is drawn a plain box, so no shape cuts its corners). Before task 8, over seeds
     0-39: 13 of 40 at 30 rooms, 21 of 40 at 16."""
     keys = [("theme_grammar_built", "fortress", n, s) for n in SIZES for s in COURT_SEEDS]
-    ranks = {k[2:]: court for k, (_g, court) in zip(keys, shared_results.get_many(keys, _built))}
+    ranks = {k[2:]: court for k, (_g, court, _way) in zip(keys, shared_results.get_many(keys, _built))}
     assert all(r is not None for r in ranks.values()), ranks
     assert {k: r for k, r in ranks.items() if r > 3} == {}
+
+
+@pytest.mark.gate
+@pytest.mark.spread
+def test_the_built_tomb_goes_down_a_level_at_a_time_to_its_vault(shared_results):
+    """S-455-Req-1 (task 9): in the built tomb the vault is on the lowest Level, and no link on
+    the way from the entrance to it joins rooms more than one Level apart or falls more than
+    one Level's height and its floor variation (:data:`WAY_FALL_LEVELS`). Before task 9, over
+    seeds 0-39: the vault above another room in 4 zones at 16 rooms and 4 at 30, and a link
+    on the way two or three Levels deep in 1 and 9 (the conflict pass's stand-in for a lost
+    stair, the nearest pair in plan whatever its Levels)."""
+    keys = [("theme_grammar_built", "tomb", n, s) for n in SIZES for s in WAY_SEEDS]
+    bad = {}
+    for k, (_g, _court, way) in zip(keys, shared_results.get_many(keys, _built)):
+        vault, lowest, links, most = way
+        deep = [link for link in links if link[2] > WAY_FALL_LEVELS or link[3] > most]
+        if vault != lowest or deep:
+            bad[k[2:]] = (vault, lowest, deep)
+    assert not bad, bad
