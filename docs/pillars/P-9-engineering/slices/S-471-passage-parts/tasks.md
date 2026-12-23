@@ -52,7 +52,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 6, 7, 8
   - Owns: `generators/mesh/passage/winding.py`, `generators/mesh/corridors.py` (`_add_winding_leg`), `generators/geometry.py` (its alias line)
 
-- [ ] 10. The frame or breach to `passage/opening.py`, the hidden wall to `passage/hidden.py`
+- [x] 10. The frame or breach to `passage/opening.py`, the hidden wall to `passage/hidden.py`
   - Card: [cards/10-opening.md](cards/10-opening.md)
   - Type: agent · Size: M · Depends: 6, 7, 8
   - Owns: `generators/mesh/passage/opening.py`, `generators/mesh/passage/hidden.py`, `generators/mesh/openings.py` (all that is left in it), `generators/geometry.py` (their ten alias lines, `add_corridor`'s jamb line)
