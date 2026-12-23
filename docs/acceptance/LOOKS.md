@@ -24,6 +24,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 406: Door width and ceiling](#step-406-door-width-and-ceiling): 406.1, 406.3
   - [Step 401: Size mix and door places](#step-401-size-mix-and-door-places): 401.1
 - [Surfaces and light](#surfaces-and-light)
+  - [Panel bond: carved panels break the wall's joints](#panel-bond-carved-panels-break-the-walls-joints): PB.1, PB.2, PB.3
   - [Step 62: District looks](#step-62-district-looks): 62.1
   - [Step 54: District purposes](#step-54-district-purposes): 54.1
 - [The page and the map](#the-page-and-the-map)
@@ -768,6 +769,64 @@ of the other rooms are small.
 ## Surfaces and light
 
 Textures, materials, liquids and light.
+
+### Panel bond: carved panels break the wall's joints
+
+A small change to [`generators/textures/matched.py`](../../generators/textures/matched.py), with no slice of its own.
+Waiting on your look.
+
+#### What changed
+
+A carved panel is a big square stone set into a wall. Its two sides used to line up with the upright joints of the
+stones over it and under it, so one joint ran straight on through three rows of stone, like a crack. A mason never
+does that. Now the panel slides a little sideways so its sides fall in the middle of the stones over and under it. It
+also tries not to leave a thin sliver of stone beside it.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Find a wall with a carved square panel and look at its two
+sides.
+
+#### PB.1 A temple's panels
+
+This is for how the panel sits in the wall: does it look laid by a mason.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=temple&seed=1&generate=1)
+
+- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it (no joint runs on past the
+      panel's corner)?
+- [ ] **[SHOULD]** Does the panel still sit about in the middle of its wall piece?
+
+#### PB.2 A tomb's panels
+
+The tomb's stones are big, laid a third of a stone over each other. This is for the same thing on big stones.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&generate=1)
+
+- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it?
+- [ ] **[SHOULD]** Are the cut stones beside the panel wide enough to look like real stones, not slivers?
+
+#### PB.3 A wizard's lair's panels
+
+Small stones. This is for the same thing on small stones.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=wizard_lair&seed=1&generate=1)
+
+- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it?
+
+<details>
+<summary>Reference</summary>
+
+| Item | Value |
+|---|---|
+| The rule | `layout` moves the panel sideways by `_off_the_perpends`: the smallest move, within one course's height either way, that keeps both sides furthest from the upright joints (`perpends`) of the course over and the course under, and keeps a side on, or well away from, the upright joints of the courses the panel cuts |
+| The test | [`tests/test_matched_walls.py`](../../tests/test_matched_walls.py) `test_a_panels_sides_break_the_joints_over_and_under_it`: each side at least a quarter of a course's height from every such joint |
+| Panel box, left to right (px of 256), on the drawn (`procedural`) walls at the test's colours | temple 76.8..179.2 → 89.2..191.6; tomb 85.3..170.7 → 101.7..187.0; wizard's lair 80..176 → 92..188; fortress 80..176, not moved (its sides already broke the joints) |
+| On the pack's wall pictures (a build's default) | every wall with a panel moves a few px, the fortress too: fortress 74.7..181.3 → 77.0..183.7, temple 74.7..181.3 → 84.0..190.7 |
+| Not changed | the panel's size and rows, the frieze, and [`generators/mesh/rooms.py`](../../generators/mesh/rooms.py), which reads the same box |
+| Rooms with panels | temple seed 1: room_0 to room_3; tomb seed 3: room_0, room_2, room_3, room_4; wizard's lair seed 1: room_0 to room_3 |
+
+</details>
 
 ### Step 62: District looks
 

@@ -11,7 +11,7 @@
   },
   "seed": 4
  },
- "seconds": 6.0,
+ "seconds": 1.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "a24d0131b07ef240",
  "walk": {
@@ -34,7 +34,7 @@
   },
   "dungeon_ladder.eqg": {
    "ladder_fortress.dds": "e4d67df08e58bad2",
-   "ter_dungeon_ladder.ter": "8d38723ce06b624c",
+   "ter_dungeon_ladder.ter": "6c8d8a1f1b1577a1",
    "dungeon_ladder.zon": "548e03e88f04aab7",
    "fortress_wall.dds": "638d2821805ff8b5",
    "fortress_ceiling.dds": "6edb4aaaee331cbe",
@@ -43,11 +43,11 @@
    "obj_ladder_default_0174.mod": "2fb23fedbddc9d86",
    "fortress_floor.dds": "96618b7f2aac0056",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "fortress_panel_wall.dds": "8370696694069992",
+   "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "ladder_slab.dds": "87a1bae81b4e74e0",
-   "(the archive)": "9626d418e8131826"
+   "(the archive)": "6ded519784db4464"
   },
-  "dungeon_ladder.glb": "000bc92f94d7bb08",
+  "dungeon_ladder.glb": "1e81ab1355bb8aa0",
   "dungeon_ladder.rooms.json": {
    "recipe": "3cc992c4ebde1b06",
    "rooms": "4f53cda18c2baa0c",
