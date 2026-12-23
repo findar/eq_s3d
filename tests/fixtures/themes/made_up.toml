@@ -1,0 +1,39 @@
+# A made-up theme file: the "add one theme" test's one file (tests/test_add_theme.py).
+# It is the first example of the format phase 4d step 3 settles (docs/REARCHITECTURE.md,
+# "Phase 4d: themes as data, and the brief"). The theme's name is the file's: made_up.
+#
+# It has no row in any table keyed by theme (doors, topology, decor rooms, lights, room
+# purposes, scales) and no flag: the defaults carry it.
+
+# Its place in the list of themes. Above every shipped theme's, so made_up is last.
+place = 1000
+
+# A base colour and a few words for each role, as brief.json's "colours" holds them
+# (docs/BRIEF_FORMAT.md). No shipped theme uses either colour, so the test can find them.
+[colours.floor]
+rgb = [61, 97, 143]
+words = "made-up floor slab, chalk test marks"
+
+[colours.wall]
+rgb = [53, 119, 167]
+words = "made-up wall block, painted test bands"
+
+# Its liquids by kind. No slime: the default (green slime) holds.
+[liquids]
+water = "mana"
+
+# Its surfaces' recipe rows, copied from sunken_ruin's rows in styles/texture_recipes.json.
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { jitter = 0.25, grain = 0.6, frieze = "guilloche" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "bedded", accent = [146, 108, 74], color = [172, 136, 98], layout = "running", block = [72, 48] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { layout = "corbel", color = [128, 120, 108] }
