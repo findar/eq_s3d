@@ -774,25 +774,37 @@ also tries not to leave a thin sliver of stone beside it.
 
 #### How to test
 
-Follow [How to run a test](README.md#how-to-run-a-test). Find a wall with a carved square panel and look at its two
-sides.
+Follow [How to run a test](README.md#how-to-run-a-test). Each link opens the zone looking at its first room.
+
+**What a carved panel looks like.** It is one square stone slab, about as wide as two or three wall stones, with a
+picture cut into it. It sits in the middle of a plain stretch of wall, between a door and a corner. Its foot is about
+knee high and its top is a little over head height. Under it there is one row of plain stones, and over it the wall
+goes on in plain rows.
+
+**Why you could not find one before.** These two links used to build with the default pictures. The default wall
+picture for a tomb and a wizard's lair shows no rows of stone, so the build leaves the panels out. The links now ask
+for drawn pictures (`textures=recipe`), which do have panels.
+
+**What to check.** Stand in front of the panel. Look at its left side and its right side. Then look at the row of
+stones just over the panel and the row just under it. Each of those rows has upright joints between its stones.
 
 #### PB.2 A tomb's panels
 
-The tomb's stones are big, laid a third of a stone over each other. This is for the same thing on big stones.
+The tomb's stones are big, laid a third of a stone over each other. Its panel has an urn cut into it. This is for
+whether a panel's sides look right on big stones.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&textures=recipe&generate=1&focus=room_0)
 
-- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it?
+- [ ] **[MUST]** Does each side of the panel meet the row over it and the row under it in the middle of a stone, not at an upright joint?
 - [ ] **[SHOULD]** Are the cut stones beside the panel wide enough to look like real stones, not slivers?
 
 #### PB.3 A wizard's lair's panels
 
-Small stones. This is for the same thing on small stones.
+Small bricks. Its panel has a crescent moon cut into it. This is for the same thing on small stones.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=wizard_lair&seed=1&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=wizard_lair&seed=1&textures=recipe&generate=1&focus=room_0)
 
-- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it?
+- [ ] **[MUST]** Does each side of the panel meet the row over it and the row under it in the middle of a brick, not at an upright joint?
 
 <details>
 <summary>Reference</summary>
@@ -804,7 +816,8 @@ Small stones. This is for the same thing on small stones.
 | Panel box, left to right (px of 256), on the drawn (`procedural`) walls at the test's colours | temple 76.8..179.2 → 89.2..191.6; tomb 85.3..170.7 → 101.7..187.0; wizard's lair 80..176 → 92..188; fortress 80..176, not moved (its sides already broke the joints) |
 | On the pack's wall pictures (a build's default) | every wall with a panel moves a few px, the fortress too: fortress 74.7..181.3 → 77.0..183.7, temple 74.7..181.3 → 84.0..190.7 |
 | Not changed | the panel's size and rows, the frieze, and [`generators/mesh/rooms.py`](../../generators/mesh/rooms.py), which reads the same box |
-| Rooms with panels | temple seed 1: room_0 to room_3; tomb seed 3: room_0, room_2, room_3, room_4; wizard's lair seed 1: room_0 to room_3 |
+| Rooms with panels (checked 2026-12-23 on master `99dd025a`, `textures=recipe`) | tomb seed 3: room_0 (the first room; panel 4.1 to 12.2 units over its floor), and seven more; wizard's lair seed 1: room_0 (4.6 to 15.1 units over its floor) and eleven more |
+| With the default pictures | no tomb or wizard's lair wall has a frieze or a panel: the library's wall picture shows no courses, so `apply_wall_sets` leaves them out (`matched_layout` is `None`); the temple and the fortress keep theirs |
 
 </details>
 
