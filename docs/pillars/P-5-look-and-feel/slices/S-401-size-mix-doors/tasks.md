@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the size class draw (`ai/rule_planner.py`, `generators/layout.py`'s size draw), `generators/layout.py` (`_wall_point`), a per-race table beside `ROOM_HEIGHT_CENTRE` in `generators/semantics.py`, their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-401-size-mix-doors.md, its row in docs/acceptance/README.md
