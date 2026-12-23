@@ -12,6 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
+- **Step 477**, re-architecture phase 4d step 3 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [one file per theme](docs/pillars/P-9-engineering/slices/S-477-theme-files/tasks.md). Each of the 12 themes gets `rules/themes/<name>.toml` with its colours, words and recipe rows, read by one loader; the palette tables in `semantics.py` are built from the files and the theme rows leave the recipe file. It takes down the wall step 476 gave to step 3, and the "add one theme" test also checks the file's surface rows. Values unchanged, no build changes. Its step branch is made once step 476 is merged; then task 1 is ready.
 - **Step 476**, re-architecture phase 4d step 2 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [the "add one theme" test](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/tasks.md). Phase 5 stopped after its step 4, so phase 4d's steps 2 to 8 run. A test adds a made-up theme with one file and no code, and builds a zone with it; it is a strict expected failure until step 6, and the walls it meets today are the list of work for steps 3 to 6. No build changes. Task 1 is ready.
 - **Step 472**, re-architecture phase 4d, added to its step 1 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [the brief's plain layout pictures and slot words](docs/pillars/P-9-engineering/slices/S-472-brief-layouts/tasks.md). Merged (`57ea0e3f`): the theme brief writes each material's picture with no guide lines and each slot's words, so an art tool reads the folder alone; no build changes. Its close waits for the next batch's gate and full runs.
 - **Step 473**, re-architecture phase 4d, added to its step 1 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [the brief gives each texture's structure](docs/pillars/P-9-engineering/slices/S-473-brief-structure/tasks.md). For a texture laid in pieces the brief writes which piece each pixel belongs to and how far it is from the piece's edge, geometry only, so an art tool draws straight joints itself; no build changes. Task 1 is merged (`2321b132`, quick tier green); the close waits for the lead's next batch's gate and full runs.
@@ -525,6 +526,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 474 | [brief structure more](docs/pillars/P-9-engineering/slices/S-474-brief-structure-more/tasks.md) | P-9 | in flight |
 | 475 | [stock fidelity](docs/pillars/P-9-engineering/slices/S-475-stock-fidelity/tasks.md) | P-9 | in flight |
 | 476 | [add theme test](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/tasks.md) | P-9 | in flight |
+| 477 | [theme files](docs/pillars/P-9-engineering/slices/S-477-theme-files/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
