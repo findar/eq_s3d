@@ -25,6 +25,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 401: Size mix and door places](#step-401-size-mix-and-door-places): 401.1
 - [Surfaces and light](#surfaces-and-light)
   - [Panel bond: carved panels break the wall's joints](#panel-bond-carved-panels-break-the-walls-joints): PB.2, PB.3
+  - [Fortress floor: worn flagstone](#fortress-floor-worn-flagstone): FF.1
   - [Step 62: District looks](#step-62-district-looks): 62.1
   - [Step 54: District purposes](#step-54-district-purposes): 54.1
 - [The page and the map](#the-page-and-the-map)
@@ -837,6 +838,43 @@ Small bricks. Its panel has a crescent moon cut into it. This is for the same th
 | Not changed | the panel's size and rows, the frieze, and [`generators/mesh/rooms.py`](../../generators/mesh/rooms.py), which reads the same box |
 | Rooms with panels (checked 2026-12-23 on master `99dd025a`, `textures=recipe`) | tomb seed 3: room_0 (the first room; panel 4.1 to 12.2 units over its floor), and seven more; wizard's lair seed 1: room_0 (4.6 to 15.1 units over its floor) and eleven more |
 | With the default pictures | no tomb or wizard's lair wall has a frieze or a panel: the library's wall picture shows no courses, so `apply_wall_sets` leaves them out (`matched_layout` is `None`); the temple and the fortress keep theirs |
+
+</details>
+
+
+### Fortress floor: worn flagstone
+
+A small change to [`rules/themes/fortress.toml`](../../rules/themes/fortress.toml), with no slice of its own.
+Waiting on your look.
+
+#### What changed
+
+A fortress floor used to be pale polished marble with veins. That is a palace floor. Real castle floors are worn
+stone slabs: big grey-brown flags, scuffed by boots. The fortress floor is now drawn as flagstone, laid in rows with
+each row shifted half a slab, in the theme's own floor colour.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). The link opens the zone looking at its first room, with
+drawn pictures (`textures=recipe`), so you see the floor this change draws and not a library picture.
+
+#### FF.1 A fortress room's floor
+
+This is for whether the floor reads as a castle's floor and sits well with the fortress's block walls.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=fortress&seed=1&textures=recipe&generate=1&focus=room_0)
+
+- [ ] **[MUST]** Does the floor read as worn stone slabs, not polished marble?
+- [ ] **[SHOULD]** Does the floor's colour sit well with the walls, neither much paler nor much darker?
+
+<details>
+<summary>Reference</summary>
+
+| What | Before | Now |
+|---|---|---|
+| Recipe family | `polished`, veined, stack bond, 85 x 85 | `flagstone`, running bond, slabs 85 x 64, grain 0.5 |
+| Colour | the row's own pale grey (176, 176, 178) | the theme's floor colour (95, 88, 80) |
+| Pinned builds that moved | | `dungeon_graph`, `dungeon_ladder`, `dungeon_giant`, `districts_intrusion`, `generate_dungeon`, `dungeon_big`, `cp_doors` |
 
 </details>
 
