@@ -36,10 +36,10 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 39 | 27 | 5 | 188 | 278 | 141 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 10 | 8 | 6 | 76 | 115 | 96 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 6 | 76 | 110 | 101 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **46** | **52** | **45** | **27** | **404** | **574** | **478** |
+| **All** | **46** | **46** | **46** | **27** | **404** | **569** | **483** |
 
 ## Waiting on the user
 
@@ -286,13 +286,8 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182) | L entry cut corner reads crooked | open | [S-369-entry-turns look](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) |
 | [P-7-183](docs/pillars/P-7-engaging/OPEN.md#p-7-183) | Classic layout: no Level per depth band | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
 | [P-7-185](docs/pillars/P-7-engaging/OPEN.md#p-7-185) | Branching forks little in loopy zones | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
-| [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189) | Graph climaxes smaller than their District's biggest room | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
-| [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
+| [P-7-190](docs/pillars/P-7-engaging/OPEN.md#p-7-190) | Intrusion zones still move their climax | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
 | [P-7-191](docs/pillars/P-7-engaging/OPEN.md#p-7-191) | Climax relay costs a whole layout pass | parked (low value) | [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups) |
-| [P-7-192](docs/pillars/P-7-engaging/OPEN.md#p-7-192) | Small zones lose their wings | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
-| [P-7-193](docs/pillars/P-7-engaging/OPEN.md#p-7-193) | Topology rules doc describes old wings | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
-| [P-7-194](docs/pillars/P-7-engaging/OPEN.md#p-7-194) | Rule preview shows no wings | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
-| [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195) | Corridor clearance case no longer tested | in flight ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md)) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-196](docs/pillars/P-7-engaging/OPEN.md#p-7-196) | Junctions rarer after the wing claim | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-197](docs/pillars/P-7-engaging/OPEN.md#p-7-197) | Temple dead ends out of band at one attempt | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-199](docs/pillars/P-7-engaging/OPEN.md#p-7-199) | Drops under stock's share in five base sets | parked (low value) | [step 457 archive](docs/pillars/P-7-engaging/slices/S-457-drops/archive.md#follow-ups) |
@@ -316,11 +311,16 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-461 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+466 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195): Corridor clearance case no longer tested | `eacb48ef` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the unraced fortress case re-pinned to seed 301, which moves a pair through a corridor; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
+| [P-7-194](docs/pillars/P-7-engaging/OPEN.md#p-7-194): Rule preview shows no wings | `0fe7e1fb` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the rule preview and `scripts/topology_rules.py` finish a grown graph with the wing claim; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
+| [P-7-193](docs/pillars/P-7-engaging/OPEN.md#p-7-193): Topology rules doc describes old wings | `0fe7e1fb` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the guide's "Wing layers" describes the `[wing]` claim; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
+| [P-7-192](docs/pillars/P-7-engaging/OPEN.md#p-7-192): Small zones lose their wings | `bd7fb97a` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 2: an always-on wing with no free branch takes a smaller claim; garrison, crypt and workings show in 41 to 60 of 60 zones at 6, 8 and 12 rooms; the mine delve's drowned wing is [P-7-198](docs/pillars/P-7-engaging/OPEN.md#p-7-198); filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
+| [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189): Graph climaxes smaller than their District's biggest room | `bade3ef9`, `b60d8e13` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) tasks 1 and 7: a climax past the bias grows in place to `HALL_LEAD` of its District's biggest floor; graph climaxes off the bias 453 to 13 of 1262, the rest rooms resized after the draw and intrusion's moved climaxes; filed from the [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups)) | P-7 |
 | [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138): Drops are one-way falls | `ce40bd12` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 7: a drop parts its floors and never climbs to its lip, and the gate keeps a way on from every room; look 457.1 passed, a drop reads as a fall with the way back a walk round; filed from the [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md)) | P-7 |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71): Drop returns stay rare | `0b224d4b` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 4: an intruder is entered one way as a whole when every drop of its pair lands in it; and since task 3 a drop needs no way back, so a rare return is no longer a gap; filed from the [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups)) | P-7 |
 | [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56): Linear crypt seed 58 fails | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |

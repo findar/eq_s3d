@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Task 2 owns the wing claim; keep to the sizes. Seed re-pins need proof: the old seed lost its case, the new one is the first from it that has it.
 
 ## Result
-bade3ef9..69f4838e · graph off-bias 453/1262 -> 17/1262, moved after the relays 44/960; walk 280/280, quality 275/280; quick ✔ 5951 passed (the 4 intrusion fails re-pinned in 69f4838e); gate and full: lead batch
+bade3ef9..69f4838e · graph off-bias 453/1262 -> 17/1262, moved after the relays 44/960; walk 280/280, quality 275/280; quick ✔ 5951 passed (the 4 intrusion fails re-pinned in 69f4838e); gate and full: lead batch `d69a8b60` ✔ (gate 887 passed; full 8289 passed, 5 failed, all 5 pass alone)

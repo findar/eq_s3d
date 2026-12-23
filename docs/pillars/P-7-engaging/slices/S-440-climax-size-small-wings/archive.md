@@ -4,6 +4,14 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A graph climax that a room of its District outgrows is sized as the climax before placement (first by trading draws, replaced in task 7); a relaid climax takes the old climax's draw; Job B drops a stair no route folds; an abandoned floor's dirt falls to its drifts | `bade3ef9`, `a9e7a2fc`, `b579dadc`, `c4ca7b9b`, `386bd27a`, `d94d7801`, `0f8ffd82`, `29cfcc86`, `69f4838e` |
+| 2 | A small zone's always-on wing with no free branch takes a smaller claim (a lone dead end, or the side rooms off one gate by the entrance), so a wing may be one room | `bd7fb97a`, `23ab3bdb`, `03209b6b` |
+| 3 | The rule preview and `scripts/topology_rules.py` finish a grown graph with the wing claim; `docs/TOPOLOGY_RULES.md` describes the `[wing]` claim; the corridor clearance case re-pinned to a seed that moves a pair through a corridor | `0fe7e1fb`, `eacb48ef` |
+| 4, 5 | The look section, and the look (passed 2026-12-23): the goblin throne room reads as the big room; a temple's crypt and a fortress's one-room garrison read as wings beside the way | `36dbd567` |
+| 7 | A climax past the bias grows in place to `HALL_LEAD` of its District's biggest floor, its own shape kept, and the big room keeps its draw; a relaid climax copies a linked great hall's draw kept to the hall's lead; Winding and the off-bias count restored | `b8989c1e`, `c573def8`, `2fe4411a`, `b60d8e13`, `82defdb3`, `cbbf4a63`, `dc5889b9` |
+| batch fixes | The cases the batch moved: a winding corridor's floor plans, the door sweep's and the cave seam's seeds, the cave profile's height check, the tomb hash | `8b6917e7`, `bd14cc0c`, `6dcdf7e1`, `a6210c0c` |
+
+34 commits over several branches, the last merges `263e0ce8` (task 7) and `7e0612e0` (the batch's re-pins). The lead's batch over `d69a8b60` holds all of it: gate 887 passed; full 8289 passed, 5 failed, all 5 pass alone.
 
 ## Decisions
 
@@ -30,5 +38,5 @@
 ## Notes
 
 - Graph climaxes still off the bias: 13 of 1262 after task 7 (sequential 8, intrusion 5; 17 at task 1, 19 on master b370af45). Rooms resized after the draw and intrusion's climaxes moved once built. Status: parked (low value).
-- Zones whose climax moves after the relays: 36 of 960 after task 7 (45 on master b370af45), most in intrusion. Status: parked (low value).
+- Zones whose climax moves after the relays: 36 of 960 after task 7 (45 on master b370af45), most in intrusion. It stays [P-7-190](../../OPEN.md#p-7-190), parked (low value) at the close.
 - Task 7 changes look 440.3's rooms (fortress 6, seed 6): the garrison room_5 keeps its own 140.5 u square draw (it took the throne's 84.3 x 56.2 in the trade), and the throne room_4 is 154.6 x 112.4. 440.1 and 440.2 read as before. Not looked at in 3D.

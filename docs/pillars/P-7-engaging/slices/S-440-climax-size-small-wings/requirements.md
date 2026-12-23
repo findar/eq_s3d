@@ -1,6 +1,6 @@
 # Requirements — S-440 Climax size and small-zone wings (roadmap step 440)
 
-> **STATUS: roadmap step 440, ready.** Drafted 2026-12-17 at master `fe4bcebe` by the lead.
+> **STATUS: roadmap step 440, done 2026-12-23.** Drafted 2026-12-17 at master `fe4bcebe` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

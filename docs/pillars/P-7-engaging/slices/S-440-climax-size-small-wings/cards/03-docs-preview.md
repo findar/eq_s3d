@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Don't touch the claim itself (task 2) or the sizes (task 1).
 
 ## Result
-✔ 0fe7e1fb, eacb48ef · quick ✔ 5949 passed; gate and full: lead batch
+✔ 0fe7e1fb, eacb48ef · quick ✔ 5949 passed; gate and full: lead batch `d69a8b60` ✔ (gate 887 passed; full 8289 passed, 5 failed, all 5 pass alone)

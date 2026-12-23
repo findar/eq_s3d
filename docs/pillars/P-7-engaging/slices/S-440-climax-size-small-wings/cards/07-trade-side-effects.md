@@ -20,4 +20,4 @@ Find why the trade cuts the stray, and fix it at the root. Give a room the clima
 - [LESSONS](../../../../../LESSONS.md). The bar raiser applies: no loosened bars and no seed swaps without proof. Every re-pin needs bisect proof.
 
 ## Result
-✔ b60d8e13, cbbf4a63 · quick 5971 passed; gate and full: lead batch
+✔ b60d8e13, cbbf4a63 · quick 5971 passed; gate and full: lead batch `d69a8b60` ✔ (gate 887 passed; full 8289 passed, 5 failed, all 5 pass alone)
