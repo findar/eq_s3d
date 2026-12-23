@@ -50,10 +50,12 @@ def test_the_made_up_fixture_loads():
         ("wall", "dressed_stone"), ("floor", "polished"), ("ceiling", "vault")]
     assert t.rows()[0] == {"theme": "made_up", "surface": "wall", "family": "dressed_stone",
                            "params": {"jitter": 0.25, "grain": 0.6, "frieze": "guilloche"}}
-    # It says nothing of what a theme has beyond its water (step 4): the absent values hold.
+    # What it has beyond its colours (step 4): its water, its wood and the theme it sits beside.
+    # It names no flag, profile, pool or theme it stands against: the absent values hold.
     assert (t.islands, t.lava, t.sump_slime, t.torchlit, t.dug, t.races_dig) == (
         False, False, False, True, False, False)
-    assert (t.profile, t.wood, t.beside, t.against, t.pools) == (None, None, (), (), ())
+    assert t.wood == ("planks", (47, 113, 89)) and t.beside == ("fortress",)
+    assert (t.profile, t.against, t.pools) == (None, (), ())
 
 
 def test_a_row_keeps_its_params_as_the_file_gives_them(tmp_path):
