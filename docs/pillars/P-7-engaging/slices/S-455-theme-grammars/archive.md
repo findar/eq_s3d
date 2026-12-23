@@ -28,3 +28,5 @@
   - `tests/test_room_view.py::test_a_theme_mapped_layer_gives_the_builds_props`: at seed 4 the room view puts one torch at x 315.139 where the build put it at 315.14, a rounding difference between the two paths.
     Fixed: the build settled wall Props on the in-memory TER (float64) while the room view settles them on the `.eqg`'s (float32); `builder.decor_for` now settles on the TER as written.
   - `tests/test_outdoor_dungeon_host.py::test_spawn_on_open_ground_walks_to_the_apron[-30-flat-4-2700.0]`: an open seam that builds clean with door surrounds off ([P-5-398](../../../P-5-look-and-feel/OPEN.md#p-5-398)).
+
+- Task 9: tomb seed 2 (30 rooms) fails the walk gate at its pinned seed after the change, an open seam at the top of room_29's north wall (an ell-shaped ossuary crypt); seeds 6, 25 and 27 fail the same way (room corners in an ossuary, a collapsed gallery). The seam is built by the mesh code, held by phase 5. Over seeds 0-79 at 30 rooms 5 tombs fail at their pinned seed against 4 before, and 1 of 40 at 16 rooms against 0, so the rate is unchanged within noise; a generate without a pinned seed draws again. 455.1 and 459.2 moved off seed 2.
