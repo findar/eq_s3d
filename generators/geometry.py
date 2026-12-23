@@ -247,22 +247,23 @@ def spiral_lid(lay: StairLayout, height: float):
 #
 # A digging race's climb (step 218) is laid in ``shapes/pits.py``; which races
 # dig (``digs``) stays here, read from the theme map's race rules.
-#: The race home whose races dig (the ``[races]`` table's theme).
-PIT_HOME = "warren"
 
 
 def digging_races() -> frozenset:
-    """The races that dig (step 218): those whose home theme is a warren
-    (``PIT_HOME``) in the ``[races]`` table of ``rules/topology/themes.toml``."""
+    """The races that dig (step 218): those whose home theme, in the ``[races]`` table of
+    ``rules/topology/themes.toml``, is one whose file says ``races_dig``
+    (``rules/themes/<name>.toml``, read by ``ai.themes``; the warren's)."""
     return _digging_races()
 
 
 @lru_cache(maxsize=1)
 def _digging_races() -> frozenset:
+    from ai.themes import themes
     from .layout_engine import RULES_DIR
     from .topology.ruleset import load_theme_map
+    homes = frozenset(t.name for t in themes() if t.races_dig)
     races = load_theme_map(RULES_DIR / "themes.toml").races
-    return frozenset(r for r, home in races.items() if home == PIT_HOME)
+    return frozenset(r for r, home in races.items() if home in homes)
 
 
 def digs(race: str) -> bool:
