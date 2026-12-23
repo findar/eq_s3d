@@ -252,10 +252,13 @@ GOLDENS = {
     # hash holds.
     # Recaptured by S-455 task 8 (the courtyard takes the zone's biggest draw and is a plain
     # box): the room sizes swap and every room moves (1dcbe4ef at 2892ccf9, before it).
+    # Recaptured by S-406 task 6 (a race's roof stays up only at its doors and Bridges): the
+    # domed rooms room_0, 2, 4, 7 and 8 change their roofs' drops; with every Outline's drop
+    # cleared the Zone_Spec is the same as before it (f2338578 at 4d790616).
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "f23385780c2e5c908065f6f5720b717672a242d3d94b2e70bc03d26bea91c996"),
+             "8b9a6b1c84eb0cb4120fb449b7ba770329983e047b4a9ee032ac45e65eac8b6a"),
 }
 
 
