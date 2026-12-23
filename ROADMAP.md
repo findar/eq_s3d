@@ -12,6 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
+- **Step 476**, re-architecture phase 4d step 2 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [the "add one theme" test](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/tasks.md). Phase 5 stopped after its step 4, so phase 4d's steps 2 to 8 run. A test adds a made-up theme with one file and no code, and builds a zone with it; it is a strict expected failure until step 6, and the walls it meets today are the list of work for steps 3 to 6. No build changes. Task 1 is ready.
 - **Step 472**, re-architecture phase 4d, added to its step 1 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [the brief's plain layout pictures and slot words](docs/pillars/P-9-engineering/slices/S-472-brief-layouts/tasks.md). Merged (`57ea0e3f`): the theme brief writes each material's picture with no guide lines and each slot's words, so an art tool reads the folder alone; no build changes. Its close waits for the next batch's gate and full runs.
 - **Step 473**, re-architecture phase 4d, added to its step 1 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [the brief gives each texture's structure](docs/pillars/P-9-engineering/slices/S-473-brief-structure/tasks.md). For a texture laid in pieces the brief writes which piece each pixel belongs to and how far it is from the piece's edge, geometry only, so an art tool draws straight joints itself; no build changes. Task 1 is merged (`2321b132`, quick tier green); the close waits for the lead's next batch's gate and full runs.
 - **Step 474**, re-architecture phase 4d, added to its step 1 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [structure for vaults, cobbles and irregular paving](docs/pillars/P-9-engineering/slices/S-474-brief-structure-more/tasks.md). The brief says where the pieces are for a vault's bricks, cobbles, irregular paving and floor boards; no build changes. Task 1 is merged (`01d00e2a`, quick tier green); the close waits for the lead's next batch's gate and full runs.
@@ -462,7 +463,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 398 | [shape templates](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/tasks.md) | P-5 | done 2026-12-10 |
 | 399 | [contract fixes](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | P-5 | waiting on the user's look |
 | 400 | [template parts](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/tasks.md) | P-5 | done 2026-12-10 |
-| 401 | [size mix and door places](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | P-5 | in flight |
+| 401 | [size mix and door places](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | P-5 | waiting on the user's look |
 | 402 | [new shapes](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | P-5 | in flight |
 | 403 | [frame gap](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) | P-2 | done 2026-12-10 |
 | 404 | [hewn raised floor](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | P-5 | waiting on the user's look |
@@ -523,6 +524,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 473 | [brief structure](docs/pillars/P-9-engineering/slices/S-473-brief-structure/tasks.md) | P-9 | in flight |
 | 474 | [brief structure more](docs/pillars/P-9-engineering/slices/S-474-brief-structure-more/tasks.md) | P-9 | in flight |
 | 475 | [stock fidelity](docs/pillars/P-9-engineering/slices/S-475-stock-fidelity/tasks.md) | P-9 | in flight |
+| 476 | [add theme test](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
