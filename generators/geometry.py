@@ -1323,7 +1323,7 @@ class MeshBuilder:
 
     _add_rough_leg = _part_rough._add_rough_leg
 
-    _add_winding_leg = _corridors._add_winding_leg
+    _add_winding_leg = _part_winding._add_winding_leg
 
     _add_corner_fill = _corridors._add_corner_fill
 

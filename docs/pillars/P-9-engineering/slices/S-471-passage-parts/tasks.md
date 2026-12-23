@@ -47,7 +47,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 3, 4, 5
   - Owns: `generators/mesh/passage/stair.py`, `generators/mesh/passage/ladder.py`, `generators/mesh/stairs.py` (`_add_planned_stair`), `generators/geometry.py` (`_shaft_water`, `_ladder_leg`, `_emit_route`'s stair branch, the `_add_planned_stair` alias line)
 
-- [ ] 9. The winding leg to `passage/winding.py`
+- [x] 9. The winding leg to `passage/winding.py`
   - Card: [cards/09-winding.md](cards/09-winding.md)
   - Type: agent · Size: M · Depends: 6, 7, 8
   - Owns: `generators/mesh/passage/winding.py`, `generators/mesh/corridors.py` (`_add_winding_leg`), `generators/geometry.py` (its alias line)
