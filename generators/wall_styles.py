@@ -126,6 +126,8 @@ class WallStyle:
                                fill=rng.uniform(*self.fill), rng=rng,
                                wobble=self.wobble_h * body_height)
         if room_height > 0:
+            # A race's roof holds up only at its doors and Bridges (S-406 task 6).
+            race_roof = fall is not None or dome > 0
             floor_rise = rng.uniform(*self.floor_relief_h) * body_height
             spread = rng.uniform(*self.ceiling_spread)
             add_relief(outline, room_height,
@@ -134,7 +136,8 @@ class WallStyle:
                        min_head=max(MIN_HEAD_H * body_height, MIN_HEAD),
                        scale=(self.relief_scale_h if relief_scale_h is None else relief_scale_h) * body_height,
                        rng=rng, dome=dome * room_height, lean=lean,
-                       keep=ceiling_keeps(box, doors, slots) if lean is not None else ())
+                       keep=ceiling_keeps(box, doors, slots) if lean is not None or race_roof else (),
+                       race_roof=race_roof)
         return outline
 
 
