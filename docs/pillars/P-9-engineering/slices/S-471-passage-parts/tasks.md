@@ -42,7 +42,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 3, 4, 5
   - Owns: `generators/mesh/passage/door_ends.py`, `generators/mesh/passage/reveal.py`, `generators/mesh/openings.py` (`_wrap_reveals`, `_door_runout`, `_door_at`, `_trim_door_ends`, `_trim_at_door`), `generators/geometry.py` (their five alias lines)
 
-- [ ] 8. The planned stair to `passage/stair.py`, the ladder's site to `passage/ladder.py`
+- [x] 8. The planned stair to `passage/stair.py`, the ladder's site to `passage/ladder.py`
   - Card: [cards/08-stair.md](cards/08-stair.md)
   - Type: agent · Size: M · Depends: 3, 4, 5
   - Owns: `generators/mesh/passage/stair.py`, `generators/mesh/passage/ladder.py`, `generators/mesh/stairs.py` (`_add_planned_stair`), `generators/geometry.py` (`_shaft_water`, `_ladder_leg`, `_emit_route`'s stair branch, the `_add_planned_stair` alias line)
