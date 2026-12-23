@@ -1146,38 +1146,9 @@ class MeshBuilder:
 
     _trim_at_door = _openings._trim_at_door
 
-    def _shaft_water(self, cor: CorridorSpec, spec: ZoneSpec):
-        """For a water column (``cor.shaft``): ``(water material or None,)``; for a ladder
-        (``cor.ladder``, step 308): ``(None, its end, its race)``, its dry shaft; else None."""
-        if getattr(cor, "ladder", "") and cor.steps < 0:
-            from .ladders import ladder_race
-            return (None, cor.ladder, ladder_race(spec, cor))
-        if not getattr(cor, "shaft", False):
-            return None
-        from .liquid_looks import fall_material
-        from .semantics import FLOOD_MATERIAL
-        water = spec.materials.get(FLOOD_MATERIAL)
-        if water is None:
-            return (None,)
-        wid = self.material_id(water)
-        # Step 420: the column's falling water is its liquid's falling form.
-        fall = fall_material(spec)
-        if fall is not None:
-            self.ctx.fall_of[wid] = self.material_id(fall)
-        return (wid,)
+    _shaft_water = _part_stair._shaft_water
 
-    @staticmethod
-    def _ladder_leg(cor: CorridorSpec, spec: ZoneSpec, rooms):
-        """For a ramp a ladder takes (``cor.ladder`` on a ``steps`` 0 corridor, step 308):
-        ``(its ladders.LegSite, its race)``, the carry leg built as its climb; else None."""
-        if not getattr(cor, "ladder", "") or cor.steps != 0:
-            return None
-        from . import ladders
-        race = ladders.ladder_race(spec, cor, rooms)
-        rec = ladders.ladder_of(spec, cor.id)
-        lean = rec.lean if rec is not None else ladders._draws(spec.seed or 0, cor.id, race)[1]
-        site = ladders.leg_site(cor, rooms, cor.ladder, lean, race)
-        return None if site is None else (site, race)
+    _ladder_leg = staticmethod(_part_ladder._ladder_leg)
 
     def _bridged_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> Optional[int]:
         """The wall material of the room a Bridge crosses, or None (not a bridge). The shaft
@@ -1401,7 +1372,7 @@ class MeshBuilder:
 
     _stair_flight = _stairs._stair_flight
 
-    _add_planned_stair = _stairs._add_planned_stair
+    _add_planned_stair = _part_stair._add_planned_stair
 
     _tower_lanes = _stairs._tower_lanes
 
