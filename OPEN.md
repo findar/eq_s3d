@@ -36,10 +36,10 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 39 | 27 | 5 | 188 | 278 | 141 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 10 | 8 | 6 | 76 | 117 | 94 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 10 | 8 | 6 | 76 | 115 | 96 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **48** | **52** | **45** | **27** | **404** | **576** | **476** |
+| **All** | **46** | **52** | **45** | **27** | **404** | **574** | **478** |
 
 ## Waiting on the user
 
@@ -274,8 +274,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-35](docs/pillars/P-7-engaging/OPEN.md#p-7-35) | Look: palette and light across a Threshold | waiting | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-36](docs/pillars/P-7-engaging/OPEN.md#p-7-36) | Look: [step 22](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) District looks | waiting | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-37](docs/pillars/P-7-engaging/OPEN.md#p-7-37) | Look: [step 27](docs/pillars/P-7-engaging/slices/S-27-random-placement/tasks.md)'s angled openings and tunnels | waiting | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
-| [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
-| [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138) | Drops are one-way falls | open | [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md) |
 | [P-7-155](docs/pillars/P-7-engaging/OPEN.md#p-7-155) | Entryway turns always the same | in flight ([step 369](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md)) | [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups) |
 | [P-7-160](docs/pillars/P-7-engaging/OPEN.md#p-7-160) | Basin not symmetric | in flight ([step 371](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md)) | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 | [P-7-162](docs/pillars/P-7-engaging/OPEN.md#p-7-162) | Types and features from rules | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
@@ -318,11 +316,13 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-459 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+461 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138): Drops are one-way falls | `ce40bd12` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 7: a drop parts its floors and never climbs to its lip, and the gate keeps a way on from every room; look 457.1 passed, a drop reads as a fall with the way back a walk round; filed from the [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md)) | P-7 |
+| [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71): Drop returns stay rare | `0b224d4b` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 4: an intruder is entered one way as a whole when every drop of its pair lands in it; and since task 3 a drop needs no way back, so a rare return is no longer a gap; filed from the [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups)) | P-7 |
 | [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56): Linear crypt seed 58 fails | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |
 | [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38): Outdoor loop words pick the rule set | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |
 | [P-1-36](docs/pillars/P-1-web-app/OPEN.md#p-1-36): Stale "only an edit sets it" comments | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |

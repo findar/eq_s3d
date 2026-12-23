@@ -502,7 +502,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 454 | [graph tags](docs/pillars/P-7-engaging/slices/S-454-graph-tags/tasks.md) | P-7 | done 2026-12-17 |
 | 455 | [theme grammars](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) | P-7 | in flight |
 | 456 | [district shapes](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | P-7 | in flight |
-| 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | in flight |
+| 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | done 2026-12-22 |
 | 458 | [stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | P-7 | done 2026-12-22 |
 | 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
 | 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
@@ -548,6 +548,7 @@ slice that closes from now on adds one row here.
 | [S-473 brief structure](docs/pillars/P-9-engineering/slices/S-473-brief-structure/archive.md) | Re-architecture phase 4d, added to step 1: for a texture laid in pieces the brief writes `structure/<material>.npz` (for every pixel its piece, the offset in it and the distance to its edge), geometry only, so an art tool draws the joints itself; no build changed | `2321b132` (1 merge) |
 | [S-474 brief structure more](docs/pillars/P-9-engineering/slices/S-474-brief-structure-more/archive.md) | Re-architecture phase 4d, added to step 1: the brief's structure files also cover a barrel or corbelled vault, cobbles and setts, paving of irregular stones and floor boards; no build changed | `01d00e2a` (1 merge) |
 | [S-475 stock fidelity](docs/pillars/P-9-engineering/slices/S-475-stock-fidelity/archive.md) | Re-architecture phase 4d, added to step 1: the four measured style profiles and the brief's `slots.json` (`fidelity_bands`) give how many colours a stock texture uses and the size of its finest detail, as advice for an art tool; no build changed | `c74af9ce` (1 merge) |
+| [S-457 drops](docs/pillars/P-7-engaging/slices/S-457-drops/archive.md) | A graph dungeon drops links outside Districts from a `drop` tag in its rule set; a zone may be one way past a point while a climax stays reachable from every room; a drop parts its floors and never climbs to its lip (step 390 proposal 6) | `4a7a88be` batch (20 commits) |
 | [S-458 stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/archive.md) | A zone takes up to 60 rooms (stock runs 20 to 30 and up to 77), the quality meter bounds 31 to 60 rooms, and the page starts at a stock-sized 16 (step 390 proposal 5) | `6b33db2c` batch (7 commits) |
 | [S-470 build context](docs/pillars/P-9-engineering/slices/S-470-build-context/archive.md) | Re-architecture phase 5 step 3: the 20 values `MeshBuilder` carried besides its mesh go to a `BuildContext` on `mb.ctx` and a per-corridor `PassageContext` passed down the funnel as `passage`; every build byte for byte | `dc9b6d4c` (1 merge) |
 | [S-464 no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md) | Re-architecture phase 4: zones come from controls only and edits are ops; the planners, typed edits and AI textures are gone, and zones saved from a description still build | `41a9fe7e` (2 merges) |

@@ -29,7 +29,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Card: [cards/07-no-climb.md](cards/07-no-climb.md)
   - Type: agent · Size: M · Depends: 4
   - Owns: `generators/layout.py` (`_drop_fits`, `_place_drops`, the elevation passes), `tests/test_graph_drops.py`, `tests/test_drops.py`, `docs/acceptance/LOOKS.md` (step 457's section); goldens and room fixtures re-recorded
-- [ ] 6. Close
+- [x] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 7
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), docs/acceptance/LOOKS.md, this slice

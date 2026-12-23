@@ -4,6 +4,15 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A rule's edge may carry a `drop` tag, always or by chance, as `hidden` and `swim` are; each base set has its own chance | `39887896` |
+| 2 | A graph dungeon builds its tagged drops as one-way falls, with or without Districts, by the fit and height draw an intrusion drop has; linear at 0.5, and the built-share band (unmet for five sets, an xfail) | `44f444df`, `99068835` |
+| 3 | One way past a point: every room reached from the entrance and a climax reached from every room (`layout.one_way_reach`, shared by the walk gate and the layout); a room with no way on fails as "trapped"; the sidecar's `oneway` lists the drops with no way back | `d2150854`, `8402d77f` |
+| 4 | An intruder is entered one way as a whole when every drop of its pair lands in it; a dropped `abandoned_vs_active` Threshold is never locked | `0b224d4b` |
+| batch fixes | The cases the drops moved: the no-tag hashes, the outdoor tomb's room recording, the shafts' only-way sweep, the flush, outline and map properties, the falls test's seeds | `8da9ef38`, `14cde9ad`, `80c23599`, `e6b63415`, `b54e4c29` |
+| 5 | The look (passed 2026-12-23): a drop reads as a fall with the way back a walk round, and a linear zone runs in order past three one-way drops | `8d0d00b9` |
+| 7 | A drop parts its floors and never climbs to its lip: the drop is capped at the floors' difference, and where they stand closer the lower room sinks or the upper rises | `ce40bd12` |
+
+Three merges into master: `90856c7e` (tasks 1 to 4), `7e57dead` (the batch's fixes), `a9b7ab09` (task 7). Batches: gate over `b079b678` and full over `7e57dead` for tasks 1 to 4; `4a7a88be` for task 7 (gate 933 passed; full only the known failures). The lead's batch over `d69a8b60` holds all of it: gate 887 passed; full 8289 passed, 5 failed, all 5 pass alone.
 
 ## Decisions
 

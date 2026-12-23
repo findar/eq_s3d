@@ -1,6 +1,6 @@
 # Requirements — S-457 Drops outside Districts (roadmap step 457)
 
-> **STATUS: roadmap step 457, ready.** Drafted 2026-12-18 at master `15d007f4` by the lead.
+> **STATUS: roadmap step 457, done 2026-12-23.** Drafted 2026-12-18 at master `15d007f4` by the lead.
 > Serves: Priority 1; G-1, G-2
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 

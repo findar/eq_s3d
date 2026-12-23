@@ -22,7 +22,7 @@ floods it from the safe point.
 |---|---|---|
 | Walk surface | `build_walk_surface` | (built once) only floor-wound faces count, so a ceiling never reads as floor. A floor face partly under a low ceiling is cut where the ceiling ends, and no floor counts inside a solid Feature's plan ([step 103](slices/S-103-cut-faces/tasks.md)) |
 | Room reach | the flood | a room's floor footprint isn't reached from the safe point |
-| Way back | `find_drops` + a reverse flood | a room is reached only by a one-way drop with no way back (strong connectivity) |
+| Way on | `find_drops` + `layout.one_way_reach` | a room is reached only by a one-way drop and has no way on to a climax: "trapped". A zone may be one way past a point ([step 457](../P-7-engaging/slices/S-457-drops/tasks.md)): the gate floods forward from the entrance and backward from the climax rooms over the reversed links, by the rule the layout keeps its drops by. A zone with no climax keeps the older rule, a way back to the entrance (strong connectivity); with no drop the check is one undirected flood |
 | Corridors | continuity and conflicts | a corridor's floor has a gap, or two corridors clash |
 | Outlines | `check_outline` | a shaped room's floor is walled off, or a Throat (the floor a door needs) is narrow. Two diagonal free cells join when the corner between them clears a body ([step 97](slices/S-97-gate-readings/tasks.md)) |
 | Features | `check_features` | a pillar, boulder or dais walls part of the room off. A dais passes when any reached floor is on its top |
