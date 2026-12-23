@@ -6,7 +6,7 @@ Index entry: [`tasks.md`](../tasks.md) task 15.
 A session that did none of tasks 1 to 14 checks [S-471-Req-1](../requirements.md#s-471-req-1) to [S-471-Req-7](../requirements.md#s-471-req-7) itself, on master after the step branch's merge, over the step's range (from the merge's first parent to master). Phase 5 does not close here: its own "Done when" is checked after its last step, which comes after phase 4d's steps 2 to 8.
 
 ## Done when
-- [ ] Each line has its command and result in [`archive.md`](../archive.md) "Notes":
+- [x] Each line has its command and result in [`archive.md`](../archive.md) "Notes":
   - the full corpus with no re-record, in time: `python scripts/heavy.py run -- python scripts/equiv.py check`;
   - `python scripts/check_passage.py` exits 0; `python scripts/check_context.py` exits 0 with all six made functions found; `python scripts/check_mesh.py` exits 0 with 8 methods staying; `python scripts/check_shapes.py` exits 0;
   - `python scripts/check_parts.py` is clean, its known list unchanged from the step's start;
@@ -24,3 +24,4 @@ A session that did none of tasks 1 to 14 checks [S-471-Req-1](../requirements.md
 - Delete the scratch folder when done.
 
 ## Result
+✔ checked on master `2321b132` · corpus 47 of 47 (219 s against 216 s), the checks clean, no defect; the batch line is the lead's
