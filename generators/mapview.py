@@ -459,10 +459,19 @@ def _short_type(sem: str) -> str:
 
 def _label_spot_boxes(lines, x: float, top: float):
     """``lines`` ((font size, attrs, text), top to bottom) stacked centred on ``x`` from
-    ``top`` down: each line's x, baseline and box (``text_box``, as the drawn label's)."""
+    ``top`` down: each line's x, baseline and box (``text_box``, as the drawn label's). A
+    boss's star sits just right of the line before it (its depth number), not a line of its
+    own."""
     out = []
     y, x = top, round(x, 1)
     for fs, attrs, text in lines:
+        if text == _STAR and out:
+            # A boss's star rides just right of the line before it (its depth number).
+            half = text_box({**attrs, "x": "0", "y": "0", "text-anchor": "middle"}, text)[2]
+            sx, base = round(out[-1][2][2] + 1 + half, 1), out[-1][1]
+            out.append((sx, base, text_box({**attrs, "x": f"{sx:.1f}", "y": f"{base:.1f}",
+                                            "text-anchor": "middle"}, text)))
+            continue
         base = round(y + 0.8 * fs, 1)
         box = text_box({**attrs, "x": f"{x:.1f}", "y": f"{base:.1f}", "text-anchor": "middle"}, text)
         out.append((x, base, box))
@@ -470,13 +479,17 @@ def _label_spot_boxes(lines, x: float, top: float):
     return out
 
 
+_STAR = "\u2605"
+
+
 def _block_height(lines) -> float:
-    return sum(1.05 * fs for fs, _a, _t in lines) + _LINE_GAP * max(0, len(lines) - 1)
+    rows = [fs for fs, _a, t in lines if t != _STAR]
+    return sum(1.05 * fs for fs in rows) + _LINE_GAP * max(0, len(rows) - 1)
 
 
 def _block_width(lines) -> float:
-    return max((text_box({**a, "x": "0", "y": "0", "text-anchor": "middle"}, t)[2] * 2
-                for _fs, a, t in lines), default=0.0)
+    boxes = [b for _x, _b, b in _label_spot_boxes(lines, 0.0, 0.0)]
+    return max((max(-b[0], b[2]) * 2 for b in boxes), default=0.0)
 
 
 def _area(a, b) -> float:
@@ -485,12 +498,13 @@ def _area(a, b) -> float:
 
 # How far (pixels) from its room a block of labels may go: first near, then far.
 _NEAR, _FAR = 10.0, 70.0
-# The passes (reach, first tier, last tier + 1): every tier but the last near; then far, its
-# minor tags dropped (a block that far is drawn with a leader line to its room); only then
-# does a race tag drop (its room's ring still shows the race), near, then far, then anywhere
-# on the map (a room id goes a long way off, with its leader, rather than on another label).
-_PASSES = ((_NEAR, 0, _TIERS - 1), (_FAR, 2, _TIERS - 1), (_NEAR, _TIERS - 1, _TIERS), (_FAR, _TIERS - 1, _TIERS),
-           (math.inf, _TIERS - 1, _TIERS))
+# The passes (reach, first tier, last tier + 1) for a room's role, id and race tag that don't
+# fit inside it (step 378 task 5; its type and mixed tags stay inside it or drop): near, then
+# far (a block that far is drawn with a leader line to its room), the role kept; only then
+# does the role drop, near, then far; then the race tag too (its room's ring still shows the
+# race), anywhere on the map (a room id goes a long way off, with its leader, rather than on
+# another label).
+_HEAD_PASSES = ((_NEAR, 0, 3), (_FAR, 2, 3), (_NEAR, 3, _TIERS), (_FAR, 3, _TIERS), (math.inf, _TIERS - 1, _TIERS))
 _LEADER = "#9fb2bd"
 _GRID = 3.0
 
@@ -503,6 +517,88 @@ def _cover(spot, taken, w: float, h: float) -> float:
             cover += 1e6
         cover += sum(_area(b, o) for o in taken if _overlaps(b, o))
     return cover
+
+
+# Step 378 task 5: two labels side by side keep a space between them, so a depth number and a
+# role never read as one word ("10hub"). Every box a label must stay clear of is widened by
+# it on both sides; labels stacked one over another keep their ``_LINE_GAP``.
+_WORD_GAP = 4.0
+
+
+def _spaced(box) -> Tuple[float, float, float, float]:
+    """``box`` widened by ``_WORD_GAP`` each side: what a label beside it must not cover."""
+    return (box[0] - _WORD_GAP, box[1], box[2] + _WORD_GAP, box[3])
+
+
+def _rect_loops(box) -> List[List[Tuple[float, float]]]:
+    """A room's box as its region (a room with no Outline is drawn as its box)."""
+    x0, y0, x1, y1 = box
+    return [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
+
+
+def boxes_inside(boxes, loops) -> np.ndarray:
+    """Whether each box (x0, y0, x1, y1, pixels) lies inside the region ``loops`` (step 378
+    task 5): its four corners inside, and no corner of the region inside the box (a notch)."""
+    b = np.asarray(boxes, dtype=float).reshape(-1, 4)
+    if not len(b):
+        return np.zeros(0, dtype=bool)
+    X = np.concatenate([b[:, 0], b[:, 2], b[:, 2], b[:, 0]])
+    Y = np.concatenate([b[:, 1], b[:, 1], b[:, 3], b[:, 3]])
+    ok = _region_inside(X, Y, loops).reshape(4, -1).all(axis=0)
+    v = np.concatenate([np.asarray(loop, dtype=float).reshape(-1, 2) for loop in loops])
+    notch = ((v[None, :, 0] > b[:, None, 0]) & (v[None, :, 0] < b[:, None, 2])
+             & (v[None, :, 1] > b[:, None, 1]) & (v[None, :, 1] < b[:, None, 3])).any(axis=1)
+    return ok & ~notch
+
+
+# How far in (pixels) a label set inside its room keeps from the room's walls.
+_INSET = 1.5
+
+
+def _inside_spot(seq, box, loops, taken, w: float, h: float, top: float = -math.inf,
+                 bottom: float = math.inf):
+    """The clear spot for the block ``seq`` inside its room (step 378 task 5): of the spots one
+    pixel apart whose every line lies inside the room ``loops`` (``_INSET`` in from its walls),
+    between ``top`` and ``bottom``, and covers none of ``taken``, the one whose centre is
+    nearest the room's. None when none is."""
+    x0, y0, x1, y1 = box
+    rel = np.asarray([b for _x, _b, b in _label_spot_boxes(seq, 0.0, 0.0)], dtype=float)
+    bx0, by0, bx1, by1 = rel[:, 0].min(), rel[:, 1].min(), rel[:, 2].max(), rel[:, 3].max()
+    lo, hi = max(y0 + _INSET, top), min(y1 - _INSET, bottom)
+    if bx1 - bx0 > x1 - x0 - 2 * _INSET or by1 - by0 > hi - lo:
+        return None
+    gx = np.arange(np.ceil(x0 + _INSET - bx0), np.floor(x1 - _INSET - bx1) + 1e-9, 1.0)
+    gy = np.arange(np.ceil(lo - by0), np.floor(hi - by1) + 1e-9, 1.0)
+    X, Y = np.meshgrid(gx, gy)
+    X, Y = X.ravel(), Y.ravel()
+    ok = (X + bx0 >= 0) & (Y + by0 >= 0) & (X + bx1 <= w) & (Y + by1 <= h)
+    near = np.asarray([o for o in taken if _overlaps(o, box)], dtype=float).reshape(-1, 4)
+    for r in rel:
+        if not ok.any():
+            return None
+        i = np.flatnonzero(ok)
+        bx = np.stack([X[i] + r[0] - _INSET, Y[i] + r[1] - _INSET, X[i] + r[2] + _INSET, Y[i] + r[3] + _INSET], axis=1)
+        ok[i] = boxes_inside(bx, loops)
+        if len(near):
+            i = np.flatnonzero(ok)
+            ok[i] = ~(((X[i] + r[0])[:, None] < near[None, :, 2]) & (near[None, :, 0] < (X[i] + r[2])[:, None])
+                      & ((Y[i] + r[1])[:, None] < near[None, :, 3]) & (near[None, :, 1] < (Y[i] + r[3])[:, None])
+                      ).any(axis=1)
+    idx = np.flatnonzero(ok)
+    if not len(idx):
+        return None
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    ccx, ccy = X[idx] + (bx0 + bx1) / 2, Y[idx] + (by0 + by1) / 2
+    for i in idx[np.lexsort((X[idx], Y[idx], (ccx - cx) ** 2 + (ccy - cy) ** 2))]:
+        spot = _label_spot_boxes(seq, float(X[i]), float(Y[i]))      # as drawn, checked again
+        if _cover(spot, taken, w, h) == 0.0 and _spot_inside(spot, loops):
+            return spot
+    return None
+
+
+def _spot_inside(spot, loops) -> bool:
+    return bool(boxes_inside([(b[0] - _INSET, b[1] - _INSET, b[2] + _INSET, b[3] + _INSET)
+                              for _x, _b, b in spot], loops).all())
 
 
 def _grid_spot(seq, box, taken, reach: float, w: float, h: float):
@@ -554,65 +650,172 @@ def _grid_spot(seq, box, taken, reach: float, w: float, h: float):
 def _place_room_labels(rooms, obstacles, w: float, h: float):
     """Where each room's labels go on the layered map (step 155, S-155-Req-1). ``rooms``:
     (room box (x0, y0, x1, y1, pixels), its depth label's box, its labels (``_TIERS`` texts
-    each, see above) over and under the depth label), the smallest room first (it has the
-    fewest spots; a big room holds its own labels). A room's
+    each, see above) over and under the depth label, its region (pixels), its depth label
+    and star as ``_room_label_lines`` sets them, empty when they joined the block), the
+    smallest room first (it has the fewest spots; a big room holds its own labels). A room's
     labels stack as one block, one line each, so none covers another. A spot is clear when
-    its boxes stay on the map and cover no box already placed (``obstacles``: every depth
-    label, the map's other labels, the legend; then each room's placed labels). The first
-    clear of: around its depth label (at the room's centre, or moved inside the room: step 160), else the block's
-    clear spot within ``_NEAR`` of the room nearest it (``_grid_spot``), tier by tier (so a
-    tiny room's minor tags shorten, then drop, before its labels go far), as ``_PASSES``
-    orders the reaches and tiers; else, of the spots around the depth label and just over, under, right and left
-    of the room at every tier, the one covering least. Returns, per room, [(its label, x,
-    baseline, box)]."""
-    taken = list(obstacles)
+    its boxes stay on the map and cover no box already placed, widened by ``_WORD_GAP``
+    (``obstacles``: every depth label, the map's other labels, the legend; then each room's
+    placed labels).
+
+    Step 378 task 5: the block goes inside its own room when it fits (``_inside_block``),
+    its tags in full, then shortened. Else its type and mixed tags stay inside it or drop,
+    one by one (``_inside_tags``), and its role, id and race tag go inside if they still fit,
+    else just beside it, off the other rooms where they can be (``_outside_block``); the way
+    that keeps more tags wins, with as many the one with the role and id inside. Returns,
+    per room, [(its label, x, baseline, box)]; a depth label (and star) among them moved
+    with the block, and is drawn there."""
+    taken = [_spaced(o) for o in obstacles]
     placed = []
-    for box, depth_box, above, below in rooms:
-        x0, y0, x1, y1 = box
-        cx = (depth_box[0] + depth_box[2]) / 2
-        tiers = []
-        for tier in range(_TIERS):
-            up = [(ln, ln[3][tier]) for ln in above if ln[3][tier] is not None]
-            down = [(ln, ln[3][tier]) for ln in below if ln[3][tier] is not None]
-            ups = [(ln[1], ln[2], t) for ln, t in up]
-            downs = [(ln[1], ln[2], t) for ln, t in down]
-            # Around the depth label: the upper ones over it, the lower under it.
-            stack = (_label_spot_boxes(ups, cx, depth_box[1] - _LINE_GAP - _block_height(ups))
-                     + _label_spot_boxes(downs, cx, depth_box[3] + _LINE_GAP))
-            tiers.append((up + down, ups + downs, stack))
+    walls = [r[0] for r in rooms]
+    for k, (box, depth_box, above, below, loops, fixed) in enumerate(rooms):
+        own = [_spaced(f[-1]) for f in fixed]
+        state = (taken, [o for o in taken if o not in own], depth_box)
+        mid = [(f[0], float(f[1]["font-size"]), f[1], (f[2],) * _TIERS) for f in fixed]
+        room = (box, loops, w, h)
         found = None
-        for reach, first, last in _PASSES:
-            for lines, seq, stack in tiers[first:last]:
-                if not lines or (reach == _NEAR and _cover(stack, taken, w, h) == 0.0):
-                    found = (lines, stack)
-                    break
-                spot = _grid_spot(seq, box, taken, reach, w, h)
-                if spot is not None:
-                    found = (lines, spot)
-                    break
+        for tier in (0, 1):                     # the whole block inside, its tags in full, then short
+            found = _inside_block(_rows(above, tier), _rows(below, tier), mid, room, state)
             if found:
                 break
         if found is None:
-            best = None
-            for lines, seq, stack in tiers:
-                bh, bw = _block_height(seq), _block_width(seq)
-                mid = (y0 + y1) / 2 - bh / 2
-                for spot in (stack,
-                             _label_spot_boxes(seq, (x0 + x1) / 2, y0 - _BLOCK_GAP - bh),     # over
-                             _label_spot_boxes(seq, (x0 + x1) / 2, y1 + _BLOCK_GAP),          # under
-                             _label_spot_boxes(seq, x1 + _BLOCK_GAP + bw / 2, mid),           # right
-                             _label_spot_boxes(seq, x0 - _BLOCK_GAP - bw / 2, mid)):          # left
-                    cover = _cover(spot, taken, w, h)
-                    if best is None or cover < best[0]:
-                        best = (cover, (lines, spot))
-            found = best[1]
-        lines, spot = found
-        out = []
-        for (ln, t), (x, base, b) in zip(lines, spot):
-            taken.append(b)
-            out.append((ln, t, x, base, b))
-        placed.append(out)
+            # A race tag stays with the role and id (its room's last tag to drop, step 155).
+            tags = [ln for ln in below if ln[0] != "races"]
+            races = [ln for ln in below if ln[0] == "races"]
+            head = _inside_block(_rows(above, 2), _rows(races, 2), mid, room, state)
+            ways = []
+            if head:
+                ways.append(_join(head, _inside_tags(tags, room, _after(head, mid, state))))
+            if not ways or len(ways[0][0]) < len(head[0]) + len(tags):
+                inner = _inside_tags(tags, room, state, mid)
+                after = _after(inner, mid, state)
+                # Just beside the room and off every other room, where it can be.
+                ways.append(_join(_outside_block(above, races, room, (after[0] + walls[:k] + walls[k + 1:],)
+                                                 + after[1:], passes=_HEAD_PASSES[:1], fallback=False)
+                                  or _outside_block(above, races, room, after), inner))
+            found = max(ways, key=lambda way: sum(any(ln is t for t in tags) for ln, _t in way[0]))
+        lines, spot, _moved = found
+        taken = _after(found, mid, state)[0]
+        placed.append([(ln, t, x, base, b) for (ln, t), (x, base, b) in zip(lines, spot)])
     return placed
+
+
+def _rows(lines, tier: int):
+    """A room's ``lines`` at ``tier``: (line, its text) of those the tier keeps."""
+    return [(ln, ln[3][tier]) for ln in lines if ln[3][tier] is not None]
+
+
+def _seq(rows):
+    return [(ln[1], ln[2], t) for ln, t in rows]
+
+
+def _join(a, b):
+    return a[0] + b[0], a[1] + b[1], a[2] or b[2]
+
+
+def _after(found, mid, state):
+    """The placing ``state`` (boxes taken, the same less the room's own depth label, the
+    depth label's box) once ``found`` (lines, spot, whether the depth label moved with them)
+    is placed."""
+    taken, free, depth_box = state
+    lines, spot, moved = found
+    if moved:
+        taken, free = free, free
+        depth_box = next(b for (ln, _t), (_x, _base, b) in zip(lines, spot) if ln is mid[0])
+    new = [_spaced(b) for _x, _base, b in spot]
+    return taken + new, free + new, depth_box
+
+
+def _around_depth(ups, downs, depth_box):
+    """The block stacked round its depth label: ``ups`` over it, ``downs`` under it."""
+    cx = (depth_box[0] + depth_box[2]) / 2
+    return (_label_spot_boxes(ups, cx, depth_box[1] - _LINE_GAP - _block_height(ups))
+            + _label_spot_boxes(downs, cx, depth_box[3] + _LINE_GAP))
+
+
+def _inside_block(up, down, mid, room, state):
+    """(lines, spot, moved) for the rows ``up`` (over the depth label) and ``down`` (under it)
+    set inside the room (step 378 task 5), clear of the boxes taken: round the depth label
+    where it is; else, the depth label (and star, ``mid``) moving with them, the inside spot
+    nearest the room's centre (``_inside_spot``); else, for rows only over it or only under
+    it, the depth label staying, the inside spot nearest the room's centre still over it (or
+    under it), so a room's labels read top down in one order. None when they don't fit."""
+    box, loops, w, h = room
+    taken, free, depth_box = state
+    lines = up + down
+    if not lines:
+        return [], [], False
+    stack = _around_depth(_seq(up), _seq(down), depth_box)
+    if _cover(stack, taken, w, h) == 0.0 and _spot_inside(stack, loops):
+        return lines, stack, False
+    if mid:
+        rows = up + _rows(mid, 0) + down
+        spot = _inside_spot(_seq(rows), box, loops, free, w, h)
+        if spot is not None:
+            return rows, spot, True
+    if up and down:
+        return None
+    spot = (_inside_spot(_seq(up), box, loops, taken, w, h, bottom=depth_box[1] - _LINE_GAP) if up else
+            _inside_spot(_seq(down), box, loops, taken, w, h, top=depth_box[3] + _LINE_GAP))
+    return (lines, spot, False) if spot is not None else None
+
+
+def _inside_tags(below, room, state, mid=()):
+    """A room's tags (the lines under its depth label) set inside it (step 378 task 5): all
+    of them in full, else shortened, else one at a time (in full, else shortened), dropping
+    any with no room."""
+    for tier in (0, 1):
+        got = _inside_block([], _rows(below, tier), list(mid), room, state)
+        if got:
+            return got
+    found = ([], [], False)
+    for ln in below:
+        for tier in (0, 1):
+            if ln[3][tier] is None:
+                continue
+            got = _inside_block([], [(ln, ln[3][tier])], [], room, _after(found, mid, state))
+            if got:
+                found = _join(found, got)
+                break
+    return found
+
+
+def _outside_block(above, races, room, state, passes=_HEAD_PASSES, fallback=True):
+    """(lines, spot, moved) for a room's role and id (its lines over the depth label) and race
+    tag where they don't fit inside it: the first clear spot round its depth label, else
+    within reach of it (``_grid_spot``), as ``passes`` orders the reaches and tiers (the
+    role kept while the block can go far, the race tag last to drop); else, with
+    ``fallback``, of the spots round the depth label and just over, under, right and left of
+    the room at every tier, the one covering least (else None)."""
+    box, _loops, w, h = room
+    taken, _free, depth_box = state
+    x0, y0, x1, y1 = box
+    tiers = []
+    for tier in range(_TIERS):
+        up, down = _rows(above, tier), _rows(races, tier)
+        tiers.append((up + down, _seq(up + down), _around_depth(_seq(up), _seq(down), depth_box)))
+    for reach, first, last in passes:
+        for lines, seq, stack in tiers[first:last]:
+            if not lines or (reach == _NEAR and _cover(stack, taken, w, h) == 0.0):
+                return lines, stack, False
+            spot = _grid_spot(seq, box, taken, reach, w, h)
+            if spot is not None:
+                return lines, spot, False
+    if not fallback:
+        return None
+    best = None
+    for lines, seq, stack in tiers:
+        bh, bw = _block_height(seq), _block_width(seq)
+        mid = (y0 + y1) / 2 - bh / 2
+        for spot in (stack,
+                     _label_spot_boxes(seq, (x0 + x1) / 2, y0 - _BLOCK_GAP - bh),     # over
+                     _label_spot_boxes(seq, (x0 + x1) / 2, y1 + _BLOCK_GAP),          # under
+                     _label_spot_boxes(seq, x1 + _BLOCK_GAP + bw / 2, mid),           # right
+                     _label_spot_boxes(seq, x0 - _BLOCK_GAP - bw / 2, mid)):          # left
+            cover = _cover(spot, taken, w, h)
+            if best is None or cover < best[0]:
+                best = (cover, (lines, spot, False))
+    return best[1]
 
 
 # How far apart (pixels) the spots a depth number tries inside its room are (step 160).
@@ -629,7 +832,7 @@ def _place_depth_numbers(order, room_labels: dict, obstacles, w: float, h: float
     room among others), it joins its room's label block instead (``joined``), which
     ``_place_room_labels`` sets clear of every label. ``room_labels`` (``_room_label_lines``)
     is updated in place."""
-    taken = list(obstacles)
+    taken = [_spaced(o) for o in obstacles]
     for rid in order:
         lab = room_labels[rid]
         fixed = lab["fixed"]
@@ -638,7 +841,7 @@ def _place_depth_numbers(order, room_labels: dict, obstacles, w: float, h: float
         boxes = [f[-1] for f in fixed]
         if not any(_overlaps(b, o) for b in boxes for o in taken) and \
                 all(b[0] >= 0 and b[1] >= 0 and b[2] <= w and b[3] <= h for b in boxes):
-            taken += boxes
+            taken += [_spaced(b) for b in boxes]
             continue
         # Candidate middles inside the room, kept 0.1 px in so the written (rounded) one is too.
         gx = np.arange(np.ceil((x0 + 0.1) / _DEPTH_STEP), np.floor((x1 - 0.1) / _DEPTH_STEP) + 1) * _DEPTH_STEP
@@ -683,7 +886,7 @@ def _place_depth_numbers(order, room_labels: dict, obstacles, w: float, h: float
             continue
         lab["fixed"] = moved
         lab["depth"] = moved[0][-1]
-        taken += [m[-1] for m in moved]
+        taken += [_spaced(m[-1]) for m in moved]
 
 
 def _room_label_lines(r, cx: float, cy: float, box, stroke: str, role: bool) -> dict:
@@ -725,17 +928,18 @@ def _text_el(attrs: dict, text: str, x: float, y: float, anchor: str) -> str:
 
 def _label_block(lab: dict):
     """A room's labels as ``_place_room_labels`` takes them: (room box, its depth label's box,
-    the labels over it, those under it). A depth number that joined its block (step 160,
-    ``_place_depth_numbers``) is one of its lines, between those over and under it (a boss's
-    star the line under it), never dropped; the block's spots round it then centre on the
-    room's centre."""
+    the labels over it, those under it, its region, its depth label and star). A depth number
+    that joined its block (step 160, ``_place_depth_numbers``) is one of its lines, between
+    those over and under it (a boss's star just right of it), never dropped; the block's
+    spots round it then centre on the room's centre."""
+    loops = lab.get("loops") or _rect_loops(lab["box"])
     if not lab.get("joined"):
-        return lab["box"], lab["depth"], lab["above"], lab["below"]
+        return lab["box"], lab["depth"], lab["above"], lab["below"], loops, lab["fixed"]
     x0, y0, x1, y1 = lab["box"]
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     mid = [(layer, float(attrs["font-size"]), attrs, (text,) * _TIERS)
            for layer, attrs, text, _x, _y, _anchor, _b in lab["fixed"]]
-    return lab["box"], (cx, cy, cx, cy), lab["above"] + mid, lab["below"]
+    return lab["box"], (cx, cy, cx, cy), lab["above"] + mid, lab["below"], loops, []
 
 
 def _emit_room_labels(spec: ZoneSpec, room_labels: dict, lay: dict, legend_box, extra: Sequence[str],
@@ -757,8 +961,10 @@ def _emit_room_labels(spec: ZoneSpec, room_labels: dict, lay: dict, legend_box, 
     for r in spec.rooms:
         if r.id not in room_labels:
             continue
-        for layer, attrs, text, x, y, anchor, _b in ([] if room_labels[r.id].get("joined")
-                                                     else room_labels[r.id]["fixed"]):
+        fixed = room_labels[r.id]["fixed"]
+        moved = any(ln[2] is fixed[0][1] for ln, *_rest in spots[r.id])    # with its block (step 378)
+        for layer, attrs, text, x, y, anchor, _b in ([] if room_labels[r.id].get("joined") or moved
+                                                     else fixed):
             lay[layer].append(_text_el(attrs, text, x, y, anchor))
         for (layer, _fs, attrs, _texts), text, x, y, _b in spots[r.id]:
             lay[layer].append(_text_el(attrs, text, x, y, "middle"))
