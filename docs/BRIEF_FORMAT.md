@@ -213,8 +213,8 @@ row from the top.
 | Array | Type | Meaning | Unit |
 |---|---|---|---|
 | `piece` | int32 | the number of the stone, brick, slab or board the pixel belongs to. A piece cut by the tile's edge keeps its number on the other side | |
-| `dx`, `dy` | float32 | the pixel's offset from its piece's left and top edge. Use these, not the pixel's place in the tile, to carry something across a piece: they don't jump where a piece wraps | px |
-| `piece_w`, `piece_h` | float32 | the size of the pixel's piece | px |
+| `dx`, `dy` | float32 | the pixel's offset from its piece's left and top edge. Use these, not the pixel's place in the tile, to carry something across a piece: they don't jump where a piece wraps. A piece laid on a slant (a herringbone brick) gives them along its own length and width; an irregular stone gives them from the top left corner of the box round it | px |
+| `piece_w`, `piece_h` | float32 | the size of the pixel's piece (a slanted piece's own length and width; the box round an irregular stone) | px |
 | `edge` | float32 | the distance to the piece's nearest edge; 0 on the line between two pieces | px |
 | `joint` | float32, one number | the joint's width as the placeholder draws it: a pixel with `edge` under half of it is in the joint | px |
 | `carved` | uint8 | 1 where a carved band or panel takes the wall (`slots[].motif` names the carving), else 0 | |
@@ -226,9 +226,13 @@ placeholders.
 
 **Which textures have one.** Those whose painter lays pieces by a rule this file can repeat
 exactly: dressed stone and brick, a doorway frame's strips, paving and polished slabs laid in
-a bond, a deck of boards, and a carved band or panel on such a wall (its wall's pieces, with
-`carved`). Not yet: cave rock, a vault, trims, bones, metal, cobbles and irregular paving,
-whose `structure_file` is `null`. Two runs write the same bytes.
+a bond, paving of irregular stones, cobbles and setts, a deck of boards, floor boards, a
+barrel vault's bricks (a running bond, a herringbone, coursed blocks), a corbelled vault's
+courses, and a carved band or panel on a wall of pieces (its wall's pieces, with `carved`).
+Irregular stones are the placeholder's own: they come from the same seed. A texture with no
+pieces has none, and its `structure_file` is `null`: cave rock and ice (one surface), a ribbed
+or coffered vault, trims and bones (mouldings and shapes), metal. Two runs write the same
+bytes.
 
 ## `pack.toml`
 

@@ -19,7 +19,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from .painters import SIZE, bond_layout
+from .painters import SIZE, bond_layout, cells, seed_for
 
 #: The arrays of a structure file, in the order they are written.
 ARRAYS = ("piece", "dx", "dy", "piece_w", "piece_h", "edge", "joint", "carved")
@@ -36,7 +36,7 @@ def _bond_name(bond: Any) -> str:
     return "running" if bond in (True, None) else "stack" if bond is False else bond
 
 
-def _blocks(params: Dict[str, Any]) -> Dict[str, np.ndarray]:
+def _blocks(params: Dict[str, Any], seed: int = 0) -> Dict[str, np.ndarray]:
     """Dressed stone or brick (``painters.stone._blocks``), and a doorway frame's strips
     (``painters.stone._as_frame``): each strip the first course of a stack-bond field of that
     strip's stones, the rest of the tile jamb stone."""
@@ -56,15 +56,85 @@ def _blocks(params: Dict[str, Any]) -> Dict[str, np.ndarray]:
     return out
 
 
-def _flagstone(params: Dict[str, Any]) -> Optional[Dict[str, np.ndarray]]:
-    """Paving laid in a bond (``painters.stone._slabs``); irregular stones are drawn from the
-    recipe's random cells, which aren't read out here."""
+def _irregular(n: int, seed: int, joint: float) -> Dict[str, np.ndarray]:
+    """Irregular stones (``painters.stone._slabs``, layout ``natural``): the recipe's own random
+    cells, drawn first from a new generator as the painter draws them. A stone's ``dx`` and ``dy``
+    run from the top left corner of the box round it, worked out across the tile's edge, so a
+    stone cut by the edge is one stone."""
+    f1, f2, owner = cells(int(n), np.random.default_rng(seed), relax=2)
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float64)
+    out = {"piece": owner, "edge": (f2 - f1) / 2, "joint": joint}
+    count = int(owner.max()) + 1
+    for key, pos in (("dx", x), ("dy", y)):
+        # Each stone's centre as a circular mean, then each pixel's wrapped offset from it.
+        ang = pos / SIZE * 2 * np.pi
+        cs = np.bincount(owner.ravel(), np.cos(ang).ravel(), count)
+        sn = np.bincount(owner.ravel(), np.sin(ang).ravel(), count)
+        centre = (np.arctan2(sn, cs) / (2 * np.pi) * SIZE) % SIZE
+        off = (pos - centre[owner] + SIZE / 2) % SIZE - SIZE / 2
+        lo = np.full(count, np.inf)
+        hi = np.full(count, -np.inf)
+        np.minimum.at(lo, owner.ravel(), off.ravel())
+        np.maximum.at(hi, owner.ravel(), off.ravel())
+        out[key] = off - lo[owner]
+        out["piece_w" if key == "dx" else "piece_h"] = (hi - lo)[owner] + 1
+    return out
+
+
+def _flagstone(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
+    """Paving (``painters.stone.flagstone``): slabs laid in a bond, or irregular stones."""
+    joint = float(params["joint"])
     if params.get("layout", "natural") == "natural":
+        return _irregular(params["cells"], seed, joint)
+    return _bonded(params["layout"], params["slab"], joint)
+
+
+def _cobble(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
+    """Cobbles or setts (``painters.stone.cobble``), whose gaps are drawn where the distance to a
+    stone's edge is under three quarters of ``joint``."""
+    joint = float(params["joint"]) * 1.5
+    if params.get("layout", "natural") == "natural":
+        return _irregular(params["cells"], seed, joint)
+    return _bonded(params["layout"], params.get("sett", [32, 20]), joint)
+
+
+def _vault(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
+    """A vault's bricks or courses (``painters.crafted.vault``): a barrel vault in a running
+    bond, a herringbone or coursed blocks, and a corbelled vault's courses. A ribbed or coffered
+    vault is mouldings, not pieces. A herringbone brick lies on a slant: its ``dx`` and ``dy``
+    run along its own length and width."""
+    from .painters.crafted import _p
+    p = _p("vault", params)
+    if p["layout"] == "corbel":
+        return _bonded("running", [72, 32], 5.0)
+    if p["layout"] != "barrel":
         return None
-    return _bonded(params["layout"], params["slab"], float(params["joint"]))
+    if p["bond"] == "running":
+        # ``painters.crafted._running_bond(64, 32)``
+        return _bonded("running", [64, 32], 3.6)
+    if p["bond"] != "herringbone":
+        return _bonded("running", [72, 32], 3.6)
+    # ``painters.crafted._herringbone``, with the offsets it works out and doesn't return.
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    across_n = 6
+    c = SIZE / (np.sqrt(2) * across_n)
+    a, b = (x - y) / (np.sqrt(2) * c), (x + y) / (np.sqrt(2) * c)
+    i, j = np.floor(a).astype(int), np.floor(b).astype(int)
+    fa, fb = a - i, b - j
+    k = (i - j) % 4
+    horiz = k < 2
+    bi = np.where(horiz, np.where(k == 0, i, i - 1), i)
+    bj = np.where(horiz, j, np.where(k == 3, j, j - 1))
+    along = np.where(horiz, np.where(k == 0, fa, 1 + fa), np.where(k == 3, fb, 1 + fb))
+    across = np.where(horiz, fb, fa)
+    period = 2 * across_n
+    ids = (((bi + bj) % period) * period + (bi - bj) % period) * 2 + horiz
+    full = np.ones((SIZE, SIZE), np.float32)
+    return {"piece": ids, "dx": c * along, "dy": c * across, "piece_w": full * 2 * c, "piece_h": full * c,
+            "edge": c * np.minimum(np.minimum(along, 2 - along), np.minimum(across, 1 - across)), "joint": 3.6}
 
 
-def _polished(params: Dict[str, Any]) -> Optional[Dict[str, np.ndarray]]:
+def _polished(params: Dict[str, Any], seed: int = 0) -> Optional[Dict[str, np.ndarray]]:
     """Polished slabs laid in a bond (``painters.crafted.polished``), which draws a one-pixel
     joint where ``edge`` is under 1; one unbroken sheet has no pieces."""
     from .painters.crafted import _p
@@ -74,7 +144,7 @@ def _polished(params: Dict[str, Any]) -> Optional[Dict[str, np.ndarray]]:
     return _bonded(p["layout"], p["block"], 2.0)
 
 
-def _timber(params: Dict[str, Any]) -> Optional[Dict[str, np.ndarray]]:
+def _timber(params: Dict[str, Any], seed: int = 0) -> Optional[Dict[str, np.ndarray]]:
     """A deck's boards (``painters.crafted.timber``, form ``deck``): one board a row, its butt
     joint stepped a fraction of the tile further along in each row."""
     from .painters.crafted import _p
@@ -94,8 +164,28 @@ def _timber(params: Dict[str, Any]) -> Optional[Dict[str, np.ndarray]]:
             "edge": edge, "joint": 2.0}
 
 
-_FAMILIES = {"dressed_stone": _blocks, "brick": _blocks, "flagstone": _flagstone, "polished": _polished,
-             "timber": _timber}
+def _planks(params: Dict[str, Any], seed: int = 0) -> Dict[str, np.ndarray]:
+    """Floor boards (``painters.natural.planks``): two boards a row, half a tile long, their butt
+    joints stepped along from row to row. The painter draws a row's seam just under its top
+    line; here a board's edge is the middle of that seam."""
+    n = int(params.get("stagger", 3))
+    rows = n * max(1, round(SIZE / params["width"] / n))
+    h, seam = SIZE / rows, float(params["seam"])
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    yb = (y + h / 2 - seam / 2) % SIZE
+    board = (yb // h).astype(int) % rows
+    dy = yb - (yb // h) * h
+    joints = (np.arange(rows) % n) * (SIZE / 2 / n) + SIZE / (8 * n)
+    rel = (x - joints[board]) % SIZE
+    dx = rel % (SIZE / 2)
+    full = np.ones((SIZE, SIZE), np.float32)
+    return {"piece": board * 2 + (rel < SIZE / 2), "dx": dx, "dy": dy, "piece_w": full * SIZE / 2,
+            "piece_h": full * h, "edge": np.minimum(np.minimum(dx, SIZE / 2 - dx), np.minimum(dy, h - dy)),
+            "joint": seam}
+
+
+_FAMILIES = {"planks": _planks, "dressed_stone": _blocks, "brick": _blocks, "flagstone": _flagstone, "cobble": _cobble,
+             "polished": _polished, "timber": _timber, "vault": _vault}
 
 
 def structure(entry) -> Optional[Dict[str, np.ndarray]]:
@@ -105,7 +195,7 @@ def structure(entry) -> Optional[Dict[str, np.ndarray]]:
     make = _FAMILIES.get(entry.family or "")
     if make is None or entry.slot["layout"] == "none":
         return None
-    found = make(entry.params)
+    found = make(entry.params, seed_for(entry.name))      # the seed the placeholder is painted with
     if found is None:
         return None
     carved = np.zeros((SIZE, SIZE), np.uint8)

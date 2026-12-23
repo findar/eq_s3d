@@ -521,7 +521,7 @@
    "guides": [],
    "layout_file": "layouts/tomb_ceiling.png",
    "words": "tomb vaulted ceiling",
-   "structure_file": null
+   "structure_file": "structure/tomb_ceiling.npz"
   },
   {
    "file": "tomb_floor.png",
