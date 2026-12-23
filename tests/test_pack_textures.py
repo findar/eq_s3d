@@ -206,3 +206,27 @@ def test_a_build_packs_the_pictures_the_loop_and_names_the_pack(tmp_path, no_api
     assert texture.frames == (stem, f"{stem}_f01") and texture.frame_ms == 120
     assert side["lava_floor"]["texture_mode"] == "library"
     assert {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"} == {"forge"}
+
+
+def test_a_covered_floor_of_a_pack_floor_is_that_floor_under_its_ground(tmp_path, no_api_keys):
+    """A pack names floors, not each floor under each ground: the covered floor is the pack's
+    own floor picture where the cover mask is bare, and the build names the pack for it."""
+    from generators.textures.factory import pack_source
+    from generators.textures.library import cover_mask, cover_share
+    floor = _noise(7)
+    pack = read(_pack(tmp_path / "floors", "floors", 'tomb_floor = { slot = "surface" }\n',
+                      {"tomb_floor.png": floor}))
+    name = "tomb_floor_covered_rubble"
+    spec = TextureSpec(name=name, base_color=COLOUR, size=SIZE, surface_class="floor", seed=5)
+    before = generate_with_mode(spec)
+    with texture_packs([pack]):
+        data, mode = generate_with_mode(spec)
+        assert mode == "pack" and pack_source(name).pack.name == "floors"
+        bare = cover_mask(SIZE, cover_share(name), 5) == 0.0
+        assert bare.any() and not bare.all()
+        got = dds_to_rgb(data)
+        assert np.array_equal(got[bare], floor[..., :3][bare])            # the pack's floor shows
+        assert not np.array_equal(got[~bare], floor[..., :3][~bare])      # the ground lies over it
+        assert generate_with_mode(TextureSpec(name="temple_floor_covered_dirt", base_color=COLOUR, size=SIZE,
+                                              surface_class="floor", seed=5))[1] != "pack"
+    assert generate_with_mode(spec) == before

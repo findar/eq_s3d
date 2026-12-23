@@ -104,10 +104,15 @@ def pack_found(name: str) -> Optional[Found]:
 
 def pack_source(name: str) -> Optional[Found]:
     """The sheet pack picture material *name* was drawn from in this build: its own
-    (``pack_found``), or for a carved tile (a frieze, a panel, a doorway frame) its wall's."""
+    (``pack_found``), or for a carved tile (a frieze, a panel, a doorway frame) its wall's,
+    or for a covered floor its floor's."""
     found = pack_found(name)
     if found is not None:
         return found
+    from .library import covered_parts
+    parts = covered_parts(name)
+    if parts is not None:
+        return pack_found(parts[0])
     from .matched import matched_of
     from .recipes import DOORFRAME_SUFFIX
     m = matched_of(name)
@@ -220,7 +225,7 @@ def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
     panel, ``matched.py``) is its wall's own picture, however that is drawn, carved, unless a
     sheet pack has a picture of its own for it."""
     if pack_found(spec.name) is None:
-        carved = _matched_tile(spec) or _frame_from_wall(spec)
+        carved = _matched_tile(spec) or _frame_from_wall(spec) or _covered_pack_floor(spec)
         if carved is not None:
             return carved
     provider = get_provider(surface_class=spec.surface_class, name=spec.name)
@@ -308,6 +313,31 @@ def _frame_from_wall(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
     if structure is None:
         return None
     return rgba_to_dds(frame_from_wall(structure, got[0])), got[1]
+
+
+def _covered_pack_floor(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
+    """A covered floor (``<floor>_covered_<ground>``) whose floor a sheet pack draws: the
+    pack's floor picture with the ground drawn over it through the build's own cover mask, so
+    the covered floor matches the plain one beside it tile for tile. A pack paints floors,
+    not each floor under each ground at each share. The ground is its recipe's, in the
+    ground's colour: a pack's pictures are painted to the recipes' colours, and the texture
+    library's ground is another hand. ``None`` where the name is no covered floor, no pack
+    draws its floor, or the pack's picture is not the tile's size."""
+    from .library import COVER_COLOURS, cover_share, covered, covered_parts
+    from .procedural import recipe_rgb
+    from .recipes import covered_recipes
+
+    parts = covered_parts(spec.name)
+    found = pack_found(parts[0]) if parts is not None else None
+    recipes = covered_recipes(spec.name) if found is not None else None
+    if recipes is None:
+        return None
+    built = np.ascontiguousarray(found.picture.pixels[..., :3])
+    natural = recipe_rgb(recipes[1], COVER_COLOURS[parts[1]], seed_name=spec.name,
+                         tex_set=parts[0].rpartition("_")[0])
+    if built.shape != natural.shape:
+        return None
+    return rgba_to_dds(covered(built, natural, cover_share(spec.name), spec.seed)), "pack"
 
 
 def _matched_tile(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
