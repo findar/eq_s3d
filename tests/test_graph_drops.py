@@ -125,14 +125,16 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: (9f134590) and S-455 task 8's courtyard (fortress). The delve case again at S-456 task 6:
 #: its sequential Districts are laid in before placement (each opens off the far end of the
 #: one before). Tomb again 2026-12-21: past its seam, corridor 7 wears the skull hall's dressed
-#: tomb wall like its near part, not the skulls; that one field is all that moves.
+#: tomb wall like its near part, not the skulls; that one field is all that moves. Tomb again at
+#: S-455 task 9: the stand-in for a lost tree stair skips the fewest Levels, so the link the
+#: layout puts in for a lost stair down is a one-Level stair, not the 277 u tower seed 3 built.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
         "5a2aa196fbdfd30df40f44f26715c2d8eb9e3588b883ad7cf57c66fd2c8c063d",
     ('tomb', 30, 3, ()):
-        "897729181928debc88d221973a4f7233dbc0659d25ae8674d18c179cefe257ad",
+        "bf7b613a32372fd76dd76ccf5b0658b2b86a8435c0986eda65228ff9200bf655",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
