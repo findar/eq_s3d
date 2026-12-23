@@ -18,3 +18,4 @@ Close by [`AGENTS.md`](../../../../../../AGENTS.md), "Closing a slice". Phase 4d
 - Before step 3 opens, check the state of the other session's `rules/` format work ([phase 4d](../../../../../REARCHITECTURE.md#phase-4d-themes-as-data-and-the-brief), "Held while it runs").
 
 ## Result
+✔ closed on batch 479, `8fb18a1b`, over `31277bf5` (holds the merge `bb11d627`) · gate 889 passed; full 8325 passed, 3 failed, all 3 pass alone and none is this test. The batch's logs were not kept, so the commit is the record: it gives no xfailed count, and a strict expected failure that is not among the failures was xfailed. `check_commits` 5 checked, 0 bad
