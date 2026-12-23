@@ -23,3 +23,4 @@
 ## Notes
 
 - An ogre's, troll's or giant's room that draws no dome (about half, `semantics.DOME_CHANCE` 0.5) keeps a flat roof after task 6: rooms 1, 3, 4, 7 and 10 of the 406.1 ogre warren (seed 1). `DOME_CHANCE` is in `generators/semantics.py`, held by phase 4d; task 6's bar is every gnoll room and every domed ogre room until it is free.
+- A steep roof's texture stretches along its slope: a ceiling's UVs are a projection from above (per unit of plan, as `tests/test_texel_density.py` now measures floors and ceilings), so after task 6 a gnoll roof sloping at the ceiling grade's most repeats up to about a quarter longer along the slope. Slope-aware ceiling UVs would go in `generators/mesh/rooms.py` (held by phase 5).

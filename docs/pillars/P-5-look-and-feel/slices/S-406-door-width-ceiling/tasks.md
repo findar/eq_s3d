@@ -24,7 +24,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 6. A warren's roofs rise and fall
   - Card: [cards/06-warren-roofs.md](cards/06-warren-roofs.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: the room's ceiling relief (`add_relief` in `generators/outline.py`), `generators/wall_styles.py` (widened by the lead, 2026-12-23), `rules/walls/*.toml`'s ceiling tune, their tests, the 406.1 and 406.3 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
+  - Owns: the room's ceiling relief (`add_relief` in `generators/outline.py`), `generators/wall_styles.py` (widened by the lead, 2026-12-23), `tests/test_texel_density.py` (widened by the lead, 2026-12-23), `rules/walls/*.toml`'s ceiling tune, their tests, the 406.1 and 406.3 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
 - [ ] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
