@@ -13,7 +13,7 @@ import pytest
 
 from generators import semantics
 from generators.textures.recipes import (
-    RECIPES_PATH, RecipeError, load_recipes, parse_recipes, resolve)
+    RECIPES_PATH, RecipeError, load_recipes, parse_recipes, parse_with_themes, resolve)
 
 SURFACES = ("floor", "wall", "ceiling")
 THEMED_SURFACES = ("floor", "wall")   # semantics._apply_materials themes these
@@ -113,3 +113,33 @@ def test_malformed_recipes_name_the_field(mutate, needle):
     mutate(doc)
     with pytest.raises(RecipeError, match=__import__("re").escape(needle)):
         parse_recipes(doc)
+
+
+@pytest.mark.parametrize("row, needle", [
+    ('family = "marble"', "surfaces[1].family"),
+    ('family = "cave_rock"\nparams = { sparkle = 1 }', "surfaces[1].params"),
+])
+def test_a_theme_files_bad_row_names_the_theme(tmp_path, row, needle):
+    """A theme file's rows go through the reader's own check (S-477 task 4): a family the
+    recipe file doesn't have, or a parameter the family doesn't take, is refused by name."""
+    from ai.themes import load_theme
+    path = tmp_path / "made_up.toml"
+    path.write_text('place = 1000\n\n[[surfaces]]\nsurface = "floor"\nfamily = "flagstone"\n\n'
+                    f'[[surfaces]]\nsurface = "wall"\n{row}\n', encoding="utf-8")
+    with pytest.raises(RecipeError, match=__import__("re").escape(needle)) as err:
+        parse_with_themes(_doc(), [load_theme(path)])
+    assert "theme made_up" in str(err.value) and str(path) in str(err.value)
+
+
+def test_a_theme_files_rows_are_theme_entries(tmp_path):
+    """A good theme file's rows resolve as its own, over the document's rows; with a path
+    the reader takes that file alone."""
+    from ai.themes import load_theme
+    path = tmp_path / "made_up.toml"
+    path.write_text('place = 1000\n\n[[surfaces]]\nsurface = "wall"\nfamily = "ice"\n', encoding="utf-8")
+    book = parse_with_themes(_doc(), [load_theme(path)])
+    got = book.resolve("gnoll_made_up_wall")
+    assert (got.family, got.source) == ("ice", "theme")
+    assert book.resolve("made_up_floor").source == "fallback"
+    assert load_recipes(str(RECIPES_PATH)).resolve("fortress_wall").source == "fallback"
+    assert load_recipes().resolve("fortress_wall").source == "theme"
