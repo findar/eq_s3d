@@ -32,6 +32,7 @@ RULES_ROOT = Path(__file__).resolve().parent.parent / "rules"
 #: (their ``RULE_FAMILY``) follows the same order: graph, room types and tags, then each room's
 #: size, shape, features and walls, corridors, materials, doors, lights and decor.
 STAGES: Mapping[str, Tuple[str, str]] = {
+    "themes": ("Themes", "What each theme is: its place in the list of themes, its floor and wall colours, the texture recipe of each of its surfaces and the look its liquids take."),
     "topology": ("Room graph", "Which rooms a dungeon has and how they join: a theme's base rule set grows the graph, its layers add wings."),
     "purposes": ("Room types", "What each room of the graph is for (entrance, hub, climax), by theme."),
     "tags": ("Room tags", "Tags a room carries (ice, fire, water ...) and what each one changes."),

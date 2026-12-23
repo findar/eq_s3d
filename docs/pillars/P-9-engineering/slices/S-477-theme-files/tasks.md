@@ -15,7 +15,7 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
 - [-] 2. The 12 theme files and the rule editor's entry
   - Card: [cards/02-files.md](cards/02-files.md)
   - Type: agent · Size: M · Depends: 1
-  - Owns: `rules/themes/` (new), `rules/_templates/themes.toml` (new), `generators/theme_rules.py` (new), `scripts/parts.toml`, `tests/test_theme_files.py`
+  - Owns: `rules/themes/` (new), `rules/_templates/themes.toml` (new), `generators/theme_rules.py` (new), `generators/rule_refs.py` (the `themes` row of `STAGES` only), `scripts/parts.toml`, `tests/test_theme_files.py`
 
 - [ ] 3. The palette tables are built from the theme files
   - Card: [cards/03-palettes.md](cards/03-palettes.md)
