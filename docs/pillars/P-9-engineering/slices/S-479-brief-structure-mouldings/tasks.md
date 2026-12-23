@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s479brief`.
 
 ## Tasks
 
-- [-] 1. Structure for ribbed and coffered vaults
+- [x] 1. Structure for ribbed and coffered vaults
   - Card: [cards/01-mouldings.md](cards/01-mouldings.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/textures/structure.py`, `docs/BRIEF_FORMAT.md`, `tests/test_texture_structure.py`, `tests/fixtures/brief/tomb/`

@@ -19,3 +19,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Geometry only: no height or profile for a rib. Commit message from a file in your worktree.
 
 ## Result
+
+✔ `bba97494` · quick ✔ 6005 passed, 7 xfailed; `equiv.py check --fast` 38 of 38 the same; gate and full: lead batch
