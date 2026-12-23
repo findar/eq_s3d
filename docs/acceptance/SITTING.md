@@ -20,6 +20,10 @@ changes, this page is out of date; check the date above.
 - **Two steps wait on fixes still to come:** 427.1 waits on
   [S-427 task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) and 426.2 on
   [S-426 task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md). Leave those.
+- **Since this page was written** (answers of 23 December): 79.2, 406.1 and PB.1 passed and left
+  the list, step 79 with them, so 25 steps wait. 427.3's walkway passed in the browser. 459.3 and
+  417.3 failed and wait on [S-459 task 10](../pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md)
+  and [S-417 task 6](../pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md): skip A1 and A8.
 - **Room ids may have moved.** 459.3, 62.1, 54.1, 79.2 and 417.3 were re-pointed on 22 December,
   before that night's layout fixes. If a room named in a check isn't where the look says, note
   the seed and skip that check rather than fail it; it is stale text, not a fault.
@@ -41,15 +45,14 @@ Open each step's links from [LOOKS.md](LOOKS.md). Highest value first.
 |---|---|---|---|
 | A1 | [459: Halls that vary](LOOKS.md#step-459-halls-that-vary) | 459.3 | A mine's long galleries (mine delve, seed 4) |
 | A2 | [455: Each theme its own layout](LOOKS.md#step-455-each-theme-its-own-layout) | 455.1, 455.3 | A tomb as one way down (seeds 3, 4); a fortress you walk round (seeds 3, 5) |
-| A3 | [406: Door width and ceiling](LOOKS.md#step-406-door-width-and-ceiling) | 406.1, 406.3 | Ogre domes, gnoll uneven roofs (warren, seed 1) |
+| A3 | [406: Door width and ceiling](LOOKS.md#step-406-door-width-and-ceiling) | 406.3 | Gnoll uneven roofs (warren, seed 1) |
 | A4 | [401: Size mix and door places](LOOKS.md#step-401-size-mix-and-door-places) | 401.1 | An ogre warren's great halls (seed 1) |
-| A5 | [Panel bond](LOOKS.md#panel-bond-carved-panels-break-the-walls-joints) | PB.1, PB.2, PB.3 | Panels breaking the brick joints (temple, tomb, wizard's lair) |
+| A5 | [Panel bond](LOOKS.md#panel-bond-carved-panels-break-the-walls-joints) | PB.2, PB.3 | Panels breaking the brick joints (tomb, wizard's lair) |
 | A6 | [62: District looks](LOOKS.md#step-62-district-looks) | 62.1 | Light colour across a District line |
 | A7 | [54: District purposes](LOOKS.md#step-54-district-purposes) | 54.1 | A temple in three states |
 | A8 | [417: Rule editor](LOOKS.md#step-417-rule-editor) | 417.3 | Change the storeroom dais on the rules page and build with it |
 | A9 | [378: District fill](LOOKS.md#step-378-district-fill) | 378.1 | The busy map's colours and words |
 | A10 | [126: Stair follow-ups](LOOKS.md#step-126-stair-follow-ups) | 126.1, 126.2, 126.3 | Walk a spiral and a stair tower (filed under the client, but it's the page) |
-| A11 | [79: Floor fingers](LOOKS.md#step-79-floor-fingers) | 79.2 | A cave room's south wall (seed 26, room_3) |
 | A12 | [224: Sharp pixels](LOOKS.md#step-224-sharp-pixels) | 224.1 | Grass crisp up close, calm far off (filed under the client, but it's the page) |
 
 For A8, set the chance back to 0.3 and Save at the end, as the look says, so the rules page keeps
@@ -95,5 +98,5 @@ When you finish, put arena's stock files and rows back from the dump.
 
 | Step | Waits on |
 |---|---|
-| [427: Sunken aisle](LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms) (427.1, 427.3) | 427.1 on [S-427 task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md). 427.3 is ready on the page, but the step clears only with 427.1. |
+| [427: Sunken aisle](LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms) (427.1, 427.3) | 427.1 on [S-427 task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md). 427.3's walkway passed on the page; its throne is a local-server look, and the step clears only with 427.1. |
 | [426: Dais rooms](LOOKS.md#step-426-dais-rooms-read-important) (426.2) | [S-426 task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) brings seed 1's stage back; then it's a local-server look. |

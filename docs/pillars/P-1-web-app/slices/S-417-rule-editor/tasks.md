@@ -21,12 +21,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-417-rule-editor.md, its row in docs/acceptance/README.md
 
+- [ ] 6. A save you can see
+  - Card: [cards/06-save-sign.md](cards/06-save-sign.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: `web/src/rules.ts`, `web/src/rules.css`, `web/rules.html`, `web/src/browser/` (only if the save fails there), `scripts/pages_smoke.py`, the 417.3 text in `docs/acceptance/LOOKS.md`
+
 - [ ] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Depends: 3
+  - Type: human · Depends: 3, 6
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
   - Where: MAIN checkout

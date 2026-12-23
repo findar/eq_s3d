@@ -138,7 +138,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 76 | [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md) | P-5 | done 2026-12-01 |
 | 77 | [page readout](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) | P-1 | done 2026-12-09 |
 | 78 | [district map](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md) | P-4 | done 2026-12-09 |
-| 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | waiting on the user's look |
+| 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | in flight |
 | 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | in flight |
 | 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | done 2026-12-01 |
 | 82 | [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | P-1 | done 2026-12-09 |
@@ -476,7 +476,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 414 | [clashing pairs moved together](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md) | P-5 | done 2026-12-16 |
 | 415 | [every hub hall a hub](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md) | P-5 | done 2026-12-11 |
 | 416 | [unraced clashes moved, not dropped](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) | P-5 | done 2026-12-11 |
-| 417 | [rule editor](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | P-1 | waiting on the user's look |
+| 417 | [rule editor](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | P-1 | in flight |
 | 418 | [no block roofs](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | P-5 | done 2026-12-11 |
 | 419 | [painted lava](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/tasks.md) | P-5 | in flight |
 | 420 | [server axes](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | P-3 | done 2026-12-12 |
@@ -504,7 +504,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 456 | [district shapes](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | P-7 | done 2026-12-22 |
 | 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | done 2026-12-22 |
 | 458 | [stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | P-7 | done 2026-12-22 |
-| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
+| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | in flight |
 | 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
 | 461 | [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md) | P-9 | done 2026-12-21 |
 | 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | done 2026-12-21 |
