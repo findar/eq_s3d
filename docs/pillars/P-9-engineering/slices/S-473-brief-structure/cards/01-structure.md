@@ -11,12 +11,12 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 4. [`docs/BRIEF_FORMAT.md`](../../../../../BRIEF_FORMAT.md) describes the file, each array and which kinds of texture have one.
 
 ## Done when
-- [ ] `python -m pytest tests/test_texture_structure.py -q` passes: for a stone wall, a brick or second stone bond, a doorway frame, a carved band, bonded paving and a deck, the structure's joints are where the layout picture is darkest, pieces wrap across the tile's edges, and the file holds no array but the documented ones.
-- [ ] `python scripts/texture_brief.py --theme tomb --output <scratch>\a` twice: `structure/` the same bytes in both; every `structure_file` names a file that is there.
-- [ ] For each of the 12 themes and no theme, `--seeds 2`: exit 0; the commit body lists which families got a structure and which did not.
-- [ ] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes; the tomb fixture's `brief.json` and `slots.json` gain only the new keys.
-- [ ] `python scripts/check_parts.py` and `python scripts/check_links.py` are clean.
-- [ ] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: lead batch.
+- [x] `python -m pytest tests/test_texture_structure.py -q` passes: for a stone wall, a brick or second stone bond, a doorway frame, a carved band, bonded paving and a deck, the structure's joints are where the layout picture is darkest, pieces wrap across the tile's edges, and the file holds no array but the documented ones.
+- [x] `python scripts/texture_brief.py --theme tomb --output <scratch>\a` twice: `structure/` the same bytes in both; every `structure_file` names a file that is there.
+- [x] For each of the 12 themes and no theme, `--seeds 2`: exit 0; the commit body lists which families got a structure and which did not.
+- [x] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes; the tomb fixture's `brief.json` and `slots.json` gain only the new keys.
+- [x] `python scripts/check_parts.py` and `python scripts/check_links.py` are clean.
+- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls
 - **Geometry only.** No height, bevel, lit edge or nail goes in the file: the art tool decides those.
@@ -26,4 +26,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The fixture test is `slow`; put the fast checks in the new test file, on entries built by hand, with no plan drawn.
 - Commit message from a file in your worktree.
 
-## Result
+## Result ✔ 937c06ce · quick ✔ 5884 passed; gate and full: lead batch

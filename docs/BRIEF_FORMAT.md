@@ -31,7 +31,7 @@ gathers from them what art those builds would draw. It writes one folder,
 | `pack.toml` | a pack manifest to fill in for the finished pictures ([below](#packtoml)) | the same | no |
 | `templates/<material>.png` | one template picture a material: today's picture under guide lines, for a person | the same | no |
 | `layouts/<material>.png` | the same picture alone: the tile as the generator draws it today, `tile_px` square, 24-bit colour, with no guide lines, labels or border. It is the layout a tool repaints: the stones, boards or plates are where the mesh expects them | the same | no |
-| `structure/<material>.npz` | for a texture laid in pieces, its structure as numbers ([below](#structurematerialnpz)): which piece each pixel belongs to and how far it is from the piece's edge. Geometry only | [`generators/textures/structure.py`](../generators/textures/structure.py) | no |
+| `structure/<material>.npz` | for a texture laid in pieces, its structure as numbers ([below](#structure-file)): which piece each pixel belongs to and how far it is from the piece's edge. Geometry only | [`generators/textures/structure.py`](../generators/textures/structure.py) | no |
 | `check_textures.py` | a copy of [`scripts/check_textures.py`](../scripts/check_textures.py), which checks finished pictures against `slots.json` with only Python, NumPy and Pillow | the same | no |
 | `brief.json` | the format number, the theme's colours, words and light, the room types, the art style ([below](#briefjson)) | [`generators/theme_brief.py`](../generators/theme_brief.py) | yes |
 | `props.json` | every kind of Prop the theme's decor rules ask for, with the pack limits ([below](#propsjson)) | the same | yes |
@@ -202,6 +202,7 @@ materials carry (`MaterialSpec.description`); the brief writes none of its own.
 
 `check_textures.py`'s opening lines say how the four look measures are taken.
 
+<a id="structure-file"></a>
 ## `structure/<material>.npz`
 
 A texture's joints must be clear and straight, and an image model can't promise that. A tool
