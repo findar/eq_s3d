@@ -1150,15 +1150,7 @@ class MeshBuilder:
 
     _ladder_leg = staticmethod(_part_ladder._ladder_leg)
 
-    def _bridged_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> Optional[int]:
-        """The wall material of the room a Bridge crosses, or None (not a bridge). The shaft
-        over its slot is that room's void carried up, so its walls wear that room's walls
-        (step 290, S-290-Req-1): a shaft end over the room's wall stands in that wall's
-        plane, and in the corridor's look its texture changed at the room's ceiling line."""
-        room = next((r for r in spec.rooms if r.id == cor.bridge), None) if cor.bridge else None
-        if room is None or room.wall_material not in spec.materials:
-            return None
-        return self.material_id(spec.materials[room.wall_material])
+    _bridged_wall = _part_bridge._bridged_wall
 
     _add_opening = _openings._add_opening
 
@@ -1331,11 +1323,11 @@ class MeshBuilder:
     # Bridges (step 7 task 11): the deck over a lower room's slot
     # ------------------------------------------------------------------
 
-    _facing_quad = _bridges._facing_quad
+    _facing_quad = _part_bridge._facing_quad
 
-    _add_bridge_leg = _bridges._add_bridge_leg
+    _add_bridge_leg = _part_bridge._add_bridge_leg
 
-    _add_bridge_span = _bridges._add_bridge_span
+    _add_bridge_span = _part_bridge._add_bridge_span
 
     _seg_quad = _part_straight._seg_quad
 
