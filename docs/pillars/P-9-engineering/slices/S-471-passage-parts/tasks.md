@@ -77,13 +77,13 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 13
   - Owns: `generators/mesh/corridors.py` (deleted), `generators/mesh/openings.py` (deleted), `generators/geometry.py` (their two import lines), `scripts/parts.toml` (their two lines)
 
-- [-] 15. A fresh session checks the step
+- [x] 15. A fresh session checks the step
   - Card: [cards/15-step-check.md](cards/15-step-check.md)
   - Type: agent · Size: S · Depends: 14
   - Owns: this slice's `archive.md`
   - Where: MAIN checkout
 
-- [ ] 16. Close
+- [x] 16. Close
   - Card: [cards/16-close.md](cards/16-close.md)
   - Type: agent · Size: S · Depends: 15
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, docs/ARCHITECTURE.md, this slice

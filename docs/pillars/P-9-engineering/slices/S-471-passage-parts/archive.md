@@ -2,6 +2,28 @@
 
 ## What landed
 
+Every part of a corridor now lives in its own module under [`generators/mesh/passage/`](../../../../../generators/mesh/passage): the bodies (`straight`, `rough`, `winding`, `stair`, `ladder`, `bridge`), the modifiers per leg (`bends`, `seam`, `junction`), per end (`mouth`, `door_ends`, `reveal`, `opening`, `end_wall`) and between passages (`hidden`), and the funnel in `route.py` (`add_corridor`, `_emit_route`, `_add_leg`), which calls them in the old order and holds no part's code. Seven functions were made from the funnel's inline code (`seam_route`, `split_at_seam`, `split_at_junction`, `close_mouths`, `flared_mouths`, `build_stair`, `opening_jambs`). `MeshBuilder` defines only its store's eight methods; every old name stays on it as an alias. `mesh/corridors.py` and `mesh/openings.py` are gone. [`scripts/check_passage.py`](../../../../../scripts/check_passage.py) proves the 61 functions are in place and the funnel calls no part directly. Every build byte for byte: all 47 corpus cases the same (219 s against 216 s); the parts no corpus build reaches were proved with before-and-after builds.
+
+| Task | What | Commits |
+|---|---|---|
+| 1 | the package and its part-map lines | `55f08a9a`, `93cecbbe` |
+| 2 | the passage check; check_mesh and check_context follow | `560db1f2`, `eac4c006` |
+| 3 | the straight leg | `1d0261b4` |
+| 4 | the Seam and junction splits | `5ef52a6e`, `4c190050` |
+| 5 | the mouths | `0511d92a`, `a28ed36d` |
+| 6 | the rough leg | `fd286794` |
+| 7 | the door ends and the reveal | `e6bdb6f8` |
+| 8 | the planned stair and the ladder's site; the lint baseline follows | `427d4acd`, `207eb1b2`, `b0287412` |
+| 9 | the winding leg | `b553c479` |
+| 10 | the frame or breach and the hidden wall | `5536625a`, `1dd3db7e`, `b22add33` |
+| 11 | the Bridge's leg | `2f844453` |
+| 12 | the bend squares and the end wall | `02107a52` |
+| 13 | the funnel to `route.py` | `df030281` |
+| 14 | the two emptied modules deleted | `664e3be9` |
+| 15 | the fresh check | `cd22c5ce` |
+
+One merge into master: `8afeed67`. Batch over `2321b132`: gate 887 passed; full 8272 passed and 7 failed, 6 with MemoryError while another worktree ran tests and the known y7 timing test (P-9-46); all 7 pass alone.
+
 ## Decisions
 
 - Task 1: `geometry.py` imports the 16 modules in the card's order (route first, end_wall last) as `_part_<module>`; the part map lists them alphabetically after `generators.mesh.openings`. Each module's docstring names the functions its task moves in, with the task number; a move task drops nothing from it, and may trim the task number once its functions are in.
