@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Face and clear: Measure which side of each floor model is its front; Props face by their model's front; Features read exactly | `9451355e`, `e7fbbcd7` |
+| 2 | Acceptance section: Acceptance section for prop facing | `c2143b95` |
+| 3 | The look: dropped 2026-12-21: by the owner's decision D-6 (docs/REARCHITECTURE.md): 349.2, the one test left, judged stock chests' fronts, learned from stock zones, which builds no longer use since step 465 | — |
 
 ## Decisions
 

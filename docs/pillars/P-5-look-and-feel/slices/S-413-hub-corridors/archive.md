@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Resolve clashes round the hall without dropping links: A raced clash moves a link's doors or takes a detour before it drops a link; Re-record wizard_lair_gnoll after the conflict pass keeps more links; A moved link keeps the grade of the route it moves to; Re-pin the two dug joined-climb cases after S-413; A moved link's doors sit in line or a straight slack apart | `6455d053`, `d7d5f934`, `8fb5b844`, `7f7159d4`, `68a81715` |
+| 2 | Acceptance section: Step 413 corridors round a hub hall | `5343d6b6` |
+| 3 | The look: dropped 2026-12-23: the owner no longer wants this look | — |
 
 ## Decisions
 

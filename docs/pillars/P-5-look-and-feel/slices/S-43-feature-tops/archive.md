@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Feature tops draw from above: Short Feature tops draw from above (P-5-41) | `1d6bd2b0` |
+| 2 | Gate, bands and time: Decisions and follow-ups for Feature tops; Recapture the Theme Tomb golden for the Feature tops | `8f6e5b53`, `137ee150` |
+| 3 | Acceptance section: Acceptance file for Feature tops | `50bbb9cb` |
+| 4 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 
@@ -24,4 +28,7 @@
    counts it as raised floor, as stock's are counted: `test_f9` medians moved inside their bands (rough raised
    0.261 to 0.292, hewn temple raised 0.098 to 0.163). Any new caller of `build_walk_surface` on a generated zone
    should pass `spec=`.
-2. **Not looked at in 3D yet**; task 4 is the look.
+
+## Notes
+
+- Not looked at in 3D when it landed. The look was retired on 2026-12-23 for the tests that prove it, so nothing is filed.

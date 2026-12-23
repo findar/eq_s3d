@@ -1,6 +1,6 @@
 # Requirements — S-268 Ground blend (roadmap step 268)
 
-> **STATUS: roadmap step 268, ready.** Drafted 2026-12-05 at master `21179b7b` by the lead.
+> **STATUS: roadmap step 268, done 2026-12-23.** Drafted 2026-12-05 at master `21179b7b` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

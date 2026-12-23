@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Covered floors back: Covered floors fade in drifts and door spills | `7e76e486` |
+| 2 | Fade from the door: Covered floors fade in drifts and door spills | `7e76e486` |
+| 3 | Acceptance section: Step 338 covered fades | `aca74283` |
+| 4 | The look: dropped 2026-12-21: replaced by step 356 | — |
 
 ## Decisions
 

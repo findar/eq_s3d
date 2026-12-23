@@ -66,10 +66,10 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 26 | [`zone-generator-winding-control`](slices/S-26-winding-control/tasks.md) | done 2026-11-22 | 29 | The Winding scalar and slider; cave rooms off the lattice |
 | 29 | [`zone-generator-cave-clumps`](slices/S-29-cave-clumps/tasks.md) | done 2026-11-25, look skipped | 19 | Cave rooms open into each other through throats and clump |
 | 34 | [`zone-generator-decor-off`](slices/S-34-decor-off/tasks.md) | done 2026-11-28 | 6 | A generate builds no decor unless a Decor level is chosen (decor was 44% of generate time); median generate 27.3 s to 6.3 s |
-| 43 | [`S-43-feature-tops`](slices/S-43-feature-tops/tasks.md) | queued | — | Short pillars, plinths and boulders get a top that draws from above, still not floor ([P-5-41](OPEN.md#p-5-41)) |
+| 43 | [`S-43-feature-tops`](slices/S-43-feature-tops/tasks.md) | done 2026-12-23 | 2 merges | Short pillars, plinths and boulders get a top that draws from above, still not floor ([P-5-41](OPEN.md#p-5-41)) |
 | 51 | [`S-51-preview-water`](slices/S-51-preview-water/tasks.md) | done 2026-12-16 | 4 | Water looks like water in the preview ([P-5-12](OPEN.md#p-5-12)) |
-| 57 | [`S-57-room-tools`](slices/S-57-room-tools/tasks.md) | in flight | — | Rooms staged as built; schematic stand-ins; inspector side view ([P-5-29](OPEN.md#p-5-29), [P-5-30](OPEN.md#p-5-30), [P-5-43](OPEN.md#p-5-43), [P-7-51](../P-7-engaging/OPEN.md#p-7-51), [P-9-13](../P-9-engineering/OPEN.md#p-9-13)) |
-| 59 | [`S-59-room-view`](slices/S-59-room-view/tasks.md) | in flight | — | One room redraw with the cut check; Sites in the room list ([P-5-44](OPEN.md#p-5-44), [P-5-45](OPEN.md#p-5-45), [P-5-46](OPEN.md#p-5-46)) |
+| 57 | [`S-57-room-tools`](slices/S-57-room-tools/tasks.md) | done 2026-12-23 | 1 merge | Rooms staged as built; schematic stand-ins; inspector side view ([P-5-29](OPEN.md#p-5-29), [P-5-30](OPEN.md#p-5-30), [P-5-43](OPEN.md#p-5-43), [P-7-51](../P-7-engaging/OPEN.md#p-7-51), [P-9-13](../P-9-engineering/OPEN.md#p-9-13)) |
+| 59 | [`S-59-room-view`](slices/S-59-room-view/tasks.md) | done 2026-12-23 | 1 merge | One room redraw with the cut check; Sites in the room list ([P-5-44](OPEN.md#p-5-44), [P-5-45](OPEN.md#p-5-45), [P-5-46](OPEN.md#p-5-46)) |
 | 65 | [`S-65-reroll-speed`](slices/S-65-reroll-speed/tasks.md) | done 2026-12-01 | 2 | A quick cut check for a room view reroll ([P-5-47](OPEN.md#p-5-47)) |
 | 69 | [`S-69-first-reroll`](slices/S-69-first-reroll/tasks.md) | done 2026-12-01 | 3 | Stage from a spec; warm the floor (P-5-50, P-5-51) |
 | 76 | [`S-76-decor-readers`](slices/S-76-decor-readers/tasks.md) | done 2026-12-01 | 3 | decor_stage matches the build; walk-surface readers pass the spec (P-5-43, P-5-49) |
@@ -106,7 +106,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 263 | [`S-263-door-cuts`](slices/S-263-door-cuts/tasks.md) | done 2026-12-05 | 2 | Doors cut where their corridor crosses |
 | 266 | [`S-266-scarp-notches`](slices/S-266-scarp-notches/tasks.md) | done 2026-12-05 | 2 | Scarp backs meet the hill without notches |
 | 267 | [`S-267-points-by-place`](slices/S-267-points-by-place/tasks.md) | done 2026-12-05 | 2 | World points drawn by place |
-| 268 | [`S-268-ground-blend`](slices/S-268-ground-blend/tasks.md) | in flight | — | Wilderness ground fades between textures |
+| 268 | [`S-268-ground-blend`](slices/S-268-ground-blend/tasks.md) | done 2026-12-23 | 1 merge | Wilderness ground fades between textures |
 | 269 | [`S-269-scarp-ends`](slices/S-269-scarp-ends/tasks.md) | done 2026-12-05 | 2 | Scarp ends step down without a sheer drop |
 | 271 | [`S-271-host-blend`](slices/S-271-host-blend/tasks.md) | done 2026-12-05 | 2 | Outdoor dungeon hosts blend their ground |
 | 272 | [`S-272-blend-edges`](slices/S-272-blend-edges/tasks.md) | done 2026-12-05 | 3 | Blends listed by mode, hard at walls |
@@ -115,7 +115,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 277 | [`S-277-blend-readout`](slices/S-277-blend-readout/tasks.md) | done 2026-12-05 | 2 | The readout names a blend's textures |
 | 278 | [`S-278-material-kinds`](slices/S-278-material-kinds/tasks.md) | done 2026-12-06 | 3 | Blends join natural to natural only |
 | 280 | [`S-280-wall-seams`](slices/S-280-wall-seams/tasks.md) | done 2026-12-06 | 2 | Wall texture seams measured at doors |
-| 281 | [`S-281-covered-floors`](slices/S-281-covered-floors/tasks.md) | in flight | — | Dirt and rubble over built floors where caused |
+| 281 | [`S-281-covered-floors`](slices/S-281-covered-floors/tasks.md) | done 2026-12-23 | 1 merge | Dirt and rubble over built floors where caused |
 | 283 | [`S-283-wild-vertices`](slices/S-283-wild-vertices/tasks.md) | done 2026-12-06 | 2 | No unused vertices in wilderness TERs |
 | 284 | [`S-284-cover-causes`](slices/S-284-cover-causes/tasks.md) | done 2026-12-06 | 4 | Collapse patches, two-row bands, a seam check |
 | 285 | [`S-285-covered-modes`](slices/S-285-covered-modes/tasks.md) | done 2026-12-06 | 2 | Covered floors in recipe mode and the manifest |
@@ -139,64 +139,64 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 319 | [`S-319-ruin-debris-fade`](slices/S-319-ruin-debris-fade/tasks.md) | done 2026-12-08 | 4 | Ruin debris heaviest at the door (281.2) |
 | 321 | [`S-321-mountain-blend`](slices/S-321-mountain-blend/tasks.md) | done 2026-12-08 | 4 | Grass and dirt against mountain rock (268.1) |
 | 327 | [`S-327-race-scale-build`](slices/S-327-race-scale-build/tasks.md) | done 2026-12-08 | 4 | Textures scaled to the builder race (S-315 design) |
-| 331 | [`S-331-giant-bands`](slices/S-331-giant-bands/tasks.md) | in flight | — | Giant breach bands and ceilings (P-5-177, P-5-178) |
+| 331 | [`S-331-giant-bands`](slices/S-331-giant-bands/tasks.md) | done 2026-12-23 | 1 merge | Giant breach bands and ceilings (P-5-177, P-5-178) |
 | 334 | [`S-334-rock-edge-fade`](slices/S-334-rock-edge-fade/tasks.md) | done 2026-12-16 | 4 | Dirt and grass fade into mountain rock (321 failed look) |
-| 335 | [`S-335-water-column-shape`](slices/S-335-water-column-shape/tasks.md) | in flight | — | A water column looks like falling water (323 failed look) |
+| 335 | [`S-335-water-column-shape`](slices/S-335-water-column-shape/tasks.md) | done 2026-12-23 | 1 merge | A water column looks like falling water (323 failed look) |
 | 336 | [`S-336-breach-break`](slices/S-336-breach-break/tasks.md) | done 2026-12-08 | 4 | A breach hole looks broken (314 failed look) |
 | 337 | [`S-337-floor-seam`](slices/S-337-floor-seam/tasks.md) | done 2026-12-08 | 4 | No seam between floors of one material (317 failed look) |
-| 338 | [`S-338-covered-fades`](slices/S-338-covered-fades/tasks.md) | in flight | — | The temple's dirt back; debris fades from the door (316, 319 failed looks) |
-| 343 | [`S-343-dirt-drifts`](slices/S-343-dirt-drifts/tasks.md) | in flight | — | Dirt gathers by cause through every level; a lip and a fast fall at tile edges (338 look) |
-| 344 | [`S-344-column-top`](slices/S-344-column-top/tasks.md) | in flight | — | No square left at the water column's top (335 look) |
-| 345 | [`S-345-tree-feet-banks`](slices/S-345-tree-feet-banks/tasks.md) | in flight | — | No square under a tree; steeper riverbanks (248 look) |
+| 338 | [`S-338-covered-fades`](slices/S-338-covered-fades/tasks.md) | done 2026-12-23 | 1 merge | The temple's dirt back; debris fades from the door (316, 319 failed looks) |
+| 343 | [`S-343-dirt-drifts`](slices/S-343-dirt-drifts/tasks.md) | done 2026-12-23 | 1 merge | Dirt gathers by cause through every level; a lip and a fast fall at tile edges (338 look) |
+| 344 | [`S-344-column-top`](slices/S-344-column-top/tasks.md) | done 2026-12-23 | 1 merge | No square left at the water column's top (335 look) |
+| 345 | [`S-345-tree-feet-banks`](slices/S-345-tree-feet-banks/tasks.md) | done 2026-12-23 | 1 merge | No square under a tree; steeper riverbanks (248 look) |
 | 348 | [`S-348-hanging-props`](slices/S-348-hanging-props/tasks.md) | done 2026-12-08 | 4 | Ceiling Props hang points-down from the ceiling (110 look) |
-| 349 | [`S-349-prop-facing`](slices/S-349-prop-facing/tasks.md) | in flight | — | Thrones face the way in, chests face the room, chairs clear the centre (106, 109 looks) |
-| 350 | [`S-350-breach-throat`](slices/S-350-breach-throat/tasks.md) | in flight | — | A goblin breach breaks straight into a giant room's wall: no giant-tall strip (331, 217 looks) |
-| 354 | [`S-354-pour-join`](slices/S-354-pour-join/tasks.md) | in flight | — | The stream runs into the water column as one sheet (344 look) |
-| 355 | [`S-355-door-shape`](slices/S-355-door-shape/tasks.md) | in flight | — | A link never reshapes its room: no giant strip, no lip (350 look) |
+| 349 | [`S-349-prop-facing`](slices/S-349-prop-facing/tasks.md) | done 2026-12-23 | 1 merge | Thrones face the way in, chests face the room, chairs clear the centre (106, 109 looks) |
+| 350 | [`S-350-breach-throat`](slices/S-350-breach-throat/tasks.md) | done 2026-12-23 | 1 merge | A goblin breach breaks straight into a giant room's wall: no giant-tall strip (331, 217 looks) |
+| 354 | [`S-354-pour-join`](slices/S-354-pour-join/tasks.md) | done 2026-12-23 | 1 merge | The stream runs into the water column as one sheet (344 look) |
+| 355 | [`S-355-door-shape`](slices/S-355-door-shape/tasks.md) | done 2026-12-23 | 2 merges | A link never reshapes its room: no giant strip, no lip (350 look) |
 | 356 | [`S-356-dirt-sources`](slices/S-356-dirt-sources/tasks.md) | done 2026-12-09 | 4 | Dirt heavy at its sources, a fast log fall elsewhere (343 look) |
-| 357 | [`S-357-wall-spindle`](slices/S-357-wall-spindle/tasks.md) | in flight | — | No dark spindle stuck to a cave wall (348 look) |
+| 357 | [`S-357-wall-spindle`](slices/S-357-wall-spindle/tasks.md) | done 2026-12-23 | 1 merge | No dark spindle stuck to a cave wall (348 look) |
 | 358 | [`S-358-dry-dirt-edge`](slices/S-358-dry-dirt-edge/tasks.md) | done 2026-12-09 | 4 | Dirt fades into dry grass, no square edge (345 look) |
-| 359 | [`S-359-sunk-stalagmites`](slices/S-359-sunk-stalagmites/tasks.md) | in flight | — | Stalagmites sunk as stock sinks them; columns back |
+| 359 | [`S-359-sunk-stalagmites`](slices/S-359-sunk-stalagmites/tasks.md) | done 2026-12-23 | 1 merge | Stalagmites sunk as stock sinks them; columns back |
 | 360 | [`S-360-breach-dirt`](slices/S-360-breach-dirt/tasks.md) | done 2026-12-09 | 4 | A breach, crack or collapse is a dirt source |
-| 365 | [`S-365-seat-spots`](slices/S-365-seat-spots/tasks.md) | in flight | — | No seat under a light; thrones on their dais; braziers within stock (349 look) |
-| 366 | [`S-366-hanging-stalactites`](slices/S-366-hanging-stalactites/tasks.md) | in flight | — | Stalactites hang from the roof, under 75% of the room; fewer rocks at normal decor (357, 359 looks) |
+| 365 | [`S-365-seat-spots`](slices/S-365-seat-spots/tasks.md) | done 2026-12-23 | 1 merge | No seat under a light; thrones on their dais; braziers within stock (349 look) |
+| 366 | [`S-366-hanging-stalactites`](slices/S-366-hanging-stalactites/tasks.md) | done 2026-12-23 | 1 merge | Stalactites hang from the roof, under 75% of the room; fewer rocks at normal decor (357, 359 looks) |
 | 367 | [`S-367-green-dirt-corner`](slices/S-367-green-dirt-corner/tasks.md) | done 2026-12-09 | 4 | Dirt fades into green grass at every corner (358 look) |
 | 368 | [`S-368-seep-arc`](slices/S-368-seep-arc/tasks.md) | done 2026-12-09 | 4 | The seep arcs from its lip into the column; low poly (354 look) |
 | 374 | [`S-374-natural-mouth`](slices/S-374-natural-mouth/tasks.md) | done 2026-12-16 | 4 | An outdoor dungeon's cave mouth looks natural (72 look) |
 | 377 | [`S-377-light-balance`](slices/S-377-light-balance/tasks.md) | done 2026-12-10 | 4 | Room lights cut to stock's share, corridors given stock's Props (349.3) |
 | 380 | [`S-380-typed-room-swap`](slices/S-380-typed-room-swap/tasks.md) | done 2026-12-10 | 4 | Typed rooms get theme Props where lights were cut (P-5-243) |
-| 381 | [`S-381-typed-room-sets`](slices/S-381-typed-room-sets/tasks.md) | in flight | — | A typed room's defining set always stands (P-5-251, P-5-252) |
+| 381 | [`S-381-typed-room-sets`](slices/S-381-typed-room-sets/tasks.md) | done 2026-12-23 | 1 merge | A typed room's defining set always stands (P-5-251, P-5-252) |
 | 382 | [`S-382-low-roof-decor`](slices/S-382-low-roof-decor/tasks.md) | done 2026-12-10 | 4 | Floor Props fit under low roofs; the boss keeps a backdrop (P-5-249, P-5-250) |
 | 383 | [`S-383-grid-notches`](slices/S-383-grid-notches/tasks.md) | done 2026-12-10 | 4 | Grid rooms keep their notches by doors (P-5-246) |
-| 384 | [`S-384-set-tidy`](slices/S-384-set-tidy/tasks.md) | in flight | — | Seat spacing in room tools, expected counts, one forge, blocked far ends (P-5-248, 255-257) |
+| 384 | [`S-384-set-tidy`](slices/S-384-set-tidy/tasks.md) | done 2026-12-23 | 1 merge | Seat spacing in room tools, expected counts, one forge, blocked far ends (P-5-248, 255-257) |
 | 385 | [`S-385-blob-notches`](slices/S-385-blob-notches/tasks.md) | done 2026-12-10 | 4 | Voronoi rooms keep their shape by doors (P-5-259) |
-| 386 | [`S-386-door-lips`](slices/S-386-door-lips/tasks.md) | in flight | — | No lip beside a door: the wall leaves the door straight (P-5-261) |
-| 387 | [`S-387-hewn-door-cuts`](slices/S-387-hewn-door-cuts/tasks.md) | in flight | — | Hewn corners cut clear of doors at 45 degrees (P-5-262) |
+| 386 | [`S-386-door-lips`](slices/S-386-door-lips/tasks.md) | done 2026-12-23 | 1 merge | No lip beside a door: the wall leaves the door straight (P-5-261) |
+| 387 | [`S-387-hewn-door-cuts`](slices/S-387-hewn-door-cuts/tasks.md) | done 2026-12-23 | 1 merge | Hewn corners cut clear of doors at 45 degrees (P-5-262) |
 | 388 | [`S-388-door-wander`](slices/S-388-door-wander/tasks.md) | done 2026-12-15 | 4 | Rough walls wander again soon after a door; lava corner seam (P-5-264) |
 | 392 | [`S-392-dug-mouths`](slices/S-392-dug-mouths/tasks.md) | done 2026-12-15 | 4 | A passage's mouth reads dug out of its wall; no gap (P-5-272) |
 | 394 | [`S-394-race-homes`](slices/S-394-race-homes/tasks.md) | done 2026-12-10 | 3 | Survey how stock race homes shape their rooms; propose a race build profile (P-5-274, design) |
 | 395 | [`S-395-race-baselines`](slices/S-395-race-baselines/tasks.md) | done 2026-12-10 | 2 | Race profile values from named baselines (Thurgadin, Najena, Permafrost, Sol B); P-5-274 |
 | 396 | [`S-396-shape-contract`](slices/S-396-shape-contract/tasks.md) | done 2026-12-10 | 2 | One contract and a property test for every room Outline (stage A of P-5-274's shapes) |
-| 397 | [`S-397-race-height-finish`](slices/S-397-race-height-finish/tasks.md) | in flight | — | Each race's room height and finish from its measured profile (P-5-274 fields 1 and 5; P-5-276) |
+| 397 | [`S-397-race-height-finish`](slices/S-397-race-height-finish/tasks.md) | done 2026-12-23 | 1 merge | Each race's room height and finish from its measured profile (P-5-274 fields 1 and 5; P-5-276) |
 | 398 | [`S-398-shape-templates`](slices/S-398-shape-templates/tasks.md) | done 2026-12-10 | 2 | Room shapes as data templates; today's five drawn from them (stage B of P-5-274's shapes) |
-| 399 | [`S-399-contract-fixes`](slices/S-399-contract-fixes/tasks.md) | in flight | — | Today's shapes hold the contract's lip, narrow, fill and sliver rules (P-5-283 to P-5-285, P-5-288) |
+| 399 | [`S-399-contract-fixes`](slices/S-399-contract-fixes/tasks.md) | done 2026-12-23 | 2 merges | Today's shapes hold the contract's lip, narrow, fill and sliver rules (P-5-283 to P-5-285, P-5-288) |
 | 400 | [`S-400-template-parts`](slices/S-400-template-parts/tasks.md) | done 2026-12-10 | 2 | Hewn rooms take a template's parts; the topology shape list comes from the rules (P-5-289, P-5-290) |
-| 401 | [`S-401-size-mix-doors`](slices/S-401-size-mix-doors/tasks.md) | in flight | — | Each race's size mix and door places from its profile (P-5-274 fields 2 and 7) |
-| 402 | [`S-402-new-shapes`](slices/S-402-new-shapes/tasks.md) | in flight | — | Dog bone, T and clover as data, weighted by room kind (P-5-274 stage D) |
+| 401 | [`S-401-size-mix-doors`](slices/S-401-size-mix-doors/tasks.md) | done 2026-12-23 | 1 merge | Each race's size mix and door places from its profile (P-5-274 fields 2 and 7) |
+| 402 | [`S-402-new-shapes`](slices/S-402-new-shapes/tasks.md) | done 2026-12-23 | 1 merge | Dog bone, T and clover as data, weighted by room kind (P-5-274 stage D) |
 | 404 | [`S-404-hewn-raised-floor`](slices/S-404-hewn-raised-floor/tasks.md) | done 2026-12-23 | 5 | Hewn rooms raise floor in stock's share of rooms (P-5-307) |
-| 406 | [`S-406-door-width-ceiling`](slices/S-406-door-width-ceiling/tasks.md) | in flight | — | Each race's doorway width and roof profile (P-5-274 fields 6 and 9) |
-| 407 | [`S-407-dais-size`](slices/S-407-dais-size/tasks.md) | in flight | — | Daises keep a quarter of their room against the room's own wall (P-5-308) |
+| 406 | [`S-406-door-width-ceiling`](slices/S-406-door-width-ceiling/tasks.md) | done 2026-12-23 | 2 merges | Each race's doorway width and roof profile (P-5-274 fields 6 and 9) |
+| 407 | [`S-407-dais-size`](slices/S-407-dais-size/tasks.md) | done 2026-12-23 | 1 merge | Daises keep a quarter of their room against the room's own wall (P-5-308) |
 | 408 | [`S-408-great-hall-first`](slices/S-408-great-hall-first/tasks.md) | stopped: measured, no change (P-5-318) | — | The great hall placed first; lizardman and giant mixes back (P-5-302, P-5-300) |
-| 409 | [`S-409-varied-roofs`](slices/S-409-varied-roofs/tasks.md) | in flight | — | Varied ceilings in Box rooms and low rooms (P-5-311) |
+| 409 | [`S-409-varied-roofs`](slices/S-409-varied-roofs/tasks.md) | done 2026-12-23 | 1 merge | Varied ceilings in Box rooms and low rooms (P-5-311) |
 | 410 | [`S-410-low-room-daises`](slices/S-410-low-room-daises/tasks.md) | done 2026-12-16 | 4 | A low room's wall dais judged by its own head room (P-5-313) |
-| 411 | [`S-411-hub-hall`](slices/S-411-hub-hall/tasks.md) | in flight | — | The topology grows a raced zone's great hall as a hub (P-5-318, P-5-302) |
-| 412 | [`S-412-tile-rounding`](slices/S-412-tile-rounding/tasks.md) | in flight | — | Whole-tile rounding serves each race's size mix (P-5-301, P-5-300) |
-| 413 | [`S-413-hub-corridors`](slices/S-413-hub-corridors/tasks.md) | in flight | — | Corridor clashes round a hub hall rerouted, not dropped (P-5-325) |
+| 411 | [`S-411-hub-hall`](slices/S-411-hub-hall/tasks.md) | done 2026-12-23 | 1 merge | The topology grows a raced zone's great hall as a hub (P-5-318, P-5-302) |
+| 412 | [`S-412-tile-rounding`](slices/S-412-tile-rounding/tasks.md) | done 2026-12-23 | 1 merge | Whole-tile rounding serves each race's size mix (P-5-301, P-5-300) |
+| 413 | [`S-413-hub-corridors`](slices/S-413-hub-corridors/tasks.md) | done 2026-12-23 | 2 merges | Corridor clashes round a hub hall rerouted, not dropped (P-5-325) |
 | 414 | [`S-414-pair-moves`](slices/S-414-pair-moves/tasks.md) | done 2026-12-16 | 4 | Clashing corridor pairs moved together, raced and unraced (P-5-326, P-5-327) |
 | 415 | [`S-415-hub-links`](slices/S-415-hub-links/tasks.md) | done 2026-12-11 | 4 | Every raced great hall a hub with 3+ links, the biggest room (P-5-324) |
 | 416 | [`S-416-unraced-clashes`](slices/S-416-unraced-clashes/tasks.md) | done 2026-12-11 | 4 | Unraced zones take the clash moves; facing rooms keep straight corridors (P-5-333) |
 | 418 | [`S-418-no-block-roofs`](slices/S-418-no-block-roofs/tasks.md) | done 2026-12-11 | 4 | Step 409's block roofs removed: they read as thin walls (P-5-337, P-5-341) |
-| 422 | [`S-422-conflict-drops`](slices/S-422-conflict-drops/tasks.md) | in flight | — | The largest remaining cause of links dropped to conflicts fixed (P-5-334, 342 to 344) |
+| 422 | [`S-422-conflict-drops`](slices/S-422-conflict-drops/tasks.md) | done 2026-12-23 | 1 merge | The largest remaining cause of links dropped to conflicts fixed (P-5-334, 342 to 344) |
 | 424 | [`S-424-liquid-test-zone`](slices/S-424-liquid-test-zone/tasks.md) | queued | — | Every liquid a rule entry; one test zone showing every liquid |
 | 426 | [`S-426-dais-halls`](slices/S-426-dais-halls/tasks.md) | in flight | — | A dais room is large and tall; a stage dais wall to wall (P-5-338, P-5-339) |
 | 427 | [`S-427-sunken-aisle`](slices/S-427-sunken-aisle/tasks.md) | in flight | — | A sunken middle walkway between raised sides; dais rooms get their dais (P-5-340, P-5-352) |

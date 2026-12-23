@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Varied ceilings in Box rooms and low rooms: Varied races panel their Box rooms' roofs; Varied roofs fall in flat panels in Outline rooms too; bays dropped; Varied roof panels fall in whole units, 0.8 of them; goldens re-recorded; Batch 60d39736 gate and full green | `94926a27`, `d60cc787`, `2082d167`, `4ed585a6` |
+| 2 | Acceptance section: Acceptance file for varied roofs | `33d6a534` |
+| 3 | The look: dropped 2026-12-21: replaced by step 418 | — |
 
 ## Decisions
 

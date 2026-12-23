@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Cut hewn corners clear of doors: A hewn corner cut by a door turns off its wall at 45 degrees; Recapture the goldens and room recordings the hewn door cuts moved; Acceptance section; archive decision and follow-up; A tile lip at a door is cut and lifted on a relief floor too; The lip test counts open edges over the room's whole floor | `83662680`, `ce154ae6`, `67f7fc0d`, `d83e8a27`, `4b2f0343` |
+| 2 | Acceptance section | — |
+| 3 | The look: dropped 2026-12-21: replaced by step 392 | — |
 
 ## Decisions
 

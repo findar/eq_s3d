@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A hub rule for the great hall: Grow a raced zone's great hall as a hub; A door end keeps its place in the weld; A Throat's corner keeps its place in the weld; a leg ladder's door stays plain; Pin the Throat-corner weld and the leg ladder's plain door; Re-record goldens and room fixtures for the hub hall; Re-pin three scenario tests whose old seed lost its case; A room's grid takes the doors its Features were placed round; Batch d8dbd0e6 gate and full green | `7bcd7c11`, `fe6a5633`, `e7c20163`, `aa0325a4`, `b4f29d6e`, `e01f7092`, `1023886a`, `43da547d` |
+| 2 | Acceptance section: Acceptance draft for the hub hall (lizardman 6, ogre 8); Decisions, follow-ups and the re-picked acceptance seeds | `d14341c9`, `41cfbe14` |
+| 3 | The look: dropped 2026-12-21: replaced by step 415 | — |
 
 ## Decisions
 

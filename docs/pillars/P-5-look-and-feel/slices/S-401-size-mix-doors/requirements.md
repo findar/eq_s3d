@@ -1,6 +1,6 @@
 # Requirements — S-401 Size mix and door places (roadmap step 401)
 
-> **STATUS: roadmap step 401, ready.** Drafted 2026-12-08 at master `e00bbb39` by the lead.
+> **STATUS: roadmap step 401, done 2026-12-23.** Drafted 2026-12-08 at master `e00bbb39` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

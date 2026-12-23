@@ -1,6 +1,6 @@
 # Requirements — S-335 Water column shape (roadmap step 335)
 
-> **STATUS: roadmap step 335, ready.** Drafted 2026-12-07 at master `1b49a8d5` by the lead.
+> **STATUS: roadmap step 335, done 2026-12-23.** Drafted 2026-12-07 at master `1b49a8d5` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

@@ -1,6 +1,6 @@
 # Requirements — S-407 Dais size (roadmap step 407)
 
-> **STATUS: roadmap step 407, ready.** Drafted 2026-12-08 at master `6bd5145c` by the lead.
+> **STATUS: roadmap step 407, done 2026-12-23.** Drafted 2026-12-08 at master `6bd5145c` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

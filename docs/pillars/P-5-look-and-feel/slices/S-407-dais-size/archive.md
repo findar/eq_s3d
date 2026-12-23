@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Full-size daises against the room's wall: Lay a dais against the room's own wall, full size; Re-record goldens and room fixtures for full-size daises; A dais yields to a floor cut and a basin; Batch 5cfe2e0a gate and full green | `e3e42bfe`, `565f4863`, `e3a476df`, `3758e2c2` |
+| 2 | Acceptance section: Step 407 dais size | `cfcd693b` |
+| 3 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

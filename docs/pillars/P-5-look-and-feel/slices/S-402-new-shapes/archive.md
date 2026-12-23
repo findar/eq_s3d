@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Part numbers as bands: Part numbers as bands, drawn per room | `1cc62417` |
+| 2 | Dog bone, T and clover as data, weighted by room kind: Dog bone, T and clover as banded templates; Hewn parts rooms hold the lip rule by doors; goldens and rooms recaptured; Recapture the hewn named-style bytes golden | `d2575880`, `28b29b7e`, `5f41d1d3` |
+| 3 | Acceptance section: Acceptance section for the new shapes | `a8722268` |
+| 4 | The look: dropped 2026-12-21: replaced by open items P-5-370 to P-5-372 and step 433 | — |
 
 ## Decisions
 

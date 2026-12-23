@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Hang them, thin the rocks: Stalactites hang, nothing floor to ceiling; rocks to stock's count | `ef666d6b` |
+| 2 | Acceptance section: Acceptance for hanging stalactites and stock's rock count | `9d899235` |
+| 3 | The look: dropped 2026-12-21: the look passed; what was left is P-5-267 | — |
 
 ## Decisions
 
@@ -25,7 +28,10 @@
 
 - A large floor rock can still nearly fill a low spot: TRTSTONE101 (kind rock, 3.25 scale) stood 15.6 u in a 16.2 u
   spot in one Dense cave over seeds 1-40 (and one Normal before). Only stalactite-kind models keep to 0.75 of the room.
-- The P-5 DESIGN still describes the column mode (`_column_sink`, "a column buries both its ends"): rewrite it at
-  the close.
 - A boss's `behind` stalagmite drops where its only fit is past 0.75 of the room at stock's smallest scale
   (SLCSTALAG404's p10 is its one stock scale, 1.0): cave seed 7's room_4 lost it. Not seen in 3D.
+
+## Notes
+
+- The P-5 DESIGN's column mode (`_column_sink`) was to be rewritten at the close: it is gone from the DESIGN, which now says
+  nothing stands floor to ceiling, so nothing is filed (2026-12-23).
