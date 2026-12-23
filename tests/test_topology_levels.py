@@ -255,10 +255,12 @@ GOLDENS = {
     # Recaptured by S-406 task 6 (a race's roof stays up only at its doors and Bridges): the
     # domed rooms room_0, 2, 4, 7 and 8 change their roofs' drops; with every Outline's drop
     # cleared the Zone_Spec is the same as before it (f2338578 at 4d790616).
+    # Recaptured by S-455 task 10: a hall joins the fortress's two wing roots (``court_round``,
+    # not a vertical rule, so it fires at flat too), so the graph and every room move.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "8b9a6b1c84eb0cb4120fb449b7ba770329983e047b4a9ee032ac45e65eac8b6a"),
+             "24c8b673538f0d4e02502a4fe6a62ad02d78f26fa208c93b2baf528d8c1eb4a8"),
 }
 
 

@@ -6492,10 +6492,23 @@ class LayoutGenerator:
                 return shared_clash(shape(ea)[1], shape(eb)[1], shared)
             return overlaps(shape(ea)[0], shape(eb)[0])
 
+        def skip(e: Tuple[int, int]) -> int:
+            """Stacked: how many Levels past one a stand-in for edge *e* would climb in one
+            stair (0 for a link on one Level or one apart, and unstacked). A stand-in is
+            sought among links of the fewest first, then the shortest (S-455 task 9): stacked
+            rooms overlap in plan, so the nearest pair is often two or three Levels apart,
+            and a tomb's lost stair down came back as one tower from the entrance to a room
+            three Levels under it (seed 3, 277 u), skipping the way down it stood for."""
+            if self._stack is None:
+                return 0
+            lv = self._stack.levels
+            return max(0, abs(lv[e[0]] - lv[e[1]]) - 1)
+
         def substitute(idx: int, es: List[Tuple[int, int]]):
             """A replacement for bridge es[idx]: the shortest edge joining the
             two halves its removal leaves that crosses no room and clashes with
-            no other corridor, or None."""
+            no other corridor, of those that skip the fewest Levels
+            (:func:`skip`), or None."""
             roots = components_without(idx, es)
             side = roots[es[idx][0]]
             rest = [e for k, e in enumerate(es) if k != idx]
@@ -6509,8 +6522,8 @@ class LayoutGenerator:
                  for v in range(len(rooms)) if roots[v] != side
                  if pair is None or (frozenset((da[u], da[v])) == pair
                                      and self._link_fits(rooms, u, v))),
-                key=lambda e: (rooms[e[0]].center_x - rooms[e[1]].center_x) ** 2
-                + (rooms[e[0]].center_y - rooms[e[1]].center_y) ** 2)
+                key=lambda e: (skip(e), (rooms[e[0]].center_x - rooms[e[1]].center_x) ** 2
+                               + (rooms[e[0]].center_y - rooms[e[1]].center_y) ** 2))
             # (Stacked: a stand-in must be clear of every room, its own
             # included, judged in 3D.)
             crossed = ((lambda rs, i, j: self._shape(rs, i, j).blocked)
@@ -6942,7 +6955,7 @@ class LayoutGenerator:
                             if frozenset((u, v)) not in have and span((u, v)) <= reach
                             and (pair is None or (frozenset((da[u], da[v])) == pair
                                                   and self._link_fits(rooms, u, v)))),
-                           key=span)
+                           key=lambda e: (skip(e), span(e)))
             crossed = ((lambda rs, i, j: self._shape(rs, i, j).blocked)
                        if self._stack is not None else self._crossed_room)
             for e in cands:

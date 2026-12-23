@@ -94,6 +94,12 @@ over more seeds are in the
   room_10 and room_3, room_7 and room_14, one more).
 - Tomb seed 2: 31 halls, median 38, 3 pairs wall to wall (room_8, room_12, room_16, room_20
   in a row).
+- 459.2 re-pointed at S-455 task 9 (the tomb's way down laid out again): seed 2 no longer
+  passes the walk check (an open seam in room_29, a crypt), so the look moved to seed 18, the
+  first seed from 2 that builds with three or more rooms wall to wall in a row (no seed from 3
+  to 21 has four). Seed 18, straight lines door to door with `plan_to_spec`: 28 halls longer
+  than a doorway, median 35, 4 pairs wall to wall (room_3, room_8 and room_15 in a row, room_7
+  with room_14, room_24 with room_26).
 - Mine delve seed 4: 31 halls, median 91, longest 214 (corr_1), no rooms wall to wall.
 - 459.3 re-read on master `a42d14eb` (2026-12-22) with `plan_to_spec` at the link's settings
   (the link builds and passes the walk check in one attempt): corr_1, room_4 to room_8, is a
@@ -136,13 +142,13 @@ those and re-point these seeds. 455.2 and 455.4 passed.
 Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms, so open the
 **Map** first to see the whole shape, then walk part of it in 3D.
 
-#### 455.1 A tomb is one long way down (seeds 2 and 3)
+#### 455.1 A tomb is one long way down (seeds 3 and 4)
 
 This is for whether a tomb's plan reads as a tomb: a way that keeps going down, crypts off it
 that end after a room or two, and the vault at the bottom.
 
-- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=2&generate=1)
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=3&generate=1)
+- [Link to test, seed 4](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=4&generate=1)
 
 - [ ] **[MUST]** On the map, is there one clear way from the entrance down to the vault?
 - [ ] **[MUST]** Do the side rooms feel like small crypts you poke into and come back out of?
@@ -152,6 +158,11 @@ that end after a room or two, and the vault at the bottom.
 
 This is for whether a fortress's plan reads as a castle: one gate in, an open courtyard just
 past it, and wings round it that you can walk round, not only into and back out of.
+
+In both zones the courtyard is **room_1**, just past the gatehouse (room_0). The Map names it
+**battle_arena**: that is its room type, as a fortress's courtyard is built as a battle arena.
+One way round: from room_1 into room_3, on through room_6 and room_4, and back into room_1. The
+throne room, room_29, is up in the keep, several Levels over the courtyard.
 
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=3&generate=1)
 - [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=5&generate=1)
@@ -170,11 +181,11 @@ full bands ([tomb](../../rules/topology/tomb.toml), [delve](../../rules/topology
 
 | measure | tomb | mine delve | fortress | classic_eq |
 |---|---|---|---|---|
-| loops per room | 0.067 | 0.066 | 0.151 | 0.13 |
-| dead-end share | 0.358 | 0.287 | 0.185 | 0.23 |
-| Level changes on the way | 3.2 | 3.9 | | 2.2 |
+| loops per room | 0.067 | 0.066 | 0.199 | 0.13 |
+| dead-end share | 0.36 | 0.287 | 0.138 | 0.23 |
+| Level changes on the way | 2.95 | 3.9 | | 2.2 |
 | farthest off the way | 2 | 3.3 | | 4.2 |
-| hubs (4 links or more) | | | 4.88 | 3.8 |
+| hubs (4 links or more) | | | 5.9 | 3.8 |
 
 Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`, over seeds
 0-39 at 30 rooms:
@@ -187,6 +198,23 @@ Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`
 
 455.4 moved to seed 5, the first seed where all three have their case. Every link above builds
 through the walk gate.
+
+S-455 task 9 laid the tomb's way down again: a lost stair's stand-in skips the fewest Levels
+(seed 3 at 16 rooms went down by one 277 u tower), the trunk grows a chamber in line instead of
+a second placeholder, and the vault is down a stair hall from its antechamber. Built with
+`plan_to_spec` over seeds 0-39 at 30 rooms, the tomb case above holds in 40 of 40, and at 16
+and 30 rooms no link on the way from the entrance to the vault is more than one Level apart
+(before: 1 and 9 zones). Seed 2 no longer passes the walk check (an open seam in room_29, a
+crypt), so 455.1 is seeds 3 and 4, the next that have the case and build; 455.4's tomb (seed
+5) still has it and builds.
+
+S-455 task 10 walked the fortress round: a hall joins the two wings' roots, so the courtyard,
+the wings' first rooms and that hall make a ring; the way never goes down a stair to the keep,
+and the throne is up a stair hall from its antechamber. Built over seeds 0-39 at 16 and 30
+rooms, the throne's floor is not under the courtyard's and the courtyard is on a loop in every zone
+(before: the throne's floor under the courtyard's in 13 and 7 zones, the courtyard on no loop
+in 36 and 37), and the fortress case above holds in 40 of 40 at 30 rooms. 455.3's seeds 3 and
+5 and 455.4's fortress (seed 5) keep it and build through the walk gate.
 
 </details>
 
@@ -317,8 +345,8 @@ each test.
 
 #### 427.1 A sarnak throne room with a sunken aisle (seed 13)
 
-Go to **room_11**, the throne room. Its walkway runs north to south through the middle, from its
-one door in the north wall; the floor along the east and the west walls is raised, with steps
+Go to **room_11**, the throne room. Its walkway runs west to east through the middle, from its
+one door in the west wall; the floor along the south and the north walls is raised, with steps
 down to the walkway.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
@@ -384,6 +412,16 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
   (x -214 to -62, y 581 to 689) is 9.07 u high with its steps on the south; the south side
   (x -188 to -89, y 455 to 473, 18.6 u deep) is 13.49 u high with its steps on the north. The
   boss point is on the walkway at its west end, and one pillar stands on the walkway.
+- 427.1 and 427.2 re-read at S-455 task 10 (the fortress walked round: a hall between the wings'
+  roots, the throne up a stair hall), with `plan_to_spec` at each link's settings; an aisle is
+  two daises with their steps facing each other. Sarnak 13 room_11: still the throne room with
+  an aisle, 234 x 228.5 x 90 u, one door (west, corr_6 from room_10); the south side x 530 to
+  725, y -116 to -49, 7.65 u high, steps on the north; the north side two pieces, x 530 to 627
+  (4.5 u) and 627 to 676 (7.65 u), y 45 to 113, steps on the south. Sarnak 23 has no barracks
+  with an aisle any more; seeds 24-26 none either; seed 27 is the first: room_8, a barracks 229
+  x 190 x 75.2 u, doors south and west; the south side two pieces (x 296 to 377 and 444 to 525,
+  y 189 to 241) and the north side (x 296 to 525, y 326 to 379), all 7.65 u high. Both links
+  build and pass the walk check in one attempt.
 - Over seeds 1-160 (nine races at home theme), drawn dais rooms with no dais 1629 of 4270
   (38.1%) before, 195 of 4510 (4.3%) after; 177 aisles. The numbers are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md).
@@ -419,16 +457,16 @@ steps running all the way across the front, like a stage in a playhouse.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 426.2 A sarnak throne room's stage: the throne (seed 1)
+#### 426.2 A sarnak throne room's stage: the throne (seed 3)
 
-The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11**:
-step 455 laid the fortresses out again, and a sarnak with no theme builds a fortress. The stage
-runs along the room's east end, with its steps down on its west front, and the throne stands on
+The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11** in
+seed 3: step 455 and its task 10 laid the fortresses out again (a sarnak with no theme builds a
+fortress), and seed 1's throne room has no stage any more. The stage runs along the room's east end, with its steps down on its west front, and the throne stands on
 it, with a brazier on each side. The throne is a stock model, which the GitHub Pages site can't
 show, so this link is the local server's. It asks for Decor normal: with no Decor (the page's
 default) no throne is placed.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=1&generate=1&focus=room_11)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=3&generate=1&focus=room_11)
 
 - [ ] **[SHOULD]** Does the throne on the stage look like the room's focus from the doors?
 
@@ -463,6 +501,12 @@ default) no throne is placed.
   east end, x 803 to 836 (33 u deep) by y -536 to -319, 9.3 u high, its steps on its west front;
   the boss spot on it. Its Props: `NTHRONE` at (807.6, -429.6), on the stage, and two
   `KURBRAZIER101` beside it. Still seed 1, so no search was needed.
+- Re-pointed at S-455 task 10 with `plan_to_spec` at the link's settings: seed 1's throne room has
+  no stage (a dais spanning one end wall to wall), nor seed 2's; seed 3 is the first. Room_11,
+  152.3 x 234 x 90 u, one door (west, corr_6 from room_9); the stage along the east end, x 906
+  to 944 (38 u deep) by y -128 to 106, 7.65 u high, its steps on its west front; the boss point
+  on it (z 142.7, the floor 135). The link builds and passes the walk check in one attempt. The
+  Props (the throne and its braziers) were not re-read.
 - The numbers over seeds 1-160, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md).
 

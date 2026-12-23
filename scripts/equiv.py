@@ -144,8 +144,10 @@ FAST: Tuple[Case, ...] = (
          "with Props", _dungeon(14, dungeon_race="kobold", decor="normal"), 2669),
     Case("dungeon_shaft", "a stairwell with a column of falling water, fed by a spring",
          _dungeon(12, dungeon_theme="wizard_lair"), 955),
+    # rooms_seed 737 since S-455 task 10 (the fortress walked round): 718 builds no ladder any
+    # more; 737 is the first from 718 that does.
     Case("dungeon_ladder", "a climb built as a ladder, which few zones have",
-         _dungeon(10, dungeon_theme="fortress", verticality="dramatic", rooms_seed=718), 4),
+         _dungeon(10, dungeon_theme="fortress", verticality="dramatic", rooms_seed=737), 4),
     Case("dungeon_vaulted", "shaped rooms with notches and faceted walls",
          _dungeon(14, dungeon_race="lizardman", verticality="dramatic"), 2134),
     Case("dungeon_giant", "the big-race rooms and textures",

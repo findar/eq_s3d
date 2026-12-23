@@ -86,8 +86,9 @@ def untagged(monkeypatch):
 #: drops, and 13 and 5 are the first seeds from them with one. Warren 16 since task 7 (a drop
 #: never climbs to its lip): 13 lost its drop, and 16 is the first seed from 13 with one.
 #: Warren 18 since warrens' infested wings claim a branch by chance: 16 lost its drop, and 18
-#: is the first seed from 16 with one.
-@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 18), ("tomb", 5)])
+#: is the first seed from 16 with one. Tomb 19 since S-455 task 9 (the tomb's way down laid out
+#: again): 5 lost its drop, and 19 is the first seed from 5 with one.
+@pytest.mark.parametrize("rule_set,seed", [("classic_eq", 10), ("warren", 18), ("tomb", 19)])
 def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed):
     """Every drop is a tagged link's (no District here), its lower end its lower room's floor
     plus the drop, its upper end flush with the higher floor, within ``MIN_DROP``..``MAX_DROP``
@@ -125,18 +126,23 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: (9f134590) and S-455 task 8's courtyard (fortress). The delve case again at S-456 task 6:
 #: its sequential Districts are laid in before placement (each opens off the far end of the
 #: one before). Tomb again 2026-12-21: past its seam, corridor 7 wears the skull hall's dressed
-#: tomb wall like its near part, not the skulls; that one field is all that moves.
+#: tomb wall like its near part, not the skulls; that one field is all that moves. Tomb again at
+#: S-455 task 9: the stand-in for a lost tree stair skips the fewest Levels, so the link the
+#: layout puts in for a lost stair down is a one-Level stair, not the 277 u tower seed 3 built;
+#: and again for the tomb's grammar there (a chamber in line, the vault's stair hall). The fortress
+#: intrusion case at S-455 task 10: the fortress grammar joins its wings' roots by a hall, never
+#: goes down a stair to the keep and puts the throne up a stair hall.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
     ('warren', 16, 2, ()):
         "5a2aa196fbdfd30df40f44f26715c2d8eb9e3588b883ad7cf57c66fd2c8c063d",
     ('tomb', 30, 3, ()):
-        "897729181928debc88d221973a4f7233dbc0659d25ae8674d18c179cefe257ad",
+        "3f21024187d16dd8db900a84e376649093c069c17338e9983cbe9aa4e87fbdee",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "74fb4a6bd13d4b7de2cbb8b543bb981da836bd51a11324ac33aa538c544c31a5",
+        "38cff8afbc185e7039916069ea4907fe8540babe2ec0b353f5df6d102e822254",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
         "d219f5a9adc0f9d1db634fbdf2bc1934b39f49546a7a56a882b21512478621d2",
     ('linear', 30, 7, ()):

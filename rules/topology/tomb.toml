@@ -15,9 +15,12 @@
 #   Level changes on route     2 - 4          2.2
 #   farthest off the route     at most 3      4.2
 #
-# Grown at the tune (seeds 0-39, 30 rooms): loops 0.067, dead ends 0.358, depth 0.372, route
-# share 0.405, Level changes 3.2, farthest off the route 2 (every graph), and the climax never
-# moved; at 16 rooms loops 0.062, dead ends 0.364, farthest off the route 2.
+# Grown at the tune (seeds 0-39, 30 rooms): loops 0.067, dead ends 0.36, depth 0.367, route
+# share 0.4, Level changes 2.95, farthest off the route 2 (every graph), and the climax never
+# moved; at 16 rooms loops 0.062, dead ends 0.369, Level changes 1.625, farthest off the route
+# 2. In every graph at 16 and 30 rooms the vault is on the lowest Level and the way to it never
+# climbs (S-455 task 9; before it a room sat under the vault in 2 of 40 graphs at 16 rooms and 1 at
+# 30, and the way climbed in 3 at 30).
 #
 # How: a Trunk stage grows the way down in line (a chamber and a stair down carry most of its
 # weight). A Ring stage then puts one or two rings of four on the way (two from 22 rooms):
@@ -60,12 +63,41 @@ start_edges = [ {a = "e", b = "a"},
 # The trunk: rules that grow the way on in line (each leaves one Area, further along).
 # ---------------------------------------------------------------------------
 
+# Every trunk rule puts its new room on the entrance's side of the placeholder (reattach x to
+# [new, x]), so the placeholder keeps the vault's side. A reattach hands a placeholder's
+# edges out by its neighbours' ids, the lowest first, and the antechamber `v` sorts after
+# every grown id: so the way back always goes to the new room and the way on stays with the
+# placeholder. A rule that grew a second placeholder on the way (classic_eq's `lengthen`)
+# gave the placeholder a grown id on the vault's side, and a stair down added after it was
+# turned round: the way climbed back up and the vault sat a Level above the trunk's foot
+# (S-455 task 9: 3 of 40 graphs at 30 rooms). So the trunk grows a chamber in line instead.
+
 [rules.lengthen]
-description = "The way down gets one placeholder longer"
+description = "The way down gets one burial chamber longer"
 match    = [ {id = "x", kind = "Area"} ]
-replace  = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
-edges    = [ {a = "x", b = "y", chance = { hidden = 0.16, drop = 0.17 }} ]
-reattach = { x = ["x", "y"] }
+replace  = [ {id = "c", kind = "chamber", size = "medium"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "c", b = "x", chance = { hidden = 0.16, drop = 0.17 }} ]
+reattach = { x = ["c", "x"] }
+
+# The vault is down a last stair (a vertical rule: flat leaves it out), drawn first and once:
+# a stair hall goes in between the antechamber and the vault, down a stair from the
+# antechamber and on the vault's Level. The trunk's stairs all lie between the entrance and
+# the antechamber, and a crypt goes at most one Level under the room it hangs off, so with
+# the vault a Level under the trunk's foot no crypt lies below it (S-455 task 9: a crypt sunk
+# under the trunk's last chamber was the lowest room in 2 of 40 graphs at 16 rooms). The
+# stair is the hall's, not the vault's: a room at either end of a stair is sized to the
+# nearest whole tile, not up as a huge room is, and the vault on the stair was drawn a fifth
+# smaller (seeds 0-39 at 16 rooms).
+[rules.vault_stair]
+description = "The vault is down a stair from its antechamber, through a stair hall"
+first    = true
+once     = true
+match    = [ {id = "v", kind = "hall"}, {id = "d", kind = "deep"} ]
+match_edges = [ {a = "v", b = "d"} ]
+replace  = [ {id = "v", kind = "hall", size = "medium"}, {id = "s", kind = "hall", size = "medium"},
+             {id = "d", kind = "deep", size = "huge"} ]
+edges    = [ {a = "v", b = "s", rel = "below"}, {a = "s", b = "d", rel = "level"} ]
+reattach = { v = ["v"], d = ["d"] }
 
 # A narrow passage in line, and the way drops a Level after it (a vertical rule).
 [rules.passage]
@@ -298,7 +330,7 @@ reattach = { x = ["x"] }
 # the way changes Level about three times at 30 rooms.
 [[recipe]]
 stage = "Trunk"
-apply = { descent = 5, lengthen = 1, passage = 1.5, cavern = 1, great_hall = 1 }
+apply = { vault_stair = 1, descent = 3.5, lengthen = 1.5, passage = 1, cavern = 1.25, great_hall = 1 }
 share = 0.14
 
 # The loops: a ring spends 3 of a budget of round(0.16 n), so one ring where it fits and two
