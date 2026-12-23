@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s476` (tasks 1 and 2); at
 
 ## Tasks
 
-- [-] 1. The test and its made-up theme file
+- [x] 1. The test and its made-up theme file
   - Card: [cards/01-test.md](cards/01-test.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `tests/test_add_theme.py` (new), `tests/fixtures/themes/made_up.toml` (new)

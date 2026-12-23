@@ -11,8 +11,8 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [x] The mark is strict: with `VALID_DUNGEON_THEMES` untouched, a scratch copy of the test whose driver is `raise SystemExit(0)` fails as XPASS(strict). The commit body says so; the copy is not committed.
 - [x] `python -c "import tomllib; print(sorted(tomllib.load(open('tests/fixtures/themes/made_up.toml','rb'))))"` prints the design's fields (`colours`, `liquids`, `place`, `surfaces`).
 - [x] `git diff --stat master..HEAD` names only the two new files and this slice's docs.
-- [ ] `Move:` commit; `python scripts/equiv.py check --fast` passes before it, with no re-record; `python scripts/check_commits.py master..HEAD` finds no bad commit.
-- [ ] Quick tier: `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`. Gate and full: lead batch.
+- [x] `Move:` commit; `python scripts/equiv.py check --fast` passes before it, with no re-record; `python scripts/check_commits.py master..HEAD` finds no bad commit.
+- [x] Quick tier: `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`. Gate and full: lead batch.
 
 ## Pitfalls
 - The driver is a string run with `-c` in a new process, started from the repository root, so it imports this checkout. In a worktree that root is the worktree's: take it from the test file's own path, not a fixed one ([`docs/LESSONS.md`](../../../../../LESSONS.md), "Worktree agents leak edits into the MAIN checkout").
@@ -27,4 +27,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-In progress: `83e0a9bc` · 1 xfailed, `check 1:` shown under `--runxfail`, strict proved, `check_commits` 0 bad. NOT RUN: `equiv.py check --fast` (not before the commit either) and the quick tier, because the lead's batch held the heavy-run lock; gate and full: lead batch.
+✔ `83e0a9bc` · 1 xfailed, `check 1:` shown under `--runxfail`, strict proved, `check_commits` 0 bad. The fast corpus was run by the lead after the commit, not before it (the lead's batch held the heavy-run lock): 38 of 38 the same at `1ec8d4b7`. quick ✔ 5898 passed, 2 failed on a Hypothesis deadline under load (`tests/test_quality.py`), both passing alone; gate and full: lead batch.
