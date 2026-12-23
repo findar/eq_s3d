@@ -25,5 +25,8 @@
 - **A railed well never opens its safe stretches.** A well drawn railed (or closed to railed past `SAFE_FALL`) rails
   every floor pair; it could open the pairs within `SAFE_FALL` as a partly open well does. Not measured against
   stock's railed wells (highkeep). Not checked in 3D.
-- **Partly open wells not checked in 3D** (troll, ogre, sarnak): the rail over the deep pairs and the open stretches
-  as built.
+
+## Notes
+
+- Partly open wells (troll, ogre, sarnak) were not checked in 3D when they landed: the rail over the deep pairs and
+  the open stretches as built. The rail was looked at and passed with step 322's rails, so nothing is filed (2026-12-23).

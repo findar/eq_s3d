@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Seep source: A seep comes out of a lip and rounds over its edge | `3b2ae9ea` |
+| 2 | Acceptance section: Step 139 water sources; 139.2's spring moves to seed 17 corr_15 | `111dbaa2`, `ae020223` |
+| 3 | The look: dropped 2026-12-21: replaced by step 368 (the seep passed there) | — |
 
 ## Decisions
 

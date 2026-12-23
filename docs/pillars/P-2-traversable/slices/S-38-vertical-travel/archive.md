@@ -4,6 +4,14 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stock's vertical travel, measured: Stair survey, stock's vertical travel measured | `870ea8d8` |
+| 2 | A long climb rests at landings: A long climb rests at landings; Recapture the tomb golden and the outdoor tomb corpus; Two doors on one wall keep a pier apart | `8b3dd115`, `970b7372`, `0c9494d5` |
+| 3 | A spiral stair for a big climb: A spiral stair for a big climb; A spiral keeps off its own route's other legs | `5adb2f7b`, `fad6c17a` |
+| 4 | The walk gate swims: The walk gate swims through water volumes | `7aee4dd3` |
+| 5 | A water column between Levels: A water column between Levels; An outdoor dungeon's shaft keeps its water | `63c847d4`, `4ede1ed1` |
+| 6 | Gate, bands and time: Tick tasks 6 and 7, bands and time at the base's | `a725615f` |
+| 7 | Acceptance section: Step 38, rests, a spiral and a water column | `774781c2` |
+| 8 | The look: dropped 2026-12-21: replaced by steps 126 and 140 (stairs) and 368 (columns), passed | — |
 
 ## Decisions
 
@@ -56,11 +64,11 @@
   regions a later spec with the same TER no longer has (task 4; a partial rebuild keeps them, so it is latent).
 - [P-2-18](../../OPEN.md#p-2-18): `corridor_continuity` knows nothing of swims: if task 5 builds the water column as a corridor, its local flood
   will fail it (task 4).
-- The Sidecar's connector record and the map read a spiral or a water column as a `switchback` stair
+- [P-2-22](../../OPEN.md#p-2-22): the Sidecar's connector record and the map read a spiral or a water column as a `switchback` stair
   (tasks 3 and 5).
-- A room edit that reroutes a shaft corridor keeps its `shaft_<id>` water region where it was; the layout sets
+- [P-2-23](../../OPEN.md#p-2-23): a room edit that reroutes a shaft corridor keeps its `shaft_<id>` water region where it was; the layout sets
   it once (task 5).
-- A water column's lower doorway is a vertical water face the player walks into: not looked at in 3D or the
+- [P-5-48](../../../P-5-look-and-feel/OPEN.md#p-5-48): a water column's lower doorway is a vertical water face the player walks into: not looked at in 3D or the
   client (task 5).
 - [P-7-53](../../../P-7-engaging/OPEN.md#p-7-53): `outdoor_dungeon.py`'s placement retry takes `math.floor` of an infinite reading and crashes outdoor dungeon,
   dragon, 30 rooms, seeds 15 and 17 (moderate); on master too (found in task 3's sweep).
