@@ -14,3 +14,5 @@ Index entry: [`tasks.md`](../tasks.md) task 6.
 - [ ] The user answers each test; a failed one becomes a fix task or an open item that states the problem.
 
 ## Result
+
+◐ 2026-12-23 ([results](../../../../../acceptance/RESULTS-2026-12-23.md)): 455.2 and 455.4 passed. 455.1 failed: at seed 3 the only way down is one 277 u stair tower past a nine-room dead-end branch, and at seed 2 the vault is not on the lowest Level ([task 9](09-tomb-way-down.md)). 455.3 passed, but at seed 5 no wing loops back to the courtyard and the throne is below it ([task 10](10-fortress-round.md)). 455.1 and 455.3 wait for those two.
