@@ -62,17 +62,17 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 6, 7, 8
   - Owns: `generators/mesh/passage/bridge.py`, `generators/mesh/bridges.py` (`_facing_quad`, `_add_bridge_leg`, `_add_bridge_span`), `generators/geometry.py` (`_bridged_wall`, their three alias lines)
 
-- [ ] 12. The bend squares to `passage/bends.py`, the end wall to `passage/end_wall.py`
+- [x] 12. The bend squares to `passage/bends.py`, the end wall to `passage/end_wall.py`
   - Card: [cards/12-bends.md](cards/12-bends.md)
   - Type: agent · Size: M · Depends: 9, 10, 11
   - Owns: `generators/mesh/passage/bends.py`, `generators/mesh/passage/end_wall.py`, `generators/mesh/corridors.py` (all that is left in it), `generators/geometry.py` (their four alias lines)
 
-- [ ] 13. The funnel to `passage/route.py`
+- [x] 13. The funnel to `passage/route.py`
   - Card: [cards/13-route.md](cards/13-route.md)
   - Type: agent · Size: S · Depends: 12
   - Owns: `generators/mesh/passage/route.py`, `generators/geometry.py` (`add_corridor`, `_emit_route`, `_add_leg`, their alias lines, and the `noqa` of imports only the funnel used)
 
-- [ ] 14. The emptied family modules go
+- [x] 14. The emptied family modules go
   - Card: [cards/14-old-modules.md](cards/14-old-modules.md)
   - Type: agent · Size: M · Depends: 13
   - Owns: `generators/mesh/corridors.py` (deleted), `generators/mesh/openings.py` (deleted), `generators/geometry.py` (their two import lines), `scripts/parts.toml` (their two lines)

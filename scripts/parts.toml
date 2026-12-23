@@ -205,11 +205,9 @@ modules = [
     "generators.mesh",  # MeshBuilder's method families (phase 5); geometry imports them
     "generators.mesh.bridges",
     "generators.mesh.context",
-    "generators.mesh.corridors",
     "generators.mesh.features",
     "generators.mesh.floors",
     "generators.mesh.liquids",
-    "generators.mesh.openings",
     "generators.mesh.passage",  # a passage's parts and its funnel (phase 5 step 4)
     "generators.mesh.passage.bends",
     "generators.mesh.passage.bridge",
