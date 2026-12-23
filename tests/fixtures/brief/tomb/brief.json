@@ -1697,6 +1697,7 @@
   "templates": "templates/",
   "check": "check_textures.py",
   "readme": "brief.md",
-  "layouts": "layouts/"
+  "layouts": "layouts/",
+  "structure": "structure/"
  }
 }

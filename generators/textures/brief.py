@@ -476,6 +476,8 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
     out_dir = Path(out_dir)
     (out_dir / "templates").mkdir(parents=True, exist_ok=True)
     (out_dir / "layouts").mkdir(parents=True, exist_ok=True)
+    (out_dir / "structure").mkdir(parents=True, exist_ok=True)
+    from . import structure as structure_
     from PIL import Image
     fr, mt = frame_rules(), matched_rules()
     lines = [f"# Texture brief: {title}", "",
@@ -511,6 +513,9 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
              "- `layouts/` holds each of those pictures alone, at the tile's size with no guides: "
              "the layout a tool repaints. `slots.json` names it in `layout_file`, and gives the "
              "build's own words for the texture in `words`.",
+             "- `structure/` holds, for a texture laid in pieces, which stone, brick, slab or board "
+             "each pixel belongs to and how far it is from the piece's edge (`structure_file`): the "
+             "numbers to draw its joints from, exactly.",
              ""] + style_lines(entries, title) + ["## Slots", ""]
     manifest = []
     kinds: Dict[str, List[Entry]] = {}
@@ -535,6 +540,11 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
             if plain is not None:
                 layout_file = f"layouts/{e.name}.png"
                 Image.fromarray(np.asarray(plain, dtype=np.uint8)).convert("RGB").save(out_dir / layout_file)
+            pieces = structure_.structure(e)
+            structure_file = None
+            if pieces is not None:
+                structure_file = f"structure/{e.name}.npz"
+                structure_.save(out_dir / structure_file, pieces)
             mc = mean_colour(e)
             col = f"rgb{mc}" if mc else f"rgb{tuple(e.color)} (base)"
             pattern = stones(e)
@@ -551,7 +561,8 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
                              "own_targets": look_own(e) or None, "own_tolerance": 0.25,
                              "color_tolerance": 24,
                              "guides": [[k, g] for k, g in guides(e, size)],
-                             "layout_file": layout_file, "words": e.words or None})
+                             "layout_file": layout_file, "words": e.words or None,
+                             "structure_file": structure_file})
         lines.append("")
     (out_dir / "brief.md").write_text("\n".join(lines), encoding="utf-8")
     from .conformance import STYLES

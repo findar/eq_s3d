@@ -55,6 +55,8 @@ def test_tomb_brief_matches_the_fixture(tmp_path):
             continue
         with Image.open(tmp_path / slot["layout_file"]) as im:
             assert (im.size, im.mode) == ((slots["tile_px"],) * 2, "RGB"), slot["layout_file"]
+        if slot["structure_file"]:
+            assert (tmp_path / slot["structure_file"]).is_file(), slot["structure_file"]
     want = (FIXTURE / "pack.toml").read_text(encoding="utf-8").splitlines()
     got = (tmp_path / "pack.toml").read_text(encoding="utf-8").splitlines()
     line = next((i + 1 for i, (w, g) in enumerate(zip(want, got)) if w != g), None)
