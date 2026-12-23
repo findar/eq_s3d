@@ -12,6 +12,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
+- **Step 478**, re-architecture phase 4d step 4 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-23: [a name test becomes a flag](docs/pillars/P-9-engineering/slices/S-478-theme-flags/tasks.md). Each place code asks which theme it is (liquid looks, lava, islands, pools, Purpose pairs, ladder wood, digging races) reads the theme's file instead; the tables keep their names and values, no build changes. Runs on `agent/s478`.
 - **Step 477**, re-architecture phase 4d step 3 ([P-9](docs/pillars/P-9-engineering/PLAN.md)), opened 2026-12-22: [one file per theme](docs/pillars/P-9-engineering/slices/S-477-theme-files/tasks.md). Each of the 12 themes gets `rules/themes/<name>.toml` with its colours, words and recipe rows, read by one loader; the palette tables in `semantics.py` are built from the files and the theme rows leave the recipe file. It takes down the wall step 476 gave to step 3, and the "add one theme" test also checks the file's surface rows. Values unchanged, no build changes. Phase 5 stopped after its step 4, so phase 4d's steps 2 to 8 run; step 476 (step 2) closed on 2026-12-23, and this step runs on its branch `agent/s477`.
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
@@ -522,6 +523,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 475 | [stock fidelity](docs/pillars/P-9-engineering/slices/S-475-stock-fidelity/tasks.md) | P-9 | done 2026-12-22 |
 | 476 | [add theme test](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/tasks.md) | P-9 | done 2026-12-23 |
 | 477 | [theme files](docs/pillars/P-9-engineering/slices/S-477-theme-files/tasks.md) | P-9 | in flight |
+| 478 | [theme flags](docs/pillars/P-9-engineering/slices/S-478-theme-flags/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
