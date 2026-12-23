@@ -28,7 +28,7 @@ import colorsys
 import math
 import random
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
@@ -211,13 +211,23 @@ class Archetype:
 def _purpose_tables():
     """``rules/rooms/purposes.toml``'s theme tables, read plainly at import: other modules read
     ``ARCHETYPES`` while ``ai`` is still importing, before the rule checker can load. Every
-    use that matters checks the file in full through :func:`purposes`."""
+    use that matters checks the file in full through :func:`purposes`.
+
+    With them, the file's ``default``: the theme a zone with no theme is built as, and whose
+    table a theme with a file and no table takes. A file that names none, or one with no
+    table, gives its first table's name: this read never refuses (``parse_purposes`` does)."""
     path = Path(__file__).resolve().parent.parent / "rules" / "rooms" / "purposes.toml"
     with open(path, "rb") as f:
-        return tomllib.load(f).get("purposes", {})
+        data = tomllib.load(f)
+    tables = data.get("purposes", {})
+    default = data.get("default")
+    if not (isinstance(default, str) and default in tables):
+        default = next(iter(tables), "")
+    return tables, default
 
 
-_PURPOSE_TABLES = _purpose_tables()
+#: ``DEFAULT_ARCHETYPE``: the purposes file's ``default`` (step 481).
+_PURPOSE_TABLES, DEFAULT_ARCHETYPE = _purpose_tables()
 
 _PURPOSES = None
 
@@ -233,13 +243,26 @@ def purposes():
     return _PURPOSES
 
 
-ARCHETYPES: Dict[str, Archetype] = {
-    name: Archetype(name, entrance_type=t.get("entrance", "passage"), climax_type=t.get("climax", "passage"),
-                    hub_type=t.get("hub", "passage"), arc=tuple(t.get("arc", ())), tint=t.get("tint", ""))
-    for name, t in _PURPOSE_TABLES.items()
-}
+def _archetypes(tables: Mapping[str, Mapping], default: str, names: Sequence[str] = ()) -> Dict[str, Archetype]:
+    """The file's tables as Archetypes, in the file's order; then each of ``names`` that has
+    no table, in the order given: the ``default``'s Archetype under that name (step 481). A
+    name that has a table keeps its own."""
+    out = {
+        name: Archetype(name, entrance_type=t.get("entrance", "passage"), climax_type=t.get("climax", "passage"),
+                        hub_type=t.get("hub", "passage"), arc=tuple(t.get("arc", ())), tint=t.get("tint", ""))
+        for name, t in tables.items()
+    }
+    for name in names:
+        if name not in out:
+            out[name] = replace(out[default], name=name)
+    return out
 
-DEFAULT_ARCHETYPE = "fortress"
+
+#: Purpose -> its Archetype. Every table of the purposes file, then each theme that has a file
+#: (``ai.themes``, by ``place``) and no table. Built here, in the module's body, so
+#: ``generators.districts`` finds a setting's theme when it builds its pair tables.
+ARCHETYPES: Dict[str, Archetype] = _archetypes(_PURPOSE_TABLES, DEFAULT_ARCHETYPE,
+                                               [t.name for t in _theme_files()])
 
 
 # ---------------------------------------------------------------------------

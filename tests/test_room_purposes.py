@@ -153,3 +153,24 @@ def test_the_shipped_file_names_a_default():
     assert p.theme("nobody") == p.themes[p.default].__class__(
         "nobody", *[getattr(p.themes[p.default], f) for f in ("entrance", "climax", "hub", "arc", "tint", "kinds")])
     assert p.kind_types("nobody") == p.kind_types(p.default)
+
+
+def test_the_archetypes_give_a_name_with_no_table_the_defaults_under_its_own_name():
+    """Step 481: ``semantics._archetypes`` is what builds ``ARCHETYPES`` when the module loads.
+    Called here with names given, not the kept themes."""
+    tables = {"tomb": {"entrance": "entry_hall", "climax": "vault", "hub": "shrine", "arc": ["ossuary"]},
+              "fortress": {"entrance": "gatehouse", "climax": "throne", "hub": "guard_post",
+                           "arc": ["barracks", "armory"], "tint": "lava"}}
+    out = semantics._archetypes(tables, "fortress", ["fortress", "zeta", "tomb", "alpha"])
+    # The file's own first, in its order; then the names with no table, in the order given.
+    assert list(out) == ["tomb", "fortress", "zeta", "alpha"]
+    for name in ("zeta", "alpha"):
+        assert out[name] == semantics.Archetype(name, "gatehouse", "throne", "guard_post",
+                                                ("barracks", "armory"), "lava")
+    # A name that has a table keeps its own, and no names gives the tables alone.
+    assert out["tomb"] == semantics.Archetype("tomb", "entry_hall", "vault", "shrine", ("ossuary",), "")
+    assert out["fortress"].name == "fortress"
+    assert semantics._archetypes(tables, "fortress") == {k: out[k] for k in ("tomb", "fortress")}
+    # The shipped tables: every theme has its own, so nothing is added.
+    assert semantics.ARCHETYPES == semantics._archetypes(semantics._PURPOSE_TABLES, semantics.DEFAULT_ARCHETYPE)
+    assert semantics.DEFAULT_ARCHETYPE == load_purposes().default
