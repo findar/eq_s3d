@@ -11,3 +11,4 @@ Close by [`AGENTS.md`](../../../../../../AGENTS.md), "Closing a slice".
 - [ ] The gate and full runs are the lead's next batch; the Result names the batch hash when it has run.
 
 ## Result
+✔ closed on the lead's batch over master `f84b49e8` (holds the merge `56a33283`) · gate 889 passed, 10 xfailed; full 8442 passed, 3 failed, 11 skipped, 19 xfailed; the 3 failures passed alone on `0fb1bcf1`, none this slice's. `check_commits` over the merge: 4 checked, 0 bad
