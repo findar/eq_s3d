@@ -20,7 +20,7 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
 - [ ] 3. The palette tables are built from the theme files
   - Card: [cards/03-palettes.md](cards/03-palettes.md)
   - Type: agent · Size: S · Depends: 2
-  - Owns: `generators/semantics.py`
+  - Owns: `generators/semantics.py`, `ai/__init__.py` (`plan_to_spec` imported on first use, to break the import cycle; nothing else)
 
 - [x] 4. The theme recipe rows are read from the theme files
   - Card: [cards/04-recipes.md](cards/04-recipes.md)
