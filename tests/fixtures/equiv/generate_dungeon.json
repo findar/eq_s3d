@@ -12,7 +12,7 @@
   "seed": 11,
   "export": "arena"
  },
- "seconds": 4.8,
+ "seconds": 3.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 1942955373,
  "attempts": 1,
@@ -57,7 +57,7 @@
    "obj_eqsdoor_084.mod": "724b2f8124971363",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
    "prop_fixture_sack.mod": "c491cd539cd321b7",
-   "ter_arena.ter": "483902724a898127",
+   "ter_arena.ter": "3d3dd5f5bebe2bf7",
    "prop_fixture_table.mod": "e27c79f04d2bf0f3",
    "prop_fixture_125cf4db08.dds": "d803f2177c66501f",
    "prop_fixture_rock.mod": "b64cd8d23cc3f8ff",
@@ -77,7 +77,7 @@
    "prop_fixture_843a8964ac.dds": "4585297eb0fc70b3",
    "fortress_floor.dds": "96618b7f2aac0056",
    "prop_fixture_stool.mod": "4cf8cea84133a61c",
-   "fortress_panel_wall.dds": "8370696694069992",
+   "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
    "prop_fixture_web.mod": "b5f935acf671aa12",
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
@@ -85,7 +85,7 @@
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "97d42ac6dc375535"
+   "(the archive)": "21254cf867bb2d35"
   },
   "export/arena/arena.sql": "e19064672d674023",
   "export/arena/arena.zone.json": {
@@ -154,12 +154,12 @@
    "prop_fixture_99c062eb88.dds": "71adddb373582145",
    "prop_fixture_torch.mod": "53b0f2213a70a6cb",
    "prop_fixture_db2ca98d7e.dds": "0a7de12130551372",
-   "ter_generate_dungeon.ter": "483902724a898127",
+   "ter_generate_dungeon.ter": "3d3dd5f5bebe2bf7",
    "prop_fixture_a907851a01.dds": "1214bc5ccec7427d",
    "prop_fixture_843a8964ac.dds": "4585297eb0fc70b3",
    "fortress_floor.dds": "96618b7f2aac0056",
    "prop_fixture_stool.mod": "4cf8cea84133a61c",
-   "fortress_panel_wall.dds": "8370696694069992",
+   "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
    "prop_fixture_web.mod": "b5f935acf671aa12",
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
@@ -168,9 +168,9 @@
    "generate_dungeon.zon": "888c9c967bfdf7f8",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "0dbfc21c717ad54d"
+   "(the archive)": "7e979be4c694bbb3"
   },
-  "generate_dungeon.glb": "6db60b09b63fb18a",
+  "generate_dungeon.glb": "f8a8fce22eafdd79",
   "generate_dungeon.map.svg": "5cc8d937af4cb5da",
   "generate_dungeon.request.json": {
    "plan": "19402738ba7660d6",

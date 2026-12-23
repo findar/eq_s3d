@@ -55,18 +55,18 @@
   "edit_replay.eqg": {
    "temple_ceiling.dds": "7c0d99c3dd23230a",
    "obj_eqsdoor_084.mod": "622693f1a042b53c",
-   "ter_edit_replay.ter": "9044cedcdf5c1b6a",
+   "ter_edit_replay.ter": "35e87d81aa4c7f8a",
    "temple_doorframe_wall.dds": "c7dc977ddb626a62",
    "temple_rock_wall.dds": "dfcb02ed80398eea",
    "edit_replay.zon": "5c1982293c8e9289",
    "temple_floor.dds": "7415c05d01155800",
-   "temple_panel_wall.dds": "e80825c3e91030dc",
+   "temple_panel_wall.dds": "7a2a2e401a6deb97",
    "temple_wall.dds": "f22d4d0f6a27d3be",
    "temple_frieze_wall.dds": "85bf387b41768e59",
    "eqs_door_temple.dds": "b4116eaeb41e1607",
-   "(the archive)": "171361d9646b2ce6"
+   "(the archive)": "e6e5969e0ad8c2bc"
   },
-  "edit_replay.glb": "5ee9bb664d33d495",
+  "edit_replay.glb": "f3769d751263d8a7",
   "edit_replay.rooms.json": {
    "recipe": "811c251bd11f87ea",
    "rooms": "4f53cda18c2baa0c",

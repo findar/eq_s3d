@@ -61,6 +61,25 @@ def test_a_carving_changes_only_its_own_rows(wall, kind):
         assert xs.min() >= np.floor(rect[2]) - 1 and xs.max() <= np.ceil(rect[3]) + 1
 
 
+@pytest.mark.parametrize("wall", sorted(WALLS))
+def test_a_panels_sides_break_the_joints_over_and_under_it(wall):
+    """Neither side of a panel carries on an upright joint of the course over it or under
+    it: each is at least a quarter of a course's height from every such joint."""
+    if not resolve(wall).params.get("panel"):
+        pytest.skip("no motif")
+    from generators.textures.matched import perpends
+    with texture_mode("procedural"):
+        rgb, _ = wall_picture(wall, WALLS[wall])
+    lay = layout(rgb)
+    pitch = lay["pitch"][0]
+    p0, p1, x0, x1 = lay["panel"]
+    at = np.concatenate([perpends(rgb, p0 - pitch, p0), perpends(rgb, p1, p1 + pitch)])
+    assert len(at) > 0
+    clear = np.abs((np.array([x0, x1])[:, None] - at[None, :] + 128) % 256 - 128).min()
+    assert clear >= pitch / 4
+    assert abs((x0 + x1) / 2 - 128) <= pitch          # still about the tile's middle
+
+
 def test_plain_pictures_take_no_set():
     """Plaster and rock show no courses: no matched tiles."""
     flat = np.full((256, 256, 3), 128, np.uint8)

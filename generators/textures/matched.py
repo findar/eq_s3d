@@ -124,10 +124,61 @@ def courses(rgb: np.ndarray) -> Optional[Tuple[float, float]]:
     return pitch, off
 
 
+def perpends(rgb: np.ndarray, y0: float, y1: float) -> np.ndarray:
+    """The columns (px, their centres) of the upright joints in the course between rows *y0*
+    and *y1*: columns dark (the picture's darkest fifth) down most of the course, away from
+    its bed joints."""
+    lum = rgb.astype(np.float64).mean(axis=2)
+    dark = lum < np.percentile(lum, 18)
+    rows = np.arange(int(np.ceil(y0)) + 3, int(np.floor(y1)) - 3) % SIZE
+    if not len(rows):
+        return np.zeros(0)
+    cols = np.nonzero(dark[rows].mean(axis=0) > 0.5)[0]
+    runs: list = []
+    for x in cols:
+        if runs and x - runs[-1][-1] <= 1:
+            runs[-1].append(int(x))
+        else:
+            runs.append([int(x)])
+    if len(runs) > 1 and runs[0][0] == 0 and runs[-1][-1] == SIZE - 1:
+        runs[0] = [x - SIZE for x in runs.pop()] + runs[0]
+    return np.array([np.mean(r) % SIZE for r in runs])
+
+
+def _off_the_perpends(rgb: np.ndarray, p0: float, p1: float, side: float, pitch: float) -> float:
+    """How far to move a panel sideways from the tile's middle so that it sits in the bond
+    as a mason sets it. Neither side carries on an upright joint of the course over it or
+    the course under it (a joint running on through three courses reads as a crack), and a
+    stone the panel cuts is not left as a sliver: a side falls on that course's own joint
+    or well away from it. The move within a course's height either way that does both
+    best; the smallest such move, and none where the courses show no upright joints."""
+    def near(sides, at):
+        if not len(at):
+            return np.full(len(sides), float(SIZE))
+        return np.abs((sides[:, None] - at[None, :] + SIZE / 2) % SIZE - SIZE / 2).min(axis=1)
+
+    beside = np.concatenate([perpends(rgb, p0 - pitch, p0), perpends(rgb, p1, p1 + pitch)])
+    n = max(1, round((p1 - p0) / pitch))
+    cut = [perpends(rgb, p0 + k * pitch, p0 + (k + 1) * pitch) for k in range(n)]
+    if not len(beside) and not any(len(c) for c in cut):
+        return 0.0
+    best = (-1.0, 0.0)
+    for move in sorted(np.arange(-pitch, pitch + 0.5, 1.0), key=abs):
+        sides = np.array([SIZE / 2 - side / 2 + move, SIZE / 2 + side / 2 + move])
+        score = float(near(sides, beside).min())
+        for at in cut:
+            d = near(sides, at)
+            score = min(score, float(np.where(d <= 1.5, float(SIZE), d).min()))   # on the joint: no sliver
+        if score > best[0] + 1e-9:
+            best = (score, float(move))
+    return best[1]
+
+
 def layout(rgb: np.ndarray) -> Optional[Dict[str, Tuple[float, ...]]]:
     """Where a wall picture's frieze and panel go, on its own courses: ``pitch`` and
     ``offset`` (the joints), ``frieze`` (top, bottom rows) and ``panel`` (top, bottom, left,
-    right). ``None`` where the picture shows no courses."""
+    right). The panel's sides break the upright joints of the courses over and under it.
+    ``None`` where the picture shows no courses."""
     found = courses(rgb)
     if found is None:
         return None
@@ -142,8 +193,9 @@ def layout(rgb: np.ndarray) -> Optional[Dict[str, Tuple[float, ...]]]:
     f0, f1 = on_joints(n_f)
     p0, p1 = on_joints(n_p)
     side = p1 - p0
+    mid = SIZE / 2 + _off_the_perpends(rgb, p0, p1, side, pitch)
     return {"pitch": (pitch,), "offset": (off,), "frieze": (f0, f1),
-            "panel": (p0, p1, SIZE / 2 - side / 2, SIZE / 2 + side / 2)}
+            "panel": (p0, p1, mid - side / 2, mid + side / 2)}
 
 
 # ---------------------------------------------------------------------------
