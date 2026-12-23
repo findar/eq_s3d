@@ -24,8 +24,8 @@ from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TE
 # mesh.floors' blend material reads core.ter through geometry, so the part map gets no line for it.
 from core import ter as _ter  # noqa: F401
 from .zone_spec import ZoneSpec, RoomSpec, CorridorSpec, MaterialSpec
-from .routing import (angled, built_line, corridor_route, path_zs,
-                      split_path, strip_corners, tunnel_for, winding_legs)
+from .routing import (angled, built_line, corridor_route, path_zs,  # noqa: F401
+                      split_path, strip_corners, tunnel_for, winding_legs)  # noqa: F401
 # MeshBuilder's method families (phase 5): each moved method stays a name on the class, set to
 # its family's function. The family modules import nothing of ours at load.
 from .mesh import pits as _pits
@@ -1116,11 +1116,13 @@ class MeshBuilder:
             if j.ids[1] == cor.id:
                 self.add_junction(j, spec)
 
-    _junctions = _corridors._junctions
+    _seam = _part_seam._seam
 
-    _junction_cuts = _corridors._junction_cuts
+    _junctions = _part_junction._junctions
 
-    add_junction = _corridors.add_junction
+    _junction_cuts = _part_junction._junction_cuts
+
+    add_junction = _part_junction.add_junction
 
     _trim_breach_head = _openings._trim_breach_head
 
@@ -1186,17 +1188,6 @@ class MeshBuilder:
         if room is None or room.wall_material not in spec.materials:
             return None
         return self.material_id(spec.materials[room.wall_material])
-
-    def _seam(self, cor: CorridorSpec, spec: ZoneSpec):
-        """Where a corridor's look changes: ((x, y), the materials past it, the break past it).
-        A stair or bridge has no Seam: its change stands at a door."""
-        t = cor.transition
-        if t is None or not t.floor_material or cor.steps != 0 or cor.bridge:
-            return None
-        return ((t.x, t.y),
-                tuple(self.material_id(spec.materials[m]) for m in (t.floor_material, t.wall_material,
-                                                                    t.ceiling_material)),
-                t.rough)
 
     _add_opening = _openings._add_opening
 
@@ -1266,21 +1257,10 @@ class MeshBuilder:
                 self._add_winding_leg(path, from_z, to_z, hw, height, rough, floor_mat, wall_mat,
                                       ceiling_mat, flat_ends=True, passage=passage):
             return
-        if path and steps == 0 and bridge is None and seam is not None:
-            cut = split_path(path, path_zs(path, from_z, to_z, hw), seam[0])
-            if cut is not None and strip_corners(path, hw) is not None:
-                _, past, past_rough = seam
-                self._add_winding_leg(cut[0], from_z, to_z, hw, height, rough, floor_mat, wall_mat,
-                                      ceiling_mat, zs=cut[1], passage=passage)
-                self._add_winding_leg(cut[2], from_z, to_z, hw, height, past_rough, *past, zs=cut[3],
-                                      passage=passage)
-                return
-            # An angled corridor's line (``angled``, random placement task 10) with its seam
-            # on an angled run: one look, as its doors were cut for the angle.
-            if angled and self._add_winding_leg(path, from_z, to_z, hw, height, rough, floor_mat,
-                                                wall_mat, ceiling_mat, flat_ends=True,
-                                                passage=passage):
-                return
+        if path and steps == 0 and bridge is None and seam is not None and \
+                _part_seam.seam_route(self, path, seam, from_z, to_z, hw, height, rough, floor_mat,
+                                      wall_mat, ceiling_mat, angled, passage=passage):
+            return
         zs, carry = self._waypoint_zs(waypoints, carry, from_z, to_z)
         seam_leg = self._seam_leg(waypoints, seam, hw, zs) if seam else None
 
@@ -1321,19 +1301,9 @@ class MeshBuilder:
                 continue
             leg_steps = steps if k == carry else 0
             if k == seam_leg:
-                (sx, sy), past, past_rough = seam
-                # A near-straight route's ends can differ across it. One line for both parts,
-                # or their sections wouldn't meet.
-                sx, sy = (sx, y0) if axes[k] else (x0, sy)
-                ex, ey = (x1, y0) if axes[k] else (x0, y1)
-                # On the leg's slope as built: flat to a door's wall plane (step 256).
-                share = slope_share(passage.doors, axes[k], ((x0, y0), (ex, ey)))                     if leg_steps >= 0 else (0.0, 1.0)
-                sz = slope_z(zs[k], zs[k + 1], share,
-                             (abs(sx - x0) + abs(sy - y0)) / (abs(ex - x0) + abs(ey - y0)))
-                self._add_leg(x0, y0, zs[k], sx, sy, sz, axes[k], hw, height, leg_steps, rough,
-                              floor_mat, wall_mat, ceiling_mat, passage=passage)
-                self._add_leg(sx, sy, sz, ex, ey, zs[k + 1], axes[k], hw, height, leg_steps, past_rough, *past,
-                              passage=passage)
+                _part_seam.split_at_seam(self, seam, ends, zs[k], zs[k + 1], axes[k], hw, height,
+                                         leg_steps, rough, floor_mat, wall_mat, ceiling_mat,
+                                         passage=passage)
                 continue
             leg_floor, leg_wall, leg_ceiling, leg_rough = look(k)
             line = winds[k] if winds and k < len(winds) else None
@@ -1359,20 +1329,9 @@ class MeshBuilder:
         ending square at its edge."""
         if passage is None:
             passage = NO_PASSAGE
-        axis = 0 if along_x else 1
-        a, b = (x0, y0)[axis], (x1, y1)[axis]
-        cross = y0 if along_x else x0
-        for c_axis, c_cross, lo, hi, z in passage.cuts:
-            if c_axis != axis or abs(c_cross - cross) > 1e-6 or not min(a, b) < lo < hi < max(a, b):
-                continue
-            near, far = ((lo, z), (hi, z)) if a < b else ((hi, z), (lo, z))
-
-            def at(u):
-                return (u, y0) if along_x else (x0, u)
-            self._add_leg(x0, y0, z0, *at(near[0]), near[1], along_x, hw, height, steps, rough,
-                          floor_mat, wall_mat, ceiling_mat, passage=passage)
-            self._add_leg(*at(far[0]), far[1], x1, y1, z1, along_x, hw, height, steps, rough,
-                          floor_mat, wall_mat, ceiling_mat, passage=passage)
+        if _part_junction.split_at_junction(self, x0, y0, z0, x1, y1, z1, along_x, hw, height, steps,
+                                            rough, floor_mat, wall_mat, ceiling_mat,
+                                            passage=passage):
             return
         if rough > 0 or (steps == 0 and self._leg_mouthed(x0, y0, x1, y1, along_x,
                                                           passage=passage)):
