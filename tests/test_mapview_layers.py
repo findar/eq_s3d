@@ -813,6 +813,39 @@ def test_a_rooms_labels_stack_apart(case, traced):
             assert text.startswith(("mixed: ", "+")), (rid, text)
 
 
+def test_the_busy_maps_labels_stay_apart_and_inside_their_rooms():
+    """Step 378 task 5 (the 378.1 look, seed 2003): no two room labels run together (a depth
+    number and a role read as one word, "10hub"; two rooms' types end to end); every depth
+    number (and star) and every type, race and mixed tag lies inside its own room (a tag
+    shortens or drops rather than leave it); a role and id that don't fit inside sit just
+    beside it, over no other room; and no block goes far off on a leader line."""
+    import numpy as np
+    from generators.mapview import _WORD_GAP, _region_inside, _room_loops, boxes_inside, text_box
+    spec = _districts_spec("classic", 30, "intrusion", 2003, _SANCTUM + [{"purpose": "tomb"}])
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    a, b, s = (float(root.get(k)) for k in ("data-frame-a", "data-frame-b", "data-frame-s"))
+    layers = _layers(root)
+    labels = [(t.get("data-room"), key, t.text, text_box(t.attrib, t.text))
+              for key in _ROOM_LAYERS if key in layers for t in layers[key].iter(_NS + "text")]
+    assert {rid for rid, *_ in labels} == {r.id for r in spec.rooms}
+    hit = lambda p, q: p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
+    for i, (ra, _ka, ta, pa) in enumerate(labels):
+        wide = (pa[0] - _WORD_GAP, pa[1], pa[2] + _WORD_GAP, pa[3])
+        for rb, _kb, tb, pb in labels[i + 1:]:
+            if ra == rb and "\u2605" in (ta, tb):
+                continue                        # a boss's star rides beside its depth number
+            assert not hit(wide, pb), (ra, ta, rb, tb)
+    loops = {r.id: [[(a + x * s, b - y * s) for x, y in loop] for loop in _room_loops(r)] for r in spec.rooms}
+    roles = {"hub", "climax", "deadend", "entrance"}
+    for rid, key, text, p in labels:
+        own = key in ("types", "races", "mixed") or (key == "gates" and text not in roles)
+        assert not own or boxes_inside([p], loops[rid]).all(), (rid, text)
+        X = np.array([p[0], p[2], p[2], p[0], (p[0] + p[2]) / 2])
+        Y = np.array([p[1], p[1], p[3], p[3], (p[1] + p[3]) / 2])
+        assert not [o for o in loops if o != rid and _region_inside(X, Y, loops[o]).any()], (rid, text)
+    assert not [e for e in root.iter(_NS + "line") if e.get("class") == "label-leader"]
+
+
 # Step 378 (S-378-Req-1, S-378-Req-2): a districted map's rooms are filled with their
 # District's colour on the Districts layer, over the plain fill; the role colours give way to
 # the role's label, and every label over the zone carries a halo of the background.

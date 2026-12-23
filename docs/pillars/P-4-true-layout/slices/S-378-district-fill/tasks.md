@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-378-district-fill.md, its row in docs/acceptance/README.md
 
-- [ ] 5. Map labels stay apart and inside their rooms
+- [x] 5. Map labels stay apart and inside their rooms
   - Card: [cards/05-map-labels.md](cards/05-map-labels.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/mapview.py` (label placement), `web/src/` only if the page draws these labels, their tests
