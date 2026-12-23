@@ -32,6 +32,8 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from ai.themes import themes as _theme_files
+
 from . import semantics
 from .zone_spec import DistrictSpec
 
@@ -610,41 +612,35 @@ DEFAULT_RELATIONSHIP = "sequential"
 #: walk from one into the other (``sequential``). ``CONTRAST``: opposed
 #: factions or elements (``factional``). Every Purpose is in at least one
 #: CONTRAST triangle, so three pairwise-contrasting Districts can start from
-#: any of them. No pair is in both.
-_NEXT_PAIRS: Tuple[Tuple[str, str], ...] = (
-    ("fortress", "war_city"), ("fortress", "mine_delve"), ("fortress", "ice_keep"),
-    ("fortress", "lava_forge"), ("fortress", "tomb"),
-    ("war_city", "temple"), ("war_city", "lava_forge"), ("war_city", "mine_delve"),
-    ("warren", "sunken_ruin"), ("warren", "ice_keep"),
-    ("temple", "tomb"), ("temple", "sunken_ruin"), ("temple", "ice_keep"),
-    ("tomb", "corrupted_sanctum"), ("tomb", "sunken_ruin"), ("tomb", "ice_keep"),
-    ("wizard_lair", "lava_forge"), ("wizard_lair", "ice_keep"), ("wizard_lair", "mine_delve"),
-    ("wizard_lair", "tomb"),
-    ("corrupted_sanctum", "sunken_ruin"),
-    ("mine_delve", "lava_forge"),
-    # natural caves open onto what lives in, digs into, floods or is buried in them
-    ("cave", "warren"), ("cave", "mine_delve"), ("cave", "sunken_ruin"),
-    ("cave", "ice_keep"), ("cave", "lava_forge"), ("cave", "tomb"),
-)
-_CONTRAST_PAIRS: Tuple[Tuple[str, str], ...] = (
-    # soldiers, vermin and a cult
-    ("fortress", "warren"), ("fortress", "corrupted_sanctum"), ("warren", "corrupted_sanctum"),
-    # faith, its corruption and the arcane
-    ("temple", "corrupted_sanctum"), ("temple", "wizard_lair"), ("wizard_lair", "corrupted_sanctum"),
-    # fire, ice and water
-    ("lava_forge", "ice_keep"), ("lava_forge", "sunken_ruin"), ("ice_keep", "sunken_ruin"),
-    # a living army, vermin and the dead
-    ("war_city", "warren"), ("war_city", "tomb"), ("warren", "tomb"),
-    # miners against what they dug into
-    ("mine_delve", "warren"), ("mine_delve", "corrupted_sanctum"),
-    # the wild cave against the built, the faithful and the arcane
-    ("cave", "fortress"), ("cave", "temple"), ("cave", "wizard_lair"),
-)
+#: any of them. No pair is in both. The pairs are the theme files' ``beside`` (NEXT) and
+#: ``against`` (CONTRAST) lists (``rules/themes/<name>.toml``, read by ``ai.themes``).
+def _pairs(listed: str) -> Tuple[Tuple[str, str], ...]:
+    """The pairs the theme files name in *listed* (``beside`` or ``against``), each once: a
+    pair holds when either theme's file names it. The themes in their ``place`` order, a
+    file's names in its order."""
+    seen: set = set()
+    out: List[Tuple[str, str]] = []
+    for theme in _theme_files():
+        for other in getattr(theme, listed):
+            pair = frozenset((theme.name, other))
+            if pair not in seen:
+                seen.add(pair)
+                out.append((theme.name, other))
+    return tuple(out)
+
+
+_NEXT_PAIRS: Tuple[Tuple[str, str], ...] = _pairs("beside")
+_CONTRAST_PAIRS: Tuple[Tuple[str, str], ...] = _pairs("against")
 
 
 def _table(pairs) -> Dict[str, Tuple[str, ...]]:
+    """Purpose -> the Purposes *pairs* join it to, sorted; the keys follow
+    ``semantics.ARCHETYPES``. A pair with an end that has no Archetype is left out (a
+    theme a setting's folder adds has none until the purposes table gives it one)."""
     out: Dict[str, set] = {p: set() for p in semantics.ARCHETYPES}
     for a, b in pairs:
+        if a not in out or b not in out:
+            continue
         out[a].add(b)
         out[b].add(a)
     return {p: tuple(sorted(v)) for p, v in out.items()}

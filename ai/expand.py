@@ -26,6 +26,7 @@ from .schema import (
     DISTRICT_ZONE_TYPES, MAX_DISTRICT_PROPOSALS, SCALE_CONTROLS, ZonePlan,
     LAYOUT_ZONE_TYPES,
 )
+from .themes import themes as _theme_files
 
 # size -> shift of every room's position in its race's bands (step 7 task 17:
 # rooms are sized from the race's body height, so Size moves them within the
@@ -234,8 +235,10 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
 
 #: Purposes with a measured style profile of their own (cave spec Req 3): a
 #: dungeon with one of these Purposes (District 0's, with Districts) sizes its
-#: rooms from it. Any other Purpose keeps its zone type's profile.
-PURPOSE_PROFILE: Dict[str, str] = {"cave": "cave"}
+#: rooms from it. Any other Purpose keeps its zone type's profile. A theme's is its file's
+#: ``profile`` (``rules/themes/<name>.toml``, read by ``ai.themes``).
+PURPOSE_PROFILE: Dict[str, str] = {t.name: t.profile for t in _theme_files()
+                                   if t.profile is not None}
 
 
 def purpose_profile(plan: ZonePlan, district_args: Mapping[str, object]) -> Optional[str]:
@@ -327,7 +330,8 @@ def layout_proposals(plan: ZonePlan, seed: int) -> List[Dict[str, str]]:
 
 #: Purposes dug rather than built: what an ``intrusion`` intruder prefers to be when its
 #: proposal names no Purpose (the goblins' warren in a giant fortress; task 9 decision).
-_DUG = ("warren", "cave", "mine_delve")
+#: The themes whose file says ``dug = true``.
+_DUG = tuple(t.name for t in _theme_files() if t.dug)
 
 
 def _proposal(purpose: str, race: str) -> Dict[str, str]:
