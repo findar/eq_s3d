@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Outdoor dungeon edits: Outdoor dungeons take set_topology, add_room and remove_room | `3a3abcc2` |
+| 2 | Depths and drop labels: A removal makes every depth and drop label true | `3eabd668` |
+| 3 | Acceptance section: Step 93 outdoor edits | `5c182e2f` |
+| 4 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 
@@ -14,7 +18,7 @@
 
 ## Follow-ups
 
-1. The prompt planner's topology words don't set an outdoor dungeon's topology (`ai/rule_planner.py` `_TOPOLOGY_ZONE_TYPES`); they still pick its rule set. Only the edit does.
+1. The prompt planner's topology words don't set an outdoor dungeon's topology (`ai/rule_planner.py` `_TOPOLOGY_ZONE_TYPES`); they still pick its rule set. Only the edit does ([P-1-38](../../../P-1-web-app/OPEN.md#p-1-38), fixed).
 2. The layout's saved `graph_depth` is counted on its graph before the corridor pass, so an unedited zone's depths can differ from its corridors (10 of 30 zones checked: classic, graph, city, outdoor); only a removal makes them true. `add_room` gives its new room its anchor's depth plus one.
 3. Rooms under a hill still can't be resized (`generators/resize.py` refuses an outdoor dungeon); `_Hill` is the check a resize would need.
 4. "More loops" on a small outdoor dungeon often has no room (5 rooms: 4 of 6 seeds refused).

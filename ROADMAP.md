@@ -15,15 +15,15 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), at its stop point after step 4: steps 2, 3 and 4 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. The lead reports the stop to the owner. No step of the phase is open; its step 5 (a default row for each table keyed by theme) will open as step 481. Phase 5 stays paused after its step 4.
 - **Step 43, [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md)** ([P-5](docs/pillars/P-5-look-and-feel/PLAN.md)), queued until step 38 task 2 and step 39 merge: short pillars and plinths get a top that draws from above ([P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41)).
 - **Step 47**, each in its own session, opened 2026-11-30 from open items no other step's files touch: [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) ([P-3](docs/pillars/P-3-rof2-eqemu/PLAN.md)).
-- **Steps 49 and 50**, each in its own session, opened 2026-11-30 from unblocked open items: [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md), [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md).
+- **Step 49**, each in its own session, opened 2026-11-30 from unblocked open items: [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md).
 - **Steps 52 and 54**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md).
 - **Steps 56 to 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
-- **Steps 59 to 62**, each in its own session, opened 2026-11-30: [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md), [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md), [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md), [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md).
+- **Steps 59, 60 and 62**, each in its own session, opened 2026-11-30: [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md), [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md), [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md).
 - **Steps 64 and 65**, each in its own session, opened 2026-11-30: [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md), [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md).
 - **Steps 68, 69, 71 and 74**, opened 2026-12-01: [speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md), [first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md), [stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md), [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md).
-- **Steps 75, 76, 80 and 81**, opened 2026-12-01: [rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/tasks.md), [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md), [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md), [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md).
+- **Steps 75, 76 and 81**, opened 2026-12-01: [rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/tasks.md), [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md), [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md).
 - **Steps 83, 84, 87 and 88**, opened 2026-12-01: [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md), [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md), [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md), [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md).
-- **Steps 91, 92, 93, 94 and 95**, opened 2026-12-01: [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md), [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md), [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md), [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md), [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md).
+- **Steps 91, 92, 94 and 95**, opened 2026-12-01: [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md), [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md), [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md), [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md).
 - **Steps 96, 97, 101 and 102**, opened 2026-12-01: [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md), [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md), [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md), [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md).
 - **Steps 103, 104, 107 and 108**, opened 2026-12-01: [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md), [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md), [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md), [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md).
 - **Steps 111, 113, 115 and 116**, opened 2026-12-01: [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md), [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md), [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md), [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md).
@@ -103,7 +103,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | waiting on the user's client check |
 | 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | done 2026-12-23 |
 | 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | done 2026-11-30 |
-| 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | in flight |
+| 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | done 2026-12-23 |
 | 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | done 2026-12-16 |
 | 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | done 2026-11-30 |
 | 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | done 2026-12-22 |
@@ -114,7 +114,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 58 | [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | P-1 | retired: the prompt layer goes in the re-architecture's phase 4 |
 | 59 | [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | P-5 | in flight |
 | 60 | [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | P-7 | in flight |
-| 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | in flight |
+| 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | done 2026-12-23 |
 | 62 | [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | P-7 | in flight |
 | 63 | [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | P-1 | done 2026-12-23 |
 | 64 | [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md) | P-9 | done 2026-12-01 |
@@ -133,7 +133,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 77 | [page readout](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) | P-1 | done 2026-12-09 |
 | 78 | [district map](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md) | P-4 | done 2026-12-09 |
 | 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | done 2026-12-23 |
-| 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | in flight |
+| 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | done 2026-12-23 |
 | 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | done 2026-12-01 |
 | 82 | [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | P-1 | done 2026-12-09 |
 | 83 | [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md) | P-2 | done 2026-12-01 |
@@ -146,7 +146,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 90 | [stair maps](docs/pillars/P-2-traversable/slices/S-90-stair-maps/tasks.md) | P-2 | done 2026-12-09 |
 | 91 | [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md) | P-2 | done 2026-12-01 |
 | 92 | [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md) | P-5 | done 2026-12-01 |
-| 93 | [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | P-6 | in flight |
+| 93 | [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | P-6 | done 2026-12-23 |
 | 94 | [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md) | P-7 | done 2026-12-01 |
 | 95 | [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md) | P-9 | done 2026-12-01 |
 | 96 | [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md) | P-9 | done 2026-12-02 |
@@ -566,6 +566,10 @@ slice that closes from now on adds one row here.
 | [S-55 door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/archive.md) | Doors use stock models that fit | `5549c4a8` (1 merge) |
 | [S-375 map key](docs/pillars/P-4-true-layout/slices/S-375-map-key/archive.md) | The Map's key stays clear of rooms and names the Districts (67 look) | `6635fdd5` (1 merge) |
 | [S-378 district fill](docs/pillars/P-4-true-layout/slices/S-378-district-fill/archive.md) | Rooms on the Map filled by District colour | `31bca155` (2 merges) |
+| [S-50 edit followups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/archive.md) | A rebuild keeps edits; the tint follows the rooms | `5fb29332` (1 merge) |
+| [S-61 edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/archive.md) | Verticality, topology and region edits (P-6-1, four of six ops) | `0d5c392f` (1 merge) |
+| [S-80 edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/archive.md) | Tint shape; District ids | `51b38ee3` (1 merge) |
+| [S-93 outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md) | Outdoor dungeon edits; depths and drop labels | `6e810172` (1 merge) |
 | [S-79 floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/archive.md) | A rough room's outline keeps no dead-end finger of floor a body can't enter (five to none over 578 rough rooms, seeds 1-20); the gate already judged a water column by its swim | `ab4f5cc3` (5 commits) |
 | [S-48 names](docs/pillars/P-1-web-app/slices/S-48-names/archive.md) | One plain-word rule for District and Purpose names, on the server; District labels on the map keep clear of each other; a race's home theme is rule data | `a7656613` (5 commits) |
 | [S-45 map labels](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md) | The map names a District in plain words and draws it as a region traced round its own rooms, not a hull; a map whose outline trace failed keeps its layers and says so | `6c88f33f` (7 commits) |

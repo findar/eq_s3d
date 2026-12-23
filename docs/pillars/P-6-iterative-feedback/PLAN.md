@@ -49,12 +49,12 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 |---|---|---|---|---|
 | 16 | [`zone-generator-partial-rebuild`](slices/S-16-partial-rebuild/tasks.md) | done 2026-11-17 | 19 | A reroll is the next version; decor rebuilds from the parent's saved stages, byte-identical to a full build |
 | 18 | [`zone-generator-edits`](slices/S-18-edits/tasks.md) | done 2026-11-18, acceptance skipped | 22 | Chat edits on versions; undo and redo along parent links |
-| 50 | [`S-50-edit-followups`](slices/S-50-edit-followups/tasks.md) | in flight | — | A rebuild keeps edits; the tint follows the rooms ([P-6-2](OPEN.md#p-6-2), [P-6-3](OPEN.md#p-6-3)) |
-| 61 | [`S-61-edit-ops`](slices/S-61-edit-ops/tasks.md) | in flight | — | Verticality, topology and region edits ([P-6-1](OPEN.md#p-6-1), four of six ops) |
+| 50 | [`S-50-edit-followups`](slices/S-50-edit-followups/tasks.md) | done 2026-12-23 | 1 merge | A rebuild keeps edits; the tint follows the rooms ([P-6-2](OPEN.md#p-6-2), [P-6-3](OPEN.md#p-6-3)) |
+| 61 | [`S-61-edit-ops`](slices/S-61-edit-ops/tasks.md) | done 2026-12-23 | 1 merge | Verticality, topology and region edits ([P-6-1](OPEN.md#p-6-1), four of six ops) |
 | 73 | [`S-73-rebuild-edits`](slices/S-73-rebuild-edits/tasks.md) | done 2026-12-09 | 5 | set_topology; edits and regions through a rebuild (P-6-2, P-6-9, P-2-17, P-2-23) |
-| 80 | [`S-80-edit-tint`](slices/S-80-edit-tint/tasks.md) | in flight | — | Tint shape; District ids (P-6-3, P-6-5) |
+| 80 | [`S-80-edit-tint`](slices/S-80-edit-tint/tasks.md) | done 2026-12-23 | 1 merge | Tint shape; District ids (P-6-3, P-6-5) |
 | 85 | [`S-85-room-edits`](slices/S-85-room-edits/tasks.md) | done 2026-12-09 | 5 | Add and remove rooms; no-op loops (P-6-1, P-6-10, P-6-12) |
-| 93 | [`S-93-outdoor-edits`](slices/S-93-outdoor-edits/tasks.md) | in flight | — | Outdoor dungeon edits; depths and drop labels (P-6-11, P-6-14, P-6-15) |
+| 93 | [`S-93-outdoor-edits`](slices/S-93-outdoor-edits/tasks.md) | done 2026-12-23 | 1 merge | Outdoor dungeon edits; depths and drop labels (P-6-11, P-6-14, P-6-15) |
 | 99 | [`S-99-hill-edits`](slices/S-99-hill-edits/tasks.md) | done 2026-12-09 | 5 | Depths; resize and loops under a hill (P-6-16, P-6-17, P-6-18) |
 | 161 | [`S-161-district-sync`](slices/S-161-district-sync/tasks.md) | done 2026-12-03 | 2 | District and depth records after room edits (P-6-5, P-6-12, P-6-15) |
 | 165 | [`S-165-add-room-reach`](slices/S-165-add-room-reach/tasks.md) | done 2026-12-03 | 2 | Rooms added beside crowded or stacked anchors (P-6-13, P-6-1) |
