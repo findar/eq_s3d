@@ -800,7 +800,7 @@ class MeshBuilder:
                                         u=u, v=lerp(a.v, b.v)))
         return k
 
-    add_hidden_wall = _openings.add_hidden_wall
+    add_hidden_wall = _part_hidden.add_hidden_wall
 
     add_end_wall = _corridors.add_end_wall
 
