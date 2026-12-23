@@ -8,10 +8,11 @@ The 23 December looks ([results](../../../../../../docs/acceptance/RESULTS-2026-
 ## Done when
 - [x] A check over the gnoll and ogre warren seeds the 406 looks use: in every gnoll room and every domed ogre room (narrowed by the lead, 2026-12-23: an ogre room with no dome stays flat until `DOME_CHANCE` in the held `generators/semantics.py` is free; archive Notes), at least the share you set of the roof lies below 0.85 of its peak, with headroom still at least the race's minimum (the measure and band, before and after, in the commit body). Its test file green (`python -m pytest tests/test_door_width_ceiling.py -q`, `test_a_warrens_race_roofs_rise_and_fall`: 0.25 at seed 1).
 - [x] The walk gate passes the 406 links.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../../docs/LESSONS.md). Bar raiser: no loosened tests or bands; trace a corpus change before re-recording it.
 - A layout change moves other looks' rooms: re-check this slice's open looks at their seeds and re-point them (LESSONS, "A layout change moves every open look's rooms").
 
 ## Result
+✔ 21c5f7da, 889a0a16, 7403e4cc · quick ✔ 5924 passed; gate and full: lead batch
