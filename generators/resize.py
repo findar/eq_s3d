@@ -55,6 +55,7 @@ Pure: the input dict is never changed and nothing is built.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import math
 import re
@@ -620,8 +621,13 @@ def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
     # the passage, rough end to end now, splays into room_6's wall), the room is too.
     room_mouths_old = {r.id: geo.room_mouths(r, old) for r in old.rooms}
     room_mouths_new = {r.id: geo.room_mouths(r, new) for r in new.rooms}
+    # A room whose own spec the dressing changed is rebuilt too: a pillared room's roof stands
+    # a SLAB under what stands over it (S-436's lift, ``semantics.pillar_lift``), so a room
+    # widened over it lowers it (tomb seed 4 since S-455 task 9: widening room_1 over the
+    # entrance, room_0, took room_0's lift away, its doors and walls unchanged).
     rooms = [r.id for r in old.rooms
              if r.id == rid
+             or dataclasses.asdict(r) != dataclasses.asdict(rooms_new[r.id])
              or geo._door_openings(r, old) != geo._door_openings(rooms_new[r.id], new)
              or geo._bridge_slots(r, old) != geo._bridge_slots(rooms_new[r.id], new)
              or room_mouths_old[r.id] != room_mouths_new[r.id]]
