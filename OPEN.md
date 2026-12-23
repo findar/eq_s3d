@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 4 | 0 | 3 | 1 | 55 | 63 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 9 | 16 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 37 | 27 | 5 | 188 | 276 | 143 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 27 | 5 | 188 | 275 | 144 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 6 | 76 | 110 | 101 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **46** | **44** | **46** | **27** | **404** | **567** | **485** |
+| **All** | **46** | **43** | **46** | **27** | **404** | **566** | **486** |
 
 ## Waiting on the user
 
@@ -202,7 +202,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-300](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-300) | Lizardman and giant mix fell | in flight ([step 412](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-301](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-301) | Whole tiles flatten small mixes | in flight ([step 412](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-302](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-302) | Great hall not placed first | in flight ([step 411](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
-| [P-5-307](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-307) | Hewn rooms raise too little floor | in flight ([step 404](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
 | [P-5-308](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-308) | Daises smaller than stock's | in flight ([step 407](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md)) | [step 404 archive](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/archive.md#follow-ups) |
 | [P-5-311](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-311) | Varied roofs short of stock | in flight ([step 409](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/tasks.md)) | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-318](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-318) | Great hall as a hub | in flight ([step 411](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md)) | [step 408 archive](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/archive.md#follow-ups) |
@@ -309,11 +308,12 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-468 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+469 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-307](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-307): Hewn rooms raise too little floor | `a73814ff` ([step 404](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) task 1: a hewn floor rises up to 0.8 H from the style's relief; the f9 and w11 tests pass, and look 404.1 passed; filed from the [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups)) | P-5 |
 | [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374): Fortress rooms' walls don't match the dungeon's | `5ff10939` ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) task 2: a room's surfaces take the look of its dungeon's middle drawn finish unless its own type sets it apart; rooms off their dungeon's wall 726 to 0 of 3840; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-5 |
 | [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373): Pillared rooms need taller ceilings | `1a1b3062`, `5f48bd29` ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) task 1: a room with a pillar, a plinth, or a boulder half its height stands one size-class step taller; looks 436.1 and 436.2 passed; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-5 |
 | [P-7-195](docs/pillars/P-7-engaging/OPEN.md#p-7-195): Corridor clearance case no longer tested | `eacb48ef` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the unraced fortress case re-pinned to seed 301, which moves a pair through a corridor; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |

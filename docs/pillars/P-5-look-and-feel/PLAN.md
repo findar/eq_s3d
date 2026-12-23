@@ -183,7 +183,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 400 | [`S-400-template-parts`](slices/S-400-template-parts/tasks.md) | done 2026-12-10 | 2 | Hewn rooms take a template's parts; the topology shape list comes from the rules (P-5-289, P-5-290) |
 | 401 | [`S-401-size-mix-doors`](slices/S-401-size-mix-doors/tasks.md) | in flight | — | Each race's size mix and door places from its profile (P-5-274 fields 2 and 7) |
 | 402 | [`S-402-new-shapes`](slices/S-402-new-shapes/tasks.md) | in flight | — | Dog bone, T and clover as data, weighted by room kind (P-5-274 stage D) |
-| 404 | [`S-404-hewn-raised-floor`](slices/S-404-hewn-raised-floor/tasks.md) | in flight | — | Hewn rooms raise floor in stock's share of rooms (P-5-307) |
+| 404 | [`S-404-hewn-raised-floor`](slices/S-404-hewn-raised-floor/tasks.md) | done 2026-12-23 | 5 | Hewn rooms raise floor in stock's share of rooms (P-5-307) |
 | 406 | [`S-406-door-width-ceiling`](slices/S-406-door-width-ceiling/tasks.md) | in flight | — | Each race's doorway width and roof profile (P-5-274 fields 6 and 9) |
 | 407 | [`S-407-dais-size`](slices/S-407-dais-size/tasks.md) | in flight | — | Daises keep a quarter of their room against the room's own wall (P-5-308) |
 | 408 | [`S-408-great-hall-first`](slices/S-408-great-hall-first/tasks.md) | stopped: measured, no change (P-5-318) | — | The great hall placed first; lizardman and giant mixes back (P-5-302, P-5-300) |

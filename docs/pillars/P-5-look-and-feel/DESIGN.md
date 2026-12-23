@@ -324,6 +324,12 @@ drawn finish of its dungeon's rooms (one District, theme and wing), so a dungeon
 type (a vault, a throne room, a dragon's lair) moves its peak finish into another style's band
 (`room_scales.apart`) wears that peak's look instead. A record saved before step 436 keeps its drawn style's look.
 
+A hewn room's floor rises as stock's does ([step 404](slices/S-404-hewn-raised-floor/tasks.md)). Stock's hewn
+zones raise one broad part of the floor, mostly along a wall and climbing gently, in 0.15 to 0.65 of their rooms
+and up to 4.9 u. Ours comes from the style's relief, not from a dais: hewn `floor_relief_h` in
+[`rules/walls/hewn.toml`](../../../rules/walls/hewn.toml) runs to 0.8 H (4.8 u), and the floor stays flat at each
+Throat. A dais is still smaller than stock's ([P-5-308](OPEN.md#p-5-308)).
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline from door to door
