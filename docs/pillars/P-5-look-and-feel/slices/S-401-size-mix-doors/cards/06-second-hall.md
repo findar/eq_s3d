@@ -27,3 +27,4 @@ Then write 401.1 again in `docs/acceptance/LOOKS.md`, under "Rooms": the section
 - `HALL_LEAD`'s comment says why the hall can't grow instead (the band's top) and why 0.64 (whole-tile rounding): read it before changing either.
 
 ## Result
+~ dropped 2026-12-23: no longer wanted as a fix. The 401.1 look was settled as a pass the same day, so nothing waits on this task. The size gap it was for is kept as a parked item, [P-5-406](../../../OPEN.md#p-5-406), which holds the measure and the approach above. No code was changed.

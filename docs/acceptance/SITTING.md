@@ -21,9 +21,10 @@ changes, this page is out of date; check the date above.
   passed and left the list, step 79 with them, so 25 steps waited. 427.3's walkway passed in the
   browser.
 - **Part A is answered** (the afternoon of 23 December, [results](RESULTS-2026-12-23-pm.md)), all
-  but 224.1. Six steps passed and left the list: 455, 406, 62, 417, 378 and 126. Four failed and
-  left it as fixes: 459.3 ([S-459 task 11](../pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md)),
-  401.1 ([S-401 task 6](../pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md)), the
+  but 224.1. Seven steps passed and left the list: 455, 406, 401, 62, 417, 378 and 126 (401.1's
+  second hall is only a little bigger than the rooms after it; that is parked as
+  [P-5-406](../pillars/P-5-look-and-feel/OPEN.md#p-5-406)). Three failed and left it as fixes:
+  459.3 ([S-459 task 11](../pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md)), the
   panel bond's PB.3 ([P-5-405](../pillars/P-5-look-and-feel/OPEN.md#p-5-405); PB.2 passed) and
   54.1 ([P-7-201](../pillars/P-7-engaging/OPEN.md#p-7-201)). Each fix brings its look back. So
   **15 steps wait** now, and 6 more have to clear.
