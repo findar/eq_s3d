@@ -27,8 +27,8 @@ params = { block = [64, 32], frieze = "dentil", panel = "shield" }
 
 [[surfaces]]
 surface = "floor"
-family = "polished"
-params = { look = "veined", accent = [104, 106, 112], color = [176, 176, 178], layout = "stack", block = [85, 85] }
+family = "flagstone"
+params = { layout = "running", slab = [85, 64], grain = 0.5 }
 
 [[surfaces]]
 surface = "ceiling"
