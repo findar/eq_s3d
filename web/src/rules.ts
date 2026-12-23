@@ -8,6 +8,11 @@
 // says what's wrong with it. Every change is checked by the file's own loader
 // (POST /api/rules/check); Save (POST /api/rules/save) writes it only if the loader takes it.
 //
+// A save shows on the Save button and in the status line (step 417 task 6): the button reads
+// "Saving…" while the post runs, "Saved ✓" for a moment, then is greyed until the next change;
+// the status line reads "✓ Saved <path> at <time>" and flashes. A save that is refused, or a
+// post that gets no answer, says why in the status line in the bad colour and leaves Save lit.
+//
 // This page has no 3D view, so there are no movement keys to suppress while typing.
 //
 // In the text view, known names (tags, looks, roles, room types ...) are suggested as you type
@@ -155,9 +160,13 @@ const names = initNames($<HTMLTextAreaElement>("text"), $("suggest"), () => {
   scheduleCheck();
 });
 
-function showStatus(ok: boolean, lines: string[]) {
+/** The status line. ``how``: "saved" is a save's own line (it flashes, so it can't be taken
+ *  for the check's line that was there before), "busy" a save on its way. */
+function showStatus(ok: boolean, lines: string[], how: "" | "saved" | "busy" = "") {
   const el = $("status");
-  el.className = ok ? "ok" : "bad";
+  el.className = "";
+  if (how === "saved") void el.offsetWidth;     // start the flash again on a second save
+  el.className = (ok ? "ok" : "bad") + (how ? " " + how : "");
   el.textContent = lines.join("\n");
 }
 
@@ -165,8 +174,25 @@ function changed(): boolean {
   return !!current && (current.isNew || current.text !== current.original);
 }
 
+/** A save on its way: Save is greyed and says so. */
+let saving = false;
+let savedTimer = 0;
+/** How long the Save button reads "Saved ✓" after a save. */
+const SAVED_MS = 2500;
+
+/** What the Save button says: "" (Save), "busy" (the post is running) or "saved" (just saved). */
+function setSaveState(state: "" | "busy" | "saved") {
+  window.clearTimeout(savedTimer);
+  const b = $<HTMLButtonElement>("save");
+  b.dataset.state = state;
+  b.textContent = state === "busy" ? "Saving…" : state === "saved" ? "Saved ✓" : "Save";
+  if (state === "saved") savedTimer = window.setTimeout(() => setSaveState(""), SAVED_MS);
+}
+
+/** Save is lit only when there is a change the loader takes; after a save it stays greyed
+ *  until the next change. */
 function syncButtons() {
-  $<HTMLButtonElement>("save").disabled = !current || !lastOk;
+  $<HTMLButtonElement>("save").disabled = !current || !lastOk || saving || !changed();
   $<HTMLButtonElement>("revert").disabled = !changed();
 }
 
@@ -174,6 +200,7 @@ function syncButtons() {
 function scheduleCheck() {
   window.clearTimeout(checkTimer);
   lastOk = false;
+  if (!saving) setSaveState("");             // a new change: the button is Save again
   syncButtons();
   checkTimer = window.setTimeout(runCheck, 250);
 }
@@ -202,24 +229,57 @@ async function runCheck() {
   syncButtons();
 }
 
+/** Post the edit and show how it went, on the Save button and in the status line. True when
+ *  the file was saved ("Build in the viewer" reads it). Never throws: a post with no answer
+ *  is a failed save, said in the status line. */
 async function save(): Promise<boolean> {
-  if (!current) return false;
-  const { status, body } = await post("/api/rules/save", editBody());
-  if (status === 200) {
-    current.original = current.text = body.text;
-    current.saved = current.data ? JSON.parse(JSON.stringify(current.data)) : null;
-    current.isNew = false;
-    // The list, its names and each file's links follow the save: a new file joins the list, a
-    // new tag or look joins the pick lists, and a name the save started using links up.
+  if (!current || saving) return false;
+  const cur = current;
+  saving = true;
+  setSaveState("busy");
+  syncButtons();
+  showStatus(true, [`Saving ${cur.path}…`], "busy");
+  let status = 0;
+  let body: (Checked & { detail?: string }) | null = null;
+  let threw = "";
+  try {
+    ({ status, body } = await post("/api/rules/save", editBody()));
+  } catch (e) {
+    threw = String((e as Error)?.message ?? e);
+  }
+  saving = false;
+  if (status !== 200 || !body) {
+    setSaveState("");
+    showStatus(false, threw
+      ? [`Not saved: the save got no answer (${threw}).`, "Your change is still here. Press Save to try again."]
+      : [`Not saved ${cur.path}:`, ...(body?.errors?.length ? body.errors : [String(body?.detail ?? `HTTP ${status}`)])]);
+    syncButtons();
+    return false;
+  }
+  cur.original = cur.text = body.text;
+  cur.saved = cur.data ? JSON.parse(JSON.stringify(cur.data)) : null;
+  cur.isNew = false;
+  // The sign first: what follows (the list, the links) can take seconds on the Pages build.
+  const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const lines = [`✓ Saved ${body.path} at ${at}. ${body.info?.effect ?? ""}`.trim(), ...(body.info?.warnings ?? [])];
+  setSaveState(current === cur ? "saved" : "");
+  showStatus(true, lines, "saved");
+  syncButtons();
+  // The list, its names and each file's links follow the save: a new file joins the list, a
+  // new tag or look joins the pick lists, and a name the save started using links up.
+  try {
     await loadList(false);
-    if (body.info) { showInfo(body.info); current.never = neverFields(body.info.never); }
+  } catch (e) {
+    if ($("status").classList.contains("saved")) {
+      $("status").textContent = [...lines, `(The file list didn't refresh: ${String((e as Error)?.message ?? e)})`].join("\n");
+    }
+  }
+  if (current === cur) {
+    if (body.info) { showInfo(body.info); cur.never = neverFields(body.info.never); }
     if (view === "form") renderForm();
-    showStatus(true, [`Saved ${body.path}. ${body.info?.effect ?? ""}`.trim(), ...(body.info?.warnings ?? [])]);
-  } else {
-    showStatus(false, body.errors ?? [String(body.detail ?? status)]);
   }
   syncButtons();
-  return status === 200;
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -336,6 +396,7 @@ async function open(path: string) {
   $("file-bar").hidden = false;
   $("file-name").textContent = body.path;
   $<HTMLTextAreaElement>("text").value = body.text;
+  if (!saving) setSaveState("");
   lastOk = body.errors.length === 0;
   showStatus(lastOk, body.new ? [`A new file from the ${body.family} template. Save writes it.`]
     : lastOk ? ["The loader takes it. No changes."] : body.errors);

@@ -6,9 +6,11 @@ browser, and save a screenshot. Then build every zone type, and check that an ed
 rules page is kept across a reload and goes away on reset, that the rules page draws its
 graph preview and redraws it after an edit, and that the rule editor the viewer opens in a new
 tab hands its saves back: an edit saved there is what the viewer tab's next build reads, and a
-reset in one tab reaches the other. Last, the first-visit tutorials: each page shows its own once,
-not again after a reload, and again from its ? button. The Pages workflow runs it before it
-deploys.
+reset in one tab reaches the other. Then the rule editor's Save button, clicked: the button and
+the status line show the save, the button is greyed until the next change, and a save that
+gets no answer or is refused says why. Last, the first-visit tutorials: each page shows its own
+once, not again after a reload, and again from its ? button. The Pages workflow runs it before
+it deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
@@ -263,6 +265,140 @@ def rules_tab_on_phone(page, shot: str) -> list[str]:
     return []
 
 
+# ---- A save you can see (web/src/rules.ts save(); step 417 task 6) ----
+
+SAVE_FILE = "rooms/layouts.toml"
+
+# In the editor: note every state the Save button and the status line pass through.
+SAVE_WATCH_JS = """() => {
+  const b = document.getElementById("save"), s = document.getElementById("status");
+  window.__saveSeen = [];
+  const note = () => window.__saveSeen.push({ label: b.textContent, state: b.dataset.state || "",
+    off: b.disabled, cls: s.className, text: s.textContent });
+  for (const el of [b, s]) {
+    new MutationObserver(note).observe(el, { attributes: true, childList: true, characterData: true, subtree: true });
+  }
+  note();
+}"""
+
+# In the editor: the Save button and the status line now, and every state seen since the watch.
+SAVE_STATE_JS = """() => {
+  const b = document.getElementById("save"), s = document.getElementById("status");
+  return { label: b.textContent, state: b.dataset.state || "", off: b.disabled, cls: s.className,
+           text: s.textContent, seen: window.__saveSeen || [] };
+}"""
+
+# In the editor: add a comment line in the text view (a change the loader takes).
+SAVE_EDIT_JS = """(line) => {
+  document.getElementById("view-text").click();
+  const t = document.getElementById("text");
+  t.value = t.value + "\\n" + line + "\\n";
+  t.dispatchEvent(new Event("input"));
+}"""
+
+# In the editor: make the page's next posts to the save route get no answer ("throw"), or a
+# refusal ("refuse"), or go through again ("").
+SAVE_BREAK_JS = """(how) => {
+  const real = window.__realFetch ?? (window.__realFetch = window.fetch);
+  const isSave = (u) => String(u?.url ?? u).includes("/api/rules/save");
+  if (how === "throw") {
+    window.fetch = (u, o) => isSave(u) ? Promise.reject(new TypeError("smoke: no answer")) : real(u, o);
+  } else if (how === "refuse") {
+    window.fetch = (u, o) => isSave(u)
+      ? Promise.resolve(new Response(JSON.stringify({ detail: "smoke: refused" }),
+                                     { status: 400, headers: { "Content-Type": "application/json" } }))
+      : real(u, o);
+  } else {
+    window.fetch = real;
+  }
+}"""
+
+SAVE_LIT_JS = """() => {
+  const b = document.getElementById("save");
+  return !b.disabled && b.textContent === "Save"
+    && document.getElementById("status").textContent.includes("Not saved yet");
+}"""
+
+
+def save_sign(browser, url: str, timeout: float, shot: str) -> list[str]:
+    """The rule editor's Save button, clicked (not the route called): with nothing to save it is
+    greyed; after a change the loader takes, a click shows "Saving…" then "Saved ✓" on the
+    button and "Saved <path>" in the status line (its own look, not the check's line), and the
+    button is then greyed until the next change. A save that gets no answer, and one the
+    server refuses, each say why in the status line in the bad colour and leave Save lit.
+    Saves ``shot`` (just after the save). Returns the failures."""
+    bad = []
+    ctx = quiet_context(browser, viewport={"width": 1400, "height": 860})
+    page = ctx.new_page()
+    try:
+        page.goto(url + "rules.html?file=" + SAVE_FILE)
+        page.wait_for_function(
+            "() => document.getElementById('status').textContent.includes('The loader takes it')",
+            timeout=timeout * 1000)
+        page.evaluate(SAVE_WATCH_JS)
+        start = page.evaluate(SAVE_STATE_JS)
+        if not start["off"]:
+            bad.append("Save is lit with nothing to save")
+
+        # A save that works.
+        page.evaluate(SAVE_EDIT_JS, MARK + " save")
+        page.wait_for_function(SAVE_LIT_JS, timeout=60_000)
+        before = page.evaluate(SAVE_STATE_JS)
+        page.locator("#save").click()
+        page.wait_for_function(
+            "() => document.getElementById('status').classList.contains('saved')", timeout=120_000)
+        page.screenshot(path=shot)
+        saved = page.evaluate(SAVE_STATE_JS)
+        page.wait_for_function(
+            "() => document.getElementById('save').textContent === 'Save'", timeout=30_000)
+        after = page.evaluate(SAVE_STATE_JS)
+        seen = after["seen"]
+        print(f"save: before {before['text']!r}; saved {saved['text']!r} ({saved['cls']!r}); button "
+              f"{[x['label'] for i, x in enumerate(seen) if not i or seen[i - 1]['label'] != x['label']]}; "
+              f"then greyed: {after['off']}")
+        if not any(x["state"] == "busy" and x["off"] for x in seen):
+            bad.append("the Save button didn't show the save on its way")
+        if not any(x["state"] == "saved" and "Saved" in x["label"] for x in seen):
+            bad.append("the Save button didn't show the save was done")
+        if f"Saved {SAVE_FILE}" not in saved["text"] or "saved" not in saved["cls"].split():
+            bad.append(f"the status line doesn't say Saved {SAVE_FILE} ({saved['text']!r})")
+        if saved["text"] == before["text"] or saved["cls"] == before["cls"]:
+            bad.append("the status line after a save reads like the line before it")
+        if not after["off"]:
+            bad.append("Save stayed lit after a save, with nothing more to save")
+        if MARK + " save" not in page.evaluate(FILE_TEXT_JS, SAVE_FILE):
+            bad.append("the Save button's save didn't reach the file")
+
+        # The next change lights it again; then a save with no answer, and a refused one.
+        for how, want in (("throw", "smoke: no answer"), ("refuse", "smoke: refused")):
+            page.evaluate(SAVE_EDIT_JS, f"{MARK} {how}")
+            try:
+                page.wait_for_function(SAVE_LIT_JS, timeout=60_000)
+            except Exception:  # noqa: BLE001 - reported below
+                bad.append("Save didn't light again at the next change")
+                break
+            page.evaluate(SAVE_BREAK_JS, how)
+            page.locator("#save").click()
+            try:
+                page.wait_for_function(
+                    "() => document.getElementById('status').classList.contains('bad')", timeout=60_000)
+            except Exception:  # noqa: BLE001 - reported below
+                pass
+            failed = page.evaluate(SAVE_STATE_JS)
+            page.evaluate(SAVE_BREAK_JS, "")
+            print(f"save ({how}): {failed['text']!r} ({failed['cls']!r}); button {failed['label']!r}, "
+                  f"greyed: {failed['off']}")
+            if "bad" not in failed["cls"].split() or "Not saved" not in failed["text"] \
+                    or want not in failed["text"]:
+                bad.append(f"a save that fails ({how}) doesn't say why ({failed['text']!r})")
+            if failed["off"] or failed["label"] != "Save":
+                bad.append(f"Save isn't lit after a save that fails ({how})")
+    except Exception as e:  # noqa: BLE001 - reported
+        bad.append(f"the Save button's check stopped ({e})")
+    ctx.close()
+    return bad
+
+
 # ---- The first-visit tutorials (web/src/tour.ts) ----
 
 def tour_steps(page) -> int:
@@ -492,13 +628,15 @@ def main(argv: list[str] | None = None) -> int:
                                      args.phone_shots) if BUILT.match(status) else []
         preview_failures = preview_shots(browser, args.url.rstrip("/") + "/", args.timeout,
                                          args.rules_preview_shots) if BUILT.match(status) else []
+        save_failures = save_sign(browser, args.url.rstrip("/") + "/", args.timeout,
+                                  f"{args.rules_preview_shots}-save.png") if BUILT.match(status) else []
         tour_failures = tour_checks(browser, args.url.rstrip("/") + "/", args.timeout,
                                     args.tour_shots) if BUILT.match(status) else []
         browser.close()
     if args.print_shots:
         for which in ("folded", "controls", "panel", "rules"):
             print_shot(f"{args.phone_shots}-{which}.png")
-        for which in ("", "-rule", "-phone"):
+        for which in ("", "-rule", "-phone", "-save"):
             print_shot(f"{args.rules_preview_shots}{which}.png")
         for which in ("", "-built"):
             print_shot(f"{args.rules_tab_shots}{which}.png")
@@ -519,8 +657,9 @@ def main(argv: list[str] | None = None) -> int:
     if bad:
         print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
         return 1
-    if edit_failures or phone_failures or preview_failures or tour_failures:
-        print("FAILED: " + "; ".join(edit_failures + phone_failures + preview_failures + tour_failures),
+    if edit_failures or phone_failures or preview_failures or save_failures or tour_failures:
+        print("FAILED: " + "; ".join(edit_failures + phone_failures + preview_failures + save_failures
+                                     + tour_failures),
               file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
