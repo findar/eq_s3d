@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s478` (tasks 1 to 8); at 
 
 ## Tasks
 
-- [ ] 1. The loader takes what a theme has
+- [x] 1. The loader takes what a theme has
   - Card: [cards/01-loader.md](cards/01-loader.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `ai/themes.py`, `rules/_templates/themes.toml`, `generators/theme_rules.py`, `tests/test_theme_files.py`
