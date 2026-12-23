@@ -22,7 +22,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/mesh/passage/straight.py`, `generators/mesh/corridors.py` (`_add_straight_leg`, `_seg_quad`, `_add_ramp_corridor`, `_add_stepped_corridor`), `generators/geometry.py` (their four alias lines)
 
-- [ ] 4. The leg splits: a Seam to `passage/seam.py`, a junction to `passage/junction.py`
+- [x] 4. The leg splits: a Seam to `passage/seam.py`, a junction to `passage/junction.py`
   - Card: [cards/04-splits.md](cards/04-splits.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/mesh/passage/seam.py`, `generators/mesh/passage/junction.py`, `generators/mesh/corridors.py` (`_junctions`, `_junction_cuts`, `add_junction`), `generators/geometry.py` (their three alias lines, `_seam`, `_emit_route`'s two Seam branches, `_add_leg`'s junction loop)
