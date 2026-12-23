@@ -45,7 +45,7 @@ Expected merges into master: 1, the step branch `agent/s478` (tasks 1 to 8); at 
 - [ ] 8. The test checks what the theme has; the probe; the format settled
   - Card: [cards/08-test.md](cards/08-test.md)
   - Type: agent · Size: S · Depends: 6
-  - Owns: `tests/test_add_theme.py`, `tests/fixtures/themes/made_up.toml`, this slice's `archive.md`
+  - Owns: `tests/test_add_theme.py`, `tests/fixtures/themes/made_up.toml`, `tests/test_theme_files.py` (the made-up fixture's test only), this slice's `archive.md`
 
 - [ ] 9. Close
   - Card: [cards/09-close.md](cards/09-close.md)
