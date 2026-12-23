@@ -34,8 +34,6 @@ from .mesh import floors as _floors  # noqa: F401
 from .mesh import liquids as _liquids  # noqa: F401
 from .mesh import features as _features  # noqa: F401
 from .mesh import stairs as _stairs  # noqa: F401
-from .mesh import openings as _openings  # noqa: F401
-from .mesh import corridors as _corridors  # noqa: F401
 from .mesh import rooms as _rooms  # noqa: F401
 
 from .mesh.context import NO_PASSAGE, BuildContext, PassageContext  # noqa: F401
