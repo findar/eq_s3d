@@ -65,6 +65,15 @@
     `test_walls_mixed` built and `test_material_names` gnoll temple (the fold, at corr_1's and
     corr_4's sills), and the nine raced room fixtures (`stair_floor`'s larger stair rooms; the
     corpus 4.97 MB against `test_room_context`'s 5.0). Un-raced fixtures don't move.
+11. **A raced zone has a second hall at `HALL_LEAD` of its great hall's floor** (task 5):
+    `embed.second_hall`, run at the end of `crown_hall`. With no other room at the cap, a huge
+    room, else a large one, else the biggest drawn, is drawn there, its long side the band's top
+    (about Oggok's p90 room, 20.7 H). The rooms under the hall bunched at the large class's side,
+    where stair and dais rooms are drawn too. Every raced zone, not only warrens: over seeds 0-19
+    at each race's home theme no race's edge fidelity fell more than 0.008 and the two biggest
+    rooms kept their kinds; sarnak and giant fortresses already had one and don't change. Owns
+    widened to `generators/topology/embed.py` (the lead, 2026-12-23).
+12. **A room's reached floor follows a drop down from its door** (task 5). `room_context._reached` goes down by any drop up to `layout.MAX_DROP` (the gate's `max_drop`) and up only by `STEP_UP`: with the second hall, war_city_troll's throne room is entered by a one-way drop and read as reached only on its ledge, so decor placed nothing there. A generator may not import the gate, so `test_room_context` holds both limits equal to its agent's. Owns widened to `generators/room_context.py` (the lead, 2026-12-23).
 
 ## Follow-ups
 
@@ -95,3 +104,10 @@
 - [P-9-88](../../../P-9-engineering/OPEN.md#p-9-88): The room corpus is 4.97 MB against `test_room_context`'s 5.0 (4.76 before this step): the
   mix's great halls hold more contexts. The next step that grows a raced fixture will cross it.
 - [P-5-300](../../OPEN.md#p-5-300): after the stair-room fix (the upper room of a Level change drawn medium, `embed.stair_floor`), lizardman's built-mesh mix is 2.14 against 3.76 on master and giant's 2.44 against 3.26 (lead, at merge).
+
+## Notes
+
+- Task 5's second hall builds the equiv corpus's `dungeon_junction` case (goblin cave, seed 963)
+  without its crossing: the walk gate now passes it, so the case no longer records a refusal. Its
+  plan or seed in `scripts/equiv.py` is the corpus's owner's to re-pin.
+  Built with the second hall switched off, the same code reproduces the old refusal (`corr_1: gap`); the gate's code (`analyzer/`, `generators/pipeline.py`) is unchanged on the branch.

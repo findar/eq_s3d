@@ -16,9 +16,12 @@
 #   route share                0.25 - 0.34    0.32
 #   the entrance's one neighbour is the courtyard hub, in every graph from 8 rooms
 #
-# Grown at the tune (seeds 0-39, 30 rooms): loops 0.151, dead ends 0.185, hubs 4.88, depth
-# 0.267, route share 0.300, the courtyard next to the entrance in every graph and the climax
-# never moved; at 16 rooms loops 0.138 (classic_eq 0.117), dead ends 0.181 (0.283).
+# Grown at the tune (seeds 0-39, 30 rooms): loops 0.199, dead ends 0.138, hubs 5.9, depth 0.3,
+# route share 0.333, the courtyard next to the entrance in every graph and the climax never
+# moved; at 16 rooms loops 0.125 (classic_eq 0.117), dead ends 0.188 (0.283). In every graph at
+# 16 and 30 rooms the throne is at least a Level over the courtyard and the courtyard is on a
+# loop through a wing (S-455 task 10; before it the throne was on or under the courtyard's
+# Level in 15 and 12 graphs, and the courtyard on no loop in 34 and 37).
 #
 # How: the start graph is the gatehouse (the entrance), one link to the courtyard (a huge hub
 # tagged `courtyard`, typed a battle arena by rules/rooms/purposes.toml), and off the
@@ -100,6 +103,26 @@ edges       = [ {a = "p", b = "k", chance = { hidden = 0.16, drop = 0.24 }}, {a 
                 {a = "s", b = "t", rel = "below"}, {a = "t", b = "k", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { x = ["p"], v = ["v"] }
 
+# The throne is up a stair from its antechamber (a vertical rule: flat leaves it out), drawn
+# first and once: a stair hall goes in between the antechamber and the throne, up a stair
+# from the antechamber and on the throne's Level. With the way never going down to the keep,
+# the throne stands at least a Level over the courtyard, up in the keep, in every zone (a
+# throne on the courtyard's Level could still sit a little under its floor). The stair is
+# the hall's, not the throne's: a room at either end of a stair is sized to the nearest whole
+# tile, not up as a huge room is, and the throne on the stair was drawn a sixth smaller
+# (seeds 0-39 at 16 rooms). The antechamber and the stair hall have two links each, so no
+# stair touches a hub.
+[rules.throne_stair]
+description = "The throne is up a stair from its antechamber, through a stair hall"
+first       = true
+once        = true
+match       = [ {id = "v", kind = "hall", size = "medium"}, {id = "d", kind = "deep"} ]
+match_edges = [ {a = "v", b = "d"} ]
+replace     = [ {id = "v", kind = "hall", size = "medium"}, {id = "s", kind = "hall", size = "medium"},
+                {id = "d", kind = "deep", size = "huge"} ]
+edges       = [ {a = "v", b = "s", rel = "above"}, {a = "s", b = "d", rel = "level"} ]
+reattach    = { v = ["v"], d = ["d"] }
+
 [rules.keep_level]
 description = "The way to the throne through the keep: a hub with a ring of guard rooms round it"
 match       = [ {id = "x", kind = "Area"}, {id = "v", kind = "hall", size = "medium"} ]
@@ -120,6 +143,10 @@ reattach    = { x = ["p"], v = ["v"] }
 # (a medium passage) and puts a room in line before it.
 # ---------------------------------------------------------------------------
 
+# The way never goes down a stair to the keep: a stair down there (classic_eq's `descent`,
+# weighed 1 against the ascent's 3) left the throne one to three Levels under the courtyard
+# in 8 of 40 built zones at 16 rooms and 5 at 30 (S-455 task 10; the 455.3 look, seed 5).
+
 [rules.lengthen]
 description = "A chamber in line on the way to the keep"
 match       = [ {id = "p", kind = "passage", size = "medium"}, {id = "k", kind = "hub", size = "large"} ]
@@ -128,16 +155,6 @@ replace     = [ {id = "q", kind = "chamber", size = "medium"},
                 {id = "p", kind = "passage", size = "medium"},
                 {id = "k", kind = "hub",     size = "large"} ]
 edges       = [ {a = "q", b = "p", chance = { hidden = 0.16, drop = 0.24 }}, {a = "p", b = "k"} ]
-reattach    = { p = ["q"], k = ["k"] }
-
-[rules.descent]
-description = "The way to the keep goes down a stair"
-match       = [ {id = "p", kind = "passage", size = "medium"}, {id = "k", kind = "hub", size = "large"} ]
-match_edges = [ {a = "p", b = "k"} ]
-replace     = [ {id = "q", kind = "chamber", size = "medium"},
-                {id = "p", kind = "passage", size = "medium"},
-                {id = "k", kind = "hub",     size = "large"} ]
-edges       = [ {a = "q", b = "p", rel = "below"}, {a = "p", b = "k"} ]
 reattach    = { p = ["q"], k = ["k"] }
 
 [rules.ascent]
@@ -170,6 +187,25 @@ replace     = [ {id = "x", kind = "Area"},
                 {id = "y", kind = "Area"} ]
 edges       = [ {a = "x", b = "a", chance = { hidden = 0.16, drop = 0.24 }}, {a = "a", b = "y", chance = { hidden = 0.16, drop = 0.24 }}, {a = "x", b = "b", chance = { hidden = 0.16, drop = 0.24 }}, {a = "b", b = "y", chance = { hidden = 0.16, drop = 0.24 }} ]
 reattach    = { x = ["x"], e = ["e"] }
+
+# A hall from one wing's root to the other's, drawn first and once: the courtyard and the
+# two roots make a ring of four, so you can walk out through one wing and back in through
+# the other. Before it every wing met the courtyard by one door (S-455 task 10: the
+# courtyard on no loop in 36 of 40 built zones at 16 rooms and 37 at 30). It matches the
+# roots by their distance from the entrance, as `ring` does, never the courtyard, so the
+# hall doesn't take the courtyard's tag; no chance tags, so the way round is never secret or
+# one way. The roots end at four links each once `ring` has rung them.
+[rules.court_round]
+description = "A hall joins the two wings' roots: a way round the courtyard"
+first       = true
+once        = true
+match       = [ {id = "w", kind = "Area"}, {id = "x", kind = "Area"}, {id = "e", kind = "entrance"} ]
+match_hops  = { w_e = [2, 2], x_e = [2, 2], w_x = [2, 2] }
+replace     = [ {id = "w", kind = "Area"}, {id = "x", kind = "Area"},
+                {id = "e", kind = "entrance", size = "medium"},
+                {id = "g", kind = "hall", size = "medium"} ]
+edges       = [ {a = "w", b = "g"}, {a = "g", b = "x"} ]
+reattach    = { w = ["w"], x = ["x"], e = ["e"] }
 
 # The same through the Level below: a stair down off the ring and one back up.
 [rules.sunken_ring]
@@ -382,21 +418,21 @@ reattach = { x = ["x"] }
 # needs 4 rooms, so a zone under 11 rooms has none.
 [[recipe]]
 stage = "Keep"
-apply = { keep = 1, keep_level = 0.01 }
+apply = { throne_stair = 1, keep = 1, keep_level = 0.01 }
 share = 0.1
 
 # The way to the keep: one room at 12-14 rooms, two at 15-24, three from 25 (round(0.1 n)),
 # most often up a stair, so the way is long enough that no wing runs deeper than the throne.
 [[recipe]]
 stage = "Way"
-apply = { lengthen = 0.5, descent = 1, ascent = 3, great_hall = 1 }
+apply = { lengthen = 0.5, ascent = 3, great_hall = 1 }
 share = 0.1
 
 # A ring at a wing's root (3 rooms each): one at 16-18 rooms, two from 19 (and one at 10 rooms,
 # which has no keep).
 [[recipe]]
 stage = "Court"
-apply = { ring = 1, sunken_ring = 1 }
+apply = { court_round = 1, ring = 1, sunken_ring = 1 }
 share = 0.2
 
 # The wings spread from the rings: loops and crossroads carry the weight, the vertical rules

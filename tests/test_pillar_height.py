@@ -66,11 +66,13 @@ def test_a_human_fortress_room_with_plinths_stands_taller():
     # Seed 6 since step 439 (wings claim grown branches): seed 1 has no two-plinth room left
     # (room_4 one plinth, room_11 a dais's), and 6 is the first seed from 1 with one, room_5.
     # Seed 14 since S-455 task 4 (the fortress grows its own grammar): seed 6 has no two-plinth
-    # room left, and 14 is the first seed from 6 with one, room_3.
-    spec = _spec(14, "human", "fortress")
-    room = next(r for r in spec.rooms if r.id == "room_3")
+    # room left, and 14 is the first seed from 6 with one, room_3. Seed 17 since S-455 task 10 (the
+    # fortress walked round): seed 14 has no two-plinth room left, and 17 is the first seed from 14
+    # with a lifted one, room_4.
+    spec = _spec(17, "human", "fortress")
+    room = next(r for r in spec.rooms if r.id == "room_4")
     assert sorted(f.kind for f in room.features) == ["plinth", "plinth"]
-    plain, lifted = spec.layout["rooms"]["room_3"]["pillar_lift"]
+    plain, lifted = spec.layout["rooms"]["room_4"]["pillar_lift"]
     assert room.height == lifted == pytest.approx(plain * semantics.PILLAR_LIFT)
 
 

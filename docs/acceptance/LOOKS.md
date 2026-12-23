@@ -45,7 +45,6 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 47: The zone row](#step-47-the-zone-row): 47.1, 47.2
 - [Questions for you](#questions-for-you)
   - [Step 347: Design review](#step-347-design-review): 347.1, 347.2, 347.3, 347.4, 347.5, 347.6
-  - [Retire the looks a test proves](#retire-the-looks-a-test-proves): 30 rows
 
 ## Graph layout
 
@@ -95,6 +94,12 @@ over more seeds are in the
   room_10 and room_3, room_7 and room_14, one more).
 - Tomb seed 2: 31 halls, median 38, 3 pairs wall to wall (room_8, room_12, room_16, room_20
   in a row).
+- 459.2 re-pointed at S-455 task 9 (the tomb's way down laid out again): seed 2 no longer
+  passes the walk check (an open seam in room_29, a crypt), so the look moved to seed 18, the
+  first seed from 2 that builds with three or more rooms wall to wall in a row (no seed from 3
+  to 21 has four). Seed 18, straight lines door to door with `plan_to_spec`: 28 halls longer
+  than a doorway, median 35, 4 pairs wall to wall (room_3, room_8 and room_15 in a row, room_7
+  with room_14, room_24 with room_26).
 - Mine delve seed 4: 31 halls, median 91, longest 214 (corr_1), no rooms wall to wall.
 - 459.3 re-read on master `a42d14eb` (2026-12-22) with `plan_to_spec` at the link's settings
   (the link builds and passes the walk check in one attempt): corr_1, room_4 to room_8, is a
@@ -137,13 +142,13 @@ those and re-point these seeds. 455.2 and 455.4 passed.
 Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms, so open the
 **Map** first to see the whole shape, then walk part of it in 3D.
 
-#### 455.1 A tomb is one long way down (seeds 2 and 3)
+#### 455.1 A tomb is one long way down (seeds 3 and 4)
 
 This is for whether a tomb's plan reads as a tomb: a way that keeps going down, crypts off it
 that end after a room or two, and the vault at the bottom.
 
-- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=2&generate=1)
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=3&generate=1)
+- [Link to test, seed 4](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=4&generate=1)
 
 - [ ] **[MUST]** On the map, is there one clear way from the entrance down to the vault?
 - [ ] **[MUST]** Do the side rooms feel like small crypts you poke into and come back out of?
@@ -153,6 +158,11 @@ that end after a room or two, and the vault at the bottom.
 
 This is for whether a fortress's plan reads as a castle: one gate in, an open courtyard just
 past it, and wings round it that you can walk round, not only into and back out of.
+
+In both zones the courtyard is **room_1**, just past the gatehouse (room_0). The Map names it
+**battle_arena**: that is its room type, as a fortress's courtyard is built as a battle arena.
+One way round: from room_1 into room_3, on through room_6 and room_4, and back into room_1. The
+throne room, room_29, is up in the keep, several Levels over the courtyard.
 
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=3&generate=1)
 - [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=5&generate=1)
@@ -171,11 +181,11 @@ full bands ([tomb](../../rules/topology/tomb.toml), [delve](../../rules/topology
 
 | measure | tomb | mine delve | fortress | classic_eq |
 |---|---|---|---|---|
-| loops per room | 0.067 | 0.066 | 0.151 | 0.13 |
-| dead-end share | 0.358 | 0.287 | 0.185 | 0.23 |
-| Level changes on the way | 3.2 | 3.9 | | 2.2 |
+| loops per room | 0.067 | 0.066 | 0.199 | 0.13 |
+| dead-end share | 0.36 | 0.287 | 0.138 | 0.23 |
+| Level changes on the way | 2.95 | 3.9 | | 2.2 |
 | farthest off the way | 2 | 3.3 | | 4.2 |
-| hubs (4 links or more) | | | 4.88 | 3.8 |
+| hubs (4 links or more) | | | 5.9 | 3.8 |
 
 Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`, over seeds
 0-39 at 30 rooms:
@@ -188,6 +198,23 @@ Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`
 
 455.4 moved to seed 5, the first seed where all three have their case. Every link above builds
 through the walk gate.
+
+S-455 task 9 laid the tomb's way down again: a lost stair's stand-in skips the fewest Levels
+(seed 3 at 16 rooms went down by one 277 u tower), the trunk grows a chamber in line instead of
+a second placeholder, and the vault is down a stair hall from its antechamber. Built with
+`plan_to_spec` over seeds 0-39 at 30 rooms, the tomb case above holds in 40 of 40, and at 16
+and 30 rooms no link on the way from the entrance to the vault is more than one Level apart
+(before: 1 and 9 zones). Seed 2 no longer passes the walk check (an open seam in room_29, a
+crypt), so 455.1 is seeds 3 and 4, the next that have the case and build; 455.4's tomb (seed
+5) still has it and builds.
+
+S-455 task 10 walked the fortress round: a hall joins the two wings' roots, so the courtyard,
+the wings' first rooms and that hall make a ring; the way never goes down a stair to the keep,
+and the throne is up a stair hall from its antechamber. Built over seeds 0-39 at 16 and 30
+rooms, the throne's floor is not under the courtyard's and the courtyard is on a loop in every zone
+(before: the throne's floor under the courtyard's in 13 and 7 zones, the courtyard on no loop
+in 36 and 37), and the fortress case above holds in 40 of 40 at 30 rooms. 455.3's seeds 3 and
+5 and 455.4's fortress (seed 5) keep it and build through the walk gate.
 
 </details>
 
@@ -318,8 +345,8 @@ each test.
 
 #### 427.1 A sarnak throne room with a sunken aisle (seed 13)
 
-Go to **room_11**, the throne room. Its walkway runs north to south through the middle, from its
-one door in the north wall; the floor along the east and the west walls is raised, with steps
+Go to **room_11**, the throne room. Its walkway runs west to east through the middle, from its
+one door in the west wall; the floor along the south and the north walls is raised, with steps
 down to the walkway.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
@@ -385,6 +412,16 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
   (x -214 to -62, y 581 to 689) is 9.07 u high with its steps on the south; the south side
   (x -188 to -89, y 455 to 473, 18.6 u deep) is 13.49 u high with its steps on the north. The
   boss point is on the walkway at its west end, and one pillar stands on the walkway.
+- 427.1 and 427.2 re-read at S-455 task 10 (the fortress walked round: a hall between the wings'
+  roots, the throne up a stair hall), with `plan_to_spec` at each link's settings; an aisle is
+  two daises with their steps facing each other. Sarnak 13 room_11: still the throne room with
+  an aisle, 234 x 228.5 x 90 u, one door (west, corr_6 from room_10); the south side x 530 to
+  725, y -116 to -49, 7.65 u high, steps on the north; the north side two pieces, x 530 to 627
+  (4.5 u) and 627 to 676 (7.65 u), y 45 to 113, steps on the south. Sarnak 23 has no barracks
+  with an aisle any more; seeds 24-26 none either; seed 27 is the first: room_8, a barracks 229
+  x 190 x 75.2 u, doors south and west; the south side two pieces (x 296 to 377 and 444 to 525,
+  y 189 to 241) and the north side (x 296 to 525, y 326 to 379), all 7.65 u high. Both links
+  build and pass the walk check in one attempt.
 - Over seeds 1-160 (nine races at home theme), drawn dais rooms with no dais 1629 of 4270
   (38.1%) before, 195 of 4510 (4.3%) after; 177 aisles. The numbers are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md).
@@ -420,16 +457,16 @@ steps running all the way across the front, like a stage in a playhouse.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 426.2 A sarnak throne room's stage: the throne (seed 1)
+#### 426.2 A sarnak throne room's stage: the throne (seed 3)
 
-The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11**:
-step 455 laid the fortresses out again, and a sarnak with no theme builds a fortress. The stage
-runs along the room's east end, with its steps down on its west front, and the throne stands on
+The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11** in
+seed 3: step 455 and its task 10 laid the fortresses out again (a sarnak with no theme builds a
+fortress), and seed 1's throne room has no stage any more. The stage runs along the room's east end, with its steps down on its west front, and the throne stands on
 it, with a brazier on each side. The throne is a stock model, which the GitHub Pages site can't
 show, so this link is the local server's. It asks for Decor normal: with no Decor (the page's
 default) no throne is placed.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=1&generate=1&focus=room_11)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=3&generate=1&focus=room_11)
 
 - [ ] **[SHOULD]** Does the throne on the stage look like the room's focus from the doors?
 
@@ -464,6 +501,12 @@ default) no throne is placed.
   east end, x 803 to 836 (33 u deep) by y -536 to -319, 9.3 u high, its steps on its west front;
   the boss spot on it. Its Props: `NTHRONE` at (807.6, -429.6), on the stage, and two
   `KURBRAZIER101` beside it. Still seed 1, so no search was needed.
+- Re-pointed at S-455 task 10 with `plan_to_spec` at the link's settings: seed 1's throne room has
+  no stage (a dais spanning one end wall to wall), nor seed 2's; seed 3 is the first. Room_11,
+  152.3 x 234 x 90 u, one door (west, corr_6 from room_9); the stage along the east end, x 906
+  to 944 (38 u deep) by y -128 to 106, 7.65 u high, its steps on its west front; the boss point
+  on it (z 142.7, the floor 135). The link builds and passes the walk check in one attempt. The
+  Props (the throne and its braziers) were not re-read.
 - The numbers over seeds 1-160, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md).
 
@@ -509,14 +552,14 @@ each test.
 
 Walk the ogre warren. **room_9** and **room_11** (two small collapsed galleries) have the clearest
 domed roofs: stand in the middle and look up, then walk to a wall. **room_2**, a big storeroom,
-has a shallow one. The throne room, room_10, has a flat roof this time (only about half
+has one too. The throne room, room_10, has a flat roof this time (only about half
 of an ogre's rooms get a dome). Look at each doorway where a level hall or a ramp comes in.
 (The pit stairs, like room_2's down to room_6, keep their old doors, as stairs do.)
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_9)
 
 - [ ] **[MUST]** Is the roof in room_9 and room_11 higher over the middle than by the walls?
-- [ ] **[SHOULD]** Can you see room_2's roof rise a little toward its middle?
+- [ ] **[SHOULD]** Can you see room_2's roof rise toward its middle?
 - [ ] **[MUST]** Are the doorways of level halls and ramps wider than the halls behind them, the
   hall's walls slanting out to meet each one with no gap or step?
 - [ ] **[MUST]** Can you walk every room and every hall, through every doorway?
@@ -524,14 +567,14 @@ of an ogre's rooms get a dome). Look at each doorway where a level hall or a ram
 
 #### 406.3 A gnoll warren's uneven roofs (seed 1)
 
-Walk the gnoll warren. Look up in **room_2** (the big collapsed gallery) and **room_8** (a
-warren room at the south end): their roofs rise and fall the most. Most of the other rooms'
-roofs lie nearly flat, the throne room (room_10) too, so this test looks only at the two that
-vary most.
+Walk the gnoll warren. Every room's roof should rise and fall now. Look up in **room_2** (a big
+storeroom), **room_8** (a small storeroom) and the throne room, **room_10**, then in any other
+room you pass.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=gnoll&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_2)
 
-- [ ] **[MUST]** Does the roof rise and fall across room_2 and room_8, not lie flat?
+- [ ] **[MUST]** Does the roof rise and fall across room_2, room_8 and room_10, not lie flat?
+- [ ] **[MUST]** Does every other room's roof vary too, none of them flat?
 - [ ] **[MUST]** Is there still headroom everywhere you can walk?
 - [ ] **[SHOULD]** Do the stalactites still hang from the roof, none reaching the floor?
 
@@ -602,6 +645,18 @@ vary most.
   looks at room_9, room_11 and room_2. Every level hall's and ramp's doorway widens, 4.2 to
   4.9 H on 3 H halls; the pit stairs are corr_3 (room_10 to room_5), corr_7 (room_1 to room_5)
   and corr_9 (room_2 to room_6).
+- After S-406 task 6 (a race's roof stays up only at each door's collar and Bridge slot, and a
+  gnoll's falls over the room's own noise; `add_relief`'s `race_roof`, `RACE_FLAT` and
+  `_race_fall` in [`generators/outline.py`](../../generators/outline.py)), and S-401 task 5's
+  second hall (room_4 in the ogre warren). Read on `plan_to_spec` at the links' settings; both
+  links validate in one attempt. The share of each room's roof (by plan area, as the mesh fans
+  each Cell) below 0.85 of its peak, before and after. Gnoll: room_0 0.04 to 0.31, room_1 0.12
+  to 0.45, room_2 0.08 to 0.26, room_3 0.33 to 0.35, room_4 0.12 to 0.38, room_5 0.06 to 0.37,
+  room_6 0.12 to 0.29, room_7 0.14 to 0.35, room_8 0.00 to 0.28, room_9 0.08 to 0.49, room_10
+  0.12 to 0.28, room_11 0.07 to 0.42. Ogre (domed rooms only): room_0 0.11 to 0.77, room_2 0.19
+  to 0.65, room_5 0.10 to 0.40, room_6 0.09 to 0.29, room_8 0.20 to 0.34, room_9 0.36 to 0.64,
+  room_11 0.23 to 0.76. Rooms 1, 3, 4, 7 and 10 draw no dome and stay flat. Headroom stays at
+  least two bodies in both.
 
 </details>
 
@@ -644,14 +699,14 @@ each test.
 
 #### 401.1 An ogre warren's great halls (seed 1)
 
-Walk the ogre warren. Its great hall, the throne room **room_10**, and its two next biggest
-rooms, the storeroom **room_4** and the collapsed gallery **room_2**, should feel far bigger than
-the rest: most of its rooms are small.
+Walk the ogre warren. Its great hall is the throne room **room_10**. Under it stands a second
+hall, the collapsed gallery **room_4**, then two big storerooms, **room_7** and **room_2**. Most
+of the other rooms are small.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_10)
 
-- [ ] **[MUST]** Does room_10 stand out as a great hall, and room_4 and room_2 as big halls, much
-  bigger than the others?
+- [ ] **[MUST]** Does room_10 stand out as a great hall, and room_4 as a second hall, clearly
+  bigger than the rooms after it?
 - [ ] **[MUST]** Are most of the other rooms small, without any feeling too tight for an ogre?
 - [ ] **[MUST]** Can you walk every room and every hall, up and down every ramp and stair?
 - [ ] **[SHOULD]** Do the halls between rooms still look a sensible length next to the big rooms?
@@ -691,13 +746,22 @@ the rest: most of its rooms are small.
   then room_4 (storeroom) 152 x 190 u, room_2 (collapsed gallery) 114 x 152 u, room_6 190 x 76 u;
   the rest 76 to 114 u a side, and room_5 is a 76 u square gallery.
 - A raced zone's huge room is drawn at the footprint band's top (26 H long, the short side 26 H
-  over the root of its drawn aspect); the classes under it run from the band's floor (8 H) so a
+  over the root of its drawn aspect); with no other room at `HALL_LEAD` of its floor, a second
+  hall is drawn there (`embed.second_hall`, S-401 task 5: a huge room, else a large one, else the
+  biggest drawn, its long side the band's top); the classes under it run from the band's floor (8 H) so a
   medium room is the race's mix under the hall in area, no deeper than 9.2 H; they draw with no
   upward tail. The class sides in H, tiny to huge: giant 8.0, 9.7, 12.8, 17.9, 26; gnoll and
   kobold 8.0, 9.3, 12.3, 17.3, 26; sarnak 8.0, 9.0, 11.6, 16.6, 26; froglok 8.0, 8.2, 9.4,
   13.3, 26; goblin, troll, ogre and lizardman 8.0, 8.1, 9.3, 13.2, 26.
 - The measures are step 394's, on the built mesh, over seeds 1-20, moderate, 12 rooms, each
   race's home theme: the task 1 commit holds the before and after tables against stock.
+- Re-read after S-401 task 5 (the second hall; floor areas from each room's Outline, on
+  `plan_to_spec` at the link's settings; the link validates in one attempt): room_10 (throne)
+  38,100 u², room_4 (collapsed gallery, 152 x 228 u) 24,000, room_7 19,400, room_2 18,700,
+  room_3 15,300, room_1 14,700, room_5 11,200, room_0 8,100, the other four 4,800 to 5,400. The
+  biggest room under the hall has 2.1 times the median floor under it (1.3 before); over seeds
+  0-19 the least is 2.1 and the mean 3.6 (before 1.4 and 3.0; stock Oggok's p90 room over its
+  median, 2.7).
 
 </details>
 
@@ -756,7 +820,6 @@ and the hall into it starts at room_5.
 | Seeds 1–40 (and 1840275513), graph and classic, 490 Thresholds | ends alike 72 → 0; Districts alike 41 → 0; cave Districts whose boss isn't a crystal grotto 95 of 246 → 0; crystal grottos that aren't a boss 37 → 0 |
 | 62.1 through `/api/generate` (seed 4) | before (master `709e5fd`): `corr_8` room_1 ossuary and room_3 ossuary both hue 218, level 0.44 and 0.42. After: hue 145 (level 0.31) and hue 180 (level 0.29). Tomb mean hue 145, sunken ruin 180. Sunken ruin's boss room_11 was a ritual chamber, now an inner sanctum |
 | 62.1 as laid out now (seed 4) | re-read at master `594e46e7` with `plan_to_spec` at the link's settings (the link builds and passes the walk check in one attempt). The zone was laid out again since, so the hall between the Districts is `corr_5`, from room_5 (the tomb's vault, hue 145, level 0.44) to room_6 (a flooded gallery, hue 180, level 0.29); room_1 and room_3 are both tomb rooms now. Tomb room_0 to room_5 all hue 145, sunken ruin room_6 to room_11 all hue 180; its boss room_11 is still an inner sanctum |
-| 62.2 through `/api/generate` (seed 1840275513) | before: fortress boss room_8 armory, cave boss room_11 collapsed gallery, room_5 crystal grotto as a dead end. After: throne, crystal grotto, no other grotto. The cave is `cave_abandoned` (mean level 0.21) |
 
 </details>
 
@@ -2254,43 +2317,3 @@ file sizes). Proposal 10 lists what the quick tests spend their time on and what
 | Measured by | `python scripts/design_metrics.py` at master `97848baf` |
 
 </details>
-
-### Retire the looks a test proves
-
-These looks check a fact that a test already proves, or that a test should prove. A fact gets a
-test, not a look ([`AGENTS.md`](../../AGENTS.md), "Validation never blocks other work"). Say yes
-(or name the rows to keep) and the lead ticks each look as retired. Rows marked "needs a test"
-get a test first.
-
-| Look | What it asked | The test that proves it |
-|---|---|---|
-| [412.1, 412.2](../pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | Small rooms small again; floors whole tiles | [`test_covered_floors`](../../tests/test_covered_floors.py) `::test_a_room_rounds_toward_its_race_size_mix`, `::test_a_built_room_is_whole_tiles_across` |
-| [413.2](../pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) (413.1 and 413.3 passed) | room_8 to room_9 joined, each with its own doors | [`test_corridor_clearance`](../../tests/test_corridor_clearance.py) `::test_raced_clash_moves_a_door_instead_of_dropping_the_link`, the walk gate |
-| [422.1, 422.2](../pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md) | A link that was dropped is kept | [`test_corridor_clearance`](../../tests/test_corridor_clearance.py), its two new cases |
-| [407.1, 407.2](../pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | A dais a quarter of its room, by a wall, walkable | [`test_room_placement`](../../tests/test_room_placement.py) `::test_a_dais_takes_the_side_furthest_from_the_doors_that_fits`, `::test_a_shaped_rooms_dais_keeps_its_share_against_its_own_wall`; [`test_gate_features`](../../tests/test_gate_features.py) `::test_a_dais_with_no_way_up_fails`. Its SHOULD (no strip narrower than the player by a curved wall): needs a test |
-| [406.2](#step-406-door-width-and-ceiling) | A goblin doorway one and a half halls wide | [`test_door_width_ceiling`](../../tests/test_door_width_ceiling.py) `::test_a_raced_door_is_its_race_width_and_its_mouth_meets_it` (the hole at its roof is [P-5-378](../pillars/P-5-look-and-feel/OPEN.md#p-5-378)) |
-| [404.2](../pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | A dais on the raised floor with no gap | [`test_feature_mesh`](../../tests/test_feature_mesh.py) `::test_room_checks_pass_with_features_standing_in_it`, [`test_relief`](../../tests/test_relief.py) `::test_built_mesh_has_the_relief_and_is_closed_and_walkable` |
-| [401.2](#step-401-size-mix-and-door-places) | Goblin doors off their walls' middles | [`test_size_mix_doors`](../../tests/test_size_mix_doors.py) `::test_raced_doors_leave_the_middle_within_the_corner_margin` |
-| [399.1 to 399.4](../pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | 45-degree corner cuts, no lip beside a door | [`test_outline_contract`](../../tests/test_outline_contract.py) `::test_every_shape_holds_the_contract`, `::test_a_pinned_failure` |
-| [378.2, 378.3](#step-378-district-fill) | District fill on a smaller map; none with no Districts | [`test_mapview_layers`](../../tests/test_mapview_layers.py) sweep, `::test_a_zone_without_districts_has_no_district_fill_or_halo` |
-| [375.1, 375.2](../pillars/P-4-true-layout/slices/S-375-map-key/tasks.md) | The map key covers nothing and names Districts by colour | [`test_mapview_layers`](../../tests/test_mapview_layers.py) `::test_the_key_covers_no_room_corridor_or_label`, `::test_the_key_names_each_district_beside_its_colour` |
-| [371.1, 371.2](../pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | A built basin on its room's centre line | [`test_floor_pools`](../../tests/test_floor_pools.py) `::test_a_built_basin_sits_square_in_its_room`, `::test_each_form_lies_as_designed` |
-| [98.1 to 98.3](../pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | Topology line under a hill; District names plain | [`test_web_panel`](../../tests/test_web_panel.py) `::test_the_readout_names_the_topology`, `::test_the_readout_names_districts_as_the_map_does`; [`test_planner`](../../tests/test_planner.py) |
-| [93.1 to 93.5](../pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | Room edits on an outdoor dungeon's hill | [`test_edits_outdoor`](../../tests/test_edits_outdoor.py) |
-| [89.1, 89.2](../pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) | Topology words, the plan readout, labels | [`test_web_panel`](../../tests/test_web_panel.py), [`test_planner`](../../tests/test_planner.py) `::test_a_linear_crypt_is_linear` |
-| [63.1 to 63.4](../pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | Tooltips, script-set values, WASD on focus, the rule set | [`test_web_panel`](../../tests/test_web_panel.py) `::test_every_control_has_a_tooltip`, `::test_a_value_set_by_script_shows_at_once`, `::test_wasd_with_a_control_focused_never_moves_the_camera` |
-| [62.2](#step-62-district-looks) | Each cave District's grotto boss | [`test_district_boss`](../../tests/test_district_boss.py) `::test_every_cave_district_has_its_grotto_boss` |
-| [60.1, 60.2](../pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | Site kinds in stock's shares; a farm by an outdoor dungeon | [`test_site_placement`](../../tests/test_site_placement.py) `::test_site_kinds_come_out_in_stock_shares`; [`test_site_builds`](../../tests/test_site_builds.py) |
-| [59.1, 59.2](../pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | Sites in the room list; a reroll drops a blocking Prop | [`test_roomview_list`](../../tests/test_roomview_list.py); [`test_room_tools`](../../tests/test_room_tools.py) `::test_a_reroll_drops_a_prop_that_cuts_floor` |
-| [57.1 to 57.5](../pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | The room view matches the build; stand-ins; the side view | [`test_room_tools`](../../tests/test_room_tools.py), [`test_topology_rules_script`](../../tests/test_topology_rules_script.py), [`test_inspect_views`](../../tests/test_inspect_views.py) |
-| [54.2](#step-54-district-purposes) | The sidecar names each room's District | [`test_district_layout`](../../tests/test_district_layout.py) `::test_layout_record_names_each_rooms_district` |
-| [53.3](../pillars/P-7-engaging/slices/S-53-sites/tasks.md) | More places at Dense | [`test_site_placement`](../../tests/test_site_placement.py) `::test_dense_places_at_least_normal_of_each_purpose` |
-| [48.1 to 48.3](../pillars/P-1-web-app/slices/S-48-names/tasks.md) | District names plain; labels apart; a race's home | [`test_mapview_layers`](../../tests/test_mapview_layers.py), [`test_server`](../../tests/test_server.py), [`test_planner`](../../tests/test_planner.py) |
-| [45.1 to 45.3](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | Map labels; a District's colour on its own rooms | [`test_mapview_layers`](../../tests/test_mapview_layers.py) `::test_a_district_region_covers_only_its_own_rooms`, `::test_a_failed_trace_keeps_the_layers_and_says_so` |
-| [43.1 to 43.3](../pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | Feature tops solid and textured from above | [`test_geometry_feature_tops`](../../tests/test_geometry_feature_tops.py) |
-| [42.2, 42.4, 42.5](../pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | The entrance gap walks | [`test_entrance_gap_survey`](../../tests/test_entrance_gap_survey.py), the walk gate |
-| [39.1 to 39.4](../pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | No wall in a doorway, no floor cracks, a cut Prop warned | The walk gate; [`test_decor_cut_drop`](../../tests/test_decor_cut_drop.py); [`test_web_warnings`](../../tests/test_web_warnings.py). Floor fingers ([P-2-15](../pillars/P-2-traversable/OPEN.md#p-2-15), [P-2-19](../pillars/P-2-traversable/OPEN.md#p-2-19)): needs a test |
-| [44.1 to 44.3](../pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | The Decor tooltip, script values, WASD on focus | [`test_web_panel`](../../tests/test_web_panel.py). The address bar after a script sets controls: needs a test |
-| [P-1-20](../pillars/P-1-web-app/OPEN.md#p-1-20) | The page's Decor list starts on None | [`test_decor_controls`](../../tests/test_decor_controls.py) `::test_cli_unchosen_decor_builds_none` covers the command line only. The page: needs a test |
-| [P-5-34](../pillars/P-5-look-and-feel/OPEN.md#p-5-34), [P-6-4](../pillars/P-6-iterative-feedback/OPEN.md#p-6-4) | Old looks never taken: dais and point-of-interest places; resize and edit words | [`test_room_placement`](../../tests/test_room_placement.py); [`test_resize`](../../tests/test_resize.py), [`test_edit_interpreter`](../../tests/test_edit_interpreter.py) |
-| [P-7-34](../pillars/P-7-engaging/OPEN.md#p-7-34) | The page shows the quality gate's warnings | [`test_web_warnings`](../../tests/test_web_warnings.py) covers the wording only. The banner: needs a test |

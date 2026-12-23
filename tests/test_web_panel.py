@@ -11,6 +11,7 @@ The page fixes of step 63 (S-63-Req-1 to S-63-Req-3), run under node: ``web/src/
 - The plan readout names the rule set the plan chose, else the one the theme picked.
 - ``api.ts``'s ``ZonePlan`` names every plan field the server sends (S-70-Req-2).
 - A link that asks for a zone in words opens the Controls and says so (S-464).
+- Controls a script sets with no event reach the address bar a Generate writes (step 44).
 """
 
 from __future__ import annotations
@@ -369,6 +370,42 @@ console.log(JSON.stringify({{ ...a, seed: seed.value }}));
     assert not described or "Descriptions are gone" in out["notes"][0]
     main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
     assert re.search(r"if \(\w+\.described\b", main), "main.ts opens the Controls on one"
+
+
+def test_a_script_set_control_reaches_the_address_bar(tmp_path):
+    """Step 44 (P-1-6): Controls a script sets with no event are in the link Generate writes
+    to the address bar, and a zone type set that way drops the controls it doesn't use."""
+    entry = tmp_path / "entry.ts"
+    entry.write_text(f'export * from {json.dumps((WEB / "src" / "address.ts").as_posix())};\n'
+                     f'export {{ CONTROL_ZONE_TYPES, usesControl }} from '
+                     f'{json.dumps((WEB / "src" / "panel.ts").as_posix())};\n', encoding="utf-8")
+    out = _run(tmp_path, entry, """
+const start = { "zone-type": "dungeon", rooms: "16", "hall-length": "1", winding: "1" };
+const els = {};
+globalThis.document = { getElementById: (id) => (els[id] ||= { value: start[id] ?? "",
+  checked: false, min: "", max: "", options: [], dispatchEvent() {} }) };
+globalThis.location = { pathname: "/" };
+m.applyAddress("", { value: "" });                  // the page opens: its defaults
+const applies = (id) => id === "zone-type"
+  || (id in m.CONTROL_ZONE_TYPES && m.usesControl(els["zone-type"].value, id));
+const link = () => m.withSeed(m.rebuildQuery(applies), 7);
+els.rooms.value = "8"; els["hall-length"].value = "2.5"; els.winding.value = "1.5";  // no event
+const dungeon = link();
+els["zone-type"].value = "wilderness";
+console.log(JSON.stringify({ dungeon, wilderness: link() }));
+""")
+    dungeon = dict(p.split("=") for p in out["dungeon"].split("?")[1].split("&"))
+    assert {k: dungeon[k] for k in ("room_count", "hall_length", "winding")} == {
+        "room_count": "8", "hall_length": "2.5", "winding": "1.5"}
+    wild = dict(p.split("=") for p in out["wilderness"].split("?")[1].split("&"))
+    assert wild["zone_type"] == "wilderness" and "room_count" not in wild
+    # The page builds that link the same way: the panel read as it goes out, by its own rule.
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    body = re.search(r"async function doGenerate\(.*?\n\}\n", main, re.S).group(0)
+    assert "const on = (id: string) => applies(id, state);" in body
+    assert body.index("syncControls();") < body.index("const link = rebuildQuery(on);")
+    assert "return usesControl(s.zoneType, id);" in main
+    assert re.search(r"history\.replaceState\(null, \"\", withSeed\(link, ", main)
 
 
 def test_the_edit_list_comes_from_the_server():

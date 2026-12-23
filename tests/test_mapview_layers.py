@@ -365,8 +365,9 @@ def test_a_zone_without_a_return_writes_no_flag():
     than hoped absent: since stair towers (step 118) case p lays a real return (corr_15).
     Since step 140's stair walls case p (seed 2020) lays no drop, so this is its plan at
     seed 2033: 2023 until step 150, whose breach round another wall left it none; 2033 is
-    the first seed after it with a drop (corr_2)."""
-    spec = plan_to_spec(CASE_P, seed=2033)
+    the first seed after it with a drop (corr_2); 2034 since S-455 task 10 (the fortress walked
+    round), whose 2033 lays no drop, and 2034 is the first after it with one (corr_7)."""
+    spec = plan_to_spec(CASE_P, seed=2034)
     for c in spec.corridors:
         c.drop_return = False
     assert any(c.drop for c in spec.corridors)
