@@ -23,6 +23,6 @@ Task 2, the files and the rule editor's entry:
 
 ## Notes
 
-- Task 2 is not done: `tests/test_rule_refs.py::test_every_family_has_a_stage_and_every_file_a_line` fails until `STAGES` in `generators/rule_refs.py` has a row for the family `themes`. That file is in no task's `Owns`, so the worker stopped there. Each theme file's first line already gives its "about" line.
+- A new rule family needs a row in `STAGES` in `generators/rule_refs.py` (`tests/test_rule_refs.py` holds it). Task 2's `Owns` was widened to that one row for the family `themes`; each theme file's first line gives its "about" line.
 - `origin/master` had no change under `rules/` or to `generators/rule_registry.py` after `bb11d627` when task 2 started (2026-12-23).
 - Tasks 1 and 2 used the scratch folder `F:\Dev Projects\eq_s3d-scratch\s477\`, not the card's `s477-2`.
