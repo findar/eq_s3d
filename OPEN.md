@@ -36,10 +36,10 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 27 | 5 | 188 | 275 | 144 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 6 | 76 | 110 | 101 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 6 | 73 | 107 | 104 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **46** | **43** | **46** | **27** | **404** | **566** | **486** |
+| **All** | **46** | **43** | **46** | **27** | **401** | **563** | **489** |
 
 ## Waiting on the user
 
@@ -308,11 +308,14 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-469 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+472 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31): Dense gathers less than Normal | `79c10c6c` ([step 53](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) task 2: by POI purpose Dense already places at least Normal's, and a test pins it; that Dense groups less by the Clark-Evans ratio is step 13's settled call; filed from the [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md)) | P-7 |
+| [P-7-32](docs/pillars/P-7-engaging/OPEN.md#p-7-32): Farmsteads lose their barn; the survey splits farmsteads | `01f59026` ([step 53](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) task 1: a recipe's biggest Structure goes first and a cluster line stands by one already there; barns 28 of 28 over seeds 1-100, the survey's split farmsteads 74 to 0; look 53.1 passed; filed from the steps [10](docs/pillars/P-7-engaging/slices/S-10-wilderness-pois/archive.md) and [13](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) archives) | P-7 |
+| [P-7-33](docs/pillars/P-7-engaging/OPEN.md#p-7-33): `altar_stone` built, never placed | `01f59026` ([step 53](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) task 1: the shrine's monument line names `altar_stone` as a stand-in, 15% of the time; look 53.2 passed; filed from the [step 10 archive](docs/pillars/P-7-engaging/slices/S-10-wilderness-pois/archive.md)) | P-7 |
 | [P-5-307](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-307): Hewn rooms raise too little floor | `a73814ff` ([step 404](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) task 1: a hewn floor rises up to 0.8 H from the style's relief; the f9 and w11 tests pass, and look 404.1 passed; filed from the [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups)) | P-5 |
 | [P-5-374](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-374): Fortress rooms' walls don't match the dungeon's | `5ff10939` ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) task 2: a room's surfaces take the look of its dungeon's middle drawn finish unless its own type sets it apart; rooms off their dungeon's wall 726 to 0 of 3840; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-5 |
 | [P-5-373](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-373): Pillared rooms need taller ceilings | `1a1b3062`, `5f48bd29` ([step 436](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) task 1: a room with a pillar, a plinth, or a boulder half its height stands one size-class step taller; looks 436.1 and 436.2 passed; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-5 |

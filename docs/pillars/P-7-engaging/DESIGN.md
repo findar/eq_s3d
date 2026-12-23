@@ -365,7 +365,11 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   ratio of 0.50-0.95, where 1 is random and lower is more clustered). The Sites stage draws a kind by biome and
   Inhabitant weights (human, orc, gnoll, centaur) and takes Groups whole, the next drawn uniformly from those left
   (`placement.py`); a Group starts only on ground that is still clear. There are 11 Structure kinds and camp, hut,
-  farmstead, watchtower, shrine and ruin recipes. A Site point on the approach band moves off it
+  farmstead, watchtower, shrine and ruin recipes. A recipe's lines of one rank go biggest Structure first, and a
+  cluster line takes the fitting spot nearest a Structure already standing, so a farmstead keeps its barn and
+  stands round its corral. A line may name stand-ins (`instead = { structure = chance }`): a shrine's monument is
+  an altar stone 15% of the time ([step 53](slices/S-53-sites/tasks.md)). Dense places at least as many POIs of
+  each purpose as Normal. A Site point on the approach band moves off it
   ([steps 86](slices/S-86-outdoor-followups/tasks.md) and [94](slices/S-94-approach-tunnel/tasks.md)). The band
   (`approach_band`) runs across anywhere a Tunnel can leave a room on the footprint, and along to the footprint's
   edge plus the Tunnel bar plus the Apron. A start that took the biggest need there (seed 29's only farmstead point)
