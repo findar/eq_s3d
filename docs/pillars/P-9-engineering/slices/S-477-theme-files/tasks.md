@@ -32,7 +32,7 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
   - Type: agent · Size: S · Depends: 3, 4
   - Owns: `tests/test_add_theme.py`, `tests/fixtures/themes/made_up.toml`, this slice's `archive.md`
 
-- [ ] 6. Close
+- [x] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 5
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, this slice

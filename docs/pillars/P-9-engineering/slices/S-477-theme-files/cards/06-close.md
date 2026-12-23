@@ -20,3 +20,4 @@ Close by [`AGENTS.md`](../../../../../../AGENTS.md), "Closing a slice". Phase 4d
 - Before step 4 opens, check `origin` for a change to the format of `rules/` again.
 
 ## Result
+✔ closed on the lead's batch over master `58846d34` (holds the merge `6b7114d8`) · gate 889 passed, 10 xfailed; full 8397 passed, 1 failed, 11 skipped, 19 xfailed; the one failure is the known timing test (P-9-46), 1 passed alone. The run names no xfailed test: a strict expected failure that is not the failure was xfailed. `check_commits` over the merge: 15 checked, 0 bad
