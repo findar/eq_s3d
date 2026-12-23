@@ -30,6 +30,14 @@ Task 3, the palette tables:
 13. **How the tables are built.** `_file_palettes(hold)` gives the themes whose colours hold there, in the files' `place` order, each colour a plain tuple; a theme with no colours is in no table. A `tint` wears its theme's palette (the same dict) only when the theme's colours hold in every zone. The order changed (`lava_forge` now before `ice_keep`; tints `water`, `lava`, `ice`); no reader goes by position (the commit `306c46c2` lists them).
 14. **The material snapshot check fails on this branch without this step.** `python scripts/material_snapshot.py --check` gives 7 panel-wall lines since the panel bond merge (`16487462`), the same 7 with and without task 3's commit. The lead re-records it on master; this step does not.
 
+Task 5, the test, the probe and the format:
+
+15. **Wall 4 is down.** A probe ran the driver's six checks in a process of its own (a classic dungeon, seed 7), with `EQ_S3D_THEMES` naming a folder that held a copy of the fixture and patches for walls 1, 2, 3 and 5 of the [step 476 archive](../S-476-add-theme-test/archive.md#decisions) only (the name appended to `VALID_DUNGEON_THEMES`; `parse_purposes` given a copy of `fortress`'s table; an Archetype and a kind map under the theme's name; the `WATER_BY_THEME` row). Before any patch to `semantics`, `made_up` was in `_THEME_PALETTES` and `PURPOSE_PALETTES` from the file alone, and `made_up_wall`, `made_up_floor` and `made_up_ceiling` resolved to the file's families with source `theme`. All six checks passed with no patch to a palette table or the recipe book. It met no wall outside that list.
+16. **The test's new check is check 4, "its surfaces".** For each `[[surfaces]]` row of the file, `resolve("<theme>_<surface>")` has source `theme` and the row's family; a file with no rows fails it. The test is still a strict expected failure at check 1 (the list of themes, step 6).
+17. **The setting is `EQ_S3D_THEMES`, as step 476 drafted it:** one or more folders separated by `os.pathsep`, read as well as the shipped folder, from the environment only (decision 2). The test's constant did not change.
+18. **The file's fields, as the loader takes them:** `place` (required), `[colours.<role>]` with `rgb` and `words`, `colours_hold` and `tint` (the two keys this step added; decisions 3 and 13 say what they do), `[[surfaces]]` rows (`surface`, `family`, `params`), `[liquids]`. The fixture did not change: it leaves out `colours_hold` (so its colours hold in every zone) and `tint`.
+19. **Still drafted.** `[liquids]` is taken and kept, and nothing reads it (step 4). `place` is read for the order of the tables and the recipe rows, but the list of themes is still the written-out one (step 6). A tint's own 7 recipe rows are still in the recipe file ([`design.md`](design.md#the-theme-file)).
+
 ## Follow-ups
 
 ## Notes
