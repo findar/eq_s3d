@@ -12,7 +12,7 @@ Expected merges into master: 1, the step branch `agent/s478` (tasks 1 to 8); at 
   - Type: agent · Size: M · Depends: —
   - Owns: `ai/themes.py`, `rules/_templates/themes.toml`, `generators/theme_rules.py`, `tests/test_theme_files.py`
 
-- [ ] 2. The 12 theme files say what each theme has
+- [x] 2. The 12 theme files say what each theme has
   - Card: [cards/02-files.md](cards/02-files.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/themes/`, `tests/test_theme_files.py`

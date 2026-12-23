@@ -27,3 +27,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): commit message from a file in your worktree; absolute worktree paths for every edit. Big files go under `F:\Dev Projects\eq_s3d-scratch\`.
 
 ## Result
+✔ 09fa5e5c · quick 6044 passed; gate and full: lead batch
