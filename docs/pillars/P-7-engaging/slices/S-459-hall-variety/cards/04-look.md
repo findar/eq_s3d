@@ -9,3 +9,5 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - [ ] The user answers each test; a failed one becomes a fix task or an open item that states the problem.
 
 ## Result
+
+◐ 2026-12-23 ([results](../../../../../acceptance/RESULTS-2026-12-23.md)): 459.1 and 459.2 passed (rooms that open into each other read dug and built on purpose). 459.3 named a hall that is now a stair tower; it was re-pointed at a level gallery after the run and still waits.

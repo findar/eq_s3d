@@ -36,7 +36,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Owns: `docs/acceptance/LOOKS.md` (steps 455 and 458), this slice's `archive.md`
 - [ ] 4. Look: halls that vary read hand-made
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Size: S · Depends: 1, 2, 3, 7 · Waiting on the user: [459.1 to 459.3](../../../../acceptance/LOOKS.md#step-459-halls-that-vary)
+  - Type: human · Size: S · Depends: 1, 2, 3, 7 · Waiting on the user: [459.3](../../../../acceptance/LOOKS.md#step-459-halls-that-vary)
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7, 8, 9

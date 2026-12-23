@@ -22,9 +22,9 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Card: [cards/04-whole-districts.md](cards/04-whole-districts.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/layout.py` (`_place_drops`, `_add_return`), `generators/districts.py`, `tests/test_drops.py`, `tests/test_graph_drops.py`
-- [ ] 5. Look: a drop reads as a fall, one-way reads as meant
+- [x] 5. Look: a drop reads as a fall, one-way reads as meant
   - Card: [cards/05-look.md](cards/05-look.md)
-  - Type: human · Size: S · Depends: 4, 7 · Waiting on the user: [457.1 and 457.2](../../../../acceptance/LOOKS.md#step-457-drops)
+  - Type: human · Size: S · Depends: 4, 7
 - [x] 7. A drop never climbs to its lip
   - Card: [cards/07-no-climb.md](cards/07-no-climb.md)
   - Type: agent · Size: M · Depends: 4

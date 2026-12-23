@@ -15,36 +15,26 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
-  - [Step 459: Halls that vary](#step-459-halls-that-vary): 459.1, 459.2, 459.3
-  - [Step 458: Stock-sized dungeons](#step-458-stock-sized-dungeons): 458.1, 458.2, 458.3
-  - [Step 457: Drops](#step-457-drops): 457.1, 457.2
-  - [Step 456: Districts that keep their loops](#step-456-districts-that-keep-their-loops): 456.1, 456.2
-  - [Step 455: Each theme its own layout](#step-455-each-theme-its-own-layout): 455.1, 455.2, 455.3, 455.4
-  - [Step 440: Climax size and small-zone wings](#step-440-climax-size-and-small-zone-wings): 440.1, 440.2, 440.3
+  - [Step 459: Halls that vary](#step-459-halls-that-vary): 459.3
+  - [Step 455: Each theme its own layout](#step-455-each-theme-its-own-layout): 455.1, 455.3
   - [Step 369: Entry turns](#step-369-entry-turns): 369.4
 - [Rooms](#rooms)
-  - [Step 436: Pillar height and one wall](#step-436-pillar-height-and-one-wall): 436.2
-  - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.2, 427.3
+  - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.3
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
   - [Step 406: Door width and ceiling](#step-406-door-width-and-ceiling): 406.1, 406.3
-  - [Step 404: Hewn raised floor](#step-404-hewn-raised-floor): 404.1
   - [Step 401: Size mix and door places](#step-401-size-mix-and-door-places): 401.1
 - [Surfaces and light](#surfaces-and-light)
-  - [Step 431: Material test zone](#step-431-material-test-zone): 431.1, 431.2, 431.3
-  - [Step 419: Painted lava](#step-419-painted-lava): 419.1, 419.2
   - [Step 62: District looks](#step-62-district-looks): 62.1
   - [Step 54: District purposes](#step-54-district-purposes): 54.1
-- [Decor and Sites](#decor-and-sites)
-  - [Step 53: Wilderness sites](#step-53-wilderness-sites): 53.1, 53.2
 - [The page and the map](#the-page-and-the-map)
-  - [Step 417: Rule editor](#step-417-rule-editor): 417.1, 417.2, 417.3
+  - [Step 417: Rule editor](#step-417-rule-editor): 417.3
   - [Step 378: District fill](#step-378-district-fill): 378.1
 - [In the RoF2 client](#in-the-rof2-client)
   - [Step 364: Zone-in marker](#step-364-zone-in-marker): 364.3
   - [Step 363: Entry light](#step-363-entry-light): 363.4
   - [Step 346: Entryways](#step-346-entryways): 346.4
   - [Step 340: Hidden wall ends](#step-340-hidden-wall-ends): 340.4
-  - [Step 326: Zone walls build](#step-326-zone-walls-build): 326.1, 326.2, 326.3
+  - [Step 326: Zone walls build](#step-326-zone-walls-build): 326.1
   - [Step 242: Ladder model](#step-242-ladder-model): 242.1, 242.2, 242.3, 242.4
   - [Step 224: Sharp pixels](#step-224-sharp-pixels): 224.1
   - [Step 126: Stair follow-ups](#step-126-stair-follow-ups): 126.1, 126.2, 126.3
@@ -83,30 +73,6 @@ Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-459-hall-variety
 Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms. Open the
 **Map** to find the rooms named below, then walk them.
 
-#### 459.1 A warren's rooms open into each other (seed 2)
-
-This is for whether rooms joined wall to wall read like burrows dug one into the next, not
-like a mistake.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=warren&seed=2&generate=1)
-
-- [ ] **[MUST]** Walk from room_2 into room_9: do you go through a short doorway in the wall,
-  with no hall between them?
-- [ ] **[MUST]** Does that read like it was dug that way on purpose?
-- [ ] **[SHOULD]** Do the warren's other halls feel shorter than a plain dungeon's, but still
-  like halls?
-
-#### 459.2 A tomb's short halls and a row of rooms (seed 2)
-
-This is for whether a tomb's short halls and its rooms in a row read like a built tomb.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=2&generate=1)
-
-- [ ] **[MUST]** Walk room_8, room_12, room_16 and room_20: does each open straight into the
-  next, like a row of burial rooms?
-- [ ] **[MUST]** Are most halls in the tomb short, a few steps from door to door?
-- [ ] **[SHOULD]** Does the tomb feel tight and built, not cramped or broken?
-
 #### 459.3 A mine delve's long galleries (seed 4)
 
 This is for whether a mine's long halls read like galleries dug to follow the ore.
@@ -140,220 +106,19 @@ over more seeds are in the
 
 </details>
 
-### Step 458: Stock-sized dungeons
-
-[Step 458](../pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) is part of
-[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
-[S-458-Req-1](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-1) and
-[S-458-Req-3](../pillars/P-7-engaging/slices/S-458-stock-size/requirements.md#s-458-req-3).
-Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-458-stock-size/cards/04-look.md)).
-
-#### What changed
-
-- **A zone can have up to 60 rooms now, not 30.** Big stock dungeons have 40 to 60 rooms.
-- **The page starts at 16 rooms, not 8.** A "medium" zone is 16 rooms, "large" is
-  24 and "huge" is 40.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). A 60-room zone takes up to half a
-minute to build. Open the **Map** first, then walk part of it.
-
-#### 458.1 A 60-room dungeon (seed 7)
-
-This is for whether a zone this big still reads as one place, not a pile of rooms.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=60&seed=7&generate=1)
-
-- [ ] **[MUST]** On the Map, does it read as one dungeon with parts, not a maze of the same room?
-- [ ] **[MUST]** Walking from the entrance, can you tell roughly where you are and which way is
-  deeper?
-- [ ] **[SHOULD]** Does it feel about the size of a big stock dungeon?
-
-#### 458.2 A 45-room cave (seed 2)
-
-This is for whether a big natural cave still feels like one cave system.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&verticality=moderate&room_count=45&seed=2&generate=1)
-
-- [ ] **[MUST]** On the Map, does it read as one cave system?
-- [ ] **[SHOULD]** Walking it, do the caverns vary enough that it doesn't get dull?
-
-#### 458.3 The page's default build
-
-This is for whether 16 rooms is a good size for a first try.
-
-- [Link to test](https://findar.github.io/eq_s3d/)
-
-- [ ] **[MUST]** Press **Generate** without changing anything: does the zone feel like a good
-  size for a first try, not too small and not too big?
-
-<details>
-<summary>Reference</summary>
-
-Build times and the walk gate at 30, 45 and 60 rooms are in the slice's
-[design](../pillars/P-7-engaging/slices/S-458-stock-size/design.md): every build passed, the
-slowest a 60-room cave at about two minutes on the lead's machine. Quality bands past 30 rooms
-come from 7200 Draws of
-[`scripts/quality_sweep.py`](../../scripts/quality_sweep.py) `--rooms 31-60`.
-
-458.1 moved from seed 1 to seed 7 after step 459 re-laid the halls: at seed 1, 22 of the 29
-rooms in the middle of the map sit over or under a room on another Level, and 17% of the
-middle's floor is two Levels deep. At seed 7 it is 11 of 23 rooms and 6%. Over seeds 0-39 the
-middle is that stacked at most seeds (a median of 80% of the middle's rooms), which is
-[S-459's follow-up](../pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#follow-ups).
-Seed 7 builds through the walk gate (master `ec4b1748`).
-
-</details>
-
-### Step 457: Drops
-
-[Step 457](../pillars/P-7-engaging/slices/S-457-drops/tasks.md) is part of
-[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
-[S-457-Req-2](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-2) and
-[S-457-Req-3](../pillars/P-7-engaging/slices/S-457-drops/requirements.md#s-457-req-3).
-Waiting on your look ([task 5](../pillars/P-7-engaging/slices/S-457-drops/cards/05-look.md)).
-
-#### What changed
-
-- **Any dungeon can have drops now, not only one with an intruder.** A drop is a way that ends
-  in a fall: you walk off a ledge into the room below and can't climb back up it.
-- **A drop doesn't always have a way back.** Past some drops the zone only goes on, toward the
-  boss room. The boss room can always still be reached from every room you can get to.
-- **The `linear` plan drops most.** Its rooms are one long chain, so every drop there is one way.
-- **A drop never climbs first.** The way to the ledge is flat or goes down, then you fall. Where
-  two rooms stood too close in height, the lower room was moved down so the fall is real.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Open the **Map** to find the rooms
-named below, then walk them.
-
-#### 457.1 A drop reads as a fall (seed 10)
-
-This is for whether a drop looks and feels like a fall you can't climb back up, and whether
-the two kinds read differently.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&seed=10&generate=1)
-
-- [ ] **[MUST]** Walk from room_15 into room_14 (the boss room): do you drop off a ledge into
-  it, and is it plain you can't walk back up that way?
-- [ ] **[MUST]** From room_14, can you find another way back to room_15?
-- [ ] **[MUST]** Walk from room_2 into room_3, on the main way in: is that a drop too, with no
-  way back up?
-- [ ] **[SHOULD]** After the drop into room_3, does going on (and not back) feel meant, not like
-  a mistake?
-
-#### 457.2 A one-way chain (`linear`, seed 5)
-
-This is for whether a zone that is one way past a few points still feels fair.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&rule_set=linear&seed=5&generate=1)
-
-- [ ] **[MUST]** Walk from the entrance to the boss room: do you drop down three times on the
-  way (into room_2, room_10 and room_13)?
-- [ ] **[SHOULD]** Does a run that only goes on, never back, feel like a dungeon you'd want to
-  play?
-
-<details>
-<summary>Reference</summary>
-
-Over seeds 0-39, checked by [`tests/test_graph_drops.py`](../../tests/test_graph_drops.py);
-the numbers are in the
-[archive](../pillars/P-7-engaging/slices/S-457-drops/archive.md#notes).
-
-- Share of ways that drop, 16 / 30 rooms: `linear` 0.113 / 0.102; the other plans 0.006 to
-  0.021, under stock's 0.11 (filed parked in the archive's Follow-ups).
-- Drops here are 8 to 19 u, a short fall; stock's run to 84 u (p90). Each of these corridors runs
-  level to its ledge since task 7 (no drop climbs to its lip over seeds 0-39, checked in
-  `tests/test_graph_drops.py`); seeds 10 and 5 keep the same drops and rooms.
-- An intruder entered only by drops: no seed from 0 to 39 has one at the shipped drop share,
-  so it has no test here; `tests/test_drops.py` builds one at seed 2004.
-- Seed 10's `corr_10` keeps a way back and `corr_0` does not; every drop in seed 5's `linear`
-  plan (`corr_3`, `corr_10`, `corr_12`) is one way. The zone's `.zone.json` lists them under
-  `oneway`.
-
-</details>
-
-### Step 456: Districts that keep their loops
-
-[Step 456](../pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) is part of
-[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
-[S-456-Req-2](../pillars/P-7-engaging/slices/S-456-district-shapes/requirements.md#s-456-req-2).
-Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-456-district-shapes/cards/04-look.md)).
-
-#### What changed
-
-- **Splitting a dungeon into Districts no longer throws its loops away.** Before, every way
-  between two Districts but the one door was cut, so a dungeon with Districts was mostly dead
-  ends. Now the split goes where it cuts the fewest ways.
-- **How the Districts relate now shapes the plan:**
-  - **Sequential:** the Districts follow one another. The way to the next District starts at
-    the far end of the one before, so you go all the way through one to reach the next.
-  - **Factional:** the other Districts hang off one hub in a small first District, like two
-    sides meeting in the middle. They don't join each other.
-  - **Abandoned:** a chain like sequential, but each abandoned District opens off a side door
-    near the way in of the one before, not its far end. About half the side loops in each
-    abandoned District have collapsed, so it has more dead ends.
-- **The plan is laid out this way from the start.** Before, the Districts were cut from a
-  dungeon already laid out, so the three plans were one or two ways apart.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms in three
-Districts. Open the **Map** to see the whole shape; each District has its own colour.
-
-#### 456.1 The three relationships make three plans (seed 1)
-
-This is for whether the way the Districts relate shows in the plan. Open the three links one
-after another and compare their maps.
-
-- [Link to test, sequential](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=sequential&seed=1&generate=1)
-- [Link to test, factional](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=factional&seed=1&generate=1)
-- [Link to test, abandoned](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=abandoned_vs_active&seed=1&generate=1)
-
-- [ ] **[MUST]** Sequential: do the Districts follow one another, each one reached from the far end of the one before?
-- [ ] **[MUST]** Factional: do the other Districts both open off one room of the first one?
-- [ ] **[MUST]** Abandoned: do the later Districts open off a side door, with fewer ways round and more dead ends than sequential?
-- [ ] **[SHOULD]** Would you tell the three apart from the map alone?
-
-#### 456.2 The same at another seed (seed 5)
-
-This is for whether 456.1 holds at a second seed and was not luck.
-
-- [Link to test, sequential](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=sequential&seed=5&generate=1)
-- [Link to test, factional](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=factional&seed=5&generate=1)
-- [Link to test, abandoned](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&districts=1&district_relationship=abandoned_vs_active&seed=5&generate=1)
-
-- [ ] **[MUST]** Do the three maps differ the same ways as at seed 1?
-- [ ] **[SHOULD]** Walking a District, can you still go round a loop and not only back the way you came?
-
-<details>
-<summary>Reference</summary>
-
-Over seeds 0-39, checked by
-[`tests/test_district_shapes.py`](../../tests/test_district_shapes.py); the numbers are in the
-[archive](../pillars/P-7-engaging/slices/S-456-district-shapes/archive.md#decisions).
-
-- Ways that differ between two plans, no theme, 30 rooms (task 6): sequential against
-  factional 7.12 of about 32 on average (3.30 before task 6); no seed draws the same plan
-  for two relationships (21 seeds of 40 did before). Seed 1: 8 sequential to factional, 6
-  sequential to abandoned, 8 factional to abandoned; seed 5: 8, 7 and 9. 456.2 was seed 2\n  (9, 6 and 11) until its sequential zone failed the walk check (an open seam in room_17);\n  seed 5 is the first seed from 2 whose three zones all build.
-- Loops per zone, no theme, 30 rooms: sequential 3.48, factional 3.30, abandoned 2.20
-  (3.62 without Districts). Dead ends over the 40 zones: sequential 254, factional 299,
-  abandoned 324.
-- 30 rooms, not 16: at 16 rooms the size floor leaves few ways to split, so no seed from 1 to
-  39 has all three relationships draw different graphs. A themed zone's own plan mostly fits
-  one shape (a fortress no chain, a tomb no wings), so these links use no theme.
-
-</details>
-
 ### Step 455: Each theme its own layout
 
 [Step 455](../pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) is part of
 [P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
 [S-455-Req-1](../pillars/P-7-engaging/slices/S-455-theme-grammars/requirements.md#s-455-req-1).
 Waiting on your look ([task 6](../pillars/P-7-engaging/slices/S-455-theme-grammars/cards/06-look.md)).
+
+**Hold off on 455.1 and 455.3 for now:** in the [23 December run](RESULTS-2026-12-23.md) the tomb at seed 3 went down by one
+long stair tower, past a dead-end branch of nine rooms, and at seed 5 the fortress's wings each
+ended at the courtyard, with the throne below it.
+[Task 9](../pillars/P-7-engaging/slices/S-455-theme-grammars/cards/09-tomb-way-down.md) and
+[task 10](../pillars/P-7-engaging/slices/S-455-theme-grammars/cards/10-fortress-round.md) fix
+those and re-point these seeds. 455.2 and 455.4 passed.
 
 #### What changed
 
@@ -384,18 +149,6 @@ that end after a room or two, and the vault at the bottom.
 - [ ] **[MUST]** Do the side rooms feel like small crypts you poke into and come back out of?
 - [ ] **[SHOULD]** Walking it, does it feel like you keep going deeper?
 
-#### 455.2 A mine delve is shafts and galleries (seeds 2 and 5)
-
-This is for whether a mine reads as dug: shafts going down, and galleries branching off at the
-landings.
-
-- [Link to test, seed 2](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=2&generate=1)
-- [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=5&generate=1)
-
-- [ ] **[MUST]** Does the way on keep going down, a stair at a time, like shafts?
-- [ ] **[MUST]** Do the side ways read as galleries dug off the landings, longer than a tomb's crypts?
-- [ ] **[SHOULD]** Does it feel more like a mine than a tomb or a cave?
-
 #### 455.3 A fortress has a courtyard with wings round it (seeds 3 and 5)
 
 This is for whether a fortress's plan reads as a castle: one gate in, an open courtyard just
@@ -407,18 +160,6 @@ past it, and wings round it that you can walk round, not only into and back out 
 - [ ] **[MUST]** Do you come in through one gate straight into a big open courtyard?
 - [ ] **[MUST]** Do the wings round it loop, so you can walk round and not only back the way you came?
 - [ ] **[SHOULD]** Does the throne room feel like it's up in the keep, at the far end?
-
-#### 455.4 The three at one seed look like three places (seed 5)
-
-This is for whether the three plans differ enough to tell apart. Open these three, one after
-another, and compare their maps.
-
-- [Link to test, tomb](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=tomb&seed=5&generate=1)
-- [Link to test, mine delve](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=5&generate=1)
-- [Link to test, fortress](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=5&generate=1)
-
-- [ ] **[MUST]** Would you tell the tomb, the mine and the fortress apart from the map alone?
-- [ ] **[SHOULD]** Does each look like a place someone made for a reason, not three shuffles of one plan?
 
 <details>
 <summary>Reference</summary>
@@ -447,121 +188,6 @@ Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`
 
 455.4 moved to seed 5, the first seed where all three have their case. Every link above builds
 through the walk gate.
-
-</details>
-
-### Step 440: Climax size and small-zone wings
-
-[Step 440](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) is part of
-[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
-[S-440-Req-1](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/requirements.md#s-440-req-1) and
-[S-440-Req-2](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/requirements.md#s-440-req-2). It comes from
-[P-7-189](../pillars/P-7-engaging/OPEN.md#p-7-189), [P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190) and
-[P-7-192](../pillars/P-7-engaging/OPEN.md#p-7-192).
-Waiting on your look ([task 5](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/cards/05-look.md)).
-
-#### What changed
-
-- **The boss room is big again.** The rooms got their sizes before the zone knew which room was the
-  deepest, so the boss room was often smaller than a plain room near it. Now, when a room grows
-  much bigger than the boss room, the two swap sizes before the rooms are placed. When the boss
-  moves to another room late on, that room takes the boss room's size with it.
-- **Small zones keep their wings.** A wing (a temple's crypt, a fortress's garrison) used to need
-  a side branch of two to four rooms, and a small zone seldom has one, so the wing was left out.
-  Now a small zone's wing can take one lone dead end, or the side rooms off the first room past
-  the way in. It never takes the way in, the boss room, or a room behind the boss. So a wing can
-  now be just one room.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Each link starts you at the room named
-in the test; tick **Show neighbours** under Overlays to see the rooms around it, or open the
-**Map** to see the whole zone.
-
-#### 440.1 A goblin warren's throne room is its great hall (seed 24)
-
-This is for whether the boss room reads as the big room of the zone. In this 16-room goblin
-warren the throne room, **room_15**, is a wide, tall hall at the deep end, a long way down from
-the way in. Each side of it is about 1.7 times as long as the biggest of the other rooms, and it
-is three times as tall as most of them. **room_10**, next to it, is a small storeroom.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=16&dungeon_theme=warren&dungeon_race=goblin&seed=24&generate=1&focus=room_15)
-
-- [ ] **[MUST]** Does room_15 feel like a great hall, much bigger than the small chambers you pass on the way?
-- [ ] **[SHOULD]** Does it read as the place a boss would sit, not just one more big cave?
-- [ ] **[SHOULD]** Walk from room_10, the small storeroom next door, into room_15. Does the change in size feel like reaching the heart of the warren?
-
-#### 440.2 An 8-room temple keeps its crypt (seed 1)
-
-This is for whether a small temple's wings read as parts set apart, off the way to the boss.
-The way runs room_0, room_1, room_2, room_5 and on to the inner sanctum, room_7. Two dead ends
-open off room_1, the first room past the way in: the crypt, **room_4**, a bone room, and the
-temple's holy wing, **room_3**, a ritual chamber with its floor sunk a step below room_1's.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=8&dungeon_theme=temple&seed=1&generate=1&focus=room_1)
-
-- [ ] **[MUST]** Do room_3 and room_4 feel like side parts of the temple you can skip, not part of the way on?
-- [ ] **[SHOULD]** Does room_4 read as a crypt, and room_3 as a holy place of its own?
-- [ ] **[SHOULD]** Do two wings just off the first room feel right, and not too close to the way in?
-
-#### 440.3 A 6-room fortress with a one-room garrison (seed 6)
-
-This is for whether a wing of just one room still reads as a wing. Small zones can now get one,
-and only an eye can tell whether a single room feels set apart. In this 6-room fortress the
-garrison is one barracks, **room_3**, a dead end off the big courtyard **room_1** (the first
-room past the way in), with its floor a little above the courtyard's. The way to the throne
-room, **room_5**, runs on through room_2 and room_4 instead. The link names no race, so the
-fortress is built at a human's size. The garrison is a mid-sized hall, with about half the
-throne room's floor and a lower ceiling. (room_2, on the way, is a barracks too, but it is not
-part of the wing.)
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=6&dungeon_theme=fortress&seed=6&generate=1&focus=room_3)
-
-- [ ] **[MUST]** Does room_3 feel like a place set apart, off the way to the throne?
-- [ ] **[SHOULD]** Does one barracks on its own still read as the fortress's garrison, and not just a spare room?
-- [ ] **[SHOULD]** Walk from the garrison to the throne room (room_5). Does the throne room feel like the main room?
-
-#### Known, not this step
-
-- A few graph zones still have a boss room smaller than the biggest room nearby, and some zones'
-  boss rooms move late on
-  ([step 440 follow-ups](../pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups)).
-- A small mine's drowned wing still often drops ([P-7-198](../pillars/P-7-engaging/OPEN.md#p-7-198)).
-- The rules page's sample pictures ring a wing's rooms but don't name the wing
-  ([P-1-57](../pillars/P-1-web-app/OPEN.md#p-1-57)).
-
-<details>
-<summary>Reference</summary>
-
-- The size trade: [`generators/layout_engine.py`](../../generators/layout_engine.py) `climax_groups` and
-  `climaxes_drawn_big` (task 1); a relaid climax takes the old climax's draw in
-  [`generators/layout.py`](../../generators/layout.py) `_climax_room`. Test:
-  [`tests/test_deep_climax.py`](../../tests/test_deep_climax.py) `test_a_relaid_climax_keeps_its_draw`.
-- The smaller wing claims: [`generators/topology/wings.py`](../../generators/topology/wings.py) `fallbacks`
-  (task 2). Tests: [`tests/test_topology_wings.py`](../../tests/test_topology_wings.py).
-- Built at master `2506556c` with `plan_to_spec(ZonePlan.from_controls(...))` at each link's settings;
-  the wing is the room's tag in `spec.layout["rooms"]`. Sizes are floor width x depth in units, then
-  the ceiling.
-
-| Test | Build | Boss room | Biggest room | Wing |
-|---|---|---|---|---|
-| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 (re-read at `cb9f2ca9`) | room_15 throne, 140.5 x 140.5 (19740 u2), 60.0 high, floor -102.8, off room_9, room_10 and room_11 | room_15; the next are room_1, room_2 and room_9, 84.3 x 84.3 (7106 u2), 20-21 high | infested: room_7, room_8, room_12, room_13 (a branch off room_2) |
-| 440.2 | temple, graph, moderate, 8 rooms, seed 1 (re-read at `cb9f2ca9`) | room_7 inner sanctum, 140.5 x 112.4 (15792 u2), 60 high | tied: room_5 (on the way), 140.5 x 112.4, 60 high | crypt: room_4 ossuary 84.3 x 98.4; sacred: room_3 ritual chamber 56.2 x 112.4, floor 13.5 u under room_1's; both dead ends off room_1 (next to room_0). room_6, an ossuary off room_2, is in no wing |
-| 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 (re-read at `cb9f2ca9`) | room_5 throne, 140.5 x 112.4 (15792 u2), 60 high | room_1 courtyard, 156.0 x 156.0 (24336 u2), 60 high | garrison: room_3 barracks, 98.4 x 84.3 (8291 u2), 34.2 high, a dead end off room_1, its floor 5 u above room_1's. The way: room_0, room_1, room_2 (a barracks, 84.3 x 112.4), room_4, room_5. Before step 455 the garrison was room_5, a floor below room_2 |
-
-- 440.1's rooms on the way are mostly 56.2 to 84.3 u square chambers (3158 to 7106 u2). Before
-  this step the throne stood in room_10 at 56.2 u square; after task 7 it stood in room_10 at
-  full size beside a great hall as wide, room_15. Since then the warren's layouts (its hall
-  length, rooms that open into each other, the infested wing) moved the throne to room_15.
-- 440.2's crypt was two ossuaries, room_3 and room_4, until the temple took its sacred wing
-  back; room_3 is now that wing.
-- 440.3's garrison was the biggest floor (140.5 u square) until the courtyard became the
-  fortress's big room (step 455 task 8).
-- Seeds: 440.1 is the case pinned for [P-7-190](../pillars/P-7-engaging/OPEN.md#p-7-190). For 440.2 every
-  seed 1-10 has a crypt (seed 6 a one-room one); seed 1 is the first. For 440.3 seeds 1-10 give a
-  garrison in 8, and seed 6 was the first with one room (seeds 1, 2, 5, 7-10 took two; 3 and 4
-  none). Since step 455's fortress grammar (re-read at `5fc2030a`, spec only) every seed 1-10
-  gives a one-room garrison, always room_3; the look keeps seed 6.
 
 </details>
 
@@ -659,61 +285,6 @@ nearest 15 degrees, along the line the player walks (a cave's as its walls wound
 
 Each room's shape, roof, floor and doorways.
 
-### Step 436: Pillar height and one wall
-
-[Step 436](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) is part of
-[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
-[S-436-Req-1](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/requirements.md#s-436-req-1) and
-[S-436-Req-2](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/requirements.md#s-436-req-2). Waiting on your look
-([task 4](../pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/cards/04-look.md)).
-
-#### What changed
-
-A room with pillars felt cramped: the roof sat too close over them. Now a room with a pillar,
-or a boulder tall enough to read as a pillar's stump, stands one size step taller (about 1.4
-times), as long as it still fits its race's height range and what is built above it.
-
-Also, one dungeon used to mix wall stones room to room. Now every room in a dungeon wears the
-same wall look. Only a room whose kind calls for a finer or rougher finish (a vault, a throne
-room, a dragon's lair) may differ.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
-each test.
-
-#### 436.2 A human fortress keeps one wall (seeds 5 and 8)
-
-The walls passed on 2026-12-16. Two rooms are left to look at. The fortress zones were laid out
-again since (step 455 gave fortresses their own room plan), so the rooms moved to new seeds. In
-seed 5, **room_4** (a barracks) has four pillars and stands about 34 high. In seed 8,
-**room_4** (a storeroom) has two plinths and a low dais, and stands about 43 high. The links
-name no race: a fortress with no race is built at a human's size (there is no "human" choice to
-pick).
-
-- [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=5&generate=1&focus=room_4)
-- [Link to test, seed 8](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=8&generate=1&focus=room_4)
-
-- [ ] **[SHOULD]** In seed 5, does room_4 stand tall enough over its four pillars?
-- [ ] **[SHOULD]** In seed 8, does room_4 have room to breathe over its two plinths?
-
-<details>
-<summary>Reference</summary>
-
-- Re-read at master `594e46e7` with `plan_to_spec(ZonePlan.from_controls(...))` at each link's
-  settings (spec only, no mesh); the lift is the room's `pillar_lift` (`[plain, lifted]`) in
-  `spec.layout["rooms"]` ([`generators/semantics.py`](../../generators/semantics.py) `pillar_lift`).
-  Both rooms are as the tests say; both links build and pass the walk check in one attempt.
-- Seed 5 room_4: a barracks, 140.5 x 112.4 u, four pillars, one door (north), lifted from 24.2
-  to 34.2 u high.
-- Seed 8 room_4: a storeroom, 98.4 x 112.4 u (140.5 u square at `5fc2030a`), two plinths 6 u
-  high and a dais 5.1 u high, one door (north), lifted from 30.6 to 43.3 u high.
-- The search, from each old seed: seeds 1-4 have rooms with four pillars, but none a barracks
-  (seed 1's are two battle arenas, room_1 and room_8); seed 5 is the first with a barracks
-  with four pillars. Seeds 6 and 7 have no storeroom with two plinths; seed 8 is the first.
-
-</details>
-
 ### Step 427: Sunken aisle and bare dais rooms
 
 [Step 427](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) is part of
@@ -723,6 +294,11 @@ pick).
 ([P-5-340](../pillars/P-5-look-and-feel/OPEN.md#p-5-340),
 [P-5-352](../pillars/P-5-look-and-feel/OPEN.md#p-5-352)). Waiting on your look
 ([task 4](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/04-look.md)).
+
+**Hold off on 427.1 for now:** in the [23 December run](RESULTS-2026-12-23.md) one raised side stopped short of the wall and
+stood in two heights.
+[Task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md)
+fixes that and re-points the seed. 427.3 can be looked at now; 427.2 passed.
 
 #### What changed
 
@@ -751,18 +327,6 @@ down to the walkway.
 - [ ] **[MUST]** Does the middle walkway read as a sunken road through the room, lower than its sides?
 - [ ] **[MUST]** Do both raised sides meet the walls cleanly, with no gap and nothing poking through?
 - [ ] **[MUST]** Can you walk up the steps onto each raised side, and back down?
-
-#### 427.2 A sarnak barracks with sleeping floors on both sides (seed 23)
-
-Go to **room_9**, a barracks. Its middle walkway runs north to south, between its doors in the
-north and the south walls; the floor along the west and the east walls is raised like long
-sleeping platforms, about the same width on both sides. (Seed 17, the zone this look first
-used, has no barracks with an aisle since step 455 laid the fortresses out again.)
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=23&generate=1&focus=room_9)
-
-- [ ] **[MUST]** Does the room read like a long hall with raised floor along both sides?
-- [ ] **[SHOULD]** Does it still read as a barracks?
 
 #### 427.3 An ogre throne room's aisle leads to the throne (seed 12)
 
@@ -836,6 +400,10 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
 ([P-5-338](../pillars/P-5-look-and-feel/OPEN.md#p-5-338),
 [P-5-339](../pillars/P-5-look-and-feel/OPEN.md#p-5-339)). Waiting on your look
 ([task 3](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/03-look.md)).
+
+**Hold off for now:** in the [23 December run](RESULTS-2026-12-23.md) seed 1's throne room had an ordinary dais and no stage.
+[Task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings the
+stage back and re-points the seed.
 
 #### What changed
 
@@ -912,6 +480,10 @@ It is the third build step of the race build profile
 [profile values](../pillars/P-5-look-and-feel/slices/S-394-race-homes/design.md#profile-values-step-395)),
 after [step 401](#step-401-size-mix-and-door-places)'s size mix and door places. Waiting on your look
 ([task 4](../pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/cards/04-look.md)).
+
+**Hold off on 406.3 for now:** in the [23 December run](RESULTS-2026-12-23.md) two of the gnoll warren's roofs lay nearly flat.
+[Task 6](../pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/cards/06-warren-roofs.md)
+fixes that and re-points the seed. 406.1 can be looked at now.
 
 #### What changed
 
@@ -1033,80 +605,6 @@ vary most.
 
 </details>
 
-### Step 404: Hewn raised floor
-
-[Step 404](../pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) is part of
-[P-5, Look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
-[S-404-Req-1](../pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/requirements.md#s-404-req-1).
-Waiting on your look ([task 3](../pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/cards/03-look.md)).
-
-#### What changed
-
-In stock hewn dungeons like Kaesora, Guk and Sebilis, part of the floor in many rooms rises up: a
-broad stretch along a wall that climbs gently above the rest of the room. Our hewn rooms had
-that bump too, but it was so low that it hardly showed. Now a hewn room's floor can rise
-higher, about as high as a body is tall at the most, so a player sees a raised part and walks
-up onto it. Rough and built rooms don't change.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
-each test.
-
-#### 404.1 A hewn room with a raised side (seed 9)
-
-Go to **room_0**, the hewn room you start in. Part of its floor, along a wall away from the
-doors, rises above the middle of the room. **room_7** (a hewn dead end with a dais, its floor
-rising along its north side) and **room_3** (a hewn room with a dais, its floor rising along its
-west side) have one too.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=flat&room_count=12&finish=5&seed=9&generate=1&focus=room_0)
-
-- [ ] **[MUST]** Does part of room_0's floor rise up above the middle of the room, so you can see
-      it is higher?
-- [ ] **[MUST]** Can you walk up onto the raised part and back down again without getting stuck
-      or sliding?
-- [ ] **[MUST]** Is the floor flat where you stand at the start and in each doorway?
-- [ ] **[SHOULD]** Does the raised part climb gently, like worn rock, and not as a sharp step?
-- [ ] **[SHOULD]** Do room_7 and room_3 have a raised part too?
-
-#### Known, not this step
-
-- A dais in a hewn room is still small: it covers less of the room than a stock one, so the
-  room survey doesn't count it as raised floor on its own. The rising floor carries the count.
-
-<details>
-<summary>Reference</summary>
-
-The change: `rules/walls/hewn.toml` `floor_relief_h` from `[0.0, 0.5]` to `[0.0, 0.8]` (a hewn
-floor rises up to 0.8 H, 4.8 u for a human, the top of stock's 4.9 u floor relief band).
-`add_relief` keeps the floor flat in the room's Core and every Throat and climbs no edge over
-`MAX_GRADE` (0.45), so the raised part is a gentle rise the walk agent climbs.
-
-The link was built the way the server builds it (`ZonePlan.from_controls`, then
-`generate_validated` at the pinned seed): it validates first try. With `finish=5` each room draws
-its own finish near 5, so most rooms are hewn and room_5 is rough.
-
-Raised rooms at seed 9 (room survey: floor over 2 u above the room's median, on at least 0.08
-of it):
-
-| Room | Before (share, rise) | After (share, rise, highest) |
-|---|---|---|
-| room_0 entrance | 0.11, 2.6 u | 0.17, 3.8 u, 4.9 u |
-| room_6 chamber, dais | 0.19, 4.0 u | 0.22, 4.3 u, 6.5 u |
-| room_4 hub (cross) | - | 0.10, 2.6 u |
-| room_11 chamber, plinth | - | 0.09, 2.5 u |
-
-The zone's raised share went from 0.17 to 0.33 (stock hewn: 0.15 to 0.65).
-
-Re-checked on master `b1a55bb2` (2026-12-17; validated in one attempt), read from each room's
-Outline (share of its vertices lifted over 2 u, highest lift): room_0 0.23, 4.9 u (still raised);
-room_7 0.27, 4.1 u; room_3 0.23, 2.6 u; room_6 0.16, 2.7 u. room_4 now
-rises only about 2 u along one wall edge, and room_11 has three daises and no block, so the test
-looks at room_7 and room_3 instead.
-
-</details>
-
 ### Step 401: Size mix and door places
 
 [Step 401](../pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) is part of
@@ -1118,6 +616,11 @@ It is the second build step of the race build profile
 [profile values](../pillars/P-5-look-and-feel/slices/S-394-race-homes/design.md#profile-values-step-395)),
 after [step 397](../pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md)'s heights. Waiting on your look
 ([task 3](../pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/cards/03-look.md)).
+
+**Hold off for now:** in the [23 December run](RESULTS-2026-12-23.md) the great hall stood out, but the rooms under it were all
+about one size.
+[Task 5](../pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/cards/05-warren-size-mix.md)
+fixes that and re-points the seed.
 
 #### What changed
 
@@ -1201,137 +704,6 @@ the rest: most of its rooms are small.
 ## Surfaces and light
 
 Textures, materials, liquids and light.
-
-### Step 431: Material test zone
-
-[Step 431](../pillars/P-5-look-and-feel/slices/S-431-material-test-zone/tasks.md) is part of
-[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md). It builds
-[S-431-Req-1](../pillars/P-5-look-and-feel/slices/S-431-material-test-zone/requirements.md#s-431-req-1) and
-[S-431-Req-2](../pillars/P-5-look-and-feel/slices/S-431-material-test-zone/requirements.md#s-431-req-2).
-Waiting on your look ([task 3](../pillars/P-5-look-and-feel/slices/S-431-material-test-zone/cards/03-look.md)).
-
-#### What changed
-
-Before, a wall, floor or ceiling texture only showed up when some seed and theme happened to use it, so judging a
-new texture meant hunting for a build. Now one test zone shows them all: a room for every texture set the rules
-hold, its faded "abandoned" and "ruined" versions, and a room for each doorway frame. Each room is named, and all
-the rooms are joined in one walk. A texture added to the rules shows up in the zone by itself.
-
-#### How to test
-
-The tests below use the web page ([How to run a test](README.md#how-to-run-a-test)) and, if you like, the RoF2
-test client. The page does not build this zone: run the script first.
-
-1. **Make the zone.** In the repo, run `python scripts/material_test_zone.py`. It takes under a minute and prints
-   where it wrote the zone. `--theme temple` makes just one theme's rooms; `--material wall_rock` just the rooms
-   that show one picture.
-2. **On the page**, open the gallery link in each test. Each tile is one material, cut from the zone and shown
-   face on, evenly lit, at its real size: a piece of wall two players tall, a square of floor or ceiling, or a
-   doorway frame. The orange bar beside it is one player tall. Its label is the material's name, the picture it
-   draws, and the room it is in.
-3. **The whole zone** is the file `output\gallery\material_test\zone.glb` (click any tile's label to download it).
-   Open it in any 3D viewer, such as Windows' 3D Viewer. Each room is named on the in-game map too.
-4. **In the client** (optional): the files are in `output\material_test\material_test\v1\export\arena\`. Follow
-   its `INSTALL.txt`, which ends with every room and the `#goto` that puts you in its middle. Work only in the test
-   client, `F:\emu\rof2_client`, never in `F:\everquest_rof2`. Press **M** in game to see each room's name.
-
-#### 431.1 Every material is easy to judge
-
-**What it's for:** you can look at each texture on its own, side by side with the others, and tell what it is
-meant to be.
-
-- [Link to test](http://localhost:5180/?gallery=material_test)
-
-Checks:
-
-- [ ] **[MUST]** Can you read each tile's name and tell which room is which?
-- [ ] **[MUST]** Does each texture look like what its name says (dirt reads as dirt, brick as brick, ice as ice)?
-- [ ] **[SHOULD]** Do the "abandoned" and "ruined" rooms look faded and worn next to the room they come from?
-- [ ] **[SHOULD]** Do the three doorway rooms show a frame that stands out from the wall around it?
-
-#### 431.2 At a real scale
-
-**What it's for:** each room is a normal human-sized room, so a brick or a floor tile should look as big as it
-would in a real zone.
-
-- [Link to test](http://localhost:5180/?gallery=material_test), then walk the rooms in the client or `zone.glb`
-
-Checks:
-
-- [ ] **[MUST]** Do the bricks, tiles and planks look the right size next to a player?
-- [ ] **[SHOULD]** Does any texture repeat so much that you can see it tile across the wall or floor?
-
-#### 431.3 Nothing reads wrong
-
-**What it's for:** a last look for anything odd: a texture too dark or too bright, stretched, blurry, or the
-wrong colour for its theme.
-
-- [Link to test](http://localhost:5180/?gallery=material_test)
-
-Checks:
-
-- [ ] **[MUST]** Is every texture free of stretching or blur?
-- [ ] **[SHOULD]** Is each texture's colour right for its theme (an ice keep pale and cold, a lava forge dark and
-      sooty)?
-- [ ] **[SHOULD]** Tell the lead any room whose texture you would change, by its name.
-
-#### Known, not this step
-
-- Wilderness ground (grass, dirt, mud and the rest on the open land) is not in this zone: it is drawn on hills, not
-  in rooms. Step 424's liquids will join this zone later
-  ([S-431-Req-3](../pillars/P-5-look-and-feel/slices/S-431-material-test-zone/requirements.md#s-431-req-3)).
-- The city's ceiling is its open sky, so its room has a sky for a roof.
-
-<details>
-<summary>Reference</summary>
-
-- Script: [`scripts/material_test_zone.py`](../../scripts/material_test_zone.py); plan:
-  [`generators/material_zone.py`](../../generators/material_zone.py); tests:
-  [`tests/test_material_test_zone.py`](../../tests/test_material_test_zone.py).
-- 46 rooms, 93 materials: 19 texture sets, 24 District variants (12 Purposes, abandoned and ruined), 3 doorway
-  frames. Rooms 80 x 80 u, ceiling 40 u, corridors 18 u wide and 24 u high, all floors at 0, in a snake of 7
-  columns. Built at seed 431 with the default texture rules (no API key); `--textures procedural` draws every
-  surface from its recipe painter instead.
-- The gallery is written to `output/gallery/<name>/` in the checkout the script runs in; the page at
-  `localhost:5180` (the lead's local server, not the GitHub Pages site) reads the lead's checkout, so run the script there.
-
-</details>
-
-### Step 419: Painted lava
-
-[Step 419](../pillars/P-5-look-and-feel/slices/S-419-painted-lava/tasks.md) is part of
-[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md). Another session owns the
-liquids work (steps 419 and 421); this look is its task 2
-([card](../pillars/P-5-look-and-feel/slices/S-419-painted-lava/cards/02-look.md)).
-
-#### What changed
-
-Lava is a painted picture now, drawn at the same pixel size as the ground around it, not a
-flat glowing colour. The zone still lights it with its glow.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test).
-
-#### 419.1 A lava forge's lava
-
-Walk to the lava (the link starts you at one lava pool, `lava_6`). Look at it up close and from
-across the room.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=lava_forge&layout=graph&verticality=moderate&room_count=12&seed=2&generate=1&focus=lava_6)
-
-- [ ] **[MUST]** Does the lava read as lava, its pixels the same size as the floor's beside it?
-- [ ] **[SHOULD]** Is the glow right beside it, not so strong that the picture washes out?
-
-#### 419.2 A wilderness's lava patch
-
-A small wilderness with the Element set to lava lays a lava patch. The link has no seed, so
-each build is new: find the patch from the Map.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&elemental_tint=lava&generate=1)
-
-- [ ] **[MUST]** Does the patch read as lava against the grass and rock round it?
-- [ ] **[SHOULD]** If you take it into the game, does it read the same there?
 
 ### Step 62: District looks
 
@@ -1439,80 +811,6 @@ ruined, and District 2 is abandoned. Walk from the way in to each of the other t
 
 </details>
 
-## Decor and Sites
-
-What stands in a room or on the land. Decor comes last.
-
-### Step 53: Wilderness sites
-
-[Step 53](../pillars/P-7-engaging/slices/S-53-sites/tasks.md) is part of
-[P-7, Engaging](../pillars/P-7-engaging/PLAN.md). Waiting on your look
-([task 5](../pillars/P-7-engaging/slices/S-53-sites/cards/05-look.md)).
-
-#### What changed
-
-A farm in the wilderness often had no barn: the house was put down first, in a random spot, and took the only ground
-the big barn fit on ([P-7-32](../pillars/P-7-engaging/OPEN.md#p-7-32)). Now the barn goes down first, and the house and
-barn stand close to the fenced pen, the way farms do in the Karanas. The altar stone, a flat stone on two
-uprights, was built but never used ([P-7-33](../pillars/P-7-engaging/OPEN.md#p-7-33)). Now some shrines have one in the
-middle in place of the tall monument, like the lone dolmens of the Feerrott. And Dense never has fewer of any kind of
-place than Normal ([P-7-31](../pillars/P-7-engaging/OPEN.md#p-7-31)).
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). The Sites are the buildings and stones out in the open. Click
-**Map** to find them: the filled points on the map are where Sites stand.
-
-#### 53.1 A farm with its barn
-
-A small wilderness with two farms, each a house, a big barn and a pen with one open side. One
-is south-east of the middle, the other south-west. Use the Map to find them.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=6&generate=1)
-
-- [ ] **[MUST]** Does the farm have a house, a big barn and a fenced pen?
-- [ ] **[MUST]** Do the house and the barn stand near the pen, so the farm looks like one place, not two?
-- [ ] **[MUST]** Can you walk into the house?
-- [ ] **[MUST]** Can you walk all the way round the barn and into the pen's open side?
-- [ ] **[SHOULD]** Is there a clear way into the farm from the open ground, not blocked by the barn?
-
-#### 53.2 An altar stone
-
-A small wilderness with a shrine south-west of the middle: a ring of five standing stones with an
-altar stone in the middle. (This used to be the farm's zone, but its shrine now has the altar
-stone with no ring round it.) The same zone has a farm in the east and a second shrine near the
-middle with a tall stone; that one is not this test.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&seed=10&generate=1)
-
-- [ ] **[MUST]** Is there a flat stone on two upright stones in the middle of the ring?
-- [ ] **[MUST]** Does the altar stone sit on the ground, not floating or sunk out of sight?
-- [ ] **[MUST]** Can you walk up to the altar stone between the standing stones?
-- [ ] **[SHOULD]** Does it look like an old shrine you would find in the wilds?
-
-#### Known, not this step
-
-- Farms are rarer here than in stock plains zones, and ruins more common
-  ([P-7-29](../pillars/P-7-engaging/OPEN.md#p-7-29)).
-- An outdoor dungeon's hill points mostly fit only small places, so farms are rare there
-  ([P-7-30](../pillars/P-7-engaging/OPEN.md#p-7-30)).
-
-<details>
-<summary>Reference</summary>
-
-| Item | Value |
-|---|---|
-| Seed 6, small, Normal | 2550 x 3900 u; 6 Sites: a farmstead at (1066, 908) (hut, barn, a pen of four fences), a shrine at (-643, 916) (an altar stone ringed by five standing stones), a ruin, a camp and two huts |
-| Seed 6, small, Dense | 8 Sites: Normal's first five; a second farmstead at (377, 38) (hut, barn, three fences); at (1173, 1470) a camp where Normal has a hut; a hut at (-153, 1383); POIs by purpose at Dense: interior 5, gathering 4, Light_Spot 2, altar 1, treasure 1 (Normal: 4, 2, 1, 1, 1) |
-| Placement | [`generators/sites/placement.py`](../../generators/sites/placement.py): lines of one rank go biggest Structure first; a cluster line draws `CLUSTER_TRIES` (120) spots and takes the fitting one nearest a Structure already standing |
-| Recipe | [`rules/sites/sites.toml`](../../rules/sites/sites.toml): the shrine's monument line has `instead = { altar_stone = 0.15 }` (9 of 55 stock lone stone Sites are dolmens) |
-| Barns, seeds 1-100 at Normal, human | 15 of 28 farmsteads before, 28 of 28 after |
-| The survey's read-back, seeds 1000-1079 at Normal | farmsteads split in two by [`scripts/site_survey.py`](../../scripts/site_survey.py)'s 100 u linkage: 74 before, 0 after |
-| Checked | through the plan path the page uses (`plan_to_spec`, `sites_for`); both zones built and passed the walk gate on the first build; not looked at in 3D |
-| Re-checked on master `b1a55bb2` (2026-12-17) | Seed 6, small, Normal: 2680 x 4120 u; 5 Sites: farmsteads at (414, -526) and (-632, -458) (each hut, barn, three fences), a shrine at (-748, 1924) with an altar stone and no standing stones, two huts. So 53.2 moved to seed 10 (the first small seed from 6 whose shrine has both): 3320 x 4120 u; a shrine at (-507, -644) (altar stone, five standing stones), a shrine at (-76, 195) (monument), a farmstead at (1159, 137), two huts. Both built through the server's generate, validated in one attempt |
-
-</details>
-
 ## The page and the map
 
 The browser page's own tools.
@@ -1538,29 +836,6 @@ the file passes. Every other rule file opens as text, checked the same way.
 Follow [How to run a test](README.md#how-to-run-a-test), but open the Rule editor instead of
 the main page for steps 1 and 2. A save changes the rule file on the build machine, so the
 last test puts the recipe back the way it was.
-
-#### 417.1 The room recipes open as a form
-
-Open the room recipes. The page lists every rule file on the left; `rooms/layouts.toml` is
-open, marked "form". Open **By room type** and find **storeroom**.
-
-- Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>
-
-- [ ] **[MUST]** Does the status line say the loader takes it, with no changes?
-- [ ] **[MUST]** Does storeroom's first line read dais, far_end, share 0.2, chance 0.3?
-- [ ] **[MUST]** In that line's **kind** list, are the only choices pillar, plinth, boulder, dais, sunken and pit?
-- [ ] **[SHOULD]** Does **Text** show the file with all its comments, and **Form** bring the form back?
-
-#### 417.2 A bad number shows the build's own message
-
-Still on storeroom's dais line, type **1.5** in **chance**. A chance can't be more than 1, so
-the status line turns red with the build's message, and Save greys out. Then put **0.3** back.
-
-- Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>
-
-- [ ] **[MUST]** With 1.5, does a red line say `types.storeroom › features[0].chance: found 1.5, expected a number from 0.0 to 1.0`?
-- [ ] **[MUST]** Is **Save** greyed out while it's red?
-- [ ] **[MUST]** With 0.3 back, does the status say "No changes" again?
 
 #### 417.3 Change the storeroom dais and build with it
 
@@ -1628,6 +903,10 @@ the floor. The two small storerooms, room_6 and room_11, have none.
 [S-378-Req-2](../pillars/P-4-true-layout/slices/S-378-district-fill/requirements.md#s-378-req-2) and
 [P-4-17](../pillars/P-4-true-layout/OPEN.md#p-4-17).
 Waiting on your look ([task 3](../pillars/P-4-true-layout/slices/S-378-district-fill/cards/03-look.md)).
+
+**Hold off for now:** in the [23 December run](RESULTS-2026-12-23.md) the District colours and the key held, but some room
+words ran together or hung out of their rooms.
+[Task 5](../pillars/P-4-true-layout/slices/S-378-district-fill/cards/05-map-labels.md) fixes that.
 
 #### What changed
 
@@ -2099,15 +1378,15 @@ The maps stop at the walls, and each zone line is drawn on its wall.
 
 #### How to test
 
-Follow [How to run a test](README.md#how-to-run-a-test). Test 326.1 is in the game, on the local server; the
-others are links.
+Follow [How to run a test](README.md#how-to-run-a-test). Test 326.1 is in the game, on the local server.
 
 #### 326.1 Does the invisible wall work in the game?
 
 This is the big one. The browser view flies, so it can't tell if a wall stops you. Only the game can. We
 don't yet know which of two hidden looks the game treats as a solid, unseen wall, so this test tries both.
 
-- The link: build the zone from the 326.2 link, export it, and walk it on the local server with
+- The link: build the zone from [this link](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&edges=N:zoneline,E:vista&seed=31337&generate=1)
+  (a wilderness with a zone line to the north and a vista to the east), export it, and walk it on the local server with
   [the guide](../GUIDE.md#4-load-a-generated-zone). Then ask the lead for the second build (the same zone with
   the wall's look switched to the other one) and walk that too.
 
@@ -2118,32 +1397,6 @@ don't yet know which of two hidden looks the game treats as a solid, unseen wall
 - [ ] **[MUST]** Run, jump and back into the wall from a few angles. Does it hold every time?
 - [ ] **[SHOULD]** Jump as high as you can near the wall, or levitate. Does it still hold, up to the ceiling?
 - [ ] **[SHOULD]** Say which of the two builds passed: the first (Boundary) or the second (Alpha), or both.
-
-#### 326.2 A plain that goes on past a wall
-
-A wilderness zone with a zone line to the north and a vista to the east. The ground runs on east past the
-wall as open plain.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&edges=N:zoneline,E:vista&seed=31337&generate=1)
-
-- [ ] **[MUST]** Fly east. Does the plain keep going past where you could walk, with no cliff or mountain to
-      close it off?
-- [ ] **[MUST]** Is there nothing to see where the wall stands (it is left out of the view)?
-- [ ] **[MUST]** Click **Map**. Does the outline stop at a straight line on the east side, short of the
-      land's end?
-- [ ] **[MUST]** On the map, is the zone line drawn as a blue line across the north side, on the wall?
-- [ ] **[SHOULD]** Does the land past the wall look like the land inside it (same grass, no seam at the wall)?
-
-#### 326.3 A river and a zone line
-
-A small wilderness zone with a river to the east and a zone line to the north.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=wilderness&size=small&edges=E:river,N:zoneline&seed=7&generate=1)
-
-- [ ] **[MUST]** Click **Map**. Does the outline stop at the river's edge on the east?
-- [ ] **[MUST]** Fly north up the road. Does the yellow zone line box sit across the road a little before the
-      land ends, with a short stretch of road past it?
-- [ ] **[SHOULD]** Does the river still look the same as before this step?
 
 #### Known, not this step
 
@@ -3016,7 +2269,7 @@ get a test first.
 | [422.1, 422.2](../pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md) | A link that was dropped is kept | [`test_corridor_clearance`](../../tests/test_corridor_clearance.py), its two new cases |
 | [407.1, 407.2](../pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | A dais a quarter of its room, by a wall, walkable | [`test_room_placement`](../../tests/test_room_placement.py) `::test_a_dais_takes_the_side_furthest_from_the_doors_that_fits`, `::test_a_shaped_rooms_dais_keeps_its_share_against_its_own_wall`; [`test_gate_features`](../../tests/test_gate_features.py) `::test_a_dais_with_no_way_up_fails`. Its SHOULD (no strip narrower than the player by a curved wall): needs a test |
 | [406.2](#step-406-door-width-and-ceiling) | A goblin doorway one and a half halls wide | [`test_door_width_ceiling`](../../tests/test_door_width_ceiling.py) `::test_a_raced_door_is_its_race_width_and_its_mouth_meets_it` (the hole at its roof is [P-5-378](../pillars/P-5-look-and-feel/OPEN.md#p-5-378)) |
-| [404.2](#step-404-hewn-raised-floor) | A dais on the raised floor with no gap | [`test_feature_mesh`](../../tests/test_feature_mesh.py) `::test_room_checks_pass_with_features_standing_in_it`, [`test_relief`](../../tests/test_relief.py) `::test_built_mesh_has_the_relief_and_is_closed_and_walkable` |
+| [404.2](../pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | A dais on the raised floor with no gap | [`test_feature_mesh`](../../tests/test_feature_mesh.py) `::test_room_checks_pass_with_features_standing_in_it`, [`test_relief`](../../tests/test_relief.py) `::test_built_mesh_has_the_relief_and_is_closed_and_walkable` |
 | [401.2](#step-401-size-mix-and-door-places) | Goblin doors off their walls' middles | [`test_size_mix_doors`](../../tests/test_size_mix_doors.py) `::test_raced_doors_leave_the_middle_within_the_corner_margin` |
 | [399.1 to 399.4](../pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | 45-degree corner cuts, no lip beside a door | [`test_outline_contract`](../../tests/test_outline_contract.py) `::test_every_shape_holds_the_contract`, `::test_a_pinned_failure` |
 | [378.2, 378.3](#step-378-district-fill) | District fill on a smaller map; none with no Districts | [`test_mapview_layers`](../../tests/test_mapview_layers.py) sweep, `::test_a_zone_without_districts_has_no_district_fill_or_halo` |
@@ -3031,7 +2284,7 @@ get a test first.
 | [59.1, 59.2](../pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | Sites in the room list; a reroll drops a blocking Prop | [`test_roomview_list`](../../tests/test_roomview_list.py); [`test_room_tools`](../../tests/test_room_tools.py) `::test_a_reroll_drops_a_prop_that_cuts_floor` |
 | [57.1 to 57.5](../pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | The room view matches the build; stand-ins; the side view | [`test_room_tools`](../../tests/test_room_tools.py), [`test_topology_rules_script`](../../tests/test_topology_rules_script.py), [`test_inspect_views`](../../tests/test_inspect_views.py) |
 | [54.2](#step-54-district-purposes) | The sidecar names each room's District | [`test_district_layout`](../../tests/test_district_layout.py) `::test_layout_record_names_each_rooms_district` |
-| [53.3](#step-53-wilderness-sites) | More places at Dense | [`test_site_placement`](../../tests/test_site_placement.py) `::test_dense_places_at_least_normal_of_each_purpose` |
+| [53.3](../pillars/P-7-engaging/slices/S-53-sites/tasks.md) | More places at Dense | [`test_site_placement`](../../tests/test_site_placement.py) `::test_dense_places_at_least_normal_of_each_purpose` |
 | [48.1 to 48.3](../pillars/P-1-web-app/slices/S-48-names/tasks.md) | District names plain; labels apart; a race's home | [`test_mapview_layers`](../../tests/test_mapview_layers.py), [`test_server`](../../tests/test_server.py), [`test_planner`](../../tests/test_planner.py) |
 | [45.1 to 45.3](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | Map labels; a District's colour on its own rooms | [`test_mapview_layers`](../../tests/test_mapview_layers.py) `::test_a_district_region_covers_only_its_own_rooms`, `::test_a_failed_trace_keeps_the_layers_and_says_so` |
 | [43.1 to 43.3](../pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | Feature tops solid and textured from above | [`test_geometry_feature_tops`](../../tests/test_geometry_feature_tops.py) |
