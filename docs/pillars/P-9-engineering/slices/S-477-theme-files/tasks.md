@@ -17,7 +17,7 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/themes/` (new), `rules/_templates/themes.toml` (new), `generators/theme_rules.py` (new), `generators/rule_refs.py` (the `themes` row of `STAGES` only), `scripts/parts.toml`, `tests/test_theme_files.py`
 
-- [ ] 3. The palette tables are built from the theme files
+- [x] 3. The palette tables are built from the theme files
   - Card: [cards/03-palettes.md](cards/03-palettes.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/semantics.py`, `ai/__init__.py` (`plan_to_spec` imported on first use, to break the import cycle; nothing else)

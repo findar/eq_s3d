@@ -24,6 +24,12 @@ Task 4, the recipe rows:
 10. **The reader's names.** `load_recipes()` with no path gives the recipe file's rows, then each theme file's rows in the files' `place` order, as entries keyed `theme`; `load_recipes(path)` reads that file alone. `parse_with_themes(doc, themes)` in [`generators/textures/recipes.py`](../../../../../generators/textures/recipes.py) is the part a test or a probe can call with its own themes; a bad row raises `RecipeError` that starts `theme <name> (<path>): surfaces[i]`.
 11. **A module the generators load can't import `ai` at its top.** `ai/__init__.py` imports `ai.expand`, which imports `generators.semantics`, `generators.layout` and what they load. The recipe reader imports `ai.themes` inside `load_recipes`, at the first call. Task 3 can't do that (its tables are built when `semantics` loads): with `from ai.themes import ...` anywhere in `generators/semantics.py`, importing `generators.layout`, `generators.builder`, `generators.geometry` or `server.app` first fails with an import cycle. It is stopped until `ai/__init__.py` (not in its `Owns`) stops importing `ai.expand` when it loads, or the lead settles another way.
 
+Task 3, the palette tables:
+
+12. **`ai` loads `plan_to_spec` on first use.** [`ai/__init__.py`](../../../../../ai/__init__.py) imports `ai.schema` only; `ai.plan_to_spec` and `from ai import plan_to_spec` import `ai.expand` then. So a module the generators load may import `ai.themes` (or `ai.schema`) at its top: [`generators/semantics.py`](../../../../../generators/semantics.py) does. This lifts decision 11's stop. A bare `import ai` no longer loads `ai.expand`; nothing relied on it.
+13. **How the tables are built.** `_file_palettes(hold)` gives the themes whose colours hold there, in the files' `place` order, each colour a plain tuple; a theme with no colours is in no table. A `tint` wears its theme's palette (the same dict) only when the theme's colours hold in every zone. The order changed (`lava_forge` now before `ice_keep`; tints `water`, `lava`, `ice`); no reader goes by position (the commit `306c46c2` lists them).
+14. **The material snapshot check fails on this branch without this step.** `python scripts/material_snapshot.py --check` gives 7 panel-wall lines since the panel bond merge (`16487462`), the same 7 with and without task 3's commit. The lead re-records it on master; this step does not.
+
 ## Follow-ups
 
 ## Notes
