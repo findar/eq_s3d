@@ -11,12 +11,9 @@ in ``geometry``: layout, the builder and the walk gate share them.
 
 from __future__ import annotations
 
-from dataclasses import replace
 import math
 import random
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
-
-from .context import NO_PASSAGE
 
 if TYPE_CHECKING:
     from ..geometry import Polygon
@@ -216,103 +213,6 @@ def add_hidden_wall(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
         plane_quad(plane + out * HIDDEN_DEPTH, out, floor - reach, top + reach, corridor_flags)
 
 
-def _wrap_reveals(mb, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat: int) -> None:
-    """A doorway's frame wraps round into the opening, as a door's dressed jambs and head run
-    through the wall's thickness: from each framed door (``_surround_doors`` records them)
-    the passage's sides and roof take the frame's stone one frame stone deep (its jamb's
-    width), the sides in the jamb's courses, the roof in the head's upright stones, both
-    running on from the face's own. Past that the passage keeps its own walls, whatever its
-    rooms call for (a rock passage stays rock). The floor keeps its own; every face across
-    the line the frame stops at is cut on it, so the faces either side share their edges."""
-    from ..geometry import REVEAL_SHARE, SURROUND_SNAP, Polygon, _clip_keep
-    for end in ("from", "to"):
-        r = mb.ctx.reveals.get((cor.id, end))
-        if r is None:
-            continue
-        axis, at, out, w = r["axis"], r["at"], r["out"], r["w"]
-        k_ax = 0 if axis == 0 else 1
-        depth = lambda v, k_ax=k_ax: out * ((v.x, v.y)[k_ax] - at)       # noqa: E731
-        along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
-        lo, hi = r["c0"] - w, r["c1"] + w
-        strips, sur_mat, cols, courses = r["strips"], r["mat"], r["cols"], r["courses"]
-        # No deeper than a quarter of the passage, so a short one between two framed doors
-        # still shows its own walls between its two mouths.
-        run_len = math.hypot(cor.to_x - cor.from_x, cor.to_y - cor.from_y)
-        if run_len > 0:
-            w = min(w, REVEAL_SHARE * run_len)
-        # The frame stops on a line the passage already has where one lies near its stone's
-        # depth (a step's edge, the passage's own grid): a cut a hair beside it would leave a
-        # strip of faces too thin to hold their texture's scale. Its stones stretch to suit.
-        ds = sorted({depth(mb.vertices[j]) for p in mb.polygons[start:]
-                     for j in (p.v1, p.v2, p.v3)
-                     if lo <= along(mb.vertices[j]) <= hi})
-        ds = [d for d in ds if abs(d - w) < SURROUND_SNAP * w]
-        if ds:
-            w = min(ds, key=lambda d: abs(d - w))
-
-        def strip(name, x, strips=strips):
-            y0, y1 = strips[name]
-            return (y0 + (y1 - y0) * min(max(x, 0.0), 1.0)) / 256.0
-        new: List[Polygon] = []
-        corners = set()
-        did = False
-        for p in mb.polygons[start:]:
-            vs = [mb.vertices[j] for j in (p.v1, p.v2, p.v3)]
-            d0, d1 = min(depth(v) for v in vs), max(depth(v) for v in vs)
-            if d1 <= 1e-3 or d0 >= w - 1e-3 or max(along(v) for v in vs) < lo \
-                    or min(along(v) for v in vs) > hi or p.material == sur_mat:
-                new.append(p)
-                continue
-            near = _clip_keep(vs, lambda v: w - depth(v))
-            far = _clip_keep(vs, lambda v: depth(v) - w)
-            pieces = [(far, p.material)] if far else []
-            if near:
-                ax = [vs[1].x - vs[0].x, vs[1].y - vs[0].y, vs[1].z - vs[0].z]
-                bx = [vs[2].x - vs[0].x, vs[2].y - vs[0].y, vs[2].z - vs[0].z]
-                n = (ax[1] * bx[2] - ax[2] * bx[1], ax[2] * bx[0] - ax[0] * bx[2],
-                     ax[0] * bx[1] - ax[1] * bx[0])
-                ln = math.sqrt(sum(c * c for c in n)) or 1.0
-                nz, n_ax = n[2] / ln, abs((n[0], n[1])[k_ax]) / ln
-                if p.material == wall_mat and abs(nz) < 0.3 and n_ax < 0.9:
-                    # A side, square to the door or splayed: the jamb's courses up it, its
-                    # stone's length into the wall (a splay's a little drawn out along it).
-                    if r.get("u_course"):
-                        u_of = lambda v, f=r["u_course"]: f(v.z)              # noqa: E731
-                    elif courses:
-                        q_at, _dq = courses
-                        u_of = lambda v, q_at=q_at: q_at(v.z) / cols          # noqa: E731
-                    else:
-                        u_of = lambda v: (r["top"] - v.z) / w                # noqa: E731
-                    pieces.append(([replace(v, u=u_of(v), v=strip("jamb", depth(v) / w))
-                                    for v in near], sur_mat))
-                    did = True
-                elif p.material == ceiling_mat and nz < -0.7:
-                    # The soffit: the head's upright stones, on from the face's.
-                    near = [replace(v, u=(along(v) - r["elo"]) / r["run"],
-                                    v=strip("head", depth(v) / w)) for v in near]
-                    pieces.append((near, sur_mat))
-                    did = True
-                else:
-                    pieces.append((near, p.material))
-            for vs_, mat in pieces:
-                ids = []
-                for v in vs_:
-                    if abs(depth(v) - w) < 1e-4:
-                        # Only the cut's own corners: the faces either side of it share
-                        # them. (Every corner would re-fan the door plane's faces round
-                        # corners they already met as before, leaving the room's faces
-                        # a diagonal its own outline doesn't close.)
-                        corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
-                    ids.append(len(mb.vertices))
-                    mb.vertices.append(v)
-                for j in range(1, len(ids) - 1):
-                    new.append(Polygon(ids[0], ids[j], ids[j + 1], mat, p.flags))
-        mb.polygons[start:] = new
-        if did and corners:
-            mb._close_cuts(start, -1, sorted(corners), skip=set())
-            mb._drop_slivers(start)
-
-
 def _trim_breach_head(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
     """End a breach's passage ceiling at its rim's face (S-392-Req-2). The rim's rock stands
     ``BREACH_SET_BACK`` behind the wall plane (``_add_breach_rim``), its head hanging down to
@@ -350,93 +250,6 @@ def _trim_breach_head(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None
             kept.extend(mb._trim_at_door(poly, axis, face, inward, c0, c1, floor,
                                          lambda i, j, a, p: mb._edge_cut(cut_at, i, j, a, p)))
         mb.polygons[start:] = kept
-
-
-def _door_runout(mb, axis: int, cross: float, end: float, other: float,
-                 passage=None) -> Optional[float]:
-    """``door_runout`` over the doors of the corridor being built."""
-    from ..geometry import door_runout
-    if passage is None:
-        passage = NO_PASSAGE
-    return door_runout(passage.doors, axis, cross, end, other)
-
-
-def _door_at(mb, p, q, passage=None):
-    """``door_at`` over the doors of the corridor being built."""
-    from ..geometry import door_at
-    if passage is None:
-        passage = NO_PASSAGE
-    return door_at(passage.doors, p, q)
-
-
-def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
-    """End the corridor's floor, walls and ceiling at each room's wall plane (step 252,
-    S-252-Req-1; step 256, S-256-Req-1).
-
-    A corridor's end stands ``_wall_point``'s inset (2 u) inside its room, so at a flush
-    door its end floor lay on the room's floor, coplanar, over a strip that deep (where
-    the two materials differ the seam z-fought there), and its walls and ceiling stood
-    that far into the room past the door's jambs and lintel. Every face this corridor
-    added (from polygon ``start``) whose corners past a door's plane lie within
-    ``DOOR_TRIM_REACH`` of it is cut at the plane and keeps the part outside the room:
-    a wall or ceiling face always, there meeting the room wall's jamb or lintel; an
-    up-facing face only when those corners lie on the room's floor, which reaches the
-    plane and holds the rest. A drop's ledge (not on the room's floor) keeps its floor.
-    No route decision or draw moves. ``doors`` is ``_door_planes``'s list; ``flared``
-    ``(axis, plane)`` -> ``(lo, hi)``, a raced door's splay (``door_flares``), whose jambs
-    are trimmed across its whole cut."""
-    if not doors:
-        return
-    cut_at: Dict[Tuple[int, int, int, float], int] = {}
-
-    def cut(i, j, axis, plane):
-        return mb._edge_cut(cut_at, i, j, axis, plane)
-
-    kept: List[Polygon] = []
-    for poly in mb.polygons[start:]:
-        pieces = [poly]
-        for axis, plane, inward, c0, c1, floor, fits in doors:
-            lo, hi = (flared or {}).get((axis, plane), (0.0, 0.0))
-            pieces = [q for p in pieces for q in mb._trim_at_door(p, axis, plane, inward,
-                                                                 c0 - lo, c1 + hi, floor, cut, fits)]
-        kept.extend(pieces)
-    mb.polygons[start:] = kept
-
-
-def _trim_at_door(mb, poly: Polygon, axis: int, plane: float, inward: float, c0: float,
-                  c1: float, floor: float, cut, fits: bool = True) -> List[Polygon]:
-    """``poly`` less its part past one door's plane (``_trim_door_ends``): its pieces
-    outside when it is a wall or ceiling face there, or an up-facing face lying on the
-    room's `floor` there; else itself."""
-    from ..geometry import DOOR_TRIM_EPS, DOOR_TRIM_REACH, DOOR_TRIM_TOL, _fan_cut
-    ids = (poly.v1, poly.v2, poly.v3)
-    vs = [mb.vertices[i] for i in ids]
-    d = [inward * ((v.x if axis == 0 else v.y) - plane) for v in vs]
-    if max(d) <= DOOR_TRIM_EPS:
-        return [poly]
-    ax_, ay_ = vs[1].x - vs[0].x, vs[1].y - vs[0].y
-    bx_, by_ = vs[2].x - vs[0].x, vs[2].y - vs[0].y
-    up = ax_ * by_ - ay_ * bx_ > 0
-    if not up and not fits:
-        return [poly]
-    # A wall stands on the strip's edge, c0 or c1 at the plane; an angled run-out's walls
-    # lean off it by up to the inset times the angle's tangent, inside the reach.
-    slack = DOOR_TRIM_EPS if up else DOOR_TRIM_REACH
-    across = sum((v.y if axis == 0 else v.x) for v in vs) / 3
-    if across < c0 - slack or across > c1 + slack:
-        return [poly]
-    if any(dk > DOOR_TRIM_EPS and (dk > DOOR_TRIM_REACH or (up and abs(v.z - floor) > DOOR_TRIM_TOL))
-           for dk, v in zip(d, vs)):
-        return [poly]
-    out = []
-    for k in range(3):
-        i, j = ids[k], ids[(k + 1) % 3]
-        di, dj = d[k], d[(k + 1) % 3]
-        if di <= DOOR_TRIM_EPS:
-            out.append(i)
-        if (di < -DOOR_TRIM_EPS and dj > DOOR_TRIM_EPS) or (di > DOOR_TRIM_EPS and dj < -DOOR_TRIM_EPS):
-            out.append(cut(i, j, axis, plane))
-    return _fan_cut(out, poly)
 
 
 def _add_opening(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:

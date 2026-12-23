@@ -992,7 +992,7 @@ class MeshBuilder:
 
     _surround_doors = _rooms._surround_doors
 
-    _wrap_reveals = _openings._wrap_reveals
+    _wrap_reveals = _part_reveal._wrap_reveals
 
     _drop_slivers = _rooms._drop_slivers
 
@@ -1138,13 +1138,13 @@ class MeshBuilder:
 
     _corridor_mouths = _part_mouth._corridor_mouths
 
-    _door_runout = _openings._door_runout
+    _door_runout = _part_door_ends._door_runout
 
-    _door_at = _openings._door_at
+    _door_at = _part_door_ends._door_at
 
-    _trim_door_ends = _openings._trim_door_ends
+    _trim_door_ends = _part_door_ends._trim_door_ends
 
-    _trim_at_door = _openings._trim_at_door
+    _trim_at_door = _part_door_ends._trim_at_door
 
     def _shaft_water(self, cor: CorridorSpec, spec: ZoneSpec):
         """For a water column (``cor.shaft``): ``(water material or None,)``; for a ladder

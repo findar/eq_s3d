@@ -37,7 +37,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 3, 4, 5
   - Owns: `generators/mesh/passage/rough.py`, `generators/mesh/corridors.py` (`_two_anchor_runs`, `_add_rough_leg`), `generators/geometry.py` (its alias line)
 
-- [ ] 7. The door ends to `passage/door_ends.py`, the reveal to `passage/reveal.py`
+- [x] 7. The door ends to `passage/door_ends.py`, the reveal to `passage/reveal.py`
   - Card: [cards/07-door-ends.md](cards/07-door-ends.md)
   - Type: agent · Size: M · Depends: 3, 4, 5
   - Owns: `generators/mesh/passage/door_ends.py`, `generators/mesh/passage/reveal.py`, `generators/mesh/openings.py` (`_wrap_reveals`, `_door_runout`, `_door_at`, `_trim_door_ends`, `_trim_at_door`), `generators/geometry.py` (their five alias lines)
