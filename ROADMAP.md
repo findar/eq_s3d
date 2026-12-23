@@ -520,6 +520,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 471 | [passage parts](docs/pillars/P-9-engineering/slices/S-471-passage-parts/tasks.md) | P-9 | in flight |
 | 472 | [brief layouts](docs/pillars/P-9-engineering/slices/S-472-brief-layouts/tasks.md) | P-9 | in flight |
 | 473 | [brief structure](docs/pillars/P-9-engineering/slices/S-473-brief-structure/tasks.md) | P-9 | in flight |
+| 474 | [brief structure more](docs/pillars/P-9-engineering/slices/S-474-brief-structure-more/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
