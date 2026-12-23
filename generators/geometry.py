@@ -1397,7 +1397,7 @@ class MeshBuilder:
 
     _add_bend_wall = _corridors._add_bend_wall
 
-    _add_straight_leg = _corridors._add_straight_leg
+    _add_straight_leg = _part_straight._add_straight_leg
 
     _add_rough_leg = _corridors._add_rough_leg
 
@@ -1415,11 +1415,11 @@ class MeshBuilder:
 
     _add_bridge_span = _bridges._add_bridge_span
 
-    _seg_quad = _corridors._seg_quad
+    _seg_quad = _part_straight._seg_quad
 
-    _add_ramp_corridor = _corridors._add_ramp_corridor
+    _add_ramp_corridor = _part_straight._add_ramp_corridor
 
-    _add_stepped_corridor = _corridors._add_stepped_corridor
+    _add_stepped_corridor = _part_straight._add_stepped_corridor
 
     # ------------------------------------------------------------------
     # Planned staircases (steps == AUTO_STAIRS)
