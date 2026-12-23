@@ -110,7 +110,9 @@
      "note",
      "head laid as painted; jambs flipped across the diagonal (strip's left end at the head)"
     ]
-   ]
+   ],
+   "layout_file": "layouts/tomb_doorframe_wall.png",
+   "words": "doorway frame of sealed tomb stone, carved niches"
   },
   {
    "file": "tomb_frieze_wall.png",
@@ -182,7 +184,9 @@
      "note",
      "bed joints every 42.6667 px, the first 41.2857 px down (whole courses fit the tile; a joint may fall between pixels)"
     ]
-   ]
+   ],
+   "layout_file": "layouts/tomb_frieze_wall.png",
+   "words": "frieze carved in sealed tomb stone, carved niches"
   },
   {
    "file": "tomb_panel_wall.png",
@@ -250,7 +254,9 @@
      "note",
      "bed joints every 42.6667 px, the first 41.2857 px down (whole courses fit the tile; a joint may fall between pixels)"
     ]
-   ]
+   ],
+   "layout_file": "layouts/tomb_panel_wall.png",
+   "words": "panel carved in sealed tomb stone, carved niches"
   },
   {
    "file": "craft_trim_knuckles_wall.png",
@@ -284,7 +290,9 @@
      "note",
      "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
     ]
-   ]
+   ],
+   "layout_file": "layouts/craft_trim_knuckles_wall.png",
+   "words": "trim knuckles wall"
   },
   {
    "file": "craft_trim_sill_wall.png",
@@ -318,7 +326,9 @@
      "note",
      "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
     ]
-   ]
+   ],
+   "layout_file": "layouts/craft_trim_sill_wall.png",
+   "words": "trim sill wall"
   },
   {
    "file": "doorway_floor_stone_sand_trimsheet_wall.png",
@@ -347,7 +357,9 @@
    "own_targets": null,
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": "layouts/doorway_floor_stone_sand_trimsheet_wall.png",
+   "words": "doorway frame (floor_stone_sand_trimsheet)"
   },
   {
    "file": "craft_ossuary_cemented_wall.png",
@@ -376,7 +388,9 @@
    "own_targets": null,
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": "layouts/craft_ossuary_cemented_wall.png",
+   "words": "ossuary cemented wall"
   },
   {
    "file": "craft_ossuary_wall.png",
@@ -405,7 +419,9 @@
    "own_targets": null,
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": "layouts/craft_ossuary_wall.png",
+   "words": "ossuary wall"
   },
   {
    "file": "craft_skull_wall_wall.png",
@@ -434,7 +450,9 @@
    "own_targets": null,
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": "layouts/craft_skull_wall_wall.png",
+   "words": "skull wall wall"
   },
   {
    "file": "liquid_water.png",
@@ -459,7 +477,9 @@
    "own_targets": null,
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": null,
+   "words": "still dark cave water surface"
   },
   {
    "file": "tomb_ceiling.png",
@@ -488,7 +508,9 @@
    "own_targets": null,
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": "layouts/tomb_ceiling.png",
+   "words": "tomb vaulted ceiling"
   },
   {
    "file": "tomb_floor.png",
@@ -520,7 +542,9 @@
    },
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": "layouts/tomb_floor.png",
+   "words": "cold crypt flagstone, dust"
   },
   {
    "file": "tomb_rock_wall.png",
@@ -549,7 +573,9 @@
    "own_targets": null,
    "own_tolerance": 0.25,
    "color_tolerance": 24,
-   "guides": []
+   "guides": [],
+   "layout_file": "layouts/tomb_rock_wall.png",
+   "words": "rough cave rock wall"
   },
   {
    "file": "tomb_wall.png",
@@ -607,7 +633,9 @@
      "note",
      "bed joints every 42.6667 px, the first 41.2857 px down (whole courses fit the tile; a joint may fall between pixels)"
     ]
-   ]
+   ],
+   "layout_file": "layouts/tomb_wall.png",
+   "words": "sealed tomb stone, carved niches"
   }
  ]
 }

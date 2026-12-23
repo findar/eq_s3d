@@ -29,7 +29,8 @@ gathers from them what art those builds would draw. It writes one folder,
 | `brief.md` | the texture brief for a person: every rule and every material, with its template | [`generators/textures/brief.py`](../generators/textures/brief.py) | no |
 | `slots.json` | every texture the plans draw, one entry a material ([below](#slotsjson)) | the same | no |
 | `pack.toml` | a pack manifest to fill in for the finished pictures ([below](#packtoml)) | the same | no |
-| `templates/<material>.png` | one template picture a material: today's picture under guide lines | the same | no |
+| `templates/<material>.png` | one template picture a material: today's picture under guide lines, for a person | the same | no |
+| `layouts/<material>.png` | the same picture alone: the tile as the generator draws it today, `tile_px` square, 24-bit colour, with no guide lines, labels or border. It is the layout a tool repaints: the stones, boards or plates are where the mesh expects them | the same | no |
 | `check_textures.py` | a copy of [`scripts/check_textures.py`](../scripts/check_textures.py), which checks finished pictures against `slots.json` with only Python, NumPy and Pillow | the same | no |
 | `brief.json` | the format number, the theme's colours, words and light, the room types, the art style ([below](#briefjson)) | [`generators/theme_brief.py`](../generators/theme_brief.py) | yes |
 | `props.json` | every kind of Prop the theme's decor rules ask for, with the pack limits ([below](#propsjson)) | the same | yes |
@@ -105,7 +106,7 @@ the same bytes.
 | `room_types` | list of strings | the room types the sampled plans' rooms take, sorted (`ossuary`, `vault`) | | each plan's `room.semantic_type` |
 | `art_style` | object | the whole of `styles/art_style.json` ([below](#stylesart_stylejson)) | | that file |
 | `texture_style` | object | the texture style guide: light, finish, wear and the four look measures, with what is still open | | [`styles/texture_sheet.json`](../styles/texture_sheet.json) `style`, whole |
-| `files` | object | the other files: `{"textures": "slots.json", "props": "props.json", "pack": "pack.toml", "templates": "templates/", "check": "check_textures.py", "readme": "brief.md"}` | | constants |
+| `files` | object | the other files: `{"textures": "slots.json", "props": "props.json", "pack": "pack.toml", "templates": "templates/", "check": "check_textures.py", "readme": "brief.md", "layouts": "layouts/"}` | | constants |
 
 ## `props.json`
 
@@ -190,6 +191,12 @@ it, don't compare its bytes). The texture sheet,
 | `slots[].own_tolerance` | number | how far from an own target a picture may be | fraction |
 | `slots[].color_tolerance` | integer | how far from `average_color` a channel may be | `rgb` 0 to 255 |
 | `slots[].guides` | list | what the template draws: `["hline", y]`, `["vline", x]`, `["box", [x0, y0, x1, y1, label]]`, `["note", text]` | px |
+| `slots[].layout_file` | string or null | the material's plain picture, from the brief's folder (`"layouts/tomb_wall.png"`); `null` where it has no painted recipe (a liquid, a face never seen) | |
+| `slots[].words` | string or null | what the texture shows, in the build's own words (`"frieze carved in sealed tomb stone, carved niches"`). A theme's floor and wall carry the words of `brief.json`'s `colours`; a doorway frame, band or panel names its wall's. Some are only the material's name spelled out (`"trim sill wall"`): a tool should add its own where they are thin | |
+
+A tool that paints a texture starts from `layout_file` and keeps what it shows in place; the
+template is the same picture marked up for a person to read. The words are those the build's
+materials carry (`MaterialSpec.description`); the brief writes none of its own.
 
 `check_textures.py`'s opening lines say how the four look measures are taken.
 
@@ -251,8 +258,8 @@ A change to the style goes in `styles/art_style.json` first, then in the guides.
 
 [`tests/fixtures/brief/tomb/`](../tests/fixtures/brief/tomb/brief.json) holds the tomb brief's four data files, `brief.json`,
 `props.json`, `slots.json` and `pack.toml`, from `python scripts/texture_brief.py --theme tomb`
-(8 seeds, 16 rooms). Not `brief.md`, whose wording may change freely, nor the templates or the
-check script. [`tests/test_theme_brief.py`](../tests/test_theme_brief.py) (a `slow` test, so in the full tier only)
+(8 seeds, 16 rooms). Not `brief.md`, whose wording may change freely, nor the templates, the
+layouts or the check script. [`tests/test_theme_brief.py`](../tests/test_theme_brief.py) (a `slow` test, so in the full tier only)
 writes a fresh tomb brief and compares the four files with the fixture, naming the first field
 that differs.
 

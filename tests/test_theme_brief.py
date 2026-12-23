@@ -46,6 +46,15 @@ def test_tomb_brief_matches_the_fixture(tmp_path):
         got = json.loads((tmp_path / name).read_text(encoding="utf-8"))
         where = first_difference(want, got)
         assert where is None, f"{name}: {where} differs from the fixture. To refresh it: {REFRESH}"
+    # The plain layout pictures aren't in the fixture; each slot's must be there, at tile size.
+    from PIL import Image
+    slots = json.loads((tmp_path / "slots.json").read_text(encoding="utf-8"))
+    for slot in slots["slots"]:
+        if slot["layout_file"] is None:
+            assert slot["average_color"] is None, f"{slot['file']}: a painted slot with no layout picture"
+            continue
+        with Image.open(tmp_path / slot["layout_file"]) as im:
+            assert (im.size, im.mode) == ((slots["tile_px"],) * 2, "RGB"), slot["layout_file"]
     want = (FIXTURE / "pack.toml").read_text(encoding="utf-8").splitlines()
     got = (tmp_path / "pack.toml").read_text(encoding="utf-8").splitlines()
     line = next((i + 1 for i, (w, g) in enumerate(zip(want, got)) if w != g), None)
