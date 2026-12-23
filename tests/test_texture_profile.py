@@ -13,7 +13,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from analyzer.style_builder import LOOK_KEYS, SURFACES, look_stats, texture_profile
+from analyzer.style_builder import (FIDELITY_KEYS, LOOK_KEYS, SURFACES, fidelity_stats, look_stats,
+                                    texture_profile)
 from core.env import env_value
 
 STYLES = Path(__file__).resolve().parent.parent / "styles"
@@ -73,3 +74,28 @@ def test_y2_measurement_is_deterministic():
     a = json.dumps(texture_profile(eq, zones), indent=2)
     b = json.dumps(texture_profile(eq, zones), indent=2)
     assert a == b
+
+
+# -- the stock fidelity (S-475) ------------------------------------------------------------
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_profiles_carry_the_stock_fidelity(theme):
+    tex = _profile(theme)["textures"]
+    fid = tex["fidelity"]
+    assert fid["textures_measured"] == tex["textures_measured"]      # the look's own pictures
+    for key in FIDELITY_KEYS:
+        assert 0 < fid[key]["p10"] <= fid[key]["p50"] <= fid[key]["p90"]
+    assert fid["detail_px"]["p90"] <= 256
+
+
+def test_fidelity_stats_on_known_images():
+    rng = np.random.default_rng(0)
+    palette = rng.integers(0, 256, (16, 3), dtype=np.uint8)
+    flat = palette[rng.integers(0, 16, (256, 256))]
+    assert fidelity_stats(flat) == {"colours": 16, "detail_px": 256}   # fine noise: full size
+    y, x = np.mgrid[0:256, 0:256]
+    for wave, size in ((64, 32), (32, 64), (16, 128), (4, 256)):       # finer waves need more pixels
+        v = 128 + 100 * np.sin(2 * np.pi * x / wave) * np.sin(2 * np.pi * y / wave)
+        assert fidelity_stats(np.repeat(v[..., None], 3, 2).astype(np.uint8))["detail_px"] == size
+    one = np.full((256, 256, 3), 90, np.uint8)
+    assert fidelity_stats(one) == {"colours": 1, "detail_px": 32}

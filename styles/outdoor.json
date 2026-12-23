@@ -150,7 +150,20 @@
       "burningwood",
       "eastwastes"
     ],
-    "textures_measured": 475
+    "textures_measured": 475,
+    "fidelity": {
+      "colours": {
+        "p10": 1140,
+        "p50": 2739,
+        "p90": 4308
+      },
+      "detail_px": {
+        "p10": 128,
+        "p50": 256,
+        "p90": 256
+      },
+      "textures_measured": 475
+    }
   },
   "entrance_gap": {
     "source": "scripts/entrance_gap_survey.py (step 42 task 1): 488 ways in over 61 stock outdoor zones, 430 faced (gap >= 32 u); percentiles p10/p50/p90; arrivals from the EQEmu database (zone, zone_points)",

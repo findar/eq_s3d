@@ -1,0 +1,25 @@
+Move: the stock textures' colours and detail size, measured and in the brief
+
+analyzer/style_builder.py gains fidelity_stats (the colours a picture has,
+and the size of its finest detail: the smallest of 32, 64 and 128 it can be
+shrunk to and scaled back from within a quarter of its brightness spread)
+and fidelity_profile over a profile's zones. scripts/measure_fidelity.py
+adds textures.fidelity to the four measured profiles; every older number
+keeps its bytes (one line gains a comma). The brief's slots.json gains
+fidelity_bands as its last key, and BRIEF_FORMAT.md says how each number is
+measured. Advice only: the brief's check does not judge it, no build reads it.
+
+Measured on the look's own stock pictures (p10 / p50 / p90):
+  dungeon  903 pictures  colours 581 / 2064 / 4148  detail 128 / 256 / 256
+  cave     784           colours 779 / 2030 / 4352  detail 128 / 256 / 256
+  city     632           colours 791 / 2422 / 5024  detail 128 / 256 / 256
+  outdoor  475           colours 1140 / 2739 / 4308 detail 128 / 256 / 256
+Stock pictures are richer than a guess of 64 colours at 128 pixels.
+
+equiv.py check --fast: 38 of 38 the same, no re-record. The tomb fixture's
+slots.json gains only fidelity_bands.
+
+Task: S-475-stock-fidelity/1
+Serves: Priority 0; G-5
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

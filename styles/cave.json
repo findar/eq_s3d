@@ -149,6 +149,19 @@
       "gukbottom",
       "warrens"
     ],
-    "textures_measured": 784
+    "textures_measured": 784,
+    "fidelity": {
+      "colours": {
+        "p10": 779,
+        "p50": 2030,
+        "p90": 4352
+      },
+      "detail_px": {
+        "p10": 128,
+        "p50": 256,
+        "p90": 256
+      },
+      "textures_measured": 784
+    }
   }
 }

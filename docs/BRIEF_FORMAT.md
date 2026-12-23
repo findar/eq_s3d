@@ -176,6 +176,7 @@ it, don't compare its bytes). The texture sheet,
 | `tile_px` | integer | every picture's side | px |
 | `look_bands` | object | by look profile, the band of the four look measures a picture keeps to (from `styles/<profile>.json` `textures.look`) | |
 | `slots` | list | one entry a material, by slot then name | |
+| `fidelity_bands` | object | by look profile, how rich the stock game's pictures are: [the stock fidelity](#the-stock-fidelity). Advice; the check does not judge it | |
 | `slots[].file` | string | the picture's file name: the game's material name and `.png` | |
 | `slots[].kind`, `slot` | string | the texture sheet's slot: its key and its name | |
 | `slots[].repeats` | string | how the tile repeats on the mesh: `both`, `across`, `strips` (a frame's strips) or `none` | |
@@ -201,6 +202,23 @@ template is the same picture marked up for a person to read. The words are those
 materials carry (`MaterialSpec.description`); the brief writes none of its own.
 
 `check_textures.py`'s opening lines say how the four look measures are taken.
+
+### The stock fidelity
+
+<a id="the-stock-fidelity"></a>
+`fidelity_bands` tells an art tool how rich a picture of the stock game is, so its own need
+not be richer or poorer. It is by look profile, like `look_bands`, and measured on the same
+stock pictures (256 px a side). Each measure gives its 10th, 50th and 90th percentile
+(`p10`, `p50`, `p90`).
+
+| Measure | Meaning | Unit |
+|---|---|---|
+| `colours` | how many different colours the picture has, as the game draws it. A compressed stock picture shows more colours than its artist chose | count |
+| `detail_px` | the size of the picture's finest detail: the smallest of 32, 64 and 128 the picture can be shrunk to (each pixel the average of those it covers) and scaled back up from (bicubic) with its brightness off by no more than a quarter of its own spread (root mean square, against the standard deviation of its brightness); 256 where none will do. A wave 64 pixels long measures 32, one 32 long 64, one 16 long 128 | px across the picture |
+
+A tool measures its own picture the same way
+([`analyzer/style_builder.py`](../analyzer/style_builder.py), `fidelity_stats`). A profile
+measured before these numbers existed has no entry.
 
 <a id="structure-file"></a>
 ## `structure/<material>.npz`

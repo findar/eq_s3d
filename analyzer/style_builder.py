@@ -187,6 +187,22 @@ class StyleBuilder:
         print(f"Texture profile written to {out_path}")
         return profile
 
+    def update_fidelity(self, theme: str) -> Optional[Dict]:
+        """Measure only the fidelity (``fidelity_profile``) of the zones ``styles/<theme>.json``'s
+        look was measured on, and add it as ``textures.fidelity``; every other value keeps its
+        bytes. ``None``, and nothing written, where the file has no look or no zone can be read."""
+        out_path = self.output_dir / f"{theme}.json"
+        if not out_path.exists():
+            return None
+        profile = json.loads(out_path.read_text(encoding="utf-8"))
+        zones = (profile.get("textures") or {}).get("zones")
+        found = fidelity_profile(self.eq_path, zones) if zones else None
+        if not found:
+            return None
+        profile["textures"]["fidelity"] = found
+        out_path.write_bytes((json.dumps(profile, indent=2) + "\n").encode("utf-8"))
+        return found
+
 
 # ---------------------------------------------------------------------------
 # Texture_Profile (interesting textures spec Requirement 2)
@@ -214,6 +230,61 @@ def look_stats(rgb: np.ndarray) -> Dict[str, float]:
     edge = (np.abs(np.diff(lum, axis=1)).mean() + np.abs(np.diff(lum, axis=0)).mean()) / 2
     return {"lum_mean": float(lum.mean()), "lum_std": float(lum.std()),
             "saturation": float(sat.mean()), "edge_energy": float(edge)}
+
+
+# Fidelity (S-475): how rich a stock picture is, for an art tool to hold its own to. Two
+# measures of one picture, over the same pictures the look is measured on:
+#   colours    the distinct colours in it. A compressed (DXT) picture shows more once decoded
+#              than its artist chose, so this is what the client draws, not the palette.
+#   detail_px  the size of its finest detail, as pixels across the picture: the smallest of
+#              FIDELITY_SIZES it can be shrunk to (averaging) and scaled back up (bicubic) from
+#              with its brightness off by no more than FIDELITY_LOSS of its own spread; its
+#              own size where none will do. A picture drawn small and scaled up measures small.
+FIDELITY_KEYS = ("colours", "detail_px")
+FIDELITY_SIZES = (32, 64, 128)
+FIDELITY_LOSS = 0.25
+
+
+def fidelity_stats(rgb: np.ndarray) -> Dict[str, int]:
+    """The fidelity of an (H, W, 3) uint8 image (``FIDELITY_KEYS``)."""
+    from PIL import Image
+    colours = len(np.unique(rgb.reshape(-1, 3), axis=0))
+    size = rgb.shape[0]
+    f = rgb.astype(np.float64) / 255.0
+    lum = 0.2126 * f[..., 0] + 0.7152 * f[..., 1] + 0.0722 * f[..., 2]
+    spread = max(float(lum.std()), 1e-6)
+    grey = Image.fromarray(np.clip(lum * 255 + 0.5, 0, 255).astype(np.uint8))
+    detail = size
+    for d in FIDELITY_SIZES:
+        if d >= size:
+            break
+        back = np.asarray(grey.resize((d, d), Image.BOX).resize((size, size), Image.BICUBIC)).astype(np.float64) / 255.0
+        if float(np.sqrt(((back - lum) ** 2).mean())) <= FIDELITY_LOSS * spread:
+            detail = d
+            break
+    return {"colours": int(colours), "detail_px": int(detail)}
+
+
+def fidelity_profile(eq_path: str | Path, zones: List[str]) -> Optional[Dict]:
+    """``FIDELITY_KEYS`` over every picture ``texture_profile`` measures the look on in *zones*,
+    each p10/p50/p90 (``None`` if none could be read)."""
+    from core.pfs import PfsArchive
+
+    eq_path = Path(eq_path)
+    stats: List[Dict[str, int]] = []
+    for zone in zones:
+        path = next((eq_path / f"{zone}{ext}" for ext in (".s3d", ".eqg")
+                     if (eq_path / f"{zone}{ext}").exists()), None)
+        if path is None:
+            continue
+        stats.extend(fidelity_stats(img) for img in _zone_images(PfsArchive.from_file(path)))
+    if not stats:
+        return None
+    out = {key: {k: int(v) for k, v in _pcts(np.array([s[key] for s in stats]), (10, 50, 90),
+                                                ("p10", "p50", "p90"), 0).items()}
+           for key in FIDELITY_KEYS}
+    out["textures_measured"] = len(stats)
+    return out
 
 
 def _surface_ratios(P: np.ndarray, T: np.ndarray, tris: np.ndarray) -> Dict[str, np.ndarray]:

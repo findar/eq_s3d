@@ -10,7 +10,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 3. The brief's `slots.json` gains `fidelity_bands` (last key); the format document describes it.
 
 ## Done when
-- [ ] `python -m pytest tests/test_texture_profile.py -q` passes, with: a picture of 16 colours counts 16; a picture drawn at 64 pixels and scaled up measures 64; fine noise measures the tile's own size; every profile that has a look has a fidelity.
+- [ ] `python -m pytest tests/test_texture_profile.py -q` passes, with: a picture of 16 colours counts 16; waves 64, 32 and 16 pixels long measure 32, 64 and 128; fine noise measures the tile's own size; every profile that has a look has a fidelity.
 - [ ] `python scripts/measure_fidelity.py` run twice writes the same bytes; `git diff styles/` shows only added lines.
 - [ ] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes; the tomb fixture's `slots.json` gains only `fidelity_bands`.
 - [ ] `python scripts/check_parts.py` and `python scripts/check_links.py` show nothing new.

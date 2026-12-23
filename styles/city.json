@@ -145,6 +145,19 @@
       "cabwest",
       "neriaka"
     ],
-    "textures_measured": 632
+    "textures_measured": 632,
+    "fidelity": {
+      "colours": {
+        "p10": 791,
+        "p50": 2422,
+        "p90": 5024
+      },
+      "detail_px": {
+        "p10": 128,
+        "p50": 256,
+        "p90": 256
+      },
+      "textures_measured": 632
+    }
   }
 }

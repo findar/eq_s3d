@@ -651,5 +651,19 @@
    "words": "sealed tomb stone, carved niches",
    "structure_file": "structure/tomb_wall.npz"
   }
- ]
+ ],
+ "fidelity_bands": {
+  "dungeon": {
+   "colours": {
+    "p10": 581,
+    "p50": 2064,
+    "p90": 4148
+   },
+   "detail_px": {
+    "p10": 128,
+    "p50": 256,
+    "p90": 256
+   }
+  }
+ }
 }
