@@ -22,3 +22,4 @@ Close by [`AGENTS.md`](../../../../../../AGENTS.md), "Closing a slice". This ste
 - Before step 5 opens, check `origin` for a change to the format of `rules/` again.
 
 ## Result
+✔ closed on the lead's batch over master `f84b49e8` (holds the merge `875e3e3a`) · gate 889 passed, 10 xfailed; full 8442 passed, 3 failed, 11 skipped, 19 xfailed; the 3 failures passed alone on `0fb1bcf1`. Stop point, fresh session: the full corpus 47 of 47 the same; `check_commits` over the merge 18 checked, 0 bad, over phase 4d so far (`ff17eedd^1..0fb1bcf1`) 298 checked, 0 bad; the "add one theme" test 1 xfailed

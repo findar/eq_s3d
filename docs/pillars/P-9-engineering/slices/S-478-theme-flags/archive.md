@@ -2,6 +2,24 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `0f3d69fc` | The loader ([`ai/themes.py`](../../../../../ai/themes.py)) takes a theme's flags, style profile, ladder wood, `beside` and `against` lists and floor pools, and a closed `[liquids]`; the template and the rule editor's check take them too |
+| 2 | `09fa5e5c` | The 12 files in `rules/themes/` say what each theme has, with the values the tables in code held |
+| 3 | `2324c470` | `WATER_BY_THEME` and `SLIME_BY_THEME` in [`generators/liquid_looks.py`](../../../../../generators/liquid_looks.py) are built from the files |
+| 4 | `07002425` | `ISLAND_THEMES`, `LAVA_DISTRICTS`, `SUMP_SLIME`, the themes with the cave's light and a theme's own `FLOOR_POOLS` rows in [`generators/semantics.py`](../../../../../generators/semantics.py), and `LAVA_THEMES` in `generators/wilderness/matrix.py`, are built from the files |
+| 5 | `11911f0f` | The pair tables in [`generators/districts.py`](../../../../../generators/districts.py), and `_DUG` and `PURPOSE_PROFILE` in [`ai/expand.py`](../../../../../ai/expand.py), are built from the files |
+| 6 | `1a64a6e7` | `LADDER_WOOD` in [`generators/ladder.py`](../../../../../generators/ladder.py) is built from the files |
+| 7 | `960f83e0` | `PIT_HOME` is gone from `generators/geometry.py`: a race digs when its home theme's file says `races_dig` |
+| 8 | `2308b9d9` | The "add one theme" test's check 5 is what the theme has (its water, slime, wood and neighbour); the probe that shows wall 5 is down; the format settled (Decisions 19 to 24) |
+| 9 | this close | Trackers; P-9's `DESIGN.md` says what a theme file holds and which module builds each table; [step 424](../../../P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md) task 1 loses the zone picker's tables; the held-files line of `AGENTS.md` |
+
+One merge into master: `875e3e3a`. Every code commit is a `Move:`; `check_commits` over the merge: 18 checked, 0 bad, and no change under `tests/fixtures/equiv/`. No value and no build changed; `python scripts/material_snapshot.py --check` says unchanged.
+
+The lead's batch over master `f84b49e8` (2026-12-23), which holds the merge: gate 889 passed, 10 xfailed; full 8442 passed, 3 failed, 11 skipped, 19 xfailed. The three failures passed alone on `0fb1bcf1` (3 passed): a deadline in `test_eqmap.py::test_parser_tolerance`, the known timing test `test_y7_recipe_textures_add_at_most_2s` ([P-9-46](../../OPEN.md#p-9-46)), and `test_flow_scripts.py::test_repo_tables_are_current`, a stale generated table that merge `0fb1bcf1` refreshed. The run lists no xfailed test by name; alone, `python -m pytest tests/test_add_theme.py -q -n 0 -rx` gives 1 xfailed, its reason step 6's.
+
+The stop point's check, by a fresh session at `0fb1bcf1`: the full corpus, `python scripts/equiv.py check`, 47 of 47 cases the same with no re-record; `check_commits` over phase 4d so far: `bb11d627^1..0fb1bcf1` (steps 2 to 4, from before step 476's merge), 100 checked, 0 bad, and `ff17eedd^1..0fb1bcf1` (from before step 1 opened), 298 checked, 0 bad.
+
 ## Decisions
 
 1. **The liquid looks go in the theme files, as the plan says** (the lead, at opening). `WATER_BY_THEME` and `SLIME_BY_THEME` move to `rules/themes/<name>.toml`, not to a liquids rule file. [S-424](../../../P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md) task 1 planned the same two tables for `rules/liquids/`; it has not started, and this step's close amends its card and `Owns`. Task 3's ruling is this line.
@@ -45,3 +63,9 @@ Task 8, the test, the probe and the format:
 ## Follow-ups
 
 ## Notes
+
+- Phase 4d reached its stop point after step 4. Steps 5 to 8 still give each table keyed by theme under `rules/` a default row (5), build the list of themes from the folder so the "add one theme" test loses its mark (6), add the checks that keep it true (7) and make the brief read the theme files (8).
+- Nothing refuses a pair that one file lists `beside` and another `against` (Decision 16). Only a setting's folder can hold one; the rule editor's check is where a refusal would go.
+- Step 5's default Archetype must reach `semantics.ARCHETYPES` before `generators.districts` builds its tables (Decision 22).
+- The proof script of Decision 10 (`tables.py`, `before.txt`) went with the step's scratch folder; its last lines are in the task commits' bodies.
+- `PIT_HOME` is gone (task 7 ran), so phase 5 and step 7 have no line of it to take.
