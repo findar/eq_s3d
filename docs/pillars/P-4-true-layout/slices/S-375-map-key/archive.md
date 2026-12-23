@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Key clear and District names in it: The key covers nothing, and names the Districts | `ac2495b7` |
+| 2 | Acceptance section: Acceptance section for the Map key | `13802b65` |
+| 3 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 
