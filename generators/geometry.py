@@ -802,7 +802,7 @@ class MeshBuilder:
 
     add_hidden_wall = _part_hidden.add_hidden_wall
 
-    add_end_wall = _corridors.add_end_wall
+    add_end_wall = _part_end_wall.add_end_wall
 
     _covers_of = _floors._covers_of
 
@@ -1305,9 +1305,9 @@ class MeshBuilder:
 
     _bend_square = staticmethod(_routes._bend_square)
 
-    _add_corner_walls = _corridors._add_corner_walls
+    _add_corner_walls = _part_bends._add_corner_walls
 
-    _add_bend_wall = _corridors._add_bend_wall
+    _add_bend_wall = _part_bends._add_bend_wall
 
     _add_straight_leg = _part_straight._add_straight_leg
 
@@ -1315,7 +1315,7 @@ class MeshBuilder:
 
     _add_winding_leg = _part_winding._add_winding_leg
 
-    _add_corner_fill = _corridors._add_corner_fill
+    _add_corner_fill = _part_bends._add_corner_fill
 
     # ------------------------------------------------------------------
     # Bridges (step 7 task 11): the deck over a lower room's slot
