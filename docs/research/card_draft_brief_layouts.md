@@ -1,7 +1,6 @@
 # Draft card: the brief writes a plain layout picture and each slot's words
 
-**A draft for the lead. It is not opened, belongs to no slice, and no agent runs it from
-here.** To use it, the lead opens a slice in the plan's
+**Opened on 2026-12-22 as [step 472](../pillars/P-9-engineering/slices/S-472-brief-layouts/tasks.md); its card there is the one to work from.** This draft is kept as written. To use it, the lead opens a slice in the plan's
 [phase 4d](../REARCHITECTURE.md#phase-4d-themes-as-data-and-the-brief), gives it requirement
 IDs, checks it against the code of that day, and copies it into the slice's `cards/`.
 Written 2026-12-22 against master `e9d5f36d`.

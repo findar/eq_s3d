@@ -600,6 +600,18 @@ style doesn't repay one.
 8. **The brief reads the theme files.** The fixture from step 1 must come out the same; that
    is the proof, with no new test.
 
+**Added to step 1 (2026-12-22):** the brief also writes each material's plain picture
+(`layouts/`) and which words each slot takes (`slot_words`), so an art tool reads the folder
+and nothing else ([step 472](pillars/P-9-engineering/slices/S-472-brief-layouts/tasks.md)).
+It runs now, as step 1 did, and moves nothing.
+
+**After step 8 (the owner, 2026-12-22):** the first four steps of the
+[builders and history proposal](research/builders_and_history.md#what-it-needs-in-order) join
+this phase, in its order: the look at three stock zones, the group file's format with one
+group nothing reads, intents, words and lore in the theme file, and the brief joining them
+for each slot. None changes a build. They are not part of this phase's "Done when" below, and
+the proposal's later steps stay a proposal until its experiment passes.
+
 **Held while it runs:** `generators/semantics.py`, `generators/districts.py`,
 `generators/liquid_looks.py`, `generators/ladder.py`, `ai/schema.py`,
 `styles/texture_recipes.json`. It also edits one line each in `geometry.py` and `layout.py`;

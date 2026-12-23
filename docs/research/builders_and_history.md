@@ -429,7 +429,8 @@ draws today.
 3. **Intents, words and lore in the theme file** (planned: `rules/themes/<name>.toml`, the
    plan's phase 4d).
 4. **The brief joins them:** for each slot, the family, pattern and motif the pair comes to,
-   and the words. A new field is a new format number.
+   and the words. They are new fields, so the format number stays
+   ([`docs/BRIEF_FORMAT.md`](../BRIEF_FORMAT.md): a new field doesn't raise it).
 5. **The first experiment** (below), rigged by hand, with no new code.
 6. **One structured material key** in place of the name parsers (the plan's phase 9 puts it
    first when an axis is added; builder, holder and mark are such axes).
@@ -488,12 +489,14 @@ It must be able to fail, and it must not pass on what a build already shows.
 
 ## Open questions for the owner
 
-- Is history on by default once a look passes, or always asked for?
-- May steps 1 to 4 join the plan's phase 4d, which Priority 0 covers, or do they wait?
+None is open.
 
 Answered (2026-12-22): a holder can be a group with no one race; a history belongs to one
 build, and a shared world comes only through pins; the sidecar carries the hints for a game;
-packs made by an outside art tool are wanted.
+packs made by an outside art tool are wanted. History stays off by default, also after a look
+passes: a build shows a history only when asked. Steps 1 to 4 join the plan's
+[phase 4d](../REARCHITECTURE.md#phase-4d-themes-as-data-and-the-brief), after its step 8. The
+sidecar's `history` block is always written, as the review settled.
 
 ## Kept for later
 
