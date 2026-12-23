@@ -1255,12 +1255,17 @@ def _apply_regions_and_lights(spec: ZoneSpec, tint: str) -> None:
                         base_r * intensity, base_g * intensity, base_b * intensity)
 
 
+#: The themes whose rooms are never torch-lit: those whose file says ``torchlit = false``
+#: (``rules/themes/<name>.toml``, read by ``ai.themes``; the cave).
+_UNLIT_THEMES = frozenset(t.name for t in _theme_files() if not t.torchlit)
+
+
 def _room_light(room: RoomSpec, rt: RoomType) -> Tuple[float, float, float]:
-    """The room's base light: its Room_Type's, except that a room of the ``cave`` Purpose
-    (a cave zone's, or a cave District's) is never torch-lit. A shared type there that
-    lights ``_WARM`` (warren, collapsed_gallery, passage) takes ``_CAVE`` instead, at the
-    type's own intensity (district-looks Requirement 3)."""
-    if room.room_theme == "cave" and rt.light == _WARM:
+    """The room's base light: its Room_Type's, except that a room of a Purpose that is not
+    torch-lit (``_UNLIT_THEMES``: a cave zone's room, or a cave District's) never is. A
+    shared type there that lights ``_WARM`` (warren, collapsed_gallery, passage) takes
+    ``_CAVE`` instead, at the type's own intensity (district-looks Requirement 3)."""
+    if room.room_theme in _UNLIT_THEMES and rt.light == _WARM:
         return _CAVE
     return rt.light
 
@@ -1628,7 +1633,7 @@ LAVAFALL_WIDTH_H = (2.0, 4.0)
 #: this across (H), with lava this wide round it (H) bar its footbridge, which is this wide
 #: (H) and lands toward the doors.
 ISLAND_ROOMS = ("forge", "vault")
-ISLAND_THEMES = ("lava_forge",)
+ISLAND_THEMES = tuple(t.name for t in _theme_files() if t.islands)   # ``islands = true``
 ISLAND_CHANCE = 0.3
 ISLAND_SHARE = 0.15
 ISLAND_ACROSS_H = (2.0, 3.5)
@@ -1735,26 +1740,47 @@ SLIME_FLUSH_CHANCE = 0.6
 FEATURE_POOL_SIZE = {"pool": (16.0, 48.0), "basin": (12.0, 30.0), "slime": (12.0, 37.0)}
 FEATURE_POOL_MIN_H = {"pool": 2.0, "basin": 1.5, "slime": 1.5}
 FEATURE_POOL_SHARE = 0.3
-#: The themes whose collapsed galleries and caverns crack with lava (a lava District).
-LAVA_DISTRICTS = ("lava_forge",)
+#: The themes whose collapsed galleries and caverns crack with lava (a lava District):
+#: those whose file says ``lava = true`` (``rules/themes/<name>.toml``).
+LAVA_DISTRICTS = tuple(t.name for t in _theme_files() if t.lava)
+
+
+def _floor_pools(any_theme: Dict[str, Tuple[Tuple[str, float, Tuple[str, ...]], ...]]
+                 ) -> Dict[str, Tuple[Tuple[str, float, Tuple[str, ...]], ...]]:
+    """``any_theme``'s rows with each theme file's ``[[pools]]`` rows put in (the themes in
+    their ``place`` order, a file's rows in its order): a row goes in its room type's list
+    just before the first any-theme row of its form, or at the end when there is none, with
+    the theme's name as its one theme."""
+    out = {room: list(rows) for room, rows in any_theme.items()}
+    for theme in _theme_files():
+        for pool in theme.pools:
+            rows = out.setdefault(pool.room, [])
+            at = next((i for i, (form, _chance, themes) in enumerate(rows)
+                       if form == pool.form and not themes), len(rows))
+            rows.insert(at, (pool.form, pool.chance, (theme.name,)))
+    return {room: tuple(rows) for room, rows in out.items()}
+
+
 #: Floor features cut as pools (S-320 design "The features, their themes and rates"):
 #: room type -> ((form, chance, themes), ...). An entry with themes holds only in them, and
 #: comes before the same form's entry for any theme. A room takes at most one form besides
 #: its Room_Type's own (a forge's lava). The chance scales with the Features control and
-#: the room's ``structure`` Scale, as a ``rules/rooms/layouts.toml`` line's does.
-FLOOR_POOLS: Dict[str, Tuple[Tuple[str, float, Tuple[str, ...]], ...]] = {
+#: the room's ``structure`` Scale, as a ``rules/rooms/layouts.toml`` line's does. The rows
+#: here hold in any theme, or in a lava one; a row that holds in one theme is a ``[[pools]]``
+#: row of that theme's file (``_floor_pools``).
+FLOOR_POOLS: Dict[str, Tuple[Tuple[str, float, Tuple[str, ...]], ...]] = _floor_pools({
     "forge":             (("fissure", 0.4, ()),),
     "collapsed_gallery": (("fissure", 0.4, LAVA_DISTRICTS),),
     "cavern":            (("fissure", 0.4, LAVA_DISTRICTS),),
     "shrine":            (("pool", 0.15, ()), ("basin", 0.15, ())),
-    "inner_sanctum":     (("pool", 0.2, ()), ("basin", 0.3, ("corrupted_sanctum",)), ("basin", 0.2, ())),
-    "ossuary":           (("pool", 0.2, ("sunken_ruin",)), ("slime", 0.15, ("corrupted_sanctum",))),
+    "inner_sanctum":     (("pool", 0.2, ()), ("basin", 0.2, ())),
     "grotto":            (("pool", 0.25, ()),),
     "crystal_grotto":    (("pool", 0.5, ()),),     # the mirror pool
     "warren":            (("slime", 0.1, ()),),
-}
-#: A sump's water is slime this often in these themes (the sump's flood, or its pool).
-SUMP_SLIME = (0.4, ("sunken_ruin", "mine_delve"))
+})
+#: A sump's water is slime this often in the themes whose file says ``sump_slime = true``
+#: (the sump's flood, or its pool).
+SUMP_SLIME = (0.4, tuple(t.name for t in _theme_files() if t.sump_slime))
 
 
 def pool_form(stem: str) -> str:
