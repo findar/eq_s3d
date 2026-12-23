@@ -73,6 +73,7 @@
     at each race's home theme no race's edge fidelity fell more than 0.008 and the two biggest
     rooms kept their kinds; sarnak and giant fortresses already had one and don't change. Owns
     widened to `generators/topology/embed.py` (the lead, 2026-12-23).
+12. **A room's reached floor follows a drop down from its door** (task 5). `room_context._reached` goes down by any drop up to `layout.MAX_DROP` (the gate's `max_drop`) and up only by `STEP_UP`: with the second hall, war_city_troll's throne room is entered by a one-way drop and read as reached only on its ledge, so decor placed nothing there. A generator may not import the gate, so `test_room_context` holds both limits equal to its agent's. Owns widened to `generators/room_context.py` (the lead, 2026-12-23).
 
 ## Follow-ups
 
@@ -109,3 +110,4 @@
 - Task 5's second hall builds the equiv corpus's `dungeon_junction` case (goblin cave, seed 963)
   without its crossing: the walk gate now passes it, so the case no longer records a refusal. Its
   plan or seed in `scripts/equiv.py` is the corpus's owner's to re-pin.
+  Built with the second hall switched off, the same code reproduces the old refusal (`corr_1: gap`); the gate's code (`analyzer/`, `generators/pipeline.py`) is unchanged on the branch.
