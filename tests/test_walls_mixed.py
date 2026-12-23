@@ -109,7 +109,9 @@ from generators.layout import room_links
 # purpose: c7c8a063 (all; passages take their room's ceiling), d41ac698 (built; larger frame stones),
 # S-459's halls by theme, adjoining rooms and kept links (all; the layout), 9f134590 (built; walls in
 # matched tiles), S-459's seam cut and 42e2e1ab (built; the frames), 5a33a152 (all; the sacred wing).
-NAMED = {"rough": "e2b0c962fb5794306094d12540ff0309ba316d72bd89c2a759a8b8e8407d79c3", "hewn": "dc0ee692254e464e5ebe866bb6041f365f9119bcce205a7a62887ab0042d2420", "built": "55f93ecdef850b941c6315b2a66fbee620452493d457d1749cb11755dbb2f262"}
+# Recaptured 2026-12-23 (built only; a carved panel's sides break the joints over and under it, so the
+# temple's panel wall picture and its UVs move). rough and hewn keep their hashes.
+NAMED = {"rough": "e2b0c962fb5794306094d12540ff0309ba316d72bd89c2a759a8b8e8407d79c3", "hewn": "dc0ee692254e464e5ebe866bb6041f365f9119bcce205a7a62887ab0042d2420", "built": "5e9f9b45969da21d571309626ba9b122705e976cef336151df3078c57090a9f1"}
 
 
 def _plan(**fields):

@@ -15,7 +15,7 @@
   "seed": 462,
   "export": "brellsarena"
  },
- "seconds": 4.3,
+ "seconds": 2.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "663ce983086ce179",
  "walk": {
@@ -54,13 +54,13 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
-   "ter_cp_doors.ter": "29619a3f91c5551b",
+   "ter_cp_doors.ter": "6ab849d1098259ce",
    "fortress_floor.dds": "96618b7f2aac0056",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "fortress_panel_wall.dds": "8370696694069992",
-   "(the archive)": "6fd13104638a245d"
+   "fortress_panel_wall.dds": "254b1d477dbdbc42",
+   "(the archive)": "c5136f320b308fe9"
   },
-  "cp_doors.glb": "340f11f4aef5064b",
+  "cp_doors.glb": "ef32ea783e40b035",
   "cp_doors.rooms.json": {
    "recipe": "de4550c14840271e",
    "rooms": "4f53cda18c2baa0c",
@@ -120,11 +120,11 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
-   "ter_brellsarena.ter": "29619a3f91c5551b",
+   "ter_brellsarena.ter": "6ab849d1098259ce",
    "fortress_floor.dds": "96618b7f2aac0056",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "fortress_panel_wall.dds": "8370696694069992",
-   "(the archive)": "2bfbad5c994d28c0"
+   "fortress_panel_wall.dds": "254b1d477dbdbc42",
+   "(the archive)": "276d407dd318468a"
   },
   "export/brellsarena/brellsarena.sql": "b812f090679b5d21",
   "export/brellsarena/brellsarena.zone.json": {

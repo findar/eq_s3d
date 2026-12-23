@@ -2,6 +2,14 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `83e0a9bc` | `tests/test_add_theme.py` and its made-up theme file `tests/fixtures/themes/made_up.toml`: a fresh process builds a zone with a theme that is one file in a folder named by `EQ_S3D_THEMES`; a strict expected failure until phase 4d step 6 |
+| 2 | `5baba7e1` | The five walls between today's code and a passing test, each with the step that takes it down (Decisions 4 to 8), and what every table keyed by theme does for a theme with no row (Decisions 9 to 14) |
+| 3 | this close | Trackers; P-9's `DESIGN.md` describes the test |
+
+One merge into master: `bb11d627`. No code moved and no build changed. Batch 479, `8fb18a1b`, over `31277bf5`: gate 889 passed; full 8325 passed, 3 failed, all 3 passing alone (two re-pointed to another seed in that commit, one the known timing test). The batch's logs were not kept, so that commit is the record. It gives no xfailed count; the test is a strict expected failure and is not among the three failures, so it was xfailed.
+
 ## Decisions
 
 Task 1, where the code differs from [`design.md`](design.md):
@@ -31,7 +39,11 @@ The tables keyed by theme that the plan's step 5 names, for a theme with no row:
 
 ## Follow-ups
 
+None. The five walls are the work of phase 4d's steps 3 to 6, not open items.
+
 ## Notes
+
+- The `rules/` format at close (2026-12-23): no format change in flight. The newest commits to the format code (`generators/rule_registry.py`, `rule_schema.py`, `rule_refs.py`, `rules/_templates/`) are `8fc4e1bb` (2026-12-21, the stock catalogue leaves the rule editor) and `8c42de8b` (2026-12-20); `rule_registry.py` itself last changed on 2026-12-17 (`3a77600e`). The local copy of `origin/master` is at master's head (not fetched for this check), and the only local branch not merged is step 477's own.
 
 - The probe ran one zone: a classic dungeon at seed 7, and `plan_to_spec` alone for a 24-room graph plan with the made-up theme as a District Purpose, which gave a spec with no error. No districted zone was built.
 - Name tests that stop nothing here but still ask which theme it is (step 4's work): `SLIME_BY_THEME`, `ISLAND_THEMES`, `LAVA_THEMES`, and the names in `districts.py` and `ladder.py`.

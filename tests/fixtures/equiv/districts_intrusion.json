@@ -50,7 +50,7 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "corrupted_sanctum_abandoned_rock_floor.dds": "c11cc7b7c4bb78a4",
    "prop_fixture_goblin_barrel.mod": "4edf10c3040f9e97",
-   "ter_districts_intrusion.ter": "5b43e6a497daf992",
+   "ter_districts_intrusion.ter": "f8331711a11395a3",
    "prop_fixture_candle.mod": "60cdccc90e7d330a",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "prop_fixture_goblin_brazier.mod": "76b35670e6b5bd1a",
@@ -115,7 +115,7 @@
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
    "prop_fixture_urn.mod": "a0aa49fbe7986393",
    "corrupted_sanctum_abandoned_wall.dds": "406be14b8a5de833",
-   "fortress_panel_wall.dds": "8370696694069992",
+   "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
    "prop_fixture_f570d88d5f.dds": "35a22c8c6103491c",
    "prop_fixture_web.mod": "b5f935acf671aa12",
@@ -125,9 +125,9 @@
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "(the archive)": "26e9bcc85eecb972"
+   "(the archive)": "384c1a0c18ddffd4"
   },
-  "districts_intrusion.glb": "feb43bb3913d40b5",
+  "districts_intrusion.glb": "115dedab8c21c392",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
    "rooms": "539710f41f2d1607",

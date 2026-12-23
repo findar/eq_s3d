@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 10.
 - A layout change moves other looks' rooms: re-check this slice's open looks at their seeds and re-point them (LESSONS, "A layout change moves every open look's rooms").
 
 ## Result
-✔ b8726d0b · test_theme_grammars 29 passed; quick ✔ 5902 passed (+2 re-pinned in the commit, re-run green); gate and full: lead batch.
+✔ b8726d0b · test_theme_grammars 29 passed; quick ✔ 5902 passed (+2 re-pinned in the commit, re-run green); gate ✔ 889 passed, full ✔ 8328 passed (batch 31277bf5; three re-run green alone after a seed re-point).

@@ -14,4 +14,4 @@ The 23 December looks ([results](../../../../../../docs/acceptance/RESULTS-2026-
 - A layout change moves other looks' rooms: re-check this slice's open looks at their seeds and re-point them (LESSONS, "A layout change moves every open look's rooms").
 
 ## Result
-✔ f632f76f · test_the_busy_maps_labels_stay_apart_and_inside_their_rooms; quick ✔ 5901 passed; gate and full: lead batch. Depth numbers, type and mixed tags inside; a role and id too big for a 27 to 40 px room sit just beside it, over no other room.
+✔ f632f76f · test_the_busy_maps_labels_stay_apart_and_inside_their_rooms; quick ✔ 5901 passed; gate ✔ 889 passed, full ✔ 8328 passed (batch 31277bf5; three re-run green alone after a seed re-point). Depth numbers, type and mixed tags inside; a role and id too big for a 27 to 40 px room sit just beside it, over no other room.

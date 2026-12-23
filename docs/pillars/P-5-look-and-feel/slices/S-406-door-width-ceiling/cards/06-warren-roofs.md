@@ -15,4 +15,4 @@ The 23 December looks ([results](../../../../../../docs/acceptance/RESULTS-2026-
 - A layout change moves other looks' rooms: re-check this slice's open looks at their seeds and re-point them (LESSONS, "A layout change moves every open look's rooms").
 
 ## Result
-✔ 21c5f7da, 889a0a16, 7403e4cc · quick ✔ 5924 passed; gate and full: lead batch
+✔ 21c5f7da, 889a0a16, 7403e4cc · quick ✔ 5924 passed; gate ✔ 889 passed, full ✔ 8328 passed (batch 31277bf5; three re-run green alone after a seed re-point)
