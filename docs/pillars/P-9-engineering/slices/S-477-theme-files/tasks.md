@@ -27,7 +27,7 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
   - Type: agent · Size: M · Depends: 2
   - Owns: `styles/texture_recipes.json`, `generators/textures/recipes.py`, `tests/test_texture_recipes.py`
 
-- [ ] 5. The test checks the surfaces; the probe; the format settled
+- [x] 5. The test checks the surfaces; the probe; the format settled
   - Card: [cards/05-test.md](cards/05-test.md)
   - Type: agent · Size: S · Depends: 3, 4
   - Owns: `tests/test_add_theme.py`, `tests/fixtures/themes/made_up.toml`, this slice's `archive.md`
