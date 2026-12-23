@@ -51,9 +51,10 @@ from core.ter import (
     TerFile,
     Vertex,
 )
+from ai.themes import themes as _theme_files
 from generators.semantics import race_scale
 from generators.textures.dds import rgba_to_dds
-from generators.textures.sites import uv_scale
+from generators.textures.sites import MATERIALS as SITE_MATERIALS, uv_scale
 
 #: A human ladder's width, rail outside to rail outside (stock ``LADDER14``: 3.5 u).
 WIDTH = 3.5
@@ -86,25 +87,33 @@ MAT_SLAB = 1
 #: boards) or a Site material (``timber``, ``crude_timber``).
 PLANKS = "planks"
 
-#: Each dungeon theme's ladder wood (S-302-Req-1): ``(painter, base colour)``. The
-#: colour is the theme's own wood: oak in a fortress, pale frosted boards in an ice
-#: keep, soot-black in a lava forge, waterlogged in a sunken ruin. A Site painter
-#: keeps its own colour (``None``). A theme not named here (no theme, a city) takes
-#: the Site timber.
-LADDER_WOOD: Dict[str, Tuple[str, Optional[Tuple[int, int, int]]]] = {
-    "fortress": (PLANKS, (104, 78, 54)),
-    "war_city": (PLANKS, (100, 76, 52)),
-    "temple": (PLANKS, (128, 98, 66)),
-    "tomb": (PLANKS, (84, 72, 60)),
-    "wizard_lair": (PLANKS, (86, 66, 62)),
-    "corrupted_sanctum": (PLANKS, (78, 62, 54)),
-    "sunken_ruin": (PLANKS, (76, 78, 64)),
-    "ice_keep": (PLANKS, (128, 120, 112)),
-    "lava_forge": (PLANKS, (70, 54, 44)),
-    "warren": ("crude_timber", None),
-    "mine_delve": ("crude_timber", None),
-    "cave": ("crude_timber", None),
-}
+
+def _ladder_wood() -> Dict[str, Tuple[str, Optional[Tuple[int, int, int]]]]:
+    """:data:`LADDER_WOOD` from the theme files. A wood no painter can paint is left out,
+    so its theme takes the Site timber: planks with no colour, or a painter that is neither
+    ``planks`` nor a Site material (the rule editor's check refuses both; a file in a
+    setting's folder is not checked). A Site painter's colour, if a file gives one, is
+    dropped."""
+    out: Dict[str, Tuple[str, Optional[Tuple[int, int, int]]]] = {}
+    for theme in _theme_files():
+        if theme.wood is None:
+            continue
+        painter, rgb = theme.wood
+        if painter == PLANKS:
+            if rgb is not None:
+                out[theme.name] = (PLANKS, (int(rgb[0]), int(rgb[1]), int(rgb[2])))
+        elif painter in SITE_MATERIALS:
+            out[theme.name] = (painter, None)
+    return out
+
+
+#: Each dungeon theme's ladder wood (S-302-Req-1): ``(painter, base colour)``, the ``[wood]``
+#: of its theme file (``rules/themes/<name>.toml``, read by ``ai.themes``), in the files'
+#: ``place`` order. The colour is the theme's own wood: oak in a fortress, pale frosted
+#: boards in an ice keep, soot-black in a lava forge, waterlogged in a sunken ruin. A Site
+#: painter keeps its own colour (``None``). A theme not named here (no theme, a city, a
+#: theme whose file has no ``[wood]``) takes the Site timber.
+LADDER_WOOD: Dict[str, Tuple[str, Optional[Tuple[int, int, int]]]] = _ladder_wood()
 
 Vec = Tuple[float, float, float]
 
