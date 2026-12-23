@@ -30,16 +30,16 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 
 | Pillar | Open | In flight | Parked | Waiting | Someday | Total | Already fixed |
 |---|---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 2 | 13 | 21 | 41 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 1 | 13 | 20 | 42 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 4 | 0 | 3 | 1 | 55 | 63 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 9 | 16 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 27 | 5 | 188 | 275 | 144 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 1 | 20 | 24 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 6 | 73 | 107 | 104 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 27 | 4 | 188 | 274 | 145 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 5 | 73 | 106 | 105 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **46** | **43** | **46** | **27** | **401** | **563** | **489** |
+| **All** | **46** | **43** | **46** | **23** | **401** | **559** | **493** |
 
 ## Waiting on the user
 
@@ -70,7 +70,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [S-79 task 4](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | Step 79's short floor point in a cave room, in the client ([79.2](docs/acceptance/LOOKS.md#step-79-floor-fingers)) | P-2 |
 | [S-47 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | Step 47's zone row in the client ([47.1, 47.2](docs/acceptance/LOOKS.md#step-47-the-zone-row)) | P-3 |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([347.1 to 347.6](docs/acceptance/LOOKS.md#step-347-design-review)) | P-9 |
-| [Retire on proof](docs/acceptance/LOOKS.md#retire-the-looks-a-test-proves) | Say yes to retiring the looks a test proves: 412, 413.2, 422, 407, 406.2, 404.2, 401.2, 399, 378.2-3, 375, 371, 98, 93, 89, 63, 62.2, 60, 59, 57, 54.2, 53.3, 48, 45, 43, 42.2/42.4/42.5, 39, 44, [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20), [P-5-34](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-34), [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4), [P-7-34](docs/pillars/P-7-engaging/OPEN.md#p-7-34) | P-9 |
 | [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Decide: in temples and tombs nearly every shrine and ritual chamber has a dais; make those daises rarer so a dais marks the few important rooms? | P-5 |
 | [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Decide: may a straight link beside a stair shift its doors out of line or take a U-route (about 40 dropped links over seeds 1-160 come back), or do facing rooms always keep a straight corridor (step 416's ruling)? | P-5 |
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Pick the texture library path from the materials research ([RESEARCH](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity)) | P-5 |
@@ -110,7 +109,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)'s content renames never landed | waiting | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
-| [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Decor off by default not looked at in the browser | waiting | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-1-54](docs/pillars/P-1-web-app/OPEN.md#p-1-54) | Rule editor forms for every family | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-59](docs/pillars/P-1-web-app/OPEN.md#p-1-59) | No topology control before a build | open | [step 464 archive](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md#follow-ups) |
 
@@ -163,7 +161,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-31](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-31) | Room view's slow first call | parked | [step 15 archive](docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/archive.md) |
 | [P-5-32](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-32) | Boulders as short pillars; sunken court; flared columns | parked | [step 9 archive](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) |
 | [P-5-33](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-33) | Look: water's edge at a doorway | waiting | [step 24 archive](docs/pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/archive.md) |
-| [P-5-34](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-34) | Look: [step 25](docs/pillars/P-5-look-and-feel/slices/S-25-winding-routes/tasks.md) task 5's boss and dais fixes | waiting | [step 25 archive](docs/pillars/P-5-look-and-feel/slices/S-25-winding-routes/archive.md) |
 | [P-5-35](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-35) | Look: [step 26](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/tasks.md) task 10's Bridges, dais decor, stalactite | waiting | [step 26 archive](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) |
 | [P-5-36](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-36) | Look: [step 29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md) cave clumps | waiting | [step 29 archive](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) |
 | [P-5-37](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-37) | Look: [step 21](docs/pillars/P-5-look-and-feel/slices/S-21-cave/tasks.md) caves (acceptance skipped) | waiting | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
@@ -246,7 +243,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4) | Look: [step 18](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/tasks.md)'s resizes, tint, "the boss room" | waiting | [step 18 archive](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md) |
 | [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8) | The authoring hand-off: nothing supports the manual finishing pass | open | gap 2026-11-27 |
 | [P-6-52](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-52) | Flood water leaks past doors | open | [S-61-edit-ops look](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) |
@@ -267,7 +263,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-28](docs/pillars/P-7-engaging/OPEN.md#p-7-28) | Outdoor halls stop at ~1.6× | parked | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38) | Vertical travel: rests on long stairs, other stair and ramp types, water columns | open | the user, 2026-11-28 (step 32 look) |
 | [P-7-41](docs/pillars/P-7-engaging/OPEN.md#p-7-41) | Sinkholes, ravines, ruin stairs and wells not built (no survey signal for wells) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
-| [P-7-34](docs/pillars/P-7-engaging/OPEN.md#p-7-34) | Look: the quality banner | waiting | [step 19 archive](docs/pillars/P-7-engaging/slices/S-19-quality/archive.md) |
 | [P-7-35](docs/pillars/P-7-engaging/OPEN.md#p-7-35) | Look: palette and light across a Threshold | waiting | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-36](docs/pillars/P-7-engaging/OPEN.md#p-7-36) | Look: [step 22](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) District looks | waiting | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-37](docs/pillars/P-7-engaging/OPEN.md#p-7-37) | Look: [step 27](docs/pillars/P-7-engaging/slices/S-27-random-placement/tasks.md)'s angled openings and tunnels | waiting | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
@@ -308,7 +303,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-472 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+476 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
@@ -324,6 +319,10 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-193](docs/pillars/P-7-engaging/OPEN.md#p-7-193): Topology rules doc describes old wings | `0fe7e1fb` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 3: the guide's "Wing layers" describes the `[wing]` claim; filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
 | [P-7-192](docs/pillars/P-7-engaging/OPEN.md#p-7-192): Small zones lose their wings | `bd7fb97a` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) task 2: an always-on wing with no free branch takes a smaller claim; garrison, crypt and workings show in 41 to 60 of 60 zones at 6, 8 and 12 rooms; the mine delve's drowned wing is [P-7-198](docs/pillars/P-7-engaging/OPEN.md#p-7-198); filed from the [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups)) | P-7 |
 | [P-7-189](docs/pillars/P-7-engaging/OPEN.md#p-7-189): Graph climaxes smaller than their District's biggest room | `bade3ef9`, `b60d8e13` ([step 440](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) tasks 1 and 7: a climax past the bias grows in place to `HALL_LEAD` of its District's biggest floor; graph climaxes off the bias 453 to 13 of 1262, the rest rooms resized after the draw and intrusion's moved climaxes; filed from the [step 438 archive](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/archive.md#follow-ups)) | P-7 |
+| [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20): Decor off by default not looked at in the browser | `517dc941` (`test_decor_controls::test_the_pages_decor_list_starts_on_none`; retired 2026-12-23 at the owner's decision) | P-1 |
+| [P-5-34](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-34): Look: step 25 task 5's boss and dais fixes | `test_room_placement` (retired 2026-12-23 at the owner's decision) | P-5 |
+| [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4): Look: step 18's resizes, tint, "the boss room" | `test_resize`, `test_edit_interpreter` (retired 2026-12-23 at the owner's decision) | P-6 |
+| [P-7-34](docs/pillars/P-7-engaging/OPEN.md#p-7-34): Look: the quality banner | `517dc941` (`test_web_warnings::test_a_degraded_build_shows_the_quality_banner`; retired 2026-12-23 at the owner's decision) | P-7 |
 | [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138): Drops are one-way falls | `ce40bd12` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 7: a drop parts its floors and never climbs to its lip, and the gate keeps a way on from every room; look 457.1 passed, a drop reads as a fall with the way back a walk round; filed from the [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md)) | P-7 |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71): Drop returns stay rare | `0b224d4b` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 4: an intruder is entered one way as a whole when every drop of its pair lands in it; and since task 3 a drop needs no way back, so a rare return is no longer a gap; filed from the [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups)) | P-7 |
 | [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56): Linear crypt seed 58 fails | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |

@@ -129,6 +129,18 @@ def test_the_page_reads_the_list_from_the_server(client):
                                  "zone_types": ["dungeon", "city", "wilderness", "outdoor_dungeon"]}
 
 
+def test_the_pages_decor_list_starts_on_none(client):
+    """P-1-20: the page's Decor list has no option of its own, so filling it from
+    /api/controls takes the server's default, None, and Generate sends what it shows."""
+    from pathlib import Path
+    web = Path(__file__).resolve().parent.parent / "web"
+    assert client.get("/api/controls").json()["decor"]["default"] == "none" == DEFAULT_DECOR
+    assert '<select id="decor"></select>' in (web / "index.html").read_text(encoding="utf-8")
+    main_ts = (web / "src" / "main.ts").read_text(encoding="utf-8")
+    assert "sel.value = decor.values.includes(prev) ? prev : decor.default;" in main_ts
+    assert 'const decor = on("decor") ? sel("decor") || undefined : undefined;' in main_ts
+
+
 @pytest.mark.parametrize("body, named", [
     ({"controls": {"zone_type": "dungeon", "decor": "lots"}}, VALID_DECOR),
     ({"controls": {"zone_type": "dungeon", "decor": 2}}, VALID_DECOR),
