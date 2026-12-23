@@ -1,0 +1,17 @@
+# 5 — A warren's size mix under the great hall
+
+Index entry: [`tasks.md`](../tasks.md) task 5.
+
+## Goal
+The 23 December looks ([results](../../../../../../docs/acceptance/RESULTS-2026-12-23.md), failure 5, 401.1 ogre warren seed 1) found the great hall standing out (2.1 times the next room) but the rooms under it flat: room_4 and room_2 are no bigger than room_7, room_3 and room_1, and six of the eleven other rooms fall in 15k to 19k u². Make the size draw give a warren a spread below the great hall (a few large halls, more small ones), as task 1 meant. Don't edit `generators/semantics.py` (held by phase 4d); if the fix needs it, stop and report.
+
+## Done when
+- [ ] A check over seeds 0-19 at the 401.1 link's settings: the spread of room areas below the great hall (state the measure and the band, with before and after, in the commit body). Its test file green.
+- [ ] The walk gate passes the 401.1 links.
+- [ ] quick tier (gate and full: the lead's batch).
+
+## Pitfalls
+- [LESSONS](../../../../../../docs/LESSONS.md). Bar raiser: no loosened tests or bands; trace a corpus change before re-recording it.
+- A layout change moves other looks' rooms: re-check this slice's open looks at their seeds and re-point them (LESSONS, "A layout change moves every open look's rooms").
+
+## Result

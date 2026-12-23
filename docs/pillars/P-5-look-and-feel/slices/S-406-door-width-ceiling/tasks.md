@@ -21,9 +21,14 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-406-door-width-ceiling.md, its row in docs/acceptance/README.md
 
+- [ ] 6. A warren's roofs rise and fall
+  - Card: [cards/06-warren-roofs.md](cards/06-warren-roofs.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: the room's ceiling relief (`add_relief` in `generators/outline.py`), `rules/walls/*.toml`'s ceiling tune, their tests, the 406.1 and 406.3 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
+
 - [ ] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Depends: 3
+  - Type: human · Depends: 3, 6
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)

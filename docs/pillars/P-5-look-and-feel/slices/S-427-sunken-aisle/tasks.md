@@ -21,9 +21,14 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-427-sunken-aisle.md, its row in docs/acceptance/README.md
 
+- [ ] 6. A raised side reaches the wall, in one piece
+  - Card: [cards/06-aisle-sides-reach.md](cards/06-aisle-sides-reach.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: `generators/room_layouts.py`, their tests, the 427.1 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
+
 - [ ] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Depends: 3
+  - Type: human · Depends: 3, 6
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)

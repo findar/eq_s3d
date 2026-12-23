@@ -1,0 +1,17 @@
+# 6 — A warren's roofs rise and fall
+
+Index entry: [`tasks.md`](../tasks.md) task 6.
+
+## Goal
+The 23 December looks ([results](../../../../../../docs/acceptance/RESULTS-2026-12-23.md), failure 4, 406.3 gnoll warren seed 1) found only room_3's roof rising and falling (36% of it below 0.85 of the peak); room_2 has 9% and room_8 1%, so both read flat. Make every warren room's ceiling relief vary as task 2 meant. Don't edit `generators/semantics.py` (held by phase 4d); if the fix needs it, stop and report.
+
+## Done when
+- [ ] A check over the gnoll and ogre warren seeds the 406 looks use: in every warren room, at least the share you set of the roof lies below 0.85 of its peak, with headroom still at least the race's minimum (the measure and band, before and after, in the commit body). Its test file green.
+- [ ] The walk gate passes the 406 links.
+- [ ] quick tier (gate and full: the lead's batch).
+
+## Pitfalls
+- [LESSONS](../../../../../../docs/LESSONS.md). Bar raiser: no loosened tests or bands; trace a corpus change before re-recording it.
+- A layout change moves other looks' rooms: re-check this slice's open looks at their seeds and re-point them (LESSONS, "A layout change moves every open look's rooms").
+
+## Result
