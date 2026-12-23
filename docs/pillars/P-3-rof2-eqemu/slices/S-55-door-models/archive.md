@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Catalogue stock doors: Catalogue the stock door models | `67e835e7` |
+| 2 | Doors pick a model that fits: Each door takes the stock model that fits its doorway | `a1de4a8c` |
+| 3 | Acceptance section: Acceptance for door models | `39abfde8` |
+| 4 | The look: dropped 2026-12-21: by the owner's decision D-6 (docs/REARCHITECTURE.md): the look judged stock door models, which builds no longer use since step 465 | — |
 
 ## Decisions
 

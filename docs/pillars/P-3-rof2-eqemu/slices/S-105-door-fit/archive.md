@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Door choice by shape: Pick the door least stretched from its own shape | `a16060b9` |
+| 2 | Acceptance section: Acceptance file for door fit | `5506078a` |
+| 3 | The look: dropped 2026-12-21: by the owner's decision D-6 (docs/REARCHITECTURE.md): the look judged the stock door picked by size, which builds no longer use since step 465 | — |
 
 ## Decisions
 

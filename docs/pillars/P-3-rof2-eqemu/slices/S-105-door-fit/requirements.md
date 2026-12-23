@@ -1,6 +1,6 @@
 # Requirements — S-105 Door fit (roadmap step 105)
 
-> **STATUS: roadmap step 105, ready.** Drafted 2026-11-30 at master `cc881d35` by the lead.
+> **STATUS: roadmap step 105, done 2026-12-23.** Drafted 2026-11-30 at master `cc881d35` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-3 RoF2 and EQEmu](../../PLAN.md).
 
 ## Introduction
