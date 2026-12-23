@@ -17,17 +17,17 @@ Expected merges into master: 1, the step branch `agent/s478` (tasks 1 to 8); at 
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/themes/`, `tests/test_theme_files.py`
 
-- [ ] 3. The liquid looks are read from the theme files
+- [x] 3. The liquid looks are read from the theme files
   - Card: [cards/03-liquids.md](cards/03-liquids.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/liquid_looks.py`
 
-- [ ] 4. Lava, islands, pools and the cave's light are read from the theme files
+- [x] 4. Lava, islands, pools and the cave's light are read from the theme files
   - Card: [cards/04-lava-pools.md](cards/04-lava-pools.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: `generators/semantics.py`, `generators/wilderness/matrix.py`
 
-- [ ] 5. The pairs of Purposes, the dug themes and the profile are read from the theme files
+- [x] 5. The pairs of Purposes, the dug themes and the profile are read from the theme files
   - Card: [cards/05-purposes.md](cards/05-purposes.md)
   - Type: agent · Size: S · Depends: 4
   - Owns: `generators/districts.py`, `ai/expand.py`
