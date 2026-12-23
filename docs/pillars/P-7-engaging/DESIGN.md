@@ -35,9 +35,14 @@ eight have landed:
 - 5, stock-sized dungeons (the room cap is now 60): [step 458](slices/S-458-stock-size/tasks.md).
 - 7, halls that vary: [step 459](slices/S-459-hall-variety/tasks.md).
 
-Steps 455 to 459 still wait on their looks.
+Steps 455 and 459 still wait on their looks.
 
 ## Scale
+
+A zone takes 1 to 60 rooms (`MAX_ROOMS` in [`ai/schema.py`](../../../ai/schema.py)) by every way in: the controls, the
+CLI's `--rooms` and the page ([step 458](slices/S-458-stock-size/tasks.md)). Stock dungeons run 20 to 30 rooms and up
+to 77; every zone type builds and passes the walk gate at 60, the slowest in under two minutes. The page's room
+input starts at 16, a stock-sized first build.
 
 Rooms and corridors are sized from the resident race's body height H. Rooms are 2.5 to 10 H tall and 8 to 20 H
 across. Their sides spread as stock's do: the 5th to 95th percentile runs 0.66 to 2.1 times the median, 26 H at most.

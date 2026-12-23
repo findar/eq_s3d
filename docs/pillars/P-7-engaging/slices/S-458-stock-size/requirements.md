@@ -1,6 +1,6 @@
 # Requirements — S-458 Stock-sized dungeons (roadmap step 458)
 
-> **STATUS: roadmap step 458, ready.** Drafted 2026-12-18 at master `cf256b68` by the lead.
+> **STATUS: roadmap step 458, done 2026-12-23.** Drafted 2026-12-18 at master `cf256b68` by the lead.
 > Serves: Priority 1; G-1, G-3
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 

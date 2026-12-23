@@ -21,6 +21,6 @@ whether a stock-sized dungeon reads well, on the map and walking it.
 - [x] 4. Look: a stock-sized dungeon reads well
   - Card: [cards/04-look.md](cards/04-look.md)
   - Type: human · Size: S · Depends: 1, 2, 3
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4
