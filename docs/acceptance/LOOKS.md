@@ -924,12 +924,6 @@ The browser page's own tools.
 [S-417-Req-1](../pillars/P-1-web-app/slices/S-417-rule-editor/requirements.md#s-417-req-1).
 Waiting on your look ([task 4](../pillars/P-1-web-app/slices/S-417-rule-editor/cards/04-look.md)).
 
-**Hold off on 417.3 for now:** on 2026-12-23 its first check stopped the look: after a click on
-**Save**, nothing on the page made it plain that the file was saved, so the save either failed
-or gave too faint a sign. The rest of the test was not judged.
-[Task 6](../pillars/P-1-web-app/slices/S-417-rule-editor/cards/06-save-sign.md) finds which, and
-makes a save (and a save that fails) plain to see.
-
 #### What changed
 
 The recipes and rules that shape a build live in files under `rules/`. Until now you changed
@@ -958,13 +952,23 @@ same race, rooms and seed, and **Build in the viewer**. Now six rooms are labell
 four of them (room_1, room_4, room_5 and room_7) have a dais at the far end, each about a sixth of
 the floor. The two small storerooms, room_6 and room_11, have none.
 
+A save now shows in two places
+([task 6](../pillars/P-1-web-app/slices/S-417-rule-editor/cards/06-save-sign.md)). The **Save**
+button is grey until you change something. When you click it, it reads **Saving…** for a second
+or two, then turns green and reads **Saved ✓**, then goes grey again until your next change. The
+line under the file name turns into a bold green bar that flashes and reads
+"✓ Saved rooms/layouts.toml at" with the time. If a save does not work, that line turns red and
+says why, and Save stays lit.
+
 - Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>, then
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&room_count=12&seed=3&generate=1)
 
-- [ ] **[MUST]** Does Save say "Saved rooms/layouts.toml"?
+- [ ] **[MUST]** After you click Save, does the button turn green and read "Saved ✓", then go grey?
+- [ ] **[MUST]** Does the line under the file name flash green and read "✓ Saved rooms/layouts.toml at" with the time?
+- [ ] **[SHOULD]** Is the save plain to see without hunting for it?
 - [ ] **[MUST]** After the save, do more storerooms have a dais than before (four, not one)?
 - [ ] **[SHOULD]** Does each of those daises stand at the room's far end, away from its door?
-- [ ] **[MUST]** Back in the editor, set chance back to 0.3 and Save. Does the status say the loader takes it, and does the build go back to one storeroom dais?
+- [ ] **[MUST]** Back in the editor, set chance back to 0.3 and Save. Does it show the save again, and does the build go back to one storeroom dais?
 
 #### Known, not this step
 
