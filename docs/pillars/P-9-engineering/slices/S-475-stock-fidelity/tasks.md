@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s475`.
 
 ## Tasks
 
-- [ ] 1. Measure the stock textures' colours and detail size, and carry them in the brief
+- [x] 1. Measure the stock textures' colours and detail size, and carry them in the brief
   - Card: [cards/01-fidelity.md](cards/01-fidelity.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `analyzer/style_builder.py`, `scripts/measure_fidelity.py` (new), `styles/dungeon.json`, `styles/cave.json`, `styles/city.json`, `styles/outdoor.json`, `generators/textures/brief.py`, `docs/BRIEF_FORMAT.md`, `tests/test_texture_profile.py`, `tests/fixtures/brief/tomb/`
