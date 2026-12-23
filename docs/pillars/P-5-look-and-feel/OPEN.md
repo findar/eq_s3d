@@ -59,7 +59,6 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
 | <a id="p-5-33"></a>P-5-33 | The water's edge at a doorway (if it reads as a sheet hanging in the opening, carry the water into the corridor's run-out) | [step 24 archive](slices/S-24-flooded-rooms/archive.md) | waiting | — |
-| <a id="p-5-34"></a>P-5-34 | [Step 25](slices/S-25-winding-routes/tasks.md) task 5's fixes: the boss off the wall (case g), the dais top (case h) | [step 25 archive](slices/S-25-winding-routes/archive.md) | waiting | — |
 | <a id="p-5-35"></a>P-5-35 | [Step 26](slices/S-26-winding-control/tasks.md) task 10: the dropped Bridges, the dais decor, a stalactite over s644918873 room_12's south door | [step 26 archive](slices/S-26-winding-control/archive.md) | waiting | — |
 | <a id="p-5-36"></a>P-5-36 | [Step 29](slices/S-29-cave-clumps/tasks.md) (cave clumps): nothing looked at in 3D | [ROADMAP "Pick up here"](../P-9-engineering/history/ROADMAP-2026-11-28.md#-pick-up-here-next-session), carried from step 29 | waiting | — |
 | <a id="p-5-37"></a>P-5-37 | [Step 21](slices/S-21-cave/tasks.md) (caves): acceptance pass skipped at the user's word | [ROADMAP Done table](../P-9-engineering/history/ROADMAP-2026-11-28.md#done) | waiting | — |
@@ -311,6 +310,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-5-34"></a>P-5-34: [Step 25](slices/S-25-winding-routes/tasks.md) task 5's fixes: the boss off the wall (case g), the dais top (case h) | `test_room_placement` proves the dais and point-of-interest places (retired 2026-12-23 at the owner's decision; filed from the [step 25 archive](slices/S-25-winding-routes/archive.md)) |
 | <a id="p-5-400"></a>P-5-400: In the Default mode laid doorway frames and the skull and bone walls drew the pack's plain grey `wall_stone` | this commit (a frame is drawn from the wall's own pack picture in its larger stones; `craft_*` walls are drawn by their recipe; the user chose this, Dec 19) |
 | <a id="p-5-398"></a>P-5-398: Doorway frame cuts still open a wall seam after 6446e2dd (temple graph seed 4, froglok seed 18, ogre outdoor stacked) | this commit (frame cuts weld each cut plane to the gate's 0.01 u float32 reading and drop a no-area face only where it closes edges; the three builds and the gate tests pass) |
 | <a id="p-5-396"></a>P-5-396: A doorway surround leaves an open seam in a hewn wall (the hewn fortress, 16 rooms, moderate, seed 1 failed the gate first try) | textures: laid walls frame doors in their own courses (S-453, 2026-12-17): the frame cuts leave no sliver the gate reads as a seam; trims and laid frames are left out of the texel test; rough and hewn walls drop their frames |

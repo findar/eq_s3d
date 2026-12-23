@@ -45,7 +45,6 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 47: The zone row](#step-47-the-zone-row): 47.1, 47.2
 - [Questions for you](#questions-for-you)
   - [Step 347: Design review](#step-347-design-review): 347.1, 347.2, 347.3, 347.4, 347.5, 347.6
-  - [Retire the looks a test proves](#retire-the-looks-a-test-proves): 30 rows
 
 ## Graph layout
 
@@ -756,7 +755,6 @@ and the hall into it starts at room_5.
 | Seeds 1–40 (and 1840275513), graph and classic, 490 Thresholds | ends alike 72 → 0; Districts alike 41 → 0; cave Districts whose boss isn't a crystal grotto 95 of 246 → 0; crystal grottos that aren't a boss 37 → 0 |
 | 62.1 through `/api/generate` (seed 4) | before (master `709e5fd`): `corr_8` room_1 ossuary and room_3 ossuary both hue 218, level 0.44 and 0.42. After: hue 145 (level 0.31) and hue 180 (level 0.29). Tomb mean hue 145, sunken ruin 180. Sunken ruin's boss room_11 was a ritual chamber, now an inner sanctum |
 | 62.1 as laid out now (seed 4) | re-read at master `594e46e7` with `plan_to_spec` at the link's settings (the link builds and passes the walk check in one attempt). The zone was laid out again since, so the hall between the Districts is `corr_5`, from room_5 (the tomb's vault, hue 145, level 0.44) to room_6 (a flooded gallery, hue 180, level 0.29); room_1 and room_3 are both tomb rooms now. Tomb room_0 to room_5 all hue 145, sunken ruin room_6 to room_11 all hue 180; its boss room_11 is still an inner sanctum |
-| 62.2 through `/api/generate` (seed 1840275513) | before: fortress boss room_8 armory, cave boss room_11 collapsed gallery, room_5 crystal grotto as a dead end. After: throne, crystal grotto, no other grotto. The cave is `cave_abandoned` (mean level 0.21) |
 
 </details>
 
@@ -2254,43 +2252,3 @@ file sizes). Proposal 10 lists what the quick tests spend their time on and what
 | Measured by | `python scripts/design_metrics.py` at master `97848baf` |
 
 </details>
-
-### Retire the looks a test proves
-
-These looks check a fact that a test already proves, or that a test should prove. A fact gets a
-test, not a look ([`AGENTS.md`](../../AGENTS.md), "Validation never blocks other work"). Say yes
-(or name the rows to keep) and the lead ticks each look as retired. Rows marked "needs a test"
-get a test first.
-
-| Look | What it asked | The test that proves it |
-|---|---|---|
-| [412.1, 412.2](../pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | Small rooms small again; floors whole tiles | [`test_covered_floors`](../../tests/test_covered_floors.py) `::test_a_room_rounds_toward_its_race_size_mix`, `::test_a_built_room_is_whole_tiles_across` |
-| [413.2](../pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) (413.1 and 413.3 passed) | room_8 to room_9 joined, each with its own doors | [`test_corridor_clearance`](../../tests/test_corridor_clearance.py) `::test_raced_clash_moves_a_door_instead_of_dropping_the_link`, the walk gate |
-| [422.1, 422.2](../pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md) | A link that was dropped is kept | [`test_corridor_clearance`](../../tests/test_corridor_clearance.py), its two new cases |
-| [407.1, 407.2](../pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | A dais a quarter of its room, by a wall, walkable | [`test_room_placement`](../../tests/test_room_placement.py) `::test_a_dais_takes_the_side_furthest_from_the_doors_that_fits`, `::test_a_shaped_rooms_dais_keeps_its_share_against_its_own_wall`; [`test_gate_features`](../../tests/test_gate_features.py) `::test_a_dais_with_no_way_up_fails`. Its SHOULD (no strip narrower than the player by a curved wall): needs a test |
-| [406.2](#step-406-door-width-and-ceiling) | A goblin doorway one and a half halls wide | [`test_door_width_ceiling`](../../tests/test_door_width_ceiling.py) `::test_a_raced_door_is_its_race_width_and_its_mouth_meets_it` (the hole at its roof is [P-5-378](../pillars/P-5-look-and-feel/OPEN.md#p-5-378)) |
-| [404.2](../pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | A dais on the raised floor with no gap | [`test_feature_mesh`](../../tests/test_feature_mesh.py) `::test_room_checks_pass_with_features_standing_in_it`, [`test_relief`](../../tests/test_relief.py) `::test_built_mesh_has_the_relief_and_is_closed_and_walkable` |
-| [401.2](#step-401-size-mix-and-door-places) | Goblin doors off their walls' middles | [`test_size_mix_doors`](../../tests/test_size_mix_doors.py) `::test_raced_doors_leave_the_middle_within_the_corner_margin` |
-| [399.1 to 399.4](../pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | 45-degree corner cuts, no lip beside a door | [`test_outline_contract`](../../tests/test_outline_contract.py) `::test_every_shape_holds_the_contract`, `::test_a_pinned_failure` |
-| [378.2, 378.3](#step-378-district-fill) | District fill on a smaller map; none with no Districts | [`test_mapview_layers`](../../tests/test_mapview_layers.py) sweep, `::test_a_zone_without_districts_has_no_district_fill_or_halo` |
-| [375.1, 375.2](../pillars/P-4-true-layout/slices/S-375-map-key/tasks.md) | The map key covers nothing and names Districts by colour | [`test_mapview_layers`](../../tests/test_mapview_layers.py) `::test_the_key_covers_no_room_corridor_or_label`, `::test_the_key_names_each_district_beside_its_colour` |
-| [371.1, 371.2](../pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | A built basin on its room's centre line | [`test_floor_pools`](../../tests/test_floor_pools.py) `::test_a_built_basin_sits_square_in_its_room`, `::test_each_form_lies_as_designed` |
-| [98.1 to 98.3](../pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | Topology line under a hill; District names plain | [`test_web_panel`](../../tests/test_web_panel.py) `::test_the_readout_names_the_topology`, `::test_the_readout_names_districts_as_the_map_does`; [`test_planner`](../../tests/test_planner.py) |
-| [93.1 to 93.5](../pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | Room edits on an outdoor dungeon's hill | [`test_edits_outdoor`](../../tests/test_edits_outdoor.py) |
-| [89.1, 89.2](../pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) | Topology words, the plan readout, labels | [`test_web_panel`](../../tests/test_web_panel.py), [`test_planner`](../../tests/test_planner.py) `::test_a_linear_crypt_is_linear` |
-| [63.1 to 63.4](../pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | Tooltips, script-set values, WASD on focus, the rule set | [`test_web_panel`](../../tests/test_web_panel.py) `::test_every_control_has_a_tooltip`, `::test_a_value_set_by_script_shows_at_once`, `::test_wasd_with_a_control_focused_never_moves_the_camera` |
-| [62.2](#step-62-district-looks) | Each cave District's grotto boss | [`test_district_boss`](../../tests/test_district_boss.py) `::test_every_cave_district_has_its_grotto_boss` |
-| [60.1, 60.2](../pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | Site kinds in stock's shares; a farm by an outdoor dungeon | [`test_site_placement`](../../tests/test_site_placement.py) `::test_site_kinds_come_out_in_stock_shares`; [`test_site_builds`](../../tests/test_site_builds.py) |
-| [59.1, 59.2](../pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | Sites in the room list; a reroll drops a blocking Prop | [`test_roomview_list`](../../tests/test_roomview_list.py); [`test_room_tools`](../../tests/test_room_tools.py) `::test_a_reroll_drops_a_prop_that_cuts_floor` |
-| [57.1 to 57.5](../pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | The room view matches the build; stand-ins; the side view | [`test_room_tools`](../../tests/test_room_tools.py), [`test_topology_rules_script`](../../tests/test_topology_rules_script.py), [`test_inspect_views`](../../tests/test_inspect_views.py) |
-| [54.2](#step-54-district-purposes) | The sidecar names each room's District | [`test_district_layout`](../../tests/test_district_layout.py) `::test_layout_record_names_each_rooms_district` |
-| [53.3](../pillars/P-7-engaging/slices/S-53-sites/tasks.md) | More places at Dense | [`test_site_placement`](../../tests/test_site_placement.py) `::test_dense_places_at_least_normal_of_each_purpose` |
-| [48.1 to 48.3](../pillars/P-1-web-app/slices/S-48-names/tasks.md) | District names plain; labels apart; a race's home | [`test_mapview_layers`](../../tests/test_mapview_layers.py), [`test_server`](../../tests/test_server.py), [`test_planner`](../../tests/test_planner.py) |
-| [45.1 to 45.3](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | Map labels; a District's colour on its own rooms | [`test_mapview_layers`](../../tests/test_mapview_layers.py) `::test_a_district_region_covers_only_its_own_rooms`, `::test_a_failed_trace_keeps_the_layers_and_says_so` |
-| [43.1 to 43.3](../pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | Feature tops solid and textured from above | [`test_geometry_feature_tops`](../../tests/test_geometry_feature_tops.py) |
-| [42.2, 42.4, 42.5](../pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | The entrance gap walks | [`test_entrance_gap_survey`](../../tests/test_entrance_gap_survey.py), the walk gate |
-| [39.1 to 39.4](../pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | No wall in a doorway, no floor cracks, a cut Prop warned | The walk gate; [`test_decor_cut_drop`](../../tests/test_decor_cut_drop.py); [`test_web_warnings`](../../tests/test_web_warnings.py). Floor fingers ([P-2-15](../pillars/P-2-traversable/OPEN.md#p-2-15), [P-2-19](../pillars/P-2-traversable/OPEN.md#p-2-19)): needs a test |
-| [44.1 to 44.3](../pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | The Decor tooltip, script values, WASD on focus | [`test_web_panel`](../../tests/test_web_panel.py). The address bar after a script sets controls: needs a test |
-| [P-1-20](../pillars/P-1-web-app/OPEN.md#p-1-20) | The page's Decor list starts on None | [`test_decor_controls`](../../tests/test_decor_controls.py) `::test_cli_unchosen_decor_builds_none` covers the command line only. The page: needs a test |
-| [P-5-34](../pillars/P-5-look-and-feel/OPEN.md#p-5-34), [P-6-4](../pillars/P-6-iterative-feedback/OPEN.md#p-6-4) | Old looks never taken: dais and point-of-interest places; resize and edit words | [`test_room_placement`](../../tests/test_room_placement.py); [`test_resize`](../../tests/test_resize.py), [`test_edit_interpreter`](../../tests/test_edit_interpreter.py) |
-| [P-7-34](../pillars/P-7-engaging/OPEN.md#p-7-34) | The page shows the quality gate's warnings | [`test_web_warnings`](../../tests/test_web_warnings.py) covers the wording only. The banner: needs a test |

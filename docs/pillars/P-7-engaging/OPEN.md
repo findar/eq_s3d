@@ -63,7 +63,6 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-7-34"></a>P-7-34 | [Step 19](slices/S-19-quality/tasks.md): the quality banner has not been looked at by the user | [step 19 archive](slices/S-19-quality/archive.md) | waiting | — |
 | <a id="p-7-35"></a>P-7-35 | [Step 20](slices/S-20-districts/tasks.md): the palette and light change across a Threshold in 3D | [step 20 archive](slices/S-20-districts/archive.md) | waiting | — |
 | <a id="p-7-36"></a>P-7-36 | [Step 22](slices/S-22-district-looks/tasks.md) (District looks): nothing looked at in 3D | [ROADMAP "Pick up here"](../P-9-engineering/history/ROADMAP-2026-11-28.md#-pick-up-here-next-session), carried from step 22 | waiting | — |
 | <a id="p-7-37"></a>P-7-37 | [Step 27](slices/S-27-random-placement/tasks.md) tasks 9–13: angled openings, long straight tunnels aimed at a room centre, held lines through frames | [step 27 archive](slices/S-27-random-placement/archive.md) | waiting | — |
@@ -153,6 +152,7 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-7-34"></a>P-7-34: [Step 19](slices/S-19-quality/tasks.md): the quality banner has not been looked at by the user | `517dc941` (`test_web_warnings::test_a_degraded_build_shows_the_quality_banner`: a degraded build's quality entry shows the banner with the count and the reason, a passed one hides it; retired 2026-12-23 at the owner's decision; filed from the [step 19 archive](slices/S-19-quality/archive.md)) |
 | <a id="p-7-138"></a>P-7-138: Drops are one-way falls: a character falls out of a drop and can't come back that way (step 114's look). Check every drop reads as a fall a player can't climb back up (the gate treats it as one way) and its way back is elsewhere | `ce40bd12` ([step 457](slices/S-457-drops/tasks.md) task 7: a drop parts its floors and never climbs to its lip, and the gate keeps a way on from every room; look 457.1 passed, a drop reads as a fall with the way back a walk round; filed from the [step 114 look](slices/S-114-raced-drops/cards/03-look.md)) |
 | <a id="p-7-71"></a>P-7-71: Returns stay rare (13 of 630 raced zones): drops are drawn per link; an intruder drawn one-way as a whole would make them common (a design call for the user) | `0b224d4b` ([step 457](slices/S-457-drops/tasks.md) task 4: an intruder is entered one way as a whole when every drop of its pair lands in it; and since task 3 a drop needs no way back, so a rare return is no longer a gap; filed from the [step 114 archive](slices/S-114-raced-drops/archive.md#follow-ups)) |
 | <a id="p-7-147"></a>P-7-147: A prompt couldn't ask for a see-through one-way hidden wall | [step 464](../P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone |
