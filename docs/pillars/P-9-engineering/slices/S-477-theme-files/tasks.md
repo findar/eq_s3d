@@ -7,12 +7,12 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
 
 ## Tasks
 
-- [ ] 1. The theme loader
+- [-] 1. The theme loader
   - Card: [cards/01-loader.md](cards/01-loader.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `ai/themes.py` (new), `scripts/parts.toml`, `tests/test_theme_files.py` (new)
 
-- [ ] 2. The 12 theme files and the rule editor's entry
+- [-] 2. The 12 theme files and the rule editor's entry
   - Card: [cards/02-files.md](cards/02-files.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/themes/` (new), `rules/_templates/themes.toml` (new), `generators/theme_rules.py` (new), `scripts/parts.toml`, `tests/test_theme_files.py`

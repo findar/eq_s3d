@@ -180,9 +180,10 @@ marks = [[4, "the family's own, broad facets"], [7, "small facets"]]
 label = "theme"
 folder = "themes"
 text = '''
-# The theme {name}: its place in the list of themes, its colours and words, and its
-# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
-# rules/_templates/themes.toml says what each field is.
+# rules/themes/{name}.toml -- the theme {name}: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
 
 place = 1000
 colours_hold = "every zone"
