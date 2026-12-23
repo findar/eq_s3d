@@ -69,9 +69,59 @@ def test_an_irregular_stone_cut_by_the_tiles_edge_is_one_stone():
     assert (left == right).mean() > 0.5
 
 
+def _vault_of_mouldings(layout):
+    from generators.textures.painters import paint, seed_for
+    e = hand_entry("t_vault_ceiling", "vault", {"layout": layout})
+    got = S.structure(e)
+    lum = (paint("vault", e.params, e.color, seed_for(e.name))[..., :3].astype(np.float64) / 255.0) @ LUMA
+    return got, lum
+
+
 @pytest.mark.parametrize("layout", ["rib", "coffered"])
-def test_a_vault_of_mouldings_has_no_pieces(layout):
-    assert S.structure(hand_entry("t_vault_ceiling", "vault", {"layout": layout})) is None
+def test_a_vault_of_mouldings_says_where_its_ribs_and_bosses_are(layout):
+    """S-479: the pieces, then the mouldings over them; geometry at tile size, and it tiles."""
+    got, _ = _vault_of_mouldings(layout)
+    assert tuple(got) == S.ARRAYS + S.MOULDINGS
+    for key in ("rib", "boss"):
+        assert got[key].shape == (S.SIZE, S.SIZE) and (got[key] >= 0).all(), key
+        # The same on each side of the tile's edge, to a pixel: the mouldings run on.
+        assert np.abs(got[key][:, 0] - got[key][:, -1]).max() <= 1.5 and np.abs(got[key][0] - got[key][-1]).max() <= 1.5
+    assert 0 < got["boss_r"] < got["rib_foot"] and 0 < got["rib_w"] < got["rib_foot"]
+    on_rib, on_boss = got["rib"] < got["rib_w"], got["boss"] < got["boss_r"]
+    assert 0.1 < on_rib.mean() < 0.6 and 0.005 < on_boss.mean() < 0.1
+    assert (got["dx"] <= got["piece_w"] + 1e-3).all() and (got["dy"] <= got["piece_h"] + 1e-3).all()
+
+
+def test_a_ribbed_vaults_web_joints_are_where_the_picture_is_darkest():
+    got, lum = _vault_of_mouldings("rib")
+    web = (got["rib"] > got["rib_foot"] + 2) & (got["boss"] > got["boss_r"] + 2)
+    joint, face = web & (got["edge"] < float(got["joint"]) / 2), web & (got["edge"] > float(got["joint"]) / 2 + 2)
+    assert joint.mean() > 0.01 and face.mean() > 0.05      # the web is what the ribs leave
+    assert lum[joint].mean() < lum[face].mean() * 0.9, (lum[joint].mean(), lum[face].mean())
+    # A boss sits where the diagonal ribs cross, in the middle of each bay.
+    assert got["boss"][64, 64] < 1 and got["boss"][192, 64] < 1 and got["rib"][64, 64] < 1
+
+
+def test_a_coffers_rail_stands_over_its_sunk_field_in_the_picture():
+    got, lum = _vault_of_mouldings("coffered")
+    assert float(got["joint"]) == 0 and len(np.unique(got["piece"])) == 16          # 16 coffers, no joints
+    rail = got["rib"] < got["rib_w"] - 1
+    field = (got["rib"] > got["rib_foot"] + 1) & (got["boss"] > got["boss_r"] + 2)
+    assert rail.mean() > 0.1 and field.mean() > 0.1
+    assert lum[rail].mean() > lum[field].mean() * 1.05, (lum[rail].mean(), lum[field].mean())
+    assert got["boss"][32, 32] < 1 and got["boss"][96, 160] < 1                     # a rosette in each coffer
+
+
+def test_only_a_vault_of_mouldings_has_the_moulding_arrays_and_numpy_reads_them(tmp_path):
+    got, _ = _vault_of_mouldings("rib")
+    S.save(tmp_path / "a.npz", got)
+    S.save(tmp_path / "b.npz", got)
+    assert (tmp_path / "a.npz").read_bytes() == (tmp_path / "b.npz").read_bytes()
+    with np.load(io.BytesIO((tmp_path / "a.npz").read_bytes())) as back:
+        assert tuple(back.files) == S.ARRAYS + S.MOULDINGS
+        for key in back.files:
+            assert np.array_equal(back[key], got[key])
+    assert tuple(S.structure(entry("tomb_wall"))) == S.ARRAYS
 
 
 @pytest.mark.parametrize("name,wall", PIECED)
