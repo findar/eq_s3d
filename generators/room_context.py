@@ -54,13 +54,17 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+from analyzer.traverse import AgentModel
+
 VERSION = 2
 #: Floats in the JSON form are rounded to this many places.
 DIGITS = 2
 #: Wall faces are sampled at least this often along a wall (u).
 WALL_STEP = 4.0
-#: The highest step a player climbs between neighbouring cells (the gate's ``max_step_up``).
-STEP_UP = 3.0
+#: The highest step a player climbs between neighbouring cells, and the deepest drop the walk
+#: gate lets a player take down (its agent's ``max_step_up`` and ``max_drop``).
+STEP_UP = AgentModel().max_step_up
+DROP = AgentModel().max_drop
 #: A triangle is floor (or ceiling) when its normal's Z is past this, wall when under WALL_NZ.
 FLAT_NZ = 0.5
 WALL_NZ = 0.2
@@ -521,7 +525,9 @@ def _wall_faces(mesh: _Mesh, pick: np.ndarray, keep) -> List[WallFace]:
 
 
 def _reached(floor: np.ndarray, solid: np.ndarray, starts: Sequence[Tuple[int, int]]) -> np.ndarray:
-    """Floor cells joined to a door by steps a player climbs, none a solid stands on."""
+    """Floor cells joined to a door by steps a player climbs, or drops a player takes down
+    (S-401 task 5: a throne room entered by a one-way drop read as reached only on the drop's
+    ledge, so its decor found no floor), none a solid stands on."""
     ok = ~np.isnan(floor) & ~solid
     seen = np.zeros(floor.shape, bool)
     queue = deque()
@@ -535,7 +541,7 @@ def _reached(floor: np.ndarray, solid: np.ndarray, starts: Sequence[Tuple[int, i
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             a, b = i + di, j + dj
             if 0 <= a < nx and 0 <= b < ny and ok[a, b] and not seen[a, b] \
-                    and abs(floor[a, b] - floor[i, j]) <= STEP_UP:
+                    and -DROP <= floor[a, b] - floor[i, j] <= STEP_UP:
                 seen[a, b] = True
                 queue.append((a, b))
     return seen
