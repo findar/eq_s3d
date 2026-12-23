@@ -12,7 +12,7 @@
   "seed": 11,
   "export": "arena"
  },
- "seconds": 6.8,
+ "seconds": 4.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 1942955373,
  "attempts": 1,
@@ -171,7 +171,7 @@
    "(the archive)": "0dbfc21c717ad54d"
   },
   "generate_dungeon.glb": "6db60b09b63fb18a",
-  "generate_dungeon.map.svg": "619d89730c1708f3",
+  "generate_dungeon.map.svg": "5cc8d937af4cb5da",
   "generate_dungeon.request.json": {
    "plan": "19402738ba7660d6",
    "seed": "82074ef1d955bf71",
