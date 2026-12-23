@@ -43,8 +43,11 @@ passes and the sidecar says `outline_unavailable` or `eqmap_unavailable`.
 ## The SVG map ([`generators/mapview.py`](../../../generators/mapview.py))
 
 `render_map_svg(spec, outline=..., sites=..., props=...)` draws the traced outline under the schematic annotations: room boxes
-and ids, corridors along their real path, pacing roles, Gates and keys, Districts' hulls and
-Thresholds, Sites, POIs and Props. The root carries `data-frame-a/-b/-s` (the world-to-pixel
+and ids, corridors along their real path, pacing roles, Gates and keys, Districts' regions and
+Thresholds, Sites, POIs and Props. A District's label names its Purpose in the page's plain words (`district_label`,
+`plain_words`), and its shape is a region traced round its own rooms and corridors, not a convex hull
+([step 45](slices/S-45-map-labels/archive.md)). When the build's outline trace fails, the pipeline says so
+(`outline_missing`): the map keeps every layer that needs no outline and carries a note that the walls are missing. The root carries `data-frame-a/-b/-s` (the world-to-pixel
 frame), so the page can place Socket markers. Annotations sit in named groups (`outline`, `sites`, `props`, `districts`, ...),
 and since [step 31](../P-7-engaging/slices/S-31-district-races/tasks.md) the page shows and hides them as layers. The page can also draw the EQ-map view.
 
