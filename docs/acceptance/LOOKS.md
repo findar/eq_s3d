@@ -937,14 +937,14 @@ each test.
 
 Walk the ogre warren. **room_9** and **room_11** (two small collapsed galleries) have the clearest
 domed roofs: stand in the middle and look up, then walk to a wall. **room_2**, a big storeroom,
-has a shallow one. The throne room, room_10, has a flat roof this time (only about half
+has one too. The throne room, room_10, has a flat roof this time (only about half
 of an ogre's rooms get a dome). Look at each doorway where a level hall or a ramp comes in.
 (The pit stairs, like room_2's down to room_6, keep their old doors, as stairs do.)
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_9)
 
 - [ ] **[MUST]** Is the roof in room_9 and room_11 higher over the middle than by the walls?
-- [ ] **[SHOULD]** Can you see room_2's roof rise a little toward its middle?
+- [ ] **[SHOULD]** Can you see room_2's roof rise toward its middle?
 - [ ] **[MUST]** Are the doorways of level halls and ramps wider than the halls behind them, the
   hall's walls slanting out to meet each one with no gap or step?
 - [ ] **[MUST]** Can you walk every room and every hall, through every doorway?
@@ -952,14 +952,14 @@ of an ogre's rooms get a dome). Look at each doorway where a level hall or a ram
 
 #### 406.3 A gnoll warren's uneven roofs (seed 1)
 
-Walk the gnoll warren. Look up in **room_2** (the big collapsed gallery) and **room_8** (a
-warren room at the south end): their roofs rise and fall the most. Most of the other rooms'
-roofs lie nearly flat, the throne room (room_10) too, so this test looks only at the two that
-vary most.
+Walk the gnoll warren. Every room's roof should rise and fall now. Look up in **room_2** (a big
+storeroom), **room_8** (a small storeroom) and the throne room, **room_10**, then in any other
+room you pass.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=gnoll&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_2)
 
-- [ ] **[MUST]** Does the roof rise and fall across room_2 and room_8, not lie flat?
+- [ ] **[MUST]** Does the roof rise and fall across room_2, room_8 and room_10, not lie flat?
+- [ ] **[MUST]** Does every other room's roof vary too, none of them flat?
 - [ ] **[MUST]** Is there still headroom everywhere you can walk?
 - [ ] **[SHOULD]** Do the stalactites still hang from the roof, none reaching the floor?
 
@@ -1030,6 +1030,18 @@ vary most.
   looks at room_9, room_11 and room_2. Every level hall's and ramp's doorway widens, 4.2 to
   4.9 H on 3 H halls; the pit stairs are corr_3 (room_10 to room_5), corr_7 (room_1 to room_5)
   and corr_9 (room_2 to room_6).
+- After S-406 task 6 (a race's roof stays up only at each door's collar and Bridge slot, and a
+  gnoll's falls over the room's own noise; `add_relief`'s `race_roof`, `RACE_FLAT` and
+  `_race_fall` in [`generators/outline.py`](../../generators/outline.py)), and S-401 task 5's
+  second hall (room_4 in the ogre warren). Read on `plan_to_spec` at the links' settings; both
+  links validate in one attempt. The share of each room's roof (by plan area, as the mesh fans
+  each Cell) below 0.85 of its peak, before and after. Gnoll: room_0 0.04 to 0.31, room_1 0.12
+  to 0.45, room_2 0.08 to 0.26, room_3 0.33 to 0.35, room_4 0.12 to 0.38, room_5 0.06 to 0.37,
+  room_6 0.12 to 0.29, room_7 0.14 to 0.35, room_8 0.00 to 0.28, room_9 0.08 to 0.49, room_10
+  0.12 to 0.28, room_11 0.07 to 0.42. Ogre (domed rooms only): room_0 0.11 to 0.77, room_2 0.19
+  to 0.65, room_5 0.10 to 0.40, room_6 0.09 to 0.29, room_8 0.20 to 0.34, room_9 0.36 to 0.64,
+  room_11 0.23 to 0.76. Rooms 1, 3, 4, 7 and 10 draw no dome and stay flat. Headroom stays at
+  least two bodies in both.
 
 </details>
 
