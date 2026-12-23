@@ -1,0 +1,30 @@
+# rules/themes/tomb.toml -- the theme tomb: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
+
+place = 50
+colours_hold = "every zone"
+
+[colours.floor]
+rgb = [85, 82, 78]
+words = "cold crypt flagstone, dust"
+
+[colours.wall]
+rgb = [100, 96, 92]
+words = "sealed tomb stone, carved niches"
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { block = [48, 48], bond = "third", jitter = 0.08, frieze = "guilloche", panel = "urn" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "veined", accent = [168, 166, 162], color = [38, 36, 38], veins = 0.7, layout = "running", block = [96, 48] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { bond = "herringbone", color = [128, 120, 108] }

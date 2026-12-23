@@ -4,7 +4,9 @@ generators/textures/recipes.py
 Texture recipes (interesting textures spec Requirement 3): which Texture_Family
 draws a dungeon or city material, and with what parameters.
 
-``styles/texture_recipes.json`` holds the data. ``resolve(name)`` splits a
+``styles/texture_recipes.json`` holds the data, and each dungeon theme's own rows are in
+its theme file (``rules/themes/<name>.toml``, read by ``ai/themes.py``): ``load_recipes``
+adds them as ``theme`` entries. ``resolve(name)`` splits a
 Material_Name into its Texture_Set and Surface and finds the most specific
 entry: an exact ``set``, else the longest ``theme`` the set equals or ends in
 (``_<theme>``), else the Surface's fallback family. Wilderness (``wild_*``,
@@ -27,7 +29,7 @@ import json
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 RECIPES_PATH = Path(__file__).resolve().parent.parent.parent / "styles" / "texture_recipes.json"
 SURFACES = ("floor", "wall", "ceiling")
@@ -211,10 +213,38 @@ def parse_recipes(doc: Dict[str, Any]) -> RecipeBook:
     return RecipeBook(dict(families), tuple(entries), {s: fallback[s] for s in SURFACES})
 
 
+def parse_with_themes(doc: Dict[str, Any], themes: Iterable[Any]) -> RecipeBook:
+    """*doc*'s book with each theme file's ``[[surfaces]]`` rows (``ai.themes.Theme.rows()``)
+    added after the document's own, as entries keyed ``theme`` by the file's name. The rows
+    go through ``parse_recipes`` against the document's families, so a family or a parameter
+    the document doesn't have raises ``RecipeError``, which names the theme and its file."""
+    book = parse_recipes(doc)
+    entries = list(book.entries)
+    for theme in themes:
+        rows = theme.rows()
+        if not rows:
+            continue
+        try:
+            own = parse_recipes({"families": doc["families"], "materials": rows,
+                                 "fallback": doc["fallback"]})
+        except RecipeError as err:
+            raise RecipeError(f"theme {theme.name} ({theme.path}): "
+                              f"{str(err).replace('materials[', 'surfaces[', 1)}") from err
+        entries.extend(own.entries)
+    return RecipeBook(book.families, tuple(entries), book.fallback)
+
+
 @lru_cache(maxsize=1)
 def load_recipes(path: Optional[str] = None) -> RecipeBook:
-    p = Path(path) if path else RECIPES_PATH
-    return parse_recipes(json.loads(p.read_text(encoding="utf-8")))
+    """The recipe book. With no *path*: the shipped recipe file and the rows of every theme
+    file (``ai.themes.themes()``: ``rules/themes/`` and the setting's folders). With a
+    *path*: that file alone."""
+    if path:
+        return parse_recipes(json.loads(Path(path).read_text(encoding="utf-8")))
+    # Imported here, not at the top: ``ai/__init__.py`` imports ``ai.expand``, which imports
+    # the generators, so a module that loads while they load can't import ``ai``.
+    from ai.themes import themes
+    return parse_with_themes(json.loads(RECIPES_PATH.read_text(encoding="utf-8")), themes())
 
 
 def resolve(name: str) -> Optional[Recipe]:

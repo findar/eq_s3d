@@ -7,27 +7,27 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
 
 ## Tasks
 
-- [ ] 1. The theme loader
+- [x] 1. The theme loader
   - Card: [cards/01-loader.md](cards/01-loader.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `ai/themes.py` (new), `scripts/parts.toml`, `tests/test_theme_files.py` (new)
 
-- [ ] 2. The 12 theme files and the rule editor's entry
+- [x] 2. The 12 theme files and the rule editor's entry
   - Card: [cards/02-files.md](cards/02-files.md)
   - Type: agent · Size: M · Depends: 1
-  - Owns: `rules/themes/` (new), `rules/_templates/themes.toml` (new), `generators/theme_rules.py` (new), `scripts/parts.toml`, `tests/test_theme_files.py`
+  - Owns: `rules/themes/` (new), `rules/_templates/themes.toml` (new), `generators/theme_rules.py` (new), `generators/rule_refs.py` (the `themes` row of `STAGES` only), `scripts/parts.toml`, `tests/test_theme_files.py`
 
-- [ ] 3. The palette tables are built from the theme files
+- [x] 3. The palette tables are built from the theme files
   - Card: [cards/03-palettes.md](cards/03-palettes.md)
   - Type: agent · Size: S · Depends: 2
-  - Owns: `generators/semantics.py`
+  - Owns: `generators/semantics.py`, `ai/__init__.py` (`plan_to_spec` imported on first use, to break the import cycle; nothing else)
 
-- [ ] 4. The theme recipe rows are read from the theme files
+- [x] 4. The theme recipe rows are read from the theme files
   - Card: [cards/04-recipes.md](cards/04-recipes.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `styles/texture_recipes.json`, `generators/textures/recipes.py`, `tests/test_texture_recipes.py`
 
-- [ ] 5. The test checks the surfaces; the probe; the format settled
+- [x] 5. The test checks the surfaces; the probe; the format settled
   - Card: [cards/05-test.md](cards/05-test.md)
   - Type: agent · Size: S · Depends: 3, 4
   - Owns: `tests/test_add_theme.py`, `tests/fixtures/themes/made_up.toml`, this slice's `archive.md`

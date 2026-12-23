@@ -1,0 +1,15 @@
+# rules/themes/mine_delve.toml -- the theme mine_delve: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
+
+place = 80
+colours_hold = "multi-District zones"
+
+[colours.floor]
+rgb = [82, 76, 70]
+words = "rough-hewn mine floor, ore dust, cart ruts"
+
+[colours.wall]
+rgb = [96, 88, 78]
+words = "pick-scarred rock wall, timber props"

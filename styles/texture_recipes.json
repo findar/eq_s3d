@@ -1,5 +1,5 @@
 {
-  "_comment": "Texture recipes (interesting textures spec task 3, Requirement 3). Each dungeon or city Material_Name (<set>_<surface>) resolves to a Texture_Family and its parameters: an entry with 'set' matches that set exactly; one with 'theme' matches a set equal to it or ending in '_<theme>' (so 'temple' covers 'temple', 'gnoll_temple' and 'city_temple'); otherwise the surface's fallback applies. Family parameters are defaults that an entry's 'params' override. Wilderness and tree materials are not resolved here (they keep step 3's path).",
+  "_comment": "Texture recipes (interesting textures spec task 3, Requirement 3). Each dungeon or city Material_Name (<set>_<surface>) resolves to a Texture_Family and its parameters: an entry with 'set' matches that set exactly; one with 'theme' matches a set equal to it or ending in '_<theme>' (so 'temple' covers 'temple', 'gnoll_temple' and 'city_temple'); otherwise the surface's fallback applies. A dungeon theme's own rows are not here: they are the [[surfaces]] rows of its theme file, rules/themes/<name>.toml, which the reader adds as 'theme' entries (generators/textures/recipes.py, load_recipes). Family parameters are defaults that an entry's 'params' override. Wilderness and tree materials are not resolved here (they keep step 3's path).",
   "families": {
     "dressed_stone": {"block": [64, 32], "bond": "running", "relief": 0.2, "joint": 3, "bevel": 2, "jitter": 0.12, "grain": 0.35, "frieze": null, "panel": null},
     "brick":         {"block": [32, 16], "bond": "running", "relief": 0.15, "joint": 2, "bevel": 1, "jitter": 0.15, "grain": 0.25, "color": null, "frieze": null, "panel": null},
@@ -25,41 +25,15 @@
     {"theme": "dungeon",     "surface": "floor",   "family": "flagstone"},
     {"theme": "dungeon",     "surface": "ceiling", "family": "cave_rock"},
 
-    {"theme": "fortress",    "surface": "wall",    "family": "dressed_stone", "params": {"block": [64, 32], "frieze": "dentil", "panel": "shield"}},
-    {"theme": "fortress",    "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [104, 106, 112], "color": [176, 176, 178], "layout": "stack", "block": [85, 85]}},
-    {"theme": "fortress",    "surface": "ceiling", "family": "vault",         "params": {"layout": "rib", "color": [140, 132, 120]}},
-
-    {"theme": "temple",      "surface": "wall",    "family": "dressed_stone", "params": {"block": [48, 24], "bevel": 1, "grain": 0.25, "frieze": "meander", "panel": "wreath"}},
-    {"theme": "temple",      "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [172, 172, 178], "color": [218, 216, 210], "veins": 0.5, "layout": "pinwheel", "block": [120, 40]}},
-    {"theme": "temple",      "surface": "ceiling", "family": "vault",         "params": {"bond": "running", "color": [128, 120, 108]}},
-
-    {"theme": "tomb",        "surface": "wall",    "family": "dressed_stone", "params": {"block": [48, 48], "bond": "third", "jitter": 0.08, "frieze": "guilloche", "panel": "urn"}},
-    {"theme": "tomb",        "surface": "floor",   "family": "polished",      "params": {"look": "veined", "accent": [168, 166, 162], "color": [38, 36, 38], "veins": 0.7, "layout": "running", "block": [96, 48]}},
-    {"theme": "tomb",        "surface": "ceiling", "family": "vault",         "params": {"bond": "herringbone", "color": [128, 120, 108]}},
-
-    {"theme": "wizard_lair", "surface": "wall",    "family": "brick",         "params": {"bond": "flemish", "frieze": "dogtooth", "panel": "moon"}},
-    {"theme": "wizard_lair", "surface": "floor",   "family": "polished",      "params": {"look": "netted", "accent": [150, 180, 140], "color": [50, 80, 54], "layout": "basketweave", "block": [48, 24]}},
-    {"theme": "wizard_lair", "surface": "ceiling", "family": "vault",         "params": {"layout": "coffered", "color": [150, 140, 124]}},
-
-    {"theme": "sunken_ruin", "surface": "wall",    "family": "dressed_stone", "params": {"jitter": 0.25, "grain": 0.6, "frieze": "guilloche"}},
-    {"theme": "sunken_ruin", "surface": "floor",   "family": "polished",      "params": {"look": "bedded", "accent": [146, 108, 74], "color": [172, 136, 98], "layout": "running", "block": [72, 48]}},
-    {"theme": "sunken_ruin", "surface": "ceiling", "family": "vault",         "params": {"layout": "corbel", "color": [128, 120, 108]}},
     {"theme": "water",       "surface": "wall",    "family": "dressed_stone", "params": {"jitter": 0.25, "grain": 0.6, "frieze": "guilloche"}},
     {"theme": "water",       "surface": "floor",   "family": "polished",      "params": {"look": "bedded", "accent": [146, 108, 74], "color": [172, 136, 98], "layout": "running", "block": [72, 48]}},
     {"theme": "water",       "surface": "ceiling", "family": "vault",         "params": {"layout": "corbel", "color": [128, 120, 108]}},
 
-    {"theme": "ice_keep",    "surface": "wall",    "family": "ice"},
-    {"theme": "ice_keep",    "surface": "floor",   "family": "flagstone",     "params": {"layout": "stack", "slab": [64, 64], "grain": 0.15}},
     {"theme": "ice",         "surface": "wall",    "family": "ice"},
     {"theme": "ice",         "surface": "floor",   "family": "flagstone",     "params": {"layout": "stack", "slab": [64, 64], "grain": 0.15}},
 
-    {"theme": "lava_forge",  "surface": "wall",    "family": "cave_rock",     "params": {"strata": 0.1, "crack": 0.6}},
-    {"theme": "lava_forge",  "surface": "floor",   "family": "flagstone",     "params": {"slab": [80, 52], "grain": 0.55}},
     {"theme": "lava",        "surface": "wall",    "family": "cave_rock",     "params": {"strata": 0.1, "crack": 0.6}},
     {"theme": "lava",        "surface": "floor",   "family": "flagstone",     "params": {"slab": [80, 52], "grain": 0.55}},
-
-    {"theme": "cave",        "surface": "wall",    "family": "cave_rock",     "params": {"strata": 0.45, "grain": 0.6, "crack": 0.3}},
-    {"theme": "cave",        "surface": "floor",   "family": "cave_rock",     "params": {"scale": 7, "strata": 0.15, "grain": 0.65, "crack": 0.15}},
 
     {"set": "city",          "surface": "wall",    "family": "plaster"},
     {"set": "city",          "surface": "floor",   "family": "cobble",        "params": {"sett": [28, 18]}},

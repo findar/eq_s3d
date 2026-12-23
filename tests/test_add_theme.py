@@ -2,9 +2,9 @@
 
 One made-up theme file (``tests/fixtures/themes/made_up.toml``) is copied to a temporary
 folder, the folder is named in the setting the theme loader reads (:data:`THEMES_SETTING`), and
-a fresh process checks that the theme is offered, that a plan keeps it, that the spec carries
-its colours, words and water, and that the zone builds and passes the walk gate and the format
-gate.
+a fresh process makes six checks: the theme is offered, a plan keeps it, the spec carries its
+colours and words, each of its surfaces takes the file's recipe row, its water is the file's,
+and the zone builds and passes the walk gate and the format gate.
 
 The process is a new one because modules take the list of themes when they load, and one copies
 it: a patch in this process would test the patch, not the loader. Nothing here patches a
@@ -26,7 +26,8 @@ FIXTURE = ROOT / "tests" / "fixtures" / "themes" / "made_up.toml"
 
 #: The setting that names more theme folders: one or more, separated by ``os.pathsep``, each
 #: holding ``<name>.toml`` theme files, read as well as the shipped ones (as ``EQ_S3D_PACKS``
-#: names packs). Phase 4d step 3 owns the loader, and changes this if it finds a better way.
+#: names packs). The loader's own name for it is ``ai.themes.THEMES_SETTING`` (phase 4d step 3
+#: settled it); it is written out here so the test imports nothing of ours.
 THEMES_SETTING = "EQ_S3D_THEMES"
 
 #: Settings of the caller's that would change what the build draws.
@@ -72,6 +73,20 @@ def in_the_spec():
     state["spec"] = spec
 
 
+def its_surfaces():
+    from generators.textures.recipes import resolve
+    rows = theme.get("surfaces", [])
+    assert rows, "the file has no [[surfaces]] rows to check"
+    for row in rows:
+        name = f"{THEME}_{row['surface']}"
+        got = resolve(name)
+        assert got is not None, f"{name} resolves to no recipe"
+        assert got.source == "theme", (
+            f"{name} takes a recipe found by {got.source!r}, not the file's row")
+        assert got.family == row["family"], (
+            f"{name} is drawn as {got.family!r}, the file's row says {row['family']!r}")
+
+
 def its_water():
     from generators.liquid_looks import water_look
     got, want = water_look(state["spec"]), theme["liquids"]["water"]
@@ -91,7 +106,8 @@ def builds_and_passes():
     assert fmt.passed, f"the format gate failed: {list(fmt.failed_checks)}"
 
 
-for n, check in enumerate((offered, kept, in_the_spec, its_water, builds_and_passes), 1):
+for n, check in enumerate((offered, kept, in_the_spec, its_surfaces, its_water,
+                           builds_and_passes), 1):
     try:
         check()
     except AssertionError as err:
@@ -101,7 +117,7 @@ for n, check in enumerate((offered, kept, in_the_spec, its_water, builds_and_pas
         traceback.print_exc()
         print(f"check {n}: {type(err).__name__}: {err}")
         sys.exit(1)
-print("all 5 checks passed")
+print("all 6 checks passed")
 '''
 
 

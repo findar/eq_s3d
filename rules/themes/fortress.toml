@@ -1,0 +1,30 @@
+# rules/themes/fortress.toml -- the theme fortress: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
+
+place = 10
+colours_hold = "every zone"
+
+[colours.floor]
+rgb = [95, 88, 80]
+words = "worn fortress flagstone, boot-scuffed"
+
+[colours.wall]
+rgb = [112, 103, 94]
+words = "cut stone block wall, mortar joints"
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { block = [64, 32], frieze = "dentil", panel = "shield" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "veined", accent = [104, 106, 112], color = [176, 176, 178], layout = "stack", block = [85, 85] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { layout = "rib", color = [140, 132, 120] }

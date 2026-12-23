@@ -1,0 +1,25 @@
+# rules/themes/ice_keep.toml -- the theme ice_keep: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
+
+place = 110
+colours_hold = "every zone"
+tint = "ice"
+
+[colours.floor]
+rgb = [150, 165, 180]
+words = "frost-rimed flagstone, ice patches"
+
+[colours.wall]
+rgb = [160, 175, 195]
+words = "ice-sheathed castle stone"
+
+[[surfaces]]
+surface = "wall"
+family = "ice"
+
+[[surfaces]]
+surface = "floor"
+family = "flagstone"
+params = { layout = "stack", slab = [64, 64], grain = 0.15 }

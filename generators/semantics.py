@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
+from ai.themes import HOLDS as _THEME_HOLDS, themes as _theme_files
 from core.ter import SHADER_ALPHA, SHADER_OPAQUE
 
 from .zone_spec import DistrictSpec, ZoneSpec, RoomSpec, RegionSpec, LightSpec
@@ -1152,45 +1153,23 @@ def _material_variant(spec: ZoneSpec, base: str, theme: str, tint: str) -> str:
 # Per-theme / per-tint palette deltas layered on the base dungeon palette.
 # (r,g,b) 0-255 + a short texture-description hint. Zero new art: distinct
 # material NAMES yield distinct procedural DDS keyed on name/colour/description.
-_THEME_PALETTES: Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]] = {
-    "fortress": {
-        "floor": ((95, 88, 80), "worn fortress flagstone, boot-scuffed"),
-        "wall":  ((112, 103, 94), "cut stone block wall, mortar joints"),
-    },
-    "temple": {
-        "floor": ((120, 110, 95), "carved temple flagstone, faded glyphs"),
-        "wall":  ((135, 122, 100), "sandstone temple wall, relief carvings"),
-    },
-    "tomb": {
-        "floor": ((85, 82, 78), "cold crypt flagstone, dust"),
-        "wall":  ((100, 96, 92), "sealed tomb stone, carved niches"),
-    },
-    "wizard_lair": {
-        "floor": ((78, 74, 82), "arcane-stained stone floor"),
-        "wall":  ((92, 86, 100), "rune-etched dark stone wall"),
-    },
-    "sunken_ruin": {
-        "floor": ((74, 82, 78), "water-stained flagstone, algae"),
-        "wall":  ((86, 96, 92), "damp ruined stone, waterline, moss"),
-    },
-    "ice_keep": {
-        "floor": ((150, 165, 180), "frost-rimed flagstone, ice patches"),
-        "wall":  ((160, 175, 195), "ice-sheathed castle stone"),
-    },
-    "lava_forge": {
-        "floor": ((88, 72, 64), "soot-blackened forge stone, ember glow"),
-        "wall":  ((104, 82, 72), "heat-cracked basalt wall"),
-    },
-    "cave": {
-        "floor": ((70, 72, 74), "damp cave rock floor, wet stone, mineral seams"),
-        "wall":  ((84, 86, 90), "rough natural rock wall, wet sheen, mineral streaks"),
-    },
-}
-# Elemental tints override the archetype palette where present.
+# The values are the theme files' (``rules/themes/<name>.toml``, read by ``ai.themes``): a
+# theme a folder of the setting ``EQ_S3D_THEMES`` adds is in the tables too.
+def _file_palettes(hold: str) -> Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]]:
+    """``{theme: {role: ((r, g, b), words)}}`` of the theme files whose colours hold in
+    *hold* (``ai.themes.HOLDS``), in the files' ``place`` order. A theme with no colours
+    is in no table."""
+    return {t.name: {role: (tuple(c.rgb), c.words) for role, c in t.colours.items()}
+            for t in _theme_files() if t.colours and t.colours_hold == hold}
+
+
+_THEME_PALETTES: Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]] = (
+    _file_palettes(_THEME_HOLDS[0]))
+# Elemental tints override the archetype palette where present: a tint wears the colours
+# of the theme whose file names it (``tint``).
 _TINT_PALETTES: Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]] = {
-    "lava": _THEME_PALETTES["lava_forge"],
-    "ice":  _THEME_PALETTES["ice_keep"],
-    "water": _THEME_PALETTES["sunken_ruin"],
+    t.tint: _THEME_PALETTES[t.name] for t in _theme_files()
+    if t.tint and t.name in _THEME_PALETTES
 }
 
 
@@ -3061,24 +3040,8 @@ def _set_room_light(spec: ZoneSpec, room: RoomSpec, idx: int,
 #: Palettes for the four archetypes that had none (A3). Used ONLY in
 #: multi-District zones (archive decision 4): a one-District war_city keeps
 #: the base materials it always had.
-_DISTRICT_PALETTES: Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]] = {
-    "war_city": {
-        "floor": ((102, 92, 78), "battle-worn paved street stone, ash"),
-        "wall":  ((124, 108, 90), "fortified city wall, banner hooks, scorch marks"),
-    },
-    "warren": {
-        "floor": ((92, 78, 60), "packed earth floor, straw and droppings"),
-        "wall":  ((108, 90, 68), "dug earthen burrow wall, roots"),
-    },
-    "corrupted_sanctum": {
-        "floor": ((84, 66, 76), "defiled temple flagstone, dark stains"),
-        "wall":  ((98, 74, 88), "blighted shrine stone, profane sigils"),
-    },
-    "mine_delve": {
-        "floor": ((82, 76, 70), "rough-hewn mine floor, ore dust, cart ruts"),
-        "wall":  ((96, 88, 78), "pick-scarred rock wall, timber props"),
-    },
-}
+_DISTRICT_PALETTES: Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]] = (
+    _file_palettes(_THEME_HOLDS[1]))
 
 #: Every Purpose's palette, multi-District zones only.
 PURPOSE_PALETTES: Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]] = {

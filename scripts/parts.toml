@@ -116,6 +116,7 @@ may_import = []
 modules = [
     "ai.edits",  # the edit ops
     "ai.schema",
+    "ai.themes",  # the loader of theme files; imports the standard library only
     "generators.room_features",  # Feature and POI: fields of the spec, read by the gate too
     "generators.zone_spec",  # imports outline (shapes): a named knot, settled in phase 7
     "generators.zone_types",
@@ -265,6 +266,7 @@ modules = [
     "generators.textures.sheet",
     "generators.textures.sites",
     "generators.textures.variety",
+    "generators.theme_rules",  # rules/themes/ in the rule editor
     "generators.to_scene",  # what a build holds, as a scene
     "generators.topology",
     "generators.topology.embed",

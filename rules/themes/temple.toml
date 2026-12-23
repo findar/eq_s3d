@@ -1,0 +1,30 @@
+# rules/themes/temple.toml -- the theme temple: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
+
+place = 40
+colours_hold = "every zone"
+
+[colours.floor]
+rgb = [120, 110, 95]
+words = "carved temple flagstone, faded glyphs"
+
+[colours.wall]
+rgb = [135, 122, 100]
+words = "sandstone temple wall, relief carvings"
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { block = [48, 24], bevel = 1, grain = 0.25, frieze = "meander", panel = "wreath" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "veined", accent = [172, 172, 178], color = [218, 216, 210], veins = 0.5, layout = "pinwheel", block = [120, 40] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { bond = "running", color = [128, 120, 108] }
