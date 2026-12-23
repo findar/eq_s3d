@@ -38,9 +38,13 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Card: [cards/10-mine-galleries.md](cards/10-mine-galleries.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/transitions.py` (`measure_winds`, `measure_routes`), `generators/routing.py` (the route line), `generators/wall_styles.py` (which corridors take a tunnel), `rules/topology/themes.toml` and `generators/topology/ruleset.py` (a theme key, if one turns it on), `rules/walls/rough.toml` (`[tunnel]`), `tests/test_hall_length.py`, the 459.3 text and Reference in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
+- [ ] 11. A mine's galleries read dug
+  - Card: [cards/11-dug-galleries.md](cards/11-dug-galleries.md)
+  - Type: agent · Size: M · Depends: 10
+  - Owns: `generators/transitions.py` (`draw_transitions`, `gallery_tunnel`: a gallery's look and break), `generators/wall_styles.py` (`_apply_look`), `rules/walls/hewn.toml` and `rules/walls/rough.toml`, `tests/test_hall_length.py`, the step 459 section of `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 - [ ] 4. Look: halls that vary read hand-made
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Size: S · Depends: 1, 2, 3, 7, 10 · Waiting on the user: [459.3](../../../../acceptance/LOOKS.md#step-459-halls-that-vary)
+  - Type: human · Size: S · Depends: 1, 2, 3, 7, 10, 11
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7, 8, 9, 10
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7, 8, 9, 10, 11

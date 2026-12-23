@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 53 | 60 | 74 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 9 | 16 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 27 | 4 | 188 | 274 | 145 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 20 | 36 | 27 | 4 | 188 | 275 | 145 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 5 | 73 | 106 | 105 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 4 | 9 | 5 | 73 | 107 | 105 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **45** | **43** | **46** | **23** | **399** | **556** | **496** |
+| **All** | **47** | **43** | **46** | **23** | **399** | **558** | **496** |
 
 ## Waiting on the user
 
@@ -49,23 +49,15 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-459 task 4](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | Look at step 459 again: a mine's level halls now bend where they turned square corners ([task 10](docs/pillars/P-7-engaging/slices/S-459-hall-variety/cards/10-mine-galleries.md), merged `fc584818`): a mine delve's long galleries read dug along the ore, not as plain passages ([459.3](docs/acceptance/LOOKS.md#step-459-halls-that-vary)) | P-7 |
-| [S-455 task 6](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/tasks.md) | Look at step 455 once its fixes land: a tomb reads as one long way down ([task 9](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/cards/09-tomb-way-down.md)) and a fortress as a courtyard with wings you can walk round ([task 10](docs/pillars/P-7-engaging/slices/S-455-theme-grammars/cards/10-fortress-round.md)) ([455.1 and 455.3](docs/acceptance/LOOKS.md#step-455-each-theme-its-own-layout)) | P-7 |
+| [S-459 task 4](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | Look at step 459 once [task 11](docs/pillars/P-7-engaging/slices/S-459-hall-variety/cards/11-dug-galleries.md) gives a mine's galleries a rock floor and broken walls and writes the look again: the galleries bend now, but read as paved passages with cut corners (459.3; its section left the look list on 2026-12-23) | P-7 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 5](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings seed 1's stage back: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
-| [S-406 task 4](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | Look at step 406's roofs: a gnoll warren's uneven roofs rise and fall, after [task 6](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/cards/06-warren-roofs.md) ([406.3](docs/acceptance/LOOKS.md#step-406-door-width-and-ceiling)) | P-5 |
-| [S-401 task 3](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | Look at step 401's size mix once [task 5](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/cards/05-warren-size-mix.md) spreads the sizes under the great hall: an ogre warren's great halls stand out among small rooms ([401.1](docs/acceptance/LOOKS.md#step-401-size-mix-and-door-places)) | P-5 |
-| [S-62 task 5](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | Look at step 62's light across a Threshold ([62.1](docs/acceptance/LOOKS.md#step-62-district-looks)) | P-7 |
-| [S-54 task 4](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | Look at step 54's temple in three states ([54.1](docs/acceptance/LOOKS.md#step-54-district-purposes)) | P-7 |
-| [S-417 task 4](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | Look at step 417's rule editor again: a save now shows on the button and in the status bar ([task 6](docs/pillars/P-1-web-app/slices/S-417-rule-editor/cards/06-save-sign.md), merged `5bd7df55`), then a changed dais in a build ([417.3](docs/acceptance/LOOKS.md#step-417-rule-editor)) | P-1 |
-| [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill on a busy map once [task 5](docs/pillars/P-4-true-layout/slices/S-378-district-fill/cards/05-map-labels.md) keeps the room words apart ([378.1](docs/acceptance/LOOKS.md#step-378-district-fill)) | P-4 |
+| [S-401 task 3](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | Look at step 401 once [task 6](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/cards/06-second-hall.md) makes an ogre warren's second hall stand clear of the rooms after it and writes the look again: the great hall stands out, the second does not (401.1; its section left the look list on 2026-12-23) | P-5 |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: the entry light ([363.4](docs/acceptance/LOOKS.md#step-363-entry-light)), the zone-in ([364.3](docs/acceptance/LOOKS.md#step-364-zone-in-marker)), a one-way wall ([340.4](docs/acceptance/LOOKS.md#step-340-hidden-wall-ends)), walking in from the zone-in ([346.4](docs/acceptance/LOOKS.md#step-346-entryways)), the map window's stair labels ([90.2](docs/acceptance/LOOKS.md#step-90-stair-maps)) | P-3 |
 | [S-326 task 5](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | Step 326's zone walls: one wall walked into on the local server ([326.1](docs/acceptance/LOOKS.md#step-326-zone-walls-build)) | P-8 |
 | [S-242 task 3](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | Try step 242's ladders in the client ([242.1 to 242.4](docs/acceptance/LOOKS.md#step-242-ladder-model)) | P-2 |
-| [Panel bond](docs/acceptance/LOOKS.md#panel-bond-carved-panels-break-the-walls-joints) | Look at the panel bond: a carved wall panel's sides fall mid-brick over and under it (PB.2, PB.3; no slice, a small change, `3fb12851`, merged `f5996429`) | P-5 |
 | [S-224 task 3](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | Step 224's sharp pixels in the client: crisp near, no shimmer far ([224.1](docs/acceptance/LOOKS.md#step-224-sharp-pixels)) | P-5 |
-| [S-126 task 4](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | Step 126's stair walks in the client ([126.1 to 126.3](docs/acceptance/LOOKS.md#step-126-stair-follow-ups)) | P-2 |
 | [S-102 task 3](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | Step 102's stair label on each layer of the game's map ([102.2](docs/acceptance/LOOKS.md#step-102-stair-labels)) | P-2 |
 | [S-84 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | Step 84's sky and fog in the client ([84.1](docs/acceptance/LOOKS.md#step-84-zone-row-and-doors)) | P-3 |
 | [S-47 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | Step 47's zone row in the client ([47.1, 47.2](docs/acceptance/LOOKS.md#step-47-the-zone-row)) | P-3 |
@@ -237,6 +229,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-390](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-390) | Recorded corridors skip the prop strip check | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-5-395](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-395) | Lava texture coarser than the floor beside it | open | [step 419 archive](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md#follow-ups) |
 | [P-5-399](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-399) | A doorway's threshold takes the wall's texture | open | adversarial review, Dec 18 |
+| [P-5-405](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-405) | A carved panel's right side meets a joint of the course over it | open | the panel bond look (PB.3), [2026-12-23](docs/acceptance/RESULTS-2026-12-23-pm.md) |
 
 ### P-6 Iterative feedback
 
@@ -283,6 +276,7 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-7-197](docs/pillars/P-7-engaging/OPEN.md#p-7-197) | Temple dead ends out of band at one attempt | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
 | [P-7-199](docs/pillars/P-7-engaging/OPEN.md#p-7-199) | Drops under stock's share in five base sets | parked (low value) | [step 457 archive](docs/pillars/P-7-engaging/slices/S-457-drops/archive.md#follow-ups) |
 | [P-7-200](docs/pillars/P-7-engaging/OPEN.md#p-7-200) | A 60-room graph map stacks its middle Levels | open | [step 459 archive](docs/pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#follow-ups) |
+| [P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201) | An abandoned District's light is as dim as a ruined one's | open | [step 54 archive](docs/pillars/P-7-engaging/slices/S-54-district-purpose/archive.md#follow-ups) |
 
 ### P-8 World
 

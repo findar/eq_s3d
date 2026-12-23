@@ -14,49 +14,37 @@ changes, this page is out of date; check the date above.
 - **An answer either way clears a step.** A pass is ticked and pruned; a fail becomes a fix task
   or an open item and leaves the list too ([README](README.md#how-to-write-a-look), "Prune as you
   go").
-- **Four "Hold off" notes are out of date.** 455.1 and 455.3, 406.3, 401.1 and 378.1 still say to
-  hold off, but their fixes merged on 23 December (S-455 tasks 9 and 10, S-406 task 6, S-401
-  task 5, S-378 task 5) and the Pages site deployed them (`f599642`). They are ready.
 - **Two steps wait on fixes still to come:** 427.1 waits on
   [S-427 task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) and 426.2 on
   [S-426 task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md). Leave those.
-- **Since this page was written** (answers of 23 December): 79.2, 406.1 and PB.1 passed and left
-  the list, step 79 with them, so 25 steps wait. 427.3's walkway passed in the browser. 459.3 and
-  417.3 failed and wait on [S-459 task 10](../pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md)
-  and [S-417 task 6](../pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md): skip A1 and A8.
-- **Room ids may have moved.** 459.3, 62.1, 54.1, 79.2 and 417.3 were re-pointed on 22 December,
-  before that night's layout fixes. If a room named in a check isn't where the look says, note
-  the seed and skip that check rather than fail it; it is stale text, not a fault.
+- **Since this page was written** (the morning's answers of 23 December): 79.2, 406.1 and PB.1
+  passed and left the list, step 79 with them, so 25 steps waited. 427.3's walkway passed in the
+  browser.
+- **Part A is answered** (the afternoon of 23 December, [results](RESULTS-2026-12-23-pm.md)), all
+  but 224.1. Six steps passed and left the list: 455, 406, 62, 417, 378 and 126. Four failed and
+  left it as fixes: 459.3 ([S-459 task 11](../pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md)),
+  401.1 ([S-401 task 6](../pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md)), the
+  panel bond's PB.3 ([P-5-405](../pillars/P-5-look-and-feel/OPEN.md#p-5-405); PB.2 passed) and
+  54.1 ([P-7-201](../pillars/P-7-engaging/OPEN.md#p-7-201)). Each fix brings its look back. So
+  **15 steps wait** now, and 6 more have to clear.
 
 ## The fewest steps that bring it under 10
 
-1. **Part A, in any browser (12 steps).** No PC needed; a laptop is easier than a phone.
-2. **Part B, step 347 (1 step).** Answers only.
-3. **Part C, sessions C1 and C2 in the game (5 steps).** Two exports: seed 1 (with the seed 17
+1. **Part B, step 347 (1 step).** Answers only.
+2. **Part C, sessions C1 and C2 in the game (5 steps).** Two exports: seed 1 (with the seed 17
    cave for one SHOULD) and seed 11.
 
-That clears 18 of 26 and leaves 8: the rest of part C (6 steps) and the two in part D.
+That clears 6 of 15 and leaves 9: step 224 in part A, the rest of part C (6 steps) and the two
+in part D.
 
 ## Part A: in the browser, on the Pages site
 
-Open each step's links from [LOOKS.md](LOOKS.md). Highest value first.
+Open the step's link from [LOOKS.md](LOOKS.md). One look is left here; the others were answered
+on 23 December.
 
 | # | Step | Tests | What it's for |
 |---|---|---|---|
-| A1 | [459: Halls that vary](LOOKS.md#step-459-halls-that-vary) | 459.3 | A mine's long galleries (mine delve, seed 4) |
-| A2 | [455: Each theme its own layout](LOOKS.md#step-455-each-theme-its-own-layout) | 455.1, 455.3 | A tomb as one way down (seeds 3, 4); a fortress you walk round (seeds 3, 5) |
-| A3 | [406: Door width and ceiling](LOOKS.md#step-406-door-width-and-ceiling) | 406.3 | Gnoll uneven roofs (warren, seed 1) |
-| A4 | [401: Size mix and door places](LOOKS.md#step-401-size-mix-and-door-places) | 401.1 | An ogre warren's great halls (seed 1) |
-| A5 | [Panel bond](LOOKS.md#panel-bond-carved-panels-break-the-walls-joints) | PB.2, PB.3 | Panels breaking the brick joints (tomb, wizard's lair) |
-| A6 | [62: District looks](LOOKS.md#step-62-district-looks) | 62.1 | Light colour across a District line |
-| A7 | [54: District purposes](LOOKS.md#step-54-district-purposes) | 54.1 | A temple in three states |
-| A8 | [417: Rule editor](LOOKS.md#step-417-rule-editor) | 417.3 | Change the storeroom dais on the rules page and build with it |
-| A9 | [378: District fill](LOOKS.md#step-378-district-fill) | 378.1 | The busy map's colours and words |
-| A10 | [126: Stair follow-ups](LOOKS.md#step-126-stair-follow-ups) | 126.1, 126.2, 126.3 | Walk a spiral and a stair tower (filed under the client, but it's the page) |
-| A12 | [224: Sharp pixels](LOOKS.md#step-224-sharp-pixels) | 224.1 | Grass crisp up close, calm far off (filed under the client, but it's the page) |
-
-For A8, set the chance back to 0.3 and Save at the end, as the look says, so the rules page keeps
-the shipped value.
+| A12 | [224: Sharp pixels](LOOKS.md#step-224-sharp-pixels) | 224.1 | Grass crisp up close, calm far off (filed under the client, but it's the page); it needs a moving eye |
 
 ## Part B: answers only
 

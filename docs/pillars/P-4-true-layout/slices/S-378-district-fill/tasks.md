@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/mapview.py` (label placement), `web/src/` only if the page draws these labels, their tests
 
-- [ ] 3. HUMAN: look
+- [x] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2, 5
 
