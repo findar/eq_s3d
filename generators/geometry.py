@@ -1124,7 +1124,7 @@ class MeshBuilder:
 
     add_junction = _part_junction.add_junction
 
-    _trim_breach_head = _openings._trim_breach_head
+    _trim_breach_head = _part_opening._trim_breach_head
 
     _close_mouth = _part_mouth._close_mouth
 
@@ -1160,23 +1160,23 @@ class MeshBuilder:
             return None
         return self.material_id(spec.materials[room.wall_material])
 
-    _add_opening = _openings._add_opening
+    _add_opening = _part_opening._add_opening
 
-    _add_breach_rim = _openings._add_breach_rim
+    _add_breach_rim = _part_opening._add_breach_rim
 
-    add_breach_break = _openings.add_breach_break
+    add_breach_break = _part_opening.add_breach_break
 
-    _wall_beside = _openings._wall_beside
+    _wall_beside = _part_opening._wall_beside
 
-    _break_wall = _openings._break_wall
+    _break_wall = _part_opening._break_wall
 
     _wall_point = staticmethod(_routes._wall_point)
 
-    _put_tri = _openings._put_tri
+    _put_tri = _part_opening._put_tri
 
-    _add_broken_piece = _openings._add_broken_piece
+    _add_broken_piece = _part_opening._add_broken_piece
 
-    _add_breach_spill = _openings._add_breach_spill
+    _add_breach_spill = _part_opening._add_breach_spill
 
     _seg_len = staticmethod(_routes._seg_len)
 
