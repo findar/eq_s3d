@@ -7,7 +7,7 @@ Expected merges into master: 1, the step branch `agent/s474`.
 
 ## Tasks
 
-- [ ] 1. Structure for vaults, cobbles and irregular paving
+- [x] 1. Structure for vaults, cobbles and irregular paving
   - Card: [cards/01-more.md](cards/01-more.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/textures/structure.py`, `docs/BRIEF_FORMAT.md`, `tests/test_texture_structure.py`, `tests/fixtures/brief/tomb/`
