@@ -42,7 +42,7 @@ Expected merges into master: 1, the step branch `agent/s478` (tasks 1 to 8); at 
   - Type: agent · Size: S · Depends: 6
   - Owns: `generators/geometry.py` (`PIT_HOME`, `digging_races` and `_digging_races` only), `generators/shapes/pits.py` (its docstring's one mention of `PIT_HOME`)
 
-- [ ] 8. The test checks what the theme has; the probe; the format settled
+- [x] 8. The test checks what the theme has; the probe; the format settled
   - Card: [cards/08-test.md](cards/08-test.md)
   - Type: agent · Size: S · Depends: 6
   - Owns: `tests/test_add_theme.py`, `tests/fixtures/themes/made_up.toml`, `tests/test_theme_files.py` (the made-up fixture's test only), this slice's `archive.md`
