@@ -1358,7 +1358,7 @@ class MeshBuilder:
 
     _add_straight_leg = _part_straight._add_straight_leg
 
-    _add_rough_leg = _corridors._add_rough_leg
+    _add_rough_leg = _part_rough._add_rough_leg
 
     _add_winding_leg = _corridors._add_winding_leg
 
