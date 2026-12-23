@@ -166,8 +166,9 @@ def crown_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]
     swapped with that room's, so the zone's sizes stay the ones drawn), squared to its longer
     side (as big as the band lets it grow), and every other room's floor is kept to
     :data:`HALL_LEAD` of the hall's (its short side cut, not under
-    the race's footprint floor). A race with no ``SIZE_MIX`` row, or a graph with no huge
-    room, keeps every size. Changes ``sizes`` in place; returns the hall."""
+    the race's footprint floor), and a second hall drawn at that share (:func:`second_hall`).
+    A race with no ``SIZE_MIX`` row, or a graph with no huge room, keeps every size. Changes
+    ``sizes`` in place; returns the hall."""
     from generators import semantics
     if race not in semantics.SIZE_MIX:
         return None
@@ -185,7 +186,7 @@ def crown_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]
     hw = hd = max(hw, hd)
     sizes[hall] = (hw, hd, hh)
     cap = HALL_LEAD * hw * hd
-    floor = semantics.room_bands(race)[0][0]
+    (floor, top_side), _h = semantics.room_bands(race)
     for r, (w, d, h) in list(sizes.items()):
         if r == hall or w * d <= cap:
             continue
@@ -193,7 +194,36 @@ def crown_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]
             sizes[r] = (max(floor, cap / d), d, h)
         else:
             sizes[r] = (w, max(floor, cap / w), h)
+    second_hall(graph, sizes, hall, cap, top_side)
     return hall
+
+
+#: The Size_Classes a raced zone's second hall is taken from first (S-401 task 5): a huge room
+#: the hall didn't take, then a large one; past those, the biggest drawn room.
+SECOND_HALL_RANK = {"huge": 2, "large": 1}
+
+
+def second_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]],
+                hall: str, cap: float, top_side: float) -> Optional[str]:
+    """A raced zone has a second great hall under its first (S-401 task 5): with no other room
+    at :data:`HALL_LEAD` of the hall's floor (*cap*), the room most likely to be one (a huge
+    room, then a large one, then the biggest drawn; ties to the bigger floor, then the id) is
+    drawn at that floor, its long side the band's top (*top_side*) along its own long axis.
+    Stock Oggok's p90 room is 20.7 H a side, about the cap's (0.64 of a 26 H hall). Without it
+    a zone's rooms under the hall bunch at the large class's side (13 H for an ogre), where
+    the stair and dais rooms are drawn too: the 23 December look found an ogre warren's five
+    next rooms within 1.3 times of each other. Changes ``sizes`` in place; returns the room
+    grown, or None when one stands at the cap already (or there is no other room)."""
+    area = {r: w * d for r, (w, d, _h) in sizes.items()}
+    others = [r for r in sizes if r != hall]
+    if not others or any(area[r] >= cap * (1.0 - 1e-6) for r in others):
+        return None
+    pick = max(others, key=lambda r: (SECOND_HALL_RANK.get(graph.node(r).size, 0), area[r],
+                                      [-ord(c) for c in r]))
+    w, d, h = sizes[pick]
+    short = cap / top_side
+    sizes[pick] = (top_side, short, h) if w >= d else (short, top_side, h)
+    return pick
 
 
 #: The tag of a room a theme promises is big (``rules/tags/tags.toml``; the fortress's

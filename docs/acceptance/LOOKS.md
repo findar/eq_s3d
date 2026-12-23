@@ -545,7 +545,7 @@ part of the wing.)
 
 | Test | Build | Boss room | Biggest room | Wing |
 |---|---|---|---|---|
-| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 (re-read at `cb9f2ca9`) | room_15 throne, 140.5 x 140.5 (19740 u2), 60.0 high, floor -102.8, off room_9, room_10 and room_11 | room_15; the next are room_1, room_2 and room_9, 84.3 x 84.3 (7106 u2), 20-21 high | infested: room_7, room_8, room_12, room_13 (a branch off room_2) |
+| 440.1 | goblin warren, graph, moderate, 16 rooms, seed 24 (re-read after S-401 task 5's second hall) | room_15 throne, 140.5 x 140.5 (19740 u2), 60.0 high, floor -104.4, off room_9, room_10 and room_11 | room_15; then room_1, a warren drawn as the second hall, 140.5 x 112.4 (15792 u2) but 20.4 high, near the entrance; then room_2 and room_9, 84.3 x 84.3 (7106 u2) | infested: room_7, room_8, room_12, room_13 (a branch off room_2) |
 | 440.2 | temple, graph, moderate, 8 rooms, seed 1 (re-read at `cb9f2ca9`) | room_7 inner sanctum, 140.5 x 112.4 (15792 u2), 60 high | tied: room_5 (on the way), 140.5 x 112.4, 60 high | crypt: room_4 ossuary 84.3 x 98.4; sacred: room_3 ritual chamber 56.2 x 112.4, floor 13.5 u under room_1's; both dead ends off room_1 (next to room_0). room_6, an ossuary off room_2, is in no wing |
 | 440.3 | fortress (no race), graph, moderate, 6 rooms, seed 6 (re-read at `cb9f2ca9`) | room_5 throne, 140.5 x 112.4 (15792 u2), 60 high | room_1 courtyard, 156.0 x 156.0 (24336 u2), 60 high | garrison: room_3 barracks, 98.4 x 84.3 (8291 u2), 34.2 high, a dead end off room_1, its floor 5 u above room_1's. The way: room_0, room_1, room_2 (a barracks, 84.3 x 112.4), room_4, room_5. Before step 455 the garrison was room_5, a floor below room_2 |
 
@@ -1141,14 +1141,14 @@ each test.
 
 #### 401.1 An ogre warren's great halls (seed 1)
 
-Walk the ogre warren. Its great hall, the throne room **room_10**, and its two next biggest
-rooms, the storeroom **room_4** and the collapsed gallery **room_2**, should feel far bigger than
-the rest: most of its rooms are small.
+Walk the ogre warren. Its great hall is the throne room **room_10**. Under it stands a second
+hall, the collapsed gallery **room_4**, then two big storerooms, **room_7** and **room_2**. Most
+of the other rooms are small.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_10)
 
-- [ ] **[MUST]** Does room_10 stand out as a great hall, and room_4 and room_2 as big halls, much
-  bigger than the others?
+- [ ] **[MUST]** Does room_10 stand out as a great hall, and room_4 as a second hall, clearly
+  bigger than the rooms after it?
 - [ ] **[MUST]** Are most of the other rooms small, without any feeling too tight for an ogre?
 - [ ] **[MUST]** Can you walk every room and every hall, up and down every ramp and stair?
 - [ ] **[SHOULD]** Do the halls between rooms still look a sensible length next to the big rooms?
@@ -1188,13 +1188,22 @@ the rest: most of its rooms are small.
   then room_4 (storeroom) 152 x 190 u, room_2 (collapsed gallery) 114 x 152 u, room_6 190 x 76 u;
   the rest 76 to 114 u a side, and room_5 is a 76 u square gallery.
 - A raced zone's huge room is drawn at the footprint band's top (26 H long, the short side 26 H
-  over the root of its drawn aspect); the classes under it run from the band's floor (8 H) so a
+  over the root of its drawn aspect); with no other room at `HALL_LEAD` of its floor, a second
+  hall is drawn there (`embed.second_hall`, S-401 task 5: a huge room, else a large one, else the
+  biggest drawn, its long side the band's top); the classes under it run from the band's floor (8 H) so a
   medium room is the race's mix under the hall in area, no deeper than 9.2 H; they draw with no
   upward tail. The class sides in H, tiny to huge: giant 8.0, 9.7, 12.8, 17.9, 26; gnoll and
   kobold 8.0, 9.3, 12.3, 17.3, 26; sarnak 8.0, 9.0, 11.6, 16.6, 26; froglok 8.0, 8.2, 9.4,
   13.3, 26; goblin, troll, ogre and lizardman 8.0, 8.1, 9.3, 13.2, 26.
 - The measures are step 394's, on the built mesh, over seeds 1-20, moderate, 12 rooms, each
   race's home theme: the task 1 commit holds the before and after tables against stock.
+- Re-read after S-401 task 5 (the second hall; floor areas from each room's Outline, on
+  `plan_to_spec` at the link's settings; the link validates in one attempt): room_10 (throne)
+  38,100 u², room_4 (collapsed gallery, 152 x 228 u) 24,000, room_7 19,400, room_2 18,700,
+  room_3 15,300, room_1 14,700, room_5 11,200, room_0 8,100, the other four 4,800 to 5,400. The
+  biggest room under the hall has 2.1 times the median floor under it (1.3 before); over seeds
+  0-19 the least is 2.1 and the mean 3.6 (before 1.4 and 3.0; stock Oggok's p90 room over its
+  median, 2.7).
 
 </details>
 
