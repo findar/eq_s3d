@@ -1247,21 +1247,13 @@ class MeshBuilder:
                 from .ladders import build_leg
                 build_leg(self, ladder[0], ladder[1], *look(k)[:3])
                 continue
-            if (steps < 0 and k == carry
-                    and abs(zs[k + 1] - zs[k]) > 0.01):
-                # A planned stair (steps == AUTO_STAIRS) on the carry leg.
-                lay = _layout_stair(waypoints, axes, carry, from_z, to_z, hw,
-                                    avoid, height=height, spirals=shaft is None,
-                                    # A water column's lanes have no dividing wall, as
-                                    # ``stair_layout`` lays them (step 391).
-                                    divider=shaft is None,
-                                    well="walled" if shaft is not None
-                                    else well_pick(waypoints),
-                                    pit=pit and shaft is None)
-                if lay is not None:
-                    self._add_planned_stair(lay, hw, height, floor_mat,
-                                            wall_mat, ceiling_mat, shaft=shaft, passage=passage)
-                    continue
+            # A planned stair (steps == AUTO_STAIRS) on the carry leg; one that doesn't fit
+            # builds the leg below.
+            if (steps < 0 and k == carry and abs(zs[k + 1] - zs[k]) > 0.01
+                    and _part_stair.build_stair(self, waypoints, axes, carry, from_z, to_z, hw,
+                                                height, avoid, shaft, pit, floor_mat, wall_mat,
+                                                ceiling_mat, passage=passage)):
+                continue
             ends = self._leg_ends(waypoints, k, hw, zs)
             if ends is None:
                 continue   # the bend squares already cover this short leg

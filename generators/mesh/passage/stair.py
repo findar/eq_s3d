@@ -196,3 +196,25 @@ def _shaft_water(mb, cor: CorridorSpec, spec: ZoneSpec):
     if fall is not None:
         mb.ctx.fall_of[wid] = mb.material_id(fall)
     return (wid,)
+
+
+def build_stair(mb, waypoints, axes, carry, from_z, to_z, hw, height, avoid, shaft, pit,
+                floor_mat, wall_mat, ceiling_mat, passage=None) -> bool:
+    """The funnel's planned stair on its carry leg ``carry`` (``_waypoint_zs``'s): True when the
+    stair fits and was built (the funnel goes to the next leg); False builds the carry leg as a
+    plain leg, as when ``_layout_stair`` gives None. ``geometry.well_pick`` is read when it runs,
+    so a test's patch on it reaches here."""
+    from ...geometry import _layout_stair, well_pick
+    lay = _layout_stair(waypoints, axes, carry, from_z, to_z, hw,
+                        avoid, height=height, spirals=shaft is None,
+                        # A water column's lanes have no dividing wall, as
+                        # ``stair_layout`` lays them (step 391).
+                        divider=shaft is None,
+                        well="walled" if shaft is not None
+                        else well_pick(waypoints),
+                        pit=pit and shaft is None)
+    if lay is None:
+        return False
+    mb._add_planned_stair(lay, hw, height, floor_mat,
+                          wall_mat, ceiling_mat, shaft=shaft, passage=passage)
+    return True
