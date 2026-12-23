@@ -31,6 +31,7 @@ gathers from them what art those builds would draw. It writes one folder,
 | `pack.toml` | a pack manifest to fill in for the finished pictures ([below](#packtoml)) | the same | no |
 | `templates/<material>.png` | one template picture a material: today's picture under guide lines, for a person | the same | no |
 | `layouts/<material>.png` | the same picture alone: the tile as the generator draws it today, `tile_px` square, 24-bit colour, with no guide lines, labels or border. It is the layout a tool repaints: the stones, boards or plates are where the mesh expects them | the same | no |
+| `structure/<material>.npz` | for a texture laid in pieces, its structure as numbers ([below](#structurematerialnpz)): which piece each pixel belongs to and how far it is from the piece's edge. Geometry only | [`generators/textures/structure.py`](../generators/textures/structure.py) | no |
 | `check_textures.py` | a copy of [`scripts/check_textures.py`](../scripts/check_textures.py), which checks finished pictures against `slots.json` with only Python, NumPy and Pillow | the same | no |
 | `brief.json` | the format number, the theme's colours, words and light, the room types, the art style ([below](#briefjson)) | [`generators/theme_brief.py`](../generators/theme_brief.py) | yes |
 | `props.json` | every kind of Prop the theme's decor rules ask for, with the pack limits ([below](#propsjson)) | the same | yes |
@@ -106,7 +107,7 @@ the same bytes.
 | `room_types` | list of strings | the room types the sampled plans' rooms take, sorted (`ossuary`, `vault`) | | each plan's `room.semantic_type` |
 | `art_style` | object | the whole of `styles/art_style.json` ([below](#stylesart_stylejson)) | | that file |
 | `texture_style` | object | the texture style guide: light, finish, wear and the four look measures, with what is still open | | [`styles/texture_sheet.json`](../styles/texture_sheet.json) `style`, whole |
-| `files` | object | the other files: `{"textures": "slots.json", "props": "props.json", "pack": "pack.toml", "templates": "templates/", "check": "check_textures.py", "readme": "brief.md", "layouts": "layouts/"}` | | constants |
+| `files` | object | the other files: `{"textures": "slots.json", "props": "props.json", "pack": "pack.toml", "templates": "templates/", "check": "check_textures.py", "readme": "brief.md", "layouts": "layouts/", "structure": "structure/"}` | | constants |
 
 ## `props.json`
 
@@ -193,12 +194,40 @@ it, don't compare its bytes). The texture sheet,
 | `slots[].guides` | list | what the template draws: `["hline", y]`, `["vline", x]`, `["box", [x0, y0, x1, y1, label]]`, `["note", text]` | px |
 | `slots[].layout_file` | string or null | the material's plain picture, from the brief's folder (`"layouts/tomb_wall.png"`); `null` where it has no painted recipe (a liquid, a face never seen) | |
 | `slots[].words` | string or null | what the texture shows, in the build's own words (`"frieze carved in sealed tomb stone, carved niches"`). A theme's floor and wall carry the words of `brief.json`'s `colours`; a doorway frame, band or panel names its wall's. Some are only the material's name spelled out (`"trim sill wall"`): a tool should add its own where they are thin | |
+| `slots[].structure_file` | string or null | the texture's structure, from the brief's folder (`"structure/tomb_wall.npz"`); `null` where it has no pieces or none is given yet | |
 
 A tool that paints a texture starts from `layout_file` and keeps what it shows in place; the
 template is the same picture marked up for a person to read. The words are those the build's
 materials carry (`MaterialSpec.description`); the brief writes none of its own.
 
 `check_textures.py`'s opening lines say how the four look measures are taken.
+
+## `structure/<material>.npz`
+
+A texture's joints must be clear and straight, and an image model can't promise that. A tool
+that draws the joints itself can, when it knows exactly where each piece is. This file says
+so. It is a NumPy archive (`numpy.load`); every array but `joint` is `tile_px` square, row by
+row from the top.
+
+| Array | Type | Meaning | Unit |
+|---|---|---|---|
+| `piece` | int32 | the number of the stone, brick, slab or board the pixel belongs to. A piece cut by the tile's edge keeps its number on the other side | |
+| `dx`, `dy` | float32 | the pixel's offset from its piece's left and top edge. Use these, not the pixel's place in the tile, to carry something across a piece: they don't jump where a piece wraps | px |
+| `piece_w`, `piece_h` | float32 | the size of the pixel's piece | px |
+| `edge` | float32 | the distance to the piece's nearest edge; 0 on the line between two pieces | px |
+| `joint` | float32, one number | the joint's width as the placeholder draws it: a pixel with `edge` under half of it is in the joint | px |
+| `carved` | uint8 | 1 where a carved band or panel takes the wall (`slots[].motif` names the carving), else 0 | |
+
+**Geometry only.** The file holds no height, bevel, lit edge, colour, nail or stain. How a
+texture is shaded, which stones stand proud and what a carving looks like are the art tool's
+to decide; this project keeps no setting for them. The pictures it paints itself are
+placeholders.
+
+**Which textures have one.** Those whose painter lays pieces by a rule this file can repeat
+exactly: dressed stone and brick, a doorway frame's strips, paving and polished slabs laid in
+a bond, a deck of boards, and a carved band or panel on such a wall (its wall's pieces, with
+`carved`). Not yet: cave rock, a vault, trims, bones, metal, cobbles and irregular paving,
+whose `structure_file` is `null`. Two runs write the same bytes.
 
 ## `pack.toml`
 
@@ -259,7 +288,7 @@ A change to the style goes in `styles/art_style.json` first, then in the guides.
 [`tests/fixtures/brief/tomb/`](../tests/fixtures/brief/tomb/brief.json) holds the tomb brief's four data files, `brief.json`,
 `props.json`, `slots.json` and `pack.toml`, from `python scripts/texture_brief.py --theme tomb`
 (8 seeds, 16 rooms). Not `brief.md`, whose wording may change freely, nor the templates, the
-layouts or the check script. [`tests/test_theme_brief.py`](../tests/test_theme_brief.py) (a `slow` test, so in the full tier only)
+layouts, the structure files or the check script. [`tests/test_theme_brief.py`](../tests/test_theme_brief.py) (a `slow` test, so in the full tier only)
 writes a fresh tomb brief and compares the four files with the fixture, naming the first field
 that differs.
 
