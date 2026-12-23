@@ -1,0 +1,14 @@
+# The theme corrupted_sanctum: its place in the list of themes, its colours and words, and its
+# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
+# rules/_templates/themes.toml says what each field is.
+
+place = 70
+colours_hold = "multi-District zones"
+
+[colours.floor]
+rgb = [84, 66, 76]
+words = "defiled temple flagstone, dark stains"
+
+[colours.wall]
+rgb = [98, 74, 88]
+words = "blighted shrine stone, profane sigils"

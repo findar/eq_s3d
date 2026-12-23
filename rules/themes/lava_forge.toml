@@ -1,0 +1,25 @@
+# The theme lava_forge: its place in the list of themes, its colours and words, and its
+# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
+# rules/_templates/themes.toml says what each field is.
+
+place = 100
+colours_hold = "every zone"
+tint = "lava"
+
+[colours.floor]
+rgb = [88, 72, 64]
+words = "soot-blackened forge stone, ember glow"
+
+[colours.wall]
+rgb = [104, 82, 72]
+words = "heat-cracked basalt wall"
+
+[[surfaces]]
+surface = "wall"
+family = "cave_rock"
+params = { strata = 0.1, crack = 0.6 }
+
+[[surfaces]]
+surface = "floor"
+family = "flagstone"
+params = { slab = [80, 52], grain = 0.55 }

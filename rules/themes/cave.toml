@@ -1,0 +1,24 @@
+# The theme cave: its place in the list of themes, its colours and words, and its
+# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
+# rules/_templates/themes.toml says what each field is.
+
+place = 120
+colours_hold = "every zone"
+
+[colours.floor]
+rgb = [70, 72, 74]
+words = "damp cave rock floor, wet stone, mineral seams"
+
+[colours.wall]
+rgb = [84, 86, 90]
+words = "rough natural rock wall, wet sheen, mineral streaks"
+
+[[surfaces]]
+surface = "wall"
+family = "cave_rock"
+params = { strata = 0.45, grain = 0.6, crack = 0.3 }
+
+[[surfaces]]
+surface = "floor"
+family = "cave_rock"
+params = { scale = 7, strata = 0.15, grain = 0.65, crack = 0.15 }

@@ -266,6 +266,7 @@ modules = [
     "generators.textures.sheet",
     "generators.textures.sites",
     "generators.textures.variety",
+    "generators.theme_rules",  # rules/themes/ in the rule editor
     "generators.to_scene",  # what a build holds, as a scene
     "generators.topology",
     "generators.topology.embed",

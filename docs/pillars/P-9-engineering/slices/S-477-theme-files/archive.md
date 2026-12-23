@@ -12,6 +12,17 @@ Task 1, the loader ([`ai/themes.py`](../../../../../ai/themes.py), in the `model
 4. **What it leaves to others.** A row's family name and its parameters' names are the recipe reader's to check (`parse_recipes`). Whether a `tint` is one of the elemental tints is not checked here: that list is in `ai/schema.py`, which step 6 makes import this module, so the loader can't import it. Whether two rows of one file name one surface is not checked either.
 5. **A colour is whole numbers.** The design says "three numbers"; the tables hold whole numbers and a decimal would change a material's key, so the loader takes whole numbers only.
 
+Task 2, the files and the rule editor's entry:
+
+6. **The shipped files' shape.** Each of the 12 writes `place` (10 to 120, in `VALID_DUNGEON_THEMES`' order) and `colours_hold` (never left to the default), then `[colours.floor]` and `[colours.wall]`, then its `[[surfaces]]` rows in the recipe file's order with `params` as an inline table. `lava_forge`, `ice_keep` and `sunken_ruin` have a `tint`. No file has `[liquids]` or another role. The step 476 fixture loads unchanged.
+7. **The family is `themes`** ([`generators/theme_rules.py`](../../../../../generators/theme_rules.py), first in the editor's list). Its check runs the loader on the staged folder (so a tint two themes take is refused), then gives the file's rows to `parse_recipes` with the recipe file's families, which refuses a family or a parameter the recipe file doesn't have.
+8. **The files open in the built form, not as text.** A row's `params` is a `map` in the template, and each of the 16 parameters the shipped rows use has its own field (`surfaces[].params.<name>`). A parameter no shipped file uses has no field yet; a file that uses one adds it to the template. The template also lets "New file" start a theme.
+9. **The test of the values outlives tasks 3 and 4.** `tests/test_theme_files.py` holds the files' colours to `semantics`' tables and each row to what `resolve` gives the theme's material (family, found by theme, the row's parameters over the family's own), not to the recipe file's rows, so task 4 can delete those rows without editing it. The direct comparison with the recipe file's rows (`==` and `json.dumps`) is the scratch script whose output task 2's commit gives.
+
 ## Follow-ups
 
 ## Notes
+
+- `generators/rule_refs.py`'s `STAGES` and `DOCS` have no row for the family `themes` (the file is outside tasks 1 and 2): the editor lists the family with no stage line and no guide link.
+- `origin/master` had no change under `rules/` or to `generators/rule_registry.py` after `bb11d627` when task 2 started (2026-12-23).
+- Tasks 1 and 2 used the scratch folder `F:\Dev Projects\eq_s3d-scratch\s477\`, not the card's `s477-2`.

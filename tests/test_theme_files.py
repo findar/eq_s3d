@@ -173,3 +173,77 @@ def test_a_file_that_is_not_toml_or_not_named_as_a_theme_is_refused(tmp_path):
     with pytest.raises(T.ThemeError, match="name"):
         T.load_theme(_write(tmp_path, "Bad-Name", "place = 1\n"))
     assert issubclass(T.ThemeError, ValueError)
+
+
+# -- the shipped files (rules/themes/) ----------------------------------------------------------
+
+def _shipped():
+    return T.load_themes([T.THEMES_DIR])
+
+
+def test_the_shipped_themes_by_place_are_the_list_of_themes():
+    """The files' places give the list's order. (Phase 4d step 6 turns this round: the list
+    is then built from the files.)"""
+    from ai.schema import VALID_DUNGEON_THEMES
+    shipped = _shipped()
+    assert [t.name for t in shipped] == list(VALID_DUNGEON_THEMES)
+    assert [t.place for t in shipped] == [10 * (i + 1) for i in range(len(shipped))]
+    assert [t.name for t in T.themes() if t.path.parent == T.THEMES_DIR] == list(VALID_DUNGEON_THEMES)
+
+
+def test_the_shipped_files_hold_the_palette_tables_values():
+    """Every colour and word, which table each theme is in, and each tint's theme."""
+    from generators import semantics as S
+    shipped = {t.name: t for t in _shipped()}
+    every = {n for n, t in shipped.items() if t.colours_hold == "every zone"}
+    assert every == set(S._THEME_PALETTES)
+    assert set(shipped) - every == set(S._DISTRICT_PALETTES)
+    for name, t in shipped.items():
+        assert list(t.colours) == ["floor", "wall"], name
+        assert {r: tuple(c) for r, c in t.colours.items()} == S.PURPOSE_PALETTES[name], name
+    tints = {t.tint: t.name for t in shipped.values() if t.tint}
+    assert tints == {"lava": "lava_forge", "ice": "ice_keep", "water": "sunken_ruin"}
+    for tint, name in tints.items():
+        assert S._TINT_PALETTES[tint] == S._THEME_PALETTES[name]
+
+
+def test_the_shipped_files_rows_are_the_recipes_the_themes_resolve_to():
+    """Each row of a theme's file is the recipe its material resolves to: the row's family,
+    found by theme, with the row's parameters over the family's own."""
+    from generators.textures.recipes import load_recipes
+    book = load_recipes()
+    shipped = _shipped()
+    counts = {t.name: len(t.surfaces) for t in shipped if t.surfaces}
+    assert counts == {"fortress": 3, "temple": 3, "tomb": 3, "wizard_lair": 3, "sunken_ruin": 3,
+                      "lava_forge": 2, "ice_keep": 2, "cave": 2}
+    for t in shipped:
+        assert len({s.surface for s in t.surfaces}) == len(t.surfaces), t.name
+        for row in t.rows():
+            got = book.resolve(f"{t.name}_{row['surface']}")
+            want = {**book.families[row["family"]], **row.get("params", {})}
+            assert (got.family, got.source) == (row["family"], "theme"), (t.name, row)
+            assert got.params == want and repr(got.params) == repr(want), (t.name, row)
+
+
+def test_the_rule_editor_lists_and_checks_every_theme_file():
+    from generators import rule_schema
+    listed = {f.path: f.family for f in rule_schema.rule_files()}
+    for t in _shipped():
+        rel = f"themes/{t.name}.toml"
+        assert listed.get(rel) == "themes"
+        assert rule_schema.check_text(rel, (T.THEMES_DIR / f"{t.name}.toml").read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.parametrize("old, new, field", [
+    ("rgb = [85, 82, 78]", "rgb = [85, 82, 78, 255]", "colours.floor.rgb"),
+    ('family = "vault"', 'family = "vaults"', "surfaces[2].family"),
+    ("block = [48, 48]", "blok = [48, 48]", "surfaces[0].params"),
+    ('colours_hold = "every zone"', 'colours_hold = "every zone"\ntint = "water"', "tint"),
+], ids=["a colour of four numbers", "a family the recipe file doesn't have",
+        "a parameter its family doesn't have", "a tint another theme has"])
+def test_the_family_check_refuses_a_bad_theme_file(old, new, field):
+    from generators import rule_schema
+    text = (T.THEMES_DIR / "tomb.toml").read_text(encoding="utf-8")
+    assert old in text
+    errors = rule_schema.check_text("themes/tomb.toml", text.replace(old, new, 1))
+    assert errors and any(field in e for e in errors), errors

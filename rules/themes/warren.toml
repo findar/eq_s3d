@@ -1,0 +1,14 @@
+# The theme warren: its place in the list of themes, its colours and words, and its
+# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
+# rules/_templates/themes.toml says what each field is.
+
+place = 30
+colours_hold = "multi-District zones"
+
+[colours.floor]
+rgb = [92, 78, 60]
+words = "packed earth floor, straw and droppings"
+
+[colours.wall]
+rgb = [108, 90, 68]
+words = "dug earthen burrow wall, roots"

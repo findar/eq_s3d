@@ -1,0 +1,30 @@
+# The theme sunken_ruin: its place in the list of themes, its colours and words, and its
+# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
+# rules/_templates/themes.toml says what each field is.
+
+place = 90
+colours_hold = "every zone"
+tint = "water"
+
+[colours.floor]
+rgb = [74, 82, 78]
+words = "water-stained flagstone, algae"
+
+[colours.wall]
+rgb = [86, 96, 92]
+words = "damp ruined stone, waterline, moss"
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { jitter = 0.25, grain = 0.6, frieze = "guilloche" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "bedded", accent = [146, 108, 74], color = [172, 136, 98], layout = "running", block = [72, 48] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { layout = "corbel", color = [128, 120, 108] }

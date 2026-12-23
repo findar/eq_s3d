@@ -1,0 +1,14 @@
+# The theme war_city: its place in the list of themes, its colours and words, and its
+# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
+# rules/_templates/themes.toml says what each field is.
+
+place = 20
+colours_hold = "multi-District zones"
+
+[colours.floor]
+rgb = [102, 92, 78]
+words = "battle-worn paved street stone, ash"
+
+[colours.wall]
+rgb = [124, 108, 90]
+words = "fortified city wall, banner hooks, scorch marks"

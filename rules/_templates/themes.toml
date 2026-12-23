@@ -1,0 +1,197 @@
+# The themes template: every field a theme file (rules/themes/<name>.toml) takes, what it
+# is and what it does. The rule editor builds its form from this;
+# rules/_templates/lights.toml's head says how a template reads.
+# tests/test_rule_templates.py checks that every field the files use is here.
+#
+# A theme file's name is the theme's. ai/themes.py reads it. A row's params depend on its
+# family (styles/texture_recipes.json, "families"): the fields below are the ones the shipped
+# files use, and the recipe reader refuses a parameter its family doesn't have.
+
+family = "themes"
+
+[fields."place"]
+label = "Place in the list"
+type = "int"
+help = "The theme's place in the list of themes, low first; required"
+min = 0
+marks = [[10, "the first shipped theme"], [120, "the last shipped theme"], [1000, "after every shipped theme"]]
+
+[fields."colours_hold"]
+label = "Where the colours hold"
+type = "text"
+help = "Whether these colours tint every zone of the theme, or only a zone of several Districts; absent is every zone"
+values = ["every zone", "multi-District zones"]
+
+[fields."tint"]
+label = "Tint"
+type = "text"
+help = "The elemental tint that wears this theme's colours; no two themes take the same one; absent is none"
+kind = "element"
+
+[fields."colours"]
+label = "Colours"
+type = "map"
+help = "A base colour and a few words for each role: floor and wall are read by a build"
+
+[fields."colours.*"]
+type = "table"
+help = "The role's base colour and the words that describe its surface"
+keys = ["rgb", "words"]
+new = { rgb = [128, 128, 128], words = "plain stone" }
+
+[fields."colours.*.rgb"]
+type = "numbers"
+help = "The base colour as red, green and blue, each a whole number"
+min = 0
+max = 255
+marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
+
+[fields."colours.*.words"]
+type = "text"
+help = "A few words that describe the surface; they are part of the material's key"
+
+[fields."liquids"]
+label = "Liquids"
+type = "map"
+help = "The look each kind of liquid takes in this theme; a kind not listed keeps the default"
+
+[fields."liquids.*"]
+type = "text"
+help = "The name of the look this kind of liquid takes"
+
+[fields."surfaces"]
+label = "Surfaces"
+type = "list"
+help = "The recipe each of the theme's surfaces is drawn by; a surface with no row takes the fallback"
+new = { surface = "wall", family = "dressed_stone" }
+
+[fields."surfaces[]"]
+type = "table"
+help = "One surface's recipe: the Texture_Family that draws it and the parameters it changes"
+keys = ["surface", "family", "params"]
+
+[fields."surfaces[].surface"]
+type = "text"
+help = "The surface this row is for"
+values = ["floor", "wall", "ceiling"]
+
+[fields."surfaces[].family"]
+type = "text"
+help = "The Texture_Family that draws it, one of the families in styles/texture_recipes.json; required"
+
+[fields."surfaces[].params"]
+type = "map"
+help = "The family's parameters this row changes; one not listed keeps the family's own value"
+
+[fields."surfaces[].params.block"]
+type = "numbers"
+help = "A stone's or brick's width and height in pixels of the tile"
+min = 1
+marks = [[16, "a brick's height"], [48, "a dressed stone"], [120, "a long slab"]]
+
+[fields."surfaces[].params.slab"]
+type = "numbers"
+help = "A flagstone's width and height in pixels of the tile"
+min = 1
+marks = [[48, "a small flag"], [64, "a square flag"], [80, "a broad flag"]]
+
+[fields."surfaces[].params.bond"]
+type = "text"
+help = "The pattern the stones or bricks are laid in"
+
+[fields."surfaces[].params.layout"]
+type = "text"
+help = "The pattern the slabs are laid in, or a vault's kind of ceiling"
+
+[fields."surfaces[].params.look"]
+type = "text"
+help = "The kind of polished stone: how its accent colour runs through it"
+
+[fields."surfaces[].params.color"]
+type = "numbers"
+help = "The surface's own colour as red, green and blue, in place of the theme's base colour"
+min = 0
+max = 255
+marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
+
+[fields."surfaces[].params.accent"]
+type = "numbers"
+help = "The colour of a polished stone's veins, bands or flecks, as red, green and blue"
+min = 0
+max = 255
+marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
+
+[fields."surfaces[].params.frieze"]
+type = "text"
+help = "The running pattern carved in the wall's matched band tile"
+
+[fields."surfaces[].params.panel"]
+type = "text"
+help = "The carving on the wall's matched panel tile"
+
+[fields."surfaces[].params.jitter"]
+type = "number"
+help = "How much the stones differ from one another"
+min = 0
+max = 1
+marks = [[0, "every stone alike"], [0.12, "dressed stone's own"], [0.25, "a worn, uneven wall"]]
+
+[fields."surfaces[].params.grain"]
+type = "number"
+help = "How strong the stone's fine surface grain is"
+min = 0
+max = 1
+marks = [[0.15, "nearly smooth"], [0.35, "dressed stone's own"], [0.65, "coarse rock"]]
+
+[fields."surfaces[].params.bevel"]
+type = "number"
+help = "How wide each stone's worked edge is, in pixels"
+min = 0
+marks = [[1, "a thin edge"], [2, "dressed stone's own"]]
+
+[fields."surfaces[].params.veins"]
+type = "number"
+help = "How strongly a polished stone's veins show"
+min = 0
+max = 1
+marks = [[0.5, "fainter veins"], [0.8, "the family's own"]]
+
+[fields."surfaces[].params.strata"]
+type = "number"
+help = "How strongly a rock's layers show"
+min = 0
+max = 1
+marks = [[0.1, "nearly none"], [0.3, "the family's own"], [0.45, "banded rock"]]
+
+[fields."surfaces[].params.crack"]
+type = "number"
+help = "How dark the rock's cracks are"
+min = 0
+max = 1
+marks = [[0.15, "faint cracks"], [0.4, "the family's own"], [0.6, "deep, dark cracks"]]
+
+[fields."surfaces[].params.scale"]
+type = "number"
+help = "How fine the rock's facets are: the higher, the more facets cross the tile"
+min = 1
+marks = [[4, "the family's own, broad facets"], [7, "small facets"]]
+
+[[new_file]]
+label = "theme"
+folder = "themes"
+text = '''
+# The theme {name}: its place in the list of themes, its colours and words, and its
+# surfaces' recipe rows. The file's name is the theme's. ai/themes.py reads it;
+# rules/_templates/themes.toml says what each field is.
+
+place = 1000
+colours_hold = "every zone"
+
+[colours.floor]
+rgb = [95, 88, 80]
+words = "worn flagstone"
+
+[colours.wall]
+rgb = [112, 103, 94]
+words = "cut stone block wall"
+'''
