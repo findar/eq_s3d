@@ -6,6 +6,8 @@
 |---|---|---|
 | 1 | `3d42a0da` | `analyzer/style_builder.py` measures a picture's colours and the size of its finest detail; `scripts/measure_fidelity.py` adds `textures.fidelity` to the four measured profiles; the brief's `slots.json` carries it as `fidelity_bands`; the format document says how each is measured |
 
+One merge into master: `c74af9ce`. Batch over `d69a8b60`: gate 887 passed, 10 xfailed; full 8289 passed, 5 failed, 11 skipped, 18 xfailed; the 5 passed when rerun alone.
+
 ## Decisions
 
 - **Advice, not a check** (task 1): the brief's `check_textures.py` does not judge the fidelity numbers, and no build reads them. An art tool chooses how to hold to them.

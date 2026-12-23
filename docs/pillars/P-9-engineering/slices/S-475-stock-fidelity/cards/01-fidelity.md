@@ -14,7 +14,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [x] `python scripts/measure_fidelity.py` run twice writes the same bytes; `git diff styles/` shows only added lines.
 - [x] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes; the tomb fixture's `slots.json` gains only `fidelity_bands`.
 - [x] `python scripts/check_parts.py` and `python scripts/check_links.py` show nothing new.
-- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: lead batch.
+- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no re-record; quick tier ✔; gate and full: batch `d69a8b60` ✔.
 
 ## Pitfalls
 - **Add, never change.** Write the profile files the way `update_textures` does, so the old numbers keep their bytes.
@@ -22,4 +22,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - A compressed stock picture (DXT) shows more colours once decoded than its artist chose; say so where the number is described.
 - Commit message from a file in your worktree.
 
-## Result ✔ 3d42a0da · quick ✔ 5899 passed; gate and full: lead batch
+## Result ✔ 3d42a0da · quick ✔ 5899 passed; gate and full: batch `d69a8b60` ✔
