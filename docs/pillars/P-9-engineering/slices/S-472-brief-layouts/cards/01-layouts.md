@@ -38,7 +38,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [x] `python scripts/check_parts.py` and `python scripts/check_links.py` are clean.
 - [~] `python scripts/lint.py`: not run, ruff and mypy are not installed on this machine.
 - [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no
-  re-record; quick tier ✔; gate and full: lead batch.
+  re-record; quick tier ✔; gate and full: batch `d69a8b60` ✔.
 
 ## Pitfalls
 
@@ -64,4 +64,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Commit message from a file in your worktree.
 
 ## Result
-✔ `90b7b45e` · quick ✔ 5864 passed; gate and full: lead batch. Words are each slot's own (`slots[].words`), not a `slot_words` table: see the archive's Decisions. `scripts/lint.py` not run (ruff and mypy not installed).
+✔ `90b7b45e` · quick ✔ 5864 passed; gate and full: batch `d69a8b60` ✔. Words are each slot's own (`slots[].words`), not a `slot_words` table: see the archive's Decisions. `scripts/lint.py` not run (ruff and mypy not installed).

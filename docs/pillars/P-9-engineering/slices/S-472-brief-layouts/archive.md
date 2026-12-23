@@ -9,7 +9,7 @@
 | 1 | layouts, `layout_file`, `words`, the format doc, the fixture | `90b7b45e`, `89334df3` |
 | merge | the step, one merge | `57ea0e3f` |
 
-Quick tier 5864 passed; the fast corpus 38 of 38 the same. Gate and full: the lead's next batch over `57ea0e3f` (task 2 closes on it).
+Quick tier 5864 passed; the fast corpus 38 of 38 the same. Batch over `d69a8b60`: gate 887 passed, 10 xfailed; full 8289 passed, 5 failed, 11 skipped, 18 xfailed; the 5 passed when rerun alone.
 
 ## Decisions
 
