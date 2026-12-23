@@ -32,7 +32,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/mesh/passage/mouth.py`, `generators/mesh/openings.py` (`_close_mouth`, `_room_mouths`, `_flared_door`, `_room_flares`, `_corridor_mouths`), `generators/geometry.py` (their five alias lines, `_leg_mouthed`, `add_corridor`'s close loop and flared doors)
 
-- [ ] 6. The rough leg to `passage/rough.py`
+- [x] 6. The rough leg to `passage/rough.py`
   - Card: [cards/06-rough.md](cards/06-rough.md)
   - Type: agent · Size: M · Depends: 3, 4, 5
   - Owns: `generators/mesh/passage/rough.py`, `generators/mesh/corridors.py` (`_two_anchor_runs`, `_add_rough_leg`), `generators/geometry.py` (its alias line)
