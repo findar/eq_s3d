@@ -36,7 +36,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Type: agent · Size: M · Depends: —
   - Owns: `rules/topology/tomb.toml`, `generators/topology/`, `generators/layout_engine.py`, the Level and elevation passes in `generators/layout.py`, `tests/test_theme_grammars.py`, the 455.1 text and Reference in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
-- [ ] 10. A fortress you can walk round, its throne above the courtyard
+- [x] 10. A fortress you can walk round, its throne above the courtyard
   - Card: [cards/10-fortress-round.md](cards/10-fortress-round.md)
   - Type: agent · Size: M · Depends: 9
   - Owns: `rules/topology/fortress.toml`, `rules/topology/layers/garrison.toml`, `generators/topology/`, `generators/layout_engine.py`, the Level pass in `generators/layout.py`, `tests/test_theme_grammars.py`, the 455.3 and 440.3 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
