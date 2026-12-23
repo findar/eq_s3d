@@ -3,8 +3,9 @@
 One made-up theme file (``tests/fixtures/themes/made_up.toml``) is copied to a temporary
 folder, the folder is named in the setting the theme loader reads (:data:`THEMES_SETTING`), and
 a fresh process makes six checks: the theme is offered, a plan keeps it, the spec carries its
-colours and words, each of its surfaces takes the file's recipe row, its water is the file's,
-and the zone builds and passes the walk gate and the format gate.
+colours and words, each of its surfaces takes the file's recipe row, it has what the file says
+it has (its water, its slime, its ladder's wood, the theme it sits beside), and the zone builds
+and passes the walk gate and the format gate.
 
 The process is a new one because modules take the list of themes when they load, and one copies
 it: a patch in this process would test the patch, not the loader. Nothing here patches a
@@ -87,10 +88,29 @@ def its_surfaces():
             f"{name} is drawn as {got.family!r}, the file's row says {row['family']!r}")
 
 
-def its_water():
-    from generators.liquid_looks import water_look
-    got, want = water_look(state["spec"]), theme["liquids"]["water"]
-    assert got == want, f"the water is {got!r}, the file's is {want!r}"
+def what_it_has():
+    from generators.liquid_looks import slime_look, water_look
+    liquids = theme.get("liquids", {})
+    got, want = water_look(state["spec"]), liquids["water"]
+    assert got == want, f"its water: the water is {got!r}, the file's is {want!r}"
+    got, want = slime_look(state["spec"]), liquids.get("slime", "slime")
+    assert got == want, f"its slime: the slime is {got!r}, expected {want!r}"
+
+    from generators.ladder import wood_texture
+    assert "wood" in theme, "its wood: the file has no [wood] to check"
+    got, want = wood_texture(THEME), f"ladder_{THEME}.dds"
+    assert got == want, f"its wood: a ladder wears {got!r}, not the theme's own {want!r}"
+
+    from generators.districts import COMPATIBLE
+    beside = theme.get("beside", [])
+    assert beside, "its neighbour: the file names no theme beside it to check"
+    for other in beside:
+        assert THEME in COMPATIBLE.get(other, ()), (
+            f"its neighbour: {THEME!r} is not beside {other!r}: "
+            f"COMPATIBLE[{other!r}] is {list(COMPATIBLE.get(other, ()))}")
+        assert other in COMPATIBLE.get(THEME, ()), (
+            f"its neighbour: {other!r} is not beside {THEME!r}: "
+            f"COMPATIBLE[{THEME!r}] is {list(COMPATIBLE.get(THEME, ()))}")
 
 
 def builds_and_passes():
@@ -106,7 +126,7 @@ def builds_and_passes():
     assert fmt.passed, f"the format gate failed: {list(fmt.failed_checks)}"
 
 
-for n, check in enumerate((offered, kept, in_the_spec, its_surfaces, its_water,
+for n, check in enumerate((offered, kept, in_the_spec, its_surfaces, what_it_has,
                            builds_and_passes), 1):
     try:
         check()

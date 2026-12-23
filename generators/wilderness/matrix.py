@@ -26,6 +26,8 @@ import random
 from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Optional, Tuple
 
+from ai.themes import themes as _theme_files
+
 try:  # numpy is a hard dependency of the terrain path; the matrix is plain data.
     import numpy as np
 except Exception:  # pragma: no cover - numpy is pinned in requirements.txt
@@ -1144,8 +1146,9 @@ def _unify_water(
     # proves water ended up a single region regardless.
 
 
-#: The dungeon theme whose area carries the lava patch (archive decision 3).
-LAVA_THEMES = frozenset({"lava_forge"})
+#: The dungeon themes whose area carries the lava patch (archive decision 3): those whose
+#: file says ``lava = true`` (``rules/themes/<name>.toml``, read by ``ai.themes``).
+LAVA_THEMES = frozenset(t.name for t in _theme_files() if t.lava)
 
 
 def wants_lava(elemental_tint: Optional[str] = None,

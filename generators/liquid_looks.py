@@ -16,32 +16,21 @@ from __future__ import annotations
 
 from typing import Optional
 
+from ai.themes import themes as _theme_files
+
 from .zone_spec import MaterialSpec, ZoneSpec
 
 #: The falling form of a zone's water, drawn down a water column's pillar and pour.
 FALL_MATERIAL = "liquid_waterfall"
 
-#: A dungeon archetype's water (``ZoneSpec.dungeon_theme``); anything else is dark water.
-WATER_BY_THEME = {
-    "temple": "holy_water",
-    "tomb": "ectoplasm",
-    "wizard_lair": "mana",
-    "corrupted_sanctum": "void",
-    "sunken_ruin": "sea_water",
-    "warren": "swamp_water",
-    "ice_keep": "icy_water",
-    "war_city": "fountain_water",     # a war city's plazas and courtyards
-    "lava_forge": "mithril",          # the forge's channels run with molten metal
-}
+#: A dungeon archetype's water (``ZoneSpec.dungeon_theme``): the ``water`` of its theme
+#: file's ``[liquids]`` (``rules/themes/<name>.toml``, read by ``ai.themes``), in the files'
+#: ``place`` order. A theme whose file names none has dark water.
+WATER_BY_THEME = {t.name: t.liquids["water"] for t in _theme_files() if "water" in t.liquids}
 
-#: A dungeon archetype's slime; anything else is green slime.
-SLIME_BY_THEME = {
-    "corrupted_sanctum": "blood",
-    "warren": "bog_mud",
-    "mine_delve": "acid",
-    "lava_forge": "tar",
-    "cave": "venom",                  # spider and snake caves
-}
+#: A dungeon archetype's slime, the ``slime`` of its theme file's ``[liquids]``; a theme
+#: whose file names none has green slime.
+SLIME_BY_THEME = {t.name: t.liquids["slime"] for t in _theme_files() if "slime" in t.liquids}
 
 
 def water_look(spec: ZoneSpec) -> str:

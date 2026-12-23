@@ -5,6 +5,8 @@
 
 place = 10
 colours_hold = "every zone"
+beside = ["war_city", "tomb", "mine_delve", "lava_forge", "ice_keep"]
+against = ["warren", "corrupted_sanctum", "cave"]
 
 [colours.floor]
 rgb = [95, 88, 80]
@@ -13,6 +15,10 @@ words = "worn fortress flagstone, boot-scuffed"
 [colours.wall]
 rgb = [112, 103, 94]
 words = "cut stone block wall, mortar joints"
+
+[wood]
+painter = "planks"
+rgb = [104, 78, 54]
 
 [[surfaces]]
 surface = "wall"

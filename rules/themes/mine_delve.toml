@@ -5,6 +5,10 @@
 
 place = 80
 colours_hold = "multi-District zones"
+sump_slime = true
+dug = true
+beside = ["fortress", "war_city", "wizard_lair", "lava_forge", "cave"]
+against = ["warren", "corrupted_sanctum"]
 
 [colours.floor]
 rgb = [82, 76, 70]
@@ -13,3 +17,9 @@ words = "rough-hewn mine floor, ore dust, cart ruts"
 [colours.wall]
 rgb = [96, 88, 78]
 words = "pick-scarred rock wall, timber props"
+
+[liquids]
+slime = "acid"
+
+[wood]
+painter = "crude_timber"

@@ -6,6 +6,9 @@
 # A theme file's name is the theme's. ai/themes.py reads it. A row's params depend on its
 # family (styles/texture_recipes.json, "families"): the fields below are the ones the shipped
 # files use, and the recipe reader refuses a parameter its family doesn't have.
+#
+# What a theme has (its flags, profile, liquids, wood, pairs and pools) is read by the code
+# that used to name the theme: generators/theme_rules.py checks the names.
 
 family = "themes"
 
@@ -27,6 +30,53 @@ label = "Tint"
 type = "text"
 help = "The elemental tint that wears this theme's colours; no two themes take the same one; absent is none"
 kind = "element"
+
+[fields."islands"]
+label = "Islands"
+type = "bool"
+help = "A forge's or a vault's lava pool may hold an island with a footbridge; absent is no"
+
+[fields."lava"]
+label = "Lava"
+type = "bool"
+help = "Its collapsed galleries and caverns crack with lava, and an outdoor area of this theme carries the lava patch; absent is no"
+
+[fields."sump_slime"]
+label = "Slimy sumps"
+type = "bool"
+help = "A sump's water may be slime; absent is no"
+
+[fields."torchlit"]
+label = "Torch-lit"
+type = "bool"
+help = "A room type that lights warm keeps its warm light; no gives its rooms the cave's light; absent is yes"
+
+[fields."dug"]
+label = "Dug"
+type = "bool"
+help = "Dug, not built: what an intruder prefers to be when its District names no Purpose; absent is no"
+
+[fields."races_dig"]
+label = "Its races dig"
+type = "bool"
+help = "A race whose home this theme is digs its climbs as pit ramps; absent is no"
+
+[fields."profile"]
+label = "Style profile"
+type = "text"
+help = "The measured style profile (styles/<name>.json) a dungeon of this theme sizes its rooms from; absent is its zone type's"
+
+[fields."beside"]
+label = "Sits beside"
+type = "names"
+help = "The themes this one may sit next to as Districts; a pair holds when either file names it; absent is none"
+kind = "theme"
+
+[fields."against"]
+label = "Stands against"
+type = "names"
+help = "The themes this one stands against as opposed Districts; a pair holds when either file names it, and no theme is in both lists; absent is none"
+kind = "theme"
 
 [fields."colours"]
 label = "Colours"
@@ -52,12 +102,64 @@ help = "A few words that describe the surface; they are part of the material's k
 
 [fields."liquids"]
 label = "Liquids"
-type = "map"
+type = "table"
 help = "The look each kind of liquid takes in this theme; a kind not listed keeps the default"
+keys = ["water", "slime"]
 
-[fields."liquids.*"]
+[fields."liquids.water"]
 type = "text"
-help = "The name of the look this kind of liquid takes"
+help = "The painted liquid this theme's water is drawn as; absent is dark water"
+
+[fields."liquids.slime"]
+type = "text"
+help = "The painted liquid this theme's slime is drawn as; absent is green slime"
+
+[fields."wood"]
+label = "Wood"
+type = "table"
+help = "The wood of this theme's ladders; absent is the Site timber"
+keys = ["painter", "rgb"]
+
+[fields."wood.painter"]
+type = "text"
+help = "What paints the wood: planks, in the colour below, or a Site material, which keeps its own colour; required"
+values = ["planks", "timber", "crude_timber", "thatch", "hide", "canvas", "stone"]
+
+[fields."wood.rgb"]
+type = "numbers"
+help = "The planks' colour as red, green and blue, each a whole number; for planks only"
+min = 0
+max = 255
+marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
+
+[fields."pools"]
+label = "Pools"
+type = "list"
+help = "The floor pools only this theme's rooms take, each in one room type; a room takes at most one"
+new = { room = "ossuary", form = "pool", chance = 0.2 }
+
+[fields."pools[]"]
+type = "table"
+help = "One floor pool: the room type that takes it, its form and how often"
+keys = ["room", "form", "chance"]
+
+[fields."pools[].room"]
+type = "text"
+help = "The room type whose rooms take this pool in this theme"
+kind = "room_type"
+
+[fields."pools[].form"]
+type = "text"
+help = "The pool's form: a water pool, a raised basin, a slime pool or a lava fissure"
+values = ["pool", "basin", "slime", "fissure"]
+
+[fields."pools[].chance"]
+type = "number"
+help = "How often a room of that type takes the pool, before the Features control scales it"
+unit = "chance"
+min = 0
+max = 1
+marks = [[0, "never"], [0.2, "one room in five"], [1, "every room"]]
 
 [fields."surfaces"]
 label = "Surfaces"

@@ -5,6 +5,11 @@
 
 place = 120
 colours_hold = "every zone"
+torchlit = false
+dug = true
+profile = "cave"
+beside = ["warren", "tomb", "mine_delve", "sunken_ruin", "lava_forge", "ice_keep"]
+against = ["fortress", "temple", "wizard_lair"]
 
 [colours.floor]
 rgb = [70, 72, 74]
@@ -13,6 +18,12 @@ words = "damp cave rock floor, wet stone, mineral seams"
 [colours.wall]
 rgb = [84, 86, 90]
 words = "rough natural rock wall, wet sheen, mineral streaks"
+
+[liquids]
+slime = "venom"
+
+[wood]
+painter = "crude_timber"
 
 [[surfaces]]
 surface = "wall"

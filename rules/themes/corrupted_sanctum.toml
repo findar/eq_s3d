@@ -5,6 +5,8 @@
 
 place = 70
 colours_hold = "multi-District zones"
+beside = ["tomb", "sunken_ruin"]
+against = ["fortress", "warren", "temple", "wizard_lair", "mine_delve"]
 
 [colours.floor]
 rgb = [84, 66, 76]
@@ -13,3 +15,21 @@ words = "defiled temple flagstone, dark stains"
 [colours.wall]
 rgb = [98, 74, 88]
 words = "blighted shrine stone, profane sigils"
+
+[liquids]
+water = "void"
+slime = "blood"
+
+[wood]
+painter = "planks"
+rgb = [78, 62, 54]
+
+[[pools]]
+room = "inner_sanctum"
+form = "basin"
+chance = 0.3
+
+[[pools]]
+room = "ossuary"
+form = "slime"
+chance = 0.15

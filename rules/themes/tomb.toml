@@ -5,6 +5,8 @@
 
 place = 50
 colours_hold = "every zone"
+beside = ["fortress", "temple", "wizard_lair", "corrupted_sanctum", "sunken_ruin", "ice_keep", "cave"]
+against = ["war_city", "warren"]
 
 [colours.floor]
 rgb = [85, 82, 78]
@@ -13,6 +15,13 @@ words = "cold crypt flagstone, dust"
 [colours.wall]
 rgb = [100, 96, 92]
 words = "sealed tomb stone, carved niches"
+
+[liquids]
+water = "ectoplasm"
+
+[wood]
+painter = "planks"
+rgb = [84, 72, 60]
 
 [[surfaces]]
 surface = "wall"

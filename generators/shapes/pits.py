@@ -3,7 +3,7 @@
 constants and ``DUG_RAMP_GRADE``.
 
 Moved by S-468 task 9 from ``generators/geometry.py``, which imports every name back;
-``PIT_HOME`` and ``digs`` (which races dig, read from the theme map's race rules) stay
+``digging_races`` and ``digs`` (which races dig, read from the theme map's race rules) stay
 there. Imports ``flights`` and ``spirals`` of ours.
 """
 

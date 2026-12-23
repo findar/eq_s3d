@@ -1,4 +1,4 @@
-"""Theme files and their loader (``ai/themes.py``; re-architecture phase 4d, step 3).
+"""Theme files and their loader (``ai/themes.py``; re-architecture phase 4d, steps 3 and 4).
 
 A theme is one file, ``<name>.toml``. The loader reads a file and a folder of them: the shipped
 folder ``rules/themes/`` and each folder the setting ``EQ_S3D_THEMES`` names. It refuses a bad
@@ -50,6 +50,12 @@ def test_the_made_up_fixture_loads():
         ("wall", "dressed_stone"), ("floor", "polished"), ("ceiling", "vault")]
     assert t.rows()[0] == {"theme": "made_up", "surface": "wall", "family": "dressed_stone",
                            "params": {"jitter": 0.25, "grain": 0.6, "frieze": "guilloche"}}
+    # What it has beyond its colours (step 4): its water, its wood and the theme it sits beside.
+    # It names no flag, profile, pool or theme it stands against: the absent values hold.
+    assert (t.islands, t.lava, t.sump_slime, t.torchlit, t.dug, t.races_dig) == (
+        False, False, False, True, False, False)
+    assert t.wood == ("planks", (47, 113, 89)) and t.beside == ("fortress",)
+    assert (t.profile, t.against, t.pools) == (None, (), ())
 
 
 def test_a_row_keeps_its_params_as_the_file_gives_them(tmp_path):
@@ -70,6 +76,64 @@ def test_the_hold_and_the_tint_are_read(tmp_path):
     t = T.load_theme(path)
     assert (t.colours_hold, t.tint, dict(t.colours), t.surfaces) == (
         "multi-District zones", "water", {}, ())
+
+
+_HAS = '''place = 7
+islands = true
+lava = true
+sump_slime = true
+torchlit = false
+dug = true
+races_dig = true
+profile = "cave"
+beside = ["tomb", "elsewhere"]
+against = ["temple"]
+
+[liquids]
+water = "mana"
+slime = "tar"
+
+[wood]
+painter = "planks"
+rgb = [104, 78, 54]
+
+[[pools]]
+room = "ossuary"
+form = "pool"
+chance = 0.2
+
+[[pools]]
+room = "shrine"
+form = "fissure"
+chance = 1
+'''
+
+
+def test_what_a_theme_has_is_read(tmp_path):
+    """Step 4's fields: the flags, the profile, the liquids, the wood, the pairs and the pools.
+    A wood's colour is a tuple of whole numbers and a pool's chance the number as written."""
+    t = T.load_theme(_write(tmp_path, "full", _HAS))
+    assert (t.islands, t.lava, t.sump_slime, t.torchlit, t.dug, t.races_dig) == (
+        True, True, True, False, True, True)
+    assert t.profile == "cave"
+    assert (t.beside, t.against) == (("tomb", "elsewhere"), ("temple",))
+    assert dict(t.liquids) == {"water": "mana", "slime": "tar"}
+    assert t.wood == ("planks", (104, 78, 54)) and t.wood.painter == "planks"
+    assert type(t.wood.rgb) is tuple and all(type(x) is int for x in t.wood.rgb)
+    assert t.pools == (("ossuary", "pool", 0.2), ("shrine", "fissure", 1))
+    assert t.pools[0].room == "ossuary" and t.pools[1].form == "fissure"
+    assert type(t.pools[0].chance) is float and type(t.pools[1].chance) is int
+
+
+def test_a_site_wood_has_no_colour_and_a_plain_file_has_the_absent_values(tmp_path):
+    t = T.load_theme(_write(tmp_path, "logs", 'place = 7\n[wood]\npainter = "crude_timber"\n'))
+    assert t.wood == ("crude_timber", None)
+    plain = T.load_theme(_write(tmp_path, "plain", "place = 8\n"))
+    assert {f: getattr(plain, f) for f in T.FLAGS} == dict(T.FLAGS)
+    assert T.FLAGS["torchlit"] is True and sum(T.FLAGS.values()) == 1
+    assert (plain.profile, plain.wood, plain.beside, plain.against, plain.pools) == (
+        None, None, (), (), ())
+    assert T.LIQUIDS == ("water", "slime")
 
 
 # -- folders ----------------------------------------------------------------------------------
@@ -155,6 +219,49 @@ BAD = [
     ("params not a table", 'place = 1\n' + _ROW + "params = 3\n", "surfaces[0].params"),
     ("unknown key in a row", 'place = 1\n' + _ROW + 'theme = "tomb"\n', "surfaces[0].theme"),
     ("liquid not a name", "place = 1\n[liquids]\nwater = 3\n", "liquids.water"),
+    # what a theme has (step 4)
+    ("a third kind of liquid", 'place = 1\n[liquids]\noil = "tar"\n', "liquids.oil"),
+    ("flag a whole number", "place = 1\nislands = 1\n", "islands"),
+    ("flag a word", 'place = 1\nlava = "yes"\n', "lava"),
+    ("sump_slime not a truth value", "place = 1\nsump_slime = 0\n", "sump_slime"),
+    ("torchlit not a truth value", 'place = 1\ntorchlit = "false"\n', "torchlit"),
+    ("dug not a truth value", "place = 1\ndug = 0.5\n", "dug"),
+    ("races_dig not a truth value", "place = 1\nraces_dig = []\n", "races_dig"),
+    ("profile not a plain name", 'place = 1\nprofile = "Cave Profile"\n', "profile"),
+    ("profile not a name", "place = 1\nprofile = 3\n", "profile"),
+    ("beside not a list", 'place = 1\nbeside = "tomb"\n', "beside"),
+    ("beside names no plain name", 'place = 1\nbeside = ["tomb", "The Tomb"]\n', "beside[1]"),
+    ("against names a number", "place = 1\nagainst = [3]\n", "against[0]"),
+    ("its own name beside", 'place = 1\nbeside = ["bad_one"]\n', "beside[0]"),
+    ("its own name against", 'place = 1\nagainst = ["tomb", "bad_one"]\n', "against[1]"),
+    ("one name in both lists", 'place = 1\nbeside = ["tomb"]\nagainst = ["cave", "tomb"]\n',
+     "against[1]"),
+    ("wood with no painter", "place = 1\n[wood]\nrgb = [1, 2, 3]\n", "wood.painter"),
+    ("wood painter not a plain name", 'place = 1\n[wood]\npainter = "Old Oak"\n', "wood.painter"),
+    ("wood colour of two numbers", 'place = 1\n[wood]\npainter = "planks"\nrgb = [1, 2]\n',
+     "wood.rgb"),
+    ("wood colour over 255", 'place = 1\n[wood]\npainter = "planks"\nrgb = [1, 2, 300]\n',
+     "wood.rgb"),
+    ("wood colour not whole", 'place = 1\n[wood]\npainter = "planks"\nrgb = [1, 2, 3.0]\n',
+     "wood.rgb"),
+    ("unknown key in a wood", 'place = 1\n[wood]\npainter = "planks"\ngrain = 2\n', "wood.grain"),
+    ("wood not a table", 'place = 1\nwood = "planks"\n', "wood"),
+    ("pool of an unknown form", 'place = 1\n[[pools]]\nroom = "shrine"\nform = "lake"\nchance = 0.2\n',
+     "pools[0].form"),
+    ("pool with no form", 'place = 1\n[[pools]]\nroom = "shrine"\nchance = 0.2\n', "pools[0].form"),
+    ("pool chance over 1", 'place = 1\n[[pools]]\nroom = "shrine"\nform = "pool"\nchance = 1.5\n',
+     "pools[0].chance"),
+    ("pool chance below 0", 'place = 1\n[[pools]]\nroom = "shrine"\nform = "pool"\nchance = -0.1\n',
+     "pools[0].chance"),
+    ("pool chance a truth value", 'place = 1\n[[pools]]\nroom = "shrine"\nform = "pool"\nchance = true\n',
+     "pools[0].chance"),
+    ("pool with no chance", 'place = 1\n[[pools]]\nroom = "shrine"\nform = "pool"\n', "pools[0].chance"),
+    ("pool room not a plain name",
+     'place = 1\n[[pools]]\nroom = "shrine"\nform = "pool"\nchance = 0.2\n'
+     '[[pools]]\nroom = "Inner Sanctum"\nform = "pool"\nchance = 0.2\n', "pools[1].room"),
+    ("unknown key in a pool", 'place = 1\n[[pools]]\nroom = "shrine"\nform = "pool"\nchance = 0.2\ntheme = "tomb"\n',
+     "pools[0].theme"),
+    ("pools not rows", "place = 1\npools = [1]\n", "pools"),
 ]
 
 
@@ -225,6 +332,21 @@ def test_the_shipped_files_rows_are_the_recipes_the_themes_resolve_to():
             assert got.params == want and repr(got.params) == repr(want), (t.name, row)
 
 
+def test_the_shipped_files_name_each_pair_on_both_sides():
+    """A pair holds when either file names it; the shipped files name it in both, so each file
+    reads whole. No pair is both beside and against."""
+    shipped = {t.name: t for t in _shipped()}
+    for key in ("beside", "against"):
+        for name, t in shipped.items():
+            listed = getattr(t, key)
+            assert len(set(listed)) == len(listed), (name, key)
+            for other in listed:
+                assert other in shipped, (name, key, other)
+                assert name in getattr(shipped[other], key), f"{other}.toml: {key} lacks {name!r}"
+    for name, t in shipped.items():
+        for other in t.beside:
+            assert other not in t.against and name not in shipped[other].against, (name, other)
+
 def test_the_rule_editor_lists_and_checks_every_theme_file():
     from generators import rule_schema
     listed = {f.path: f.family for f in rule_schema.rule_files()}
@@ -247,3 +369,35 @@ def test_the_family_check_refuses_a_bad_theme_file(old, new, field):
     assert old in text
     errors = rule_schema.check_text("themes/tomb.toml", text.replace(old, new, 1))
     assert errors and any(field in e for e in errors), errors
+
+
+@pytest.mark.parametrize("more, field", [
+    ('[liquids]\nwater = "soup"\n', "liquids.water"),
+    ('[liquids]\nslime = "lava"\n', "liquids.slime"),
+    ('[wood]\npainter = "oak"\n', "wood.painter"),
+    ('[wood]\npainter = "planks"\n', "wood.rgb"),
+    ('[wood]\npainter = "crude_timber"\nrgb = [96, 76, 56]\n', "wood.rgb"),
+    ('profile = "tomb"\n', "profile"),
+    ('[[pools]]\nroom = "bathhouse"\nform = "pool"\nchance = 0.2\n', "pools[0].room"),
+], ids=["a look that is no painted liquid", "lava is not a zone's slime",
+        "a painter that is neither planks nor a Site material", "planks with no colour",
+        "a Site material with a colour", "a profile that is no style profile",
+        "a pool whose room is no room type"])
+def test_the_family_check_refuses_what_the_generators_do_not_know(tmp_path, more, field):
+    """What the loader leaves to the rule editor's check: a look, a painter, a profile and a
+    pool's room are held to the names the generators know."""
+    from generators import rule_schema
+    plain = "place = 50\n"
+    assert rule_schema.check_text("themes/tomb.toml", plain) == []
+    assert T.load_theme(_write(tmp_path, "tomb", plain + more)) is not None        # the loader takes each
+    errors = rule_schema.check_text("themes/tomb.toml", plain + more)
+    assert errors and any(f": {field}: " in e for e in errors), errors
+
+
+def test_the_family_check_takes_what_a_theme_has():
+    from generators import rule_schema, theme_rules
+    assert rule_schema.check_text("themes/cave.toml", _HAS.replace("place = 7", "place = 120")
+                                  .replace(', "elsewhere"', "")) == []
+    # a theme named beside that no file is: not this check's to refuse
+    assert rule_schema.check_text("themes/tomb.toml", 'place = 50\nbeside = ["elsewhere"]\n') == []
+    assert theme_rules.style_profiles() == ("cave", "city", "dungeon", "outdoor")

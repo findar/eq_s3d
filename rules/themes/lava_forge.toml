@@ -6,6 +6,10 @@
 place = 100
 colours_hold = "every zone"
 tint = "lava"
+islands = true
+lava = true
+beside = ["fortress", "war_city", "wizard_lair", "mine_delve", "cave"]
+against = ["sunken_ruin", "ice_keep"]
 
 [colours.floor]
 rgb = [88, 72, 64]
@@ -14,6 +18,14 @@ words = "soot-blackened forge stone, ember glow"
 [colours.wall]
 rgb = [104, 82, 72]
 words = "heat-cracked basalt wall"
+
+[liquids]
+water = "mithril"
+slime = "tar"
+
+[wood]
+painter = "planks"
+rgb = [70, 54, 44]
 
 [[surfaces]]
 surface = "wall"
