@@ -1,6 +1,6 @@
 # Requirements — S-60 Site weights (roadmap step 60)
 
-> **STATUS: roadmap step 60, ready.** Drafted 2026-11-30 at master `ce05e84` by the lead.
+> **STATUS: roadmap step 60, done 2026-12-23.** Drafted 2026-11-30 at master `ce05e84` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

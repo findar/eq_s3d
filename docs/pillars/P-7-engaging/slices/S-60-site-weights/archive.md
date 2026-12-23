@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Weights from the survey: Site kinds in stock's shares, the Group drawn after the kind; A farmstead's three fences keep Structures per Site in band | `f88f189c`, `ec3f9f8b` |
+| 2 | Room for big recipes outdoors: Each World offers every recipe's ground, the biggest first; Only the first starts take a recipe's need, then as before | `97caebb4`, `31caa619` |
+| 3 | Gate, bands and time: Re-record the goldens and corpora Sites moved, each shown Sites alone; Re-record after 31caa619, each shown Sites alone again; Outdoor_hill 18 -> 29; the corpus cases task 2's points moved | `a5b860d9`, `2d757e6f`, `e6bf7149` |
+| 4 | Acceptance section: Acceptance section, a wilderness and an outdoor dungeon with their Sites; Acceptance zones re-read after 31caa619 | `eef2dd8a`, `3bf515f5` |
+| 5 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

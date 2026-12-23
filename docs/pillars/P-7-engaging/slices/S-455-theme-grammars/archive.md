@@ -4,6 +4,15 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The band test, the dry-run measures, the topology words | `ca716392` |
+| 2 | The tomb grammar | `debb8774` |
+| 3 | The mine delve grammar | `61aac5af` |
+| 4 | The fortress grammar: The fortress grammar; A pillared room at its race's cap is not short; Wall Props settle on the TER as written | `d0b3d67a`, `0fb5444d`, `ab888fa1` |
+| 5 | The authoring guide: The authoring guide names the theme base sets | `a758511f` |
+| 9 | A tomb's way down and its vault: A lost stair's stand-in skips the fewest Levels; The tomb goes down a Level at a time to its vault | `d34d14dc`, `51bd7ea1` |
+| 10 | A fortress you can walk round, its throne above the courtyard: The fortress walks round its courtyard, throne up in the keep; The fortress's way to the keep mostly level, so a giant's fits its hill; Re-pin what S-455 tasks 9 and 10 changed on purpose; Re-record the fortress intrusion case for the mostly-level way to the keep; Re-pin the climbing breach's seed for the mostly-level way to the keep | `b8726d0b`, `b7d438e1`, `d6e4f8c5`, `99b2b826`, `4c3e43f6` |
+| 6 | The look: passed 2026-12-23 | — |
+| 8 | A fortress's courtyard is big: A fortress's courtyard is big; S-455 task 8 owns the courtyard's draw; A courtyard takes the zone's biggest draw; The fortress courtyard is a plain box; its size test; Move the hidden-wall panel to fortress seed 10 | `4ac2c891`, `114a2274`, `f6d2d888`, `59f1be3a`, `53fa59a4` |
 
 ## Decisions
 

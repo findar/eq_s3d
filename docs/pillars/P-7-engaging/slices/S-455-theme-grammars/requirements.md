@@ -1,6 +1,6 @@
 # Requirements — S-455 A grammar per theme (roadmap step 455)
 
-> **STATUS: roadmap step 455, ready.** Drafted 2026-12-17 at master `22f41093` by the lead.
+> **STATUS: roadmap step 455, done 2026-12-23.** Drafted 2026-12-17 at master `22f41093` by the lead.
 > Serves: Priority 1; G-1, G-2
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
