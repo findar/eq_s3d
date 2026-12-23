@@ -41,9 +41,9 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Type: agent · Size: M · Depends: 9
   - Owns: `rules/topology/fortress.toml`, `rules/topology/layers/garrison.toml`, `generators/topology/`, `generators/layout_engine.py`, the Level pass in `generators/layout.py`, `tests/test_theme_grammars.py`, the 455.3 and 440.3 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
-- [ ] 6. Look: each graph reads as its motif
+- [x] 6. Look: each graph reads as its motif
   - Card: [cards/06-look.md](cards/06-look.md)
-  - Type: human · Size: S · Depends: 4, 8, 9, 10 · Waiting on the user: [455.1 and 455.3](../../../../acceptance/LOOKS.md#step-455-each-theme-its-own-layout)
+  - Type: human · Size: S · Depends: 4, 8, 9, 10
 
 - [x] 8. A fortress's courtyard is big
   - Card: [cards/08-big-courtyard.md](cards/08-big-courtyard.md)

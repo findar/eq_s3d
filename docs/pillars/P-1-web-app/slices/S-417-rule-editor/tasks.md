@@ -26,7 +26,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `web/src/rules.ts`, `web/src/rules.css`, `web/rules.html`, `web/src/browser/` (only if the save fails there), `scripts/pages_smoke.py`, the 417.3 text in `docs/acceptance/LOOKS.md`
 
-- [ ] 4. HUMAN: look
+- [x] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
   - Type: human · Depends: 3, 6
 

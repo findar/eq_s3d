@@ -103,6 +103,7 @@
   room_8 corr_10 83 after).
 - [P-9-88](../../../P-9-engineering/OPEN.md#p-9-88): The room corpus is 4.97 MB against `test_room_context`'s 5.0 (4.76 before this step): the
   mix's great halls hold more contexts. The next step that grows a raced fixture will cross it.
+- [P-5-406](../../OPEN.md#p-5-406): A raced zone's second hall is only a little bigger than the rooms after it (ogre warren seed 1: 1.24 times the next room), where the great hall's own rule would ask for 1.56 (1 / `HALL_LEAD`). The 401.1 look passed with it on 2026-12-23; parked (low value). The approach is in the dropped [task 6](cards/06-second-hall.md).
 - [P-5-300](../../OPEN.md#p-5-300): after the stair-room fix (the upper room of a Level change drawn medium, `embed.stair_floor`), lizardman's built-mesh mix is 2.14 against 3.76 on master and giant's 2.44 against 3.26 (lead, at merge).
 
 ## Notes

@@ -21,7 +21,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the size class draw (`ai/rule_planner.py`, `generators/layout.py`'s size draw), `rules/rooms/scales.toml`, `rules/topology/warren.toml`, `generators/topology/embed.py` (widened by the lead, 2026-12-23), `generators/room_context.py` (widened by the lead, 2026-12-23), their tests, the 401.1 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
-- [ ] 3. HUMAN: look
+- [~] 6. A warren's second hall stands clear
+  - Card: [cards/06-second-hall.md](cards/06-second-hall.md)
+  - Type: agent · Size: M · Depends: 5
+  - Owns: `generators/topology/embed.py` (`crown_hall`, `second_hall`), `generators/layout_engine.py` or `generators/layout.py` (only where a pass after the crown loses the lead; name it in the commit), `tests/test_size_mix_doors.py`, `tests/test_topology_embed.py`, the step 401 section of `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
+
+- [x] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2, 5
 
