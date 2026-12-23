@@ -34,7 +34,7 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
   - Card: [cards/09-repoint-looks.md](cards/09-repoint-looks.md)
   - Type: agent · Size: S · Depends: 7, 8
   - Owns: `docs/acceptance/LOOKS.md` (steps 455 and 458), this slice's `archive.md`
-- [ ] 10. A mine's galleries wind
+- [x] 10. A mine's galleries wind
   - Card: [cards/10-mine-galleries.md](cards/10-mine-galleries.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/transitions.py` (`measure_winds`, `measure_routes`), `generators/routing.py` (the route line), `generators/wall_styles.py` (which corridors take a tunnel), `rules/topology/themes.toml` and `generators/topology/ruleset.py` (a theme key, if one turns it on), `rules/walls/rough.toml` (`[tunnel]`), `tests/test_hall_length.py`, the 459.3 text and Reference in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits

@@ -58,11 +58,6 @@ How the rooms and passages join: the highest layer, so these come first.
 [S-459-Req-2](../pillars/P-7-engaging/slices/S-459-hall-variety/requirements.md#s-459-req-2).
 Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/04-look.md)).
 
-**Hold off on 459.3 for now:** on 2026-12-23 the mine's hall from room_4 to room_9 read as a plain
-passage with two square corners, not as a gallery dug along the ore: this step made a mine's halls
-longer and changed nothing else about them.
-[Task 10](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/10-mine-galleries.md) makes a
-mine's level halls wind like dug galleries and writes this test again.
 
 #### What changed
 
@@ -72,22 +67,37 @@ mine's level halls wind like dug galleries and writes this test again.
 - **Some rooms open straight into each other.** In a tomb, temple, warren or wizard's lair, a
   few pairs of rooms share a wall with a short doorway through it and no hall between them.
 - **A mine delve has none of those.** Its rooms sit far apart down long galleries.
+- **A mine's halls bend like dug galleries.** On 2026-12-23 the mine's hall from room_4 to
+  room_9 read as a plain passage with two square corners. Now a mine hall cut in rock takes no
+  square corner where it has the room: it leaves a room straight, bends a little, runs on a
+  slant, bends back and comes into the next room straight. A long straight one may snake a
+  little from side to side instead
+  ([task 10](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/10-mine-galleries.md)).
 
 #### How to test
 
 Follow [How to run a test](README.md#how-to-run-a-test). Each zone has 30 rooms. Open the
 **Map** to find the rooms named below, then walk them.
 
-#### 459.3 A mine delve's long galleries (seed 4)
+#### 459.3 A mine delve's galleries bend (seed 4)
 
-This is for whether a mine's long halls read like galleries dug to follow the ore.
+This is for whether a mine's long halls read like galleries dug to follow the ore, and not
+like built passages. A gallery here is a long hall cut in rock with no square corner: two
+soft bends with a slanted run between them, or a line that snakes a little.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&generate=1)
 
-- [ ] **[MUST]** Walk corr_2 from room_4 to room_9: is it a long gallery, much longer than the
-  tomb's halls?
-- [ ] **[MUST]** Does the mine feel spread out, with rooms far apart?
-- [ ] **[SHOULD]** Is the walk between rooms long enough to feel like a mine, but not dull?
+- [ ] **[MUST]** Walk corr_2 from room_4 to room_9, the hall that failed last time: does it
+  bend twice, softly, with a slanted run between the bends and no square corner?
+- [ ] **[MUST]** Walk corr_17 from room_3 toward room_6 (it ends at a drop into room_6): does
+  it snake from side to side like a dug tunnel?
+- [ ] **[MUST]** Do these two read as galleries dug along the ore, or still as plain passages
+  with their corners cut off?
+- [ ] **[SHOULD]** Does the mine feel spread out, with a walk between rooms that is long but
+  not dull?
+
+corr_26, from room_9 to room_13, keeps its two square corners on purpose: it is a built
+passage between two built rooms, not a gallery cut in rock.
 
 <details>
 <summary>Reference</summary>
@@ -114,6 +124,15 @@ over more seeds are in the
   corr_17 (110 u) ends in a drop. The look walks corr_2, 2.7 times the tomb's median hall.
 - Medians at seeds 1-16, in room heights, before and after: tomb 8.8 → 6.2, warren 9.8 → 6.8,
   mine delve 8.6 → 12.0.
+- 459.3 written again at S-459 task 10 (2026-12-23), read with `plan_to_spec` at the link's
+  settings; the link builds and passes the walk check in one attempt, as seeds 1-24 do. Seed 4
+  stays: its longest level hall, corr_17 (107 u, room_3 to room_6), takes a line that wanders
+  (three bends of 17 to 37 degrees). corr_2 (room_4 to room_9, 104 u along its old legs of 42,
+  20 and 42 u) now runs 32 u straight, bends 45 degrees, runs 28 u on the slant, bends back and
+  runs 32 u straight: 92 u in all. Before, it had no line because its rock is hewn, and only
+  rough rock had a tunnel to wind by. Seed 4's level halls of 60 u or more with a corner: 8 of
+  11 took a line before, 10 of 11 now (corr_2 and corr_24, room_12 to room_20, are new;
+  corr_26 is built). Over seeds 1-16: 78 of 141 before, 122 of 141 now. No room or door moved.
 
 </details>
 
