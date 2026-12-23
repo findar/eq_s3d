@@ -24,8 +24,8 @@ from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TE
 # mesh.floors' blend material reads core.ter through geometry, so the part map gets no line for it.
 from core import ter as _ter  # noqa: F401
 from .zone_spec import ZoneSpec, RoomSpec, CorridorSpec, MaterialSpec
-from .routing import (angled, built_line, corridor_route, path_zs,
-                      split_path, strip_corners, tunnel_for, winding_legs)
+from .routing import (angled, built_line, corridor_route, path_zs,  # noqa: F401
+                      split_path, strip_corners, tunnel_for, winding_legs)  # noqa: F401
 # MeshBuilder's method families (phase 5): each moved method stays a name on the class, set to
 # its family's function. The family modules import nothing of ours at load.
 from .mesh import pits as _pits
@@ -34,11 +34,26 @@ from .mesh import floors as _floors  # noqa: F401
 from .mesh import liquids as _liquids  # noqa: F401
 from .mesh import features as _features  # noqa: F401
 from .mesh import stairs as _stairs  # noqa: F401
-from .mesh import openings as _openings  # noqa: F401
-from .mesh import corridors as _corridors  # noqa: F401
 from .mesh import rooms as _rooms  # noqa: F401
 
-from .mesh.context import NO_PASSAGE, BuildContext, PassageContext
+from .mesh.context import NO_PASSAGE, BuildContext, PassageContext  # noqa: F401
+
+from .mesh.passage import route as _part_route  # noqa: F401
+from .mesh.passage import straight as _part_straight  # noqa: F401
+from .mesh.passage import rough as _part_rough  # noqa: F401
+from .mesh.passage import winding as _part_winding  # noqa: F401
+from .mesh.passage import stair as _part_stair  # noqa: F401
+from .mesh.passage import ladder as _part_ladder  # noqa: F401
+from .mesh.passage import bridge as _part_bridge  # noqa: F401
+from .mesh.passage import bends as _part_bends  # noqa: F401
+from .mesh.passage import seam as _part_seam  # noqa: F401
+from .mesh.passage import junction as _part_junction  # noqa: F401
+from .mesh.passage import mouth as _part_mouth  # noqa: F401
+from .mesh.passage import door_ends as _part_door_ends  # noqa: F401
+from .mesh.passage import reveal as _part_reveal  # noqa: F401
+from .mesh.passage import opening as _part_opening  # noqa: F401
+from .mesh.passage import hidden as _part_hidden  # noqa: F401
+from .mesh.passage import end_wall as _part_end_wall  # noqa: F401
 
 from .shapes import routes as _routes
 from .shapes.routes import SEAM_END  # noqa: F401
@@ -783,9 +798,9 @@ class MeshBuilder:
                                         u=u, v=lerp(a.v, b.v)))
         return k
 
-    add_hidden_wall = _openings.add_hidden_wall
+    add_hidden_wall = _part_hidden.add_hidden_wall
 
-    add_end_wall = _corridors.add_end_wall
+    add_end_wall = _part_end_wall.add_end_wall
 
     _covers_of = _floors._covers_of
 
@@ -975,7 +990,7 @@ class MeshBuilder:
 
     _surround_doors = _rooms._surround_doors
 
-    _wrap_reveals = _openings._wrap_reveals
+    _wrap_reveals = _part_reveal._wrap_reveals
 
     _drop_slivers = _rooms._drop_slivers
 
@@ -1006,385 +1021,71 @@ class MeshBuilder:
     # Primitive: a corridor (floor + ceiling + two side walls)
     # ------------------------------------------------------------------
 
-    def add_corridor(self, cor: CorridorSpec, spec: ZoneSpec) -> None:
-        """
-        Build a corridor between two wall openings, picking one of three routes
-        so the corridor meets BOTH openings perpendicularly and at the right
-        floor height:
+    add_corridor = _part_route.add_corridor
 
-        * **Straight** — the openings are (near) collinear on the run axis: a
-          single axis-aligned leg.
-        * **Z-corridor** (3 segments) — both rooms face each other on PARALLEL
-          walls (both E/W, or both N/S). This is the common layout case. A
-          single-corner L cannot serve it: one of its legs would run *along* a
-          wall face instead of out through the opening, so it meets that opening
-          at the wrong XY and (for elevation) the wrong floor height, leaving a
-          gap (seed 1955208177). Instead we emit a perpendicular stub straight
-          out of wall A, a middle cross-jog, and a perpendicular stub into wall
-          B. Each end stub stays flat at its own room's floor; the middle jog
-          carries the entire elevation change.
-        * **L-bend** (2 segments) — the genuine cross-axis case (one opening on
-          an E/W wall, the other on an N/S wall). A single corner serves it: a
-          perpendicular leg out of A, then a perpendicular leg into B.
+    _seam = _part_seam._seam
 
-        For every route the whole height change (ramp or staircase) is confined
-        to ONE segment via the shared `_emit_route` helper, so that segment
-        lands flush with its room while the flat segments sit exactly at the
-        other room's floor — no gap at either opening, and ramp/stair behave
-        identically regardless of route.
-        """
-        floor_mat   = self.material_id(spec.materials[cor.floor_material])
-        wall_mat    = self.material_id(spec.materials[cor.wall_material])
-        ceiling_mat = self.material_id(spec.materials[cor.ceiling_material])
+    _junctions = _part_junction._junctions
 
-        hw = cor.width / 2
+    _junction_cuts = _part_junction._junction_cuts
 
-        # The straight / Z / L decision (and which leg carries the rise) lives
-        # in generators.routing.corridor_route, shared with the layout's leg
-        # measurement and the continuity/terrain consumers. A Route's
-        # carry == -1 means "carry the longest leg", which _emit_route spells
-        # as carry=None.
-        rooms = {r.id: r for r in spec.rooms}
-        route = corridor_route(cor, rooms)
-        z_carry = None if route.carry < 0 else route.carry
+    add_junction = _part_junction.add_junction
 
-        # A frame's or breach's jambs leave the clear width the gate asks for; a rough leg's
-        # walls stay within them across the opening (``_add_rough_leg``; step 120).
-        t = cor.transition
-        start = len(self.polygons)
-        opening = (t.along_x, t.x if t.along_x else t.y, t.y if t.along_x else t.x,
-                   t.depth + OPENING_INTO_WALL, t.jamb)             if t is not None and t.form in ("frame", "breach") and t.jamb > 0 else None
-        # The doors' wall planes: a rough leg ends its wobble there (step 256), and
-        # ``_trim_door_ends`` cuts the corridor's end at them.
-        doors = self._door_planes(cor, spec)
-        # The corridor's values, passed down its funnel as ``passage``. Its fields are worked
-        # out in this order: ``_corridor_mouths`` and ``_bridged_wall`` register materials.
-        passage = PassageContext(
-            opening=opening,
-            doors=doors,
-            # A rough passage's mouths (S-392-Req-1): its square ends at those doors splay.
-            mouths=self._corridor_mouths(cor, spec),
-            mouths_done=set(),
-            shaft_wall=self._bridged_wall(cor, spec),
-            # A junction's square (S-430-Req-2): the legs crossing there stop at its edges.
-            cuts=self._junction_cuts(cor, spec))
-        self._emit_route(
-            list(route.waypoints), list(route.axes), carry=z_carry,
-            from_z=cor.from_z, to_z=cor.to_z,
-            hw=hw, height=cor.height, steps=cor.steps,
-            floor_mat=floor_mat, wall_mat=wall_mat, ceiling_mat=ceiling_mat,
-            avoid=_room_rects(spec.rooms) if cor.steps < 0 else (),
-            bridge=bridge_layout(cor, rooms) if cor.bridge else None, rough=cor.rough,
-            seam=self._seam(cor, spec), winds=winding_legs(cor, rooms, tunnel_for(cor, spec)),
-            path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
-            shaft=self._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)),
-            ladder=self._ladder_leg(cor, spec, rooms), passage=passage)
-        # A mouth the passage couldn't splay (too short a run out of its door) is closed on
-        # the room's wall plane, where the room's wall stood back for it.
-        for key, mouth in passage.mouths.items():
-            if key not in passage.mouths_done:
-                self._close_mouth(*key, *mouth)
-        # A raced door's splay (S-406-Req-1) reaches past the trim's reach off the corridor's
-        # edges: its jambs' pieces inside the room are trimmed across the whole cut.
-        flared = {key: mouth[:2] for key, mouth in passage.mouths.items()
-                  if key in passage.mouths_done and self._flared_door(cor, spec, key)}
-        self._trim_door_ends(doors, start, flared)
-        self._wrap_reveals(cor, start, wall_mat, ceiling_mat)
-        self._lay_corridor_grid(cor, spec, start)
-        self._lay_door_sills(cor, spec, start)
-        self._add_corridor_flood(cor, spec, start)
-        self._cover_hall(cor, spec, start)
-        if cor.transition is not None and cor.transition.material:
-            self._trim_breach_head(cor, spec, start)
-            self._add_opening(cor, spec)
-        # The joint, once both its passages stand: with the later of the two.
-        for j in self._junctions(spec):
-            if j.ids[1] == cor.id:
-                self.add_junction(j, spec)
+    _trim_breach_head = _part_opening._trim_breach_head
 
-    _junctions = _corridors._junctions
-
-    _junction_cuts = _corridors._junction_cuts
-
-    add_junction = _corridors.add_junction
-
-    _trim_breach_head = _openings._trim_breach_head
-
-    _close_mouth = _openings._close_mouth
+    _close_mouth = _part_mouth._close_mouth
 
     _door_planes = staticmethod(_doors._door_planes)
 
-    _room_mouths = _openings._room_mouths
+    _room_mouths = _part_mouth._room_mouths
 
-    _flared_door = _openings._flared_door
+    _flared_door = _part_mouth._flared_door
 
-    _room_flares = _openings._room_flares
+    _room_flares = _part_mouth._room_flares
 
-    _corridor_mouths = _openings._corridor_mouths
+    _corridor_mouths = _part_mouth._corridor_mouths
 
-    _door_runout = _openings._door_runout
+    _door_runout = _part_door_ends._door_runout
 
-    _door_at = _openings._door_at
+    _door_at = _part_door_ends._door_at
 
-    _trim_door_ends = _openings._trim_door_ends
+    _trim_door_ends = _part_door_ends._trim_door_ends
 
-    _trim_at_door = _openings._trim_at_door
+    _trim_at_door = _part_door_ends._trim_at_door
 
-    def _shaft_water(self, cor: CorridorSpec, spec: ZoneSpec):
-        """For a water column (``cor.shaft``): ``(water material or None,)``; for a ladder
-        (``cor.ladder``, step 308): ``(None, its end, its race)``, its dry shaft; else None."""
-        if getattr(cor, "ladder", "") and cor.steps < 0:
-            from .ladders import ladder_race
-            return (None, cor.ladder, ladder_race(spec, cor))
-        if not getattr(cor, "shaft", False):
-            return None
-        from .liquid_looks import fall_material
-        from .semantics import FLOOD_MATERIAL
-        water = spec.materials.get(FLOOD_MATERIAL)
-        if water is None:
-            return (None,)
-        wid = self.material_id(water)
-        # Step 420: the column's falling water is its liquid's falling form.
-        fall = fall_material(spec)
-        if fall is not None:
-            self.ctx.fall_of[wid] = self.material_id(fall)
-        return (wid,)
+    _shaft_water = _part_stair._shaft_water
 
-    @staticmethod
-    def _ladder_leg(cor: CorridorSpec, spec: ZoneSpec, rooms):
-        """For a ramp a ladder takes (``cor.ladder`` on a ``steps`` 0 corridor, step 308):
-        ``(its ladders.LegSite, its race)``, the carry leg built as its climb; else None."""
-        if not getattr(cor, "ladder", "") or cor.steps != 0:
-            return None
-        from . import ladders
-        race = ladders.ladder_race(spec, cor, rooms)
-        rec = ladders.ladder_of(spec, cor.id)
-        lean = rec.lean if rec is not None else ladders._draws(spec.seed or 0, cor.id, race)[1]
-        site = ladders.leg_site(cor, rooms, cor.ladder, lean, race)
-        return None if site is None else (site, race)
+    _ladder_leg = staticmethod(_part_ladder._ladder_leg)
 
-    def _bridged_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> Optional[int]:
-        """The wall material of the room a Bridge crosses, or None (not a bridge). The shaft
-        over its slot is that room's void carried up, so its walls wear that room's walls
-        (step 290, S-290-Req-1): a shaft end over the room's wall stands in that wall's
-        plane, and in the corridor's look its texture changed at the room's ceiling line."""
-        room = next((r for r in spec.rooms if r.id == cor.bridge), None) if cor.bridge else None
-        if room is None or room.wall_material not in spec.materials:
-            return None
-        return self.material_id(spec.materials[room.wall_material])
+    _bridged_wall = _part_bridge._bridged_wall
 
-    def _seam(self, cor: CorridorSpec, spec: ZoneSpec):
-        """Where a corridor's look changes: ((x, y), the materials past it, the break past it).
-        A stair or bridge has no Seam: its change stands at a door."""
-        t = cor.transition
-        if t is None or not t.floor_material or cor.steps != 0 or cor.bridge:
-            return None
-        return ((t.x, t.y),
-                tuple(self.material_id(spec.materials[m]) for m in (t.floor_material, t.wall_material,
-                                                                    t.ceiling_material)),
-                t.rough)
+    _add_opening = _part_opening._add_opening
 
-    _add_opening = _openings._add_opening
+    _add_breach_rim = _part_opening._add_breach_rim
 
-    _add_breach_rim = _openings._add_breach_rim
+    add_breach_break = _part_opening.add_breach_break
 
-    add_breach_break = _openings.add_breach_break
+    _wall_beside = _part_opening._wall_beside
 
-    _wall_beside = _openings._wall_beside
-
-    _break_wall = _openings._break_wall
+    _break_wall = _part_opening._break_wall
 
     _wall_point = staticmethod(_routes._wall_point)
 
-    _put_tri = _openings._put_tri
+    _put_tri = _part_opening._put_tri
 
-    _add_broken_piece = _openings._add_broken_piece
+    _add_broken_piece = _part_opening._add_broken_piece
 
-    _add_breach_spill = _openings._add_breach_spill
+    _add_breach_spill = _part_opening._add_breach_spill
 
     _seg_len = staticmethod(_routes._seg_len)
 
     _waypoint_zs = staticmethod(_routes._waypoint_zs)
 
-    def _emit_route(self, waypoints, axes, carry, from_z, to_z, hw, height,
-                    steps, floor_mat, wall_mat, ceiling_mat, avoid=(), bridge=None, rough=0.0, seam=None,
-                    winds=None, path=None, angled=False, shaft=None, pit=False, ladder=None,
-                    passage=None):
-        """
-        Shared multi-segment corridor builder. `waypoints` is an ordered list of
-        (x, y) points (>= 2); each consecutive pair is one axis-aligned leg, and
-        `axes[k]` is True when leg k runs along X.
+    _emit_route = _part_route._emit_route
 
-        The ENTIRE elevation change (and the staircase, if any) is confined to
-        leg `carry`: every leg before it stays flat at `from_z`, every leg after
-        stays flat at `to_z`. This single rule keeps ramps and stairs behaving
-        identically across the straight / Z / L routes — the carry leg lands
-        flush with its room, the flat legs sit exactly at the other room's
-        floor, so there is no gap at either opening — regardless of WHICH leg
-        carries. We therefore default `carry` to the LONGEST leg, which gives
-        the gentlest ramp grade / most room for stair treads without disturbing
-        the flush landings (seed 481893615 verified both openings stay flush).
-        Each bend is a flat corridor-wide square at the waypoint's height, and
-        the legs stop at its edge (`_leg_ends`), so no ramp overlaps a flat
-        bend floor and the carry leg's slope runs only between the squares.
-        The square is walled on the two sides no leg leaves through: without
-        those walls the outer corner of every bend was a hole (task 14).
+    _add_leg = _part_route._add_leg
 
-        ``seam`` is ((x, y), materials, rough): the leg holding that point splits there, and
-        the route takes that look past it. Both parts end square, so their sections meet. A
-        point on no leg (too short a leg, say) leaves the corridor in one look.
-
-        ``winds`` is ``routing.winding_legs``'s list: a plain rough leg with a polyline there
-        is built along it (``_add_winding_leg``), its square ends where the straight leg's are.
-
-        ``path`` is ``CorridorSpec.path`` (winding-routes task 2): a plain rough corridor with one
-        is built as ONE winding strip from opening to opening, flat over both run-outs, the rise
-        spread over the rest by span (``routing.path_zs``), with no legs and no bend squares; ``winds`` is then
-        unused. Its ends are the straight legs' square doorway ends. A strip that would fold
-        builds the legs instead. With a ``seam`` (winding-control Requirement 8) the path holds
-        the seam's point on a straight run (``routing.hold_route``): it is cut there
-        (``routing.split_path``) and each part built in its own look, at the path's heights
-        (``routing.path_zs``), the two meeting square on one section.
-        """
-        if passage is None:
-            passage = NO_PASSAGE
-        if path and steps == 0 and bridge is None and seam is None and (rough > 0 or angled) and \
-                self._add_winding_leg(path, from_z, to_z, hw, height, rough, floor_mat, wall_mat,
-                                      ceiling_mat, flat_ends=True, passage=passage):
-            return
-        if path and steps == 0 and bridge is None and seam is not None:
-            cut = split_path(path, path_zs(path, from_z, to_z, hw), seam[0])
-            if cut is not None and strip_corners(path, hw) is not None:
-                _, past, past_rough = seam
-                self._add_winding_leg(cut[0], from_z, to_z, hw, height, rough, floor_mat, wall_mat,
-                                      ceiling_mat, zs=cut[1], passage=passage)
-                self._add_winding_leg(cut[2], from_z, to_z, hw, height, past_rough, *past, zs=cut[3],
-                                      passage=passage)
-                return
-            # An angled corridor's line (``angled``, random placement task 10) with its seam
-            # on an angled run: one look, as its doors were cut for the angle.
-            if angled and self._add_winding_leg(path, from_z, to_z, hw, height, rough, floor_mat,
-                                                wall_mat, ceiling_mat, flat_ends=True,
-                                                passage=passage):
-                return
-        zs, carry = self._waypoint_zs(waypoints, carry, from_z, to_z)
-        seam_leg = self._seam_leg(waypoints, seam, hw, zs) if seam else None
-
-        def look(k):
-            """(floor, wall, ceiling, rough) of leg k, or of the bend starting it."""
-            if seam_leg is not None and k > seam_leg:
-                return (*seam[1], seam[2])
-            return (floor_mat, wall_mat, ceiling_mat, rough)
-
-        for k in range(len(waypoints) - 1):
-            if ladder is not None and k == carry:
-                # A ramp a ladder takes (step 308): a ledge or a hatch, no climb in the mesh.
-                from .ladders import build_leg
-                build_leg(self, ladder[0], ladder[1], *look(k)[:3])
-                continue
-            if (steps < 0 and k == carry
-                    and abs(zs[k + 1] - zs[k]) > 0.01):
-                # A planned stair (steps == AUTO_STAIRS) on the carry leg.
-                lay = _layout_stair(waypoints, axes, carry, from_z, to_z, hw,
-                                    avoid, height=height, spirals=shaft is None,
-                                    # A water column's lanes have no dividing wall, as
-                                    # ``stair_layout`` lays them (step 391).
-                                    divider=shaft is None,
-                                    well="walled" if shaft is not None
-                                    else well_pick(waypoints),
-                                    pit=pit and shaft is None)
-                if lay is not None:
-                    self._add_planned_stair(lay, hw, height, floor_mat,
-                                            wall_mat, ceiling_mat, shaft=shaft, passage=passage)
-                    continue
-            ends = self._leg_ends(waypoints, k, hw, zs)
-            if ends is None:
-                continue   # the bend squares already cover this short leg
-            (x0, y0), (x1, y1) = ends
-            if bridge is not None and k == bridge.leg:
-                self._add_bridge_leg(ends, zs[k], zs[k + 1], bridge, height,
-                                     floor_mat, wall_mat, ceiling_mat, passage=passage)
-                continue
-            leg_steps = steps if k == carry else 0
-            if k == seam_leg:
-                (sx, sy), past, past_rough = seam
-                # A near-straight route's ends can differ across it. One line for both parts,
-                # or their sections wouldn't meet.
-                sx, sy = (sx, y0) if axes[k] else (x0, sy)
-                ex, ey = (x1, y0) if axes[k] else (x0, y1)
-                # On the leg's slope as built: flat to a door's wall plane (step 256).
-                share = slope_share(passage.doors, axes[k], ((x0, y0), (ex, ey)))                     if leg_steps >= 0 else (0.0, 1.0)
-                sz = slope_z(zs[k], zs[k + 1], share,
-                             (abs(sx - x0) + abs(sy - y0)) / (abs(ex - x0) + abs(ey - y0)))
-                self._add_leg(x0, y0, zs[k], sx, sy, sz, axes[k], hw, height, leg_steps, rough,
-                              floor_mat, wall_mat, ceiling_mat, passage=passage)
-                self._add_leg(sx, sy, sz, ex, ey, zs[k + 1], axes[k], hw, height, leg_steps, past_rough, *past,
-                              passage=passage)
-                continue
-            leg_floor, leg_wall, leg_ceiling, leg_rough = look(k)
-            line = winds[k] if winds and k < len(winds) else None
-            if line is not None and leg_steps == 0 and leg_rough > 0 and \
-                    self._add_winding_leg(line, zs[k], zs[k + 1], hw, height, leg_rough,
-                                          leg_floor, leg_wall, leg_ceiling, passage=passage):
-                continue
-            self._add_leg(x0, y0, zs[k], x1, y1, zs[k + 1], axes[k], hw, height, leg_steps, leg_rough,
-                          leg_floor, leg_wall, leg_ceiling, passage=passage)
-
-        # Fill each interior corner flush with the shared floor height there.
-        for i in range(1, len(waypoints) - 1):
-            bend_floor, bend_wall, bend_ceiling, _ = look(i)
-            self._add_corner_fill(self._bend_square(waypoints, i, hw), zs[i],
-                                  height, bend_floor, bend_ceiling)
-            self._add_corner_walls(waypoints, axes, i, zs[i], hw, height,
-                                   bend_wall)
-
-    def _add_leg(self, x0, y0, z0, x1, y1, z1, along_x, hw, height, steps, rough,
-                 floor_mat, wall_mat, ceiling_mat, passage=None):
-        """One leg, or one part of a leg split at a Seam: broken if it has a break. A leg
-        through a junction's square (``_junction_cuts``) is built either side of it, each part
-        ending square at its edge."""
-        if passage is None:
-            passage = NO_PASSAGE
-        axis = 0 if along_x else 1
-        a, b = (x0, y0)[axis], (x1, y1)[axis]
-        cross = y0 if along_x else x0
-        for c_axis, c_cross, lo, hi, z in passage.cuts:
-            if c_axis != axis or abs(c_cross - cross) > 1e-6 or not min(a, b) < lo < hi < max(a, b):
-                continue
-            near, far = ((lo, z), (hi, z)) if a < b else ((hi, z), (lo, z))
-
-            def at(u):
-                return (u, y0) if along_x else (x0, u)
-            self._add_leg(x0, y0, z0, *at(near[0]), near[1], along_x, hw, height, steps, rough,
-                          floor_mat, wall_mat, ceiling_mat, passage=passage)
-            self._add_leg(*at(far[0]), far[1], x1, y1, z1, along_x, hw, height, steps, rough,
-                          floor_mat, wall_mat, ceiling_mat, passage=passage)
-            return
-        if rough > 0 or (steps == 0 and self._leg_mouthed(x0, y0, x1, y1, along_x,
-                                                          passage=passage)):
-            # A raced passage's square leg splays at its mouth too (S-406-Req-1), built as a
-            # rough leg that comes in nowhere.
-            self._add_rough_leg(x0, y0, z0, x1, y1, z1, along_x, hw, height, rough,
-                                floor_mat, wall_mat, ceiling_mat, flat_runout=steps >= 0,
-                                passage=passage)
-        else:
-            self._add_straight_leg(x0, y0, z0, x1, y1, z1, along_x, hw, height, steps,
-                                   floor_mat, wall_mat, ceiling_mat, passage=passage)
-
-    def _leg_mouthed(self, x0, y0, x1, y1, along_x, passage=None) -> bool:
-        """Whether a door at either end of the leg (x0, y0)..(x1, y1) has a mouth to splay
-        (``_corridor_mouths``)."""
-        if passage is None:
-            passage = NO_PASSAGE
-        mouths = passage.mouths
-        if not mouths:
-            return False
-        axis = 0 if along_x else 1
-        a, b = (x0, y0)[axis], (x1, y1)[axis]
-        cross = y0 if along_x else x0
-        return any(p is not None and (axis, p) in mouths
-                   for p in (self._door_runout(axis, cross, a, b, passage=passage),
-                             self._door_runout(axis, cross, b, a, passage=passage)))
+    _leg_mouthed = _part_mouth._leg_mouthed
 
     _seam_leg = staticmethod(_routes._seam_leg)
 
@@ -1392,33 +1093,33 @@ class MeshBuilder:
 
     _bend_square = staticmethod(_routes._bend_square)
 
-    _add_corner_walls = _corridors._add_corner_walls
+    _add_corner_walls = _part_bends._add_corner_walls
 
-    _add_bend_wall = _corridors._add_bend_wall
+    _add_bend_wall = _part_bends._add_bend_wall
 
-    _add_straight_leg = _corridors._add_straight_leg
+    _add_straight_leg = _part_straight._add_straight_leg
 
-    _add_rough_leg = _corridors._add_rough_leg
+    _add_rough_leg = _part_rough._add_rough_leg
 
-    _add_winding_leg = _corridors._add_winding_leg
+    _add_winding_leg = _part_winding._add_winding_leg
 
-    _add_corner_fill = _corridors._add_corner_fill
+    _add_corner_fill = _part_bends._add_corner_fill
 
     # ------------------------------------------------------------------
     # Bridges (step 7 task 11): the deck over a lower room's slot
     # ------------------------------------------------------------------
 
-    _facing_quad = _bridges._facing_quad
+    _facing_quad = _part_bridge._facing_quad
 
-    _add_bridge_leg = _bridges._add_bridge_leg
+    _add_bridge_leg = _part_bridge._add_bridge_leg
 
-    _add_bridge_span = _bridges._add_bridge_span
+    _add_bridge_span = _part_bridge._add_bridge_span
 
-    _seg_quad = _corridors._seg_quad
+    _seg_quad = _part_straight._seg_quad
 
-    _add_ramp_corridor = _corridors._add_ramp_corridor
+    _add_ramp_corridor = _part_straight._add_ramp_corridor
 
-    _add_stepped_corridor = _corridors._add_stepped_corridor
+    _add_stepped_corridor = _part_straight._add_stepped_corridor
 
     # ------------------------------------------------------------------
     # Planned staircases (steps == AUTO_STAIRS)
@@ -1441,7 +1142,7 @@ class MeshBuilder:
 
     _stair_flight = _stairs._stair_flight
 
-    _add_planned_stair = _stairs._add_planned_stair
+    _add_planned_stair = _part_stair._add_planned_stair
 
     _tower_lanes = _stairs._tower_lanes
 

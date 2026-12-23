@@ -17,6 +17,10 @@ The table of old attributes, the part each belongs to and its new home (a field 
 - each new home is a field of its class (imported);
 - for ``passage``: each of the 11 functions has a ``passage`` parameter defaulting to None,
   and every call from one of them, or from ``add_corridor``, to another passes ``passage=``.
+  A funnel function is found on ``MeshBuilder``, else as the one top-level ``def`` of its name
+  anywhere under ``generators/mesh/`` (step 4 moves them into ``generators/mesh/passage/``).
+  The six functions step 4 makes from the funnel's inline code are planned rows: one not made
+  yet is listed as such and fails nothing; once made, it is held to the same two rules.
 
 With no part it checks all four and also that ``MeshBuilder.__init__`` sets only the mesh store
 and ``ctx``; that no method of ``MeshBuilder`` sets ``self.<name>``, and no code under those
@@ -86,8 +90,13 @@ PARTS: dict[str, tuple[tuple[str, tuple[str, str]], ...]] = {
     ),
 }
 
+#: A planned row's home: a function phase 5's step 4 makes from the funnel's inline code
+#: (S-471, ``design.md`` "The new functions").
+PLANNED = "planned"
 #: The passage funnel: each function that reads a corridor's values, or calls one that does,
-#: with its module (``geometry`` for a ``MeshBuilder`` method).
+#: with its module when step 3 closed (``geometry`` for a ``MeshBuilder`` method), or
+#: :data:`PLANNED`. Only a planned row's home is read: the check finds a function wherever it
+#: is (:func:`_funnel_defs`).
 PASSAGE_FUNCS: dict[str, str] = {
     "_emit_route": "geometry",
     "_add_leg": "geometry",
@@ -100,6 +109,12 @@ PASSAGE_FUNCS: dict[str, str] = {
     "_add_bridge_leg": "bridges",
     "_add_bridge_span": "bridges",
     "_add_planned_stair": "stairs",
+    "seam_route": PLANNED,
+    "split_at_seam": PLANNED,
+    "split_at_junction": PLANNED,
+    "build_stair": PLANNED,
+    "close_mouths": PLANNED,
+    "flared_mouths": PLANNED,
 }
 #: Calls from this method to the funnel pass ``passage=`` too: it makes the passage.
 MAKER = "add_corridor"
@@ -255,19 +270,27 @@ class Reader:
         return self._uses
 
 
-def _funnel_defs(reader: Reader) -> dict[str, ast.FunctionDef | None]:
-    """Each funnel function's ``def`` (``MeshBuilder``'s for geometry, top-level otherwise)."""
-    out: dict[str, ast.FunctionDef | None] = {}
-    cls = _mesh_class(reader.tree(GEOMETRY))
-    for name, module in PASSAGE_FUNCS.items():
-        if module == "geometry":
-            out[name] = _method(cls, name)
-        else:
-            path = MESH_DIR / f"{module}.py"
-            tree = reader.tree(path) if path.exists() else ast.Module(body=[], type_ignores=[])
-            out[name] = next((n for n in tree.body if isinstance(n, ast.FunctionDef)
-                              and n.name == name), None)
-    return out
+Found = tuple[Path, ast.FunctionDef]
+
+
+def _find_def(reader: Reader, name: str) -> tuple[Found | None, list[str]]:
+    """A function's ``def``: ``MeshBuilder``'s, else the one top-level ``def`` of that name
+    under ``generators/mesh/`` (any depth). Also the places, when there is more than one."""
+    method = _method(_mesh_class(reader.tree(GEOMETRY)), name)
+    if method is not None:
+        return (GEOMETRY, method), []
+    found = []
+    for path in sorted(MESH_DIR.rglob("*.py")):
+        found += [(path, n) for n in reader.tree(path).body
+                  if isinstance(n, ast.FunctionDef) and n.name == name]
+    if len(found) == 1:
+        return found[0], []
+    return None, [f"{_rel(p)}:{n.lineno}" for p, n in found]
+
+
+def _funnel_defs(reader: Reader) -> dict[str, tuple[Found | None, list[str]]]:
+    """Each funnel function's ``def`` and where it is (:func:`_find_def`)."""
+    return {name: _find_def(reader, name) for name in PASSAGE_FUNCS}
 
 
 def _passage_param(fn: ast.FunctionDef) -> bool:
@@ -280,27 +303,34 @@ def _passage_param(fn: ast.FunctionDef) -> bool:
     return isinstance(d, ast.Constant) and d.value is None
 
 
-def _module_of(name: str) -> str:
-    return "generators/geometry.py" if PASSAGE_FUNCS[name] == "geometry" \
-        else f"generators/mesh/{PASSAGE_FUNCS[name]}.py"
+def unmade(reader: Reader) -> list[str]:
+    """The planned rows not made yet."""
+    return [name for name, (found, places) in _funnel_defs(reader).items()
+            if PASSAGE_FUNCS[name] == PLANNED and found is None and not places]
 
 
 def funnel_problems(reader: Reader) -> tuple[list[str], list[str]]:
-    """(functions with no ``passage=None`` parameter, funnel calls that don't pass ``passage=``)."""
+    """(functions with no ``passage=None`` parameter, funnel calls that don't pass ``passage=``).
+    A planned row not made yet is in neither."""
     defs = _funnel_defs(reader)
     params = []
-    for name, fn in defs.items():
-        if fn is None:
-            params.append(f"{name} ({_module_of(name)}): not found")
-        elif not _passage_param(fn):
-            params.append(f"{name} ({_module_of(name)}:{fn.lineno})")
-    callers = dict(defs)
-    callers[MAKER] = _method(_mesh_class(reader.tree(GEOMETRY)), MAKER)
+    for name, (found, places) in defs.items():
+        if found is None and places:
+            params.append(f"{name}: a def in {len(places)} places ({', '.join(places)})")
+        elif found is None and PASSAGE_FUNCS[name] != PLANNED:
+            params.append(f"{name}: not found on {MESH} nor under generators/mesh/")
+        elif found is not None and not _passage_param(found[1]):
+            params.append(f"{name} ({_rel(found[0])}:{found[1].lineno})")
+    callers = {name: found for name, (found, _) in defs.items()}
+    maker, places = _find_def(reader, MAKER)
+    if maker is None and places:
+        params.append(f"{MAKER}: a def in {len(places)} places ({', '.join(places)})")
+    callers[MAKER] = maker
     calls = []
-    for caller, fn in callers.items():
-        if fn is None:
+    for caller, found in callers.items():
+        if found is None:
             continue
-        where = _module_of(caller) if caller in PASSAGE_FUNCS else "generators/geometry.py"
+        where, fn = _rel(found[0]), found[1]
         for node in ast.walk(fn):
             if not isinstance(node, ast.Call):
                 continue
@@ -467,6 +497,9 @@ def main(argv: list[str] | None = None) -> int:
             total = len(PARTS[part])
             print(f"{part}: {total - len(left)} of {total} old names gone"
                   + (f"; left: {', '.join(left)}" if left else ""))
+            planned = unmade(reader) if part == "passage" else []
+            if planned:
+                print(f"    planned, not made yet ({len(planned)}): {', '.join(planned)}")
             for line in problems:
                 print(f"    {line}")
         return 1 if bad else 0
@@ -481,9 +514,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{part} ({len(left)} of {len(rows)} left): {', '.join(left)}")
     params, calls = funnel_problems(reader)
     others = field_problems(list(PARTS))
+    planned = unmade(reader)
+    if planned:
+        print(f"planned, not made yet ({len(planned)}): {', '.join(planned)}")
     if params:
-        others.append(f"{len(params)} of {len(PASSAGE_FUNCS)} funnel functions take no "
-                      f"passage=None: {', '.join(p.split(' ')[0] for p in params)}")
+        others.append(f"{len(params)} of {len(PASSAGE_FUNCS) - len(planned)} funnel functions "
+                      f"take no passage=None: {', '.join(p.split(' ')[0] for p in params)}")
     if calls:
         others.append(f"{len(calls)} funnel calls pass no passage=")
     others += builder_problems(reader) + import_problems() + no_passage_problems()
