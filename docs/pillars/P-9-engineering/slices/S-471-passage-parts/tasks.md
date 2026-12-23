@@ -57,7 +57,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 6, 7, 8
   - Owns: `generators/mesh/passage/opening.py`, `generators/mesh/passage/hidden.py`, `generators/mesh/openings.py` (all that is left in it), `generators/geometry.py` (their ten alias lines, `add_corridor`'s jamb line)
 
-- [ ] 11. The Bridge's leg to `passage/bridge.py`
+- [x] 11. The Bridge's leg to `passage/bridge.py`
   - Card: [cards/11-bridge.md](cards/11-bridge.md)
   - Type: agent · Size: M · Depends: 6, 7, 8
   - Owns: `generators/mesh/passage/bridge.py`, `generators/mesh/bridges.py` (`_facing_quad`, `_add_bridge_leg`, `_add_bridge_span`), `generators/geometry.py` (`_bridged_wall`, their three alias lines)
