@@ -30,8 +30,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18) | `corridor_continuity` doesn't know about swims | parked (someday) | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
-| [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19) | Four short floor fingers (about 4 u) remain in rough rooms | parked (someday) | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
 | [P-2-29](docs/pillars/P-2-traversable/OPEN.md#p-2-29) | Two stair finders for the two maps | parked (someday) | [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups) |
 | [P-2-30](docs/pillars/P-2-traversable/OPEN.md#p-2-30) | A tall stair is labelled on one layer only | parked (someday) | [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups) |
 | [P-2-39](docs/pillars/P-2-traversable/OPEN.md#p-2-39) | Spirals are rarer | parked (someday) | [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups) |

@@ -31,7 +31,7 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | Pillar | Open | In flight | Parked | Waiting | Someday | Total | Already fixed |
 |---|---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 1 | 13 | 20 | 42 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 4 | 0 | 3 | 1 | 55 | 63 | 71 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 53 | 60 | 74 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 9 | 16 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 27 | 4 | 188 | 274 | 145 |
@@ -39,7 +39,7 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 15 | 4 | 9 | 5 | 73 | 106 | 105 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **46** | **43** | **46** | **23** | **401** | **559** | **493** |
+| **All** | **45** | **43** | **46** | **23** | **399** | **556** | **496** |
 
 ## Waiting on the user
 
@@ -121,7 +121,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-2-10](docs/pillars/P-2-traversable/OPEN.md#p-2-10) | Intersecting corridors on the elevated path (seed 105770060) | parked | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) |
 | [P-2-11](docs/pillars/P-2-traversable/OPEN.md#p-2-11) | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) human acceptance walk (22.5) | waiting | M1 |
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](docs/pillars/P-2-traversable/slices/S-33-layout-repair/archive.md) |
-| [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15) | Outlines keep dead-end floor fingers narrower than the player | open | [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review |
 | [P-2-34](docs/pillars/P-2-traversable/OPEN.md#p-2-34) | A water column should be a waterfall pillar, not a flooded room | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
 | [P-2-35](docs/pillars/P-2-traversable/OPEN.md#p-2-35) | Stair landings don't follow real-world flight lengths | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
 | [P-2-36](docs/pillars/P-2-traversable/OPEN.md#p-2-36) | A spiral stair's ceiling is stepped like its floor | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
@@ -303,11 +302,14 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 ## Already fixed (dropped)
 
-476 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+479 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15): Outlines keep dead-end floor fingers narrower than the player | `ab4f5cc3` ([step 79](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) task 1: `outline._shave_fingers` cuts each dead-end finger no body enters, last in `draw_outline`; five fingers to none over 578 rough rooms, seeds 1-20, and `test_no_finger_of_floor_no_body_fits_in` holds it; look 79.2 passed; found by the [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review) | P-2 |
+| [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18): `corridor_continuity` doesn't know about swims | `63c847d4` ([step 38](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) task 5: `corridor_continuity` judges a water column by its swim; `tests/test_shafts.py` builds one that passes and fails dry, and three broken ones that fail; [step 79](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) task 2 found it already fixed; filed from the [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups)) | P-2 |
+| [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19): Four short floor fingers (about 4 u) remain in rough rooms | `ab4f5cc3` ([step 79](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) task 1: the finger shave cuts what the corner cut left, a tip whose wall bends, an end of three corners, an end beside a Throat; no finger of 4 u or longer is left over rough rooms, seeds 1-20; filed from the [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups)) | P-2 |
 | [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31): Dense gathers less than Normal | `79c10c6c` ([step 53](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) task 2: by POI purpose Dense already places at least Normal's, and a test pins it; that Dense groups less by the Clark-Evans ratio is step 13's settled call; filed from the [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md)) | P-7 |
 | [P-7-32](docs/pillars/P-7-engaging/OPEN.md#p-7-32): Farmsteads lose their barn; the survey splits farmsteads | `01f59026` ([step 53](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) task 1: a recipe's biggest Structure goes first and a cluster line stands by one already there; barns 28 of 28 over seeds 1-100, the survey's split farmsteads 74 to 0; look 53.1 passed; filed from the steps [10](docs/pillars/P-7-engaging/slices/S-10-wilderness-pois/archive.md) and [13](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) archives) | P-7 |
 | [P-7-33](docs/pillars/P-7-engaging/OPEN.md#p-7-33): `altar_stone` built, never placed | `01f59026` ([step 53](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) task 1: the shrine's monument line names `altar_stone` as a stand-in, 15% of the time; look 53.2 passed; filed from the [step 10 archive](docs/pillars/P-7-engaging/slices/S-10-wilderness-pois/archive.md)) | P-7 |
