@@ -121,7 +121,9 @@ def test_a_breach_may_climb_between_levels():
     2031 is the first seed from 2030 with one across Levels (corr_19, room_4-room_8). Seed 2033
     since S-455 task 4 (the fortress grows its own grammar): 2031's three goblin breaches all join
     rooms on one Level now; 2033 is the first seed from 2031 with one across Levels (corr_17,
-    room_9-room_13)."""
+    room_9-room_13). Seed 2034 since the fortress's way to the keep went mostly level (b7d438e1):
+    2033's four goblin breaches all join rooms on one Level now; 2034 is the first seed from 2033
+    with one across Levels (corr_7, room_2-room_10)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan(name="gf2023", room_count=16, verticality="dramatic",
@@ -129,7 +131,7 @@ def test_a_breach_may_climb_between_levels():
                     district_plan=[{"purpose": "fortress", "race": "giant"},
                                    {"purpose": "warren", "race": "goblin"}],
                     district_relationship="intrusion").validate()
-    spec = plan_to_spec(plan, seed=2033, warnings=[])
+    spec = plan_to_spec(plan, seed=2034, warnings=[])
     by = {r.id: r for r in spec.rooms}
     race = {d.id: d.race for d in spec.districts}
     cors = {c.id: c for c in spec.corridors}

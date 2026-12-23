@@ -16,9 +16,9 @@
 #   route share                0.25 - 0.34    0.32
 #   the entrance's one neighbour is the courtyard hub, in every graph from 8 rooms
 #
-# Grown at the tune (seeds 0-39, 30 rooms): loops 0.199, dead ends 0.138, hubs 5.9, depth 0.3,
-# route share 0.333, the courtyard next to the entrance in every graph and the climax never
-# moved; at 16 rooms loops 0.125 (classic_eq 0.117), dead ends 0.188 (0.283). In every graph at
+# Grown at the tune (seeds 0-39, 30 rooms): loops 0.19, dead ends 0.15, hubs 5.9, depth 0.3,
+# route share 0.33, the courtyard next to the entrance in every graph and the climax never
+# moved; at 16 rooms loops 0.13 (classic_eq 0.117), dead ends 0.19 (0.283). In every graph at
 # 16 and 30 rooms the throne is at least a Level over the courtyard and the courtyard is on a
 # loop through a wing (S-455 task 10; before it the throne was on or under the courtyard's
 # Level in 15 and 12 graphs, and the courtyard on no loop in 34 and 37).
@@ -28,8 +28,8 @@
 # courtyard the way on and two wings: four links, the most a room takes, so nothing grows off
 # the courtyard after. A Keep stage puts the keep on the way (a large hub with a ring of guard
 # rooms round it and a wall walk over the ring, up a stair), then the throne's antechamber and
-# the throne. A Way stage puts rooms in line between the courtyard and the keep, most often
-# up a stair: the keep stands high. A Court stage rings each wing at its root (a ring of four
+# the throne. A Way stage puts rooms in line between the courtyard and the keep, some up a
+# stair: the keep stands high. A Court stage rings each wing at its root (a ring of four
 # off the courtyard, level or through the Level below), and a Wings stage spreads the wings
 # from the rings' far corners with loops, crossroads (the hubs), towers, an undercroft and a
 # row of cells; a few dead ends (a tower room, the cells, a hall with rooms behind it) give
@@ -422,10 +422,14 @@ apply = { throne_stair = 1, keep = 1, keep_level = 0.01 }
 share = 0.1
 
 # The way to the keep: one room at 12-14 rooms, two at 15-24, three from 25 (round(0.1 n)),
-# most often up a stair, so the way is long enough that no wing runs deeper than the throne.
+# so the way is long enough that no wing runs deeper than the throne. Level more often than
+# up a stair: with the throne's own stair and no stair down, a way weighed 3 to 0.5 up stood
+# a giant's 30 rooms 3.65 Levels high against 2.58 before (seeds 0-39), too tall for the hill
+# (an outdoor dungeon dropped rooms in 6 of 12 seeds); weighed 1.5 to 2 it stands 2.83, and
+# none of 24 drops a room.
 [[recipe]]
 stage = "Way"
-apply = { lengthen = 0.5, ascent = 3, great_hall = 1 }
+apply = { lengthen = 2, ascent = 1.5, great_hall = 1 }
 share = 0.1
 
 # A ring at a wing's root (3 rooms each): one at 16-18 rooms, two from 19 (and one at 10 rooms,

@@ -154,8 +154,10 @@ DECORATED = {
 # picture), b50bc42f (the tomb floor in running bond).
 # Recaptured by S-465 task 4: its Props are the fixture pack's (their models, textures, ZON
 # objects and lights); with the stock catalogue and an install it is 3eba4f31.
+# Recaptured by S-455 task 9 (51bd7ea1, the tomb goes down a Level at a time to its vault): a new
+# room graph. With tomb.toml before it (1d614759) the build is the old hash, 74fd0583.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "74fd05833e79fa85245975f928a83c8b0cff185dc945f69caf073c633b72f5ad")
+        "542e8a30e2bfc419c3d799ea3c7452d3bef28d060acdee31c91c6ccc35acd5d5")
 
 
 def _spec(fields, seed, decor, name="dec"):
