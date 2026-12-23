@@ -252,10 +252,12 @@ GOLDENS = {
     # hash holds.
     # Recaptured by S-455 task 8 (the courtyard takes the zone's biggest draw and is a plain
     # box): the room sizes swap and every room moves (1dcbe4ef at 2892ccf9, before it).
+    # Recaptured by S-455 task 10: a hall joins the fortress's two wing roots (``court_round``,
+    # not a vertical rule, so it fires at flat too), so the graph and every room move.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "f23385780c2e5c908065f6f5720b717672a242d3d94b2e70bc03d26bea91c996"),
+             "24c8b673538f0d4e02502a4fe6a62ad02d78f26fa208c93b2baf528d8c1eb4a8"),
 }
 
 

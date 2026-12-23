@@ -407,6 +407,11 @@ landings.
 This is for whether a fortress's plan reads as a castle: one gate in, an open courtyard just
 past it, and wings round it that you can walk round, not only into and back out of.
 
+In both zones the courtyard is **room_1**, just past the gatehouse (room_0). The Map names it
+**battle_arena**: that is its room type, as a fortress's courtyard is built as a battle arena.
+One way round: from room_1 into room_3, on through room_6 and room_4, and back into room_1. The
+throne room, room_29, is up in the keep, several Levels over the courtyard.
+
 - [Link to test, seed 3](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=3&generate=1)
 - [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=fortress&seed=5&generate=1)
 
@@ -436,11 +441,11 @@ full bands ([tomb](../../rules/topology/tomb.toml), [delve](../../rules/topology
 
 | measure | tomb | mine delve | fortress | classic_eq |
 |---|---|---|---|---|
-| loops per room | 0.067 | 0.066 | 0.151 | 0.13 |
-| dead-end share | 0.36 | 0.287 | 0.185 | 0.23 |
+| loops per room | 0.067 | 0.066 | 0.199 | 0.13 |
+| dead-end share | 0.36 | 0.287 | 0.138 | 0.23 |
 | Level changes on the way | 2.95 | 3.9 | | 2.2 |
 | farthest off the way | 2 | 3.3 | | 4.2 |
-| hubs (4 links or more) | | | 4.88 | 3.8 |
+| hubs (4 links or more) | | | 5.9 | 3.8 |
 
 Step 459 re-laid the halls, so the seeds were checked again on master `ec4b1748`, over seeds
 0-39 at 30 rooms:
@@ -462,6 +467,14 @@ and 30 rooms no link on the way from the entrance to the vault is more than one 
 (before: 1 and 9 zones). Seed 2 no longer passes the walk check (an open seam in room_29, a
 crypt), so 455.1 is seeds 3 and 4, the next that have the case and build; 455.4's tomb (seed
 5) still has it and builds.
+
+S-455 task 10 walked the fortress round: a hall joins the two wings' roots, so the courtyard,
+the wings' first rooms and that hall make a ring; the way never goes down a stair to the keep,
+and the throne is up a stair hall from its antechamber. Built over seeds 0-39 at 16 and 30
+rooms, the throne's floor is not under the courtyard's and the courtyard is on a loop in every zone
+(before: the throne's floor under the courtyard's in 13 and 7 zones, the courtyard on no loop
+in 36 and 37), and the fortress case above holds in 40 of 40 at 30 rooms. 455.3's seeds 3 and
+5 and 455.4's fortress (seed 5) keep it and build through the walk gate.
 
 </details>
 
@@ -524,7 +537,8 @@ temple's holy wing, **room_3**, a ritual chamber with its floor sunk a step belo
 This is for whether a wing of just one room still reads as a wing. Small zones can now get one,
 and only an eye can tell whether a single room feels set apart. In this 6-room fortress the
 garrison is one barracks, **room_3**, a dead end off the big courtyard **room_1** (the first
-room past the way in), with its floor a little above the courtyard's. The way to the throne
+room past the way in; the Map names it battle_arena, its room type, as a fortress's courtyard
+is built as a battle arena), with its floor a little above the courtyard's. The way to the throne
 room, **room_5**, runs on through room_2 and room_4 instead. The link names no race, so the
 fortress is built at a human's size. The garrison is a mid-sized hall, with about half the
 throne room's floor and a lower ceiling. (room_2, on the way, is a barracks too, but it is not
@@ -697,20 +711,21 @@ room, a dragon's lair) may differ.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 436.2 A human fortress keeps one wall (seeds 5 and 8)
+#### 436.2 A human fortress keeps one wall (seeds 5 and 16)
 
 The walls passed on 2026-12-16. Two rooms are left to look at. The fortress zones were laid out
-again since (step 455 gave fortresses their own room plan), so the rooms moved to new seeds. In
-seed 5, **room_4** (a barracks) has four pillars and stands about 34 high. In seed 8,
-**room_4** (a storeroom) has two plinths and a low dais, and stands about 43 high. The links
+again since (step 455 gave fortresses their own room plan, and S-455 task 10 walked them round),
+so the rooms moved. In seed 5, **room_5** (a barracks) has four pillars and stands about 24
+high. In seed 16, **room_4** (a storeroom) has two plinths and a low dais, and stands about 43
+high. The links
 name no race: a fortress with no race is built at a human's size (there is no "human" choice to
 pick).
 
-- [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=5&generate=1&focus=room_4)
-- [Link to test, seed 8](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=8&generate=1&focus=room_4)
+- [Link to test, seed 5](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=5&generate=1&focus=room_5)
+- [Link to test, seed 16](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=fortress&seed=16&generate=1&focus=room_4)
 
-- [ ] **[SHOULD]** In seed 5, does room_4 stand tall enough over its four pillars?
-- [ ] **[SHOULD]** In seed 8, does room_4 have room to breathe over its two plinths?
+- [ ] **[SHOULD]** In seed 5, does room_5 stand tall enough over its four pillars?
+- [ ] **[SHOULD]** In seed 16, does room_4 have room to breathe over its two plinths?
 
 <details>
 <summary>Reference</summary>
@@ -726,6 +741,11 @@ pick).
 - The search, from each old seed: seeds 1-4 have rooms with four pillars, but none a barracks
   (seed 1's are two battle arenas, room_1 and room_8); seed 5 is the first with a barracks
   with four pillars. Seeds 6 and 7 have no storeroom with two plinths; seed 8 is the first.
+- Re-pointed at S-455 task 10 (the fortress walked round) the same way: seed 5's barracks with
+  four pillars is now room_5, 56.2 x 112.4 u, doors south and west, lifted from 17.1 to 24.2 u
+  high. Seeds 8-15 have no storeroom with two plinths; seed 16 is the first: room_4, 84.3 u
+  square, two plinths 6 u high and a dais 5.1 u high, three doors (two south, one west), lifted
+  from 30.6 to 43.3 u high. Both links build and pass the walk check in one attempt.
 
 </details>
 
@@ -757,8 +777,8 @@ each test.
 
 #### 427.1 A sarnak throne room with a sunken aisle (seed 13)
 
-Go to **room_11**, the throne room. Its walkway runs north to south through the middle, from its
-one door in the north wall; the floor along the east and the west walls is raised, with steps
+Go to **room_11**, the throne room. Its walkway runs west to east through the middle, from its
+one door in the west wall; the floor along the south and the north walls is raised, with steps
 down to the walkway.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
@@ -767,14 +787,15 @@ down to the walkway.
 - [ ] **[MUST]** Do both raised sides meet the walls cleanly, with no gap and nothing poking through?
 - [ ] **[MUST]** Can you walk up the steps onto each raised side, and back down?
 
-#### 427.2 A sarnak barracks with sleeping floors on both sides (seed 23)
+#### 427.2 A sarnak barracks with sleeping floors on both sides (seed 27)
 
-Go to **room_9**, a barracks. Its middle walkway runs north to south, between its doors in the
-north and the south walls; the floor along the west and the east walls is raised like long
-sleeping platforms, about the same width on both sides. (Seed 17, the zone this look first
-used, has no barracks with an aisle since step 455 laid the fortresses out again.)
+Go to **room_8**, a barracks. Its middle walkway runs west to east, from its door in the west
+wall; the floor along the south and the north walls is raised like long sleeping platforms,
+about the same width on both sides, and the south side is cut in two where its door in the south
+wall comes down to the walkway. (Seeds 17 and 23, the zones this look used before, have no
+barracks with an aisle since step 455 and its task 10 laid the fortresses out again.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=23&generate=1&focus=room_9)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=27&generate=1&focus=room_8)
 
 - [ ] **[MUST]** Does the room read like a long hall with raised floor along both sides?
 - [ ] **[SHOULD]** Does it still read as a barracks?
@@ -836,6 +857,16 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
   (x -214 to -62, y 581 to 689) is 9.07 u high with its steps on the south; the south side
   (x -188 to -89, y 455 to 473, 18.6 u deep) is 13.49 u high with its steps on the north. The
   boss point is on the walkway at its west end, and one pillar stands on the walkway.
+- 427.1 and 427.2 re-read at S-455 task 10 (the fortress walked round: a hall between the wings'
+  roots, the throne up a stair hall), with `plan_to_spec` at each link's settings; an aisle is
+  two daises with their steps facing each other. Sarnak 13 room_11: still the throne room with
+  an aisle, 234 x 228.5 x 90 u, one door (west, corr_6 from room_10); the south side x 530 to
+  725, y -116 to -49, 7.65 u high, steps on the north; the north side two pieces, x 530 to 627
+  (4.5 u) and 627 to 676 (7.65 u), y 45 to 113, steps on the south. Sarnak 23 has no barracks
+  with an aisle any more; seeds 24-26 none either; seed 27 is the first: room_8, a barracks 229
+  x 190 x 75.2 u, doors south and west; the south side two pieces (x 296 to 377 and 444 to 525,
+  y 189 to 241) and the north side (x 296 to 525, y 326 to 379), all 7.65 u high. Both links
+  build and pass the walk check in one attempt.
 - Over seeds 1-160 (nine races at home theme), drawn dais rooms with no dais 1629 of 4270
   (38.1%) before, 195 of 4510 (4.3%) after; 177 aisles. The numbers are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md).
@@ -867,16 +898,16 @@ steps running all the way across the front, like a stage in a playhouse.
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
 
-#### 426.2 A sarnak throne room's stage: the throne (seed 1)
+#### 426.2 A sarnak throne room's stage: the throne (seed 3)
 
-The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11**:
-step 455 laid the fortresses out again, and a sarnak with no theme builds a fortress. The stage
-runs along the room's east end, with its steps down on its west front, and the throne stands on
+The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11** in
+seed 3: step 455 and its task 10 laid the fortresses out again (a sarnak with no theme builds a
+fortress), and seed 1's throne room has no stage any more. The stage runs along the room's east end, with its steps down on its west front, and the throne stands on
 it, with a brazier on each side. The throne is a stock model, which the GitHub Pages site can't
 show, so this link is the local server's. It asks for Decor normal: with no Decor (the page's
 default) no throne is placed.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=1&generate=1&focus=room_11)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=3&generate=1&focus=room_11)
 
 - [ ] **[SHOULD]** Does the throne on the stage look like the room's focus from the doors?
 
@@ -911,6 +942,12 @@ default) no throne is placed.
   east end, x 803 to 836 (33 u deep) by y -536 to -319, 9.3 u high, its steps on its west front;
   the boss spot on it. Its Props: `NTHRONE` at (807.6, -429.6), on the stage, and two
   `KURBRAZIER101` beside it. Still seed 1, so no search was needed.
+- Re-pointed at S-455 task 10 with `plan_to_spec` at the link's settings: seed 1's throne room has
+  no stage (a dais spanning one end wall to wall), nor seed 2's; seed 3 is the first. Room_11,
+  152.3 x 234 x 90 u, one door (west, corr_6 from room_9); the stage along the east end, x 906
+  to 944 (38 u deep) by y -128 to 106, 7.65 u high, its steps on its west front; the boss point
+  on it (z 142.7, the floor 135). The link builds and passes the walk check in one attempt. The
+  Props (the throne and its braziers) were not re-read.
 - The numbers over seeds 1-160, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md).
 
