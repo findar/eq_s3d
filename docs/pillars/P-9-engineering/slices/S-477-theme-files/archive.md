@@ -19,6 +19,11 @@ Task 2, the files and the rule editor's entry:
 8. **The files open in the built form, not as text.** A row's `params` is a `map` in the template, and each of the 16 parameters the shipped rows use has its own field (`surfaces[].params.<name>`). A parameter no shipped file uses has no field yet; a file that uses one adds it to the template. The template also lets "New file" start a theme.
 9. **The test of the values outlives tasks 3 and 4.** `tests/test_theme_files.py` holds the files' colours to `semantics`' tables and each row to what `resolve` gives the theme's material (family, found by theme, the row's parameters over the family's own), not to the recipe file's rows, so task 4 can delete those rows without editing it. The direct comparison with the recipe file's rows (`==` and `json.dumps`) is the scratch script whose output task 2's commit gives.
 
+Task 4, the recipe rows:
+
+10. **The reader's names.** `load_recipes()` with no path gives the recipe file's rows, then each theme file's rows in the files' `place` order, as entries keyed `theme`; `load_recipes(path)` reads that file alone. `parse_with_themes(doc, themes)` in [`generators/textures/recipes.py`](../../../../../generators/textures/recipes.py) is the part a test or a probe can call with its own themes; a bad row raises `RecipeError` that starts `theme <name> (<path>): surfaces[i]`.
+11. **A module the generators load can't import `ai` at its top.** `ai/__init__.py` imports `ai.expand`, which imports `generators.semantics`, `generators.layout` and what they load. The recipe reader imports `ai.themes` inside `load_recipes`, at the first call. Task 3 can't do that (its tables are built when `semantics` loads): with `from ai.themes import ...` anywhere in `generators/semantics.py`, importing `generators.layout`, `generators.builder`, `generators.geometry` or `server.app` first fails with an import cycle. It is stopped until `ai/__init__.py` (not in its `Owns`) stops importing `ai.expand` when it loads, or the lead settles another way.
+
 ## Follow-ups
 
 ## Notes

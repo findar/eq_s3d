@@ -22,7 +22,7 @@ Expected merges into master: 1, the step branch `agent/s477` (tasks 1 to 5); at 
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/semantics.py`
 
-- [ ] 4. The theme recipe rows are read from the theme files
+- [x] 4. The theme recipe rows are read from the theme files
   - Card: [cards/04-recipes.md](cards/04-recipes.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `styles/texture_recipes.json`, `generators/textures/recipes.py`, `tests/test_texture_recipes.py`
