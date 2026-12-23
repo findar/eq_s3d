@@ -1088,36 +1088,6 @@
    "library",
    "b9798f4d970cba4b"
   ],
-  "fortress_abandoned_doorframe_wall": [
-   "fortress_abandoned_doorframe_wall.dds",
-   [
-    91,
-    88,
-    84
-   ],
-   "library",
-   "415a0bbffb6fb0be"
-  ],
-  "fortress_abandoned_floor": [
-   "fortress_abandoned_floor.dds",
-   [
-    78,
-    75,
-    71
-   ],
-   "library",
-   "4212fc41ee327f88"
-  ],
-  "fortress_abandoned_wall": [
-   "fortress_abandoned_wall.dds",
-   [
-    91,
-    88,
-    84
-   ],
-   "library",
-   "8ad00e2cf23009fc"
-  ],
   "fortress_doorframe_wall": [
    "fortress_doorframe_wall.dds",
    [
@@ -3837,6 +3807,16 @@
    ],
    "library",
    "f2b5cc5b273d0a04"
+  ],
+  "liquid_lava": [
+   "liquid_lava.dds",
+   [
+    226,
+    92,
+    24
+   ],
+   "procedural",
+   "8a27740788911c4c"
   ]
  },
  "tomb+water": {
@@ -3942,6 +3922,16 @@
    "procedural",
    "e44c636927bdbd34"
   ],
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
+   [
+    112,
+    102,
+    88
+   ],
+   "procedural",
+   "09a5a199d8dd5025"
+  ],
   "craft_trim_knuckles_wall": [
    "craft_trim_knuckles_wall.dds",
    [
@@ -3992,6 +3982,16 @@
    "library",
    "b9b640c42df5460c"
   ],
+  "tomb_abandoned_rock_wall": [
+   "tomb_abandoned_rock_wall.dds",
+   [
+    83,
+    82,
+    80
+   ],
+   "library",
+   "779194c3518085c5"
+  ],
   "tomb_abandoned_wall": [
    "tomb_abandoned_wall.dds",
    [
@@ -4001,6 +4001,16 @@
    ],
    "library",
    "e496e1c8487912cf"
+  ],
+  "tomb_doorframe_wall": [
+   "tomb_doorframe_wall.dds",
+   [
+    100,
+    96,
+    92
+   ],
+   "library",
+   "220607eac6017003"
   ],
   "tomb_floor": [
    "tomb_floor.dds",
@@ -4051,6 +4061,16 @@
    ],
    "library",
    "0694a442f4c18780"
+  ],
+  "tomb_wall": [
+   "tomb_wall.dds",
+   [
+    100,
+    96,
+    92
+   ],
+   "library",
+   "c221ba5125bc9f64"
   ]
  },
  "tomb@giant": {
@@ -4083,16 +4103,6 @@
    ],
    "procedural",
    "633c852caa9f9db0"
-  ],
-  "doorway_floor_stone_sand_trimsheet_wall": [
-   "doorway_floor_stone_sand_trimsheet_wall.dds",
-   [
-    158,
-    146,
-    137
-   ],
-   "library",
-   "333219d56f2a7006"
   ],
   "giant_tomb_ceiling": [
    "giant_tomb_ceiling.dds",
@@ -4163,16 +4173,6 @@
    ],
    "library",
    "0df2548674ce2801"
-  ],
-  "liquid_water": [
-   "liquid_water.dds",
-   [
-    58,
-    104,
-    128
-   ],
-   "library",
-   "b9ef2df2236c53e4"
   ]
  },
  "war_city": {

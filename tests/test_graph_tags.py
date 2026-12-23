@@ -333,13 +333,16 @@ SWIM = {
     "ice_keep": (0.000, 0.086),  # 0.039 of 153
     "cave": (0.014, 0.108),  # 0.061 of 231
 }
-#: Hidden walls per zone, Hidden walls ``few``.
+#: Hidden walls per zone, Hidden walls ``few``. Re-measured for S-455 tasks 9 and 10 (the grammar
+#: changed, no tag or guard did): the tomb's vault stair hall takes a trunk room, so fewer crypts
+#: end in a secret room; at 16 rooms the fortress's round-the-court hall leaves no room for a wing
+#: ring, and the one room left is a side room, a secret room's dead end (seeds 1-40).
 HIDDEN_FEW = {
     "fortress": (0.042, 0.458),  # 0.250: the fortress grammar (S-455 task 4; 0.600 before)
     "war_city": (0.255, 0.895),  # 0.575
     "warren": (0.167, 0.733),  # 0.450
     "temple": (0.269, 1.031),  # 0.650
-    "tomb": (0.660, 1.540),  # 1.100: the tomb grammar (S-455 task 2; 0.600 before)
+    "tomb": (0.242, 1.008),  # 0.625: the tomb's way down (S-455 task 9, 51bd7ea1; 1.100 before)
     "wizard_lair": (0.264, 0.936),  # 0.600
     "corrupted_sanctum": (0.237, 0.913),  # 0.575
     "mine_delve": (0.141, 0.659),  # 0.400: the mine delve grammar (S-455 task 3; 0.550 before)
@@ -350,11 +353,11 @@ HIDDEN_FEW = {
 }
 #: Hidden walls per zone, Hidden walls ``many``.
 HIDDEN_MANY = {
-    "fortress": (0.167, 0.733),  # 0.450: the fortress grammar (S-455 task 4; 1.850 before)
+    "fortress": (0.630, 1.120),  # 0.875: the round-the-court hall (S-455 task 10, b8726d0b; 0.450 before)
     "war_city": (1.160, 2.040),  # 1.600
     "warren": (1.173, 2.027),  # 1.600
     "temple": (1.140, 2.260),  # 1.700
-    "tomb": (2.575, 3.675),  # 3.125: the tomb grammar (S-455 task 2; 1.750 before)
+    "tomb": (1.858, 2.992),  # 2.425: the tomb's way down (S-455 task 9, 51bd7ea1; 3.125 before)
     "wizard_lair": (1.177, 2.273),  # 1.725
     "corrupted_sanctum": (1.190, 2.160),  # 1.675
     "mine_delve": (1.121, 1.979),  # 1.550: the mine delve grammar (S-455 task 3; 1.550 before)

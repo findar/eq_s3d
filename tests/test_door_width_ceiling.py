@@ -190,7 +190,9 @@ def test_only_froglok_and_sarnak_draw_the_shaped_fall(race, monkeypatch):
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("race,seed", [("froglok", 3), ("sarnak", 3)])
+# Sarnak seed 4 since S-455 task 10 (the fortress walked round): seed 3 lays out two Outline
+# rooms now, both shaped (as all 136 of seeds 1-20 are); 4 is the first seed from 3 with three.
+@pytest.mark.parametrize("race,seed", [("froglok", 3), ("sarnak", 4)])
 def test_a_shaped_roof_is_high_in_the_middle_and_leans(race, seed):
     """Step 429 (S-429-Req-1, Req-2): a froglok's or sarnak's Outline room falls in stock's
     shape: its fall is the shaped one (a plane and a bowl, no noise) wherever the throats and
