@@ -1,0 +1,445 @@
+{
+ "pictures": {
+  "cave_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "f016e68cc96f4a34bb8ff9a86afb6cdf500ec6e7ff5a3737059de41048c32261",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "fcddd4318472d385203762e3946f2f44b8a07ee5b2e6b66213004d291fe0c86f",
+   "style": "5dc861e82eba3de0"
+  },
+  "cave_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "bc4a74b408b2fca5aeb5fbb1a8dfb7da6d20a0644e7e91f4f63db01c585e93ff",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "bde1c215ea4defa306494805ba12b32e28307782f9386a90993919df9cd02043",
+   "style": "5dc861e82eba3de0"
+  },
+  "doorway_floor_stone_sand_trimsheet_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "81e693a5d53bc2d38f9dbb76b7c04facc64248b9361fd60839ea17e6553d9545",
+   "method": "laid",
+   "seed": 1,
+   "sha256": "b727184fd37a10f586e857c010473e980dab37edb732f1d09087db4a2810f24c",
+   "style": "5dc861e82eba3de0"
+  },
+  "doorway_floor_stone_trimsheet_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "68d7b919286d47bdf796ce66f2febed0af10576aef5dc233b62ef2fc9c265fe9",
+   "method": "laid",
+   "seed": 1,
+   "sha256": "70d38cd2e22b2d5db93806d1ff9af8aae1238531b2f59003bff40e9d348bb419",
+   "style": "5dc861e82eba3de0"
+  },
+  "doorway_wall_wood_trimsheet_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "f9e14536461b5a3275335b45b7cf998c55db8d44c4212a5fe9f81f66baa806d1",
+   "method": "laid",
+   "seed": 1,
+   "sha256": "0ef8781a22d4dfe84231b2ccbbc4fba607c2dfa4f16783054fd3fe860f279bcc",
+   "style": "5dc861e82eba3de0"
+  },
+  "dungeon_ceiling.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "a90bffd6f5b1db7eabe30a5355c5c161609dce89e22843ec5106b1319c694dc5",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "81e0eeb4d5df82c85112b4a4d6205321beb34579c27621ce7265ca6d5c90decf",
+   "style": "5dc861e82eba3de0"
+  },
+  "dungeon_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "cce0d1f7f941e1cc262c029cd1e3d97d70ae933c0c7830c8076f4635aff9be0d",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "5059cb84faa7dd6a3eef88fc98bcce023fd04630bb798427f284d0919f87454b",
+   "style": "5dc861e82eba3de0"
+  },
+  "dungeon_frieze_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "49328b1f130a4492ad2fcad883ba50bc125a3ea50bd5298a7bd36103cf82f9bb",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "2c8d23f66fdd6ab03104c117383d8648b8b0f36b3b3ee58244a52b46981723c8",
+   "style": "5dc861e82eba3de0"
+  },
+  "dungeon_rock_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "4b18ce1281c7fe249d53f795a8aa6fec4c5bcb51bed72aa133c5e368cd22cdcd",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "6752afb245e30117ebb206fc44b1fb3f70b8c81d9dd9c9e6740cf3cf1658c0f8",
+   "style": "5dc861e82eba3de0"
+  },
+  "dungeon_rock_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "f776fda876b679fb7b77df1e19c80c587fe140fb97aabee28193c3e6c0ea7edd",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "5e12b791fd33caed651fbb2ae68dc80b22c885abe4438687a6764f6f5aad541c",
+   "style": "5dc861e82eba3de0"
+  },
+  "dungeon_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "2775384dfd7076ae29420ca814420dd4930b5bf64e8afc9e8d52346520a1afbe",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "c7f83fbacc231653be06ed4c31362c0967ab7be149a4fdd1736a9856efc3494d",
+   "style": "5dc861e82eba3de0"
+  },
+  "fortress_ceiling.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "4a1d14cd2f1b989ed06d11126e98c6adc9edda302a72cd398675e5ddea32d54f",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "410a7274ae66b730df17e30033af71022c77d820655e61d27ef3073d061b5004",
+   "style": "5dc861e82eba3de0"
+  },
+  "fortress_doorframe_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "66aa64f7cc2fa004534b51f6c1dc58d26b4806f008ec7ad9a038e17088dda25e",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "f454f15770b4b2e6020a9e70dae975bd2b0808066d58775efb298fb83af16b37",
+   "style": "5dc861e82eba3de0"
+  },
+  "fortress_frieze_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "c4c4c0da0beae84a4f9fc79449ae9c97106972a1f82de611905008992a6ca855",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "0010810029665ff5d61fdb358ba8f30a1c7be76d465aac0601520c3325831848",
+   "style": "5dc861e82eba3de0"
+  },
+  "fortress_panel_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "5205466e3fdb8bd98e75070fade7ce2d81e367caa327c56c6bd7bacc957a44ba",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "b610e28f274997c7599ff654dd23acdcee556b09f47afdddab2b857cb70ea831",
+   "style": "5dc861e82eba3de0"
+  },
+  "fortress_rock_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "07543dfdb06659e6b9171a3438dc82080abbec4abb2adc41857339c08e6ae526",
+   "method": "laid",
+   "seed": 1,
+   "sha256": "41e74851a1b3354bf41a5d31349fc55ec0e55fab7231c7d3b43accb110009722",
+   "style": "5dc861e82eba3de0"
+  },
+  "fortress_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "0d17cd72467864de659a548cfe4bbdbd5c688cb2d485a5b2bad1fd03dabcebb5",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "dd45fd8efcbb456c0ec2b11a7182f3d16f280e66e247fca911a1eabde4630b7f",
+   "style": "5dc861e82eba3de0"
+  },
+  "ice_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "3404bf0677cbd4195bdd13522cbf14cb9a853c3e7207df0abc49cf747ee1aea2",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "c2a1b1b2b7c747ade9f19c37a8c17d4dbc4c83dd522c5f06ec60698b8a86d728",
+   "style": "5dc861e82eba3de0"
+  },
+  "ice_rock_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "295f03bcf7308aceca8bef629d940fdbca490548688f797b654562ddeecce2f7",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "ff98235f3df01df77b92d8e09ef75f0426c4ce34458be09205c12a43cdf85480",
+   "style": "5dc861e82eba3de0"
+  },
+  "ice_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "0d736519354590e419b3befafa8d53782b746be452acdf2430fb43d144e4d1e5",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "9f51b163003c970a4f7ecc99efd58fb8bdb7db0c2051398832c4b033d7e9b062",
+   "style": "5dc861e82eba3de0"
+  },
+  "lava_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "b5cace7c26f866db291ce75e4d229294b241fcae59643c1c41659fea995cd86a",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "fbd4e144092ab6edab4f65965c0a7cdb11461dde0ad085ffe2e8d086c2ec7c9e",
+   "style": "5dc861e82eba3de0"
+  },
+  "lava_rock_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "b0ea61f0ca82d14b61366f7457e4236e3f6dda03c19a14b4a7af11636fe1f044",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "689fd8035e3c2d584961a697623a766d922350921dcb1b0e8d2c2dbab07a6f8d",
+   "style": "5dc861e82eba3de0"
+  },
+  "lava_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "58e738a2f532bb25b971f267ae2b20860ebaf10b518ecce0c10d9d14428826d6",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "f278f76c34828d3410f55f836315d7fb7f1ddb4850bae38927efa8a45c65d241",
+   "style": "5dc861e82eba3de0"
+  },
+  "temple_ceiling.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "09c054b0ac9544f10ee442eab60b8fba4ad9e632834e5b735f16fe07fa4fa9ba",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "e26754404e9603739f0c6e9adfa49f528992611f50df2c5e1324d5d6c036e298",
+   "style": "5dc861e82eba3de0"
+  },
+  "temple_doorframe_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "71978085d312ea4b416ace9b98ebe83adcdc97ec2b14ed76777ac329e6df67c7",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "cbaa2dea6a02483383e79f521d3c07c2c2bd0f8bc9f8dd3d50a50f6d834dff90",
+   "style": "5dc861e82eba3de0"
+  },
+  "temple_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "9db7236d6f18b8abfa0c78597c0cd65ea3e871489d4f6aa1801c9e5d1aa12108",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "289835b07bb5eb3db8c07eb9163a1573836c91e121d061a7cd74be28a9342c01",
+   "style": "5dc861e82eba3de0"
+  },
+  "temple_frieze_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "19c1154bff6878efb1437a66ecce1230f3bb29ef7a78b98e6ffe19d3779ffd3b",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "62a0dc2283833554a68ba254ed3a2940cfcdb1db508aaa33dbf40ea8650b5243",
+   "style": "5dc861e82eba3de0"
+  },
+  "temple_panel_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "00bb670db927ec747563aa2a46e40a6583a1c41b15c2514ae92d4781287c6867",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "d4c186e667f2ddfc909937379fca2473d2a0c45849c2059361314c4ede21457a",
+   "style": "5dc861e82eba3de0"
+  },
+  "temple_rock_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "82f274e65e2b8dccd0076a2c2923fc819e6611700d7d82dce88f0f2fbb3e7c0e",
+   "method": "laid",
+   "seed": 1,
+   "sha256": "6cc93cb7f3eb44253ed4c9424f48e169da4b176485ba7453a4bed95bbb538d1a",
+   "style": "5dc861e82eba3de0"
+  },
+  "temple_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "e93e04b76cdc8c0c42d9ff31d775a69f0810fc1411045c54b484559a8f0fd343",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "9cb07899b8125c91eddc78682e1e5e90f423eb0abd995b8f429cf0c32975fe2b",
+   "style": "5dc861e82eba3de0"
+  },
+  "tomb_doorframe_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "7ad5ef5126b4713e9f2abc75c93ed6986143f1eefb249046d82dfbd641d90aef",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "db14c002eb965b0c3bf5ece1d940268f6d7aa98228768e1a80f79c48ebe1f23a",
+   "style": "5dc861e82eba3de0"
+  },
+  "tomb_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "0ba784d88630cf5f520cbe677b20980b7e89946ee0664a2be1892a69fe6dbe9a",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "3e3d8eb5e323f64bbe84b1ebf2e827ced3621859bd6a20cbae7513e7f91ff716",
+   "style": "5dc861e82eba3de0"
+  },
+  "tomb_frieze_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "fda18ac423b21a0861205204b4bd265fc82712fb8a6ca6bebd8962574b55a966",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "453c611b9dfdd72f20562462976d27fdc0d62c0ce3c2ce5a5f9c14dc983bb77c",
+   "style": "5dc861e82eba3de0"
+  },
+  "tomb_panel_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "6bdaace950fbfd0f2ba5c059383d51fa348790bad47a5dd337fa9487aa8eaaba",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "ea4ffe67bd421608af0b764024c9deb97b499d36567fa3f1e5755335109e2598",
+   "style": "5dc861e82eba3de0"
+  },
+  "tomb_rock_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "592fe3bcc14a219f6412e515a5c8da0fcb41e679ce536089b126761c6d7eccd1",
+   "method": "laid",
+   "seed": 1,
+   "sha256": "0084113474fea1bc19e14578a10f3054c323a5443f0e4ac6ad1608f5cabe76b5",
+   "style": "5dc861e82eba3de0"
+  },
+  "tomb_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "7d7ba097d3d409d9c5ea7ccb87f6b925ced5785795726f3c5bfc799169570197",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "21a7adfd955acfd6561b2fcc8a59ca10181d1608fe31acfd04b0464f98aa20b6",
+   "style": "5dc861e82eba3de0"
+  },
+  "water_ceiling.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "8ec4b8a0e02e9eb31bb724aee4d030146322f88348defb4d536a78d1a87685e7",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "a2a0152dd71e4bf3ed9d4759aa7db9355eb8d2e595384fa71de58dff93faca28",
+   "style": "5dc861e82eba3de0"
+  },
+  "water_doorframe_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "fb430896ce756948207f9daefad6996cdf7a331937b69b360ba3f8c77961b85b",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "9a2592a7bd4414b030d38539c994fd37483eb39640abe0eb1fe365c7390f2f1e",
+   "style": "5dc861e82eba3de0"
+  },
+  "water_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "7619b0074e69575194d247875195cb0737af0fa6af3e436ede380048775f5ac8",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "cc92489dcf367d5a14b2d63853489e0c6a84320a931e4237eb6fc2342dc154e0",
+   "style": "5dc861e82eba3de0"
+  },
+  "water_frieze_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "abd7a26b4da26dacf8a364cdb0cded2387f4c0981d12c09b7edff1323c40d273",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "d4cecd8024921914fa211110fca3e17fb8776971a4ed3b830ea33cc7d3328f06",
+   "style": "5dc861e82eba3de0"
+  },
+  "water_rock_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "08d995e46ca0ea66c5657ad4924f259a60dae50f497f9de3395390c28130ce6d",
+   "method": "whole",
+   "seed": 1,
+   "sha256": "db1a88f72e33a2b19c3ede014941a43a7cf04e016872ee6b69cbc6989239d6e2",
+   "style": "5dc861e82eba3de0"
+  },
+  "water_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "86500f88bd88dd454b60478b6a3eba74241f9165e7f5f8bd98d317ecfe9a80c0",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "922a474a7006599531ada4fff55c876f40ed0d3d95f41d0f18c7d8eb50816964",
+   "style": "5dc861e82eba3de0"
+  },
+  "wizard_lair_ceiling.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "2745e9d26fcf647084e1eb11ff16bcf7bd40050a2a1cd551d563dd2b02740746",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "f1909f9d86c39df31f327a846935f2736fa9eb2a07ae7c0530854d52946f4a7d",
+   "style": "5dc861e82eba3de0"
+  },
+  "wizard_lair_doorframe_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "c1464abce22f3c97c2ac7b4d9ba4d5367e353c18a1558314eab7fb5b3bc28629",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "647748da8d4e36cf7e6ada27f862b1d5aaf4371acdb4740ec83c4231b8ea19d4",
+   "style": "5dc861e82eba3de0"
+  },
+  "wizard_lair_floor.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "155f230eae794100834932d05c60d6b05cda5fcedebd5fab218cf287e4c199bb",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "6d463e524d7149e3e777a03e1b9b6bf7d7426ba00789b0d9cfc9b1e8ec2a2e04",
+   "style": "5dc861e82eba3de0"
+  },
+  "wizard_lair_frieze_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "4e19a837f4d6e4c06c3aa4559b7f41d21c753fda1447b068baf90d922fc1b544",
+   "method": "repaint",
+   "seed": 1,
+   "sha256": "bf30ab12a2542ac9ba3ca3e1dedb30f32416a317f2ea4fb1f05ee036adea1703",
+   "style": "5dc861e82eba3de0"
+  },
+  "wizard_lair_panel_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 1,
+   "fingerprint": "e154bc738302e15b8b582492e941511a8f8531c5fc97ebf0b887658cd16468fc",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "03b5e1c6bf07a6adbb0b550a583891be43dfe5982421a4f7c34f19e4ebd22486",
+   "style": "5dc861e82eba3de0"
+  },
+  "wizard_lair_rock_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 2,
+   "fingerprint": "f402bded28803aa9e14fc9cbefd6b31ced1d00933d5c3764486b5d52342c9f23",
+   "method": "laid",
+   "seed": 1,
+   "sha256": "634c76451e3e0bfc8159aae1441b6da1be06405fa7a99a722aad48f4b7a24469",
+   "style": "5dc861e82eba3de0"
+  },
+  "wizard_lair_wall.png": {
+   "accepted": "2026-12-23",
+   "candidate": 0,
+   "fingerprint": "4307d4c98532713936ffb5de0337d4a47d684a4380ca62f6629681897cbd8df9",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "b0ab6d715b70ac390ac70a22fb33d1e5c3b1f5b4572bdda343593abf757ebccd",
+   "style": "5dc861e82eba3de0"
+  }
+ }
+}
