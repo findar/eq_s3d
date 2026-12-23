@@ -299,8 +299,9 @@ BIG_RACE_FIDELITY = 0.95
 #: Seed 57 at 15 rooms is the first from 4 that has one, ogre and giant alike. Seed 61 since
 #: S-455 task 4 (the fortress grows its own grammar, rules/topology/fortress.toml, whose
 #: great hall grows on the way to the keep): 57 has none now, and 61 is the first from 57
-#: with one, ogre and giant alike.
-GREAT_HALL_BUILD = (61, 15)
+#: with one, ogre and giant alike. The fortress's gentler Way (batch 478 fix, b7d438e1)
+#: moved it again: 61 has none, 63 is the first from 61 with one (16 of seeds 55-94 have one).
+GREAT_HALL_BUILD = (63, 15)
 
 
 def _race_spec(key):

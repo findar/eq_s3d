@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 9.
 - A layout change moves other looks' rooms: re-check this slice's open looks at their seeds and re-point them (LESSONS, "A layout change moves every open look's rooms").
 
 ## Result
-✔ d34d14dc, 51bd7ea1 · test_theme_grammars 26 passed; quick ✔ 5902 passed; gate and full: lead batch. 455.1 moved to seeds 3 and 4: seed 2 now fails the walk gate on a held-code open seam (archive Notes).
+✔ d34d14dc, 51bd7ea1 · test_theme_grammars 26 passed; quick ✔ 5902 passed; gate ✔ 889 passed, full ✔ 8328 passed (batch 31277bf5; three re-run green alone after a seed re-point). 455.1 moved to seeds 3 and 4: seed 2 now fails the walk gate on a held-code open seam (archive Notes).
