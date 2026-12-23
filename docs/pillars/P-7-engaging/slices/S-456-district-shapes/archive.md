@@ -4,6 +4,13 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The District cut drops as few links as any whole cut can before it balances sizes, so a cut at a bridge wins; the size floor stays | `a13574fe` |
+| 2 | The relationship shapes the cut (`districts.cut_shape`): sequential and abandoned_vs_active form a chain, factional hangs wings off District 0, intrusion takes any cut; where no cut fits, the cut is free and the build notes `district_shape_relaxed` | `c6aae887` |
+| 3 | An abandoned District drops half its loop-closing links, recorded in `DistrictSpec.collapsed` and the sidecar; every room stays reachable | `f7810581`, `eb9e7dfa` |
+| 4 | The look (passed 2026-12-23): sequential, factional and abandoned make three plans that tell apart | `15d007f4` |
+| 6 | The graph engine lays the relationship into the grown graph before placement (`layout_engine.shape_districts`): it drops every link between two Districts and lays one Threshold each, and Job B keeps that cut | `2cd600e8`, `e833c4a0`, `65448985` |
+
+Two merges into master: `762d7aa8` (tasks 1 to 3) and `51bcf412` (task 6). Batches: `762d7aa8` (only the known P-5-398 failures) and `4a7a88be` (gate 933 passed; full only the known failures). The lead's batch over `d69a8b60` holds all of it: gate 887 passed; full 8289 passed, 5 failed, all 5 pass alone.
 
 ## Decisions
 
@@ -21,3 +28,6 @@
 ## Follow-ups
 
 ## Notes
+
+- The look passed, but at seed 5 the abandoned plan only just tells apart from the others.
+- A themed zone's grammar fits only one shape, so the relationships differ mostly in unthemed zones (decisions 5 and 7).

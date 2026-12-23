@@ -25,7 +25,7 @@ chain. One look: whether the relationships read as different places, which no co
   - Card: [cards/06-relationship-shows.md](cards/06-relationship-shows.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/districts.py`, `generators/layout.py` (the Districts block in `_layout_pass`, the placement's pull), `generators/topology/embed.py` (only a pull toward the parent District), `generators/layout_engine.py` (the reshaping call, `EngineResult.district_cut`, `climax_groups`; approved by the lead), the test files whose pinned seeds it moves, `tests/test_district_shapes.py`, `tests/test_districts.py`, this slice's `design.md`, `docs/acceptance/LOOKS.md` (step 456's section); goldens and room fixtures re-recorded
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), docs/acceptance/LOOKS.md, this slice

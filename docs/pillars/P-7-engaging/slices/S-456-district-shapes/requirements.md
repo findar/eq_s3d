@@ -1,6 +1,6 @@
 # Requirements — S-456 Districts that keep their loops (roadmap step 456)
 
-> **STATUS: roadmap step 456, ready.** Drafted 2026-12-18 at master `fb3b29c9` by the lead.
+> **STATUS: roadmap step 456, done 2026-12-23.** Drafted 2026-12-18 at master `fb3b29c9` by the lead.
 > Serves: Priority 1; G-1, G-2
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
