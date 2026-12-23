@@ -113,7 +113,7 @@ This is for whether a mine's long halls read like galleries dug to follow the or
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&generate=1)
 
-- [ ] **[MUST]** Walk corr_1 from room_4 to room_8: is it a long gallery, much longer than the
+- [ ] **[MUST]** Walk corr_2 from room_4 to room_9: is it a long gallery, much longer than the
   tomb's halls?
 - [ ] **[MUST]** Does the mine feel spread out, with rooms far apart?
 - [ ] **[SHOULD]** Is the walk between rooms long enough to feel like a mine, but not dull?
@@ -130,6 +130,11 @@ over more seeds are in the
 - Tomb seed 2: 31 halls, median 38, 3 pairs wall to wall (room_8, room_12, room_16, room_20
   in a row).
 - Mine delve seed 4: 31 halls, median 91, longest 214 (corr_1), no rooms wall to wall.
+- 459.3 re-read on master `a42d14eb` (2026-12-22) with `plan_to_spec` at the link's settings
+  (the link builds and passes the walk check in one attempt): corr_1, room_4 to room_8, is a
+  stair tower up 95 u, so its 214 u is stairs, not a gallery. The longest level halls are
+  corr_26 (room_9 to room_13) and corr_2 (room_4 to room_9), 104 u each, and corr_10 (98 u);
+  corr_17 (110 u) ends in a drop. The look walks corr_2, 2.7 times the tomb's median hall.
 - Medians at seeds 1-16, in room heights, before and after: tomb 8.8 → 6.2, warren 9.8 → 6.8,
   mine delve 8.6 → 12.0.
 
@@ -761,8 +766,9 @@ used, has no barracks with an aisle since step 455 laid the fortresses out again
 
 #### 427.3 An ogre throne room's aisle leads to the throne (seed 12)
 
-Go to **room_11**, the ogres' throne room. Its walkway runs north to south, with raised floor on
-the east and west sides (the west side higher, about twice as high as the east) and the throne standing on the walkway's floor.
+Go to **room_11**, the ogres' throne room. Its walkway runs east to west, from its one door in
+the east wall, with raised floor on the north and south sides (the south side a narrow ledge,
+about half again as high as the north) and the throne standing on the walkway's floor at its west end.
 The throne is a stock model, which the GitHub Pages site can't show; look at it on the local
 server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=12&generate=1&focus=room_11)).
 
@@ -809,6 +815,12 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
   23 the first is seed 23, room_9, a barracks 152.3 x 152.3 x 75.2 u, doors north and south,
   sides on the west (x 768 to 803, 35 u deep) and the east (x 889 to 921, 32 u deep), both
   7.65 u high, no pillars. Ogre 12 is a warren, not a fortress, so step 455 left it alone.
+- 427.3 re-read on master `a42d14eb` (2026-12-22) the same way, after step 459 laid the warrens
+  out again (the link builds and passes the walk check in one attempt). Ogre 12 room_11: still
+  the throne room, 152.3 x 234 x 90 u, one door (east, corr_9 from room_9). The north side
+  (x -214 to -62, y 581 to 689) is 9.07 u high with its steps on the south; the south side
+  (x -188 to -89, y 455 to 473, 18.6 u deep) is 13.49 u high with its steps on the north. The
+  boss point is on the walkway at its west end, and one pillar stands on the walkway.
 - Over seeds 1-160 (nine races at home theme), drawn dais rooms with no dais 1629 of 4270
   (38.1%) before, 195 of 4510 (4.3%) after; 177 aisles. The numbers are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md).
@@ -923,15 +935,15 @@ each test.
 
 #### 406.1 An ogre warren's domes and doors (seed 1)
 
-Walk the ogre warren. **room_8** (a warren room) and **room_9** (a storeroom) have the clearest
-domed roofs: stand in the middle and look up, then walk to a wall. **room_2**, the big collapsed
-gallery, has a shallow one. The throne room, room_10, has a flat roof this time (only about half
+Walk the ogre warren. **room_9** and **room_11** (two small collapsed galleries) have the clearest
+domed roofs: stand in the middle and look up, then walk to a wall. **room_2**, a big storeroom,
+has a shallow one. The throne room, room_10, has a flat roof this time (only about half
 of an ogre's rooms get a dome). Look at each doorway where a level hall or a ramp comes in.
-(room_2's two pit stairs down to room_5 and room_6 keep their old doors, as stairs do.)
+(The pit stairs, like room_2's down to room_6, keep their old doors, as stairs do.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_8)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_9)
 
-- [ ] **[MUST]** Is the roof in room_8 and room_9 higher over the middle than by the walls?
+- [ ] **[MUST]** Is the roof in room_9 and room_11 higher over the middle than by the walls?
 - [ ] **[SHOULD]** Can you see room_2's roof rise a little toward its middle?
 - [ ] **[MUST]** Are the doorways of level halls and ramps wider than the halls behind them, the
   hall's walls slanting out to meet each one with no gap or step?
@@ -1007,6 +1019,17 @@ vary most.
   corr_9 (room_2 down to room_5 and room_6) are pit stairs. Gnoll: the share of a room's roof
   dropped by more than 0.15 of its height: room_7 0.43, room_8 0.37, room_1 0.26, room_11 0.25,
   room_2 0.24 (its roof falls to 12 u of its 37 u), room_10 (throne) 0.06, room_5 0.01.
+- 406.1 re-read on master `a42d14eb` (2026-12-22) the same way (roofs from each room's Outline,
+  doorways from `door_flares`, both on `plan_to_spec` at the link's settings; the link builds
+  and passes the walk check in one attempt). The rooms changed kind when step 459 laid the
+  warrens out again: room_8 and room_2 are storerooms, room_9 and room_11 collapsed galleries;
+  the throne room is still room_10 (228.5 u square, 90 u high). Roof by the walls over the
+  middle: room_9 0.63 (21 against 33 u), room_6 0.77, room_11 0.77 (26 against 33 u), room_0
+  0.84, room_2 0.88 (44 against 50 u), room_8 0.89, room_5 0.95, room_3 0.96, room_1 0.98,
+  room_4 0.99, room_10 1.00; room_7's is lower over the middle (70 against 63 u). So the test
+  looks at room_9, room_11 and room_2. Every level hall's and ramp's doorway widens, 4.2 to
+  4.9 H on 3 H halls; the pit stairs are corr_3 (room_10 to room_5), corr_7 (room_1 to room_5)
+  and corr_9 (room_2 to room_6).
 
 </details>
 
@@ -1546,17 +1569,17 @@ only in a room the build picks as a dais room before it sizes the room, and the 
 chance sets how often a storeroom is picked. So raising that chance gives more storerooms a dais.
 
 First build the zone as it is: the link below (race goblin, rooms 12, seed 3). On the Map, three
-rooms are labelled storeroom, and only one of them (room_6) has a dais. Then set storeroom's dais
+rooms are labelled storeroom, and only one of them (room_4) has a dais. Then set storeroom's dais
 **chance** to **1** (leave share at 0.2) and click **Save**. Use the box on the right with the
-same race, rooms and seed, and **Build in the viewer**. Now four rooms are labelled storeroom, and
-three of them (room_5, room_6 and room_11) have a dais at the far end, each about a sixth of the
-floor. The small storeroom, room_4, has none.
+same race, rooms and seed, and **Build in the viewer**. Now six rooms are labelled storeroom, and
+four of them (room_1, room_4, room_5 and room_7) have a dais at the far end, each about a sixth of
+the floor. The two small storerooms, room_6 and room_11, have none.
 
 - Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>, then
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&room_count=12&seed=3&generate=1)
 
 - [ ] **[MUST]** Does Save say "Saved rooms/layouts.toml"?
-- [ ] **[MUST]** After the save, do more storerooms have a dais than before (three, not one)?
+- [ ] **[MUST]** After the save, do more storerooms have a dais than before (four, not one)?
 - [ ] **[SHOULD]** Does each of those daises stand at the room's far end, away from its door?
 - [ ] **[MUST]** Back in the editor, set chance back to 0.3 and Save. Does the status say the loader takes it, and does the build go back to one storeroom dais?
 
@@ -1586,9 +1609,14 @@ floor. The small storeroom, room_4, has none.
   84 u square. The chance reaches the build through `room_layouts.dais_odds` (the mean over a
   kind's recipes), which draws the dais rooms before their size. `share = 0.4` alone moves a dais
   only a little (0.18 to 0.22 of the floor), so the test leaves it.
-- A save on the lead's local server does not reach a look link it built before: the warm answer's
-  key reads the server's own `.py` files, not `rules/`. Build from the editor's box, or use the
-  GitHub Pages site.
+- Re-read on master `a42d14eb` (2026-12-22) with `plan_to_spec` at the link's settings, after
+  the warrens were laid out again (the link builds and passes the walk check in one attempt): as
+  the file stands, storerooms room_4 (a dais, 84 u square), room_6 and room_11 (both 56 u square,
+  nothing). With storeroom's dais `chance = 1` (a copy of the file, read the same way): six
+  storerooms, room_1 (dais 7.8 u high), room_4 (6.5 u), room_5 (5.1 u, and a boulder), room_7
+  (8.8 u), each dais 0.12 to 0.18 of its floor, and room_6 and room_11 with nothing.
+- A save on the lead's local server now reaches a look link it built before: the warm answer's
+  key reads the rule and style files too (`warm_key` in [`server/app.py`](../../server/app.py)).
 
 </details>
 
@@ -2713,16 +2741,16 @@ Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its
 
 #### 79.2 A short point in a cave room
 
-A cave-themed dungeon of 16 rooms. Its room_10, a grotto, would have had a thin point of floor running into the wall
-near its north-east corner, too narrow for a player. The build cuts it off, so a player standing at the end of that
-corner touches the walls. (The rooms were laid out again since this look was written: seed 12 no longer has such a
-point, and seed 20 is the first from it that does.)
+A cave-themed dungeon of 16 rooms. Its room_3, a cavern, would have had a thin point of floor running into the wall
+near the middle of its south wall, too narrow for a player. The build cuts it off, so a player standing at the end of
+that spot touches the walls. (The rooms were laid out again since this look was written: seeds 12 and 20, which this
+look used before, no longer have such a point, and seed 26 is the first from 20 that does.)
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&room_count=16&verticality=moderate&seed=20&generate=1&focus=room_10)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&room_count=16&verticality=moderate&seed=26&generate=1&focus=room_3)
 
-- [ ] **[MUST]** Use **Map** to find room_10. Walk into the north-east corner. Can you reach its end, with no thin
-      crack of floor past you?
-- [ ] **[MUST]** Can you still walk through every doorway of room_10?
+- [ ] **[MUST]** Use **Map** to find room_3. Walk along its south wall to the middle. Can you reach the wall there,
+      with no thin crack of floor past you?
+- [ ] **[MUST]** Can you still walk through every doorway of room_3?
 
 #### Known, not this step
 
@@ -2755,6 +2783,10 @@ Re-read on master `b1a55bb2` (2026-12-17), by watching which rooms' Outlines `_s
 drawn (`plan_to_spec`): cave, 16 rooms, moderate, seeds 12 to 19 cut nothing; seed 20 cuts one in room_10 (grotto,
 x -3 to 86, y 31 to 112) at about (60, 108), and one in room_15 (crystal grotto) near its north edge. Seed 20 built
 through the server's generate, validated in one attempt.
+
+Re-read on master `a42d14eb` (2026-12-22) the same way, after steps 455 and 459 laid the zones out again: seeds 20 to
+25 cut nothing; seed 26 cuts one in room_3 (cavern, x 218 to 364, y 175 to 292) on its south wall at about (298, 176),
+where the wall's corner moves about 1.5 u. Seed 26 builds and passes the walk check in one attempt.
 
 </details>
 
