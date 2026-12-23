@@ -1,6 +1,6 @@
 """The hidden wall: a modifier per end.
 
-Its functions: ``add_hidden_wall`` (task 10), which ``build_mesh`` calls after every corridor.
+Its functions: ``add_hidden_wall``, which ``build_mesh`` calls after every corridor.
 
 Each function takes the builder first, as ``mb``, and the corridor's ``passage`` where it reads
 one. The module imports at load only the standard library, ``typing`` and ``..context``; it reads

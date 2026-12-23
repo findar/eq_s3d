@@ -1,7 +1,7 @@
 """The frame or breach: a modifier per end.
 
 Its functions: ``_add_opening``, ``_trim_breach_head``, ``_add_breach_rim``, ``add_breach_break``
-and the wall breaking and its helpers, and ``opening_jambs`` (task 10).
+and the wall breaking and its helpers, and ``opening_jambs``.
 
 Each function takes the builder first, as ``mb``, and the corridor's ``passage`` where it reads
 one. The module imports at load only the standard library, ``typing`` and ``..context``; it reads
@@ -556,3 +556,14 @@ def _add_breach_spill(mb, world, c0: float, c1: float, floor: float, ins, mat: i
                 nx, ny, nz = -nx, -ny, -nz
             ln = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
             mb._put_tri(pts, [(x * scale, -y * scale) for x, y, _z in pts], (nx / ln, ny / ln, nz / ln), mat)
+
+
+def opening_jambs(cor):
+    """The frame's or breach's jamb line, ``passage.opening`` (``add_corridor``): the
+    Transition's axis, its line and middle, its reach either side and its jamb, or None (no
+    frame or breach, or no jamb)."""
+    from ...geometry import OPENING_INTO_WALL
+    t = cor.transition
+    opening = (t.along_x, t.x if t.along_x else t.y, t.y if t.along_x else t.x,
+               t.depth + OPENING_INTO_WALL, t.jamb)             if t is not None and t.form in ("frame", "breach") and t.jamb > 0 else None
+    return opening

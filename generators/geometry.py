@@ -1067,10 +1067,8 @@ class MeshBuilder:
 
         # A frame's or breach's jambs leave the clear width the gate asks for; a rough leg's
         # walls stay within them across the opening (``_add_rough_leg``; step 120).
-        t = cor.transition
         start = len(self.polygons)
-        opening = (t.along_x, t.x if t.along_x else t.y, t.y if t.along_x else t.x,
-                   t.depth + OPENING_INTO_WALL, t.jamb)             if t is not None and t.form in ("frame", "breach") and t.jamb > 0 else None
+        opening = _part_opening.opening_jambs(cor)
         # The doors' wall planes: a rough leg ends its wobble there (step 256), and
         # ``_trim_door_ends`` cuts the corridor's end at them.
         doors = self._door_planes(cor, spec)
