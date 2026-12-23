@@ -2,6 +2,17 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `cc1266eb` | The theme loader, [`ai/themes.py`](../../../../../ai/themes.py), in the `model` part: one file per theme, the shipped folder and the folders `EQ_S3D_THEMES` names; `tests/test_theme_files.py` |
+| 2 | `baaca412`, `b657ab88`, `0b9b5bdd` | The 12 theme files in `rules/themes/`, the rule editor's family `themes` ([`generators/theme_rules.py`](../../../../../generators/theme_rules.py), the template `rules/_templates/themes.toml`, its row in `STAGES`) |
+| 3 | `306c46c2` | The palette tables in [`generators/semantics.py`](../../../../../generators/semantics.py) are built from the theme files; `ai/__init__.py` imports `plan_to_spec` on first use |
+| 4 | `979996a1` | The 21 theme recipe rows leave `styles/texture_recipes.json`; `load_recipes()` adds each theme file's rows to the recipe file's |
+| 5 | `0d4b75cf` | The "add one theme" test checks the file's surface rows (its check 4); the probe that shows wall 4 is down; the format settled (Decisions 15 to 19) |
+| 6 | this close | Trackers; P-9's `DESIGN.md` describes the theme files; [`docs/ARCHITECTURE.md`](../../../../ARCHITECTURE.md) names the loader |
+
+One merge into master: `6b7114d8`. Every code commit is a `Move:`; `check_commits` over the merge: 15 checked, 0 bad, and no change under `tests/fixtures/equiv/`. No value and no build changed. The lead's batch over master `58846d34` (2026-12-23), which holds the merge: gate 889 passed, 10 xfailed; full 8397 passed, 1 failed, 11 skipped, 19 xfailed. The one failure is the known timing test `test_y7_recipe_textures_add_at_most_2s` ([P-9-46](../../OPEN.md#p-9-46)), which passed alone (1 passed, 24.6 s). The run lists no test by name; the "add one theme" test is a strict expected failure and is not the failure, so it is among the 19 xfailed.
+
 ## Decisions
 
 Task 1, the loader ([`ai/themes.py`](../../../../../ai/themes.py), in the `model` part):
@@ -28,7 +39,7 @@ Task 3, the palette tables:
 
 12. **`ai` loads `plan_to_spec` on first use.** [`ai/__init__.py`](../../../../../ai/__init__.py) imports `ai.schema` only; `ai.plan_to_spec` and `from ai import plan_to_spec` import `ai.expand` then. So a module the generators load may import `ai.themes` (or `ai.schema`) at its top: [`generators/semantics.py`](../../../../../generators/semantics.py) does. This lifts decision 11's stop. A bare `import ai` no longer loads `ai.expand`; nothing relied on it.
 13. **How the tables are built.** `_file_palettes(hold)` gives the themes whose colours hold there, in the files' `place` order, each colour a plain tuple; a theme with no colours is in no table. A `tint` wears its theme's palette (the same dict) only when the theme's colours hold in every zone. The order changed (`lava_forge` now before `ice_keep`; tints `water`, `lava`, `ice`); no reader goes by position (the commit `306c46c2` lists them).
-14. **The material snapshot check fails on this branch without this step.** `python scripts/material_snapshot.py --check` gives 7 panel-wall lines since the panel bond merge (`16487462`), the same 7 with and without task 3's commit. The lead re-records it on master; this step does not.
+14. **This step moves no material.** While task 3 ran, `python scripts/material_snapshot.py --check` gave 7 panel-wall lines on the branch, the same 7 with and without task 3's commit: they came from the panel bond (merged into the branch as `16487462`), which had not re-recorded the snapshot. Master's `58846d34` (the material snapshot takes the panel bond's panel walls) recorded them; nothing here re-records.
 
 Task 5, the test, the probe and the format:
 
@@ -39,6 +50,8 @@ Task 5, the test, the probe and the format:
 19. **Still drafted.** `[liquids]` is taken and kept, and nothing reads it (step 4). `place` is read for the order of the tables and the recipe rows, but the list of themes is still the written-out one (step 6). A tint's own 7 recipe rows are still in the recipe file ([`design.md`](design.md#the-theme-file)).
 
 ## Follow-ups
+
+None. What a theme file does not hold yet (Decision 19) is the work of phase 4d's steps 4 to 6, not an open item.
 
 ## Notes
 

@@ -23,7 +23,7 @@ floods it from the safe point.
 | Walk surface | `build_walk_surface` | (built once) only floor-wound faces count, so a ceiling never reads as floor. A floor face partly under a low ceiling is cut where the ceiling ends, and no floor counts inside a solid Feature's plan ([step 103](slices/S-103-cut-faces/tasks.md)) |
 | Room reach | the flood | a room's floor footprint isn't reached from the safe point |
 | Way on | `find_drops` + `layout.one_way_reach` | a room is reached only by a one-way drop and has no way on to a climax: "trapped". A zone may be one way past a point ([step 457](../P-7-engaging/slices/S-457-drops/tasks.md)): the gate floods forward from the entrance and backward from the climax rooms over the reversed links, by the rule the layout keeps its drops by. A zone with no climax keeps the older rule, a way back to the entrance (strong connectivity); with no drop the check is one undirected flood |
-| Corridors | continuity and conflicts | a corridor's floor has a gap, or two corridors clash |
+| Corridors | continuity and conflicts | a corridor's floor has a gap, or two corridors clash. A water column is judged by its swim: its two floors join through its water, and with the water gone, short of the upper floor or off the lower one it fails ([step 38](slices/S-38-vertical-travel/tasks.md), `tests/test_shafts.py`) |
 | Outlines | `check_outline` | a shaped room's floor is walled off, or a Throat (the floor a door needs) is narrow. Two diagonal free cells join when the corner between them clears a body ([step 97](slices/S-97-gate-readings/tasks.md)) |
 | Features | `check_features` | a pillar, boulder or dais walls part of the room off. A dais passes when any reached floor is on its top |
 | Transitions | `check_transition` | a Seam, Frame or Breach leaves under 2 H of headroom or a narrow way |
@@ -144,6 +144,13 @@ used `room.bounds`. The Transition's line stays rounded to 3 decimals, inside th
 fails the gate with "no floor through the frame" any more (home-theme seeds 1-20: from 3 of 200 to 0,
 [step 403](slices/S-403-frame-gap/tasks.md)).
 
+A rough room's Outline keeps no dead-end finger of floor a body can't enter ([step 79](slices/S-79-floor-fingers/archive.md)).
+A finger is floor outside the floor's opening by a 2 u disc (a body, `LINK_MIN` 4 u across), a dead end at least 4 u
+long. `outline._shave_fingers` runs last in `draw_outline`, in turn with `_blunt_spikes` until neither cuts: it samples
+the floor on a 0.25 u grid and cuts each finger's corners straight, square to the finger's mouth. It never takes floor a
+body reaches, a Throat or the Core, and it draws nothing from the rng. Over 578 rough rooms (seeds 1-20) it took five
+fingers to none, and no room lost more than 0.05% of its walkable floor.
+
 ## Landscapes
 
 Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md)'s close).
@@ -168,5 +175,4 @@ Feature's hollow read as floor, conflicts measured on the straight route) are fi
 [P-2-1](OPEN.md#p-2-1), [P-2-2](OPEN.md#p-2-2), [P-2-3](OPEN.md#p-2-3) and [P-2-13](OPEN.md#p-2-13) in this pillar's [`OPEN.md`](OPEN.md). These are still open:
 
 - Intersecting corridors on the elevated path can slip past the continuity and conflict checks ([P-2-10](OPEN.md#p-2-10)).
-- `corridor_continuity` knows nothing of swims, so a water column built as a corridor would fail its local flood check ([P-2-18](OPEN.md#p-2-18)).
 - The cache of kept gate shells (`SHELLS`) ignores ladder placements in its key; only `pipeline._room_gate` checks a shell's ladders before reusing it ([P-2-120](OPEN.md#p-2-120)).

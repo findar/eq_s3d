@@ -4,6 +4,12 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | One plain-word rule, on the server: `/api/controls` sends `words` and the page looks names up; District labels on the map keep clear of each other (0 of 720 overlapping, 30 of 288 before) | `a7656613`, `37faebb7` |
+| 2 | A race's home theme is rule data, the `[races]` table of `rules/topology/themes.toml`; 90 race specs keep their hash | `7a2599eb` |
+| 3, 4 | The acceptance section, and the look: retired on 2026-12-23, 48.1 to 48.3 being held by `test_mapview_layers`, `test_server` and `test_planner` | `78c2406a`, `9ddbcb89` |
+| 5 | Trackers. [P-1-23](../../OPEN.md#p-1-23), [P-1-24](../../OPEN.md#p-1-24) and [P-4-6](../../../P-4-true-layout/OPEN.md#p-4-6) were already under Fixed with these commits (steps 67, 313 and 152 checked them) | this close |
+
+Committed on master (2026-11-30). Its own run: full 4782 passed, alone. The lead's batches since hold it; the two newest: batch 479 over `31277bf5` (gate 889 passed; full 8325 passed, 3 failed, all 3 pass alone) and the batch over `58846d34` (gate 889 passed, 10 xfailed; full 8397 passed, 1 failed, the known timing test, which passes alone).
 
 ## Decisions
 
@@ -18,3 +24,5 @@
    `home_theme`); it must stay the file's last table.
 
 ## Follow-ups
+
+None.

@@ -60,7 +60,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 39 | [`S-39-walk-surface`](slices/S-39-walk-surface/tasks.md) | in progress | — | Seed 1020's wall across the throat, thin dead-end floor fingers ([P-2-16](OPEN.md#p-2-16), [P-2-15](OPEN.md#p-2-15)) |
 | 71 | [`S-71-stair-records`](slices/S-71-stair-records/tasks.md) | done 2026-12-01 | 2 | Stair kinds, flights and landings in the Sidecar and map (P-2-21, P-2-22) |
 | 74 | [`S-74-grade-cap`](slices/S-74-grade-cap/tasks.md) | done 2026-12-01 | 2 | The grade cap; conflicts on the path (P-2-13, P-2-20) |
-| 79 | [`S-79-floor-fingers`](slices/S-79-floor-fingers/tasks.md) | in flight | — | Outline fingers; swims in continuity (P-2-15, P-2-18, P-2-19) |
+| 79 | [`S-79-floor-fingers`](slices/S-79-floor-fingers/tasks.md) | done 2026-12-23 | 5 | Outline fingers; swims in continuity (P-2-15, P-2-18, P-2-19) |
 | 83 | [`S-83-headroom-seams`](slices/S-83-headroom-seams/tasks.md) | done 2026-12-01 | 2 | Headroom over standable faces; seams through walls (P-2-1, P-2-2) |
 | 90 | [`S-90-stair-maps`](slices/S-90-stair-maps/tasks.md) | done 2026-12-09 | 4 | Stairs legend; client map labels (P-2-24, P-2-25) |
 | 91 | [`S-91-gate-residuals`](slices/S-91-gate-residuals/tasks.md) | done 2026-12-01 | 2 | The named seeds; retire the drop seam gap (P-2-6, P-2-7, P-2-16, P-2-27) |

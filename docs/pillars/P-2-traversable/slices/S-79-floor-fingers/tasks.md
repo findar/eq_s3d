@@ -21,11 +21,11 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-79-floor-fingers.md, its row in docs/acceptance/README.md
 
-- [ ] 4. HUMAN: look
+- [x] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
   - Type: human · Depends: 3
 
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

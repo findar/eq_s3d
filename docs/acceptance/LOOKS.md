@@ -21,10 +21,10 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 - [Rooms](#rooms)
   - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.3
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
-  - [Step 406: Door width and ceiling](#step-406-door-width-and-ceiling): 406.1, 406.3
+  - [Step 406: Door width and ceiling](#step-406-door-width-and-ceiling): 406.3
   - [Step 401: Size mix and door places](#step-401-size-mix-and-door-places): 401.1
 - [Surfaces and light](#surfaces-and-light)
-  - [Panel bond: carved panels break the wall's joints](#panel-bond-carved-panels-break-the-walls-joints): PB.1, PB.2, PB.3
+  - [Panel bond: carved panels break the wall's joints](#panel-bond-carved-panels-break-the-walls-joints): PB.2, PB.3
   - [Step 62: District looks](#step-62-district-looks): 62.1
   - [Step 54: District purposes](#step-54-district-purposes): 54.1
 - [The page and the map](#the-page-and-the-map)
@@ -42,7 +42,6 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 102: Stair labels](#step-102-stair-labels): 102.2
   - [Step 90: Stair maps](#step-90-stair-maps): 90.2
   - [Step 84: Zone row and doors](#step-84-zone-row-and-doors): 84.1
-  - [Step 79: Floor fingers](#step-79-floor-fingers): 79.2
   - [Step 47: The zone row](#step-47-the-zone-row): 47.1, 47.2
 - [Questions for you](#questions-for-you)
   - [Step 347: Design review](#step-347-design-review): 347.1, 347.2, 347.3, 347.4, 347.5, 347.6
@@ -58,6 +57,12 @@ How the rooms and passages join: the highest layer, so these come first.
 [S-459-Req-1](../pillars/P-7-engaging/slices/S-459-hall-variety/requirements.md#s-459-req-1) and
 [S-459-Req-2](../pillars/P-7-engaging/slices/S-459-hall-variety/requirements.md#s-459-req-2).
 Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/04-look.md)).
+
+**Hold off on 459.3 for now:** on 2026-12-23 the mine's hall from room_4 to room_9 read as a plain
+passage with two square corners, not as a gallery dug along the ore: this step made a mine's halls
+longer and changed nothing else about them.
+[Task 10](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/10-mine-galleries.md) makes a
+mine's level halls wind like dug galleries and writes this test again.
 
 #### What changed
 
@@ -326,7 +331,8 @@ Each room's shape, roof, floor and doorways.
 **Hold off on 427.1 for now:** in the [23 December run](RESULTS-2026-12-23.md) one raised side stopped short of the wall and
 stood in two heights.
 [Task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md)
-fixes that and re-points the seed. 427.3 can be looked at now; 427.2 passed.
+fixes that and re-points the seed. 427.2 passed. 427.3's walkway passed in the browser on
+2026-12-23; only its throne, on the local server, is left.
 
 #### What changed
 
@@ -366,7 +372,7 @@ server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dun
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=12&generate=1&focus=room_11)
 
-- [ ] **[MUST]** Does the walkway read as the way through the room, with the sides raised above it?
+- [x] **[MUST]** Does the walkway read as the way through the room, with the sides raised above it? (Yes, 2026-12-23.)
 - [ ] **[SHOULD]** On the local server, does the throne on the walkway look like a fair place for it?
 
 #### Known, not this step
@@ -525,9 +531,10 @@ It is the third build step of the race build profile
 after [step 401](#step-401-size-mix-and-door-places)'s size mix and door places. Waiting on your look
 ([task 4](../pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/cards/04-look.md)).
 
-**Hold off on 406.3 for now:** in the [23 December run](RESULTS-2026-12-23.md) two of the gnoll warren's roofs lay nearly flat.
-[Task 6](../pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/cards/06-warren-roofs.md)
-fixes that and re-points the seed. 406.1 can be looked at now.
+406.1 (an ogre warren's domes and doors) passed on 2026-12-23. 406.3 is ready: in the
+[23 December run](RESULTS-2026-12-23.md) two of the gnoll warren's roofs lay nearly flat, and
+[task 6](../pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/cards/06-warren-roofs.md)
+has fixed that.
 
 #### What changed
 
@@ -548,23 +555,6 @@ A dungeon with no race is built as before.
 
 Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
 each test.
-
-#### 406.1 An ogre warren's domes and doors (seed 1)
-
-Walk the ogre warren. **room_9** and **room_11** (two small collapsed galleries) have the clearest
-domed roofs: stand in the middle and look up, then walk to a wall. **room_2**, a big storeroom,
-has one too. The throne room, room_10, has a flat roof this time (only about half
-of an ogre's rooms get a dome). Look at each doorway where a level hall or a ramp comes in.
-(The pit stairs, like room_2's down to room_6, keep their old doors, as stairs do.)
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&dungeon_theme=warren&verticality=moderate&room_count=12&seed=1&generate=1&focus=room_9)
-
-- [ ] **[MUST]** Is the roof in room_9 and room_11 higher over the middle than by the walls?
-- [ ] **[SHOULD]** Can you see room_2's roof rise toward its middle?
-- [ ] **[MUST]** Are the doorways of level halls and ramps wider than the halls behind them, the
-  hall's walls slanting out to meet each one with no gap or step?
-- [ ] **[MUST]** Can you walk every room and every hall, through every doorway?
-- [ ] **[SHOULD]** Does a dome read as a dug cavern roof, not a dent?
 
 #### 406.3 A gnoll warren's uneven roofs (seed 1)
 
@@ -784,35 +774,37 @@ also tries not to leave a thin sliver of stone beside it.
 
 #### How to test
 
-Follow [How to run a test](README.md#how-to-run-a-test). Find a wall with a carved square panel and look at its two
-sides.
+Follow [How to run a test](README.md#how-to-run-a-test). Each link opens the zone looking at its first room.
 
-#### PB.1 A temple's panels
+**What a carved panel looks like.** It is one square stone slab, about as wide as two or three wall stones, with a
+picture cut into it. It sits in the middle of a plain stretch of wall, between a door and a corner. Its foot is about
+knee high and its top is a little over head height. Under it there is one row of plain stones, and over it the wall
+goes on in plain rows.
 
-This is for how the panel sits in the wall: does it look laid by a mason.
+**Why you could not find one before.** These two links used to build with the default pictures. The default wall
+picture for a tomb and a wizard's lair shows no rows of stone, so the build leaves the panels out. The links now ask
+for drawn pictures (`textures=recipe`), which do have panels.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=temple&seed=1&generate=1)
-
-- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it (no joint runs on past the
-      panel's corner)?
-- [ ] **[SHOULD]** Does the panel still sit about in the middle of its wall piece?
+**What to check.** Stand in front of the panel. Look at its left side and its right side. Then look at the row of
+stones just over the panel and the row just under it. Each of those rows has upright joints between its stones.
 
 #### PB.2 A tomb's panels
 
-The tomb's stones are big, laid a third of a stone over each other. This is for the same thing on big stones.
+The tomb's stones are big, laid a third of a stone over each other. Its panel has an urn cut into it. This is for
+whether a panel's sides look right on big stones.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&textures=recipe&generate=1&focus=room_0)
 
-- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it?
+- [ ] **[MUST]** Does each side of the panel meet the row over it and the row under it in the middle of a stone, not at an upright joint?
 - [ ] **[SHOULD]** Are the cut stones beside the panel wide enough to look like real stones, not slivers?
 
 #### PB.3 A wizard's lair's panels
 
-Small stones. This is for the same thing on small stones.
+Small bricks. Its panel has a crescent moon cut into it. This is for the same thing on small stones.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=wizard_lair&seed=1&generate=1)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=wizard_lair&seed=1&textures=recipe&generate=1&focus=room_0)
 
-- [ ] **[MUST]** Do the panel's sides stop short of the upright joints over and under it?
+- [ ] **[MUST]** Does each side of the panel meet the row over it and the row under it in the middle of a brick, not at an upright joint?
 
 <details>
 <summary>Reference</summary>
@@ -824,7 +816,8 @@ Small stones. This is for the same thing on small stones.
 | Panel box, left to right (px of 256), on the drawn (`procedural`) walls at the test's colours | temple 76.8..179.2 → 89.2..191.6; tomb 85.3..170.7 → 101.7..187.0; wizard's lair 80..176 → 92..188; fortress 80..176, not moved (its sides already broke the joints) |
 | On the pack's wall pictures (a build's default) | every wall with a panel moves a few px, the fortress too: fortress 74.7..181.3 → 77.0..183.7, temple 74.7..181.3 → 84.0..190.7 |
 | Not changed | the panel's size and rows, the frieze, and [`generators/mesh/rooms.py`](../../generators/mesh/rooms.py), which reads the same box |
-| Rooms with panels | temple seed 1: room_0 to room_3; tomb seed 3: room_0, room_2, room_3, room_4; wizard's lair seed 1: room_0 to room_3 |
+| Rooms with panels (checked 2026-12-23 on master `99dd025a`, `textures=recipe`) | tomb seed 3: room_0 (the first room; panel 4.1 to 12.2 units over its floor), and seven more; wizard's lair seed 1: room_0 (4.6 to 15.1 units over its floor) and eleven more |
+| With the default pictures | no tomb or wizard's lair wall has a frieze or a panel: the library's wall picture shows no courses, so `apply_wall_sets` leaves them out (`matched_layout` is `None`); the temple and the fortress keep theirs |
 
 </details>
 
@@ -972,13 +965,23 @@ same race, rooms and seed, and **Build in the viewer**. Now six rooms are labell
 four of them (room_1, room_4, room_5 and room_7) have a dais at the far end, each about a sixth of
 the floor. The two small storerooms, room_6 and room_11, have none.
 
+A save now shows in two places
+([task 6](../pillars/P-1-web-app/slices/S-417-rule-editor/cards/06-save-sign.md)). The **Save**
+button is grey until you change something. When you click it, it reads **Saving…** for a second
+or two, then turns green and reads **Saved ✓**, then goes grey again until your next change. The
+line under the file name turns into a bold green bar that flashes and reads
+"✓ Saved rooms/layouts.toml at" with the time. If a save does not work, that line turns red and
+says why, and Save stays lit.
+
 - Open <https://findar.github.io/eq_s3d/rules.html?file=rooms/layouts.toml>, then
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=goblin&layout=graph&room_count=12&seed=3&generate=1)
 
-- [ ] **[MUST]** Does Save say "Saved rooms/layouts.toml"?
+- [ ] **[MUST]** After you click Save, does the button turn green and read "Saved ✓", then go grey?
+- [ ] **[MUST]** Does the line under the file name flash green and read "✓ Saved rooms/layouts.toml at" with the time?
+- [ ] **[SHOULD]** Is the save plain to see without hunting for it?
 - [ ] **[MUST]** After the save, do more storerooms have a dais than before (four, not one)?
 - [ ] **[SHOULD]** Does each of those daises stand at the room's far end, away from its door?
-- [ ] **[MUST]** Back in the editor, set chance back to 0.3 and Save. Does the status say the loader takes it, and does the build go back to one storeroom dais?
+- [ ] **[MUST]** Back in the editor, set chance back to 0.3 and Save. Does it show the save again, and does the build go back to one storeroom dais?
 
 #### Known, not this step
 
@@ -2094,76 +2097,6 @@ SELECT time_type, sky, castoutdoor, minclip, maxclip, fog_red, fog_green, fog_bl
 SELECT doorid, name, pos_x, pos_y, pos_z, heading, size FROM doors
 WHERE zone='arena' AND version=0 ORDER BY doorid;
 ```
-
-</details>
-
-### Step 79: Floor fingers
-
-[Step 79](../pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) is part of [P-2, Traversable](../pillars/P-2-traversable/PLAN.md).
-
-#### What changed
-
-Rough rooms (caves and other rooms with lumpy walls) could still keep a thin point of floor running into the wall,
-too narrow for a player to walk into. [Step 39](../pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) took out most of them, but a few were left:
-where the wall bent just before the point, or where the point ended in three short walls. Now the generator cuts
-those points off too, with one straight cut each, so the wall meets the floor where a player can reach it.
-
-The cut only takes floor no player could stand on. The rest of the room is the same as before.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its own link.
-
-#### 79.2 A short point in a cave room
-
-A cave-themed dungeon of 16 rooms. Its room_3, a cavern, would have had a thin point of floor running into the wall
-near the middle of its south wall, too narrow for a player. The build cuts it off, so a player standing at the end of
-that spot touches the walls. (The rooms were laid out again since this look was written: seeds 12 and 20, which this
-look used before, no longer have such a point, and seed 26 is the first from 20 that does.)
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=cave&room_count=16&verticality=moderate&seed=26&generate=1&focus=room_3)
-
-- [ ] **[MUST]** Use **Map** to find room_3. Walk along its south wall to the middle. Can you reach the wall there,
-      with no thin crack of floor past you?
-- [ ] **[MUST]** Can you still walk through every doorway of room_3?
-
-#### Known, not this step
-
-- **Only the room outline changed.** The doorway strips and the middle of each room are never cut.
-- **Nothing here has been looked at in the 3D viewer yet.**
-
-<details>
-<summary>Reference</summary>
-
-<details>
-<summary>Measurements and build details</summary>
-
-Measured on rough (voronoi) rooms only, plan only, seeds 1 to 20: dungeon 16 rooms (159 rough rooms), cave theme
-16 rooms (276), outdoor dungeon 8 rooms (143), all moderate. A finger is floor outside the floor's opening by a
-2 u disc (a body, `LINK_MIN` across), touching the opening in one place (a dead end), at least 4 u long
-(its longest span), on a 0.25 u grid.
-
-| Case | Room | Finger before (long, u²) | After |
-|---|---|---|---|
-| 79.1 dungeon seed 5 | room_4 at (280, 48) | 7.8 u, 17.6 u² | none |
-| 79.2 cave seed 12 | room_4 at (-150, -163) | 4.3 u, 4.8 u² | none |
-| 79.3 cave seed 18 | room_12 at (44, 68) | 5.8 u, 6.2 u² | none |
-| cave seed 4 | room_5 at (307, -30) | 4.0 u, 3.3 u² | none |
-| cave seed 11 | room_11 at (-645, 183) | 4.3 u, 6.9 u² | none |
-
-Fingers over the three zone kinds: 5 before, 0 after. 15 of 578 rough rooms change; the most walkable floor any
-room loses is 4.1 u² (0.05%). The cut is `generators/outline.py` `_shave_fingers` (step 79 task 1).
-
-Re-read on master `b1a55bb2` (2026-12-17), by watching which rooms' Outlines `_shave_fingers` changes while the plan is
-drawn (`plan_to_spec`): cave, 16 rooms, moderate, seeds 12 to 19 cut nothing; seed 20 cuts one in room_10 (grotto,
-x -3 to 86, y 31 to 112) at about (60, 108), and one in room_15 (crystal grotto) near its north edge. Seed 20 built
-through the server's generate, validated in one attempt.
-
-Re-read on master `a42d14eb` (2026-12-22) the same way, after steps 455 and 459 laid the zones out again: seeds 20 to
-25 cut nothing; seed 26 cuts one in room_3 (cavern, x 218 to 364, y 175 to 292) on its south wall at about (298, 176),
-where the wall's corner moves about 1.5 u. Seed 26 builds and passes the walk check in one attempt.
-
-</details>
 
 </details>
 

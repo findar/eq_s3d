@@ -1,6 +1,6 @@
 # Requirements — S-48 Names and labels (roadmap step 48)
 
-> **STATUS: roadmap step 48, ready.** Drafted 2026-11-30 at master `e911e88` by the lead.
+> **STATUS: roadmap step 48, done 2026-12-23.** Drafted 2026-11-30 at master `e911e88` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md), [P-4 True layout](../../../P-4-true-layout/PLAN.md).
 
 ## Introduction

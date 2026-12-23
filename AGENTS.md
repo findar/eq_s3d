@@ -109,6 +109,44 @@ Docs:
   in the last 7 days by what it serves. If more than half went to Priority 4 or named nothing,
   stop opening new work and ask the owner.
 
+## The lead
+
+The lead is the one session that opens slices, starts workers, merges their branches and closes
+slices, from the MAIN checkout. Every other session is a worker.
+
+- **The lead does no task work.** It doesn't research, write code, or run a task's tests. A task
+  of any size goes to a worker in a worktree. The lead's own work is: read the queue, open
+  cards, start workers, merge, write integration state, run the batch.
+- **The lead reads Results, not work.** From a worker it reads the card's Result line, the
+  commit messages and the integration note. It opens a diff only for a merge conflict or a
+  failed check.
+- **Start of a session, in this order:** read [`HANDOFF.md`](HANDOFF.md); run
+  `python scripts/goal_check.py`; run `python scripts/task_status.py`. Nothing else is read
+  before the first decision.
+- **What is next goes by priority.** Of the ready agent tasks `task_status.py` lists, the lead
+  takes the one whose slice serves the highest priority in [`GOALS.md`](GOALS.md), then the
+  lowest step. If it takes another, it writes why in the handoff file first.
+- **Close before opening.** At most three slices with open agent tasks at once. A slice that
+  waits only on the owner doesn't count. A merged slice whose close waits on a batch does.
+- **At most three workers at once,** and at most two of them testing. One quick tier runs at a
+  time, and none beside a gate, full or sweep run: until the quick tier has a lock of its own,
+  wrap it in `python scripts/heavy.py run -- ...` too.
+- **One batch a day.** The gate and full runs go once over everything merged since the last
+  batch, when the owner is away from the machine. The lead doesn't start a batch for one
+  merge unless nothing else is ready.
+- **End a session on a boundary:** after a batch, after a phase step closes, or when its
+  history is first summarised, whichever comes first. Before it ends it rewrites
+  [`HANDOFF.md`](HANDOFF.md) whole. A new lead session starts from that file, not from the old
+  session.
+- **An owner decision goes into a file the same day.** One that changes priorities is the
+  owner's to put in [`GOALS.md`](GOALS.md); the lead lists it in the handoff file under
+  "For the owner" until it is there.
+
+[`HANDOFF.md`](HANDOFF.md) is integration state: only the lead writes it, from the MAIN
+checkout. It is rewritten whole each time, never added to, and stays under about 60 lines; its
+history is in git. Its sections are fixed: Written (the date, master's hash, the last batch),
+In flight, Next, Waiting on the owner, For the owner, Do not.
+
 ## The re-architecture
 
 [`docs/REARCHITECTURE.md`](docs/REARCHITECTURE.md) is the plan for turning the generator into a
@@ -260,7 +298,7 @@ Never create a spec under a tool's folder.
 While working a task you update ONLY that task's own entries: the checkbox in its slice's
 `tasks.md`, its card's Result, and its slice's `archive.md` "Decisions" and "Follow-ups". You
 do NOT edit the **integration state**: [`ROADMAP.md`](ROADMAP.md), [`README.md`](README.md),
-[`OPEN.md`](OPEN.md), and the pillar `PLAN.md`, `DESIGN.md` and `OPEN.md` files. Those are
+[`OPEN.md`](OPEN.md), [`HANDOFF.md`](HANDOFF.md), and the pillar `PLAN.md`, `DESIGN.md` and `OPEN.md` files. Those are
 written once per landed branch by a single explicit integration step run from the MAIN
 checkout (opening and closing a slice are integration steps). Only a task whose `Owns` names
 one of them may edit it.

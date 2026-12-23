@@ -41,6 +41,18 @@ a.button { display: inline-block; margin-top: 0.6rem; padding: 0.3rem 0.7rem; bo
 #status { margin-bottom: 0.6rem; white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12px; }
 #status.ok { color: var(--good); }
 #status.bad { color: var(--bad); }
+/* A save's own signs (step 417 task 6): the Save button while the post runs and just after,
+   and the status line's flash, so a save can't be taken for the check's line before it. */
+button.primary[data-state="busy"]:disabled { opacity: 0.8; cursor: progress; }
+button.primary[data-state="saved"]:disabled { opacity: 1; background: #1f6b3a; border-color: #37a35c; }
+#status.busy { color: var(--muted); }
+#status.saved { font-weight: 700; padding: 0.3rem 0.5rem; border-left: 3px solid var(--good);
+  border-radius: 3px; background: rgba(143, 224, 160, 0.1); animation: saved-flash 1.6s ease-out; }
+#status.bad { padding: 0.3rem 0.5rem; border-left: 3px solid var(--bad); border-radius: 3px;
+  background: rgba(255, 138, 122, 0.08); }
+@keyframes saved-flash { from { background: rgba(143, 224, 160, 0.55); color: #fff; }
+  to { background: rgba(143, 224, 160, 0.1); } }
+@media (prefers-reduced-motion: reduce) { #status.saved { animation: none; } }
 #text { width: 100%; height: calc(100vh - 160px); background: #0d1018; color: var(--text);
   border: 1px solid var(--line); font: 12px Consolas, monospace; padding: 0.5rem; }
 details.section { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 0.6rem; }
