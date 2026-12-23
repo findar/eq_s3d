@@ -28,7 +28,7 @@ TEXTURE_SHEET_FILE = ROOT / "styles" / "texture_sheet.json"
 FORMAT = 1
 #: The other files of the brief's folder, by what they are.
 FILES = {"textures": "slots.json", "props": "props.json", "pack": "pack.toml", "templates": "templates/",
-         "check": "check_textures.py", "readme": "brief.md"}
+         "check": "check_textures.py", "readme": "brief.md", "layouts": "layouts/"}
 #: The names of the condition levels, 0 to 2 (``semantics.VARIANTS``, with level 0 named).
 LEVELS = ("as built", "abandoned", "ruined")
 

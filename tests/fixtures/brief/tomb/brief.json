@@ -1696,6 +1696,7 @@
   "pack": "pack.toml",
   "templates": "templates/",
   "check": "check_textures.py",
-  "readme": "brief.md"
+  "readme": "brief.md",
+  "layouts": "layouts/"
  }
 }
