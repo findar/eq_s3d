@@ -17,7 +17,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 1
   - Owns: `scripts/check_passage.py` (new), `scripts/check_mesh.py`, `scripts/check_context.py`
 
-- [ ] 3. The straight leg to `passage/straight.py`
+- [x] 3. The straight leg to `passage/straight.py`
   - Card: [cards/03-straight.md](cards/03-straight.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/mesh/passage/straight.py`, `generators/mesh/corridors.py` (`_add_straight_leg`, `_seg_quad`, `_add_ramp_corridor`, `_add_stepped_corridor`), `generators/geometry.py` (their four alias lines)
