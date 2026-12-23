@@ -290,6 +290,10 @@ class ThemeLayer:
     wing: Optional["Wing"] = None       # its ``[wing]``: the branch it claims (step 439)
 
 
+#: A theme's ``hall`` from which its halls are galleries (``ThemeEntry.galleries``).
+GALLERY_HALL = 1.5
+
+
 @dataclass(frozen=True)
 class ThemeEntry:
     base: str
@@ -298,6 +302,13 @@ class ThemeEntry:
     hall: float = 1.0
     #: The share of a built placement's links that adjoin their rooms (S-459-Req-2).
     adjoin: float = 0.0
+
+    @property
+    def galleries(self) -> bool:
+        """Does the theme dig its halls as galleries (S-459 task 10)? One whose ``hall``
+        is ``GALLERY_HALL`` or more: halls that long are a mine's drifts, which follow the
+        seam, so its dug corridors wind (``transitions.gallery_tunnel``)."""
+        return self.hall >= GALLERY_HALL
 
 
 @dataclass(frozen=True)

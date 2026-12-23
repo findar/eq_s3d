@@ -9,6 +9,8 @@
 # holds the hall anyway. `adjoin` (absent = 0) is the share of a theme's plain same-Level
 # links whose rooms open straight into each other, a doorway apart with the doors in line,
 # as a cave's throats (stock chambers do on about 0.3 of links). The cave keeps its own.
+# A theme whose `hall` is 1.5 or more digs its halls as galleries (step 459 task 10): its
+# plain corridors cut in rock, hewn as well as rough, wind by the rough style's [tunnel].
 #
 # Theme names are the dungeon themes (ai/schema.py VALID_DUNGEON_THEMES).
 # A theme not listed here uses `default`. A request can name a base set

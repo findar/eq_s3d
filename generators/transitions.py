@@ -449,6 +449,13 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
     if breaches:
         from .wall_styles import load_styles     # (wall_styles imports this module)
         rough = load_styles()[ROUGH_STYLE]
+    gallery = gallery_tunnel(spec)
+
+    def tunnel_of(s):
+        """A style's tunnel; in a gallery theme a style with a break but no tunnel digs by
+        the one tunnel there is (S-459 task 10)."""
+        own = getattr(s, "tunnel", None)
+        return gallery if own is None and gallery is not None and s.corridor_break > 0 else own
     for cor in spec.corridors:
         cor.transition = None
         a, b = styles.get(cor.from_room), styles.get(cor.to_room)
@@ -497,18 +504,35 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             look = a if t.form == FRAME else look
         cor.rough = style.corridor_break if plain else 0.0
         # The zone's Winding scales the tunnel's wander (winding-control Req 2): None at 0.
-        tunnels[cor.id] = scaled_tunnel(getattr(style, "tunnel", None), winding)
+        tunnels[cor.id] = scaled_tunnel(tunnel_of(style), winding)
         if t is not None and plain:
             # Its route line holds the line straight (winding-control Req 8). Each side winds
             # by its own look: past a line the corridor changes at, the to_room's.
             sides = (a, b) if t.floor_material else (style, style)
-            held = scaled_tunnel(next((s.tunnel for s in sides if getattr(s, "tunnel", None)), None), winding)
+            held = scaled_tunnel(next((tunnel_of(s) for s in sides if tunnel_of(s)), None), winding)
             if held is not None:
-                holds[cor.id] = (held, tuple(getattr(s, "tunnel", None) is not None for s in sides))
+                holds[cor.id] = (held, tuple(tunnel_of(s) is not None for s in sides))
         holders.append((cor, look))
     spec.layout["transitions"] = written
     measure_winds(spec, tunnels, holds)
     return holders
+
+
+def gallery_tunnel(spec: ZoneSpec):
+    """The tunnel a gallery theme's dug halls wind by (S-459 task 10), else None. A theme
+    whose halls run long (``ThemeEntry.galleries``: a mine's) digs them as galleries that
+    follow the seam: every plain corridor in a style with a break (hewn rock as well as
+    rough) takes the wall styles' one ``[tunnel]``, so it winds and takes a route line as a
+    rough one does. A built corridor (no break) stays as built."""
+    theme = getattr(spec, "dungeon_theme", "")
+    if not theme:
+        return None
+    from .layout_engine import RULES_DIR             # (the layout imports this module)
+    from .topology.ruleset import load_theme_map
+    if not load_theme_map(RULES_DIR / "themes.toml").entry_for(theme).galleries:
+        return None
+    from .wall_styles import tunnel_rules            # (wall_styles imports this module)
+    return tunnel_rules()
 
 
 # --- Winding (step 23, winding-tunnels Requirement 2) -----------------------------------
