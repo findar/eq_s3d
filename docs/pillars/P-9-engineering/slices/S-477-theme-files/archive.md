@@ -4,6 +4,14 @@
 
 ## Decisions
 
+Task 1, the loader ([`ai/themes.py`](../../../../../ai/themes.py), in the `model` part):
+
+1. **Its names.** `THEMES_DIR`, `THEMES_SETTING` (`EQ_S3D_THEMES`), `load_theme(path)`, `load_themes(folders)`, `theme_folders()` (the shipped folder when it is there, then the setting's), `themes()` (kept for the process), `ThemeError` (a `ValueError`), and the closed lists `ROLES`, `SURFACES`, `HOLDS`. A `Theme` has `name`, `place`, `colours` (role to `Colour(rgb, words)`, equal to the tables' `((r, g, b), words)`), `colours_hold`, `tint`, `surfaces` (`Surface(surface, family, params)`), `liquids`, `path`; `Theme.rows()` gives its surfaces as recipe rows in the recipe file's shape (`{"theme", "surface", "family"}`, and `"params"` where the row has them).
+2. **The setting is read from the environment only**, not `.env`: a `model` module can't import `core.env`. Folders are separated by `os.pathsep`; an empty part is skipped.
+3. **What it refuses**, naming the file and the field: a file name that is not a plain lower-case name; a file that is not TOML; an unknown top-level key; no `place`, or one that is not a whole number; a role, a surface or a `colours_hold` it doesn't know; a colour that is not three whole numbers 0 to 255, or has no words, or has another key; a `tint` that is not a plain name; a row with no `family`, with `params` that is not a table, or with another key (a `theme` key too: the file is the theme); a liquid whose look is not a name. Over a set of folders: a folder that is not there, two files of one name, two themes with one `tint`. The shipped folder being absent is no error.
+4. **What it leaves to others.** A row's family name and its parameters' names are the recipe reader's to check (`parse_recipes`). Whether a `tint` is one of the elemental tints is not checked here: that list is in `ai/schema.py`, which step 6 makes import this module, so the loader can't import it. Whether two rows of one file name one surface is not checked either.
+5. **A colour is whole numbers.** The design says "three numbers"; the tables hold whole numbers and a decimal would change a material's key, so the loader takes whole numbers only.
+
 ## Follow-ups
 
 ## Notes
