@@ -131,7 +131,8 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: layout puts in for a lost stair down is a one-Level stair, not the 277 u tower seed 3 built;
 #: and again for the tomb's grammar there (a chamber in line, the vault's stair hall). The fortress
 #: intrusion case at S-455 task 10: the fortress grammar joins its wings' roots by a hall, never
-#: goes down a stair to the keep and puts the throne up a stair hall.
+#: goes down a stair to the keep and puts the throne up a stair hall. And again when its way to
+#: the keep went mostly level (a giant's fortress stood too tall for its hill).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
@@ -142,7 +143,7 @@ BEFORE = {
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "38cff8afbc185e7039916069ea4907fe8540babe2ec0b353f5df6d102e822254",
+        "d793f8e3569f1b0d3ee4d1e439578ee952cc826519e93774a73a502cbff4ba2b",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
         "d219f5a9adc0f9d1db634fbdf2bc1934b39f49546a7a56a882b21512478621d2",
     ('linear', 30, 7, ()):
