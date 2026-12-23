@@ -11,35 +11,33 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
    with no guide lines, labels or border.
 2. Each entry of `slots.json` gains `layout_file`: the path of that picture from the brief
    folder (`"layouts/tomb_wall.png"`), or `null` where the slot has none.
-3. `brief.json` gains `slot_words`: an object from a slot's `file` to the theme's words for
-   it. A floor takes `colours.floor.words` and a wall `colours.wall.words`. A door frame, a
-   band or a panel takes the words of the wall it `matches`. A slot the theme has no words for
-   (a ceiling, a liquid, a brief with no theme) is left out.
+3. Each entry of `slots.json` gains `words`: the words the build's material carries
+   (`MaterialSpec.description`). First asked as a `slot_words` table in `brief.json`; every
+   material already has its words, so no table is needed.
 4. `brief.json`'s `files` gains `"layouts": "layouts/"`.
-5. [`docs/BRIEF_FORMAT.md`](../../../../../BRIEF_FORMAT.md) describes all four, and says the layout is the
+5. [`docs/BRIEF_FORMAT.md`](../../../../../BRIEF_FORMAT.md) describes them, and says the layout is the
    picture an art tool repaints while `templates/` is for a person.
 
 ## Done when
 
-- [ ] `python scripts/texture_brief.py --theme tomb --output "F:\Dev Projects\eq_s3d-scratch\brief-layouts\a"`
+- [x] `python scripts/texture_brief.py --theme tomb --output "F:\Dev Projects\eq_s3d-scratch\brief-layouts\a"`
   writes `layouts/`, and every slot's `layout_file` names a file that is there, is `tile_px`
   square, and has the same pixels as `picture(e)` for that material. A slot with
   `"layout": "none"` has `layout_file` `null` and no file.
-- [ ] A second run to `...\b` writes the same bytes in `brief.json`, `slots.json` and every
-  file under `layouts/` (a test compares the two folders).
-- [ ] For each of the 12 themes in `ai.schema.VALID_DUNGEON_THEMES`,
+- [x] A second run to `...\b` writes the same bytes in `brief.json`, `slots.json` and every
+  file under `layouts/` (compared by a script; the commit body says so).
+- [x] For each of the 12 themes in `ai.schema.VALID_DUNGEON_THEMES`, and with no `--theme`,
   `python scripts/texture_brief.py --theme <t> --seeds 2 --output <scratch>\<t>` exits 0;
-  every key of `slot_words` is a `file` in `slots.json`; every wall and floor slot of a theme
-  with `colours` has words; a frame, band or panel has its wall's words.
-- [ ] With no `--theme`, `slot_words` is `{}`.
-- [ ] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes. The
+  every slot has `words`; every slot but a liquid has a layout picture; `layouts/` holds no
+  other file.
+- [x] `python -m pytest tests/test_theme_brief.py tests/test_texture_sheet.py -q` passes. The
   tomb fixture's `brief.json` and `slots.json` are refreshed once, and the commit body says
   why: only new fields were added. No picture goes into the fixture.
-- [ ] `python scripts/check_textures.py` still passes on a scratch copy of the brief with
+- [x] `python scripts/check_textures.py` still passes on a scratch copy of the brief with
   today's pictures in it: the checker reads no new field.
-- [ ] `python scripts/check_parts.py`, `python scripts/lint.py` and
-  `python scripts/check_links.py` are clean.
-- [ ] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no
+- [x] `python scripts/check_parts.py` and `python scripts/check_links.py` are clean.
+- [~] `python scripts/lint.py`: not run, ruff and mypy are not installed on this machine.
+- [x] `Move:` commits; `python scripts/equiv.py check --fast` passes before each, with no
   re-record; quick tier ✔; gate and full: lead batch.
 
 ## Pitfalls

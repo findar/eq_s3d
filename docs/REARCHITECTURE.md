@@ -601,7 +601,7 @@ style doesn't repay one.
    is the proof, with no new test.
 
 **Added to step 1 (2026-12-22):** the brief also writes each material's plain picture
-(`layouts/`) and which words each slot takes (`slot_words`), so an art tool reads the folder
+(`layouts/`) and each slot's own words (`words` in `slots.json`), so an art tool reads the folder
 and nothing else ([step 472](pillars/P-9-engineering/slices/S-472-brief-layouts/tasks.md)).
 It runs now, as step 1 did, and moves nothing.
 

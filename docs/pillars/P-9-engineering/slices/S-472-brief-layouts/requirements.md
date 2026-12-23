@@ -20,7 +20,7 @@ Both are new files and fields, so the format number stays 1. No build changes.
 | ID | Requirement | Parent |
 |---|---|---|
 | <a id="s-472-req-1"></a>S-472-Req-1 | The brief folder holds `layouts/<material>.png` for every slot that has a picture: the generator's own picture, `tile_px` square, with no guide lines, labels or border; each entry of `slots.json` names it in `layout_file`, or `null` where there is none | [P-9-Req-7](../../PLAN.md#p-9-req-7) |
-| <a id="s-472-req-2"></a>S-472-Req-2 | `brief.json` holds `slot_words`: from a slot's `file` to the theme's words for it, as the code has them. A floor takes the floor's words, a wall the wall's, and a door frame, band or panel the words of the wall it matches; a slot the theme has no words for is left out | [P-9-Req-7](../../PLAN.md#p-9-req-7) |
+| <a id="s-472-req-2"></a>S-472-Req-2 | Each entry of `slots.json` holds `words`: what the texture shows, in the words the build's material already carries. A floor and a wall carry the theme's, and a door frame, band or panel names its wall's. The brief writes no words of its own (first asked as a `slot_words` table in `brief.json`; [the archive](archive.md#decisions) says why not) | [P-9-Req-7](../../PLAN.md#p-9-req-7) |
 | <a id="s-472-req-3"></a>S-472-Req-3 | [`docs/BRIEF_FORMAT.md`](../../../../BRIEF_FORMAT.md) describes the new files and fields, and says the layout is the picture an art tool repaints while `templates/` is for a person | [P-9-Req-7](../../PLAN.md#p-9-req-7) |
 | <a id="s-472-req-4"></a>S-472-Req-4 | No field that exists changes its name, meaning or order; the command writes the same files again on the same machine; no build changes and no held file is edited | [P-9-Req-1](../../PLAN.md#p-9-req-1) |
 
