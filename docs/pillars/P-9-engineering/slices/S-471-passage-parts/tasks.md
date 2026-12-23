@@ -72,7 +72,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: S · Depends: 12
   - Owns: `generators/mesh/passage/route.py`, `generators/geometry.py` (`add_corridor`, `_emit_route`, `_add_leg`, their alias lines, and the `noqa` of imports only the funnel used)
 
-- [ ] 14. The emptied family modules go
+- [x] 14. The emptied family modules go
   - Card: [cards/14-old-modules.md](cards/14-old-modules.md)
   - Type: agent · Size: M · Depends: 13
   - Owns: `generators/mesh/corridors.py` (deleted), `generators/mesh/openings.py` (deleted), `generators/geometry.py` (their two import lines), `scripts/parts.toml` (their two lines)
