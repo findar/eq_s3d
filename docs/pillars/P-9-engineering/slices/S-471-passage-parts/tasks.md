@@ -67,7 +67,7 @@ Expected merges into master: 1, the step branch `agent/s471` (tasks 1 to 14); th
   - Type: agent · Size: M · Depends: 9, 10, 11
   - Owns: `generators/mesh/passage/bends.py`, `generators/mesh/passage/end_wall.py`, `generators/mesh/corridors.py` (all that is left in it), `generators/geometry.py` (their four alias lines)
 
-- [ ] 13. The funnel to `passage/route.py`
+- [x] 13. The funnel to `passage/route.py`
   - Card: [cards/13-route.md](cards/13-route.md)
   - Type: agent · Size: S · Depends: 12
   - Owns: `generators/mesh/passage/route.py`, `generators/geometry.py` (`add_corridor`, `_emit_route`, `_add_leg`, their alias lines, and the `noqa` of imports only the funnel used)
