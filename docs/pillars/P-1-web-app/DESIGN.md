@@ -61,7 +61,9 @@ a `condition` axis. None of these are in the code yet, so read the legacy names 
   ([step 70](slices/S-70-page-followups/tasks.md)). Generate gives up its focus once a build loads, so W walks
   straight away ([step 82](slices/S-82-page-words/tasks.md)).
 - Side panel: metrics, the quality banner ([`quality.ts`](../../../web/src/quality.ts)), warnings and the version stepper (◂ v2 ▸).
-  The plan readout names the rule set ([step 77](slices/S-77-page-readout/tasks.md)). `api.ts`
+  The plan readout names the rule set ([step 77](slices/S-77-page-readout/tasks.md)), and has a
+  Topology row on the zone types `/api/controls` lists (`topology_zone_types`), "as drawn" when the
+  plan names none ([step 89](slices/S-89-planner-followups/tasks.md), [step 98](slices/S-98-page-tidy/tasks.md)). `api.ts`
   types the plan's fields as the server sends them (`layout`, `rule_set`, `walls`, `features`,
   [step 70](slices/S-70-page-followups/tasks.md)) and the sidecar's `edit` block (`ZoneEditBlock`,
   [step 82](slices/S-82-page-words/tasks.md)), so no other file has to widen them.
@@ -79,7 +81,10 @@ a `condition` axis. None of these are in the code yet, so read the legacy names 
 - The Controls: when open, they are a 344 px column at the left with the 3D view beside them. Rule
   set, Theme, Race and Element fill from `/api/controls`, which reads `rules/topology/` on each
   call, so a new rule-set file needs no page edit. Districts are numbered from 1, and Purposes read
-  in plain words on the panel and in warnings ([step 41](slices/S-41-web-followups/tasks.md)).
+  in plain words on the panel and in warnings ([step 41](slices/S-41-web-followups/tasks.md)). The
+  panel keeps no copy of a control's value: `syncControls` (`main.ts`) sets what shows and the
+  slider readouts from the controls themselves, and a value a script writes with no event reaches
+  it too (`panel.ts` `watchControlWrites`; [step 44](slices/S-44-web-polish/tasks.md), [step 63](slices/S-63-page-fixes/tasks.md)).
 - The address: the page fills the Controls from its query string, using
   the `/api/generate` body's names (`seed` and each Controls key). `edges` and
   `district_plan` are written flat: `edges=N:river,W:zoneline`, `district_plan=theme[:race],...`. A

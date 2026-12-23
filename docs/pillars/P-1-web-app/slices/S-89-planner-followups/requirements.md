@@ -1,6 +1,6 @@
 # Requirements — S-89 Planner follow-ups (roadmap step 89)
 
-> **STATUS: roadmap step 89, ready.** Drafted 2026-11-30 at master `54ca9d8` by the lead.
+> **STATUS: roadmap step 89, done 2026-12-23.** Drafted 2026-11-30 at master `54ca9d8` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

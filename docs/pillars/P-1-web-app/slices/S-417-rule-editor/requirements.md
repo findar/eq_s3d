@@ -1,6 +1,6 @@
 # Requirements — S-417 Rule editor (roadmap step 417)
 
-> **STATUS: roadmap step 417, ready.** Drafted 2026-12-11 at master `eca8de67` by the lead.
+> **STATUS: roadmap step 417, done 2026-12-23.** Drafted 2026-12-11 at master `eca8de67` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app and controls](../../PLAN.md).
 
 ## Introduction

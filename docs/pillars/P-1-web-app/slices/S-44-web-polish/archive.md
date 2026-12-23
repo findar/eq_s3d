@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Tooltip, script values, keys in sliders: The Controls panel reads its controls, so script values show as sent | `615cc9b8` |
+| 2 | Acceptance section: Step 44, web polish | `d3290ae5` |
+| 3 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 
