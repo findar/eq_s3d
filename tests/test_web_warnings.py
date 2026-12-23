@@ -8,6 +8,7 @@ frontend's own esbuild, its quality and District helpers stubbed.
 - Each ``edit_not_replayed`` warning a rebuild sends (``generators/rebuild.replay`` over
   ``edits.replay_edits``'s ``rejected``) reads as a plain sentence naming the edit and why;
   the moved hill loop's names both pairs (step 192, P-6-28).
+- A degraded build's quality entry shows the banner over the view (``showQuality``, P-7-34).
 """
 
 from __future__ import annotations
@@ -100,6 +101,60 @@ def test_every_replay_warning_reads_as_words(tmp_path):
     got = _words(tmp_path, [w for w, _ in CASES])
     assert got == [want for _, want in CASES]
     assert not any("edit_not_replayed" in g or "set_topology" in g for g in got)
+
+
+def _show_quality(tmp_path: Path, entries: list) -> list[dict]:
+    """Bundle ``web/src/quality.ts`` and run ``showQuality`` on each entry in a stand-in DOM;
+    each result is the banner and indicator as they stand after it."""
+    bundle = tmp_path / "quality.mjs"
+    subprocess.run([str(ESBUILD), str(WEB / "src" / "quality.ts"), "--bundle", "--format=esm",
+                    "--platform=node", "--log-level=error", f"--outfile={bundle}"],
+                   cwd=WEB, check=True)
+    run = tmp_path / "run_quality.mjs"
+    run.write_text(f"""
+const els = {{}};
+const classes = new Set();
+globalThis.document = {{
+  getElementById: (id) => (els[id] ||= {{ id, hidden: id === "quality-banner", textContent: "",
+    title: "", className: "", replaceChildren() {{}} }}),
+  createElement: () => ({{}}),
+  body: {{ classList: {{ add: (c) => classes.add(c), remove: (c) => classes.delete(c) }} }},
+}};
+const m = await import({json.dumps(bundle.as_uri())});
+const seen = {json.dumps(entries)}.map((e) => {{
+  m.showQuality(e);
+  return {{ shown: !els["quality-banner"].hidden, text: els["quality-banner-text"]?.textContent ?? "",
+           indicator: els["m-quality"].textContent, degraded: classes.has("quality-degraded") }};
+}});
+console.log(JSON.stringify(seen));
+""", encoding="utf-8")
+    out = subprocess.run(["node", str(run)], capture_output=True, encoding="utf-8", check=True)
+    return json.loads(out.stdout)
+
+
+def test_a_degraded_build_shows_the_quality_banner(tmp_path):
+    """P-7-34: the sidecar's quality entry of a degraded build (``quality_summary``, as the
+    pipeline writes it) puts the banner over the view with the count and the reason in words;
+    a passed build, and a version with no entry, take it away."""
+    import dataclasses
+
+    from generators.quality import evaluate, quality_summary
+    report = evaluate({"loop_count": 0.0, "dead_end_ratio": 0.9, "max_degree": 3.0},
+                      {"loop_count": (1.0, None), "dead_end_ratio": (None, 0.5)})
+    degraded = quality_summary(dataclasses.replace(report, degraded=True, reason="quality_degraded"))
+    passed = quality_summary(evaluate({"loop_count": 2.0}, {"loop_count": (1.0, None)}))
+    got = _show_quality(tmp_path, [degraded, passed, degraded, None])
+    assert got[0] == {"shown": True, "degraded": True, "indicator": "degraded · 2 out of band",
+                      "text": "Walkable, but outside quality targets: 2 metrics out of band "
+                              "(no draw met the targets, so the closest one was kept)."}
+    assert (got[1]["shown"], got[1]["degraded"], got[1]["indicator"]) == (False, False, "passed")
+    assert got[2]["shown"] and not got[3]["shown"] and got[3]["indicator"] == "quality unknown"
+    # The page runs it on every build it opens, and the banner is on the page.
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    assert "showQuality(sidecar.quality);" in main
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert '<div id="quality-banner" role="status" hidden>' in html
+    assert 'id="quality-banner-text"' in html
 
 
 def test_other_warnings_keep_their_words(tmp_path):
