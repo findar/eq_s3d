@@ -23,6 +23,9 @@ from .painters import SIZE, bond_layout, cells, seed_for
 
 #: The arrays of a structure file, in the order they are written.
 ARRAYS = ("piece", "dx", "dy", "piece_w", "piece_h", "edge", "joint", "carved")
+#: What a vault of mouldings adds, written after ``ARRAYS`` (step 479): where its ribs or rails
+#: and its bosses are. No other texture has them.
+MOULDINGS = ("rib", "boss", "rib_w", "rib_foot", "boss_r")
 
 
 def _bonded(bond: str, block, joint: float) -> Dict[str, np.ndarray]:
@@ -101,12 +104,16 @@ def _cobble(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]
 def _vault(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
     """A vault's bricks or courses (``painters.crafted.vault``): a barrel vault in a running
     bond, a herringbone or coursed blocks, and a corbelled vault's courses. A ribbed or coffered
-    vault is mouldings, not pieces. A herringbone brick lies on a slant: its ``dx`` and ``dy``
-    run along its own length and width."""
+    vault is mouldings over pieces (``_ribbed``, ``_coffered``). A herringbone brick lies on a
+    slant: its ``dx`` and ``dy`` run along its own length and width."""
     from .painters.crafted import _p
     p = _p("vault", params)
     if p["layout"] == "corbel":
         return _bonded("running", [72, 32], 5.0)
+    if p["layout"] == "rib":
+        return _ribbed()
+    if p["layout"] == "coffered":
+        return _coffered()
     if p["layout"] != "barrel":
         return None
     if p["bond"] == "running":
@@ -132,6 +139,40 @@ def _vault(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]
     full = np.ones((SIZE, SIZE), np.float32)
     return {"piece": ids, "dx": c * along, "dy": c * across, "piece_w": full * 2 * c, "piece_h": full * c,
             "edge": c * np.minimum(np.minimum(along, 2 - along), np.minimum(across, 1 - across)), "joint": 3.6}
+
+
+def _ribbed() -> Dict[str, np.ndarray]:
+    """A ribbed vault (``painters.crafted.vault``, layout ``rib``): ribs across each 128 px bay
+    and along its edges, a boss where the diagonals cross, and between the ribs a web laid in
+    12 px courses whose joint is the first two rows of each. The pieces are the web's courses,
+    given under the ribs too; ``rib`` and ``boss`` say where the mouldings lie over them."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    u, v = (x % 128) - 64, (y % 128) - 64
+    diag = np.minimum(np.abs(u - v), np.abs(u + v)) / np.sqrt(2)
+    rib = np.minimum(diag, np.minimum(64 - np.abs(u), 64 - np.abs(v)))
+    pitch = 12
+    course = (y // pitch).astype(int)
+    # The joint's rows are y % 12 in (0, 1): its middle is one pixel below each course's top.
+    # The last course is cut short by the tile, so the distance is taken round the tile.
+    lines = np.arange(0, SIZE, pitch, dtype=np.float32) + 1.0
+    edge = np.abs((y[..., None] + 0.5 - lines + SIZE / 2) % SIZE - SIZE / 2).min(axis=-1)
+    full = np.ones((SIZE, SIZE), np.float32)
+    return {"piece": course, "dx": x, "dy": y - course * pitch, "piece_w": full * SIZE, "piece_h": full * pitch,
+            "edge": edge, "joint": 2.0, "rib": rib, "boss": np.hypot(u, v), "rib_w": 7.0, "rib_foot": 14.0,
+            "boss_r": 9.0}
+
+
+def _coffered() -> Dict[str, np.ndarray]:
+    """A coffered vault (``painters.crafted.vault``, layout ``coffered``): 64 px coffers, each
+    one piece with no joint, a rail along each coffer's border stepping down to a sunk field,
+    and a rosette at the coffer's middle. ``rib`` is the distance in from the border."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    u, v = (x % 64) - 32, (y % 64) - 32
+    inset = 32 - np.maximum(np.abs(u), np.abs(v))
+    full = np.ones((SIZE, SIZE), np.float32)
+    return {"piece": (y // 64).astype(int) * (SIZE // 64) + (x // 64).astype(int), "dx": x % 64, "dy": y % 64,
+            "piece_w": full * 64, "piece_h": full * 64, "edge": inset, "joint": 0.0, "rib": inset,
+            "boss": np.hypot(u, v), "rib_w": 5.0, "rib_foot": 13.0, "boss_r": 6.0}
 
 
 def _polished(params: Dict[str, Any], seed: int = 0) -> Optional[Dict[str, np.ndarray]]:
@@ -189,9 +230,10 @@ _FAMILIES = {"planks": _planks, "dressed_stone": _blocks, "brick": _blocks, "fla
 
 
 def structure(entry) -> Optional[Dict[str, np.ndarray]]:
-    """The structure of a brief ``Entry``'s texture (``ARRAYS``), or ``None``. A carved band or
-    panel is its wall's structure, with ``carved`` marking the rows or the rect the carving takes
-    (``brief.carving``); every other texture's ``carved`` is all zero."""
+    """The structure of a brief ``Entry``'s texture (``ARRAYS``, then ``MOULDINGS`` for a vault
+    of mouldings), or ``None``. A carved band or panel is its wall's structure, with ``carved``
+    marking the rows or the rect the carving takes (``brief.carving``); every other texture's
+    ``carved`` is all zero."""
     make = _FAMILIES.get(entry.family or "")
     if make is None or entry.slot["layout"] == "none":
         return None
@@ -208,14 +250,16 @@ def structure(entry) -> Optional[Dict[str, np.ndarray]]:
         carved[max(y0, 0):y1, max(x0, 0):x1] = 1
     return {"piece": np.ascontiguousarray(found["piece"], dtype=np.int32),
             **{k: np.ascontiguousarray(found[k], dtype=np.float32) for k in ("dx", "dy", "piece_w", "piece_h", "edge")},
-            "joint": np.float32(found["joint"]), "carved": carved}
+            "joint": np.float32(found["joint"]), "carved": carved,
+            **{k: np.ascontiguousarray(found[k], dtype=np.float32) if np.ndim(found[k]) else np.float32(found[k])
+               for k in MOULDINGS if k in found}}
 
 
 def save(path: Path, arrays: Dict[str, np.ndarray]) -> None:
     """Write *arrays* as an ``.npz`` that ``numpy.load`` reads, with fixed dates in the archive so
     two runs give the same bytes (``numpy.savez`` stamps the time)."""
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for key in ARRAYS:
+        for key in ARRAYS + tuple(k for k in MOULDINGS if k in arrays):
             buf = io.BytesIO()
             np.save(buf, np.asarray(arrays[key]), allow_pickle=False)
             info = zipfile.ZipInfo(f"{key}.npy", date_time=(1980, 1, 1, 0, 0, 0))

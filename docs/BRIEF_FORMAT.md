@@ -237,6 +237,18 @@ row from the top.
 | `joint` | float32, one number | the joint's width as the placeholder draws it: a pixel with `edge` under half of it is in the joint | px |
 | `carved` | uint8 | 1 where a carved band or panel takes the wall (`slots[].motif` names the carving), else 0 | |
 
+A vault of mouldings (ribbed or coffered) adds five more, after those. Its pieces are what
+lies under the mouldings: a ribbed vault's web courses (given under the ribs too), a coffered
+vault's coffers (one piece each, `joint` 0).
+
+| Array | Type | Meaning | Unit |
+|---|---|---|---|
+| `rib` | float32 | the distance from the middle line of the nearest rib (a ribbed vault) or from the coffer's border, which is the middle of the rail between two coffers (a coffered vault) | px |
+| `boss` | float32 | the distance from the middle of the nearest boss or rosette | px |
+| `rib_w` | float32, one number | a pixel with `rib` under this is on the rib or rail | px |
+| `rib_foot` | float32, one number | where the rib's foot or the rail's steps end: beyond it is the web or the coffer's sunk field | px |
+| `boss_r` | float32, one number | a pixel with `boss` under this is on the boss | px |
+
 **Geometry only.** The file holds no height, bevel, lit edge, colour, nail or stain. How a
 texture is shaded, which stones stand proud and what a carving looks like are the art tool's
 to decide; this project keeps no setting for them. The pictures it paints itself are
@@ -246,11 +258,13 @@ placeholders.
 exactly: dressed stone and brick, a doorway frame's strips, paving and polished slabs laid in
 a bond, paving of irregular stones, cobbles and setts, a deck of boards, floor boards, a
 barrel vault's bricks (a running bond, a herringbone, coursed blocks), a corbelled vault's
-courses, and a carved band or panel on a wall of pieces (its wall's pieces, with `carved`).
+courses, a ribbed or coffered vault (its pieces and where its mouldings are), and a carved
+band or panel on a wall of pieces (its wall's pieces, with `carved`).
 Irregular stones are the placeholder's own: they come from the same seed. A texture with no
-pieces has none, and its `structure_file` is `null`: cave rock and ice (one surface), a ribbed
-or coffered vault, trims and bones (mouldings and shapes), metal. Two runs write the same
-bytes.
+pieces has none, and its `structure_file` is `null`: cave rock and ice (one surface), trims
+and bones (mouldings and shapes), metal. A doorway sheet has none either: it is a pack
+picture drawn as it is, with no recipe, so there is no layout to give. Two runs write the
+same bytes.
 
 ## `pack.toml`
 
