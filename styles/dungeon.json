@@ -153,7 +153,20 @@
       "guktop",
       "gukbottom"
     ],
-    "textures_measured": 903
+    "textures_measured": 903,
+    "fidelity": {
+      "colours": {
+        "p10": 581,
+        "p50": 2064,
+        "p90": 4148
+      },
+      "detail_px": {
+        "p10": 128,
+        "p50": 256,
+        "p90": 256
+      },
+      "textures_measured": 903
+    }
   },
   "vertical": {
     "source": "scripts/stair_survey.py (step 38 task 1): 42 Classic-PoP .s3d dungeons, 606 stairs; percentiles p10/p50/p90",

@@ -566,11 +566,16 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
         lines.append("")
     (out_dir / "brief.md").write_text("\n".join(lines), encoding="utf-8")
     from .conformance import STYLES
-    bands = {}
+    bands, fidelity = {}, {}
     for prof in sorted({m["look_profile"] for m in manifest if m["look_profile"]}):
-        bands[prof] = json.loads((STYLES / f"{prof}.json").read_text(encoding="utf-8"))["textures"]["look"]
+        measured = json.loads((STYLES / f"{prof}.json").read_text(encoding="utf-8"))["textures"]
+        bands[prof] = measured["look"]
+        if "fidelity" in measured:
+            # Advice for an art tool (S-475): the check does not judge it.
+            fidelity[prof] = {k: v for k, v in measured["fidelity"].items() if k != "textures_measured"}
     (out_dir / "slots.json").write_text(json.dumps({"title": title, "tile_px": size, "look_bands": bands,
-                                                    "slots": manifest}, indent=1), encoding="utf-8")
+                                                    "slots": manifest, "fidelity_bands": fidelity},
+                                                   indent=1), encoding="utf-8")
     (out_dir / "pack.toml").write_text(pack_manifest(entries, title), encoding="utf-8")
     import shutil
     shutil.copyfile(Path(__file__).resolve().parents[2] / "scripts" / "check_textures.py",
