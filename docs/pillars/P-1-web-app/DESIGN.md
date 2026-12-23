@@ -25,7 +25,9 @@ opens, rebuilds, takes edits and exports, using its saved plan.
   (whole numbers, ranges, known values) and answers HTTP 400 naming the field before anything is
   written. `/api/controls` lists the values the page's lists offer: rule sets, Purposes, races,
   elements, Decor levels, decor layers, Hidden walls levels and the edits a version takes
-  (`edit_ops`), with every name in plain words. `/api/zone_types` (alias `/api/themes`) lists
+  (`edit_ops`), with every name in plain words (`words`, each name through
+  `generators.mapview.plain_words`, the one rule the map uses too; the page has no rule of its
+  own and shows a name by looking it up, `wordsFor`; [step 48](slices/S-48-names/archive.md)). `/api/zone_types` (alias `/api/themes`) lists
   the zone types, with the reason for any that is turned off.
 - **ZonePlan** ([`ai/schema.py`](../../../ai/schema.py)): the contract. `validate` turns aliases and legacy keys into
   current ones (`theme` to `zone_type`, `outdoor` to `wilderness`), clamps values into range, and
