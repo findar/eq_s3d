@@ -29,6 +29,10 @@ Tasks 3 to 5, the readers:
 14. **The set of themes that are not torch-lit is `semantics._UNLIT_THEMES`,** and `_room_light` still asks the room's own theme only.
 15. **A pair is written once, the theme earlier in the list first** (`districts._pairs`), and `_table` leaves out a pair with an end that has no Archetype. So a made-up theme's `beside` is in `_NEXT_PAIRS` and not in `COMPATIBLE` until step 5 gives it an Archetype: task 8's check of `COMPATIBLE["fortress"]` joins the walls step 5 takes down, as the design says.
 16. **Nothing refuses a pair one file lists `beside` and the other `against`.** The loader checks one file; the shipped files are held apart by a test, and `tables.py` shows no pair in both tables. Two files of a setting's folder that disagree would put the pair in both. The rule editor's check is where a refusal would go; not added here.
+Tasks 6 and 7, the last two readers:
+
+17. **A wood no painter can paint is left out of `LADDER_WOOD`, and its theme takes the Site timber** (`ladder._ladder_wood`; decision 8 left this to task 6). That is planks with no colour, and a painter that is neither `planks` nor a Site material; a Site painter's colour, if a file gives one, is dropped. The rule editor's check refuses all three, so only a file in a setting's folder can hold one. The table's values are plain tuples, `(painter, (r, g, b))` or `(painter, None)`, not the loader's `Wood`. `LADDER_WOOD` is the eighth `[order]` section of `tables.py` that differs from `before.txt`; all 26 `[equal]` sections are the same after task 7.
+18. **`PIT_HOME` is gone; a race digs when its home theme's file says `races_dig`** (`geometry._digging_races`, which imports `ai.themes` inside the function). The race's home is still the `[races]` table of [`rules/topology/themes.toml`](../../../../../rules/topology/themes.toml) (step 5's kind). The answer is kept for the process (`lru_cache`), as it was. Nothing read `PIT_HOME` outside `geometry.py`, and no test patches it or `digging_races`.
 
 ## Follow-ups
 

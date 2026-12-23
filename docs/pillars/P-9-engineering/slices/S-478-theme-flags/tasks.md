@@ -32,12 +32,12 @@ Expected merges into master: 1, the step branch `agent/s478` (tasks 1 to 8); at 
   - Type: agent · Size: S · Depends: 4
   - Owns: `generators/districts.py`, `ai/expand.py`
 
-- [ ] 6. The ladder's wood is read from the theme files
+- [x] 6. The ladder's wood is read from the theme files
   - Card: [cards/06-wood.md](cards/06-wood.md)
   - Type: agent · Size: S · Depends: 5
   - Owns: `generators/ladder.py`
 
-- [ ] 7. The digging races are read from the theme files
+- [x] 7. The digging races are read from the theme files
   - Card: [cards/07-digging.md](cards/07-digging.md)
   - Type: agent · Size: S · Depends: 6
   - Owns: `generators/geometry.py` (`PIT_HOME`, `digging_races` and `_digging_races` only), `generators/shapes/pits.py` (its docstring's one mention of `PIT_HOME`)
