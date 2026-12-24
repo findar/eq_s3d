@@ -45,3 +45,4 @@ After the phase:
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): "Orphaned pool workers fill the commit limit" (before the full corpus); "`git worktree remove` follows a junction" (tear down with the script).
 
 ## Result
+✔ merge `a5e0e6a9` · full corpus 47 of 47 the same · `check_commits a82cd9d..master`: 416 checked, 0 bad · batch over `54aec35e`: gate 889 passed; full 8555 passed, 1 failed (the texture timing test of P-9-46, 1 passed alone) · the phase's tests 149 passed · the phase's "Done when" held; `HANDOFF.md` is the lead's to write

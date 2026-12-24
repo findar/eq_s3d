@@ -22,7 +22,7 @@ Expected merges into master: 1, the step branch `agent/s486` (tasks 1 to 3); at 
   - Type: agent · Size: M · Depends: 1, 2
   - Owns: `generators/textures/brief.py`, `scripts/texture_brief.py`, `tests/fixtures/brief/tomb/`, `docs/BRIEF_FORMAT.md`
 
-- [ ] 4. Close the step and phase 4d
+- [x] 4. Close the step and phase 4d
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, this slice

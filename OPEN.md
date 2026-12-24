@@ -38,8 +38,8 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 70 |
-| **All** | **50** | **42** | **47** | **13** | **393** | **545** | **516** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 4 | 0 | 2 | 0 | 21 | 27 | 69 |
+| **All** | **51** | **42** | **47** | **13** | **393** | **546** | **515** |
 
 ## Waiting on the user
 
@@ -264,6 +264,7 @@ layout, rooms, surfaces, decor, then the page.
 |---|---|---|---|
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
+| [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46) | A texture timing test fails in the batch full run and passes alone: its budget is read under load | open | [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups) |
 | [P-9-79](docs/pillars/P-9-engineering/OPEN.md#p-9-79) | Docs disagree with the code | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-80](docs/pillars/P-9-engineering/OPEN.md#p-9-80) | Quick tier slow and mis-stated | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-90](docs/pillars/P-9-engineering/OPEN.md#p-9-90) | Pack check answers wrong or unclear | open | [step 465 archive](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md#follow-ups), [step 466 archive](docs/pillars/P-9-engineering/slices/S-466-texture-packs/archive.md#follow-ups) |
@@ -596,7 +597,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-7-78](docs/pillars/P-7-engaging/OPEN.md#p-7-78): 66 intrusion pairs still have no breach | `6d36859b` ([step 150](docs/pillars/P-7-engaging/slices/S-150-breach-walls/tasks.md) task 1: another wall; filed from the [step 149 archive](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/archive.md#follow-ups)) | P-7 |
 | [P-7-77](docs/pillars/P-7-engaging/OPEN.md#p-7-77): 93 intrusion pairs still have no breach | `36f08b7d` ([step 149](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/tasks.md) task 1: leftovers; filed from the [step 146 archive](docs/pillars/P-7-engaging/slices/S-146-breach-bound/archive.md#follow-ups)) | P-7 |
 | [P-5-77](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-77): A POI's way in is the doors' mean | `93a0d59d` ([step 148](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/tasks.md) task 1: way in; filed from the [step 145 archive](docs/pillars/P-5-look-and-feel/slices/S-145-odd-room-decor/archive.md#follow-ups)) | P-5 |
-| [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46): A texture timing test flakes under load | `6db073d2` ([step 147](docs/pillars/P-9-engineering/slices/S-147-timing-flake/tasks.md) task 1: steady timing; filed from the [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups)). Seen again by 2026-12-24: it now fails in the full run under load (five of the last six batch full runs, the last two in a row) and passes alone each time | P-9 |
 | [P-7-76](docs/pillars/P-7-engaging/OPEN.md#p-7-76): The breach bound shrinks after the seat | `e747e7de` ([step 146](docs/pillars/P-7-engaging/slices/S-146-breach-bound/tasks.md) task 1: one bound; filed from the [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups)) | P-7 |
 | [P-5-76](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-76): Torch sets and altar dressing on odd rooms | `70559759` ([step 145](docs/pillars/P-5-look-and-feel/slices/S-145-odd-room-decor/tasks.md) task 1: frame and off-way dressing; filed from the [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups)) | P-5 |
 | [P-9-45](docs/pillars/P-9-engineering/OPEN.md#p-9-45): The full run is bound by total build work | `5fc67bdb` ([step 144](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/tasks.md) task 1: shaft sweep spread; filed from the [step 141 archive](docs/pillars/P-9-engineering/slices/S-141-site-band-split/archive.md#follow-ups)) | P-9 |
