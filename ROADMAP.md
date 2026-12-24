@@ -519,6 +519,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 485 | [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md) | P-9 | done 2026-12-23 |
 | 486 | [brief theme files](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/tasks.md) | P-9 | done 2026-12-24 |
 | 487 | [ossuary walls](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md) | P-5 | in flight |
+| 488 | [rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
