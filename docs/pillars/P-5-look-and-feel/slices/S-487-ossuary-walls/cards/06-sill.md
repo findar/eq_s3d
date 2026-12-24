@@ -18,4 +18,4 @@ The ledge under the bone walls reads as part of the tomb's masonry, as the ledge
 - The tile is laid about 24 times as wide as it is tall, so detail painted across it shows as streaks.
 
 ## Result
-✔ 76bf57e9 · 570 passed (the tomb tests by name); quick ✔ 6146 passed; gate and full: lead batch
+✔ 76bf57e9 · 570 passed (the tomb tests by name); quick ✔ 6146 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone)

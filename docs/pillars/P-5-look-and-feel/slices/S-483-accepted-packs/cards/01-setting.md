@@ -29,4 +29,4 @@ Unasked, `pack_folders()` runs the code it runs today.
 - Commit message from a file in your worktree ([`docs/LESSONS.md`](../../../../../LESSONS.md), "Environment / tooling").
 
 ## Result
-✔ 32d471a3 · quick ✔ 6122 passed; gate and full: lead batch; `scripts/lint.py` not run (ruff and mypy not installed)
+✔ 32d471a3 · quick ✔ 6122 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone); `scripts/lint.py` not run (ruff and mypy not installed)

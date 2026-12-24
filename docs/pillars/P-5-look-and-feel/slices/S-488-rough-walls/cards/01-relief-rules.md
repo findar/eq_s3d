@@ -18,4 +18,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The rule editor builds its form from the template. If a form test lists a style's fields, name it in the integration note.
 
 ## Result
-✔ da013f6e · quick ✔ 6165 passed; gate and full: lead batch
+✔ da013f6e · quick ✔ 6165 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone)
