@@ -39,7 +39,7 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
   - Type: agent · Size: M · Depends: 3, 5
   - Owns: `web/baseline.html`, `web/src/baseline.ts`, `web/src/baseline.css`, `web/vite.config.ts`, `web/index.html`
 
-- [-] 7. The site: the deploy's paths and the smoke run
+- [x] 7. The site: the deploy's paths and the smoke run
   - Card: [cards/07-site.md](cards/07-site.md)
   - Type: agent · Size: S · Depends: 6
   - Owns: `scripts/pages_smoke.py`, `.github/workflows/pages.yml`
