@@ -26,4 +26,4 @@ The server's part of [S-483-Req-3](../requirements.md#s-483-req-3), in [`server/
 - Never start the server with a blocking shell call; the tests use the test client.
 
 ## Result
-
+✔ 7b6843a9 · quick ✔ 6122 passed; gate and full: lead batch
