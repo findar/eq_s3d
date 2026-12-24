@@ -36,4 +36,4 @@ params = { look = "veined", accent = [168, 166, 162], color = [38, 36, 38], vein
 [[surfaces]]
 surface = "ceiling"
 family = "vault"
-params = { bond = "running", block = [256, 128], color = [104, 98, 90] }
+params = { bond = "running", block = [256, 128], color = [72, 70, 68] }

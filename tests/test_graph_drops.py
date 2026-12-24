@@ -139,7 +139,7 @@ BEFORE = {
     ('warren', 16, 2, ()):
         "5a2aa196fbdfd30df40f44f26715c2d8eb9e3588b883ad7cf57c66fd2c8c063d",
     ('tomb', 30, 3, ()):
-        "18bebc4c56bbc6109455938d9a9786a091019ed7fff2a50a8c583ddea7bb8ad9",
+        "3928c962514b2d99c7213838590e58298546371bfaaa7050d959d29aa3422be6",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
