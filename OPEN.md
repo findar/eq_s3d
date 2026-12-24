@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 53 | 60 | 74 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 1 | 0 | 1 | 6 | 16 | 24 | 16 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 28 | 4 | 188 | 275 | 146 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 20 | 36 | 28 | 4 | 188 | 276 | 146 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 4 | 9 | 3 | 73 | 105 | 107 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 4 | 9 | 3 | 73 | 106 | 107 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 8 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 70 |
-| **All** | **49** | **43** | **47** | **15** | **401** | **555** | **504** |
+| **All** | **51** | **43** | **47** | **15** | **401** | **557** | **504** |
 
 ## Waiting on the user
 
@@ -49,8 +49,6 @@ layout, rooms, surfaces, decor, the page, then the client.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-459 task 4](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | Look at step 459 again: a mine's dug galleries now have a rock or dirt floor and rougher walls ([task 11](docs/pillars/P-7-engaging/slices/S-459-hall-variety/cards/11-dug-galleries.md)); do they read dug along the ore, not as paved passages ([459.3](docs/acceptance/LOOKS.md#step-459-halls-that-vary)) | P-7 |
-| Fortress floor (no slice) | Look at the fortress's new floor: worn grey-brown flagstone in place of polished marble ([FF.1](docs/acceptance/LOOKS.md#fortress-floor-worn-flagstone)) | P-5 |
 | [S-482 task 3](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | Look at a tomb's new ceiling: long roof slabs in place of a herringbone ([TC.1](docs/acceptance/LOOKS.md#tomb-ceiling-long-roof-slabs)) | P-5 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
@@ -217,6 +215,7 @@ layout, rooms, surfaces, decor, the page, then the client.
 | [P-5-399](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-399) | A doorway's threshold takes the wall's texture | open | adversarial review, Dec 18 |
 | [P-5-405](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-405) | A carved panel's right side meets a joint of the course over it | open | the panel bond look (PB.3), [2026-12-23](docs/acceptance/RESULTS-2026-12-23-pm.md) |
 | [P-5-406](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-406) | A raced zone's second hall barely leads the rooms after it | parked (low value) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-407](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-407) | Five themes share the plain dungeon pictures | open | the theme materials ruling, 2026-12-23 ([P-5 decisions](docs/pillars/P-5-look-and-feel/DECISIONS.md#settled-dont-relitigate)) |
 
 ### P-6 Iterative feedback
 
@@ -262,6 +261,7 @@ layout, rooms, surfaces, decor, the page, then the client.
 | [P-7-199](docs/pillars/P-7-engaging/OPEN.md#p-7-199) | Drops under stock's share in five base sets | parked (low value) | [step 457 archive](docs/pillars/P-7-engaging/slices/S-457-drops/archive.md#follow-ups) |
 | [P-7-200](docs/pillars/P-7-engaging/OPEN.md#p-7-200) | A 60-room graph map stacks its middle Levels | open | [step 459 archive](docs/pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#follow-ups) |
 | [P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201) | An abandoned District's light is as dim as a ruined one's | open | [step 54 archive](docs/pillars/P-7-engaging/slices/S-54-district-purpose/archive.md#follow-ups) |
+| [P-7-202](docs/pillars/P-7-engaging/OPEN.md#p-7-202) | A mine's gallery walls still read bored, not dug | open | [step 459 archive](docs/pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#follow-ups) |
 
 ### P-8 World
 
