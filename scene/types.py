@@ -25,6 +25,16 @@ HIDDEN = "hidden"               # never drawn, only collided with
 
 SURFACES = (OPAQUE, CUTOUT, SEE_THROUGH, HIDDEN)
 
+#: How a model copied from an EverQuest install, and its pictures, were named (the stock
+#: importer, deleted in S-465). Only a build saved before asset packs holds any.
+STOCK_FILE = "stock_"
+
+
+def stock_name(name: str) -> bool:
+    """Whether ``name`` (a model's, or an archive entry's) is one the stock importer gave to
+    art copied from EverQuest. No export hands such art on."""
+    return name.lower().startswith(STOCK_FILE)
+
 
 def _same(a: Any, b: Any) -> bool:
     if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
