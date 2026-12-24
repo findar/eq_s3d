@@ -20,3 +20,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - A theme row or recipe change needs the gallery regenerated; its test is slow, so the quick tier does not catch it.
 
 ## Result
+✔ 9b14e178 · 568 passed (the tomb tests by name); quick ✔ 6127 passed; gate and full: lead batch

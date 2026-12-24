@@ -159,6 +159,8 @@ DECORATED = {
 # Recaptured by S-482 task 2 (the tomb's ceiling of roof slabs, then its colour (72, 70, 68)): only
 # the ceiling material. With the ceiling row before S-482 (herringbone, (128, 120, 108)) the build
 # is the old hash, 542e8a30; with the slabs at their first colour (104, 98, 90) it was 20e8b16d.
+# Recaptured by S-487 tasks 1 and 3 (the bone walls' pictures, then the ossuary's cap renamed
+# craft_trim_skulls): bb902ef5 -> 2cb62a25 -> 3810ca41, each through those pictures alone.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
         "3810ca4139bd9316a53db92487723de0109e192b7ff4e113070a3652cccccdb0")
 

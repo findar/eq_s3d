@@ -7,17 +7,17 @@ Expected merges into master: 1, the step branch `agent/s487bones`.
 
 ## Tasks
 
-- [ ] 1. A real skull and tight bone ends on the three bone walls
+- [x] 1. A real skull and tight bone ends on the three bone walls
   - Card: [cards/01-walls.md](cards/01-walls.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/textures/painters/crafted.py`, `styles/texture_recipes.json`, `tests/test_crafted_painters.py`, `tests/test_texture_structure.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `assets/textures/generated/`
 
-- [ ] 2. Shelves with one upright, and their structure
+- [x] 2. Shelves with one upright, and their structure
   - Card: [cards/02-shelves.md](cards/02-shelves.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `docs/BRIEF_FORMAT.md`, `styles/texture_recipes.json`, `tests/test_crafted_painters.py`, `tests/test_texture_structure.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `assets/textures/generated/`
 
-- [ ] 3. A stone cornice of rope and carved skulls
+- [x] 3. A stone cornice of rope and carved skulls
   - Card: [cards/03-cornice.md](cards/03-cornice.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `rules/materials/materials.toml`, `styles/texture_recipes.json`, `styles/texture_sheet.json`, `docs/BRIEF_FORMAT.md`, `tests/test_crafted_painters.py`, `tests/test_texture_structure.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `assets/textures/generated/`, `docs/acceptance/LOOKS.md`
