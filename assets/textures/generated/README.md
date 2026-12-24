@@ -80,7 +80,7 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/fortress_abandoned_floor.webp" width="96" alt="fortress_abandoned_floor"> | `fortress_abandoned_floor` | fortress_abandoned (abandoned District of fortress) | Kenney picture floor_stone_pattern_small, tinted rgb(78, 75, 71) |
 | <img src="rooms/fortress_abandoned_wall.webp" width="96" alt="fortress_abandoned_wall"> | `fortress_abandoned_wall` | fortress_abandoned (abandoned District of fortress) | Kenney picture wall_brick_stone_center, tinted rgb(91, 88, 84) |
 | <img src="rooms/fortress_ceiling.webp" width="96" alt="fortress_ceiling"> | `fortress_ceiling` | fortress (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
-| <img src="rooms/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | recipe polished (by theme), in rgb(95, 88, 80) |
+| <img src="rooms/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | Kenney picture floor_stone_pattern_small, tinted rgb(95, 88, 80) |
 | <img src="rooms/fortress_ruined_floor.webp" width="96" alt="fortress_ruined_floor"> | `fortress_ruined_floor` | fortress_ruined (ruined District of fortress) | Kenney picture floor_stone_pattern_small, tinted rgb(63, 61, 60) |
 | <img src="rooms/fortress_ruined_wall.webp" width="96" alt="fortress_ruined_wall"> | `fortress_ruined_wall` | fortress_ruined (ruined District of fortress) | Kenney picture wall_brick_stone_center, tinted rgb(74, 72, 71) |
 | <img src="rooms/fortress_wall.webp" width="96" alt="fortress_wall"> | `fortress_wall` | fortress (dungeon theme) | Kenney picture wall_brick_stone_center, tinted rgb(112, 103, 94) |
@@ -226,7 +226,7 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/fortress_abandoned_floor.webp" width="96" alt="fortress_abandoned_floor"> | `fortress_abandoned_floor` | fortress_abandoned (abandoned District of fortress) | recipe flagstone (by fallback), in rgb(78, 75, 71) |
 | <img src="rooms-painted/fortress_abandoned_wall.webp" width="96" alt="fortress_abandoned_wall"> | `fortress_abandoned_wall` | fortress_abandoned (abandoned District of fortress) | recipe dressed_stone (by fallback), in rgb(91, 88, 84) |
 | <img src="rooms-painted/fortress_ceiling.webp" width="96" alt="fortress_ceiling"> | `fortress_ceiling` | fortress (dungeon theme) | recipe vault (by theme), in rgb(60, 56, 52) |
-| <img src="rooms-painted/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | recipe polished (by theme), in rgb(95, 88, 80) |
+| <img src="rooms-painted/fortress_floor.webp" width="96" alt="fortress_floor"> | `fortress_floor` | fortress (dungeon theme) | recipe flagstone (by theme), in rgb(95, 88, 80) |
 | <img src="rooms-painted/fortress_ruined_floor.webp" width="96" alt="fortress_ruined_floor"> | `fortress_ruined_floor` | fortress_ruined (ruined District of fortress) | recipe flagstone (by fallback), in rgb(63, 61, 60) |
 | <img src="rooms-painted/fortress_ruined_wall.webp" width="96" alt="fortress_ruined_wall"> | `fortress_ruined_wall` | fortress_ruined (ruined District of fortress) | recipe dressed_stone (by fallback), in rgb(74, 72, 71) |
 | <img src="rooms-painted/fortress_wall.webp" width="96" alt="fortress_wall"> | `fortress_wall` | fortress (dungeon theme) | recipe dressed_stone (by theme), in rgb(112, 103, 94) |

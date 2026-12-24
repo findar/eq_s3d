@@ -24,3 +24,4 @@ each number below links there. Slice decisions are numbered in each step's `arch
 
 - The prompt never silently overrides the controls ([umbrella Known Limitation 7](../../umbrella/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them), fixed in [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md)).
 - The target short name is not a generation control; it is chosen at Export ([umbrella decision 20](../../umbrella/design.md#decisions-made-in-this-revision), P-3).
+- Today's field names stay (`dungeon_theme`, `dungeon_race`, `elemental_tint`, `semantic_type`). The content renames of [umbrella decision 19](../../umbrella/design.md#decisions-made-in-this-revision) are dropped (2026-12-24, [P-1-15](OPEN.md#p-1-15)).

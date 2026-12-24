@@ -30,22 +30,22 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 
 | Pillar | Open | In flight | Parked | Waiting | Someday | Total | Already fixed |
 |---|---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 1 | 13 | 20 | 42 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 0 | 13 | 19 | 43 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 53 | 60 | 74 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 9 | 16 | 26 | 13 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 1 | 0 | 1 | 6 | 16 | 24 | 16 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 20 | 36 | 28 | 4 | 188 | 276 | 145 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 36 | 28 | 4 | 188 | 275 | 146 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 4 | 9 | 5 | 73 | 107 | 105 |
-| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 1 | 7 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 1 | 0 | 2 | 1 | 20 | 24 | 69 |
-| **All** | **47** | **43** | **47** | **23** | **399** | **559** | **496** |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 16 | 4 | 9 | 3 | 73 | 105 | 107 |
+| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 8 | 9 | 2 |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 70 |
+| **All** | **49** | **43** | **47** | **15** | **401** | **555** | **504** |
 
 ## Waiting on the user
 
 These need a decision or a look; nothing else unblocks them. Every look is a section of the one
 running list, [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md), in the same order: graph
-layout, rooms, surfaces, decor, the page, the client, then questions.
+layout, rooms, surfaces, decor, the page, then the client.
 
 | ID | Item | Pillar |
 |---|---|---|
@@ -61,20 +61,9 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [S-102 task 3](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | Step 102's stair label on each layer of the game's map ([102.2](docs/acceptance/LOOKS.md#step-102-stair-labels)) | P-2 |
 | [S-84 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | Step 84's sky and fog in the client ([84.1](docs/acceptance/LOOKS.md#step-84-zone-row-and-doors)) | P-3 |
 | [S-47 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | Step 47's zone row in the client ([47.1, 47.2](docs/acceptance/LOOKS.md#step-47-the-zone-row)) | P-3 |
-| [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([347.1 to 347.6](docs/acceptance/LOOKS.md#step-347-design-review)) | P-9 |
-| [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Decide: in temples and tombs nearly every shrine and ritual chamber has a dais; make those daises rarer so a dais marks the few important rooms? | P-5 |
-| [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Decide: may a straight link beside a stair shift its doors out of line or take a U-route (about 40 dropped links over seeds 1-160 come back), or do facing rooms always keep a straight corridor (step 416's ruling)? | P-5 |
-| [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Pick the texture library path from the materials research ([RESEARCH](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity)) | P-5 |
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
-| [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) | Spawns: should the tool populate a zone at all? | P-3 |
-| [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8) | Client art in exports: how to treat a build that packs models from the user's install | P-3 |
-| [P-3-9](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-9) | `.s3d` era output: wanted? | P-3 |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | The in-client map window (follows [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)) | P-4 |
-| [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)'s content renames (`purpose`, `builder`, `inhabitants`, `element`, `condition`): still wanted? | P-1 |
-| [P-7-1](docs/pillars/P-7-engaging/OPEN.md#p-7-1) | Topology control ([P-7-Req-2](docs/pillars/P-7-engaging/PLAN.md#p-7-req-2)): still wanted, given Graph rule sets? | P-7 |
-| [P-7-2](docs/pillars/P-7-engaging/OPEN.md#p-7-2) | Districts on by default for 8+ rooms? | P-7 |
-| [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | The multi-zone world design review | P-8 |
 
 ## The gaps found on 2026-11-27
 
@@ -83,10 +72,10 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | No in-client proof | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) (and [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5)) |
 | EQEmu server map, water and nav files | [P-3-6](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-6) |
 | Authoring hand-off | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8): the manual finishing pass has no export to an editing tool and no guide beyond the sidecar |
-| Spawns | [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) |
+| Spawns | closed 2026-12-24, not wanted: [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) |
 | Client performance | [P-3-12](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-12) |
-| `.s3d` era | [P-3-9](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-9) |
-| Client art in exports | [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8) |
+| `.s3d` era | closed 2026-12-24, not wanted: [P-3-9](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-9) |
+| Client art in exports | closed 2026-12-24, none ever: [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8); an old build is refused: [P-3-35](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-35) |
 | CI, releases, migrations, user docs | [P-9-1](docs/pillars/P-9-engineering/OPEN.md#p-9-1) |
 | Failure dashboard | [P-9-2](docs/pillars/P-9-engineering/OPEN.md#p-9-2) |
 
@@ -99,7 +88,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-1-3](docs/pillars/P-1-web-app/OPEN.md#p-1-3) | Hidden controls still sent (sidecar records them) | parked | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
 | [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
-| [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)'s content renames never landed | waiting | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-54](docs/pillars/P-1-web-app/OPEN.md#p-1-54) | Rule editor forms for every family | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-59](docs/pillars/P-1-web-app/OPEN.md#p-1-59) | No topology control before a build | open | [step 464 archive](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md#follow-ups) |
@@ -125,12 +113,10 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2) | Door swing and hinge unchecked in the client | waiting | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3) | `.eqg` rotation direction unchecked in the client | waiting | [step 11 archive](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) |
 | [P-3-5](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-5) | Key items are placeholders | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
-| [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) | No spawns | waiting | gap 2026-11-27 |
-| [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8) | Client art packed into exports | waiting | gap 2026-11-27 |
-| [P-3-9](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-9) | No `.s3d` output | waiting | gap 2026-11-27 |
 | [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | Hand-renamed export: does it load? | waiting | [umbrella decision 15](docs/umbrella/design.md#decisions-made-in-this-revision) |
 | [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29) | One-way wall's solid back in the client | waiting | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 90, 346, 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
+| [P-3-35](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-35) | Export must refuse an old build with `stock_` models | open | the ruling that closed [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8) |
 
 ### P-4 True-layout artifacts
 
@@ -173,7 +159,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-257](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-257) | Forge set misses a blocked far end | in flight ([step 384](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md)) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
 | [P-5-261](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-261) | Voronoi wander lips by doors | in flight ([step 386](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md)) | [step 385 archive](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/archive.md#follow-ups) |
 | [P-5-262](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-262) | Hewn corner lips by doors | in flight ([step 387](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md)) | [step 386 archive](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/archive.md#follow-ups) |
-| [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Texture library path | open (waiting on the user) | [RESEARCH "Dungeon materials"](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity) |
 | [P-5-265](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-265) | Props in liquid; lava fall clips ground | parked (top down) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
 | [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) | Throne focus and brazier symmetry | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 | [P-5-267](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-267) | Missing stalactite, cave seed 7 room_3 | parked (top down) | [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups) |
@@ -203,8 +188,8 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-344](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-344) | Halls short of 3 links | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-345](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-345) | Hall ratio under master | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-346](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-346) | Hub not biggest in 5 zones | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
-| [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Straight link beside a stair: a ruling | open | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
-| [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Temple daises everywhere: a ruling | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
+| [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Straight link beside a stair: trial a jog, after phase 4d | open | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
+| [P-5-351](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-351) | Temple and tomb daises: make them rarer | open | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
 | [P-5-352](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-352) | Dais rooms that end bare | in flight ([step 427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md)) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
 | [P-5-353](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-353) | Outdoor dungeon dais odds ignore Features | parked (low value) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
 | [P-5-354](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-354) | Seam beside a flood | parked (low value) | [step 426 archive](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md#follow-ups) |
@@ -244,8 +229,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-7-1](docs/pillars/P-7-engaging/OPEN.md#p-7-1) | Topology control ([P-7-Req-2](docs/pillars/P-7-engaging/PLAN.md#p-7-req-2)), never built | waiting | umbrella spec |
-| [P-7-2](docs/pillars/P-7-engaging/OPEN.md#p-7-2) | Districts default-on for 8+ rooms? | waiting | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-5](docs/pillars/P-7-engaging/OPEN.md#p-7-5) | One-way walls via doors | open | umbrella design "Scope of open task files" |
 | [P-7-10](docs/pillars/P-7-engaging/OPEN.md#p-7-10) | A third District breached too | open | [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) |
 | [P-7-16](docs/pillars/P-7-engaging/OPEN.md#p-7-16) | Cities share dungeon geometry; no city room types | open | steps [7](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/archive.md) and [11](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) archives |
@@ -283,7 +266,6 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines | waiting | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md); [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-9](docs/pillars/P-8-world/OPEN.md#p-8-9) | Dungeon zone line sends nowhere (zone points rows) | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 
 ### P-9 Engineering
@@ -292,7 +274,8 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 |---|---|---|---|
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
-| [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Design review proposals | waiting | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
+| [P-9-79](docs/pillars/P-9-engineering/OPEN.md#p-9-79) | Docs disagree with the code | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
+| [P-9-80](docs/pillars/P-9-engineering/OPEN.md#p-9-80) | Quick tier slow and mis-stated | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-90](docs/pillars/P-9-engineering/OPEN.md#p-9-90) | Pack check answers wrong or unclear | open | [step 465 archive](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md#follow-ups), [step 466 archive](docs/pillars/P-9-engineering/slices/S-466-texture-packs/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
@@ -320,6 +303,14 @@ layout, rooms, surfaces, decor, the page, the client, then questions.
 | [P-5-34](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-34): Look: step 25 task 5's boss and dais fixes | `test_room_placement` (retired 2026-12-23 at the owner's decision) | P-5 |
 | [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4): Look: step 18's resizes, tint, "the boss room" | `test_resize`, `test_edit_interpreter` (retired 2026-12-23 at the owner's decision) | P-6 |
 | [P-7-34](docs/pillars/P-7-engaging/OPEN.md#p-7-34): Look: the quality banner | `517dc941` (`test_web_warnings::test_a_degraded_build_shows_the_quality_banner`; retired 2026-12-23 at the owner's decision) | P-7 |
+| [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81): Design review proposals | answered 2026-12-24: 9 and 10 taken up, 3, 4, 7 and 8 already in the re-architecture, 1, 5 and 6 kept for later, 2 not wanted | P-9 |
+| [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263): Texture library path | closed 2026-12-24: the art pipeline decides the order textures are made in | P-5 |
+| [P-7-2](docs/pillars/P-7-engaging/OPEN.md#p-7-2): Districts default-on for 8+ rooms? | closed 2026-12-24: no, Districts stay off by default | P-7 |
+| [P-7-1](docs/pillars/P-7-engaging/OPEN.md#p-7-1): Topology control | closed 2026-12-24, already built: the plan's `topology` and the `set_topology` edit | P-7 |
+| [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7): No spawns | closed 2026-12-24, not wanted, for good: no creatures, loot or spawn data | P-3 |
+| [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8): Client art packed into exports | closed 2026-12-24: no EverQuest art in an export, ever; the refusal of old builds is [P-3-35](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-35) | P-3 |
+| [P-3-9](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-9): No `.s3d` output | closed 2026-12-24, not wanted: `.eqg` is enough | P-3 |
+| [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15): Umbrella decision 19's content renames | closed 2026-12-24, not wanted: today's field names stay | P-1 |
 | [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138): Drops are one-way falls | `ce40bd12` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 7: a drop parts its floors and never climbs to its lip, and the gate keeps a way on from every room; look 457.1 passed, a drop reads as a fall with the way back a walk round; filed from the [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md)) | P-7 |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71): Drop returns stay rare | `0b224d4b` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 4: an intruder is entered one way as a whole when every drop of its pair lands in it; and since task 3 a drop needs no way back, so a rare return is no longer a gap; filed from the [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups)) | P-7 |
 | [P-1-56](docs/pillars/P-1-web-app/OPEN.md#p-1-56): Linear crypt seed 58 fails | `f0a70db7` ([step 464](docs/pillars/P-9-engineering/slices/S-464-no-prompt/tasks.md): descriptions are gone) | P-1 |

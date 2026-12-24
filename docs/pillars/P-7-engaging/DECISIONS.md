@@ -11,7 +11,7 @@ Umbrella decision numbers link to the umbrella design's
 |---|---|---|
 | [7](../../umbrella/design.md#decisions-made-in-this-revision) | Quality is soft, traversability hard | Quality checked before building and redrawn cheaply; on exhaustion the best walkable candidate is returned, degraded |
 | [9](../../umbrella/design.md#decisions-made-in-this-revision) | Districts are cut from a breadth-first tree of the room graph | Contiguity and one Threshold per pair by construction |
-| [10](../../umbrella/design.md#decisions-made-in-this-revision) | Topology control is in; multi-level and one-way are follow-ons | Topology was never built ([P-7-1](OPEN.md#p-7-1)); multi-level landed in [step 7](slices/S-7-dungeon-verticality/tasks.md), one-way drops in [step 31](slices/S-31-district-races/tasks.md) |
+| [10](../../umbrella/design.md#decisions-made-in-this-revision) | Topology control is in; multi-level and one-way are follow-ons | Topology is the plan's `topology` field and the `set_topology` edit ([P-7-1](OPEN.md#p-7-1), closed as built); multi-level landed in [step 7](slices/S-7-dungeon-verticality/tasks.md), one-way drops in [step 31](slices/S-31-district-races/tasks.md) |
 | [14](../../umbrella/design.md#decisions-made-in-this-revision) | Degraded quality is always visible | One `quality_summary` shape in responses and sidecar; a banner with no close button |
 | [25](../../umbrella/design.md#decisions-made-in-this-revision) | [Step 5](slices/S-5-outdoor-dungeon/tasks.md): the `outdoor_dungeon` zone type and the 3D Envelope | A Host_Hill Landform, one Entrance, dungeon and wilderness controls together |
 | [26](../../umbrella/design.md#decisions-made-in-this-revision) | [Step 6](slices/S-6-graph-layout/tasks.md): the `LayoutEngine` seam and the Graph engine, made the default | TOML rule sets; [ZG-Req-32.1](../../umbrella/requirements.md#requirement-32-settled-design-constraints) (TinyKeep) holds for the Classic layout only; no locks in the grammar |
@@ -49,3 +49,4 @@ Each slice's `archive.md` "Decisions" (steps [5](slices/S-5-outdoor-dungeon/task
 - Pacing is analytical (read off the room graph), not a mission-graph grammar.
 - Gating adopted only the solvability invariant; multi-key fragments are not needed.
 - Gates and pacing are suggestions; they never alter geometry or collision.
+- Districts are off by default and stay off, whatever the room count; the control or `--districts` turns them on (2026-12-24, [P-7-2](OPEN.md#p-7-2)).

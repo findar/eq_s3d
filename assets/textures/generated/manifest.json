@@ -596,7 +596,7 @@
      "name": "fortress_floor",
      "file": "rooms/fortress_floor.webp",
      "uses": "fortress (dungeon theme)",
-     "detail": "recipe polished (by theme), in rgb(95, 88, 80)",
+     "detail": "Kenney picture floor_stone_pattern_small, tinted rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1854,7 +1854,7 @@
      "name": "fortress_floor",
      "file": "rooms-painted/fortress_floor.webp",
      "uses": "fortress (dungeon theme)",
-     "detail": "recipe polished (by theme), in rgb(95, 88, 80)",
+     "detail": "recipe flagstone (by theme), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false

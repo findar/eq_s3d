@@ -34,7 +34,7 @@ command line set it.
 Also binding, though it is a design decision rather than a requirement: [umbrella decision 19](../../umbrella/design.md#decisions-made-in-this-revision),
 the zone vocabulary (one field per axis, closed value lists). It is half built. The rename of
 `theme` to `zone_type` landed in [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md). The content renames (`purpose`, `builder`, `inhabitants`,
-`element`, `room_type`, and a new `condition` axis) never landed ([P-1-15](OPEN.md#p-1-15)).
+`element`, `room_type`, and a new `condition` axis) never landed and are no longer wanted: today's field names stay ([P-1-15](OPEN.md#p-1-15), closed 2026-12-24).
 
 ## Traceability
 
@@ -88,6 +88,5 @@ P-7).
 ## Next candidates
 
 From this pillar's [`OPEN.md`](OPEN.md): a stale-code banner that can be dismissed ([P-1-1](OPEN.md#p-1-1)),
-controls listed by the server instead of hard-coded ([P-1-4](OPEN.md#p-1-4)), the CLI catching up with the page
-([P-1-8](OPEN.md#p-1-8)), and the content vocabulary renames ([P-1-15](OPEN.md#p-1-15)). The renames need the user's call on
-whether they are still wanted.
+controls listed by the server instead of hard-coded ([P-1-4](OPEN.md#p-1-4)), and the CLI catching up with the page
+([P-1-8](OPEN.md#p-1-8)).

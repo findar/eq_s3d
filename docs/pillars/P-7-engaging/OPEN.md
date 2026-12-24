@@ -8,8 +8,6 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-7-1"></a>P-7-1 | [P-7-Req-2](PLAN.md#p-7-req-2), topology control (linear, branching, looped; the words "maze" and "linear"): never built | [ZG-Req-22](../../umbrella/requirements.md#requirement-22-topology-control); [umbrella decision 10](../../umbrella/design.md#decisions-made-in-this-revision) | waiting (still wanted, given Graph rule sets?) | code: no `topology` on `ZonePlan` |
-| <a id="p-7-2"></a>P-7-2 | Districts on by default for 8+ rooms? | [step 20 archive](slices/S-20-districts/archive.md) ([umbrella decision 39](../../umbrella/design.md#decisions-made-in-this-revision), part A1) | waiting | — |
 | <a id="p-7-5"></a>P-7-5 | One-way walls (the `layout-oneway-connections` follow-on): drops landed in [step 31](slices/S-31-district-races/tasks.md); one-way passages realised by doors did not | umbrella design, [Scope of open task files](../../umbrella/design.md#scope-of-open-task-files) | open | code |
 
 ## Districts and races
@@ -145,6 +143,8 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-7-2"></a>P-7-2: Districts on by default for 8+ rooms? ([step 20 archive](slices/S-20-districts/archive.md); [umbrella decision 39](../../umbrella/design.md#decisions-made-in-this-revision), part A1) | closed 2026-12-24: no. Districts stay off by default; a build has them only when the Districts control or `--districts` asks |
+| <a id="p-7-1"></a>P-7-1: [P-7-Req-2](PLAN.md#p-7-req-2), topology control (linear, branching, looped; the words "maze" and "linear"), recorded as never built ([ZG-Req-22](../../umbrella/requirements.md#requirement-22-topology-control); [umbrella decision 10](../../umbrella/design.md#decisions-made-in-this-revision)) | closed 2026-12-24, already built: the plan's `topology` field and the `set_topology` edit ([step 73](../P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md)). Choosing it on the page before a build is [P-1-59](../P-1-web-app/OPEN.md#p-1-59), which stays open |
 | <a id="p-7-31"></a>P-7-31: Dense gathers less than Normal | `79c10c6c` ([step 53](slices/S-53-sites/tasks.md) task 2: by POI purpose Dense already places at least Normal's, and a test pins it; that Dense groups less by the Clark-Evans ratio is step 13's settled call; filed from the [step 13 archive](slices/S-13-site-sockets/archive.md) ([step 13 decision 11](slices/S-13-site-sockets/archive.md#decisions))) |
 | <a id="p-7-32"></a>P-7-32: A farmstead often loses its barn (5 of 20 seeds at Normal); the survey splits a farmstead in two on seeds 1001 and 1004 | `01f59026` ([step 53](slices/S-53-sites/tasks.md) task 1: a recipe's biggest Structure goes first and a cluster line stands by one already there; barns 28 of 28 over seeds 1-100, the survey's split farmsteads 74 to 0; look 53.1 passed; filed from the steps [10](slices/S-10-wilderness-pois/archive.md) and [13](slices/S-13-site-sockets/archive.md) archives) |
 | <a id="p-7-33"></a>P-7-33: `altar_stone` is built but no recipe places it | `01f59026` ([step 53](slices/S-53-sites/tasks.md) task 1: the shrine's monument line names `altar_stone` as a stand-in, 15% of the time; look 53.2 passed; filed from the [step 10 archive](slices/S-10-wilderness-pois/archive.md)) |

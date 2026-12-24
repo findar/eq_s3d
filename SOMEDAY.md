@@ -419,6 +419,7 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 
 | ID | Item | Status | Source |
 |---|---|---|---|
+| [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines: the design review, after a whole dungeon is walked in the client ([P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)) and one zone line works ([P-8-9](docs/pillars/P-8-world/OPEN.md#p-8-9)) | parked (someday) | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md); [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-2](docs/pillars/P-8-world/OPEN.md#p-8-2) | The `door` Socket kind is reserved, never made | parked (someday) | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-3](docs/pillars/P-8-world/OPEN.md#p-8-3) | An exact Mouth Socket; several dungeons per World | parked (someday) | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-5](docs/pillars/P-8-world/OPEN.md#p-8-5) | Hidden wall material in the client | parked (someday) | [step 324 archive](docs/pillars/P-8-world/slices/S-324-zone-line-walls/archive.md#follow-ups) |
@@ -446,8 +447,9 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-9-75](docs/pillars/P-9-engineering/OPEN.md#p-9-75) | Other grid reads on the old path | parked (someday) | [step 234 archive](docs/pillars/P-9-engineering/slices/S-234-grid-clear/archive.md#follow-ups) |
 | [P-9-76](docs/pillars/P-9-engineering/OPEN.md#p-9-76) | First footprint check still 0.36 s | parked (someday) | [step 235 archive](docs/pillars/P-9-engineering/slices/S-235-tree-coverage/archive.md#follow-ups) |
 | [P-9-78](docs/pillars/P-9-engineering/OPEN.md#p-9-78) | contains_grid: spans by division | parked (someday) | [step 244 archive](docs/pillars/P-9-engineering/slices/S-244-grid-batch/archive.md#follow-ups) |
-| [P-9-79](docs/pillars/P-9-engineering/OPEN.md#p-9-79) | Docs disagree with the code | parked (someday) | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
-| [P-9-80](docs/pillars/P-9-engineering/OPEN.md#p-9-80) | Quick tier slow and mis-stated | parked (someday) | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-83](docs/pillars/P-9-engineering/OPEN.md#p-9-83) | lights.wld reader | parked (someday) | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 | [P-9-86](docs/pillars/P-9-engineering/OPEN.md#p-9-86) | Seat count plans new stairs | parked (someday) | [step 379 archive](docs/pillars/P-9-engineering/slices/S-379-route-reuse/archive.md#follow-ups) |
 | [P-9-89](docs/pillars/P-9-engineering/OPEN.md#p-9-89) | Room masks not compacted | parked (someday) | [step 405 archive](docs/pillars/P-9-engineering/slices/S-405-room-corpus-size/archive.md#follow-ups) |
+| [P-9-91](docs/pillars/P-9-engineering/OPEN.md#p-9-91) | One file per build fingerprint | parked (someday) | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
+| [P-9-92](docs/pillars/P-9-engineering/OPEN.md#p-9-92) | One table of controls | parked (someday) | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
+| [P-9-93](docs/pillars/P-9-engineering/OPEN.md#p-9-93) | A list of placed layers | parked (someday) | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
