@@ -35,6 +35,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import SIZE, ashlar, bond_layout, cells, fbm, per_cell, register, shade, speckle, to_uint8
+from ..sheet import ossuary_rules
 
 DEFAULTS = {
     "bones": {"layout": "stack", "bands": 2},
@@ -429,8 +430,9 @@ def _skull_wall(p, rng, base_color):
 
 
 #: The shelved bone wall's layout (S-487): tiers a tile, a board's thickness, the upright's
-#: half width, the skulls' size and the bone ends' radius, in pixels of the 256 tile.
-SHELVES = {"tiers": 3, "board": 8.0, "post": 5.0, "skull": 1.4, "end": 6.6}
+#: half width, the skulls' size and the bone ends' radius, in pixels of the 256 tile. The
+#: numbers are the texture sheet's (``ossuary.shelves``).
+SHELVES = dict(ossuary_rules()["shelves"])
 
 
 def _shelves_wall(p, rng):
@@ -769,7 +771,8 @@ SILL = (44, 214, 7)
 #: A skull cornice's bands (S-487): the foot of its flat top, of its rope, of the band its skulls
 #: are carved in, and of its lower band (where the shadowed wall under it starts); how many
 #: skulls cross the tile, and how long a stone of the course is.
-SKULL_COURSE = (26, 72, 208, 232, 4, 128)
+#: The numbers are the texture sheet's (``ossuary.skull_course``).
+SKULL_COURSE = tuple(ossuary_rules()["skull_course"][k] for k in ("top", "rope", "band", "foot", "skulls", "stone"))
 
 
 def skull_course():
