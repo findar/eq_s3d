@@ -29,3 +29,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): "A move out of `geometry` stops a test's patch reaching the moved code" (if a test patches `_pick`, patch the module that reads it and prove the patch is seen); commit message from a file in your worktree; absolute worktree paths for every edit.
 
 ## Result
+✔ 1dbb199e · quick ✔ 6105 passed; gate and full: lead batch

@@ -7,12 +7,12 @@ Expected merges into master: 1, the step branch `agent/s486` (tasks 1 to 3); at 
 
 ## Tasks
 
-- [ ] 1. The brief reads a theme's colours from its file
+- [x] 1. The brief reads a theme's colours from its file
   - Card: [cards/01-read.md](cards/01-read.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `generators/theme_brief.py`, `docs/BRIEF_FORMAT.md`
 
-- [ ] 2. Every look a room's roles can pick, and a look registered as a build does
+- [x] 2. Every look a room's roles can pick, and a look registered as a build does
   - Card: [cards/02-choices.md](cards/02-choices.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `generators/materials.py`, `tests/test_tag_materials.py`
