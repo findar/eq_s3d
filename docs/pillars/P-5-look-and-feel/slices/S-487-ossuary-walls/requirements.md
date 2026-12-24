@@ -29,6 +29,7 @@ Damage was tried and dropped: a cracked or jawed skull stands out, and when the 
 | <a id="s-487-req-5"></a>S-487-Req-5 | An ossuary's cornice is a stone course: a thin twisted rope over a row of carved skulls, each the same, with clean teeth. It has a slot in [`styles/texture_sheet.json`](../../../../../styles/texture_sheet.json). The knuckle cornice goes if nothing else draws it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-487-req-6"></a>S-487-Req-6 | Each picture still tiles on all four edges, and only builds that draw these pictures change | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-487-req-7"></a>S-487-Req-7 | The cornice runs whole round the room: no gap in it where the wall goes on, its skulls and rope keep their size and shape through every corner, and it meets a curved ceiling as a mason would lay it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-487-req-8"></a>S-487-Req-8 | On every wall with skulls, the band and the ceiling cut no skull | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Order
 
