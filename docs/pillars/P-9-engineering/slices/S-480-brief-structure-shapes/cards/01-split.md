@@ -18,3 +18,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
+✔ `67082f3d` · 564 pictures the same bytes; `equiv.py check --fast` 38 of 38 the same; 69 passed; quick ✔ with task 2; gate and full: lead batch

@@ -7,12 +7,12 @@ Expected merges into master: 1, the step branch `agent/s480brief`.
 
 ## Tasks
 
-- [ ] 1. Split the painters' shape code, the same bytes
+- [x] 1. Split the painters' shape code, the same bytes
   - Card: [cards/01-split.md](cards/01-split.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `generators/textures/painters/crafted.py`
 
-- [ ] 2. Structure for bone walls and two trims
+- [x] 2. Structure for bone walls and two trims
   - Card: [cards/02-shapes.md](cards/02-shapes.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `generators/textures/structure.py`, `docs/BRIEF_FORMAT.md`, `tests/test_texture_structure.py`, `tests/fixtures/brief/tomb/`

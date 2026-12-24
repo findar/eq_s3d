@@ -20,3 +20,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 
 ## Result
 
+✔ `5f839e63` · quick ✔ 6066 passed, 7 xfailed; `equiv.py check --fast` 38 of 38 the same; gate and full: lead batch
