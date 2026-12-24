@@ -383,3 +383,50 @@ def test_no_look_of_a_role_with_a_choice_needs_a_frame_or_carved_tiles():
                 assert look.cap or not carved, (role.name, name, walls[0])
     assert covered == {"bone_wall": set(BONE_LOOKS),
                        "polished": {"pale_marble", "black_marble", "sandstone"}}
+
+
+def test_a_bone_rooms_sill_joints_fall_mid_brick_all_round_the_room():
+    """S-487: on the built mesh, over each of the three course positions a tomb's brick can have
+    under the sill, every joint along every wall, corner to corner, is over the middle of a brick."""
+    import numpy as np
+    from generators.builder import assign_texel_densities
+    from generators.geometry import MeshBuilder
+    from generators.textures.factory import texture_mode
+    from generators.textures.painters import bond_layout
+    from generators.textures.painters.crafted import SILL
+    from generators.textures.recipes import resolve
+    from generators.zone_spec import MaterialSpec
+    rec = resolve("tomb_wall")
+    _, dx, _, _, width, _ = bond_layout(rec.params["bond"], *rec.params["block"])
+    brick, size, seen = float(width[0, 0]), dx.shape[0], set()
+    for z in (0.0, 4.02, 8.04):                       # a course is 4.02 u: each floor one course up
+        spec = _spec(theme="tomb", race="", rooms=[("ossuary", [])])
+        room = spec.rooms[0]
+        room.floor_z, room.wall_material = z, "tomb_wall"
+        for name in ("tomb_wall", room.floor_material, room.ceiling_material):
+            spec.materials[name] = MaterialSpec(name, f"{name}.dds")
+        with texture_mode("procedural"):
+            apply_tag_materials(spec)
+            assign_texel_densities(spec)
+            mb = MeshBuilder()
+            mb.add_room(room, spec)
+        trim, base = (mb.material_id(spec.materials[n]) for n in (room.wall_trim, room.wall_base))
+        at = {}
+        for p in mb.polygons:
+            if p.material in (trim, base):
+                for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3)):
+                    key = tuple(round(c, 3) for c in (v.x, v.y, v.z, v.nx, v.ny))
+                    at.setdefault(key, {})[p.material] = v
+        shared = [(k, got[trim], got[base]) for k, got in at.items() if len(got) == 2]
+        assert len({k[3:] for k, _, _ in shared}) >= 4                         # every wall of the room
+        for normal in {k[3:] for k, _, _ in shared}:
+            wall = [(t, b) for k, t, b in shared if k[3:] == normal]
+            u = [t.u for t, _ in wall]
+            assert max(u) - min(u) > 0.2                                       # both ends of it
+            for t, b in wall:
+                row = int(b.v % 1 * size + 0.5) % size + 2                     # the course under the sill
+                for j in range(SILL["slabs"]):
+                    x = (b.u + (j / SILL["slabs"] - t.u) * SILL["walls"]) % 1 * size
+                    assert abs(float(dx[row, int(x) % size]) - brick / 2) < 1.5
+                seen.add(round(float(dx[row, 0])))
+    assert len(seen) == 3

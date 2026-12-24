@@ -162,9 +162,9 @@ DECORATED = {
 # Recaptured by S-487 tasks 1 and 3 (the bone walls' pictures, then the ossuary's cap renamed
 # craft_trim_skulls): bb902ef5 -> 2cb62a25 -> 3810ca41, each through those pictures alone.
 # Recaptured by S-487 task 6 (the sill's long slabs, laid across two wall tiles): 9b1799e3, through
-# that picture and its size alone.
+# that picture and its size alone; then 418ade82, through the sill's u alone (its joints mid-brick).
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "9b1799e33cb727655aa5fe1a2cd43c70d4449b0758508da8a63dbf1089806784")
+        "418ade828973554fafe2a18448e84018ba011277d1c7a340b14aa692da6accaf")
 
 
 def _spec(fields, seed, decor, name="dec"):
