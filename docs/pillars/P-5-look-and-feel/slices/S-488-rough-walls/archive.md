@@ -15,6 +15,12 @@ Settled by the lead when the slice opened (2026-12-24):
 7. **The upright and edge bands for `rough` and `hewn` become our own**, commented as a departure from stock. Every other band stays.
 8. **The walk gate's time counts too:** task 3 reports a build's whole time before and after. Over a quarter more on any of the four zones stops the task for the lead.
 
+Found in task 2, for task 3:
+
+9. **A leaned wall's head and foot stay on one line, exactly.** Decor reads a leaned piece only when its top corners are within 0.002 u of the line its foot stands on (`leaned_pieces` in [`generators/room_context.py`](../../../../../generators/room_context.py)); any other is left out, as a breach's broken rim is. So the pass must hold the ceiling line, and give corners it welds the same position.
+10. **`wall_seams` needs no change, with one thing to watch.** It takes any face up to 60 degrees off upright, so no leaned face drops out. In a made-up test a seam between two walls that turn 60 degrees or less, or turn away from the room as a doorway's jamb does, kept its height. In an inside corner of 75 degrees or more, a knee turns the two faces so they can count as facing apart, and the seam reads shorter: at worst 3 rows of 41 were left. Hold every change of material, natural to natural too: the design's rule 2 as worded holds only edges without two natural faces.
+11. **`BEND_DEPTH` in `decor/placement.py` stays.** It follows `WALL_MOVE`, which is still 1 u, and both now count from the wall's line at the foot.
+
 ## Follow-ups
 
 ## Notes

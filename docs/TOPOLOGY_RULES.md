@@ -892,6 +892,28 @@ A shipped style also gives the Finish band it serves (`finish = [0, 3]` in
 "Scales"). One style may add a `[tunnel]` table, which says how its
 corridors wind (`rough` has it).
 
+A style may also add a `[relief]` table, which says which of its walls are
+natural and how far they lean into their room or corridor. `rough` and `hewn`
+have it. `built` doesn't, so its walls stay upright.
+
+```toml
+[relief]
+materials = ["cave_rock", "earth", "ice"]   # the texture families that lean
+depth_h = [0.12, 0.5]       # how far a point of the wall comes in, in body heights
+knee = [0.4, 0.6]           # where up a wall it breaks, over the wall's height
+knee_from_h = 1.5           # a wall piece shorter than this has no break
+max_lean = 11               # the most a facet leans off upright, in degrees
+foot_lean = 5.5             # the most a facet that starts at the floor leans
+```
+
+Every field is required. A wall whose texture is of any other family (a hewn
+room's dressed stone) stays flat. The families are the ones in
+[`styles/texture_recipes.json`](../styles/texture_recipes.json). `max_lean`
+must be under 11.5 degrees, since a face that leans further isn't read as a
+wall, and `foot_lean` can't be more than `max_lean`. The builder doesn't read
+this table yet: that is
+[step 488](pillars/P-5-look-and-feel/slices/S-488-rough-walls/requirements.md).
+
 | Complex | Draws |
 |---|---|
 | `voronoi` | Irregular Cells. With `wobble_h`, no wall keeps to the Box's side. |

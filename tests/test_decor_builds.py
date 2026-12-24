@@ -759,6 +759,42 @@ def test_a_wall_prop_is_set_on_the_wall_mesh_at_its_own_height():
     assert WALL_MOVE < 3.0 and _on_wall(prop, model, (-1.0, 0.0), wall(-3.0, foot=-3.0)) is None
 
 
+def test_a_wall_prop_above_a_leaning_walls_knee_stands_on_its_face():
+    """S-488-Req-6: a torch above a knee 2 u in moves out to the leaning face, past
+    ``WALL_MOVE``. One past the end of a short piece still drops, though the wall beyond it
+    leans too."""
+    from types import SimpleNamespace
+
+    import numpy as np
+    from generators.builder import WALL_MOVE, _on_wall
+    from generators.decor.placement import WALL_FLUSH, Prop
+    from generators.room_context import _Mesh
+
+    def wall(pieces):
+        # wall pieces along y facing +x: (y0, y1, the foot's x, how far the knee at z = 10 is in)
+        verts, polys = [], []
+        for y0, y1, foot, knee in pieces:
+            for (z0, x0), (z1, x1) in (((0.0, foot), (10.0, foot + knee)), ((10.0, foot + knee), (20.0, foot))):
+                n = np.array([z1 - z0, 0.0, x0 - x1]) / math.hypot(z1 - z0, x1 - x0)
+                k = len(verts)
+                verts += [SimpleNamespace(x=x, y=y, z=z, nx=n[0], ny=0.0, nz=n[2])
+                          for x, y, z in ((x0, y0, z0), (x0, y1, z0), (x1, y1, z1), (x1, y0, z1))]
+                polys += [SimpleNamespace(v1=k, v2=k + 1, v3=k + 2, material=0),
+                          SimpleNamespace(v1=k, v2=k + 2, v3=k + 3, material=0)]
+        return _Mesh(SimpleNamespace(vertices=verts, polygons=polys, materials=[SimpleNamespace(name="wall")]))
+
+    model = SimpleNamespace(vertices=[SimpleNamespace(x=x, y=y, z=z) for x in (-0.5, -0.3)
+                                      for y in (-1.0, 1.0) for z in (0.0, 2.0)])
+    prop = Prop("PLATE", "torch", "light", "wall", "neutral", 0.5 + WALL_FLUSH, 0.0, 12.0, 0.0, 1.0,
+                0.2, 2.0, 2.0, 0.0, False, "prop", "test", "on_wall")
+    got = _on_wall(prop, model, (-1.0, 0.0), wall([(-10.0, 10.0, 0.0, 2.0)]))
+    assert got is not None and got.x - prop.x > WALL_MOVE
+    assert got.x - 0.5 == pytest.approx(1.6 + WALL_FLUSH, abs=1e-6) and got.y == prop.y     # the face at z = 12
+    # Its own piece ends at y = 0.5; the next stands 3 u out into the room and leans too.
+    short = wall([(-10.0, 0.5, 0.0, 2.0), (0.5, 10.0, 3.0, 0.5)])
+    assert _on_wall(prop, model, (-1.0, 0.0), short) is None
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("label", sorted(DECORATED))
 def test_a_built_rooms_lights_share_a_height_and_once_kinds_stand_once(decorated, label):

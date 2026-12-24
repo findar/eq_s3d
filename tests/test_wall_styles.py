@@ -4,6 +4,7 @@ Each bad value fails with a line naming the file, the table, the field and what 
 expected, as the topology rules do, because a prompt will one day write these.
 """
 
+import math
 import random
 import subprocess
 import sys
@@ -11,7 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from generators.wall_styles import RECT, WALLS_DIR, load_style, load_styles
+from generators.room_context import WALL_NZ
+from generators.wall_styles import LEAN_LIMIT, RECT, WALLS_DIR, WallRelief, load_style, load_styles
 from generators.topology.ruleset import RuleSetError
 
 GOOD = """
@@ -75,6 +77,59 @@ def test_a_bad_value_is_named(tmp_path, old, new, field, expected):
     hit = [line for line in lines if field in line and expected in line]
     assert hit, lines
     assert all(line.startswith("s.toml › ") for line in lines)
+
+
+RELIEF = """
+[relief]
+materials = ["cave_rock", "ice"]
+depth_h = [0.1, 0.5]
+knee = [0.4, 0.6]
+knee_from_h = 1.5
+max_lean = 11
+foot_lean = 5.5
+"""
+
+
+def test_a_relief_table_loads_and_is_optional(tmp_path):
+    """S-488-Req-1: the rule data says which walls are natural and how far they lean."""
+    assert _load(tmp_path, GOOD).relief is None
+    assert _load(tmp_path, GOOD + RELIEF).relief == WallRelief(
+        ("cave_rock", "ice"), (0.1, 0.5), (0.4, 0.6), 1.5, 11.0, 5.5)
+
+
+@pytest.mark.parametrize("old, new, field, expected", [
+    ('materials = ["cave_rock", "ice"]\n', "", "materials", "required"),
+    ('["cave_rock", "ice"]', '"ice"', "materials", "an array"),
+    ('["cave_rock", "ice"]', "[]", "materials", "at least one texture family"),
+    ('["cave_rock", "ice"]', '["cave_rock", "cheese"]', "materials[1]", "cave_rock"),
+    ("depth_h = [0.1, 0.5]\n", "", "depth_h", "required"),
+    ("depth_h = [0.1, 0.5]", "depth_h = [0.5, 0.1]", "depth_h", "low <= high"),
+    ("knee = [0.4, 0.6]\n", "", "knee", "required"),
+    ("knee = [0.4, 0.6]", "knee = [0.4, 1.0]", "knee", "from 0.1 to 0.9"),
+    ("knee_from_h = 1.5\n", "", "knee_from_h", "required"),
+    ("knee_from_h = 1.5", 'knee_from_h = "tall"', "knee_from_h", "a number from"),
+    ("max_lean = 11\n", "", "max_lean", "required"),
+    ("max_lean = 11", "max_lean = 11.5", "max_lean", "under 11.5"),
+    ("max_lean = 11", 'max_lean = "steep"', "max_lean", "under 11.5"),
+    ("foot_lean = 5.5\n", "", "foot_lean", "required"),
+    ("foot_lean = 5.5", "foot_lean = -1", "foot_lean", "from 0"),
+    ("max_lean = 11", "max_lean = 5", "foot_lean", "at most max_lean"),
+    ("max_lean = 11", "max_lean = 11\nmin_lean = 1", "min_lean", "one of"),
+])
+def test_a_bad_relief_value_is_named(tmp_path, old, new, field, expected):
+    assert old in RELIEF
+    with pytest.raises(RuleSetError) as err:
+        _load(tmp_path, GOOD + RELIEF.replace(old, new))
+    lines = [str(e) for e in err.value.errors]
+    assert len(lines) == 1 and lines[0].startswith("s.toml › ") and "relief" in lines[0], lines
+    assert err.value.errors[0].field == field and expected in lines[0], lines
+
+
+def test_the_natural_styles_lean_and_built_does_not():
+    styles = load_styles()
+    assert {n for n, s in styles.items() if s.relief is not None} == {"rough", "hewn"}
+    # The steepest lean the loader takes is still a wall to what reads the mesh.
+    assert math.sin(math.radians(LEAN_LIMIT)) < WALL_NZ
 
 
 def test_a_facet_style_has_no_cell_size_or_fill(tmp_path):

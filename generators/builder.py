@@ -876,8 +876,9 @@ def _at_origin(prop, model: TerFile):
 #: How far behind and before a wall Prop's model the wall mesh is looked for (u); its nearest
 #: point then stands ``placement.WALL_FLUSH`` off it.
 WALL_REACH = 4.0
-#: The most the wall mesh may move a wall Prop from placement's spot (u): further, the face it
-#: was given is a short jog it overhangs (a corner, a notch), and it drops.
+#: The most the wall mesh may move a wall Prop from placement's spot (u), besides how far the
+#: wall leans there: further, the face it was given is a short jog it overhangs (a corner, a
+#: notch), and it drops.
 WALL_MOVE = 1.0
 OFF_THE_WALL = "no wall: the wall mesh at its height is more than 1 u from its spot"
 
@@ -891,12 +892,13 @@ def _on_wall(prop, model: TerFile, side: Tuple[float, float], mesh):
     ``wall_side``); unchanged when no ray meets a wall within ``WALL_REACH``. None when the
     move would be more than ``WALL_MOVE``: the model overhangs the end of a short wall piece
     (in a corner or a notch, rays from its far side meet the next wall), and no spot along
-    that normal is flush with its own face."""
+    that normal is flush with its own face. Where the wall it meets leans (S-488-Req-6), the
+    move is counted from that wall's line at the foot, which is where placement read it."""
     import math
     import numpy as np
     from dataclasses import replace
     from generators.decor.placement import WALL_FLUSH
-    from generators.room_context import WALL_NZ
+    from generators.room_context import WALL_NZ, leaned_pieces
 
     c, s = math.cos(prop.yaw), math.sin(prop.yaw)
     to_wall = np.array([c * side[0] - s * side[1], s * side[0] + c * side[1], 0.0])
@@ -904,8 +906,8 @@ def _on_wall(prop, model: TerFile, side: Tuple[float, float], mesh):
     rot = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
     w = v @ rot.T * prop.scale + (prop.x, prop.y, prop.z)
     lo, hi = w.min(axis=0) - WALL_REACH, w.max(axis=0) + WALL_REACH
-    pick = mesh.within(lo[0], lo[1], lo[2] + WALL_REACH, hi[0], hi[1], hi[2] - WALL_REACH) \
-        & (np.abs(mesh.normal[:, 2]) < WALL_NZ) & (mesh.normal[:, :2] @ -to_wall[:2] > 0.5)
+    facing = (np.abs(mesh.normal[:, 2]) < WALL_NZ) & (mesh.normal[:, :2] @ -to_wall[:2] > 0.5)
+    pick = mesh.within(lo[0], lo[1], lo[2] + WALL_REACH, hi[0], hi[1], hi[2] - WALL_REACH) & facing
     if not pick.any():
         return prop
     tri = mesh.tri[pick]
@@ -929,7 +931,15 @@ def _on_wall(prop, model: TerFile, side: Tuple[float, float], mesh):
     gap = float(np.where(hit, t, np.inf).min()) - WALL_REACH     # nearest vertex to the wall
     move = gap - WALL_FLUSH
     if abs(move) > WALL_MOVE:
-        return None
+        # The wall it meets, down to its foot: how far does it lean there?
+        i, j = np.unravel_index(int(np.where(hit, t, np.inf).argmin()), t.shape)
+        met = np.nonzero(pick)[0][ok][j]
+        column = np.nonzero(mesh.within(lo[0], lo[1], -np.inf, hi[0], hi[1], np.inf) & facing)[0]
+        x, y = w[i, :2] + to_wall[:2] * gap
+        lean = next((p.off_line(x, y, (to_wall[0], to_wall[1])) for p in leaned_pieces(mesh.tri[column])
+                     if met in column[p.tris]), None)
+        if lean is None or abs(move - lean) > WALL_MOVE:
+            return None
     return replace(prop, x=prop.x + to_wall[0] * move, y=prop.y + to_wall[1] * move)
 
 
