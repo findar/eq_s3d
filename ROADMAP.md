@@ -494,7 +494,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 456 | [district shapes](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | P-7 | done 2026-12-22 |
 | 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | done 2026-12-22 |
 | 458 | [stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | P-7 | done 2026-12-22 |
-| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | in flight |
+| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
 | 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
 | 461 | [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md) | P-9 | done 2026-12-21 |
 | 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | done 2026-12-21 |
