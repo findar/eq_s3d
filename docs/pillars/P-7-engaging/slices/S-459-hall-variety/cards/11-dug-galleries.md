@@ -22,12 +22,12 @@ Then write 459.3 again in `docs/acceptance/LOOKS.md`, under "Graph layout": the 
 Not this task, from the [archive's Notes](../archive.md#notes): a narrower gallery, a tunnel rule of its own with shorter runs, side cuts where the ore ran out, a gallery that swells into a worked chamber, timber props. If the floor and the break together still can't make a gallery read as one, say so in the Result and the Notes.
 
 ## Done when
-- [ ] A test in `tests/test_hall_length.py`: over mine delve seeds 1-16 at 30 rooms, every plain dug gallery (task 10's set) has a rock or earth floor material (no masonry or wood recipe) and a break of at least the value you set, a built corridor keeps its floor, and no other theme's corridors change (the counts before and after, and the value, in the commit body). `python -m pytest tests/test_hall_length.py -q` green.
-- [ ] The walk gate passes the 459.3 link (the server's generate validated in one attempt, or `python -m analyzer.traverse` on its build).
-- [ ] `python scripts/equiv.py check --fast` differs only in mine delve builds, re-recorded in a `Behaviour:` commit that names them.
-- [ ] `python -m pytest tests/test_texture_sheet.py -q` green (a gallery's rock floor is a kind of texture the sheet already names, or its slot is added in the same change).
-- [ ] 459.3 is in `docs/acceptance/LOOKS.md` again with its contents line, naming the seed, halls and rooms as built; `python scripts/check_links.py` clean. The integration note names its "Waiting on the user" row.
-- [ ] quick tier (gate and full: the lead's batch).
+- [x] A test in `tests/test_hall_length.py`: over mine delve seeds 1-16 at 30 rooms, every plain dug gallery (task 10's set) has a rock or earth floor material (no masonry or wood recipe) and a break of at least the value you set, a built corridor keeps its floor, and no other theme's corridors change (the counts before and after, and the value, in the commit body). `python -m pytest tests/test_hall_length.py -q` green.
+- [x] The walk gate passes the 459.3 link (the server's generate validated in one attempt, or `python -m analyzer.traverse` on its build).
+- [x] `python scripts/equiv.py check --fast` differs only in mine delve builds, re-recorded in a `Behaviour:` commit that names them.
+- [x] `python -m pytest tests/test_texture_sheet.py -q` green (a gallery's rock floor is a kind of texture the sheet already names, or its slot is added in the same change).
+- [x] 459.3 is in `docs/acceptance/LOOKS.md` again with its contents line, naming the seed, halls and rooms as built; `python scripts/check_links.py` clean. The integration note names its "Waiting on the user" row.
+- [x] quick tier (gate and full: the lead's batch).
 
 ## Pitfalls
 - [LESSONS](../../../../../../docs/LESSONS.md). Bar raiser: no loosened tests or bands; trace a corpus change before re-recording it.
@@ -37,3 +37,4 @@ Not this task, from the [archive's Notes](../archive.md#notes): a narrower galle
 - `rules/` is being edited by other sessions: fetch origin before you start and before you merge.
 
 ## Result
+✔ 45f9b75f · quick ✔ 6048 passed (the card's two files, `-n 0`: 35 passed); gate and full: lead batch. The floor is rock on all 222 long dug halls (104 were laid) and every break is 0.15 or more; walk gate 24 of 24. The walls may still not read dug: the rest is in the held mesh ([archive Notes](../archive.md#notes)). Looked at as a plot from above only, not in 3D.
