@@ -10,6 +10,13 @@ folders = ["ai", "analyzer", "core", "exporters", "generators", "packs", "scene"
 # Folders of modules that are tools, not the product, and are in no part.
 outside = ["scripts", "tests"]
 
+# The theme check (phase 4d, step 7): a string constant in a module of `folders`, or in a
+# file of `theme_also`, may not be a shipped theme's name. The names are the file names of
+# the folder `theme_files`; the check reads no theme file. The names it lets through are
+# the `[[theme_names]]` tables at the end of this file.
+theme_files = "rules/themes"
+theme_also = ["main.py"]
+
 # ==== Recorded violations. Imports that break the table today, by part pair.
 # This list only gets shorter. When an import goes, delete its line or run
 # `python scripts/check_parts.py --write`; a new line needs `--record-new`, on purpose.
@@ -362,3 +369,47 @@ modules = [
     "server.browser",
     "server.browser_edits",
 ]
+
+# ==== Recorded theme names. A string constant that equals a shipped theme's name and is the
+# name of something else there: a style profile, a room type, a word a person types.
+# This list is written by hand, and no flag of scripts/check_parts.py writes it: a line
+# added by a flag would have no reason, and "it is not a theme here" is the only reason a
+# name may be recorded. `count` is how many such constants the module holds: one more fails
+# (a new use can't hide behind a recorded one) and one fewer fails (lower the count, or
+# delete the table). `what` is required. A theme compared by name is never recorded: it
+# moves into the theme's file.
+[[theme_names]]
+module = "generators.layout"
+name = "cave"
+count = 3
+what = "a style profile's name (styles/cave.json), which a theme reaches through its file's `profile`: the keys of PROFILE_RUN_FACTOR, JITTER_PROFILES and HALL_RUN_SLOPE"
+
+[[theme_names]]
+module = "generators.semantics"
+name = "warren"
+count = 3
+what = "a room type's name: its key and its name in ROOM_TYPES, and its key in FLOOR_POOLS, a table keyed by room type"
+
+[[theme_names]]
+module = "generators.textures.factory"
+name = "cave"
+count = 1
+what = "a word looked for in a material's description, to pick a texture kind (with rock, boulder, cliff)"
+
+[[theme_names]]
+module = "ai.edits"
+name = "tomb"
+count = 1
+what = "a word a person types for a room type (_TYPE_WORDS: tomb is an ossuary)"
+
+[[theme_names]]
+module = "ai.edits"
+name = "temple"
+count = 1
+what = "a word a person types for a room type (_TYPE_WORDS: temple is a shrine)"
+
+[[theme_names]]
+module = "analyzer.style_builder"
+name = "cave"
+count = 1
+what = "a style profile's name: the key of the stock zones the cave profile is measured from"

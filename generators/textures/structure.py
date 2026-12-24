@@ -3,8 +3,12 @@ belongs to, where the pixel sits in its piece, and how far it is from the piece'
 
 The brief writes it (``brief.write_brief``, ``structure/<material>.npz``) so that an art tool can
 draw a texture's joints itself, exactly where the mesh expects them, and need not trust an image
-model to keep them straight. It is geometry only: no height, bevel, light, colour or mark. How a
+model to keep them straight. It is geometry only: no bevel, light, colour or mark. How a
 texture is shaded is the art tool's business, and nothing here stores a setting for it.
+
+Two families are their shapes and no more (a wall of bones, a trim's profile), so for those
+alone the file also carries the placeholder's own height (``RELIEF``, step 480): a guide to the
+forms, not a demand.
 
 Each family's structure comes from the same layout call its painter makes, with the recipe's own
 numbers, so the joints given are the placeholder picture's joints. A family whose painter lays no
@@ -26,6 +30,12 @@ ARRAYS = ("piece", "dx", "dy", "piece_w", "piece_h", "edge", "joint", "carved")
 #: What a vault of mouldings adds, written after ``ARRAYS`` (step 479): where its ribs or rails
 #: and its bosses are. No other texture has them.
 MOULDINGS = ("rib", "boss", "rib_w", "rib_foot", "boss_r")
+#: What a wall of bones and a trim add, written last (step 480): the placeholder's own height
+#: (0 at the ground, 1 at the highest point), what each pixel is, and where a bone is hollow.
+#: No other texture has them.
+RELIEF = ("relief", "kind", "hole")
+#: ``kind``'s values.
+GROUND, SKULL, BONE, STONE = 0, 1, 2, 3
 
 
 def _bonded(bond: str, block, joint: float) -> Dict[str, np.ndarray]:
@@ -225,13 +235,103 @@ def _planks(params: Dict[str, Any], seed: int = 0) -> Dict[str, np.ndarray]:
             "joint": seam}
 
 
+def _boxed(piece: np.ndarray, whole=(0,)) -> Dict[str, np.ndarray]:
+    """Each pixel's place in the box round its piece, and the box's size, worked out across the
+    tile's edge (as ``_irregular`` does). A piece in *whole* is the tile itself."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float64)
+    count = int(piece.max()) + 1
+    out = {}
+    for key, pos in (("dx", x), ("dy", y)):
+        ang = pos / SIZE * 2 * np.pi
+        cs = np.bincount(piece.ravel(), np.cos(ang).ravel(), count)
+        sn = np.bincount(piece.ravel(), np.sin(ang).ravel(), count)
+        centre = (np.arctan2(sn, cs) / (2 * np.pi) * SIZE) % SIZE
+        off = (pos - centre[piece] + SIZE / 2) % SIZE - SIZE / 2
+        lo = np.full(count, np.inf)
+        hi = np.full(count, -np.inf)
+        np.minimum.at(lo, piece.ravel(), off.ravel())
+        np.maximum.at(hi, piece.ravel(), off.ravel())
+        size = (hi - lo)[piece] + 1
+        for w in whole:
+            off, size = np.where(piece == w, pos, off), np.where(piece == w, SIZE, size)
+            lo[w] = 0
+        out[key] = off - lo[piece]
+        out["piece_w" if key == "dx" else "piece_h"] = size
+    return out
+
+
+def _to_edge(piece: np.ndarray) -> np.ndarray:
+    """How far each pixel is from the nearest pixel of another piece, round the tile's edge."""
+    from scipy.ndimage import distance_transform_edt
+    t = np.tile(piece, (3, 3))
+    inside = np.ones(t.shape, bool)
+    for axis in (0, 1):
+        for step in (1, -1):
+            inside &= np.roll(t, step, axis) == t
+    return distance_transform_edt(inside)[SIZE:2 * SIZE, SIZE:2 * SIZE] + 0.5
+
+
+def _bones(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
+    """A wall of bones (``painters.crafted.bones``: stacked, cemented, or a wall of skulls): one
+    piece to a bone or skull, as the painter stamps them, and piece 0 the ground between (dark
+    gaps, or mortar). No joint: the ground is what lies between two bones. The shelves' boards
+    and posts aren't read out."""
+    from .painters.crafted import bones_wall
+    wall = bones_wall(params, seed)
+    if wall is None:
+        return None
+    bone = wall.ids >= 0
+    piece = np.where(bone, wall.ids + 1, 0)
+    return {"piece": piece, **_boxed(piece), "edge": _to_edge(piece), "joint": 0.0,
+            "relief": wall.h / float(wall.h.max()),
+            "kind": np.where(bone, np.where(wall.kind == 1, SKULL, BONE), GROUND), "hole": wall.holes & bone}
+
+
+def _trim(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
+    """A trim whose profile is read out (``painters.crafted.trim``): a brick sill and a knuckle
+    cornice. Every other profile gives ``None``."""
+    from .painters.crafted import KNUCKLES, SILL, X, Y, _p, knuckle_heads
+    prof = _p("trim", params)["profile"]
+    full = np.ones((SIZE, SIZE), np.float32)
+    if prof == "sill":
+        # A course of bricks on edge, ends out: each brick is one piece from the tile's top (its
+        # top face, seen a little from above) down its end to the row its shadow starts at.
+        # Piece 0 is the wall under it. The joint is between two bricks' sides.
+        top, foot, n = SILL
+        w = SIZE / n
+        dx = X % w
+        brick = Y < foot
+        side = np.minimum(dx, w - dx)
+        relief = np.where(Y < top, 0.7 + 0.3 * Y / top, 1.0) - np.where(side < 2.5, 0.2, 0.0)
+        return {"piece": np.where(brick, np.floor(X / w).astype(int) % n + 1, 0),
+                "dx": np.where(brick, dx, X), "dy": np.where(brick, Y, Y - foot),
+                "piece_w": np.where(brick, w, SIZE), "piece_h": np.where(brick, foot, SIZE - foot),
+                "edge": np.where(brick, side, Y - foot + 0.5), "joint": 5.0,
+                "relief": np.where(brick, relief, 0.0), "kind": np.where(brick, STONE, GROUND),
+                "hole": np.zeros((SIZE, SIZE), bool)}
+    if prof == "knuckles":
+        # A stone lip and its chamfer across the tile's top (piece 1), then two rows of bone
+        # ends, each end a piece; piece 0 is the dark between them and the wall under them.
+        lip, chamfer, foot = KNUCKLES
+        h, ids = knuckle_heads(np.random.default_rng(seed).uniform(-0.06, 0.06, (2, 4)))
+        stone, bone = Y < chamfer, h > 0.02
+        piece = np.where(stone, 1, np.where(bone, ids + 2, 0))
+        box = _boxed(piece, whole=(0, 1))
+        box["piece_h"] = np.where(stone, chamfer, box["piece_h"])
+        slope = np.where(Y < lip, 1.0, 1.0 - 0.5 * (Y - lip) / (chamfer - lip))
+        return {"piece": piece, **box, "edge": _to_edge(piece), "joint": 0.0,
+                "relief": np.where(stone, slope, np.where(bone, 0.8 * h / float(h.max()), 0.0)),
+                "kind": np.where(stone, STONE, np.where(bone, BONE, GROUND)), "hole": np.zeros((SIZE, SIZE), bool)}
+    return None
+
+
 _FAMILIES = {"planks": _planks, "dressed_stone": _blocks, "brick": _blocks, "flagstone": _flagstone, "cobble": _cobble,
-             "polished": _polished, "timber": _timber, "vault": _vault}
+             "polished": _polished, "timber": _timber, "vault": _vault, "bones": _bones, "trim": _trim}
 
 
 def structure(entry) -> Optional[Dict[str, np.ndarray]]:
     """The structure of a brief ``Entry``'s texture (``ARRAYS``, then ``MOULDINGS`` for a vault
-    of mouldings), or ``None``. A carved band or panel is its wall's structure, with ``carved``
+    of mouldings and ``RELIEF`` for a wall of bones or a trim), or ``None``. A carved band or panel is its wall's structure, with ``carved``
     marking the rows or the rect the carving takes (``brief.carving``); every other texture's
     ``carved`` is all zero."""
     make = _FAMILIES.get(entry.family or "")
@@ -252,14 +352,17 @@ def structure(entry) -> Optional[Dict[str, np.ndarray]]:
             **{k: np.ascontiguousarray(found[k], dtype=np.float32) for k in ("dx", "dy", "piece_w", "piece_h", "edge")},
             "joint": np.float32(found["joint"]), "carved": carved,
             **{k: np.ascontiguousarray(found[k], dtype=np.float32) if np.ndim(found[k]) else np.float32(found[k])
-               for k in MOULDINGS if k in found}}
+               for k in MOULDINGS if k in found},
+            **({"relief": np.ascontiguousarray(found["relief"], dtype=np.float32),
+                "kind": np.ascontiguousarray(found["kind"], dtype=np.uint8),
+                "hole": np.ascontiguousarray(found["hole"], dtype=np.uint8)} if "relief" in found else {})}
 
 
 def save(path: Path, arrays: Dict[str, np.ndarray]) -> None:
     """Write *arrays* as an ``.npz`` that ``numpy.load`` reads, with fixed dates in the archive so
     two runs give the same bytes (``numpy.savez`` stamps the time)."""
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for key in ARRAYS + tuple(k for k in MOULDINGS if k in arrays):
+        for key in ARRAYS + tuple(k for k in MOULDINGS + RELIEF if k in arrays):
             buf = io.BytesIO()
             np.save(buf, np.asarray(arrays[key]), allow_pickle=False)
             info = zipfile.ZipInfo(f"{key}.npy", date_time=(1980, 1, 1, 0, 0, 0))

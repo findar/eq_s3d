@@ -155,9 +155,70 @@ def test_a_piece_keeps_its_number_across_the_tiles_edge():
     assert cut.any() and (got["piece"][cut, 0] == got["piece"][cut, -1]).all()
 
 
-@pytest.mark.parametrize("name", ["tomb_rock_wall", "craft_trim_sill_wall", "craft_ossuary_wall"])
+@pytest.mark.parametrize("name", ["tomb_rock_wall", "craft_ossuary_shelves_wall"])
 def test_a_texture_with_no_pieces_read_out_gives_none(name):
     assert S.structure(entry(name)) is None
+
+
+@pytest.mark.parametrize("name", ["craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall"])
+def test_a_wall_of_bones_gives_each_bone_its_shape_and_what_it_is(name):
+    """S-480: a piece to a bone, the ground piece 0, and the placeholder's own height."""
+    from generators.textures.painters import paint, seed_for
+    e = entry(name)
+    got = S.structure(e)
+    assert tuple(got) == S.ARRAYS + S.RELIEF
+    ground, skull = got["piece"] == 0, got["kind"] == S.SKULL
+    assert ((got["kind"] == S.GROUND) == ground).all() and skull.any() and (got["kind"] == S.BONE).any()
+    assert got["relief"].min() == 0 and got["relief"].max() == 1 and (got["relief"][ground] == 0).all()
+    assert (got["relief"][~ground] > 0).all()
+    assert got["hole"].any() and not got["hole"][ground].any() and got["hole"][skull].mean() > 0.03
+    assert (got["dx"] <= got["piece_w"] + 1e-3).all() and (got["dy"] <= got["piece_h"] + 1e-3).all()
+    assert got["piece_w"][~ground].max() < S.SIZE / 2                        # a bone, not the tile
+    # A bone cut by the tile's edge is one bone: its offsets run on across the edge.
+    cut = (got["piece"][:, 0] > 0) & (got["piece"][:, 0] == got["piece"][:, -1])
+    assert cut.any() and np.allclose(got["dx"][cut, 0], got["dx"][cut, -1] + 1)
+    # They are the picture's own bones: it is darker in the hollows and between the bones.
+    lum = (paint("bones", e.params, e.color, seed_for(e.name))[..., :3].astype(np.float64) / 255.0) @ LUMA
+    solid = ~ground & (got["hole"] == 0)
+    assert lum[got["hole"] == 1].mean() < lum[solid].mean() * 0.6
+    assert lum[ground & (got["edge"] > 2)].mean() < lum[solid].mean() * (0.95 if "cemented" in name else 0.6)
+
+
+def test_a_sill_and_a_knuckle_cornice_give_their_shapes():
+    """S-480: the two trims read out, and the bands the placeholder paints them in."""
+    from generators.textures.painters import paint, seed_for
+    sill, knuckles = S.structure(entry("craft_trim_sill_wall")), S.structure(entry("craft_trim_knuckles_wall"))
+    for got in (sill, knuckles):
+        assert tuple(got) == S.ARRAYS + S.RELIEF and not got["hole"].any()
+        assert got["relief"].min() == 0 and got["relief"].max() == 1
+        assert ((got["kind"] == S.GROUND) == (got["piece"] == 0)).all() and (got["relief"][got["piece"] == 0] == 0).all()
+    # Seven bricks, ends out, over the wall in their shadow; the joints between them are darker.
+    assert set(np.unique(sill["piece"])) == set(range(8)) and (sill["piece"][-1] == 0).all()
+    e = entry("craft_trim_sill_wall")
+    lum = (paint("trim", e.params, e.color, seed_for(e.name))[..., :3].astype(np.float64) / 255.0) @ LUMA
+    face = (sill["piece"] > 0) & (sill["relief"] > 0.75)
+    assert lum[(sill["piece"] > 0) & (sill["edge"] < sill["joint"] / 2)][60:].mean() < lum[face & (sill["edge"] > 6)].mean()
+    assert lum[sill["piece"] == 0].mean() < lum[face].mean() * 0.75
+    # A stone lip across the top, then eight bone ends, brighter than the dark between them.
+    assert (knuckles["piece"][0] == 1).all() and (knuckles["kind"][0] == S.STONE).all()
+    ends = knuckles["kind"] == S.BONE
+    assert len(np.unique(knuckles["piece"][ends])) == 8
+    e = entry("craft_trim_knuckles_wall")
+    lum = (paint("trim", e.params, e.color, seed_for(e.name))[..., :3].astype(np.float64) / 255.0) @ LUMA
+    between = (knuckles["piece"] == 0) & (np.arange(S.SIZE)[:, None] < 200)
+    assert lum[between].mean() < lum[ends].mean() * 0.75
+
+
+def test_only_bones_and_trims_have_relief_and_numpy_reads_it(tmp_path):
+    got = S.structure(entry("craft_skull_wall_wall"))
+    S.save(tmp_path / "a.npz", got)
+    S.save(tmp_path / "b.npz", got)
+    assert (tmp_path / "a.npz").read_bytes() == (tmp_path / "b.npz").read_bytes()
+    with np.load(io.BytesIO((tmp_path / "a.npz").read_bytes())) as back:
+        assert tuple(back.files) == S.ARRAYS + S.RELIEF
+        for key in back.files:
+            assert np.array_equal(back[key], got[key])
+    assert not set(S.RELIEF) & set(S.structure(entry("tomb_wall"))) and not set(S.RELIEF) & set(_vault_of_mouldings("rib")[0])
 
 
 def test_two_saves_are_the_same_bytes_and_numpy_reads_them(tmp_path):

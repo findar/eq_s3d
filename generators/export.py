@@ -11,7 +11,10 @@ An Export renames, it never rebuilds:
   ``<name>.zon`` renamed to ``ter_<short>.ter`` and ``<short>.zon`` and the ZON's
   first model reference set to ``TER_<SHORT>.TER``. Every other entry (textures,
   placed and unplaced ``.mod`` files, whatever the build packed) is carried
-  through byte for byte under its own name. ``PfsArchive`` computes each CRC
+  through byte for byte under its own name. So a build that holds a model copied
+  from an EverQuest install (a ``stock_...`` ``.mod``, in a build saved before
+  asset packs) is refused, before anything is written: no EverQuest art leaves in
+  an Export (:func:`stock_models`). ``PfsArchive`` computes each CRC
   from the entry's name when it writes, so the renamed entries get EQ's CRC for
   their new names (docs/LESSONS.md "PFS CRC").
 * ``maps/<short>.txt`` ... ``maps/<short>_3.txt``: the build's map files, same
@@ -48,6 +51,7 @@ from core.pfs import PfsArchive
 from core.zon import ZonFile
 from generators.sqlexport import SqlExportError, export_sql
 from generators.zone_spec import ZoneSpec
+from scene.types import STOCK_FILE, stock_name
 
 #: The sub-folder of a build directory that holds its Exports.
 EXPORT_DIR = "export"
@@ -149,10 +153,26 @@ def _load_spec(build_dir: Path, name: str) -> ZoneSpec:
         raise ExportError(f"{path.name}: {type(exc).__name__}") from None
 
 
+def stock_models(src: PfsArchive) -> List[str]:
+    """The archive's models copied from an EverQuest install, by entry name: every
+    ``.mod`` the stock importer named (``scene.types.stock_name``, the test the glTF export
+    leaves them out by). A build made since asset packs has none."""
+    return [f.name for f in src.files
+            if f.name.lower().endswith(".mod") and stock_name(f.name)]
+
+
 def export_archive(src: PfsArchive, name: str, short: str) -> PfsArchive:
     """The exported archive: ``src``'s entries with the TER and ZON renamed for
     ``short`` and the ZON's first model set to ``TER_<SHORT>.TER``; every other
-    entry carried through unchanged."""
+    entry carried through unchanged. Raises :class:`ExportError` for an archive
+    that holds stock models (:func:`stock_models`)."""
+    stock = stock_models(src)
+    if stock:
+        n = len(stock)
+        raise ExportError(
+            f"{name} is an old build: it holds {n} model{'' if n == 1 else 's'} copied from "
+            f"an EverQuest install ({STOCK_FILE}...), and EverQuest's art is never exported. "
+            f"Build the zone again, then export the new build")
     ter_old, zon_old = f"ter_{name}.ter", f"{name}.zon"
     out = PfsArchive()
     seen = set()
@@ -320,7 +340,8 @@ def export_build(build_dir: Path, shortname: Optional[str] = None, *,
 
     Raises :class:`UnknownShortname` for a name off the Known_Zone_List (before
     anything is written) and :class:`ExportError` when the build lacks a file the
-    Export reads. A Format_Checker failure does not raise: the archive and files
+    Export reads, or holds models copied from EverQuest (also before anything is
+    written). A Format_Checker failure does not raise: the archive and files
     are written, ``result.format`` names the failure, and no SQL is written.
     """
     short = resolve_shortname(shortname)

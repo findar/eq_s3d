@@ -1,6 +1,6 @@
 # Requirements — S-326 Zone walls build (roadmap step 326)
 
-> **STATUS: roadmap step 326, ready.** Drafted 2026-12-07 at master `37ab8d82` by the lead.
+> **STATUS: roadmap step 326, done 2026-12-23.** Drafted 2026-12-07 at master `37ab8d82` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-8 World](../../PLAN.md).
 
 ## Introduction

@@ -51,8 +51,8 @@ Stock bounds an outdoor zone with an invisible `M0000_MDF` shell: a lid, a floor
 ground, with its zone lines about 18 u in front of it ([step 324](slices/S-324-zone-line-walls/design.md)). A
 wilderness builds the same ([step 326](slices/S-326-zone-walls-build/tasks.md)):
 
-- a `vista` edge, side walls, a lid and a floor in one hidden material (`library.HIDDEN_SHADER`, `Boundary.fx` until
-  the client check, [P-8-5](OPEN.md#p-8-5)), with the ground running on past them as scenery;
+- a `vista` edge, side walls, a lid and a floor in one hidden material (`library.HIDDEN_SHADER`, `Boundary.fx`; the
+  wall's look in the game passed without the other material being tried, [P-8-5](OPEN.md#p-8-5)), with the ground running on past them as scenery;
 - each zone line's `ATP` box is a gate across its wall;
 - the walk gate stops at a wall standing on uncut ground;
 - the map outlines the play area inside the walls and draws each zone line on its wall.

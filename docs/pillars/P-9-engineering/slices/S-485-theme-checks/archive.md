@@ -1,0 +1,31 @@
+# Archive — S-485 Checks that keep themes in their files
+
+## What landed
+
+| Task | Commit | What |
+|---|---|---|
+| 1 | `983d23cd` | [`scripts/check_parts.py`](../../../../../scripts/check_parts.py) fails on a string constant that is a shipped theme's name, in every module of the part map's folders and in `main.py`; [`scripts/parts.toml`](../../../../../scripts/parts.toml) names the theme folder and holds the six hand-written `[[theme_names]]` tables (ten constants) |
+| 2 | `22d2ddab` | [`tests/test_theme_files.py`](../../../../../tests/test_theme_files.py): every shipped theme lists every colour role any of them lists, and every surface of every theme resolves to a recipe, the 15 that take the fallback pinned by name |
+| 3 | `bf9194aa` | [`tests/test_pack_sheet_build.py`](../../../../../tests/test_pack_sheet_build.py): the world mesh is the same with and without a pack of texture sheets |
+| 4 | this close | Trackers; P-9's `DESIGN.md` describes the three checks and what step 7 ruled on the names left; the held-files line of `AGENTS.md` |
+
+One merge, `890d1356`. No build changed: the whole corpus is the same at the close (47 of 47 cases), and the lead's batch over `43bd3521` passed the gate (889 passed) and all of the full run (8497 passed) but two tests that are not this step's: the tomb golden of `tests/test_decor_builds.py`, which step 482's tomb ceiling moved and did not re-record (it passes on the commit before that step's merge and gives the batch's hash on the merge), and the texture timing test of [P-9-46](../../OPEN.md#p-9-46) (2.22 s against its 2 s budget under full load; it passes alone).
+
+The phase's "Done when", read against the code at the close: `python scripts/check_parts.py` exits 0 and no recorded name is a theme compared by name; on a scratch copy of the tree, `if theme == "tomb":` written into a module exits 1 and names the line; the mesh comparison test passes. What is left for the phase is step 8's line, the brief fixture.
+
+## Decisions
+
+1. The lead's rulings at opening (2026-12-23): no theme's name is left in code to move, so the step is three checks. The phase's "no theme name under `generators/`" is read as: the check exits 0 and every recorded line is another thing's name (a style profile, a room type, a typed word) with its reason; the profile tables and the room type `warren` are not renamed. A name is a whole string constant, found with `ast`; example text in error messages, comments, `scripts/`, `tests/` and `web/src/` are not checked. The check covers every module of the part map plus `main.py`, takes the names from the stems of `rules/themes/*.toml`, and its recorded list is hand-written with a required reason and a count that fails both ways. Task 1's commit has a plain subject, since the commit check refuses a `Move:` that changes a checker. The surfaces test pins the 15 fallbacks by name; writing their rows is not this step (P-5-407 does it for four themes). The mesh test reuses the existing pair of builds.
+2. Task 1, what counts as a theme's name in code: a string constant (`ast.Constant`) whose whole value is a shipped theme's name, or whose value split on spaces and commas is names and nothing else; one finding for each name in it. The pieces of an f-string count like any other. Not counted: a string that is a statement of its own (a docstring, a note under an assignment), a comment, a name inside longer text, a name built at run time.
+3. Task 1, where the check looks: every module of the part map's `folders`, and the files of the map's `theme_also` (`main.py`, as the module `main`). The names are the stems of `*.toml` in the map's `theme_files` folder (`rules/themes`); no file is read. A map with no `theme_files` key gets no theme check; one whose folder holds no file is a fault in the map.
+4. Task 1, the recorded list: six `[[theme_names]]` tables at the end of [`scripts/parts.toml`](../../../../../scripts/parts.toml), written by hand. `generators.layout` `cave` 3 and `analyzer.style_builder` `cave` 1 are a style profile's name; `generators.semantics` `warren` 3 is a room type's name; `generators.textures.factory` `cave` 1 is a word looked for in a material's description; `ai.edits` `tomb` 1 and `temple` 1 are words a person types. The count is the guard: more constants than recorded prints `NAME` and fewer prints `GONE`, each with the module's file and lines, and both exit 1. A table with no `what`, a count below 1, a module the check does not read, a name that is no theme and a table written twice are `MAP` faults. `--write` and `--record-new` never write the list. The check's last line counts the themes, the tables and their constants, and those under `generators/`.
+5. Task 2: the roles test takes its roles from the shipped files (the union of each file's `colours`; today `floor` and `wall`) and names none. The surfaces test holds every `<theme>_<surface>` to a recipe of a family the book has, found by theme where the file has the row and the book's fallback where it has none. 15 of the 36 take the fallback and are pinned by name in `_NO_ROW`: `war_city`, `warren`, `corrupted_sanctum` and `mine_delve` for all three surfaces; `lava_forge`, `ice_keep` and `cave` for the ceiling. A row added to a theme file edits that pin in the same commit.
+6. Task 3: the mesh test reads the one terrain file of each archive of the module's two builds (a plain dungeon at seed 7, with no sheet pack and with a pack of one replaced wall sheet) and holds positions, each triangle's corners and each triangle's material name equal, exactly and in order. It does not cover a themed zone or a pack that replaces every surface.
+
+## Follow-ups
+
+## Notes
+
+- The 15 surfaces that take the recipe book's fallback have no row of their own, and the three profile tables in `layout.py` are still keyed by the profile's name. Neither is an open item ([`design.md`](design.md#not-moved)); a row for each fallback is content work and would need its bytes proved.
+- The mesh test covers a plain dungeon with one sheet replaced: no themed zone, and no pack that replaces every surface.
+- The check's `--root` and `--map` flags are hidden from its help; the script's tests and the close's scratch copy use them.

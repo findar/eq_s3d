@@ -2,6 +2,15 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `aed22617` | `VALID_DUNGEON_THEMES` in [`ai/schema.py`](../../../../../ai/schema.py) is built from the theme files (`ai.themes.themes()`), in `place` order; [`tests/test_add_theme.py`](../../../../../tests/test_add_theme.py) lost its strict expected-failure mark in the same commit; `_SHIPPED` in [`tests/test_theme_files.py`](../../../../../tests/test_theme_files.py) pins the shipped names and places |
+| 2 | `37b51e24` | `THEMES` in [`scripts/rule_feature_survey.py`](../../../../../scripts/rule_feature_survey.py) and `ARCHETYPES` in [`scripts/sweep_themed_navigability.py`](../../../../../scripts/sweep_themed_navigability.py) take the list |
+| 3 | `5daed3a4` | [`tests/test_theme_list.py`](../../../../../tests/test_theme_list.py): the list, the server's listing, the command line, the Pages bundle's file rules and every reader held to the files; [`tests/conftest.py`](../../../../../tests/conftest.py) drops `EQ_S3D_THEMES` |
+| 4 | this close | Trackers; P-9's `DESIGN.md` says how the list is built and that a theme is added by its file alone; the held-files line of `AGENTS.md` |
+
+One merge, `ede6b5b3`. No build changed: the whole corpus is the same at the close, and the lead's batch over `9e406efd` passed the gate (889 passed) and all of the full run (8464 passed) but two tests that are not this step's: the tomb golden of `tests/test_decor_builds.py`, which step 482's tomb ceiling moved and did not re-record, and the texture timing test of [P-9-46](../../OPEN.md#p-9-46) (2.11 s against its 2 s budget under full load).
+
 ## Decisions
 
 1. The lead's rulings at opening (2026-12-23): the list and the test's mark change in one commit, since a strict expected failure that starts passing would fail the full run between two commits; readers keep importing the one list by its name; `tests/conftest.py` drops `EQ_S3D_THEMES` so the suite always tests the shipped themes; `scripts/grid_score.py` keeps its own order; `_SHIPPED` stays as the one written pin of the shipped names and order; comments naming `ai/schema.py` stay; the Pages proof is a test of the bundle's file rules, not a built bundle; a theme file added while a process runs shows after a restart.
@@ -16,3 +25,7 @@
 ## Follow-ups
 
 ## Notes
+
+- A comment in `ai/schema.py` (above `VALID_DISTRICT_RELATIONSHIPS`) still says the relationships are "written out, as the archetypes are". The themes are no longer written out; the relationships are. Left as it was: the file was held to the list, its comment and one import.
+- The comments in three rule files and two web files that name `ai/schema.py` `VALID_DUNGEON_THEMES` stay; each is still true (decision 1).
+- No reader did anything with the made-up theme's row that the design does not say (decision 7).

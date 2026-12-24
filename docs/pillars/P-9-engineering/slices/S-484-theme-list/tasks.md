@@ -22,7 +22,7 @@ Expected merges into master: 1, the step branch `agent/s484` (tasks 1 to 3); at 
   - Type: agent · Size: S · Depends: 1
   - Owns: `tests/test_theme_list.py` (new), `tests/conftest.py` (the setting dropped at its top only)
 
-- [ ] 4. Close
+- [x] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, this slice

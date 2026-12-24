@@ -49,9 +49,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 |---|---|---|---|---|
 | Phase 1 (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#phase-1--core-io)) | — | done | (before specs) | PFS read/write with EQ's CRC, TER/ZON serialisers, EQG assembler; WLD reader |
 | 17 | [`zone-generator-export`](slices/S-17-export/tasks.md) | done 2026-11-17, acceptance skipped at the user's word | 27 | Export under a known short name, SQL, bundle, `INSTALL.txt` |
-| 47 | [`S-47-zone-row`](slices/S-47-zone-row/tasks.md) | in flight | — | The zone row's sky, fog, clip planes and `ztype` from stock, by zone type ([P-3-4](OPEN.md#p-3-4)) |
+| 47 | [`S-47-zone-row`](slices/S-47-zone-row/tasks.md) | done 2026-12-23 | 5 | The zone row's sky, fog, clip planes and `ztype` from stock, by zone type ([P-3-4](OPEN.md#p-3-4)) |
 | 55 | [`S-55-door-models`](slices/S-55-door-models/tasks.md) | done 2026-12-23 | 1 merge | Doors use stock models that fit ([P-3-11](OPEN.md#p-3-11)) |
-| 84 | [`S-84-zone-row-doors`](slices/S-84-zone-row-doors/tasks.md) | in flight | — | The zone row's type, sky and fog; door models (P-3-4, P-3-11) |
+| 84 | [`S-84-zone-row-doors`](slices/S-84-zone-row-doors/tasks.md) | done 2026-12-23 | 4 | The zone row's type, sky and fog; door models (P-3-4, P-3-11) |
 | 105 | [`S-105-door-fit`](slices/S-105-door-fit/tasks.md) | done 2026-12-23 | 1 merge | Door choice by shape (P-3-14) |
 | 171 | [`S-171-door-width`](slices/S-171-door-width/tasks.md) | done 2026-12-03 | 2 | A door model never scaled far past its width (P-3-14, P-3-15) |
 | 173 | [`S-173-theme-doors`](slices/S-173-theme-doors/tasks.md) | done 2026-12-03 | 2 | A wide door per theme (P-3-16) |

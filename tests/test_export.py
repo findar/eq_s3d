@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,8 @@ from analyzer.zonelist import closest, is_known
 from core.pfs import PfsArchive, _filename_crc32, read_directory
 from core.ter import TerFile
 from core.zon import ZonFile
-from generators.export import EXPORT_DIR, UnknownShortname, export_build, resolve_shortname
+from generators.export import (EXPORT_DIR, ExportError, UnknownShortname, export_build,
+                               resolve_shortname)
 from generators.pipeline import generate_validated
 
 ZONE_TYPES = ("dungeon", "city", "wilderness", "outdoor_dungeon")
@@ -210,3 +212,26 @@ def test_a_failed_check_writes_no_sql(exports, monkeypatch):
     assert not res.format.passed and res.sql_written is False and calls == []
     monkeypatch.setattr(ex, "check_eqg", real)
     assert export_build(vb.build_dir, "arena").format.passed and len(calls) == 1
+
+
+def test_a_build_holding_stock_models_is_refused(exports, tmp_path):
+    """P-3-35: an old build's archive can hold models copied from EverQuest (``stock_*.mod``).
+    The Export refuses it and says to build again, writing nothing; the same build without
+    them exports. The old build is a copy with made-up entries added."""
+    vb = exports["dungeon"]["vb"]
+    old = tmp_path / "old"
+    shutil.copytree(vb.build_dir, old, ignore=shutil.ignore_patterns(EXPORT_DIR))
+    assert export_build(old).format.passed
+    name = ex.build_name(old)
+    arc = PfsArchive.from_file(old / f"{name}.eqg")
+    for entry in ("stock_lamp.mod", "STOCK_Crate.MOD", "stock_brass.dds"):
+        arc.add(entry, b"made up for the test")
+    arc.write_file(old / f"{name}.eqg")
+    before = _folder(old)
+    with pytest.raises(ExportError) as info:
+        export_build(old)
+    assert str(info.value) == (
+        f"{name} is an old build: it holds 2 models copied from an EverQuest install "
+        "(stock_...), and EverQuest's art is never exported. Build the zone again, then "
+        "export the new build")
+    assert _folder(old) == before                               # nothing written or removed

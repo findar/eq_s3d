@@ -297,7 +297,7 @@ def _bone_finish(wall, rng, base_color, ground, light=0.4):
     return _finish(tone, rng, colour, grit=0.05, spread=0.7)
 
 
-def _hague(p, rng, base_color):
+def _hague_wall(p, rng):
     """The Paris catacombs' hague (S-450): the best leg bones dry-stacked end
     on in level courses, no mortar, a course of skulls every few courses,
     broken bones and dark gaps behind. Rows wrap a whole number of bones
@@ -326,11 +326,16 @@ def _hague(p, rng, base_color):
             prof, holes = _bone_end(cy + rng.uniform(-0.8, 0.8), x, kind,
                                     course * rng.uniform(0.4, 0.47))
             wall.add(prof, rng.uniform(0.15, 0.55), holes, px=course * 0.35)
+    return wall
+
+
+def _hague(p, rng, base_color):
+    wall = _hague_wall(p, rng)
     ground = 0.05 + (fbm(rng, 16, 2) > 0.62) * 0.06
     return _bone_finish(wall, rng, base_color, ground)
 
 
-def _cemented(p, rng, base_color):
+def _cemented_wall(p, rng):
     """Bones set in mortar, the Évora and Faro chapels' way (S-450): thigh
     bones laid on their sides in rows, ends alternating, with pale mortar
     showing round them, and a row of skulls set face out every third row."""
@@ -352,11 +357,16 @@ def _cemented(p, rng, base_color):
             kind = "tibia" if rng.random() < 0.3 else "femur"
             wall.add(_femur(cy + rng.uniform(-0.6, 0.6), x, step * 0.86, course / 13,
                             flip=bool((i + r_) % 2), kind=kind), rng.uniform(0.3, 0.42), px=course * 0.18)
+    return wall
+
+
+def _cemented(p, rng, base_color):
+    wall = _cemented_wall(p, rng)
     mortar = 0.34 + (fbm(rng, 16, 3) - 0.5) * 0.06
     return _bone_finish(wall, rng, base_color, mortar, light=0.5)
 
 
-def _skull_wall(p, rng, base_color):
+def _skull_wall_wall(p, rng):
     """A wall of skulls, as in Czermna's chapel or Rome's Crypt of the Skulls
     (S-450): skulls packed face out in rows, each row set half a skull over
     from the one below, with a long bone laid along under each row."""
@@ -374,6 +384,11 @@ def _skull_wall(p, rng, base_color):
         for x in xs:
             prof, holes = _skull(cy - course * 0.06, x, course / 29, jaw=rng.random() < 0.6)
             wall.add(prof, rng.uniform(0.32, 0.48), holes, skull=True, scale=0.5, px=course * 0.3)
+    return wall
+
+
+def _skull_wall(p, rng, base_color):
+    wall = _skull_wall_wall(p, rng)
     ground = 0.06
     return _bone_finish(wall, rng, base_color, ground)
 
@@ -427,6 +442,16 @@ def _shelves(p, rng, base_color):
     edge = posts & ~board & ~(np.roll(posts, 1, 1) & np.roll(posts, -1, 1))
     rgb = np.where(edge[..., None], rgb * 0.5, rgb)
     return to_uint8(rgb)
+
+
+def bones_wall(params, seed):
+    """The wall of bones a ``bones`` picture is toned from, before any colour: the ``_Wall``
+    its layout stamps, drawn as the painter draws it (the same generator, the same order). For
+    the brief's structure (``textures.structure``, S-480). ``None`` for the shelves, whose
+    boards and posts are not bones."""
+    p = _p("bones", params)
+    make = {"stack": _hague_wall, "cemented": _cemented_wall, "skulls": _skull_wall_wall}.get(p["layout"])
+    return make(p, np.random.default_rng(seed)) if make else None
 
 
 @register("bones")
@@ -696,6 +721,36 @@ def _wear(tone, rng, n, dirt=0.16, chips=0.1):
     return np.where(chip, tone - chips, tone)
 
 
+#: A brick sill's bands (S-453): the row its face starts at, the row its shadow starts at, and
+#: how many brick ends cross the tile.
+SILL = (44, 214, 7)
+#: A knuckle cornice's bands (S-453): the lip's foot, the chamfer's foot, and where the shadowed
+#: wall under the bones starts.
+KNUCKLES = (30, 48, 226)
+
+
+def knuckle_heads(jitter):
+    """The bone ends of a knuckle cornice: their height, and which end each pixel belongs to
+    (-1 off every end). *jitter* is the painter's first draw, ``rng.uniform(-0.06, 0.06, (2, 4))``."""
+    lip, chamfer, foot = KNUCKLES
+    n = 4
+    w = SIZE / n
+    h = np.zeros_like(X, dtype=np.float64)
+    ids = np.full(X.shape, -1, np.int64)
+    for row, cy in enumerate((98, 174)):
+        for k in range(n):
+            cx = (k + 0.5 * row) * w + w / 2
+            r = 34 * (1 + jitter[row, k])
+            head = np.maximum(_dome(_ellipse(cy, cx - r * 0.3, r * 0.95, r * 0.7)),
+                              _dome(_ellipse(cy, cx + r * 0.3, r * 0.95, r * 0.7)))
+            notch = np.exp(-((_wrap(X - cx) / (r * 0.22)) ** 2)) * np.exp(-((_wrap(Y - cy) / (r * 0.6)) ** 2))
+            new = (head - notch * 0.14 * head) * (0.9 + jitter[row, k])
+            ids = np.where(new > h, row * n + k, ids)
+            h = np.maximum(h, new)
+    off = (Y < chamfer) | (Y >= foot)
+    return np.where(off, 0, h), np.where(off, -1, ids)
+
+
 def _profile(y, steps):
     """A moulding profile: a sum of rounded bands ``(centre, half, height)``."""
     h = np.zeros_like(y)
@@ -730,8 +785,7 @@ def trim(params, base_color, seed):
         # the wall. Its top is the lit band at the tile's top, seen a little from above; the
         # ends of the bricks make the face, each its own tone; the shadow it casts on the
         # wall darkens the tile's foot. The tile's top and foot are the band's edges.
-        top, foot = 44, 214
-        n = 7
+        top, foot, n = SILL
         w = SIZE / n
         col = np.floor(X / w).astype(np.int64) % n
         dx = (X % w)
@@ -756,20 +810,8 @@ def trim(params, base_color, seed):
         # heads. Each end shows its two knuckles; the rows are staggered and the gaps between
         # the ends are dark, the bones running back into the wall. The tile's top is the
         # ceiling side.
-        lip, chamfer, foot = 30, 48, 226
-        n = 4
-        w = SIZE / n
-        h = np.zeros_like(X, dtype=np.float64)
-        jitter = rng.uniform(-0.06, 0.06, (2, n))
-        for row, cy in enumerate((98, 174)):
-            for k in range(n):
-                cx = (k + 0.5 * row) * w + w / 2
-                r = 34 * (1 + jitter[row, k])
-                head = np.maximum(_dome(_ellipse(cy, cx - r * 0.3, r * 0.95, r * 0.7)),
-                                  _dome(_ellipse(cy, cx + r * 0.3, r * 0.95, r * 0.7)))
-                notch = np.exp(-((_wrap(X - cx) / (r * 0.22)) ** 2)) * np.exp(-((_wrap(Y - cy) / (r * 0.6)) ** 2))
-                h = np.maximum(h, (head - notch * 0.14 * head) * (0.9 + jitter[row, k]))
-        h = np.where((Y < chamfer) | (Y >= foot), 0, h)
+        lip, chamfer, foot = KNUCKLES
+        h, _ = knuckle_heads(rng.uniform(-0.06, 0.06, (2, 4)))
         tone = np.where(h > 0.02, 0.3 + h * 0.55 + _emboss(h * 60, 0.08), 0.1)
         tone = np.where(Y < lip, 0.7 - (Y / lip) * 0.08, tone)
         tone = np.where(lip - Y == 1, 0.85, tone)

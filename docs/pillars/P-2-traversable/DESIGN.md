@@ -72,8 +72,10 @@ outdoor-dungeon room is reached from the outdoor Spawn.
   [step 117](slices/S-117-stair-shapes/tasks.md)).
   - Records and maps: the Sidecar's connector record names the stair's shape, flights and
     landings, and the map labels it ([step 71](slices/S-71-stair-records/tasks.md)). The Map's legend has a `stair (by its shape)`
-    row, and the in-game map file labels each stair `Stair`, `Switchback`, `Spiral_stair` or `Water_column` in the band of
-    its mid height (`eqmap.stair_marks`, [step 90](slices/S-90-stair-maps/tasks.md)).
+    row, and the in-game map file labels each stair `Stair`, `Switchback`, `Spiral_stair` or `Water_column`
+    (`eqmap.stair_marks`, [step 90](slices/S-90-stair-maps/tasks.md)). Both maps find stairs with that one finder, and a
+    stair is labelled in every map layer it crosses (`eqmap.stair_layers`); a stair inside one layer keeps one label at
+    its mid height ([step 102](slices/S-102-stair-labels/tasks.md)).
   - Towers: a long climb is a stair tower. Its flights stack and turn at every landing, in a stairwell about one
     flight long ([step 118](slices/S-118-stair-towers/tasks.md)). A stacked stairwell keeps clear of its own legs and its own rooms' walls
     ([step 130](slices/S-130-gate-failures/tasks.md)).
@@ -127,7 +129,11 @@ outdoor-dungeon room is reached from the outdoor Spawn.
 **Ladders** ([step 308](slices/S-308-build-ladders/tasks.md)): `generators/ladders.py` turns some plain climbs of 14 to 45 u
 (a ramp, or a planned stair) into a ladder. It has a ledge, hatch or dry-well end and the race's `OBJ_LADDER` model in its
 theme's wood, and it is never the only way to any room. The gate's `traverse.find_climbs` climbs it. An edit's short joined climb
-by a digging race is step 304's dug ramp ([step 310](slices/S-310-edit-dug-climbs/tasks.md)).
+by a digging race is step 304's dug ramp ([step 310](slices/S-310-edit-dug-climbs/tasks.md)). The model is ours
+([`generators/ladder.py`](../../../generators/ladder.py), [step 242](slices/S-242-ladder-model/tasks.md)): one model per
+length and slab, named as stock's (`obj_ladder_<race>_<length in tenths>[_bare].mod`), its top 0.1 u over the upper
+floor, and a leaning one tilted by the ZON roll. `scripts/ladder_test_zone.py` writes a standalone zone of eleven ladders
+to try in the client.
 
 **Water stays below its doors** ([step 318](slices/S-318-water-below-doors/tasks.md)): a flooded room keeps its type's sink
 under its dry neighbours (its water depth plus 1 u, within each corridor's grade). Its corridors are straightened where the

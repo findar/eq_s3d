@@ -124,7 +124,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 361 | [`S-361-entryway-edits`](slices/S-361-entryway-edits/tasks.md) | done 2026-12-09 | 4 | Every edit keeps the entryway joined |
 | 363 | [`S-363-entry-light`](slices/S-363-entry-light/tasks.md) | done 2026-12-09 | 4 | A light at the entryway; no black wall props (P-7-151, P-5-219) |
 | 364 | [`S-364-zone-in-marker`](slices/S-364-zone-in-marker/tasks.md) | done 2026-12-09 | 4 | The zone-in marked on the maps (P-7-149) |
-| 369 | [`S-369-entry-turns`](slices/S-369-entry-turns/tasks.md) | in flight | — | The entryway takes varied routes, as stock's do (364 look) |
+| 369 | [`S-369-entry-turns`](slices/S-369-entry-turns/tasks.md) | done 2026-12-23 | 7 | The entryway takes varied routes, as stock's do (364 look) |
 | 370 | [`S-370-view-lights`](slices/S-370-view-lights/tasks.md) | done 2026-12-09 | 4 | The 3D view lights a zone by its own lights (363 finding) |
 | 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | done 2026-12-23 | 1 merge | A built basin sits on the room's axis (339 look) |
 | 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | done 2026-12-16 | 4 | Design: room types from the rewrite, features from one rule table |

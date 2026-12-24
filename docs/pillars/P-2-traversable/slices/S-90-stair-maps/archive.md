@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | The Map's legend has a `stair (by its shape)` row; the in-game map file labels each stair `Stair`, `Switchback`, `Spiral_stair` or `Water_column` in the band of its mid height (`eqmap.stair_marks`) | `69cab3b3` |
-| 2 | Acceptance: [step 90](../../../../acceptance/LOOKS.md#step-90-stair-maps) | `277a54dd` |
+| 2 | Acceptance: step 90's looks (the section left the look list on 2026-12-23, its game check passed) | `277a54dd` |
 
 ## Decisions
 
