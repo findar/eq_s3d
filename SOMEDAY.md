@@ -30,8 +30,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-2-29](docs/pillars/P-2-traversable/OPEN.md#p-2-29) | Two stair finders for the two maps | parked (someday) | [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups) |
-| [P-2-30](docs/pillars/P-2-traversable/OPEN.md#p-2-30) | A tall stair is labelled on one layer only | parked (someday) | [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups) |
 | [P-2-39](docs/pillars/P-2-traversable/OPEN.md#p-2-39) | Spirals are rarer | parked (someday) | [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups) |
 | [P-2-41](docs/pillars/P-2-traversable/OPEN.md#p-2-41) | Risers 1.7 u, not stock's 2 u | parked (someday) | [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups) |
 | [P-2-42](docs/pillars/P-2-traversable/OPEN.md#p-2-42) | Mid-size climbs still run flights in a line | parked (someday) | [step 118 archive](docs/pillars/P-2-traversable/slices/S-118-stair-towers/archive.md#follow-ups) |
@@ -64,9 +62,7 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-2-96](docs/pillars/P-2-traversable/OPEN.md#p-2-96) | Seed 2016's pit unchecked in 3D | parked (someday) | [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups) |
 | [P-2-97](docs/pillars/P-2-traversable/OPEN.md#p-2-97) | Riftseekers' part-open railed well | parked (someday) | [step 233 archive](docs/pillars/P-2-traversable/slices/S-233-railed-stock/archive.md#follow-ups) |
 | [P-2-98](docs/pillars/P-2-traversable/OPEN.md#p-2-98) | Uneven pits unchecked in 3D | parked (someday) | [step 239 archive](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/archive.md#follow-ups) |
-| [P-2-101](docs/pillars/P-2-traversable/OPEN.md#p-2-101) | Ladder climb unseen in the client | parked (someday) | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-102](docs/pillars/P-2-traversable/OPEN.md#p-2-102) | NPC paths up ladders | parked (someday) | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
-| [P-2-103](docs/pillars/P-2-traversable/OPEN.md#p-2-103) | Ladder lean axis unconfirmed | parked (someday) | [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups) |
 | [P-2-107](docs/pillars/P-2-traversable/OPEN.md#p-2-107) | Breathing pit paths unchecked in 3D | parked (someday) | [step 259 archive](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/archive.md#follow-ups) |
 | [P-2-109](docs/pillars/P-2-traversable/OPEN.md#p-2-109) | Ramp runs unchecked in 3D | parked (someday) | [step 260 archive](docs/pillars/P-2-traversable/slices/S-260-ramp-runs/archive.md#follow-ups) |
 | [P-2-111](docs/pillars/P-2-traversable/OPEN.md#p-2-111) | Re-spread line floors unchecked in 3D | parked (someday) | [step 265 archive](docs/pillars/P-2-traversable/slices/S-265-inside-bends/archive.md#follow-ups) |
@@ -89,7 +85,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | ID | Item | Status | Source |
 |---|---|---|---|
 | [P-3-6](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-6) | No EQEmu server map, water map or navmesh | parked (someday) | gap 2026-11-27 |
-| [P-3-11](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-11) | Door model catalogue (every door is `BBDOOR1`) | parked (someday) | [ROADMAP "Design work captured"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built) |
 | [P-3-12](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-12) | Client performance not measured | parked (someday) | gap 2026-11-27 |
 | [P-3-17](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-17) | Wide theme doors' swing and hang unchecked | parked (someday) | [step 173 archive](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/archive.md#follow-ups) |
 | [P-3-19](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-19) | Server's EQTZ water mirrored | parked (someday) | [step 206 archive](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/archive.md#follow-ups) |
@@ -156,11 +151,9 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | parked (someday) | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
 | [P-5-80](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-80) | No recorded room exercises `far_end` | parked (someday) | [step 156 archive](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/archive.md#follow-ups) |
 | [P-5-82](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-82) | Moved cut Props unchecked in 3D | parked (someday) | [step 167 archive](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/archive.md#follow-ups) |
-| [P-5-84](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-84) | Sharp pixels in the viewer | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-85](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-85) | No library lava texture | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-86](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-86) | Unused library art | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-87](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-87) | Library texture scale | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
-| [P-5-88](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-88) | Manifest doesn't name the library PNG | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-89](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-89) | Nearest for recipe textures too? | parked (someday) | [step 224 archive](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md#follow-ups) |
 | [P-5-90](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-90) | Texture transitions between areas | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-92](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-92) | Lava from a wall seep or sluice | parked (someday) | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
@@ -422,7 +415,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines: the design review, after a whole dungeon is walked in the client ([P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)) and one zone line works ([P-8-9](docs/pillars/P-8-world/OPEN.md#p-8-9)) | parked (someday) | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md); [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-2](docs/pillars/P-8-world/OPEN.md#p-8-2) | The `door` Socket kind is reserved, never made | parked (someday) | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-3](docs/pillars/P-8-world/OPEN.md#p-8-3) | An exact Mouth Socket; several dungeons per World | parked (someday) | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
-| [P-8-5](docs/pillars/P-8-world/OPEN.md#p-8-5) | Hidden wall material in the client | parked (someday) | [step 324 archive](docs/pillars/P-8-world/slices/S-324-zone-line-walls/archive.md#follow-ups) |
 | [P-8-6](docs/pillars/P-8-world/OPEN.md#p-8-6) | Show the hidden shell | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 | [P-8-7](docs/pillars/P-8-world/OPEN.md#p-8-7) | Road past a zone line | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 | [P-8-8](docs/pillars/P-8-world/OPEN.md#p-8-8) | Walls off the grid | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |

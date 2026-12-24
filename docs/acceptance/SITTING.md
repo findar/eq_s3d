@@ -39,25 +39,28 @@ changes, this page is out of date; check the date above.
   [P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202); it comes back with that fix. One look joined:
   the [tomb ceiling](LOOKS.md#tomb-ceiling-long-roof-slabs) (TC.1), on the page. So
   [LOOKS.md](LOOKS.md) holds **15 sections** now, and 6 have to clear.
+- **Part C is answered** (23 December): every look in the game passed on the owner's word that the
+  export works in the client as expected. They were not walked check by check, so the questions
+  some of them asked (which hidden-wall material held, how far a ladder carries you past its top)
+  have no recorded answer. Eleven steps left the list: 369, 364, 363, 346, 340, 326, 242, 102, 90,
+  84 and 47. The held in-game checks, [P-3-30](../pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) and
+  [P-3-29](../pillars/P-3-rof2-eqemu/OPEN.md#p-3-29), are closed with them.
+- **Step 224 is dropped** (23 December): 224.1 judged the Kenney pixel-art ground up close, and that
+  pack is leaving, so the look has nothing left to judge.
+- So [LOOKS.md](LOOKS.md) holds **3 sections** now: steps 427 and 426 (part D) and the
+  [tomb ceiling](LOOKS.md#tomb-ceiling-long-roof-slabs) (TC.1, on the page). That is under the 10
+  [Priority 3](../../GOALS.md#priority-3) names.
 
 ## The fewest steps that bring it under 10
 
-1. **Part B, step 347.** Done: answered on 24 December.
-2. **Part C, sessions C1 and C2 in the game (5 steps).** Two exports: seed 1 (with the seed 17
-   cave for one SHOULD) and seed 11.
-3. **Part C, sessions C3 and C4 (2 steps).** Seeds 9 and 20.
-
-That clears 7 of 15 and leaves 8: step 224 in part A, the tomb ceiling (TC.1, on the page), the
-rest of part C (4 steps) and the two in part D.
+Done: 3 sections wait. Part B was answered on 24 December, part C passed on 23 December and step
+224 was dropped.
 
 ## Part A: in the browser, on the Pages site
 
-Open the step's link from [LOOKS.md](LOOKS.md). One look is left here; the others were answered
-on 23 December.
-
-| # | Step | Tests | What it's for |
-|---|---|---|---|
-| A12 | [224: Sharp pixels](LOOKS.md#step-224-sharp-pixels) | 224.1 | Grass crisp up close, calm far off (filed under the client, but it's the page); it needs a moving eye |
+Nothing from the plan is left here. Its looks were answered on 23 December, and 224.1 was dropped.
+The [tomb ceiling](LOOKS.md#tomb-ceiling-long-roof-slabs) (TC.1) joined the list later; it is a
+look on the page, from its link in [LOOKS.md](LOOKS.md).
 
 ## Part B: answers only
 
@@ -66,33 +69,9 @@ Nothing is left here. Step 347's design review was answered on 24 December
 
 ## Part C: in the game, on the local EQEmu server
 
-**Once, before C1:** the server, the RoF2 test client and a GM account, as in
-[GUIDE.md](../GUIDE.md) parts 1 to 3. No export has been loaded in the client yet
-([P-3-1](../pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)), so C1 is also the first proof that one loads.
-
-**Each export:** open the look's link on your local server (swap `https://findar.github.io/eq_s3d/`
-for `http://localhost:5180/`, keep the rest), wait for the build, then press **Export to arena**
-in the side panel. Follow the `INSTALL.txt` in the build's `export/arena/` folder
-([GUIDE.md part 4](../GUIDE.md#4-load-a-generated-zone)): move the stock files aside and dump the
-`zone` and `doors` rows the first time (that dump is the undo), copy the new files in, apply
-`arena.sql`, then `#reload zone arena`, `#reload doors` and `#zone arena`. For the next export,
-only copy, apply and reload.
-
-Most yield first:
-
-| # | Build (from the look's link) | Steps cleared | Where to stand and what to check |
-|---|---|---|---|
-| C1 | Graph dungeon, 12 rooms, moderate, seed 1 | [369](LOOKS.md#step-369-entry-turns) 369.4, [364](LOOKS.md#step-364-zone-in-marker) 364.3, [363](LOOKS.md#step-363-entry-light) 363.4 (first half), and [346](LOOKS.md#step-346-entryways)'s optional L | You land at the passage's dead end: is it lit (363.4)? Open the map window for the `Zone_in` label (364.3). Walk round the cut corner to `room_0` (369.4). |
-| C1b | Cave, seed 17, `decor=normal` (363.4's second link) | 363.4 (its SHOULD) | Go to `room_4`, the crystal grotto: do the crystals show their colours? |
-| C2 | Dungeon, 30 rooms, seed 11 | [102](LOOKS.md#step-102-stair-labels) 102.2, [90](LOOKS.md#step-90-stair-maps) 90.2 | Copy the `maps\arena*.txt` files too. Open the map window (EQ button, Map) and step through its three layers for the stair labels. |
-| C3 | Graph dungeon, 12 rooms, seed 9 | [346](LOOKS.md#step-346-entryways) 346.4 | Zone in, walk the Z passage to `room_0`, walk back to the dead end. |
-| C4 | Graph dungeon, 12 rooms, hidden walls many, seed 20 | [340](LOOKS.md#step-340-hidden-wall-ends) 340.4 | `room_5` into `corr_10`'s wall and back; `room_3`'s end; `corr_4` both ways. GM speed off. |
-| C5 | Outdoor dungeon, small, seed 84 | [84](LOOKS.md#step-84-zone-row-and-doors) 84.1 | Look up and into the distance: sky, dark purple fog. Try a mount. |
-| C6 | Dungeon, seed 47; then wilderness, small, seed 47 | [47](LOOKS.md#step-47-the-zone-row) 47.1, 47.2 | Fog colour and distance in each; try a mount in each. |
-| C7 | Wilderness, small, seed 31337, N zone line, E vista; then the same with the other wall look | [326](LOOKS.md#step-326-zone-walls-build) 326.1 | Walk east into the invisible wall, north to the zone line. The second build is a local, uncommitted one-line change (`HIDDEN_SHADER` to `Alpha_MaxCB1.fx`, in 326's Reference); undo it after. |
-| C8 | `python scripts/ladder_test_zone.py` (its own arena files, not the Export button) | [242](LOOKS.md#step-242-ladder-model) 242.1 to 242.4 | The eleven ladders, by the `#goto` table in the look. GM speed off, don't fly. |
-
-When you finish, put arena's stock files and rows back from the dump.
+Nothing is left here. All eight sittings (C1 to C8, with C1b) passed on 23 December on the owner's
+word that the export works in the client; none was walked check by check. How to load an export
+in the client is in [GUIDE.md part 4](../GUIDE.md#4-load-a-generated-zone).
 
 ## Part D: wait
 
