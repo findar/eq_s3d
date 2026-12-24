@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Place built basins on the axis: A built basin sits square in its room, lined up with its dais or altar | `9ba71677` |
+| 2 | Acceptance section: Step 371 basin symmetry | `03ba383d` |
+| 3 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

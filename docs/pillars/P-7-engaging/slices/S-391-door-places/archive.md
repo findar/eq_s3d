@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Keep doors off corners: A door keeps a share of its wall off the room's corners; A pool reads a sliver Throat a cell across; goldens and rooms recaptured | `0676e67a`, `396c0b04` |
+| 2 | Acceptance section: Acceptance section for door places | `1db11057` |
+| 3 | The look: dropped 2026-12-21: replaced by step 393, plus a test | — |
 
 ## Decisions
 
@@ -38,4 +41,8 @@
 - An Outline can leave a sliver Throat (0.25 u) between a door's Throat and its Core (cave
   graph dramatic 21 seed 0's room_7); the pool check now reads it, but the sliver itself is the
   Outline's (`generators/outline.py`, step 388 in flight) (task 1).
-- Not seen in 3D by the worker: seed 2009 dramatic room_1's holes were measured only.
+
+## Notes
+
+- Not seen in 3D by the worker when it landed: seed 2009 dramatic room_1's holes were measured only. Its look was replaced
+  by step 393's and a test, so nothing is filed (2026-12-23).

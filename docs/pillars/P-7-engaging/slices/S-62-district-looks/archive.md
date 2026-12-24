@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Light across a Threshold: Each District's own light; Thresholds light apart (P-7-11) | `902fcdb9` |
+| 2 | The crystal grotto: Each District's boss room is its climax (P-7-13) | `d6de7892` |
+| 3 | Gate and goldens | `27650c2e` |
+| 4 | Acceptance section: Step 62 District looks | `b3d7c340` |
+| 5 | The look: passed 2026-12-23 | — |
 
 ## Decisions
 

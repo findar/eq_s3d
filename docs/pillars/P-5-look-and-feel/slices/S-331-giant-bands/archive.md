@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Bands and ceilings: A giant's band in half tiles, its ceiling at its scale | `b14bf9e9` |
+| 2 | Acceptance section: Step 331 giant bands | `3a2aa8b6` |
+| 3 | The look: dropped 2026-12-21: replaced by step 393, passed | — |
 
 ## Decisions
 

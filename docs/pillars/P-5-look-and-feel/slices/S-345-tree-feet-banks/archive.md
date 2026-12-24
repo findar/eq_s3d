@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Tree feet and banks: No lone square of ground at a tree's foot; river banks stand clear | `4c2acccd` |
+| 2 | Acceptance section: Step 345 acceptance, the trees' feet and the river bank | `aeb9a8b7` |
+| 3 | The look: dropped 2026-12-21: replaced by step 358 | — |
 
 ## Decisions
 

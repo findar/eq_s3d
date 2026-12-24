@@ -1,6 +1,6 @@
 # Requirements — S-397 Race height and finish (roadmap step 397)
 
-> **STATUS: roadmap step 397, ready.** Drafted 2026-12-08 at master `436e48ce` by the lead.
+> **STATUS: roadmap step 397, done 2026-12-23.** Drafted 2026-12-08 at master `436e48ce` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

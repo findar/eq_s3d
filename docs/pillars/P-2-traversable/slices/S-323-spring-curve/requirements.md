@@ -1,6 +1,6 @@
 # Requirements — S-323 Spring curve (roadmap step 323)
 
-> **STATUS: roadmap step 323, ready.** Drafted 2026-12-06 at master `b0de7921` by the lead.
+> **STATUS: roadmap step 323, done 2026-12-23.** Drafted 2026-12-06 at master `b0de7921` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

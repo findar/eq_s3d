@@ -1,6 +1,6 @@
 # Requirements — S-402 New shapes (roadmap step 402)
 
-> **STATUS: roadmap step 402, ready.** Drafted 2026-12-10 at master `5a388f93` by the lead.
+> **STATUS: roadmap step 402, done 2026-12-23.** Drafted 2026-12-10 at master `5a388f93` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Real flights: Stairs climb in real flights, landings as wide as the stair; Stock-deep landings between flights in a line; Recapture the tomb golden for real flights; Re-record outdoor_tomb_goblin for stock-depth landings | `2bd38152`, `f9ac53fb`, `a07b754f`, `2fb6152e` |
+| 2 | Waterfall column: A water column is a waterfall in a dry shaft | `ac4e6ac4` |
+| 3 | Smooth ceilings: A spiral stair's ceiling is a smooth sloped lid | `37c5b047` |
+| 4 | Acceptance section: Acceptance file, task results, decisions and follow-ups | `d878da42` |
+| 5 | The look: dropped 2026-12-21: replaced by step 140, and step 368 for the seed-13 column | — |
 
 ## Decisions
 

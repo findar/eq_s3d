@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Water feeds: A stream feeds a water column from the level run at its top | `35593345` |
+| 2 | Acceptance section: Acceptance for water feeds | `620dc842` |
+| 3 | The look: dropped 2026-12-21: replaced by step 368 (the seep passed there) | — |
 
 ## Decisions
 

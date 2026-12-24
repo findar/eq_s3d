@@ -67,7 +67,9 @@ outdoor-dungeon room is reached from the outdoor Spawn.
 - **Ramps** are split into segments that rise at most 2.5 u (`MAX_SEG_RISE`), because the agent
   compares triangle heights and a single-quad ramp reads as a cliff.
 - **Stairs** (`StairPlan`): a straight flight or a Switchback (two half-rise flights and one
-  landing), with risers of at most 2 u.
+  landing), with risers of at most 2 u. A long climb rests at landings: it climbs in real flights, with landings as
+  wide as the stair and stock-deep between flights in a line ([step 38](slices/S-38-vertical-travel/tasks.md),
+  [step 117](slices/S-117-stair-shapes/tasks.md)).
   - Records and maps: the Sidecar's connector record names the stair's shape, flights and
     landings, and the map labels it ([step 71](slices/S-71-stair-records/tasks.md)). The Map's legend has a `stair (by its shape)`
     row, and the in-game map file labels each stair `Stair`, `Switchback`, `Spiral_stair` or `Water_column` in the band of
@@ -75,16 +77,22 @@ outdoor-dungeon room is reached from the outdoor Spawn.
   - Towers: a long climb is a stair tower. Its flights stack and turn at every landing, in a stairwell about one
     flight long ([step 118](slices/S-118-stair-towers/tasks.md)). A stacked stairwell keeps clear of its own legs and its own rooms' walls
     ([step 130](slices/S-130-gate-failures/tasks.md)).
+  - A spiral stair serves a big climb. It may turn more than once, under a smooth sloped lid, and a short tower
+    staggers its flights ([step 117](slices/S-117-stair-shapes/tasks.md), [step 126](slices/S-126-stair-followups/tasks.md)).
   - Spirals are drawn to land near stock's 7 % with the overlap's own, and a planned stair has the corridor's full
     headroom walked up or down, as the gate asks ([step 131](slices/S-131-stair-share/tasks.md)). A hand-count stair does too
     ([step 137](slices/S-137-handcount-down/tasks.md)).
-  - A **water column** stands in a Switchback's stairwell. Where the layout planned a spiral, its stairwell is just
+  - A **water column** stands in a Switchback's stairwell. It is a waterfall in a dry shaft, swum between its floors
+    ([step 117](slices/S-117-stair-shapes/tasks.md)). A stream feeds it from the level run at its top where there is one
+    ([step 125](slices/S-125-water-feeds/tasks.md)); otherwise it is a seep, which comes out of a lip and rounds over its
+    edge ([step 139](slices/S-139-water-sources/tasks.md)). Where the layout planned a spiral, its stairwell is just
     its dry shaft's footprint ([step 136](slices/S-136-column-count/tasks.md)), checked against its own legs at its own height band
     ([step 143](slices/S-143-stairwell-band/tasks.md)).
   - Wells: stock's turning stairs' wells are 66% walled, 9% railed and 26% open (`styles/dungeon.json` `stair_wells`,
     [step 177](slices/S-177-open-wells/tasks.md)), and ours are drawn at that share. A railed well has a 4.25 u rail; an open one's lanes
     abut, and the gate reads the falls between them ([step 178](slices/S-178-built-wells/tasks.md)). A well stays open only where its fall is
-    within a safe 9.5 u ([step 193](slices/S-193-safe-wells/tasks.md)). A big race's fall is its corridor's height less the player,
+    within a safe 9.5 u ([step 193](slices/S-193-safe-wells/tasks.md)); one whose fall would pass it stays open over the
+    floor pairs within it and rails the rest, where that is most of its opening ([step 225](slices/S-225-part-open-wells/tasks.md)). A big race's fall is its corridor's height less the player,
     whatever its flight ([step 216](slices/S-216-big-race-wells/tasks.md)). A railed well rails its whole edge, as stock's do
     ([step 233](slices/S-233-railed-stock/tasks.md)).
   - Ends and joins: a rough piece or ramp ends exactly on its end point, so a corridor split at a frame closes
@@ -144,6 +152,8 @@ used `room.bounds`. The Transition's line stays rounded to 3 decimals, inside th
 fails the gate with "no floor through the frame" any more (home-theme seeds 1-20: from 3 of 200 to 0,
 [step 403](slices/S-403-frame-gap/tasks.md)).
 
+The Outline fills a slit Cell left between two floors (`outline._fill_slits`), so no wall stands across a Throat, and
+decor leaves out a Prop that would cut floor off from the entrance ([step 39](slices/S-39-walk-surface/tasks.md)).
 A rough room's Outline keeps no dead-end finger of floor a body can't enter ([step 79](slices/S-79-floor-fingers/archive.md)).
 A finger is floor outside the floor's opening by a 2 u disc (a body, `LINK_MIN` 4 u across), a dead end at least 4 u
 long. `outline._shave_fingers` runs last in `draw_outline`, in turn with `_blunt_spikes` until neither cuts: it samples

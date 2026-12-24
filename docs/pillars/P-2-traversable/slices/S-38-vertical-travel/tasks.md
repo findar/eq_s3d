@@ -51,7 +51,7 @@ lists it in `Depends`.
   - Card: [cards/08-look.md](cards/08-look.md)
   - Type: human · Depends: 7
 
-- [ ] 9. Close step 38
+- [x] 9. Close step 38
   - Card: [cards/09-close.md](cards/09-close.md)
   - Type: agent · Size: S · Depends: 8 · Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-2, P-5, P-7 PLAN, DESIGN and OPEN), this slice

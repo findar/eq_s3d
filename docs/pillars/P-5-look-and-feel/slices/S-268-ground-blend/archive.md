@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Write the blend: Fade ground layers per vertex (MPLBlend, .ter v3); Recapture goldens for the ground blend | `6eb9245b`, `1b7b9c76` |
+| 2 | Preview the blend: Draw the ground blend in the GLB and the viewer | `d33e9ad7` |
+| 3 | Acceptance section: Acceptance section for the ground blend | `e4a0ecf3` |
+| 4 | The look: dropped 2026-12-21: replaced by steps 367, 321 and 334, passed | — |
 
 ## Decisions
 

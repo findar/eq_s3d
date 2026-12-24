@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Tidy the sets: Set tidy: moved seats off lights, one-of sets, defining set counted, far-end fallback | `062ad3ee` |
+| 2 | Acceptance section: Acceptance section (mine forge, fortress guard stools) | `f50a50bb` |
+| 3 | The look: dropped 2026-12-21: replaced by open item P-5-265 | — |
 
 ## Decisions
 
@@ -31,4 +34,8 @@
   rows stand with fewer where they run out (bunks 2.27 beds a set placed against 3 asked, fortress seeds 1-40), and
   the mine's rock cap trims its debris. Sets drawn match sets stood (fortress barracks 1.99 against 1.97, mine forge
   1.00 against 1.00, laboratory 1.32 against 1.30).
-- Not seen in 3D by the worker: every count is from placement on the build's contexts.
+
+## Notes
+
+- Not seen in 3D by the worker when it landed: every count was from placement on the build's contexts. What the look found
+  is open item P-5-265, so nothing more is filed (2026-12-23).

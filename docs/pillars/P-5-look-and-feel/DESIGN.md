@@ -131,7 +131,9 @@ at a turn over 10 degrees, and a broken opening's rim strip is unfolded triangle
 edge to a whole repeat.
 
 A built (laid-tile) room is sized in whole tiles across, so covered bands on both opposite walls
-end in whole tiles ([step 311](slices/S-311-whole-tile-rooms/tasks.md)). Library floors vary per
+end in whole tiles ([step 311](slices/S-311-whole-tile-rooms/tasks.md)). It rounds toward its race's size mix
+(`semantics.SIZE_MIX`, [step 401](slices/S-401-size-mix-doors/tasks.md)), only to a count inside its Size Class's band
+([step 412](slices/S-412-tile-rounding/tasks.md)). Library floors vary per
 tile (wear, stain, size and colour jitter), so their repeat is hard to spot
 ([step 317](slices/S-317-floor-variety/tasks.md)). The variety is seeded by the pack picture, so
 two materials drawing one picture meet with no seam ([step 337](slices/S-337-floor-seam/tasks.md)).
@@ -157,7 +159,8 @@ A breach breaks its host's wall instead of cutting it
 corridor). The wall over the hole is clipped away and the brick is laid again on a ragged
 outline within the cut's ends, up to 6 u over its head, with the intruder's rock behind it. A
 rubble spill lies in the passage only, and no face round the hole looks up as a ledge. A floor
-whose tiles are wider than a band takes no breach band.
+whose tiles are wider than a band takes no breach band. Any other band on such a floor (a giant's 74.5 u tiles) is laid
+on the floor's own grid of half tiles (`covered.band_step`, [step 331](slices/S-331-giant-bands/tasks.md)).
 
 Where ground layers meet, a shared vertex shows two textures only where the quads round it hold
 or show three layers. A quad that gives way to the ground round it, and whose own layer shows at
@@ -338,6 +341,9 @@ and up to 4.9 u. Ours comes from the style's relief, not from a dais: hewn `floo
 [`rules/walls/hewn.toml`](../../../rules/walls/hewn.toml) runs to 0.8 H (4.8 u), and the floor stays flat at each
 Throat. A dais is still smaller than stock's ([P-5-308](OPEN.md#p-5-308)).
 
+A Feature whose top stands in the room under its ceiling and isn't floor (a plinth, a boulder, a short pillar) draws that
+top from above (`shapes/tops._shows_top`, [step 43](slices/S-43-feature-tops/tasks.md)).
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline from door to door
@@ -464,6 +470,8 @@ build reads the EverQuest install for Props; the stock catalogue and importer ar
   moving Prop on the room's own floor where that check proves it
   ([step 121](slices/S-121-cut-moves/tasks.md)). A lone Prop's move also tries the off-walkway
   spots and the rest of the floor ([step 167](slices/S-167-lone-cuts/tasks.md)).
+  [`scripts/decor_room.py`](../../../scripts/decor_room.py) draws a build's room the same way from the command line, as
+  built, and the inspector prints a zone from the side too ([step 57](slices/S-57-room-tools/tasks.md)).
 
 Props draw at stock's median scale, with no 0.5 to 2 clamp
 ([step 106](slices/S-106-decor-data/tasks.md)). A big one that can't fit is refused at the fit
@@ -487,6 +495,13 @@ A stalagmite stands sunk as deep as stock sinks its foot (`_foot_sink`,
 [step 359](slices/S-359-sunk-stalagmites/tasks.md)). A ceiling Prop keeps its plan
 `HANG_WALL_GAP` (1 u) off every wall face at the size it takes (`Room.wall_gap`,
 [step 357](slices/S-357-wall-spindle/tasks.md)).
+
+A model that stands back to a wall (a chest, a shelf, a rack) faces the room by its own measured front
+([step 349](slices/S-349-prop-facing/tasks.md)). A seat's plan keeps `SEAT_LIGHT_GAP` (1.5 u) off every light, a boss's
+throne stands behind or beside it, and a boss's flanking lights are its room's floor lights
+([step 365](slices/S-365-seat-spots/tasks.md)). A typed room's defining set (its own recipe's first line, when that is a
+Group) is placed first, at least once, clear of the chamber trim ([step 381](slices/S-381-typed-room-sets/tasks.md));
+a one-of set is drawn once and a moved seat keeps off lights ([step 384](slices/S-384-set-tidy/tasks.md)).
 
 The light sits where stock puts it ([step 377](slices/S-377-light-balance/tasks.md)). The room
 kinds (chamber, entrance, lair, hall, deep, passage) take a light Weight of 0.37 in

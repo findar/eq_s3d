@@ -1,6 +1,6 @@
 # Requirements — S-93 Outdoor edits (roadmap step 93)
 
-> **STATUS: roadmap step 93, ready.** Drafted 2026-11-30 at master `54ca9d8` by the lead.
+> **STATUS: roadmap step 93, done 2026-12-23.** Drafted 2026-11-30 at master `54ca9d8` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-6 Iterative feedback](../../PLAN.md).
 
 ## Introduction

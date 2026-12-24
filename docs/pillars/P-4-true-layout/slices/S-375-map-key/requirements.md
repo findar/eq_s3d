@@ -1,6 +1,6 @@
 # Requirements — S-375 Map key (roadmap step 375)
 
-> **STATUS: roadmap step 375, ready.** Drafted 2026-12-08 at master `047f8e94` by the lead.
+> **STATUS: roadmap step 375, done 2026-12-23.** Drafted 2026-12-08 at master `047f8e94` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-4 True-layout artifacts](../../PLAN.md).
 
 ## Introduction

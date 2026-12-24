@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Find and fix the spindle: A column buries both its ends and keeps off the walls, as a ceiling Prop does | `5869cf4b` |
+| 2 | Acceptance section | `554b7220`, `3acb3ec6` |
+| 3 | The look: dropped 2026-12-21: replaced by step 366 | — |
 
 ## Decisions
 

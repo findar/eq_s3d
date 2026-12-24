@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Drifts by cause: Drifts by cause, the same field down a stair tower | `867d45d5` |
+| 2 | Lip and fall: A spill falls stark then fast, the blend grid refined, a lip at the tiles' edge; A lip's bare top gives a blend face showing nothing its floor back; A lip only on a floor whose dirt fades, and none where something else would not rise with it | `dfcca0c6`, `0fc4d3c8`, `b19575e2` |
+| 3 | Acceptance section | `d926f415` |
+| 4 | The look: dropped 2026-12-21: replaced by step 356; 343.1's walls are P-5-380 | — |
 
 ## Decisions
 

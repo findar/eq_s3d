@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Hold the wall by a door: A wandering wall leaves a door straight; Recapture the goldens and room recordings the held door walls moved | `2a45a3d9`, `145dbca9` |
+| 2 | Acceptance section | `de8dc324` |
+| 3 | The look: dropped 2026-12-21: replaced by step 388 | — |
 
 ## Decisions
 
@@ -15,4 +18,8 @@
 ## Follow-ups
 
 - A hewn (facet) room's corner cut can slant in beside a door's collar at a shallow angle and read as a lip (13 of step 355's 1066 doors: 2002 room_11 E, 2006 room_11 N; graph 4 room_11 S, 15 room_6 W, 16 room_8 E, 17 room_9 S, 19 room_4 E, 23 room_4 W, 26 room_0 W, 30 room_6 E, 33 room_2 E, 36 room_7 S, 40 room_11 S). A 45 degree cut by a door, as steps 383 and 385 do for grid and voronoi corners, would likely clear them.
-- Not seen in 3D by the worker: 2002 room_9 and room_7 and 2009 dramatic room_1 are measured in plan only.
+
+## Notes
+
+- Not seen in 3D by the worker when it landed: the rooms were measured in plan only. The look failed and is open item
+  P-5-264, so nothing more is filed (2026-12-23).

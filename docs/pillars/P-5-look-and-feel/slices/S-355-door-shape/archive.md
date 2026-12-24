@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Doors meet the wall: Every door meets its room's wall; a link adds no lip; Recapture walls_mixed goldens and the room recordings; What the door-wide Outlines exposed, root causes; Recapture the tomb golden, re-pin the dais fallback case; A centre group takes the nearest spot its whole plan fits; A centre group keeps to the near spots its plan fits; Per-line chance streams, so upstream placement can't shift later rolls; Archive decision 6, per-line chance streams; Re-pin the cut-floor cases the per-line streams moved; The dungeon band sweep reads seeds 0-80; A dungeon trades lights for debris and furniture; Revert "rules(S-355): a dungeon trades lights for debris and furniture"; A dungeon chamber and entrance lay fewer tables, more lies about; Recapture the step 6, walls_mixed and tomb goldens over 377; A facet room keeps its corners by a door; collars cut no Cells; Recapture the step 6, walls_mixed and tomb goldens for the fix; Re-record the rooms; re-pin the island and pool-clamp cases | `88911260`, `d0079192`, `d4123451`, `2daa55bf`, `13956d9d`, `a27ba8c8`, `0bea7b0d`, `d1768742`, `b872ba9d`, `6f90356d`, `382cb975`, `0763e82c`, `4d36b252`, `fcd7343e`, `2250c7b2`, `d77a58d8`, `9916ee2a` |
+| 2 | Acceptance section: Acceptance section for the door shape | `2b2036ca` |
+| 3 | The look: dropped 2026-12-21: replaced by step 393, passed | — |
 
 ## Decisions
 
@@ -26,6 +29,11 @@
 ## Follow-ups
 
 - A shaped room with doors in most of its grid Cells now draws as a plain Box (40 of 490 over the step's seeds); a shape that keeps its notches would need the door to move, or a corridor-tall passage in place of the strip, which is layout's or geometry's.
-- Superseded by step 377: the room-light trim (no dungeon weight layer passed both the design check and the 81-seed sweep at four salts: expD light 0.64, debris 1.44, furniture 1.21 read Props per room 3.60, light 0.417, wall 0.300; 0.72 / 1.2 / 1.21 read Props per room 3.50 on the committed salt and container 0.111 on salt b; debris 2.56 put floor Props at 0.667) and the dungeon sample size (377 took seeds 0-80).
 - City bands at 41 seeds are noise (P-5-242: raised fails at 81): after 377 with per-line streams, four salts read light 0.404 / 0.478 / 0.378 / 0.438 (band 0.24-0.44) and container 0.122 / 0.150 / 0.140 / 0.091 (0.10-0.15); the committed salt is in. No city weight changed.
-- Not seen in 3D by the worker: both acceptance rooms are measured only (strip and lip counts, the walk gate).
+
+## Notes
+
+- Not seen in 3D by the worker when it landed: both acceptance rooms were measured only. Its look was replaced by step 393's,
+  which passed, so nothing is filed (2026-12-23).
+- The room-light trim and the dungeon sample size this step left open were settled by step 377 (the light Weight of 0.37,
+  seeds 0-80), so nothing is filed (2026-12-23).

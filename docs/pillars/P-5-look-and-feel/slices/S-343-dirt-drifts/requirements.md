@@ -1,6 +1,6 @@
 # Requirements — S-343 Dirt drifts (roadmap step 343)
 
-> **STATUS: roadmap step 343, ready.** Drafted 2026-12-07 at master `08fe9e91` by the lead.
+> **STATUS: roadmap step 343, done 2026-12-23.** Drafted 2026-12-07 at master `08fe9e91` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Fix the non-slot breaches: Lip, narrow, fill and sliver held at their roots in the Outline; Door steps run in rounds, a flat-ended finger counts as sharp; A wall Prop never overhangs a shallow bend | `48c8d2d0`, `45c522b4`, `f820fc84` |
+| 2 | Acceptance section: Acceptance for the contract fixes, seed 2002 | `baf33601` |
+| 3 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

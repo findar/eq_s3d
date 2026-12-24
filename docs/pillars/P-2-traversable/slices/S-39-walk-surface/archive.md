@@ -4,6 +4,12 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Seed 1020's wall across the throat: Fill a slit Cell left between floors, seed 1020's throat wall | `81b1730a` |
+| 2 | No thin dead-end floor fingers: No dead-end finger or sharp corner of floor no body fits in | `34597c4e` |
+| 3 | Gate, bands and time: The wall wander's draws follow the wall before the slit and finger passes; Judge a corridor's walls on the grid as stored; A framed corridor all inside its frame's band may have no walls | `01f4bf3b`, `5d09f6c6`, `502965c8` |
+| 4 | Acceptance section: Step 39's acceptance file, in the shared format | `77d3b055` |
+| 5 | The look: retired 2026-12-23: its tests prove it | — |
+| 7 | Decor drops a prop that cuts floor: Leave out a Prop that cuts floor off from the entrance | `f19892bd` |
 
 ## Decisions
 

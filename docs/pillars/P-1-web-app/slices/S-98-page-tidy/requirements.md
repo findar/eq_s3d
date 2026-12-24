@@ -1,6 +1,6 @@
 # Requirements — S-98 Page tidy (roadmap step 98)
 
-> **STATUS: roadmap step 98, ready.** Drafted 2026-11-30 at master `a3b235c2` by the lead.
+> **STATUS: roadmap step 98, done 2026-12-23.** Drafted 2026-11-30 at master `a3b235c2` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

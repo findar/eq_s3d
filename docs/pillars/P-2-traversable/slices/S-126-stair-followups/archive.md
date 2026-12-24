@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Spirals and mid-size climbs: Spirals turn more than once and short towers stagger; Spirals and short towers measured; A water column comes before a spiral; Find the outdoor dungeon's water column by its property | `89e133b5`, `9224d44a`, `18cd0be0`, `f74de581` |
+| 2 | Headroom both ways: A stair walked down has a corridor's headroom over every tread; Headroom both ways measured | `b08c396f`, `a53c7362` |
+| 3 | Acceptance section: Step 126 stair follow-ups | `bcc2a7ef` |
+| 4 | The look: passed 2026-12-23 | — |
 
 ## Decisions
 

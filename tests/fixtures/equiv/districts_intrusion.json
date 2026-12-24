@@ -20,9 +20,9 @@
   },
   "seed": 5
  },
- "seconds": 11.0,
+ "seconds": 12.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "1ebb4992cc1bcd17",
+ "planned": "088c3eb11ebf75fb",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -38,7 +38,7 @@
  "warnings": [],
  "files": {
   "districts_intrusion.attach.json": {
-   "attachments": "f9cd4dd893f32449",
+   "attachments": "9620738e864206c7",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.eqg": {
@@ -50,7 +50,7 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "corrupted_sanctum_abandoned_rock_floor.dds": "c11cc7b7c4bb78a4",
    "prop_fixture_goblin_barrel.mod": "4edf10c3040f9e97",
-   "ter_districts_intrusion.ter": "f8331711a11395a3",
+   "ter_districts_intrusion.ter": "eca895d034039b70",
    "prop_fixture_candle.mod": "60cdccc90e7d330a",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "prop_fixture_goblin_brazier.mod": "76b35670e6b5bd1a",
@@ -100,6 +100,7 @@
    "prop_fixture_bone_pile.mod": "27867b0c7ab4e856",
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_rock_wall.dds": "c77c244e987b7381",
+   "fortress_rock_floor.dds": "7b99c3b078844c8a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
    "prop_fixture_99c062eb88.dds": "71adddb373582145",
    "corrupted_sanctum_abandoned_floor.dds": "63972ba0b9f6fba0",
@@ -110,7 +111,7 @@
    "corrupted_sanctum_abandoned_rock_wall.dds": "fbb1f756af40b4d7",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "districts_intrusion.zon": "efa1e0a414575084",
-   "fortress_floor.dds": "96618b7f2aac0056",
+   "fortress_floor.dds": "10d1c5ce0b900f4a",
    "prop_fixture_stool.mod": "4cf8cea84133a61c",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
    "prop_fixture_urn.mod": "a0aa49fbe7986393",
@@ -125,9 +126,9 @@
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "(the archive)": "384c1a0c18ddffd4"
+   "(the archive)": "c93a16b1f93c7ca8"
   },
-  "districts_intrusion.glb": "115dedab8c21c392",
+  "districts_intrusion.glb": "e1990699e48d9eab",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
    "rooms": "539710f41f2d1607",
@@ -143,9 +144,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "24bd7aa34f4b6b2f",
-   "materials": "7a2bd9c0480ef778",
+   "materials": "c69b5714a5d5fadb",
    "rooms": "f499a0ef483ecf40",
-   "corridors": "d779e3bc756fbe1f",
+   "corridors": "5069fd0b0609bf7f",
    "lights": "ecbaa92ef2648877",
    "regions": "eb9f68c67cc183a5",
    "gates": "4f53cda18c2baa0c",
@@ -168,14 +169,14 @@
   "districts_intrusion.zone.json": {
    "name": "6927e282b0b77f72",
    "bounds": "e828f266b411a9b0",
-   "metrics": "719473e9ce9b4f9f",
+   "metrics": "8653dc542bcef942",
    "lights": "bf436a9e1a714c65",
    "regions": "2c4e882da3b59add",
    "rooms": "adbd2f6a7963b98a",
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "864c9f46c2158f7d",
+   "textures": "caca8f498501199f",
    "decor": "22b7bdb5b79b6a97",
    "corridors": "a158b0bfa6fe07ed",
    "districts": "4d695aaeedf83ce2",

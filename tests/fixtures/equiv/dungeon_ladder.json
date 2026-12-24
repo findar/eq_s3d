@@ -41,13 +41,13 @@
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
    "obj_ladder_default_0174.mod": "2fb23fedbddc9d86",
-   "fortress_floor.dds": "96618b7f2aac0056",
+   "fortress_floor.dds": "10d1c5ce0b900f4a",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
    "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "ladder_slab.dds": "87a1bae81b4e74e0",
-   "(the archive)": "6ded519784db4464"
+   "(the archive)": "688b1af5c3402955"
   },
-  "dungeon_ladder.glb": "1e81ab1355bb8aa0",
+  "dungeon_ladder.glb": "1a76172f9450a57c",
   "dungeon_ladder.rooms.json": {
    "recipe": "3cc992c4ebde1b06",
    "rooms": "4f53cda18c2baa0c",
@@ -94,7 +94,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "3d3fa98fe34d5303",
+   "textures": "5bf7db903e9c635a",
    "sockets": "b784bf5148df7ad3",
    "seeds": "a94f3376e561d35e",
    "layout": "c48fad07a17fed4e",

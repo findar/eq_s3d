@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Fill rooms by District: Fill a districted map's rooms by District (step 378) | `04183bfd` |
+| 2 | Acceptance section: Acceptance file for the District fill | `c2aeaf1d` |
+| 5 | Map labels stay apart and inside their rooms: Map labels stay apart and inside their rooms | `f632f76f` |
+| 3 | The look: passed 2026-12-23 | — |
 
 ## Decisions
 

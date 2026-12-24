@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Covered texture: Covered floor pictures, and the rim draws rock | `702962a8` |
+| 2 | Breach bands: Breach bands of covered floor at a dug breach's door | `ef5d11b0` |
+| 3 | Ruin bands: Ruin bands and abandoned floors | `48173e08` |
+| 4 | Acceptance section: Acceptance file for covered floors | `273321bf` |
+| 5 | The look: dropped 2026-12-21: replaced by steps 314, 316 and 319; 281.3 passed, 281.5 is P-5-380 | — |
 
 ## Decisions
 
@@ -30,4 +35,8 @@
 - The texture manifest names a covered floor's built PNG only (`library_png`), not its ground's.
 - A covered floor's dirt isn't thicker toward its door (step 278's 0.6 / 0.3 rows): world-planar UVs give one picture
   per material; a second material per row would do it.
-- Not looked at in 3D or the client: the bands, the whole floor and the rim's rock (task 5).
+
+## Notes
+
+- Not looked at in 3D or the client when it landed: the bands, the whole floor and the rim's rock. Its look was replaced by
+  steps 314, 316 and 319's, so nothing is filed (2026-12-23).
