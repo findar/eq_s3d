@@ -3,58 +3,58 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-23 (late), master `0aed8799`. Last batch: over `9d5d6f83`, fast corpus 38 of 38, gate
-889 passed, full 8458 passed and 1 failed (the texture gallery, stale from the fortress floor;
-regenerated in `4d5e630b`, its file then passed). Not yet covered by a batch: step 482
-(`66b7eab5`), step 484 (the merge before `0aed8799`), the gallery fix, docs.
+2026-12-24, master `574ec7a2` (tag `rearch-phase-4d-done`). Last batch: over `54aec35e`, fast
+corpus 38 of 38, gate 889 passed, full 8555 passed and 1 failed (the texture timing test,
+P-9-46, now `open`: it fails under load and passes alone). The close's own full corpus: 47 of
+47 the same. Since the batch: documents only.
 
 ## In flight
 | Step | State | Waits on |
 |---|---|---|
-| Phase 4d | steps 1 to 5 closed (476, 477, 478, 481); step 6 merged as step 484, tasks 1 to 3 done | the next batch, then its close (task 4, fresh full corpus); then steps 7 and 8 |
-| Step 482, tomb roof slabs | merged; the drawn ceiling is lighter than the walls | the art session's `Behaviour:` commit, ceiling row `[72, 70, 68]`; then the batch, its close, look TC.1 |
-| Step 480, brief structure for bone walls and trims | the art session's branch `agent/s480brief`, a byte-same painter split | its hand-over: master merged in, fast corpus line, hash proof in the commit body |
-| Painted pack update (52 pictures) | the art session prepares it after the ceiling colour lands | read it before it goes out; standing approval covers accepted pictures only |
+| Phase 4d (themes as data) | closed: steps 1 to 8, commit check clean over the phase (416 commits) | nothing |
+| Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the owner's word on what comes next (below) |
+| Step 483, accepted packs on the site | tasks 1 to 6 and 8 done and merged; task 7 in progress: the smoke run's two pack checks are off by default, never run (`--pack-checks`) | Playwright to prove task 7; look 483.1; then its close |
+| Step 482, tomb roof slabs | agent tasks done, colour merged | look TC.1, then its close |
+| Step 487, ossuary walls and stone cornice | the art session's branch `agent/s487bones`, three `Behaviour:` commits being recorded | its hand-over; check each fixture diff; PLAN and ROADMAP rows at merge |
 
 ## Next
-1. Merge step 480 and the step 482 colour commit when handed over; check the fixture diff of
-   each (480 moves no build; the colour moves the three tomb cases, the snapshot, one pin).
-2. One batch over everything above, then close 484 and 482. Regenerate nothing by hand: a
-   theme row change needs `python scripts/texture_gallery.py` in its own commit.
-3. Open phase 4d step 7 (the checks) and step 8 (the brief reads theme files), one at a time.
-   S-481's archive decision 10 and S-484's Notes list what step 7 still finds in quotes.
-4. Open step 483, Priority 3: the site link setting for committed packs
-   (`builder.pack_folders()` reads only `packs/fixture` unless `EQ_S3D_PACKS` is set), a test
-   that fails when a theme changed under an accepted picture, a 12-zone baseline page.
-5. Close S-347 (task 4); its questions were answered.
-6. After phase 4d, before phase 5's next step: rough walls with P-7-202 (mine gallery walls),
-   the jog trial P-5-350, the five themes' own materials P-5-407, the Kenney pack's removal.
+1. Step 487's hand-over: merge master in, read the three commits' re-records (tomb cases, the
+   snapshot, pins, the brief fixture, the gallery, the texture sheet slot for the cornice),
+   merge, batch, look. It adds `kind` 4 = wood to `docs/BRIEF_FORMAT.md`.
+2. P-9-46: a small change to the timing test (measure alone or scale the budget), so a batch
+   can be green.
+3. The gap work the owner queued, by priority: rough walls with P-7-202 (Priority 1; it needs
+   paths phase 5 holds, allowed in this gap), the jog trial P-5-350, the five themes' own
+   materials P-5-407, the Kenney pack's removal, P-7-201.
+4. Then phase 5 step 5, or the four steps `GOALS.md` names after phase 4d's step 8: ask first.
+5. The painted pack's next update follows step 487 (the tomb's bone and trim pictures); read
+   it before it goes out. `python scripts/pack_ledger.py packs/painted_all` says what is stale.
 
 ## Waiting on the owner
-- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md) (15 sections) and one sitting
-  of it, [`docs/acceptance/SITTING.md`](docs/acceptance/SITTING.md). 224.1 needs a moving eye.
-- TC.1 was walked by a cloud session (`docs/acceptance/RESULTS-2026-12-24.md`): slabs pass,
-  colour fails. Not his verdict yet; ask after the colour commit.
-- Not asked yet: whether the colour grade (`conformance.grade` makes smooth pictures warmer
-  than jointed ones) gets its own work; whether a mine wall's outline may step out as well as
-  in (P-7-202), given the rough walls lean in only.
+- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): TC.1 (tomb ceiling), 483.1
+  (a painted zone on the site), 427.1, 427.3, 426.2 (the last three wait on held-file fixes
+  or his local server). The review session brings them, with links.
+- Not asked yet: may Playwright (with its Chromium) be installed in its own environment under
+  `F:\Dev Projects\eq_s3d-scratch`, to prove step 483's smoke checks; which comes first after
+  the gap work, phase 5 step 5 or the four added steps; whether a mine wall may step out as
+  well as in (P-7-202); whether the colour grade gets its own work; whether P-3-1 and its
+  kin close on his word that the export works in the client.
 - Items for review go to the owner through a separate review session that asks in dialogs.
 
 ## For the owner
 Decisions not yet in [`GOALS.md`](GOALS.md):
-- The Kenney pack goes entirely, liquid looks included. Accepted packs are shown through a
-  link setting and become the default when phase 4d ends; a theme with no pack then: undecided.
-- Rough walls are Priority 1 work in the gap after phase 4d: natural walls, lean in only,
-  rooms and corridors, ceilings unchanged.
-- Priority 3 says no new look-and-feel slice opens while 10 or more looks wait; 15 wait.
-  P-5-407 and P-5-351 are filed, not opened.
+- The Kenney pack goes entirely, liquid looks included. Accepted packs become the default now
+  that phase 4d has ended; a theme with no pack then: undecided.
+- Rough walls are Priority 1 work in this gap: natural walls, lean in only, rooms and
+  corridors, ceilings unchanged.
+- Priority 3 says no new look-and-feel slice opens while 10 or more looks wait; 5 wait now.
 
 ## Do not
 - Edit the painted-liquids slices (419, 421): another session owns them.
-- Open `generators/room_layouts.py` for look fixes (P-5-351, S-426 task 5, S-427 task 6):
-  phase 5 holds it. `generators/semantics.py` is free again (P-7-201 can be opened).
-- Merge a branch from the art session without checking its fixture diff. No art pack changes
-  a default build before phase 4d ends.
+- Open `generators/room_layouts.py` for look fixes (P-5-351, S-426 task 5, S-427 task 6)
+  outside a slice the lead opened for the gap: phase 5 holds it.
+- Merge a branch from the art session without checking its fixture diff.
+- Switch on the smoke run's pack checks before they have run once: a fault there stops the
+  site deploying, and the owner's looks need every push deployed.
 - Edit a waiting row in `OPEN.md` without running `python scripts/roadmap_slices.py --write`.
-- Start any test run outside `scripts/heavy.py run`.
-- Re-record the corpus in a `Move:`.
+- Start any test run outside `scripts/heavy.py run`. Re-record the corpus in a `Move:`.
