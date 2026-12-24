@@ -49,7 +49,14 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   colour, a pattern per surface class, and its name in a 5 by 7 bitmap font. The pack has no
   lava, so lava is painted, as an animated loop
   ([step 419](slices/S-419-painted-lava/tasks.md)). The crafted families `polished` and
-  `vault` draw their recipe unless the build asks for the library or placeholder mode.
+  `vault` draw their recipe unless the build asks for the library or placeholder mode. A
+  `vault` laid as a running bond takes its brick's size from the recipe's `block` (64 by 32
+  where the row gives none), and the brief's structure file reads the same size
+  ([step 482](slices/S-482-tomb-roof-slabs/archive.md)). A tomb's ceiling is that bond at
+  `block = [256, 128]`: long roof slabs, not a herringbone, in (72, 70, 68), a step darker
+  than its walls' (100, 96, 92). Both numbers are in the theme's file,
+  [`rules/themes/tomb.toml`](../../../rules/themes/tomb.toml); no new slot of the texture
+  sheet was needed.
 - You can override the choice with `EQ_S3D_TEXTURE_PROVIDER` (`placeholder`, `procedural` or
   `library`). A build can also pick a mode for itself (`texture_mode`, the page's Textures
   field, [step 223](../P-1-web-app/slices/S-223-texture-control/tasks.md)); the environment

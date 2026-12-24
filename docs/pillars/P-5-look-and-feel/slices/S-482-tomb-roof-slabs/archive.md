@@ -6,6 +6,9 @@
 |---|---|---|
 | 1 | `6703e946` | The `vault` family's running bond reads its brick's size from the recipe's `block` (default 64 by 32); the brief's structure uses the same size. A `Move:`: no build changed |
 | 2 | `8aca431f` | The tomb's ceiling is a running bond of roof slabs 256 by 128, in (104, 98, 90). A `Behaviour:`: three pinned builds, the material snapshot, the tomb brief's `slots.json` and one Zone_Spec pin recorded again; look TC.1 added |
+| 2 | `688784bc` | The slabs' colour is (72, 70, 68), a step darker than the walls (the third decision below). A `Behaviour:`: the same three pinned builds, the material snapshot and the tomb brief's `slots.json` recorded again |
+
+Two merges into master, where the slice expected one: `9e70bc59` (the slabs) and `0ce525fb` (the colour, after the first value drew lighter than the walls). `python scripts/check_commits.py <merge>^1..<merge>` finds no bad commit in either (7 and 2 commits). The lead's batch over master `54aec35e` (2026-12-24): fast corpus 38 of 38 the same, gate 889 passed, full 8555 passed and 1 failed, the texture timing test of [P-9-46](../../../P-9-engineering/OPEN.md#p-9-46), not this step's. The slice stays open: its close waits on look TC.1.
 
 ## Decisions
 

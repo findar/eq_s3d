@@ -18,6 +18,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.3
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
 - [Surfaces and light](#surfaces-and-light)
+  - [Step 483: A painted zone on the site](#step-483-a-painted-zone-on-the-site): 483.1
   - [Tomb ceiling: long roof slabs](#tomb-ceiling-long-roof-slabs): TC.1
   - [Step 487: An ossuary's bone walls, shelves and cornice](#step-487-an-ossuarys-bone-walls-shelves-and-cornice): 487.1, 487.2, 487.3
 
@@ -229,6 +230,93 @@ default) no throne is placed.
 ## Surfaces and light
 
 Textures, materials, liquids and light.
+
+### Step 483: A painted zone on the site
+
+[Step 483](../pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) is part of
+[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-483-Req-8](../pillars/P-5-look-and-feel/slices/S-483-accepted-packs/requirements.md#s-483-req-8).
+Waiting on your look
+([task 9](../pillars/P-5-look-and-feel/slices/S-483-accepted-packs/cards/09-look.md)).
+
+#### What changed
+
+The pictures you accepted from the art pipeline were only ever seen on contact sheets. No zone
+was drawn with them. Now a link can ask for the accepted art pack by name, and the zone's walls,
+floors and ceilings are drawn with its pictures. A new page on the site lists one zone for every
+dungeon theme and says how many of its surfaces the pack paints.
+
+Nothing changes unless a pack is asked for: a plain link builds the zone it always built.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). The link asks for the pack itself
+(`pack=painted_all`); you can also pick it under Textures, in the Art pack list.
+
+#### 483.1 A fortress drawn with the accepted pictures (seed 1)
+
+This is for how the accepted pictures read together in a real room: do the walls, the floor and
+the ceiling look like one hand-made place, and does each picture sit right where it is laid. The
+link starts you in **room_2**, a barracks with pillars and two doorways. Look at the walls, then
+down, then up, then walk through a doorway.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&room_count=12&seed=1&pack=painted_all&generate=1&focus=room_2)
+- To see the other themes, open the [art pack baseline page](https://findar.github.io/eq_s3d/baseline.html?pack=painted_all).
+  It takes a minute to fill. Each row has a link that builds that theme's zone with the pack.
+  This is a thing to open, not a check.
+
+- [ ] **[MUST]** Do the walls, the floor and the ceiling look like they belong to one place, made by one hand?
+- [ ] **[MUST]** Do the wall's stone rows run level, with no seam or jump where one picture meets the next?
+- [ ] **[SHOULD]** Do the carved bands on the walls and the frames round the doorways sit where you would expect them?
+- [ ] **[SHOULD]** Does the room still read as EverQuest, not as a newer, smoother game?
+
+#### Known, not this step
+
+- Water, slime and lava are not in the pack. They are drawn as before; another step owns them
+  ([step 421](../pillars/P-5-look-and-feel/slices/S-421-painted-liquids/requirements.md)).
+- A few surfaces have no accepted picture yet, so the generator still draws them: three of the
+  tomb's carved wall pieces and the mine's wet rock floor. The baseline page names them.
+- Props and doors are not part of the pack. The link builds with no Decor.
+
+<details>
+<summary>Reference</summary>
+
+- The request: `{"mode": "controls", "seed": 1, "pack": "painted_all", "controls": {"zone_type":
+  "dungeon", "dungeon_theme": "fortress", "room_count": 12}}`. Built through the server's
+  generate on this branch: validated in one attempt, both gates passed
+  (`python -m pytest tests/test_pack_baseline.py -q -m slow -k fortress`).
+- The pack: [`packs/painted_all`](../../packs/painted_all/SOURCE.md), 52 pictures, as committed
+  in `0047a789`.
+- Fortress, seed 1, 12 rooms: 7 of 7 surface materials from the pack (`fortress_wall`,
+  `fortress_floor`, `fortress_ceiling`, `fortress_frieze_wall`, `fortress_panel_wall`,
+  `fortress_doorframe_wall`, `doorway_wall_wood_trimsheet_wall`). Room_2: a barracks
+  140 x 98 u, 34 u tall, four pillars, corridors `corr_0` and `corr_1`.
+- The baseline (`GET /api/pack_baseline`, pinned in
+  [`styles/pack_baseline.json`](../../styles/pack_baseline.json): 12 rooms, seed 1 for every
+  theme), counted on this branch:
+
+  | Theme | From the pack | Not painted |
+  |---|---|---|
+  | fortress | 7 of 7 | |
+  | war_city | 4 of 5 | `liquid_water` |
+  | warren | 3 of 5 | `liquid_slime`, `rail_clear` |
+  | temple | 6 of 7 | `liquid_water` |
+  | tomb | 6 of 9 | `craft_skull_wall_wall`, `craft_trim_knuckles_wall`, `craft_trim_sill_wall` |
+  | wizard_lair | 6 of 7 | `liquid_water` |
+  | corrupted_sanctum | 5 of 7 | `liquid_slime`, `liquid_water` |
+  | mine_delve | 6 of 9 | `liquid_lava`, `liquid_water`, `water_rock_floor` |
+  | sunken_ruin | 5 of 6 | `liquid_water` |
+  | lava_forge | 4 of 5 | `liquid_lava` |
+  | ice_keep | 4 of 4 | |
+  | cave | 3 of 5 | `liquid_water`, `rail_clear` |
+  | All | 59 of 76 | |
+
+  `rail_clear` is the see-through panel of a railed well: it has no picture to paint.
+- Opened once in a browser on the site's build served from the lead's machine (2026-12-24): the
+  link built in one go with all 7 materials from the pack, and the baseline page filled in about
+  a minute. How it looks was not judged.
+
+</details>
 
 ### Tomb ceiling: long roof slabs
 

@@ -890,6 +890,28 @@ def list_controls():
     }
 
 
+@app.get("/api/pack_baseline")
+def pack_baseline(pack: str = "", theme: Optional[str] = None):
+    """How far an art pack has got (S-483-Req-6, ``generators.pack_baseline``). With ``pack``
+    alone: the ``themes`` (the theme files' names, in order), the ``rooms`` of each theme's
+    pinned zone and the ``pack``. With ``theme`` too, that theme's row: its zone's
+    ``controls`` and ``seed`` (what a link to it carries) and its surface materials by who
+    draws them, ``painted`` (the pack) and ``not_painted`` (the generator). A row is counted
+    from the zone's spec, made with the pack asked; nothing is built. A pack that is not
+    offered (``/api/controls`` lists them) or a theme that is not one is a 400."""
+    from generators import pack_baseline as baseline
+    if pack not in offered_packs():
+        raise HTTPException(
+            400, f"pack must be one of {', '.join(repr(p) for p in offered_packs())}, "
+                 f"not {pack!r}")
+    names = baseline.themes()
+    if theme is None:
+        return {"pack": pack, "rooms": baseline.pinned()["rooms"], "themes": names}
+    if theme not in names:
+        raise HTTPException(400, f"theme must be one of {', '.join(names)}, not {theme!r}")
+    return baseline.row(theme, pack)
+
+
 def _refuse_description(req: GenerateRequest) -> None:
     """A 400 for a request that asks for a zone in words, before any build or write
     (S-464-Req-4): nothing plans from text."""

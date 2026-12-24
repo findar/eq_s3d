@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eq_s3d — Art pack baseline</title>
+  <link rel="stylesheet" href="/src/baseline.css" />
+</head>
+<body>
+  <!-- The art pack baseline (S-483-Req-7): for one zone of every dungeon theme, how many of
+       the zone's surfaces an accepted art pack paints and which the generator still draws.
+       The rows come from GET /api/pack_baseline (generators/pack_baseline.py), one theme at
+       a time; this page names no theme. ?pack=<name> picks the pack (the first offered one
+       when left out). -->
+  <header>
+    <span class="brand">⚔ eq_s3d · Art pack baseline</span>
+    <a href="./" target="eq_s3d-viewer">Viewer</a>
+    <a href="./rules.html">Rule editor</a>
+    <a href="./textures.html">Texture gallery</a>
+    <label>Art pack <select id="pack" aria-label="Art pack"></select></label>
+  </header>
+  <main>
+    <p id="about" class="muted">One zone of every dungeon theme, always the same one. Each row
+      says how many of that zone's surfaces the art pack paints, and names the ones the
+      generator still draws. The link builds the zone with the pack in the viewer.</p>
+    <p id="status" role="status" aria-live="polite">Starting…</p>
+    <table id="baseline" hidden>
+      <thead>
+        <tr><th>Theme</th><th>Painted</th><th>Not painted yet</th><th>Zone</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+      <tfoot>
+        <tr id="total"><th>All themes</th><td class="count"></td><td class="rest"></td><td></td></tr>
+      </tfoot>
+    </table>
+  </main>
+  <script type="module" src="/src/baseline.ts"></script>
+</body>
+</html>

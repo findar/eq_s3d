@@ -625,6 +625,12 @@ Done when: `python scripts/equiv.py check` passes with no re-record over the who
 with no mark; `python scripts/check_parts.py` finds no theme name under `generators/`; the
 mesh comparison test passes; the brief fixture is unchanged between step 1 and step 8.
 
+**Stop point reached (2026-12-24).** The phase reached its stop point after step 8, at master
+`54aec35e`: its "Done when" was run there by a fresh session and held
+([step 486's archive](pillars/P-9-engineering/slices/S-486-brief-theme-files/archive.md)). Its
+held files are let go. The four steps added after step 8 are not opened, and phase 5 picks up
+at its step 5; the lead opens either by priority.
+
 ### Phase 5: split `MeshBuilder`
 
 The goal is that changing how one kind of passage or room piece is built means editing one
