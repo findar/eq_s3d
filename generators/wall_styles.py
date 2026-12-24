@@ -30,7 +30,7 @@ from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
                                _type_name)
 from .textures.recipes import resolve as resolve_recipe
-from .transitions import draw_transitions, finish_transitions
+from .transitions import DUG_LOOK, draw_transitions, finish_transitions
 from .zone_spec import ZoneSpec
 
 WALLS_DIR = Path(__file__).resolve().parent.parent / "rules" / "walls"
@@ -49,6 +49,8 @@ TUNNEL_KEYS: Tuple[str, ...] = ("segment", "max_turn", "wander", "end")
 TUNABLE: Tuple[str, ...] = ("wobble_h", "fill", "floor_relief_h", "ceiling_spread", "corridor_break")
 #: The texture families that read as laid stone or carpentry, not rock.
 MASONRY: Tuple[str, ...] = ("dressed_stone", "brick", "flagstone", "cobble", "planks", "plaster")
+#: The texture families a dug corridor's floor keeps (``_apply_look``): ground nobody laid.
+DUG_GROUND: Tuple[str, ...] = ("cave_rock", "earth")
 Band = Tuple[float, float]
 MIN_HEAD_H = 2.0        # the least headroom, in body heights
 MIN_HEAD = 8.0          # and in u: the player is 6 u tall
@@ -337,25 +339,35 @@ def _apply_look(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> 
     """Give each surface the look its holder's style asks for. ``rock`` moves masonry onto a
     ``<set>_rock_<surface>`` material with the same colour, so a theme's tint carries
     over; a surface that isn't masonry (a lava forge's basalt, an ice keep's ice) keeps
-    its own character. A material replaced everywhere goes, so it isn't packed."""
+    its own character. A material replaced everywhere goes, so it isn't packed.
+
+    ``dug`` (``transitions.DUG_LOOK``, a gallery theme's dug corridor, S-459 task 11) is
+    rock too, and takes any made floor onto it, not only masonry: a flooded gallery's
+    stained flags are as laid as a tiled one's. Ground that is already rock or earth
+    (``DUG_GROUND``) stays."""
     replaced: List[str] = []
     for surface in SURFACES:
         column = f"{surface}_material"
-        rocky = [h for h, style in holders if style.look[surface] == "rock"]
+        rocky = [h for h, style in holders if style.look[surface] in ("rock", DUG_LOOK)]
+        dug = {id(h) for h, style in holders if style.look[surface] == DUG_LOOK}
         for old in sorted({getattr(h, column) for h in rocky}):
             recipe = resolve_recipe(old)
-            if recipe is None or recipe.family not in MASONRY:
+            if recipe is None:
+                continue
+            laid = recipe.family in MASONRY
+            takers = [h for h in rocky if getattr(h, column) == old
+                      and (laid or (id(h) in dug and recipe.family not in DUG_GROUND))]
+            if not takers:
                 continue
             new = f"{old[: -len(surface) - 1]}_rock_{surface}"
             if new not in spec.materials:
                 m = spec.materials[old]
                 spec.add_material(new, f"{new}.dds", shader=m.shader, color=m.color,
                                   description=f"rough cave rock {surface}")
-            for h in rocky:
-                if getattr(h, column) == old:
-                    setattr(h, column, new)
-                    if surface == "wall":
-                        _unframe(h)
+            for h in takers:
+                setattr(h, column, new)
+                if surface == "wall":
+                    _unframe(h)
             replaced.append(old)
     used = {getattr(h, f"{s}_material") for h, _ in holders for s in SURFACES}
     used |= {getattr(h, "door_surround", "") for h, _ in holders}
