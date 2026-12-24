@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A rebuild keeps the edits: A rooms_seed rebuild keeps the version's edits; A replayed edit on a room the replan lacks is a warning | `a731659f`, `bc2aa7b2` |
+| 2 | The tint follows the rooms: The edit tint follows each room's and corridor's own floor | `b0f4dab9` |
+| 3 | Acceptance section: Step 50's edit follow-ups | `42cf0cf0` |
+| 4 | The look: dropped 2026-12-21: replaced by step 373, passed | — |
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Requirements — S-350 Breach throat (roadmap step 350)
 
-> **STATUS: roadmap step 350, ready.** Drafted 2026-12-08 at master `eca489e6` by the lead.
+> **STATUS: roadmap step 350, done 2026-12-23.** Drafted 2026-12-08 at master `eca489e6` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

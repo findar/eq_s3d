@@ -1,6 +1,6 @@
 # Requirements — S-57 Room tools (roadmap step 57)
 
-> **STATUS: roadmap step 57, ready.** Drafted 2026-11-30 at master `a685ca5` by the lead.
+> **STATUS: roadmap step 57, done 2026-12-23.** Drafted 2026-11-30 at master `a685ca5` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md), [P-9 Engineering](../../../P-9-engineering/PLAN.md).
 
 ## Introduction

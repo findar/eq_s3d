@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Join the pour: The pour and the column are one sheet of water | `384f04ce` |
+| 2 | Acceptance section: Step 354 pour join | `7bbaccdd` |
+| 3 | The look: dropped 2026-12-21: replaced by step 368 | — |
 
 ## Decisions
 

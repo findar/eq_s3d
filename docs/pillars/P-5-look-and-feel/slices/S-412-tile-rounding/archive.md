@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Round to tiles toward the size mix: Round built rooms toward the size mix; A climbing corridor's breach rim leaves the head room; Rooms round to tiles toward the size mix; stairs and crossings keep links; Lead ruling, one link fewer for lizardman and giant is level | `ad1f8139`, `e3cfde8b`, `b69c0759`, `81405fae` |
+| 2 | Acceptance section | `dd5c6683` |
+| 3 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

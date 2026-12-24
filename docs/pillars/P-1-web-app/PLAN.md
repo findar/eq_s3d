@@ -57,16 +57,16 @@ under another pillar that also served this one.
 | Phase 3 (pre-spec, [Prompt-driven generation](../P-9-engineering/history/ROADMAP-2026-11-28.md#prompt-driven-generation)) | — | done | (before specs) | The rule planner (no API) and the LLM drop-in |
 | [step 14](slices/S-14-web-cleanup/tasks.md) | [`zone-generator-web-cleanup`](slices/S-14-web-cleanup/tasks.md) | done 2026-11-14 | 11 | Only the controls that apply; six aligned groups; the Describe / Controls switch |
 | [step 41](slices/S-41-web-followups/tasks.md) | [`S-41-web-followups`](slices/S-41-web-followups/tasks.md) | done 2026-11-29 | 8 | The stale banner, the Controls' place and lists from the server, an Element select, plain District and Purpose names ([P-1-1](OPEN.md#p-1-1), [P-1-2](OPEN.md#p-1-2), [P-1-4](OPEN.md#p-1-4), [P-1-11](OPEN.md#p-1-11), [P-1-18](OPEN.md#p-1-18), [P-1-19](OPEN.md#p-1-19)) |
-| [step 44](slices/S-44-web-polish/tasks.md) | [`S-44-web-polish`](slices/S-44-web-polish/tasks.md) | in flight | — | The Decor tooltip, control values set by script, keys in sliders ([P-1-5](OPEN.md#p-1-5), [P-1-6](OPEN.md#p-1-6), [P-1-7](OPEN.md#p-1-7)) |
-| [step 46](slices/S-46-cli-planner/tasks.md) | [`S-46-cli-planner`](slices/S-46-cli-planner/tasks.md) | in flight | — | CLI flags for every control, a race with no theme, the cave words ([P-1-8](OPEN.md#p-1-8), [P-1-10](OPEN.md#p-1-10), [P-1-17](OPEN.md#p-1-17)) |
+| [step 44](slices/S-44-web-polish/tasks.md) | [`S-44-web-polish`](slices/S-44-web-polish/tasks.md) | done 2026-12-23 | 1 merge | The Decor tooltip, control values set by script, keys in sliders ([P-1-5](OPEN.md#p-1-5), [P-1-6](OPEN.md#p-1-6), [P-1-7](OPEN.md#p-1-7)) |
+| [step 46](slices/S-46-cli-planner/tasks.md) | [`S-46-cli-planner`](slices/S-46-cli-planner/tasks.md) | done 2026-12-23 | 1 merge | CLI flags for every control, a race with no theme, the cave words ([P-1-8](OPEN.md#p-1-8), [P-1-10](OPEN.md#p-1-10), [P-1-17](OPEN.md#p-1-17)) |
 | [step 48](slices/S-48-names/tasks.md) | [`S-48-names`](slices/S-48-names/tasks.md) | done 2026-12-23 | 5 | One plain-word rule, map labels apart, race homes as rule data ([P-1-23](OPEN.md#p-1-23), [P-1-24](OPEN.md#p-1-24), [P-4-6](../P-4-true-layout/OPEN.md#p-4-6)) |
 | [step 58](slices/S-58-prompt-words/tasks.md) | [`S-58-prompt-words`](slices/S-58-prompt-words/tasks.md) | retired | — | Prompt words choose the topology ([P-1-9](OPEN.md#p-1-9)) |
-| 63 | [`S-63-page-fixes`](slices/S-63-page-fixes/tasks.md) | in flight | — | Script-set values on the panel, tooltips, WASD on focus, the rule set in the readout ([P-1-5](OPEN.md#p-1-5), [P-1-6](OPEN.md#p-1-6), [P-1-7](OPEN.md#p-1-7), [P-1-22](OPEN.md#p-1-22), [P-1-25](OPEN.md#p-1-25)) |
+| 63 | [`S-63-page-fixes`](slices/S-63-page-fixes/tasks.md) | done 2026-12-23 | 1 merge | Script-set values on the panel, tooltips, WASD on focus, the rule set in the readout ([P-1-5](OPEN.md#p-1-5), [P-1-6](OPEN.md#p-1-6), [P-1-7](OPEN.md#p-1-7), [P-1-22](OPEN.md#p-1-22), [P-1-25](OPEN.md#p-1-25)) |
 | 70 | [`S-70-page-followups`](slices/S-70-page-followups/tasks.md) | done 2026-12-09 | 5 | Header focus, plan types, race homes as data (P-1-24, P-1-27, P-1-28) |
 | 77 | [`S-77-page-readout`](slices/S-77-page-readout/tasks.md) | done 2026-12-09 | 5 | The rule set in the readout; loading when hidden (P-1-25, P-1-29) |
 | 82 | [`S-82-page-words`](slices/S-82-page-words/tasks.md) | done 2026-12-09 | 5 | Page focus and types; topology words (P-1-30, P-1-31, P-1-32, P-1-33) |
-| 89 | [`S-89-planner-followups`](slices/S-89-planner-followups/tasks.md) | in flight | — | Readout and words; planners (P-1-5, P-1-10, P-1-34, P-1-35) |
-| 98 | [`S-98-page-tidy`](slices/S-98-page-tidy/tasks.md) | in flight | — | Outdoor loop words; one list, plain names (P-1-21, P-1-36, P-1-37, P-1-38) |
+| 89 | [`S-89-planner-followups`](slices/S-89-planner-followups/tasks.md) | done 2026-12-23 | 1 merge | Readout and words; planners (P-1-5, P-1-10, P-1-34, P-1-35) |
+| 98 | [`S-98-page-tidy`](slices/S-98-page-tidy/tasks.md) | done 2026-12-23 | 1 merge | Outdoor loop words; one list, plain names (P-1-21, P-1-36, P-1-37, P-1-38) |
 | 104 | [`S-104-hill-words`](slices/S-104-hill-words/tasks.md) | done 2026-12-02 | 2 | Hill words (P-1-39) |
 | 115 | [`S-115-landscape-words`](slices/S-115-landscape-words/tasks.md) | done 2026-12-02 | 2 | Landscape words (P-1-40) |
 | 123 | [`S-123-prompt-words`](slices/S-123-prompt-words/tasks.md) | done 2026-12-02 | 3 | Outdoor dungeon words; layout words (P-1-9, P-1-41) |
@@ -78,7 +78,7 @@ under another pillar that also served this one.
 | 253 | [`S-253-lava-light`](slices/S-253-lava-light/tasks.md) | done 2026-12-05 | 2 | A lava pool lights its pit in the preview |
 | 312 | [`S-312-village-words`](slices/S-312-village-words/tasks.md) | done 2026-12-07 | 2 | A village in open country plans a wilderness (P-1-43) |
 | 313 | [`S-313-race-homes-data`](slices/S-313-race-homes-data/tasks.md) | done 2026-12-07 | 2 | Race homes as rule data (P-1-24) |
-| 417 | [`S-417-rule-editor`](slices/S-417-rule-editor/tasks.md) | in flight | — | A typed rule editor in the browser, its lists taken from the loaders |
+| 417 | [`S-417-rule-editor`](slices/S-417-rule-editor/tasks.md) | done 2026-12-23 | 2 merges | A typed rule editor in the browser, its lists taken from the loaders |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;

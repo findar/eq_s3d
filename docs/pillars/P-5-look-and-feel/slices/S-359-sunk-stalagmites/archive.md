@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Sink like stock: Measure how deep stock sinks each floor model's foot; Sink floor Props as stock does; columns back off walls and bury only their points | `d289701f`, `2e0fd115` |
+| 2 | Acceptance section | `f415586d` |
+| 3 | The look: dropped 2026-12-21: replaced by step 366 | — |
 
 ## Decisions
 

@@ -65,6 +65,11 @@ District whose own room is there, to the higher room's where two stack (`Distric
 reach it while growing a cell at a time, with a tie going to the lower id ([step 67](slices/S-67-map-names/tasks.md),
 [step 78](slices/S-78-district-map/tasks.md)).
 
+The Map's key lies over no room, corridor or label (on a busy map it goes beside the zone and the map grows wider), and
+it names each District beside its colour ([step 375](slices/S-375-map-key/tasks.md)). On a districted map each room is
+filled with its District's colour, and a busy map's labels stay apart and inside their rooms where they fit
+([step 378](slices/S-378-district-fill/tasks.md)).
+
 A District label that can't fit its region pushes the depth numbers aside. If that isn't enough, it sits outside the region
 with a leader line ([step 309](slices/S-309-district-labels-fit/tasks.md)); 73 of 1308 still do ([P-4-13](OPEN.md#p-4-13)).
 

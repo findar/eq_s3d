@@ -1,6 +1,6 @@
 # Requirements — S-281 Covered floors (roadmap step 281)
 
-> **STATUS: roadmap step 281, ready.** Drafted 2026-12-06 at master `2a2067e0` by the lead.
+> **STATUS: roadmap step 281, done 2026-12-23.** Drafted 2026-12-06 at master `2a2067e0` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

@@ -1,6 +1,6 @@
 # Requirements — S-406 Door width and ceiling (roadmap step 406)
 
-> **STATUS: roadmap step 406, ready.** Drafted 2026-12-08 at master `9589ee1e` by the lead.
+> **STATUS: roadmap step 406, done 2026-12-23.** Drafted 2026-12-08 at master `9589ee1e` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Three edit ops: Add_region and remove_region edit ops; Set_verticality replans at the parent's seeds | `a03c28e7`, `46bf990e` |
+| 2 | Acceptance section: Acceptance file for the region and verticality edits | `0d529b54` |
+| 3 | The look: dropped 2026-12-21: its problem is open item P-6-52 | — |
 
 ## Decisions
 

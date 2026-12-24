@@ -1,6 +1,6 @@
 # Requirements — S-413 Corridors round a hub hall (roadmap step 413)
 
-> **STATUS: roadmap step 413, ready.** Drafted 2026-12-11 at master `d8dbd0e6` by the lead.
+> **STATUS: roadmap step 413, done 2026-12-23.** Drafted 2026-12-11 at master `d8dbd0e6` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

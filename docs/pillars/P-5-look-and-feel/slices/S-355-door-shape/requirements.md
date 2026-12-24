@@ -1,6 +1,6 @@
 # Requirements — S-355 Door shape (roadmap step 355)
 
-> **STATUS: roadmap step 355, ready.** Drafted 2026-12-08 at master `979ed654` by the lead.
+> **STATUS: roadmap step 355, done 2026-12-23.** Drafted 2026-12-08 at master `979ed654` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

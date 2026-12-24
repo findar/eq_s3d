@@ -1,6 +1,6 @@
 # Requirements — S-139 Water sources (roadmap step 139)
 
-> **STATUS: roadmap step 139, ready.** Drafted 2026-12-03 at master `b4342a7` by the lead.
+> **STATUS: roadmap step 139, done 2026-12-23.** Drafted 2026-12-03 at master `b4342a7` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

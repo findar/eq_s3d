@@ -895,8 +895,8 @@
     88,
     80
    ],
-   "procedural",
-   "1c4fc8f15df9d6ae"
+   "library",
+   "e8e712d21821f624"
   ],
   "fortress_frieze_wall": [
    "fortress_frieze_wall.dds",
@@ -940,15 +940,15 @@
    "procedural",
    "831fb34a3270eab7"
   ],
-  "fortress_floor": [
-   "fortress_floor.dds",
+  "fortress_rock_floor": [
+   "fortress_rock_floor.dds",
    [
     95,
     88,
     80
    ],
-   "procedural",
-   "1c4fc8f15df9d6ae"
+   "library",
+   "e8ed4f7e39f95422"
   ],
   "fortress_rock_wall": [
    "fortress_rock_wall.dds",
@@ -1105,8 +1105,8 @@
     88,
     80
    ],
-   "procedural",
-   "1c4fc8f15df9d6ae"
+   "library",
+   "e8e712d21821f624"
   ],
   "fortress_frieze_wall": [
    "fortress_frieze_wall.dds",
@@ -1197,8 +1197,8 @@
     88,
     80
    ],
-   "procedural",
-   "d1e2e84b7620a794"
+   "library",
+   "3e472f5212baefb0"
   ],
   "giant_fortress_frieze_wall": [
    "giant_fortress_frieze_wall.dds",

@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | One redraw with the cut check: Room view: one redraw, with the build's cut check on every draw | `56db0455` |
+| 2 | Sites in the page's room list: The room list offers each Site | `9c6957de` |
+| 3 | Acceptance section: Step 59 acceptance section | `0a342f59` |
+| 4 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

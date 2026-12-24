@@ -1,6 +1,6 @@
 # Requirements — S-46 CLI and planner follow-ups (roadmap step 46)
 
-> **STATUS: roadmap step 46, ready.** Drafted 2026-11-30 at master `dc85389` by the lead.
+> **STATUS: roadmap step 46, done 2026-12-23.** Drafted 2026-11-30 at master `dc85389` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

@@ -1,6 +1,6 @@
 # Requirements — S-349 Prop facing (roadmap step 349)
 
-> **STATUS: roadmap step 349, ready.** Drafted 2026-12-07 at master `6a7ed58f` by the lead.
+> **STATUS: roadmap step 349, done 2026-12-23.** Drafted 2026-12-07 at master `6a7ed58f` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

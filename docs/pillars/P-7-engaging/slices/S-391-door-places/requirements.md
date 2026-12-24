@@ -1,6 +1,6 @@
 # Requirements — S-391 Door places (roadmap step 391)
 
-> **STATUS: roadmap step 391, ready.** Drafted 2026-12-08 at master `ab9a167c` by the lead.
+> **STATUS: roadmap step 391, done 2026-12-23.** Drafted 2026-12-08 at master `ab9a167c` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

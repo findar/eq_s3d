@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Outdoor loop words: Loop words set an outdoor dungeon's topology (P-1-38) | `2bf5257d` |
+| 2 | One list, plain names: The Topology row reads the server's list; Districts tested as the map names them | `ff19931f` |
+| 3 | Acceptance section: Step 98 page tidy | `a6d0965d` |
+| 4 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 
@@ -14,5 +18,8 @@
 
 ## Follow-ups
 
-1. "hill" alone ("a looping goblin hill") doesn't name an outdoor dungeon; the rule planner plans a dungeon.
-2. [Step 89's acceptance](../S-89-planner-followups/tasks.md) 89.2 says an outdoor dungeon has no Topology line; since step 98 it has one.
+1. "hill" alone ("a looping goblin hill") doesn't name an outdoor dungeon; the rule planner plans a dungeon ([P-1-39](../../OPEN.md#p-1-39), fixed).
+
+## Notes
+
+- [Step 89's acceptance](../S-89-planner-followups/tasks.md) 89.2 said an outdoor dungeon has no Topology line; since step 98 it has one. That look is retired, so nothing is filed (2026-12-23).

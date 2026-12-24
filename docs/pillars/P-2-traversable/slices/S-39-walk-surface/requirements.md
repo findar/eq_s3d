@@ -1,6 +1,6 @@
 # Requirements — S-39 Walk surface fixes (roadmap step 39)
 
-> **STATUS: roadmap step 39, ready.** Drafted 2026-11-29 at master `700654e` by the lead, one of three slices run in
+> **STATUS: roadmap step 39, done 2026-12-23.** Drafted 2026-11-29 at master `700654e` by the lead, one of three slices run in
 > parallel sessions beside step 38. Run in parallel to get the most done at once. Task index: [`tasks.md`](tasks.md) (card format). Decisions:
 > [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 

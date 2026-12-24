@@ -50,7 +50,7 @@ so they run in a chain. One look: whether each graph reads as its motif, which n
   - Type: agent · Size: M · Depends: 4
   - Owns: `rules/topology/fortress.toml`, `generators/topology/` (the fortress set's sizes; `embed.py`'s `crown_hall`), `generators/layout_engine.py` (the draw passes), `generators/layout.py` (the outline and tile cut, only after S-457 task 7 has merged), `generators/semantics.py` (size by role), `tests/test_theme_grammars.py`, `docs/acceptance/LOOKS.md` (step 455's section); goldens and room fixtures re-recorded
 
-- [ ] 7. Close
+- [x] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), docs/acceptance/LOOKS.md, this slice

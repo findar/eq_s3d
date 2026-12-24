@@ -1,6 +1,6 @@
 # Requirements — S-345 Tree feet and banks (roadmap step 345)
 
-> **STATUS: roadmap step 345, ready.** Drafted 2026-12-07 at master `3116c18f` by the lead.
+> **STATUS: roadmap step 345, done 2026-12-23.** Drafted 2026-12-07 at master `3116c18f` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

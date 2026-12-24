@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Height and finish by race: Each race's own room height; finish re-peaked by race; Slow cases moved by each race's own room height; An outdoor move toward the flank is tried lower for its Tunnel; A low room keeps a lower dais instead of none | `193f79a2`, `4fb4402b`, `691b3c7f`, `51fc1669` |
+| 2 | Acceptance section: Acceptance file, a goblin warren, a human fortress, a gnoll warren | `1e22f1b0` |
+| 3 | The look: dropped 2026-12-21: replaced by open items P-5-373 to P-5-375 | — |
 
 ## Decisions
 

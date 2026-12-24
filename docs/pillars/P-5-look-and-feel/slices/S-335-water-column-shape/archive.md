@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Shape the column: A water column is drawn as falling water, not a box | `5cd33514` |
+| 2 | Acceptance section | `5d78540f`, `0e3d4b25` |
+| 3 | The look: dropped 2026-12-21: replaced by step 368 | — |
 
 ## Decisions
 

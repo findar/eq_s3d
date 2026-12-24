@@ -20,6 +20,8 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 - [Rooms](#rooms)
   - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.3
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
+- [Surfaces and light](#surfaces-and-light)
+  - [Fortress floor: worn flagstone](#fortress-floor-worn-flagstone): FF.1
 - [In the RoF2 client](#in-the-rof2-client)
   - [Step 364: Zone-in marker](#step-364-zone-in-marker): 364.3
   - [Step 363: Entry light](#step-363-entry-light): 363.4
@@ -409,6 +411,46 @@ default) no throne is placed.
   Props (the throne and its braziers) were not re-read.
 - The numbers over seeds 1-160, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md).
+
+</details>
+
+## Surfaces and light
+
+Textures, materials, liquids and light.
+
+### Fortress floor: worn flagstone
+
+A small change to [`rules/themes/fortress.toml`](../../rules/themes/fortress.toml), with no slice of its own.
+Waiting on your look.
+
+#### What changed
+
+A fortress floor used to be pale polished marble with veins. That is a palace floor. Real castle floors are worn
+stone slabs: big grey-brown flags, scuffed by boots. The fortress floor is now drawn as flagstone, laid in rows with
+each row shifted half a slab, in the theme's own floor colour.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). The link opens the zone looking at its first room, with
+drawn pictures (`textures=recipe`), so you see the floor this change draws and not a library picture.
+
+#### FF.1 A fortress room's floor
+
+This is for whether the floor reads as a castle's floor and sits well with the fortress's block walls.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=fortress&seed=1&textures=recipe&generate=1&focus=room_0)
+
+- [ ] **[MUST]** Does the floor read as worn stone slabs, not polished marble?
+- [ ] **[SHOULD]** Does the floor's colour sit well with the walls, neither much paler nor much darker?
+
+<details>
+<summary>Reference</summary>
+
+| What | Before | Now |
+|---|---|---|
+| Recipe family | `polished`, veined, stack bond, 85 x 85 | `flagstone`, running bond, slabs 85 x 64, grain 0.5 |
+| Colour | the row's own pale grey (176, 176, 178) | the theme's floor colour (95, 88, 80) |
+| Pinned builds that moved | | `dungeon_graph`, `dungeon_ladder`, `dungeon_giant`, `districts_intrusion`, `generate_dungeon`, `dungeon_big`, `cp_doors` |
 
 </details>
 

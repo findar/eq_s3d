@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Close the throat: A breach meets the room's real wall, no door-wide throat; Recapture cave_graph and outdoor_cave room recordings | `dbbff6e4`, `a41e268e` |
+| 2 | Acceptance section: Acceptance section for the breach throat | `b2d14953` |
+| 3 | The look: dropped 2026-12-21: replaced by step 393, passed | — |
 
 ## Decisions
 
@@ -14,4 +17,8 @@
 ## Follow-ups
 
 - An ordinary (non-breach) door can still meet its room through a door-wide, room-tall Throat where the room's floor doesn't reach its wall (2009 dramatic room_1's N door, x -98 to -80); not the user's complaint, so left as it was.
-- Not seen in 3D by the worker: both acceptance rooms are measured only (strip and wall-beside counts, the walk gate).
+
+## Notes
+
+- Not seen in 3D by the worker when it landed: both acceptance rooms were measured only. Its look was replaced by step 393's,
+  which passed, so nothing is filed (2026-12-23).

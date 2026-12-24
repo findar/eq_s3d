@@ -64,7 +64,9 @@ pinned to EQEmu's as of 2026-11-16.
   (`OBJ_EQSDOOR_<n>`, where n is its height over width in hundredths), packed in the zone's `.eqg` and not listed in the ZON,
   as stock does. A row's name is its `.mod` file's upper-cased stem. A doorway more than 1.5 times as wide as tall gets two
   leaves. A running zone loads doors only at boot or on `#reload doors`.
-- The older stock-door picker is unused now ([P-3-34](OPEN.md#p-3-34)). Before step 423, doors were stock models such as `OBJ_BBDOOR1`, packed into builds with Gates. The picker never scaled a door model
+- The older stock-door picker is unused now ([P-3-34](OPEN.md#p-3-34)). Before step 423, doors were stock models such as `OBJ_BBDOOR1`, packed into builds with Gates. The picker took each door from a catalogue of the stock door models by theme
+  ([step 55](slices/S-55-door-models/tasks.md)), choosing the one least stretched from its own shape
+  ([step 105](slices/S-105-door-fit/tasks.md)). It never scaled a door model
   past 4 times its own size, let a theme with no wide enough door borrow another theme's, and left a doorway no stock
   door fits open ([step 171](slices/S-171-door-width/tasks.md)). Each theme's wide doors came from a hand-picked `[wide]` list in
   `rules/doors/themes.toml`, and a theme with none tried its `kin` first

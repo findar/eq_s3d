@@ -1,6 +1,6 @@
 # Requirements — S-331 Giant bands (roadmap step 331)
 
-> **STATUS: roadmap step 331, ready.** Drafted 2026-12-07 at master `ced89350` by the lead.
+> **STATUS: roadmap step 331, done 2026-12-23.** Drafted 2026-12-07 at master `ced89350` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

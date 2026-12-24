@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Readout and words: The plan readout shows the topology | `7cd66d52` |
+| 2 | Planners: The LLM plan takes the topology and rule-set words | `a25252a2` |
+| 3 | Acceptance section: The acceptance section for planner follow-ups | `dbd3595a` |
+| 4 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 
@@ -15,5 +19,8 @@
 
 ## Follow-ups
 
-- `web/src/api.ts` `ZonePlan.topology`'s comment and `ai/schema.py`'s `VALID_TOPOLOGIES` comment still say "only an edit sets it"; prompt words set it since step 82 (outside this step's Owns).
-- `web/src/panel.ts` `TOPOLOGY_ZONE_TYPES` is a third copy of the server's `TOPOLOGY_ZONE_TYPES` (with `ai/rule_planner._TOPOLOGY_ZONE_TYPES`); `/api/controls` could send it, as it does the other controls' zone types.
+- `web/src/panel.ts` `TOPOLOGY_ZONE_TYPES` is a third copy of the server's `TOPOLOGY_ZONE_TYPES` (with `ai/rule_planner._TOPOLOGY_ZONE_TYPES`); `/api/controls` could send it, as it does the other controls' zone types ([P-1-37](../../OPEN.md#p-1-37)).
+
+## Notes
+
+- `web/src/api.ts` `ZonePlan.topology`'s comment and `ai/schema.py`'s `VALID_TOPOLOGIES` comment still said "only an edit sets it" when prompt words set it too (outside this step's Owns). A comment's wording, not filed at the close (2026-12-23).

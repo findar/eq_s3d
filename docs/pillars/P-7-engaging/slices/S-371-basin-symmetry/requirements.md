@@ -1,6 +1,6 @@
 # Requirements — S-371 Basin symmetry (roadmap step 371)
 
-> **STATUS: roadmap step 371, ready.** Drafted 2026-12-08 at master `cb237413` by the lead.
+> **STATUS: roadmap step 371, done 2026-12-23.** Drafted 2026-12-08 at master `cb237413` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

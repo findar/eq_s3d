@@ -1,6 +1,6 @@
 # Requirements — S-125 Water feeds (roadmap step 125)
 
-> **STATUS: roadmap step 125, ready.** Drafted 2026-12-02 at master `0bdcc51` by the lead.
+> **STATUS: roadmap step 125, done 2026-12-23.** Drafted 2026-12-02 at master `0bdcc51` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

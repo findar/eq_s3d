@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Rule schemas and routes: Rule schemas and the rule routes; Rule saves keep the file's line endings; check returns data | `74478d0c`, `aa830aca` |
+| 2 | Rule editor page: The rule editor page | `7b669264` |
+| 3 | Acceptance section: Acceptance section for the rule editor | `2735bb86` |
+| 6 | A save you can see: Rule editor: a save you can see, and a failed save that says why; S-417 task 6 done: the 417.3 look names the new save sign | `43e20686`, `d146995f` |
+| 4 | The look: passed 2026-12-23 | — |
 
 ## Decisions
 

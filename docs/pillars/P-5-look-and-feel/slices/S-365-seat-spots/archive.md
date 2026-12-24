@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Seats, thrones and braziers: A seat keeps off every light; a boss's throne stands behind or beside it; A boss's flanking lights are its room's floor lights | `d53669c4`, `f047f818` |
+| 2 | Acceptance section | `5ff2c785`, `6fd441cb` |
+| 3 | The look: dropped 2026-12-21: replaced by open items P-5-377 and P-5-266 | — |
 
 ## Decisions
 

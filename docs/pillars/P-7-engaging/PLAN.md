@@ -74,8 +74,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 42 | [`S-42-entrance-gap`](slices/S-42-entrance-gap/tasks.md) | done 2026-12-17 | 6 | Stock's entrance gap measured; the area keeps it and the Spawn stands across the approach ([P-7-48](OPEN.md#p-7-48)) |
 | 53 | [`S-53-sites`](slices/S-53-sites/tasks.md) | done 2026-12-23 | 6 | The altar stone placed, farmsteads keep the barn, Dense gathers more ([P-7-31](OPEN.md#p-7-31), [P-7-32](OPEN.md#p-7-32), [P-7-33](OPEN.md#p-7-33)) |
 | 54 | [`S-54-district-purpose`](slices/S-54-district-purpose/tasks.md) | in flight | — | `ruined` Districts; the sidecar's District field ([P-7-12](OPEN.md#p-7-12), [P-7-14](OPEN.md#p-7-14)) |
-| 60 | [`S-60-site-weights`](slices/S-60-site-weights/tasks.md) | in flight | — | Site kinds in stock's shares; big recipes fit outdoors ([P-7-29](OPEN.md#p-7-29), [P-7-30](OPEN.md#p-7-30)) |
-| 62 | [`S-62-district-looks`](slices/S-62-district-looks/tasks.md) | in flight | — | Light differs across a Threshold; each cave District's grotto boss ([P-7-11](OPEN.md#p-7-11), [P-7-13](OPEN.md#p-7-13)) |
+| 60 | [`S-60-site-weights`](slices/S-60-site-weights/tasks.md) | done 2026-12-23 | 2 merges | Site kinds in stock's shares; big recipes fit outdoors ([P-7-29](OPEN.md#p-7-29), [P-7-30](OPEN.md#p-7-30)) |
+| 62 | [`S-62-district-looks`](slices/S-62-district-looks/tasks.md) | done 2026-12-23 | 1 merge | Light differs across a Threshold; each cave District's grotto boss ([P-7-11](OPEN.md#p-7-11), [P-7-13](OPEN.md#p-7-13)) |
 | 66 | [`S-66-outdoor-fixes`](slices/S-66-outdoor-fixes/tasks.md) | done 2026-12-09 | 6 | The placement retry crash, Small vs Medium zone size, the unbacked approach ([P-7-49](OPEN.md#p-7-49), [P-7-50](OPEN.md#p-7-50), [P-7-53](OPEN.md#p-7-53)) |
 | 72 | [`S-72-outdoor-sizes`](slices/S-72-outdoor-sizes/tasks.md) | done 2026-12-09 | 5 | Zone size order; the farmstead point (P-7-54, P-7-55) |
 | 75 | [`S-75-rule-gaps`](slices/S-75-rule-gaps/tasks.md) | done 2026-12-01 | 2 | The placement crash; a linear rule set; draw-sites stand-ins (P-7-51, P-7-52, P-7-53) |
@@ -126,11 +126,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 364 | [`S-364-zone-in-marker`](slices/S-364-zone-in-marker/tasks.md) | done 2026-12-09 | 4 | The zone-in marked on the maps (P-7-149) |
 | 369 | [`S-369-entry-turns`](slices/S-369-entry-turns/tasks.md) | in flight | — | The entryway takes varied routes, as stock's do (364 look) |
 | 370 | [`S-370-view-lights`](slices/S-370-view-lights/tasks.md) | done 2026-12-09 | 4 | The 3D view lights a zone by its own lights (363 finding) |
-| 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | in flight | — | A built basin sits on the room's axis (339 look) |
+| 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | done 2026-12-23 | 1 merge | A built basin sits on the room's axis (339 look) |
 | 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | done 2026-12-16 | 4 | Design: room types from the rewrite, features from one rule table |
-| 389 | [`S-389-intruder-links`](slices/S-389-intruder-links/tasks.md) | in flight | — | A cross-race link takes the smaller race's style; 2009 strip (P-7-168) |
+| 389 | [`S-389-intruder-links`](slices/S-389-intruder-links/tasks.md) | done 2026-12-23 | 1 merge | A cross-race link takes the smaller race's style; 2009 strip (P-7-168) |
 | 390 | [`S-390-layout-review`](slices/S-390-layout-review/tasks.md) | done 2026-12-15 | 3 | Measure our layouts against stock and rank what would make them interesting (design) |
-| 391 | [`S-391-door-places`](slices/S-391-door-places/tasks.md) | in flight | — | Doors sit clear of their room's corners (P-7-169) |
+| 391 | [`S-391-door-places`](slices/S-391-door-places/tasks.md) | done 2026-12-23 | 1 merge | Doors sit clear of their room's corners (P-7-169) |
 | 393 | [`S-393-hall-lengths`](slices/S-393-hall-lengths/tasks.md) | done 2026-12-15 | 4 | Halls at stock's length by race; no long giant strips (P-7-174) |
 | 425 | [`S-425-lock-geometry`](slices/S-425-lock-geometry/tasks.md) | done 2026-12-12 | 2 | A lock never changes the TER (P-7-180, seed 1835) |
 | 432 | [`S-432-deep-climax`](slices/S-432-deep-climax/tasks.md) | done 2026-12-17 | 10 | Climax at the deep end, the way goes down, branching that branches (step 390 proposals 1, 3, 8) |
@@ -138,7 +138,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 439 | [`S-439-wing-budget-boss-types`](slices/S-439-wing-budget-boss-types/tasks.md) | done 2026-12-17 | 5 | A wing takes its own room budget; the loader refuses a boss type off the deep room (P-7-186, P-7-187) |
 | 440 | [`S-440-climax-size-small-wings`](slices/S-440-climax-size-small-wings/tasks.md) | done 2026-12-23 | 34 | The climax takes the climax's sizes; small zones keep their wings; docs and preview follow the claim (P-7-189, P-7-192..195) |
 | 454 | [`S-454-graph-tags`](slices/S-454-graph-tags/tasks.md) | done | — | Step 372's graph layer: `swim`, `hidden`, `breach` and `way_in` edge tags written by topology rules, checked at rewrite, at today's rates |
-| 455 | [`S-455-theme-grammars`](slices/S-455-theme-grammars/tasks.md) | ready | — | A grammar per theme: tomb, mine delve and fortress grow base sets of their own, held by stock-set bands (step 390 proposal 2) |
+| 455 | [`S-455-theme-grammars`](slices/S-455-theme-grammars/tasks.md) | done 2026-12-23 | 7 merges | A grammar per theme: tomb, mine delve and fortress grow base sets of their own, held by stock-set bands (step 390 proposal 2) |
 | 456 | [`S-456-district-shapes`](slices/S-456-district-shapes/tasks.md) | done 2026-12-23 | 13 | Districts that keep their loops: the cut drops the fewest links, and the relationship shapes where it falls (step 390 proposal 4) |
 | 457 | [`S-457-drops`](slices/S-457-drops/tasks.md) | done 2026-12-23 | 20 | Drops outside Districts: a `drop` tag in the rule sets at about 1 link in 10, one-way past a point with a climax always reachable, intruders entered one way whole (step 390 proposal 6) |
 | 458 | [`S-458-stock-size`](slices/S-458-stock-size/tasks.md) | done 2026-12-23 | 7 | Stock-sized dungeons: the room cap rises to 60 after a timing run, quality bands past 30, and the defaults draw stock's 16 to 40 rooms (step 390 proposal 5) |

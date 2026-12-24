@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A room staged as built: A room staged or viewed as built | `0bfc287e` |
+| 2 | Schematic stand-ins and a side view: Schematic stand-ins and the inspector's side view | `60515820` |
+| 3 | Acceptance section: Acceptance for the room tools | `163a997d` |
+| 4 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

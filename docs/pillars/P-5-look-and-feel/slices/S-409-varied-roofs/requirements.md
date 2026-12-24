@@ -1,6 +1,6 @@
 # Requirements — S-409 Varied roofs (roadmap step 409)
 
-> **STATUS: roadmap step 409, ready.** Drafted 2026-12-10 at master `3758e2c2` by the lead.
+> **STATUS: roadmap step 409, done 2026-12-23.** Drafted 2026-12-10 at master `3758e2c2` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

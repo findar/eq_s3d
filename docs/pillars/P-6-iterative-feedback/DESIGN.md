@@ -23,7 +23,7 @@ TER and textures inside its `.eqg` (`SavedStages`), and the texture modes in its
 | Change | How it's built |
 |---|---|
 | New `decor_seed`, or one room's own decor seed (room view "Use in zone") | Partial: texture drawing is skipped and everything after it runs (Sites, trees, Decor, ZON, Pack, sidecar, GLB). The gate re-checks only what changed, against the parent's kept result (`shell_report`) |
-| New `rooms_seed` or `seed` | Full build |
+| New `rooms_seed` or `seed` | Full build. A `rooms_seed` rebuild of an edited version replays its edits ([step 50](slices/S-50-edit-followups/tasks.md)) |
 
 A partial rebuild must match a full build of the same request and seeds byte for byte, apart from the archive footer
 ([`tests/test_partial_rebuild.py`](../../../tests/test_partial_rebuild.py) checks this per zone type). A room's own decor seed changes only that
@@ -50,7 +50,7 @@ An edit is a list of ops, never words ([step 464](../P-9-engineering/slices/S-46
 | `set_purpose`, `add_lock`, `remove_lock` | yes (locks through the layout's own gating rule, so the result stays solvable) |
 | `reroll_room`, `reroll_decor`, `set_decor_level`, `regenerate` | yes |
 | `widen_room`, `narrow_room`, `taller_room`, `lower_room` | yes ([`generators/resize.py`](../../../generators/resize.py); clamped, and the note names the share applied) |
-| `add_room`, `remove_room`, `add_region`, `remove_region`, `set_verticality`, `set_topology` | yes (room edits since [step 85](slices/S-85-room-edits/tasks.md)); wilderness zones refuse the room and topology ops |
+| `add_room`, `remove_room`, `add_region`, `remove_region`, `set_verticality`, `set_topology` | yes (room edits since [step 85](slices/S-85-room-edits/tasks.md)); wilderness zones refuse the room and topology ops; an outdoor dungeon takes them ([step 93](slices/S-93-outdoor-edits/tasks.md)). The region and verticality ops came in [step 61](slices/S-61-edit-ops/tasks.md) |
 
 Resizes keep the zone whole:
 
@@ -84,6 +84,8 @@ Room ops edit the saved spec, not the plan ([step 85](slices/S-85-room-edits/tas
   After a removal, `_relink` drops a District with no rooms left. A District whose entrance or Threshold went is entered by the corridor
   joining it at its shallowest room. A climax that went (role and boss) moves to the deepest room left in its District, or in
   the zone.
+- Every edit keeps each District's `room_ids` true (`edits._sync_districts`, [step 80](slices/S-80-edit-tint/tasks.md)), and a
+  removal makes every depth and drop label true again ([step 93](slices/S-93-outdoor-edits/tasks.md)).
 - A room's saved `graph_depth` is the depth its corridors give it as built (`layout.corridor_depths`, breadth
   first from the entrance, a drop counting one way only), so a new room's depth counts from a true base
   ([step 99](slices/S-99-hill-edits/tasks.md)).

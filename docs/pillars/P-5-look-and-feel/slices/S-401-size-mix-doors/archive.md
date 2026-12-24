@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Size mix and door places by race: A race's size mix and its doors off their walls' middles; Stair rooms that hold their flight, halls capped under a hill, no wall slivers | `0f6db971`, `668cc299` |
+| 2 | Acceptance section: Acceptance file for size mix and door places | `e08818f2` |
+| 5 | A warren's size mix under the great hall: A raced zone draws a second hall under its great hall; Its check and walk lines done; A room's reached floor follows a drop down from its door; Room_context takes the drop limit from layout, not the walk gate | `4d790616`, `09d47476`, `e219cc29`, `f34b0f0b` |
+| 6 | A warren's second hall stands clear: dropped 2026-12-23: no longer wanted as a fix | — |
+| 3 | The look: passed 2026-12-23 | — |
 
 ## Decisions
 

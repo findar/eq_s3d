@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Round the top: The water column has no square: round top, pour, round pool | `f8e3ed9a` |
+| 2 | Acceptance section: Step 344 column top | `bcc89f15` |
+| 3 | The look: dropped 2026-12-21: replaced by step 368 | — |
 
 ## Decisions
 

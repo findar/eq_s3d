@@ -1,6 +1,6 @@
 # Requirements — S-38 Vertical travel (roadmap step 38)
 
-> **STATUS: roadmap step 38, ready.** Drafted 2026-11-29 at master `89d9c44` by the lead. The user picked it for
+> **STATUS: roadmap step 38, done 2026-12-23.** Drafted 2026-11-29 at master `89d9c44` by the lead. The user picked it for
 > step 38: "Vertical travel". Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars:
 > [P-2 Traversable](../../PLAN.md), [P-5 Look and feel](../../../P-5-look-and-feel/PLAN.md).
 

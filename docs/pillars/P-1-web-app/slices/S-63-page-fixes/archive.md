@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Panel state and tooltips: Script-set Controls values show at once; tooltips; rule set readout | `c32e525f` |
+| 2 | Acceptance section: Step 63 page fixes | `c31b88b6` |
+| 3 | The look: retired 2026-12-23: its tests prove it | — |
 
 ## Decisions
 

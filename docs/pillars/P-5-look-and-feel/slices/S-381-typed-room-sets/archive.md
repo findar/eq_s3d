@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Place the defining set first: A typed room's defining set first, clear of the chamber trim | `310227f6` |
+| 2 | Acceptance section: Acceptance section, lava forge 8 and fortress 3 | `aa2ab1a6` |
+| 3 | The look: dropped 2026-12-21: replaced by open item P-5-265 | — |
 
 ## Decisions
 
@@ -35,4 +38,8 @@
   is held once a room, so the second drops (3 of 30 lava forges). Harmless; a count cap on once-kinds would quiet it.
 - **One mine forge in 27 still has none** (mine delve seed 39 room_3): every far-end spot cuts the way between its
   doors. The set could try the rest of the room after its far end.
-- Not seen in 3D by the worker: every count is from placement on the build's contexts.
+
+## Notes
+
+- Not seen in 3D by the worker when it landed: every count was from placement on the build's contexts. What the look found
+  is open item P-5-265, so nothing more is filed (2026-12-23).

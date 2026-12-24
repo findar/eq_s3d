@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Tint shape | `68284a6c` |
+| 2 | District ids: Every edit keeps each District's room_ids true | `204ee6c8` |
+| 3 | Acceptance section: Step 80 acceptance, an edit on a classic and a city zone | `09b3bde8` |
+| 4 | The look: dropped 2026-12-21: replaced by step 373, passed | — |
 
 ## Decisions
 
@@ -14,4 +18,8 @@
 ## Follow-ups
 
 1. When `remove_room` lands, a District's `entrance_room`, `climax_room` and `threshold_corridor` can also name a room or corridor that is gone; `_sync_districts` rebuilds `room_ids` only. And `add_room` must set the new room's `district`.
-2. Step 80's look (task 4) and [step 50's](../S-50-edit-followups/tasks.md) task 4 both look at the classic and city tint; one answer can tick both.
+
+## Notes
+
+- Step 80's look (task 4) and [step 50's](../S-50-edit-followups/tasks.md) task 4 both looked at the classic and city tint.
+  Both were dropped on 2026-12-21 for step 373's look, which passed, so nothing is filed (2026-12-23).

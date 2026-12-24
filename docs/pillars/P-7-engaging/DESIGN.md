@@ -35,7 +35,7 @@ eight have landed:
 - 5, stock-sized dungeons (the room cap is now 60): [step 458](slices/S-458-stock-size/tasks.md).
 - 7, halls that vary: [step 459](slices/S-459-hall-variety/tasks.md).
 
-Steps 455 and 459 still wait on their looks.
+Step 455's look passed on 2026-12-23; step 459 still waits on its look.
 
 ## Scale
 
@@ -126,7 +126,9 @@ keeps that cut. An abandoned District then loses half its loop-closing links, re
 and every room stays reachable.
 
 Each District has a Purpose (by relationship: `sequential`, `factional`, `abandoned_vs_active`, `intrusion`, or
-pinned), a palette, a light mood, a race and a Threshold corridor. Since [step 22](slices/S-22-district-looks/tasks.md) a room's wall style and
+pinned), a palette, a light mood, a race and a Threshold corridor. Each District has its own light, and the two ends of a
+Threshold never light alike; each District's boss room is its climax, so a second cave District gets its crystal grotto
+boss too ([step 62](slices/S-62-district-looks/tasks.md)). Since [step 22](slices/S-22-district-looks/tasks.md) a room's wall style and
 decor follow its District. Since [step 31](slices/S-31-district-races/tasks.md):
 
 - **Race per District**: the race sizes its District's rooms, corridors and decor. A giant District's halls run at
@@ -135,7 +137,8 @@ decor follow its District. Since [step 31](slices/S-31-district-races/tasks.md):
   ([step 393](slices/S-393-hall-lengths/tasks.md)). A link between Districts is sized in the smaller race (capped
   at 164 H).
 - **A link between two races of different sizes is the smaller race's, end to end**
-  ([step 389](slices/S-389-intruder-links/tasks.md)). In an intrusion zone a Threshold between them is a breach too,
+  ([step 389](slices/S-389-intruder-links/tasks.md)). A door keeps a share of its wall off the room's corners
+  (`layout.corner_margin`, [step 391](slices/S-391-door-places/tasks.md)). In an intrusion zone a Threshold between them is a breach too,
   and a breach's host is the larger race's room (the lower District id only when the sizes match). So the smaller
   race is always the digger, whichever District the plan named the intruder. Elsewhere the link takes the smaller
   room's style, ground, rock and roof, with a frame at the larger room's door and no seam on it.
@@ -254,7 +257,8 @@ own stream. It tries its arrangement's spots, then the 8 clear-floor cell centre
 overlapping convex pieces of one stem seated as one (`_seat_crack`); a giant's forge gets one straight cut. A
 feature pool's outline follows its room's wall style: built gives a rectangle, rough a dug pit, hewn as before, and
 lava keeps its shape. A channel under a Bridge shows past both sides of its deck, and a room's own pool is seated
-before its feature pools ([step 339](slices/S-339-cracks-and-basins/tasks.md)).
+before its feature pools ([step 339](slices/S-339-cracks-and-basins/tasks.md)). A built basin sits square in its room,
+lined up with its dais or altar ([step 371](slices/S-371-basin-symmetry/tasks.md)).
 
 ## Light and the way in
 
@@ -368,7 +372,9 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   farmstead, watchtower, shrine and ruin recipes. A recipe's lines of one rank go biggest Structure first, and a
   cluster line takes the fitting spot nearest a Structure already standing, so a farmstead keeps its barn and
   stands round its corral. A line may name stand-ins (`instead = { structure = chance }`): a shrine's monument is
-  an altar stone 15% of the time ([step 53](slices/S-53-sites/tasks.md)). Dense places at least as many POIs of
+  an altar stone 15% of the time ([step 53](slices/S-53-sites/tasks.md)). Site kinds come out in stock's shares, the Group
+  drawn after the kind, and each World offers every recipe's ground, the biggest first, so a big recipe fits an outdoor
+  dungeon too ([step 60](slices/S-60-site-weights/tasks.md)). Dense places at least as many POIs of
   each purpose as Normal. A Site point on the approach band moves off it
   ([steps 86](slices/S-86-outdoor-followups/tasks.md) and [94](slices/S-94-approach-tunnel/tasks.md)). The band
   (`approach_band`) runs across anywhere a Tunnel can leave a room on the footprint, and along to the footprint's

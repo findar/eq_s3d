@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | CLI flags for every control: A flag for every Controls value the page has; --dungeon-theme help says what none does | `90576106`, `16863cb8` |
+| 2 | A race with no theme: A race with no theme builds its own rooms; Say what None does with no race too; The ogre golden names its fortress; The big-race sweep names its fortress | `4fcb7125`, `55eaddcf`, `459b6cc6`, `67f470a9` |
+| 3 | Cave words and the outdoor dungeon: An outdoor-dungeon phrase plans an outdoor dungeon | `96c1f547` |
+| 4 | Acceptance section: Step 46, CLI and planner follow-ups | `67557173` |
+| 5 | The look: dropped 2026-12-21: its problem is open item P-5-379 | — |
 
 ## Decisions
 

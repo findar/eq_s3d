@@ -1,6 +1,6 @@
 # Requirements — S-389 Intruder links (roadmap step 389)
 
-> **STATUS: roadmap step 389, ready.** Drafted 2026-12-08 at master `1b4989a4` by the lead.
+> **STATUS: roadmap step 389, done 2026-12-23.** Drafted 2026-12-08 at master `1b4989a4` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction
