@@ -27,6 +27,8 @@ Commit kind: `Behaviour:`, with the corpus re-recorded and each moved case named
 - Weld by distance, never by rounding to a cell ([`design.md`](../design.md#what-the-prototype-found)).
 - Never loosen the walk gate, and never re-record to pass a check you can't explain.
 - No loop over every point in plain Python ([`docs/LESSONS.md`](../../../../../LESSONS.md#performance), "Performance").
+- **From task 2:** the ceiling line stays exactly over the foot line (within 0.002 u), or decor skips the piece. An edge between two natural materials (cave rock to earth) is held too: the design's rule 2 as worded misses it. At an inside corner of 75 degrees or more, a knee can make two faces count as facing apart and `wall_seams` reads the seam short: hold the knee there, or show no seam is lost.
+- Measure whether a tall prop standing against a wall touches the part that leans, on the cave at seed 1 and the mine at seed 4, and give the count in the Result.
 - Keep-outs: 2 H inside every doorway, every Throat, and the wall behind each ladder's head and foot. The prototype had no ladder keep-out.
 - A passing gate is not a look: say in the Result that it was not seen in the 3D view, or that it was ([`docs/LESSONS.md`](../../../../../LESSONS.md#geometry--fields), "Geometry / fields").
 - **Pins and lists it will move:**
