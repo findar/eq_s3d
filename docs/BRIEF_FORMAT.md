@@ -83,8 +83,9 @@ the same bytes.
 - **A theme's flags are not in format 1.** What a theme does beyond its look (islands, lava, its
   liquids) is keyed by its name in the code today; a later step of phase 4d makes those flags,
   and a later format may carry them.
-- **Colour roles the code doesn't read** (ceiling, trim, accent, metal) are not in it. A theme's
-  vaulted ceiling is in `slots.json`, as a material.
+- **Colour roles the code doesn't read** (ceiling, trim, accent, metal, light) come when a
+  theme's file lists them: `colours` then holds them, and `faded` stays the floor and the wall.
+  No shipped file lists one today. A theme's vaulted ceiling is in `slots.json`, as a material.
 - **The brief is not the build.** Nothing in a build reads the brief, `props.json` or
   `styles/art_style.json`.
 
@@ -100,8 +101,8 @@ the same bytes.
 | `race` | string | the race; `""` where none was given | | `--race` |
 | `seeds` | integer | how many plans were sampled | plans | `--seeds` |
 | `rooms` | integer | each plan's room count | rooms | `--rooms` |
-| `colours` | object | `{"floor": {"rgb": [r, g, b], "words": "..."}, "wall": {...}}`: the theme's floor and wall base colour and a few words for each. `{}` for a theme with no palette (none of the 12 today) or when no theme was given | `rgb` 0 to 255 | `generators/semantics.py` `PURPOSE_PALETTES[theme]` |
-| `colours_hold` | string | where `colours` apply: `"every zone"`, or `"multi-District zones"` for a theme whose palette is a District's only (in a zone of one District it keeps the base materials) | | `"every zone"` when the theme is in `semantics._THEME_PALETTES` |
+| `colours` | object | `{"floor": {"rgb": [r, g, b], "words": "..."}, "wall": {...}}`: each colour role the theme's file lists, its base colour and a few words, in the order floor, wall, ceiling, trim, accent, metal, light. Every shipped theme lists the floor and the wall today, and no other. `{}` for a theme whose file lists no colours (none of the 12 today), a theme no file has, or when no theme was given | `rgb` 0 to 255 | the theme's file, `rules/themes/<theme>.toml` `[colours.<role>]`, read by [`ai/themes.py`](../ai/themes.py) |
+| `colours_hold` | string | where `colours` apply: `"every zone"`, or `"multi-District zones"` for a theme whose palette is a District's only (in a zone of one District it keeps the base materials). `""` where `colours` is `{}` | | the theme's file, `rules/themes/<theme>.toml` `colours_hold` (`"every zone"` where the file leaves it out), read by [`ai/themes.py`](../ai/themes.py) |
 | `faded` | object | `{"abandoned": {"floor": ..., "wall": ...}, "ruined": {...}}`: the same two colours faded for an abandoned and a ruined District, each `{"rgb", "words"}`, the words starting `"<level>, faded: "` | `rgb` 0 to 255 | `semantics._desaturate(rgb, level)` at `semantics.VARIANTS` levels 1 and 2 |
 | `light` | object | `{"as built": [r, g, b], "abandoned": [...], "ruined": [...]}`: the theme's light colour at each wear level. Holds in multi-District zones only | `rgb` 0 to 1, 4 places | `semantics.purpose_light(theme, level)`, levels 0 to 2, from [`rules/lights/districts.toml`](../rules/lights/districts.toml) |
 | `room_types` | list of strings | the room types the sampled plans' rooms take, sorted (`ossuary`, `vault`) | | each plan's `room.semantic_type` |
