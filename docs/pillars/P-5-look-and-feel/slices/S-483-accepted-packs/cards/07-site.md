@@ -23,4 +23,4 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
 - The screenshots go to a scratch folder under `F:\Dev Projects\eq_s3d-scratch`, deleted when done.
 
 ## Result
-
+In progress: 340972ee · quick ✔ 6134 passed. The workflow's path and both checks are in, but `scripts/pages_smoke.py` was NOT run: playwright is not on the machine (archive Decision 10). Open: run it on a built site, try the first check with the page's `pack` field taken out, and time the two checks. `exporters/` and `scene/` are not in the deploy's paths either (not this step's).

@@ -29,22 +29,22 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/pack_ledger.py`, `tests/test_pack_ledger.py`, `packs/painted_all/SOURCE.md`, `docs/BRIEF_FORMAT.md`
 
-- [ ] 5. The baseline count and its route
+- [x] 5. The baseline count and its route
   - Card: [cards/05-baseline-count.md](cards/05-baseline-count.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/pack_baseline.py`, `styles/pack_baseline.json`, `server/app.py`, `scripts/parts.toml`, `tests/test_pack_baseline.py`
 
-- [ ] 6. The baseline page
+- [x] 6. The baseline page
   - Card: [cards/06-baseline-page.md](cards/06-baseline-page.md)
   - Type: agent · Size: M · Depends: 3, 5
   - Owns: `web/baseline.html`, `web/src/baseline.ts`, `web/src/baseline.css`, `web/vite.config.ts`, `web/index.html`
 
-- [ ] 7. The site: the deploy's paths and the smoke run
+- [-] 7. The site: the deploy's paths and the smoke run
   - Card: [cards/07-site.md](cards/07-site.md)
   - Type: agent · Size: S · Depends: 6
   - Owns: `scripts/pages_smoke.py`, `.github/workflows/pages.yml`
 
-- [ ] 8. The look's section
+- [x] 8. The look's section
   - Card: [cards/08-acceptance.md](cards/08-acceptance.md)
   - Type: agent · Size: S · Depends: 5, 7
   - Owns: `docs/acceptance/LOOKS.md`
