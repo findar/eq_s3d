@@ -21,6 +21,8 @@ fortress_frieze_wall = { slot = "frieze" }
 fortress_panel_wall = { slot = "panel" }
 doorway_wall_wood_trimsheet_wall = { slot = "doorway_sheet" }
 fortress_ceiling = { slot = "surface" }
+fortress_floor = { slot = "surface" }
+fortress_rock_floor = { slot = "surface" }
 fortress_rock_wall = { slot = "surface" }
 fortress_wall = { slot = "surface" }
 doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
@@ -47,6 +49,7 @@ temple_wall = { slot = "surface" }
 tomb_doorframe_wall = { slot = "doorframe" }
 tomb_frieze_wall = { slot = "frieze" }
 tomb_panel_wall = { slot = "panel" }
+tomb_ceiling = { slot = "surface" }
 tomb_floor = { slot = "surface" }
 tomb_rock_wall = { slot = "surface" }
 tomb_wall = { slot = "surface" }

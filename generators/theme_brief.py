@@ -2,8 +2,9 @@
 ``props.json``, written beside the texture brief (``generators/textures/brief.py``) by
 ``scripts/texture_brief.py``. The format is ``docs/BRIEF_FORMAT.md``; :data:`FORMAT` is its number.
 
-``brief.json`` holds the theme's colours and words as the code has them
-(``semantics.PURPOSE_PALETTES``), the two faded levels and the Purpose's light, the room types
+``brief.json`` holds the theme's colours and words and where they hold, as its file has them
+(``rules/themes/<theme>.toml``, read through ``ai.themes``, S-486), the two faded levels as the
+code fades a District's colours and the Purpose's light, the room types
 the sampled plans take, the Prop art style (``styles/art_style.json``) and the texture sheet's
 style guide. ``props.json`` holds each kind of Prop the theme's decor rules ask for in those
 plans: each room through the decor rules' own lookups, as placement asks them (its recipes,
@@ -51,21 +52,28 @@ def _colour(rgb: Sequence[int], words: str) -> Dict[str, Any]:
 
 
 def colours(theme: str) -> Tuple[Dict[str, Any], str, Dict[str, Any]]:
-    """The theme's floor and wall, where they hold, and their faded levels, as
-    ``semantics._apply_district_materials`` registers them."""
-    from generators import semantics
-    palette = semantics.PURPOSE_PALETTES.get(theme) or {}
-    own = {base: _colour(*palette[base]) for base in ("floor", "wall") if base in palette}
+    """The theme's colours, where they hold, and the floor's and wall's faded levels.
+
+    The colours and where they hold are the theme's file's (``ai.themes.themes()``, found by
+    name): every role the file lists, in the order of ``ai.themes.ROLES``, and its
+    ``colours_hold`` as written. The faded levels are the floor and the wall as
+    ``semantics._apply_district_materials`` registers them for a worn District: that is the
+    code that fades, not a table of themes. A theme whose file lists no colours, a name no
+    file has, and no theme each give ``{}``, ``""`` and ``{}``."""
+    from ai import themes as theme_files
+    found = next((t for t in theme_files.themes() if t.name == theme), None)
+    listed = found.colours if found is not None else {}
+    own = {role: _colour(*listed[role]) for role in theme_files.ROLES if role in listed}
     if not own:
         return {}, "", {}
-    hold = "every zone" if theme in semantics._THEME_PALETTES else "multi-District zones"
+    from generators import semantics
     faded = {}
     for level in (1, 2):
         name = semantics.VARIANTS[level]
-        faded[name] = {base: _colour(semantics._desaturate(palette[base][0], level),
-                                     f"{name}, faded: {palette[base][1]}")
-                       for base in ("floor", "wall") if base in palette}
-    return own, hold, faded
+        faded[name] = {base: _colour(semantics._desaturate(listed[base].rgb, level),
+                                     f"{name}, faded: {listed[base].words}")
+                       for base in ("floor", "wall") if base in listed}
+    return own, found.colours_hold, faded
 
 
 def light(theme: str) -> Dict[str, List[float]]:

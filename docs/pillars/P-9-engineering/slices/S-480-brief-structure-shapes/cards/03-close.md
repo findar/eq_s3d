@@ -14,4 +14,5 @@ The integration step, from the MAIN checkout: the slice's "What landed", its row
 - A fresh look at the full corpus, not the worker's report.
 
 ## Result
+✔ merge `8e8dd9f4` · `check_commits` over the merge: 6 checked, 0 bad · full corpus 47 of 47 the same · batch over `43bd3521`: gate 889 passed; full 8497 passed, 2 failed, neither this slice's (the tomb golden step 482 moved, the same hash before and after this merge; the texture timing test of P-9-46, 1 passed alone) · the slice's tests 118 passed
 
