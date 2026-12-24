@@ -25,6 +25,7 @@ import core.env
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
+from core.ter import TerFile
 from generators import builder
 from generators.builder import ZoneBuilder
 from generators.textures import factory
@@ -132,3 +133,42 @@ def test_nothing_else_changes(builds):
     assert {k: v for k, v in side.items() if k != WALL} == \
            {k: v for k, v in plain_side.items() if k != WALL}
     assert {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"} == {PACK}
+
+
+def _world_mesh(archive) -> TerFile:
+    """The world mesh an archive holds: its one terrain file, read back."""
+    names = [n for n in archive.list_files() if n.lower().endswith(".ter")]
+    assert len(names) == 1, names
+    return TerFile.from_bytes(archive.get(names[0]))
+
+
+def _material_names(mesh: TerFile) -> np.ndarray:
+    """Each triangle's material by name (an index of -1, no material, reads '')."""
+    names = np.array([m.name for m in mesh.materials] + [""])
+    index = mesh.column("material")
+    assert index.min() >= -1 and index.max() < len(mesh.materials)
+    return names[index]
+
+
+def _assert_same_mesh(plain: TerFile, other: TerFile) -> None:
+    """Positions and triangles equal, exactly and in order: no tolerance, no sorting."""
+    assert len(plain.vertices) > 0 and len(plain.polygons) > 0
+    assert len(other.vertices) == len(plain.vertices), "vertex count"
+    for column in ("x", "y", "z"):
+        assert np.array_equal(other.column(column), plain.column(column)), f"position {column}"
+    assert len(other.polygons) == len(plain.polygons), "triangle count"
+    for column in ("v1", "v2", "v3"):
+        assert np.array_equal(other.column(column), plain.column(column)), f"corner {column}"
+    assert np.array_equal(_material_names(other), _material_names(plain)), "material name"
+    assert np.array_equal(other.column("material"), plain.column("material")), "material index"
+
+
+def test_the_world_mesh_is_the_same_with_and_without_the_sheet_pack(builds):
+    """Phase 4d's rule that a surface look can't move a vertex (``docs/REARCHITECTURE.md``,
+    "Three layers"): the world mesh read from the build with no sheet pack and from the build
+    with one has the same positions and the same triangles, each with the same material's
+    name. It reads the terrain file each archive holds, not the spec."""
+    (plain_arc, _, _), (arc, _, _) = builds
+    plain = _world_mesh(plain_arc)
+    assert any(_material_names(plain) != "")
+    _assert_same_mesh(plain, _world_mesh(arc))

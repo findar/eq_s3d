@@ -13,6 +13,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 ## In flight
 
 - **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), between its steps 6 and 7: steps 2 to 6 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md), [481](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md), [484](docs/pillars/P-9-engineering/slices/S-484-theme-list/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. A theme is now added by its file alone. Step 7, the checks that keep it true, is next. Phase 5 stays paused after its step 4.
+- **Step 485, [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), re-architecture phase 4d step 7, opened 2026-12-23: the part check fails on a theme's name written in code again, with a recorded list for the ten string constants that equal a theme's name and are something else (a style profile, a room type, words a person types); a test holds every theme to every colour role and every surface to a recipe; a test holds the world mesh the same with and without a pack of texture sheets. No name is left to move out of code. No build changes; no look.
 - **Step 49**, each in its own session, opened 2026-11-30 from unblocked open items: [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md).
 - **Steps 52 and 54**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md).
 - **Steps 56 and 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
@@ -515,6 +516,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 481 | [theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/tasks.md) | P-9 | done 2026-12-23 |
 | 482 | [tomb roof slabs](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | P-5 | in flight |
 | 484 | [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md) | P-9 | done 2026-12-23 |
+| 485 | [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

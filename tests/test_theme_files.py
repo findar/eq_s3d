@@ -340,6 +340,73 @@ def test_the_shipped_files_rows_are_the_recipes_the_themes_resolve_to():
             assert got.params == want and repr(got.params) == repr(want), (t.name, row)
 
 
+def _roles_lacking(found):
+    """{role: the themes of ``found`` that don't list it}, over every role any of them lists;
+    empty when every theme lists the same roles."""
+    roles = dict.fromkeys(role for t in found for role in t.colours)
+    lacking = {role: [t.name for t in found if role not in t.colours] for role in roles}
+    return {role: names for role, names in lacking.items() if names}
+
+
+def test_every_shipped_theme_lists_every_colour_role_any_of_them_lists(tmp_path):
+    """Phase 4d step 7: the roles are taken from the shipped files (the union of every file's
+    ``colours``), so no role is named here. Each has three whole numbers 0 to 255 and words. A
+    role given to one theme fails until all have it: shown on a copy of the files."""
+    shipped = _shipped()
+    assert any(t.colours for t in shipped)
+    assert _roles_lacking(shipped) == {}
+    for t in shipped:
+        for role, (rgb, words) in t.colours.items():
+            assert len(rgb) == 3 and all(type(x) is int and 0 <= x <= 255 for x in rgb), (t.name, role)
+            assert isinstance(words, str) and words.strip(), (t.name, role)
+    # It can fail: one more role in one file of a copy leaves every other theme lacking it.
+    for t in shipped:
+        shutil.copy(t.path, tmp_path)
+    role = next(r for r in T.ROLES if not any(r in t.colours for t in shipped))
+    one = shipped[0].name
+    with open(tmp_path / f"{one}.toml", "a", encoding="utf-8") as f:
+        f.write(f'\n[colours.{role}]\nrgb = [1, 2, 3]\nwords = "one more role"\n')
+    assert _roles_lacking(T.load_themes([tmp_path])) == {role: [n for n in _SHIPPED if n != one]}
+
+
+#: The surfaces a shipped theme's file has no row for: each takes the recipe file's fallback
+#: for that surface. 15 of the 36. A row added to a theme file, or dropped from one, edits
+#: this pin in the same commit. It pins which rows exist, never what a row says.
+_NO_ROW = {
+    "war_city": ("floor", "wall", "ceiling"),
+    "warren": ("floor", "wall", "ceiling"),
+    "corrupted_sanctum": ("floor", "wall", "ceiling"),
+    "mine_delve": ("floor", "wall", "ceiling"),
+    "lava_forge": ("ceiling",),
+    "ice_keep": ("ceiling",),
+    "cave": ("ceiling",),
+}
+
+
+def test_every_surface_of_every_shipped_theme_has_a_recipe():
+    """Phase 4d step 7: every surface of every shipped theme resolves to a recipe of a family
+    the book has. Where the theme's file has the row, the recipe is found by theme and is the
+    row's family; where it has none, the recipe is the book's fallback for that surface, and
+    which those are is pinned by name."""
+    from generators.textures.recipes import load_recipes
+    book = load_recipes()
+    shipped = _shipped()
+    no_row = {}
+    for t in shipped:
+        rows = {s.surface: s.family for s in t.surfaces}
+        for surface in T.SURFACES:
+            got = book.resolve(f"{t.name}_{surface}")
+            assert got is not None and got.family in book.families, (t.name, surface)
+            if surface in rows:
+                assert (got.source, got.family) == ("theme", rows[surface]), (t.name, surface)
+            else:
+                no_row.setdefault(t.name, []).append(surface)
+                assert (got.source, got.family) == ("fallback", book.fallback[surface]), (t.name, surface)
+                assert got.params == book.families[got.family], (t.name, surface)
+    assert {name: tuple(surfaces) for name, surfaces in no_row.items()} == _NO_ROW
+    assert (sum(map(len, no_row.values())), len(shipped) * len(T.SURFACES)) == (15, 36)
+
+
 def test_the_shipped_files_name_each_pair_on_both_sides():
     """A pair holds when either file names it; the shipped files name it in both, so each file
     reads whole. No pair is both beside and against."""
