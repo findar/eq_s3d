@@ -1990,6 +1990,16 @@
    "procedural",
    "e7dbecb2a47be3c3"
   ],
+  "water_rock_floor": [
+   "water_rock_floor.dds",
+   [
+    74,
+    82,
+    78
+   ],
+   "library",
+   "8836ef56a333e657"
+  ],
   "water_rock_wall": [
    "water_rock_wall.dds",
    [
@@ -2071,6 +2081,16 @@
    ],
    "procedural",
    "e7dbecb2a47be3c3"
+  ],
+  "water_rock_floor": [
+   "water_rock_floor.dds",
+   [
+    74,
+    82,
+    78
+   ],
+   "library",
+   "8836ef56a333e657"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2318,6 +2338,16 @@
    "procedural",
    "e7dbecb2a47be3c3"
   ],
+  "water_rock_floor": [
+   "water_rock_floor.dds",
+   [
+    74,
+    82,
+    78
+   ],
+   "library",
+   "8836ef56a333e657"
+  ],
   "water_rock_wall": [
    "water_rock_wall.dds",
    [
@@ -2450,6 +2480,16 @@
    "procedural",
    "e7dbecb2a47be3c3"
   ],
+  "water_rock_floor": [
+   "water_rock_floor.dds",
+   [
+    74,
+    82,
+    78
+   ],
+   "library",
+   "8836ef56a333e657"
+  ],
   "water_rock_wall": [
    "water_rock_wall.dds",
    [
@@ -2492,6 +2532,16 @@
    "library",
    "3e472f5212baefb0"
   ],
+  "giant_dungeon_rock_floor": [
+   "giant_dungeon_rock_floor.dds",
+   [
+    95,
+    88,
+    80
+   ],
+   "library",
+   "e8ed4f7e39f95422"
+  ],
   "giant_dungeon_rock_wall": [
    "giant_dungeon_rock_wall.dds",
    [
@@ -2511,6 +2561,16 @@
    ],
    "procedural",
    "7d5d16f96bbfa8d5"
+  ],
+  "giant_water_rock_floor": [
+   "giant_water_rock_floor.dds",
+   [
+    74,
+    82,
+    78
+   ],
+   "library",
+   "8836ef56a333e657"
   ],
   "giant_water_rock_wall": [
    "giant_water_rock_wall.dds",

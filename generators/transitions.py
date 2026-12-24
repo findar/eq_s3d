@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
@@ -45,6 +45,9 @@ WALLS_DIR = REPO_ROOT / "rules" / "walls"
 
 NONE, SEAM, FRAME, BREACH = "none", "seam", "frame", "breach"
 ROUGH_STYLE = "rough"   # the wall style an intrusion's breach runs in when neither room is rough
+#: The floor look of a gallery theme's dug corridor (S-459 task 11): bare rock under foot,
+#: whatever laid floor its rooms have (``wall_styles._apply_look``). No rule file names it.
+DUG_LOOK = "dug"
 FORMS: Tuple[str, ...] = (NONE, SEAM, FRAME, BREACH)
 SAME = "same"
 
@@ -456,6 +459,22 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
         the one tunnel there is (S-459 task 10)."""
         own = getattr(s, "tunnel", None)
         return gallery if own is None and gallery is not None and s.corridor_break > 0 else own
+
+    # A gallery theme's dug corridor reads dug (S-459 task 11): its walls break as the rough
+    # style's do, at least, whatever rock it is cut in, and its floor is bare rock. In a zone
+    # of Districts, only a corridor whose rooms are all a gallery theme's.
+    dug_break, gallery_rooms = 0.0, frozenset()
+    if gallery is not None:
+        from .wall_styles import load_styles     # (wall_styles imports this module)
+        dug_break = load_styles()[ROUGH_STYLE].corridor_break
+        gallery_rooms = _gallery_rooms(spec)
+
+    def break_of(s, here: bool) -> float:
+        return max(s.corridor_break, dug_break) if here and s.corridor_break > 0 else s.corridor_break
+
+    def gallery_look(s, here: bool):
+        """The look a holder wears: a gallery's, in a style with a break, has the dug floor."""
+        return replace(s, look={**s.look, "floor": DUG_LOOK}) if here and s.corridor_break > 0 else s
     for cor in spec.corridors:
         cor.transition = None
         a, b = styles.get(cor.from_room), styles.get(cor.to_room)
@@ -480,6 +499,7 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             cor.floor_material, cor.wall_material, cor.ceiling_material = (
                 dug.floor_material, dug.wall_material, dug.ceiling_material)
         plain = cor.steps == 0 and not cor.bridge
+        here = plain and all(i in gallery_rooms for i in (cor.from_room, cor.to_room) if i in rooms)
         if a is not None and b is not None:
             ends = [(rooms[i].semantic_type, records.get(i, {}).get("kind", rooms[i].kind))
                     for i in (cor.from_room, cor.to_room)]
@@ -496,13 +516,13 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             style = a
             t.floor_material, t.wall_material, t.ceiling_material = (cor.floor_material, cor.wall_material,
                                                                      cor.ceiling_material)
-            t.rough = b.corridor_break
+            t.rough = break_of(b, here)
             # A seam's line stands mid-corridor, unframed: both parts wear the rougher look, so
             # the textures change at the finer room's door, not partway down (step 249).
             look = b if t.form == FRAME else min((a, b), key=lambda s: s.finish)
-            holders.append((t, look))
+            holders.append((t, gallery_look(look, here)))
             look = a if t.form == FRAME else look
-        cor.rough = style.corridor_break if plain else 0.0
+        cor.rough = break_of(style, here) if plain else 0.0
         # The zone's Winding scales the tunnel's wander (winding-control Req 2): None at 0.
         tunnels[cor.id] = scaled_tunnel(tunnel_of(style), winding)
         if t is not None and plain:
@@ -512,7 +532,7 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             held = scaled_tunnel(next((tunnel_of(s) for s in sides if tunnel_of(s)), None), winding)
             if held is not None:
                 holds[cor.id] = (held, tuple(tunnel_of(s) is not None for s in sides))
-        holders.append((cor, look))
+        holders.append((cor, gallery_look(look, here)))
     spec.layout["transitions"] = written
     measure_winds(spec, tunnels, holds)
     return holders
@@ -533,6 +553,17 @@ def gallery_tunnel(spec: ZoneSpec):
         return None
     from .wall_styles import tunnel_rules            # (wall_styles imports this module)
     return tunnel_rules()
+
+
+def _gallery_rooms(spec: ZoneSpec) -> frozenset:
+    """The ids of the rooms that are a gallery theme's (``ThemeEntry.galleries``): each room by
+    the theme it was labelled with (``room_theme``, a District's Purpose), else the zone's."""
+    from .layout_engine import RULES_DIR             # (the layout imports this module)
+    from .topology.ruleset import load_theme_map
+    themes = load_theme_map(RULES_DIR / "themes.toml")
+    zone = getattr(spec, "dungeon_theme", "") or ""
+    return frozenset(r.id for r in spec.rooms
+                     if themes.entry_for(getattr(r, "room_theme", "") or zone).galleries)
 
 
 # --- Winding (step 23, winding-tunnels Requirement 2) -----------------------------------

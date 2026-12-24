@@ -4,14 +4,15 @@ generators/purposes.py
 Room purposes as rule data (rule design change 3): ``rules/rooms/purposes.toml`` says what each
 Purpose (dungeon theme) makes of the topology graph's rooms: its entrance, climax and hub types,
 its depth arc, its default tint, the room types of each kind, and ``[[purpose]]`` entries that
-change a kind's types where a ``when`` holds (a race, a tag, a theme). ``generators/semantics.py``
-reads it into ``ARCHETYPES`` and the theme's kind map.
+change a kind's types where a ``when`` holds (a race, a tag, a theme). Its ``default`` names the
+theme whose table a theme with none takes, under its own name (step 481).
+``generators/semantics.py`` reads it into ``ARCHETYPES`` and the theme's kind map.
 """
 
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Optional, Sequence, Tuple
 
@@ -51,8 +52,20 @@ class ThemePurpose:
 
 @dataclass(frozen=True)
 class Purposes:
-    themes: Mapping[str, ThemePurpose]
+    themes: Mapping[str, ThemePurpose]       # the file's own tables
     entries: Tuple[PurposeEntry, ...] = ()
+    #: The theme whose table a theme with none takes (the file's ``default``); "" for none.
+    default: str = ""
+
+    def theme(self, name: str) -> ThemePurpose:
+        """``name``'s table: its own, else the default's under ``name``. ``KeyError`` when it
+        has none and the file names no default."""
+        own = self.themes.get(name)
+        if own is not None:
+            return own
+        if not self.default:
+            raise KeyError(name)
+        return replace(self.themes[self.default], name=name)
 
     def kind_types(self, theme: str, race: str = "", tags: Iterable[str] = (),
                    element: str = "") -> Dict[str, Tuple[str, ...]]:
@@ -60,7 +73,7 @@ class Purposes:
         climax types, then its own kinds, then, per kind, the most specific ``[[purpose]]``
         entry that holds for this theme, race, element and these tags."""
         from generators.conditions import most_specific, room_facts
-        t = self.themes[theme]
+        t = self.theme(theme)
         out: Dict[str, Tuple[str, ...]] = {"entrance": (t.entrance,), "hub": (t.hub,), "deep": (t.climax,),
                                            **t.kinds}
         if not self.entries:
@@ -80,7 +93,7 @@ def parse_purposes(data: Mapping[str, Any], room_types: Sequence[str],
     from generators.topology.graph import ROOM_KINDS
     from generators.topology.ruleset import _Checker, _one_of
     chk = _Checker(file)
-    chk.keys(data, "top level", ("purposes", "purpose"), required=("purposes",))
+    chk.keys(data, "top level", ("default", "purposes", "purpose"), required=("purposes",))
     types = tuple(sorted(room_types))
 
     def type_name(v, where, fld):
@@ -130,8 +143,15 @@ def parse_purposes(data: Mapping[str, Any], room_types: Sequence[str],
                 continue
             kinds[k] = type_list(v, where, f"kinds.{k}")
         themes[name] = ThemePurpose(name, one["entrance"], one["climax"], one["hub"], arc, tint, kinds)
+    # The default: a theme that has a table here. With one, a theme with no table takes its
+    # table under its own name (Purposes.theme); with none, every theme needs a table.
+    default = data.get("default", "")
+    if "default" in data and not (isinstance(default, str) and default in themes):
+        chk.fail("top level", "default", default,
+                 "the name of a theme that has a [purposes.<theme>] table in this file")
+        default = ""
     for name in VALID_DUNGEON_THEMES:
-        if name not in raw:
+        if name not in raw and not default:
             chk.fail("top level", f"purposes.{name}", "nothing",
                      "a [purposes.<theme>] table for every dungeon theme", raw=True)
     # A climax (boss) room type stands only on the deep room: one boss type per District (step
@@ -160,7 +180,7 @@ def parse_purposes(data: Mapping[str, Any], room_types: Sequence[str],
                      f"type stands only on the deep room")
         entries.append(entry)
     chk.raise_if_failed()
-    return Purposes(themes, tuple(entries))
+    return Purposes(themes, tuple(entries), default)
 
 
 def load_purposes(path: Optional[Path] = None, room_types: Optional[Sequence[str]] = None) -> Purposes:

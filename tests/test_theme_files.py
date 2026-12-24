@@ -401,3 +401,37 @@ def test_the_family_check_takes_what_a_theme_has():
     # a theme named beside that no file is: not this check's to refuse
     assert rule_schema.check_text("themes/tomb.toml", 'place = 50\nbeside = ["elsewhere"]\n') == []
     assert theme_rules.style_profiles() == ("cave", "city", "dungeon", "outdoor")
+
+# -- who leans on a default (step 5) ------------------------------------------------------------
+
+_SHIPPED = ("fortress", "war_city", "warren", "temple", "tomb", "wizard_lair", "corrupted_sanctum",
+            "mine_delve", "sunken_ruin", "lava_forge", "ice_keep", "cave")
+
+
+def test_the_shipped_themes_lean_on_these_defaults():
+    """Step 481: which shipped theme has no row in which table keyed by theme. A shipped theme
+    that loses a row (its purposes table, say, and would be built with the default theme's
+    rooms) shows here by name."""
+    from generators import theme_rules
+    shipped = tuple(t.name for t in T.load_themes([T.THEMES_DIR]))
+    assert shipped == _SHIPPED
+    assert [t.name for t in theme_rules.THEME_TABLES] == [
+        "purposes", "topology", "doorways", "scales", "decor weights", "decor layers", "decor sets",
+        "lights"]
+    assert all(t.no_row and (theme_rules.RULES_DIR / t.file).is_file() for t in theme_rules.THEME_TABLES)
+    assert theme_rules.leaning(names=shipped) == {
+        "purposes": (), "topology": (), "doorways": (), "scales": (), "lights": (),
+        "decor weights": ("tomb", "cave"),
+        "decor layers": tuple(n for n in _SHIPPED if n not in ("tomb", "cave")),
+        "decor sets": _SHIPPED,
+    }
+
+
+def test_a_name_with_no_row_leans_on_every_default():
+    from generators import theme_rules
+    out = theme_rules.leaning(names=("nobody", "tomb"))
+    assert set(out) == {t.name for t in theme_rules.THEME_TABLES}
+    assert all(names[0] == "nobody" for names in out.values()), out
+    # A key beside the themes' rows is no theme's row: "default" and "races" lean too.
+    out = theme_rules.leaning(names=("default", "races"))
+    assert all(names == ("default", "races") for names in out.values()), out

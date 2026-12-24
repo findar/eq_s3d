@@ -12,7 +12,8 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), at its stop point after step 4: steps 2, 3 and 4 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. The lead reports the stop to the owner. No step of the phase is open; its step 5 (a default row for each table keyed by theme) will open as step 481. Phase 5 stays paused after its step 4.
+- **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), at its stop point after step 4: steps 2, 3 and 4 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. The lead reports the stop to the owner. Its step 5 is open as step 481 (below). Phase 5 stays paused after its step 4.
+- **Step 481, [theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), re-architecture phase 4d step 5, opened 2026-12-23: the purposes file names its default theme, a theme with a file and no purposes table is built with the default's room types under its own name, and a check lists which themes lean on a default. The other tables keyed by theme already have a default or skip. No build changes; no look.
 - **Step 47**, each in its own session, opened 2026-11-30 from open items no other step's files touch: [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) ([P-3](docs/pillars/P-3-rof2-eqemu/PLAN.md)).
 - **Step 49**, each in its own session, opened 2026-11-30 from unblocked open items: [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md).
 - **Steps 52 and 54**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md).
@@ -493,7 +494,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 456 | [district shapes](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | P-7 | done 2026-12-22 |
 | 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | done 2026-12-22 |
 | 458 | [stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | P-7 | done 2026-12-22 |
-| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | in flight |
+| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
 | 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
 | 461 | [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md) | P-9 | done 2026-12-21 |
 | 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | done 2026-12-21 |
@@ -514,6 +515,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 477 | [theme files](docs/pillars/P-9-engineering/slices/S-477-theme-files/tasks.md) | P-9 | done 2026-12-23 |
 | 478 | [theme flags](docs/pillars/P-9-engineering/slices/S-478-theme-flags/tasks.md) | P-9 | done 2026-12-23 |
 | 479 | [brief structure mouldings](docs/pillars/P-9-engineering/slices/S-479-brief-structure-mouldings/tasks.md) | P-9 | done 2026-12-23 |
+| 481 | [theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

@@ -17,12 +17,18 @@ family = "purposes"
 
 [fields.""]
 type = "table"
-keys = ["purposes", "purpose"]
+keys = ["default", "purposes", "purpose"]
+
+[fields."default"]
+label = "Default theme"
+type = "text"
+help = "The theme a zone with no theme is built as; a theme with no entry below takes its room types"
+kind = "theme"
 
 [fields."purposes"]
 label = "Theme purposes"
 type = "map"
-help = "What each dungeon theme makes of the graph's rooms; every theme needs an entry"
+help = "What each dungeon theme makes of the graph's rooms; a theme with no entry takes the default theme's"
 kind = "theme"
 
 [fields."purposes.*"]

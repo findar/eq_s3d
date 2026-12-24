@@ -20,6 +20,14 @@
 # to the one written last. With none, the theme's own `kinds` decide.
 #
 # Room types are those of generators/semantics.py ROOM_TYPES.
+#
+# `default` names one of the themes below. A theme with a file (rules/themes/) and no
+# [purposes.<theme>] table here takes that theme's entrance, climax, hub, arc, tint and kinds,
+# under its own name. It stands above the first table: TOML reads a top-level key only there.
+
+# The theme a zone with no theme is built as, and whose room types a theme with no table
+# below takes (under its own name).
+default = "fortress"
 
 [purposes.fortress]
 entrance = "gatehouse"

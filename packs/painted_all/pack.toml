@@ -1,0 +1,59 @@
+# Painted by procedural-asset-pipeline from the briefs of 13 themes.
+
+[pack]
+name = "painted_all"
+source = "https://github.com/findar/procedural-asset-pipeline"
+author = "Andrew Hodge"
+licence = "MIT"
+may_commit = true
+
+[textures]
+cave_floor = { slot = "surface" }
+cave_wall = { slot = "surface" }
+dungeon_ceiling = { slot = "surface" }
+dungeon_frieze_wall = { slot = "frieze" }
+dungeon_floor = { slot = "surface" }
+dungeon_rock_floor = { slot = "surface" }
+dungeon_rock_wall = { slot = "surface" }
+dungeon_wall = { slot = "surface" }
+fortress_doorframe_wall = { slot = "doorframe" }
+fortress_frieze_wall = { slot = "frieze" }
+fortress_panel_wall = { slot = "panel" }
+doorway_wall_wood_trimsheet_wall = { slot = "doorway_sheet" }
+fortress_ceiling = { slot = "surface" }
+fortress_rock_wall = { slot = "surface" }
+fortress_wall = { slot = "surface" }
+doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
+ice_floor = { slot = "surface" }
+ice_rock_floor = { slot = "surface" }
+ice_wall = { slot = "surface" }
+doorway_floor_stone_trimsheet_wall = { slot = "doorway_sheet" }
+lava_floor = { slot = "surface" }
+lava_rock_floor = { slot = "surface" }
+lava_wall = { slot = "surface" }
+water_floor = { slot = "surface" }
+water_rock_wall = { slot = "surface" }
+water_doorframe_wall = { slot = "doorframe" }
+water_frieze_wall = { slot = "frieze" }
+water_ceiling = { slot = "surface" }
+water_wall = { slot = "surface" }
+temple_doorframe_wall = { slot = "doorframe" }
+temple_frieze_wall = { slot = "frieze" }
+temple_panel_wall = { slot = "panel" }
+temple_ceiling = { slot = "surface" }
+temple_floor = { slot = "surface" }
+temple_rock_wall = { slot = "surface" }
+temple_wall = { slot = "surface" }
+tomb_doorframe_wall = { slot = "doorframe" }
+tomb_frieze_wall = { slot = "frieze" }
+tomb_panel_wall = { slot = "panel" }
+tomb_floor = { slot = "surface" }
+tomb_rock_wall = { slot = "surface" }
+tomb_wall = { slot = "surface" }
+wizard_lair_doorframe_wall = { slot = "doorframe" }
+wizard_lair_frieze_wall = { slot = "frieze" }
+wizard_lair_panel_wall = { slot = "panel" }
+wizard_lair_ceiling = { slot = "surface" }
+wizard_lair_floor = { slot = "surface" }
+wizard_lair_rock_wall = { slot = "surface" }
+wizard_lair_wall = { slot = "surface" }
