@@ -33,11 +33,57 @@ class Entry:
     wall: Optional[str] = None               # the wall it must match, for a matched slot
     words: str = ""                          # what the texture shows, as the build describes it
     notes: List[str] = field(default_factory=list)
+    drawn: bool = True                       # a sampled plan drew it (``widen`` names the rest)
 
 
-def collect(specs: Iterable[Any]) -> List[Entry]:
-    """Every material the zone specs *specs* name, once, by slot then name."""
+NOT_DRAWN = "not drawn in these plans"
+
+
+def widen(specs: Iterable[Any]) -> Tuple[str, ...]:
+    """Name in each of *specs* what its plan could have drawn and did not (S-486): every other
+    look each role a room asks for could pick there (``materials.choices_for``, registered as
+    a build that picked it does, ``materials.register_look``), and the theme's doorway frame
+    (``transitions.doorway_material``, with the walls the spec's rooms and corridors take)
+    where a room of the spec keeps a door (``TransitionRules.wants_door``, on the room's type
+    and its laid-out kind, as a build tests it). A spec with no such room gets no frame.
+
+    The look a room did pick (``materials.looks_for``) is left alone: the build holds it in
+    the form it draws. A mine's flooded room picks wet stone and its hewn wall style moves
+    that wall onto ``water_rock_wall``; registering the look again would name ``water_wall``,
+    which no mine draws. A look not picked is named as its rules name it, before any wall
+    style: if a hewn room could pick one of several walls, the others would lack their hewn
+    form (no shipped role is so today).
+
+    Returns the names no spec held before it ran, in the order they went in: ``collect``'s
+    ``undrawn``. It writes into the specs' materials and touches no room or corridor; run it
+    before the tile sizes are set (``builder.assign_texel_densities``), so a named material
+    gets its size as a drawn one does."""
+    from .. import materials, transitions
+    from ..semantics import room_race
+    specs = list(specs)
+    held = {name for spec in specs for name in spec.materials}
+    doors = transitions.load_transitions()
+    for spec in specs:
+        for room in spec.rooms:
+            race = room_race(spec, room) or ""
+            picked = materials.looks_for(spec, room)
+            for surface, looks in materials.choices_for(spec, room).items():
+                for look in looks:
+                    if look is not picked.get(surface):
+                        materials.register_look(spec, look, surface, race)
+        records = (getattr(spec, "layout", None) or {}).get("rooms", {})
+        if any(doors.wants_door([(r.semantic_type, records.get(r.id, {}).get("kind", r.kind))])
+               for r in spec.rooms):
+            transitions.doorway_material(spec, [r.wall_material for r in spec.rooms]
+                                         + [c.wall_material for c in spec.corridors])
+    return tuple(dict.fromkeys(name for spec in specs for name in spec.materials if name not in held))
+
+
+def collect(specs: Iterable[Any], undrawn: Iterable[str] = ()) -> List[Entry]:
+    """Every material the zone specs *specs* name, once, by slot then name. One named in
+    *undrawn* (``widen``'s answer) is marked as not drawn (``Entry.drawn``)."""
     from .recipes import resolve
+    undrawn = frozenset(undrawn)
     seen: Dict[str, Entry] = {}
     for spec in specs:
         for name, mat in spec.materials.items():
@@ -60,7 +106,8 @@ def collect(specs: Iterable[Any]) -> List[Entry]:
                                dict(rec.params) if rec else {},
                                tuple(int(c) for c in (mat.color or (128, 128, 128))),
                                getattr(mat, "texel_density", None), wall,
-                               getattr(mat, "description", "") or "")
+                               getattr(mat, "description", "") or "",
+                               drawn=name not in undrawn)
     order = {s["kind"]: i for i, s in enumerate(load_sheet()["slots"])}
     return sorted(seen.values(), key=lambda e: (order[e.slot["kind"]], e.name))
 
@@ -516,6 +563,10 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
              "- `structure/` holds, for a texture laid in pieces, which stone, brick, slab or board "
              "each pixel belongs to and how far it is from the piece's edge (`structure_file`): the "
              "numbers to draw its joints from, exactly.",
+             f"- A file marked \"{NOT_DRAWN}\" is one none of the sampled plans drew, named "
+             "because a build of this theme can draw it: another look a room's role can pick, or "
+             "the theme's doorway frame. It is asked for like the rest; `slots.json` marks it "
+             "`\"drawn\": false`.",
              ""] + style_lines(entries, title) + ["## Slots", ""]
     manifest = []
     kinds: Dict[str, List[Entry]] = {}
@@ -550,7 +601,8 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
             pattern = stones(e)
             if e.slot["layout"] in ("frieze", "panel") and motif(e):
                 pattern = f"{motif(e)} carving on the wall's courses"
-            lines.append(f"| `{e.name}.png` | {slot['repeats']} | {dens} | {col} | {look_note(e)} | {pattern} | "
+            mark = "" if e.drawn else f" ({NOT_DRAWN})"
+            lines.append(f"| `{e.name}.png`{mark} | {slot['repeats']} | {dens} | {col} | {look_note(e)} | {pattern} | "
                          f"{e.wall or ''} | {tpl} |")
             manifest.append({"file": f"{e.name}.png", "kind": slot["kind"], "slot": slot["name"],
                              "repeats": slot["repeats"], "layout": slot["layout"],
@@ -562,7 +614,7 @@ def write_brief(entries: List[Entry], out_dir: Path, title: str) -> Path:
                              "color_tolerance": 24,
                              "guides": [[k, g] for k, g in guides(e, size)],
                              "layout_file": layout_file, "words": e.words or None,
-                             "structure_file": structure_file})
+                             "structure_file": structure_file, "drawn": e.drawn})
         lines.append("")
     (out_dir / "brief.md").write_text("\n".join(lines), encoding="utf-8")
     from .conformance import STYLES
