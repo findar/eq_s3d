@@ -649,6 +649,8 @@ _ALLOWED_WEB_INPUT_IDS = {
     "elemental-tint",
     # The Textures select (S-223 task 1): the build's Texture_Mode, every zone type.
     "textures",
+    # The Art pack select (S-483 task 3): an accepted pack asked for by name.
+    "pack",
 }
 
 # Ids a forbidden token may appear in: each one a control a later step named
