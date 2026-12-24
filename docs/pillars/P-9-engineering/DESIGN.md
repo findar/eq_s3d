@@ -223,6 +223,7 @@ as after other builds in the same process.
 | [`GOALS.md`](../../../GOALS.md) | what the project is for and the priorities now; the owner sets it |
 | [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md) | the pipeline, the IR, the module map, the north-star rules, the glossary |
 | [`docs/REARCHITECTURE.md`](../../REARCHITECTURE.md) | the re-architecture plan: the neutral scene, the exporters and asset packs, phase by phase |
+| [step 347's design review](slices/S-347-design-review/design.md) | a review of the code as built on 2026-12-07 with ten ranked proposals; `python scripts/design_metrics.py` reruns its measurements, read only. Which proposals run is its [decision 4](slices/S-347-design-review/archive.md#decisions) |
 | [`docs/STYLE.md`](../../STYLE.md) | house rules for docs: IDs, references and links, plain language |
 | `docs/pillars/<pillar>/` | `PLAN.md`, `DESIGN.md` (living), `DECISIONS.md`, `OPEN.md` |
 | [`OPEN.md`](../../../OPEN.md) | every open item, one roll-up |
