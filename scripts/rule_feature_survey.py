@@ -56,8 +56,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-THEMES = ("fortress", "war_city", "warren", "temple", "tomb", "wizard_lair", "corrupted_sanctum",
-          "mine_delve", "sunken_ruin", "lava_forge", "ice_keep", "cave")
+from ai.schema import VALID_DUNGEON_THEMES  # noqa: E402
+
+#: The dungeon themes, in the list's order (the theme files' ``place``).
+THEMES = tuple(VALID_DUNGEON_THEMES)
 #: A room this wide on its short side, in H, is open (the design's candidate cut).
 OPEN_SIDE_H = 12.0
 #: A lava pool this many times longer than wide is a channel.
