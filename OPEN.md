@@ -31,35 +31,27 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | Pillar | Open | In flight | Parked | Waiting | Someday | Total | Already fixed |
 |---|---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 0 | 13 | 19 | 43 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 53 | 60 | 74 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 1 | 0 | 1 | 6 | 16 | 24 | 16 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 49 | 56 | 78 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 4 | 15 | 20 | 20 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 20 | 36 | 28 | 4 | 188 | 276 | 146 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 20 | 36 | 28 | 4 | 186 | 274 | 148 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 4 | 9 | 3 | 73 | 106 | 107 |
-| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 8 | 9 | 2 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
+| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 70 |
-| **All** | **51** | **43** | **47** | **15** | **401** | **557** | **504** |
+| **All** | **50** | **42** | **47** | **13** | **393** | **545** | **516** |
 
 ## Waiting on the user
 
 These need a decision or a look; nothing else unblocks them. Every look is a section of the one
 running list, [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md), in the same order: graph
-layout, rooms, surfaces, decor, the page, then the client.
+layout, rooms, surfaces, decor, then the page.
 
 | ID | Item | Pillar |
 |---|---|---|
 | [S-482 task 3](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | Look at a tomb's new ceiling: long roof slabs in place of a herringbone ([TC.1](docs/acceptance/LOOKS.md#tomb-ceiling-long-roof-slabs)) | P-5 |
-| [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: the walk in, in the game (369.1's crooked L is [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182)) ([369.4](docs/acceptance/LOOKS.md#step-369-entry-turns)) | P-7 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 5](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings seed 1's stage back: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
-| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: the entry light ([363.4](docs/acceptance/LOOKS.md#step-363-entry-light)), the zone-in ([364.3](docs/acceptance/LOOKS.md#step-364-zone-in-marker)), a one-way wall ([340.4](docs/acceptance/LOOKS.md#step-340-hidden-wall-ends)), walking in from the zone-in ([346.4](docs/acceptance/LOOKS.md#step-346-entryways)), the map window's stair labels ([90.2](docs/acceptance/LOOKS.md#step-90-stair-maps)) | P-3 |
-| [S-326 task 5](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | Step 326's zone walls: one wall walked into on the local server ([326.1](docs/acceptance/LOOKS.md#step-326-zone-walls-build)) | P-8 |
-| [S-242 task 3](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | Try step 242's ladders in the client ([242.1 to 242.4](docs/acceptance/LOOKS.md#step-242-ladder-model)) | P-2 |
-| [S-224 task 3](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | Step 224's sharp pixels in the client: crisp near, no shimmer far ([224.1](docs/acceptance/LOOKS.md#step-224-sharp-pixels)) | P-5 |
-| [S-102 task 3](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | Step 102's stair label on each layer of the game's map ([102.2](docs/acceptance/LOOKS.md#step-102-stair-labels)) | P-2 |
-| [S-84 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | Step 84's sky and fog in the client ([84.1](docs/acceptance/LOOKS.md#step-84-zone-row-and-doors)) | P-3 |
-| [S-47 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | Step 47's zone row in the client ([47.1, 47.2](docs/acceptance/LOOKS.md#step-47-the-zone-row)) | P-3 |
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | The in-client map window (follows [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)) | P-4 |
@@ -113,9 +105,6 @@ layout, rooms, surfaces, decor, the page, then the client.
 | [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3) | `.eqg` rotation direction unchecked in the client | waiting | [step 11 archive](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) |
 | [P-3-5](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-5) | Key items are placeholders | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | Hand-renamed export: does it load? | waiting | [umbrella decision 15](docs/umbrella/design.md#decisions-made-in-this-revision) |
-| [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29) | One-way wall's solid back in the client | waiting | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
-| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 90, 346, 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
-| [P-3-35](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-35) | Export must refuse an old build with `stock_` models | open | the ruling that closed [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8) |
 
 ### P-4 True-layout artifacts
 
@@ -242,7 +231,6 @@ layout, rooms, surfaces, decor, the page, then the client.
 | [P-7-35](docs/pillars/P-7-engaging/OPEN.md#p-7-35) | Look: palette and light across a Threshold | waiting | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-36](docs/pillars/P-7-engaging/OPEN.md#p-7-36) | Look: [step 22](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) District looks | waiting | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-37](docs/pillars/P-7-engaging/OPEN.md#p-7-37) | Look: [step 27](docs/pillars/P-7-engaging/slices/S-27-random-placement/tasks.md)'s angled openings and tunnels | waiting | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
-| [P-7-155](docs/pillars/P-7-engaging/OPEN.md#p-7-155) | Entryway turns always the same | in flight ([step 369](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md)) | [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups) |
 | [P-7-160](docs/pillars/P-7-engaging/OPEN.md#p-7-160) | Basin not symmetric | in flight ([step 371](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md)) | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 | [P-7-162](docs/pillars/P-7-engaging/OPEN.md#p-7-162) | Types and features from rules | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 | [P-7-168](docs/pillars/P-7-engaging/OPEN.md#p-7-168) | Intruder links take the intruder's style; 2009 strip | in flight ([step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
@@ -281,7 +269,7 @@ layout, rooms, surfaces, decor, the page, then the client.
 
 ## Already fixed (dropped)
 
-479 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+491 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
@@ -742,6 +730,18 @@ layout, rooms, surfaces, decor, the page, then the client.
 | [P-7-20](docs/pillars/P-7-engaging/OPEN.md#p-7-20): giant and dragon outdoor dungeons drop rooms | `e214593` ([step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4: the host hill sized to the dungeon it holds) | P-7 |
 | [P-8-4](docs/pillars/P-8-world/OPEN.md#p-8-4): outdoor-dungeon helpers re-derive the landscape | `1f859da` ([step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 3: they read the area's World) | P-8 |
 | [P-9-8](docs/pillars/P-9-engineering/OPEN.md#p-9-8): slow outdoor-dungeon Draws (223 s worst) | `e214593` ([step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4: that plan 1.5 s; giant 30-room generates 26–33 s after task 14, merge `cb1392c`) | P-9 |
+| [P-7-155](docs/pillars/P-7-engaging/OPEN.md#p-7-155): Entryway turns always the same | `82d81f8f` ([step 369](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) task 1: the entryway is drawn as a Z, an L, straight, a U or winding at stock's spread, with drawn legs and cut corners; filed from the [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups)) | P-7 |
+| [P-2-29](docs/pillars/P-2-traversable/OPEN.md#p-2-29): Two stair finders for the two maps | `9024c39c` ([step 102](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) task 1: `eqmap.stair_marks` is the one stair finder, and the page's Map draws from it; filed from the [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups)) | P-2 |
+| [P-2-30](docs/pillars/P-2-traversable/OPEN.md#p-2-30): A tall stair is labelled on one layer only | `9024c39c` ([step 102](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) task 1: a stair is labelled in every map layer it crosses, `eqmap.stair_layers`; filed from the [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups)) | P-2 |
+| [P-2-101](docs/pillars/P-2-traversable/OPEN.md#p-2-101): Ladder climb unseen in the client | closed 2026-12-23 ([step 242](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) task 3: the ladder test zone's look in the client passed on the owner's word that the export works in the client as expected; the ladders were not climbed one by one, so whether the slab is needed and how far a climb carries past the top are not recorded; filed from the [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups)) | P-2 |
+| [P-2-103](docs/pillars/P-2-traversable/OPEN.md#p-2-103): Ladder lean axis unconfirmed | closed 2026-12-23 ([step 242](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) task 3: 242.4, the leaning ladders, passed with the rest of the client look on the owner's word that the export works in the client as expected, so the tilt field stays as built; not checked ladder by ladder; filed from the [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups)) | P-2 |
+| [P-8-5](docs/pillars/P-8-world/OPEN.md#p-8-5): Hidden wall material in the client | closed 2026-12-23 ([step 326](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) task 5: the wall's look in the game, 326.1, passed on the owner's word that the export works in the client as expected; the two materials were not compared, so the shell keeps `Boundary.fx`, its lid and its floor; filed from the [step 324 archive](docs/pillars/P-8-world/slices/S-324-zone-line-walls/archive.md#follow-ups)) | P-8 |
+| [P-5-84](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-84): Sharp pixels in the viewer | `0b5d7b0b` ([step 224](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) task 1: the preview GLB gives every `library` material's texture a nearest-magnification sampler; its look, 224.1, was dropped unlooked because the Kenney pack is leaving; filed from the [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups)) | P-5 |
+| [P-5-88](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-88): Manifest doesn't name the library PNG | `0b5d7b0b` ([step 224](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) task 1: a `library` entry of the Texture_Manifest names its pack PNG as `library_png`; filed from the [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups)) | P-5 |
+| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30): In-game checks: 90, 346, 363, 364, 340 | closed 2026-12-23: 363.4, 364.3, 340.4, 346.4 and 90.2 passed on the owner's word that the export works in the client as expected; none was walked check by check (filed from the [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups)) | P-3 |
+| [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29): One-way wall's solid back in the client | closed 2026-12-23 with 340.4, which passed on the owner's word that the export works in the client as expected: the one-way wall is taken to work in the client as built; the walk through it from behind was not done check by check (filed from the [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups)) | P-3 |
+| [P-3-35](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-35): Export must refuse an old build with `stock_` models | `84dc8743` (merge `9e406efd`: `export_archive` in [`generators/export.py`](generators/export.py) raises `ExportError`, before anything is written or removed, when the build's archive holds a `.mod` named `stock_` (`stock_models`, by `scene.types.stock_name`, the one rule the glTF export leaves them out by); the server answers 404 with the message and the command line prints it; `tests/test_export.py` `test_a_build_holding_stock_models_is_refused`; filed by the ruling that closed [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8)) | P-3 |
+| [P-3-11](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-11): Door model catalogue (every door is `BBDOOR1`) | superseded: `67e835e7`, `a1de4a8c` ([step 55](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md): the stock door models catalogued by theme, each door the one that fits), then `5d43958d` ([step 423](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md) task 1: every door is our own model, shipped in the zone's `.eqg`); the picker left unused is [P-3-34](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-34). Marked at [step 84](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md)'s close (from the [old roadmap's "Design work captured"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built)) | P-3 |
 
 The rest were closed by whole steps (for example multi-level dungeons by [step 7](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/tasks.md), the district
 look by [step 22](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md), the flooded-room square by [step 24](docs/pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md), the rest of [M4](docs/umbrella/design.md#delivery-plan) by [step 18](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/tasks.md), the SQL export by

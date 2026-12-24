@@ -7,3 +7,5 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 ## Result
 
 ✔ passed in the browser, the user, 2026-12-08: "363: lights need in game validation, mark requiring game validation and pass for now". 363.4 held for the game: [P-3-30](../../../../P-3-rof2-eqemu/OPEN.md#p-3-30).
+
+✔ passed 2026-12-23: 363.4, the entry light and the grotto's crystals in the game, passed on the owner's word that the export works in the client as expected. It was not walked check by check. The held check [P-3-30](../../../../P-3-rof2-eqemu/OPEN.md#p-3-30) is closed.

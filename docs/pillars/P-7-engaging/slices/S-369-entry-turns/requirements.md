@@ -1,6 +1,6 @@
 # Requirements — S-369 Entry turns (roadmap step 369)
 
-> **STATUS: roadmap step 369, ready.** Drafted 2026-12-08 at master `58ae176f` by the lead.
+> **STATUS: roadmap step 369, done 2026-12-23.** Drafted 2026-12-08 at master `58ae176f` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

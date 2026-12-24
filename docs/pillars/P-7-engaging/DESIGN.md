@@ -276,6 +276,13 @@ rule. It tries the drawn shape, then the others, on every wall with no door (fac
 both turns, and the doorway at the wall's middle, then slid. Then it tries 0.75 and 0.5 of the length and the band's
 floor, before the build goes without one.
 
+The legs and corners are drawn too ([step 369](slices/S-369-entry-turns/tasks.md)): a Z's two stubs differ, and a U's
+and a winding passage's legs are drawn from the same rng. Each corner draws a bend at stock's spread; under 85
+degrees the corner is cut across, turning by the drawn angle at one end of the cut and easing round the rest at the
+other. The spec keeps each corner in `CorridorSpec.turns`, and the mesh and the maps follow `routing.entryway_line`;
+every reader of legs still sees square legs. A cave's entryway keeps the bends its wound walls give it
+([P-7-165](OPEN.md#p-7-165)). After every drawn try the fit tries the plain shape, so no fewer builds get an entryway.
+
 The safe point sits on the centreline, max(15% of the length, 3 H) from the dead end, 5 u over the floor
 (`ENTRY_LAND`, `ENTRY_LAND_MIN_H`). The first zone line, a `zoneline` region 2 H deep, stands against the end wall.
 The sidecar's `layout.entryway` names the corridor, shape, legs, length, width, room and wall. Cities (their gate is

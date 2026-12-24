@@ -49,13 +49,32 @@ a failed check that names its cause, and the checks that depend on it are marked
 
 Everything lands in `<build dir>/export/<short>/`. The build's own files are only read.
 
+An old build that holds EverQuest's models is refused. A build saved before asset packs
+([step 465](../P-9-engineering/slices/S-465-packs/tasks.md)) can hold models copied from an EverQuest install: `.mod`
+entries named `stock_...` in its `.eqg`. The Export copies every entry through, so `export_archive` looks first
+(`stock_models`: every `.mod` whose name starts `stock_`, by `scene.types.stock_name`, the one rule the glTF export
+leaves such models out by). If it finds any it raises `ExportError` before anything is written or removed. The message
+names the build, says how many such models it holds and says to build the zone again. The command line prints it and
+exits 1; `POST /api/export` answers 404 with it. Only models are tested, not textures. No code writes a `stock_` model
+any more, and a decor rebuild can't carry one forward: it builds the zone again and takes only the terrain and the
+textures from its parent ([`generators/rebuild.py`](../../../generators/rebuild.py) `saved_stages`), never a model. A
+build made since asset packs holds none and exports as before. The glTF export does not refuse such a build: it leaves
+those models out and counts them (`left_out`).
+
 ## The SQL
 
 [`generators/sqlexport.py`](../../../generators/sqlexport.py) finds rows by short name (`zone.short_name`, `doors.zone`). Its columns are
 pinned to EQEmu's as of 2026-11-16.
 
-- `UPDATE zone` sets only the safe point and `underworld`. Fog, clip planes, sky and `ztype` stay
-  stock.
+- `UPDATE zone` sets the safe point, `underworld` (100 u under the build's lowest point) and the row values of the
+  build's zone type: `ztype`, `time_type`, `sky`, `castoutdoor`, `canlevitate`, the clip planes, `fog_density` and the
+  five fog sets (`sqlexport.zone_row_values`). The values are stock's, measured by zone type from the PEQ database
+  into [`styles/zone_row.json`](../../../styles/zone_row.json) by `scripts/zone_row_survey.py`: a flag is its group's
+  most common value, and a distance, colour or density is its median. So a dungeon exported over an outdoor short name
+  is indoors, with a dungeon's fog. Stock's indoor or outdoor flag is `time_type` (0 dungeon, 1 wilderness, 2 city,
+  5 outdoor dungeon); `ztype` is 255 in every group, as stock keeps it ([step 47](slices/S-47-zone-row/tasks.md);
+  tests per zone type from [step 84](slices/S-84-zone-row-doors/tasks.md) and
+  [step 305](slices/S-305-zone-row-sky/tasks.md)). A cave takes the dungeon's row ([P-3-22](OPEN.md#p-3-22)).
 - `DELETE`, then `INSERT`, the target's `doors`: one door per Gate, standing across the doorway of
   its corridor nearest the lock and centred on the opening the mesh cuts ([step 264](slices/S-264-door-rows/tasks.md)).
   `lockpick` is 32767 (unpickable), and key items are placeholders, `990000 + tier`.

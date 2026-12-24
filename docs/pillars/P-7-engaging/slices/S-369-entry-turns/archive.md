@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The entryway is drawn as a Z, an L, straight, a U or winding, at stock's spread, with drawn legs; a corner under 85 degrees is cut across (`CorridorSpec.turns`, `routing.entryway_line`); as many builds get an entryway as before | `82d81f8f`, `25671c80`, `7db6b93d`, `6b18d754` |
+| 2 | Acceptance: step 369's looks (the section left the look list on 2026-12-23) | `7253c4cc` |
+| 3 | The looks: 369.2 and 369.3 passed 2026-12-17; 369.1's crooked L is [P-7-182](../../OPEN.md#p-7-182); 369.4 passed 2026-12-23 on the owner's word that the export works in the client; not walked check by check | — |
 
 ## Decisions
 
@@ -15,7 +18,7 @@
 
 ## Follow-ups
 
-1. A rough (cave) entryway the walls wind keeps their wound line through its corners, so its bends are the tunnel's, not the drawn cut (decision 3). Wind the drawn line instead if caves' entryways read too alike.
-2. Stock's straight passages often kink gently (Befallen +34, Frozen Shadow -24, Txevu -34 deg); ours run dead straight. A kink would leave the dead end off the wall's axis, which the end wall and zone line assume.
-3. The edit tools' room footprints (`generators/edits.py`, the footprint list near `_median`) read a corridor's legs and `path`, not a cut entryway's line; and a resize slide that moves the entryway's far end on top of its whole move (`resize.py`, `far_off`) would leave its dead end off its last corner. Check both with cut entryways.
-4. Stock passages sometimes climb, have a door, or are taller (step 346 follow-ups 3 to 5); unchanged here.
+1. A rough (cave) entryway the walls wind keeps their wound line through its corners, so its bends are the tunnel's, not the drawn cut (decision 3). Wind the drawn line instead if caves' entryways read too alike ([P-7-165](../../OPEN.md#p-7-165)).
+2. Stock's straight passages often kink gently (Befallen +34, Frozen Shadow -24, Txevu -34 deg); ours run dead straight. A kink would leave the dead end off the wall's axis, which the end wall and zone line assume ([P-7-166](../../OPEN.md#p-7-166)).
+3. The edit tools' room footprints (`generators/edits.py`, the footprint list near `_median`) read a corridor's legs and `path`, not a cut entryway's line; and a resize slide that moves the entryway's far end on top of its whole move (`resize.py`, `far_off`) would leave its dead end off its last corner. Check both with cut entryways ([P-6-46](../../../P-6-iterative-feedback/OPEN.md#p-6-46)).
+4. Stock passages sometimes climb, have a door, or are taller (step 346 follow-ups 3 to 5); unchanged here ([P-7-144](../../OPEN.md#p-7-144), [P-7-145](../../OPEN.md#p-7-145), [P-7-146](../../OPEN.md#p-7-146)).
