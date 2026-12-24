@@ -501,17 +501,17 @@
    "family": "vault",
    "average_color": [
     91,
-    81,
-    64
+    76,
+    55
    ],
    "base_color": [
-    128,
-    120,
-    108
+    104,
+    98,
+    90
    ],
    "texel_density": 28.0,
    "matches": null,
-   "pattern": "barrel, herringbone",
+   "pattern": "barrel, running",
    "motif": null,
    "look": "dungeon",
    "look_profile": "dungeon",

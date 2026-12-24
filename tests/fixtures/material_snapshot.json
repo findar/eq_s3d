@@ -3555,12 +3555,12 @@
   "tomb_ceiling": [
    "tomb_ceiling.dds",
    [
-    128,
-    120,
-    108
+    104,
+    98,
+    90
    ],
    "procedural",
-   "5d84875e3512492a"
+   "c36a5e0ee007d607"
   ],
   "tomb_doorframe_wall": [
    "tomb_doorframe_wall.dds",
@@ -3637,12 +3637,12 @@
   "tomb_ceiling": [
    "tomb_ceiling.dds",
    [
-    128,
-    120,
-    108
+    104,
+    98,
+    90
    ],
    "procedural",
-   "5d84875e3512492a"
+   "c36a5e0ee007d607"
   ],
   "tomb_doorframe_wall": [
    "tomb_doorframe_wall.dds",
@@ -4107,12 +4107,12 @@
   "giant_tomb_ceiling": [
    "giant_tomb_ceiling.dds",
    [
-    128,
-    120,
-    108
+    104,
+    98,
+    90
    ],
    "procedural",
-   "cc5fbfe38d01d6f9"
+   "06af560cc0a80496"
   ],
   "giant_tomb_doorframe_wall": [
    "giant_tomb_doorframe_wall.dds",
