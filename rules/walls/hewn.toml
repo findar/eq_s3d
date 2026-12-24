@@ -34,3 +34,14 @@ ceiling = "rock"
 floor_relief_h = [1.3, 0.7]
 ceiling_spread = [1.3, 0.7]
 corridor_break = [1.4, 0.6]
+
+# Which of this style's walls are natural, and how far they lean into the room (S-488):
+# only a wall whose texture is one of these families leans, and only inward. Lengths are
+# in H, leans in degrees off upright. Dressed stone in a hewn room stays flat.
+[relief]
+materials = ["cave_rock", "earth", "ice"]
+depth_h = [0.12, 0.5]     # how far a point of the wall comes in
+knee = [0.4, 0.6]         # where up a wall it breaks, over the wall's height
+knee_from_h = 1.5         # a wall piece shorter than this has no break
+max_lean = 11             # the most a facet leans; under 11.5, past which it isn't read as a wall
+foot_lean = 5.5           # the most a facet that starts at the floor leans

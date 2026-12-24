@@ -29,7 +29,7 @@ from .shape_templates import ShapeTemplate
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
                                _type_name)
-from .textures.recipes import resolve as resolve_recipe
+from .textures.recipes import load_recipes, resolve as resolve_recipe
 from .transitions import DUG_LOOK, draw_transitions, finish_transitions
 from .zone_spec import ZoneSpec
 
@@ -46,6 +46,11 @@ FINISH_VALUES = range(11)
 #: What ``[tune]`` may move across a style's band of finish.
 #: ``[tunnel]``'s fields (``routing.TunnelRules``).
 TUNNEL_KEYS: Tuple[str, ...] = ("segment", "max_turn", "wander", "end")
+#: ``[relief]``'s fields (``WallRelief``).
+RELIEF_KEYS: Tuple[str, ...] = ("materials", "depth_h", "knee", "knee_from_h", "max_lean", "foot_lean")
+#: Every ``max_lean`` is under this (degrees): a face leaning further is past
+#: ``room_context.WALL_NZ``, and no reader calls it a wall.
+LEAN_LIMIT = 11.5
 TUNABLE: Tuple[str, ...] = ("wobble_h", "fill", "floor_relief_h", "ceiling_spread", "corridor_break")
 #: The texture families that read as laid stone or carpentry, not rock.
 MASONRY: Tuple[str, ...] = ("dressed_stone", "brick", "flagstone", "cobble", "planks", "plaster")
@@ -54,6 +59,18 @@ DUG_GROUND: Tuple[str, ...] = ("cave_rock", "earth")
 Band = Tuple[float, float]
 MIN_HEAD_H = 2.0        # the least headroom, in body heights
 MIN_HEAD = 8.0          # and in u: the player is 6 u tall
+
+
+@dataclass(frozen=True)
+class WallRelief:
+    """``[relief]``: which of a style's walls are natural, and how far they lean into their
+    room or corridor (S-488-Req-1). A style without one keeps its walls upright."""
+    materials: Tuple[str, ...]          # the texture families of a natural wall
+    depth_h: Band                       # how far a point of the wall comes in, in H
+    knee: Band                          # where up a wall it breaks, over the wall's height
+    knee_from_h: float                  # a wall piece shorter than this, in H, has no knee
+    max_lean: float                     # the most a facet leans off upright, in degrees
+    foot_lean: float                    # the most a facet that starts at the floor does
 
 
 @dataclass(frozen=True)
@@ -73,6 +90,7 @@ class WallStyle:
     finish: Tuple[int, int] = (0, 10)   # the rooms of this finish take this style
     tune: Mapping[str, Tuple[float, float]] = field(default_factory=dict)   # scale at the band's ends
     tunnel: Optional[TunnelRules] = None    # how its corridors wind; None keeps them straight
+    relief: Optional[WallRelief] = None     # how its natural walls lean in; None keeps them upright
 
     def at_finish(self, value: int) -> "WallStyle":
         """This style at one value of its band: ``tune`` scales its numbers, by the first
@@ -220,13 +238,49 @@ def _tunnel(chk: _Checker, raw) -> Optional[TunnelRules]:
     return TunnelRules(segment, max_turn, wander, end)
 
 
+def _relief(chk: _Checker, raw) -> Optional[WallRelief]:
+    """``[relief]``: which walls are natural and how far they lean in (S-488-Req-1)."""
+    tbl = chk.table(raw, "top level", "relief", f"[relief] with {', '.join(RELIEF_KEYS)}")
+    if tbl is None:
+        return None
+    chk.keys(tbl, "relief", RELIEF_KEYS, required=RELIEF_KEYS)
+    materials: Tuple[str, ...] = ()
+    if "materials" in tbl:
+        materials = chk.names(tbl["materials"], "relief", "materials", "texture family")
+        families = tuple(load_recipes().families)
+        if tbl["materials"] == []:
+            chk.fail("relief", "materials", "an empty list", "at least one texture family", raw=True)
+        for i, name in enumerate(tbl["materials"] if materials else ()):
+            if isinstance(name, str) and name.strip() and name not in families:
+                chk.fail("relief", f"materials[{i}]", name, _one_of(families))
+    depth = _band(chk, tbl, "depth_h", "relief", 0.0, 2.0) if "depth_h" in tbl else (0.0, 0.0)
+    knee = _band(chk, tbl, "knee", "relief", 0.1, 0.9) if "knee" in tbl else (0.5, 0.5)
+    knee_from = _number(chk, tbl, "knee_from_h", "relief", 0.5, 20.0) if "knee_from_h" in tbl else 0.5
+
+    def lean(key: str) -> float:
+        v = tbl.get(key, 0.0)
+        if _is_number(v) and 0 <= v < LEAN_LIMIT:
+            return float(v)
+        chk.fail("relief", key, v if _is_number(v) else _type_name(v),
+                 f"degrees, from 0 to under {LEAN_LIMIT}: past that it isn't read as a wall",
+                 raw=not _is_number(v))
+        return 0.0
+
+    before = len(chk.errors)
+    max_lean, foot_lean = lean("max_lean"), lean("foot_lean")
+    if len(chk.errors) == before and "max_lean" in tbl and foot_lean > max_lean:
+        chk.fail("relief", "foot_lean", foot_lean, f"at most max_lean ({max_lean:g})")
+    return WallRelief(materials, depth, knee, knee_from, max_lean, foot_lean)
+
+
 def load_style(path: Union[str, Path]) -> WallStyle:
     """Load and check one style; raises ``RuleSetError`` with every failure."""
     path = Path(path)
     chk = _Checker(path.name)
     data = _read_toml(path, chk)
     chk.raise_if_failed()
-    chk.keys(data, "top level", ("style", "shapes", "look", "tune", "tunnel"), required=("style", "shapes", "look"))
+    chk.keys(data, "top level", ("style", "shapes", "look", "tune", "tunnel", "relief"),
+             required=("style", "shapes", "look"))
     st = chk.table(data.get("style", {}), "top level", "style", "[style] with name, complex") or {}
     chk.keys(st, "style", ("name", "description", "complex", "cell_size_h", "wobble_h", "fill",
                            "floor_relief_h", "ceiling_spread", "corridor_break", "relief_scale_h", FINISH),
@@ -270,9 +324,10 @@ def load_style(path: Union[str, Path]) -> WallStyle:
     if tunnel is not None and broken <= 0:
         chk.fail("top level", "tunnel", "a [tunnel]", "nothing: only a style with a corridor_break winds",
                  raw=True)
+    lean_in = _relief(chk, data["relief"]) if "relief" in data else None
     chk.raise_if_failed()
     return WallStyle(name, desc, complex_, cell, wobble, fill, relief, spread, broken, shapes, dict(lk),
-                     relief_scale, (int(band[0]), int(band[1])), tune, tunnel)
+                     relief_scale, (int(band[0]), int(band[1])), tune, tunnel, lean_in)
 
 
 def load_styles(folder: Union[str, Path] = WALLS_DIR) -> Dict[str, WallStyle]:

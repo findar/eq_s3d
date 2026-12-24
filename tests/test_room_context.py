@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from generators.room_context import OPENING_CLEAR, RoomContext, contexts, dumps, load
+from generators.room_context import OPENING_CLEAR, RoomContext, _Mesh, _walls, contexts, dumps, load
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("record_rooms", ROOT / "scripts" / "record_rooms.py")
@@ -189,6 +189,44 @@ def test_rough_walls_follow_the_mesh_not_a_flat_box():
     rough = [c for c in ROOMS if c.style == "rough"]
     assert rough
     assert any(len({w.bottom for w in c.walls}) > 1 for c in rough)
+
+
+def _corner_wall(knees):
+    """The west and south walls of a box room 20 u high, in two rows, with a point partway up
+    each upright edge: at ``knees[edge]`` = (height, how far in x, how far in y). The rows'
+    own points stay on the wall."""
+    feet = [(0.0, 24.0), (0.0, 10.0), (0.0, 0.0), (9.0, 0.0), (30.0, 0.0)]
+    tris, normals = [], []
+    for i, (a, b) in enumerate(zip(feet, feet[1:])):
+        ups = []
+        for j, (x, y) in ((i, a), (i + 1, b)):
+            h, dx, dy = knees[j]
+            ups.append([(x, y, 0.0), (x + dx, y + dy, h), (x, y, 10.0), (x, y, 20.0)])
+        for (a0, a1), (b0, b1) in zip(zip(ups[0], ups[0][1:]), zip(ups[1], ups[1][1:])):
+            tris += [(a0, b0, b1), (a0, b1, a1)]
+    mesh = object.__new__(_Mesh)
+    mesh.tri = np.array(tris)
+    n = np.cross(mesh.tri[:, 2] - mesh.tri[:, 0], mesh.tri[:, 1] - mesh.tri[:, 0])       # into the room
+    mesh.normal = n / np.linalg.norm(n, axis=1)[:, None]
+    return mesh
+
+
+def test_a_leaning_wall_gives_the_upright_walls_faces():
+    """S-488-Req-6: a wall whose knee comes in 2 u stands where its foot does, so decor finds
+    the same faces on it. One edge moves in alone, the corner's along both walls."""
+    from types import SimpleNamespace
+    room = SimpleNamespace(bounds=((0.0, 0.0, 0.0), (30.0, 24.0, 20.0)), outline=None)
+
+    def faces(knees):
+        mesh = _corner_wall(knees)
+        return [w.to_list() for w in _walls(mesh, room, np.ones(len(mesh.tri), bool))]
+
+    still = [(5.0, 0.0, 0.0)] * 5
+    upright = faces(still)
+    assert len(upright) == 4 + 3 + 3 + 6 and all(w[4:] == [0.0, 20.0] for w in upright)
+    alone = [still[0], (4.5, 2.0, 0.0)] + still[2:]
+    assert faces(alone) == upright
+    assert faces([(4.0, 2.0, 0.0), (6.0, 2.0, 0.0), (5.0, 1.4, 1.4), (4.5, 0.0, 2.0), (5.5, 0.0, 0.8)]) == upright
 
 
 def test_reading_contexts_changes_nothing_about_the_build():
