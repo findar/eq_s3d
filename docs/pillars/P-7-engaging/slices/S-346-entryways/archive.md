@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Stock entryways surveyed: 24 of 28 Classic to Velious zones land the player in a passage, Z and L 19 of 34 | `215bc76a` |
 | 2 | Every dungeon starts in a Z or L entryway to a dead end, the safe point and first zone line in it (`CorridorSpec.entryway`) | `05b59386` |
-| 3 | Acceptance: [step 346](../../../../acceptance/LOOKS.md#step-346-entryways) | `07f51a85` |
+| 3 | Acceptance: step 346's looks (the section left the look list on 2026-12-23, its game check passed) | `07f51a85` |
 
 ## Decisions
 

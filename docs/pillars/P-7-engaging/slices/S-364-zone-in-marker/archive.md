@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | The zone-in marked at the safe point: a `Zone_in` label in the in-game map, a ring, dot, legend row and label on the Map (`eqmap.zone_in_mark`) | `764a9d8c`, `9a241e17` |
-| 2 | Acceptance: [step 364](../../../../acceptance/LOOKS.md#step-364-zone-in-marker) | `8247a1ff` |
+| 2 | Acceptance: step 364's looks (the section left the look list on 2026-12-23, its game check passed) | `8247a1ff` |
 
 ## Decisions
 
