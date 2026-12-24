@@ -21,3 +21,4 @@ Close by [`AGENTS.md`](../../../../../../AGENTS.md), "Closing a slice", from a f
 - Before step 7 opens, check `origin` for a change to the format of `rules/` again.
 
 ## Result
+✔ merge `ede6b5b3` · full corpus 47 of 47 the same · batch over `9e406efd`: gate 889 passed; full 8464 passed, 2 failed, neither this step's (the tomb golden step 482 moved; the texture timing test of P-9-46, 1 passed alone) · "add one theme" and the list's tests 5 passed, no mark
