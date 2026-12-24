@@ -292,26 +292,22 @@ def _bones(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]
 
 
 def _trim(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
-    """A trim whose profile is read out (``painters.crafted.trim``): a brick sill and a skull
+    """A trim whose profile is read out (``painters.crafted.trim``): a stone sill and a skull
     cornice. Every other profile gives ``None``."""
-    from .painters.crafted import SILL, SKULL_COURSE, X, Y, _p, skull_course
+    from .painters.crafted import SILL, SKULL_COURSE, X, Y, _p, sill_course, skull_course
     prof = _p("trim", params)["profile"]
     full = np.ones((SIZE, SIZE), np.float32)
     if prof == "sill":
-        # A course of bricks on edge, ends out: each brick is one piece from the tile's top (its
-        # top face, seen a little from above) down its end to the row its shadow starts at.
-        # Piece 0 is the wall under it. The joint is between two bricks' sides.
-        top, foot, n = SILL
-        w = SIZE / n
-        dx = X % w
-        brick = Y < foot
-        side = np.minimum(dx, w - dx)
-        relief = np.where(Y < top, 0.7 + 0.3 * Y / top, 1.0) - np.where(side < 2.5, 0.2, 0.0)
-        return {"piece": np.where(brick, np.floor(X / w).astype(int) % n + 1, 0),
-                "dx": np.where(brick, dx, X), "dy": np.where(brick, Y, Y - foot),
-                "piece_w": np.where(brick, w, SIZE), "piece_h": np.where(brick, foot, SIZE - foot),
-                "edge": np.where(brick, side, Y - foot + 0.5), "joint": 5.0,
-                "relief": np.where(brick, relief, 0.0), "kind": np.where(brick, STONE, GROUND),
+        # Long slabs (S-487), each a piece from the tile's top to its foot; piece 0 is the grout
+        # line they sit on.
+        h, slab, left, long_ = sill_course()
+        side = np.minimum(X - left, left + long_ - 1 - X) + 0.5
+        on = h > 0
+        foot = SILL["foot"]
+        return {"piece": np.where(on, slab + 1, 0), "dx": np.where(on, X - left, X), "dy": np.where(on, Y, Y - foot),
+                "piece_w": np.where(on, long_, SIZE), "piece_h": np.where(on, foot, SIZE - foot),
+                "edge": np.where(on, side, Y - foot + 0.5), "joint": 2.0,
+                "relief": h / float(h.max()), "kind": np.where(on, STONE, GROUND),
                 "hole": np.zeros((SIZE, SIZE), bool)}
     if prof == "skulls":
         # A stone course (S-487): a flat top, a rope, a band of carved skulls, a lower band. Each

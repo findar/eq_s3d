@@ -161,8 +161,10 @@ DECORATED = {
 # is the old hash, 542e8a30; with the slabs at their first colour (104, 98, 90) it was 20e8b16d.
 # Recaptured by S-487 tasks 1 and 3 (the bone walls' pictures, then the ossuary's cap renamed
 # craft_trim_skulls): bb902ef5 -> 2cb62a25 -> 3810ca41, each through those pictures alone.
+# Recaptured by S-487 task 6 (the sill's long slabs, laid across two wall tiles): 9b1799e3, through
+# that picture and its size alone; then 418ade82, through the sill's u alone (its joints mid-brick).
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "3810ca4139bd9316a53db92487723de0109e192b7ff4e113070a3652cccccdb0")
+        "418ade828973554fafe2a18448e84018ba011277d1c7a340b14aa692da6accaf")
 
 
 def _spec(fields, seed, decor, name="dec"):

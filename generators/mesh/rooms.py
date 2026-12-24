@@ -139,6 +139,7 @@ def _band_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     above starts a whole tile at the shelf's top, so its rows stand whole on the shelf."""
     from ..geometry import (
         Polygon, WALL_BASE_MAX, WALL_BASE_MIN, WALL_BASE_SHARE, WALL_TRIM, _clip_z, _courses_per_tile)
+    from ..textures.matched import ledge_shift
     base = getattr(room, "wall_base", "") or ""
     if base not in spec.materials:
         mb._cap_walls(room, spec, start)
@@ -152,11 +153,14 @@ def _band_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     depth = WALL_TRIM if trim_mat is not None else 0.0
     cut = top - depth
     courses = _courses_per_tile(base)
+    shift = 0.0                         # along the shelf, so its joints fall mid-brick (S-487)
     if courses:
         # The base ends on a joint of the dungeon's brick; the shelf stands on it.
         course = 1.0 / (courses * mb._uv_scale[base_mat])
         cut = max(round(cut / course), math.ceil((z0 + 1.0) / course)) * course
         top = cut + depth
+        if trim_mat is not None:
+            shift = ledge_shift(base, trim, round(cut / course))
     s_wall = mb._uv_scale[wall_mat]
     bands = [(-math.inf, cut, base_mat)]
     if trim_mat is not None:
@@ -194,7 +198,7 @@ def _band_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
             ids = []
             for v in piece:
                 if own and mat == trim_mat:
-                    u, w = v.u * k, (top - v.z) / depth
+                    u, w = v.u * k - shift, (top - v.z) / depth
                 elif own and mat == wall_mat:
                     u, w = v.u, (top - v.z) * s_wall
                 else:
