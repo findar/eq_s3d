@@ -255,6 +255,13 @@ def _mine(seed):
     return plan_to_spec(plan, seed=seed, warnings=[])
 
 
+def _mines(shared_results):
+    """The mine delve at seeds 1-16, drawn once a session whichever worker asks
+    (``conftest.shared_results``): both gallery sweeps read it."""
+    return shared_results.get_many([("hall_length mine", s) for s in range(1, 17)],
+                                   lambda key: _mine(key[1]))
+
+
 def _bending_level_halls(spec):
     """(winds, corridor) for each plain level hall whose route has a square corner and runs
     ``GALLERY_LENGTH`` or more door to door: it winds when it takes a route line or a wound
@@ -288,7 +295,7 @@ def test_only_a_mine_digs_galleries():
 
 
 @pytest.mark.slow
-def test_a_mines_galleries_wind(monkeypatch):
+def test_a_mines_galleries_wind(monkeypatch, shared_results):
     """S-459 task 10: over mine delve seeds 1-16 at 30 rooms (moderate), ``GALLERY_SHARE`` of
     the plain level halls that bend and run ``GALLERY_LENGTH`` or more take a winding line
     (a route line, no square corner between its run-outs): 122 of 141 at the task's commit,
@@ -297,7 +304,7 @@ def test_a_mines_galleries_wind(monkeypatch):
     the same zone but for its halls' lines."""
     from generators import transitions
     from generators.wall_styles import tunnel_rules
-    halls = [h for s in range(1, 17) for h in _bending_level_halls(_mine(s))]
+    halls = [h for spec in _mines(shared_results) for h in _bending_level_halls(spec)]
     wound = [c for winds, c in halls if winds]
     assert len(halls) >= 100
     assert len(wound) / len(halls) >= GALLERY_SHARE, (len(wound), len(halls))
@@ -308,14 +315,93 @@ def test_a_mines_galleries_wind(monkeypatch):
                               (q[0] - p[0]) * (r[0] - q[0]) + (q[1] - p[1]) * (r[1] - q[1]))
             assert abs(math.degrees(turn)) <= most, c.id
 
-    def bare(spec):
-        d = spec.to_dict()
-        for c in d["corridors"]:
-            c.pop("path", None)
-            c.pop("wind", None)
-        return d
     dug = _mine(4)
     monkeypatch.setattr(transitions, "gallery_tunnel", lambda spec: None)
     plain = _mine(4)
     assert sum(w for w, _ in _bending_level_halls(plain)) < sum(w for w, _ in _bending_level_halls(dug))
-    assert bare(plain) == bare(dug)
+    assert _bare(plain) == _bare(dug)
+
+
+def _bare(spec):
+    """A spec without what a gallery changes: its halls' lines (task 10), their break and
+    floor, and so the zone's list of materials (task 11)."""
+    d = spec.to_dict()
+    d.pop("materials")
+    for c in d["corridors"]:
+        for part in (c, c.get("transition") or {}):
+            for key in ("path", "wind", "rough", "floor_material"):
+                part.pop(key, None)
+    return d
+
+
+# --- S-459 task 11: a mine's galleries read dug --------------------------------------------------
+
+def _parts(cor):
+    """A plain corridor's parts as built: itself, and the part past a line it changes at."""
+    t = cor.transition
+    return [cor] + ([t] if t is not None and t.floor_material else [])
+
+
+def _plain_halls(spec):
+    by = {r.id: r for r in spec.rooms}
+    return [c for c in spec.corridors
+            if c.from_room in by and c.to_room in by and c.steps == 0 and not c.bridge]
+
+
+@pytest.mark.slow
+def test_a_mines_galleries_read_dug(monkeypatch, shared_results):
+    """S-459 task 11: over mine delve seeds 1-16 at 30 rooms (moderate), every part of a plain
+    hall that is dug (it has a break) breaks as the rough style does, at least, and has rock
+    or earth under foot, never a laid floor; so has a built part that meets a dug one at a
+    plain seam (only a frame, a doorway, changes a hall's floor partway). Of the 222 level
+    halls of 60 u or more, 104 had a laid floor before the task (96 flags, 8 a flooded
+    gallery's stained flags) and 98 a break under 0.12. A built hall keeps its floor, and
+    the galleries move no room: without them seed 4 differs only in its halls."""
+    from generators import transitions
+    from generators.textures.recipes import resolve
+    from generators.wall_styles import DUG_GROUND, load_styles
+    least = load_styles()["rough"].corridor_break
+    dug = 0
+    for spec in _mines(shared_results):
+        for c in _plain_halls(spec):
+            parts = _parts(c)
+            if not any(p.rough > 0 for p in parts):
+                continue
+            dug += 1
+            framed = c.transition is not None and c.transition.form == transitions.FRAME
+            for p in parts:
+                assert p.rough == 0 or p.rough >= least, (spec.seed, c.id, p.rough)
+                if p.rough > 0 or not framed:
+                    assert resolve(p.floor_material).family in DUG_GROUND, (spec.seed, c.id, p.floor_material)
+    assert dug >= 300
+
+    def kept_floors(spec):
+        """The floor of each corridor that is not dug: a stair, a Bridge, a built hall."""
+        return {c.id: [p.floor_material for p in _parts(c)] for c in spec.corridors
+                if c.steps != 0 or c.bridge or all(p.rough == 0 for p in _parts(c))}
+    now = _mine(4)
+    monkeypatch.setattr(transitions, "gallery_tunnel", lambda spec: None)
+    plain = _mine(4)
+    kept, was = kept_floors(now), kept_floors(plain)
+    assert any(c.steps == 0 and not c.bridge for c in now.corridors if c.id in kept)
+    assert all(was[cid] == f for cid, f in kept.items())
+    assert any(resolve(f).family not in DUG_GROUND for fs in kept.values() for f in fs)
+    assert _bare(plain) == _bare(now)
+
+
+def test_only_a_mines_rooms_have_dug_halls(monkeypatch):
+    """S-459 task 11: a hall is dug only between rooms of a gallery theme. A fortress and a
+    cave have none, so with the zone's gallery tunnel forced on (a zone of Districts whose
+    first is a mine has it for every District) their halls keep their break and floor."""
+    from generators import transitions
+    from generators.wall_styles import tunnel_rules
+
+    def halls(kind):
+        spec = _build.__wrapped__(kind, SEEDS[0])
+        assert not transitions._gallery_rooms(spec)
+        return [(c.id, [(p.rough, p.floor_material) for p in _parts(c)]) for c in spec.corridors]
+    for kind in ("fortress", "cave"):
+        as_built = halls(kind)
+        monkeypatch.setattr(transitions, "gallery_tunnel", lambda spec: tunnel_rules())
+        assert halls(kind) == as_built
+        monkeypatch.undo()
