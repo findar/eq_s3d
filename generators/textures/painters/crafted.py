@@ -39,7 +39,7 @@ from . import SIZE, ashlar, bond_layout, cells, fbm, per_cell, register, shade, 
 DEFAULTS = {
     "bones": {"layout": "stack", "skull_every": 4},
     "relief": {"motif": "glyph", "depth": 1.0, "grain": 0.35},
-    "vault": {"layout": "barrel", "bond": "running", "grain": 0.35},
+    "vault": {"layout": "barrel", "bond": "running", "block": [64, 32], "grain": 0.35},
     "trim": {"profile": "moulding", "turn": False, "length": 1},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
     "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "rivet_pitch": 16},
@@ -617,7 +617,8 @@ def vault(params, base_color, seed):
         if bond == "herringbone":
             ids, edge = _herringbone()
         elif bond == "running":
-            ids, edge = _running_bond(64, 32)
+            # ``block``: a brick's size, or a roof slab's (a tomb's long capstones).
+            ids, edge = _running_bond(*(int(v) for v in p["block"]))
         else:
             ids, _, _, edge, _, _ = ashlar(72, 32, 0.25, rng, bond=True)
         bevel = np.clip(edge / 4, 0, 1)

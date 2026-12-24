@@ -13,7 +13,7 @@
     "earth":         {"mottle": 0.5, "grain": 0.5, "pebbles": 0.35},
     "bones":         {"layout": "stack", "skull_every": 4, "color": null},
     "relief":        {"motif": "glyph", "depth": 1.0, "grain": 0.35, "color": null},
-    "vault":         {"layout": "barrel", "bond": "running", "grain": 0.35, "color": null},
+    "vault":         {"layout": "barrel", "bond": "running", "block": [64, 32], "grain": 0.35, "color": null},
     "trim":          {"profile": "moulding", "turn": false, "length": 1, "color": null},
     "timber":        {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4, "color": null},
     "metal":         {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust", "rivet_pitch": 16, "color": null},

@@ -28,6 +28,7 @@ PIECED = [("tomb_wall", ""), ("wizard_lair_wall", ""), ("tomb_doorframe_wall", "
 #: S-474: vaults (a barrel in a running bond and in a herringbone, a corbelled one), cobbles laid
 #: as setts and as irregular stones, irregular paving, floor boards. Built by hand: (name, family, params).
 MORE = [("t_barrel_ceiling", "vault", {"layout": "barrel", "bond": "running"}),
+        ("t_slab_ceiling", "vault", {"layout": "barrel", "bond": "running", "block": [256, 128]}),
         ("t_herring_ceiling", "vault", {"layout": "barrel", "bond": "herringbone"}),
         ("t_coursed_ceiling", "vault", {"layout": "barrel", "bond": "coursed"}),
         ("t_corbel_ceiling", "vault", {"layout": "corbel"}),
