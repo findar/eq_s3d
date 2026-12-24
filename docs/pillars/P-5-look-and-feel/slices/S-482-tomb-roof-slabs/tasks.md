@@ -17,12 +17,12 @@ Expected merges into master: 1, the step branch `agent/s482slabs`.
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/themes/tomb.toml`, `tests/fixtures/equiv/`, `tests/fixtures/material_snapshot.json`, `tests/fixtures/brief/tomb/`, `tests/test_graph_drops.py`, `docs/acceptance/LOOKS.md`
 
-- [ ] 3. Look: a tomb's ceiling from below
+- [x] 3. Look: a tomb's ceiling from below
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Size: S · Depends: 2
   - Owns: —
 
-- [ ] 4. Close
+- [x] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, this slice

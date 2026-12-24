@@ -207,7 +207,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 433 | [`S-433-shapes-that-read`](slices/S-433-shapes-that-read/tasks.md) | done 2026-12-16 | 4 | Clovers with distinct leaves, dog bones with a narrow middle, Ts that read (P-5-370 to 372) |
 | 435 | [`S-435-wall-strip`](slices/S-435-wall-strip/tasks.md) | done 2026-12-16 | 4 | No wall strip at another texture scale (P-5-376) |
 | 436 | [`S-436-pillar-height-one-wall`](slices/S-436-pillar-height-one-wall/tasks.md) | done 2026-12-23 | 16 | Pillared rooms taller; one dungeon's walls match (P-5-373, P-5-374) |
-| 482 | [`S-482-tomb-roof-slabs`](slices/S-482-tomb-roof-slabs/tasks.md) | waiting on the user's look | 2 merges | A tomb's ceiling is long roof slabs in a running bond, a step darker than its walls; the vault painter reads its block size from the recipe |
+| 482 | [`S-482-tomb-roof-slabs`](slices/S-482-tomb-roof-slabs/tasks.md) | done 2026-12-24 | 2 merges | A tomb's ceiling is long roof slabs in a running bond, a step darker than its walls; the vault painter reads its block size from the recipe |
 | 483 | [`S-483-accepted-packs`](slices/S-483-accepted-packs/tasks.md) | in flight | — | Accepted art packs are shown on the site through a link setting (`pack=`), with a test that fails when a theme changed under an accepted picture and a page counting each theme's painted materials; no default build changes |
 | 487 | [`S-487-ossuary-walls`](slices/S-487-ossuary-walls/tasks.md) | in flight | — | An ossuary's bone walls are redrawn from real ones (a whole skull, bone ends packed tight), its shelves have three tiers and one upright, and its cornice is a stone course with a rope and carved skulls |
 

@@ -32,14 +32,14 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 |---|---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 0 | 13 | 19 | 43 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 49 | 56 | 78 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 4 | 15 | 20 | 20 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 1 | 9 | 14 | 12 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 0 | 9 | 13 | 13 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 20 | 36 | 28 | 4 | 186 | 274 | 148 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 4 | 0 | 2 | 0 | 21 | 27 | 69 |
-| **All** | **51** | **42** | **47** | **13** | **393** | **546** | **515** |
+| **All** | **51** | **42** | **47** | **8** | **393** | **541** | **520** |
 
 ## Waiting on the user
 
@@ -49,20 +49,16 @@ layout, rooms, surfaces, decor, then the page.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-482 task 3](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | Look at a tomb's new ceiling: long roof slabs in place of a herringbone ([TC.1](docs/acceptance/LOOKS.md#tomb-ceiling-long-roof-slabs)) | P-5 |
 | [S-483 task 9](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) | Look at a fortress drawn with the accepted art pack on the site: do its walls, floor and ceiling read as one hand-made place ([483.1](docs/acceptance/LOOKS.md#step-483-a-painted-zone-on-the-site)) | P-5 |
 | [S-487 task 4](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md) | Look at an ossuary's bone walls, its shelves and the stone band under its ceiling ([487.1, 487.2, 487.3](docs/acceptance/LOOKS.md#step-487-an-ossuarys-bone-walls-shelves-and-cornice)) | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 5](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings seed 1's stage back: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
-| [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
-| [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
-| [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | The in-client map window (follows [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)) | P-4 |
 
 ## The gaps found on 2026-11-27
 
 | Gap | Item |
 |---|---|
-| No in-client proof | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) (and [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5)) |
+| No in-client proof | closed 2026-12-24 on the owner's word that the export works in the client: [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) and its kin |
 | EQEmu server map, water and nav files | [P-3-6](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-6) |
 | Authoring hand-off | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8): the manual finishing pass has no export to an editing tool and no guide beyond the sidecar |
 | Spawns | closed 2026-12-24, not wanted: [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) |
@@ -102,17 +98,12 @@ layout, rooms, surfaces, decor, then the page.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | No in-client load, no SQL applied on a server | waiting | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); gap 2026-11-27 |
-| [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2) | Door swing and hinge unchecked in the client | waiting | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
-| [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3) | `.eqg` rotation direction unchecked in the client | waiting | [step 11 archive](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) |
 | [P-3-5](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-5) | Key items are placeholders | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
-| [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | Hand-renamed export: does it load? | waiting | [umbrella decision 15](docs/umbrella/design.md#decisions-made-in-this-revision) |
 
 ### P-4 True-layout artifacts
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
 | [P-4-16](docs/pillars/P-4-true-layout/OPEN.md#p-4-16) | Repeated slab breaks reachable-only | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
 | [P-4-17](docs/pillars/P-4-true-layout/OPEN.md#p-4-17) | Rooms coloured by District on the Map | in flight ([step 378](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md)) | [step 78 archive](docs/pillars/P-4-true-layout/slices/S-78-district-map/archive.md#follow-ups) |
 | [P-4-18](docs/pillars/P-4-true-layout/OPEN.md#p-4-18) | Map key covers rooms | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
@@ -302,6 +293,11 @@ layout, rooms, surfaces, decor, then the page.
 | [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7): No spawns | closed 2026-12-24, not wanted, for good: no creatures, loot or spawn data | P-3 |
 | [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8): Client art packed into exports | closed 2026-12-24: no EverQuest art in an export, ever; the refusal of old builds is [P-3-35](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-35) | P-3 |
 | [P-3-9](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-9): No `.s3d` output | closed 2026-12-24, not wanted: `.eqg` is enough | P-3 |
+| [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1): No in-client load, no SQL applied on a server | closed 2026-12-24 on the owner's word that the export works in the client; not walked check by check | P-3 |
+| [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2): Door swing and hinge unchecked in the client | closed 2026-12-24 on the owner's word that the export works in the client; not walked check by check | P-3 |
+| [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3): `.eqg` rotation direction unchecked in the client | closed 2026-12-24 on the owner's word that the export works in the client; not walked check by check | P-3 |
+| [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10): Hand-renamed export: does it load? | closed 2026-12-24 on the owner's word that the export works in the client; not walked check by check | P-3 |
+| [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5): In-client map window unproven | closed 2026-12-24 on the owner's word that the export works in the client; not walked check by check | P-4 |
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15): Umbrella decision 19's content renames | closed 2026-12-24, not wanted: today's field names stay | P-1 |
 | [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138): Drops are one-way falls | `ce40bd12` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 7: a drop parts its floors and never climbs to its lip, and the gate keeps a way on from every room; look 457.1 passed, a drop reads as a fall with the way back a walk round; filed from the [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md)) | P-7 |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71): Drop returns stay rare | `0b224d4b` ([step 457](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) task 4: an intruder is entered one way as a whole when every drop of its pair lands in it; and since task 3 a drop needs no way back, so a rare return is no longer a gap; filed from the [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups)) | P-7 |

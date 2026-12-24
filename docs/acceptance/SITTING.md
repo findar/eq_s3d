@@ -37,7 +37,7 @@ changes, this page is out of date; check the date above.
   copy and count as the owner's looks. The fortress floor (FF.1) passed and left the list. 459.3
   failed again, on its walls alone, and left it as
   [P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202); it comes back with that fix. One look joined:
-  the [tomb ceiling](LOOKS.md#tomb-ceiling-long-roof-slabs) (TC.1), on the page. So
+  the tomb ceiling (TC.1), on the page. So
   [LOOKS.md](LOOKS.md) holds **15 sections** now, and 6 have to clear.
 - **Part C is answered** (23 December): every look in the game passed on the owner's word that the
   export works in the client as expected. They were not walked check by check, so the questions
@@ -48,7 +48,7 @@ changes, this page is out of date; check the date above.
 - **Step 224 is dropped** (23 December): 224.1 judged the Kenney pixel-art ground up close, and that
   pack is leaving, so the look has nothing left to judge.
 - So [LOOKS.md](LOOKS.md) holds **3 sections** now: steps 427 and 426 (part D) and the
-  [tomb ceiling](LOOKS.md#tomb-ceiling-long-roof-slabs) (TC.1, on the page). That is under the 10
+  tomb ceiling (TC.1, on the page). That is under the 10
   [Priority 3](../../GOALS.md#priority-3) names.
 
 ## The fewest steps that bring it under 10
@@ -59,8 +59,7 @@ Done: 3 sections wait. Part B was answered on 24 December, part C passed on 23 D
 ## Part A: in the browser, on the Pages site
 
 Nothing from the plan is left here. Its looks were answered on 23 December, and 224.1 was dropped.
-The [tomb ceiling](LOOKS.md#tomb-ceiling-long-roof-slabs) (TC.1) joined the list later; it is a
-look on the page, from its link in [LOOKS.md](LOOKS.md).
+The tomb ceiling (TC.1) joined the list later and passed on 24 December.
 
 ## Part B: answers only
 

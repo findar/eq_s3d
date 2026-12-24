@@ -29,7 +29,7 @@ in by hand.
 |---|---|---|---|
 | <a id="p-3-req-1"></a>P-3-Req-1 | At Export, a build takes over an existing short name | [ZG-Req-8](../../umbrella/requirements.md#requirement-8-export-time-short-name-takeover) | Built ([step 17](slices/S-17-export/tasks.md)): a rename-only copy to `export/<short>/`, 496 known names, `arena` by default |
 | <a id="p-3-req-2"></a>P-3-Req-2 | Every build passes the Tier 1 RoF2 format check | [ZG-Req-9](../../umbrella/requirements.md#requirement-9-tier-1-rof2-format-check) | Built ([M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6; [step 17](slices/S-17-export/tasks.md) re-checks every Export): 11 named checks. There is no normal-map check, because there are no normal maps |
-| <a id="p-3-req-3"></a>P-3-Req-3 | Tier 2: EQEmu SQL that points the short name's database rows at the zone | [ZG-Req-10](../../umbrella/requirements.md#requirement-10-tier-2-eqemu-sql-export) | Built ([step 17](slices/S-17-export/tasks.md)): `UPDATE zone` (safe point, `underworld`), the `doors` rows replaced, optional spawn cleanup. The manual load in the game has never been done ([P-3-1](OPEN.md#p-3-1)) |
+| <a id="p-3-req-3"></a>P-3-Req-3 | Tier 2: EQEmu SQL that points the short name's database rows at the zone | [ZG-Req-10](../../umbrella/requirements.md#requirement-10-tier-2-eqemu-sql-export) | Built ([step 17](slices/S-17-export/tasks.md)): `UPDATE zone` (safe point, `underworld`), the `doors` rows replaced, optional spawn cleanup. Two exports were loaded in the game on 2026-11-28; the rest was closed on the owner's word ([P-3-1](OPEN.md#p-3-1)) |
 | <a id="p-3-req-4"></a>P-3-Req-4 | Every file reader and writer round-trips | [ZG-Req-11](../../umbrella/requirements.md#requirement-11-format-and-ir-round-trips) | Built ([M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md)'s properties for PFS, the filename CRC, TER, ZON and the ZoneSpec) |
 
 ## Traceability
@@ -66,8 +66,9 @@ Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (round-tri
 format gate, output confinement; P-2), [step 2](../P-5-look-and-feel/slices/S-2-wilderness-trees/tasks.md) (`.mod` trees and ZON objects in the archive; P-5),
 [step 3](../P-5-look-and-feel/slices/S-3-placeholder-textures/tasks.md) (shader `Opaque_MaxCB1.fx`; P-5), [step 11](../P-5-look-and-feel/slices/S-11-room-decor/tasks.md) (stock Props packed, ZON lights; P-5).
 
-## The gap this pillar most needs closed
+## In-client proof
 
-No generated zone has ever been loaded in the client or entered on a server. Every format
-claim rests on our own reader and the format gate. [P-3-1](OPEN.md#p-3-1) is the single most valuable open item in
-the project; it needs the user at the client.
+Two outdoor-dungeon exports were entered in the client on 2026-11-28. The other client checks
+(a dungeon or city export, doors, the map window, a hand-renamed export) were not walked one by
+one: [P-3-1](OPEN.md#p-3-1) and its kin closed on 2026-12-24 on the owner's word that the export
+works in the client.
