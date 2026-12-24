@@ -31,3 +31,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): commit message from a file in your worktree; absolute worktree paths for every edit; `fullmatch`, not `match` with `^…$`, if a pattern checks a name.
 
 ## Result
+✔ 5daed3a4 · quick ✔ 6066 passed; gate and full: lead batch

@@ -7,17 +7,17 @@ Expected merges into master: 1, the step branch `agent/s484` (tasks 1 to 3); at 
 
 ## Tasks
 
-- [ ] 1. The list is built from the theme files, and the mark comes off
+- [x] 1. The list is built from the theme files, and the mark comes off
   - Card: [cards/01-list.md](cards/01-list.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `ai/schema.py` (`VALID_DUNGEON_THEMES`, its comment and one import only), `tests/test_add_theme.py` (the mark and the docstring only), `tests/test_theme_files.py`
 
-- [ ] 2. Two scripts' written copies take the list
+- [x] 2. Two scripts' written copies take the list
   - Card: [cards/02-scripts.md](cards/02-scripts.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/rule_feature_survey.py`, `scripts/sweep_themed_navigability.py`
 
-- [ ] 3. Tests hold every reader and the page's list to the files
+- [x] 3. Tests hold every reader and the page's list to the files
   - Card: [cards/03-readers.md](cards/03-readers.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `tests/test_theme_list.py` (new), `tests/conftest.py` (the setting dropped at its top only)
