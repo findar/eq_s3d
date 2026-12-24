@@ -39,6 +39,7 @@ import numpy as np
 
 from scene import (CUTOUT, HIDDEN, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Instance, Material, Mesh,
                    Model, Scene)
+from scene.types import stock_name
 
 from .glb import Glb
 
@@ -57,14 +58,14 @@ LIGHT_PER_METRE = 5.0
 #: water, shown as the browser preview shows it (180 of 255).
 SHEET_ALPHA = 180 / 255
 
-#: Copied from an EverQuest install (a build saved before asset packs, S-465).
+#: Copied from an EverQuest install (a build saved before asset packs, S-465): a model of this
+#: kind whose file is named ``scene.types.STOCK_FILE``. The EverQuest Export refuses a build that
+#: holds one (``generators.export``), by the same name.
 STOCK = "prop"
-#: How a copied stock model's file was named (the stock importer, deleted in S-465).
-STOCK_FILE = "stock_"
 
 
 def _stock(model: Model) -> bool:
-    return model.kind == STOCK and model.name.lower().startswith(STOCK_FILE)
+    return model.kind == STOCK and stock_name(model.name)
 
 
 def export(scene: Scene, spec, out) -> List[Path]:
