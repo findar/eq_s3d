@@ -160,7 +160,7 @@ DECORATED = {
 # the ceiling material. With the ceiling row before S-482 (herringbone, (128, 120, 108)) the build
 # is the old hash, 542e8a30; with the slabs at their first colour (104, 98, 90) it was 20e8b16d.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "bb902ef502a22baa2323c48d3d21f65fc697c9a9d504e5040beb9c7f668dfd6d")
+        "2cb62a25aa705aa33d351264c0bdfcb4f7a02947eb80f990086782a58ceb44ce")
 
 
 def _spec(fields, seed, decor, name="dec"):

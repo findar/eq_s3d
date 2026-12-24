@@ -11,7 +11,7 @@
     "ice":           {"fractures": 0.5, "sheen": 0.3},
     "sky":           {"cloud": 0.6},
     "earth":         {"mottle": 0.5, "grain": 0.5, "pebbles": 0.35},
-    "bones":         {"layout": "stack", "skull_every": 4, "color": null},
+    "bones":         {"layout": "stack", "bands": 2, "color": null},
     "relief":        {"motif": "glyph", "depth": 1.0, "grain": 0.35, "color": null},
     "vault":         {"layout": "barrel", "bond": "running", "block": [64, 32], "grain": 0.35, "color": null},
     "trim":          {"profile": "moulding", "turn": false, "length": 1, "color": null},

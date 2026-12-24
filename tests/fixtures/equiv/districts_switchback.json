@@ -18,7 +18,7 @@
   },
   "seed": 1794
  },
- "seconds": 9.2,
+ "seconds": 11.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "f796d4238a597c1e",
  "walk": {
@@ -76,10 +76,10 @@
    "liquid_ectoplasm_fall_f05.dds": "568e5c2d22622974",
    "wizard_lair_abandoned_rock_wall.dds": "45f645cb0f8d9d86",
    "liquid_ectoplasm_f01.dds": "5eef7c2332de20af",
-   "craft_skull_wall_wall.dds": "8face8f16bb07048",
-   "(the archive)": "3d546d65812fd8ad"
+   "craft_skull_wall_wall.dds": "fa63c698788f7196",
+   "(the archive)": "a394ec34dc582eb0"
   },
-  "districts_switchback.glb": "9e0a5fe233147230",
+  "districts_switchback.glb": "2b16f2a15f2af744",
   "districts_switchback.rooms.json": {
    "recipe": "15bf91a088224795",
    "rooms": "4f53cda18c2baa0c",
@@ -127,7 +127,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "c9317013e0f1a6ed",
+   "textures": "0f05130f24a6d8f2",
    "districts": "7afc1cdcccf290c5",
    "corridors": "0e90e623ee4b020f",
    "sockets": "70725cac22ca7562",
