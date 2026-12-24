@@ -125,13 +125,16 @@ def material_density(spec: ZoneSpec, name: str) -> float:
     """World units per texture repeat of room-graph material *name* as
     ``assign_texel_densities`` lays it: the theme profile's median for its
     surface times ``semantics.texture_scale`` of its set's race word, else the
-    zone's race (S-315 design "The rule")."""
+    zone's race (S-315 design "The rule"). A bone wall's sill is laid
+    across several of the wall's tiles (S-487, the texture sheet's ``ossuary.sill``)."""
     from . import semantics
     from .textures.conformance import theme_for
+    from .textures.matched import ledge_span
 
     tex_set, surface, _ = surface_of(name)
     race = semantics.set_race(tex_set) or spec.dungeon_race
-    return texel_density(theme_for(tex_set), surface) * semantics.texture_scale(race)
+    density = texel_density(theme_for(tex_set), surface) * semantics.texture_scale(race)
+    return density * (ledge_span(name) or 1)
 
 
 def shape_measures(spec: ZoneSpec) -> dict:

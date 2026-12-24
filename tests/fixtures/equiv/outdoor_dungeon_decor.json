@@ -12,7 +12,7 @@
   },
   "seed": 3
  },
- "seconds": 12.5,
+ "seconds": 14.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "100d634bbe5a644a",
  "walk": {
@@ -40,7 +40,7 @@
    "veg_conifer_leaf.dds": "dfa6c47c4d2ff2fc",
    "site_fire_ring_stone_timber_thatch.mod": "503888b01cba219c",
    "wild_cliff.dds": "51e10742cd98e437",
-   "craft_trim_sill_wall.dds": "39ebb12b7914f2b2",
+   "craft_trim_sill_wall.dds": "9b9bcbce09864a58",
    "site_timber.dds": "4468546de9a84cb6",
    "veg_broadleaf_bark.dds": "c2056c90227c671b",
    "prop_fixture_61331f5ad2.dds": "fecc7e83b88a049b",
@@ -59,7 +59,7 @@
    "prop_fixture_1f39f08126.dds": "f0fca96f3508c788",
    "craft_trim_skulls_wall.dds": "be2e0bb7241c7d18",
    "prop_fixture_crate.mod": "1cbdfca02b8f049e",
-   "ter_outdoor_dungeon_decor.ter": "5adc2e9022075001",
+   "ter_outdoor_dungeon_decor.ter": "ed12224be6660935",
    "prop_fixture_book_pile.mod": "4a1812cf36684396",
    "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
@@ -104,9 +104,9 @@
    "wild_rock.dds": "98e894592bee2267",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "8cb5c615fd0f37f2"
+   "(the archive)": "88a718977067351c"
   },
-  "outdoor_dungeon_decor.glb": "3b82d9827621c344",
+  "outdoor_dungeon_decor.glb": "62e49a568b2210b9",
   "outdoor_dungeon_decor.rooms.json": {
    "recipe": "46edd89654b31647",
    "rooms": "eacdd9faf9f46349",
@@ -122,7 +122,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "2627f740776053a7",
    "safe_point": "dbc1cc9cd445b4ee",
-   "materials": "2445090b1282d188",
+   "materials": "5667fcdfbd5d108f",
    "rooms": "f26d897d628d0e22",
    "corridors": "d180479493d2d048",
    "lights": "20b97560ff76d297",
@@ -163,7 +163,7 @@
    "outdoor_dungeon": "75047acb09c96d7d",
    "vegetation": "1563ee8919ce9a0f",
    "sites": "f834f00ceb6f5abd",
-   "textures": "8c78f6847cc8d79b",
+   "textures": "c1dcc4fd06eac97c",
    "decor": "189110afca8b64c7",
    "corridors": "d39467b28c5d6284",
    "sockets": "8061f30e01d7356b",

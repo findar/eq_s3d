@@ -765,9 +765,23 @@ def _wear(tone, rng, n, dirt=0.16, chips=0.1):
     return np.where(chip, tone - chips, tone)
 
 
-#: A brick sill's bands (S-453): the row its face starts at, the row its shadow starts at, and
-#: how many brick ends cross the tile.
-SILL = (44, 214, 7)
+#: The ledge under a bone wall (S-487): the rows its lit top edge and its face end at (under it
+#: is a grout line), how many slabs cross the tile, and how many of the wall's tiles it is laid
+#: across (``builder.assign_texel_densities``), from the texture sheet (``ossuary.sill``).
+SILL = dict(ossuary_rules()["sill"])
+
+
+def sill_course():
+    """The ledge under a bone wall, as a stone alcove's is: long slabs, each two bricks of the
+    wall under it, flush and straight. Its height (0 the grout line it sits on, 1 the slabs'
+    top edge), which slab each pixel is of, and the slabs' first columns and lengths
+    by pixel. A slab starts on a whole column, so every joint is one clean line."""
+    cuts = np.round(np.arange(SILL["slabs"] + 1) * SIZE / SILL["slabs"]).astype(int)
+    slab = np.searchsorted(cuts, X, side="right") - 1
+    h = np.where(Y < SILL["top"], 1.0, 0.86 - 0.1 * Y / SILL["foot"])
+    return np.where(Y < SILL["foot"], h, 0.0).astype(np.float32), slab, cuts[slab], np.diff(cuts)[slab]
+
+
 #: A skull cornice's bands (S-487): the foot of its flat top, of its rope, of the band its skulls
 #: are carved in, and of its lower band (where the shadowed wall under it starts); how many
 #: skulls cross the tile, and how long a stone of the course is.
@@ -825,27 +839,15 @@ def trim(params, base_color, seed):
         fibre = np.sin(2 * np.pi * (X - Y * 1.4) / 6) * 0.03 * (band > 0)
         tone = np.where(band > 0, 0.3 + h * 0.35 + _emboss(h * 30, 0.05) + fibre, 0.12)
     elif prof == "sill":
-        # A brick shelf (S-453): a course of bricks laid on edge, ends out, standing proud of
-        # the wall. Its top is the lit band at the tile's top, seen a little from above; the
-        # ends of the bricks make the face, each its own tone; the shadow it casts on the
-        # wall darkens the tile's foot. The tile's top and foot are the band's edges.
-        top, foot, n = SILL
-        w = SIZE / n
-        col = np.floor(X / w).astype(np.int64) % n
-        dx = (X % w)
-        tones = rng.uniform(-0.06, 0.06, n)
-        face = (Y >= top) & (Y < foot)
-        joint = (dx < 2.5) | (dx > w - 2.5)
-        tone = 0.5 + tones[col]
-        tone = tone + np.where(face & (Y - top < 4), 0.14, 0) - np.where(face & (foot - Y < 6), 0.12, 0)
-        tone = tone + np.where(face & (dx < 6), 0.05, 0) - np.where(face & (w - dx < 6), 0.05, 0)
-        tone = np.where(face & joint, 0.26, tone)
-        lip = Y < top
-        tone = np.where(lip, 0.8 + tones[col] * 0.5 - (Y / top) * 0.1 - np.where(joint, 0.14, 0), tone)
-        tone = np.where(lip & (top - Y < 4), 0.42, tone)
-        under = Y >= foot
-        tone = np.where(under, 0.06 + ((Y - foot) / (SIZE - foot)) * 0.2, tone)
-        tone = tone + (fbm(rng, 8, 3) - 0.5) * 0.1
+        # The ledge the bones stand on (S-487), in place of S-453's bricks on edge, which read
+        # as a fence. The tile's top and foot are the band's edges.
+        h, slab, left, long_ = sill_course()
+        tones = rng.uniform(-0.05, 0.05, SILL["slabs"])
+        face = h > 0
+        tone = 0.5 + tones[slab] + np.where(Y < SILL["top"], 0.16, 0) + _emboss(h * 30, 0.12)
+        tone = np.where((X == left) | (X == left + long_ - 1), 0.12, tone)
+        tone = np.where(face, tone, 0.08)
+        tone = tone + (fbm(rng, 10, 3) - 0.5) * 0.12
         return _finish(tone, rng, base_color, grit=0.06)
     elif prof == "skulls":
         # An ossuary's cornice (S-487), in place of S-453's rows of bone ends, which read as cut

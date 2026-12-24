@@ -68,6 +68,39 @@ def matched_of(name: str) -> Optional[Tuple[str, str]]:
     return None
 
 
+@lru_cache(maxsize=256)
+def ledge_span(trim: str) -> int:
+    """How many of its wall's tiles a trim's tile is laid across: ``walls`` in its profile's block
+    of the texture sheet's ``ossuary``; 0 for a trim whose block names none."""
+    from .recipes import resolve
+    from .sheet import ossuary_rules
+    rec = resolve(trim)
+    block = ossuary_rules().get(rec.params.get("profile")) if rec is not None and rec.family == "trim" else None
+    return int(block.get("walls", 0)) if isinstance(block, dict) else 0
+
+
+@lru_cache(maxsize=256)
+def ledge_shift(wall: str, trim: str, course: int) -> float:
+    """How far along itself (in its own tiles) a ledge's tile is laid so that its joints fall over
+    the middle of a brick, never on the grout (S-487). The ledge *trim*'s tile spans several tiles
+    of *wall* (``ledge_span``), whose bricks it stands on, and has a joint at its left edge; *course* counts the
+    wall's courses from height 0 up to the ledge's foot. A bond steps each course along, so the
+    shift differs by course. 0 for a wall not laid in blocks, or a trim that spans no tiles."""
+    across = ledge_span(trim)
+    from .painters import bond_layout
+    from .recipes import resolve
+    rec = resolve(wall)
+    if not across or rec is None or rec.family not in ("brick", "dressed_stone") or "block" not in rec.params:
+        return 0.0
+    bond = rec.params.get("bond") or "running"
+    _, dx, dy, _, width, _ = bond_layout(bond if isinstance(bond, str) else "running", *rec.params["block"])
+    tops = np.unique(np.rint(np.arange(SIZE) - dy[:, 0] + 0.5).astype(int) % SIZE)
+    # The wall's v runs down from height 0, so the course under the ledge's foot starts here.
+    row = (int(tops[-course % len(tops)]) + 2) % SIZE
+    middle = 0.5 - float(dx[row, 0]) + float(width[row, 0]) / 2
+    return (middle / SIZE / across) % 1.0
+
+
 def matched_name(wall: str, kind: str) -> str:
     """The matched tile of *kind* for wall material *wall* (``<set>_wall``)."""
     tex_set = wall[: -len("_wall")]

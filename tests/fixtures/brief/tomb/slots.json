@@ -274,7 +274,7 @@
    "family": "trim",
    "average_color": [
     81,
-    70,
+    71,
     60
    ],
    "base_color": [
@@ -282,7 +282,7 @@
     96,
     92
    ],
-   "texel_density": 24.1,
+   "texel_density": 48.2,
    "matches": null,
    "pattern": "sill",
    "motif": null,

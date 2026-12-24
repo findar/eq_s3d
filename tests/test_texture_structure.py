@@ -209,8 +209,9 @@ def test_a_sill_and_a_skull_cornice_give_their_shapes():
         assert got["relief"].min() == 0 and got["relief"].max() == 1
         assert ((got["kind"] == S.GROUND) == (got["piece"] == 0)).all() and (got["relief"][got["piece"] == 0] == 0).all()
     assert not sill["hole"].any()
-    # Seven bricks, ends out, over the wall in their shadow; the joints between them are darker.
-    assert set(np.unique(sill["piece"])) == set(range(8)) and (sill["piece"][-1] == 0).all()
+    # Five long slabs over the wall in their shadow; the joints between them are darker, and clean:
+    # the last column of one slab and the first of the next, two pixels wide.
+    assert set(np.unique(sill["piece"])) == set(range(6)) and (sill["piece"][-1] == 0).all()
     e = entry("craft_trim_sill_wall")
     lum = (paint("trim", e.params, e.color, seed_for(e.name))[..., :3].astype(np.float64) / 255.0) @ LUMA
     face = (sill["piece"] > 0) & (sill["relief"] > 0.75)
@@ -249,3 +250,28 @@ def test_two_saves_are_the_same_bytes_and_numpy_reads_them(tmp_path):
         assert tuple(back.files) == S.ARRAYS
         for key in S.ARRAYS:
             assert np.array_equal(back[key], got[key])
+
+
+def test_a_sills_slabs_are_two_bricks_and_their_joints_miss_the_grout():
+    """S-487: over every course of the tomb's brick, whose joints step along by a third, each joint
+    of the sill lands on the middle of a brick, and a slab is two bricks long."""
+    from generators.textures.matched import ledge_shift
+    from generators.textures.painters import bond_layout
+    from generators.textures.painters.crafted import SILL
+    rec = entry("tomb_wall")
+    _, dx, dy, _, width, _ = bond_layout(rec.params["bond"], *rec.params["block"])
+    tops = [y for y in range(S.SIZE) if dy[y, 0] < 1]
+    brick = float(width[0, 0])
+    assert abs(S.SIZE * SILL["walls"] / SILL["slabs"] - 2 * brick) < 0.01
+    shifts = set()
+    for course in range(2 * len(tops)):
+        shift = ledge_shift("tomb_wall", "craft_trim_sill_wall", course)
+        shifts.add(round(shift, 4))
+        row = tops[-course % len(tops)] + 2
+        for k in range(SILL["slabs"]):
+            x = (k / SILL["slabs"] + shift) * SILL["walls"] * S.SIZE % S.SIZE
+            assert abs(float(dx[row, int(x) % S.SIZE]) - brick / 2) < 1.5
+    assert len(shifts) == 3
+    # A wall with no courses, or a trim that spans no wall tiles, is laid as it was.
+    assert ledge_shift("craft_ossuary_wall", "craft_trim_sill_wall", 1) == 0
+    assert ledge_shift("tomb_wall", "craft_trim_skulls_wall", 1) == 0

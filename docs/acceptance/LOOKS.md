@@ -364,6 +364,14 @@ This is for whether the shelves read as wooden shelves holding skulls and bones.
 This is for whether the band reads as carved stone that belongs in a bone room. Use any link above and look up.
 
 - [ ] **[MUST]** Does the band read as stone with a rope and carved skulls, not as bones?
+
+#### 487.4 The stone ledge under the bones
+
+This is for whether the ledge looks like part of the wall it sits on. Use any link in 487.1 and look at the thin
+ledge between the bones and the bricks.
+
+- [ ] **[MUST]** Does the ledge read as long stone slabs that belong with the bricks below?
+- [ ] **[SHOULD]** Are the lines between the slabs thin and clean?
 - [ ] **[SHOULD]** Does it sit well between the bone wall and the ceiling?
 
 <details>
