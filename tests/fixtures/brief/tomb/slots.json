@@ -296,7 +296,7 @@
    ],
    "layout_file": "layouts/craft_trim_knuckles_wall.png",
    "words": "trim knuckles wall",
-   "structure_file": null
+   "structure_file": "structure/craft_trim_knuckles_wall.npz"
   },
   {
    "file": "craft_trim_sill_wall.png",
@@ -333,7 +333,7 @@
    ],
    "layout_file": "layouts/craft_trim_sill_wall.png",
    "words": "trim sill wall",
-   "structure_file": null
+   "structure_file": "structure/craft_trim_sill_wall.npz"
   },
   {
    "file": "doorway_floor_stone_sand_trimsheet_wall.png",
@@ -397,7 +397,7 @@
    "guides": [],
    "layout_file": "layouts/craft_ossuary_cemented_wall.png",
    "words": "ossuary cemented wall",
-   "structure_file": null
+   "structure_file": "structure/craft_ossuary_cemented_wall.npz"
   },
   {
    "file": "craft_ossuary_wall.png",
@@ -429,7 +429,7 @@
    "guides": [],
    "layout_file": "layouts/craft_ossuary_wall.png",
    "words": "ossuary wall",
-   "structure_file": null
+   "structure_file": "structure/craft_ossuary_wall.npz"
   },
   {
    "file": "craft_skull_wall_wall.png",
@@ -461,7 +461,7 @@
    "guides": [],
    "layout_file": "layouts/craft_skull_wall_wall.png",
    "words": "skull wall wall",
-   "structure_file": null
+   "structure_file": "structure/craft_skull_wall_wall.npz"
   },
   {
    "file": "liquid_water.png",
