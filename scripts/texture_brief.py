@@ -8,7 +8,9 @@
     python scripts/texture_brief.py --zone-type dungeon --rule-set warren --theme tomb --race kobold
 
 Every material that any of ``--seeds`` builds of the plan names is in the brief, so a theme's
-rarer rooms (an ossuary, a sunken pool) come in too."""
+rarer rooms (an ossuary, a sunken pool) come in too. So is every look a role those plans' rooms
+asked for can pick, and the theme's doorway frame where a room keeps a door, each marked as not
+drawn where no plan drew it (``generators.textures.brief.widen``)."""
 from __future__ import annotations
 
 import argparse
@@ -33,7 +35,7 @@ def main(argv=None) -> int:
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators.builder import assign_texel_densities
-    from generators.textures.brief import collect, write_brief
+    from generators.textures.brief import collect, widen, write_brief
 
     plan = ZonePlan(name="brief", zone_type=a.zone_type, rule_set=a.rule_set,
                     dungeon_theme=a.theme, dungeon_race=a.race, room_count=a.rooms).validate()
@@ -48,13 +50,16 @@ def main(argv=None) -> int:
     # courses takes no carved band, so the Default mode can leave some out).
     with texture_mode("procedural"):
         for seed in range(1, a.seeds + 1):
-            spec = plan_to_spec(plan, seed=seed)
+            specs.append(plan_to_spec(plan, seed=seed))
+        # What these plans could have drawn and did not, named before the tile sizes are set
+        # so each gets its size as a drawn material does.
+        undrawn = widen(specs)
+        for spec in specs:
             assign_texel_densities(spec)
-            specs.append(spec)
     label = "_".join(x for x in (a.zone_type, a.rule_set, a.theme, a.race) if x)
     out = Path(a.output) if a.output else ROOT / "output" / "texture_brief" / label
     title = label.replace("_", " ")
-    path = write_brief(collect(specs), out, title)
+    path = write_brief(collect(specs, undrawn), out, title)
     from generators import theme_brief
     theme_brief.write(specs, out, {"zone_type": a.zone_type, "rule_set": a.rule_set, "theme": a.theme,
                                    "race": a.race, "seeds": a.seeds, "rooms": a.rooms}, title)
