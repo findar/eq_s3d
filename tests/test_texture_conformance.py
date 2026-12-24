@@ -262,6 +262,26 @@ def test_procedural_textures_are_the_same_in_a_fresh_process():
 # ---------------------------------------------------------------------------
 
 TEXTURE_BUDGET_S = 2.0
+#: What ``_reference_s`` reads on the idle machine (Ryzen 5 3600): the highest of 21
+#: quiet readings (0.67 to 0.75), so that an idle machine's builds are not scaled at all.
+REFERENCE_QUIET_S = 0.75
+
+
+def _reference_s():
+    """CPU time of a fixed piece of work that touches no build code: half interpreter, half
+    big-array numpy, the mix a build is. It reads how far a CPU second stretches right now."""
+    import time
+
+    a = np.random.default_rng(0).random((2048, 1024))
+    t0 = time.process_time()
+    counts = {}
+    for i in range(1_500_000):
+        counts[i & 1023] = counts.get(i & 1023, 0) + i * 3 % 7
+    x = a
+    for _ in range(8):
+        x = np.sqrt(x * 0.9 + a[::-1] * 0.1)
+        x = np.floor(x * 7) / 7 + a * 0.3
+    return time.process_time() - t0
 
 
 def _timed_build(spec, out, monkeypatch, provider):
@@ -285,18 +305,32 @@ def _timed_build(spec, out, monkeypatch, provider):
 @pytest.mark.slow
 def test_y7_recipe_textures_add_at_most_2s(tmp_path, no_api_keys, monkeypatch):
     """A 30-room themed dungeon (EQG + GLB) in the recipe mode against
-    step 3's placeholders: placeholder/recipe pairs interleaved, best of three
-    each, in CPU time (single-threaded), so the machine's load can't swing it
-    (step 147)."""
+    step 3's placeholders, in CPU time: both warmed, pairs interleaved, the median of three.
+
+    CPU time still moves with the machine's load: a worker on the same core's other hardware
+    thread stretches every CPU second by about half (P-9-46). So each build is divided by the
+    stretch of the fixed reference work timed just before and after it, never by less than 1:
+    on an idle machine the budget is plain seconds."""
     spec = plan_to_spec(ZonePlan(
         name="tbig", room_count=30, dungeon_theme="temple", dungeon_race="gnoll"), seed=7)
-    _timed_build(spec, tmp_path / "warm", monkeypatch, "placeholder")
-    runs = {"placeholder": [], "procedural": []}  # S-241: recipe is no longer the default
+    providers = ("placeholder", "procedural")  # S-241: recipe is no longer the default
+    for provider in providers:
+        _timed_build(spec, tmp_path / f"warm_{provider}", monkeypatch, provider)
+    raw = {p: [] for p in providers}
+    quiet = {p: [] for p in providers}
+    refs = [_reference_s()]
     for k in range(3):
-        for provider in runs:
-            runs[provider].append(_timed_build(spec, tmp_path / f"{provider or 'recipe'}{k}",
-                                               monkeypatch, provider))
-    placeholder, recipe = min(runs["placeholder"]), min(runs["procedural"])
-    assert recipe - placeholder <= TEXTURE_BUDGET_S, (
-        f"recipe build {recipe:.2f}s vs placeholder {placeholder:.2f}s CPU: "
-        f"{recipe - placeholder:.2f}s added (budget {TEXTURE_BUDGET_S:g}s) {runs}")
+        for provider in providers:
+            raw[provider].append(_timed_build(spec, tmp_path / f"{provider}{k}",
+                                              monkeypatch, provider))
+            refs.append(_reference_s())
+            stretch = max(1.0, (refs[-2] + refs[-1]) / 2 / REFERENCE_QUIET_S)
+            quiet[provider].append(raw[provider][-1] / stretch)
+    placeholder, recipe = (float(np.median(quiet[p])) for p in providers)
+    report = (
+        f"recipe build {recipe:.2f}s vs placeholder {placeholder:.2f}s at the idle machine's "
+        f"speed: {recipe - placeholder:.2f}s added (budget {TEXTURE_BUDGET_S:g}s); raw CPU "
+        f"{min(raw['procedural']) - min(raw['placeholder']):.2f}s added, best of three; "
+        f"{raw} reference {refs}")
+    print(report)
+    assert recipe - placeholder <= TEXTURE_BUDGET_S, report
