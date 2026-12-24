@@ -65,7 +65,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 90 | [`S-90-stair-maps`](slices/S-90-stair-maps/tasks.md) | done 2026-12-09 | 4 | Stairs legend; client map labels (P-2-24, P-2-25) |
 | 91 | [`S-91-gate-residuals`](slices/S-91-gate-residuals/tasks.md) | done 2026-12-01 | 2 | The named seeds; retire the drop seam gap (P-2-6, P-2-7, P-2-16, P-2-27) |
 | 97 | [`S-97-gate-readings`](slices/S-97-gate-readings/tasks.md) | done 2026-12-01 | 2 | Diagonal necks; headroom by area (P-2-28, P-2-31) |
-| 102 | [`S-102-stair-labels`](slices/S-102-stair-labels/tasks.md) | in flight | — | One finder, every layer (P-2-29, P-2-30) |
+| 102 | [`S-102-stair-labels`](slices/S-102-stair-labels/tasks.md) | done 2026-12-23 | 3 | One finder, every layer (P-2-29, P-2-30) |
 | 103 | [`S-103-cut-faces`](slices/S-103-cut-faces/tasks.md) | done 2026-12-02 | 6 | Cut at the ceiling's edge; dais probe; solid hollows (P-2-3, P-2-28, P-2-32) |
 | 108 | [`S-108-record-bearing`](slices/S-108-record-bearing/tasks.md) | done 2026-12-02 | 2 | Record bearing (P-2-26) |
 | 116 | [`S-116-elevation-bias`](slices/S-116-elevation-bias/tasks.md) | done 2026-12-02 | 4 | Keep the bias; a three-layer stair (P-2-12, P-2-33) |
@@ -102,7 +102,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 233 | [`S-233-railed-stock`](slices/S-233-railed-stock/tasks.md) | done 2026-12-05 | 2 | Railed wells measured against stock's, then built to match |
 | 239 | [`S-239-uneven-pits`](slices/S-239-uneven-pits/tasks.md) | done 2026-12-05 | 2 | A pit ramp dug unevenly: oval, its path's width changing |
 | 240 | [`S-240-ladders`](slices/S-240-ladders/tasks.md) | done 2026-12-05 | 2 | How stock builds ladders, and how ours would |
-| 242 | [`S-242-ladder-model`](slices/S-242-ladder-model/tasks.md) | in flight | — | A marked ladder model, tried in the client |
+| 242 | [`S-242-ladder-model`](slices/S-242-ladder-model/tasks.md) | done 2026-12-23 | 4 | A marked ladder model, tried in the client |
 | 259 | [`S-259-kobold-paths`](slices/S-259-kobold-paths/tasks.md) | done 2026-12-05 | 2 | Small races' pit paths vary in width |
 | 260 | [`S-260-ramp-runs`](slices/S-260-ramp-runs/tasks.md) | done 2026-12-05 | 3 | Grade caps read the built run; bridge decks at the plane |
 | 265 | [`S-265-inside-bends`](slices/S-265-inside-bends/tasks.md) | done 2026-12-05 | 2 | Bends capped by their inner edge |

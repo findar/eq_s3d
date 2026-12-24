@@ -1,6 +1,6 @@
 # Requirements — S-242 Ladder model (roadmap step 242)
 
-> **STATUS: roadmap step 242, ready.** Drafted 2026-12-05 at master `f18ba51b` by the lead.
+> **STATUS: roadmap step 242, done 2026-12-23.** Drafted 2026-12-05 at master `f18ba51b` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

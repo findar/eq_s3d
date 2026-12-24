@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | One stair finder for both maps (`eqmap.stair_marks`); a stair is labelled in every map layer it crosses (`eqmap.stair_layers`) | `9024c39c` |
+| 2 | Acceptance: step 102's looks (the section left the look list on 2026-12-23) | `2494b9dd` |
+| 3 | The looks: 102.1 passed 2026-12-07; 102.2 passed 2026-12-23 on the owner's word that the export works in the client; not walked check by check | — |
 
 ## Decisions
 
@@ -13,4 +16,4 @@
 
 ## Follow-ups
 
-- No acceptance build has a stair crossing three layers (seeds 13 and 11: every stair crosses two); only `test_s102_a_tall_stair_is_labelled_on_every_layer` shows one (task 2).
+- No acceptance build has a stair crossing three layers (seeds 13 and 11: every stair crosses two); only `test_s102_a_tall_stair_is_labelled_on_every_layer` shows one (task 2) ([P-2-33](../../OPEN.md#p-2-33), fixed by step 116).
