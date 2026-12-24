@@ -499,32 +499,79 @@ def apply_wall_sets(spec) -> int:
     return n
 
 
-def looks_for(spec, room, rules: Optional[MaterialRules] = None) -> Dict[str, Look]:
-    """The look each surface of *room* takes from the materials rules: its own look on every
-    surface, else the looks its asked-for roles pick, else none."""
+def _asked(spec, room, rules: MaterialRules) -> List[Tuple[str, Role, Tuple[str, ...]]]:
+    """Each surface *room* asks a role for, with the role and the looks that fill it there
+    (``Role.choices`` on the room's own facts), in the ask's order. The one place the facts
+    are built: ``looks_for`` picks one of the choices, ``choices_for`` gives them all."""
     from generators.conditions import room_facts
     from generators.semantics import room_race
-    rules = rules or default_materials()
-    own = getattr(room, "look", "") or ""
-    if own in rules.looks:
-        return {s: rules.looks[own] for s in SURFACES}
     if not rules.asks:
-        return {}
+        return []
     facts = room_facts(theme=room.room_theme or spec.dungeon_theme or "", race=room_race(spec, room) or "",
                        zone_type=spec.zone_type or "", element=spec.elemental_tint or "",
                        kind=room.kind or "", room_type=room.semantic_type or "",
                        tags=own_tags(spec, room))
     ask = rules.ask_for(facts)
     if ask is None:
-        return {}
-    picks: Dict[str, Look] = {}
+        return []
+    out = []
     for surface, role_name in ask.roles.items():
         role = rules.roles[role_name]
-        scope_id = f"district {room.district}" if role.scope == "district" else "zone"
         choices = role.choices(facts)
         if choices:
-            picks[surface] = rules.looks[_pick(spec, role, choices, scope_id)]
+            out.append((surface, role, choices))
+    return out
+
+
+def looks_for(spec, room, rules: Optional[MaterialRules] = None) -> Dict[str, Look]:
+    """The look each surface of *room* takes from the materials rules: its own look on every
+    surface, else the looks its asked-for roles pick, else none."""
+    rules = rules or default_materials()
+    own = getattr(room, "look", "") or ""
+    if own in rules.looks:
+        return {s: rules.looks[own] for s in SURFACES}
+    picks: Dict[str, Look] = {}
+    for surface, role, choices in _asked(spec, room, rules):
+        scope_id = f"district {room.district}" if role.scope == "district" else "zone"
+        picks[surface] = rules.looks[_pick(spec, role, choices, scope_id)]
     return picks
+
+
+def choices_for(spec, room, rules: Optional[MaterialRules] = None) -> Dict[str, Tuple[Look, ...]]:
+    """Every look each surface of *room* could take from the materials rules, in the role's
+    order: its own look alone on every surface, else each choice of the role it asks for
+    there, else nothing. ``looks_for`` gives the one a build picks, which is always one of
+    these; a zone of another seed, or another District, picks another (S-486)."""
+    rules = rules or default_materials()
+    own = getattr(room, "look", "") or ""
+    if own in rules.looks:
+        return {s: (rules.looks[own],) for s in SURFACES}
+    return {surface: tuple(rules.looks[c] for c in choices)
+            for surface, _role, choices in _asked(spec, room, rules)}
+
+
+def register_look(spec, look: Look, surface: str, race: str) -> Tuple[str, ...]:
+    """Register in ``spec.materials`` what ``apply_tag_materials`` registers for a room that
+    took *look* on *surface*: the look's material and, for a wall, its ``base`` (where that is
+    a texture set; ``BASE_DUNGEON`` is the room's own wall, already there), ``trim`` and
+    ``cap``, in that order. *race* is the room's (``room_race(spec, room) or ""``). It points
+    no room at them. Returns the names it added, those the zone did not hold before, in the
+    order they went in; ``()`` where the look leaves the surface out or the zone held them all.
+
+    For a caller outside a build (the brief, S-486): ``spec.materials`` keeps the order
+    materials were added in and that order reaches a build's bytes, so no build calls this.
+    It makes no doorway frame and no carved tiles for the wall (``apply_door_surrounds``,
+    ``apply_wall_sets``): those read a room."""
+    before = set(spec.materials)
+    name = _material(spec, look, surface, race)
+    if name is None:
+        return ()
+    names = [name]
+    if surface == "wall":
+        for tex_set in (look.base, look.trim, look.cap):
+            if tex_set and tex_set != BASE_DUNGEON:
+                names.append(_set_material(spec, tex_set, "wall"))
+    return tuple(n for n in dict.fromkeys(names) if n not in before)
 
 
 def wall_look(spec, room, rules: Optional[MaterialRules] = None) -> str:
