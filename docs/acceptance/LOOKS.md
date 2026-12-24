@@ -259,6 +259,11 @@ This is for whether the ceiling reads as a roof of stone slabs, and whether it s
 | What | Before | Now |
 |---|---|---|
 | Recipe | `vault`, barrel, herringbone bricks | `vault`, barrel, running bond, `block` 256 x 128 |
-| Colour | (128, 120, 108) | (104, 98, 90) |
+| Colour in the theme's file | (128, 120, 108) | (72, 70, 68) |
+| Ceiling as drawn (average) | | about (76, 60, 45), brightness 62 |
+| Wall as drawn (average) | | (80, 70, 60), brightness 71 |
+
+Known, not this step: the colour pass makes a smooth picture warmer than one with many joints, so the
+ceiling is a little browner than the walls.
 
 </details>

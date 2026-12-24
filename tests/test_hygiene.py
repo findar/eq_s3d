@@ -649,6 +649,8 @@ _ALLOWED_WEB_INPUT_IDS = {
     "elemental-tint",
     # The Textures select (S-223 task 1): the build's Texture_Mode, every zone type.
     "textures",
+    # The Art pack select (S-483 task 3): an accepted pack asked for by name.
+    "pack",
 }
 
 # Ids a forbidden token may appear in: each one a control a later step named
@@ -678,6 +680,7 @@ _ALLOWED_CLI_OPTIONS = {
     "--rooms-seed",  # rooms and Sites on the same World (world-sockets spec task 8)
     "--districts", "--district-theme", "--district-relationship",  # Districts (districts spec task 5)
     "--textures",  # the build's Texture_Mode, the page's Textures (S-229 task 1)
+    "--pack",  # an accepted art pack asked for by name, the page's Art pack (S-483 task 1)
     "--gltf",  # also write the zone as glTF (S-463 task 4)
     # the export command (export spec task 6), not generate's
     "--shortname", "--clear-spawns",

@@ -9,20 +9,20 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
 
 ## Tasks
 
-- [ ] 1. The setting in a build and on the command line
+- [x] 1. The setting in a build and on the command line
   - Card: [cards/01-setting.md](cards/01-setting.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `generators/builder.py`, `main.py`, `tests/test_pack_setting.py`
+  - Owns: `generators/builder.py`, `main.py`, `tests/test_pack_setting.py`, `tests/test_hygiene.py`
 
-- [ ] 2. The request's field
+- [x] 2. The request's field
   - Card: [cards/02-request.md](cards/02-request.md)
   - Type: agent · Size: S · Depends: 1
-  - Owns: `server/app.py`, `tests/test_pack_request.py`
+  - Owns: `server/app.py`, `tests/test_pack_request.py`, `tests/test_cli_controls.py`
 
-- [ ] 3. The page's control and the link key
+- [x] 3. The page's control and the link key
   - Card: [cards/03-control.md](cards/03-control.md)
   - Type: agent · Size: M · Depends: 2
-  - Owns: `web/index.html`, `web/src/main.ts`, `web/src/address.ts`, `web/src/api.ts`, `tests/test_pack_control.py`
+  - Owns: `web/index.html`, `web/src/main.ts`, `web/src/address.ts`, `web/src/api.ts`, `tests/test_pack_control.py`, `tests/test_hygiene.py`
 
 - [x] 4. The staleness check
   - Card: [cards/04-ledger.md](cards/04-ledger.md)

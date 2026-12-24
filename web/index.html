@@ -304,6 +304,13 @@
         <label class="field" title="How the surfaces are textured: Default (the pixel-art texture pack wherever it has a picture, else painted), Recipe (painted everywhere) or Library (the same as Default)"><span>Textures</span>
           <select id="textures"><option value="" selected>Default</option><option value="recipe">Recipe</option><option value="library">Library</option></select>
         </label>
+        <!-- An accepted art pack, asked for by name (S-483-Req-3): None, then the packs
+             /api/controls lists under `pack` (main.ts refreshControls; none are written
+             here). Sent at the top of the request, only when one is chosen. -->
+        <label class="field" title="Draw every surface an accepted art pack has a picture for from that pack. None: the build as it is without one"><span>Art pack</span>
+          <select id="pack"><option value="" selected>None</option></select>
+        </label>
+        <p class="field-note" id="pack-note">Recipe textures draw no pack.</p>
       </fieldset>
     </div>
   </header>
