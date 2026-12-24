@@ -512,6 +512,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 477 | [theme files](docs/pillars/P-9-engineering/slices/S-477-theme-files/tasks.md) | P-9 | done 2026-12-23 |
 | 478 | [theme flags](docs/pillars/P-9-engineering/slices/S-478-theme-flags/tasks.md) | P-9 | done 2026-12-23 |
 | 479 | [brief structure mouldings](docs/pillars/P-9-engineering/slices/S-479-brief-structure-mouldings/tasks.md) | P-9 | done 2026-12-23 |
+| 480 | [brief structure shapes](docs/pillars/P-9-engineering/slices/S-480-brief-structure-shapes/tasks.md) | P-9 | in flight |
 | 481 | [theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/tasks.md) | P-9 | done 2026-12-23 |
 | 482 | [tomb roof slabs](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | P-5 | in flight |
 | 484 | [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md) | P-9 | in flight |
