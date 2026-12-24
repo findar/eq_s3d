@@ -66,6 +66,9 @@ STEP_UP = 3.0
 FLAT_NZ = 0.5
 WALL_NZ = 0.2
 _ON = 0.02          # how far a wall's foot may be off its line (u)
+#: A wall triangle whose three plan points are further than this off one line (u) leans.
+LEAN_MIN = 0.005
+WELD = 0.002        # wall corners this near are one (u)
 
 Rect = Tuple[float, float, float, float]
 
@@ -488,11 +491,106 @@ def _walls(mesh: _Mesh, room, pick: np.ndarray) -> List[WallFace]:
     return _wall_faces(mesh, pick, lambda a, b: bool(lines_at(a) & lines_at(b)))
 
 
+@dataclass(eq=False)
+class LeanedPiece:
+    """A wall piece that leans (``leaned_pieces``), read from its line at the foot."""
+    tris: List[int]                     # its triangles, as indices into the ones given
+    a: Tuple[float, float]              # its foot's two ends in plan
+    b: Tuple[float, float]
+    za: List[float]                     # the heights of its corners up the ``a`` end, and the ``b``
+    zb: List[float]
+
+    def off_line(self, x: float, y: float, way: Tuple[float, float]) -> float:
+        """How far along ``way`` (a level unit vector) a point of the piece stands past its
+        foot's line; negative when the piece leans back against ``way``. 0 when ``way`` runs
+        along the line."""
+        nx, ny = self.b[1] - self.a[1], self.a[0] - self.b[0]
+        across = way[0] * nx + way[1] * ny
+        if abs(across) < 1e-6 * math.hypot(nx, ny):
+            return 0.0
+        return ((x - self.a[0]) * nx + (y - self.a[1]) * ny) / across
+
+
+def leaned_pieces(tri: np.ndarray) -> List[LeanedPiece]:
+    """The wall pieces among the wall triangles ``tri`` (M, 3, 3) that lean (S-488-Req-6): a
+    piece with a triangle on three plan points off one line. Upright pieces aren't listed.
+
+    A piece is a strip between the wall's two upright edges at its ends. Each of its triangles
+    has one side up such an edge, its steepest, and two across the strip, which it shares with
+    the triangles below and above it. So triangles joined across those sides are one piece,
+    and its lowest such side is its foot. A leaning wall's head is on its foot's line, as an
+    upright one's is: a piece whose head is off it (a row of a breach's broken rim) is no
+    wall to hang decor on, and isn't listed."""
+    plan = tri[:, :, :2]
+    side = plan[:, [1, 2, 0]] - plan                            # side k: corner k to k + 1
+    run = np.hypot(side[:, :, 0], side[:, :, 1])
+    area = np.abs(side[:, 0, 0] * side[:, 1, 1] - side[:, 0, 1] * side[:, 1, 0])
+    leans = area > LEAN_MIN * np.maximum(run.max(axis=1), 1e-9)
+    if not leans.any():
+        return []
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+
+    def groups(i, j, n):
+        return connected_components(coo_matrix((np.ones(len(i)), (i, j)), shape=(n, n)), directed=False)[1]
+
+    pts, at = np.unique(tri.reshape(-1, 3), axis=0, return_inverse=True)
+    near = cKDTree(pts).query_pairs(WELD, output_type="ndarray")
+    vid = groups(near[:, 0], near[:, 1], len(pts))[at.reshape(-1)].reshape(-1, 3)
+    z = tri[:, :, 2]
+    up = np.argmax(np.abs(z[:, [1, 2, 0]] - z) / (run + 1e-6), axis=1)     # the side up an end
+    t = np.repeat(np.arange(len(tri)), 2)
+    k = np.stack([(up + 1) % 3, (up + 2) % 3], axis=1).reshape(-1)          # the two across
+    ends = np.sort(np.stack([vid[t, k], vid[t, (k + 1) % 3]], axis=1), axis=1)
+    _, shared = np.unique(ends, axis=0, return_inverse=True)
+    label = groups(t, len(tri) + shared.reshape(-1), len(tri) + len(t))[:len(tri)]
+    out = []
+    for piece in np.unique(label[leans]):
+        mine = np.nonzero(label == piece)[0]
+        across = [(z[i, s] + z[i, (s + 1) % 3], i, s) for i in mine.tolist()
+                  for s in ((int(up[i]) + 1) % 3, (int(up[i]) + 2) % 3)]
+        _, i, s = min(across)
+        e = (s + 1) % 3
+        a, b = plan[i, s], plan[i, e]
+        if math.hypot(*(b - a)) <= WELD:
+            continue
+        # Which end each corner is up: the foot's own, then along the sides up an end.
+        end = {int(vid[i, s]): 0, int(vid[i, e]): 1}
+        sides = [(int(vid[i, up[i]]), int(vid[i, (up[i] + 1) % 3])) for i in mine.tolist()]
+        grew = True
+        while grew:
+            grew = False
+            for p, q in sides:
+                for u, v in ((p, q), (q, p)):
+                    if u in end and v not in end:
+                        end[v], grew = end[u], True
+        zs: Tuple[List[float], List[float]] = ([], [])
+        head = [(-math.inf, 0.0), (-math.inf, 0.0)]     # each end's top, and how far off its foot
+        for i in mine.tolist():
+            for c in range(3):
+                x = plan[i, c]
+                e = end.get(int(vid[i, c]))
+                if e is None:           # joined to neither end: the nearer
+                    e = int(math.hypot(*(x - b)) < math.hypot(*(x - a)))
+                zs[e].append(float(z[i, c]))
+                head[e] = max(head[e], (float(z[i, c]), -math.hypot(*(x - (a, b)[e]))))
+        if zs[0] and zs[1] and min(off for _z, off in head) >= -WELD:
+            out.append(LeanedPiece(mine.tolist(), (float(a[0]), float(a[1])), (float(b[0]), float(b[1])), *zs))
+    return out
+
+
 def _wall_faces(mesh: _Mesh, pick: np.ndarray, keep) -> List[WallFace]:
     """Wall faces from the level-facing triangles ``pick``: each wall piece (the two plan
-    points its triangles stand on) that ``keep(a, b)`` takes, sampled every ``WALL_STEP``."""
+    points its triangles stand on) that ``keep(a, b)`` takes, sampled every ``WALL_STEP``. A
+    piece that leans (``leaned_pieces``) stands on the two ends of its foot."""
     pieces: Dict[tuple, dict] = {}
-    for k in np.nonzero(pick)[0]:
+    picked = np.nonzero(pick)[0]
+    leaned = leaned_pieces(mesh.tri[picked])
+    leaning = {int(picked[i]) for p in leaned for i in p.tris}
+    for k in picked:
+        if int(k) in leaning:
+            continue
         t = mesh.tri[k]
         pts = sorted({(round(float(x), 3), round(float(y), 3)) for x, y, _z in t})
         if len(pts) != 2:
@@ -504,6 +602,20 @@ def _wall_faces(mesh: _Mesh, pick: np.ndarray, keep) -> List[WallFace]:
         for x, y, z in t:
             piece["z"][(round(float(x), 3), round(float(y), 3))].append(float(z))
         piece["n"].append(mesh.normal[k][:2])
+    for p in leaned:
+        a, b = ((round(x, 3), round(y, 3)) for x, y in (p.a, p.b))
+        za, zb = p.za, p.zb
+        if b < a:
+            a, b, za, zb = b, a, zb, za
+        if a == b or not keep(a, b):
+            continue
+        piece = pieces.setdefault((a, b), {"z": {a: [], b: []}, "n": []})
+        piece["z"][a].extend(za)
+        piece["z"][b].extend(zb)
+        # Its normal is the upright wall's over its foot, on the side its triangles face.
+        n = np.array([b[1] - a[1], a[0] - b[0]]) / math.hypot(b[0] - a[0], b[1] - a[1])
+        faces = mesh.normal[picked[p.tris]][:, :2].mean(axis=0)
+        piece["n"].extend([n if n @ faces > 0 else -n] * len(p.tris))
     out = []
     for (a, b), piece in sorted(pieces.items()):
         n = np.mean(piece["n"], axis=0)
