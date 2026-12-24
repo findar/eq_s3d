@@ -6,6 +6,9 @@
 |---|---|---|
 | 1 | `67082f3d` | The bones and trim painters' shape code is in functions of its own (`bones_wall`, `knuckle_heads`, the `SILL` and `KNUCKLES` rows). A `Move:`: 564 pictures hash the same before and after |
 | 2 | `5f839e63` | `generators/textures/structure.py` gives a structure for a wall of bones (stacked, set in mortar, a wall of skulls), a brick sill and a knuckle cornice, with `relief`, `kind` and `hole`; the format document names them. A `Move:`: no build changed |
+| 3 | this close | Trackers; P-9's `DESIGN.md` names bone walls and the two trims among the textures with a structure, with their three arrays |
+
+One merge, `8e8dd9f4`. No build changed: the whole corpus is the same at the close (47 of 47 cases), the material snapshot is unchanged, and the lead's batch over `43bd3521` passed the gate (889 passed) and all of the full run (8497 passed) but two tests that are not this slice's: the texture timing test of [P-9-46](../../OPEN.md#p-9-46), which passes alone, and the tomb golden of `tests/test_decor_builds.py`. The golden was checked against this slice, since task 1 edited a painter the tomb draws from: the tomb build gives its golden on the commit before [step 482](../../../P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md)'s merge, the batch's hash on that merge, and the same hash on this slice's merge and on the commit before it. Step 482 moved it; this slice did not.
 
 ## Decisions
 
