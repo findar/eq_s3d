@@ -37,3 +37,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): "`git diff > file.patch` corrupts non-ASCII bytes in PowerShell" (copy files, don't pipe them); commit message from a file in your worktree; absolute worktree paths for every edit. Scratch files go under `F:\Dev Projects\eq_s3d-scratch\s486\`.
 
 ## Result
+✔ 7badde56 · quick ✔ 6105 passed; gate and full: lead batch

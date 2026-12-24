@@ -17,7 +17,7 @@ Expected merges into master: 1, the step branch `agent/s486` (tasks 1 to 3); at 
   - Type: agent · Size: S · Depends: —
   - Owns: `generators/materials.py`, `tests/test_tag_materials.py`
 
-- [ ] 3. The brief names every look, drawn or not
+- [x] 3. The brief names every look, drawn or not
   - Card: [cards/03-every-look.md](cards/03-every-look.md)
   - Type: agent · Size: M · Depends: 1, 2
   - Owns: `generators/textures/brief.py`, `scripts/texture_brief.py`, `tests/fixtures/brief/tomb/`, `docs/BRIEF_FORMAT.md`
