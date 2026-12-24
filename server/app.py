@@ -41,7 +41,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, Strict
 
 from core.env import env_value
 from core.paths import OutputRoot, assert_output_allowed, new_zone_id
-from generators.builder import with_decor_layers, with_district_notes
+from generators.builder import asked_pack, offered_packs, with_decor_layers, with_district_notes
 from generators.pipeline import (
     REASON_DEGRADED, REASON_EDIT, REASON_PINNED, generate_validated, GenerationFailed,
 )
@@ -699,6 +699,12 @@ class GenerateRequest(BaseModel):
     textures: Optional[StrictStr] = Field(
         default=None, description="Textures: \"\" (default), recipe or library")
 
+    # The committed art pack the build is asked for by name (S-483-Req-3): "" or left out
+    # none, else one of ``builder.offered_packs()`` (``/api/controls`` lists them). Saved with
+    # the request when one is asked, so a rebuild or an edit keeps its parent's.
+    pack: Optional[StrictStr] = Field(
+        default=None, description="Art pack: \"\" (none) or a name /api/controls lists under pack")
+
     # Keep this build for its look link (step 342, S-342-Req-3; scripts/warm_looks.py): a
     # later generate with the same inputs and the same pinned seed is answered from it.
     warm: Optional[StrictBool] = Field(
@@ -765,6 +771,10 @@ class GenerateResponse(BaseModel):
     # The Texture_Mode that drew it when ``EQ_S3D_TEXTURE_PROVIDER`` won over the choice
     # (S-238-Req-1): placeholder, procedural or library; "" when the choice drew it.
     texture_override: str = ""
+    # The art pack the build was asked for (S-483-Req-3), as its request saved it. The answer
+    # carries it only when one was asked: an unasked build's answer has no ``pack`` key, so
+    # it is the answer it always was.
+    pack: str = Field(default="", exclude_if=lambda v: not v)
 
 
 #: The reasons a Quality_Degraded build is marked with (umbrella 25.2).
@@ -874,6 +884,9 @@ def list_controls():
         "hidden_walls": {"values": list(VALID_HIDDEN_WALLS), "default": "none",
                          "zone_types": list(HIDDEN_WALL_ZONE_TYPES)},
         "edit_ops": listing(),
+        # S-483-Req-3: the committed art packs a build can be asked for, read from packs/
+        # on every call; "" (the default) asks for none.
+        "pack": {"values": offered_packs(), "default": ""},
     }
 
 
@@ -917,6 +930,8 @@ def _saved_request(req: GenerateRequest) -> dict:
     for its stage seeds (the pipeline writes the resolved ones at the top level, where a
     resend applies them the same way)."""
     body = req.model_dump(exclude_none=True, exclude={"warm"})
+    if not body.get("pack"):
+        body.pop("pack", None)      # no pack asked: the request is saved as it always was
     body.setdefault("mode", "controls")
     if "controls" in body:
         body["controls"] = {k: v for k, v in body["controls"].items()
@@ -982,6 +997,7 @@ def warm_key(*, plan: Optional[dict], landscape: dict, req: GenerateRequest,
         "landscape": landscape, "seed": req.seed, "decor_seed": req.decor_seed,
         "rooms_seed": req.rooms_seed, "textures": TEXTURE_CHOICES.get(req.textures or "", ""),
         "override": override,
+        **({"pack": req.pack} if req.pack else {}),     # S-483: an asked pack is its own build
     }
     return hashlib.sha1(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -1049,6 +1065,10 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     if req.textures is not None and req.textures not in TEXTURE_CHOICES:
         raise HTTPException(
             400, f"textures must be one of {', '.join(repr(t) for t in TEXTURE_CHOICES)}")
+    if req.pack and req.pack not in offered_packs():
+        raise HTTPException(
+            400, f"pack must be '' or one of {', '.join(repr(p) for p in offered_packs())}, "
+                 f"not {req.pack!r}")
 
     plan_dict = None
     warnings: list[str] = []
@@ -1195,7 +1215,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     if quality_reason is not None:
         pipeline["quality_reason"] = quality_reason
     try:
-        with texture_mode(TEXTURE_CHOICES.get(req.textures or "")):
+        with texture_mode(TEXTURE_CHOICES.get(req.textures or "")), asked_pack(req.pack):
             vb = _build_versions(factory, pipeline, partial, edited)
     except StrandedAreaError as e:
         # The area itself can't be laid (Property 5: playable ground cut off from
@@ -1251,6 +1271,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         quality=quality,
         textures=req.textures or "",
         texture_override=override,
+        pack=req.pack or "",
     )
     if key is not None and req.warm:
         _warm_keep(key, answer)
@@ -1745,7 +1766,8 @@ def list_versions(zone: str):
     from its sidecar's ``quality`` entry; ``None`` for a version with none), ``districts`` (its
     Districts' Purposes from its sidecar; ``[]`` when it has none), ``textures`` (its request's
     Textures choice, ``""`` for Default), ``texture_override`` (the env override that drew
-    it, ``""`` when the choice did) and the URLs that open it."""
+    it, ``""`` when the choice did), ``pack`` (the art pack its request asked for, ``""`` for
+    none) and the URLs that open it."""
     zone_dir = _zone_dir(zone)
     versions = []
     for n, vdir in sorted(_version_dirs(zone_dir).items()):
@@ -1779,6 +1801,8 @@ def list_versions(zone: str):
             "textures": str(saved.get("textures") or ""),
             # S-238-Req-1: the env override that drew it; "" when the choice did.
             "texture_override": str(saved.get("texture_override") or ""),
+            # S-483-Req-3: the art pack its request asked for; "" when none.
+            "pack": str(saved.get("pack") or ""),
             "glb_url": f"{base}/{zone}.glb", "zone_url": f"{base}/{zone}.zone.json",
             "map_url": f"{base}/{zone}.map.svg", "eqg_url": f"{base}/{zone}.eqg",
         })

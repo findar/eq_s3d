@@ -76,6 +76,10 @@ def test_list_flags_offer_the_served_lists():
     for key, body in listing.items():
         if key in ("words", "topology_zone_types", "edit_ops"):
             continue    # plain words (step 48), the readout's rows (step 98), the Edit section's ops: no control
+        if key == "pack":   # a request field, not a Controls one (S-483): its flag takes each name
+            assert all(main.build_parser().parse_args(["generate", "x", "--pack", v]).pack == v
+                       for v in body["values"])
+            continue
         assert key in page, f"/api/controls lists {key!r}, which the page has no field for"
         if key == "decor_layers":
             continue                    # a folder listing, checked by its converter

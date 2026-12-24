@@ -41,7 +41,8 @@ from core.paths import (
     new_zone_id,
 )
 from exporters import gltf
-from generators.builder import BUILD_NAME_RE, with_decor_layers, with_district_notes
+from generators.builder import (BUILD_NAME_RE, asked_pack, offered_packs, with_decor_layers,
+                                with_district_notes)
 from generators.pipeline import generate_validated, GenerationFailed
 from generators.quality import quality_summary
 from generators.textures.factory import TEXTURE_MODES, texture_mode
@@ -311,11 +312,19 @@ def cmd_generate(args) -> None:
     # the env override when it draws the build instead.
     override = (env_value("EQ_S3D_TEXTURE_PROVIDER") or "").strip().lower()
     override = override if override in TEXTURE_MODES else ""
+    # The asked pack (S-483-Req-3): one of ``builder.offered_packs()``, in the saved request
+    # only when one is asked, and round the spec as well as the build.
+    pack = getattr(args, "pack", None) or ""
+    if pack and pack not in offered_packs():
+        print(f"error: --pack {pack}: not an offered pack; ask for one of "
+              f"{', '.join(offered_packs()) or '(none)'}", file=sys.stderr)
+        sys.exit(2)
     request = {"mode": "controls", "source": "cli", "plan": plan.to_dict(),
                "textures": "" if choice == "default" else choice,
+               **({"pack": pack} if pack else {}),
                **({"texture_override": override} if override else {})}
     try:
-        with texture_mode(textures):
+        with texture_mode(textures), asked_pack(pack):
             vb = generate_validated(
                 factory,
                 zone_type=zone_type,
@@ -614,6 +623,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="How the surfaces are textured: default (the texture pack wherever it "
                         "has a picture, else painted), recipe (painted everywhere) or library "
                         "(the same as default); EQ_S3D_TEXTURE_PROVIDER, when set, still wins")
+    g.add_argument("--pack", dest="pack", default=None, metavar="NAME",
+                   help="Draw the textures a committed art pack has pictures for from it "
+                        "(a folder under packs/ with [textures] and may_commit = true, such "
+                        "as painted_all); --textures recipe draws no pack")
     g.add_argument("--gltf", dest="gltf", action="store_true",
                    help="Also write the zone for a game engine such as Godot, as "
                         "<build dir>/gltf/<name>.glb (collision, lights, volumes and markers "
