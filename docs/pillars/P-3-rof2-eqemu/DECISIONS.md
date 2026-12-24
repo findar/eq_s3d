@@ -27,6 +27,6 @@ Umbrella decision numbers link to the umbrella design's
 - Doors are runtime records (EQEmu `doors`), produced by the SQL, never baked into the mesh.
 - The tool writes only under `output/`; installing is manual and reversible (back up first).
 - EQG collision is per triangle; no binary space partitioning (BSP) tree is needed.
-- The tool makes no creatures, loot or spawn data. A build says what each room suits; it places nothing (2026-12-24, [GOALS "Not wanted"](../../../GOALS.md#not-wanted), [P-3-7](OPEN.md#p-3-7)).
-- No EverQuest art in an export, ever. An old build that still holds `stock_` models is refused by the EverQuest Export, which says to build it again (2026-12-24, [P-3-8](OPEN.md#p-3-8); the refusal is [P-3-35](OPEN.md#p-3-35)).
+- The tool makes no creatures, loot or spawn data. A build says what each room suits; it places nothing (2026-12-24, [GOALS "Not wanted"](../../../GOALS.md#not-wanted), [P-3-7](OPEN.md#p-3-7)). "Spawn data" there means creature spawns only. Two things stay: the player's spawn point a build places (the Spawn, written to the zone row as its safe point), and the SQL export's optional delete of the target zone's stock spawn rows.
+- No EverQuest art in an export, ever. An old build that still holds `stock_` models is refused by the EverQuest Export, which says to build it again (2026-12-24, [P-3-8](OPEN.md#p-3-8); the refusal is [P-3-35](OPEN.md#p-3-35)). The glTF export does not refuse such a build: it goes on leaving those models out and counting them (`left_out`).
 - No `.s3d` output: `.eqg` is enough ([GOALS "Not wanted"](../../../GOALS.md#not-wanted); [P-3-9](OPEN.md#p-3-9) closed 2026-12-24).

@@ -33,6 +33,12 @@ changes, this page is out of date; check the date above.
   and its section left the list. Two looks joined since the count above: 459.3 came back with
   its fix and the fortress floor is new. So [LOOKS.md](LOOKS.md) holds **16 sections** now, and
   7 have to clear.
+- **The looks of 24 December are answered** ([results](RESULTS-2026-12-24.md)): they were walked in a cloud
+  copy and count as the owner's looks. The fortress floor (FF.1) passed and left the list. 459.3
+  failed again, on its walls alone, and left it as
+  [P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202); it comes back with that fix. One look joined:
+  the [tomb ceiling](LOOKS.md#tomb-ceiling-long-roof-slabs) (TC.1), on the page. So
+  [LOOKS.md](LOOKS.md) holds **15 sections** now, and 6 have to clear.
 
 ## The fewest steps that bring it under 10
 
@@ -41,8 +47,8 @@ changes, this page is out of date; check the date above.
    cave for one SHOULD) and seed 11.
 3. **Part C, sessions C3 and C4 (2 steps).** Seeds 9 and 20.
 
-That clears 7 of 16 and leaves 9: step 224 in part A, the two looks that joined (459.3 and the
-fortress floor, both on the page), the rest of part C (4 steps) and the two in part D.
+That clears 7 of 15 and leaves 8: step 224 in part A, the tomb ceiling (TC.1, on the page), the
+rest of part C (4 steps) and the two in part D.
 
 ## Part A: in the browser, on the Pages site
 

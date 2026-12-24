@@ -15,13 +15,11 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Graph layout](#graph-layout)
-  - [Step 459: Halls that vary](#step-459-halls-that-vary): 459.3
   - [Step 369: Entry turns](#step-369-entry-turns): 369.4
 - [Rooms](#rooms)
   - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.3
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
 - [Surfaces and light](#surfaces-and-light)
-  - [Fortress floor: worn flagstone](#fortress-floor-worn-flagstone): FF.1
   - [Tomb ceiling: long roof slabs](#tomb-ceiling-long-roof-slabs): TC.1
 - [In the RoF2 client](#in-the-rof2-client)
   - [Step 364: Zone-in marker](#step-364-zone-in-marker): 364.3
@@ -39,84 +37,6 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Graph layout
 
 How the rooms and passages join: the highest layer, so these come first.
-
-### Step 459: Halls that vary
-
-[Step 459](../pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) is part of
-[P-7, Engaging](../pillars/P-7-engaging/PLAN.md), for
-[S-459-Req-1](../pillars/P-7-engaging/slices/S-459-hall-variety/requirements.md#s-459-req-1).
-Waiting on your look ([task 4](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/04-look.md)).
-
-#### What changed
-
-- **A mine's long halls are dug, not built.** The last look found two mine halls with soft
-  bends but a laid floor (stone tiles in one, wet flagstones in the other) and smooth walls, so
-  they read as paved passages with the corners cut off.
-- **Bare rock under foot.** A mine hall cut in rock now has a rock floor from door to door,
-  whatever floor the rooms at its ends have. The floor changes at the room's doorway, in one
-  hard line.
-- **Rougher walls.** A hall cut in smooth-hewn rock had nearly flat walls. Now every dug hall's
-  walls step in and out as much as a rough cave passage's do
-  ([task 11](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/11-dug-galleries.md)).
-- **The bends are as before.** A dug hall still leaves a room straight, bends, runs on a slant
-  and bends back ([task 10](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/10-mine-galleries.md)).
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). The zone has 30 rooms. Open the
-**Map** to find the rooms named below, then walk the halls between them.
-
-#### 459.3 A mine delve's galleries read dug (seed 4)
-
-This is for whether a mine's long halls read like galleries dug to follow the ore, and not
-like built passages. A dug gallery has bare rock under foot, walls that step in and out and
-are never one long flat face, and bends that are soft, with no square corner.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&generate=1)
-
-- [ ] **[MUST]** Walk corr_2 from room_4 to room_9: is the floor bare rock all the way, with
-  no stone tiles?
-- [ ] **[MUST]** In corr_2, do the walls look broken and rough, with no long flat face and no
-  single sharp edge at the two bends?
-- [ ] **[MUST]** Walk corr_17 from room_3 toward room_6 (it ends at a drop into room_6): is its
-  floor bare rock too, with no flagstones, bricks or planks?
-- [ ] **[MUST]** Do these two read as galleries dug along the ore, or still as passages
-  somebody built?
-- [ ] **[SHOULD]** Where a gallery's rock floor meets a room's laid floor at the doorway, does
-  the hard line look right?
-
-#### Known, not this step
-
-- corr_26, from room_9 to room_13, keeps its laid floor and its two square corners on
-  purpose: it is a built passage between two built rooms, not a gallery.
-- The rooms keep their own floors. A mine room with flagstones still has them.
-- A dug wall is still made of flat pieces about 16 units long that stand straight up. If the
-  walls still look too smooth, that is the next thing to change, and it is in the
-  [archive's Notes](../pillars/P-7-engaging/slices/S-459-hall-variety/archive.md#notes).
-
-<details>
-<summary>Reference</summary>
-
-- Read with `plan_to_spec` at the link's settings at [task 11](../pillars/P-7-engaging/slices/S-459-hall-variety/cards/11-dug-galleries.md)
-  (2026-12-23). The link builds and passes the walk check in one attempt, as seeds 1-24 do.
-  Seed 4 stays: its longest level hall, corr_17 (107 u), shows the change.
-- corr_2 (room_4 to room_9, 92 u along its line, two 45 degree bends): the rougher of its two
-  rooms is hewn, so its break was 0.05 of its width (walls in by up to 0.9 u) and its floor the
-  theme's flagstones, `dungeon_floor`. Now its break is 0.15 (up to 2.7 u) and its floor
-  `dungeon_rock_floor`.
-- corr_17 (room_3 to room_6, 107 u, three bends of 17 to 37 degrees): cut in rough rock, break
-  0.12, but its floor was the flooded gallery's stained flagstones, `water_floor`. Now its
-  break is 0.15 and its floor `water_rock_floor`, rock in the same wet colour.
-- Seed 4's level halls of 60 u or more: 13 dug and 2 built. Dug with a laid floor: 10 before,
-  0 now. Breaks before 0.05 to 0.14; now 0.15 for all 13. corr_27 (room_9 to room_14) is built
-  on room_9's side of a seam and dug past it, and wears rock on its whole floor.
-- Seeds 1-16, level halls of 60 u or more: 222 dug. A laid floor: 104 before (96 flagstones,
-  8 a flooded gallery's), 0 now. A break under 0.12: 98 before, 0 now (215 at 0.15, 7 above).
-- A break is how far a wall steps in, over the hall's width, drawn afresh about every 16 u.
-  0.15 is the rough wall style's own break; 0.167 is the most that leaves two body heights
-  clear in a hall three wide. No room or door moved.
-
-</details>
 
 ### Step 369: Entry turns
 
@@ -417,47 +337,6 @@ default) no throne is placed.
 
 Textures, materials, liquids and light.
 
-### Fortress floor: worn flagstone
-
-A small change to [`rules/themes/fortress.toml`](../../rules/themes/fortress.toml), with no slice of its own.
-Waiting on your look.
-
-#### What changed
-
-A fortress floor used to be pale polished marble with veins. That is a palace floor. Real castle floors are worn
-stone slabs: big grey-brown flags, scuffed by boots. The fortress floor is now drawn as flagstone, laid in rows with
-each row shifted half a slab, in the theme's own floor colour.
-
-#### How to test
-
-Follow [How to run a test](README.md#how-to-run-a-test). The link opens the zone looking at its first room, with
-drawn pictures (`textures=recipe`), so you see the floor this change draws and not a library picture.
-
-#### FF.1 A fortress room's floor
-
-This is for whether the floor reads as a castle's floor and sits well with the fortress's block walls.
-
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=fortress&seed=1&textures=recipe&generate=1&focus=room_0)
-
-- [ ] **[MUST]** Does the floor read as worn stone slabs, not polished marble?
-- [ ] **[SHOULD]** Does the floor's colour sit well with the walls, neither much paler nor much darker?
-
-<details>
-<summary>Reference</summary>
-
-| What | Before | Now |
-|---|---|---|
-| Recipe family | `polished`, veined, stack bond, 85 x 85 | `flagstone`, running bond, slabs 85 x 64, grain 0.5 |
-| Colour | the row's own pale grey (176, 176, 178) | the theme's floor colour (95, 88, 80) |
-| Pinned builds that moved | | `dungeon_graph`, `dungeon_ladder`, `dungeon_giant`, `districts_intrusion`, `generate_dungeon`, `dungeon_big`, `cp_doors` |
-
-</details>
-
-## In the RoF2 client
-
-Looks only the game can answer, on the local server ([`docs/GUIDE.md`](../GUIDE.md)). Most also have a browser link to build the zone.
-
-
 ### Tomb ceiling: long roof slabs
 
 [Step 482](../pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md). Waiting on your look.
@@ -491,6 +370,10 @@ This is for whether the ceiling reads as a roof of stone slabs, and whether it s
 | Colour | (128, 120, 108) | (104, 98, 90) |
 
 </details>
+
+## In the RoF2 client
+
+Looks only the game can answer, on the local server ([`docs/GUIDE.md`](../GUIDE.md)). Most also have a browser link to build the zone.
 
 ### Step 364: Zone-in marker
 
