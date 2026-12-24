@@ -218,3 +218,53 @@ marks = [[0, "turns right at the door"], [20, "a short straight end"], [200, "lo
 unit = "u"
 min = 0
 max = 200
+
+[fields."relief"]
+label = "Leaning walls"
+type = "table"
+help = "Which of this style's walls are natural and how far they lean into the room; leave it out for upright walls"
+new = { materials = ["cave_rock", "earth", "ice"], depth_h = [0.12, 0.5], knee = [0.4, 0.6], knee_from_h = 1.5, max_lean = 11, foot_lean = 5.5 }
+
+[fields."relief.materials"]
+type = "names"
+help = "The Texture_Families whose walls lean, from the families in styles/texture_recipes.json; any other wall stays flat"
+
+[fields."relief.depth_h"]
+type = "range"
+help = "[low, high] how far a point of the wall comes into the room, in H, 0 to 2"
+marks = [[0, "stays on the wall's line"], [0.5, "half a body in"], [2, "two bodies in"]]
+unit = "H"
+min = 0
+max = 2
+
+[fields."relief.knee"]
+type = "range"
+help = "[low, high] where up a wall it breaks, as a share of its height, 0.1 to 0.9"
+marks = [[0.1, "near the floor"], [0.5, "halfway up"], [0.9, "near the ceiling"]]
+unit = "share"
+min = 0.1
+max = 0.9
+
+[fields."relief.knee_from_h"]
+type = "number"
+help = "A wall piece shorter than this gets no break partway up, in H, 0.5 to 20"
+marks = [[0.5, "nearly every wall breaks"], [1.5, "the usual"], [20, "only the tallest walls break"]]
+unit = "H"
+min = 0.5
+max = 20
+
+[fields."relief.max_lean"]
+type = "number"
+help = "The most a facet leans off upright, in degrees, under 11.5: past that it isn't read as a wall"
+marks = [[0, "upright"], [5, "a slight lean"], [11, "as far as a wall may lean"]]
+unit = "deg"
+min = 0
+max = 11.4
+
+[fields."relief.foot_lean"]
+type = "number"
+help = "The most a facet that starts at the floor leans, in degrees, at most max_lean"
+marks = [[0, "upright at the floor"], [5.5, "a player still walks along it"], [11, "may read as a low ceiling"]]
+unit = "deg"
+min = 0
+max = 11.4
