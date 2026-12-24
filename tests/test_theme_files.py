@@ -284,18 +284,26 @@ def test_a_file_that_is_not_toml_or_not_named_as_a_theme_is_refused(tmp_path):
 
 # -- the shipped files (rules/themes/) ----------------------------------------------------------
 
+#: The one written pin of the shipped themes and their order. The list of themes is built
+#: from the files (step 484), so a shipped file whose ``place`` moves must fail here by name.
+_SHIPPED = ("fortress", "war_city", "warren", "temple", "tomb", "wizard_lair", "corrupted_sanctum",
+            "mine_delve", "sunken_ruin", "lava_forge", "ice_keep", "cave")
+
+
 def _shipped():
     return T.load_themes([T.THEMES_DIR])
 
 
 def test_the_shipped_themes_by_place_are_the_list_of_themes():
-    """The files' places give the list's order. (Phase 4d step 6 turns this round: the list
-    is then built from the files.)"""
+    """The shipped files, by ``place``, are the pinned names at places 10, 20, ... 120, and the
+    list of themes is the files' names (``ai.schema`` builds it from ``themes()``)."""
     from ai.schema import VALID_DUNGEON_THEMES
     shipped = _shipped()
-    assert [t.name for t in shipped] == list(VALID_DUNGEON_THEMES)
-    assert [t.place for t in shipped] == [10 * (i + 1) for i in range(len(shipped))]
-    assert [t.name for t in T.themes() if t.path.parent == T.THEMES_DIR] == list(VALID_DUNGEON_THEMES)
+    assert tuple(t.name for t in shipped) == _SHIPPED
+    assert [t.place for t in shipped] == [10 * (i + 1) for i in range(len(_SHIPPED))]
+    assert isinstance(VALID_DUNGEON_THEMES, list)
+    assert VALID_DUNGEON_THEMES == [t.name for t in T.themes()]
+    assert [t.name for t in T.themes() if t.path.parent == T.THEMES_DIR] == list(_SHIPPED)
 
 
 def test_the_shipped_files_hold_the_palette_tables_values():
@@ -403,9 +411,6 @@ def test_the_family_check_takes_what_a_theme_has():
     assert theme_rules.style_profiles() == ("cave", "city", "dungeon", "outdoor")
 
 # -- who leans on a default (step 5) ------------------------------------------------------------
-
-_SHIPPED = ("fortress", "war_city", "warren", "temple", "tomb", "wizard_lair", "corrupted_sanctum",
-            "mine_delve", "sunken_ruin", "lava_forge", "ice_keep", "cave")
 
 
 def test_the_shipped_themes_lean_on_these_defaults():

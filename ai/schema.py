@@ -17,6 +17,7 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import List, Optional, Dict, Any, Mapping, Tuple
 
+from ai.themes import themes as _theme_files
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, canonical_zone_type, read_zone_type,
 )
@@ -33,14 +34,13 @@ MAX_ROOMS = 60
 
 VALID_REGION_KINDS = ["water", "lava", "ice", "pvp", "zoneline", "generic"]
 
-# Content / semantic layer (dungeon theme). Archetypes mirror
-# generators.semantics.ARCHETYPES; races mirror generators.semantics.RACE_HEIGHT
-# (each race's body height sizes its rooms; the default race is a human).
-VALID_DUNGEON_THEMES = [
-    "fortress", "war_city", "warren", "temple", "tomb", "wizard_lair",
-    "corrupted_sanctum", "mine_delve", "sunken_ruin", "lava_forge", "ice_keep",
-    "cave",
-]
+# Content / semantic layer (dungeon theme). The themes are the theme files
+# (ai/themes.py ``themes()``: rules/themes/, then each folder EQ_S3D_THEMES names),
+# in the order of each file's ``place``; no name is written here. The list is taken
+# once, when this module loads, and stays one list object that every reader imports.
+# Races mirror generators.semantics.RACE_HEIGHT (each race's body height sizes its
+# rooms; the default race is a human).
+VALID_DUNGEON_THEMES = [t.name for t in _theme_files()]
 VALID_DUNGEON_RACES = [
     "goblin", "froglok", "kobold", "lizardman", "gnoll", "sarnak", "troll",
     "ogre", "giant", "dragon",
