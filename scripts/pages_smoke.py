@@ -14,16 +14,10 @@ it deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
-With ``--pack-checks`` (off by default; the workflow does not pass it) it also checks the
-accepted art packs (S-483): the first dungeon, built again from the page with the Art pack
-control set, draws materials from the pack where the build without it drew none; and the
-baseline page shows a row for every theme, the first with its count and a link that asks for
-the pack. These two checks are written and have NEVER run under this script: the JavaScript
-each runs in the page was run by hand in a browser pane on a built site and gave what the
-checks want, and the Python round it is unrun. They stay off so they cannot hold a deploy.
-The default flips once someone runs ``python scripts/pages_smoke.py <site> --pack-checks``
-with playwright, sees both pass, and sees the first fail with the ``pack`` field taken out
-of the page's request (S-483 task 7).
+It also checks the accepted art packs (S-483): the first dungeon, built again from the page
+with the Art pack control set, draws materials from the pack where the build without it drew
+none; and the baseline page shows a row for every theme, the first with its count and a link
+that asks for the pack. ``--no-pack-checks`` leaves these two out.
 
 Needs ``pip install playwright`` and ``playwright install chromium``. It fails (exit 1) when
 the in-browser Python doesn't start, the build fails, or nothing is drawn in time.
@@ -501,6 +495,10 @@ def tour_checks(browser, url: str, timeout: float, prefix: str) -> list[str]:
 
 # ---- An accepted art pack, asked for in the page (S-483-Req-4) ----
 
+# The longest each of the two pack checks waits (seconds): both running out still leaves the
+# deploy's 40 minutes room for the rest of the run, so it ends by saying what failed.
+PACK_WAIT = 600
+
 # In the viewer: the build's texture readout (the sidecar's Texture_Manifest as the page lists
 # it, main.ts updatePanel): how many materials, and the ones the page says a pack drew.
 PACK_READOUT_JS = """() => {
@@ -703,9 +701,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="file prefix of the rule editor tab's screenshots")
     ap.add_argument("--tour-shots", default="pages-tour",
                     help="file prefix of the tutorials' screenshots")
-    ap.add_argument("--pack-checks", action="store_true",
-                    help="also run the two art pack checks (S-483): off by default, never yet "
-                         "run under this script")
+    ap.add_argument("--pack-checks", action=argparse.BooleanOptionalAction, default=True,
+                    help="run the two art pack checks (S-483); --no-pack-checks leaves them out")
     ap.add_argument("--pack-shot", default="pages-pack.png",
                     help="where to save the screenshot of the dungeon built with an art pack")
     ap.add_argument("--baseline-shot", default="pages-baseline.png",
@@ -752,7 +749,7 @@ def main(argv: list[str] | None = None) -> int:
         if BUILT.match(status):
             # The same dungeon again with an art pack, from the page's own controls (S-483).
             if args.pack_checks:
-                pack_failures = pack_build(page, args.timeout, args.pack_shot)
+                pack_failures = pack_build(page, min(args.timeout, PACK_WAIT), args.pack_shot)
             others = page.evaluate(OTHERS_JS, args.timeout * 1000)
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
             # check_edits ends on a fresh load, which builds a zone of its own first.
@@ -767,8 +764,8 @@ def main(argv: list[str] | None = None) -> int:
         tour_failures = tour_checks(browser, args.url.rstrip("/") + "/", args.timeout,
                                     args.tour_shots) if BUILT.match(status) else []
         if args.pack_checks and BUILT.match(status):
-            pack_failures += baseline_page(browser, args.url.rstrip("/") + "/", args.timeout,
-                                           args.baseline_shot)
+            pack_failures += baseline_page(browser, args.url.rstrip("/") + "/",
+                                           min(args.timeout, PACK_WAIT), args.baseline_shot)
         browser.close()
     if args.print_shots:
         for which in ("folded", "controls", "panel", "rules"):
