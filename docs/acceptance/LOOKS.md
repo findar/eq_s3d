@@ -19,7 +19,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
 - [Surfaces and light](#surfaces-and-light)
   - [Step 483: A painted zone on the site](#step-483-a-painted-zone-on-the-site): 483.1
-  - [Step 487: An ossuary's bone walls, shelves and cornice](#step-487-an-ossuarys-bone-walls-shelves-and-cornice): 487.1, 487.2, 487.3
+  - [Step 487: An ossuary's bone walls, shelves and cornice](#step-487-an-ossuarys-bone-walls-shelves-and-cornice): 487.1, 487.2, 487.3, 487.4
 
 ## Rooms
 
