@@ -12,27 +12,23 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), between its steps 5 and 6: steps 2 to 5 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md), [481](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. Its step 6 is open as step 484 (below). Phase 5 stays paused after its step 4.
-- **Step 484, [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), re-architecture phase 4d step 6, opened 2026-12-23: the list of themes is built from the theme files, in each file's `place` order, so a theme that is one new file is offered by the plan, the rule files' checks, the rule editor, the command line and the web page's list; the "add one theme" test loses its mark. The shipped list is the same 12 names in the same order. No build changes; no look.
+- **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), between its steps 6 and 7: steps 2 to 6 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md), [481](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md), [484](docs/pillars/P-9-engineering/slices/S-484-theme-list/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. A theme is now added by its file alone. Step 7, the checks that keep it true, is next. Phase 5 stays paused after its step 4.
 - **Step 485, [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), re-architecture phase 4d step 7, opened 2026-12-23: the part check fails on a theme's name written in code again, with a recorded list for the ten string constants that equal a theme's name and are something else (a style profile, a room type, words a person types); a test holds every theme to every colour role and every surface to a recipe; a test holds the world mesh the same with and without a pack of texture sheets. No name is left to move out of code. No build changes; no look.
-- **Step 47**, each in its own session, opened 2026-11-30 from open items no other step's files touch: [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) ([P-3](docs/pillars/P-3-rof2-eqemu/PLAN.md)).
 - **Step 49**, each in its own session, opened 2026-11-30 from unblocked open items: [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md).
 - **Steps 52 and 54**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md).
 - **Steps 56 and 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
 - **Steps 64 and 65**, each in its own session, opened 2026-11-30: [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md), [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md).
 - **Steps 68, 69, 71 and 74**, opened 2026-12-01: [speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md), [first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md), [stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md), [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md).
 - **Steps 75, 76 and 81**, opened 2026-12-01: [rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/tasks.md), [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md), [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md).
-- **Steps 83, 84, 87 and 88**, opened 2026-12-01: [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md), [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md), [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md), [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md).
+- **Steps 83, 87 and 88**, opened 2026-12-01: [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md), [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md), [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md).
 - **Steps 91, 92, 94 and 95**, opened 2026-12-01: [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md), [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md), [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md), [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md).
-- **Steps 96, 97, 101 and 102**, opened 2026-12-01: [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md), [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md), [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md), [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md).
+- **Steps 96, 97 and 101**, opened 2026-12-01: [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md), [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md), [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md).
 - **Steps 103, 104, 107 and 108**, opened 2026-12-01: [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md), [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md), [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md), [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md).
 - **Steps 111, 113, 115 and 116**, opened 2026-12-01: [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md), [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md), [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md), [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md).
 - **Steps 127, 128 and 129**, opened 2026-12-02: [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
-- **Steps 347, 369, 408, 426, 427 and 437**, opened 2026-12-07 and 2026-12-08: [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md), [entry turns](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md), [great hall first](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/tasks.md), [dais rooms read important](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md), [sunken aisle and bare dais rooms](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md), [one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/tasks.md).
-- **Step 326**, opened 2026-12-07: [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md).
-- **Step 242**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md).
+- **Steps 408, 426, 427 and 437**, opened 2026-12-07 and 2026-12-08: [great hall first](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/tasks.md), [dais rooms read important](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md), [sunken aisle and bare dais rooms](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md), [one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/tasks.md).
 - **Steps 231 to 231**, opened 2026-12-03: [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md).
-- **Steps 224 and 226**, opened 2026-12-04: [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
+- **Step 226**, opened 2026-12-04: [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
 
 ## Next
 
@@ -97,7 +93,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 44 | [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | P-1 | done 2026-12-23 |
 | 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | done 2026-12-23 |
 | 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | done 2026-12-23 |
-| 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | waiting on the user's client check |
+| 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | done 2026-12-23 |
 | 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | done 2026-12-23 |
 | 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | done 2026-11-30 |
 | 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | done 2026-12-23 |
@@ -134,7 +130,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | done 2026-12-01 |
 | 82 | [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | P-1 | done 2026-12-09 |
 | 83 | [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md) | P-2 | done 2026-12-01 |
-| 84 | [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | P-3 | waiting on the user's look |
+| 84 | [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | P-3 | done 2026-12-23 |
 | 85 | [room edits](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md) | P-6 | done 2026-12-09 |
 | 86 | [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) | P-7 | done 2026-12-09 |
 | 87 | [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md) | P-5 | done 2026-12-01 |
@@ -152,7 +148,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 99 | [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | P-6 | done 2026-12-09 |
 | 100 | [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | P-5 | done 2026-12-08 |
 | 101 | [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md) | P-7 | done 2026-12-01 |
-| 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | waiting on the user's look |
+| 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | done 2026-12-23 |
 | 103 | [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md) | P-2 | done 2026-12-02 |
 | 104 | [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md) | P-1 | done 2026-12-02 |
 | 105 | [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | P-3 | done 2026-12-23 |
@@ -274,7 +270,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 221 | [feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/tasks.md) | P-9 | done 2026-12-04 |
 | 222 | [dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md) | P-9 | done 2026-12-04 |
 | 223 | [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | P-1 | done 2026-12-08 |
-| 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | waiting on the user's look |
+| 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | done 2026-12-23 |
 | 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | done 2026-12-23 |
 | 226 | [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) | P-7 | done 2026-12-04 |
 | 227 | [near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/tasks.md) | P-7 | done 2026-12-04 |
@@ -292,7 +288,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 239 | [uneven pits](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/tasks.md) | P-2 | done 2026-12-05 |
 | 240 | [ladders](docs/pillars/P-2-traversable/slices/S-240-ladders/tasks.md) | P-2 | done 2026-12-05 |
 | 241 | [library default](docs/pillars/P-5-look-and-feel/slices/S-241-library-default/tasks.md) | P-5 | done 2026-12-05 |
-| 242 | [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | P-2 | waiting on the user's look |
+| 242 | [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | P-2 | done 2026-12-23 |
 | 243 | [texture labels](docs/pillars/P-1-web-app/slices/S-243-texture-labels/tasks.md) | P-1 | done 2026-12-05 |
 | 244 | [grid batch](docs/pillars/P-9-engineering/slices/S-244-grid-batch/tasks.md) | P-9 | done 2026-12-05 |
 | 245 | [giant third link](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/tasks.md) | P-7 | done 2026-12-05 |
@@ -376,7 +372,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 323 | [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | P-2 | done 2026-12-23 |
 | 324 | [zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/tasks.md) | P-8 | done 2026-12-07 |
 | 325 | [hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/tasks.md) | P-7 | done 2026-12-07 |
-| 326 | [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | P-8 | waiting on the user's look |
+| 326 | [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | P-8 | done 2026-12-23 |
 | 327 | [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md) | P-5 | done 2026-12-08 |
 | 328 | [floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) | P-7 | done 2026-12-08 |
 | 329 | [hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | P-7 | done 2026-12-08 |
@@ -397,7 +393,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 344 | [column top](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | P-5 | done 2026-12-23 |
 | 345 | [tree feet and banks](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | P-5 | done 2026-12-23 |
 | 346 | [entryways](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | P-7 | done 2026-12-09 |
-| 347 | [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md) | P-9 | in flight |
+| 347 | [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md) | P-9 | done 2026-12-23 |
 | 348 | [hanging props](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | P-5 | done 2026-12-08 |
 | 349 | [prop facing](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | P-5 | done 2026-12-23 |
 | 350 | [breach throat](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | P-5 | done 2026-12-23 |
@@ -419,7 +415,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 366 | [hanging stalactites](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) | P-5 | done 2026-12-23 |
 | 367 | [green dirt corner](docs/pillars/P-5-look-and-feel/slices/S-367-green-dirt-corner/tasks.md) | P-5 | done 2026-12-09 |
 | 368 | [seep arc](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) | P-5 | done 2026-12-09 |
-| 369 | [entry turns](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | P-7 | waiting on the user's look |
+| 369 | [entry turns](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | P-7 | done 2026-12-23 |
 | 370 | [view lights](docs/pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) | P-7 | done 2026-12-09 |
 | 371 | [basin symmetry](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | P-7 | done 2026-12-23 |
 | 372 | [rule features](docs/pillars/P-7-engaging/slices/S-372-rule-features/tasks.md) | P-7 | done 2026-12-16 |
@@ -516,9 +512,10 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 477 | [theme files](docs/pillars/P-9-engineering/slices/S-477-theme-files/tasks.md) | P-9 | done 2026-12-23 |
 | 478 | [theme flags](docs/pillars/P-9-engineering/slices/S-478-theme-flags/tasks.md) | P-9 | done 2026-12-23 |
 | 479 | [brief structure mouldings](docs/pillars/P-9-engineering/slices/S-479-brief-structure-mouldings/tasks.md) | P-9 | done 2026-12-23 |
+| 480 | [brief structure shapes](docs/pillars/P-9-engineering/slices/S-480-brief-structure-shapes/tasks.md) | P-9 | in flight |
 | 481 | [theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/tasks.md) | P-9 | done 2026-12-23 |
 | 482 | [tomb roof slabs](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | P-5 | in flight |
-| 484 | [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md) | P-9 | in flight |
+| 484 | [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md) | P-9 | done 2026-12-23 |
 | 485 | [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
@@ -550,6 +547,15 @@ slice that closes from now on adds one row here.
 | [S-478 theme flags](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md) | Re-architecture phase 4d step 4: code asks what a theme has, not which theme it is: a theme's liquids, flags (islands, lava, slimy sumps, torch light, dug, digging races), style profile, ladder wood, the themes it sits beside and against and its own floor pools are in `rules/themes/<name>.toml`, and the Python tables keep their names and are built from the files; the "add one theme" test also checks what the theme has; no value and no build changed. The phase is at its stop point after step 4 | `875e3e3a` (1 merge) |
 | [S-479 brief structure mouldings](docs/pillars/P-9-engineering/slices/S-479-brief-structure-mouldings/archive.md) | Re-architecture phase 4d step 1, fourth addition: the theme brief gives a ribbed or coffered vault a structure: its pieces, and five new arrays that say where its ribs or rails and its bosses are, in that vault's file only; 47 of 92 dungeon slots now have a structure (45 before); no build changed | `56a33283` (1 merge) |
 | [S-481 theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md) | Re-architecture phase 4d step 5: a theme with no row takes a stated default: `rules/rooms/purposes.toml` names its default theme (`default = "fortress"`), a theme with a file and no purposes table is built with the default's room types under its own name (`semantics.ARCHETYPES` gains it as the module loads), and `python scripts/theme_defaults.py` lists which themes lean on which table's default; the other tables keyed by theme already had a default or skip; walls 2 and 3 of the "add one theme" test are down, and only the list of themes is left (step 6); no build changed | `4017ba0a` (1 merge) |
+| [S-484 theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/archive.md) | Re-architecture phase 4d step 6: the list of themes is built from the theme files: `VALID_DUNGEON_THEMES` in `ai/schema.py` is the names of the files in `rules/themes/` and in the folders `EQ_S3D_THEMES` names, in each file's `place` order, so the plan, the rule files' checks, the rule editor, the command line and the web page's list (on Pages too) offer a theme that is one new file; the "add one theme" test passes with no mark, so a theme is added by its file alone; the shipped list is the same 12 names in the same order; no build changed | `ede6b5b3` (1 merge) |
+| [S-102 stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/archive.md) | One stair finder for both maps; a stair labelled in every map layer it crosses | `95e10a91` batch (3 commits) |
+| [S-242 ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md) | A generated ladder model and a test zone of eleven ladders; its client look passed on the owner's word | `4cdcfc57` batch (4 commits) |
+| [S-47 zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/archive.md) | The exported zone row takes stock's sky, fog, clip planes and indoor or outdoor flag for the build's zone type | `95e10a91` batch (5 commits) |
+| [S-84 zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/archive.md) | Tests for the zone row per zone type and for each theme's door fit (both had landed in steps 47 and 55) | `95e10a91` batch (4 commits) |
+| [S-224 sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md) | Library pixel art stays crisp in the preview; the manifest names its PNG. Its look was dropped: the Kenney pack is leaving | `95e10a91` batch (3 commits) |
+| [S-369 entry turns](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md) | The entryway is a Z, an L, straight, a U or winding, with drawn legs and cut corners | `95e10a91` batch (7 commits) |
+| [S-326 zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md) | Invisible walls, a lid and a floor bound a wilderness; a `vista` edge; the maps stop at the walls | `c6a48746` batch (5 commits) |
+| [S-347 design review](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md) | A review of the code as built with ten ranked proposals; which of them run is decided | `95e10a91` batch (4 commits) |
 | [S-417 rule editor](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md) | A typed rule editor in the browser, its lists taken from the loaders | `5bd7df55` (2 merges) |
 | [S-44 web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md) | The Decor tooltip, control values set by script, keys in sliders | `48a2248d` (1 merge) |
 | [S-46 cli planner](docs/pillars/P-1-web-app/slices/S-46-cli-planner/archive.md) | CLI flags for every control, a race with no theme, the cave words | `9cc95f59` (1 merge) |

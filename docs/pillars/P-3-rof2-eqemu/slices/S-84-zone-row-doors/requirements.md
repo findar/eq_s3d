@@ -1,6 +1,6 @@
 # Requirements — S-84 Zone row and doors (roadmap step 84)
 
-> **STATUS: roadmap step 84, ready.** Drafted 2026-11-30 at master `f0ba7f7` by the lead.
+> **STATUS: roadmap step 84, done 2026-12-23.** Drafted 2026-11-30 at master `f0ba7f7` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-3 RoF2 and EQEmu](../../PLAN.md).
 
 ## Introduction

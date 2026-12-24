@@ -249,20 +249,39 @@ vault's coffers (one piece each, `joint` 0).
 | `rib_foot` | float32, one number | where the rib's foot or the rail's steps end: beyond it is the web or the coffer's sunk field | px |
 | `boss_r` | float32, one number | a pixel with `boss` under this is on the boss | px |
 
-**Geometry only.** The file holds no height, bevel, lit edge, colour, nail or stain. How a
-texture is shaded, which stones stand proud and what a carving looks like are the art tool's
-to decide; this project keeps no setting for them. The pictures it paints itself are
-placeholders.
+A wall of bones and a trim add three more, last. These two are their shapes and no more: a
+skull's dome and sockets, a bone's knobs, a sill's shelf. Where a piece lies doesn't say what
+it is, so for these families alone the file gives the placeholder's own height.
+
+| Array | Type | Meaning | Unit |
+|---|---|---|---|
+| `relief` | float32 | the placeholder's own height: 0 at the ground, 1 at the highest point of the tile. A guide to the forms, not a demand | |
+| `kind` | uint8 | what the pixel is: 0 the ground (the dark between bones, mortar, the wall under a trim), 1 a skull, 2 a bone, 3 stone or brick | |
+| `hole` | uint8 | 1 where a bone is hollow (a skull's sockets and nose, a bone's marrow), else 0 | |
+
+Their pieces: one to each bone or skull, as the placeholder stacks them, the nearer over the
+farther. Piece 0 is the ground, and `joint` is 0: the ground is what lies between two bones. A
+brick sill's pieces are its bricks, each from its top face down its end, with a joint between
+two bricks' sides. A knuckle cornice's piece 1 is its stone lip and chamfer, and each bone end
+under it is a piece.
+
+**Geometry only.** The file holds no bevel, lit edge, colour, nail or stain, and but for
+`relief` no height. How a texture is shaded, which stones stand proud and what a carving looks
+like are the art tool's to decide; this project keeps no setting for them. That holds for
+`relief` too: how strongly a bone is lit, what it is made of and its colour are the art
+tool's. The pictures this project paints itself are placeholders.
 
 **Which textures have one.** Those whose painter lays pieces by a rule this file can repeat
 exactly: dressed stone and brick, a doorway frame's strips, paving and polished slabs laid in
 a bond, paving of irregular stones, cobbles and setts, a deck of boards, floor boards, a
 barrel vault's bricks (a running bond, a herringbone, coursed blocks), a corbelled vault's
 courses, a ribbed or coffered vault (its pieces and where its mouldings are), and a carved
-band or panel on a wall of pieces (its wall's pieces, with `carved`).
-Irregular stones are the placeholder's own: they come from the same seed. A texture with no
-pieces has none, and its `structure_file` is `null`: cave rock and ice (one surface), trims
-and bones (mouldings and shapes), metal. A doorway sheet has none either: it is a pack
+band or panel on a wall of pieces (its wall's pieces, with `carved`), a wall of bones
+(stacked, set in mortar, or a wall of skulls), and two trims (a brick sill, a knuckle
+cornice).
+Irregular stones and bones are the placeholder's own: they come from the same seed. A texture
+with no pieces has none, and its `structure_file` is `null`: cave rock and ice (one surface),
+every other trim (a moulding's profile), a charnel house's shelves, metal. A doorway sheet has none either: it is a pack
 picture drawn as it is, with no recipe, so there is no layout to give. Two runs write the
 same bytes.
 

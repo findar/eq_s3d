@@ -1,6 +1,6 @@
 # Requirements — S-224 Sharp pixels (roadmap step 224)
 
-> **STATUS: roadmap step 224, ready.** Drafted 2026-12-04 at master `695c2728` by the lead.
+> **STATUS: roadmap step 224, done 2026-12-23.** Drafted 2026-12-04 at master `695c2728` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

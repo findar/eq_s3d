@@ -1,6 +1,6 @@
 # Requirements — S-347 Design review (roadmap step 347)
 
-> **STATUS: roadmap step 347, ready.** Drafted 2026-12-07 at master `10dc2457` by the lead.
+> **STATUS: roadmap step 347, done 2026-12-23.** Drafted 2026-12-07 at master `10dc2457` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

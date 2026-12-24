@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A test that the zone row per zone type keeps the safe point and `underworld` (the row itself landed in step 47) | `daaa8ebb` |
+| 2 | A test that each theme's door spans its doorways' width within 10% (the door catalogue landed in step 55; since step 423 the export ships its own door model) | `b3751566` |
+| 3 | Acceptance: step 84's look (the section left the look list on 2026-12-23) | `ec4d5723` |
+| 4 | The look: 84.1 passed 2026-12-23 on the owner's word that the export works in the client; not walked check by check | — |
 
 ## Decisions
 
@@ -24,9 +28,9 @@
 ## Follow-ups
 
 - P-3-4 and P-3-11 are fixed by S-47 and S-55, not by this step: close them with those steps' commits once their
-  in-client looks pass (S-47 task 4, S-55 task 4), which the S-84 look repeats.
+  in-client looks pass (S-47 task 4, S-55 task 4), which the S-84 look repeats. Done: [P-3-4](../../OPEN.md#p-3-4) was marked fixed by step 305, and [P-3-11](../../OPEN.md#p-3-11) at this step's close.
 - Doors stand about 20% taller than their doorways for 9 of 12 themes, the excess under the floor (decision 3). A
   doorway as tall as it is wide would let square stock doors fit within 10% of the height too; that is a layout call
-  (`semantics.CORRIDOR_HEIGHT_H`), not an export one.
+  (`semantics.CORRIDOR_HEIGHT_H`), not an export one ([P-5-55](../../../P-5-look-and-feel/OPEN.md#p-5-55)).
 - `doors.pick` ranks by height fit, not by the model's own width, so a giant's 66-wide doorway can take a 10-wide model
-  at size 660 (fortress `KNDOOR102`). Preferring a model near the doorway's width among equal fits would scale less.
+  at size 660 (fortress `KNDOOR102`). Preferring a model near the doorway's width among equal fits would scale less ([P-3-14](../../OPEN.md#p-3-14), fixed by step 171).

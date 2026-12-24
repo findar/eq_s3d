@@ -55,6 +55,11 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   field, [step 223](../P-1-web-app/slices/S-223-texture-control/tasks.md)); the environment
   variable wins when both are set. Trees and Structures have their own painters. Dry grass
   recolours the grass picture to straw ([step 257](slices/S-257-grass-pictures/tasks.md)).
+- A `library` picture is pixel art, so the preview keeps it crisp up close: the preview GLB gives every material in
+  library mode a nearest-magnification sampler (`NEAREST_SAMPLER` in
+  [`exporters/gltf/preview.py`](../../../exporters/gltf/preview.py); far away it still blends between mip levels), and
+  no other texture gets one. A library entry of the sidecar's Texture_Manifest names its pack PNG as `library_png`
+  ([step 224](slices/S-224-sharp-pixels/tasks.md)).
 - Ground textures fade over one quad where two ground layers meet, in the wilderness and on
   outdoor dungeon hosts alike ([step 268](slices/S-268-ground-blend/tasks.md),
   [step 271](slices/S-271-host-blend/tasks.md)). The fade stops hard at a wall steeper than 75
