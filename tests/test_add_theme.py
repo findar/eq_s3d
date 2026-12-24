@@ -11,8 +11,9 @@ The process is a new one because modules take the list of themes when they load,
 it: a patch in this process would test the patch, not the loader. Nothing here patches a
 module, adds to a list or writes under the repository; that is what "one file, no code" means.
 
-Written before the work, so it is a strict expected failure until phase 4d step 6 builds the
-list of themes from the folder. Slice: ``docs/pillars/P-9-engineering/slices/S-476-add-theme-test``.
+Written before the work, as its contract: it passes, as it was written, since phase 4d step 6
+built the list of themes from the theme files (``docs/pillars/P-9-engineering/slices/S-484-theme-list``).
+Slice: ``docs/pillars/P-9-engineering/slices/S-476-add-theme-test``.
 """
 import os
 import shutil
@@ -142,9 +143,6 @@ print("all 6 checks passed")
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="re-architecture phase 4d step 6: the list of themes "
-                                       "comes from the theme files; until then a made-up "
-                                       "theme is not offered")
 def test_a_new_theme_is_one_file_and_no_code(tmp_path):
     themes = tmp_path / "themes"
     themes.mkdir()

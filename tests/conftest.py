@@ -26,6 +26,15 @@ Two responsibilities (M0 design, "tests/conftest.py"):
 
 from __future__ import annotations
 
+import os
+
+# The suite tests the shipped themes. The list of themes is built from the theme files when
+# ``ai/schema.py`` loads, and a folder named in ``EQ_S3D_THEMES`` adds its themes to it, so a
+# setting left in the caller's shell would change what every test sees. Dropped here, before
+# anything of ours is imported (a fixture would run too late: test modules import first). Every
+# worker of a parallel run loads this file. A test that needs the setting sets it itself.
+os.environ.pop("EQ_S3D_THEMES", None)
+
 import hashlib
 import os
 import pickle

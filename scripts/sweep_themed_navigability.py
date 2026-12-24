@@ -78,11 +78,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-ARCHETYPES = [
-    "fortress", "war_city", "warren", "temple", "tomb", "wizard_lair",
-    "corrupted_sanctum", "mine_delve", "sunken_ruin", "lava_forge", "ice_keep",
-    "cave",
-]
+from ai.schema import VALID_DUNGEON_THEMES  # noqa: E402
+
+#: The dungeon themes, in the list's order (the theme files' ``place``): ``BUILT`` is drawn
+#: from by position, so the order is part of what a seed sweeps.
+ARCHETYPES = list(VALID_DUNGEON_THEMES)
 VERTICALITIES = ("flat", "moderate", "dramatic")
 PAIRS = ("cave_first", "cave_second")
 BUILT = [a for a in ARCHETYPES if a != "cave"]

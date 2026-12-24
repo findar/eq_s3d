@@ -12,7 +12,8 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), between its steps 5 and 6: steps 2 to 5 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md), [481](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. Next is step 6, the list of themes built from the theme files, not yet opened. No step of the phase holds a file now. Phase 5 stays paused after its step 4.
+- **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), between its steps 5 and 6: steps 2 to 5 ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md), [481](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md)) closed on 2026-12-23, and the whole corpus and the commit check are clean over the phase so far. Its step 6 is open as step 484 (below). Phase 5 stays paused after its step 4.
+- **Step 484, [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), re-architecture phase 4d step 6, opened 2026-12-23: the list of themes is built from the theme files, in each file's `place` order, so a theme that is one new file is offered by the plan, the rule files' checks, the rule editor, the command line and the web page's list; the "add one theme" test loses its mark. The shipped list is the same 12 names in the same order. No build changes; no look.
 - **Step 47**, each in its own session, opened 2026-11-30 from open items no other step's files touch: [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) ([P-3](docs/pillars/P-3-rof2-eqemu/PLAN.md)).
 - **Step 49**, each in its own session, opened 2026-11-30 from unblocked open items: [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md).
 - **Steps 52 and 54**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md).
@@ -516,6 +517,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 479 | [brief structure mouldings](docs/pillars/P-9-engineering/slices/S-479-brief-structure-mouldings/tasks.md) | P-9 | done 2026-12-23 |
 | 481 | [theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/tasks.md) | P-9 | done 2026-12-23 |
 | 482 | [tomb roof slabs](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | P-5 | in flight |
+| 484 | [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
