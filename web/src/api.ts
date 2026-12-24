@@ -68,6 +68,9 @@ export interface GenerateParams {
   // How the surfaces are textured (S-223): left out the default, "recipe" or "library".
   // Saved with the request, so a rebuild or an edit keeps it.
   textures?: "recipe" | "library";
+  // The accepted art pack the build is asked for (S-483): left out for none, else a name
+  // /api/controls lists under `pack`. Saved with the request, so a rebuild or an edit keeps it.
+  pack?: string;
 }
 
 // The plan as the server sends it: ai/schema.py ZonePlan.to_dict, every field
@@ -167,6 +170,8 @@ export interface GenerateResult {
   // The Texture_Mode that drew it when EQ_S3D_TEXTURE_PROVIDER won over the choice
   // (S-238): placeholder, procedural or library; "" when the choice drew it.
   texture_override?: string;
+  // The art pack the build was asked for (S-483); "" none; absent from a server before it.
+  pack?: string;
 }
 
 // /api/version — the code the server process loaded vs. what's on disk now.
@@ -280,6 +285,8 @@ export interface ControlsListing {
   topology_zone_types?: string[];
   // The edits the edit route takes, and what each asks for (edits.ts).
   edit_ops?: EditOpListing[];
+  // S-483: the accepted art packs a build can be asked for ("" by default: none).
+  pack?: { values: string[]; default: string };
 }
 
 // A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): how the
@@ -683,6 +690,8 @@ export interface ZoneVersionEntry {
   textures?: string;
   // The env override that drew it ("" when the choice did; S-238).
   texture_override?: string;
+  // The art pack its request asked for ("" none; S-483).
+  pack?: string;
   glb_url: string;
   zone_url: string;
   map_url: string;

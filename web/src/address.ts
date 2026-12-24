@@ -16,8 +16,9 @@
 //   edges=N:river,W:zoneline        the sides named (the rest stay mountain)
 //   district_plan=tomb:goblin,,temple   one entry per District: theme[:race]
 //
-// One field rides at the body's top level, not in `controls`, and keeps its name here:
+// Two fields ride at the body's top level, not in `controls`, and keep their names here:
 //   textures=library                    the Textures field (S-223): recipe or library
+//   pack=painted_all                    the Art pack field (S-483): a name /api/controls lists
 //
 // One key is not a build input: where to look once the build is in (S-342):
 //   focus=room_2                        a room, corridor (corr_3) or region (lava_6) id, or
@@ -63,9 +64,9 @@ const FIELDS: [string, string, Kind][] = [
 ];
 const SIDES = ["N", "E", "S", "W"];
 const DISTRICT_SLOTS = [1, 2, 3];
-const TOP_KEYS = new Set(["mode", "seed", "prompt", "generate", "edges", "district_plan", "textures", "focus"]);
+const TOP_KEYS = new Set(["mode", "seed", "prompt", "generate", "edges", "district_plan", "textures", "pack", "focus"]);
 // The top-level request fields the Controls panel shows: request key -> element id.
-const TOP_FIELDS: [string, string][] = [["textures", "textures"]];
+const TOP_FIELDS: [string, string][] = [["textures", "textures"], ["pack", "pack"]];
 
 const el = (id: string) => document.getElementById(id) as HTMLInputElement & HTMLSelectElement;
 
@@ -233,6 +234,13 @@ export function rebuildQuery(
   while (slots.length && !slots[slots.length - 1]) slots.pop();
   if (slots.length) q.set("district_plan", slots.join(","));
   return q;
+}
+
+// The Art pack as the request carries it (S-483): the field `pack` only when one is chosen
+// and the control applies; None ("") sends nothing, so the build is the one it always was.
+export function packField(applies: (id: string) => boolean): { pack?: string } {
+  const pack = applies("pack") ? read("pack", "select") : "";
+  return pack ? { pack } : {};
 }
 
 // The query with the build's seed and generate=1, as the page's own address:

@@ -23,7 +23,7 @@ import { initEdits, setEditBuild, setEditBusy, setEditOps } from "./edits";
 import { drawSockets } from "./sockets";
 import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
-import { applyAddress, rebuildQuery, withSeed } from "./address";
+import { applyAddress, packField, rebuildQuery, withSeed } from "./address";
 import { openGallery } from "./gallery";
 import { initRulesLink } from "./ruleslink";
 import { maybeStartTour, startTour, VIEWER_TOUR } from "./tour";
@@ -319,6 +319,15 @@ function texturesDrawn(textures: string, override: string | undefined): string {
   return `${mode} (EQ_S3D_TEXTURE_PROVIDER; chose ${textureLabel(textures)})`;
 }
 
+// The Textures line's words for the art pack a version was asked for (S-483): its name, and
+// that it drew nothing where the build was painted (Recipe, or the env override's
+// procedural or placeholder), which skips every pack.
+function packDrawn(pack: string | undefined, textures: string, override: string | undefined): string {
+  if (!pack) return "";
+  const painted = override ? override !== "library" : textures === "recipe";
+  return `; art pack ${pack}${painted ? " (not drawn: painted textures draw no pack)" : ""}`;
+}
+
 function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const b = sidecar.bounds;
   const wx = (b.max[0] - b.min[0]).toFixed(0);
@@ -350,7 +359,7 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
     const div = document.createElement("div");
     div.className = "row";
     div.id = "r-textures";
-    div.innerHTML = `<span>Textures</span><span id="m-textures">${texturesDrawn(result.textures, result.texture_override)}</span>`;
+    div.innerHTML = `<span>Textures</span><span id="m-textures">${texturesDrawn(result.textures, result.texture_override)}${packDrawn(result.pack, result.textures, result.texture_override)}</span>`;
     extra.appendChild(div);
   }
   // The build's textures (S-277): the sidecar's Texture_Manifest, a blend as its two
@@ -646,6 +655,8 @@ function applies(id: string, s: ControlState): boolean {
   }
   // The Districts group: only with Districts on.
   if (DISTRICT_CONTROLS.includes(id)) return usesControl(s.zoneType, "districts") && s.districts;
+  // The art pack (S-483): wherever the Textures field applies.
+  if (id === "pack") return usesControl(s.zoneType, "textures");
   return usesControl(s.zoneType, id);
 }
 
@@ -756,6 +767,7 @@ async function doGenerate() {
   const districtPlan = districts ? readDistrictPlan() : [];
   // Textures (S-223): "Default" ("") is left out (the server's rules).
   const textures = on("textures") ? sel("textures") : "";
+  const pack = packField(on);
   const params: GenerateParams = {
     controls: {
       zone_type: zoneType,
@@ -785,6 +797,8 @@ async function doGenerate() {
       ...(districtPlan.length ? { district_plan: districtPlan } : {}),
     },
     ...(textures === "recipe" || textures === "library" ? { textures } : {}),
+    // The art pack (S-483): sent only when one is chosen (address.ts packField).
+    ...pack,
     ...(seed !== undefined ? { seed } : {}),
   };
   console.log(
@@ -812,7 +826,7 @@ async function doGenerate() {
     (districts ? " districts=on" : "") +
     (districtRel ? ` district_relationship=${districtRel}` : "") +
     (districtPlan.length ? ` district_plan=${JSON.stringify(districtPlan)}` : "") +
-    (textures ? ` textures=${textures}` : "") + seedNote,
+    (textures ? ` textures=${textures}` : "") + (pack.pack ? ` pack=${pack.pack}` : "") + seedNote,
   );
   // The link that rebuilds this request, read as it goes out (address.ts).
   const link = rebuildQuery(on);
@@ -978,6 +992,7 @@ function resultFor(entry: ZoneVersionEntry): GenerateResult | null {
     seed: entry.seeds?.seed ?? base.seed,
     textures: entry.textures ?? base.textures,
     texture_override: entry.texture_override ?? base.texture_override,
+    pack: entry.pack ?? base.pack,
     glb_url: entry.glb_url,
     zone_url: entry.zone_url,
     map_url: entry.map_url,
@@ -1220,6 +1235,7 @@ async function refreshControls(): Promise<void> {
     fillList("dungeon-theme", listing.dungeon_theme);
     fillList("dungeon-race", listing.dungeon_race);
     fillList("elemental-tint", listing.elemental_tint);
+    fillPacks(listing.pack?.values ?? []);
     copyDistrictOptions();
     fillDecorLayers(listing.decor_layers ?? []);
     setEditOps(listing.edit_ops ?? []);
@@ -1241,6 +1257,16 @@ async function refreshControls(): Promise<void> {
     console.warn("[controls]", err);    // empty list: the server's default
   }
   syncControls();
+}
+
+// The Art pack list (S-483): "None", then each pack /api/controls lists by its own name,
+// keeping the user's choice when it survives (else None).
+function fillPacks(names: string[]): void {
+  const sel = $("pack") as HTMLSelectElement;
+  const prev = sel.value;
+  for (const opt of Array.from(sel.options)) if (opt.value) opt.remove();
+  for (const name of names) sel.add(new Option(name, name));
+  sel.value = names.includes(prev) ? prev : "";
 }
 
 function fillDecorLayers(layers: DecorLayerListing[]): void {
@@ -1431,7 +1457,7 @@ for (const id of ["zone-type", "rooms", "size", "verticality", "winding", "hall-
                   "edge-n", "edge-e", "edge-s", "edge-w", "trees", "sites", "inhabitant",
                   "layout", "rule-set", ...SCALE_CONTROLS, "dungeon-theme", "dungeon-race",
                   "elemental-tint", "decor", "decor-layers", "decor-seed", "rooms-seed", "districts",
-                  "textures", ...DISTRICT_CONTROLS]) {
+                  "textures", "pack", ...DISTRICT_CONTROLS]) {
   $(id).addEventListener("keydown", (e) => {
     if ((e as KeyboardEvent).key === "Enter") doGenerate();
   });
