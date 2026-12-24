@@ -20,4 +20,4 @@ Umbrella decision numbers link to the umbrella design's
 
 ## Waiting
 
-- The multi-zone design itself: the user reviews it before anything is chosen.
+- The multi-zone design itself: it is reviewed before anything is chosen, and the review is parked (2026-12-24) until a whole dungeon has been walked in the client ([P-3-1](../P-3-rof2-eqemu/OPEN.md#p-3-1)) and one zone line works ([P-8-9](OPEN.md#p-8-9)).
