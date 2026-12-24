@@ -207,6 +207,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 433 | [`S-433-shapes-that-read`](slices/S-433-shapes-that-read/tasks.md) | done 2026-12-16 | 4 | Clovers with distinct leaves, dog bones with a narrow middle, Ts that read (P-5-370 to 372) |
 | 435 | [`S-435-wall-strip`](slices/S-435-wall-strip/tasks.md) | done 2026-12-16 | 4 | No wall strip at another texture scale (P-5-376) |
 | 436 | [`S-436-pillar-height-one-wall`](slices/S-436-pillar-height-one-wall/tasks.md) | done 2026-12-23 | 16 | Pillared rooms taller; one dungeon's walls match (P-5-373, P-5-374) |
+| 482 | [`S-482-tomb-roof-slabs`](slices/S-482-tomb-roof-slabs/tasks.md) | waiting on the user's look | 1 merge | A tomb's ceiling is long roof slabs in a running bond, a step darker than its walls; the vault painter reads its block size from the recipe |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
