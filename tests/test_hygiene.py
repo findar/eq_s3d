@@ -678,6 +678,7 @@ _ALLOWED_CLI_OPTIONS = {
     "--rooms-seed",  # rooms and Sites on the same World (world-sockets spec task 8)
     "--districts", "--district-theme", "--district-relationship",  # Districts (districts spec task 5)
     "--textures",  # the build's Texture_Mode, the page's Textures (S-229 task 1)
+    "--pack",  # an accepted art pack asked for by name, the page's Art pack (S-483 task 1)
     "--gltf",  # also write the zone as glTF (S-463 task 4)
     # the export command (export spec task 6), not generate's
     "--shortname", "--clear-spawns",

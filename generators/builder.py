@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import re
 import zlib
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from collections import Counter
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Iterator, List, Optional, Tuple
 
 from core.paths import OutputRoot
 from core.ter import TerFile
@@ -676,11 +678,20 @@ def pack_folders() -> Tuple[Path, ...]:
     folders, separated by ``os.pathsep`` (``;`` on Windows), each a pack (a folder with a
     ``pack.toml``) or a folder of packs. A pack that may not be committed lives in such a folder
     outside the repository; a build made with it can't be made again without it. A setting that
-    names no pack is refused, naming it."""
+    names no pack is refused, naming it. Inside
+    :func:`asked_pack` the asked pack's folder goes before them."""
     import os
     from core.env import env_value
     from packs import MANIFEST
 
+    asked = _asked_pack.get()
+    if asked:           # asked for by name (asked_pack): its folder first, then the rest
+        token = _asked_pack.set("")
+        try:
+            rest = pack_folders()
+        finally:
+            _asked_pack.reset(token)
+        return tuple(dict.fromkeys((PACKS_HOME / asked, *rest)))
     raw = (env_value(PACKS_SETTING) or "").strip()
     if not raw:
         return (FIXTURE_PACK,)
@@ -695,6 +706,66 @@ def pack_folders() -> Tuple[Path, ...]:
         raise ValueError(f"{PACKS_SETTING}={raw!r} names no pack: a folder with a {MANIFEST}, "
                          "or a folder of them")
     return tuple(dict.fromkeys(out))
+
+
+#: Where the committed packs are: :func:`offered_packs` reads it on each call.
+PACKS_HOME = FIXTURE_PACK.parent
+#: The committed pack this build was asked for by name (:func:`asked_pack`); "" is none.
+_asked_pack: ContextVar[str] = ContextVar("asked_pack", default="")
+
+
+def offered_packs() -> List[str]:
+    """The packs a build can be asked for by name (S-483): each folder of :data:`PACKS_HOME`
+    whose ``pack.toml`` has a ``[textures]`` table and ``may_commit = true``, by its folder
+    name, sorted. The fixture pack is not one. Read from the folder on each call."""
+    import tomllib
+    from packs import MANIFEST
+
+    out: List[str] = []
+    if not PACKS_HOME.is_dir():
+        return out
+    for folder in sorted(PACKS_HOME.iterdir()):
+        if folder.name == FIXTURE_PACK.name or not (folder / MANIFEST).is_file():
+            continue
+        try:
+            data = tomllib.loads((folder / MANIFEST).read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError):
+            continue
+        head = data.get("pack")
+        if (isinstance(data.get("textures"), dict) and data["textures"]
+                and isinstance(head, dict) and head.get("may_commit") is True):
+            out.append(folder.name)
+    return out
+
+
+def asked_pack_name() -> str:
+    """The pack this build was asked for (:func:`asked_pack`); "" when none was."""
+    return _asked_pack.get()
+
+
+@contextmanager
+def asked_pack(name: Optional[str]) -> Iterator[None]:
+    """Build what is made inside the ``with`` on this thread with the committed pack ``name``
+    (one of :func:`offered_packs`; None or "" asks for none and changes nothing). Inside it
+    :func:`pack_folders` answers the asked pack's folder, then what it answered before, so the
+    asked pack's pictures win; and the textures are drawn from those packs' sheets
+    (``texture_packs(pack_sheets())``) for the spec as well as the build, so a wall whose
+    pack picture shows courses takes its carved band and panel (S-483-Req-2). A name that is
+    not offered is a ``ValueError`` naming it and the names offered."""
+    name = name or ""
+    if not name:
+        yield
+        return
+    offered = offered_packs()
+    if name not in offered:
+        raise ValueError(f"pack {name!r} is not offered: ask for one of "
+                         f"{', '.join(offered) or '(none)'}")
+    token = _asked_pack.set(name)
+    try:
+        with texture_packs(pack_sheets()):
+            yield
+    finally:
+        _asked_pack.reset(token)
 
 
 class Packed:
