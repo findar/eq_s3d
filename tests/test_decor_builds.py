@@ -156,8 +156,11 @@ DECORATED = {
 # objects and lights); with the stock catalogue and an install it is 3eba4f31.
 # Recaptured by S-455 task 9 (51bd7ea1, the tomb goes down a Level at a time to its vault): a new
 # room graph. With tomb.toml before it (1d614759) the build is the old hash, 74fd0583.
+# Recaptured by S-482 task 2 (the tomb's ceiling of roof slabs, then its colour (72, 70, 68)): only
+# the ceiling material. With the ceiling row before S-482 (herringbone, (128, 120, 108)) the build
+# is the old hash, 542e8a30; with the slabs at their first colour (104, 98, 90) it was 20e8b16d.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "542e8a30e2bfc419c3d799ea3c7452d3bef28d060acdee31c91c6ccc35acd5d5")
+        "bb902ef502a22baa2323c48d3d21f65fc697c9a9d504e5040beb9c7f668dfd6d")
 
 
 def _spec(fields, seed, decor, name="dec"):

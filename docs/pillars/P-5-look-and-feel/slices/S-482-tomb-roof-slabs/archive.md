@@ -11,7 +11,7 @@
 
 - **Roof slabs are a vault, not a new family** (task 1): a theme gets a ceiling of its own only from the `vault` family, so the slabs are that family's running bond at a larger `block`.
 - **No new sheet slot** (task 1): the size is a recipe setting and a number in the theme's file, a new size of the room surface slot's vault. [`styles/texture_sheet.json`](../../../../../styles/texture_sheet.json) is unchanged and its test passes.
-- **A step darker than the walls** (task 2): the ceiling's colour is (104, 98, 90) against the wall's (112, 103, 94), as a roof in shadow reads.
+- **A step darker than the walls** (task 2): the ceiling's colour in the theme's file is (72, 70, 68) against the wall's (100, 96, 92). The first value, (104, 98, 90), drew lighter than the walls (brightness 77 against 71): big slabs have few dark joints, and the colour pass warms a smooth picture. At (72, 70, 68) the ceiling draws at brightness 62, as a roof in shadow reads.
 
 ## Follow-ups
 
