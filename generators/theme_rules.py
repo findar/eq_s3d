@@ -14,15 +14,21 @@ loader can't import: a liquid's look is a painted liquid, a wood's ``painter`` i
 (with its colour) or a Site material (which keeps its own), a ``profile`` is a measured style
 profile, and a pool's ``room`` is a room type. A name in ``beside`` or ``against`` is not
 checked: a file in one folder may name a theme in another.
+
+And it lists the tables keyed by theme (:data:`THEME_TABLES`, phase 4d step 5): the rule files
+with a row for each theme that a build reads, with what a theme with no row takes in each.
+:func:`leaning` says which themes have no row; ``scripts/theme_defaults.py`` prints it. It
+lists and refuses nothing: leaning on a default is allowed.
 """
 
 from __future__ import annotations
 
 import json
+import tomllib
 from pathlib import Path
-from typing import Tuple
+from typing import Dict, Iterable, NamedTuple, Optional, Tuple
 
-from ai.themes import THEMES_DIR, Theme, ThemeError, load_theme, load_themes
+from ai.themes import THEMES_DIR, Theme, ThemeError, load_theme, load_themes, themes
 from generators.rule_registry import RuleFamily
 from generators.textures.recipes import RecipeError, load_recipes, parse_recipes
 
@@ -94,6 +100,67 @@ def check_theme(path: Path) -> None:
                        "fallback": book.fallback})
     except RecipeError as err:
         raise ThemeError(f"{path}: {str(err).replace('materials[', 'surfaces[', 1)}") from err
+
+
+# ---------------------------------------------------------------------------
+# The tables keyed by theme, and who leans on a default (phase 4d step 5)
+# ---------------------------------------------------------------------------
+
+#: The folder of rule files (``rules/``).
+RULES_DIR = Path(THEMES_DIR).parent
+
+
+class ThemeTable(NamedTuple):
+    """One table with a row for each theme, that a build reads."""
+    name: str                   # what the check calls it
+    file: str                   # the rule file, under ``rules/``
+    rows: Tuple[str, ...]       # the keys down to the table whose keys are themes; () the top level
+    beside: Tuple[str, ...]     # keys of that table that are not themes
+    no_row: str                 # what a theme with no row takes, as its reader does it
+
+
+#: The tables keyed by theme that a build reads, each with what a theme with no row takes.
+#: Left out: the tables no build reads (the doors' ``[themes]``, the stock zones), the ones
+#: keyed by race, and every condition (``themes = [...]``, ``when``, ``implied_by``), which has
+#: no row to lack.
+THEME_TABLES: Tuple[ThemeTable, ...] = (
+    ThemeTable("purposes", "rooms/purposes.toml", ("purposes",), (),
+               "it takes the room types of the file's default theme, under its own name"),
+    ThemeTable("topology", "topology/themes.toml", (), ("default", "races"),
+               "it takes the default entry: its rule set, and no layers of its own"),
+    ThemeTable("doorways", "doors/themes.toml", ("doorways",), ("default",),
+               "it takes the default list of doorway textures"),
+    ThemeTable("scales", "rooms/scales.toml", ("themes",), (),
+               "it has no Layer of its own: a room keeps the default Layer and its race's, kind's and type's"),
+    ThemeTable("decor weights", "decor/rooms.toml", ("weights", "themes"), (),
+               "it has no Weights of its own: a room keeps the default Weights and its other Layers'"),
+    ThemeTable("decor layers", "decor/themes.toml", (), ("default", "races"),
+               "it has no decor layer of its own: its race's and the request's still stand"),
+    ThemeTable("decor sets", "decor/sets.toml", ("themes",), (),
+               "it has no Set of its own: a room takes its race's and zone type's Sets, then the neutral Set"),
+    ThemeTable("lights", "lights/districts.toml", ("purpose",), (),
+               "it has no light of its own: each room keeps its room type's light, and its brief lists none"),
+)
+
+
+def leaning(names: Optional[Iterable[str]] = None,
+            rules_dir: Optional[Path] = None) -> Dict[str, Tuple[str, ...]]:
+    """For each table of :data:`THEME_TABLES`, by its name: the themes with no row in it, so
+    that take what its ``no_row`` says. ``names``: the themes asked about, in that order; the
+    themes that have a file (``ai.themes.themes()``, the setting's folders too) when not given.
+    The rule files are read plainly, with no reader: a file a reader would refuse still lists,
+    and a table that is not there has no rows."""
+    asked = tuple(t.name for t in themes()) if names is None else tuple(names)
+    folder = Path(rules_dir) if rules_dir else RULES_DIR
+    out: Dict[str, Tuple[str, ...]] = {}
+    for table in THEME_TABLES:
+        with open(folder / table.file, "rb") as f:
+            rows = tomllib.load(f)
+        for key in table.rows:
+            rows = rows.get(key, {}) if isinstance(rows, dict) else {}
+        have = set(rows) - set(table.beside) if isinstance(rows, dict) else set()
+        out[table.name] = tuple(n for n in asked if n not in have)
+    return out
 
 
 RULE_FAMILY = RuleFamily(
