@@ -12,9 +12,9 @@
   },
   "seed": 6
  },
- "seconds": 5.7,
+ "seconds": 4.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "3e8f73706843195b",
+ "planned": "38909308597ebeb5",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -30,24 +30,24 @@
  "warnings": [],
  "files": {
   "classic_dramatic.attach.json": {
-   "attachments": "f9ab69108d0ef52e",
+   "attachments": "8c692ff64b704994",
    "version": "d4735e3a265e16ee"
   },
   "classic_dramatic.eqg": {
    "craft_trim_sill_wall.dds": "39ebb12b7914f2b2",
-   "ter_classic_dramatic.ter": "ac0372f2072625f7",
+   "ter_classic_dramatic.ter": "c315d58869bbe6dc",
+   "craft_trim_skulls_wall.dds": "be2e0bb7241c7d18",
    "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
    "classic_dramatic.zon": "aa5e9097bfb33aa3",
    "tomb_ceiling.dds": "7f6e340cb42c37e0",
    "tomb_doorframe_wall.dds": "de87b963e6e548c9",
    "tomb_floor.dds": "a666141eff0f9e64",
-   "craft_trim_knuckles_wall.dds": "51145db2720b5ab5",
    "tomb_wall.dds": "24f222b78a37b1ec",
    "eqs_door_tomb.dds": "6617cf52e79d6f8f",
    "craft_ossuary_shelves_wall.dds": "d55341cd1fd13546",
-   "(the archive)": "a6c0fda5d94e5ff0"
+   "(the archive)": "c73d0f51f6259c63"
   },
-  "classic_dramatic.glb": "4678939e29524609",
+  "classic_dramatic.glb": "f1ac1a098ebb7016",
   "classic_dramatic.rooms.json": {
    "recipe": "f4de2387c8229fd6",
    "rooms": "4f53cda18c2baa0c",
@@ -63,8 +63,8 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "aa4ad01e5215b740",
-   "materials": "b2f54752ae2f9b91",
-   "rooms": "3ff34654757da675",
+   "materials": "e0b5a545bca629cc",
+   "rooms": "d2113d72f1166bf0",
    "corridors": "41c7cc47af779bef",
    "lights": "7218d6cc6bba40c3",
    "regions": "4f53cda18c2baa0c",
@@ -93,7 +93,7 @@
    "gates": "80219080d340faf9",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "7e857df92fcf3695",
+   "textures": "9047534f9946add4",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "c4b43ce461508717",
    "layout": "fc6202986e1cc3fc"

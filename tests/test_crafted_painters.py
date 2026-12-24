@@ -18,7 +18,7 @@ LAYOUTS = [
 ] + [
     ("vault", {"layout": v}) for v in ("rib", "corbel", "coffered")
 ] + [
-    ("trim", {"profile": v}) for v in ("moulding", "dentil", "rope", "strap", "sill", "knuckles", "surround",
+    ("trim", {"profile": v}) for v in ("moulding", "dentil", "rope", "strap", "sill", "skulls", "surround",
                                        "architrave", "rustic", "gauged", "stucco", "casing",
                                        "riveted", "gilt")
 ] + [

@@ -185,7 +185,7 @@ def test_a_bone_wall_stands_on_the_dungeons_wall_with_a_shelf_and_a_cap():
     # "dungeon": the room's own wall before the look, the brick the walls round it wear.
     assert bones.wall_base == crypt.wall_material == "goblin_fortress_wall"
     assert bones.wall_trim == "craft_trim_sill_wall" and bones.wall_trim in spec.materials
-    assert bones.wall_cap == "craft_trim_knuckles_wall" and bones.wall_cap in spec.materials
+    assert bones.wall_cap == "craft_trim_skulls_wall" and bones.wall_cap in spec.materials
     assert crypt.wall_base == crypt.wall_trim == crypt.wall_cap == ""
     for bad in ({"floor": "craft_black_marble", "base": "dungeon"},                # no wall
                 {"wall": "craft_ossuary", "base": "craft_black_marble"},            # no wall recipe

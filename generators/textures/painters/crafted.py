@@ -766,31 +766,30 @@ def _wear(tone, rng, n, dirt=0.16, chips=0.1):
 #: A brick sill's bands (S-453): the row its face starts at, the row its shadow starts at, and
 #: how many brick ends cross the tile.
 SILL = (44, 214, 7)
-#: A knuckle cornice's bands (S-453): the lip's foot, the chamfer's foot, and where the shadowed
-#: wall under the bones starts.
-KNUCKLES = (30, 48, 226)
+#: A skull cornice's bands (S-487): the foot of its flat top, of its rope, of the band its skulls
+#: are carved in, and of its lower band (where the shadowed wall under it starts); how many
+#: skulls cross the tile, and how long a stone of the course is.
+SKULL_COURSE = (26, 72, 208, 232, 4, 128)
 
 
-def knuckle_heads(jitter):
-    """The bone ends of a knuckle cornice: their height, and which end each pixel belongs to
-    (-1 off every end). *jitter* is the painter's first draw, ``rng.uniform(-0.06, 0.06, (2, 4))``."""
-    lip, chamfer, foot = KNUCKLES
-    n = 4
-    w = SIZE / n
-    h = np.zeros_like(X, dtype=np.float64)
-    ids = np.full(X.shape, -1, np.int64)
-    for row, cy in enumerate((98, 174)):
-        for k in range(n):
-            cx = (k + 0.5 * row) * w + w / 2
-            r = 34 * (1 + jitter[row, k])
-            head = np.maximum(_dome(_ellipse(cy, cx - r * 0.3, r * 0.95, r * 0.7)),
-                              _dome(_ellipse(cy, cx + r * 0.3, r * 0.95, r * 0.7)))
-            notch = np.exp(-((_wrap(X - cx) / (r * 0.22)) ** 2)) * np.exp(-((_wrap(Y - cy) / (r * 0.6)) ** 2))
-            new = (head - notch * 0.14 * head) * (0.9 + jitter[row, k])
-            ids = np.where(new > h, row * n + k, ids)
-            h = np.maximum(h, new)
-    off = (Y < chamfer) | (Y >= foot)
-    return np.where(off, 0, h), np.where(off, -1, ids)
+def skull_course():
+    """An ossuary's cornice (S-487): a stone course with a thin twisted rope over a row of carved
+    skulls, each the same, with clean teeth. Its height (0 the wall under it, 1 its flat top),
+    where a skull is cut through (sockets, nose), and the joints between its stones."""
+    top, rope, band, foot, n, stone = SKULL_COURSE
+    h = np.select([Y < top, Y < rope, Y < band, Y < foot], [1.0, 0.5, 0.42, 0.72], 0.0)
+    cy, half = (top + rope) / 2, (rope - top) / 2 - 3
+    rise = np.clip(1 - ((Y - cy) / half) ** 2, 0, 1)
+    t = ((X + (Y - cy)) % (SIZE / 12)) / (SIZE / 12)
+    strand = np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1))
+    h = np.where(rise > 0, np.maximum(h, 0.5 + 0.5 * np.sqrt(rise) * (0.3 + 0.7 * strand)), h)
+    holes = (rise > 0.15) & (t < 0.06)                      # the cut between two strands
+    for k in range(n):
+        prof, cut = _skull((rope + band) / 2, (k + 0.5) * SIZE / n, 2.5, lean=0.0, carved=True)
+        h = np.where(prof > 0, 0.45 + 0.5 * prof, h)
+        holes = (holes & ~(prof > 0)) | cut
+    joint = (np.minimum(X % stone, stone - X % stone) < 1.5) & (Y < foot)
+    return h.astype(np.float32), holes, joint
 
 
 def _profile(y, steps):
@@ -845,21 +844,15 @@ def trim(params, base_color, seed):
         tone = np.where(under, 0.06 + ((Y - foot) / (SIZE - foot)) * 0.2, tone)
         tone = tone + (fbm(rng, 8, 3) - 0.5) * 0.1
         return _finish(tone, rng, base_color, grit=0.06)
-    elif prof == "knuckles":
-        # An ossuary's cornice (S-453): a plain chamfered stone lip against the ceiling, as a
-        # crypt's string course or impost is, over a course of long bones stacked ends out,
-        # the way the Paris catacombs face their bone walls with rows of femur and tibia
-        # heads. Each end shows its two knuckles; the rows are staggered and the gaps between
-        # the ends are dark, the bones running back into the wall. The tile's top is the
-        # ceiling side.
-        lip, chamfer, foot = KNUCKLES
-        h, _ = knuckle_heads(rng.uniform(-0.06, 0.06, (2, 4)))
-        tone = np.where(h > 0.02, 0.3 + h * 0.55 + _emboss(h * 60, 0.08), 0.1)
-        tone = np.where(Y < lip, 0.7 - (Y / lip) * 0.08, tone)
-        tone = np.where(lip - Y == 1, 0.85, tone)
-        tone = np.where((Y >= lip) & (Y < chamfer), 0.5 - (Y - lip) / (chamfer - lip) * 0.3, tone)
+    elif prof == "skulls":
+        # An ossuary's cornice (S-487), in place of S-453's rows of bone ends, which read as cut
+        # logs: dressed stone, a rope and a row of carved skulls. The tile's top is the ceiling side.
+        foot = SKULL_COURSE[3]
+        h, holes, joint = skull_course()
+        tone = 0.44 + _emboss(h * 40, 0.16) + h * 0.14
+        tone = np.where(holes, 0.14, np.where(joint, 0.26, tone))
         tone = np.where(Y >= foot, 0.06 + ((Y - foot) / (SIZE - foot)) * 0.22, tone)
-        tone = tone + (fbm(rng, 12, 3) - 0.5) * 0.1
+        tone = tone + (fbm(rng, 12, 3) - 0.5) * 0.08
         return _finish(tone, rng, base_color, grit=0.05)
     elif prof == "surround":
         # A door surround's dressed stone (S-453): one squared block to the repeat, laid

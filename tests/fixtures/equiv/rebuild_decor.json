@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 12.1,
+ "seconds": 11.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
@@ -27,7 +27,7 @@
  "warnings": [],
  "files": {
   "rebuild_decor.attach.json": {
-   "attachments": "ec95b8a4acb76142",
+   "attachments": "827ac304aa1360d1",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.eqg": {
@@ -43,6 +43,7 @@
    "prop_fixture_throne.mod": "829b3992b410170e",
    "tomb_rock_wall.dds": "dfc1fba27709001f",
    "prop_fixture_1b2d286bed.dds": "81b6ff924910dd65",
+   "craft_trim_skulls_wall.dds": "be2e0bb7241c7d18",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
    "tomb_floor_covered_rubble.dds": "83b907db97738f40",
    "prop_fixture_candle_stand.mod": "3cfc53852285e608",
@@ -52,7 +53,6 @@
    "tomb_doorframe_wall.dds": "de87b963e6e548c9",
    "tomb_floor.dds": "a666141eff0f9e64",
    "prop_fixture_a72d6282dd.dds": "1c91b5a570fa751c",
-   "craft_trim_knuckles_wall.dds": "51145db2720b5ab5",
    "rebuild_decor.zon": "7781dec4b8d8e84a",
    "tomb_wall.dds": "24f222b78a37b1ec",
    "prop_fixture_99c062eb88.dds": "71adddb373582145",
@@ -65,10 +65,10 @@
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "ter_rebuild_decor.ter": "4d2953bc427c8db2",
-   "(the archive)": "816f898712fd8ca2"
+   "ter_rebuild_decor.ter": "4651ab6210c6dab5",
+   "(the archive)": "b634cacf9c6c44c6"
   },
-  "rebuild_decor.glb": "7d5df927998c207f",
+  "rebuild_decor.glb": "9135e3a776e7c7ce",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
    "rooms": "dd783e625d70ffba",
@@ -84,8 +84,8 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "9c2413d153a30f1a",
-   "materials": "52b7786909d4581a",
-   "rooms": "b6e55c7c70e83983",
+   "materials": "e0b060891cdda601",
+   "rooms": "68d8dc4d3e51ede3",
    "corridors": "53678215854a3831",
    "lights": "b511c1a2c4573137",
    "regions": "4f53cda18c2baa0c",
@@ -115,7 +115,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "026fba0f0c93c5d4",
+   "textures": "2ff10f5c66467286",
    "decor": "f80d1c5ee2f55722",
    "corridors": "54b7f7f37c52f689",
    "sockets": "880e3435a115ffeb",

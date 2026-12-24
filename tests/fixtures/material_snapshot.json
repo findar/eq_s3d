@@ -3592,16 +3592,6 @@
    "procedural",
    "86309a3bd0673d35"
   ],
-  "craft_trim_knuckles_wall": [
-   "craft_trim_knuckles_wall.dds",
-   [
-    122,
-    112,
-    98
-   ],
-   "procedural",
-   "7376e2006dc2d7dd"
-  ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
    [
@@ -3611,6 +3601,16 @@
    ],
    "procedural",
    "633c852caa9f9db0"
+  ],
+  "craft_trim_skulls_wall": [
+   "craft_trim_skulls_wall.dds",
+   [
+    122,
+    112,
+    98
+   ],
+   "procedural",
+   "7bf356e26211166b"
   ],
   "tomb_ceiling": [
    "tomb_ceiling.dds",
@@ -3674,16 +3674,6 @@
    "procedural",
    "86309a3bd0673d35"
   ],
-  "craft_trim_knuckles_wall": [
-   "craft_trim_knuckles_wall.dds",
-   [
-    122,
-    112,
-    98
-   ],
-   "procedural",
-   "7376e2006dc2d7dd"
-  ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
    [
@@ -3693,6 +3683,16 @@
    ],
    "procedural",
    "633c852caa9f9db0"
+  ],
+  "craft_trim_skulls_wall": [
+   "craft_trim_skulls_wall.dds",
+   [
+    122,
+    112,
+    98
+   ],
+   "procedural",
+   "7bf356e26211166b"
   ],
   "tomb_ceiling": [
    "tomb_ceiling.dds",
@@ -3756,16 +3756,6 @@
    "procedural",
    "86309a3bd0673d35"
   ],
-  "craft_trim_knuckles_wall": [
-   "craft_trim_knuckles_wall.dds",
-   [
-    122,
-    112,
-    98
-   ],
-   "procedural",
-   "7376e2006dc2d7dd"
-  ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
    [
@@ -3775,6 +3765,16 @@
    ],
    "procedural",
    "633c852caa9f9db0"
+  ],
+  "craft_trim_skulls_wall": [
+   "craft_trim_skulls_wall.dds",
+   [
+    122,
+    112,
+    98
+   ],
+   "procedural",
+   "7bf356e26211166b"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -3818,16 +3818,6 @@
    "procedural",
    "86309a3bd0673d35"
   ],
-  "craft_trim_knuckles_wall": [
-   "craft_trim_knuckles_wall.dds",
-   [
-    122,
-    112,
-    98
-   ],
-   "procedural",
-   "7376e2006dc2d7dd"
-  ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
    [
@@ -3837,6 +3827,16 @@
    ],
    "procedural",
    "633c852caa9f9db0"
+  ],
+  "craft_trim_skulls_wall": [
+   "craft_trim_skulls_wall.dds",
+   [
+    122,
+    112,
+    98
+   ],
+   "procedural",
+   "7bf356e26211166b"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -3890,16 +3890,6 @@
    "procedural",
    "86309a3bd0673d35"
   ],
-  "craft_trim_knuckles_wall": [
-   "craft_trim_knuckles_wall.dds",
-   [
-    122,
-    112,
-    98
-   ],
-   "procedural",
-   "7376e2006dc2d7dd"
-  ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
    [
@@ -3909,6 +3899,16 @@
    ],
    "procedural",
    "633c852caa9f9db0"
+  ],
+  "craft_trim_skulls_wall": [
+   "craft_trim_skulls_wall.dds",
+   [
+    122,
+    112,
+    98
+   ],
+   "procedural",
+   "7bf356e26211166b"
   ],
   "water_ceiling": [
    "water_ceiling.dds",
@@ -3992,16 +3992,6 @@
    "procedural",
    "86309a3bd0673d35"
   ],
-  "craft_trim_knuckles_wall": [
-   "craft_trim_knuckles_wall.dds",
-   [
-    122,
-    112,
-    98
-   ],
-   "procedural",
-   "7376e2006dc2d7dd"
-  ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
    [
@@ -4011,6 +4001,16 @@
    ],
    "procedural",
    "633c852caa9f9db0"
+  ],
+  "craft_trim_skulls_wall": [
+   "craft_trim_skulls_wall.dds",
+   [
+    122,
+    112,
+    98
+   ],
+   "procedural",
+   "7bf356e26211166b"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -4144,16 +4144,6 @@
    "procedural",
    "86309a3bd0673d35"
   ],
-  "craft_trim_knuckles_wall": [
-   "craft_trim_knuckles_wall.dds",
-   [
-    122,
-    112,
-    98
-   ],
-   "procedural",
-   "7376e2006dc2d7dd"
-  ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
    [
@@ -4163,6 +4153,16 @@
    ],
    "procedural",
    "633c852caa9f9db0"
+  ],
+  "craft_trim_skulls_wall": [
+   "craft_trim_skulls_wall.dds",
+   [
+    122,
+    112,
+    98
+   ],
+   "procedural",
+   "7bf356e26211166b"
   ],
   "giant_tomb_ceiling": [
    "giant_tomb_ceiling.dds",

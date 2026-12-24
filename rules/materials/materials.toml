@@ -92,25 +92,25 @@ role = "wet_stone"
 wall = "craft_ossuary"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_knuckles"
+cap = "craft_trim_skulls"
 
 [looks.ossuary_cemented]
 wall = "craft_ossuary_cemented"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_knuckles"
+cap = "craft_trim_skulls"
 
 [looks.skull_wall]
 wall = "craft_skull_wall"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_knuckles"
+cap = "craft_trim_skulls"
 
 [looks.ossuary_shelves]
 wall = "craft_ossuary_shelves"
 base = "dungeon"
 trim = "craft_trim_sill"
-cap = "craft_trim_knuckles"
+cap = "craft_trim_skulls"
 
 [roles.bone_wall]
 about = "a wall of stacked bones and skulls"

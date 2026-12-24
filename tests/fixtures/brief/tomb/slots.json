@@ -265,44 +265,6 @@
    "drawn": true
   },
   {
-   "file": "craft_trim_knuckles_wall.png",
-   "kind": "trim",
-   "slot": "Wall trim course",
-   "repeats": "across",
-   "layout": "trim_band",
-   "size_px": 256,
-   "family": "trim",
-   "average_color": [
-    89,
-    77,
-    60
-   ],
-   "base_color": [
-    122,
-    112,
-    98
-   ],
-   "texel_density": 24.1,
-   "matches": null,
-   "pattern": "knuckles",
-   "motif": null,
-   "look": "dungeon",
-   "look_profile": "dungeon",
-   "own_targets": null,
-   "own_tolerance": 0.25,
-   "color_tolerance": 24,
-   "guides": [
-    [
-     "note",
-     "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
-    ]
-   ],
-   "layout_file": "layouts/craft_trim_knuckles_wall.png",
-   "words": "trim knuckles wall",
-   "structure_file": "structure/craft_trim_knuckles_wall.npz",
-   "drawn": true
-  },
-  {
    "file": "craft_trim_sill_wall.png",
    "kind": "trim",
    "slot": "Wall trim course",
@@ -338,6 +300,44 @@
    "layout_file": "layouts/craft_trim_sill_wall.png",
    "words": "trim sill wall",
    "structure_file": "structure/craft_trim_sill_wall.npz",
+   "drawn": true
+  },
+  {
+   "file": "craft_trim_skulls_wall.png",
+   "kind": "trim",
+   "slot": "Wall trim course",
+   "repeats": "across",
+   "layout": "trim_band",
+   "size_px": 256,
+   "family": "trim",
+   "average_color": [
+    92,
+    80,
+    63
+   ],
+   "base_color": [
+    122,
+    112,
+    98
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "skulls",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "note",
+     "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
+    ]
+   ],
+   "layout_file": "layouts/craft_trim_skulls_wall.png",
+   "words": "trim skulls wall",
+   "structure_file": "structure/craft_trim_skulls_wall.npz",
    "drawn": true
   },
   {
