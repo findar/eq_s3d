@@ -85,7 +85,8 @@ def _spec_hash(spec) -> str:
 # temple_locks recaptured 2026-12-21, each move traced to a commit that meant it and didn't
 # recapture it: Zone_Spec by c7c8a063 (its passages take their room's ceiling); .eqg by that,
 # d41ac698 (larger frame stones), d87048ab (a laid frame's courses keep their own door's height)
-# and 42e2e1ab (frames from the wall's own picture).
+# and 42e2e1ab (frames from the wall's own picture). Its .eqg recaptured by S-483 task 11: a doorway
+# frame's two sides step alike, and a wide stone's picture is drawn across the whole stone.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -104,7 +105,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
-        "9af7518bc71e2b609ad2a1ca1b4d2038fef6c175734da8dac95b9d3e57709c86"),
+        "0f9f75f65d4e2a621a9086c1618e079979705dfd892e9093afcf8be1e0991019"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",

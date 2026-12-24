@@ -18,9 +18,9 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "10/10",
-  "faces": "1620/1622/8898",
+  "faces": "1621/1623/8906",
   "failed": [],
-  "detail": "9e3c153ad7a085de"
+  "detail": "e7a49db60100f214"
  },
  "format": {
   "passed": true,
@@ -34,7 +34,7 @@
   },
   "dungeon_ladder.eqg": {
    "ladder_fortress.dds": "e4d67df08e58bad2",
-   "ter_dungeon_ladder.ter": "6c8d8a1f1b1577a1",
+   "ter_dungeon_ladder.ter": "2b5a01a891157b06",
    "dungeon_ladder.zon": "548e03e88f04aab7",
    "fortress_wall.dds": "638d2821805ff8b5",
    "fortress_ceiling.dds": "6edb4aaaee331cbe",
@@ -45,9 +45,9 @@
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
    "fortress_panel_wall.dds": "254b1d477dbdbc42",
    "ladder_slab.dds": "87a1bae81b4e74e0",
-   "(the archive)": "688b1af5c3402955"
+   "(the archive)": "467f9e9236d162ee"
   },
-  "dungeon_ladder.glb": "1a76172f9450a57c",
+  "dungeon_ladder.glb": "6551fb40ba19e5db",
   "dungeon_ladder.rooms.json": {
    "recipe": "3cc992c4ebde1b06",
    "rooms": "4f53cda18c2baa0c",
@@ -87,14 +87,14 @@
   "dungeon_ladder.zone.json": {
    "name": "118ff60c6a872cee",
    "bounds": "367311cf1314bcf6",
-   "metrics": "ba583b3634cb4428",
+   "metrics": "c65b24bbfcdbd7b7",
    "lights": "d7813acd2d78ff06",
    "regions": "4f53cda18c2baa0c",
    "rooms": "7889c1413a804d21",
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "5bf7db903e9c635a",
+   "textures": "650f37cf56a6f3f7",
    "sockets": "b784bf5148df7ad3",
    "seeds": "a94f3376e561d35e",
    "layout": "c48fad07a17fed4e",

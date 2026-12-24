@@ -20,14 +20,14 @@
   },
   "seed": 5
  },
- "seconds": 12.2,
+ "seconds": 12.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "088c3eb11ebf75fb",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "4824/4875/18567",
+  "faces": "4824/4875/18569",
   "failed": [],
   "detail": "3a9803f7ac8eb232"
  },
@@ -50,7 +50,7 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "corrupted_sanctum_abandoned_rock_floor.dds": "c11cc7b7c4bb78a4",
    "prop_fixture_goblin_barrel.mod": "4edf10c3040f9e97",
-   "ter_districts_intrusion.ter": "eca895d034039b70",
+   "ter_districts_intrusion.ter": "b9034b5bcdd2d6b3",
    "prop_fixture_candle.mod": "60cdccc90e7d330a",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "prop_fixture_goblin_brazier.mod": "76b35670e6b5bd1a",
@@ -110,7 +110,7 @@
    "prop_fixture_843a8964ac.dds": "4585297eb0fc70b3",
    "corrupted_sanctum_abandoned_rock_wall.dds": "fbb1f756af40b4d7",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
-   "districts_intrusion.zon": "efa1e0a414575084",
+   "districts_intrusion.zon": "41bc9ab544861ba9",
    "fortress_floor.dds": "10d1c5ce0b900f4a",
    "prop_fixture_stool.mod": "4cf8cea84133a61c",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
@@ -126,12 +126,12 @@
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "(the archive)": "c93a16b1f93c7ca8"
+   "(the archive)": "f9c31295c63fb8bd"
   },
-  "districts_intrusion.glb": "e1990699e48d9eab",
+  "districts_intrusion.glb": "7d79abb83251a711",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
-   "rooms": "539710f41f2d1607",
+   "rooms": "51d468b711e5c3d9",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.spec.json": {
@@ -169,14 +169,14 @@
   "districts_intrusion.zone.json": {
    "name": "6927e282b0b77f72",
    "bounds": "e828f266b411a9b0",
-   "metrics": "8653dc542bcef942",
-   "lights": "bf436a9e1a714c65",
+   "metrics": "2d14524e78980c50",
+   "lights": "b29cbf09e5a6e80a",
    "regions": "2c4e882da3b59add",
-   "rooms": "adbd2f6a7963b98a",
+   "rooms": "2425f66c1dc3ff76",
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "caca8f498501199f",
+   "textures": "b028b4475916387a",
    "decor": "22b7bdb5b79b6a97",
    "corridors": "a158b0bfa6fe07ed",
    "districts": "4d695aaeedf83ce2",
