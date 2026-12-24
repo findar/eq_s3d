@@ -9,13 +9,21 @@ tab hands its saves back: an edit saved there is what the viewer tab's next buil
 reset in one tab reaches the other. Then the rule editor's Save button, clicked: the button and
 the status line show the save, the button is greyed until the next change, and a save that
 gets no answer or is refused says why. Then the first-visit tutorials: each page shows its own
-once, not again after a reload, and again from its ? button. And the accepted art packs
-(S-483): the first dungeon, built again from the page with the Art pack control set, draws
-materials from the pack where the build without it drew none; and the baseline page shows a
-row for every theme, the first with its count and a link that asks for the pack. The Pages
-workflow runs it before it deploys.
+once, not again after a reload, and again from its ? button. The Pages workflow runs it before
+it deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
+
+With ``--pack-checks`` (off by default; the workflow does not pass it) it also checks the
+accepted art packs (S-483): the first dungeon, built again from the page with the Art pack
+control set, draws materials from the pack where the build without it drew none; and the
+baseline page shows a row for every theme, the first with its count and a link that asks for
+the pack. These two checks are written and have NEVER run under this script: the JavaScript
+each runs in the page was run by hand in a browser pane on a built site and gave what the
+checks want, and the Python round it is unrun. They stay off so they cannot hold a deploy.
+The default flips once someone runs ``python scripts/pages_smoke.py <site> --pack-checks``
+with playwright, sees both pass, and sees the first fail with the ``pack`` field taken out
+of the page's request (S-483 task 7).
 
 Needs ``pip install playwright`` and ``playwright install chromium``. It fails (exit 1) when
 the in-browser Python doesn't start, the build fails, or nothing is drawn in time.
@@ -695,6 +703,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="file prefix of the rule editor tab's screenshots")
     ap.add_argument("--tour-shots", default="pages-tour",
                     help="file prefix of the tutorials' screenshots")
+    ap.add_argument("--pack-checks", action="store_true",
+                    help="also run the two art pack checks (S-483): off by default, never yet "
+                         "run under this script")
     ap.add_argument("--pack-shot", default="pages-pack.png",
                     help="where to save the screenshot of the dungeon built with an art pack")
     ap.add_argument("--baseline-shot", default="pages-baseline.png",
@@ -740,7 +751,8 @@ def main(argv: list[str] | None = None) -> int:
         others, edit_failures, pack_failures = [], [], []
         if BUILT.match(status):
             # The same dungeon again with an art pack, from the page's own controls (S-483).
-            pack_failures = pack_build(page, args.timeout, args.pack_shot)
+            if args.pack_checks:
+                pack_failures = pack_build(page, args.timeout, args.pack_shot)
             others = page.evaluate(OTHERS_JS, args.timeout * 1000)
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
             # check_edits ends on a fresh load, which builds a zone of its own first.
@@ -754,8 +766,9 @@ def main(argv: list[str] | None = None) -> int:
                                   f"{args.rules_preview_shots}-save.png") if BUILT.match(status) else []
         tour_failures = tour_checks(browser, args.url.rstrip("/") + "/", args.timeout,
                                     args.tour_shots) if BUILT.match(status) else []
-        pack_failures += baseline_page(browser, args.url.rstrip("/") + "/", args.timeout,
-                                       args.baseline_shot) if BUILT.match(status) else []
+        if args.pack_checks and BUILT.match(status):
+            pack_failures += baseline_page(browser, args.url.rstrip("/") + "/", args.timeout,
+                                           args.baseline_shot)
         browser.close()
     if args.print_shots:
         for which in ("folded", "controls", "panel", "rules"):
