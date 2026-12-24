@@ -49,6 +49,11 @@ temple_wall = { slot = "surface" }
 tomb_doorframe_wall = { slot = "doorframe" }
 tomb_frieze_wall = { slot = "frieze" }
 tomb_panel_wall = { slot = "panel" }
+craft_trim_skulls_wall = { slot = "trim" }
+craft_ossuary_cemented_wall = { slot = "crafted" }
+craft_ossuary_shelves_wall = { slot = "crafted" }
+craft_ossuary_wall = { slot = "crafted" }
+craft_skull_wall_wall = { slot = "crafted" }
 tomb_ceiling = { slot = "surface" }
 tomb_floor = { slot = "surface" }
 tomb_rock_wall = { slot = "surface" }

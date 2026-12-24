@@ -18,6 +18,51 @@
    "sha256": "bde1c215ea4defa306494805ba12b32e28307782f9386a90993919df9cd02043",
    "style": "5dc861e82eba3de0"
   },
+  "craft_ossuary_cemented_wall.png": {
+   "accepted": "2026-12-24",
+   "candidate": 0,
+   "fingerprint": "09fcf4e4011995dcc64faea9d8a68689cc1e83530b9c3510c319cba3f3bab175",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "bb3a60426d9655ebe85c3a7280c76925781fc75f48a11fc07ceaaf92f86b953a",
+   "style": "a460661cd1c80564"
+  },
+  "craft_ossuary_shelves_wall.png": {
+   "accepted": "2026-12-24",
+   "candidate": 1,
+   "fingerprint": "6cf3e3dfebbadcde668029f228c1d2216de02dc57f39fd08238ae3f2877ecbd6",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "5268a2530c6b526a95cb9a6aa91e65b19c4155c21c6649867311e11c2bb6a002",
+   "style": "a460661cd1c80564"
+  },
+  "craft_ossuary_wall.png": {
+   "accepted": "2026-12-24",
+   "candidate": 1,
+   "fingerprint": "78fd1d57739317083c05adacc51099a6311e4fe10958c49e94817094bb452c5c",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "9715e529086dc7d38bbb8e384410b4b74259b3a40af1c7228d2f253b7edf99a8",
+   "style": "a460661cd1c80564"
+  },
+  "craft_skull_wall_wall.png": {
+   "accepted": "2026-12-24",
+   "candidate": 1,
+   "fingerprint": "a6468dd62d42e28d6bfed136616a3d76b789abe32de1c24419b8bc829bd23eba",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "c5958bb9bea72422046522110d43a3b797f44e0057d84e11d1036c43a3d3241b",
+   "style": "a460661cd1c80564"
+  },
+  "craft_trim_skulls_wall.png": {
+   "accepted": "2026-12-24",
+   "candidate": 2,
+   "fingerprint": "d33e0f41dfcad117e8aa1246ffab4b1fa89455509dfd15b74f124a1574e3b9d1",
+   "method": "slab",
+   "seed": 1,
+   "sha256": "f16560eaf20190c86f6c98265e3dc6fcdcb60c2e993775bae78795f3b7f03585",
+   "style": "a460661cd1c80564"
+  },
   "doorway_floor_stone_sand_trimsheet_wall.png": {
    "accepted": "2026-12-23",
    "candidate": 1,
