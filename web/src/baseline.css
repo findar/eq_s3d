@@ -1,0 +1,31 @@
+/* The art pack baseline page (web/baseline.html). */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --bg: #0a0a12; --panel: #11141d; --line: #262c3a; --accent: #6fb3ff;
+  --text: #c8d0dc; --muted: #6a7484; --good: #7fd49a; --bad: #e08a8a; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--text);
+  font: 14px "Segoe UI", "Helvetica Neue", sans-serif; }
+a { color: var(--accent); }
+header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: center; padding: 0.6rem 1rem; background: var(--bg);
+  border-bottom: 1px solid var(--line); }
+.brand { font-weight: 600; }
+select { background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 4px; padding: 0.2rem 0.4rem; font: inherit; }
+main { padding: 1rem 1rem 3rem; max-width: 70rem; }
+.muted { color: var(--muted); }
+#about { max-width: 52rem; margin-bottom: 0.6rem; }
+#status { min-height: 1.4em; margin-bottom: 0.8rem; }
+#status.error { color: var(--bad); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase;
+  letter-spacing: 0.04em; }
+tbody th { font-weight: 600; white-space: nowrap; }
+td.count { white-space: nowrap; }
+tr.done.all td.count { color: var(--good); }
+tr.counting td.count, tr.waiting td.count { color: var(--muted); }
+tr.failed td.count, tr.failed td.rest { color: var(--bad); }
+td.rest code { display: inline-block; margin: 0 0.5rem 0.15rem 0; color: #fff; font-size: 13px; }
+tfoot th, tfoot td { border-top: 2px solid var(--line); border-bottom: none; font-weight: 600; }

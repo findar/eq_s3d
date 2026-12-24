@@ -21,4 +21,4 @@ Index entry: [`tasks.md`](../tasks.md) task 6.
 - Not looked at by a person: task 7's smoke run opens it, and the look (task 9) starts from it.
 
 ## Result
-
+✔ 13875d04 · quick ✔ 6134 passed; gate and full: lead batch. Seen in a browser on the pages build served locally.

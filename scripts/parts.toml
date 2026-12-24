@@ -354,6 +354,7 @@ modules = [
     "generators.edits",
     "generators.mapgeom",
     "generators.mapview",
+    "generators.pack_baseline",  # counts what an asked art pack draws of each theme's pinned zone
     "generators.pipeline",
     "generators.rebuild",
     "generators.resize",  # the resize edit ops: they redraw a saved spec
