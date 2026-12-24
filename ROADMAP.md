@@ -13,6 +13,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 ## In flight
 
 - **Re-architecture phase 4d** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), at its step 8: steps 2 to 7 are done ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md), [477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md), [478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md), [481](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md), [484](docs/pillars/P-9-engineering/slices/S-484-theme-list/archive.md) closed on 2026-12-23, [485](docs/pillars/P-9-engineering/slices/S-485-theme-checks/archive.md) on 2026-12-24), and the whole corpus and the commit check are clean over the phase so far. A theme is added by its file alone, and three checks keep it so. Step 8, the brief reads the theme files, is in flight as step 486 on its branch. Phase 5 stays paused after its step 4.
+- **Step 486, [the brief reads the theme files](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/tasks.md)** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), re-architecture phase 4d step 8, the phase's last, opened 2026-12-23: the theme brief takes a theme's colours, words and where they hold from its file, not from the tables in `generators/semantics.py`, and the tomb brief must come out value for value; the brief then names every look a role its sampled rooms asked for can pick (the tomb's fourth bone wall, which 8 plans did not draw) and the theme's doorway frame, each marked drawn or not. Its close is the phase's close, after which phase 5 picks up at its step 5. No build changes; no look.
 - **Step 49**, each in its own session, opened 2026-11-30 from unblocked open items: [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md).
 - **Steps 52 and 54**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md).
 - **Steps 56 and 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
@@ -517,6 +518,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 483 | [accepted packs](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) | P-5 | in flight |
 | 484 | [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md) | P-9 | done 2026-12-23 |
 | 485 | [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md) | P-9 | done 2026-12-23 |
+| 486 | [brief theme files](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

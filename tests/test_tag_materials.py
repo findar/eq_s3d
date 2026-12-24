@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from generators.materials import apply_tag_materials, load_materials, look_names, own_tags, parse_materials
+from generators.materials import (apply_tag_materials, choices_for, default_materials, load_materials, look_names,
+                                 looks_for, own_tags, parse_materials, register_look)
 from generators.topology.graph import Edge, Node, TopologyGraph
 from generators.topology.rewrite import apply_rule, find_matches
 from generators.topology.ruleset import RuleSetError, load_rule_set
@@ -238,3 +239,147 @@ def test_a_brick_frame_is_painted_in_the_walls_own_colour():
     wall = recipe_rgb("wizard_lair_wall", (92, 86, 100)).reshape(-1, 3).mean(axis=0)
     frame = recipe_rgb(room.door_surround, spec.materials[room.door_surround].color).reshape(-1, 3).mean(axis=0)
     assert max(abs(a - b) for a, b in zip(wall, frame)) < 8, (wall, frame)
+
+
+# --- S-486: every look a room's roles can pick, and a look registered as a build does -------
+
+def _names(looks):
+    return {surface: tuple(look.name for look in got) for surface, got in looks.items()}
+
+
+def test_choices_for_gives_every_look_a_rooms_role_could_pick():
+    rules = parse_materials(ROLES)
+    spec = _spec(rooms=[("barracks", []), ("barracks", ["flooded"]), ("throne", []), ("throne", [])])
+    spec.rooms[3].look = "sand"
+    plain, wet, throne, own = spec.rooms
+    assert choices_for(spec, plain, rules) == {}                        # asks for nothing
+    # A role of three looks gives all three, in the role's order, on each surface it was asked for.
+    assert _names(choices_for(spec, wet, rules)) == {"floor": ("wet_a", "wet_b", "wet_c"),
+                                                     "wall": ("wet_a", "wet_b", "wet_c")}
+    assert _names(choices_for(spec, throne, rules)) == {"floor": ("pale", "black")}
+    # A room's own look wins, alone, on every surface.
+    assert _names(choices_for(spec, own, rules)) == {"floor": ("sand",), "wall": ("sand",)}
+    # A `by` row that holds for the room's theme gives its looks, not the role's own.
+    temple = _spec(theme="temple", rooms=[("throne", [])])
+    assert _names(choices_for(temple, temple.rooms[0], rules)) == {"floor": ("sand",)}
+
+
+def test_choices_for_is_the_same_in_each_district_and_holds_the_look_picked():
+    data = {**ROLES, "roles": {**ROLES["roles"],
+                               "wet_stone": {**ROLES["roles"]["wet_stone"], "scope": "district"}}}
+    rules = parse_materials(data)
+    picked = set()
+    for seed in range(24):
+        spec = _spec(rooms=[("barracks", ["flooded"])] * 4 + [("throne", [])], seed=seed)
+        for i, room in enumerate(spec.rooms):
+            room.district = i % 3
+        a, b = spec.rooms[0], spec.rooms[1]
+        assert _names(choices_for(spec, a, rules)) == _names(choices_for(spec, b, rules))
+        picked.add((looks_for(spec, a, rules)["wall"].name, looks_for(spec, b, rules)["wall"].name))
+        for room in spec.rooms:
+            choices = choices_for(spec, room, rules)
+            got = looks_for(spec, room, rules)
+            assert set(got) == set(choices)
+            assert all(got[s] in choices[s] for s in got)
+    assert any(x != y for x, y in picked)       # the Districts do pick apart; the choices don't
+
+
+BONE_LOOKS = ("ossuary_hague", "ossuary_cemented", "skull_wall", "ossuary_shelves")
+
+
+def _tomb(seed):
+    return _spec(theme="tomb", seed=seed, rooms=[("ossuary", []), ("crypt", [])])
+
+
+def _shown(spec, name):
+    m = spec.materials[name]
+    return (m.name, m.texture, tuple(m.color), m.description, m.shader)
+
+
+def test_register_look_registers_what_a_build_that_picked_the_look_does():
+    rules = default_materials()
+    built = {}                                  # look -> a zone whose ossuary picked it
+    for seed in range(200):
+        spec = _tomb(seed)
+        look = looks_for(spec, spec.rooms[0])["wall"].name
+        if look not in built:
+            apply_tag_materials(spec)
+            built[look] = spec
+        if len(built) == len(BONE_LOOKS):
+            break
+    assert set(built) == set(BONE_LOOKS)
+    assert _names(choices_for(_tomb(0), _tomb(0).rooms[0])) == {"wall": BONE_LOOKS}
+    for name in BONE_LOOKS:
+        look, picked = rules.looks[name], built[name]
+        bones = picked.rooms[0]
+        want = [bones.wall_material, bones.wall_trim, bones.wall_cap]
+        assert bones.wall_base == "goblin_fortress_wall"          # "dungeon": the room's own wall
+        # On a zone with nothing registered: the same names, in the order a build adds them.
+        bare = _tomb(0)
+        assert register_look(bare, look, "wall", "goblin") == tuple(want) == tuple(bare.materials)
+        assert register_look(bare, look, "wall", "goblin") == ()         # all held already
+        assert register_look(bare, look, "floor", "goblin") == ()        # the look has no floor
+        # On a zone that picked another look: only the wall is new, and each material equals
+        # the one the zone that picked it carries.
+        other = built[next(n for n in BONE_LOOKS if n != name)]
+        other = _tomb(other.seed)
+        apply_tag_materials(other)
+        before = [(r.floor_material, r.wall_material, r.wall_base, r.wall_trim, r.wall_cap) for r in other.rooms]
+        assert register_look(other, look, "wall", "goblin") == (bones.wall_material,)
+        for spec in (bare, other):
+            assert [_shown(spec, n) for n in want] == [_shown(picked, n) for n in want]
+        # It points no room at them.
+        assert before == [(r.floor_material, r.wall_material, r.wall_base, r.wall_trim, r.wall_cap) for r in other.rooms]
+
+
+def test_register_look_names_a_palette_look_as_a_build_does_and_registers_a_base_set():
+    data = {"looks": {"wet": {"floor": {"color": [70, 80, 80], "about": "water-stained flagstone"},
+                              "wall": {"color": [80, 90, 90], "about": "damp stone, a waterline"}},
+                      "lined": {"wall": "craft_ossuary", "base": "craft_beam", "trim": "craft_trim_sill"}},
+            "roles": {"wet_stone": {"about": "standing water", "looks": ["wet"]}},
+            "ask": [{"when": {"tag": "water"}, "role": "wet_stone"}]}
+    rules = parse_materials(data)
+    picked = _spec(rooms=[("barracks", ["flooded"])])
+    apply_tag_materials(picked, rules)
+    bare = _spec(rooms=[("barracks", [])])
+    got = register_look(bare, rules.looks["wet"], "floor", "goblin") + register_look(bare, rules.looks["wet"], "wall", "goblin")
+    assert got == (picked.rooms[0].floor_material, picked.rooms[0].wall_material) == tuple(picked.materials)
+    assert [_shown(bare, n) for n in got] == [_shown(picked, n) for n in got]
+    # A base that is a texture set is registered too, between the wall and its trim.
+    assert register_look(bare, rules.looks["lined"], "wall", "goblin") == (
+        "craft_ossuary_wall", "craft_beam_wall", "craft_trim_sill_wall")
+
+
+def test_no_look_of_a_role_with_a_choice_needs_a_frame_or_carved_tiles():
+    """The brief names a look no sampled plan drew by registering its materials alone
+    (``register_look``, S-486). It does not make what a build gives a room's wall beyond
+    them: the doorway frame of a finished wall (``apply_door_surrounds``) and a laid wall's
+    carved band and panel (``apply_wall_sets``). So no look that is one of several choices
+    may have a wall that takes either: a new look that would is seen here, and the brief must
+    then learn to make them (design.md, "What is still missed")."""
+    from generators.materials import BASE_DUNGEON, door_frame
+    from generators.textures.recipes import MATCHED_FRAME_FAMILIES, resolve
+    rules = default_materials()
+    covered = {}
+    for role in rules.roles.values():
+        for choices in (role.looks, *(looks for _when, looks in role.by)):
+            if len(choices) < 2:
+                continue
+            for name in choices:
+                look = rules.looks[name]
+                covered.setdefault(role.name, set()).add(name)
+                if "wall" not in look.surfaces:
+                    continue
+                spec = ZoneSpec(name="t", zone_type="dungeon", seed=1)
+                walls = list(register_look(spec, look, "wall", "")[:1])
+                assert walls, name
+                if look.base and look.base != BASE_DUNGEON:     # a base that is a texture set frames doors too
+                    walls.append(f"{look.base}_wall")
+                for wall in walls:
+                    assert door_frame(wall) == "", (role.name, name, wall)
+                rec = resolve(walls[0])
+                carved = (rec is not None and rec.family in MATCHED_FRAME_FAMILIES
+                          and any(rec.params.get(k) for k in ("frieze", "panel")))
+                assert look.cap or not carved, (role.name, name, walls[0])
+    assert covered == {"bone_wall": set(BONE_LOOKS),
+                       "polished": {"pale_marble", "black_marble", "sandstone"}}

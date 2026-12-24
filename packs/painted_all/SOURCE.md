@@ -21,3 +21,14 @@ tomb's trims and bone walls, and liquids. Five themes (corrupted sanctum, mine d
 city, and no theme) share the plain `dungeon_` pictures.
 
 No build reads this folder yet: a build reads a pack only when `EQ_S3D_PACKS` names it.
+
+## A stale picture
+
+`python scripts/pack_ledger.py packs/painted_all` makes each picture's fingerprint again from the
+themes as they are now and says which pictures are stale; a test runs it
+([`tests/test_pack_ledger.py`](../../tests/test_pack_ledger.py)). When a theme's material changes
+on purpose and the check then fails,
+the pack is released again from the art pipeline with the picture painted and accepted again, or
+the picture is taken out of the pack (its file, its `[textures]` line and its ledger entry) in the
+commit that changed the material. The check is never loosened: no fingerprint is typed into the
+ledger by hand, and there is no list of pictures allowed to be stale.

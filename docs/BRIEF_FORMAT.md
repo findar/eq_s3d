@@ -24,10 +24,16 @@ gathers from them what art those builds would draw. It writes one folder,
 `output/texture_brief/<label>/`, where the label joins the flags given with `_`
 (`dungeon_classic_eq_tomb`), or `--output <folder>`.
 
+**What `--seeds` changes.** More plans hold more room types, so more seeds can add Props, room
+types, tags and the materials of a room no smaller sample drew. They no longer change which of
+a role's looks or which doorway frame `slots.json` names: those are named whether a plan drew
+them or not ([below](#what-the-brief-doesnt-promise)). More seeds do turn an entry's `drawn`
+from `false` to `true`.
+
 | File | Holds | Written by | New in format 1 |
 |---|---|---|---|
 | `brief.md` | the texture brief for a person: every rule and every material, with its template | [`generators/textures/brief.py`](../generators/textures/brief.py) | no |
-| `slots.json` | every texture the plans draw, one entry a material ([below](#slotsjson)) | the same | no |
+| `slots.json` | every texture the plans draw or could have drawn in the rooms they hold, one entry a material ([below](#slotsjson)) | the same | no |
 | `pack.toml` | a pack manifest to fill in for the finished pictures ([below](#packtoml)) | the same | no |
 | `templates/<material>.png` | one template picture a material: today's picture under guide lines, for a person | the same | no |
 | `layouts/<material>.png` | the same picture alone: the tile as the generator draws it today, `tile_px` square, 24-bit colour, with no guide lines, labels or border. It is the layout a tool repaints: the stones, boards or plates are where the mesh expects them | the same | no |
@@ -72,8 +78,28 @@ the same bytes.
 
 - **The Props are what the sampled plans ask for, not every build's.** A kind joins `props.json`
   only when one of the `--seeds` plans has a room (or corridor) whose decor rules ask for it. A
-  room type the plans never drew is missing; more seeds find more. The same holds for the
-  materials in `slots.json`.
+  room type the plans never drew is missing; more seeds find more.
+- **The materials are those the sampled plans drew, and what those plans could have drawn.**
+  `slots.json` names three things: every material a sampled plan drew; every look a role those
+  plans' rooms asked for can pick (a tomb's ossuary asks for a bone wall, one of four picked
+  for each District, and all four are named); and the theme's doorway frame, where a sampled
+  plan holds a room that keeps a door. The last two are named whether a plan drew them or not,
+  and `slots[].drawn` says which. Still missed:
+  - **A role no sampled room asked for.** A room type the plans never drew asks for nothing;
+    more seeds find more.
+  - **The frame and carved tiles of a wall not drawn.** A build frames a finished wall's
+    doorways in its own masonry and lays a carved band and panel on it. The brief makes those
+    for the walls its plans drew, not for a look's wall that is only named. No look that is one
+    of several choices takes any today.
+  - **A frame's second picture.** A theme lists a second doorway picture, taken only where a
+    wall at the door draws the first. The brief names the one a frame takes beside the walls
+    its plans hold.
+  - **A frame in a theme whose sampled plans hold no room that keeps a door.** None is named
+    from the theme's list alone.
+  - **The rough form of a look not picked.** A room with hewn or rough walls draws its wall's
+    look as rough rock, under another name (`water_rock_wall` for `water_wall`). A look named
+    and not drawn is named as the rules name it, before that. No role with more than one look
+    is asked for by such a room today.
 - **Tags the layout adds are missing.** The brief reads plans, not laid-out builds. A wing is
   made when the layout runs, so a wing's tags (`garrison`, or `crypt` from a wing) are on no
   room the brief sees, and a decor rule that tests one is never reached. The `looks` list has
@@ -83,8 +109,9 @@ the same bytes.
 - **A theme's flags are not in format 1.** What a theme does beyond its look (islands, lava, its
   liquids) is keyed by its name in the code today; a later step of phase 4d makes those flags,
   and a later format may carry them.
-- **Colour roles the code doesn't read** (ceiling, trim, accent, metal) are not in it. A theme's
-  vaulted ceiling is in `slots.json`, as a material.
+- **Colour roles the code doesn't read** (ceiling, trim, accent, metal, light) come when a
+  theme's file lists them: `colours` then holds them, and `faded` stays the floor and the wall.
+  No shipped file lists one today. A theme's vaulted ceiling is in `slots.json`, as a material.
 - **The brief is not the build.** Nothing in a build reads the brief, `props.json` or
   `styles/art_style.json`.
 
@@ -100,8 +127,8 @@ the same bytes.
 | `race` | string | the race; `""` where none was given | | `--race` |
 | `seeds` | integer | how many plans were sampled | plans | `--seeds` |
 | `rooms` | integer | each plan's room count | rooms | `--rooms` |
-| `colours` | object | `{"floor": {"rgb": [r, g, b], "words": "..."}, "wall": {...}}`: the theme's floor and wall base colour and a few words for each. `{}` for a theme with no palette (none of the 12 today) or when no theme was given | `rgb` 0 to 255 | `generators/semantics.py` `PURPOSE_PALETTES[theme]` |
-| `colours_hold` | string | where `colours` apply: `"every zone"`, or `"multi-District zones"` for a theme whose palette is a District's only (in a zone of one District it keeps the base materials) | | `"every zone"` when the theme is in `semantics._THEME_PALETTES` |
+| `colours` | object | `{"floor": {"rgb": [r, g, b], "words": "..."}, "wall": {...}}`: each colour role the theme's file lists, its base colour and a few words, in the order floor, wall, ceiling, trim, accent, metal, light. Every shipped theme lists the floor and the wall today, and no other. `{}` for a theme whose file lists no colours (none of the 12 today), a theme no file has, or when no theme was given | `rgb` 0 to 255 | the theme's file, `rules/themes/<theme>.toml` `[colours.<role>]`, read by [`ai/themes.py`](../ai/themes.py) |
+| `colours_hold` | string | where `colours` apply: `"every zone"`, or `"multi-District zones"` for a theme whose palette is a District's only (in a zone of one District it keeps the base materials). `""` where `colours` is `{}` | | the theme's file, `rules/themes/<theme>.toml` `colours_hold` (`"every zone"` where the file leaves it out), read by [`ai/themes.py`](../ai/themes.py) |
 | `faded` | object | `{"abandoned": {"floor": ..., "wall": ...}, "ruined": {...}}`: the same two colours faded for an abandoned and a ruined District, each `{"rgb", "words"}`, the words starting `"<level>, faded: "` | `rgb` 0 to 255 | `semantics._desaturate(rgb, level)` at `semantics.VARIANTS` levels 1 and 2 |
 | `light` | object | `{"as built": [r, g, b], "abandoned": [...], "ruined": [...]}`: the theme's light colour at each wear level. Holds in multi-District zones only | `rgb` 0 to 1, 4 places | `semantics.purpose_light(theme, level)`, levels 0 to 2, from [`rules/lights/districts.toml`](../rules/lights/districts.toml) |
 | `room_types` | list of strings | the room types the sampled plans' rooms take, sorted (`ossuary`, `vault`) | | each plan's `room.semantic_type` |
@@ -165,7 +192,7 @@ The tags in step 2 are the plan's, with no layout: see
 
 ## `slots.json`
 
-Written by the texture brief before format 1, and unchanged by it: UTF-8, indented by one space,
+Written by the texture brief before format 1, and unchanged by it but for `slots[].drawn`: UTF-8, indented by one space,
 with no final newline and the line ends of the machine that wrote it (`\r\n` on Windows; parse
 it, don't compare its bytes). The texture sheet,
 [`styles/texture_sheet.json`](../styles/texture_sheet.json), says what each slot is.
@@ -196,6 +223,7 @@ it, don't compare its bytes). The texture sheet,
 | `slots[].layout_file` | string or null | the material's plain picture, from the brief's folder (`"layouts/tomb_wall.png"`); `null` where it has no painted recipe (a liquid, a face never seen) | |
 | `slots[].words` | string or null | what the texture shows, in the build's own words (`"frieze carved in sealed tomb stone, carved niches"`). A theme's floor and wall carry the words of `brief.json`'s `colours`; a doorway frame, band or panel names its wall's. Some are only the material's name spelled out (`"trim sill wall"`): a tool should add its own where they are thin | |
 | `slots[].structure_file` | string or null | the texture's structure, from the brief's folder (`"structure/tomb_wall.npz"`); `null` where it has no pieces or none is given yet | |
+| `slots[].drawn` | boolean | `true`: one of the sampled plans drew the material. `false`: none did, and it is named because a build of the theme can draw it: a look a role a sampled room asked for can pick, or the theme's doorway frame. An entry not drawn has every other field, its layout picture, its template and its structure file, made the same way; a tool that wants every look paints them all, and one that wants only what the sample showed keeps those that are `true` | |
 
 A tool that paints a texture starts from `layout_file` and keeps what it shows in place; the
 template is the same picture marked up for a person to read. The words are those the build's
@@ -290,10 +318,57 @@ same bytes.
 Written by the texture brief before format 1, and unchanged by it: a pack manifest for the
 finished pictures. `[pack]` is left for the owner to fill in (`name`, `source`, `author`,
 `licence`, `may_commit`), and `[textures]` has a line a material that draws a picture,
-`<material> = { slot = "<slot>" }`. The format of a pack, its `[models]` for Props and its
+`<material> = { slot = "<slot>" }`, drawn by a sampled plan or not. The format of a pack, its `[models]` for Props and its
 `[textures]`, is in [`packs/__init__.py`](../packs/__init__.py); `python scripts/check_pack.py
 <folder>` checks one ([`scripts/check_pack.py`](../scripts/check_pack.py)). A Prop's model entry
 names a `kind` from `props.json`.
+
+<a id="the-ledger-of-an-accepted-pack"></a>
+## The ledger of an accepted pack
+
+A pack of accepted pictures (the first is [`packs/painted_all/`](../packs/painted_all/SOURCE.md))
+carries a `ledger.json` beside its `pack.toml`: `pictures`, by picture file, each with the
+picture's `fingerprint` and `sha256` and how it was made. This project makes both hashes again
+to say whether a picture still answers what its theme asks
+([`scripts/pack_ledger.py`](../scripts/pack_ledger.py), `python scripts/pack_ledger.py <pack folder>`),
+so the recipe is a promise in both directions: the tool that writes the ledger and this check
+must hash the same bytes.
+
+Both are SHA-256, as lower-case hex, over a list of parts in order. Each part is preceded by
+its length in bytes as an unsigned 8-byte number, little end first.
+
+| Hash | Parts, in order |
+|---|---|
+| `sha256` | 1. the accepted picture's file, byte for byte |
+| `fingerprint` | 1. the picture's entry of `slots.json`'s `slots`, parsed, without [the keys that describe only](#keys-that-describe-only), and written again as Python's `json.dumps(entry, sort_keys=True)` does: keys sorted, `", "` between items and `": "` after a key, anything outside ASCII as `\uXXXX`, numbers as Python writes them; in UTF-8 |
+| | 2. `slots.json`'s `tile_px` as decimal text (`256`) |
+| | 3. the file `layout_file` names, byte for byte; no bytes where it is `null` |
+| | 4. the file `structure_file` names, byte for byte; no bytes where it is `null` |
+
+What follows from it:
+
+- The fingerprint covers every field of the entry but the keys that describe only, so **any
+  other field added to, removed from or renamed in `slots.json`'s entries changes every
+  picture's fingerprint**, whether or not anything about the picture changed, and every accepted
+  picture then reads as stale until its pack is released again.
+- A picture's entry is the same in every brief that names it: it depends on the material alone,
+  not on the brief's title, its theme, or the other materials in it.
+- The layout picture and the structure file are painted, so their bytes are those of this
+  project's kind of machine ([`docs/LESSONS.md`](LESSONS.md), "A build's bytes depend on the
+  processor and the system"). A fingerprint is made, and checked, on that kind of machine.
+- A picture whose fingerprint no longer matches is stale. How it is cleared is in the pack's
+  `SOURCE.md`: the pack is released again, or the picture is taken out of it; the check is never
+  loosened.
+
+<a id="keys-that-describe-only"></a>
+**Keys that describe only.** Both sides take these keys out of the entry before hashing it, so
+a picture's fingerprint is the same with and without them. A key is one of them only when it
+says nothing of what the picture must be. A key joins the list only with a line here, and in
+`DESCRIBES_ONLY` of [`scripts/pack_ledger.py`](../scripts/pack_ledger.py) in the same change.
+
+| Key | Why it is left out |
+|---|---|
+| `drawn` | whether a sampled plan drew the material: it changes with the plans sampled, not with the picture asked for |
 
 ## `styles/art_style.json`
 

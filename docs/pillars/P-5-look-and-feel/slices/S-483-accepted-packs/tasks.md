@@ -24,7 +24,7 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
   - Type: agent · Size: M · Depends: 2
   - Owns: `web/index.html`, `web/src/main.ts`, `web/src/address.ts`, `web/src/api.ts`, `tests/test_pack_control.py`, `tests/test_hygiene.py`
 
-- [ ] 4. The staleness check
+- [x] 4. The staleness check
   - Card: [cards/04-ledger.md](cards/04-ledger.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/pack_ledger.py`, `tests/test_pack_ledger.py`, `packs/painted_all/SOURCE.md`, `docs/BRIEF_FORMAT.md`
