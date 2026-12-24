@@ -9,12 +9,12 @@ Expected merges into master: 3. `agent/s488rules` (tasks 1 and 2), `agent/s488re
 
 ## Tasks
 
-- [ ] 1. The relief table in the wall styles
+- [x] 1. The relief table in the wall styles
   - Card: [cards/01-relief-rules.md](cards/01-relief-rules.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `rules/walls/rough.toml`, `rules/walls/hewn.toml`, `rules/_templates/walls.toml`, `generators/wall_styles.py`, `tests/test_wall_styles.py`, `docs/TOPOLOGY_RULES.md`
 
-- [ ] 2. Decor reads a leaning wall
+- [x] 2. Decor reads a leaning wall
   - Card: [cards/02-readers.md](cards/02-readers.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/room_context.py`, `generators/builder.py` (`_on_wall`, `WALL_MOVE`), `tests/test_room_context.py`, `tests/test_decor_builds.py`
