@@ -203,7 +203,7 @@ EXPECTED_NAMES = {
                              "gnoll_temple_doorframe_wall"},
     "dungeon_kobold_tomb_lava": {"kobold_dungeon_ceiling", "kobold_lava_floor",
                                  "kobold_lava_wall", "craft_ossuary_cemented_wall",
-                                 "craft_trim_sill_wall", "craft_trim_knuckles_wall"},
+                                 "craft_trim_sill_wall", "craft_trim_skulls_wall"},
     "dungeon_temple_no_race": {"temple_floor", "temple_wall",
                                "temple_ceiling", "temple_doorframe_wall"},
     "city": {"city_floor", "city_wall", "city_ceiling"},

@@ -35,7 +35,7 @@ MOULDINGS = ("rib", "boss", "rib_w", "rib_foot", "boss_r")
 #: No other texture has them.
 RELIEF = ("relief", "kind", "hole")
 #: ``kind``'s values.
-GROUND, SKULL, BONE, STONE = 0, 1, 2, 3
+GROUND, SKULL, BONE, STONE, WOOD = 0, 1, 2, 3, 4
 
 
 def _bonded(bond: str, block, joint: float) -> Dict[str, np.ndarray]:
@@ -274,23 +274,27 @@ def _to_edge(piece: np.ndarray) -> np.ndarray:
 def _bones(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
     """A wall of bones (``painters.crafted.bones``: stacked, cemented, or a wall of skulls): one
     piece to a bone or skull, as the painter stamps them, and piece 0 the ground between (dark
-    gaps, or mortar). No joint: the ground is what lies between two bones. The shelves' boards
-    and posts aren't read out."""
+    gaps, or mortar). No joint: the ground is what lies between two bones. A shelved wall's
+    boards and upright are pieces too, of ``kind`` ``WOOD`` (S-487): no other family's file
+    uses that kind."""
     from .painters.crafted import bones_wall
     wall = bones_wall(params, seed)
     if wall is None:
         return None
     bone = wall.ids >= 0
     piece = np.where(bone, wall.ids + 1, 0)
-    return {"piece": piece, **_boxed(piece), "edge": _to_edge(piece), "joint": 0.0,
+    wood = bone & (wall.kind == 2)
+    whole = (0,) + tuple(int(v) for v in np.unique(piece[wood]))     # a board runs the tile's width
+    return {"piece": piece, **_boxed(piece, whole=whole), "edge": _to_edge(piece), "joint": 0.0,
             "relief": wall.h / float(wall.h.max()),
-            "kind": np.where(bone, np.where(wall.kind == 1, SKULL, BONE), GROUND), "hole": wall.holes & bone}
+            "kind": np.where(bone, np.where(wall.kind == 1, SKULL, np.where(wall.kind == 2, WOOD, BONE)), GROUND),
+            "hole": wall.holes & bone}
 
 
 def _trim(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
-    """A trim whose profile is read out (``painters.crafted.trim``): a brick sill and a knuckle
+    """A trim whose profile is read out (``painters.crafted.trim``): a brick sill and a skull
     cornice. Every other profile gives ``None``."""
-    from .painters.crafted import KNUCKLES, SILL, X, Y, _p, knuckle_heads
+    from .painters.crafted import SILL, SKULL_COURSE, X, Y, _p, skull_course
     prof = _p("trim", params)["profile"]
     full = np.ones((SIZE, SIZE), np.float32)
     if prof == "sill":
@@ -309,19 +313,19 @@ def _trim(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
                 "edge": np.where(brick, side, Y - foot + 0.5), "joint": 5.0,
                 "relief": np.where(brick, relief, 0.0), "kind": np.where(brick, STONE, GROUND),
                 "hole": np.zeros((SIZE, SIZE), bool)}
-    if prof == "knuckles":
-        # A stone lip and its chamfer across the tile's top (piece 1), then two rows of bone
-        # ends, each end a piece; piece 0 is the dark between them and the wall under them.
-        lip, chamfer, foot = KNUCKLES
-        h, ids = knuckle_heads(np.random.default_rng(seed).uniform(-0.06, 0.06, (2, 4)))
-        stone, bone = Y < chamfer, h > 0.02
-        piece = np.where(stone, 1, np.where(bone, ids + 2, 0))
-        box = _boxed(piece, whole=(0, 1))
-        box["piece_h"] = np.where(stone, chamfer, box["piece_h"])
-        slope = np.where(Y < lip, 1.0, 1.0 - 0.5 * (Y - lip) / (chamfer - lip))
-        return {"piece": piece, **box, "edge": _to_edge(piece), "joint": 0.0,
-                "relief": np.where(stone, slope, np.where(bone, 0.8 * h / float(h.max()), 0.0)),
-                "kind": np.where(stone, STONE, np.where(bone, BONE, GROUND)), "hole": np.zeros((SIZE, SIZE), bool)}
+    if prof == "skulls":
+        # A stone course (S-487): a flat top, a rope, a band of carved skulls, a lower band. Each
+        # stone of the course is a piece, from the tile's top to the course's foot; piece 0 is
+        # the wall under it. A skull's sockets and nose, and the cuts of the rope, are hollows.
+        foot, stone = SKULL_COURSE[3], SKULL_COURSE[5]
+        h, holes, joint = skull_course()
+        on = Y < foot
+        side = np.minimum(X % stone, stone - X % stone)
+        return {"piece": np.where(on, np.floor(X / stone).astype(int) + 1, 0),
+                "dx": np.where(on, X % stone, X), "dy": np.where(on, Y, Y - foot),
+                "piece_w": np.where(on, stone, SIZE), "piece_h": np.where(on, foot, SIZE - foot),
+                "edge": np.where(on, side, Y - foot + 0.5), "joint": 3.0,
+                "relief": np.where(on, h, 0.0), "kind": np.where(on, STONE, GROUND), "hole": holes & on}
     return None
 
 

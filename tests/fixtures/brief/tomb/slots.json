@@ -265,44 +265,6 @@
    "drawn": true
   },
   {
-   "file": "craft_trim_knuckles_wall.png",
-   "kind": "trim",
-   "slot": "Wall trim course",
-   "repeats": "across",
-   "layout": "trim_band",
-   "size_px": 256,
-   "family": "trim",
-   "average_color": [
-    89,
-    77,
-    60
-   ],
-   "base_color": [
-    122,
-    112,
-    98
-   ],
-   "texel_density": 24.1,
-   "matches": null,
-   "pattern": "knuckles",
-   "motif": null,
-   "look": "dungeon",
-   "look_profile": "dungeon",
-   "own_targets": null,
-   "own_tolerance": 0.25,
-   "color_tolerance": 24,
-   "guides": [
-    [
-     "note",
-     "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
-    ]
-   ],
-   "layout_file": "layouts/craft_trim_knuckles_wall.png",
-   "words": "trim knuckles wall",
-   "structure_file": "structure/craft_trim_knuckles_wall.npz",
-   "drawn": true
-  },
-  {
    "file": "craft_trim_sill_wall.png",
    "kind": "trim",
    "slot": "Wall trim course",
@@ -338,6 +300,44 @@
    "layout_file": "layouts/craft_trim_sill_wall.png",
    "words": "trim sill wall",
    "structure_file": "structure/craft_trim_sill_wall.npz",
+   "drawn": true
+  },
+  {
+   "file": "craft_trim_skulls_wall.png",
+   "kind": "trim",
+   "slot": "Wall trim course",
+   "repeats": "across",
+   "layout": "trim_band",
+   "size_px": 256,
+   "family": "trim",
+   "average_color": [
+    92,
+    80,
+    63
+   ],
+   "base_color": [
+    122,
+    112,
+    98
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "skulls",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [
+    [
+     "note",
+     "the band fills the tile's height; top edge toward the ceiling (a surround: the frame's outer edge)"
+    ]
+   ],
+   "layout_file": "layouts/craft_trim_skulls_wall.png",
+   "words": "trim skulls wall",
+   "structure_file": "structure/craft_trim_skulls_wall.npz",
    "drawn": true
   },
   {
@@ -382,9 +382,9 @@
    "size_px": 256,
    "family": "bones",
    "average_color": [
-    103,
+    101,
     93,
-    70
+    74
    ],
    "base_color": [
     118,
@@ -415,9 +415,9 @@
    "size_px": 256,
    "family": "bones",
    "average_color": [
+    86,
     77,
-    68,
-    54
+    64
    ],
    "base_color": [
     114,
@@ -436,7 +436,7 @@
    "guides": [],
    "layout_file": "layouts/craft_ossuary_shelves_wall.png",
    "words": "ossuary shelves wall",
-   "structure_file": null,
+   "structure_file": "structure/craft_ossuary_shelves_wall.npz",
    "drawn": false
   },
   {
@@ -448,9 +448,9 @@
    "size_px": 256,
    "family": "bones",
    "average_color": [
-    87,
-    80,
-    64
+    91,
+    84,
+    67
    ],
    "base_color": [
     110,
@@ -481,9 +481,9 @@
    "size_px": 256,
    "family": "bones",
    "average_color": [
-    88,
-    80,
-    63
+    99,
+    90,
+    72
    ],
    "base_color": [
     112,

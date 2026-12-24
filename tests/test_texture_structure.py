@@ -155,7 +155,7 @@ def test_a_piece_keeps_its_number_across_the_tiles_edge():
     assert cut.any() and (got["piece"][cut, 0] == got["piece"][cut, -1]).all()
 
 
-@pytest.mark.parametrize("name", ["tomb_rock_wall", "craft_ossuary_shelves_wall"])
+@pytest.mark.parametrize("name", ["tomb_rock_wall"])
 def test_a_texture_with_no_pieces_read_out_gives_none(name):
     assert S.structure(entry(name)) is None
 
@@ -184,14 +184,31 @@ def test_a_wall_of_bones_gives_each_bone_its_shape_and_what_it_is(name):
     assert lum[ground & (got["edge"] > 2)].mean() < lum[solid].mean() * (0.95 if "cemented" in name else 0.6)
 
 
-def test_a_sill_and_a_knuckle_cornice_give_their_shapes():
-    """S-480: the two trims read out, and the bands the placeholder paints them in."""
+def test_shelves_give_their_boards_and_no_bone_is_cut_by_the_upright():
+    """S-487: the shelved wall's boards and upright are pieces of wood; bones lie between uprights."""
+    from generators.textures.painters.crafted import SHELVES
+    got = S.structure(entry("craft_ossuary_shelves_wall"))
+    assert tuple(got) == S.ARRAYS + S.RELIEF
+    wood = got["kind"] == S.WOOD
+    assert len(np.unique(got["piece"][wood])) == SHELVES["tiers"] + 1          # a board a tier, one upright
+    post = np.abs((np.arange(S.SIZE) + 0.5 + S.SIZE / 2) % S.SIZE - S.SIZE / 2) < SHELVES["post"]
+    assert not {S.SKULL, S.BONE} & set(np.unique(got["kind"][:, post]))        # no bone in its columns
+    for board in np.unique(got["piece"][wood & ~post[None, :]]):
+        assert (got["piece_w"][got["piece"] == board] == S.SIZE).all()         # a board runs the tile
+    assert (got["kind"] == S.SKULL).any() and (got["kind"] == S.BONE).any()
+    assert not got["hole"][wood].any()
+
+
+def test_a_sill_and_a_skull_cornice_give_their_shapes():
+    """S-480, S-487: the two trims read out, and the bands the placeholder paints them in."""
     from generators.textures.painters import paint, seed_for
-    sill, knuckles = S.structure(entry("craft_trim_sill_wall")), S.structure(entry("craft_trim_knuckles_wall"))
-    for got in (sill, knuckles):
-        assert tuple(got) == S.ARRAYS + S.RELIEF and not got["hole"].any()
+    from generators.textures.painters.crafted import SKULL_COURSE
+    sill, cornice = S.structure(entry("craft_trim_sill_wall")), S.structure(entry("craft_trim_skulls_wall"))
+    for got in (sill, cornice):
+        assert tuple(got) == S.ARRAYS + S.RELIEF
         assert got["relief"].min() == 0 and got["relief"].max() == 1
         assert ((got["kind"] == S.GROUND) == (got["piece"] == 0)).all() and (got["relief"][got["piece"] == 0] == 0).all()
+    assert not sill["hole"].any()
     # Seven bricks, ends out, over the wall in their shadow; the joints between them are darker.
     assert set(np.unique(sill["piece"])) == set(range(8)) and (sill["piece"][-1] == 0).all()
     e = entry("craft_trim_sill_wall")
@@ -199,14 +216,16 @@ def test_a_sill_and_a_knuckle_cornice_give_their_shapes():
     face = (sill["piece"] > 0) & (sill["relief"] > 0.75)
     assert lum[(sill["piece"] > 0) & (sill["edge"] < sill["joint"] / 2)][60:].mean() < lum[face & (sill["edge"] > 6)].mean()
     assert lum[sill["piece"] == 0].mean() < lum[face].mean() * 0.75
-    # A stone lip across the top, then eight bone ends, brighter than the dark between them.
-    assert (knuckles["piece"][0] == 1).all() and (knuckles["kind"][0] == S.STONE).all()
-    ends = knuckles["kind"] == S.BONE
-    assert len(np.unique(knuckles["piece"][ends])) == 8
-    e = entry("craft_trim_knuckles_wall")
+    # A stone course, all stone: a flat top, then a rope and a row of carved skulls, each the same.
+    top, rope, band, foot, n, stone = SKULL_COURSE
+    assert (cornice["kind"][:foot] == S.STONE).all() and (cornice["piece"][foot:] == 0).all()
+    assert (cornice["relief"][:top] == 1).all() and len(np.unique(cornice["piece"])) == S.SIZE // stone + 1
+    rows = cornice["hole"][rope:band]
+    w = S.SIZE // n
+    assert rows.any() and all((rows[:, :w] == rows[:, k * w:(k + 1) * w]).all() for k in range(1, n))
+    e = entry("craft_trim_skulls_wall")
     lum = (paint("trim", e.params, e.color, seed_for(e.name))[..., :3].astype(np.float64) / 255.0) @ LUMA
-    between = (knuckles["piece"] == 0) & (np.arange(S.SIZE)[:, None] < 200)
-    assert lum[between].mean() < lum[ends].mean() * 0.75
+    assert lum[cornice["hole"]].mean() < lum[(cornice["piece"] > 0) & ~cornice["hole"]].mean() * 0.6
 
 
 def test_only_bones_and_trims_have_relief_and_numpy_reads_it(tmp_path):

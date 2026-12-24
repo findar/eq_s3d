@@ -86,6 +86,12 @@ def matched_rules() -> Dict[str, float]:
     return load_sheet()["matched"]
 
 
+def ossuary_rules() -> Dict[str, Dict[str, float]]:
+    """A bone room's layout numbers (``ossuary`` in the sheet): the shelved wall's and the
+    stone cornice's."""
+    return load_sheet()["ossuary"]
+
+
 def slots() -> List[Dict[str, Any]]:
     return list(load_sheet()["slots"])
 

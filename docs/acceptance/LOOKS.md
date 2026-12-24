@@ -20,6 +20,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 - [Surfaces and light](#surfaces-and-light)
   - [Step 483: A painted zone on the site](#step-483-a-painted-zone-on-the-site): 483.1
   - [Tomb ceiling: long roof slabs](#tomb-ceiling-long-roof-slabs): TC.1
+  - [Step 487: An ossuary's bone walls, shelves and cornice](#step-487-an-ossuarys-bone-walls-shelves-and-cornice): 487.1, 487.2, 487.3
 
 ## Rooms
 
@@ -353,5 +354,70 @@ This is for whether the ceiling reads as a roof of stone slabs, and whether it s
 
 Known, not this step: the colour pass makes a smooth picture warmer than one with many joints, so the
 ceiling is a little browner than the walls.
+
+</details>
+
+### Step 487: An ossuary's bone walls, shelves and cornice
+
+[Step 487](../pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md) is part of
+[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-487-Req-1](../pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/requirements.md) to S-487-Req-6. Waiting on your look
+([task 4](../pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/cards/04-look.md)).
+
+#### What changed
+
+A tomb's bone rooms looked like wallpaper: small skulls, all the same, in neat rows. Now the skull is drawn like a
+real one, and bone ends are packed close. There are four walls: stacked bones with two bands of skulls, bones set in
+mortar with pillars of long bones, a wall of skulls, and bones on wooden shelves. Under the ceiling runs a stone
+band with a rope and a row of carved skulls, where rows of bone ends used to be.
+
+These are the drawn stand-in pictures. The painted ones come later, from the art pipeline, for you to pick.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Each link opens a tomb looking at a bone room, with drawn
+pictures (`textures=recipe`). Stand in the room and look at the walls, then up at the band under the ceiling.
+
+#### 487.1 The three bone walls
+
+This is for whether the walls read as a real ossuary, and whether the repeat catches the eye.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=6&textures=recipe&generate=1&focus=room_1): stacked bones
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=5&textures=recipe&generate=1&focus=room_1): bones in mortar, with pillars
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&textures=recipe&generate=1&focus=room_1): a wall of skulls
+
+- [ ] **[MUST]** Do the skulls read as skulls from across the room?
+- [ ] **[MUST]** Does each wall read as bones stacked by hand, not as wallpaper?
+- [ ] **[SHOULD]** Can you look along a wall without one skull or bone standing out again and again?
+
+#### 487.2 Bones on shelves
+
+This is for whether the shelves read as wooden shelves holding skulls and bones.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=15&textures=recipe&generate=1&focus=room_1)
+
+- [ ] **[MUST]** Do the boards and the upright read as wood, with skulls standing on them?
+- [ ] **[SHOULD]** Is no bone or skull cut in two by the upright?
+
+#### 487.3 The stone band under the ceiling
+
+This is for whether the band reads as carved stone that belongs in a bone room. Use any link above and look up.
+
+- [ ] **[MUST]** Does the band read as stone with a rope and carved skulls, not as bones?
+- [ ] **[SHOULD]** Does it sit well between the bone wall and the ceiling?
+
+<details>
+<summary>Reference</summary>
+
+| What | Before | Now |
+|---|---|---|
+| Stacked wall (`craft_ossuary_wall`) | a skull band in small bone ends | two bands of big skulls a tile, bone ends packed tight |
+| Mortar wall (`craft_ossuary_cemented_wall`) | single bones in mortar | a field of bone ends, two pillars a tile of three long bones, a skull on each |
+| Skull wall (`craft_skull_wall_wall`) | rows of small skulls | skulls of mixed size, bone ends in the gaps |
+| Shelves (`craft_ossuary_shelves_wall`) | four tiers, posts that cut bones | three tiers, one upright a tile, nothing cut |
+| Cornice | `craft_trim_knuckles_wall`, rows of bone ends | `craft_trim_skulls_wall`, a stone course, a rope, four carved skulls |
+| Rooms | | seed 6, 5, 3 and 15, `room_1` |
+
+Not checked on the site: the seeds were found by building the plan here, not by opening the links.
 
 </details>
