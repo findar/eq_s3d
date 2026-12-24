@@ -86,13 +86,14 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    // Three pages: the viewer, the rule editor (step 417) at /rules.html, and the texture
-    // gallery at /textures.html.
+    // Four pages: the viewer, the rule editor (step 417) at /rules.html, the texture
+    // gallery at /textures.html and the art pack baseline (S-483) at /baseline.html.
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         rules: fileURLToPath(new URL("./rules.html", import.meta.url)),
         textures: fileURLToPath(new URL("./textures.html", import.meta.url)),
+        baseline: fileURLToPath(new URL("./baseline.html", import.meta.url)),
       },
     },
   },
