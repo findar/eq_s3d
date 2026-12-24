@@ -14,6 +14,18 @@ may only shrink, so all of these fail:
 - an import that breaks the table and isn't recorded;
 - a recorded line that no longer breaks the table (delete it, or run ``--write``).
 
+It also fails on a shipped theme's name written into code (phase 4d, step 7): a string
+constant, in a module of the map's ``folders`` or in a file ``theme_also`` names, whose whole
+value is a theme's name, or names and nothing else between spaces and commas. The names are
+the file names of the folder the map's ``theme_files`` names; no theme file is read. A
+docstring, any other string that is a statement of its own, a comment and a name inside
+longer text are not such a constant. A constant that equals a theme's name and is the name of
+something else (a room type, a style profile, a word a person types) is recorded in the map
+as a ``[[theme_names]]`` table, with how many there are in the module and what the name is
+there. That list is written by hand: one more than recorded fails, one fewer fails, a table
+with no ``what`` fails, and no flag of this script writes it. A map with no ``theme_files``
+gets no theme check.
+
 An import inside a function or under ``TYPE_CHECKING`` counts like any other.
 ``from . import x`` counts as an import of ``x`` when ``x`` is a module, and of
 the package when it is a name the package defines. Not seen: modules named in
@@ -32,17 +44,19 @@ from __future__ import annotations
 
 import argparse
 import ast
+import re
 import sys
 import tomllib
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "scripts" / "parts.toml"
 
 Edge = Tuple[str, str]
+Named = Tuple[str, str]   # (module, a theme's name)
 
 # --write rewrites the file from this line down.
 MARKER = "# ==== Recorded violations"
@@ -83,12 +97,55 @@ def imports_of(module: str, modules: Dict[str, Path]) -> Set[str]:
     return {t for t in (_resolve(n, modules) for n in names) if t and t != module}
 
 
+def theme_constants(path: Path, themes: Set[str]) -> Dict[str, List[int]]:
+    """Theme name -> the lines of ``path``'s string constants that are that name.
+
+    A constant counts when its whole value is a theme's name, or when its value split on
+    spaces and commas is themes' names and nothing else (``"a b".split()`` is a list of themes
+    too). A string that is a statement of its own (a docstring, a note under an assignment)
+    is skipped; a comment is no constant; a name inside longer text does not count. The
+    pieces of an f-string are constants like any other."""
+    tree = ast.parse(path.read_bytes(), filename=str(path))
+    statements = {id(node.value) for node in ast.walk(tree)
+                  if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)}
+    out: Dict[str, List[int]] = {}
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Constant) and isinstance(node.value, str)) or id(node) in statements:
+            continue
+        words = [w for w in re.split(r"[\s,]+", node.value) if w]
+        if words and all(w in themes for w in words):
+            for word in words:
+                out.setdefault(word, []).append(node.lineno)
+    return {name: sorted(lines) for name, lines in out.items()}
+
+
 @dataclass
 class Report:
     problems: List[str] = field(default_factory=list)   # faults in the map itself
     modules: Dict[str, str] = field(default_factory=dict)   # module -> part
     violations: Set[Edge] = field(default_factory=set)   # what the code does now
     recorded: Set[Edge] = field(default_factory=set)
+    themes: Optional[Set[str]] = None   # the names looked for; None: the map asks for no theme check
+    files: Dict[str, str] = field(default_factory=dict)   # module -> its file, as the map's root sees it
+    names: Dict[Named, List[int]] = field(default_factory=dict)   # what the code holds now: the lines
+    recorded_names: Dict[Named, Tuple[int, str]] = field(default_factory=dict)   # (count, what)
+
+    @property
+    def new_names(self) -> List[Named]:
+        """More constants than recorded (none recorded is 0)."""
+        return sorted(k for k, lines in self.names.items()
+                      if len(lines) > self.recorded_names.get(k, (0, ""))[0])
+
+    @property
+    def gone_names(self) -> List[Named]:
+        """Fewer constants than recorded."""
+        return sorted(k for k, (count, _) in self.recorded_names.items()
+                      if len(self.names.get(k, [])) < count)
+
+    def where(self, key: Named) -> str:
+        lines = self.names.get(key, [])
+        at = f" line{'s' if len(lines) != 1 else ''} {', '.join(map(str, lines))}" if lines else ""
+        return f"{self.files.get(key[0], key[0])}{at}"
 
     @property
     def new(self) -> List[Edge]:
@@ -100,7 +157,7 @@ class Report:
 
     @property
     def ok(self) -> bool:
-        return not (self.problems or self.new or self.gone)
+        return not (self.problems or self.new or self.gone or self.new_names or self.gone_names)
 
     def group(self, edge: Edge) -> str:
         return " -> ".join(self.modules.get(m, "?") for m in edge)
@@ -140,7 +197,52 @@ def check(root: Path, map_file: Path) -> Report:
         if (source, target) in report.recorded:
             report.problems.append(f"violation recorded twice: {line}")
         report.recorded.add((source, target))
+    if "theme_files" in data:
+        _check_theme_names(root, map_file, data, modules, report)
     return report
+
+
+def _check_theme_names(root: Path, map_file: Path, data: dict, modules: Dict[str, Path],
+                       report: Report) -> None:
+    """Fill the report's theme side: the names, what the code holds, what the map records."""
+    folder = root / data["theme_files"]
+    report.themes = {p.stem for p in folder.glob("*.toml")}   # the files' names; none is read
+    if not report.themes:
+        report.problems.append(f"theme_files = {data['theme_files']!r} holds no theme file")
+    read = dict(modules)
+    for rel in data.get("theme_also", []):
+        path = root / rel
+        if not path.is_file():
+            report.problems.append(f"theme_also names {rel!r}, which is not on disk")
+            continue
+        read[".".join(Path(rel).with_suffix("").parts)] = path
+    for module, path in read.items():
+        report.files[module] = path.relative_to(root).as_posix()
+        for name, lines in theme_constants(path, report.themes).items():
+            report.names[(module, name)] = lines
+
+    for i, table in enumerate(data.get("theme_names", [])):
+        module, name, count, what = (table.get(k) for k in ("module", "name", "count", "what"))
+        label = f"[[theme_names]] table {i + 1} ({module} {name!r})"
+        if not (isinstance(module, str) and isinstance(name, str)):
+            report.problems.append(f"{label} needs a `module` and a `name`")
+            continue
+        if (module, name) in report.recorded_names:
+            report.problems.append(f"{label} is recorded twice")
+            continue
+        if not (isinstance(count, int) and not isinstance(count, bool) and count > 0):
+            report.problems.append(f"{label} needs a `count` of 1 or more; a name that went has no table")
+            count = 0
+        if not (isinstance(what, str) and what.strip()):
+            report.problems.append(f"{label} has no `what`: a recorded name says what it is there "
+                                   "(a room type, a style profile, a word a person types)")
+            what = ""
+        if module not in read:
+            report.problems.append(f"{label}: {module} is not a module the check reads; delete its table")
+        if name not in report.themes:
+            report.problems.append(f"{label}: {name!r} is no theme's name in {data['theme_files']}/; "
+                                   "delete its table")
+        report.recorded_names[(module, name)] = (count, what)
 
 
 def write_violations(map_file: Path, report: Report, edges: Set[Edge]) -> None:
@@ -200,11 +302,41 @@ def main(argv: List[str] | None = None) -> int:
     print(f"{len(report.recorded)} recorded violations:")
     for name, n in Counter(map(report.group, report.recorded)).most_common():
         print(f"  {n:4d}  {name}")
+    theme_part = ""
+    if report.themes is not None:
+        _print_theme_names(report, args.map.name, args.list)
+        theme_part = (f", {len(report.new_names)} theme names not recorded, "
+                      f"{len(report.gone_names)} recorded ones gone")
     if not report.ok:
         print(f"FAILED: {len(report.problems)} map problems, {len(report.new)} new violations, "
-              f"{len(report.gone)} recorded ones gone")
+              f"{len(report.gone)} recorded ones gone{theme_part}")
         return 1
     return 0
+
+
+def _print_theme_names(report: Report, map_name: str, listed: bool) -> None:
+    """The theme lines, after the import check's own."""
+    for key in report.new_names:
+        module, name = key
+        held, count = len(report.names[key]), report.recorded_names.get(key, (0, ""))[0]
+        fix = (f"raise its count in {map_name}" if key in report.recorded_names else
+               f"add a [[theme_names]] table to {map_name} that says what it is")
+        print(f"NAME  {module} holds the theme name {name!r} {held} times, {count} recorded "
+              f"({report.where(key)}): take the name out (ask the theme's file what the theme has), "
+              f"or, if it is the name of something else there, {fix}")
+    for key in report.gone_names:
+        module, name = key
+        held, count = len(report.names.get(key, [])), report.recorded_names[key][0]
+        print(f"GONE  {module} holds the theme name {name!r} {held} times, {count} recorded "
+              f"({report.where(key)}): lower its count in {map_name}, or delete its table")
+    if listed:
+        for key, (count, what) in sorted(report.recorded_names.items()):
+            print(f"theme name {key[1]!r} in {key[0]}: {count} recorded ({report.where(key)}): {what}")
+    tables = report.recorded_names
+    under = [k for k in tables if k[0].split(".")[0] == "generators"]
+    print(f"{len(report.themes)} theme names looked for; {len(tables)} recorded names "
+          f"({sum(c for c, _ in tables.values())} constants), {len(under)} of them "
+          f"({sum(tables[k][0] for k in under)} constants) under generators/")
 
 
 if __name__ == "__main__":
