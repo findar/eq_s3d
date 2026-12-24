@@ -8,9 +8,12 @@ graph preview and redraws it after an edit, and that the rule editor the viewer 
 tab hands its saves back: an edit saved there is what the viewer tab's next build reads, and a
 reset in one tab reaches the other. Then the rule editor's Save button, clicked: the button and
 the status line show the save, the button is greyed until the next change, and a save that
-gets no answer or is refused says why. Last, the first-visit tutorials: each page shows its own
-once, not again after a reload, and again from its ? button. The Pages workflow runs it before
-it deploys.
+gets no answer or is refused says why. Then the first-visit tutorials: each page shows its own
+once, not again after a reload, and again from its ? button. And the accepted art packs
+(S-483): the first dungeon, built again from the page with the Art pack control set, draws
+materials from the pack where the build without it drew none; and the baseline page shows a
+row for every theme, the first with its count and a link that asks for the pack. The Pages
+workflow runs it before it deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
@@ -488,6 +491,119 @@ def tour_checks(browser, url: str, timeout: float, prefix: str) -> list[str]:
     return bad
 
 
+# ---- An accepted art pack, asked for in the page (S-483-Req-4) ----
+
+# In the viewer: the build's texture readout (the sidecar's Texture_Manifest as the page lists
+# it, main.ts updatePanel): how many materials, and the ones the page says a pack drew.
+PACK_READOUT_JS = """() => {
+  const rows = [...document.querySelectorAll("#m-texture-list .row")]
+    .map((r) => [...r.querySelectorAll("span")].map((s) => s.textContent));
+  return { materials: rows.length, packed: rows.filter((r) => r[1] === "pack").map((r) => r[0]),
+           textures: document.getElementById("m-textures")?.textContent ?? "",
+           link: location.search };
+}"""
+
+# In the viewer: set the Art pack control as a person would (its change handlers run); the
+# names it offers (from /api/controls) when called with null.
+PACK_SET_JS = """(name) => {
+  const e = document.getElementById("pack");
+  if (name === null) return [...e.options].map((o) => o.value).filter(Boolean);
+  e.value = name;
+  e.dispatchEvent(new Event("change", { bubbles: true }));
+  e.dispatchEvent(new Event("input", { bubbles: true }));
+  return [e.value];
+}"""
+
+
+def pack_build(page, timeout: float, shot: str) -> list[str]:
+    """The viewer has just drawn the first dungeon, asked for with no art pack: its readout
+    names no material drawn by a pack. Set the Art pack control to the first pack the page
+    offers and press Generate (the page's own request, the same Controls and seed): the zone
+    builds, and its readout names at least one material drawn by the pack. Saves ``shot``.
+    Returns the failures."""
+    start = time.monotonic()
+    plain = page.evaluate(PACK_READOUT_JS)
+    offered = page.evaluate(PACK_SET_JS, None)
+    if not offered:
+        return ["the page offers no art pack (/api/controls lists none under pack)"]
+    pack = offered[0]
+    page.evaluate(PACK_SET_JS, pack)
+    page.evaluate("() => { document.getElementById('status').textContent = 'waiting for the pack build'; }")
+    page.locator("#generate").click()
+    status = wait_built(page, timeout)
+    page.wait_for_timeout(2000)
+    page.screenshot(path=shot)
+    asked = page.evaluate(PACK_READOUT_JS)
+    page.evaluate(PACK_SET_JS, "")
+    print(f"pack: asked for {pack!r}: {status!r}; {len(asked['packed'])} of {asked['materials']} "
+          f"materials drawn from the pack {asked['packed']}; Textures says {asked['textures']!r}; "
+          f"link {asked['link']!r}; with no pack {len(plain['packed'])} of {plain['materials']}; "
+          f"{time.monotonic() - start:.0f} s")
+    bad = []
+    if not BUILT.match(status):
+        return [f"the dungeon asked for with the art pack {pack} didn't build ({status!r})"]
+    if not plain["materials"] or plain["packed"]:
+        bad.append(f"a dungeon asked for with no art pack drew {plain['packed']} from one "
+                   f"({plain['materials']} materials)")
+    if not asked["packed"]:
+        bad.append(f"the dungeon asked for with the art pack {pack} drew no material from it "
+                   f"({asked['materials']} materials)")
+    if not bad:
+        print("pack: passed (a build asked for with the pack draws its pictures; one without draws none)")
+    return bad
+
+
+# In the baseline page: the themes /api/controls lists, the rows shown, and the first row.
+BASELINE_JS = """async () => {
+  const themes = (await (await fetch("/api/controls")).json()).dungeon_theme.values;
+  const rows = [...document.querySelectorAll("#rows tr")];
+  const first = rows[0];
+  return { themes, rows: rows.map((r) => r.dataset.theme ?? ""),
+           count: first?.querySelector(".count")?.textContent ?? "",
+           href: first?.querySelector("a.build")?.getAttribute("href") ?? "",
+           status: document.getElementById("status").textContent };
+}"""
+BASELINE_COUNT = re.compile(r"^(\d+) of (\d+) from the pack$")
+
+
+def baseline_page(browser, url: str, timeout: float, shot: str) -> list[str]:
+    """The art pack baseline page (web/baseline.html): one row for each theme /api/controls
+    lists, the first row with its "N of M from the pack" inside ``timeout``, and that row's
+    link asks for the pack. The numbers are read, never compared with ones written here: the
+    deploy counts on another system. Saves ``shot``. Returns the failures."""
+    start = time.monotonic()
+    ctx = quiet_context(browser, viewport={"width": 1400, "height": 860})
+    page = ctx.new_page()
+    bad = []
+    try:
+        page.goto(url + "baseline.html")
+        try:
+            page.wait_for_function(
+                "() => document.querySelector('#rows tr')?.dataset.painted !== undefined",
+                timeout=timeout * 1000)
+        except Exception:  # noqa: BLE001 - reported below
+            pass
+        got = page.evaluate(BASELINE_JS)
+        page.screenshot(path=shot)
+        print(f"baseline: {len(got['rows'])} rows for {len(got['themes'])} themes; first row "
+              f"{got['count']!r}, link {got['href']!r}; {got['status']!r}; "
+              f"{time.monotonic() - start:.0f} s")
+        if not got["themes"] or got["rows"] != got["themes"]:
+            bad.append(f"the baseline page's rows {got['rows']} aren't the themes {got['themes']}")
+        m = BASELINE_COUNT.match(got["count"].strip())
+        if not m or not 0 <= int(m[1]) <= int(m[2]) or int(m[2]) == 0:
+            bad.append(f"the baseline page's first row has no count in time ({got['count']!r}; "
+                       f"{got['status']!r})")
+        if "pack=" not in got["href"] or "generate=1" not in got["href"]:
+            bad.append(f"the baseline page's first link doesn't ask for the pack ({got['href']!r})")
+    except Exception as e:  # noqa: BLE001 - reported
+        bad.append(f"the baseline page's check stopped ({e})")
+    ctx.close()
+    if not bad:
+        print("baseline: passed (a row for every theme; the first has its count and a link with the pack)")
+    return bad
+
+
 RULE_FILE = "topology/classic_eq.toml"
 
 
@@ -579,6 +695,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="file prefix of the rule editor tab's screenshots")
     ap.add_argument("--tour-shots", default="pages-tour",
                     help="file prefix of the tutorials' screenshots")
+    ap.add_argument("--pack-shot", default="pages-pack.png",
+                    help="where to save the screenshot of the dungeon built with an art pack")
+    ap.add_argument("--baseline-shot", default="pages-baseline.png",
+                    help="where to save the screenshot of the art pack baseline page")
     ap.add_argument("--print-shots", action="store_true",
                     help="also print the phone screenshots into the log as base64")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
@@ -617,8 +737,10 @@ def main(argv: list[str] | None = None) -> int:
         page.screenshot(path=args.shot)
         # Then every enabled zone type, straight through the routes (the page's fetch goes to
         # the in-browser Python), so a failure in any generator shows here too.
-        others, edit_failures = [], []
+        others, edit_failures, pack_failures = [], [], []
         if BUILT.match(status):
+            # The same dungeon again with an art pack, from the page's own controls (S-483).
+            pack_failures = pack_build(page, args.timeout, args.pack_shot)
             others = page.evaluate(OTHERS_JS, args.timeout * 1000)
             edit_failures = check_edits(page, args.url.rstrip("/") + "/", args.edits_shot)
             # check_edits ends on a fresh load, which builds a zone of its own first.
@@ -632,6 +754,8 @@ def main(argv: list[str] | None = None) -> int:
                                   f"{args.rules_preview_shots}-save.png") if BUILT.match(status) else []
         tour_failures = tour_checks(browser, args.url.rstrip("/") + "/", args.timeout,
                                     args.tour_shots) if BUILT.match(status) else []
+        pack_failures += baseline_page(browser, args.url.rstrip("/") + "/", args.timeout,
+                                       args.baseline_shot) if BUILT.match(status) else []
         browser.close()
     if args.print_shots:
         for which in ("folded", "controls", "panel", "rules"):
@@ -657,9 +781,10 @@ def main(argv: list[str] | None = None) -> int:
     if bad:
         print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
         return 1
-    if edit_failures or phone_failures or preview_failures or save_failures or tour_failures:
+    if (edit_failures or phone_failures or preview_failures or save_failures or tour_failures
+            or pack_failures):
         print("FAILED: " + "; ".join(edit_failures + phone_failures + preview_failures + save_failures
-                                     + tour_failures),
+                                     + tour_failures + pack_failures),
               file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
