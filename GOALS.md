@@ -37,6 +37,7 @@ Set 2026-12-12, Priority 0 added 2026-12-21, phase 4d added to it 2026-12-22; th
 - Building a level from a text prompt, and chat edits from text. Controls and edit ops only.
 - Textures made by an AI model inside eq_s3d or in a work session. A pack made by a separate art pipeline is welcome, whatever made its pictures.
 - Props or any other art copied from an EverQuest install.
+- Creatures, loot or spawn data. A build says what each room suits; it places nothing.
 
 ## When nothing serves a priority
 

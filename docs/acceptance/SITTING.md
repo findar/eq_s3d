@@ -28,15 +28,21 @@ changes, this page is out of date; check the date above.
   panel bond's PB.3 ([P-5-405](../pillars/P-5-look-and-feel/OPEN.md#p-5-405); PB.2 passed) and
   54.1 ([P-7-201](../pillars/P-7-engaging/OPEN.md#p-7-201)). Each fix brings its look back. So
   **15 steps wait** now, and 6 more have to clear.
+- **Part B is answered** (24 December): step 347's choices are recorded
+  ([step 347 decision 4](../pillars/P-9-engineering/slices/S-347-design-review/archive.md#decisions))
+  and its section left the list. Two looks joined since the count above: 459.3 came back with
+  its fix and the fortress floor is new. So [LOOKS.md](LOOKS.md) holds **16 sections** now, and
+  7 have to clear.
 
 ## The fewest steps that bring it under 10
 
-1. **Part B, step 347 (1 step).** Answers only.
+1. **Part B, step 347.** Done: answered on 24 December.
 2. **Part C, sessions C1 and C2 in the game (5 steps).** Two exports: seed 1 (with the seed 17
    cave for one SHOULD) and seed 11.
+3. **Part C, sessions C3 and C4 (2 steps).** Seeds 9 and 20.
 
-That clears 6 of 15 and leaves 9: step 224 in part A, the rest of part C (6 steps) and the two
-in part D.
+That clears 7 of 16 and leaves 9: step 224 in part A, the two looks that joined (459.3 and the
+fortress floor, both on the page), the rest of part C (4 steps) and the two in part D.
 
 ## Part A: in the browser, on the Pages site
 
@@ -49,9 +55,8 @@ on 23 December.
 
 ## Part B: answers only
 
-| # | Step | What to do |
-|---|---|---|
-| B1 | [347: Design review](LOOKS.md#step-347-design-review) | Read "Proposals, ranked" in the review and answer yes, no or later to each. Proposals 3 and 4 (split the mesh builder and the room layout) are phases 5 and 6 of [REARCHITECTURE.md](../REARCHITECTURE.md#phase-5-split-meshbuilder), so "already planned" is a fair answer there. |
+Nothing is left here. Step 347's design review was answered on 24 December
+([step 347 decision 4](../pillars/P-9-engineering/slices/S-347-design-review/archive.md#decisions)).
 
 ## Part C: in the game, on the local EQEmu server
 

@@ -27,3 +27,4 @@ Umbrella decision numbers link to the umbrella design's
 - Never start long-running processes from a blocking shell call.
 - Don't add tests for their own sake; prefer fixing a root cause over loosening a test.
 - Commit messages avoid the words the commit hook blocks ([lessons-learned](../../LESSONS.md#environment--tooling-windows--powershell)).
+- The walk check (`analyzer/traverse.py`) stays one file. The re-architecture leaves it whole (["Not in this plan"](../../REARCHITECTURE.md#not-in-this-plan)), and the step 347 review's proposal to split it was turned down (2026-12-24, [step 347 decision 4](slices/S-347-design-review/archive.md#decisions)).

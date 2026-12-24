@@ -21,7 +21,7 @@ in by hand.
 
 - Writing into the EQ install or applying SQL: always the user's manual step ([ZG-Req-31](../../umbrella/requirements.md#requirement-31-file-system-confinement)).
 - An automated in-engine test loop (needs a running server; [umbrella decision 4](../../umbrella/design.md#decisions-made-in-this-revision)).
-- NPC spawns and loot ([umbrella decision 4](../../umbrella/design.md#decisions-made-in-this-revision); [P-3-7](OPEN.md#p-3-7) holds the open question).
+- NPC spawns and loot ([umbrella decision 4](../../umbrella/design.md#decisions-made-in-this-revision); not wanted, for good: [P-3-7](OPEN.md#p-3-7), [GOALS "Not wanted"](../../../GOALS.md#not-wanted)).
 
 ## Requirements
 

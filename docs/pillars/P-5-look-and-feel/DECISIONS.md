@@ -44,3 +44,5 @@ Umbrella decision numbers link to the umbrella design's
 - No bespoke trained mesh model for the core.
 - Grid-and-rule-tile rooms read as modern roguelike; not used.
 - Classic–PoP is the default look; later-era art is opt-in at most.
+- The order textures are made in is the art pipeline's call, not this project's. The materials research is input for it (2026-12-24, [P-5-263](OPEN.md#p-5-263)).
+- A dais marks a zone's few important rooms. In a temple or a tomb the most important rooms keep one and the other shrines and ritual chambers have one only now and then (2026-12-24, [P-5-351](OPEN.md#p-5-351)).
