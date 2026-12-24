@@ -500,14 +500,14 @@
    "size_px": 256,
    "family": "vault",
    "average_color": [
-    91,
     76,
-    55
+    60,
+    45
    ],
    "base_color": [
-    104,
-    98,
-    90
+    72,
+    70,
+    68
    ],
    "texel_density": 28.0,
    "matches": null,

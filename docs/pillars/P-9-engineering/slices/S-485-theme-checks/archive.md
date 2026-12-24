@@ -2,6 +2,17 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `983d23cd` | [`scripts/check_parts.py`](../../../../../scripts/check_parts.py) fails on a string constant that is a shipped theme's name, in every module of the part map's folders and in `main.py`; [`scripts/parts.toml`](../../../../../scripts/parts.toml) names the theme folder and holds the six hand-written `[[theme_names]]` tables (ten constants) |
+| 2 | `22d2ddab` | [`tests/test_theme_files.py`](../../../../../tests/test_theme_files.py): every shipped theme lists every colour role any of them lists, and every surface of every theme resolves to a recipe, the 15 that take the fallback pinned by name |
+| 3 | `bf9194aa` | [`tests/test_pack_sheet_build.py`](../../../../../tests/test_pack_sheet_build.py): the world mesh is the same with and without a pack of texture sheets |
+| 4 | this close | Trackers; P-9's `DESIGN.md` describes the three checks and what step 7 ruled on the names left; the held-files line of `AGENTS.md` |
+
+One merge, `890d1356`. No build changed: the whole corpus is the same at the close (47 of 47 cases), and the lead's batch over `43bd3521` passed the gate (889 passed) and all of the full run (8497 passed) but two tests that are not this step's: the tomb golden of `tests/test_decor_builds.py`, which step 482's tomb ceiling moved and did not re-record (it passes on the commit before that step's merge and gives the batch's hash on the merge), and the texture timing test of [P-9-46](../../OPEN.md#p-9-46) (2.22 s against its 2 s budget under full load; it passes alone).
+
+The phase's "Done when", read against the code at the close: `python scripts/check_parts.py` exits 0 and no recorded name is a theme compared by name; on a scratch copy of the tree, `if theme == "tomb":` written into a module exits 1 and names the line; the mesh comparison test passes. What is left for the phase is step 8's line, the brief fixture.
+
 ## Decisions
 
 1. The lead's rulings at opening (2026-12-23): no theme's name is left in code to move, so the step is three checks. The phase's "no theme name under `generators/`" is read as: the check exits 0 and every recorded line is another thing's name (a style profile, a room type, a typed word) with its reason; the profile tables and the room type `warren` are not renamed. A name is a whole string constant, found with `ast`; example text in error messages, comments, `scripts/`, `tests/` and `web/src/` are not checked. The check covers every module of the part map plus `main.py`, takes the names from the stems of `rules/themes/*.toml`, and its recorded list is hand-written with a required reason and a count that fails both ways. Task 1's commit has a plain subject, since the commit check refuses a `Move:` that changes a checker. The surfaces test pins the 15 fallbacks by name; writing their rows is not this step (P-5-407 does it for four themes). The mesh test reuses the existing pair of builds.
@@ -14,3 +25,7 @@
 ## Follow-ups
 
 ## Notes
+
+- The 15 surfaces that take the recipe book's fallback have no row of their own, and the three profile tables in `layout.py` are still keyed by the profile's name. Neither is an open item ([`design.md`](design.md#not-moved)); a row for each fallback is content work and would need its bytes proved.
+- The mesh test covers a plain dungeon with one sheet replaced: no themed zone, and no pack that replaces every surface.
+- The check's `--root` and `--map` flags are hidden from its help; the script's tests and the close's scratch copy use them.
