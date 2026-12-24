@@ -19,3 +19,4 @@ Close by [`AGENTS.md`](../../../../../../AGENTS.md), "Closing a slice". This ste
 - Before step 6 opens, check `origin` for a change to the format of `rules/` again.
 
 ## Result
+✔ merge `4017ba0a` · full corpus 47 of 47 the same · batch over `9d5d6f83`: gate 889 passed; full 8458 passed, 1 failed (the texture gallery's pictures, stale from the fortress floor change, fixed by `4d5e630b`: 4 passed) · "add one theme" 1 xfailed

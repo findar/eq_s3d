@@ -2,6 +2,16 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `68150765` | [`rules/rooms/purposes.toml`](../../../../../rules/rooms/purposes.toml) names its default, `default = "fortress"`; `parse_purposes` checks it and no longer refuses a theme with no table when there is one; `Purposes.theme` gives a theme its own table or the default's under its name; the template has the field |
+| 2 | `1e5a15fe` | `DEFAULT_ARCHETYPE` in [`generators/semantics.py`](../../../../../generators/semantics.py) is the file's default, and `ARCHETYPES` gains, as the module loads, each theme that has a file and no table: the default's Archetype under the theme's name |
+| 3 | `215dce92` | `THEME_TABLES` and `leaning()` in [`generators/theme_rules.py`](../../../../../generators/theme_rules.py), and `python scripts/theme_defaults.py`: the eight tables keyed by theme, what no row means in each, and who leans on it; a test pins the shipped answer |
+| 4 | `d6f9f03e` | The probe: with the list of themes patched and nothing else, the "add one theme" driver passes all six checks and a districted zone with the made-up theme builds; walls 2 and 3 are down; the defaults settled (Decisions 5 to 10) |
+| 5 | this close | Trackers; P-9's `DESIGN.md` says what a theme with no row takes in each table, the import-order rule and the check; the held-files line of `AGENTS.md` |
+
+One merge, `4017ba0a`. No build changed: the whole corpus is the same, and the lead's batch over `9d5d6f83` passed the gate and all of the full run but one test of the texture gallery's pictures, which the fortress floor change had left stale and a later commit on master re-recorded.
+
 ## Decisions
 
 1. The lead's rulings at opening (2026-12-23). The default is a name, `default = "fortress"`, not a table of its own: a table would become a Purpose and change shipped builds. Lights, decor, Sets and the scales' theme Layers get no default row: "each has a default" is read as "each has a stated default", and the check says what no row means in each. The check lists and exits 0; a test pins the shipped answer. It lives in `generators/theme_rules.py` with `scripts/theme_defaults.py`. `purpose_light`'s `KeyError` stays. Theme names in example text of error messages are step 7's to rule on. `tests/test_add_theme.py` gains no check here.
@@ -18,3 +28,9 @@
 ## Follow-ups
 
 ## Notes
+
+- Phase 4d is between its steps 5 and 6. Step 6 builds the list of themes from the theme files, so the "add one theme" test loses its mark; it opens from Decision 9 and from [`design.md`](design.md#left-to-steps-6-7-and-8).
+- With `EQ_S3D_THEMES` set, the folder's theme has an Archetype, so it is in `districts.PURPOSES` and a District may be drawn as it, in that process only (Decision 8). No shipped build sets it.
+- `leaning()` reads rows only. It does not know whether the purposes file names a default: for a file with none it still says a theme with no table takes the default's room types, where `parse_purposes` would refuse the file.
+- The proof script (`tables.py`, `before.txt`) and the probe went with the step's scratch folder; their last lines are in the task commits' bodies.
+- `_THEME_KIND_TYPES` has no reader and was left as it was (Decision 3).
