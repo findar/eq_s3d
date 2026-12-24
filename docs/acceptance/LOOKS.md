@@ -22,6 +22,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
 - [Surfaces and light](#surfaces-and-light)
   - [Fortress floor: worn flagstone](#fortress-floor-worn-flagstone): FF.1
+  - [Tomb ceiling: long roof slabs](#tomb-ceiling-long-roof-slabs): TC.1
 - [In the RoF2 client](#in-the-rof2-client)
   - [Step 364: Zone-in marker](#step-364-zone-in-marker): 364.3
   - [Step 363: Entry light](#step-363-entry-light): 363.4
@@ -455,6 +456,41 @@ This is for whether the floor reads as a castle's floor and sits well with the f
 ## In the RoF2 client
 
 Looks only the game can answer, on the local server ([`docs/GUIDE.md`](../GUIDE.md)). Most also have a browser link to build the zone.
+
+
+### Tomb ceiling: long roof slabs
+
+[Step 482](../pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md). Waiting on your look.
+
+#### What changed
+
+A tomb's ceiling used to be small bricks laid in a zigzag. That zigzag is a paving pattern, so the ceiling looked
+like a floor hung overhead. Real tombs are roofed with long stone slabs laid from wall to wall. The tomb's ceiling is
+now drawn as big slabs in rows, each row shifted half a slab, a step darker than the walls.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). The link opens the zone looking at its first room, with
+drawn pictures (`textures=recipe`). Look up.
+
+#### TC.1 A tomb room's ceiling
+
+This is for whether the ceiling reads as a roof of stone slabs, and whether it sits well over the tomb's walls.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&textures=recipe&generate=1&focus=room_0)
+
+- [ ] **[MUST]** Does the ceiling read as a roof of big stone slabs, not as a floor?
+- [ ] **[SHOULD]** Is the ceiling a little darker than the walls, without looking like a different stone?
+
+<details>
+<summary>Reference</summary>
+
+| What | Before | Now |
+|---|---|---|
+| Recipe | `vault`, barrel, herringbone bricks | `vault`, barrel, running bond, `block` 256 x 128 |
+| Colour | (128, 120, 108) | (104, 98, 90) |
+
+</details>
 
 ### Step 364: Zone-in marker
 

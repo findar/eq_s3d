@@ -117,8 +117,8 @@ def _vault(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]
     if p["layout"] != "barrel":
         return None
     if p["bond"] == "running":
-        # ``painters.crafted._running_bond(64, 32)``
-        return _bonded("running", [64, 32], 3.6)
+        # ``painters.crafted._running_bond(*block)``
+        return _bonded("running", [int(v) for v in p["block"]], 3.6)
     if p["bond"] != "herringbone":
         return _bonded("running", [72, 32], 3.6)
     # ``painters.crafted._herringbone``, with the offsets it works out and doesn't return.
