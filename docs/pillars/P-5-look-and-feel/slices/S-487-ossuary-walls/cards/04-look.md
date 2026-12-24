@@ -9,3 +9,4 @@ The owner looks at a tomb's ossuary rooms: do the three bone walls, the shelves 
 - [ ] The owner answers the look.
 
 ## Result
+First look, 2026-12-24, with the painted pack: the shelves (487.2) and the ledge (487.4) passed. The stone band's picture reads as carved stone, but its shape on the wall failed (487.3): it doesn't run on round the room, bends at the corners and sits badly against a curved ceiling. Of the three bone walls (487.1), the wall of skulls failed: its skulls were too big beside a player. [Task 7](07-skull-size.md) resizes them; 487.1 is looked at again after it.
