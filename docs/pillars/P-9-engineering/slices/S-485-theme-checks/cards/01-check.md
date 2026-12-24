@@ -35,3 +35,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): commit message from a file in your worktree; absolute worktree paths for every edit; `fullmatch`, not `match` with `^…$`, if a pattern checks a name. Scratch files go under `F:\Dev Projects\eq_s3d-scratch\s485\`.
 
 ## Result
+✔ 983d23cd · quick ✔ 6096 passed; gate and full: lead batch

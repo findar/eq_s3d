@@ -27,3 +27,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): commit message from a file in your worktree; absolute worktree paths for every edit. Scratch files go under `F:\Dev Projects\eq_s3d-scratch\s485\`, and are deleted when the task is done.
 
 ## Result
+✔ 22d2ddab · quick ✔ 6096 passed; gate and full: lead batch

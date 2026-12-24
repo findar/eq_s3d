@@ -7,17 +7,17 @@ Expected merges into master: 1, the step branch `agent/s485` (tasks 1 to 3); at 
 
 ## Tasks
 
-- [ ] 1. The part check fails on a theme's name in code
+- [x] 1. The part check fails on a theme's name in code
   - Card: [cards/01-check.md](cards/01-check.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/check_parts.py`, `scripts/parts.toml`, `tests/test_check_parts.py`
 
-- [ ] 2. A test holds every theme to every colour role and every surface
+- [x] 2. A test holds every theme to every colour role and every surface
   - Card: [cards/02-roles-surfaces.md](cards/02-roles-surfaces.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `tests/test_theme_files.py`
 
-- [ ] 3. A test holds the world mesh the same with and without a pack of texture sheets
+- [x] 3. A test holds the world mesh the same with and without a pack of texture sheets
   - Card: [cards/03-mesh.md](cards/03-mesh.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `tests/test_pack_sheet_build.py`

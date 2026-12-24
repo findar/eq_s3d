@@ -28,3 +28,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): "Two `.eqg` writes are never byte-identical" (compare entries, not whole archives); commit message from a file in your worktree; absolute worktree paths for every edit.
 
 ## Result
+✔ bf9194aa · quick ✔ 6096 passed; gate and full: lead batch
