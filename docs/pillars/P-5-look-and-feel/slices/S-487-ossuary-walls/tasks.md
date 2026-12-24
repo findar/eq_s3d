@@ -24,7 +24,7 @@ Expected merges into master: 1, the step branch `agent/s487bones`.
 
 - [ ] 4. Look: an ossuary's walls, shelves and cornice
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Size: S · Depends: 3
+  - Type: human · Size: S · Depends: 3, 8
   - Owns: —
 
 - [x] 6. A sill of long slabs, two bricks to a slab
@@ -32,8 +32,13 @@ Expected merges into master: 1, the step branch `agent/s487bones`.
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `generators/textures/matched.py`, `generators/builder.py`, `generators/mesh/rooms.py` (`_band_walls` only, allowed by the lead 2026-12-24), `styles/texture_sheet.json`, `tests/test_texture_structure.py`, `tests/test_texture_sheet.py`, `tests/test_tag_materials.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `assets/textures/generated/`, `docs/acceptance/LOOKS.md`
 
+- [ ] 8. The stone band runs whole round the room
+  - Card: [cards/08-band.md](cards/08-band.md)
+  - Type: agent · Size: M · Depends: 3
+  - Owns: `generators/mesh/rooms.py` (the band's functions only, allowed by the lead 2026-12-24), `tests/test_wall_bands.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `docs/acceptance/LOOKS.md`
+
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 6, 8
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, this slice
   - Where: MAIN checkout

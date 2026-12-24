@@ -25,4 +25,4 @@ Index entry: [`tasks.md`](../tasks.md) task 5.
 - [`rules/`](../../../../../../rules) is being reshaped by another agent; the file goes in `styles/`.
 
 ## Result
-✔ 2be7f649 · quick ✔ 6134 passed; gate and full: lead batch. Counted from the zone's mesh, not the spec alone (archive Decision 7). `scripts/lint.py` not run: ruff and mypy are not on the machine.
+✔ 2be7f649 · quick ✔ 6134 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone). Counted from the zone's mesh, not the spec alone (archive Decision 7). `scripts/lint.py` not run: ruff and mypy are not on the machine.

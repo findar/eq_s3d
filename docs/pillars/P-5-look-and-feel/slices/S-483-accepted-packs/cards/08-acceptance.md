@@ -19,4 +19,4 @@ The test's link is the Pages site's, with `pack=painted_all`, on the theme whose
 - Re-check the focused room at the seed after any layout merge ([`docs/LESSONS.md`](../../../../../LESSONS.md), "A layout change moves every open look's rooms").
 
 ## Result
-✔ 7f7439d6 · quick ✔ 6134 passed; gate and full: lead batch. Written before task 7's smoke run was proven: the look is ready once the site has these commits.
+✔ 7f7439d6 · quick ✔ 6134 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone). Written before task 7's smoke run was proven: the look is ready once the site has these commits.

@@ -20,4 +20,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - `wall_seams` in [`generators/transitions.py`](../../../../../../generators/transitions.py) reads upright faces only, and [`tests/test_transition_rules.py`](../../../../../../tests/test_transition_rules.py) builds zones for it. Check whether a leaned face drops out in a way that hides a seam, and put the answer in the Result for task 3.
 
 ## Result
-✔ 50716852 · quick ✔ 6165 passed; gate and full: lead batch. For task 3: `wall_seams` never drops a leaned face and a doorway's seam stays whole, but a seam in an inside corner of 75 degrees or more can read shorter; `BEND_DEPTH` in `placement.py` stays as it is ([decisions 9 to 11](../archive.md#decisions))
+✔ 50716852 · quick ✔ 6165 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone). For task 3: `wall_seams` never drops a leaned face and a doorway's seam stays whole, but a seam in an inside corner of 75 degrees or more can read shorter; `BEND_DEPTH` in `placement.py` stays as it is ([decisions 9 to 11](../archive.md#decisions))
