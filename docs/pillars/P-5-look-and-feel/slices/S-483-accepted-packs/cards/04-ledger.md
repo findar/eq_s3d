@@ -28,4 +28,4 @@ No file a build reads is touched.
 - Scratch folders go under `F:\Dev Projects\eq_s3d-scratch` or `tmp_path`, and are deleted when done.
 
 ## Result
-✔ 10599f90 · quick ✔ 6105 passed; gate and full: lead batch
+✔ 10599f90 · quick ✔ 6105 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone)

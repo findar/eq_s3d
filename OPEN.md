@@ -38,8 +38,8 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 4 | 0 | 2 | 0 | 21 | 27 | 69 |
-| **All** | **51** | **42** | **47** | **8** | **393** | **541** | **520** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 70 |
+| **All** | **50** | **42** | **47** | **8** | **393** | **540** | **521** |
 
 ## Waiting on the user
 
@@ -256,7 +256,6 @@ layout, rooms, surfaces, decor, then the page.
 |---|---|---|---|
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
-| [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46) | A texture timing test fails in the batch full run and passes alone: its budget is read under load | open | [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups) |
 | [P-9-79](docs/pillars/P-9-engineering/OPEN.md#p-9-79) | Docs disagree with the code | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-80](docs/pillars/P-9-engineering/OPEN.md#p-9-80) | Quick tier slow and mis-stated | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-90](docs/pillars/P-9-engineering/OPEN.md#p-9-90) | Pack check answers wrong or unclear | open | [step 465 archive](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md#follow-ups), [step 466 archive](docs/pillars/P-9-engineering/slices/S-466-texture-packs/archive.md#follow-ups) |
@@ -268,6 +267,7 @@ layout, rooms, surfaces, decor, then the page.
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46): A texture timing test failed in the batch full run and passed alone | `73ab571c` (its reading is scaled by a reference job; filed from the [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups)) | P-9 |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15): Outlines keep dead-end floor fingers narrower than the player | `ab4f5cc3` ([step 79](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) task 1: `outline._shave_fingers` cuts each dead-end finger no body enters, last in `draw_outline`; five fingers to none over 578 rough rooms, seeds 1-20, and `test_no_finger_of_floor_no_body_fits_in` holds it; look 79.2 passed; found by the [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review) | P-2 |
 | [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18): `corridor_continuity` doesn't know about swims | `63c847d4` ([step 38](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) task 5: `corridor_continuity` judges a water column by its swim; `tests/test_shafts.py` builds one that passes and fails dry, and three broken ones that fail; [step 79](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) task 2 found it already fixed; filed from the [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups)) | P-2 |
 | [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19): Four short floor fingers (about 4 u) remain in rough rooms | `ab4f5cc3` ([step 79](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) task 1: the finger shave cuts what the corner cut left, a tip whose wall bends, an end of three corners, an end beside a Throat; no finger of 4 u or longer is left over rough rooms, seeds 1-20; filed from the [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups)) | P-2 |

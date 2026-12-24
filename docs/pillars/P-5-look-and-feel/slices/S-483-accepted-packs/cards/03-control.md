@@ -19,4 +19,4 @@ The page's part of [S-483-Req-3](../requirements.md#s-483-req-3): an "Art pack" 
 - Not looked at on the page by a person: say so in the Result; the smoke run (task 7) and the look (task 9) use it.
 
 ## Result
-✔ 73fa2d19 · quick ✔ 6122 passed; gate and full: lead batch; not looked at on the page by a person
+✔ 73fa2d19 · quick ✔ 6122 passed; batch `b9accc1c`: gate 889 passed, full 8578 passed, 1 failed (a tree timing test, passes alone); not looked at on the page by a person
