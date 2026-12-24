@@ -49,13 +49,23 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
   - Type: agent · Size: S · Depends: 5, 7
   - Owns: `docs/acceptance/LOOKS.md`
 
-- [ ] 9. Look: a painted zone on the site
+- [x] 9. Look: a painted zone on the site
   - Card: [cards/09-look.md](cards/09-look.md)
   - Type: human · Size: S · Depends: 8
   - Owns: —
 
+- [ ] 11. Fix: a doorway's two sides step alike
+  - Card: [cards/11-frame-sides.md](cards/11-frame-sides.md)
+  - Type: agent · Size: M · Depends: 9
+  - Owns: `generators/mesh/rooms.py` (`_surround_doors` only, a held file, allowed by the lead 2026-12-24), `tests/test_door_frame_sides.py` (new), `docs/acceptance/LOOKS.md`; the corpus, room fixtures and pins the card names, re-recorded
+
+- [ ] 12. Look: a doorway's frame
+  - Card: [cards/12-frame-look.md](cards/12-frame-look.md)
+  - Type: human · Size: S · Depends: 11
+  - Owns: —
+
 - [ ] 10. Close
   - Card: [cards/10-close.md](cards/10-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 8
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 8, 11, 12
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, docs/ARCHITECTURE.md, this slice
   - Where: MAIN checkout
