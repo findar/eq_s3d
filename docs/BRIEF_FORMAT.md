@@ -323,6 +323,53 @@ finished pictures. `[pack]` is left for the owner to fill in (`name`, `source`, 
 <folder>` checks one ([`scripts/check_pack.py`](../scripts/check_pack.py)). A Prop's model entry
 names a `kind` from `props.json`.
 
+<a id="the-ledger-of-an-accepted-pack"></a>
+## The ledger of an accepted pack
+
+A pack of accepted pictures (the first is [`packs/painted_all/`](../packs/painted_all/SOURCE.md))
+carries a `ledger.json` beside its `pack.toml`: `pictures`, by picture file, each with the
+picture's `fingerprint` and `sha256` and how it was made. This project makes both hashes again
+to say whether a picture still answers what its theme asks
+([`scripts/pack_ledger.py`](../scripts/pack_ledger.py), `python scripts/pack_ledger.py <pack folder>`),
+so the recipe is a promise in both directions: the tool that writes the ledger and this check
+must hash the same bytes.
+
+Both are SHA-256, as lower-case hex, over a list of parts in order. Each part is preceded by
+its length in bytes as an unsigned 8-byte number, little end first.
+
+| Hash | Parts, in order |
+|---|---|
+| `sha256` | 1. the accepted picture's file, byte for byte |
+| `fingerprint` | 1. the picture's entry of `slots.json`'s `slots`, parsed, without [the keys that describe only](#keys-that-describe-only), and written again as Python's `json.dumps(entry, sort_keys=True)` does: keys sorted, `", "` between items and `": "` after a key, anything outside ASCII as `\uXXXX`, numbers as Python writes them; in UTF-8 |
+| | 2. `slots.json`'s `tile_px` as decimal text (`256`) |
+| | 3. the file `layout_file` names, byte for byte; no bytes where it is `null` |
+| | 4. the file `structure_file` names, byte for byte; no bytes where it is `null` |
+
+What follows from it:
+
+- The fingerprint covers every field of the entry but the keys that describe only, so **any
+  other field added to, removed from or renamed in `slots.json`'s entries changes every
+  picture's fingerprint**, whether or not anything about the picture changed, and every accepted
+  picture then reads as stale until its pack is released again.
+- A picture's entry is the same in every brief that names it: it depends on the material alone,
+  not on the brief's title, its theme, or the other materials in it.
+- The layout picture and the structure file are painted, so their bytes are those of this
+  project's kind of machine ([`docs/LESSONS.md`](LESSONS.md), "A build's bytes depend on the
+  processor and the system"). A fingerprint is made, and checked, on that kind of machine.
+- A picture whose fingerprint no longer matches is stale. How it is cleared is in the pack's
+  `SOURCE.md`: the pack is released again, or the picture is taken out of it; the check is never
+  loosened.
+
+<a id="keys-that-describe-only"></a>
+**Keys that describe only.** Both sides take these keys out of the entry before hashing it, so
+a picture's fingerprint is the same with and without them. A key is one of them only when it
+says nothing of what the picture must be. A key joins the list only with a line here, and in
+`DESCRIBES_ONLY` of [`scripts/pack_ledger.py`](../scripts/pack_ledger.py) in the same change.
+
+| Key | Why it is left out |
+|---|---|
+| `drawn` | whether a sampled plan drew the material: it changes with the plans sampled, not with the picture asked for |
+
 ## `styles/art_style.json`
 
 [`styles/art_style.json`](../styles/art_style.json) is the Prop art style as data: every number

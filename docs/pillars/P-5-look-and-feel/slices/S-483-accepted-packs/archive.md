@@ -10,6 +10,7 @@
 4. The answer carries `pack` only when one was asked; an unasked answer has no `pack` key. A plain "" field changed the corpus case `server_dungeon` (the answer is recorded field by field), so the empty value is left out (`Field(exclude_if=...)`). A reader of the answer (tasks 5 and 6, the page) treats a missing `pack` as none.
 5. On the page the control is `<select id="pack">` in the Textures group, filled from `/api/controls`; the link key is `pack` (`address.ts` `TOP_KEYS`, `TOP_FIELDS`), and `address.ts` `packField()` gives the request's field. The control applies wherever Textures does (`main.ts` `applies`).
 6. Cards 1 to 3 said the older tests pass with no test changed. That was wrong: `tests/test_hygiene.py` holds allowlists of the generate options and the page's control ids, and `tests/test_cli_controls.py` maps every `/api/controls` list to a Controls field. The lead widened Owns: tasks 1 and 3 add one allowlist entry each to `tests/test_hygiene.py`, and task 2 checks the `pack` list against `--pack` in `tests/test_cli_controls.py`.
+7. The staleness check (task 4): over 24 seeds the largest seed at which a theme first names a pack picture is 12 (the warren and the corrupted sanctum), and `SEEDS` in `scripts/pack_ledger.py` is 16. Both sides take the keys of `DESCRIBES_ONLY` (`drawn` today) out of a `slots.json` entry before hashing it; a key joins that list only with a line in `docs/BRIEF_FORMAT.md`. One draw (`asked_now`) serves every pack a caller checks.
 
 ## Follow-ups
 
