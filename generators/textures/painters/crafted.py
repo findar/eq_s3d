@@ -256,7 +256,7 @@ class _Wall:
         self.h = np.zeros((SIZE, SIZE), np.float32)
         self.ids = np.full((SIZE, SIZE), -1, np.int64)
         self.holes = np.zeros((SIZE, SIZE), bool)
-        self.kind = np.zeros((SIZE, SIZE), np.int8)        # 0 bone, 1 skull
+        self.kind = np.zeros((SIZE, SIZE), np.int8)        # 0 bone, 1 skull, 2 wood (a shelf)
         self.z = np.zeros((SIZE, SIZE), np.float32)        # true height in pixels, for light
         self.n = 0
 
@@ -272,6 +272,16 @@ class _Wall:
         else:
             self.holes &= ~take
         self.n += 1
+
+    def board(self, mask, height=0.95):
+        """A flat piece of wood (a shelf's board or upright): one piece, in front of the bones."""
+        self.h = np.where(mask, height, self.h).astype(np.float32)
+        self.z = np.where(mask, 0.0, self.z).astype(np.float32)
+        self.ids[mask] = self.n
+        self.kind[mask] = 2
+        self.holes &= ~mask
+        self.n += 1
+
 
 def _even(rng, pitch, jitter=0.0, start=None):
     """Centres along a row that tile: a whole number of equal steps."""
@@ -418,53 +428,59 @@ def _skull_wall(p, rng, base_color):
     return _bone_finish(wall, rng, base_color, ground)
 
 
-def _shelves(p, rng, base_color):
-    """Hallstatt's charnel house (S-450): a shelving unit of plain boards on
-    upright posts. Skulls stand in a row on each board; under it, in the
-    shadow of the board, the long bones are stacked end on in two courses.
-    Each board shows a lit top edge, a darker front face and throws a
-    shadow on what is below it."""
-    bays = 4
-    bay = SIZE / bays                                       # 64 px: skulls, board, two courses
-    sk_h, bd = 23.0, 7.0
+#: The shelved bone wall's layout (S-487): tiers a tile, a board's thickness, the upright's
+#: half width, the skulls' size and the bone ends' radius, in pixels of the 256 tile.
+SHELVES = {"tiers": 3, "board": 8.0, "post": 5.0, "skull": 1.4, "end": 6.6}
+
+
+def _shelves_wall(p, rng):
+    """Hallstatt's charnel house (S-450, relaid in S-487): plain boards on one
+    upright a tile. A row of skulls stands on each board; under it, in the
+    board's shadow, leg bones are stacked end on. Bones and skulls are laid
+    between the uprights, so none is cut by one. Returns the wall, its boards
+    and upright stamped as wood, with ``under``: the boards' shadow on what
+    is below them."""
+    tiers, bd, post, sk, r = (SHELVES[k] for k in ("tiers", "board", "post", "skull", "end"))
+    bay = SIZE / tiers
+    sk_h = 22.0 * sk
+    x0, x1 = post + 1.5, SIZE - post - 1.5
     wall = _Wall()
-    board = np.zeros((SIZE, SIZE), bool)
-    lip = np.zeros((SIZE, SIZE), bool)
-    under = np.zeros((SIZE, SIZE), np.float32)
-    for b_ in range(bays):
-        top = b_ * bay
-        y0 = top + sk_h                                     # board's top surface
+    wall.under = np.zeros((SIZE, SIZE), np.float32)
+    wall.lip = np.zeros((SIZE, SIZE), bool)
+    boards = []
+    for t in range(tiers):
+        y0 = t * bay + sk_h                                 # the board's top surface
+        _ends(wall, rng, y0 + bd + 1, (t + 1) * bay, r, x0=x0, x1=x1)
+        _skull_row(wall, rng, y0 - sk_h / 2 + 1, sk, depth=0.5, x0=x0, x1=x1)
         on = (_wrap(Y - y0) >= 0) & (_wrap(Y - y0) < bd)
-        board |= on
-        lip |= on & (_wrap(Y - y0) < 2)
+        boards.append(on)
+        wall.lip |= on & (_wrap(Y - y0) < 2)
         below = _wrap(Y - (y0 + bd))
-        under = np.maximum(under, np.clip(1 - below / 10, 0, 1) * (below >= 0))
-        xs, _ = _even(rng, 21.5, 0.5)
-        for x in xs:
-            prof, holes = _skull(y0 - 10.4, x, 0.8)
-            wall.add(prof, rng.uniform(0.35, 0.45), holes, skull=True, scale=0.5, px=7.0)
-        course = (bay - sk_h - bd) / 2
-        for c in range(2):
-            cy = y0 + bd + (c + 0.5) * course
-            xs, _ = _even(rng, course * 0.86, 0.8)
-            for x in xs:
-                prof, holes = _bone_end(cy + rng.uniform(-0.6, 0.6), x,
-                                        int(rng.choice(4, p=(0.34, 0.3, 0.26, 0.1))),
-                                        course * rng.uniform(0.4, 0.47))
-                wall.add(prof, rng.uniform(0.15, 0.45), holes, px=course * 0.35)
-    posts = np.abs(_wrap(X - SIZE / 4)) < 4                 # an upright every half tile
-    posts |= np.abs(_wrap(X - 3 * SIZE / 4)) < 4
-    rgb = _bone_finish(wall, rng, base_color, 0.05).astype(np.float32)
-    rgb = rgb * (1 - 0.55 * under[..., None])               # the board's shadow on the bones
+        wall.under = np.maximum(wall.under, np.clip(1 - below / 12, 0, 1) * (below >= 0)).astype(np.float32)
+    wall.posts = np.abs(_wrap(X)) < post                    # one upright, at the tile's edge
+    wall.board(wall.posts & ~np.logical_or.reduce(boards), 1.0)
+    for on in boards:
+        wall.board(on)
+    return wall
+
+
+def _shelves(p, rng, base_color):
+    wall = _shelves_wall(p, rng)
+    wood_at = wall.kind == 2
+    board = wood_at & (wall.h < 0.99)
+    posts = wood_at & ~board
+    bones = _Wall()
+    bones.h, bones.z, bones.holes = np.where(wood_at, 0, wall.h), np.where(wood_at, 0, wall.z), wall.holes
+    bones.ids, bones.kind = np.where(wood_at, -1, wall.ids), np.where(wood_at, 0, wall.kind)
+    rgb = _bone_finish(bones, rng, base_color, 0.05).astype(np.float32)
+    rgb = rgb * (1 - 0.55 * wall.under[..., None])          # the board's shadow on the bones
     wood = np.array((104, 72, 44), np.float32)
     grain = 0.82 + 0.18 * np.sin(Y * 1.9 + fbm(rng, 16, 3) * 9) * 0.5 + (fbm(rng, 32, 2) - 0.5) * 0.12
-    face = np.where(lip, 1.3, 0.85) * grain                 # lit top edge, front face in half light
-    face = np.where(board & (_wrap(Y - np.floor(Y / bay) * bay - sk_h - bd + 1) == 0), 0.5, face)
-    post = (0.75 + 0.15 * np.sin(X * 2.3 + fbm(rng, 16, 2) * 6)) * np.where(
-        (np.abs(_wrap(X - SIZE / 4)) < 1.5) | (np.abs(_wrap(X - 3 * SIZE / 4)) < 1.5), 1.2, 1.0)
-    rgb = np.where((posts & ~board)[..., None], wood * post[..., None], rgb)
+    face = np.where(wall.lip, 1.3, 0.85) * grain            # lit top edge, front face in half light
+    post = (0.75 + 0.15 * np.sin(X * 2.3 + fbm(rng, 16, 2) * 6)) * np.where(np.abs(_wrap(X)) < 1.5, 1.2, 1.0)
+    rgb = np.where(posts[..., None], wood * post[..., None], rgb)
     rgb = np.where(board[..., None], wood * face[..., None], rgb)
-    edge = posts & ~board & ~(np.roll(posts, 1, 1) & np.roll(posts, -1, 1))
+    edge = posts & ~(np.roll(wall.posts, 1, 1) & np.roll(wall.posts, -1, 1))
     rgb = np.where(edge[..., None], rgb * 0.5, rgb)
     return to_uint8(rgb)
 
@@ -472,10 +488,11 @@ def _shelves(p, rng, base_color):
 def bones_wall(params, seed):
     """The wall of bones a ``bones`` picture is toned from, before any colour: the ``_Wall``
     its layout stamps, drawn as the painter draws it (the same generator, the same order). For
-    the brief's structure (``textures.structure``, S-480). ``None`` for the shelves, whose
-    boards and posts are not bones."""
+    the brief's structure (``textures.structure``, S-480). The shelves' boards and upright
+    are pieces of ``kind`` 2, wood (S-487)."""
     p = _p("bones", params)
-    make = {"stack": _hague_wall, "cemented": _cemented_wall, "skulls": _skull_wall_wall}.get(p["layout"])
+    make = {"stack": _hague_wall, "cemented": _cemented_wall, "skulls": _skull_wall_wall,
+            "shelves": _shelves_wall}.get(p["layout"])
     return make(p, np.random.default_rng(seed)) if make else None
 
 

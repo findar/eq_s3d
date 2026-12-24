@@ -155,7 +155,7 @@ def test_a_piece_keeps_its_number_across_the_tiles_edge():
     assert cut.any() and (got["piece"][cut, 0] == got["piece"][cut, -1]).all()
 
 
-@pytest.mark.parametrize("name", ["tomb_rock_wall", "craft_ossuary_shelves_wall"])
+@pytest.mark.parametrize("name", ["tomb_rock_wall"])
 def test_a_texture_with_no_pieces_read_out_gives_none(name):
     assert S.structure(entry(name)) is None
 
@@ -182,6 +182,21 @@ def test_a_wall_of_bones_gives_each_bone_its_shape_and_what_it_is(name):
     solid = ~ground & (got["hole"] == 0)
     assert lum[got["hole"] == 1].mean() < lum[solid].mean() * 0.6
     assert lum[ground & (got["edge"] > 2)].mean() < lum[solid].mean() * (0.95 if "cemented" in name else 0.6)
+
+
+def test_shelves_give_their_boards_and_no_bone_is_cut_by_the_upright():
+    """S-487: the shelved wall's boards and upright are pieces of wood; bones lie between uprights."""
+    from generators.textures.painters.crafted import SHELVES
+    got = S.structure(entry("craft_ossuary_shelves_wall"))
+    assert tuple(got) == S.ARRAYS + S.RELIEF
+    wood = got["kind"] == S.WOOD
+    assert len(np.unique(got["piece"][wood])) == SHELVES["tiers"] + 1          # a board a tier, one upright
+    post = np.abs((np.arange(S.SIZE) + 0.5 + S.SIZE / 2) % S.SIZE - S.SIZE / 2) < SHELVES["post"]
+    assert not {S.SKULL, S.BONE} & set(np.unique(got["kind"][:, post]))        # no bone in its columns
+    for board in np.unique(got["piece"][wood & ~post[None, :]]):
+        assert (got["piece_w"][got["piece"] == board] == S.SIZE).all()         # a board runs the tile
+    assert (got["kind"] == S.SKULL).any() and (got["kind"] == S.BONE).any()
+    assert not got["hole"][wood].any()
 
 
 def test_a_sill_and_a_knuckle_cornice_give_their_shapes():

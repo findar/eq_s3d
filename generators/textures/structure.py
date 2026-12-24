@@ -35,7 +35,7 @@ MOULDINGS = ("rib", "boss", "rib_w", "rib_foot", "boss_r")
 #: No other texture has them.
 RELIEF = ("relief", "kind", "hole")
 #: ``kind``'s values.
-GROUND, SKULL, BONE, STONE = 0, 1, 2, 3
+GROUND, SKULL, BONE, STONE, WOOD = 0, 1, 2, 3, 4
 
 
 def _bonded(bond: str, block, joint: float) -> Dict[str, np.ndarray]:
@@ -274,17 +274,21 @@ def _to_edge(piece: np.ndarray) -> np.ndarray:
 def _bones(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
     """A wall of bones (``painters.crafted.bones``: stacked, cemented, or a wall of skulls): one
     piece to a bone or skull, as the painter stamps them, and piece 0 the ground between (dark
-    gaps, or mortar). No joint: the ground is what lies between two bones. The shelves' boards
-    and posts aren't read out."""
+    gaps, or mortar). No joint: the ground is what lies between two bones. A shelved wall's
+    boards and upright are pieces too, of ``kind`` ``WOOD`` (S-487): no other family's file
+    uses that kind."""
     from .painters.crafted import bones_wall
     wall = bones_wall(params, seed)
     if wall is None:
         return None
     bone = wall.ids >= 0
     piece = np.where(bone, wall.ids + 1, 0)
-    return {"piece": piece, **_boxed(piece), "edge": _to_edge(piece), "joint": 0.0,
+    wood = bone & (wall.kind == 2)
+    whole = (0,) + tuple(int(v) for v in np.unique(piece[wood]))     # a board runs the tile's width
+    return {"piece": piece, **_boxed(piece, whole=whole), "edge": _to_edge(piece), "joint": 0.0,
             "relief": wall.h / float(wall.h.max()),
-            "kind": np.where(bone, np.where(wall.kind == 1, SKULL, BONE), GROUND), "hole": wall.holes & bone}
+            "kind": np.where(bone, np.where(wall.kind == 1, SKULL, np.where(wall.kind == 2, WOOD, BONE)), GROUND),
+            "hole": wall.holes & bone}
 
 
 def _trim(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:

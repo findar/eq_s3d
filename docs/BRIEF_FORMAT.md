@@ -284,7 +284,7 @@ it is, so for these families alone the file gives the placeholder's own height.
 | Array | Type | Meaning | Unit |
 |---|---|---|---|
 | `relief` | float32 | the placeholder's own height: 0 at the ground, 1 at the highest point of the tile. A guide to the forms, not a demand | |
-| `kind` | uint8 | what the pixel is: 0 the ground (the dark between bones, mortar, the wall under a trim), 1 a skull, 2 a bone, 3 stone or brick | |
+| `kind` | uint8 | what the pixel is: 0 the ground (the dark between bones, mortar, the wall under a trim), 1 a skull, 2 a bone, 3 stone or brick, 4 wood (a shelved bone wall's boards and upright; only a wall of bones has it) | |
 | `hole` | uint8 | 1 where a bone is hollow (a skull's sockets and nose, a bone's marrow), else 0 | |
 
 Their pieces: one to each bone or skull, as the placeholder stacks them, the nearer over the

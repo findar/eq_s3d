@@ -415,9 +415,9 @@
    "size_px": 256,
    "family": "bones",
    "average_color": [
-    78,
-    69,
-    56
+    86,
+    77,
+    64
    ],
    "base_color": [
     114,
@@ -436,7 +436,7 @@
    "guides": [],
    "layout_file": "layouts/craft_ossuary_shelves_wall.png",
    "words": "ossuary shelves wall",
-   "structure_file": null,
+   "structure_file": "structure/craft_ossuary_shelves_wall.npz",
    "drawn": false
   },
   {
