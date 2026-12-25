@@ -133,6 +133,36 @@ looks that fill it, chosen once per zone or once per District from the zone's se
 also lay a base, a trim course or a cap on the same wall, such as an ossuary's bones over a
 brick footing.
 
+**An accepted art pack** ([step 483](slices/S-483-accepted-packs/archive.md)) is a committed pack
+whose manifest says `may_commit = true` and holds `[textures]`, such as
+[`packs/painted_all`](../../../packs/painted_all/SOURCE.md). A build is asked for one by name:
+`builder.asked_pack(name)`, round the spec as well as the build, `--pack <name>` on the command
+line, the request's `pack` field, and `pack=<name>` in a link. The asked pack goes before the
+folders `EQ_S3D_PACKS` names.
+
+- **When a picture goes stale.** The pack's `ledger.json` records what the themes asked of each
+  picture on the day it was accepted. [`scripts/pack_ledger.py`](../../../scripts/pack_ledger.py)
+  works the same thing out from today's code, over 16 plans a theme, and fails when a theme asks
+  something else now. It is cleared by changing the pack, never the check: release it again with the
+  picture accepted again, or take the picture out in the commit that changed the material.
+- **How far a pack has got.** The page `baseline.html` counts, theme by theme, the surfaces of one
+  pinned dungeon that the pack draws and names the ones it doesn't
+  ([`generators/pack_baseline.py`](../../../generators/pack_baseline.py)).
+
+**An ossuary's walls** ([step 487](slices/S-487-ossuary-walls/archive.md)) are bones over the tomb's
+own brick, in one of the ways real charnel houses stack them, one way to a wing: bands of skulls
+between bone ends, bone ends set in mortar with skulls seated in pillars of long bones, a solid wall
+of skulls, or shelves of three boards on one upright. Every skull is whole and sized to the player.
+
+- **The sill** between brick and bones is long slabs, two bricks to a slab, each joint over the
+  middle of a brick.
+- **The cornice** is a stone course with a rope and carved skulls, on one level line round the room.
+  Each unbroken stretch of wall holds whole skulls, so none folds round a corner. Where the ceiling
+  curves, the bones and the cornice stop level where the curve starts, and the tomb's brick fills up
+  to it. A doorway's lintel breaks the cornice.
+- **Nothing cuts a skull.** The bones are eased in height, once a room, so they end between two rows
+  (`matched.clear_stretch`). In a low room the shelf comes down, by whole courses, before the cornice does.
+
 A wall's texture runs on across its pieces ([step 435](slices/S-435-wall-strip/tasks.md)).
 A passage's wall pieces carry the run from one to the next, and straight halls start
 world-aligned. Curved walls (a spiral stair's newel and well, a pit ramp's wall and ledge) take

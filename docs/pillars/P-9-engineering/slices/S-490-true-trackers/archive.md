@@ -2,6 +2,14 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `e6f65a8c` | [`scripts/task_status.py`](../../../../../scripts/task_status.py) says READY only of what a worker can start, and `--check` refuses a row in flight under finished steps |
+| 2 | `6c871944`, `25b40eb6` | Every row in flight settled against the code: 31 fixed, 4 overtaken, 7 still there |
+| 3 | `9dc8f8c7` | A test holds the trackers at no problem |
+
+Merged in `4628bcfb`.
+
 ## Decisions
 
 1. Opening (2026-12-25): the tool gets stricter before the rows are cleaned, so the check itself says which rows are left.

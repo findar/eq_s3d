@@ -41,9 +41,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 
 | Requirement | Served by |
 |---|---|
-| [P-5-Req-1](#p-5-req-1) | pre-spec Phase 0 (profiles), [step 4](slices/S-4-interesting-textures/tasks.md) (texture profiles), steps [7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) and [27](../P-7-engaging/slices/S-27-random-placement/tasks.md) (stock scale and room-size spread), [step 11](slices/S-11-room-decor/tasks.md) (stock decor) |
+| [P-5-Req-1](#p-5-req-1) | pre-spec Phase 0 (profiles), [step 4](slices/S-4-interesting-textures/tasks.md) (texture profiles), steps [7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) and [27](../P-7-engaging/slices/S-27-random-placement/tasks.md) (stock scale and room-size spread), [step 11](slices/S-11-room-decor/tasks.md) (stock decor), steps [483](slices/S-483-accepted-packs/tasks.md) (accepted painted pictures) and [487](slices/S-487-ossuary-walls/tasks.md) (an ossuary's walls) |
 | [P-5-Req-2](#p-5-req-2) | none |
-| [P-5-Req-3](#p-5-req-3) | [step 3](slices/S-3-placeholder-textures/tasks.md) |
+| [P-5-Req-3](#p-5-req-3) | [step 3](slices/S-3-placeholder-textures/tasks.md), [step 483](slices/S-483-accepted-packs/tasks.md) (how many of a theme's surfaces are painted) |
 | [P-5-Req-4](#p-5-req-4) | [step 21](slices/S-21-cave/tasks.md), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (cave Districts), [step 29](slices/S-29-cave-clumps/tasks.md) (cave clumps) |
 
 ## Slices
