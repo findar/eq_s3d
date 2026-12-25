@@ -12,7 +12,7 @@ picture in the painted pack (170 pack tests passed).
 | Step | State | Waits on |
 |---|---|---|
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the gap work below, then its step 5 |
-| Step 483, accepted packs on the site | task 11 (a doorway's two sides step alike) merged at `f11879fb`; task 7 (the smoke run's pack checks) with a worker on `agent/s483smoke`, the install approved | task 7's proof; look 483.2; a batch; then its close |
+| Step 483, accepted packs on the site | task 11 (a doorway's two sides step alike) merged at `f11879fb`; task 7 merged: the smoke run's two pack checks run on every deploy (`--no-pack-checks` leaves them out) | their first deploy on Linux; look 483.2; a batch; then its close |
 | Step 487, ossuary walls | tasks 1 to 3 and 6 in the batch; looks 487.2 and 487.4 passed. 487.1 failed (skulls too big beside a player): task 7 is the art session's, on `agent/s487skulls`. 487.3 failed (the band breaks round the room and distorts at corners; its picture is fine): task 8, phase A on `agent/s487band` | tasks 7 and 8, new pictures for the three walls, looks 487.1 and 487.3 again, a batch, then its close |
 | Step 488, rough walls | tasks 1 and 2 merged; task 3 (natural walls lean in) on `agent/s488relief`: works and passes the gate; corridors read as rock, big rooms too subtle, so two stronger versions are being tried in the viewer | the lead's pick; it records after step 487 task 7 |
 
@@ -50,7 +50,5 @@ Decisions not yet in [`GOALS.md`](GOALS.md):
 - Open `generators/room_layouts.py` for look fixes (P-5-351, S-426 task 5, S-427 task 6)
   outside a slice the lead opened for the gap: phase 5 holds it.
 - Merge a branch from the art session without checking its fixture diff.
-- Switch on the smoke run's pack checks before they have run once: a fault there stops the
-  site deploying, and the owner's looks need every push deployed.
 - Edit a waiting row in `OPEN.md` without running `python scripts/roadmap_slices.py --write`.
 - Start any test run outside `scripts/heavy.py run`. Re-record the corpus in a `Move:`.
