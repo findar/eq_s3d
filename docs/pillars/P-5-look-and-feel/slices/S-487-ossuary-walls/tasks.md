@@ -32,7 +32,7 @@ Expected merges into master: 3, the step branch `agent/s487bones`, then `agent/s
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `generators/textures/matched.py`, `generators/builder.py`, `generators/mesh/rooms.py` (`_band_walls` only, allowed by the lead 2026-12-24), `styles/texture_sheet.json`, `tests/test_texture_structure.py`, `tests/test_texture_sheet.py`, `tests/test_tag_materials.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `assets/textures/generated/`, `docs/acceptance/LOOKS.md`
 
-- [-] 7. Skulls sized to the player
+- [x] 7. Skulls sized to the player
   - Card: [cards/07-skull-size.md](cards/07-skull-size.md)
   - Type: agent · Size: M · Depends: 6
   - Owns: `generators/textures/painters/crafted.py`, `generators/textures/sheet.py`, `styles/texture_sheet.json`, `tests/test_texture_structure.py`, `tests/test_texture_sheet.py`, `tests/test_crafted_painters.py`, `tests/test_decor_builds.py`, `tests/fixtures/`, `assets/textures/generated/`, `docs/acceptance/LOOKS.md`
