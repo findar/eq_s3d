@@ -9,7 +9,7 @@ Expected merges into master: 2, one a shape.
 
 ## Tasks
 
-- [ ] 1. Five boulders to pick from
+- [x] 1. Five boulders to pick from
   - Card: [cards/01-boulders.md](cards/01-boulders.md)
   - Type: agent · Size: S · Depends: S-498/1
   - Owns: this slice's `candidates/` (new)
@@ -24,7 +24,7 @@ Expected merges into master: 2, one a shape.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/boulder.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py`, `generators/room_features.py`, `scripts/parts.toml`, `tests/test_boulders.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
 
-- [ ] 4. Five corner trims to pick from
+- [x] 4. Five corner trims to pick from
   - Card: [cards/04-trims.md](cards/04-trims.md)
   - Type: agent · Size: S · Depends: S-498/1
   - Owns: this slice's `candidates/`
