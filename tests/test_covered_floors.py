@@ -10,8 +10,8 @@ import pytest
 
 from analyzer.floor_seams import OFF, floor_seams
 from generators.builder import assign_texel_densities, surface_of
-from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, HALF_TILE_H, ROW_TILES, WORLD, band_rect,
-                                band_rows, band_step, breach_covers, floor_covers, floor_grids, laid_tile,
+from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, COLLAPSED, DEBRIS, HALF_TILE_H, ROW_TILES,
+                                WORLD, band_rect, band_rows, band_step, breach_covers, floor_covers, floor_grids, laid_tile,
                                 ruin_reach, tile_of, whole_tiles)
 from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
@@ -1209,69 +1209,19 @@ ICE_TEMPLE = [{"purpose": "ice_keep", "race": "human"}, {"purpose": "temple", "r
 # halls wear the cover outside any room's (S-316), which this test doesn't read; 2086 is the next.
 @pytest.mark.parametrize("plan, seed", [(TOMB_WARREN, 2004), (TOMB_WARREN, 2007), (TOMB_WARREN, 2017),
                                         (LAVA_FORTRESS, 2086), (ICE_TEMPLE, 2003)])
-def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(plan, seed, monkeypatch):
-    """S-284 task 1: each ``boulder`` of a built-floored ``collapsed_gallery`` has a rubble
-    patch on the tile grid round it; no other room has one (a warren's natural gallery,
-    seed 2017's, keeps its rock); every rubble face of a gallery lies in its patches; the
-    walk gate reads the build as before."""
-    from analyzer.traverse import report_with_props, shell_report
-    from generators.covered import COLLAPSE, COLLAPSED, PATCH_REACH
-
+def test_a_collapsed_gallery_in_a_built_district_keeps_a_clean_floor(plan, seed):
+    """S-500-Req-1: a fallen rock lays no painted earth over a paved floor. A built-floored
+    ``collapsed_gallery`` with its boulders has no cover, and every face of its floor wears the
+    floor's own material."""
     spec = _spec(plan, seed)
-    want = {(r.id, i) for r in spec.rooms if r.semantic_type == COLLAPSED and kind(r.floor_material) == "built"
-            for i, f in enumerate(r.features) if f.kind == "boulder"}
-    assert want
+    galleries = [r for r in spec.rooms if r.semantic_type == COLLAPSED and kind(r.floor_material) == "built"
+                 and any(f.kind == DEBRIS for f in r.features)]
+    assert galleries
     covers = floor_covers(spec)
-    patches = {rid: [c for c in cs if c.cause == COLLAPSE] for rid, cs in covers.items()}
-    patches = {rid: ps for rid, ps in patches.items() if ps}
-    assert set(patches) == {rid for rid, _ in want}
-    rooms = {r.id: r for r in spec.rooms}
-    for rid, ps in patches.items():
-        room = rooms[rid]
-        (x0, y0, _), (x1, y1, _) = room.bounds
-        boulders = [f for f in room.features if f.kind == "boulder"]
-        assert len(ps) == len(boulders)
-        tile = tile_of(spec, room.floor_material)
-        ox, oy = floor_grids(spec)[rid]                      # the floor's grid (S-292)
-        for p, f in zip(ps, boulders):
-            assert p.ground == "rubble" and p.material == room.floor_material + "_covered_rubble"
-            bx = [q[0] for q in f.plan]
-            by = [q[1] for q in f.plan]
-            a, b, c, d = p.rect
-            for edge, inner, wall, o in ((a, min(bx), x0, ox), (b, min(by), y0, oy),
-                                         (c, max(bx), x1, ox), (d, max(by), y1, oy)):
-                if abs(edge - wall) > 1e-6:          # an edge in the room is a grid line past the reach
-                    assert abs((edge - o) / tile - round((edge - o) / tile)) < 1e-6
-                    assert abs(edge - inner) >= PATCH_REACH - 1e-6
-    if seed == 2017:
-        assert any(r.semantic_type == COLLAPSED and kind(r.floor_material) == "natural"
-                   and any(f.kind == "boulder" for f in r.features) for r in spec.rooms)
     mb = _mesh(spec)
-    for name, vs in _covered_faces(mb):
-        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
-        # A fade has no rect (its faces are wherever it reaches, its own tests'): since S-389 a
-        # link between two races of different sizes is the smaller one's breach into the larger, so
-        # LAVA_FORTRESS seed 2003's lava forge (the zone's race) now breaks into the giants' room_2
-        # and fades a dirt spill there.
-        # A fade's face still lies in the room whose covers hold it.
-        def inside(rect):
-            return rect[0] - 1e-3 <= cx <= rect[2] + 1e-3 and rect[1] - 1e-3 <= cy <= rect[3] + 1e-3
-
-        def box(rid):
-            (bx0, by0, _), (bx1, by1, _) = rooms[rid].bounds
-            return (bx0, by0, bx1, by1)
-
-        hits = [c for rid, cs in covers.items() for c in cs if c.material == name
-                and inside(box(rid) if c.second else c.rect)]
-        assert hits, (name, cx, cy)
-
-    def verdict(mesh):
-        rep = report_with_props(shell_report(mesh.to_ter("t"), spec, check_corridors=True), spec, [])
-        return (rep.reachable_rooms, [(r.room_id, r.reachable) for r in rep.rooms],
-                [(c.corridor_id, c.connected, c.reason) for c in rep.corridors],
-                [(o.room_id, o.ok, o.reason) for o in rep.outlines])
-
-    assert verdict(mb) == verdict(_mesh(spec, False, monkeypatch))
+    for room in galleries:
+        assert not covers.get(room.id), room.id
+        assert {name for name, _ in _floor_faces(mb, room)} == {room.floor_material}, room.id
 
 
 @pytest.mark.parametrize("rooms, seed", [(12, s) for s in range(2001, 2011)]
