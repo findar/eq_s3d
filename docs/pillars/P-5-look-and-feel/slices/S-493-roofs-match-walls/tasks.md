@@ -38,4 +38,4 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
   - Card: [cards/06-roof-grid.md](cards/06-roof-grid.md)
   - Type: agent · Size: M · Depends: 5, S-489/2
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/covered.py`, `generators/mesh/floors.py`, `generators/mesh/rooms.py` (one call), `generators/geometry.py` (the method table's line for it), `tests/test_covered_floors.py`; the corpus and pins, re-recorded
+  - Owns: `generators/covered.py`, `generators/mesh/floors.py`, `generators/mesh/rooms.py` (one call), `generators/geometry.py` (the method table's line for it), `styles/texture_sheet.json`, `generators/textures/sheet.py`, `generators/textures/painters/crafted.py` (the two panel sizes), `tests/test_covered_floors.py`, `tests/test_wall_uvs.py`, `tests/test_texture_sheet.py`; the corpus and pins, re-recorded

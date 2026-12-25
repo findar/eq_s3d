@@ -28,4 +28,4 @@ Two shapes give our dungeons away, and neither has one right answer, so each is 
 
 ## Held files
 
-Tasks 3 and 6 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh)), by name, in the gap before its step 5.
+Tasks 3 and 6 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.
