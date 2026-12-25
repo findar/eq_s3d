@@ -430,6 +430,14 @@ def _add_pit_ramp(mb, lay: StairLayout, hw, height, floor_mat, wall_mat,
         j = i + n_lap
         return knots[j][1] - slab if j < len(knots) else roof
 
+    def wall_tops(i):
+        """How high section ``i``'s wall goes at its two ends: to the underside of the lap
+        over it, or to the roof at both where no lap is over it, though the last lap ends at
+        its near end."""
+        if i + 1 + n_lap < len(knots):
+            return ceiling(i), ceiling(i + 1)
+        return roof, roof
+
     # The distance round the ledge's edge and round the wall at each knot (step 435):
     # each one's texture runs on from section to section.
     edge_run, wall_run = [0.0], [0.0]
@@ -479,7 +487,7 @@ def _add_pit_ramp(mb, lay: StairLayout, hw, height, floor_mat, wall_mat,
             fa = fb = lo + height
         elif exit_:
             fa = fb = hi + height
-        ca, cb = ceiling(i), ceiling(i + 1)
+        ca, cb = wall_tops(i)
         if max(ca - fa, cb - fb) > 1e-9:
             mb._pit_poly([P(ta, A[3], fa), P(ta, A[3], max(ca, fa)),
                           P(tb, B[3], max(cb, fb)), P(tb, B[3], fb)],
@@ -514,3 +522,6 @@ def _add_pit_ramp(mb, lay: StairLayout, hw, height, floor_mat, wall_mat,
         mb._pit_poly([(pi_[0] + bx, pi_[1] + by, hi), (po[0] + bx, po[1] + by, hi),
                       (po[0], po[1], hi + lip), (pi_[0], pi_[1], hi + lip)],
                      (0, 0, 1), wall_mat)
+        # The lip's outer end, beside the wall.
+        mb._pit_poly([(po[0] + bx, po[1] + by, hi), (po[0], po[1], hi + lip), (po[0], po[1], hi)],
+                     (po[0] - cx, po[1] - cy, 0.0), wall_mat)

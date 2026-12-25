@@ -20,14 +20,14 @@
   },
   "seed": 5
  },
- "seconds": 11.3,
+ "seconds": 11.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "088c3eb11ebf75fb",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "4867/4922/18739",
+  "faces": "4867/4922/18746",
   "failed": [],
   "detail": "3a9803f7ac8eb232"
  },
@@ -50,7 +50,7 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "corrupted_sanctum_abandoned_rock_floor.dds": "c11cc7b7c4bb78a4",
    "prop_fixture_goblin_barrel.mod": "4edf10c3040f9e97",
-   "ter_districts_intrusion.ter": "815091182f0a4d73",
+   "ter_districts_intrusion.ter": "945e43453e771616",
    "prop_fixture_candle.mod": "60cdccc90e7d330a",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "prop_fixture_goblin_brazier.mod": "76b35670e6b5bd1a",
@@ -126,12 +126,12 @@
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "(the archive)": "a5d34124e01aad70"
+   "(the archive)": "3908ff529cdb7edd"
   },
-  "districts_intrusion.glb": "1e226a52dbc13bd3",
+  "districts_intrusion.glb": "4deee273abaab23d",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
-   "rooms": "c366338e12b5495d",
+   "rooms": "43df4b816f3621d5",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.spec.json": {
@@ -169,14 +169,14 @@
   "districts_intrusion.zone.json": {
    "name": "6927e282b0b77f72",
    "bounds": "e828f266b411a9b0",
-   "metrics": "d73a992e73e3abac",
+   "metrics": "a95c814ddd8f6e8d",
    "lights": "95f1e321d715738f",
    "regions": "2c4e882da3b59add",
    "rooms": "2425f66c1dc3ff76",
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "ba1d8f03345e796c",
+   "textures": "fc21648c46e3eca7",
    "decor": "22b7bdb5b79b6a97",
    "corridors": "0d7375a5cdb6b313",
    "districts": "4d695aaeedf83ce2",

@@ -92,6 +92,32 @@ def test_a_pit_with_no_ramp_fails():
     assert not v.ok and v.reason == "pit 0 can't be walked into", v.reason
 
 
+@pytest.mark.parametrize("steps_side", ["SW", "SE", "NW", "NE", "WS", "WN", "ES", "EN"])
+def test_a_pit_ramps_side_is_turned_to_the_pit_in_every_place(steps_side):
+    """S-489: in four of the eight places a ramp can stand its side faced into the ramp, so
+    from the pit it wasn't drawn, and the ramp was a sheet with nothing under it."""
+    ramped = Feature(PIT, PITTED.plan, height=PITTED.height, steps_side=steps_side)
+    spec = _hand([ramped])
+    mb = MeshBuilder()
+    wall, floor = (mb.material_id(spec.materials[n]) for n in ("wall", "floor"))
+    mb._add_cut_ramp(ramped, spec.rooms[0], spec, wall, floor)
+
+    sides = tops = 0
+    for p in mb.polygons:
+        a, b, c = (mb.vertices[i] for i in (p.v1, p.v2, p.v3))
+        nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y)
+        ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z)
+        nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+        if p.material == floor:
+            tops += 1
+            assert nz > 0, "the top is turned up"
+        elif nx or ny:                                  # not the lowest side's empty triangle
+            sides += 1
+            middle_x, middle_y = (a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3
+            assert nx * -middle_x + ny * -middle_y > 0, "the side is turned to the pit's middle"
+    assert sides and tops
+
+
 @functools.lru_cache(maxsize=None)
 def _spec(theme, seed):
     plan = ZonePlan(name="fc", zone_type="dungeon", room_count=12, layout="graph", dungeon_theme=theme,

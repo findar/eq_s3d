@@ -90,6 +90,9 @@ def _rail_posts(mb, um, along_x, ch, vs, zs, post, gap, tall, side, mat):
         top = max(_rail_line_at(vs, zs, p0), _rail_line_at(vs, zs, p1)) - tall + side / 2
         if top - base < 1e-6:
             continue
+        # Its underside: a post half over a well's edge, or on a slope, shows it from below.
+        mb._rail_quad(along_x, [(a, p0, base), (b, p0, base), (b, p1, base), (a, p1, base)],
+                      (0.0, 0.0, -1.0), mat)
         for u, out in ((a, (-1.0, 0.0, 0.0)), (b, (1.0, 0.0, 0.0))):
             mb._rail_quad(along_x, [(u, p0, base), (u, p1, base), (u, p1, top),
                                     (u, p0, top)], out, mat)

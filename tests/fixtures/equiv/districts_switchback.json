@@ -18,16 +18,16 @@
   },
   "seed": 1794
  },
- "seconds": 14.0,
+ "seconds": 14.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "467d484bd1cee4f0",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "3606/3637/14231",
+  "faces": "3604/3635/14229",
   "failed": [],
-  "detail": "39c1665ec5ea1cea"
+  "detail": "18253a80c5069bff"
  },
  "format": {
   "passed": true,
@@ -43,7 +43,7 @@
    "temple_abandoned_doorframe_wall.dds": "ac6147da77415b31",
    "liquid_ectoplasm_fall.dds": "09589b50233a4dfe",
    "craft_trim_sill_wall.dds": "9b9bcbce09864a58",
-   "ter_districts_switchback.ter": "be863b155b952e9c",
+   "ter_districts_switchback.ter": "6a1d71336c6c4477",
    "wizard_lair_abandoned_wall.dds": "c112d1a43292193b",
    "wizard_lair_abandoned_floor.dds": "8a5a92f19bc95c16",
    "craft_trim_skulls_wall.dds": "be2e0bb7241c7d18",
@@ -77,9 +77,9 @@
    "wizard_lair_abandoned_rock_wall.dds": "45f645cb0f8d9d86",
    "liquid_ectoplasm_f01.dds": "5eef7c2332de20af",
    "craft_skull_wall_wall.dds": "41d859bddf5ac536",
-   "(the archive)": "a080ded06a016a57"
+   "(the archive)": "f1b640e5ca6cdf9d"
   },
-  "districts_switchback.glb": "02835bbb01fbb6b6",
+  "districts_switchback.glb": "29419f082d1b772e",
   "districts_switchback.rooms.json": {
    "recipe": "15bf91a088224795",
    "rooms": "4f53cda18c2baa0c",
@@ -120,14 +120,14 @@
   "districts_switchback.zone.json": {
    "name": "7ec9fe8e0fcf97b0",
    "bounds": "9fed69b161ce427d",
-   "metrics": "7c656990e201fa5e",
+   "metrics": "aff437202e974ab4",
    "lights": "ff2afad31190d3b2",
    "regions": "c6be236ded0fc588",
    "rooms": "7f65e11c3bce76ef",
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "a509f9ac999d5afe",
+   "textures": "d2f278dea05c5a77",
    "districts": "7afc1cdcccf290c5",
    "corridors": "0e90e623ee4b020f",
    "sockets": "70725cac22ca7562",

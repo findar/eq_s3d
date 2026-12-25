@@ -9,7 +9,7 @@
   },
   "seed": 13
  },
- "seconds": 7.2,
+ "seconds": 7.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "answer": {
   "id": "6ca249e890ab495b",
@@ -17,8 +17,8 @@
   "zone_type": "fa91629af8d2220d",
   "rooms": "2c624232cdd22177",
   "seed": "3fdba35f04dc8c46",
-  "vertices": "0afc9825f17881e6",
-  "polygons": "891034f11fbd8f22",
+  "vertices": "7a2f77d66990586a",
+  "polygons": "2790e3f70d0addbe",
   "materials": "2c624232cdd22177",
   "glb_url": "7bc1b05e8b7fa5a2",
   "zone_url": "6f4f28563f3c0415",
@@ -36,8 +36,8 @@
   "texture_override": "12ae32cb1ec02d01"
  },
  "files": {
-  "maps/server_dungeon.txt": "e3f020e36e922775",
-  "maps/server_dungeon_1.txt": "3ad659b1c68ec7c9",
+  "maps/server_dungeon.txt": "f8229e1b35edd4c4",
+  "maps/server_dungeon_1.txt": "bb2c5397cc34145b",
   "server_dungeon.attach.json": {
    "attachments": "086771fdc4cea04d",
    "version": "d4735e3a265e16ee"
@@ -65,14 +65,14 @@
    "liquid_lava.txt": "e5777a2103322c2e",
    "dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "dungeon_floor_covered_rubble.dds": "3cab3d270830928b",
-   "ter_server_dungeon.ter": "c461d687cfed24e8",
+   "ter_server_dungeon.ter": "ef07cf8d3446072c",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
    "server_dungeon.zon": "6645cb9a60f3c1b8",
-   "(the archive)": "d9e0874cadcc8940"
+   "(the archive)": "0126e2224eca7ce4"
   },
-  "server_dungeon.glb": "aba6bb2e896cdd3e",
-  "server_dungeon.map.svg": "5d68448505d5b076",
+  "server_dungeon.glb": "ef64c93d279b96a8",
+  "server_dungeon.map.svg": "b140bfa60d32495d",
   "server_dungeon.request.json": {
    "mode": "733ccaa991e783a5",
    "controls": "70ad3ca50269f5ea",
@@ -119,14 +119,14 @@
   "server_dungeon.zone.json": {
    "name": "6ca249e890ab495b",
    "bounds": "f99213b0b48bf5d3",
-   "metrics": "ddd634c1f0b5ef37",
+   "metrics": "de7b851e05cd7f32",
    "lights": "d4fa2d2c4174eb66",
    "regions": "2efdbd9344c93530",
    "rooms": "8cfef088902a7d7e",
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "290a6473b394e09e",
+   "textures": "5818e8c896bfa948",
    "sockets": "e0e7ae68acd56877",
    "seeds": "5991e31a04f9213a",
    "layout": "586355be38103519",
@@ -136,7 +136,7 @@
    "seed": "3fdba35f04dc8c46",
    "mode": "733ccaa991e783a5",
    "map_files": "c0c5e39a4f198acf",
-   "outline": "beb1314b0b322f9d",
+   "outline": "26f1e262a6fbd7f3",
    "quality": "fb7e2974f919dcc0"
   }
  }

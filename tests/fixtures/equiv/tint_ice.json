@@ -17,9 +17,9 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2994/2994/9358",
+  "faces": "2992/2992/9356",
   "failed": [],
-  "detail": "cbc998c99fba50ba"
+  "detail": "124310876b5a8e00"
  },
  "format": {
   "passed": true,
@@ -34,13 +34,13 @@
   "tint_ice.eqg": {
    "ice_rock_floor.dds": "a64116cbb22fe846",
    "ice_wall.dds": "ae1b80ed0e86de04",
-   "ter_tint_ice.ter": "115dd9f10315471b",
+   "ter_tint_ice.ter": "ffda9ffe232cf9d8",
    "tint_ice.zon": "76e203c34d51649e",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "ice_floor.dds": "9436ef4c0dc13aa3",
-   "(the archive)": "3eb3613e3d973199"
+   "(the archive)": "f5c29a20c41ea0ce"
   },
-  "tint_ice.glb": "6ca5c30cf887edb8",
+  "tint_ice.glb": "94e3f097cd0fd929",
   "tint_ice.rooms.json": {
    "recipe": "6070e02824be8a7c",
    "rooms": "4f53cda18c2baa0c",
@@ -80,14 +80,14 @@
   "tint_ice.zone.json": {
    "name": "d12a6b4555e22339",
    "bounds": "11148f50d0978fbd",
-   "metrics": "9f59c2fba831924f",
+   "metrics": "cf7f7726590c4def",
    "lights": "a7dc157d66366314",
    "regions": "4f53cda18c2baa0c",
    "rooms": "4d4cec5855b83954",
    "gates": "4f53cda18c2baa0c",
    "content": "575cbd07d6fafa6e",
    "zone_type": "fa91629af8d2220d",
-   "textures": "2d800cea050bba4f",
+   "textures": "f8d075ef4849593b",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9b68206a62dcef36",
    "layout": "04f12f34dc2a418f"

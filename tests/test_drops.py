@@ -17,7 +17,7 @@ import pytest
 from analyzer.traverse import AgentModel, build_walk_surface, find_drops, shell_report, _RoomFloors
 from generators import layout as L
 from generators.districts import INTRUSION
-from generators.geometry import build_mesh, door_sills, drop_end
+from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, door_sills, drop_end
 from generators.layout import LayoutGenerator, gate_oneway, room_links
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
@@ -79,6 +79,20 @@ def test_geometry_keeps_the_wall_under_a_drop():
              and max(ter.vertices[i].y for i in (p.v1, p.v2, p.v3)) <= 77.0 + 1e-6
              and max(ter.vertices[i].z for i in (p.v1, p.v2, p.v3)) <= 20.0 + 1e-6]
     assert under
+
+
+def test_no_face_of_a_drops_passage_stands_inside_the_lower_room():
+    """S-489: its floor ran on past the wall to the passage's end, a shelf 2 u deep and paper
+    thin that a player below looked straight through."""
+    spec = _pair(back=False)
+    cor = spec.corridors[0]
+    cor.from_x, cor.to_x = 98.0, 162.0        # 2 u inside each room, as a build's ends are
+    _ensure_materials(spec)
+    mb = MeshBuilder()
+    mb.add_corridor(cor, spec)
+    used = [mb.vertices[i] for p in mb.polygons for i in (p.v1, p.v2, p.v3)]
+    assert max(v.x for v in used) == pytest.approx(160.0, abs=0.01)   # b's west wall plane
+    assert any(v.x > 159.9 and v.z == pytest.approx(20.0) for v in used), "the drop's edge"
 
 
 def test_the_gate_reads_the_drop_one_way():

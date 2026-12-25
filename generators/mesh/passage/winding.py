@@ -219,6 +219,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         _cut_corners(sections, corners[1:-1], (s_left, s_right), 2 * hw * 2 / 3)
     # A mouth (S-392-Req-1): the square section on the wall plane splays out along it and
     # up, and a square section ``depth`` in brings the passage back to its width.
+    splayed = set()     # the sections that are a door's mouth, its head raised
     for first in (True, False):
         mouth = passage.mouths.get(planes_at.get(first))
         if mouth is None:
@@ -238,8 +239,10 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         rw[k] += out_r
         sections[i] = (tuple(lw), tuple(rw), zc)
         if min(runs) < depth + MOUTH_CLEAR:
-            # Too short a run for its own section: the next one, square, ends the splay.
-            s_left[j] = s_right[j] = fall[j] = 0.0
+            # Too short a run for its own section: the next one, square, ends the splay, unless
+            # it is the other door's mouth, which keeps its own head (S-489).
+            if j not in splayed:
+                s_left[j] = s_right[j] = fall[j] = 0.0
             cut = i
         else:
             tl, tr = depth / runs[0], depth / runs[1]
@@ -252,6 +255,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
                 arr.insert(at, 0.0)
             cut = i if first else i + 1
         fall[cut] = -head
+        splayed.add(cut)
         passage.mouths_done.add((axis, plane))
     count = len(sections)
 
@@ -307,8 +311,10 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
                                                      (lb[0], lb[1], zb), (la[0], la[1], za)))
         mb.polygons.append(Polygon(a_, b_, c_, floor_mat, 0))
         mb.polygons.append(Polygon(a_, c_, d_, floor_mat, 0))
-        mb.add_quad((la[0], la[1], ha), (lb[0], lb[1], hb), (rb[0], rb[1], hb), (ra[0], ra[1], ha),
-                    normal=(0, 0, -1), material=ceiling_mat)
+        # The roof lies on the walls' own tops, not the strip's edges: the walls wobble in
+        # from those, and a creased roof laid on them left a slit over a wall (S-489).
+        mb.add_quad((*walls_l[i], ha), (*walls_l[i + 1], hb), (*walls_r[i + 1], hb),
+                    (*walls_r[i], ha), normal=(0, 0, -1), material=ceiling_mat)
         along_r = wall(walls_r[i], walls_r[i + 1], za, zb, ha, hb, along_r)
         along_l = wall(walls_l[i + 1], walls_l[i], zb, za, hb, ha, along_l, back=True)
     return True

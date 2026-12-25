@@ -9,14 +9,14 @@
   },
   "seed": 2031
  },
- "seconds": 3.4,
+ "seconds": 3.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "abbec32146d3462d",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "6357/6384/23306",
+  "faces": "6357/6384/23314",
   "failed": [],
   "detail": "c328bc0c3ca64bf5"
  },
@@ -31,14 +31,14 @@
    "version": "d4735e3a265e16ee"
   },
   "dungeon_ogre.eqg": {
-   "ter_dungeon_ogre.ter": "d3cfc33b57c0fbaa",
+   "ter_dungeon_ogre.ter": "cfa374f82c1f0a51",
    "ogre_dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "ogre_dungeon_rock_floor.dds": "7b99c3b078844c8a",
    "dungeon_ogre.zon": "77200b5bb89c9e07",
    "ogre_dungeon_ceiling.dds": "145fdebab8d1c69a",
-   "(the archive)": "9f90a0c89450b390"
+   "(the archive)": "391670ca2100c469"
   },
-  "dungeon_ogre.glb": "16def4decff58d9b",
+  "dungeon_ogre.glb": "37c300d0a318bd11",
   "dungeon_ogre.rooms.json": {
    "recipe": "f4bace8b9a3d4c1f",
    "rooms": "4f53cda18c2baa0c",
@@ -78,14 +78,14 @@
   "dungeon_ogre.zone.json": {
    "name": "6447162e7020b0c5",
    "bounds": "cbe0ea47fa1b6717",
-   "metrics": "83d8d45d8dd5c386",
+   "metrics": "b352f6ad7e209c8d",
    "lights": "a4126c328636bcf3",
    "regions": "4f53cda18c2baa0c",
    "rooms": "40fa430fc17527fb",
    "gates": "4f53cda18c2baa0c",
    "content": "d5e50e94c4d4b654",
    "zone_type": "fa91629af8d2220d",
-   "textures": "026c2b6a5c7bf265",
+   "textures": "d064e7ae75dc1b04",
    "sockets": "171d44170cc98f4b",
    "seeds": "669780cd11cca426",
    "layout": "fa7e29580cb84bc0"

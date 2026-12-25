@@ -12,7 +12,7 @@
   },
   "seed": 3
  },
- "seconds": 15.1,
+ "seconds": 16.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "100d634bbe5a644a",
  "walk": {
@@ -59,7 +59,7 @@
    "prop_fixture_1f39f08126.dds": "f0fca96f3508c788",
    "craft_trim_skulls_wall.dds": "be2e0bb7241c7d18",
    "prop_fixture_crate.mod": "1cbdfca02b8f049e",
-   "ter_outdoor_dungeon_decor.ter": "03c2c7188416e154",
+   "ter_outdoor_dungeon_decor.ter": "9bfec28e195a352b",
    "prop_fixture_book_pile.mod": "4a1812cf36684396",
    "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
@@ -104,9 +104,9 @@
    "wild_rock.dds": "98e894592bee2267",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "8cbd1d8dbe759504"
+   "(the archive)": "74b4c5d1d5621434"
   },
-  "outdoor_dungeon_decor.glb": "9e305c20182b3406",
+  "outdoor_dungeon_decor.glb": "a8a30620092d49c7",
   "outdoor_dungeon_decor.rooms.json": {
    "recipe": "46edd89654b31647",
    "rooms": "dbbcc57510a8ab20",
@@ -147,7 +147,7 @@
   "outdoor_dungeon_decor.zone.json": {
    "name": "baa02d8ccba9946c",
    "bounds": "395cae87f6da1087",
-   "metrics": "6fd25820818521c5",
+   "metrics": "b2b3546d6545d880",
    "lights": "60317476121bca64",
    "regions": "4f53cda18c2baa0c",
    "rooms": "2cac2a898b96ae3e",

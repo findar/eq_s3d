@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 3.8,
+ "seconds": 3.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "a3895ff8de2f62ab",
  "walk": {
@@ -41,11 +41,11 @@
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
    "fortress_floor.dds": "10d1c5ce0b900f4a",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "ter_dungeon_graph.ter": "3db9c9e5779747f9",
+   "ter_dungeon_graph.ter": "dca96b96258db788",
    "fortress_panel_wall.dds": "254b1d477dbdbc42",
-   "(the archive)": "5b8e517f9f2f1ce1"
+   "(the archive)": "ab107bbe0d71031b"
   },
-  "dungeon_graph.glb": "d05a2528bd011452",
+  "dungeon_graph.glb": "f544238bb86bfc67",
   "dungeon_graph.rooms.json": {
    "recipe": "33997231d3f9d975",
    "rooms": "4f53cda18c2baa0c",
@@ -85,7 +85,7 @@
   "dungeon_graph.zone.json": {
    "name": "8b45f073c11d8615",
    "bounds": "3a8db8509c946eec",
-   "metrics": "3262e751d1f5cab3",
+   "metrics": "b47f9518b7edb484",
    "lights": "cf86e291d0c62eef",
    "regions": "4f53cda18c2baa0c",
    "rooms": "28f1889b7139c983",

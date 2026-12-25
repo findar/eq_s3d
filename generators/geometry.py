@@ -18,7 +18,7 @@ import math
 import random
 from dataclasses import field, replace
 from functools import lru_cache
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TERRAIN  # noqa: F401
 # mesh.floors' blend material reads core.ter through geometry, so the part map gets no line for it.
@@ -758,7 +758,8 @@ class MeshBuilder:
 
     _clip_poly = _floors._clip_poly
 
-    def _edge_cut(self, cache, i: int, j: int, axis: int, plane: float) -> int:
+    def _edge_cut(self, cache, i: int, j: int, axis: int, plane: float,
+                  outline: Optional[Set[Tuple[int, int]]] = None) -> int:
         """A vertex where the edge between vertices i and j crosses ``plane`` on ``axis``, made
         once per edge (``cache``), so two faces sharing the edge stay welded.
 
@@ -769,10 +770,16 @@ class MeshBuilder:
         points lie on the plane's line across the wall, so the cut region is the same; the
         sliver between them folds to nothing and its fan drops it (``_fan_cut``). A level
         edge's cut (a wall's foot or top) never folds: folding it lifts the wall off its floor
-        (a ledge in the outline, seed 1516796975)."""
+        (a ledge in the outline, seed 1516796975).
+
+        Nor does the cut of an edge in ``outline``, however it slopes: a foot that falls
+        0.003 u over a passage, or lies on a ramp, looks like a diagonal (S-489). ``outline``
+        holds the edges one face uses, as (lower, higher) vertex numbers, and is given the two
+        halves of each one cut, which are outline too."""
         key = (min(i, j), max(i, j), axis, plane)
         k = cache.get(key)
         if k is None:
+            on_outline = outline is not None and key[:2] in outline
             a, b = self.vertices[min(i, j)], self.vertices[max(i, j)]
             pa, pb = (a.x, b.x) if axis == 0 else (a.y, b.y)
             t = (plane - pa) / (pb - pa)
@@ -782,11 +789,11 @@ class MeshBuilder:
             # The same wall: one column, one u (its material's mapping) and one facing.
             col = ("column", axis, plane, round(x, 4), round(y, 4))
             nz = lerp(a.nz, b.nz)
-            # Only a diagonal's cut folds, onto another diagonal's: a level edge (a wall's foot
-            # or top, a band's line) is the wall's real outline and keeps its own vertex.
+            # Only a diagonal's cut folds: a level edge (a wall's foot or top, a band's line)
+            # and an edge of the outline are the wall's real shape and keep their own vertex.
             slant = abs(nz) < 1e-6 and abs(a.z - b.z) > 1e-6
             near = [m for m in cache.get(col, ())
-                    if slant and abs(self.vertices[m].z - z) < WALL_BAND_MIN
+                    if slant and not on_outline and abs(self.vertices[m].z - z) < WALL_BAND_MIN
                     and abs(self.vertices[m].u - u) < 1e-6 and abs(self.vertices[m].nx - nx) < 1e-6
                     and abs(self.vertices[m].ny - ny) < 1e-6]
             if near:
@@ -797,6 +804,8 @@ class MeshBuilder:
                 cache.setdefault(col, []).append(k)
             self.vertices.append(Vertex(x=x, y=y, z=z, nx=nx, ny=ny, nz=nz,
                                         u=u, v=lerp(a.v, b.v)))
+            if on_outline:
+                outline.update((min(end, k), max(end, k)) for end in key[:2])
         return k
 
     add_hidden_wall = _part_hidden.add_hidden_wall
