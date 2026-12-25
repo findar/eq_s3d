@@ -3,19 +3,11 @@
 Index entry: [`tasks.md`](../tasks.md) task 5.
 
 ## Goal
-[S-488-Req-9](../requirements.md#s-488-req-9): one section in [`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md), under "Rooms", in the [look format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file). It is for whether natural walls read as rock somebody could have found or dug, and not as folded card. Three tests, all links on the GitHub Pages site:
-
-| Test | Zone (graph, moderate, 30 rooms) | Focus |
-|---|---|---|
-| 488.1 A cave's walls | `cave`, seed 1 | `room_3`, a cavern 139 by 156 u and 47 u tall |
-| 488.2 A mine's gallery | `mine_delve`, seed 4 | `corr_2`, then `corr_17`: the two corridors of 459.3 |
-| 488.3 A hewn hall | `mine_delve`, seed 4 | `room_2`, a hewn storeroom 112 by 156 u and 31 u tall |
-
-488.2 answers 459.3 and says so: its checks ask again whether the walls look broken and rough with no long flat face, whether a bend has a single sharp edge, and whether the two read as dug. Its floor checks passed and are not asked again.
+[S-488-Req-9](../requirements.md#s-488-req-9): one section in [`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md), under "Rooms", in the [look format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file). One test, 488.1: a mine's galleries, `mine_delve`, seed 4 (graph, moderate, 30 rooms), at `corr_2` and then `corr_17`, the two corridors of 459.3, with the painted pack (`pack=painted_all`). It answers 459.3 and says so: do the walls look broken and rough with no long flat face, does the outside of a bend turn without one sharp edge, and do the two read as dug. The floor checks passed and are not asked again.
 
 ## Done when
-- [ ] The section is in the list and its contents, with the three tests, each with its **Link to test** bullet and two or three yes or no checks marked **[MUST]** or **[SHOULD]**, a "Known, not this step" part (ceilings and floors as they were) and a collapsed Reference block (polygons, moves, the commit).
-- [ ] Each focused room or corridor is what the table says at the merged code: `python -m pytest tests/test_wall_relief.py -q -k gate` builds both zones; read their specs and correct the table's rooms if a layout merge moved them.
+- [ ] The section is in the list and its contents, with the test, its **Link to test** bullets and two or three yes or no checks marked **[MUST]** or **[SHOULD]**, a "Known, not this step" part (ceilings, floors and the inner corner of a bend as they were) and a collapsed Reference block (polygons, moves, the commit).
+- [ ] Each focused corridor is what the goal says at the merged code: `python -m pytest tests/test_hall_length.py -q` builds the zone; correct the names if a layout merge moved them.
 - [ ] `python scripts/check_links.py` is clean.
 
 ## Pitfalls

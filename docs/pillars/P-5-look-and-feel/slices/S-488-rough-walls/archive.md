@@ -23,4 +23,6 @@ Found in task 2, for task 3:
 
 ## Follow-ups
 
+- **Leaning or jutting rock walls in rooms**, dropped for now (task 3): [P-5-409](../../OPEN.md#p-5-409).
+
 ## Notes

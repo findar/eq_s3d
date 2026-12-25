@@ -304,6 +304,7 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-5-394](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-394) | Craft walls draw plain stone by default | parked (someday) | [step 431 archive](docs/pillars/P-5-look-and-feel/slices/S-431-material-test-zone/archive.md#follow-ups) |
 | [P-5-403](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-403) | A spectrum of wear on Props | parked (someday) | [step 465](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) |
 | [P-5-404](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-404) | Survey stock, open and store props for each dungeon's list | parked (someday) | [step 465](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) |
+| [P-5-409](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-409) | Leaning or jutting rock walls in rooms | parked (someday) | [step 488 archive](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/archive.md#follow-ups) |
 
 ## P-6 Iterative feedback
 

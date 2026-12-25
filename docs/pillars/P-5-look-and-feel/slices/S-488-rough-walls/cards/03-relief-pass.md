@@ -39,4 +39,4 @@ Commit kind: `Behaviour:`, with the corpus re-recorded and each moved case named
   - Likely, to check: `tests/test_material_snapshot.py`, `tests/test_eqmap.py`, `tests/test_decor_placement.py`, `tests/test_winding_readers.py`, `tests/test_hall_length.py`, and tests that pin a build's digest (`tests/test_export.py`, `tests/test_walls_mixed.py`, `tests/test_bridges.py`, `tests/test_graph_drops.py`). Name in the integration note each one that needed an edit, for it is outside `Owns`.
 
 ## Result
-
+Dropped for now, 2026-12-24, on the owner's decision. Built and tried in the 3D viewer, never merged: walls leaning by up to 11 degrees, then two stronger versions, then rock shoulders coming 2, 4 and 7 u into the room from floor to ceiling. In a big room none read as rock under the textures; in plain grey the 7 u shapes were clear, so it is the picture that hides them. The painted pack makes the flat walls read as rock by itself. Kept as [P-5-409](../../../OPEN.md#p-5-409).

@@ -1,6 +1,6 @@
 # Requirements — S-488 Rough walls that lean in (roadmap step 488)
 
-> **STATUS: roadmap step 488, opened 2026-12-24.**
+> **STATUS: roadmap step 488, opened 2026-12-24.** Leaning walls (requirements 1, 2, 3, 5 and 6) were dropped for now the same day: in the viewer the shapes don't show under the rock textures, and the painted pack makes flat walls read as rock ([task 3](cards/03-relief-pass.md#result)). What is left is the mine's galleries: requirements 4, 7, 8 and 9.
 > Serves: Priority 1; G-1, G-2
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
 
@@ -28,7 +28,7 @@ It builds on what is there. [Step 459](../../../P-7-engaging/slices/S-459-hall-v
 | <a id="s-488-req-6"></a>S-488-Req-6 | Decor still finds its walls: a prop hung on a wall or stood against one is placed on a leaning wall as on an upright one | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-488-req-7"></a>S-488-Req-7 | A mine's gallery has no long flat stretch and no single clean corner at a bend: its wall sections are about 8 u long, and the outer corner of a bend is cut across | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-488-req-8"></a>S-488-Req-8 | Low polygon counts hold: at most 25% more polygons in a natural zone of 30 rooms, and none in a zone with no natural wall | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-488-req-9"></a>S-488-Req-9 | How the walls read gets one look, in a cave, a mine's gallery and a hewn hall. It also answers 459.3 | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-488-req-9"></a>S-488-Req-9 | How a mine's galleries read gets one look, with the painted pack. It also answers 459.3 | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
