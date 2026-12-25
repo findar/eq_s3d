@@ -5,8 +5,6 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 Tasks 1, 2 and 3 are small and share one branch: three `Behaviour:` commits, each with the corpus re-recorded, and one quick tier at the end. Task 6 is `Behaviour:` too.
 
-Task 9 goes on step 501's branch, right after its task 1.
-
 Expected merges into master: 5: tasks 1 to 3; the sheets; the colours; and two from the art pipeline, the rock (task 10) and the picked colours (task 7).
 
 ## Tasks
@@ -46,17 +44,16 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the colours; and two f
   - Owns: `packs/painted_all/`
   - Where: the art pipeline's session; the lead merges
 
-- [ ] 9. Set stones no longer stand for rock
+- [~] 9. Set stones no longer stand for rock
   - Card: [cards/09-own-rock.md](cards/09-own-rock.md)
   - Type: agent · Size: S · Depends: S-501/1
-  - Waits: the owner's four rock picks. If they come first, task 10 replaces the pictures and this task is dropped
   - Owns: `packs/painted_all/`, `tests/test_pack_ledger.py`, `tests/test_pack_textures.py`; the corpus and pins, re-recorded
 
 - [ ] 10. Rock without a mark, and joints without blue
   - Card: [cards/10-rock.md](cards/10-rock.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`
-  - Where: the art pipeline's session, which can paint before task 9 is in; the lead merges
+  - Where: the art pipeline's session; the lead merges
 
 - [ ] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)

@@ -19,7 +19,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) tasks 1 and 5 | built on `agent/s493roofs` | Five tests put right, master merged in, the corpus and pins recorded again, the quick tier; then merge |
 | [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) task 8 | started on `agent/s497blocks` | Two sheets in `output/picks/`, for the owner to pick from (task 9) |
 | [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) tasks 6, 3, 4 | started on `agent/s489closed`; every fix is proven, and `leadcheck\gaps\all_six.py` holds them | All three, then merge |
-| [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | the art session painted solid rock, five candidates a theme; my sheets of them in built rooms are in `output/picks/rock_*.png` | The owner picks in the review session; then the pictures come as a branch, and task 9 is dropped |
+| [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | the owner picked worn rock for all four themes and took the other eighteen pictures; the art session is releasing them | They come as `agent/rock-pictures`: check its fixture diff and that only accepted pictures are in it, then merge, best before 501 task 1 records the corpus |
 | 483, 487, [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1, [495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | the work is merged | a batch, then their closes |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1, asked once 493 is in |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
@@ -40,11 +40,11 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 6. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (put master's hash for `@@BASE@@`).
 
 ## Waiting on the owner
-Asked in dialogs through the review session on 2026-12-25: the painted pictures' own licence (they say
-MIT; the project is now noncommercial), the line below, and six picks of solid rock. Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
+Nothing is asked now. Coming: 497's blocks, platforms and rails, the lava forge's floor and the temple's
+pool. Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
 
 ## For the owner
-[`GOALS.md`](GOALS.md) Priority 4 still names the prompt-to-client loop (P-3-1), which closed on 2026-12-24.
+Nothing.
 
 ## Do not
 - Open `generators/room_layouts.py` for look fixes outside a slice the lead opened for the gap.
