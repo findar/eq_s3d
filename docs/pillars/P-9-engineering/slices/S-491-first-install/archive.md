@@ -1,0 +1,12 @@
+# Archive — S-491 First install
+
+## What landed
+
+## Decisions
+
+1. Opening (2026-12-25): the package takes the exact versions [`requirements.txt`](../../../../../requirements.txt) pins, because numpy, scipy and Pillow decide a build's bytes and it lives in an environment of its own until phase 8.
+2. Opening (2026-12-25): it needs Python 3.12 or newer. The pinned numpy and scipy do, so the README's and the plan's "3.11" could not have worked.
+
+## Follow-ups
+
+## Notes

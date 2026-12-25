@@ -1,0 +1,32 @@
+# Requirements — S-493 Roofs and floors match their walls (roadmap step 493)
+
+> **STATUS: roadmap step 493, opened 2026-12-25.**
+> Serves: Priority 3; G-1
+> Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
+
+## Introduction
+
+In most rooms cut from rock, the roof is not the rock the walls are. On 2026-12-24, 138 pictures of twelve random dungeons, one a theme, were judged by viewers who knew nothing about them. The complaint made most, in every theme (101 times, 75 of them "at once"), was materials that clash: a brick vault or a brown stone roof over walls of other rock, or of ice; polished paving on a cave's floor. On average the zones scored 2.9 of 5 for looking hand-made, and none passed.
+
+The rules already mean a room cut from rock to be rock all round. They miss it for two small reasons ([`design.md`](design.md)): the list of what counts as laid stone was written before brick vaults and polished floors were added, and a theme with no roof of its own falls back to one brown roof for all.
+
+The approach: **a natural wall brings its own roof.** Tried in memory on six of the twelve zones, before and after from the same places, all six pass the walk gate and look plainly better.
+
+## Requirements
+
+| ID | Requirement | Parent |
+|---|---|---|
+| <a id="s-493-req-1"></a>S-493-Req-1 | A room, corridor or passage whose wall is natural (cave rock, earth, ice) has a roof of the same rock, in every theme and every way of drawing textures | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-2"></a>S-493-Req-2 | A floor whose wall style asks for rock is rock, not polished stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-3"></a>S-493-Req-3 | A test over every theme and many seeds holds both, so no later theme or recipe can bring the clash back | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+
+## Not in this step
+
+- Built rooms. A dressed-stone room keeps the roof its theme gives it. Five themes still share the plain dungeon's materials, its brown roof with them ([P-5-407](../../OPEN.md#p-5-407)).
+- Rooms walled with bones or shelves: they keep their brick vault.
+- New pictures. Where a pack has no roof of a rock, its wall's picture stands in.
+- The judges' next complaints (pictures cut or stretched, paving bent over a hump, shapes that make no sense): being checked against the builds, and opened as tasks or slices from what holds.
+
+## Held files
+
+None: [`generators/wall_styles.py`](../../../../../generators/wall_styles.py) and [`generators/textures/`](../../../../../generators/textures) are free.

@@ -1,0 +1,21 @@
+# 4 — A dungeon with a gap is refused
+
+Index entry: [`tasks.md`](../tasks.md) task 4.
+
+## Goal
+[S-489-Req-4](../requirements.md#s-489-req-4): a dungeon a player can see out of is refused by the build as an unwalkable one is ([`design.md`](../design.md#the-gate)).
+
+## Done when
+- [ ] First the sweep, and its table in the commit body: every theme and no theme, seeds 1 to 10 at 16 rooms, and seeds 1 to 3 at 30 rooms, under the lock and split across at most 6 processes. For each gap found, a drawing or a trace says whether it is real. A real one that is not a doorway, a rail foot or a ledge is a finding: stop and report it with its zone and place. No false alarm is left.
+- [ ] The time it adds: the median and the worst over the sweep, at most 2 s for a 16-room zone run alone.
+- [ ] [`generators/pipeline.py`](../../../../../../generators/pipeline.py) runs it for a `dungeon` whose walk gate passed, and a gap refuses the attempt: `closed` in the failed checks, the first three gaps as reasons in the failure log and in `GenerationFailed`. Cities, wilderness and outdoor dungeons are not judged.
+- [ ] A partial rebuild (`reuse`) does not run it again when the zone's mesh is the one already judged.
+- [ ] A test: a build whose mesh loses a room's roof is refused with `closed` and the room's name, and the next seed is taken. A test: a wilderness and a city never call it.
+- [ ] `python scripts/heavy.py run -- python scripts/equiv.py check --fast` is all the same: which seed is taken may change, what a seed builds does not.
+- [ ] Quick tier under the lock. Gate and full: lead batch.
+
+## Pitfalls
+- A test that counts attempts or pins a redrawn seed may move. Each one that does is named in the commit body with the gap that moved it.
+- `GOALS.md` says the walk gate proves a build can be walked; don't edit it. The close tells the owner what the gate now proves.
+
+## Result

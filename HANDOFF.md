@@ -3,48 +3,52 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-24, on master `669bc00f`. Last batch: over `b9accc1c`, fast corpus 38 of 38, gate 889
+2026-12-25, on master `901adad1`. Last batch: over `b9accc1c`, fast corpus 38 of 38, gate 889
 passed, full 8578 passed and 1 failed (`test_dense_trees_add_at_most_3s`, 3.11 s against 3 s;
-it passes alone). Every merge since then owes a batch. GitHub's Tests run had been red on lint
-all day; it is green since `ea7b0e21`. Look at it after every push.
+it passes alone). Every merge since then owes a batch. GitHub's Tests run is green on
+`901adad1`; look at it after every push.
+
+On 2026-12-24 the owner asked how clear the goals, the slices and the tests are, then left the
+choice of work to the lead. Twelve random dungeons, blind judges and four checkers found what
+steps 489 to 493 fix. That is more than three open slices at once, on purpose: they repair how
+the project tells whether it is right, and share no files.
 
 ## In flight
 | Step | State | Waits on |
 |---|---|---|
-| Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the gap work below, then its step 5 |
-| Step 483, accepted packs on the site | tasks 7 and 11 merged; the pack checks pass on every deploy | all looks passed; a batch; then its close |
-| Step 487, ossuary walls | tasks 7 (skull sizes, new pictures in the pack) and 8 (one level stone band) merged; looks 487.2 and 487.4 passed. A low ossuary now lowers or drops its shelf to keep its bones (`agent/s487low`, merged) | all looks passed, but for the band at corners (P-5-411); a batch; then its close |
-| Step 488, rough walls | task 4 (8 u corridor sections, cut outer corners) is ready on `agent/s488relief` and records now. Task 3, leaning room walls, dropped for now by the owner (P-5-409) | that merge; tasks 5 and 6 |
+| [Step 489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md), closed rooms | task 1 starts now | task 2: step 488 task 4 merged (both re-record the corpus) |
+| [Step 490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), true trackers | task 1 starts now | task 2 is the lead's |
+| [Step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md), first install | task 1 next | a free worker |
+| [Step 492](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md), honest runs | tasks 1 and 3 next | a free worker |
+| [Step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), roofs match walls | queued | step 489 task 2 |
+| Step 488, rough walls | task 4 on `agent/s488relief`, in its last quick tier | its merge; tasks 5 and 6 |
+| Steps 483 and 487 | all looks passed, but for the band at corners (P-5-411) | a batch, then their closes |
+| Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the gap work, then its step 5 |
 
 ## Next
-1. Merge step 488 task 4 when its quick tier passes.
-2. A batch (fast corpus, gate, full) over everything since `b9accc1c`, then the closes of steps
-   483 and 487.
-3. Step 488 task 5 and its look, with the painted pack.
-4. The rest of the gap work, by priority: the jog trial P-5-350, the painted packs as the
-   default with the Kenney pack's removal, the five themes' own materials P-5-407, P-7-201,
-   P-5-408.
-5. Then phase 5 step 5 (the owner's choice), before the four steps `GOALS.md` names.
-6. If a tree timing test fails in the next batch too, give it P-9-46's fix (`73ab571c`): scale
-   the reading by a reference job, keep the budget.
+1. Merge step 488 task 4. Then, one after the other, step 489 task 2 and step 493 task 1.
+2. A batch (fast corpus, gate, full) over everything since `b9accc1c`, then the closes of 483 and 487.
+3. The gap work left: a general corner trim (P-5-411), the jog trial P-5-350, the painted packs as
+   the default with the Kenney pack's removal, the five themes' own materials P-5-407, P-7-201, P-5-408.
+4. Then phase 5 step 5 (the owner's choice), before the four steps `GOALS.md` names.
 
 ## Waiting on the owner
-- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 427.1, 427.3 and
-  426.2, which wait on held-file fixes or the owner's local server.
+- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 427.1, 427.3 and 426.2, which
+  wait on held-file fixes or the owner's local server.
 - Items for review go to the owner through a separate review session that asks in dialogs.
 
 ## For the owner
-Decisions not yet in [`GOALS.md`](GOALS.md):
-- The Kenney pack goes entirely, liquid looks included. Accepted packs become the default now
-  that phase 4d has ended; a theme with no pack then: undecided.
-- Priority 4 names P-3-1, the prompt-to-client loop; that item closed on 2026-12-24.
-- The colour grade stays; colours are fixed row by row when a look fails.
-- Priority 3 says no new look-and-feel slice opens while 10 or more looks wait; 2 wait now.
+Not yet in [`GOALS.md`](GOALS.md):
+- No document says when the project, or a first release, is done, or whether cities and
+  wilderness are part of it.
+- The Kenney pack goes entirely, liquid looks included. Undecided: what a theme, a city or a
+  wilderness with no painted pack draws then.
+- `README.md` says the licence is MIT, and there is no licence file.
+- Priority 4 names P-3-1, which closed on 2026-12-24. The colour grade stays.
 
 ## Do not
 - Edit the painted-liquids slices (419, 421): another session owns them.
-- Open `generators/room_layouts.py` for look fixes (P-5-351, S-426 task 5, S-427 task 6)
-  outside a slice the lead opened for the gap: phase 5 holds it.
+- Open `generators/room_layouts.py` for look fixes outside a slice the lead opened for the gap.
 - Merge a branch from the art session without checking its fixture diff.
-- Edit a waiting row in `OPEN.md` without running `python scripts/roadmap_slices.py --write`.
 - Start any test run outside `scripts/heavy.py run`. Re-record the corpus in a `Move:`.
+- Delete `F:\Dev Projects\eq_s3d-scratch\evaldraw` before steps 489 and 493 close: their cards read it.

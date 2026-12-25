@@ -211,6 +211,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 483 | [`S-483-accepted-packs`](slices/S-483-accepted-packs/tasks.md) | in flight | — | Accepted art packs are shown on the site through a link setting (`pack=`), with a test that fails when a theme changed under an accepted picture and a page counting each theme's painted materials; no default build changes |
 | 487 | [`S-487-ossuary-walls`](slices/S-487-ossuary-walls/tasks.md) | in flight | — | An ossuary's bone walls are redrawn from real ones (a whole skull, bone ends packed tight), its shelves have three tiers and one upright, and its cornice is a stone course with a rope and carved skulls |
 | 488 | [`S-488-rough-walls`](slices/S-488-rough-walls/tasks.md) | in flight | — | Natural walls (cave, hewn rock, earth, ice, mines) break into a few facets that lean in, never out; a mine's galleries get shorter sections and cut bends, which answers look 459.3; built walls stay flat |
+| 493 | [`S-493-roofs-match-walls`](slices/S-493-roofs-match-walls/tasks.md) | queued (after step 489 task 2) | — | A room cut from rock has a roof of the same rock, and a rock floor where its style asks for one, in every theme |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

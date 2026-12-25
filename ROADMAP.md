@@ -520,6 +520,11 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 486 | [brief theme files](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/tasks.md) | P-9 | done 2026-12-24 |
 | 487 | [ossuary walls](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md) | P-5 | in flight |
 | 488 | [rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | P-5 | in flight |
+| 489 | [closed rooms](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | P-2 | in flight |
+| 490 | [true trackers](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md) | P-9 | in flight |
+| 491 | [first install](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | P-9 | in flight |
+| 492 | [honest runs](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) | P-9 | in flight |
+| 493 | [roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | P-5 | queued (after step 489 task 2) |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
