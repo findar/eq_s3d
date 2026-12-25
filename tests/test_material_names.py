@@ -99,7 +99,8 @@ GOLDEN = {
     # ceiling became 3 u deep (bone ends under a stone lip), so the cut line moved down.
     # 2026-12-19: its masonry rooms take their wall's matched tiles (a carved band over the
     # doors, carved panels between them), cut into the same flat walls; nothing moves.
-    "dungeon_kobold_tomb_lava": "59784887878c279725a72707",
+    # S-487 task 8: its three bone rooms' stone band runs whole and level (59784887 before).
+    "dungeon_kobold_tomb_lava": "d4fd681d430d97d129d8c502",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     # S-453 (2026-12-17): a finished wall frames each doorway in a dressed stone surround
     # painted on the room's own wall; its faces are split round the doorways, nothing moves.
