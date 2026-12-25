@@ -9,12 +9,16 @@ whole.
 | What | 58 wall, bone wall, floor, ceiling, cornice, sill, door frame, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, 256 pixels a side |
 | Author | Andrew Hodge |
 | Licence | MIT |
-| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `b99d732`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
-| Accepted | 2026-12-23 and 24, by the owner, from the pipeline's contact sheets |
+| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `9d6b93a`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
+| Accepted | 2026-12-23 to 25, by the owner, from the pipeline's contact sheets |
 
 [`ledger.json`](ledger.json) says, for each picture, the brief it answers (a fingerprint of the
 slot, its tile size and its layout), the seed and method it was made with, and when it was
 accepted. A picture whose brief has since changed is stale and is painted again.
+
+[`spare/`](spare/) holds five accepted pictures of set stones (the fortress's wall and floor, and the
+temple's, tomb's and wizard's lair's walls) that solid rock replaced on 2026-12-25: they are kept
+for walls that are built, and neither `pack.toml` nor the ledger names them, so no build draws them.
 
 Not in the pack yet: liquids. Five themes (corrupted sanctum, mine delve, warren, war
 city, and no theme) share the plain `dungeon_` pictures.
