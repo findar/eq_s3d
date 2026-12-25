@@ -14,7 +14,7 @@ The shape is d, two rocks grown together: `grown(outline, height, rng)` in [`can
 - [ ] At most 30 triangles a boulder. A player can't stand inside one, or be caught under one.
 - [ ] `tests/test_boulders.py`, on rooms of a cave, a warren and a mine: the foot is the outline, no side is upright all the way up, the top is not one level face, and the shape has no open edge. It fails on master.
 - [ ] `tests/test_boulders.py` also holds what `--check` held: at most 30 triangles, every face turned out, the foot on the outline, no open edge.
-- [ ] The twelve random zones: `python scripts/blind_look.py count` finds no boulder with upright sides and a flat top, from 51.
+- [ ] The twelve random zones, built with your code by [the measuring kit](../../S-494-stone-edges/design.md#6-measuring): no boulder has upright sides and a flat top, from 51. The rule: at least 90% of its side faces' area is upright (the normal's z under 0.05), and the faces on top are all at one height, to 0.05 u.
 - [ ] `candidates/boulders.py` is deleted once [task 8](08-blocks-rails.md), which follows its pattern, is in.
 - [ ] One `Behaviour:` commit, the corpus and pins re-recorded; `python scripts/check_commits.py master..HEAD` is clean. Quick tier under the lock; gate and full: lead batch.
 

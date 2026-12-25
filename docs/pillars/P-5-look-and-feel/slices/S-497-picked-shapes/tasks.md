@@ -20,7 +20,7 @@ Expected merges into master: 6, the candidates and one a shape.
 
 - [ ] 3. The picked boulder
   - Card: [cards/03-boulder.md](cards/03-boulder.md)
-  - Type: agent · Size: M · Depends: 2, S-498/3
+  - Type: agent · Size: M · Depends: 2
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/boulder.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py`, `generators/room_features.py`, `scripts/parts.toml`, `tests/test_boulders.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
 
