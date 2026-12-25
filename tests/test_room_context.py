@@ -196,7 +196,7 @@ def _corner_wall(knees):
     each upright edge: at ``knees[edge]`` = (height, how far in x, how far in y). The rows'
     own points stay on the wall."""
     feet = [(0.0, 24.0), (0.0, 10.0), (0.0, 0.0), (9.0, 0.0), (30.0, 0.0)]
-    tris, normals = [], []
+    tris = []
     for i, (a, b) in enumerate(zip(feet, feet[1:])):
         ups = []
         for j, (x, y) in ((i, a), (i + 1, b)):

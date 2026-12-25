@@ -296,7 +296,6 @@ def _trim(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
     cornice. Every other profile gives ``None``."""
     from .painters.crafted import SILL, SKULL_COURSE, X, Y, _p, sill_course, skull_course
     prof = _p("trim", params)["profile"]
-    full = np.ones((SIZE, SIZE), np.float32)
     if prof == "sill":
         # Long slabs (S-487), each a piece from the tile's top to its foot; piece 0 is the grout
         # line they sit on.
