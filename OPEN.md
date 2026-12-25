@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 17 | 32 | 4 | 187 | 259 | 177 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 18 | 18 | 32 | 4 | 187 | 259 | 177 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 2 | 2 | 0 | 21 | 28 | 70 |
-| **All** | **41** | **19** | **51** | **8** | **392** | **511** | **566** |
+| **All** | **40** | **20** | **51** | **8** | **392** | **511** | **566** |
 
 ## Waiting on the user
 
@@ -157,7 +157,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-388](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-388) | Cave mouth roof uses the dungeon's ceiling | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-389](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-389) | Cliff edge reads flat | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-390](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-390) | Recorded corridors skip the prop strip check | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
-| [P-5-395](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-395) | Lava texture coarser than the floor beside it | open | [step 419 archive](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md#follow-ups) |
+| [P-5-395](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-395) | Lava texture coarser than the floor beside it | in flight ([step 503](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md)) | [step 419 archive](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md#follow-ups) |
 | [P-5-399](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-399) | A doorway's threshold takes the wall's texture | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | adversarial review, Dec 18 |
 | [P-5-405](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-405) | A carved panel's right side meets a joint of the course over it | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | the panel bond look (PB.3), [2026-12-23](docs/acceptance/RESULTS-2026-12-23-pm.md) |
 | [P-5-406](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-406) | A raced zone's second hall barely leads the rooms after it | parked (low value) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
