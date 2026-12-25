@@ -52,9 +52,9 @@ clusters at heights at least half a shaft apart; **dry top** when dry floor
 meets its top. ``--eqg`` zones read the ZON's ``AWT`` boxes instead (a box taller than
 wide is a shaft; 53 of 88 stock ZONs are the text format, which isn't read).
 
-**Text zones.** An ``EQTZ`` zone (no ``.ter``; its ``.dat`` terrain and the models it
-places) is mostly open sky, so its stairs are judged one by one: a stair is kept only
-with at least ``stair_well_survey.ROOFED`` of its tread area under a solid roof
+**Text zones.** An ``EQTZ`` zone (no ``.ter``; its ``.dat`` terrain alone: the objects
+it places are not read, and one line says so) is mostly open sky, so its stairs
+are judged one by one: a stair is kept only with at least ``stair_well_survey.ROOFED`` of its tread area under a solid roof
 (``stair_well_survey.roof_share``, step 194; step 200 here), and only where a player
 reaches it, its walk joining a floor under open sky (``stair_well_survey.Reach``, step
 201; step 202 here): a slab buried under the terrain is not a stair.
@@ -255,35 +255,12 @@ def eqtz_zon(arc: PfsArchive):
     return None
 
 
-UNDERGROUND = 8.0     # a floor this far under the terrain above it is underground (u)
-
-
-def _underground(ez, verts: np.ndarray, faces: np.ndarray, passable: np.ndarray) -> float:
-    """The share of the placed models' floor (level-up faces within 50 deg, not
-    passable; their area) that lies at least ``UNDERGROUND`` u under the terrain
-    over it. An ``EQTZ`` zone's terrain is open sky, so its dungeon is the part
-    below ground (cryptofshade's crypt, under the hills)."""
-    if not len(faces):
-        return 0.0
-    n = _normals(verts, faces)
-    area = np.linalg.norm(n, axis=1)
-    nz = n[:, 2] / np.maximum(area, 1e-12)
-    floor = (nz > 0.64) & ~passable
-    if not floor.any():
-        return 0.0
-    c = verts[faces[floor]].mean(axis=1)
-    g = ez.ground_at(c[:, 0], c[:, 1])
-    under = c[:, 2] < g - UNDERGROUND            # NaN ground (no tile, a hole): not under
-    return float(area[floor][under].sum() / area[floor].sum())
-
-
 def load_eqtz(eq_path: Path, zone: str, stats: dict = None) -> Zone:
-    """An ``EQTZ`` zone (no ``.ter``): its ``.dat`` terrain and every model it
-    places (``core.terrain_dat``), each face passable by its own flag, in the
-    server's frame; ``AWT`` areas are the water boxes. ``stats`` (when given)
-    gets ``placed`` (objects placed), ``missing`` (objects whose model the
-    archive lacks) and ``underground`` (:func:`_underground`)."""
-    from core.ter import TerFile
+    """An ``EQTZ`` zone (no ``.ter``): its ``.dat`` terrain alone, in the server's
+    frame; ``AWT`` areas are the water boxes. The objects the zone places are not
+    read, and one printed line says so. ``stats`` (when given) gets ``placed``
+    (objects placed), ``missing`` (objects whose model the archive lacks) and
+    ``underground`` (the share of the objects' floor under the terrain), all 0."""
     from core.terrain_dat import EqtzZone
     arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
     names = {f.name.lower(): f.name for f in arc.files}
@@ -295,47 +272,13 @@ def load_eqtz(eq_path: Path, zone: str, stats: dict = None) -> Zone:
     if zon is None:
         raise FileNotFoundError(f"{zone}.eqg has no .ter and no EQTZ .zon")
     ez = EqtzZone.from_archive(zon, get)
-    tv, tf = ez.terrain_mesh()
-    vs, fs, ps, ms = [tv], [tf], [np.zeros(len(tf), bool)], [np.full(len(tf), "", object)]
-    base, models, placed, missing = len(tv), {}, 0, 0
-    for p in ez.placements():
-        if p.model not in models:
-            raw = get(p.model + ".mod") or get(p.model)
-            m = None
-            if raw is not None:
-                try:
-                    t = TerFile.from_bytes(raw, p.model)
-                    mname = {q.index: q.name for q in t.materials}
-                    m = (np.array([(q.x, q.y, q.z) for q in t.vertices], np.float64).reshape(-1, 3),
-                         np.array([(q.v1, q.v2, q.v3) for q in t.polygons],
-                                  np.int64).reshape(-1, 3),
-                         np.array([bool(q.flags & FLAG_PASSABLE) for q in t.polygons], bool),
-                         np.array([mname.get(q.material, "") for q in t.polygons], object))
-                except ValueError:
-                    m = None
-            models[p.model] = m
-        m = models[p.model]
-        if m is None:
-            missing += 1
-            continue
-        placed += 1
-        if not len(m[1]):
-            continue
-        vs.append(p.transform(m[0]))
-        fs.append(m[1] + base)
-        ps.append(m[2])
-        ms.append(m[3])
-        base += len(m[0])
-    allv = np.concatenate(vs)
-    objf = np.concatenate(fs[1:] or [tf[:0]])
-    objp = np.concatenate(ps[1:] or [ps[0][:0]])
+    print(f"{zone:14s} EQTZ zone: its terrain is read, its placed objects are not", flush=True)
     if stats is not None:
-        stats.update(placed=placed, missing=missing,
-                     underground=_underground(ez, allv, objf, objp))
-    verts, faces = _weld(allv, np.concatenate(fs))
+        stats.update(placed=0, missing=0, underground=0.0)
+    verts, faces = _weld(*ez.terrain_mesh())
     boxes = [r for r in ez.regions() if r.name.upper().startswith("AWT")]
-    return Zone(zone, verts, faces, np.concatenate(ps), np.concatenate(ms), True, None, boxes,
-                eqtz=True)
+    return Zone(zone, verts, faces, np.zeros(len(faces), bool), np.full(len(faces), "", object),
+                True, None, boxes, eqtz=True)
 
 
 def load_eqg(eq_path: Path, zone: str) -> Zone:

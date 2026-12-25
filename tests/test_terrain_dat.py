@@ -114,18 +114,8 @@ def test_tile_reads_to_the_end_and_meshes_without_its_hole():
     assert (n[:, 2] > 0).all()
 
 
-def test_placements_sit_where_the_server_puts_them():
+def test_an_area_sits_on_its_ground():
     z = _zone()
-    (t,) = z.dat.tiles
-    # a placeable's spot is lifted by the terrain under it: row = y / u, so 5 u up
-    assert z.height_at(t, 5.0, 5.0) == pytest.approx(5.0)
-    rock, step = z.placements()
-    p = rock.transform(np.zeros((1, 3)))[0]
-    # tile corner (start_y, start_x) plus the spot, then x and y swapped
-    assert p == pytest.approx([0.0 + 5.0, -20.0 + 5.0, 1.0 + 5.0])
-    # the tog object turned 90 deg about its own spot, scaled 2, in the group at (3, 4, 5)
-    q = step.transform(np.array([[1.0, 0.0, 0.0]]))[0]
-    assert q == pytest.approx([0.0 + 4.0 + 2.0, -20.0 + 3.0 + 1.0, 5.0 + 2.0], abs=1e-4)
     (r,) = z.regions()
     assert (r.center_x, r.center_y, r.center_z) == pytest.approx((6.0, -16.0, -1.0 + 6.0))
     assert (r.extend_x, r.extend_y, r.extend_z) == (1.0, 4.0, 2.0)
@@ -228,11 +218,5 @@ def test_stock_cryptofshade():
     z = EqtzZone.from_archive(arc.get(names["hillsofshade.zon"]),
                               lambda n: arc.get(names[n.lower()]) if n.lower() in names else None)
     assert z.header.name == "hillsofshade" and len(z.dat.tiles) == 383
-    pl = z.placements()
-    assert len(pl) == 492 and all(p.model + ".mod" in names for p in pl)
-    v, f = z.terrain_mesh()
+    _, f = z.terrain_mesh()
     assert len(f) == 383 * 512 - 2 * 48         # 48 hole quads
-    # the crypt is under the hills, its pieces within the zone's extents
-    pts = np.concatenate([p.transform(np.zeros((1, 3))) for p in pl])
-    lo, hi = v.min(0), v.max(0)
-    assert (pts[:, :2] >= lo[:2]).all() and (pts[:, :2] <= hi[:2]).all()

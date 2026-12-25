@@ -18,8 +18,8 @@ r"""Measure how stock zones build ladders (ladders step 240, task 1).
 its mesh from ``<zone>_obj.s3d`` or the global ``gequip*.s3d``, at its x, y, z, yaw
 (512ths of a turn, counter-clockwise, as the stock catalogue read them), pitch, roll and
 scale. ``.eqg``: the binary ZON's objects (the archive's ``.zon`` or the loose
-``<zone>.zon``, ``analyzer.footprints.world_triangles``) and the ``EQTZ`` zones'
-placeables and ``.tog`` groups (``core.terrain_dat``).
+``<zone>.zon``, ``analyzer.footprints.world_triangles``). The ``EQTZ`` zones' placed
+objects are not read (``stair_survey.load_eqtz`` reads their terrain and says so).
 
 **Per ladder:**
 
@@ -284,14 +284,16 @@ def _ter_mesh(t: TerFile):
 
 
 def eqg_ladders(eq_path: Path, zone: str) -> List[Ladder]:
-    """The ladders a ``.eqg`` zone places: its binary ZON's objects, or its ``EQTZ``
-    placeables and groups."""
+    """The ladders a ``.eqg`` zone places: its binary ZON's objects. An ``EQTZ``
+    zone's placed objects are not read (:func:`_read_text_zone`)."""
     import stair_survey as ss
     from stair_well_survey import _zon
     from analyzer.footprints import _rotation
     try:
         arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
     except Exception:
+        return []
+    if ss.eqtz_zon(arc) is not None:
         return []
     names = {f.name.lower(): f.name for f in arc.files}
     cache: Dict[str, Optional[tuple]] = {}
@@ -311,29 +313,6 @@ def eqg_ladders(eq_path: Path, zone: str) -> List[Ladder]:
         return cache[key]
 
     out = []
-    text = ss.eqtz_zon(arc)
-    if text is not None:
-        from core.terrain_dat import EqtzZone
-
-        def get(n):
-            return arc.get(names[n.lower()]) if n.lower() in names else None
-        ez = EqtzZone.from_archive(text, get)
-        for p in ez.placements():
-            if not is_ladder_name(p.model):
-                continue
-            pos = p.transform(np.zeros((1, 3)))[0]
-            lad = Ladder(zone, "eqg", p.model.upper(), eqg_marker(p.model), float(pos[0]),
-                         float(pos[1]), float(pos[2]), float(p.rot[2]), float(p.scale[0]))
-            m = model(p.model)
-            if m is not None:
-                lad.verts = p.transform(m[0])
-                lad.local = m[0] * np.asarray(p.scale)
-                up = p.transform(np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1.0]]))
-                d = (up[1] - up[0]) / max(np.linalg.norm(up[1] - up[0]), 1e-12)
-                lad.lean = float(np.degrees(np.arccos(np.clip(d[2], -1, 1))))
-                lad.faces, lad.solid, lad.slab = m[1], m[2], m[3]
-            out.append(lad)
-        return out
     zon = _zon(eq_path, zone, arc)
     if zon is None:
         return []
@@ -673,11 +652,28 @@ def _has_ladder(eq_path: Path, zone: str, fmt: str) -> bool:
     return any(b and b"LADDER" in b.upper() for b in blobs)
 
 
+def _read_text_zone(eq_path: Path, zone: str) -> bool:
+    """Is the ``.eqg`` an ``EQTZ`` text zone? If so its terrain is read
+    (``stair_survey.load_eqtz``, which prints that its placed objects are not): a
+    ladder there is a placed object, so there is none to measure."""
+    import stair_survey as ss
+    try:
+        arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
+    except Exception:
+        return False
+    if ss.eqtz_zon(arc) is None:
+        return False
+    ss.load_eqtz(eq_path, zone)
+    return True
+
+
 def _job(args):
     eq_path, zone, fmt, maps = args
-    if not _has_ladder(eq_path, zone, fmt):
-        return zone, fmt, [], None
     try:
+        if fmt == "eqg" and _read_text_zone(eq_path, zone):
+            return zone, fmt, [], None
+        if not _has_ladder(eq_path, zone, fmt):
+            return zone, fmt, [], None
         return zone, fmt, survey_zone(eq_path, zone, fmt, maps), None
     except Exception as e:      # a zone a reader can't open: named, not fatal
         return zone, fmt, [], f"{type(e).__name__}: {e}"
