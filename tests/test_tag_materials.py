@@ -429,3 +429,21 @@ def test_a_bone_rooms_sill_joints_fall_mid_brick_all_round_the_room():
                     assert abs(float(dx[row, int(x) % size]) - brick / 2) < 1.5
                 seen.add(round(float(dx[row, 0])))
     assert len(seen) == 3
+
+
+def test_a_room_of_a_planned_dungeon_has_a_frame_exactly_when_its_final_wall_takes_one():
+    # S-494-Req-1: the frames are settled on the walls' final names, not on the plain ``wall``
+    # a room has while its semantics are drawn. Planned, not built, in every theme and none.
+    from ai.expand import plan_to_spec
+    from ai.schema import VALID_DUNGEON_THEMES, ZonePlan
+    from generators.materials import door_frame
+    wrong = []
+    for theme in ["", *VALID_DUNGEON_THEMES]:
+        for seed in range(1, 6):
+            plan = ZonePlan.from_controls({"zone_type": "dungeon", "layout": "graph", "dungeon_theme": theme})
+            for room in plan_to_spec(plan, seed=seed).rooms:
+                walls = (room.wall_material, room.wall_base or "")
+                if bool(room.door_surround) != any(door_frame(wall) for wall in walls):
+                    wrong.append(f"{theme or 'no theme'} seed {seed} {room.id}: {room.wall_material}, "
+                                 f"frame {room.door_surround or 'none'}")
+    assert not wrong, f"{len(wrong)} rooms: {wrong[:8]}"

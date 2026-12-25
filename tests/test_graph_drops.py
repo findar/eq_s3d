@@ -135,9 +135,11 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: the keep went mostly level (a giant's fortress stood too tall for its hill).
 #: Recaptured by S-493 tasks 1 and 5: rock walls bring their own roofs (materials), and floors and
 #: roofs in laid pictures lie flat (the Outlines' lift and drop, and what reads them).
+#: The first classic_eq case recaptured by S-494 task 1: only the doorway frames moved it (two
+#: brick rooms take dungeon_doorframe_wall; with it taken out the old hash holds).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "d8a261e6d303d81cb0be0937b90b412831efa90bd380e27addbd174273e2a863",
+        "25a604e12232822cc8b280e69789fa8df0865560c1836bdfba09341734dbfd8c",
     ('warren', 16, 2, ()):
         "95704ac1bd64c3699ec9ec3c5b18b5108523559cd31a67c55a070157ba7f78d2",
     ('tomb', 30, 3, ()):

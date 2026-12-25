@@ -192,10 +192,12 @@ def _spec_hash(spec) -> str:
 # climax's own draw, so room_11 grows in place and every other room stands as drawn.
 # classic_eq, warren and ogre recaptured by S-493 tasks 1 and 5 (roofs of the walls' rock; laid
 # floors and roofs flat); ogre by task 5 alone. No room or corridor moves in plan.
+# classic_eq recaptured by S-494 task 1: only the doorway frames moved it. Its brick rooms take
+# dungeon_doorframe_wall and the spec that material; with both taken out the old hash holds.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "baf29a8b505658c9e785e3343c3e416997a6f73300408559a91b7918d941738f"),
+                   "a7c6b8d0f2c78f584f5612ad32ab77563a583af86191b86ce57058885b58fff5"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
