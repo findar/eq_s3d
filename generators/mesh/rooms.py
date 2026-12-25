@@ -124,6 +124,91 @@ def _add_room_wall(mb, room: RoomSpec, side: str, a: float, b: float,
                     normal=(-1, 0, 0), material=wall_mat)
 
 
+#: The bones between an ossuary's shelf and its stone band (S-487): the height (u) they mean to
+#: have, a player's, and the least a room is left with.
+BONES_WANT, BONES_LEAST = 6.0, 5.0
+
+
+def _bones_row(wall: str, tile: float) -> float:
+    """The least height of bones over the shelf, ``BONES_WANT`` or more, that shows a whole row of
+    *wall*'s skulls and ends on a line clear of them (``ossuary.clear`` in the texture sheet)."""
+    from ..textures.recipes import resolve
+    from ..textures.sheet import ossuary_rules
+    rec = resolve(wall)
+    clear = ossuary_rules()["clear"].get(rec.params.get("layout")) if rec is not None else None
+    if clear is None:
+        return BONES_WANT
+    row = tile / clear["rows"]
+    first = 2 * row - clear["to"] / 256.0 * tile                # the clear line over the first row
+    return first + max(0, math.ceil((BONES_WANT - first) / row)) * row
+
+
+def _band_level(mb, room: RoomSpec, spec: ZoneSpec, shelf: Optional[float] = None) -> Tuple[float, float]:
+    """The top of the room's level stone band (``_cap_walls``), and how much the bones between
+    *shelf* and the band are eased in height so the band's foot cuts no skull."""
+    from ..geometry import WALL_CAP, _courses_per_tile
+    from ..textures.matched import clear_stretch
+    from ..textures.recipes import resolve
+    from ..textures.sheet import ossuary_rules
+    base = getattr(room, "wall_base", "") or ""
+    wall_mat = mb.material_id(spec.materials[room.wall_material])
+    over_mat = mb.material_id(spec.materials[base]) if base in spec.materials else wall_mat
+    (_, _, z0), (_, _, z1) = room.bounds
+    drops = ([room.outline.drop_at(i) for loop in room.outline.wall_loops() for i in loop]
+             if room.outline is not None else [])
+    dip = max(drops, default=0.0)
+    rec = resolve(room.wall_cap)
+    rope = (ossuary_rules()["skull_course"]["rope"] / 256.0 * WALL_CAP
+            if rec is not None and rec.params.get("profile") == "skulls" else 0.0)
+    courses = _courses_per_tile(base) if over_mat != wall_mat else 0
+    half = 0.5 / (courses * mb._uv_scale[over_mat]) if courses else 0.0
+    if dip <= rope:
+        dip = 0.0
+    elif dip < half:
+        # Never so low that no bones fit between the floor and the band.
+        dip = max(dip, min(dip + half, z1 - z0 - WALL_CAP - BONES_LEAST))
+    level = z1 - dip
+    if shelf is None:
+        return level, 1.0
+    level = max(level, shelf + WALL_CAP)
+    bones, tile = level - WALL_CAP - shelf, 1.0 / mb._uv_scale[wall_mat]
+    if bones <= 1e-6:
+        return level, 1.0
+    # Masonry over the band leaves it free to stand a little lower: the least that
+    # brings its foot near a clear line, by up to half a course.
+    for down in [half * k / 20 for k in range(21)] if dip else [0.0]:
+        if down < 0.5 * bones and abs(clear_stretch(room.wall_material, bones - down, tile) - 1.0) <= 0.03:
+            if bones - down >= min(bones, BONES_LEAST):
+                level -= down
+            break
+    return level, clear_stretch(room.wall_material, level - WALL_CAP - shelf, tile)
+
+
+def _shelf_down(mb, room: RoomSpec, spec: ZoneSpec, cut: float, depth: float, course: float) -> Optional[float]:
+    """Where the brick under a bone wall ends so that enough bones show under the level band
+    (S-487): at *cut*, or down by the fewest whole courses that give a whole row of skulls, else
+    ``BONES_WANT``, else ``BONES_LEAST``, with a course or more of the brick left standing. A wall
+    that has its ``BONES_LEAST`` gives up one course at most, and only for a whole row. ``None``
+    where no shelf leaves enough: the bones stand on the floor."""
+    from ..geometry import WALL_CAP
+    z0 = room.bounds[0][2]
+    row = _bones_row(room.wall_material, 1.0 / mb._uv_scale[mb.material_id(spec.materials[room.wall_material])])
+
+    def bones(k):
+        shelf = cut - k * course + depth
+        return _band_level(mb, room, spec, shelf)[0] - WALL_CAP - shelf
+
+    most = max(0, math.floor((cut - z0) / course + 1e-6) - 1)
+    if bones(0) >= BONES_LEAST:
+        curved = _band_level(mb, room, spec)[0] < room.bounds[1][2]
+        return cut - course if curved and most and bones(0) < 0.95 * row <= bones(1) else cut
+    for least in (0.95 * row, BONES_WANT, BONES_LEAST):
+        for k in range(1, most + 1):
+            if bones(k) >= least:
+                return cut - k * course
+    return None
+
+
 def _band_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     """Paint the room's walls in bands on the one flat wall (S-453), as a wall rises from
     a plinth to a cornice: ``room.wall_base`` on the lower part, a ``room.wall_trim``
@@ -136,7 +221,8 @@ def _band_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     (``WALL_BASE_MIN`` to ``WALL_BASE_MAX`` u). A base of block texture (the dungeon's
     own brick) keeps the world mapping of the walls round it and the band's lines snap to
     its joints, so the courses run on unbroken and the shelf stands on a joint. The wall
-    above starts a whole tile at the shelf's top, so its rows stand whole on the shelf."""
+    above starts a whole tile at the shelf's top, so its rows stand whole on the shelf. Under a
+    stone band the shelf gives way to the bones, down to none (``_shelf_down``)."""
     from ..geometry import (
         Polygon, WALL_BASE_MAX, WALL_BASE_MIN, WALL_BASE_SHARE, WALL_TRIM, _clip_z, _courses_per_tile)
     from ..textures.matched import ledge_shift
@@ -158,6 +244,13 @@ def _band_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         # The base ends on a joint of the dungeon's brick; the shelf stands on it.
         course = 1.0 / (courses * mb._uv_scale[base_mat])
         cut = max(round(cut / course), math.ceil((z0 + 1.0) / course)) * course
+        if (getattr(room, "wall_cap", "") or "") in spec.materials:
+            cut = _shelf_down(mb, room, spec, cut, depth, course)
+            if cut is None:
+                # No shelf and no brick: the bones stand on the walls' own foot.
+                trim_mat, depth = None, 0.0
+                cut = min((mb.vertices[i].z for p in mb.polygons[start:] if p.material == wall_mat
+                           for i in (p.v1, p.v2, p.v3)), default=z0)
         top = cut + depth
         if trim_mat is not None:
             shift = ledge_shift(base, trim, round(cut / course))
@@ -234,8 +327,7 @@ def _cap_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     over the whole wall (a wall too short for that shows it at its own size). The wall's own
     picture, laid whole from the shelf up, is eased in height too, so the band's foot falls on a
     line that cuts no skull (``matched.clear_stretch``)."""
-    from ..geometry import Polygon, WALL_CAP, _clip_z, _courses_per_tile
-    from ..textures.matched import clear_stretch
+    from ..geometry import Polygon, WALL_CAP, _clip_z
     from ..textures.recipes import resolve
     from ..textures.sheet import ossuary_rules
     cap = getattr(room, "wall_cap", "") or ""
@@ -282,31 +374,12 @@ def _cap_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     if not faces:
         return
     # The one level: the band's top and foot.
-    drops = ([room.outline.drop_at(i) for loop in room.outline.wall_loops() for i in loop]
-             if room.outline is not None else [])
-    dip = max(drops, default=0.0)
     rec = resolve(cap)
     carved = ossuary_rules()["skull_course"] if rec is not None and rec.params.get("profile") == "skulls" else None
-    courses = _courses_per_tile(base) if over_mat != wall_mat else 0
-    half = 0.5 / (courses * s_over) if courses else 0.0
-    if dip <= (carved["rope"] / 256.0 * WALL_CAP if carved else 0.0):
-        dip = 0.0
-    elif dip < half:
-        dip += half
-    level = bz1 - dip
-    ease = 1.0
+    shelf = None
     if base in spec.materials:
         shelf = faces[0][1][0].z + faces[0][1][0].v / s_wall        # ``_band_walls`` puts v = 0 there
-        level = max(level, shelf + WALL_CAP)
-        if level - WALL_CAP - shelf > 1e-6:
-            # Masonry over the band leaves it free to stand a little lower: the least that
-            # brings its foot near a clear line, by up to half a course.
-            bones, tile = level - WALL_CAP - shelf, 1.0 / s_wall
-            for down in [half * k / 20 for k in range(21)] if dip else [0.0]:
-                if down < 0.5 * bones and abs(clear_stretch(room.wall_material, bones - down, tile) - 1.0) <= 0.03:
-                    level -= down
-                    break
-            ease = clear_stretch(room.wall_material, level - WALL_CAP - shelf, tile)
+    level, ease = _band_level(mb, room, spec, shelf)
     foot = level - WALL_CAP
     # Each flat wall's unbroken runs, and how the band's picture lies along each.
     each = WALL_CAP / (carved["skulls"] if carved else 1)
