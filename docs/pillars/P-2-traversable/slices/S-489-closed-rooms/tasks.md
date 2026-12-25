@@ -9,7 +9,7 @@ Expected merges into master: 4, one a task.
 
 ## Tasks
 
-- [ ] 1. The check that sees out
+- [x] 1. The check that sees out
   - Card: [cards/01-check.md](cards/01-check.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `analyzer/closed.py` (new), `tests/test_closed.py` (new), `scripts/parts.toml`
