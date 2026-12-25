@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 49 | 56 | 78 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 0 | 9 | 13 | 13 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 47 | 29 | 5 | 187 | 287 | 148 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 48 | 29 | 5 | 187 | 288 | 148 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 2 | 2 | 0 | 21 | 28 | 70 |
-| **All** | **49** | **55** | **48** | **9** | **394** | **555** | **521** |
+| **All** | **49** | **56** | **48** | **9** | **394** | **556** | **521** |
 
 ## Waiting on the user
 
@@ -211,6 +211,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418) | Four themes' rock is painted as set stones | waiting | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-419](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-419) | Rock picture jumps at a wall's bend | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-420](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-420) | Brick courses cut at floors, roofs and platforms | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-421](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-421) | A pit's slot off a clover room's floor | in flight ([step 492 task 5](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md)) | [the test-run check](docs/pillars/P-9-engineering/slices/S-492-honest-runs/requirements.md#introduction), 2026-12-25 |
 
 ### P-6 Iterative feedback
 
