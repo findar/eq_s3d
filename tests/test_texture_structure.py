@@ -199,6 +199,34 @@ def test_shelves_give_their_boards_and_no_bone_is_cut_by_the_upright():
     assert not got["hole"][wood].any()
 
 
+def test_no_skull_on_a_bone_wall_is_bigger_than_half_a_player():
+    """S-487: beside a player (6 u) a skull is at most half their height, on every bone wall."""
+    from generators.builder import texel_density
+    from generators.textures.conformance import theme_for
+    tile = texel_density(theme_for("tomb"), "wall")
+    for name in ("craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall", "craft_ossuary_shelves_wall"):
+        got = S.structure(entry(name))
+        tall = got["piece_h"][got["kind"] == S.SKULL].max() * tile / S.SIZE
+        assert tall <= (2.4 if name == "craft_skull_wall_wall" else 3.3), (name, tall)       # a tilt adds a little
+
+
+@pytest.mark.parametrize("name", ["craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall",
+                                  "craft_ossuary_shelves_wall"])
+def test_a_band_over_a_bone_wall_cuts_no_skull(name):
+    """S-487: at any height the stretched wall meets its band on a row that crosses no skull (3
+    pixels of a crown aside), and is stretched by half a row of skulls at most."""
+    from generators.textures.matched import clear_stretch
+    got, tile = S.structure(entry(name)), 24.1
+    skull = np.where(got["kind"] == S.SKULL, got["piece"], 0)
+    for height in np.arange(3.0, 60.0, 0.37):
+        tiles = height / tile * clear_stretch(name, height, tile)
+        row = int(np.floor(-tiles * S.SIZE + 1e-6)) % S.SIZE
+        over, under = skull[(row - 4) % S.SIZE], skull[(row + 3) % S.SIZE]
+        assert not ((over > 0) & (over == under)).any(), (height, row)
+        assert abs(tiles - height / tile) <= 0.5 / 2 + 1e-6
+    assert clear_stretch("tomb_wall", 20.0, tile) == clear_stretch("craft_trim_sill_wall", 20.0, tile) == 1.0
+
+
 def test_a_sill_and_a_skull_cornice_give_their_shapes():
     """S-480, S-487: the two trims read out, and the bands the placeholder paints them in."""
     from generators.textures.painters import paint, seed_for

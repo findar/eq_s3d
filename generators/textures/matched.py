@@ -101,6 +101,26 @@ def ledge_shift(wall: str, trim: str, course: int) -> float:
     return (middle / SIZE / across) % 1.0
 
 
+def clear_stretch(wall: str, height: float, tile: float) -> float:
+    """How much to stretch the bones of *wall* so that the band over them cuts no skull (S-487).
+    The wall stands a whole tile on its ledge and rises *height* to the band; its tile is *tile*
+    tall, both in world units. The scale to multiply its ``v`` by (under 1 lays the bones taller),
+    for the nearest clear row of the tile (``ossuary.clear`` in the texture sheet); 1.0 for a
+    wall that lists none."""
+    from .recipes import resolve
+    from .sheet import ossuary_rules
+    rec = resolve(wall)
+    clear = ossuary_rules()["clear"].get(rec.params.get("layout")) if rec is not None and rec.family == "bones" else None
+    if clear is None or height <= 0 or tile <= 0:
+        return 1.0
+    # Heights over the ledge, in rows of skulls: a clear stretch is the same part of every row.
+    pitch = SIZE / clear["rows"]
+    low, high = -clear["to"] / pitch, -clear["from"] / pitch
+    rows = height / tile * clear["rows"]
+    fits = [min(max(rows, k + low), k + high) for k in range(math.floor(rows) - 1, math.floor(rows) + 4)]
+    return min((f for f in fits if f > 0), key=lambda f: abs(f - rows)) / rows
+
+
 def matched_name(wall: str, kind: str) -> str:
     """The matched tile of *kind* for wall material *wall* (``<set>_wall``)."""
     tex_set = wall[: -len("_wall")]
