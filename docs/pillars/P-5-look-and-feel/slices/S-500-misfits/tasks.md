@@ -24,7 +24,7 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the colours; and two f
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/outline.py` (`add_relief`, one new function and two constants), `tests/test_relief.py`; the corpus and pins, re-recorded
 
-- [ ] 4. Four sheets of five colours
+- [x] 4. Four sheets of five colours
   - Card: [cards/04-sheets.md](cards/04-sheets.md)
   - Type: agent · Size: M · Depends: S-493/5
   - Owns: this slice's `candidates/` (new)
