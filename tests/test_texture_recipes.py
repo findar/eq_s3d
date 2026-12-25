@@ -143,3 +143,14 @@ def test_a_theme_files_rows_are_theme_entries(tmp_path):
     assert book.resolve("made_up_floor").source == "fallback"
     assert load_recipes(str(RECIPES_PATH)).resolve("fortress_wall").source == "fallback"
     assert load_recipes().resolve("fortress_wall").source == "theme"
+
+
+def test_a_roof_with_no_entry_takes_its_walls_recipe_where_that_is_natural():
+    """S-493: an ice wall's roof is ice and a lava wall's its rock; a set whose wall is laid
+    stone resolves as before, and so does a roof with an entry of its own."""
+    for name in ("ice_ceiling", "lava_ceiling", "gnoll_ice_ceiling"):
+        assert resolve(name) == resolve(name.replace("_ceiling", "_wall")), name
+    assert resolve("ice_ceiling").family == "ice"
+    r = resolve("orc_newtheme_ceiling")          # its wall falls back to laid stone
+    assert (r.family, r.source) == (load_recipes().fallback["ceiling"], "fallback")
+    assert resolve("temple_ceiling").family == "vault"

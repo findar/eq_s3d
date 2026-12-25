@@ -10,9 +10,9 @@
   },
   "seed": 3
  },
- "seconds": 4.5,
+ "seconds": 3.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "06be2a0739c41c6f",
+ "planned": "5461d339ba2f6872",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -28,12 +28,12 @@
  "warnings": [],
  "files": {
   "dungeon_rough.attach.json": {
-   "attachments": "5a252ab294c679c4",
+   "attachments": "6313ac41ceea9166",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_rough.eqg": {
    "liquid_dark_water_f06.dds": "c617b05b3602861c",
-   "ter_dungeon_rough.ter": "48323f30e87636f2",
+   "ter_dungeon_rough.ter": "26e00d128819b2dc",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "liquid_dark_water_f05.dds": "4ae22e4666d72ba7",
    "liquid_dark_water_f04.dds": "ccfca98c485bbc88",
@@ -43,12 +43,12 @@
    "liquid_dark_water_f02.dds": "e30cead56b097a72",
    "liquid_dark_water_f03.dds": "e7a0bac526fc4248",
    "liquid_dark_water.dds": "55090bdb5e9ef6fb",
+   "cave_ceiling.dds": "a26ab68bac682ae8",
    "cave_wall.dds": "a26ab68bac682ae8",
    "liquid_dark_water.txt": "0757c9f601c552f1",
-   "dungeon_ceiling.dds": "145fdebab8d1c69a",
-   "(the archive)": "ab7afcdb578bff73"
+   "(the archive)": "5b2805389b43c76e"
   },
-  "dungeon_rough.glb": "011dd1ad8b2b846f",
+  "dungeon_rough.glb": "e1b9935623782ecd",
   "dungeon_rough.rooms.json": {
    "recipe": "b91e603965161fcc",
    "rooms": "4f53cda18c2baa0c",
@@ -64,9 +64,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "507b1c341f43623a",
-   "materials": "944be1b72b2f23b5",
-   "rooms": "bc1b2b6bc95891d3",
-   "corridors": "ef13b2e9fd3d8237",
+   "materials": "0003fb8c88278cbf",
+   "rooms": "7ac1cad1f8dbf669",
+   "corridors": "14a8aff3d430f5e8",
    "lights": "b9d4a1a70f9a316d",
    "regions": "7cc0184d33f81737",
    "gates": "4f53cda18c2baa0c",
@@ -95,7 +95,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "5fe01b58c4b59977",
    "zone_type": "fa91629af8d2220d",
-   "textures": "23f581b9b8003239",
+   "textures": "161e7c645bb0c893",
    "sockets": "e0e7ae68acd56877",
    "seeds": "9b68206a62dcef36",
    "layout": "50e675c4e1201cec"

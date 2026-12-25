@@ -10,9 +10,9 @@
   },
   "seed": 6
  },
- "seconds": 7.7,
+ "seconds": 7.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "d1f10ebc7003b06f",
+ "planned": "972fe6f14333ebfb",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -28,12 +28,13 @@
  "warnings": [],
  "files": {
   "dungeon_levels.attach.json": {
-   "attachments": "0775aa2129e054fb",
+   "attachments": "04cdb1a4679ffe04",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_levels.eqg": {
    "liquid_lava_f07.dds": "f31d99c6469cc91d",
    "liquid_dark_water_f06.dds": "c617b05b3602861c",
+   "water_rock_ceiling.dds": "29274b2063095318",
    "liquid_lava_f10.dds": "3bcdf4fb189bf84c",
    "liquid_lava_f11.dds": "bfac49daa26956cc",
    "water_rock_floor.dds": "348501da915846fd",
@@ -47,7 +48,6 @@
    "liquid_lava_f12.dds": "40883113badf78ba",
    "water_rock_wall.dds": "29274b2063095318",
    "liquid_dark_water_f01.dds": "ec068a1a59e4f5b6",
-   "water_floor.dds": "47586c21b4da3ef4",
    "dungeon_floor.dds": "4a5787b171bc8753",
    "liquid_lava_f01.dds": "76988f19cac1a5ab",
    "liquid_lava_f14.dds": "01b0af42eea1bdb5",
@@ -60,18 +60,18 @@
    "liquid_dark_water.dds": "55090bdb5e9ef6fb",
    "liquid_lava_f15.dds": "46490c73d90a029f",
    "liquid_lava_f09.dds": "fb034ecf8d096de7",
-   "ter_dungeon_levels.ter": "20b13f180801b01e",
+   "ter_dungeon_levels.ter": "d5d0fc57c6017854",
    "liquid_lava_f08.dds": "df8d0ce16acc51e0",
    "liquid_dark_water.txt": "0757c9f601c552f1",
    "liquid_lava.txt": "e5777a2103322c2e",
    "dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "dungeon_levels.zon": "3e3f0d8c767352a3",
    "dungeon_floor_covered_rubble.dds": "e6b8edabf1e4259f",
-   "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
-   "(the archive)": "7b89d47dc2c6804f"
+   "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
+   "(the archive)": "29e33f3a04e7200b"
   },
-  "dungeon_levels.glb": "14c547eac89e1b5d",
+  "dungeon_levels.glb": "be04dea780d31c9a",
   "dungeon_levels.rooms.json": {
    "recipe": "1c46a9ad545042ab",
    "rooms": "4f53cda18c2baa0c",
@@ -87,9 +87,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "c7f689d81921e79b",
-   "materials": "5d5694fc825a84c7",
-   "rooms": "c8e26519e073cea0",
-   "corridors": "baa00097ed9f7662",
+   "materials": "91c0bce318c8a887",
+   "rooms": "ca23129478397c14",
+   "corridors": "705e0daa46fcf531",
    "lights": "c4f92598f4d384e7",
    "regions": "cc7561c1cd4a6cf0",
    "gates": "4f53cda18c2baa0c",
@@ -118,7 +118,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "9d7b4892734cbc92",
+   "textures": "dad26a5d7836ebc4",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "c4b43ce461508717",
    "layout": "6d7b34391c0bb26c"

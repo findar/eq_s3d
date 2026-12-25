@@ -80,8 +80,8 @@ tomb = { floor = "floor_stone", wall = "wall_brick_small_stone" }
 wizard_lair = { floor = "floor_tiles_blue_small", wall = "wall_stone_depth" }
 sunken_ruin = { floor = "floor_stone_sand_random_depth", wall = "wall_brick_stone_center_depth" }
 water = { floor = "floor_stone_sand_random_depth", wall = "wall_brick_stone_center_depth" }
-ice_keep = { floor = "floor_tiles_blue_large", wall = "wall_stone" }
-ice = { floor = "floor_tiles_blue_large", wall = "wall_stone" }
+ice_keep = { floor = "floor_tiles_blue_large", wall = "wall_stone", ceiling = "wall_stone" }
+ice = { floor = "floor_tiles_blue_large", wall = "wall_stone", ceiling = "wall_stone" }
 lava_forge = { floor = "floor_stone_pattern_depth", wall = "wall_rock" }
 lava = { floor = "floor_stone_pattern_depth", wall = "wall_rock" }
 cave = { floor = "floor_ground_dirt", wall = "wall_rock", ceiling = "wall_rock" }
