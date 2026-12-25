@@ -5,9 +5,9 @@ const WALK := 5.0
 const RUN := 12.0
 const JUMP := 5.0
 const LOOK := 0.0025
-## The tallest stair a stride climbs, in metres. Our stairs rise up to 2 u (0.61 m), and the walk
-## script's 0.1 m map rounds 0.65 down to 0.6. The zone's own walk check allows 3 u (0.91 m).
-const STEP := 0.7
+## The tallest stair a stride climbs, in metres. The zone's own walk check lets a player up 3 u,
+## 0.914 m, so our stairs and basin rims stay under this.
+const STEP := 0.92
 ## Falling this far below the start puts the player back on it.
 const LOST := 200.0
 

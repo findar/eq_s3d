@@ -17,6 +17,7 @@ import godot_walk  # noqa: E402
 from ai.expand import plan_to_spec  # noqa: E402
 from ai.schema import ZonePlan  # noqa: E402
 from analyzer import still  # noqa: E402
+from analyzer.traverse import AgentModel  # noqa: E402
 from generators.shapes.flights import RISER_CAP  # noqa: E402
 from generators.pipeline import generate_validated  # noqa: E402
 from generators.zone_spec import CorridorSpec, HiddenWall, RoomSpec, ZoneSpec  # noqa: E402
@@ -155,10 +156,14 @@ def test_no_result_and_nowhere_to_stand_fail_the_row():
         "room_1: no place to stand was found"]
 
 
-def test_the_godot_player_steps_up_the_tallest_stair_the_generator_makes():
+def test_the_godot_player_steps_as_high_as_the_walk_check_allows():
     script = (Path(__file__).resolve().parents[1] / "godot" / "player.gd").read_text("utf-8")
     step = float(re.search(r"^const STEP := ([0-9.]+)", script, re.MULTILINE).group(1))
     assert step > RISER_CAP * godot_walk.METRES_PER_UNIT
+    # As high as the walk check lets a player up, so nothing it passes holds this one, and
+    # hardly higher, so what it calls a wall stays a wall.
+    walk_check = AgentModel().max_step_up * godot_walk.METRES_PER_UNIT
+    assert walk_check <= step <= walk_check + 0.1
 
 
 def test_without_godot_it_says_where_to_get_it_and_exits_2(monkeypatch, capsys):

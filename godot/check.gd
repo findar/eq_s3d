@@ -6,8 +6,12 @@ extends SceneTree
 ## The task names the zone's .glb, a floor point in each room and the drops a player may walk off.
 ## The last line printed is "RESULT " and what was found, as JSON. It measures and judges nothing.
 
-## The walking map's voxels, in metres. They divide the body's radius, height and stair evenly.
+## The walking map's voxels, in metres: their width divides the body's radius evenly, and their
+## height its own height and stair (1.8 and 0.92). Lower voxels than the width, so the map is at
+## most 0.04 m out and claims no rim much over the stair; a stair of the walk check's own 0.914 m
+## is at most 23 of them, which is what the body climbs.
 const CELL := 0.1
+const CELL_HEIGHT := 0.04
 ## A way that ends this near the point asked for reaches it.
 const REACHED := 1.0
 const ARRIVED := 1.5
@@ -147,11 +151,11 @@ func make_map() -> void:
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	mesh.cell_size = CELL
-	mesh.cell_height = CELL
+	mesh.cell_height = CELL_HEIGHT
 	mesh.agent_radius = body_shape().radius
 	mesh.agent_height = body_height()
 	# Whole voxels, rounded down, or Godot warns that it rounded them itself.
-	mesh.agent_max_climb = floorf(player.STEP / CELL + 0.001) * CELL
+	mesh.agent_max_climb = floorf(player.STEP / CELL_HEIGHT + 0.001) * CELL_HEIGHT
 	mesh.agent_max_slope = rad_to_deg(player.floor_max_angle)
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(mesh, source, zone)
@@ -159,7 +163,7 @@ func make_map() -> void:
 	result["map_polygons"] = mesh.get_polygon_count()
 	map = NavigationServer3D.map_create()
 	NavigationServer3D.map_set_cell_size(map, CELL)
-	NavigationServer3D.map_set_cell_height(map, CELL)
+	NavigationServer3D.map_set_cell_height(map, CELL_HEIGHT)
 	# Built in step, so the map holds the region and links once it has been built once.
 	NavigationServer3D.map_set_use_async_iterations(map, false)
 	NavigationServer3D.map_set_active(map, true)
