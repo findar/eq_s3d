@@ -8,6 +8,8 @@
 
 [The blind look of 2026-12-25](../../../../acceptance/RESULTS-2026-12-25-blind.md) found four places where a picture is right and its place is wrong. A strip of wall lies across 116 of 420 doorway floors. The sides of pits and pools wear floor paving that starts again at every corner. Every carving in the wizard's lair loses its right side. And the brick rooms of two themes have no stone round any door.
 
+A fifth came out of [the look beside real dungeons](../../../../acceptance/RESULTS-2026-12-25-control.md): a thin orange strip in the middle of a dark hall. It is the crack of lava down a pool's vent, which stands 2.5 over the floor while its lava lies 9 to 18 under it. From 58 of 100 places where the glow shows (76 of 130), none of its lava does.
+
 Each has one cause in one function, named in [`design.md`](design.md), and so has a joint that runs on past a panel's corner, which failed an earlier look. None needs a new picture.
 
 ## Requirements
@@ -18,6 +20,7 @@ Each has one cause in one function, named in [`design.md`](design.md), and so ha
 | <a id="s-494-req-2"></a>S-494-Req-2 | No doorway's floor wears a wall's picture ([P-5-399](../../OPEN.md#p-5-399)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-3"></a>S-494-Req-3 | The side of a pit, a pool or a sunken floor wears a wall's picture, unbroken round its rim but at one corner ([P-5-414](../../OPEN.md#p-5-414)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-4"></a>S-494-Req-4 | A carved panel shows its whole carving, whoever drew it, and no side of it runs on from an upright joint ([P-5-416](../../OPEN.md#p-5-416), [P-5-405](../../OPEN.md#p-5-405)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-494-req-5"></a>S-494-Req-5 | No glowing strip shows over a pit's rim with none of its lava in sight, if the owner picks so | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

@@ -12,7 +12,7 @@ Expected merges into master: 1, both tasks on one branch.
 - [ ] 1. What a build draws with no setting
   - Card: [cards/01-default.md](cards/01-default.md)
   - Type: agent · Size: M · Depends: S-493/5, S-489/2
-  - Owns: `generators/builder.py` (`pack_folders`, `offered_packs`, `asked_pack`, `pack_sheets` and their constants), `generators/textures/factory.py`, `generators/textures/packed.py`, `tests/test_pack_setting.py`, `tests/test_pack_textures.py`, `tests/test_library_textures.py`, `tests/test_texture_control.py`, and any other test whose pin holds a default dungeon's picture; the corpus, goldens and pins, re-recorded
+  - Owns: `generators/builder.py` (`pack_folders`, `offered_packs`, `asked_pack`, `pack_sheets` and their constants), `generators/textures/factory.py`, `generators/textures/packed.py`, `generators/textures/recipes.py` (`resolve` only), `tests/test_pack_setting.py`, `tests/test_texture_recipes.py`, `tests/test_pack_textures.py`, `tests/test_library_textures.py`, `tests/test_texture_control.py`, and any other test whose pin holds a default dungeon's picture; the corpus, goldens and pins, re-recorded
 
 - [ ] 2. The words, the page and the installed copy
   - Card: [cards/02-words.md](cards/02-words.md)

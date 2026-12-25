@@ -17,7 +17,7 @@ Index entry: [`tasks.md`](../tasks.md) task 2. The owner's answers are in [`arch
 ## Pitfalls
 - The licence's text is copied, never retyped or reflowed: a changed PolyForm text may not carry its name. Git must not change its line ends: compare the committed blob's sha256 without your line with the fetched file's.
 - This is not a legal opinion, and the README must not read like one.
-- The painted pictures keep MIT until the owner says otherwise (asked on 2026-12-25).
+- The painted pictures keep MIT: the owner's word, 2026-12-25.
 - `check_install.py --offline` takes setuptools 67.6.1 from Python's own wheels, so it fails from here on unless `--wheels` names a folder with 77 or later. Run it online; [task 3](03-notices.md) says so in its docstring.
 
 ## Result

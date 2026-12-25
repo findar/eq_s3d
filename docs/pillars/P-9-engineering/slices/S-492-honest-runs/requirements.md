@@ -27,6 +27,7 @@ The approach: what depends on the machine's speed runs apart and alone; a random
 | <a id="s-492-req-3"></a>S-492-Req-3 | The full suite and the fast corpus run on GitHub every night and when the lead asks, in parts, with one verdict that can be read without signing in | [P-9-Req-10](../../PLAN.md#p-9-req-10) |
 | <a id="s-492-req-4"></a>S-492-Req-4 | Each corpus case says what it is there for, and recording it or checking it fails when the build doesn't hold that. A build its gates refuse is recorded only where the case says so | [P-9-Req-1](../../PLAN.md#p-9-req-1) |
 | <a id="s-492-req-5"></a>S-492-Req-5 | A random-draw test draws the same values whatever else its process has loaded, so a failure in a full run is the same failure alone | [P-9-Req-8](../../PLAN.md#p-9-req-8) |
+| <a id="s-492-req-6"></a>S-492-Req-6 | Runs get the machine in the order they asked. Two runs of at most four processes share it; a larger one has it alone | [P-9-Req-8](../../PLAN.md#p-9-req-8) |
 
 ## Not in this step
 

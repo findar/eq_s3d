@@ -3,11 +3,9 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-500-misfits/<n>`.
 
-Tasks 1, 2 and 3 are small and share one branch: three `Behaviour:` commits, each with the corpus re-recorded, and one quick tier at the end. Task 6 is `Behaviour:` too.
+Tasks 1, 2 and 3 are small and share one branch: three `Behaviour:` commits, each with the corpus re-recorded, and one quick tier at the end. Tasks 6 and 11 share another, `Behaviour:` too.
 
-Task 9 goes on step 501's branch, right after its task 1.
-
-Expected merges into master: 5: tasks 1 to 3; the sheets; the colours; and two from the art pipeline, the rock (task 10) and the picked colours (task 7).
+Expected merges into master: 4: tasks 1 to 3; the sheets; the picked colours; and the rock from the art pipeline (task 10).
 
 ## Tasks
 
@@ -26,40 +24,44 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the colours; and two f
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/outline.py` (`add_relief`, one new function and two constants), `tests/test_relief.py`; the corpus and pins, re-recorded
 
-- [ ] 4. Four sheets of five colours
+- [x] 4. Four sheets of five colours
   - Card: [cards/04-sheets.md](cards/04-sheets.md)
   - Type: agent · Size: M · Depends: S-493/5
   - Owns: this slice's `candidates/` (new)
 
-- [ ] 5. Pick the colours
+- [x] 5. Pick the colours
   - Card: [cards/05-pick.md](cards/05-pick.md)
   - Type: human · Size: S · Depends: 4
 
-- [ ] 6. The picked colours go in
+- [ ] 6. The picked floors, and a temple's water
   - Card: [cards/06-colours.md](cards/06-colours.md)
   - Type: agent · Size: M · Depends: 5, S-501/1
-  - Owns: `rules/themes/temple.toml`, `rules/themes/sunken_ruin.toml`, `rules/themes/ice_keep.toml`, `rules/doors/themes.toml`, `styles/texture_recipes.json`, `generators/transitions.py` (`doorway_material` only), `packs/painted_all/` (stale pictures out), `tests/test_theme_colours.py` (new), `tests/test_texture_conformance.py`, `tests/test_transition_rules.py`; the corpus and pins, re-recorded
+  - Owns: `generators/textures/procedural.py` (`recipe_rgb` only), `generators/textures/recipes.py` (`_params` only), `generators/textures/painters/stone.py` (`flagstone` only), `generators/textures/painters/natural.py` (`ice` only), `rules/themes/temple.toml`, `rules/themes/sunken_ruin.toml`, `rules/themes/lava_forge.toml`, `rules/_templates/themes.toml`, `styles/texture_recipes.json`, `packs/painted_all/` (five pictures out), `tests/test_theme_colours.py` (new), `tests/test_texture_conformance.py`, `tests/test_texture_recipes.py`, `tests/test_liquid_looks.py`, `tests/fixtures/material_snapshot.json`; the texture gallery, the corpus and pins, made again
 
-- [ ] 7. The picked colours, painted
+- [~] 7. The picked colours, painted
   - Card: [cards/07-pictures.md](cards/07-pictures.md)
   - Type: agent · Size: S · Depends: 6, 10
   - Owns: `packs/painted_all/`
   - Where: the art pipeline's session; the lead merges
 
-- [ ] 9. Set stones no longer stand for rock
+- [~] 9. Set stones no longer stand for rock
   - Card: [cards/09-own-rock.md](cards/09-own-rock.md)
   - Type: agent · Size: S · Depends: S-501/1
-  - Waits: the owner's four rock picks. If they come first, task 10 replaces the pictures and this task is dropped
   - Owns: `packs/painted_all/`, `tests/test_pack_ledger.py`, `tests/test_pack_textures.py`; the corpus and pins, re-recorded
 
 - [ ] 10. Rock without a mark, and joints without blue
   - Card: [cards/10-rock.md](cards/10-rock.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`
-  - Where: the art pipeline's session, which can paint before task 9 is in; the lead merges
+  - Where: the art pipeline's session; the lead merges
+
+- [ ] 11. A stone frame is cut from its wall
+  - Card: [cards/11-cut-frame.md](cards/11-cut-frame.md)
+  - Type: agent · Size: M · Depends: 2, 5, 6
+  - Owns: `rules/doors/themes.toml`, `generators/transitions.py` (`finish_transitions`, `load_doorways`, `_doorways_file`, `doorway_material` only), `generators/textures/recipes.py` (`resolve` only), `generators/textures/factory.py`, `generators/textures/matched.py` (one new function), `generators/textures/brief.py` (`widen`, `collect` only), `generators/material_zone.py` (doorways only), `scripts/texture_gallery.py`, `styles/texture_sheet.json` (the doorway sheet's "what" only), `packs/painted_all/` (one picture out), `tests/test_transition_rules.py`, `tests/test_theme_colours.py`, and any other test that names a stone doorway picture; the texture gallery, the corpus and pins, made again
 
 - [ ] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9, 10
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout

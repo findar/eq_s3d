@@ -17,7 +17,9 @@
 | A glaring white floor under dark brick | The temple asks for near-white marble | every laid room of the theme; marked at once 8 times in 20 (ten pictures, two judges) |
 | Polished brown marble in a raw sea-green cave | The sunken ruin's floor and walls are from different places | every room of the theme; marked at once 8 times in 20 |
 | A floor like a choppy dark sea between walls of white ice | The ice keep's rock floor is the shared rock, much darker than the ice | its rock rooms; marked at once 3 times in 20 |
-| Blue-grey stone round a door in brown rock | The lava forge's frame, picked to stand out, and the sunken ruin's in sand | 4 of 5 such frames |
+| Blue-grey stone round a door in brown rock | The lava forge's frame, picked to stand out, and the sunken ruin's in sand | 4 of 5 such frames. In 240 plans 36 of 59 passage frames are stone, 29 of them in rock |
+| "Brown brick for a floor", a wall lying on its back | The lava forge asks for paving, and the art pipeline gives paving a wall's raised stones. It ends hard at the foot of raw rock, where real dungeons have natural ground along three quarters of the way | every room of the theme; marked at once in all ten pictures by one judge of two |
+| A flat yellow sheet beside an altar | All the temple's water is holy water, a gold made for a small font: the lightest of our 23 liquids | 38 of 40 temples have a pool; both judges who saw one marked it at once |
 | The same crack every 24 units | One painting of rock, with a crack that runs one way, is nine of the pack's pictures | 58 runs of three or more in six zones |
 | A room of round stones on floor, walls and roof, boulders overhead | The rock of four themes is painted as stones set in mortar, while the generator cuts boulders, steps and roofs out of it ([P-5-418](../../OPEN.md#p-5-418)) | every rock room of the fortress, temple, tomb and wizard's lair; marked at once 8 times |
 
@@ -30,10 +32,11 @@ In real roofs of rock 0 to 0.4 of 100 points hang so in most dungeons, and 1.4 i
 | <a id="s-500-req-1"></a>S-500-Req-1 | A fallen rock lays no painted earth over a paved floor | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-2"></a>S-500-Req-2 | A door's frame stands at the room that wants the door | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-3"></a>S-500-Req-3 | No point of a rock floor stands up from it like a tent, and none of a rock roof hangs from it like a cone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-500-req-4"></a>S-500-Req-4 | In the temple, the sunken ruin and the ice keep the floor belongs with its walls, and in every theme a door's frame belongs with the rock it stands in: no further apart in colour than real dungeons are, each picked by the owner from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-4"></a>S-500-Req-4 | In the temple, the sunken ruin, the ice keep and the lava forge the floor belongs with its walls, and in every theme a door's stone frame belongs with the wall it stands in: no further apart in colour than real dungeons are, each picked by the owner from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-5"></a>S-500-Req-5 | The joints of a painted picture are a darker shade of its own stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-6"></a>S-500-Req-6 | A painting of rock has no mark that shows where it repeats | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-7"></a>S-500-Req-7 | Rock is drawn as solid rock in the fortress, the temple, the tomb and the wizard's lair too: our own generated rock at first, then a painting the owner picks from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-8"></a>S-500-Req-8 | A temple's pools read as water | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

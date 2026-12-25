@@ -21,6 +21,10 @@ What a material takes (:func:`find`)
     ``_damaged`` one. A liquid's ``frames`` are its loop after the picture
     (``builder.painted_flips`` packs it).
 
+    A rock surface no pack names takes its wall's picture (S-493): a natural set's roof
+    (``<set>_ceiling``) its ``<set>_wall``'s, a rock floor (``<set>_rock_floor``) its
+    ``<set>_rock_wall``'s.
+
 ``[picks]`` (pictures chosen by rule, the library's way) is not read here but by
 ``library.py``, from the texture library pack (:func:`library_pack`): the one pack in
 :data:`LIBRARY_HOME` whose manifest has ``[picks]``, read in any process, since a plan and a
@@ -45,6 +49,7 @@ from packs.rules import default_rules
 from packs.sheets import VARIANTS, Named, Picture, Sheets
 from packs.sheets import read as read_sheets
 
+from .recipes import NATURAL, resolve as resolve_recipe
 
 
 @dataclass(frozen=True)
@@ -155,7 +160,18 @@ def find(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
             named = pack.sheets.for_material(plain)
             if named is not None:
                 return Found(pack, named, named.variants.get(v, named.picture), v)
-    return None
+    wall = _rock_wall_of(name)
+    return find(packs, wall) if wall else None
+
+
+def _rock_wall_of(name: str) -> str:
+    """The wall whose picture stands in for rock surface ``name`` (S-493), else ""."""
+    head, _, surface = name.rpartition("_")
+    if not (surface == "ceiling" or (surface == "floor" and head.endswith("_rock"))):
+        return ""
+    wall = f"{head}_wall"
+    recipe = resolve_recipe(wall)
+    return wall if recipe is not None and recipe.family in NATURAL else ""
 
 
 def frames_rgba(found: Found) -> Optional[List[np.ndarray]]:

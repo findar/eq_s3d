@@ -14,3 +14,4 @@ The [picks of task 5](05-pick.md), painted, in place of our own generated pictur
 - A brief that hasn't changed is not painted again unless `make` is told `--again`.
 
 ## Result
+Dropped 2026-12-25: a build draws the picks as the sheets showed them, with nothing painted ([decision 10](../archive.md#decisions))

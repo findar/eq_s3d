@@ -9,9 +9,9 @@
   },
   "seed": 2
  },
- "seconds": 2.4,
+ "seconds": 2.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "86b8e913888bf6e7",
+ "planned": "dfa55ad874e91a41",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -27,14 +27,14 @@
  "warnings": [],
  "files": {
   "outdoor_dungeon_small.attach.json": {
-   "attachments": "1b3d04ef0ce0c66c",
+   "attachments": "fa9e4e7777446428",
    "version": "d4735e3a265e16ee"
   },
   "outdoor_dungeon_small.eqg": {
    "site_monument_burial_mound_hide_canvas.mod": "50a7ad72b988a6e4",
    "veg_conifer_leaf.dds": "98db95b28e4bf212",
    "site_lean_to_hide_hide_canvas.mod": "6f0c8a4f29406a96",
-   "ter_outdoor_dungeon_small.ter": "ed4e5a4c70d35388",
+   "ter_outdoor_dungeon_small.ter": "7699990c6758a89f",
    "wild_cliff.dds": "51e10742cd98e437",
    "site_timber.dds": "6547a130c9ed03c5",
    "veg_broadleaf_bark.dds": "85d9df79719cada2",
@@ -54,12 +54,12 @@
    "site_stone.dds": "f08c77b9cd8d64fc",
    "veg_sapling.mod": "42fe19d9c7386d77",
    "site_fire_ring_stone_hide_canvas.mod": "43eea989d7c228b6",
-   "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "wild_rim.dds": "60e7fcdb5b330a5b",
+   "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "68ba2f3157d0b5ce"
+   "(the archive)": "cfe68b3c6fa2385c"
   },
-  "outdoor_dungeon_small.glb": "43a77312ecdf57d9",
+  "outdoor_dungeon_small.glb": "927593c6604ad628",
   "outdoor_dungeon_small.rooms.json": {
    "recipe": "7824b71651aece71",
    "rooms": "4f53cda18c2baa0c",
@@ -75,9 +75,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "2627f740776053a7",
    "safe_point": "087268b9f23dea62",
-   "materials": "6d34d232967b373b",
-   "rooms": "ad327fb6a6de8e02",
-   "corridors": "32e4ee90a3986353",
+   "materials": "0dc1b8b840e46750",
+   "rooms": "71b34b98aad6b597",
+   "corridors": "c7ac1b9e56123f88",
    "lights": "f57d343eaa45ebdf",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
@@ -116,7 +116,7 @@
    "outdoor_dungeon": "c000a2a1e1bf2bf5",
    "vegetation": "43a31778fb70e686",
    "sites": "0e1be3fce9eb19fd",
-   "textures": "728f0364bba0f776",
+   "textures": "f7e2f2db60ce30da",
    "sockets": "8b0f5ce419bcc585",
    "seeds": "cf27a48561229170",
    "layout": "26b2e9fff8dd2b72"
