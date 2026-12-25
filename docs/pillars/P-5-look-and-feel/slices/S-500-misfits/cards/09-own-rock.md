@@ -8,7 +8,7 @@ Index entry: [`tasks.md`](../tasks.md) task 9. Same branch as [step 501](../../S
 ## Done when
 - [ ] The five pictures move to `packs/painted_all/spare/`, out of `[textures]` and out of the ledger's list of what a build draws, and [`SOURCE.md`](../../../../../../packs/painted_all/SOURCE.md) says in a sentence what they are: set stones, accepted, kept for walls that are built. `python scripts/check_pack.py packs/painted_all` and `python scripts/pack_ledger.py packs/painted_all` pass. If either can't stand a folder of spares, say what it says and leave the files where they are, out of `[textures]` only.
 - [ ] A test: in those four themes a rock wall, a rock floor and a rock roof draw our own recipe, all three the same rock. It fails while the pictures stand for rock.
-- [ ] Before and after pictures of a rock room of each of the four, looked at, at the same places as `F:\Dev Projects\eq_s3d-scratch\leadcheck\rock4\` has them.
+- [ ] Before and after pictures of a rock room of each of the four, looked at: the same zone, the same place to stand, drawn with [`analyzer/still.py`](../../S-498-blind-look/cards/01-stills.md).
 - [ ] The corpus and pins that move are re-recorded in the same commit, and the body says which and why.
 - [ ] One `Behaviour:` commit.
 
