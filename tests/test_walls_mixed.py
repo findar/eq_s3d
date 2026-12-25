@@ -111,7 +111,9 @@ from generators.layout import room_links
 # matched tiles), S-459's seam cut and 42e2e1ab (built; the frames), 5a33a152 (all; the sacred wing).
 # Recaptured 2026-12-23 (built only; a carved panel's sides break the joints over and under it, so the
 # temple's panel wall picture and its UVs move). rough and hewn keep their hashes.
-NAMED = {"rough": "e2b0c962fb5794306094d12540ff0309ba316d72bd89c2a759a8b8e8407d79c3", "hewn": "dc0ee692254e464e5ebe866bb6041f365f9119bcce205a7a62887ab0042d2420", "built": "5e9f9b45969da21d571309626ba9b122705e976cef336151df3078c57090a9f1"}
+# Built recaptured by S-483 task 11 (a doorway frame's two sides step alike): with the old
+# `_surround_doors` it is 5e9f9b45 again.
+NAMED = {"rough": "e2b0c962fb5794306094d12540ff0309ba316d72bd89c2a759a8b8e8407d79c3", "hewn": "dc0ee692254e464e5ebe866bb6041f365f9119bcce205a7a62887ab0042d2420", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
 
 
 def _plan(**fields):

@@ -22,9 +22,9 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "2681/2691/12884",
+  "faces": "2683/2693/12898",
   "failed": [],
-  "detail": "264ee2c55000636c"
+  "detail": "1a285668c0d16c30"
  },
  "format": {
   "passed": true,
@@ -54,13 +54,13 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
-   "ter_cp_doors.ter": "6ab849d1098259ce",
+   "ter_cp_doors.ter": "47cc7cd56fb72969",
    "fortress_floor.dds": "10d1c5ce0b900f4a",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
    "fortress_panel_wall.dds": "254b1d477dbdbc42",
-   "(the archive)": "1eb2eac2a5c5fc3a"
+   "(the archive)": "122dbf1436915bb8"
   },
-  "cp_doors.glb": "c549a463f4c4e510",
+  "cp_doors.glb": "b219c56b01d2ea3c",
   "cp_doors.rooms.json": {
    "recipe": "de4550c14840271e",
    "rooms": "4f53cda18c2baa0c",
@@ -100,14 +100,14 @@
   "cp_doors.zone.json": {
    "name": "a0e6464fd3429d62",
    "bounds": "bc63c498814b6702",
-   "metrics": "86964bcd6f6a540f",
+   "metrics": "657ced76d5dd7659",
    "lights": "d4fe8b7bf593c319",
    "regions": "4f53cda18c2baa0c",
    "rooms": "d5b5d3724162b456",
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "9f114efd4b342729",
+   "textures": "ed8becdfabd8ce55",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
    "layout": "58c9a92a418372cc"
@@ -120,24 +120,24 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "a602fc11c5019a9a",
    "fortress_doorframe_wall.dds": "b940dc15970cdd81",
-   "ter_brellsarena.ter": "6ab849d1098259ce",
+   "ter_brellsarena.ter": "47cc7cd56fb72969",
    "fortress_floor.dds": "10d1c5ce0b900f4a",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
    "fortress_panel_wall.dds": "254b1d477dbdbc42",
-   "(the archive)": "57c0591e18fe217f"
+   "(the archive)": "3a869358435e9634"
   },
   "export/brellsarena/brellsarena.sql": "b812f090679b5d21",
   "export/brellsarena/brellsarena.zone.json": {
    "name": "a0e6464fd3429d62",
    "bounds": "bc63c498814b6702",
-   "metrics": "86964bcd6f6a540f",
+   "metrics": "657ced76d5dd7659",
    "lights": "d4fe8b7bf593c319",
    "regions": "4f53cda18c2baa0c",
    "rooms": "d5b5d3724162b456",
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "9f114efd4b342729",
+   "textures": "ed8becdfabd8ce55",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
    "layout": "58c9a92a418372cc",

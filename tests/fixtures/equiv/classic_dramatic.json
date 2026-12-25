@@ -12,16 +12,16 @@
   },
   "seed": 6
  },
- "seconds": 5.7,
+ "seconds": 4.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "38909308597ebeb5",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "599/599/4113",
+  "faces": "600/600/4135",
   "failed": [],
-  "detail": "7df432369841e1b4"
+  "detail": "35ca6a338413d06e"
  },
  "format": {
   "passed": true,
@@ -35,7 +35,7 @@
   },
   "classic_dramatic.eqg": {
    "craft_trim_sill_wall.dds": "9b9bcbce09864a58",
-   "ter_classic_dramatic.ter": "3a359adb01e7a08d",
+   "ter_classic_dramatic.ter": "bd3a1ee6a5e1f182",
    "craft_trim_skulls_wall.dds": "be2e0bb7241c7d18",
    "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
    "classic_dramatic.zon": "aa5e9097bfb33aa3",
@@ -45,9 +45,9 @@
    "tomb_wall.dds": "24f222b78a37b1ec",
    "eqs_door_tomb.dds": "6617cf52e79d6f8f",
    "craft_ossuary_shelves_wall.dds": "d55341cd1fd13546",
-   "(the archive)": "7e896df5a238e6be"
+   "(the archive)": "5b6f1a2c2b117e7b"
   },
-  "classic_dramatic.glb": "11e41780a33e462f",
+  "classic_dramatic.glb": "bcac57fe2280983c",
   "classic_dramatic.rooms.json": {
    "recipe": "f4de2387c8229fd6",
    "rooms": "4f53cda18c2baa0c",
@@ -86,14 +86,14 @@
   "classic_dramatic.zone.json": {
    "name": "fbbd68d1bdfe2f41",
    "bounds": "aa2a68182d5ea7c5",
-   "metrics": "f293fafc61d08658",
+   "metrics": "99886bae33b4090e",
    "lights": "7fed1f15d4b41eac",
    "regions": "4f53cda18c2baa0c",
    "rooms": "0f02e36f98954b8e",
    "gates": "80219080d340faf9",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "3abb16032e324557",
+   "textures": "afd454199863dae9",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "c4b43ce461508717",
    "layout": "fc6202986e1cc3fc"

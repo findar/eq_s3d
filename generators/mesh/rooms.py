@@ -864,7 +864,57 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
             elo, ehi = snap(elo, ss, -1), snap(ehi, ss, +1)
             lo, hi = snap(lo, ss, -1), snap(hi, ss, +1)
             lo, hi = max(lo, elo), min(hi, ehi)
-        wall_lines = sorted(ss) if near else []
+        u_course = None
+        joints: List[float] = []
+        if courses:
+            q_at, dq = courses
+            # Whole stones of one height from the jamb's foot to the head, as near the
+            # frame's own course as fits: the frame's stones are larger than the
+            # wall's, so its joints don't follow the wall's anyway, and evened out
+            # no thin stone is left at the foot or under the head.
+            zb = zlo
+            n_st = max(1, round((top - zb) * abs(dq)))
+            qb = math.floor(q_at(zb))
+            sgn = 1.0 if dq > 0 else -1.0
+            # Bound now: the reveals call it after the loop has moved to the next door.
+            u_course = (lambda z, zb=zb, qb=qb, sgn=sgn, n_st=n_st, top=top:
+                        (qb + sgn * n_st * (z - zb) / (top - zb)) / laid["cols"])
+            joints = [zb + k * (top - zb) / n_st for k in range(1, n_st)]
+        ws = step = 0.0
+        if laid and courses and "quoin" in laid["strips"]:
+            ws = (laid["strips"]["quoin"][1] - laid["strips"]["quoin"][0]) / 256.0 * tex_unit
+            # Both sides' short stones stop one step in from their own side's outer edge (the
+            # frame's, or the wall's end short of it), whatever that edge was moved on to, so
+            # the two sides step alike. The step is a long stone less a short one, or more
+            # where both sides were widened, moved as little as keeps a short stone's end on
+            # a corner of the wall's faces or ``clear`` of it on both sides, so no sliver of
+            # wall is left beside one. Failing one that leaves each side half a short stone,
+            # both sides are straight.
+            clear = 0.25
+            wall = [[mb.vertices[j] for j in (p.v1, p.v2, p.v3)] for p in mb.polygons[start:]
+                    if p.material not in (sur_mat, cap_mat)]
+            wall = [vs for vs in wall if all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs)
+                    and min(v.z for v in vs) < top - 1e-6 and max(along(v) for v in vs) > lo
+                    and min(along(v) for v in vs) < hi]
+            outer = []
+            for side_, inner, far in ((-1, c0, c0 - lo), (1, c1, hi - c1)):
+                faces = [[(side_ * (along(v) - inner), v.z) for v in vs] for vs in wall]
+                end = 0.0
+                for a_, b_ in sorted((min(x for x, _z in f), max(x for x, _z in f)) for f in faces):
+                    if a_ <= end + tol:
+                        end = max(end, b_)
+                at_z = [x for f in faces for x, _z in f]
+                for f in faces:
+                    for (xa, za), (xb, zb_) in zip(f, f[1:] + f[:1]):
+                        at_z += [xa + (xb - xa) * (z - za) / (zb_ - za) for z in (zlo, *joints, top)
+                                 if min(za, zb_) < z < max(za, zb_)]
+                outer.append((min(far, end), at_z))
+            most = min(o for o, _xs in outer) - ws / 2
+            want = max(w, min(o for o, _xs in outer)) - ws
+            steps = [want] + [o - x + e for o, xs in outer for x in xs for e in (-clear, 0.0, clear)]
+            steps = [s for s in steps if want / 2 <= s <= most
+                     and not any(1e-6 < abs(o - s - x) < clear - 1e-3 for o, xs in outer for x in xs)]
+            step = min(steps, key=lambda s: abs(s - want)) if steps else 0.0
         new: List[Polygon] = []
         for p in mb.polygons[start:]:
             vs = [mb.vertices[j] for j in (p.v1, p.v2, p.v3)]
@@ -924,31 +974,17 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                                             v=strip("head", (zhi - v.z) / (zhi - top))) for v in head],
                                    sur_mat))
                 mid = (c0 + c1) / 2
-                ws = ((strips["quoin"][1] - strips["quoin"][0]) / 256.0 * tex_unit
-                      if "quoin" in strips and courses else 0.0)
-                u_course = None
-                joints: List[float] = []
-                if courses:
-                    q_at, dq = courses
-                    # Whole stones of one height from the jamb's foot to the head, as near the
-                    # frame's own course as fits: the frame's stones are larger than the
-                    # wall's, so its joints don't follow the wall's anyway, and evened out
-                    # no thin stone is left at the foot or under the head.
-                    zb = zlo
-                    n_st = max(1, round((top - zb) * abs(dq)))
-                    qb = math.floor(q_at(zb))
-                    sgn = 1.0 if dq > 0 else -1.0
-                    # Bound now: the reveals call it after the loop has moved to the next door.
-                    u_course = (lambda z, zb=zb, qb=qb, sgn=sgn, n_st=n_st, top=top:
-                                (qb + sgn * n_st * (z - zb) / (top - zb)) / laid["cols"])
-                    joints = [zb + k * (top - zb) / n_st for k in range(1, n_st)]
                 for name, side_, part in (
                         ("jamb", -1, _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []),
                         ("jamb2", 1, _clip_keep(jamb, lambda v: along(v) - mid) if jamb else [])):
                     if not part:
                         continue
-                    x0 = lo if side_ < 0 else hi - w
                     inner = c0 if side_ < 0 else c1
+                    # A stone frame's side widened past its strip draws the strip across its
+                    # whole width (at most ``SURROUND_SNAP`` wider), so no row of pixels
+                    # repeats beside the hole. (A brick frame's still does.)
+                    long_w = max(w, inner - lo if side_ < 0 else hi - inner) if "quoin" in strips else w
+                    x0 = lo if side_ < 0 else hi - long_w
                     slabs = [part]
                     if courses:
                         zmin, zmax = min(v.z for v in part), max(v.z for v in part)
@@ -977,26 +1013,24 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                         else:
                             u_of = lambda v: v.v * course_k          # noqa: E731
                             n_course = math.floor(q_at(zc)) if courses else 0
-                        if ws > 0 and n_course % 2:
-                            edge = inner + side_ * ws
-                            # A corner of the slab a hair from the quoin's end takes the end
-                            # to it, so the wall left beside the quoin is no sliver.
-                            # So does a line the wall already has (the room's corner, the
-                            # jamb's outer edge) that a triangle's own corners may not show.
-                            near_ = [x for x in [*(along(v) for v in slab), lo, hi, *wall_lines]
-                                     if 1e-6 < abs(x - edge) < 0.1]
-                            if near_:
-                                edge = min(near_, key=lambda x: abs(x - edge))
+                        if step > 0 and n_course % 2:
+                            edge = inner + side_ * (outer[side_ > 0][0] - step)
                             wall_ = _clip_keep(slab, lambda v: side_ * (along(v) - edge))
                             stone = _clip_keep(slab, lambda v: side_ * (edge - along(v)))
                             if wall_:
                                 pieces.append((wall_, p.material))
                             if stone:
-                                xs = edge if side_ < 0 else inner
-                                pieces.append(([replace(v, u=u_of(v), v=strip("quoin", (along(v) - xs) / ws))
+                                # Laid from its outer end at the wall's own scale, as a long
+                                # stone is; one wider than the short stones' picture (its side
+                                # was widened) is cut from the long stones'.
+                                wide = abs(edge - inner)
+                                kind, long_ = ("quoin", ws) if wide < ws + 0.2 else (name, w)
+                                long_ = max(long_, wide)
+                                xs = edge if side_ < 0 else edge - long_
+                                pieces.append(([replace(v, u=u_of(v), v=strip(kind, (along(v) - xs) / long_))
                                                 for v in stone], sur_mat))
                         else:
-                            pieces.append(([replace(v, u=u_of(v), v=strip(name, (along(v) - x0) / w))
+                            pieces.append(([replace(v, u=u_of(v), v=strip(name, (along(v) - x0) / long_w))
                                             for v in slab], sur_mat))
                 head = jamb = None
             span = hw if turn else w

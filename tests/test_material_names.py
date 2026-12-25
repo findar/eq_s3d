@@ -88,7 +88,9 @@ GOLDEN = {
     # walk gate's 0.01 u reading.
     # Recaptured 2026-12-21 for d41ac698 (larger frame stones, wrapped into the opening): the pin
     # that commit set was recorded on another machine and never matched here.
-    "dungeon_gnoll_temple": "163ed2499b002f863339c5bb",
+    # Recaptured by S-483 task 11 (a doorway frame's two sides step alike): with the old
+    # `_surround_doors` it is 163ed249 again.
+    "dungeon_gnoll_temple": "63da3e397a108a525907e0ee",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat

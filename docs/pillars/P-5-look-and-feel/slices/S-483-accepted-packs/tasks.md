@@ -54,7 +54,7 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
   - Type: human · Size: S · Depends: 8
   - Owns: —
 
-- [ ] 11. Fix: a doorway's two sides step alike
+- [x] 11. Fix: a doorway's two sides step alike
   - Card: [cards/11-frame-sides.md](cards/11-frame-sides.md)
   - Type: agent · Size: M · Depends: 9
   - Owns: `generators/mesh/rooms.py` (`_surround_doors` only, a held file, allowed by the lead 2026-12-24), `tests/test_door_frame_sides.py` (new), `docs/acceptance/LOOKS.md`; the corpus, room fixtures and pins the card names, re-recorded
