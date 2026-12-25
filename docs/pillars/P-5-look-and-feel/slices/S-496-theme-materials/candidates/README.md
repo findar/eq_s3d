@@ -89,6 +89,6 @@ The warren, both mines and the iron war city wear their wall on every room, so a
 has no rock wall. Today our own generator draws every name in the table except the three
 `water_rock_*`, which the pack `painted_all` paints (`water_rock_wall.png`).
 
-Today's row is not quite today's build: it is the theme with no surfaces of its own, its names
-drawn with the plain dungeon's pictures. It has no carved band, which a war city or a sanctum
-built today does have.
+Today's row is today's build for the war city and the sanctum; for the mine and the warren, whose
+zones a candidate lays anew, it is the theme with no surfaces of its own in the plain dungeon's
+pictures. A sheet fails if a row's zone does not have today's three places.

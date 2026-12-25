@@ -9,7 +9,7 @@
 2. Rock rooms need no new code (2026-12-25): `<theme>_rock_wall` is the shared rock in the theme's own wall colour, so a theme with a laid wall still has rock of its own shade. A theme that is dug all through gets a wall that is not laid.
 3. The sets are painted before the pick, not after (the lead, 2026-12-25). As first planned the owner would have picked from generated pictures and again from painted ones, and in between four themes would have lost the plain set's painted pictures. A worker makes a stage that puts any set of pictures on the theme's own built zone; the art session paints the five.
 
-4. A candidate's timber or metal wall is not natural rock, so its roof shows only with a `vault` ceiling row: `mine_delve_2.toml` and `war_city_2.toml` carry one (task 1). Today's row on a sheet has no carved band, which a war city or sanctum built today does have.
+4. A candidate's timber or metal wall is not natural rock, so its roof shows only with a `vault` ceiling row: `mine_delve_2.toml` and `war_city_2.toml` carry one (task 1). Today's row on a sheet is the shipped build for the war city and the sanctum, and a control zone for the mine and the warren.
 
 ## Follow-ups
 

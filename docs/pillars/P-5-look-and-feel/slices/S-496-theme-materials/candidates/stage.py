@@ -37,8 +37,10 @@ Point = Tuple[float, float, float]
 
 @dataclass(frozen=True)
 class View:
-    """One of a theme's three places: where the eye is and the point it looks toward."""
+    """One of a theme's three places: the room or corridor, where the eye is in it and the point
+    it looks toward."""
 
+    place: str
     eye: Point
     toward: Point
 
@@ -53,6 +55,10 @@ class Stage:
     passage: View
     #: What the second column is called: a theme dug all through has no rock room of its own.
     second: str = "A room with rock walls"
+    #: Today's row can be today's build, the shipped theme file unchanged: the theme's own
+    #: `colours_hold` lays its zone as the candidates' "every zone" does, so the places are the
+    #: same. Where it does not (the mine, the warren), today's row is a control zone instead.
+    today_is_build: bool = False
 
     @property
     def headings(self) -> Tuple[str, str, str, str]:
@@ -68,29 +74,31 @@ class Stage:
 STAGES: Dict[str, Stage] = {
     "mine_delve": Stage(
         12345,
-        built_room=View((332.1, 292.5, 5.5), (310.5, 241.7, 4)),   # room_10
-        rock_room=View((138, 120.8, 5.5), (181.8, 137.7, 4)),   # room_3
-        passage=View((-5.7, -21.9, 5.5), (-105.4, -21.9, 4.5)),   # entry
+        built_room=View("room_10", (332.1, 292.5, 5.5), (310.5, 241.7, 4)),
+        rock_room=View("room_3", (138, 120.8, 5.5), (181.8, 137.7, 4)),
+        passage=View("entry", (-5.7, -21.9, 5.5), (-105.4, -21.9, 4.5)),
         second="A second room",
     ),
     "warren": Stage(
         12345,
-        built_room=View((-31.8, -29.9, 5.5), (-4.1, 3.2, 4)),   # room_1
-        rock_room=View((-148.2, -16.4, 5.5), (-90.9, 0.5, 4)),   # room_4
-        passage=View((39, 89.3, 5.5), (138.7, 89.3, 4.5)),   # entry
+        built_room=View("room_1", (-31.8, -29.9, 5.5), (-4.1, 3.2, 4)),
+        rock_room=View("room_4", (-148.2, -16.4, 5.5), (-90.9, 0.5, 4)),
+        passage=View("entry", (39, 89.3, 5.5), (138.7, 89.3, 4.5)),
         second="A second room",
     ),
     "war_city": Stage(
         12345,
-        built_room=View((176.1, 11.9, 15), (95.8, -42.4, 13.5)),   # room_1
-        rock_room=View((515.7, 264.9, 14.8), (492, 216.8, 26)),   # room_15
-        passage=View((-76.5, -15.3, 5.5), (-176.3, -15.3, 4.5)),   # entry
+        built_room=View("room_1", (176.1, 11.9, 15), (95.8, -42.4, 13.5)),
+        rock_room=View("room_15", (515.7, 264.9, 14.8), (492, 216.8, 26)),
+        passage=View("entry", (-76.5, -15.3, 5.5), (-176.3, -15.3, 4.5)),
+        today_is_build=True,
     ),
     "corrupted_sanctum": Stage(
         12345,
-        built_room=View((-31.6, 141, 15.3), (48.7, 195.8, 13.8)),   # room_1
-        rock_room=View((-155.9, -239.7, -83.2), (-83.6, -190.3, -84.7)),   # room_13
-        passage=View((16.4, -241.1, 14.5), (57.7, -241.1, 13.5)),   # corr_9
+        built_room=View("room_1", (-31.6, 141, 15.3), (48.7, 195.8, 13.8)),
+        rock_room=View("room_13", (-155.9, -239.7, -83.2), (-83.6, -190.3, -84.7)),
+        passage=View("corr_9", (16.4, -241.1, 14.5), (57.7, -241.1, 13.5)),
+        today_is_build=True,
     ),
 }
 
@@ -116,8 +124,11 @@ def find_theme_file(given: str) -> Path:
 
 
 def today_text(theme: str) -> str:
-    """Today's row's theme file: the shipped one with its colours held in every zone and no rows."""
+    """Today's row's theme file: the shipped one, unchanged where its zone is today's build
+    (`Stage.today_is_build`), else with its colours held in every zone and no rows."""
     text = (ROOT / "rules" / "themes" / f"{theme}.toml").read_text(encoding="utf-8")
+    if STAGES[theme].today_is_build:
+        return text
     blocks = re.split(r"(?m)^(?=\[)", text)
     kept = "".join(b for b in blocks if not b.startswith("[[surfaces]]"))
     return kept.replace('colours_hold = "multi-District zones"', 'colours_hold = "every zone"')
@@ -148,7 +159,9 @@ def use_theme_text(folder: Path, theme: str, text: str) -> None:
 
 def stamp(theme_file: Path, today: bool) -> str:
     """What tells a kept zone from one that must be built again."""
-    words = f"{STAGES[theme_of(theme_file)].seed}\n{theme_text(theme_file, today)}"
+    stage = STAGES[theme_of(theme_file)]
+    places = " ".join(view.place for view in stage.views)
+    words = f"{stage.seed} {places}\n{theme_text(theme_file, today)}"
     return hashlib.sha256(words.encode("utf-8")).hexdigest()
 
 
@@ -176,9 +189,44 @@ def build(theme_file: Path, zones: Path, today: bool) -> dict:
         check_rows(theme_file, theme, spec)
     kept = {"stamp": stamp(theme_file, today), "eqg": eqg.relative_to(folder).as_posix(),
             "spec": spec_file.relative_to(folder).as_posix(),
-            "materials": list_materials(sidecar, spec)}
+            "materials": list_materials(sidecar, spec),
+            "places": shapes_of_places(spec_file, theme)}
     (folder / "stage.json").write_text(json.dumps(kept, indent=1), encoding="utf-8")
     return kept
+
+
+def shapes_of_places(spec_file: Path, theme: str) -> Dict[str, list]:
+    """Where the walls of the theme's three places stand in this zone: a room's bounds, or a
+    corridor's route, by the place's id."""
+    from generators.routing import corridor_route
+    from generators.zone_spec import ZoneSpec
+
+    spec = ZoneSpec.load(spec_file)
+    rooms = {room.id: room for room in spec.rooms}
+    corridors = {corridor.id: corridor for corridor in spec.corridors}
+    out = {}
+    for view in STAGES[theme].views:
+        if view.place in rooms:
+            room = rooms[view.place]
+            shape = [room.center_x, room.center_y, room.floor_z, room.width, room.depth, room.height]
+        elif view.place in corridors:
+            corridor = corridors[view.place]
+            route = corridor_route(corridor, rooms).waypoints
+            shape = [corridor.width, corridor.from_z, corridor.to_z,
+                     *(value for point in route for value in point)]
+        else:
+            raise SystemExit(f"{theme}: the zone has no room or corridor {view.place}")
+        out[view.place] = [round(float(value), 2) for value in shape]
+    return out
+
+
+def check_places(today: dict, kept: dict, letter: str) -> None:
+    """Fail where a row's zone does not have today's three places: its stills would show
+    other rooms from the same points."""
+    moved = [place for place, shape in today["places"].items() if kept["places"][place] != shape]
+    if moved:
+        raise SystemExit(f"row {letter}: {', '.join(moved)} is not the same place as in today's "
+                         f"zone, so the rows would show different rooms")
 
 
 def check_rows(theme_file: Path, theme: str, spec: dict) -> None:
@@ -361,8 +409,8 @@ FLAT_ORDER = ("wall", "floor", "ceiling", "frieze_wall", "panel_wall", "rock_wal
 
 
 def set_names(theme: str, materials: Sequence[dict]) -> List[str]:
-    """The theme's own names a set paints, in the order shown: a doorway frame is cut from its
-    wall, so it is not one."""
+    """The names that start with `theme` that a set paints, in the order shown: a doorway frame
+    is cut from its wall, so it is not one."""
     own = [m["name"] for m in materials
            if m["name"].startswith(f"{theme}_") and not m["name"].endswith("_doorframe_wall")]
 
@@ -409,7 +457,9 @@ def draw_row(args: argparse.Namespace) -> None:
     zone = replace(zone, pictures=tuple(enlarged(shown[n].astype(np.float32) / 255)
                                         for n in zone.names))
     parts = [draw_view(zone, view) for view in STAGES[theme].views]
-    parts.append(flat_pictures(theme, [n for n in set_names(theme, kept["materials"]) if n in shown],
+    # Today's build wears the plain dungeon's names, not the theme's.
+    start = "dungeon" if today and STAGES[theme].today_is_build else theme
+    parts.append(flat_pictures(start, [n for n in set_names(start, kept["materials"]) if n in shown],
                                shown))
     row = Image.new("RGB", (sum(p.width + GAP for p in parts), STILL_SIZE[1]), (24, 24, 24))
     x = 0
@@ -446,6 +496,9 @@ def sheet(args: argparse.Namespace) -> None:
         today = pictures is None
         if kept_zone(own, zones, today) is None:
             run_self("build", str(own), "--zones", str(zones), *(["--today"] if today else []))
+    zone_today = kept_zone(theme_file, zones, True)
+    for letter, pictures, own in rows[1:]:
+        check_places(zone_today, kept_zone(own, zones, False), letter)
     drawn = []
     for number, (letter, pictures, own) in enumerate(rows):
         out = zones / f"row_{number}.png"
@@ -516,7 +569,7 @@ def parser() -> argparse.ArgumentParser:
             command.add_argument("--zones", default=str(ZONES), help="where built zones are kept")
         if name == "build":
             command.add_argument("--today", action="store_true",
-                                 help="today's row's zone: the shipped theme with no rows")
+                                 help="today's row's zone, not the candidate's")
         if name == "sheet":
             command.add_argument("rows", nargs="+", metavar="a=FOLDER[@THEME_FILE]")
         if name == "row":
