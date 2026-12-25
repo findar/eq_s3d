@@ -51,6 +51,8 @@ def test_a_cut_a_hair_from_a_corner_adds_no_corner():
 
 #: Step 487's look: a tomb at these seeds has its ossuaries' four walls, level and curved ceilings.
 LOOK_SEEDS = [3, 5, 6, 15]
+#: The least height of bones (u) an ossuary keeps under its band, however low its ceiling dips.
+LEAST_BONES = 5.0
 #: The most a carved skull's length may differ from the band's own scale (a wall holds whole skulls).
 SCALE_BOUND = 0.05
 
@@ -185,6 +187,27 @@ def _lost_lintels(spec, ter) -> list:
     return lost
 
 
+def _bone_heights(spec, ter) -> dict:
+    """How high the bones stand under the stone band of each room that has one: over the middle
+    column of the wall that shows its band, bare of a doorway's stone."""
+    names, out = [m.name for m in ter.materials], {}
+    mats = np.array([names[p.material] for p in ter.polygons], dtype=object)
+    tris = np.array([[(v.x, v.y, v.z, v.u, v.v) for v in (ter.vertices[i] for i in (p.v1, p.v2, p.v3))]
+                     for p in ter.polygons])
+    for room in (r for r in spec.rooms if r.wall_cap):
+        lo, hi = np.array(room.bounds[0]) - 0.1, np.array(room.bounds[1]) + 0.1
+        inside = ((tris[:, :, :3] >= lo) & (tris[:, :, :3] <= hi)).all(axis=(1, 2))
+        tall = []
+        for _at, _ceiling, column in _wall_columns(room, (mats[inside], tris[inside])):
+            here = [m for _lo, _hi, m, _ in column]
+            if room.wall_cap in here and not any(m.endswith("_doorframe_wall") for m in here):
+                spans = [(a, b) for a, b, m, _ in column if m == room.wall_material]
+                tall.append(max(b for _, b in spans) - min(a for a, _ in spans) if spans else 0.0)
+        assert tall, room.id
+        out[room.id] = round(float(np.median(tall)), 2)
+    return out
+
+
 def _tomb(seed):
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
@@ -205,10 +228,27 @@ def test_the_stone_band_runs_whole_round_the_room(seed):
     spec, ter = _tomb(seed)
     assert _band_faults(spec, ter) == {}
     assert _lost_lintels(spec, ter) == []
+    assert min(_bone_heights(spec, ter).values()) >= LEAST_BONES
 
 
 @pytest.mark.parametrize("seed", [4, 17])
 def test_a_low_band_leaves_a_doorway_its_lintel(seed):
     """Tombs whose ``room_1`` ceiling dips so low that the level band crosses the doorways: the
     lintel stands through the band into the brick over it (S-487 task 8)."""
-    assert _lost_lintels(*_tomb(seed)) == []
+    spec, ter = _tomb(seed)
+    assert _lost_lintels(spec, ter) == []
+    assert min(_bone_heights(spec, ter).values()) >= LEAST_BONES
+
+
+def test_a_low_ossuary_stands_its_bones_on_the_floor():
+    """``districts_switchback``'s ossuary is 16 u high under a dipping ceiling: no shelf leaves
+    enough bones, so it has none, and the band still runs whole. Only the mesh is built."""
+    from scripts import equiv
+    from generators.backends import backend_for
+    from generators.builder import assign_texel_densities
+    case = next(c for c in equiv.full_list() if c.name == "districts_switchback")
+    spec = equiv._factory(case)(case.seed)
+    assign_texel_densities(spec)
+    ter = backend_for(spec.zone_type).build(spec, "ter_bands", 2)
+    assert min(_bone_heights(spec, ter).values()) > 9.0         # with a shelf under them, 7 u at most
+    assert _band_faults(spec, ter) == {}

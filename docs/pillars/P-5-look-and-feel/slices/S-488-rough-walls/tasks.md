@@ -19,7 +19,7 @@ Expected merges into master: 3. `agent/s488rules` (tasks 1 and 2), `agent/s488re
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/room_context.py`, `generators/builder.py` (`_on_wall`, `WALL_MOVE`), `tests/test_room_context.py`, `tests/test_decor_builds.py`
 
-- [ ] 3. Natural walls lean in
+- [~] 3. Natural walls lean in
   - Card: [cards/03-relief-pass.md](cards/03-relief-pass.md)
   - Type: agent · Size: M · Depends: 1, 2
   - Owns: `generators/wall_relief.py` (new), `generators/geometry.py` (`build_mesh` only), `scripts/parts.toml`, `tests/test_wall_relief.py` (new), `tests/test_walls_build.py`; the corpus, room fixtures and pins the card names, re-recorded
@@ -31,16 +31,16 @@ Expected merges into master: 3. `agent/s488rules` (tasks 1 and 2), `agent/s488re
 
 - [ ] 5. The look's section
   - Card: [cards/05-acceptance.md](cards/05-acceptance.md)
-  - Type: agent · Size: S · Depends: 3, 4
+  - Type: agent · Size: S · Depends: 4
   - Owns: `docs/acceptance/LOOKS.md`
 
-- [ ] 6. Look: a cave, a mine's gallery and a hewn hall
+- [ ] 6. Look: a mine's galleries
   - Card: [cards/06-look.md](cards/06-look.md)
   - Type: human · Size: S · Depends: 5
   - Owns: —
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6
+  - Type: agent · Size: S · Depends: 1, 2, 4, 5, 6
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/SITTING.md, docs/ARCHITECTURE.md, this slice
   - Where: MAIN checkout
