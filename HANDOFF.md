@@ -13,11 +13,11 @@ all day; it is green since `ea7b0e21`. Look at it after every push.
 |---|---|---|
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the gap work below, then its step 5 |
 | Step 483, accepted packs on the site | tasks 7 and 11 merged; the pack checks pass on every deploy | look 483.2; a batch; then its close |
-| Step 487, ossuary walls | tasks 7 (skull sizes, new pictures in the pack) and 8 (one level stone band) merged; looks 487.2 and 487.4 passed. Fault found after the merge: under a very low ceiling the level band leaves no bones (`tomb_froglok` and `outdoor_tomb_goblin`, `room_1`); being fixed on `agent/s487low` | that fix; looks 487.1 and 487.3 again; a batch; then its close |
-| Step 488, rough walls | task 4 (8 u corridor sections, cut outer corners) is ready on `agent/s488relief` and records after `agent/s487low`. Task 3, leaning room walls, dropped for now by the owner (P-5-409) | that merge; tasks 5 and 6 |
+| Step 487, ossuary walls | tasks 7 (skull sizes, new pictures in the pack) and 8 (one level stone band) merged; looks 487.2 and 487.4 passed. A low ossuary now lowers or drops its shelf to keep its bones (`agent/s487low`, merged) | looks 487.1 and 487.3; a batch; then its close |
+| Step 488, rough walls | task 4 (8 u corridor sections, cut outer corners) is ready on `agent/s488relief` and records now. Task 3, leaning room walls, dropped for now by the owner (P-5-409) | that merge; tasks 5 and 6 |
 
 ## Next
-1. Merge `agent/s487low`, then step 488 task 4. They change the same goldens, one at a time.
+1. Merge step 488 task 4 when its quick tier passes.
 2. A batch (fast corpus, gate, full) over everything since `b9accc1c`, then the closes of steps
    483 and 487 once their looks pass.
 3. Step 488 task 5 and its look, with the painted pack.

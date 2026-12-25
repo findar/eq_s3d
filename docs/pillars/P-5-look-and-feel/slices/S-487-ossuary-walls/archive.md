@@ -20,6 +20,8 @@
 
 ## Follow-ups
 
+- **A small see-through gap over a doorway** in tomb seed 6 `room_1`: [P-5-410](../../OPEN.md#p-5-410).
+
 ## Notes
 
 - A doorway's stone can still cut a skull of the bone wall beside it: the frame stands where the door is, and the bones run on behind it.
