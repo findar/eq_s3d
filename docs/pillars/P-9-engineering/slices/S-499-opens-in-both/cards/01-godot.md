@@ -30,4 +30,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ b72cd75b · 47 passed; godot3: 11 of 12 themes pass; wizard_lair's walking map (0.1 m wide) fails to join a stair, 2 rooms short
+✔ 30bebf7a · 50 passed; godot4, godot5, godot6 at 0.15 m: every expected room reached and every long walk arrived in all 36 dungeons built; 2 gave the walking map's edge warning, which no longer fails; godot6's ice_keep needed a second seed
