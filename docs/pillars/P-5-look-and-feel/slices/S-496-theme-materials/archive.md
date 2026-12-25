@@ -7,6 +7,7 @@
 1. Opening (2026-12-25): the candidates are theme files, not pictures alone, so the owner picks what a build draws and nothing has to be copied by eye afterwards.
 
 2. Rock rooms need no new code (2026-12-25): `<theme>_rock_wall` is the shared rock in the theme's own wall colour, so a theme with a laid wall still has rock of its own shade. A theme that is dug all through gets a wall that is not laid.
+3. The sets are painted before the pick, not after (the lead, 2026-12-25). As first planned the owner would have picked from generated pictures and again from painted ones, and in between four themes would have lost the plain set's painted pictures. A worker makes a stage that puts any set of pictures on the theme's own built zone; the art session paints the five.
 
 ## Follow-ups
 

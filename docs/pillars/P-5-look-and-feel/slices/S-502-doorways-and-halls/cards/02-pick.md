@@ -10,6 +10,7 @@ The sheet has today's doorway and five shapes, each straight on, across a room a
 a, b, c and e cost about one more triangle in a hundred, d two.
 
 ## Done when
-- [ ] The pick is recorded in [`archive.md`](../archive.md#decisions).
+- [x] The pick is recorded in [`archive.md`](../archive.md#decisions).
 
 ## Result
+✔ passed 2026-12-25: a, cut corners.

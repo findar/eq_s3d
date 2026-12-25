@@ -7,6 +7,7 @@
 1. Opening (2026-12-25): both faults were traced on the twelve dungeons that were judged, and each trace was checked by a second agent, which built them again. The checks moved numbers and found one new fault in the first patch (a pillar round a room's only lamp); the causes held.
 2. The ceiling on rooms with a solid (the lead, 2026-12-25). [Step 9](../../../P-7-engaging/slices/S-9-room-layouts/requirements.md) allows at most 0.6 of a zone's rooms a free-standing solid, because Features stood in for furniture that didn't exist yet. It was our own number, not a measure of the real game, whose band is a floor. It goes on holding what the recipes place. A bare hall's pillars come on top, with a ceiling of 0.75 for all solids: the built fortress goes from 0.53 to 0.69, and the other eight plans stay at 0.56 or less.
 3. The rule for halls rests on the judges, not on a measure of real dungeons (2026-12-25): theirs have as much wide bare floor by area as ours.
+4. Picked by the owner, 2026-12-25: cut corners (a), as a small opening in rock has in The Hole.
 
 ## Follow-ups
 

@@ -66,7 +66,7 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
   - Owns: nothing here: its sheets go to the main checkout's `output/`
   - Where: the art pipeline's session
 
-- [ ] 13. Pick the ice, and the strength
+- [x] 13. Pick the ice, and the strength
   - Card: [cards/13-quiet-pick.md](cards/13-quiet-pick.md)
   - Type: human · Size: S · Depends: 12
 

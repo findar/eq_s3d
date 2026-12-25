@@ -3,7 +3,7 @@
 Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Goal
-[S-496-Req-1](../requirements.md#s-496-req-1) and [S-496-Req-3](../requirements.md#s-496-req-3).
+[S-496-Req-1](../requirements.md#s-496-req-1) and [S-496-Req-3](../requirements.md#s-496-req-3), on the branch that holds [the picked pictures](06-picked-sets.md).
 
 ## Done when
 - [ ] Four `Behaviour:` commits, one a theme: the picked candidate's `colours_hold = "every zone"`, its `[colours]` and its `[[surfaces]]` rows go into the theme's own file, and only the cases `python scripts/equiv.py check` names are re-recorded. Each body lists them. A case of another theme that moved is a bug.
@@ -17,7 +17,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Pitfalls
 - Copying the rows alone changes no build: with the old `colours_hold` a one-theme zone never asks for them, and a check that only resolves the row still passes.
-- These themes now draw our own generated pictures where they drew the plain dungeon's painted ones. That is settled, not a fault. ([Step 501](../../S-501-painted-default/requirements.md) sees to it that they are ours and not the stock library's.)
-- The accepted pack's check says which accepted pictures a theme file's change makes stale: none should be, because no painted picture carries these names.
+- The pictures are painted already. A name of the four that a build still draws with our own generator is a picture that is missing or misnamed: name it in the report.
+- `python scripts/pack_ledger.py packs/painted_all` says which accepted pictures a theme file's change makes stale: none should be.
 
 ## Result

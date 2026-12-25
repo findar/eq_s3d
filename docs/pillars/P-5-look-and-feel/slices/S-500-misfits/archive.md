@@ -19,6 +19,7 @@
 13. 2026-12-25: the ice keep's roof gets a picture of its own (tasks 12 to 14), found by the art session while it looked at step 493's roofs with the new rock. The other themes' roofs keep their wall's rock: only the ice's marks run one way.
 14. 2026-12-25: the five roofs were judged good by the owner, and the ice wall beside them too high in fidelity. So the wall is painted again with them, quiet and at a player's scale, in five pairs of one ice.
 15. 2026-12-25: the same is measured for laid stone. The owner had said on 2026-12-22 that the painted rock was perhaps too high in fidelity; that was put right and then undone the same day, on twelve pictures from Befallen and Sebilis. Weighed by area over 25 dungeons, the real middle is far lower, and Befallen is among the three strongest. The owner picks the strength from a sheet; nothing is painted again for it.
+16. Picked by the owner, 2026-12-25: soft folds that ran down and froze (d) for the ice keep's walls and roof, and the real game's own middle strength (c, a contrast of 7.4 where today's is 11.6) for laid, carved and bone walls. The art session would have stopped one step stronger (b), for crisper joints.
 
 ## Follow-ups
 

@@ -5,26 +5,38 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 Task 3 is four `Behaviour:` commits, one a theme, each with the corpus re-recorded.
 
-Expected merges into master: 2: the candidates, then the four themes.
+Expected merges into master: 2: the stage, then the four themes with their pictures. Task 6's branch is not merged alone: task 3 goes on from it.
 
 ## Tasks
 
-- [ ] 1. Five candidates a theme
-  - Card: [cards/01-candidates.md](cards/01-candidates.md)
+- [ ] 1. A stage for the candidates
+  - Card: [cards/01-stage.md](cards/01-stage.md)
   - Type: agent · Size: M · Depends: S-498/1, S-493/1, S-501/1
   - Owns: this slice's `candidates/` (new)
 
+- [ ] 5. Five painted sets a theme
+  - Card: [cards/05-painted-sets.md](cards/05-painted-sets.md)
+  - Type: agent · Size: L · Depends: 1, S-500/13
+  - Owns: nothing here: its sheets go to the main checkout's `output/`
+  - Where: the art pipeline's session
+
 - [ ] 2. Pick one a theme
   - Card: [cards/02-pick.md](cards/02-pick.md)
-  - Type: human · Size: S · Depends: 1
+  - Type: human · Size: S · Depends: 5
+
+- [ ] 6. The picked sets, in the pack
+  - Card: [cards/06-picked-sets.md](cards/06-picked-sets.md)
+  - Type: agent · Size: M · Depends: 2, S-500/14
+  - Owns: `packs/painted_all/`
+  - Where: the art pipeline's session, on a branch the lead makes
 
 - [ ] 3. The picks go in
   - Card: [cards/03-picks.md](cards/03-picks.md)
-  - Type: agent · Size: M · Depends: 2
+  - Type: agent · Size: M · Depends: 2, 6
   - Owns: `rules/themes/mine_delve.toml`, `rules/themes/warren.toml`, `rules/themes/war_city.toml`, `rules/themes/corrupted_sanctum.toml`, `styles/texture_sheet.json`, `tests/test_theme_files.py`, `tests/test_district_purposes.py`, `docs/acceptance/LOOKS.md` (the rooms an open look names); the corpus, goldens and pins of those four themes, re-recorded
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3
+  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout

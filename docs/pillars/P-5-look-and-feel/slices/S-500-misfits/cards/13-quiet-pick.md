@@ -8,6 +8,7 @@ From [task 12's sheets](12-quiet-sheets.md) the owner picks a letter for the ice
 The strength undoes part of what the owner accepted on 2026-12-23 and 24: the stones stay, their light and shade get softer. The question says so.
 
 ## Done when
-- [ ] Both picks are recorded in [`archive.md`](../archive.md#decisions).
+- [x] Both picks are recorded in [`archive.md`](../archive.md#decisions).
 
 ## Result
+✔ passed 2026-12-25: d, soft folds, for the ice keep's walls and roof; c, like the real game (a contrast of 7.4), for laid, carved and bone walls.

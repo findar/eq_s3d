@@ -3,7 +3,7 @@
 Index entry: [`tasks.md`](../tasks.md) task 2.
 
 ## Goal
-The owner picks a letter for each of the four themes from its sheet, or says what to change. A change means five new ones for that theme, drawn toward it.
+The owner picks a letter for each of the four themes from its sheet ([task 5](05-painted-sets.md)), or says what to change. A change means five new ones for that theme, painted toward it.
 
 ## Done when
 - [ ] A pick for each theme, recorded in [`archive.md`](../archive.md#decisions).

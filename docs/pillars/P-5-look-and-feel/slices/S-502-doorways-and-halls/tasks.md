@@ -15,7 +15,7 @@ Expected merges into master: 2.
   - Held: allowed by the lead, in the gap before phase 5's step 5: in `generators/room_layouts.py` the imports, `Placed`, `place`, `apply_features` and what is new
   - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml` (one comment), docs/TOPOLOGY_RULES.md ("Room layouts" only), `tests/test_bare_floors.py` (new), `tests/test_door_width_ceiling.py`, `tests/test_pillar_height.py`, `tests/test_features_sweep.py`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 2. Pick the doorway's shape
+- [x] 2. Pick the doorway's shape
   - Card: [cards/02-pick.md](cards/02-pick.md)
   - Type: human · Size: S · Depends: —
 
