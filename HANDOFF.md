@@ -3,10 +3,10 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-25, on master `31639312`. Last batch: over `b9accc1c`, fast corpus 38 of 38, gate 889
+2026-12-25, on master `25b40eb6`. Last batch: over `b9accc1c`, fast corpus 38 of 38, gate 889
 passed, full 8578 passed and 1 failed (`test_dense_trees_add_at_most_3s`, 3.11 s against 3 s;
 it passes alone). Every merge since then owes a batch. GitHub's Tests run is green up to
-`f484b8f2`; look at it after every push.
+`f5fcc1f9` and its Install run on `31846766`; look at both after every push.
 
 The target is [the first release](GOALS.md#first-release), set by the owner on 2026-12-25.
 [`ROADMAP.md`](ROADMAP.md#first-release) has its parts, each with a proof and its slices. More
@@ -16,9 +16,9 @@ workers take side by side, and their files don't meet.
 ## In flight
 | Step | State | Waits on |
 |---|---|---|
-| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md), closed rooms | task 1 merged (the check) | a worker for task 2, the doorway fix |
-| [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), true trackers | task 1 merged | task 2, the lead's: 94 false rows |
-| [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md), first install | task 1 on `agent/s491install`, last quick tier | its merge, then GitHub's Install run |
+| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md), closed rooms | task 2, the doorway fix, on `agent/s489doors` | |
+| [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), true trackers | tasks 1 and 2 done; the rules and the design written | a batch, then its close |
+| [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md), first install | task 1 done, green on GitHub | a worker for task 3 (what is early says so), a small job |
 | [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), roofs match walls | tasks 1 and 5 on `agent/s493roofs` | |
 | [498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md), blind look | task 1 on `agent/s498stills` | |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md), rough walls | task 4 merged | a worker for task 5 (docs), then the owner's look |
@@ -29,9 +29,9 @@ workers take side by side, and their files don't meet.
 `python scripts/task_status.py --ready` lists what can start, by priority. The order here:
 1. 493 and 498 first, before the Priority 0 tasks: the sheets the owner picks from (496, 497)
    need both, and that is the longest chain to the release.
-2. 489 task 2; then 492 tasks 1 and 3, 495 task 1, 494 tasks 3 and 4, as workers come free.
-   489 task 2 and 493 both re-record the corpus: whichever is ready first goes in first, the
-   other merges master, then records.
+2. 491 task 3 with 488 task 5 (one small worker); then 492 tasks 1 and 3, 495 task 1, 494 tasks
+   3 and 4, as workers come free. 489 task 2 and 493 both re-record the corpus: whichever is
+   ready first goes in first, the other merges master, then records.
 3. A batch (fast corpus, gate, full) over everything since `b9accc1c`, when the owner is away
    and no worker tests. Then the closes of 483 and 487.
 4. Outside the release: the jog trial P-5-350, P-7-201, P-5-408; the painted packs as the
@@ -41,8 +41,11 @@ workers take side by side, and their files don't meet.
 - Asked in dialogs on 2026-12-25, through the review session: the licence, levels in games that
   are sold, the name on the copyright line, the mushrooms, and the rock painted as set stones
   (P-5-418). No licence file is written before the answers.
-- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 427.1, 427.3 and 426.2, which
-  wait on held-file fixes or the owner's local server.
+- To ask with the next questions: drop step 408's look (nothing was built), drop step 437's
+  question (the list has been in use for ten days), and close 419 and 421 (their liquids were
+  approved on 2026-12-15).
+- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 427.1 and 426.2, which wait on
+  held-file fixes, and 427.3's throne.
 
 ## For the owner
 Not yet in [`GOALS.md`](GOALS.md): Priority 4 names P-3-1, which closed on 2026-12-24.
