@@ -10,7 +10,7 @@
  },
  "seconds": 1.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "831017e31529a406",
+ "planned": "d8244315030830ff",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -26,18 +26,18 @@
  "warnings": [],
  "files": {
   "dungeon_plain.attach.json": {
-   "attachments": "bba8658551484d19",
+   "attachments": "1c48cf982ff70388",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_plain.eqg": {
    "dungeon_plain.zon": "3cd27efd36bc450a",
-   "ter_dungeon_plain.ter": "9e128b4ec88d6d2f",
+   "ter_dungeon_plain.ter": "04e84a811e496b89",
    "dungeon_floor.dds": "4a5787b171bc8753",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
-   "(the archive)": "db2b05eeecf57723"
+   "(the archive)": "111b3181ce435fee"
   },
-  "dungeon_plain.glb": "6f8c147aad7543f9",
+  "dungeon_plain.glb": "a7c2c15fbe256aec",
   "dungeon_plain.rooms.json": {
    "recipe": "949269f0facc1abb",
    "rooms": "4f53cda18c2baa0c",
@@ -54,7 +54,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "dfe339a838d90d74",
    "materials": "84d078f48483a311",
-   "rooms": "823643a041fa3014",
+   "rooms": "60d952a6b852800a",
    "corridors": "eb8dbedb6c0b9669",
    "lights": "ea083add2a6fb4dc",
    "regions": "4f53cda18c2baa0c",

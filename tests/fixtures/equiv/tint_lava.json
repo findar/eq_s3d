@@ -10,16 +10,16 @@
   },
   "seed": 2
  },
- "seconds": 10.9,
+ "seconds": 10.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "8bece588328385c3",
+ "planned": "d6758ad8af8f0a78",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3432/3585/12185",
+  "faces": "3439/3592/12200",
   "failed": [],
-  "detail": "554e4e668dd8dee6"
+  "detail": "e5d12623e685c646"
  },
  "format": {
   "passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "tint_lava.attach.json": {
-   "attachments": "f74dce6b9dce957b",
+   "attachments": "10173d597ca87e1d",
    "version": "d4735e3a265e16ee"
   },
   "tint_lava.eqg": {
@@ -54,11 +54,11 @@
    "liquid_lava_f08.dds": "df8d0ce16acc51e0",
    "liquid_lava.txt": "e5777a2103322c2e",
    "doorway_floor_stone_trimsheet_wall.dds": "45b3609957c0d753",
-   "ter_tint_lava.ter": "d36b3003b8281cec",
+   "ter_tint_lava.ter": "29a3feaf7ab7482a",
    "lava_floor.dds": "d07f726c6ea69fd3",
-   "(the archive)": "455e4581fa90e652"
+   "(the archive)": "020c49a3812d64dd"
   },
-  "tint_lava.glb": "7721e76dc5d4d719",
+  "tint_lava.glb": "bde6165c783e8d69",
   "tint_lava.rooms.json": {
    "recipe": "5ec7e89f5707c02e",
    "rooms": "4f53cda18c2baa0c",
@@ -75,7 +75,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "e19bb84e88641237",
    "materials": "e8db1f35d25771b2",
-   "rooms": "c1a781b4ee2c4a3d",
+   "rooms": "332120cf1da92bad",
    "corridors": "8c8150c1da77088b",
    "lights": "4dc79a3e2af52f73",
    "regions": "058357d266be7d9d",
@@ -98,14 +98,14 @@
   "tint_lava.zone.json": {
    "name": "e3fc178aa0702f04",
    "bounds": "275c1dae4376f95b",
-   "metrics": "ee51650427c884ee",
+   "metrics": "bf2b65b56f7704ad",
    "lights": "22748dd644100b67",
    "regions": "b4d718c13b90c33e",
    "rooms": "3844b1787f0010b8",
    "gates": "4f53cda18c2baa0c",
    "content": "0639900042a7030a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "9e76bf6fdc776aa8",
+   "textures": "eeebf264eaf96c4e",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "cf27a48561229170",
    "layout": "c9002bfaff28c7c8"

@@ -128,7 +128,14 @@ def _draw(theme, seed, race=""):
     the materials it ends with, those the style's look left it with (before the roof rule),
     and its style's floor look."""
     seen = {}
-    apply_look = wall_styles._apply_look
+    apply_look, race_roof = wall_styles._apply_look, wall_styles._race_roof
+    race_roofed = set()
+
+    def roof_spy(race, roof_seed, room_id):
+        drawn_roof = race_roof(race, roof_seed, room_id)
+        if drawn_roof[0] is not None or drawn_roof[1] > 0:
+            race_roofed.add(room_id)
+        return drawn_roof
 
     def spy(holders, spec):
         apply_look(holders, spec)
@@ -136,12 +143,16 @@ def _draw(theme, seed, race=""):
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(wall_styles, "_apply_look", spy)
+        patch.setattr(wall_styles, "_race_roof", roof_spy)
         spec = _spec(theme, race=race, seed=seed)
     holders = [{"now": _materials_of(h), "before": before, "floor_look": style.look["floor"]}
                for h, style, before in seen["holders"]]
     named = {getattr(h, key, "") or "" for h, _, _ in seen["holders"]
              for key in ("wall_base", "wall_trim", "wall_cap", "door_surround", "material")}
-    return {"holders": holders, "named": named,
+    rooms = [{"id": r.id, "floor": resolve(r.floor_material).family, "roof": resolve(r.ceiling_material).family,
+              "rises": bool(r.outline and any(r.outline.lift)), "falls": bool(r.outline and any(r.outline.drop)),
+              "race_roof": r.id in race_roofed} for r in spec.rooms]
+    return {"holders": holders, "named": named, "rooms": rooms,
             "materials": {n: (tuple(m.color), m.shader) for n, m in spec.materials.items()}}
 
 
@@ -175,3 +186,31 @@ def test_a_natural_wall_brings_its_own_roof(drawn, theme):
         assert not dropped & set(materials), (theme, seed)
         assert used - {""} <= set(materials), (theme, seed)
     assert natural, theme
+
+
+# --- S-493-Req-4: laid stone lies flat -----------------------------------------------------
+
+def _check_flat(theme, seed, plan):
+    for r in plan["rooms"]:
+        at = (theme, seed, r)
+        assert not (r["rises"] and r["floor"] not in NATURAL), at
+        assert not (r["falls"] and r["roof"] not in NATURAL and not r["race_roof"]), at
+
+
+@pytest.mark.parametrize("theme", ZONE_THEMES)
+def test_laid_stone_lies_flat(drawn, theme):
+    for seed, plan in zip(SEEDS, drawn(theme)):
+        _check_flat(theme, seed, plan)
+
+
+def test_natural_floors_and_roofs_still_rise_and_fall(drawn):
+    rooms = [r for theme in ("cave", "temple") for plan in drawn(theme) for r in plan["rooms"]]
+    assert any(r["rises"] for r in rooms)
+    assert any(r["falls"] and r["roof"] in NATURAL for r in rooms)
+
+
+def test_a_races_own_laid_roof_keeps_its_fall():
+    """An ogre hall's dome is a shape built on purpose, so it falls over laid stone."""
+    plan = _draw("temple", 1, race="ogre")
+    _check_flat("temple", 1, plan)
+    assert any(r["falls"] and r["race_roof"] and r["roof"] not in NATURAL for r in plan["rooms"])

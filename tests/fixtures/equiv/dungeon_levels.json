@@ -10,16 +10,16 @@
   },
   "seed": 6
  },
- "seconds": 7.3,
+ "seconds": 7.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "972fe6f14333ebfb",
+ "planned": "bb3fc83461ea9078",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3816/3965/12162",
+  "faces": "3811/3960/12169",
   "failed": [],
-  "detail": "1fe032f7b6888310"
+  "detail": "03fff479ff6ae4a6"
  },
  "format": {
   "passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_levels.attach.json": {
-   "attachments": "04cdb1a4679ffe04",
+   "attachments": "0e44e259090eecbc",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_levels.eqg": {
@@ -60,7 +60,7 @@
    "liquid_dark_water.dds": "55090bdb5e9ef6fb",
    "liquid_lava_f15.dds": "46490c73d90a029f",
    "liquid_lava_f09.dds": "fb034ecf8d096de7",
-   "ter_dungeon_levels.ter": "d5d0fc57c6017854",
+   "ter_dungeon_levels.ter": "9d0bb5e6637e8c9f",
    "liquid_lava_f08.dds": "df8d0ce16acc51e0",
    "liquid_dark_water.txt": "0757c9f601c552f1",
    "liquid_lava.txt": "e5777a2103322c2e",
@@ -69,9 +69,9 @@
    "dungeon_floor_covered_rubble.dds": "e6b8edabf1e4259f",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
    "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
-   "(the archive)": "29e33f3a04e7200b"
+   "(the archive)": "f5bbe97dd3b2aef7"
   },
-  "dungeon_levels.glb": "be04dea780d31c9a",
+  "dungeon_levels.glb": "8b501c045646fa84",
   "dungeon_levels.rooms.json": {
    "recipe": "1c46a9ad545042ab",
    "rooms": "4f53cda18c2baa0c",
@@ -88,7 +88,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "c7f689d81921e79b",
    "materials": "91c0bce318c8a887",
-   "rooms": "ca23129478397c14",
+   "rooms": "b1c5e1b243875c03",
    "corridors": "705e0daa46fcf531",
    "lights": "c4f92598f4d384e7",
    "regions": "cc7561c1cd4a6cf0",
@@ -111,14 +111,14 @@
   "dungeon_levels.zone.json": {
    "name": "94a328d92999153f",
    "bounds": "5836538c5cbd0494",
-   "metrics": "03d15c44db4ef9eb",
+   "metrics": "c2356a61a52c136c",
    "lights": "9adf86f5b826e68c",
    "regions": "46fa2bc1cc2871f6",
    "rooms": "56c5234fee9be39c",
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "dad26a5d7836ebc4",
+   "textures": "9754f56df1a01bb4",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "c4b43ce461508717",
    "layout": "6d7b34391c0bb26c"
