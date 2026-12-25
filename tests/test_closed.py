@@ -473,6 +473,17 @@ def test_a_lava_vents_crater_has_a_rock_floor_under_its_lava():
     assert min(lip) == pytest.approx(floor_z)
 
 
+def test_no_room_is_looked_round_from_inside_its_dais(tmp_path):
+    """The walk floor's middle under a dais's corner put the look inside the dais, which then
+    "saw out" of a closed room."""
+    plan = ZonePlan.from_controls(dict(zone_type="dungeon", rooms=16, layout="graph",
+                                       decor="none", dungeon_theme="tomb"))
+    spec = plan_to_spec(plan, seed=7)
+    build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    report = _checked(build.scene, spec)
+    assert not report.see_out, [*map(str, report.see_out)]
+
+
 def _wall_materials():
     spec = ZoneSpec(name="hand", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0),
                     rooms=[RoomSpec("a", 0.0, 0.0, width=60.0, depth=60.0, height=30.0)])

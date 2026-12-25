@@ -5648,6 +5648,9 @@ class Shell:
     ter: Optional[ColumnMesh] = field(default=None, repr=False)
     # What a caller files the shell under when it keeps it (``generators.rebuild``).
     key: Optional[object] = field(default=None, repr=False)
+    # Set once a player was found unable to see out of this mesh (``analyzer.closed``), so a
+    # partial rebuild of the same mesh doesn't look again.
+    closed_judged: bool = False
     _mesh: Optional[np.ndarray] = field(default=None, repr=False)
     _print: Optional[bytes] = field(default=None, repr=False)
 
