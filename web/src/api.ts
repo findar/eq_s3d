@@ -891,10 +891,12 @@ export async function fetchSidecar(url: string): Promise<ZoneSidecar> {
 
 // One availability entry per defined zone type (server zone_type_listing()):
 // disabled types carry a human-readable `reason`, enabled types carry null.
+// `early` is true while a type's look isn't finished (builds, but is marked).
 export interface ZoneTypeAvailability {
   name: string;
   enabled: boolean;
   reason: string | null;
+  early: boolean;
 }
 
 export interface ZoneTypeListing {

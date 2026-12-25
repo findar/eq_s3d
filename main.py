@@ -49,7 +49,7 @@ from generators.quality import quality_summary
 from generators.textures.factory import TEXTURE_MODES, texture_mode
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, LANDSCAPE_ZONE_TYPES,
-    canonical_zone_type, enabled_zone_types, is_enabled,
+    EARLY_ZONE_TYPES, canonical_zone_type, enabled_zone_types, is_enabled,
 )
 
 #: ``--textures`` -> the Texture_Mode the build draws with (S-229-Req-1): the page's
@@ -525,7 +525,10 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--zone-type", dest="zone_type", default=DEFAULT_ZONE_TYPE,
                    type=_zone_type_arg, choices=list(DEFINED_ZONE_TYPES),
                    metavar="{dungeon,city,wilderness,outdoor_dungeon}",
-                   help="Zone type to generate (disabled types exit 2)")
+                   help="Zone type to generate (disabled types exit 2). Early "
+                        "(its look isn't finished; the first release is "
+                        "dungeons): " + ", ".join(z for z in DEFINED_ZONE_TYPES
+                                    if z in EARLY_ZONE_TYPES))
     g.add_argument("--theme", dest="zone_type", type=_zone_type_arg,
                    metavar="{dungeon,city}",
                    help="Deprecated alias for --zone-type (accepts legacy "

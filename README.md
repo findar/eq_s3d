@@ -23,7 +23,9 @@ Where to go next:
 
 - **Builds zones from controls.** Choose a zone type (`dungeon`, `city`, `wilderness` or
   `outdoor_dungeon`), a Purpose (fortress, temple, tomb, wizard lair, sunken ruin, lava forge,
-  ice keep, cave and more), a race, a size and a layout, then generate.
+  ice keep, cave and more), a race, a size and a layout, then generate. The first release is
+  dungeons: `city`, `wilderness` and `outdoor_dungeon` are early, so they build and can be walked,
+  but how they look isn't finished yet.
 - **Matches the Classic to Planes of Power look.** Dungeons and cities are built from rooms and
   halls; outdoor zones are eroded terrain. Sizes and detail are measured from the era's own
   zones.
