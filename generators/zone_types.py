@@ -86,6 +86,14 @@ def read_zone_type(d: Mapping[str, object]) -> object:
 ENABLED_ZONE_TYPES: frozenset[str] = frozenset(
     {"dungeon", "city", "wilderness", "outdoor_dungeon"})
 
+# The zone types whose look isn't finished yet. They build and can be walked
+# (the walk gate still applies), but nobody has finished how they look, so the
+# page, the CLI help and the README mark them "early". The first release is
+# dungeons only (GOALS.md, "First release"). Listing only: this never switches a
+# type off or changes the default.
+EARLY_ZONE_TYPES: frozenset[str] = frozenset(
+    {"city", "wilderness", "outdoor_dungeon"})
+
 # Human-readable reason per DISABLED zone type, explaining why it is unavailable.
 # Only disabled zone types need an entry; enabled ones never show a reason.
 ZONE_TYPE_REASONS: dict[str, str] = {}
@@ -118,14 +126,16 @@ def zone_type_listing() -> list[dict]:
     """Availability listing for every defined zone type, in canonical order.
 
     One entry per member of ``DEFINED_ZONE_TYPES`` (canonical listing order),
-    each a dict with ``name``, ``enabled`` and ``reason``. Enabled zone types
-    carry ``reason = None``; disabled ones carry their ``ZONE_TYPE_REASONS``
-    entry, falling back to ``DISABLED_REASON``. This is what the server's
+    each a dict with ``name``, ``enabled``, ``reason`` and ``early``. Enabled
+    zone types carry ``reason = None``; disabled ones carry their
+    ``ZONE_TYPE_REASONS`` entry, falling back to ``DISABLED_REASON``. ``early``
+    is true for a member of ``EARLY_ZONE_TYPES``. This is what the server's
     ``/api/zone_types`` serves (Req 3.2).
     """
     listing: list[dict] = []
     for name in DEFINED_ZONE_TYPES:
         enabled = name in enabled_zone_types()
         reason = None if enabled else ZONE_TYPE_REASONS.get(name, DISABLED_REASON)
-        listing.append({"name": name, "enabled": enabled, "reason": reason})
+        listing.append({"name": name, "enabled": enabled, "reason": reason,
+                        "early": name in EARLY_ZONE_TYPES})
     return listing

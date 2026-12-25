@@ -1300,6 +1300,11 @@ function zoneTypeLabel(z: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+// The tooltip an early type carries. The "(early)" mark comes from the server's
+// `early` field, never from a list of names here.
+const EARLY_ZONE_TIP =
+  "Early: it builds and can be walked, but its look isn't finished. The first release is dungeons.";
+
 async function refreshZoneTypes(): Promise<void> {
   const sel = $("zone-type") as HTMLSelectElement;
   try {
@@ -1312,12 +1317,14 @@ async function refreshZoneTypes(): Promise<void> {
     for (const zt of types) {
       const opt = document.createElement("option");
       opt.value = zt.name;
+      const early = zt.early ? " (early)" : "";
       if (zt.enabled) {
-        opt.textContent = zoneTypeLabel(zt.name);
+        opt.textContent = `${zoneTypeLabel(zt.name)}${early}`;
+        if (zt.early) opt.title = EARLY_ZONE_TIP;
       } else {
         opt.disabled = true;
         const reason = zt.reason ?? "not available yet";
-        opt.textContent = `${zoneTypeLabel(zt.name)} — ${reason}`;
+        opt.textContent = `${zoneTypeLabel(zt.name)}${early} — ${reason}`;
         opt.title = reason;
       }
       sel.appendChild(opt);
