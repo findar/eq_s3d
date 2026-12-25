@@ -24,10 +24,12 @@ Every file is a lossless WebP (any browser, GitHub, Windows Photos and macOS Pre
 one): the pixels the game gets, at about half a PNG's size, and a GIF can't hold a liquid's
 see-through alpha.
 
-- ``rooms/<material>.webp``: a room surface as a default build draws it (the Kenney picture
-  its set picks, tinted its colour); ``rooms-painted/<material>.webp``: the same surface in
-  Texture_Mode ``procedural`` (the page's Textures field), painted by its recipe;
-- ``doorways/``, ``wilderness/``, ``structures/``, ``wood/``, ``trees/``: one picture each;
+- ``rooms/<material>.webp``: a room surface in Texture_Mode ``library`` (the page's Textures
+  field): the stock Kenney picture its set picks, tinted its colour, which a city and a
+  wilderness draw by default; ``rooms-painted/<material>.webp``: the same surface in
+  Texture_Mode ``procedural``, painted by its recipe, which a default dungeon draws wherever
+  the accepted art pack has no picture (the pack's own are on the Art packs page);
+- ``doorways/`` (each frame's stock picture, asked for the same way), ``wilderness/``, ``structures/``, ``wood/``, ``trees/``: one picture each;
 - ``liquids/<material>.webp``: each painted liquid's whole frame-flip loop, animated, at its
   own pace, with its see-through alpha;
 - ``manifest.json`` (what the gallery page on the GitHub Pages site reads) and ``README.md``
@@ -71,16 +73,19 @@ REFRESH = "python scripts/texture_gallery.py"
 
 #: The groups, in the order the page and README show them: (folder, title, what it is).
 GROUPS: Tuple[Tuple[str, str, str], ...] = (
-    ("rooms", "Room surfaces",
-     "Every texture set's floor, wall and ceiling as a default build draws it: the Kenney "
+    ("rooms", "Room surfaces, stock pictures",
+     "Every texture set's floor, wall and ceiling in the Textures mode 'library': the Kenney "
      "picture the set picks (generators/textures/library.py THEMES), tinted the set's colour "
      "(generators/semantics.py palettes). A set that names no picture for a surface uses the "
-     "shared dungeon_<surface>."),
-    ("rooms-painted", "Room surfaces, painted",
+     "shared dungeon_<surface>. A city and a wilderness draw these by default, a dungeon only "
+     "when asked for Library."),
+    ("rooms-painted", "Room surfaces, our own generated pictures",
      "The same surfaces in the Textures mode 'procedural': painted by their recipe "
-     "(styles/texture_recipes.json)."),
+     "(styles/texture_recipes.json). A default dungeon draws these wherever the accepted art "
+     "pack has no picture; the pack's own pictures are on the Art packs page."),
     ("doorways", "Doorway frames",
-     "The pictures a doorway's frame stands in (rules/doors/themes.toml [doorways])."),
+     "The stock pictures a doorway's frame stands in (rules/doors/themes.toml [doorways]); a "
+     "default dungeon draws the accepted art pack's where it has one."),
     ("liquids", "Liquids",
      "Lava and every painted liquid, pool and fall, as their animated loop "
      "(generators/textures/painters/liquids.py; which zone uses which: "
@@ -194,13 +199,13 @@ def _room_items() -> List[Item]:
         mat = spec.materials[name]
         uses = ", ".join(shown[name])
         if name.startswith("doorway_"):
-            img, _ = _texture(name, mat, "")
+            img, _ = _texture(name, mat, "library")
             out.append(Item("doorways", name, uses, f"Kenney picture {pick(name)}, its own colour",
                             [img]))
             continue
         if name.startswith(mz.SHARED_SET + "_"):
             uses = f"{mz.SHARED_SET}; any set with no {name.rsplit('_', 1)[1]} of its own"
-        for folder, mode in (("rooms", ""), ("rooms-painted", "procedural")):
+        for folder, mode in (("rooms", "library"), ("rooms-painted", "procedural")):
             img, how = _texture(name, mat, mode)
             out.append(Item(folder, name, uses, how, [img]))
     return out
