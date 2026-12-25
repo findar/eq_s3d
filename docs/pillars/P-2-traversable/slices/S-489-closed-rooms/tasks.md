@@ -14,11 +14,11 @@ Expected merges into master: 4, one a task.
   - Type: agent · Size: M · Depends: —
   - Owns: `analyzer/closed.py` (new), `tests/test_closed.py` (new), `scripts/parts.toml`
 
-- [ ] 2. The two doorway faults
+- [x] 2. The two doorway faults
   - Card: [cards/02-doorways.md](cards/02-doorways.md)
   - Type: agent · Size: M · Depends: 1, S-488/4
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/mesh/passage/rough.py` (`_add_rough_leg` only), `generators/mesh/rooms.py` (`add_outline_room` only), `tests/test_closed.py`; the corpus, room fixtures and pins the card names, re-recorded
+  - Owns: `generators/mesh/passage/rough.py` (`_add_rough_leg` only), `generators/mesh/rooms.py` (`add_outline_room`; `_hole_edges`, allowed by the lead on 2026-12-25), `tests/test_closed.py`; the corpus, room fixtures and pins the card names, re-recorded
 
 - [ ] 3. Post feet, a wall's foot, and the top of a goblin's pit
   - Card: [cards/03-feet.md](cards/03-feet.md)

@@ -451,11 +451,13 @@ def _cap_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     mb._drop_slivers(start)
 
 
-def _hole_edges(mb, start, axis, at, along, c0, c1, top, floor, cap_mat, tol=0.05):
+def _hole_edges(mb, start, axis, at, along, c0, c1, top, floor, cap_mat, inward, tol=0.05):
     """The edges ``(c0, c1, top)`` of the hole a doorway leaves in a flat wall: the
     corridor's own (*c0*, *c1*, *top*) widened to the nearest wall faces beside and over
     it, so a splayed mouth's wider hole is framed from its own edges. A side with no wall
-    face near (within ``SURROUND_MAX * 2``) keeps the corridor's edge."""
+    face near (within ``SURROUND_MAX * 2``) keeps the corridor's edge. Only faces turned
+    into the room count, ``inward`` the sign of their normal across the wall: one turned
+    out of it is the back of the piece over a low door (``_wall_over_door``), no jamb."""
     from ..geometry import SURROUND_MAX
     mid, reachd = (c0 + c1) / 2, SURROUND_MAX * 2
     left, right, over = [], [], []
@@ -464,6 +466,8 @@ def _hole_edges(mb, start, axis, at, along, c0, c1, top, floor, cap_mat, tol=0.0
             continue
         vs = [mb.vertices[j] for j in (p.v1, p.v2, p.v3)]
         if not all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+            continue
+        if (vs[0].nx if axis == 0 else vs[0].ny) * inward < 0:
             continue
         a0, a1 = min(along(v) for v in vs), max(along(v) for v in vs)
         z0, z1 = min(v.z for v in vs), max(v.z for v in vs)
@@ -873,7 +877,8 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         # The frame stands round the hole the wall actually has, which a splayed corridor
         # mouth makes wider and taller than the corridor: its jambs and head start at the
         # hole's edges, not inside them where there is no wall to paint.
-        c0, c1, top = mb._hole_edges(start, axis, at, along, c0, c1, top, floor, cap_mat)
+        inward = -1.0 if side in "EN" else 1.0
+        c0, c1, top = mb._hole_edges(start, axis, at, along, c0, c1, top, floor, cap_mat, inward)
         width = c1 - c0
         w0 = min(SURROUND_MAX, max(SURROUND_MIN, width * SURROUND_SHARE))
         w = width / max(1, round(width / w0))
@@ -1452,6 +1457,35 @@ def _add_room_shell(mb, room: RoomSpec, spec: ZoneSpec,
                 mb._add_room_wall(room, side, max(c0, lo), min(c1, hi), z0, sill, wall_mat)
 
 
+def _wall_over_door(mb, a, b, top: float, roof_a: float, roof_b: float, normal, along: float,
+                    scale: float, wall_mat: int) -> None:
+    """Close the wall between a door's top (level, at ``top``) and the room's roof along the
+    wall edge ``a`` to ``b``, where the roof is ``roof_a`` and ``roof_b`` high at its ends and
+    may slope down past the door's top. Where the roof is over the door's top the wall faces
+    into the room (``normal``); where it is under, the corridor looks over the room's roof,
+    so the wall faces the other way. A roof that crosses the door's top makes one piece each
+    side of the crossing. ``along`` is the wall texture's run at ``a`` and ``scale`` its
+    repeats a world unit."""
+    roof_a, roof_b = (top if abs(z - top) < 1e-6 else z for z in (roof_a, roof_b))
+    over_a, over_b = roof_a - top, roof_b - top
+    if over_a * over_b < 0:
+        share = over_a / (over_a - over_b)
+        cross = (a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share)
+        pieces = [(a, roof_a, cross, top), (cross, top, b, roof_b)]
+    else:
+        pieces = [(a, roof_a, b, roof_b)]
+    for p, roof_p, q, roof_q in pieces:
+        if roof_p == top and roof_q == top:
+            continue                                    # the roof runs along the door's top
+        corners = [(p[0], p[1], top), (p[0], p[1], roof_p), (q[0], q[1], roof_q), (q[0], q[1], top)]
+        # An end with the roof at the door's top has one corner, not two: a triangle.
+        corners = [c for k, c in enumerate(corners) if c != corners[k - 1]]
+        faces_room = max(roof_p, roof_q) > top
+        # Under the door's top the same corners in the same order wind the other way.
+        mb._add_face(corners, [(-(along + math.dist(a, (x, y))) * scale, -z * scale) for x, y, z in corners],
+                     normal if faces_room else (-normal[0], -normal[1], 0.0), wall_mat)
+
+
 def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                      extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None,
                      pools=None) -> None:
@@ -1616,7 +1650,11 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                                                                  min(la, lb), max(ha, hb)))
                 top = door_top(a, b)
                 if top is not None:
-                    bands = [(top, ha, top, hb)]
+                    if min(ha, hb) > top:
+                        bands = [(top, ha, top, hb)]
+                    else:                       # the roof comes down to the door's top
+                        _wall_over_door(mb, a, b, top, ha, hb, normal, along, scale, wall_mat)
+                        bands = []
                     sill = door_sill(a, b) if sills else None
                     if sill is not None:
                         bands.append((la, sill, lb, sill))

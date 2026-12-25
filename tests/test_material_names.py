@@ -75,6 +75,8 @@ CASES = {
 # The gnoll temple's roofs went to flat panels at S-409 task 1 and back at S-418 task 1 (the user
 # rejected the blocks): step 406's slope in Outline rooms, flat in Box rooms, its golden as before.
 GOLDEN = {
+    # The two dungeons recaptured by S-489 task 2 (a y-running passage's roof meets its mouth): the
+    # roof faces at the mouths alone.
     "city": "81328f1be18c236d5399a338",
     # 2026-12-16: the temple roofs its rooms with its own vault (ceiling polygons
     # take that material's id; positions, normals, colours and triangles unchanged).
@@ -90,7 +92,7 @@ GOLDEN = {
     # that commit set was recorded on another machine and never matched here.
     # Recaptured by S-483 task 11 (a doorway frame's two sides step alike): with the old
     # `_surround_doors` it is 163ed249 again.
-    "dungeon_gnoll_temple": "63da3e397a108a525907e0ee",
+    "dungeon_gnoll_temple": "f3eafcebe2cf815c9aad42ad",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat
@@ -100,7 +102,7 @@ GOLDEN = {
     # 2026-12-19: its masonry rooms take their wall's matched tiles (a carved band over the
     # doors, carved panels between them), cut into the same flat walls; nothing moves.
     # S-487 task 8: its three bone rooms' stone band runs whole and level (59784887 before).
-    "dungeon_kobold_tomb_lava": "d4fd681d430d97d129d8c502",
+    "dungeon_kobold_tomb_lava": "d0bb3bd8b53969883afcd0cc",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     # S-453 (2026-12-17): a finished wall frames each doorway in a dressed stone surround
     # painted on the room's own wall; its faces are split round the doorways, nothing moves.
