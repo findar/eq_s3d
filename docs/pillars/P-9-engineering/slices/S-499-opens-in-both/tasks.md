@@ -9,7 +9,7 @@ Expected merges into master: 2.
 
 ## Tasks
 
-- [ ] 1. Every theme walked in Godot by a script
+- [x] 1. Every theme walked in Godot by a script
   - Card: [cards/01-godot.md](cards/01-godot.md)
   - Type: agent · Size: M · Depends: S-498/1
   - Owns: `scripts/godot_walk.py` (new), `godot/check.gd` (new), `godot/README.md`, `tests/test_godot_walk.py` (new), `scripts/parts.toml`
