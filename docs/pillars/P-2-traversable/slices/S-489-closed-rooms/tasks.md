@@ -34,7 +34,7 @@ Expected merges into master: 5, one a task.
 - [ ] 6. A doorway is never half walled up
   - Card: [cards/06-whole-doorway.md](cards/06-whole-doorway.md)
   - Type: agent · Size: S · Depends: 2
-  - Owns: `generators/outline.py` (`_snap_to_doors` only), `tests/test_outline.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
+  - Owns: `generators/outline.py` (`_snap_to_doors` and `_wall_notches` only), `tests/test_outline.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)

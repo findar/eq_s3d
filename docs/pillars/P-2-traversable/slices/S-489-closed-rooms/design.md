@@ -93,6 +93,12 @@ The same fault made the walk gate refuse an ice keep of 16 rooms (seed 116818865
 
 The fix, tried in memory on both: a side that lies on any door's end, to `SNAP`, stays where it is. Both dungeons pass the walk gate with no gap and no place that sees out. The gnoll room of step 415 is not touched by it: the side it moves is a Throat's inner end, which lies on no door.
 
+How often: of 480 dungeons drawn on 2026-12-25 (twelve themes, seeds 1 to 40, 16 rooms), 22 have a piece of wall in a doorway, mostly half of it, and in 20 a player sees out through it. That fix mends 18 of the 22.
+
+The other four have a second cause. A sliver the weld drops beside a door's end leaves a notch in the room's wall. `_wall_notches` closes it by making the two corners of its mouth one, and keeps the first of the two unless the other lies on more sides of the Bridges' slots. When the first is the neighbour's corner, the wall ends 0.02 to 0.06 u past the door's end, and again the edge doesn't lie in the doorway. The door's end is the Throat's corner, so on a tie the corner to keep is the one on the most sides of the Core and the Throats (`keep_still`).
+
+With both, in memory, all the dungeons found (32, with ten more whose doors lie a hair apart) pass the walk gate, no doorway holds a wall and nothing sees out.
+
 ## The gate
 
 Task 4 puts the check in the build only after a sweep shows no false alarm: a refused good zone costs the user a rebuild. The gate itself takes 1 to 3 s a zone; the prototype takes 1 to 20 s with eight running side by side, most of it in caves. It is refused like an unwalkable zone, with its own check name, so [`generators/pipeline.py`](../../../../../generators/pipeline.py) logs and redraws it.

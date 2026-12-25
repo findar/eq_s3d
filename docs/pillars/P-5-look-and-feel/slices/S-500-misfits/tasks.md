@@ -49,11 +49,12 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the colours; and two f
 - [ ] 9. Set stones no longer stand for rock
   - Card: [cards/09-own-rock.md](cards/09-own-rock.md)
   - Type: agent · Size: S · Depends: S-501/1
+  - Waits: the owner's four rock picks. If they come first, task 10 replaces the pictures and this task is dropped
   - Owns: `packs/painted_all/`, `tests/test_pack_ledger.py`, `tests/test_pack_textures.py`; the corpus and pins, re-recorded
 
 - [ ] 10. Rock without a mark, and joints without blue
   - Card: [cards/10-rock.md](cards/10-rock.md)
-  - Type: agent · Size: M · Depends: 9
+  - Type: agent · Size: M · Depends: —
   - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`
   - Where: the art pipeline's session, which can paint before task 9 is in; the lead merges
 

@@ -22,7 +22,7 @@ Index entry: [`tasks.md`](../tasks.md) task 10. The art pipeline's session does 
 **In the pack**
 - [ ] The owner picks the four rocks and accepts the rest in one round, old beside new.
 - [ ] The pack is released to a folder of its own and copied over (`release` empties the folder it writes to, SOURCE.md with it), with its ledger and the new commit in [`SOURCE.md`](../../../../../../packs/painted_all/SOURCE.md). `python scripts/pack_ledger.py packs/painted_all` finds nothing stale.
-- [ ] `tests/test_pack_textures.py`, over every committed pack: no rock picture's mark is over 0.2, which fails on nine today; and in a laid picture the joints are no further than 8 from the stone in colour (Lab, a and b), as 95 of 100 real ones are, which fails on seven.
+- [ ] `tests/test_pack_textures.py`, over every committed pack: no rock picture's mark is over 0.2, which fails on nine today; and in a laid picture the joints are no further than 8 from the stone in colour (Lab, a and b), as 95 of 100 real ones are, which fails on seven. Only the part of the difference that lies across the stone's own hue counts, so a joint that is a stronger shade of its stone passes (the sunken ruin's floor, the wizard's lair's); for a stone that is nearly grey (under 4 from it), and for a joint of the opposite hue, all of it counts.
 
 ## Pitfalls
 - Classic EverQuest rock is dark, quiet and low in detail. A rock whose every boulder can be counted is the fault this card mends.

@@ -3,7 +3,7 @@
 Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Goal
-[S-501-Req-1](../requirements.md#s-501-req-1) and [S-501-Req-2](../requirements.md#s-501-req-2).
+[S-501-Req-1](../requirements.md#s-501-req-1), [S-501-Req-2](../requirements.md#s-501-req-2) and [S-501-Req-5](../requirements.md#s-501-req-5).
 
 ## How it is today
 Read on 2026-12-25:
@@ -12,10 +12,13 @@ Read on 2026-12-25:
 - `factory.get_provider` asks the packs first, then the stock library (`_library_pick` finds a picture for nearly every room surface), then our own recipe. A few recipe families (`CRAFTED_FAMILIES`) go before the library.
 - So `mine_delve_wall`, `warren_wall` or any name a theme will get in [step 496](../../S-496-theme-materials/tasks.md) draws a stock picture today, with the painted pack or without.
 
+- A dungeon with a race names its materials after it (`goblin_fortress_wall`), and no pack has such a name. So with the painted pack asked for by name, a dungeon of any of the ten races draws 0 to 1% of its rooms' and passages' surfaces from it. With the race's word taken off the name it would be all of them (130 plans, every race and theme, 2026-12-25).
+
 ## Done when
 - [ ] With no setting, `packs/painted_all` is read after any pack the build is asked for and any `EQ_S3D_PACKS` names: a named pack's picture wins, the painted ones fill the rest. Props come from where they come from today. The pack's name is one constant beside `FIXTURE_PACK`.
 - [ ] The spec and the build see the same packs, inside `asked_pack` or out of it. A test plans and builds one temple with plain calls and with `asked_pack("painted_all")`, and every entry of the two archives is the same. It fails on master.
 - [ ] A room surface of a dungeon that no pack paints draws our own recipe, the fallback one too, and never a stock picture. Cities (`conformance.theme_for`), Sites, wilderness ground and liquids keep the order they have. A test over every theme, and over `mine_delve_wall`, `warren_wall`, `war_city_wall` and `cave_ceiling`, holds it.
+- [ ] A race's material that no pack names takes the picture its plain name has: `packed.find` looks for the whole name first, by all its rules, then for the name without the race's word (`semantics.set_race` knows it). The texture scale a race has (`builder.material_density`) stays. A test over every race and every material the painted pack fills holds it, and one that a raced wall's band and panels lie on the painted courses (`matched_layout`). A goblin's fortress and a giant's temple, built with no setting, are looked at.
 - [ ] `texture_mode("procedural")` still draws no pack. `texture_mode("library")` still draws the stock pictures, so the default pack stays out of it; a pack asked for by name still wins, as today.
 - [ ] No server or test process mixes them: the texture cache's key already holds a pack's `token`; `_walls` and `matched_layout` hold it too. A test builds a default zone, then a `library` one, then the default again, and the first and last are the same.
 - [ ] The corpus: every city and wilderness case is unchanged, but for those with a dungeon in them. The commit body lists the changed cases in two groups: pictures only, and pictures and shape, with the reason for the shape (a band or a panel laid on the painted courses). Any change that is neither is explained, or it is a bug.

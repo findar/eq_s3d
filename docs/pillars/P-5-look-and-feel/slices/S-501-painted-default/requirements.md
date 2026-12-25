@@ -20,6 +20,7 @@ The rule is [settled](../../DECISIONS.md#settled-dont-relitigate): accepted pict
 | <a id="s-501-req-2"></a>S-501-Req-2 | A dungeon's surface with no painted picture draws our own generated one, never a stock library's | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-501-req-3"></a>S-501-Req-3 | The page, the command line and the guide say what a build draws by default, and links made before this step still open | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-501-req-4"></a>S-501-Req-4 | An installed copy draws the same pictures as the repository | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-501-req-5"></a>S-501-Req-5 | A dungeon with a race draws its theme's painted pictures, at the race's own texture scale | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
