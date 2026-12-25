@@ -17,7 +17,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Pitfalls
 - Copying the rows alone changes no build: with the old `colours_hold` a one-theme zone never asks for them, and a check that only resolves the row still passes.
-- With the painted pack on, these themes now draw generated pictures where they drew painted plain ones. That is settled, not a fault.
+- These themes now draw our own generated pictures where they drew the plain dungeon's painted ones. That is settled, not a fault. ([Step 501](../../S-501-painted-default/requirements.md) sees to it that they are ours and not the stock library's.)
 - The accepted pack's check says which accepted pictures a theme file's change makes stale: none should be, because no painted picture carries these names.
 
 ## Result

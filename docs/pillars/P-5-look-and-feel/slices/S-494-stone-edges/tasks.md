@@ -24,7 +24,7 @@ Expected merges into master: 5, one a task.
   - Card: [cards/03-sides.md](cards/03-sides.md)
   - Type: agent · Size: S · Depends: —
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/mesh/liquids.py` (`_add_lava` only), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`; the corpus and pins, re-recorded
+  - Owns: `generators/mesh/liquids.py` (`_add_lava` only), `generators/mesh/features.py` (`_add_sunken_steps` only), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`; the corpus and pins, re-recorded
 
 - [ ] 4. Carvings shown whole
   - Card: [cards/04-panels.md](cards/04-panels.md)

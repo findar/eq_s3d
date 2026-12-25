@@ -5,7 +5,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 No build changes, so no corpus and no gate run.
 
-Expected merges into master: 3, then the two looks.
+Expected merges into master: 4, then the look.
 
 ## Tasks
 
@@ -16,8 +16,8 @@ Expected merges into master: 3, then the two looks.
 
 - [ ] 2. The judges' page and the score
   - Card: [cards/02-score.md](cards/02-score.md)
-  - Type: agent · Size: M · Depends: 1
-  - Owns: `scripts/blind_look.py`, `tests/test_blind_look.py` (new), `docs/acceptance/BLIND.md` (new), docs/acceptance/README.md
+  - Type: agent · Size: M · Depends: 1, 7
+  - Owns: `scripts/blind_look.py`, `tests/test_blind_look.py` (new), `tests/test_still.py` (only where it holds how `draw` deals), `docs/acceptance/BLIND.md` (new), docs/acceptance/README.md
 
 - [ ] 3. The counts
   - Card: [cards/03-counts.md](cards/03-counts.md)
@@ -26,18 +26,23 @@ Expected merges into master: 3, then the two looks.
 
 - [ ] 4. The second blind look
   - Card: [cards/04-again.md](cards/04-again.md)
-  - Type: agent · Size: M · Depends: 2, 3, 6, S-489/4, S-493/1, S-493/5, S-493/6, S-494/1, S-494/2, S-494/3, S-494/4, S-496/3, S-497/3, S-497/6
+  - Type: agent · Size: M · Depends: 2, 3, 6, S-489/4, S-493/1, S-493/5, S-493/6, S-494/1, S-494/2, S-494/3, S-494/4, S-496/3, S-497/3, S-497/6, S-497/10, S-497/11, S-497/12, S-500/3, S-500/7, S-501/1
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, docs/pillars/
   - Where: MAIN checkout
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
-- [ ] 6. Does the look give the same answer twice
+- [x] 6. Does the look give the same answer twice
   - Card: [cards/06-steady.md](cards/06-steady.md)
-  - Type: agent · Size: S · Depends: 2
-  - Owns: docs/acceptance/BLIND.md, this slice
+  - Type: agent · Size: S · Depends: 1
+  - Owns: docs/acceptance/, this slice
   - Where: MAIN checkout
+
+- [ ] 7. Stills of a real dungeon, and one way to choose a view
+  - Card: [cards/07-real-ones.md](cards/07-real-ones.md)
+  - Type: agent · Size: M · Depends: 1
+  - Owns: `core/wld.py`, `analyzer/still.py`, `tests/test_still.py`, `tests/test_wld.py` (the file that tests `core/wld.py`, whatever its name), `scripts/parts.toml`

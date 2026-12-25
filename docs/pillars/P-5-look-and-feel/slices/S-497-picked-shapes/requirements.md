@@ -1,4 +1,4 @@
-# Requirements — S-497 Boulders and corner trims, from a pick (roadmap step 497)
+# Requirements — S-497 Boulders, blocks, platforms, rails and corner trims, from a pick (roadmap step 497)
 
 > **STATUS: roadmap step 497, opened 2026-12-25.**
 > Serves: Priority 3; G-1
@@ -6,11 +6,17 @@
 
 ## Introduction
 
-Two shapes give our dungeons away, and neither has one right answer, so each is drawn five ways for the owner before one is built.
+Five shapes give our dungeons away, and none has one right answer, so each is drawn five ways for the owner before one is built.
 
 **Boulders** ([P-5-32](../../OPEN.md#p-5-32)). A boulder is its outline on the floor, pulled straight up and cut off flat. All 51 in twelve random dungeons are such blocks, and people who don't know the project call them crates.
 
 **Corners** ([P-5-411](../../OPEN.md#p-5-411)). Where a picture band such as the tomb's skulls turns a room's corner, two pictures meet at a bare edge. A mason hides such a joint behind a stone that stands over the corner. One trim, built for any band and any wall, also does away with the rule that eases each wall's picture to a whole number of skulls.
+
+**Blocks.** An altar, a strongbox's stand, a guard's post: each is a plinth, its outline pulled straight up and wrapped in the wall's picture, so its top course is cut off and it has no top or foot of its own. [Judged beside real dungeons](../../../../acceptance/RESULTS-2026-12-25-control.md), a block, a box or a stump was marked in 44 of our 120 pictures and in 17 of the real ones. Twelve random dungeons hold 52 plinths, most of them 9 to 12 u across and 3 to 6 u high.
+
+**Platforms and their steps.** One room in three has a raised floor, 5 to 8 u high and up to 140 u long. Its sides and the fronts of its steps wear the wall's picture, so from below it is a box papered with wall, or can't be told from the wall behind it, and from on top its edge can't be seen at all: the paving seems to change size along a line. Judges marked one in 20 of our 120 pictures and in 1 of the real ones: "a mason would have used cut stone". Of the 61 in twelve random dungeons 25 stand on paving between walls of rock, 26 in rooms of laid stone, and 10 on rock.
+
+**Rails.** The rail over a stairwell is thin posts and a bar cut out of the wall's brick, and a bridge's is a sheet of the wall's own rock, which reads as the lower half of the wall behind it. Judges noticed the stairwell's at once.
 
 ## Requirements
 
@@ -20,12 +26,16 @@ Two shapes give our dungeons away, and neither has one right answer, so each is 
 | <a id="s-497-req-2"></a>S-497-Req-2 | A boulder keeps the ground it stands on, so no layout, walk or decor changes for it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-3"></a>S-497-Req-3 | Where a picture band turns a corner, inner or outer, a trim covers the joint, for any band and any laid wall | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-4"></a>S-497-Req-4 | The owner picks each shape from five, drawn in a real room | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-5"></a>S-497-Req-5 | A block that stands in a room looks made for its use: it has a top and a foot of its own, and no side shows a wall's picture cut off | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-6"></a>S-497-Req-6 | A rail, over a stairwell or on a bridge, wears a picture sized for it and can be told from the wall behind it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-7"></a>S-497-Req-7 | A platform and its steps can be told from the wall behind them, seen from below, and from the floor under them, seen from on top; on paving they are cut stone, and on rock they are hewn from it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
 - Sunken courts, and rock columns wider at the foot: recorded with P-5-32, not asked for.
 - Trim on corners with no band: a plain wall's corner is right as it is.
+- The steps down into a sunken floor: they go with the pit's sides ([step 494](../S-494-stone-edges/requirements.md)).
 
 ## Held files
 
-Tasks 3 and 6 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.
+Tasks 3, 6, 10, 11 and 12 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.

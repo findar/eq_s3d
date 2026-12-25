@@ -1,0 +1,43 @@
+# Requirements — S-500 Covers, frames, peaks and colours that don't fit (roadmap step 500)
+
+> **STATUS: roadmap step 500, opened 2026-12-25.**
+> Serves: Priority 3; G-1
+> Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
+
+## Introduction
+
+[The blind look](../../../../acceptance/RESULTS-2026-12-25-blind.md) and [the look beside real dungeons](../../../../acceptance/RESULTS-2026-12-25-control.md) name faults that no open step covers. Each was traced to its cause on 2026-12-25 and checked by a second person.
+
+| What the judges saw | What it is | How often, in twelve random dungeons |
+|---|---|---|
+| A tiled floor "in camouflage" | In a collapsed gallery each fallen rock lays a patch of painted earth 22 to 33 times its own size over the paving | all of 3 rooms and two thirds of a fourth, tomb and mine; five of the 138 pictures |
+| A door frame where no door belongs | The frame a room asks for is hung at the passage's other end | 2 of 5 such frames |
+| A tent in a cave's floor, a cone hanging from a rock roof | Only the steepness between two points is limited, so one point can stand high over all its neighbours, or hang far below them | 11 of about 8,200 floor points; 110 of about 8,000 roof points hang 3 u or more too far, the worst 8.6 u |
+| Blue lines between brown or violet stones | The art pipeline shifts a picture's colour by adding, which turns grey joints blue | 7 of 58 painted pictures, 65 of the 138 pictures |
+| A glaring white floor under dark brick | The temple asks for near-white marble | every laid room of the theme; marked at once 8 times in 20 (ten pictures, two judges) |
+| Polished brown marble in a raw sea-green cave | The sunken ruin's floor and walls are from different places | every room of the theme; marked at once 8 times in 20 |
+| A floor like a choppy dark sea between walls of white ice | The ice keep's rock floor is the shared rock, much darker than the ice | its rock rooms; marked at once 3 times in 20 |
+| Blue-grey stone round a door in brown rock | The lava forge's frame, picked to stand out, and the sunken ruin's in sand | 4 of 5 such frames |
+| The same crack every 24 units | One painting of rock, with a crack that runs one way, is nine of the pack's pictures | 58 runs of three or more in six zones |
+
+In real roofs of rock 0 to 0.4 of 100 points hang so in most dungeons, and 1.4 in the worst; in ours 0.3 to 1.7. In 37 real dungeons of the game's first years a floor and the wall over it are at most 12 apart in hue as a rule, and under 15 in 95 views of 100; the sunken ruin's are 27 apart in every room. In lightness nine of ten real ones differ by at most 16, and none by more than 41; the ice keep's differ by 31 and the temple's by 48. A real joint is the stone's own darker shade: 95 of 100 differ from it by less than 8, the wizard's lair's by 30.
+
+## Requirements
+
+| ID | Requirement | Parent |
+|---|---|---|
+| <a id="s-500-req-1"></a>S-500-Req-1 | A fallen rock lays no painted earth over a paved floor | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-2"></a>S-500-Req-2 | A door's frame stands at the room that wants the door | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-3"></a>S-500-Req-3 | No point of a rock floor stands up from it like a tent, and none of a rock roof hangs from it like a cone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-4"></a>S-500-Req-4 | In the temple, the sunken ruin and the ice keep the floor belongs with its walls, and in every theme a door's frame belongs with the rock it stands in: no further apart in colour than real dungeons are, each picked by the owner from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-5"></a>S-500-Req-5 | The joints of a painted picture are a darker shade of its own stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-6"></a>S-500-Req-6 | A painting of rock has no mark that shows where it repeats | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+
+## Not in this step
+
+- Blocks, rails and boulders: [step 497](../S-497-picked-shapes/requirements.md), from the owner's pick.
+- The wizard's lair's colours. Its floor and walls are 35 apart in hue, further than any real dungeon's, and a judge of the first look named them. But two judges saw it beside real dungeons, scored it as they did those, and never marked its colours; one took it for a real place because of them. Its green marble is the owner's choice and stays.
+- The other painted covers, at a breach, in a ruin or an abandoned part: [P-5-380](../../OPEN.md#p-5-380). None is in the twelve dungeons.
+- Platforms and their steps in the wall's picture: [step 497](../S-497-picked-shapes/requirements.md) too. The first half of the look beside real dungeons read as if real ones had this fault as often; over both halves they were marked in 20 of our pictures and in 1 of theirs.
+- Stalactites and other hanging rock: they are decor, which comes last.
+- The jump of the picture at a wall's bend ([P-5-419](../../OPEN.md#p-5-419)): it jumps at 94 of 100 bends in real dungeons and at 26 of 100 in ours.

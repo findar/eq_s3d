@@ -1,0 +1,19 @@
+# 8 — Close
+
+Index entry: [`tasks.md`](../tasks.md) task 8.
+
+## Goal
+The integration step, from the MAIN checkout:
+
+- Trackers: the Done row, the slice's row in P-5's `PLAN.md`, its Traceability row, the "First release" table.
+- P-5's [`DESIGN.md`](../../../DESIGN.md): what a collapsed gallery's floor is, where a frame stands, the limit on a floor's peak, and how far apart a theme's colours may be.
+- [P-5-380](../../../OPEN.md#p-5-380) keeps what it says of the other covers.
+
+## Done when
+- [ ] The lead's batch over the merges passes.
+- [ ] The four doc checks report no new problem.
+
+## Pitfalls
+- None.
+
+## Result

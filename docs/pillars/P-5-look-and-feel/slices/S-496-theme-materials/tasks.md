@@ -11,7 +11,7 @@ Expected merges into master: 2: the candidates, then the four themes.
 
 - [ ] 1. Five candidates a theme
   - Card: [cards/01-candidates.md](cards/01-candidates.md)
-  - Type: agent · Size: M · Depends: S-498/1, S-493/1
+  - Type: agent · Size: M · Depends: S-498/1, S-493/1, S-501/1
   - Owns: this slice's `candidates/` (new)
 
 - [ ] 2. Pick one a theme

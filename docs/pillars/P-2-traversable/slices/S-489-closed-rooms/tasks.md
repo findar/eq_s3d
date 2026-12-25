@@ -20,11 +20,11 @@ Expected merges into master: 4, one a task.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/passage/rough.py` (`_add_rough_leg` only), `generators/mesh/rooms.py` (`add_outline_room` only), `tests/test_closed.py`; the corpus, room fixtures and pins the card names, re-recorded
 
-- [ ] 3. Rail feet and the ledge slit
+- [ ] 3. Post feet, a wall's foot, and the top of a goblin's pit
   - Card: [cards/03-feet.md](cards/03-feet.md)
   - Type: agent · Size: M · Depends: 2
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/mesh/bridges.py` (`_rail_posts` only), `generators/mesh/stairs.py`, `generators/mesh/passage/`, `tests/test_closed.py`; the corpus, room fixtures and pins, re-recorded
+  - Owns: `generators/mesh/bridges.py` (`_rail_posts` only), `generators/mesh/pits.py` (`_add_pit_ramp` only), `generators/geometry.py` (`_edge_cut` only), `generators/mesh/passage/door_ends.py`, `generators/mesh/floors.py` (`_cut_sill`, `_clip_poly` only), `tests/test_closed.py`; the corpus, room fixtures and pins, re-recorded
 
 - [ ] 4. A dungeon with a gap is refused
   - Card: [cards/04-gate.md](cards/04-gate.md)

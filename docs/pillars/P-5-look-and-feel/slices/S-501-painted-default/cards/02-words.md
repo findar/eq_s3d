@@ -1,0 +1,23 @@
+# 2 — The words, the page and the installed copy
+
+Index entry: [`tasks.md`](../tasks.md) task 2. Same branch as task 1, in a commit of its own after it.
+
+## Goal
+[S-501-Req-3](../requirements.md#s-501-req-3) and [S-501-Req-4](../requirements.md#s-501-req-4).
+
+## Done when
+- [ ] **The page.** The Textures field's tooltip says what each choice draws: Default, the accepted painted pictures, and our own generated ones where none is painted; Recipe, our own only; Library, the stock pictures. The Art pack field lists the packs there are, with the painted one chosen, and no "None": Recipe is the way to see a zone without it.
+- [ ] **The server and the command line.** `/api/controls` gives the painted pack as the default. A request, a link or a saved build with no `pack` draws the default; one with `pack=painted_all` draws the same zone, and is the same build. `--textures` and `--pack` say so in their help.
+- [ ] **Old links.** A link with `pack=painted_all`, one with no `pack`, and one with `textures=recipe` all open: three cases in `tests/test_pack_request.py`.
+- [ ] **The baseline page** still says how many of a theme's surfaces are painted, and calls the rest our own generated ones.
+- [ ] **The blind look.** `scripts/blind_look.py build` names no pack: it judges what a person gets.
+- [ ] **The installed copy.** `python scripts/check_install.py --offline` passes, its small dungeon draws the painted pictures (say how you saw it), and the wheel is under its limit.
+- [ ] [`packs/painted_all/SOURCE.md`](../../../../../../packs/painted_all/SOURCE.md) no longer says that no build reads it. [`docs/GUIDE.md`](../../../../../GUIDE.md), [`docs/ARCHITECTURE.md`](../../../../../ARCHITECTURE.md) and [`README.md`](../../../../../../README.md) say what a build draws by default, in a sentence each.
+- [ ] `cd web; npx vite build` passes, and the page is opened: a default temple, looked at, with the console clean.
+- [ ] Lint exits 0; `python scripts/check_links.py` is clean. The branch's one quick tier, under the lock.
+
+## Pitfalls
+- A commit message may not contain the words "Vite" or "dev server".
+- The site deploys what `.github/workflows/pages.yml` lists: check that the painted pack is in it (step 483 added it for the asked pack).
+
+## Result

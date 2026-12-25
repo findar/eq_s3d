@@ -75,8 +75,13 @@ It is proven but not tidy; the task writes it as a small named function. `F:\Dev
 
 ## What is left after both fixes
 
-- The open underside of a stair-rail post where its foot hangs over the sloping parapet: 1 in the tomb, 9 in the wizard's lair, each under 0.5 u. On a build, where the check also leaves the invisible `rail_clear` panel out, 3 and 10.
-- A slit 9.9 u long along the ledge of the fortress's `corr_13` (a 7.18 u drop), near (134.1, -231.7, -3.8).
+All three were traced on 2026-12-25, over the twelve zones, 24 dungeons on fresh seeds and the two filed sightings. `F:\Dev Projects\eq_s3d-scratch\leadcheck\prove_all.py` applies the three fixes in memory; with them the 38 have no gap at all.
+
+**A. Post feet: 61 gaps.** `_rail_posts` draws a post's four sides and no underside. A post that stands half over a well's edge, or on a slope, is open below, on every storey of a stair.
+
+**B. A wall's foot lifted off its floor: 2 gaps,** up to 0.22 u high and 26 u long: the fortress's `corr_13` near (134.1, -231.7, -3.8) and a war city's `corr_0` near (370.7, 40.6, -283.5). Walls and floors are cut on a door's plane and again on its sill's line. So that no sliver is left between two nearly equal cuts, `_edge_cut` folds one diagonal's cut onto another's within 0.25 u. It takes an edge for a diagonal when its ends differ in height by more than 0.000001 u. A foot that falls 0.003 u over a passage, or lies on a ramp, passes for one: its cut folds onto the diagonal's just above, and the foot rises off the floor.
+
+**C. The top of a goblin's pit: 3 gaps in one warren,** each up to 15 u high, at `corr_3`, `corr_7` and `corr_9`. A pit's wall stops under the lap above it. Past the end of the last lap there is none, so the wall must reach the roof; but the section that starts where the last lap ends takes its near end's height from that lap, and a triangle up to the roof stays open. Beside it, the lip along the high doorway's edge is open at its outer end.
 
 ## The gate
 

@@ -34,5 +34,6 @@ Checked on 2026-12-25, one plan a theme (graph, 16 rooms, seed 12345):
 - No candidate may look like another theme's set: hold each beside the fortress, the temple, the tomb and the cave.
 - Classic EverQuest textures are dark, low in detail and quiet. Loud stripes and bright colours fail that.
 - `scripts/blind_look.py build` can't draw a candidate: it starts `main.py` in a process of its own.
+- Your branch must have [step 501's](../../S-501-painted-default/requirements.md) task 1, or a candidate is drawn with the stock library's pictures and shows nothing of its own.
 
 ## Result
