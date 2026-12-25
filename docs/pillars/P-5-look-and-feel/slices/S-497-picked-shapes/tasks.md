@@ -1,20 +1,20 @@
-# Tasks — S-497 Boulders and corner trims, from a pick (roadmap step 497)
+# Tasks — S-497 Boulders, blocks, platforms, rails and corner trims, from a pick (roadmap step 497)
 
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-497-picked-shapes/<n>`.
 
-Tasks 1 and 4 draw candidates and land no code. Tasks 3 and 6 are `Behaviour:` changes, the corpus re-recorded. The two shapes don't wait for each other.
+Tasks 1, 4 and 8 draw candidates and land no code. Tasks 3, 10, 11, 12 and 13 are `Behaviour:` changes, the corpus re-recorded. Task 13 shares a branch with [step 500's tasks 1 to 3](../S-500-misfits/tasks.md). The shapes don't wait for each other, but for the files two of them share.
 
-Expected merges into master: 2, one a shape.
+Expected merges into master: 6, the candidates and one a shape.
 
 ## Tasks
 
-- [ ] 1. Five boulders to pick from
+- [x] 1. Five boulders to pick from
   - Card: [cards/01-boulders.md](cards/01-boulders.md)
   - Type: agent · Size: S · Depends: S-498/1
   - Owns: this slice's `candidates/` (new)
 
-- [ ] 2. Pick a boulder
+- [x] 2. Pick a boulder
   - Card: [cards/02-pick-boulder.md](cards/02-pick-boulder.md)
   - Type: human · Size: S · Depends: 1
 
@@ -22,18 +22,18 @@ Expected merges into master: 2, one a shape.
   - Card: [cards/03-boulder.md](cards/03-boulder.md)
   - Type: agent · Size: M · Depends: 2
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/room_features.py`, `generators/mesh/features.py`, `tests/test_boulders.py` (new); the corpus and pins, re-recorded
+  - Owns: `generators/shapes/boulder.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py`, `generators/room_features.py`, `scripts/parts.toml`, `tests/test_boulders.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
 
-- [ ] 4. Five corner trims to pick from
+- [x] 4. Five corner trims to pick from
   - Card: [cards/04-trims.md](cards/04-trims.md)
   - Type: agent · Size: S · Depends: S-498/1
   - Owns: this slice's `candidates/`
 
-- [ ] 5. Pick a trim
+- [x] 5. Pick a trim
   - Card: [cards/05-pick-trim.md](cards/05-pick-trim.md)
   - Type: human · Size: S · Depends: 4
 
-- [ ] 6. The picked trim
+- [~] 6. The picked trim
   - Card: [cards/06-trim.md](cards/06-trim.md)
   - Type: agent · Size: M · Depends: 5, S-494/4
   - Held: allowed by the lead, in the gap before phase 5's step 5
@@ -41,6 +41,38 @@ Expected merges into master: 2, one a shape.
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
+
+- [ ] 8. Five styles of block and platform, and five rails, to pick from
+  - Card: [cards/08-blocks-rails.md](cards/08-blocks-rails.md)
+  - Type: agent · Size: M · Depends: S-493/5
+  - Owns: this slice's `candidates/`
+
+- [ ] 9. Pick a style and a rail
+  - Card: [cards/09-pick-block-rail.md](cards/09-pick-block-rail.md)
+  - Type: human · Size: S · Depends: 8
+
+- [ ] 10. The picked block
+  - Card: [cards/10-block.md](cards/10-block.md)
+  - Type: agent · Size: M · Depends: 3, 9
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/shapes/plinth.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `tests/test_plinths.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
+
+- [ ] 11. The picked rail
+  - Card: [cards/11-rail.md](cards/11-rail.md)
+  - Type: agent · Size: M · Depends: 9
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/mesh/bridges.py`, `generators/mesh/pits.py` (`_well_walls` only), `generators/mesh/passage/bridge.py` (the rail in `_add_bridge_span` only), `styles/texture_sheet.json`, `tests/test_bridges.py`, `tests/test_rails.py` (new, or the file that holds the well's rail today); the corpus and pins, re-recorded
+
+- [ ] 12. The picked platform
+  - Card: [cards/12-platform.md](cards/12-platform.md)
+  - Type: agent · Size: M · Depends: 10, S-494/3
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/shapes/platform.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features`, `_add_dais_steps` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `tests/test_platforms.py` (new), `tests/test_feature_mesh.py`; the corpus and pins, re-recorded
+
+- [ ] 13. The wall of skulls goes
+  - Card: [cards/13-no-skull-wall.md](cards/13-no-skull-wall.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: `rules/materials/materials.toml`, `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `generators/textures/sheet.py` (a docstring), `styles/texture_recipes.json`, `styles/texture_sheet.json`, `packs/painted_all/`, `assets/textures/generated/` (by its script), `tests/fixtures/brief/tomb/`, and the tests that name the wall; the corpus and pins, re-recorded

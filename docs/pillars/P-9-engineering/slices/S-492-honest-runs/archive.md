@@ -6,6 +6,7 @@
 
 1. Opening (2026-12-25): a time limit is kept as it is and moved to where it can be measured. Widening it would hide the slowdown it is there to catch.
 2. Opening (2026-12-25): GitHub's nightly run becomes the full run a slice closes on, with the tests that need an EverQuest install run here. The machine here is the owner's.
+3. 2026-12-25: a checker read the output of 34 red full runs. Its counts replace those of the six kept logs in the introduction, and its finding on random draws is task 5.
 
 ## Follow-ups
 

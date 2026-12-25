@@ -119,11 +119,9 @@ Turn GM speed off when you check walkability: at speed you skip over the seams y
 - eq_s3d writes no server maps (`maps/base`, `nav`, `water`;
   [P-3-6](pillars/P-3-rof2-eqemu/OPEN.md#p-3-6)). With the stock ones moved aside, NPCs have no
   line of sight or pathing in the zone.
-- Doors aren't proven in the client yet. [Step 420](pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md)'s try showed no door
-  ([P-3-33](pillars/P-3-rof2-eqemu/OPEN.md#p-3-33), since fixed by
-  [step 423](pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md)). Step 462 closed on the
-  earlier client loads, so the generator's own doors still haven't been seen in the client; its
-  exports wait under `output/client_proof/` for a later load
-  ([step 462 archive](pillars/P-9-engineering/slices/S-462-client-proof/archive.md)).
+- Doors work in the client: on 2026-12-12 a dungeon with two locks, exported as `arena`, had its
+  doors standing in their doorways, and they opened
+  ([step 423's look](pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/cards/03-look.md)). A running
+  zone needs `#reload doors` after a new SQL file.
 - The generator's compass may not match EQ's. Nobody has checked a dungeon whose entrance the
   generator puts on the south side against the in-game compass yet.

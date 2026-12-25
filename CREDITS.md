@@ -1,5 +1,9 @@
 # Credits
 
+eq_s3d is under the [PolyForm Noncommercial License 1.0.0](LICENSE). That licence doesn't
+cover the third-party work in the table below, which keeps the licence its row names, nor our own
+CC0 packs [`packs/fixture/`](packs/fixture) and [`packs/made_props/`](packs/made_props).
+
 Third-party work this project ships or uses. Each entry's folder has a `SOURCE.md` that says where
 it came from, its licence, and the file it was taken from.
 
@@ -7,8 +11,8 @@ it came from, its licence, and the file it was taken from.
 |---|---|---|---|---|
 | Retro Textures Fantasy (textures) | Kenney ([kenney.nl](https://www.kenney.nl)) | CC0 1.0 | [`assets/textures/kenney-retro-fantasy/`](assets/textures/kenney-retro-fantasy/SOURCE.md) | [OpenGameArt](https://opengameart.org/content/retro-textures-fantasy) |
 | PSX Dark Fantasy Medieval, Deadly Traps, Eldritch, Meats & Flesh, Misc Items and Hospital (props) | Wildenza ([wildenza.itch.io](https://wildenza.itch.io)) | CC0 1.0 | [`packs/wildenza_psx/`](packs/wildenza_psx/SOURCE.md) | [itch.io](https://wildenza.itch.io/psx-medieval-pack) |
-| PS1 Mushroom Asset Pack (props) | Stay Retro ([stay-retro.itch.io](https://stay-retro.itch.io)) | CC0 1.0 | [`packs/stayretro_mushrooms/`](packs/stayretro_mushrooms/SOURCE.md) | [itch.io](https://stay-retro.itch.io/low-poly-mushroom-asset-pack) |
 | Painted dungeon textures (textures) | Andrew Hodge, with [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) | MIT | [`packs/painted_all/`](packs/painted_all/SOURCE.md) | [GitHub](https://github.com/findar/procedural-asset-pipeline) |
+| Three hash constants (numbers only) | The author of the Stack Overflow answer | none needed: no code or text is copied | `generators/field/noise.py` | [Stack Overflow](https://stackoverflow.com/a/37221804) |
 
 To add art or code from elsewhere:
 

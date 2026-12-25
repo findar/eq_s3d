@@ -20,7 +20,7 @@
   },
   "seed": 5
  },
- "seconds": 10.6,
+ "seconds": 11.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "34c852bf5b553de9",
  "walk": {
@@ -50,7 +50,7 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "corrupted_sanctum_abandoned_rock_floor.dds": "c11cc7b7c4bb78a4",
    "prop_fixture_goblin_barrel.mod": "4edf10c3040f9e97",
-   "ter_districts_intrusion.ter": "00022a907db8af04",
+   "ter_districts_intrusion.ter": "4ce5dfd961f600d0",
    "prop_fixture_candle.mod": "60cdccc90e7d330a",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "prop_fixture_goblin_brazier.mod": "76b35670e6b5bd1a",
@@ -129,9 +129,9 @@
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "(the archive)": "19df1e146a976604"
+   "(the archive)": "28b588cb7f6d1487"
   },
-  "districts_intrusion.glb": "54dc3b929ea9386a",
+  "districts_intrusion.glb": "391aa9868de2f74a",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
    "rooms": "48f9818fd187c884",

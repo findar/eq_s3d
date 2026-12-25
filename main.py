@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -48,7 +49,7 @@ from generators.quality import quality_summary
 from generators.textures.factory import TEXTURE_MODES, texture_mode
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, LANDSCAPE_ZONE_TYPES,
-    canonical_zone_type, enabled_zone_types, is_enabled,
+    EARLY_ZONE_TYPES, canonical_zone_type, enabled_zone_types, is_enabled,
 )
 
 #: ``--textures`` -> the Texture_Mode the build draws with (S-229-Req-1): the page's
@@ -456,7 +457,12 @@ def cmd_edit(zone: str, version: str, name: str, params: list[str]) -> None:
     """``--edit <zone> <version> <op> [key=value ...]`` (zone-generator-edits Req 3.6): the edit
     route's own path (``server.app.edit_zone``) with one op of ``ai.edits.OPS``, on a zone in the
     Server's output folder. Prints the new version, its op and notes; an edit that applies
-    nothing exits 1 with why, a bad zone, version or parameter exits 2."""
+    nothing exits 1 with why, a bad zone, version or parameter exits 2. An installed copy has no
+    ``server`` package, so there it exits 2 saying so."""
+    if importlib.util.find_spec("server") is None:
+        print("error: --edit needs the server, which an installed copy leaves out: run it from "
+              "a checkout", file=sys.stderr)
+        sys.exit(2)
     from fastapi import HTTPException
 
     import server.app as app_mod
@@ -519,7 +525,10 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--zone-type", dest="zone_type", default=DEFAULT_ZONE_TYPE,
                    type=_zone_type_arg, choices=list(DEFINED_ZONE_TYPES),
                    metavar="{dungeon,city,wilderness,outdoor_dungeon}",
-                   help="Zone type to generate (disabled types exit 2)")
+                   help="Zone type to generate (disabled types exit 2). Early "
+                        "(its look isn't finished; the first release is "
+                        "dungeons): " + ", ".join(z for z in DEFINED_ZONE_TYPES
+                                    if z in EARLY_ZONE_TYPES))
     g.add_argument("--theme", dest="zone_type", type=_zone_type_arg,
                    metavar="{dungeon,city}",
                    help="Deprecated alias for --zone-type (accepts legacy "

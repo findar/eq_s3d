@@ -6,19 +6,17 @@ dungeons, every one walled. This survey takes the same question to every stock
 ``.eqg`` dungeon, and re-asks it of the ``.s3d`` ones with one method.
 
 **Dungeons.** Every stock ``.eqg`` whose archive holds a ``.ter`` (the zone mesh)
-or an ``EQTZ`` text ZON (its ``.dat`` terrain and every model it places,
-``stair_survey.load_eqtz``; text zones step 185), indoor by its mesh: the
+or an ``EQTZ`` text ZON (its ``.dat`` terrain alone, its placed objects not
+read, ``stair_survey.load_eqtz``; text zones step 185), indoor by its mesh: the
 ceiling area at least ``INDOOR`` of the floor area (faces within 50 deg of
 level, each way). Player housing and guild halls (``NOT_DUNGEONS``) are left
 out. The objects the zone's ZON places (the archive's own ``.zon`` or the loose
 ``<zone>.zon`` beside it) are added to the mesh, turned and moved as
 ``analyzer.footprints.world_triangles`` places them (their collidable faces):
 in the later zones much of the stonework, stairs included, is placed models.
-An ``EQTZ`` zone's terrain is open sky and its trees read as ceiling (elddar
-0.97), and its models sink into the terrain (northro's buttes read 0.78 of their
-floor underground), so no zone-wide share judges it: every ``EQTZ`` zone is
-surveyed and each stair is kept only under a solid roof (step 194): at least
-``ROOFED`` of its tread area under a face, not passable, not upright and not a
+An ``EQTZ`` zone's terrain is open sky, so no zone-wide share judges it: every
+``EQTZ`` zone is surveyed and each stair is kept only under a solid roof (step
+194): at least ``ROOFED`` of its tread area under a face, not passable, not upright and not a
 tread of its own, ``ROOF_CLEAR`` u or more over it (``roof_share``), and only
 where a player reaches it (step 201, ``Reach``): its walk, floor to floor within
 the step-up, joins a floor under open sky (the terrain outside, a hole in it).
@@ -180,8 +178,8 @@ def load_eqg_placed(eq_path: Path, zone: str):
     """``stair_survey.load_eqg``'s zone with the ZON's placed objects added (their
     collidable faces, so never passable). Returns (zone, indoor share, objects
     placed, objects whose model the archive lacks, is it ``EQTZ``). An ``EQTZ``
-    zone is ``stair_survey.load_eqtz``'s, its indoor share the underground share
-    of its models' floor (reported only: its stairs are judged one by one, by
+    zone is ``stair_survey.load_eqtz``'s: the terrain alone, so no objects are
+    counted and its indoor share reads 0 (its stairs are judged one by one, by
     :func:`roof_share`)."""
     arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
     if not any(n.lower().endswith(".ter") for n in _names(arc)) and ss.eqtz_zon(arc) is not None:

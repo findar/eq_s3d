@@ -9,7 +9,11 @@
 
 ## Follow-ups
 
-- **Look in the client**: the frame flips are the EQGZI form, still not seen working in RoF2 (S-419).
+None.
+
+## Notes
+
+- **Look in the client**: the frame flips are the EQGZI form, still not seen working in RoF2; [step 499](../../../P-9-engineering/slices/S-499-opens-in-both/tasks.md)'s walk in the client covers it.
 - Places for hot springs, fountains, moonwells and dye vats.
 
 ## Transparency (2026-12-12)

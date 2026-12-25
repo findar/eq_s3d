@@ -1,0 +1,39 @@
+# The checkout is still how the server and the page run; this installs the generator and its
+# command line. scripts/check_install.py proves an installed copy builds what the checkout does.
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eq-s3d"
+version = "0.1.0"
+description = "Procedural EverQuest zone generator: builds a walkable zone and writes it as .eqg and glTF"
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE", "CREDITS.md"]
+requires-python = ">=3.12"
+# requirements.txt's versions exactly: they decide a build's bytes (tests/test_install.py).
+dependencies = [
+    "numpy==2.5.4",
+    "scipy==1.18.1",
+    "trimesh==5.1.1",
+    "Pillow==12.3.0",
+    "python-dotenv==1.0.1",
+]
+
+[project.scripts]
+eq-s3d = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+# The data folders are packages too, so the lookups from the repository's root still find them
+# beside the code. Left out, as no build reads them: the gallery pictures and the style profiles
+# measured from a user's own EverQuest install.
+[tool.setuptools.packages.find]
+include = ["ai*", "analyzer*", "core*", "exporters*", "generators*", "packs*", "scene*", "rules*", "styles*", "assets*"]
+exclude = ["assets.textures.generated*", "styles.generated*", "*__pycache__"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"*" = ["*"]

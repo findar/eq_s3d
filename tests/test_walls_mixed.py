@@ -117,9 +117,12 @@ from generators.layout import room_links
 # 17 corridors each, all rough, and no room. Built keeps its hash.
 # Rough again by the same task (a bend's outer corner cut): the walls of corr_4, corr_10 and the entry.
 # Hewn and built keep theirs.
+# Rough and hewn recaptured by S-489 task 2 (a y-running passage's roof meets its mouth): roof faces
+# at the mouths alone. Built keeps its hash. Hewn again by the same task (the wall over a door where
+# the roof comes down to it): 8 more wall faces, and nothing else.
 # Rough and hewn recaptured by S-493 tasks 1 and 5: a rock wall's roof is its own rock, and a laid
 # floor under a hewn room's lies flat. Built keeps its hash.
-NAMED = {"rough": "daf7e9d497dcf6618d793e76e7801c6b4a3264c0ce78f4de5d735be93c5d36a4", "hewn": "0198bd03785d78d2d266b8010a8b5bae474a862e1f23b249d460db0317b3c7a6", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
+NAMED = {"rough": "199a416b552ffd26838a485b7685a5bc8f4335f055df74ff21b8ed36d0136e8d", "hewn": "399e26f4a4528d0ab0a7db79cbcb117c42620e1fdec609ff9c33c3419ee71d09", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
 
 
 def _plan(**fields):

@@ -9,7 +9,7 @@
   },
   "seed": 12
  },
- "seconds": 3.1,
+ "seconds": 3.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 2038265566,
  "attempts": 1,
@@ -52,15 +52,15 @@
    "dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "veg_broadleaf.mod": "f8ced3a78094d034",
    "wild_drygrass.dds": "cfe4d02ba1cc9826",
-   "ter_generate_outdoor.ter": "8e4c04fa44c0502c",
+   "ter_generate_outdoor.ter": "60b221b4c67afbc7",
    "veg_sapling.mod": "ce2917e41d1ac5c6",
    "site_barn_timber_timber_thatch.mod": "ce1f224747900ec6",
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "ad75bb76ad6b1ddb"
+   "(the archive)": "b44ede272340996e"
   },
-  "generate_outdoor.glb": "099f3bce1d8db6ee",
+  "generate_outdoor.glb": "9cec6609c3ef06d8",
   "generate_outdoor.map.svg": "7fe87866faf61dc0",
   "generate_outdoor.request.json": {
    "plan": "474c644473f9791b",

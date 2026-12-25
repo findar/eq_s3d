@@ -87,6 +87,7 @@ def _spec_hash(spec) -> str:
 # d41ac698 (larger frame stones), d87048ab (a laid frame's courses keep their own door's height)
 # and 42e2e1ab (frames from the wall's own picture). Its .eqg recaptured by S-483 task 11: a doorway
 # frame's two sides step alike, and a wide stone's picture is drawn across the whole stone.
+# Again by S-489 task 2 (a y-running passage's roof meets its mouth): the roof faces at the mouths alone.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -105,7 +106,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
-        "0f9f75f65d4e2a621a9086c1618e079979705dfd892e9093afcf8be1e0991019"),
+        "66812d675441f21879ac31b291a2a594b7bce245493e3bbbbda62cf26dbcf2e3"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",

@@ -23,7 +23,9 @@ Where to go next:
 
 - **Builds zones from controls.** Choose a zone type (`dungeon`, `city`, `wilderness` or
   `outdoor_dungeon`), a Purpose (fortress, temple, tomb, wizard lair, sunken ruin, lava forge,
-  ice keep, cave and more), a race, a size and a layout, then generate.
+  ice keep, cave and more), a race, a size and a layout, then generate. The first release is
+  dungeons: `city`, `wilderness` and `outdoor_dungeon` are early, so they build and can be walked,
+  but how they look isn't finished yet.
 - **Matches the Classic to Planes of Power look.** Dungeons and cities are built from rooms and
   halls; outdoor zones are eroded terrain. Sizes and detail are measured from the era's own
   zones.
@@ -36,10 +38,8 @@ Where to go next:
   the zone can always be solved.
 - **Fits rooms to their Purpose.** Each room gets a type that suits the zone's Purpose, sized
   for the race that lives there (giant halls dwarf a froglok warren), with an optional lava, ice
-  or water tint. For now, rooms are furnished with stock EverQuest models (Props) copied from
-  your own install; [step 465](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) is
-  replacing them with models from asset packs (`packs/`). Encounters and boss spots are written
-  down as suggestions; nothing is spawned.
+  or water tint. Rooms are furnished with simple models (Props) from the asset packs in
+  [`packs/`](packs). Encounters and boss spots are written down as suggestions; nothing is spawned.
 - **Lets you walk it in the browser.** The Three.js viewer has WASD movement at EverQuest scale,
   a top-down map, room labels, and overlays for lights, regions and gates. The side panel shows
   which server and frontend build are running, and warns when either is out of date.
@@ -80,9 +80,25 @@ cp .env.example .env
 # Edit .env — set EQ_PATH to your RoF2 install
 ```
 
-You need Python 3.11 or newer. A legally obtained RoF2 client install is optional: the tool
-reads it to measure style and, until asset packs take over, to copy stock models into your own
-builds. No game assets are distributed with this repo.
+You need Python 3.12 or newer. A legally obtained RoF2 client install is optional: only the scripts
+that measure EverQuest's own zones read it. No build needs it or copies anything from it, and no
+game assets are distributed with this repo.
+
+### Install it
+
+To use the generator from outside its checkout, install it into an environment of its own: its
+modules have plain names (`core`, `ai`, `scene`, `main`) that could clash with other code, and
+it pins the exact library versions a build's bytes depend on.
+
+```bash
+python -m venv eq-env
+eq-env\Scripts\activate          # Windows; source eq-env/bin/activate elsewhere
+pip install path/to/eq_s3d        # a checkout
+eq-s3d generate myrealm --zone-type dungeon --gltf
+```
+
+The files go under `output/` in the folder you run it from (`--output` picks another). The web
+app and `--edit` need the checkout.
 
 ## Usage
 
@@ -119,8 +135,7 @@ date, the side panel shows a warning banner.
 (`server/app.py` and everything it imports) runs under [Pyodide](https://pyodide.org) in a web
 worker, and the viewer sends its `/api/` requests there instead of to a server. Anyone can
 generate, walk and download zones on the site. The first visit downloads the Python runtime,
-which takes a minute or so, and builds run slower than on a local server. There's no EverQuest
-install behind the site, so stock models are off there.
+which takes a minute or so, and builds run slower than on a local server.
 
 Edits you save to the config files on the site (today that's the rules page) are kept in your
 browser and come back on your next visit. The **Your edits** button at the bottom left
@@ -253,11 +268,22 @@ SDF caves) and why we chose what we did.
 ## Contributing
 
 Contributions are welcome. Please open an issue before you start on anything big, and run the
-tests before you send changes. [`ROADMAP.md`](ROADMAP.md) shows what's in progress and what's
-open.
+tests before you send changes. A change you send in comes under the same licence as the rest
+(see "License"). [`ROADMAP.md`](ROADMAP.md) shows what's in progress and what's open.
 
 ## License
 
-MIT. EverQuest is a registered trademark of Daybreak Game Company LLC. This project is not
+eq_s3d is under the [PolyForm Noncommercial License 1.0.0](LICENSE). The project is
+source-available: you may use it, change it and share it for anything but business. Making
+levels for a game that is sold is business too. If you want to do that, ask first by opening an
+issue. Every version published before this licence took its place stays under MIT.
+
+The licence doesn't cover the CC0 art in [`packs/fixture/`](packs/fixture),
+[`packs/made_props/`](packs/made_props), [`packs/wildenza_psx/`](packs/wildenza_psx) and
+[`assets/textures/kenney-retro-fantasy/`](assets/textures/kenney-retro-fantasy), which stays free
+for anyone. Nor does it cover the painted pictures in [`packs/painted_all/`](packs/painted_all),
+which say MIT themselves.
+
+EverQuest is a registered trademark of Daybreak Game Company LLC. This project is not
 affiliated with or endorsed by Daybreak Game Company LLC. No EverQuest game assets are included
 or distributed.

@@ -15,7 +15,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-1-5](docs/pillars/P-1-web-app/OPEN.md#p-1-5) | Decor tooltip says "in the rooms" | parked (someday) | [step 11 archive](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) |
 | [P-1-6](docs/pillars/P-1-web-app/OPEN.md#p-1-6) | Control values set by script don't reach the page's state | parked (someday) | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-1-7](docs/pillars/P-1-web-app/OPEN.md#p-1-7) | WASD while the Hall length slider has focus: unchecked | parked (someday) | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
-| [P-1-8](docs/pillars/P-1-web-app/OPEN.md#p-1-8) | CLI has no theme, race, tint, winding or hall-length flags | parked (someday) | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md); found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-10](docs/pillars/P-1-web-app/OPEN.md#p-1-10) | A race with no theme builds fortress rooms | parked (someday) | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-22](docs/pillars/P-1-web-app/OPEN.md#p-1-22) | A value set by script shows on the panel only at the next Generate | parked (someday) | [step 44 archive](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md#follow-ups) |
 | [P-1-37](docs/pillars/P-1-web-app/OPEN.md#p-1-37) | The topology zone-type list has a third copy | parked (someday) | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
@@ -23,7 +22,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-1-51](docs/pillars/P-1-web-app/OPEN.md#p-1-51) | Lava lights unchecked; no flicker | parked (someday) | [step 253 archive](docs/pillars/P-1-web-app/slices/S-253-lava-light/archive.md#follow-ups) |
 | [P-1-52](docs/pillars/P-1-web-app/OPEN.md#p-1-52) | Camp lean for a named race | parked (someday) | [step 312 archive](docs/pillars/P-1-web-app/slices/S-312-village-words/archive.md#follow-ups) |
 | [P-1-53](docs/pillars/P-1-web-app/OPEN.md#p-1-53) | Vista edges in words | parked (someday) | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
-| [P-1-55](docs/pillars/P-1-web-app/OPEN.md#p-1-55) | Door and light rules unchecked | parked (someday) | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-57](docs/pillars/P-1-web-app/OPEN.md#p-1-57) | Rules page doesn't name a claimed wing | parked (someday) | [step 440 archive](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/archive.md#follow-ups) |
 
 ## P-2 Traversable
@@ -151,7 +149,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | parked (someday) | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
 | [P-5-80](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-80) | No recorded room exercises `far_end` | parked (someday) | [step 156 archive](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/archive.md#follow-ups) |
 | [P-5-82](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-82) | Moved cut Props unchecked in 3D | parked (someday) | [step 167 archive](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/archive.md#follow-ups) |
-| [P-5-85](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-85) | No library lava texture | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-86](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-86) | Unused library art | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-87](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-87) | Library texture scale | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-89](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-89) | Nearest for recipe textures too? | parked (someday) | [step 224 archive](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md#follow-ups) |
@@ -251,6 +248,7 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-5-260](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-260) | Expected counts high for typed rooms | parked (someday) | [step 384 archive](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/archive.md#follow-ups) |
 | [P-5-271](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-271) | Sliver Throats in Outlines | parked (someday) | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
 | [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) | Goblin doorways as hand-dug arches | parked (someday) | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
+| [P-5-274](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-274) | Race build profiles: the shape of a room by its race and type | parked (someday) | the user, 2026-12-09 |
 | [P-5-277](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-277) | Goblin warrens too square | parked (someday) | [step 394 archive](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/archive.md#follow-ups) |
 | [P-5-278](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-278) | Stock races we lack | parked (someday) | [step 394 archive](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/archive.md#follow-ups) |
 | [P-5-279](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-279) | Giant finish 6 or 8 | parked (someday) | [step 395 archive](docs/pillars/P-5-look-and-feel/slices/S-395-race-baselines/archive.md#follow-ups) |
@@ -425,7 +423,7 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-9-1](docs/pillars/P-9-engineering/OPEN.md#p-9-1) | No continuous integration (CI), releases, migrations or user docs | parked (someday) | gap 2026-11-27 |
+| [P-9-1](docs/pillars/P-9-engineering/OPEN.md#p-9-1) | Releases, migration of saved builds, user docs | parked (someday) | gap 2026-11-27 |
 | [P-9-2](docs/pillars/P-9-engineering/OPEN.md#p-9-2) | No failure dashboard | parked (someday) | gap 2026-11-27 |
 | [P-9-4](docs/pillars/P-9-engineering/OPEN.md#p-9-4) | Build time outside the gate | parked (someday) | [step 28 archive](docs/pillars/P-9-engineering/slices/S-28-test-speed/archive.md) |
 | [P-9-7](docs/pillars/P-9-engineering/OPEN.md#p-9-7) | Cave draw time outside [`embed.py`](generators/topology/embed.py) | parked (someday) | steps [27](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) and [29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) archives |

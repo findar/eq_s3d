@@ -123,9 +123,10 @@ slices, from the MAIN checkout. Every other session is a worker.
 - **Start of a session, in this order:** read [`HANDOFF.md`](HANDOFF.md); run
   `python scripts/goal_check.py`; run `python scripts/task_status.py`. Nothing else is read
   before the first decision.
-- **What is next goes by priority.** Of the ready agent tasks `task_status.py` lists, the lead
-  takes the one whose slice serves the highest priority in [`GOALS.md`](GOALS.md), then the
-  lowest step. If it takes another, it writes why in the handoff file first.
+- **What is next goes by priority.** `python scripts/task_status.py --ready` lists the agent tasks a
+  worker can start now, the slice that serves the highest priority in [`GOALS.md`](GOALS.md) first,
+  then the lowest step. The lead takes them in that order; if it takes another, it writes why in
+  the handoff file first.
 - **Close before opening.** At most three slices with open agent tasks at once. A slice that
   waits only on the owner doesn't count. A merged slice whose close waits on a batch does.
 - **At most three workers at once,** and at most two of them testing. One quick tier runs at a
@@ -251,8 +252,11 @@ Every slice is in **card format**:
 
 - **`tasks.md` is an index only.** One checkbox per task, plus metadata bullets: `Card`, `Type`
   (agent | human), `Size` (S at most 2 files, M at most 5, L means split it), `Depends` (task
-  numbers), `Owns` (the files and folders the task may edit), and optionally
-  `Where: MAIN checkout`. The checkbox is the ONLY status:
+  numbers; `S-<step>/<n>` for another slice's task, `step <n>` for a whole step), `Owns` (the files
+  and folders the task may edit), and, only where they apply, `Waits: <what>` (something no task
+  names: the owner's word, another session's close), `Held: allowed <why>` (the lead lets this task
+  edit a held file) and `Where: MAIN checkout` (the lead's own). The tool shows a task as READY only
+  when none of these stops a worker. The checkbox is the ONLY status:
   `[ ]` open, `[-]` in progress, `[x]` done, `[~]` dropped. `[~]` is for a task later work
   replaced or the owner no longer wants; its card's Result says which. On a human task an agent
   sets it only on the owner's decision, and never uses it for a look that is still wanted.

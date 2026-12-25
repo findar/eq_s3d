@@ -13,7 +13,7 @@ real zones, with conformance measured rather than claimed.
 - Measurement of stock zones ([`analyzer/`](../../../analyzer), `styles/*.json`, the `scripts/*_survey.py` scripts).
 - Textures ([`generators/textures/`](../../../generators/textures)) and the textured preview.
 - Wall styles ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls)), winding tunnels, cave clumps.
-- Decor: stock Props from the user's install ([`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor)).
+- Decor: Props from asset packs ([`packs/`](../../../packs), [`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor)).
 - The wilderness landscape and trees ([`generators/wilderness/`](../../../generators/wilderness), [`generators/vegetation/`](../../../generators/vegetation)).
 - The `cave` Purpose and its dressing.
 
@@ -196,6 +196,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 415 | [`S-415-hub-links`](slices/S-415-hub-links/tasks.md) | done 2026-12-11 | 4 | Every raced great hall a hub with 3+ links, the biggest room (P-5-324) |
 | 416 | [`S-416-unraced-clashes`](slices/S-416-unraced-clashes/tasks.md) | done 2026-12-11 | 4 | Unraced zones take the clash moves; facing rooms keep straight corridors (P-5-333) |
 | 418 | [`S-418-no-block-roofs`](slices/S-418-no-block-roofs/tasks.md) | done 2026-12-11 | 4 | Step 409's block roofs removed: they read as thin walls (P-5-337, P-5-341) |
+| 419 | [`S-419-painted-lava`](slices/S-419-painted-lava/tasks.md) | done 2026-12-25 | 3 | Lava painted in the pack's liquid style, playing a loop (P-5-85) |
+| 421 | [`S-421-painted-liquids`](slices/S-421-painted-liquids/requirements.md) | done 2026-12-25 | 2 | Every open liquid painted as a loop with a pool and a falling form; a zone draws the one its type and theme call for |
 | 422 | [`S-422-conflict-drops`](slices/S-422-conflict-drops/tasks.md) | done 2026-12-23 | 1 merge | The largest remaining cause of links dropped to conflicts fixed (P-5-334, 342 to 344) |
 | 424 | [`S-424-liquid-test-zone`](slices/S-424-liquid-test-zone/tasks.md) | queued | — | Every liquid a rule entry; one test zone showing every liquid |
 | 426 | [`S-426-dais-halls`](slices/S-426-dais-halls/tasks.md) | in flight | — | A dais room is large and tall; a stage dais wall to wall (P-5-338, P-5-339) |
@@ -214,8 +216,10 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 493 | [`S-493-roofs-match-walls`](slices/S-493-roofs-match-walls/tasks.md) | queued | — | A room cut from rock has a roof of the same rock, and a rock floor where its style asks for one, in every theme; paving, tiles and vaults lie flat, and a laid roof is set out from its walls |
 | 494 | [`S-494-stone-edges`](slices/S-494-stone-edges/tasks.md) | queued | — | Every doorway in a laid wall has its frame and a threshold of the frame's stone, pits and pools have sides in the wall's stone, and a carved panel shows its whole carving |
 | 496 | [`S-496-theme-materials`](slices/S-496-theme-materials/tasks.md) | queued | — | The mine, the warren, the war city and the corrupted sanctum get their own walls, floors and roofs, each picked by the owner from five |
-| 497 | [`S-497-picked-shapes`](slices/S-497-picked-shapes/tasks.md) | queued | — | Boulders look like rocks, and a trim covers the joint where a picture band turns a corner; each shape picked by the owner from five |
-| 498 | [`S-498-blind-look`](slices/S-498-blind-look/tasks.md) | queued | — | The blind look is one command, one page of instructions and a score, with planted faults that test the judges, and a count of the known faults |
+| 497 | [`S-497-picked-shapes`](slices/S-497-picked-shapes/tasks.md) | queued | — | Boulders look like rocks, blocks and platforms like a mason's work, rails like rails, and a trim covers the joint where a picture band turns a corner; each picked by the owner from five |
+| 498 | [`S-498-blind-look`](slices/S-498-blind-look/tasks.md) | in flight | — | The blind look is one command, one page of instructions and a score: our dungeons and real ones judged together, unmarked, with planted faults that test the judges, and a count of the known faults |
+| 500 | [`S-500-misfits`](slices/S-500-misfits/tasks.md) | queued | — | What doesn't fit goes: painted earth over paving, a door's frame at the wrong end, a lone peak in a rock floor or roof, colours that don't belong together in three themes, blue joints, and a rock picture that shows where it repeats |
+| 501 | [`S-501-painted-default`](slices/S-501-painted-default/tasks.md) | queued | — | A dungeon built with no setting draws the painted pictures the owner accepted, and our own where nobody has painted one; the stock library is left to cities and wilderness |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

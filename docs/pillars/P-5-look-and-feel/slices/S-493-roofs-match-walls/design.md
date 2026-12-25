@@ -58,4 +58,13 @@ Go by the recipe's family, not by `textures.library.kind`: that helper answers f
 
 Only floors are laid on their room's own grid (`covered.floor_grids`, `mesh/floors._lay_floor_grid`). A roof keeps the world's, so coffers are cut in half against walls that would take whole ones: 11 of the fortress's 15 built rooms, 7 of the temple's 10 and 5 of the tomb's 8 are a whole number of panels, and none of those 23 roofs starts on a wall.
 
-A laid roof takes a grid centred on its room: whole panels start at the walls, and any left over is cut the same at both sides, as a mason sets out a ceiling. Natural roofs keep the world's grid. A roof's UVs are `(x * scale, y * scale)`, not a floor's `(x * scale, -y * scale)`.
+**Which roofs.** A room's roof is laid when its material has a recipe (`textures.recipes.resolve`) whose family is neither natural (`NATURAL` there) nor `sky`. Every other roof keeps the world's grid: rock, a city's sky, and a material with no recipe.
+
+**The panel** is what must not be cut badly: a rib vault's bay (two to a picture's side), a coffer (four), the whole picture for anything else. The counts are layout numbers, so they live in the texture sheet, and the painter that draws them reads them there.
+
+**The rule,** on each axis, for a room from `lo` to `hi`, a panel `p` wide, `r = (hi - lo) % p`:
+
+- Within a tenth of a panel of whole, either way: whole panels. The grid starts at `lo + s / 2`, where `s` is `r`, or `r - p` when `r` is over half a panel, so the two walls share the difference. Rooms are sized in whole floor tiles, and a floor's picture repeats every 28.1 u where a roof's repeats every 28.0, so nearly every "whole" room is a few tenths of a unit off.
+- Else: one panel more than fit, cut the same at both walls. The grid starts at `lo - (p - r) / 2`, so no cut piece is under half a panel, as a mason sets out a ceiling.
+
+`lo` and `hi` are the room's own box, for an Outline room too. A roof's UVs are `(x * scale, y * scale)`, not a floor's `(x * scale, -y * scale)`.

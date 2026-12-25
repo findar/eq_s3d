@@ -172,10 +172,16 @@ as after other builds in the same process.
   checkout (single writer, no exceptions). A slice closes only when its pillar's `DESIGN.md`
   describes what it added and its follow-ups are in `OPEN.md` ([`AGENTS.md`](../../../AGENTS.md), "Closing a slice").
 - [`scripts/task_status.py`](../../../scripts/task_status.py) finds slices under `docs/pillars/*/slices/` by folder, short or old spec
-  name. It lists ready agent tasks and, separately, ready human tasks as "waiting on the user".
+  name. A task is READY only when a worker who has just its card can start it: every `Depends` is done
+  or dropped (its own slice's numbers, `S-<step>/<n>`, `step <n>`), it has no `Waits`, no file it owns
+  is held by a phase (the "Held now" list in [`AGENTS.md`](../../../AGENTS.md), unless its entry says
+  `Held: allowed`), and it is not the lead's (`Where: MAIN checkout`). `--ready` lists the ready tasks
+  of every slice, the highest priority first, and which of them own the same files. A human task is
+  "waiting on the user".
   `--check` flags a slice that its pillar's `PLAN.md` or [`ROADMAP.md`](../../../ROADMAP.md) doesn't link, an archive whose
-  follow-ups no `OPEN.md` links, and an open-item ID that no `OPEN.md` has. `--note` finds trailers
-  under any of the slice's names.
+  follow-ups no `OPEN.md` links, an open-item ID that no `OPEN.md` has, a `Depends` that names nothing,
+  and an item or a roadmap line called "in flight" when no step it names has an open task
+  ([step 490](slices/S-490-true-trackers/tasks.md)). `--note` finds trailers under any of the slice's names.
 - [`scripts/heavy.py`](../../../scripts/heavy.py) `run -- <command>` runs heavy jobs one at a time. It holds an OS file lock on `heavy.lock` in the
   main checkout's `.git` (shared by every worktree, and released if the process dies), writes the holder
   to `heavy.holder.json`, and logs every start, wait and end in `heavy.log`.

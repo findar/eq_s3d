@@ -68,7 +68,9 @@ format gate, output confinement; P-2), [step 2](../P-5-look-and-feel/slices/S-2-
 
 ## In-client proof
 
-Two outdoor-dungeon exports were entered in the client on 2026-11-28. The other client checks
-(a dungeon or city export, doors, the map window, a hand-renamed export) were not walked one by
-one: [P-3-1](OPEN.md#p-3-1) and its kin closed on 2026-12-24 on the owner's word that the export
-works in the client.
+Two outdoor-dungeon exports were entered in the client on 2026-11-28, and on 2026-12-12 a
+`lava_forge` dungeon, whose own doors stood in their doorways and opened
+([step 423](slices/S-423-own-door-model/cards/03-look.md)). The other client checks (a city export, the
+map window, a hand-renamed export) were not walked one by one: [P-3-1](OPEN.md#p-3-1) and its kin
+closed on 2026-12-24 on the owner's word that the export works in the client. The
+[first release](../../../GOALS.md#first-release) asks for one level of each theme in the client.

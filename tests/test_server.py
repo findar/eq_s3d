@@ -312,7 +312,10 @@ def test_zone_types_and_themes_listings_are_identical(client):
     assert by_name["dungeon"]["enabled"] is True
     assert by_name["city"]["enabled"] is True
     assert by_name["wilderness"] == {"name": "wilderness", "enabled": True,
-                                     "reason": None}
+                                     "reason": None, "early": True}
+    assert by_name["dungeon"]["early"] is False
+    assert by_name["city"]["early"] is True
+    assert by_name["outdoor_dungeon"]["early"] is True
 
 # ---------------------------------------------------------------------------
 # Property 18 (Req 9.3, 9.4) — foreign origins get no CORS grant
@@ -715,7 +718,8 @@ def test_bad_edges_are_a_400_naming_the_field(client, controls, needle):
 def test_zone_types_lists_wilderness_as_enabled(client):
     listing = client.get("/api/zone_types").json()["zone_types"]
     wild = next(z for z in listing if z["name"] == "wilderness")
-    assert wild == {"name": "wilderness", "enabled": True, "reason": None}
+    assert wild == {"name": "wilderness", "enabled": True, "reason": None,
+                    "early": True}
 
 
 # ---------------------------------------------------------------------------

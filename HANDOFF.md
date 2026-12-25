@@ -3,54 +3,52 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-25, on master `31639312`. Last batch: over `b9accc1c`, fast corpus 38 of 38, gate 889
-passed, full 8578 passed and 1 failed (`test_dense_trees_add_at_most_3s`, 3.11 s against 3 s;
-it passes alone). Every merge since then owes a batch. GitHub's Tests run is green up to
-`f484b8f2`; look at it after every push.
+2026-12-25, about 07:45, on master `caeaf3f3` plus this commit. Last batch: over `b9accc1c`, fast
+corpus 38 of 38, gate 889 passed, full 8578 passed and 1 failed (`test_dense_trees_add_at_most_3s`,
+passes alone). Every merge since owes a batch. GitHub is watched after each push.
 
-The target is [the first release](GOALS.md#first-release), set by the owner on 2026-12-25.
-[`ROADMAP.md`](ROADMAP.md#first-release) has its parts, each with a proof and its slices. More
-than three slices are open at once on purpose: the owner asked for independent pieces that
-workers take side by side, and their files don't meet.
+The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
+has its parts. The bar for its look is [the score of real dungeons judged beside ours](docs/acceptance/RESULTS-2026-12-25-control.md): theirs 4.1 of 5, ours 3.3.
 
 ## In flight
-| Step | State | Waits on |
+Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut off: read its
+`git log` and `git status` first.
+
+| Step | State | Left to do |
 |---|---|---|
-| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md), closed rooms | task 1 merged (the check) | a worker for task 2, the doorway fix |
-| [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), true trackers | task 1 merged | task 2, the lead's: 94 false rows |
-| [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md), first install | task 1 on `agent/s491install`, last quick tier | its merge, then GitHub's Install run |
-| [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), roofs match walls | tasks 1 and 5 on `agent/s493roofs` | |
-| [498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md), blind look | task 1 on `agent/s498stills` | |
-| [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md), rough walls | task 4 merged | a worker for task 5 (docs), then the owner's look |
-| 483 and 487 | all looks passed, but for the band at corners (P-5-411, now step 497) | a batch, then their closes |
-| Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the first release's work in those files |
+| [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) tasks 1 and 5 | built on `agent/s493roofs` | Five tests put right, master merged in, the corpus and pins recorded again, the quick tier; then merge |
+| [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | on `agent/s499godot`; 35 of 36 fresh dungeons walked end to end in Godot | One ice keep didn't build at all (run `godot6`): find out why; then Result, merge |
+| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) tasks 6, 3, 4 | started on `agent/s489closed`; every fix is proven, and `leadcheck\gaps\all_six.py` holds them | All three, then merge |
+| [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | the art session painted solid rock, five candidates a theme; my sheets of them in built rooms are in `output/picks/rock_*.png` | The owner picks in the review session; then the pictures come as a branch, and task 9 is dropped |
+| 483, 487, [495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | the work is merged | a batch, then their closes |
+| [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1, asked once 493 is in |
+| Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-`python scripts/task_status.py --ready` lists what can start, by priority. The order here:
-1. 493 and 498 first, before the Priority 0 tasks: the sheets the owner picks from (496, 497)
-   need both, and that is the longest chain to the release.
-2. 489 task 2; then 492 tasks 1 and 3, 495 task 1, 494 tasks 3 and 4, as workers come free.
-   489 task 2 and 493 both re-record the corpus: whichever is ready first goes in first, the
-   other merges master, then records.
-3. A batch (fast corpus, gate, full) over everything since `b9accc1c`, when the owner is away
-   and no worker tests. Then the closes of 483 and 487.
-4. Outside the release: the jog trial P-5-350, P-7-201, P-5-408; the painted packs as the
-   default with the Kenney pack's removal. Then phase 5 step 5, the owner's choice.
+1. Merge the branches as they finish: 499, 493, 489.
+2. Branches that change builds, two at a time; the first ready lands, the other merges master and
+   records the corpus again. Once 493 is in, beside 489 goes
+   [501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) tasks 1 and 2 (races draw the painted
+   pictures from then on). Then 500 tasks 1 to 3 with 497 task 13, beside 494 tasks 1 and 2 with 493
+   task 6. Then 494 tasks 3, 4 and 8 beside 497 task 3 (boulder d).
+3. Beside them, one at a time, no builds changed, the owner's picks first: 500 task 4; 497 task 8;
+   496 task 1 (after 501 task 1); then 498 tasks 7, 2 and 3; 492 task 3. 492 task 1 only when no branch that changes builds is out.
+4. Three faults have no step yet: big empty halls, square holes in rock, the lava forge's floor. A
+   traced cause and card for each is coming from a workflow; notes in
+   `F:\Dev Projects\eq_s3d-scratch\leadcheck\diag\`.
+5. A batch over everything since `b9accc1c`, best after item 1, with no worker testing.
+6. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (put master's hash for `@@BASE@@`).
 
 ## Waiting on the owner
-- Asked in dialogs on 2026-12-25, through the review session: the licence, levels in games that
-  are sold, the name on the copyright line, the mushrooms, and the rock painted as set stones
-  (P-5-418). No licence file is written before the answers.
-- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 427.1, 427.3 and 426.2, which
-  wait on held-file fixes or the owner's local server.
+Asked in dialogs through the review session on 2026-12-25: the painted pictures' own licence (they say
+MIT; the project is now noncommercial), the line below, and six picks of solid rock. Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
 
 ## For the owner
-Not yet in [`GOALS.md`](GOALS.md): Priority 4 names P-3-1, which closed on 2026-12-24.
+[`GOALS.md`](GOALS.md) Priority 4 still names the prompt-to-client loop (P-3-1), which closed on 2026-12-24.
 
 ## Do not
-- Edit the painted-liquids slices (419, 421): another session owns them.
 - Open `generators/room_layouts.py` for look fixes outside a slice the lead opened for the gap.
 - Merge a branch from the art session without checking its fixture diff.
 - Start any test run outside `scripts/heavy.py run`. Re-record the corpus in a `Move:`.
-- Delete `F:\Dev Projects\eq_s3d-scratch\evaldraw` before step 498 closes: its cards, and those
-  of 489, 493 and 494, read it.
+- Delete `eq_s3d-scratch\evaldraw` or `eq_s3d-scratch\leadcheck` before step 498 closes. The second holds
+  the client's art: nothing from it goes into the repository.

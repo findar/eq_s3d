@@ -14,7 +14,7 @@ Expected merges into master: 1. Task 2 is the lead's, in the MAIN checkout.
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/task_status.py`, `tests/test_flow_scripts.py`
 
-- [ ] 2. Every in-flight row settled
+- [x] 2. Every in-flight row settled
   - Card: [cards/02-settle.md](cards/02-settle.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: OPEN.md, ROADMAP.md, docs/pillars/

@@ -209,6 +209,11 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   unmarked and pay its setup in quick (test_export, test_decor_placement, test_handoffs...).
   Green quick is for iterating; close a task on the full run, plus `-m gate` after geometry,
   layout or gate changes.
+- **A random-draw test that passes alone is not cleared.** Hypothesis adds to its draws the
+  constants of every module of ours the process has loaded, whatever `derandomize` says, so a
+  rerun alone tries other cases: 4 of 150 were the same, measured on 2026-12-25. A real fault
+  ([P-5-421](pillars/P-5-look-and-feel/OPEN.md#p-5-421)) was written off as a busy machine that
+  way for five full runs. Run the example the failure printed, not the test.
 - **`conftest.gated_attempts` must pass the plan's `verticality` to `generate_validated`.**
   Without it the quality Draws judge every plan by `moderate`'s bands, so a `flat` plan failed
   all 32 Draws (~20 s each) and built the lowest score: slow, and not what a user's generate

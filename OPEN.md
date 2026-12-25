@@ -30,16 +30,16 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 
 | Pillar | Open | In flight | Parked | Waiting | Someday | Total | Already fixed |
 |---|---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 2 | 0 | 4 | 0 | 13 | 19 | 43 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 49 | 56 | 78 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 1 | 0 | 4 | 0 | 11 | 16 | 46 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 0 | 9 | 13 | 13 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 47 | 29 | 5 | 187 | 287 | 148 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 17 | 32 | 4 | 187 | 259 | 177 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 2 | 2 | 0 | 21 | 28 | 70 |
-| **All** | **49** | **55** | **48** | **9** | **394** | **555** | **521** |
+| **All** | **41** | **19** | **51** | **8** | **392** | **511** | **566** |
 
 ## Waiting on the user
 
@@ -49,8 +49,8 @@ layout, rooms, surfaces, decor, then the page.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-495 task 2](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) | The licence: PolyForm Noncommercial, MIT or GPL; whether levels made with the tool may be used in a game that is sold; the name on the copyright line; whether the mushroom models go. Asked in a dialog on 2026-12-25 | P-9 |
-| [P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418) | Rock painted as set stones in the fortress, the temple, the tomb and the wizard's lair: paint solid rock, treat those walls as built, or leave them. Asked in a dialog on 2026-12-25 | P-5 |
+| [The painted pack](packs/painted_all/SOURCE.md)'s licence | Its 58 pictures say MIT, so anyone may sell them, while the project is noncommercial from [step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) on. The same licence for both, or MIT for the pictures. To ask with the next questions | P-9 |
+| [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). Best after [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), which changes the mine's roof | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 5](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings seed 1's stage back: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
 
@@ -78,7 +78,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
-| [P-1-54](docs/pillars/P-1-web-app/OPEN.md#p-1-54) | Rule editor forms for every family | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 | [P-1-59](docs/pillars/P-1-web-app/OPEN.md#p-1-59) | No topology control before a build | open | [step 464 archive](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md#follow-ups) |
 
 ### P-2 Traversable
@@ -90,9 +89,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-2-10](docs/pillars/P-2-traversable/OPEN.md#p-2-10) | Intersecting corridors on the elevated path (seed 105770060) | parked | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) |
 | [P-2-11](docs/pillars/P-2-traversable/OPEN.md#p-2-11) | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) human acceptance walk (22.5) | waiting | M1 |
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](docs/pillars/P-2-traversable/slices/S-33-layout-repair/archive.md) |
-| [P-2-34](docs/pillars/P-2-traversable/OPEN.md#p-2-34) | A water column should be a waterfall pillar, not a flooded room | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
-| [P-2-35](docs/pillars/P-2-traversable/OPEN.md#p-2-35) | Stair landings don't follow real-world flight lengths | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
-| [P-2-36](docs/pillars/P-2-traversable/OPEN.md#p-2-36) | A spiral stair's ceiling is stepped like its floor | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -105,16 +101,13 @@ layout, rooms, surfaces, decor, then the page.
 | ID | Item | Status | Source |
 |---|---|---|---|
 | [P-4-16](docs/pillars/P-4-true-layout/OPEN.md#p-4-16) | Repeated slab breaks reachable-only | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
-| [P-4-17](docs/pillars/P-4-true-layout/OPEN.md#p-4-17) | Rooms coloured by District on the Map | in flight ([step 378](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md)) | [step 78 archive](docs/pillars/P-4-true-layout/slices/S-78-district-map/archive.md#follow-ups) |
-| [P-4-18](docs/pillars/P-4-true-layout/OPEN.md#p-4-18) | Map key covers rooms | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
-| [P-4-19](docs/pillars/P-4-true-layout/OPEN.md#p-4-19) | District names in the key only | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
 | ID | Item | Status | Source |
 |---|---|---|---|
 | [P-5-1](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-1) | Normal maps ([ZG-Req-16](docs/umbrella/requirements.md#requirement-16-procedural-normal-maps)) and the preview's normal half | parked | [step 4 archive](docs/pillars/P-5-look-and-feel/slices/S-4-interesting-textures/archive.md) |
-| [P-5-4](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-4) | Stairs: two shapes, all alike, square in caves | open | the user, 2026-11-22, in [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes); steps [8](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) and [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) archives |
+| [P-5-4](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-4) | Stairs all look alike, and are square in caves | open | the user, 2026-11-22, in [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes); steps [8](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) and [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) archives |
 | [P-5-13](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-13) | Shoreline below water; 150 u vs 160 u position drift (size half fixed, `a21413f`) | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-5-31](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-31) | Room view's slow first call | parked | [step 15 archive](docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/archive.md) |
 | [P-5-32](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-32) | Boulders are square-cut blocks | in flight ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
@@ -123,50 +116,23 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-36](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-36) | Look: [step 29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md) cave clumps | waiting | [step 29 archive](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) |
 | [P-5-37](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-37) | Look: [step 21](docs/pillars/P-5-look-and-feel/slices/S-21-cave/tasks.md) caves (acceptance skipped) | waiting | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
 | [P-5-179](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-179) | City roofs render as sky | open | [step 106 look](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/cards/04-look.md) |
-| [P-5-198](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-198) | Breach throat a giant-tall strip | in flight | [step 336 archive](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/archive.md#follow-ups) |
-| [P-5-201](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-201) | Brick wedges over breach corners | in flight | [step 336 archive](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/archive.md#follow-ups) |
-| [P-5-206](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-206) | Throne in front of the dais | in flight ([step 365](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md)) | [step 349 archive](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/archive.md#follow-ups) |
-| [P-5-207](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-207) | Ordinary door throats | in flight | [step 350 archive](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/archive.md#follow-ups) |
-| [P-5-217](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-217) | Floor stalagmites not sunk like stock | in flight ([step 359](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md)) | [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups) |
-| [P-5-218](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-218) | Fewer cave columns fit | in flight ([step 359](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md)) | [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups) |
-| [P-5-229](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-229) | Column spots still empty | in flight ([step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md)) | [step 359 archive](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/archive.md#follow-ups) |
+| [P-5-217](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-217) | Floor stalagmites not sunk | parked (low value) | [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups) |
 | [P-5-231](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-231) | Natural wall-to-ground transition | parked | [step 334 archive](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/archive.md#follow-ups) |
 | [P-5-237](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-237) | Open-source EQ-like tree textures | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
-| [P-5-248](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-248) | Room-tool move ignores seat spacing | in flight ([step 384](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md)) | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
-| [P-5-251](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-251) | Forge and bunk sets find no spot | in flight ([step 381](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md)) | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
-| [P-5-252](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-252) | Chamber furniture trim reaches typed rooms | in flight ([step 381](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md)) | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
-| [P-5-255](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-255) | Expected counts miss the defining set | in flight ([step 384](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md)) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
-| [P-5-256](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-256) | Second forge set dropped | in flight ([step 384](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md)) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
-| [P-5-257](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-257) | Forge set misses a blocked far end | in flight ([step 384](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md)) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
-| [P-5-261](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-261) | Voronoi wander lips by doors | in flight ([step 386](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md)) | [step 385 archive](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/archive.md#follow-ups) |
-| [P-5-262](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-262) | Hewn corner lips by doors | in flight ([step 387](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md)) | [step 386 archive](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/archive.md#follow-ups) |
+| [P-5-251](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-251) | Half the barracks have no beds | open | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
 | [P-5-265](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-265) | Props in liquid; lava fall clips ground | parked (top down) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
 | [P-5-266](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-266) | Throne focus and brazier symmetry | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 | [P-5-267](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-267) | Missing stalactite, cave seed 7 room_3 | parked (top down) | [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups) |
 | [P-5-268](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-268) | Slime props look weird | parked (top down) | [step 382 archive](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/archive.md#follow-ups) |
 | [P-5-269](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-269) | Liquids carve their path | parked (top down) | [step 384 archive](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/archive.md#follow-ups) |
 | [P-5-270](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-270) | Small rough rooms straighter by doors | parked (top down) | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
-| [P-5-274](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-274) | Race build profiles (shape, symmetry, ceiling, doorway by race) | in flight ([step 397](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md), [401](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md), [402](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md), [406](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md)) | the user, 2026-12-09 |
 | [P-5-275](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-275) | Dug mouths held square by relief | parked (top down) | [step 392 archive](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/archive.md#follow-ups) |
-| [P-5-276](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-276) | Goblin and gnoll build alike | in flight ([step 397](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md)) | [step 394 archive](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/archive.md#follow-ups) |
-| [P-5-283](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-283) | Contract: lips the Cells draw | in flight ([step 399](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md)) | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
-| [P-5-284](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-284) | Contract: narrow floor at doors | in flight ([step 399](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md)) | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
-| [P-5-285](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-285) | Contract: wander under the fill floor | in flight ([step 399](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md)) | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
-| [P-5-288](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-288) | Contract: sliver beside a slot | in flight ([step 399](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md)) | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
-| [P-5-300](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-300) | Lizardman and giant mix fell | in flight ([step 412](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
-| [P-5-301](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-301) | Whole tiles flatten small mixes | in flight ([step 412](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
-| [P-5-302](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-302) | Great hall not placed first | in flight ([step 411](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
-| [P-5-308](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-308) | Daises smaller than stock's | in flight ([step 407](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md)) | [step 404 archive](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/archive.md#follow-ups) |
-| [P-5-311](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-311) | Varied roofs short of stock | in flight ([step 409](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/tasks.md)) | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
-| [P-5-318](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-318) | Great hall as a hub | in flight ([step 411](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md)) | [step 408 archive](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/archive.md#follow-ups) |
-| [P-5-325](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-325) | Corridor clashes round a hub hall | in flight ([step 413](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md)) | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
-| [P-5-334](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-334) | Raced conflict drops left (103) | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
+| [P-5-308](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-308) | Daises smaller than stock's | parked (low value) | [step 404 archive](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/archive.md#follow-ups) |
+| [P-5-318](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-318) | Great hall as a hub | open | [step 408 archive](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/archive.md#follow-ups) |
+| [P-5-334](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-334) | Planned links dropped at a clash | parked (low value) | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-338](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-338) | Dais rooms taller | in flight ([step 426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-339](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-339) | Wall-to-wall stage dais | in flight ([step 426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-340](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-340) | Sunken central thoroughfare | in flight ([step 427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
-| [P-5-342](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-342) | Raced drops 103 to 115 | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
-| [P-5-343](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-343) | Unraced drops 135 left | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
-| [P-5-344](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-344) | Halls short of 3 links | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-345](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-345) | Hall ratio under master | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-346](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-346) | Hub not biggest in 5 zones | parked (low value) | [step 415 archive](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/archive.md#follow-ups) |
 | [P-5-350](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-350) | Straight link beside a stair: trial a jog, after phase 4d | open | [step 422 archive](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/archive.md#follow-ups) |
@@ -182,7 +148,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-363](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-363) | Doorway material scale and painter | parked (low value) | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
 | [P-5-364](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-364) | Sarnak flat Box roofs | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
 | [P-5-365](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-365) | Shaped fall lowers headroom | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
-| [P-5-378](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-378) | Doorway roof hole at the wall | open | [step 406 look](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) |
 | [P-5-379](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-379) | Kobold throne floor uses fortress paving | open | [step 46 look](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) |
 | [P-5-380](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-380) | Covered dirt blurry, misses walls | open | [step 281 look](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) |
 | [P-5-383](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-383) | Hewn and built clovers look alike | parked (low value) | [step 433 archive](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/archive.md#follow-ups) |
@@ -199,8 +164,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-406](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-406) | A raced zone's second hall barely leads the rooms after it | parked (low value) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-407](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-407) | Five themes share the plain dungeon pictures | in flight ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)) | the theme materials ruling, 2026-12-23 ([P-5 decisions](docs/pillars/P-5-look-and-feel/DECISIONS.md#settled-dont-relitigate)) |
 | [P-5-408](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-408) | A brick doorway frame smears beside the opening | open | [step 483 archive](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/archive.md#follow-ups) |
-| [P-5-410](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-410) | A small see-through gap over a tomb doorway, under a curved ceiling | open | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
-| [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | A carved band doesn't turn a room's corner cleanly: a trim piece over the corner | in flight ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
+| [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | Skulls cut at a room's corner: the wall of skulls goes | in flight ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
 
 | [P-5-412](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-412) | Laid paving bends over a floor's humps | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-413](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-413) | Laid roofs hang in folds like cloth | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
@@ -208,15 +172,15 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-415](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-415) | Ceiling panels cut at walls where whole ones fit | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-416](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-416) | Carved panels lose a side in the wizard's lair | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-417](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-417) | No door frames on the plain dungeon brick | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
-| [P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418) | Four themes' rock is painted as set stones | waiting | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418) | Four themes' rock is painted as set stones | in flight ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) tasks 9 and 10) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-419](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-419) | Rock picture jumps at a wall's bend | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-420](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-420) | Brick courses cut at floors, roofs and platforms | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-421](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-421) | A pit's slot off a clover room's floor | in flight ([step 492 task 5](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md)) | [the test-run check](docs/pillars/P-9-engineering/slices/S-492-honest-runs/requirements.md#introduction), 2026-12-25 |
 
 ### P-6 Iterative feedback
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8) | The authoring hand-off: nothing supports the manual finishing pass | open | gap 2026-11-27 |
 | [P-6-52](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-52) | Flood water leaks past doors | open | [S-61-edit-ops look](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) |
 
@@ -232,18 +196,12 @@ layout, rooms, surfaces, decor, then the page.
 | [P-7-22](docs/pillars/P-7-engaging/OPEN.md#p-7-22) | Rule-format gaps (wildcard kind, reattach side, budgets) | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-7-24](docs/pillars/P-7-engaging/OPEN.md#p-7-24) | Outdoor loop corridors lost to bigger rooms | open | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
 | [P-7-28](docs/pillars/P-7-engaging/OPEN.md#p-7-28) | Outdoor halls stop at ~1.6× | parked | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
-| [P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38) | Vertical travel: rests on long stairs, other stair and ramp types, water columns | open | the user, 2026-11-28 (step 32 look) |
 | [P-7-41](docs/pillars/P-7-engaging/OPEN.md#p-7-41) | Sinkholes, ravines, ruin stairs and wells not built (no survey signal for wells) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-35](docs/pillars/P-7-engaging/OPEN.md#p-7-35) | Look: palette and light across a Threshold | waiting | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-36](docs/pillars/P-7-engaging/OPEN.md#p-7-36) | Look: [step 22](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) District looks | waiting | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-37](docs/pillars/P-7-engaging/OPEN.md#p-7-37) | Look: [step 27](docs/pillars/P-7-engaging/slices/S-27-random-placement/tasks.md)'s angled openings and tunnels | waiting | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
-| [P-7-160](docs/pillars/P-7-engaging/OPEN.md#p-7-160) | Basin not symmetric | in flight ([step 371](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md)) | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 | [P-7-162](docs/pillars/P-7-engaging/OPEN.md#p-7-162) | Types and features from rules | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
-| [P-7-168](docs/pillars/P-7-engaging/OPEN.md#p-7-168) | Intruder links take the intruder's style; 2009 strip | in flight ([step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
-| [P-7-169](docs/pillars/P-7-engaging/OPEN.md#p-7-169) | Corner-hugging goblin doors in giant rooms | in flight ([step 391](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md)) | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
-| [P-7-170](docs/pillars/P-7-engaging/OPEN.md#p-7-170) | Districts flatten the graph | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-175](docs/pillars/P-7-engaging/OPEN.md#p-7-175) | Breaches read as clean cuts | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
-| [P-7-176](docs/pillars/P-7-engaging/OPEN.md#p-7-176) | Rooms that adjoin | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-177](docs/pillars/P-7-engaging/OPEN.md#p-7-177) | Long giant-goblin links | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-182](docs/pillars/P-7-engaging/OPEN.md#p-7-182) | L entry cut corner reads crooked | open | [S-369-entry-turns look](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) |
 | [P-7-183](docs/pillars/P-7-engaging/OPEN.md#p-7-183) | Classic layout: no Level per depth band | parked (low value) | [step 432 archive](docs/pillars/P-7-engaging/slices/S-432-deep-climax/archive.md#follow-ups) |
@@ -277,8 +235,8 @@ layout, rooms, surfaces, decor, then the page.
 
 ## Already fixed (dropped)
 
-491 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
-`OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
+The Summary's last column counts the items once recorded as open that are fixed or superseded. Each
+pillar's `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|

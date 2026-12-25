@@ -143,7 +143,6 @@ modules = [
 may_import = []
 modules = [
     "packs.wildenza_psx.convert",
-    "packs.stayretro_mushrooms.convert",
 ]
 
 # Reads asset packs from disk.
@@ -321,6 +320,7 @@ modules = [
     "analyzer.extractor",
     "analyzer.inspect",
     "analyzer.rof2check",
+    "analyzer.still",  # a still picture of a built zone, drawn from its .eqg
     "analyzer.style_builder",
     "analyzer.zonelist",  # the stock zone names an Export can take over
     "exporters",  # the empty package file

@@ -38,7 +38,7 @@ parents, listed in the [pillar README](../README.md#proposed-product-requirement
 | <a id="p-9-req-8"></a>P-9-Req-8 | Test tiers: quick on every edit, full once at a task's close, gate after geometry, layout or gate changes | proposed: [ZG-Req-38](../README.md#zg-req-38) | Built ([step 28](slices/S-28-test-speed/tasks.md)) |
 | <a id="p-9-req-9"></a>P-9-Req-9 | Heavy runs (full, gate, sweeps) are serialised across agents by a lock for the whole machine | proposed: [ZG-Req-39](../README.md#zg-req-39) | Planned ([project-docs task 5](slices/S-project-docs/cards/05-tooling.md), `scripts/heavy.py`) ([P-9-3](OPEN.md#p-9-3)) |
 | <a id="p-9-req-10"></a>P-9-Req-10 | Continuous integration, releases, and migration of saved builds across format changes | proposed: [ZG-Req-40](../README.md#zg-req-40) | Not built ([P-9-1](OPEN.md#p-9-1)) |
-| <a id="p-9-req-11"></a>P-9-Req-11 | A slice closes only when its pillar's `DESIGN.md` describes the new behaviour and its follow-ups are in its `OPEN.md` | proposed: [ZG-Req-41](../README.md#zg-req-41) | Planned ([project-docs task 4](slices/S-project-docs/cards/04-roadmap.md)) |
+| <a id="p-9-req-11"></a>P-9-Req-11 | A slice closes only when its pillar's `DESIGN.md` describes the new behaviour and its follow-ups are in its `OPEN.md` | proposed: [ZG-Req-41](../README.md#zg-req-41) | Met for the lists: `task_status.py --check` finds a follow-up no `OPEN.md` lists and a row in flight under finished steps, and a test holds it at no problem ([step 490](slices/S-490-true-trackers/tasks.md)). That a `DESIGN.md` says how the system works now is the close's own reading |
 | <a id="p-9-req-12"></a>P-9-Req-12 | A failure dashboard over `output/validation_failures.jsonl` and sweep results | proposed: [ZG-Req-42](../README.md#zg-req-42) | Not built ([P-9-2](OPEN.md#p-9-2)) |
 
 ## Traceability
@@ -57,7 +57,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | [P-9-Req-8](#p-9-req-8) | [step 28](slices/S-28-test-speed/tasks.md) |
 | [P-9-Req-9](#p-9-req-9) | project-docs (task 5, planned) |
 | [P-9-Req-10](#p-9-req-10) | none |
-| [P-9-Req-11](#p-9-req-11) | project-docs (task 4, planned) |
+| [P-9-Req-11](#p-9-req-11) | project-docs, [step 490](slices/S-490-true-trackers/tasks.md) |
 | [P-9-Req-12](#p-9-req-12) | none |
 
 ## Slices
@@ -119,7 +119,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 376 | [`S-376-seat-count`](slices/S-376-seat-count/tasks.md) | done 2026-12-09 | 2 | The intruder seat counts without drawing pits (P-9-84) |
 | 379 | [`S-379-route-reuse`](slices/S-379-route-reuse/tasks.md) | done 2026-12-09 | 2 | The seat count plans each route once (P-9-85) |
 | 405 | [`S-405-room-corpus-size`](slices/S-405-room-corpus-size/tasks.md) | done 2026-12-10 | 2 | Compact height grids: the room corpus well under its 5.0 MB budget (P-9-88) |
-| 437 | [`S-437-one-look-list`](slices/S-437-one-look-list/tasks.md) | in flight | — | One running look list; decisions as problem and approach, no quotes |
+| 437 | [`S-437-one-look-list`](slices/S-437-one-look-list/tasks.md) | done 2026-12-25 | 2 | One running look list; decisions as problem and approach, no quotes |
 | 460 | [`S-460-rearch-decisions`](slices/S-460-rearch-decisions/tasks.md) | done 2026-12-21 | 2 | Re-architecture phase 0: decisions, branches settled, replaced looks dropped |
 | 461 | [`S-461-safety-nets`](slices/S-461-safety-nets/tasks.md) | done 2026-12-21 | 21 | Re-architecture phase 1: the equivalence corpus, the part map, the commit check, checks on push |
 | 462 | [`S-462-client-proof`](slices/S-462-client-proof/tasks.md) | done 2026-12-21 | 1 | Re-architecture phase 2: three exports loaded in the RoF2 client |
@@ -149,6 +149,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 491 | [`S-491-first-install`](slices/S-491-first-install/tasks.md) | in flight | — | Re-architecture phase 7, first piece: `pip install` of a checkout gives an `eq-s3d` command that builds and exports glTF with no EverQuest install, proved on GitHub |
 | 492 | [`S-492-honest-runs`](slices/S-492-honest-runs/tasks.md) | in flight | — | Tests that time the machine run alone, a tier is one command that leaves a line with its commit, the full suite runs on GitHub every night in parts, and a corpus case fails when it loses what it is there for |
 | 495 | [`S-495-licence`](slices/S-495-licence/tasks.md) | queued | — | One licence, the owner's choice, with its whole text; no code that follows a GPL program; the licence, the credits and other people's notices travel with the package and the site |
+| 499 | [`S-499-opens-in-both`](slices/S-499-opens-in-both/tasks.md) | queued | — | A script builds one dungeon a theme, opens each in Godot and walks it; the owner walks three levels in the RoF2 client that hold between them all a dungeon export can hold |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

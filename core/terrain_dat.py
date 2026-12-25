@@ -34,15 +34,16 @@ Binary layout (little-endian), as EQEmu/zone-utilities
 
 (zone-utilities reads the light effect as 9 floats and a float; stock files agree.)
 
-**The frame** is the EQEmu server's (its ``Map::LoadV2``, what ``#loc`` reads):
-x runs with latitude, y with longitude; a tile starts at
-``((lat - 100000) * size, (lng - 100000) * size)`` (:meth:`EqtzZone.tile_origin`,
-``size`` = ``units_per_vert * quads_per_tile``). A quad's row steps x and its
-column steps y; height ``row * (q + 1) + col``; a quad flagged 0x01 is a hole
-(the server's maps leave them out too). Objects are
-placed with LoadV2's own order of scale, turns and moves (:func:`_group_xform`),
-then x and y swapped into this frame, so they sit on the terrain as the server
-sees them (checked against the server's ``maps/base/cryptofshade.map``).
+**The frame** is the server's own (what ``#loc`` reads): x runs with latitude, y
+with longitude; a tile starts at ``((lat - 100000) * size, (lng - 100000) * size)``
+(:meth:`EqtzZone.tile_origin`, ``size`` = ``units_per_vert * quads_per_tile``). A
+quad's row steps x and its column steps y; height ``row * (q + 1) + col``; a quad
+flagged 0x01 is a hole (the server's maps leave them out too).
+
+**Left out: putting the placed objects in the world.** The placeables and ``.tog``
+groups are read as the file holds them, but nothing here scales, turns or moves a
+model to its spot. Whoever needs that again works it out from the file's own
+fields and a stock zone, not from another program.
 """
 
 from __future__ import annotations
@@ -255,59 +256,6 @@ def parse_tog(data: bytes) -> List[TogObject]:
 
 
 # ---------------------------------------------------------------------------
-# Placing
-# ---------------------------------------------------------------------------
-
-_DEG = 3.14159 / 180.0        # the server's own constant
-
-
-def _rx(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-
-
-def _ry(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
-
-
-def _rz(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-
-
-@dataclass
-class Placement:
-    """One model placed in a group, with everything the server's ``Map::LoadV2``
-    uses to put it in the world."""
-    model: str
-    pos: Tuple[float, float, float]
-    rot: Tuple[float, float, float]                  # degrees
-    scale: Tuple[float, float, float]
-    group_pos: Tuple[float, float, float]
-    group_rot: Tuple[float, float, float]            # degrees
-    group_scale: Tuple[float, float, float]
-    tile: Tuple[float, float, float]
-
-    def transform(self, pts: np.ndarray) -> np.ndarray:
-        """Model-space points (N, 3) to the server frame, as ``Map::LoadV2``:
-        scale, move to the placeable's spot, the group's x and y turns, the
-        placeable's turns about its (x-turned) spot, the group's z turn and scale,
-        the tile corner and the group's spot, then x and y swapped."""
-        p = np.asarray(self.pos, float)
-        g = [a * _DEG for a in self.group_rot]
-        r = [a * _DEG for a in self.rot]
-        v = pts * np.asarray(self.scale) + p
-        gxy = _ry(g[1]) @ _rx(g[0])
-        corr = _rx(g[0]) @ p
-        own = _rz(r[2]) @ _ry(-r[1]) @ _rx(r[0])
-        v = (v @ gxy.T - corr) @ own.T + corr
-        v = (v @ _rz(g[2]).T) * np.asarray(self.group_scale)
-        v = v + np.asarray(self.tile) + np.asarray(self.group_pos)
-        return v[:, [1, 0, 2]]
-
-
-# ---------------------------------------------------------------------------
 # The zone
 # ---------------------------------------------------------------------------
 
@@ -362,44 +310,6 @@ class EqtzZone:
             return np.zeros((0, 3)), np.zeros((0, 3), np.int64)
         return np.concatenate(verts).astype(np.float64), np.concatenate(faces).astype(np.int64)
 
-    def height_at(self, t: DatTile, x: float, y: float) -> float:
-        """The terrain height under a placeable at tile-local (x, y) (the
-        server's wrap and ``HeightWithinQuad``: x is the column, y the row)."""
-        q, u = self.header.quads_per_tile, self.header.units_per_vert
-        size = q * u
-
-        def wrap(v):
-            return v + (-int(v / size) + 1) * size if v < 0 else math.fmod(v, size)
-
-        ax, ay = wrap(x), wrap(y)
-        row, col = min(int(ay / u), q - 1), min(int(ax / u), q - 1)
-        h = t.heights
-        i = row * (q + 1) + col
-        z1, z2, z3, z4 = h[i], h[i + q + 1], h[i + q + 2], h[i + 1]
-        fr, fc = ay / u - row, ax / u - col               # along the row (x) and col (y)
-        # The server splits this quad on its V1-V3 diagonal here (its mesh uses V2-V4).
-        if fc <= fr:
-            return float(z1 + (z2 - z1) * fr + (z3 - z2) * fc)
-        return float(z1 + (z4 - z1) * fc + (z3 - z4) * fr)
-
-    def placements(self) -> List[Placement]:
-        """Every model the zone places: each tile's single placeables and the
-        objects of its ``.tog`` groups."""
-        out: List[Placement] = []
-        one = (1.0, 1.0, 1.0)
-        zero = (0.0, 0.0, 0.0)
-        for t in self.dat.tiles:
-            sx, sy = self.tile_origin(t)
-            for p in t.placeables:
-                out.append(Placement(p.model, zero, p.rot, p.scale, (p.x, p.y, p.z), zero,
-                                     one, (sy, sx, self.height_at(t, p.x, p.y))))
-            for ref in t.togs:
-                gpos = (ref.x, ref.y, ref.z + ref.scale[2] * ref.z_adjust)
-                for o in self.togs.get(ref.name.lower(), []):
-                    out.append(Placement(o.model, (o.x, o.y, o.z), o.rot, (o.scale,) * 3,
-                                         gpos, ref.rot, ref.scale, (sy, sx, 0.0)))
-        return out
-
     def regions(self) -> List[ZonRegion]:
         """Every area as a ``ZonRegion`` in the terrain's (the server map's) frame.
 
@@ -417,18 +327,28 @@ class EqtzZone:
         and y (icefall's ``ASL`` ice only) are not kept. Each is named by its
         kind as the server reads it (:attr:`DatArea.region_name`): stock water
         named without ``AWT`` (14 areas in atiiki, direwind, elddar, mesa,
-        southro and steppes) gains the prefix (S-210)."""
+        southro and steppes) gains the prefix (S-210).
+
+        The ground under an area is the terrain's at its centre
+        (:meth:`_area_ground`)."""
         out = []
         for t in self.dat.tiles:
             sx, sy = self.tile_origin(t)
             for a in t.areas:
-                h = self.height_at(t, a.x, a.y)
-                out.append(ZonRegion(a.region_name, center_x=a.y + sx, center_y=a.x + sy,
-                                     center_z=a.z + h, rotation=-math.radians(a.rot[2]),
+                x, y = a.y + sx, a.x + sy
+                out.append(ZonRegion(a.region_name, center_x=x, center_y=y,
+                                     center_z=a.z + self._area_ground(x, y),
+                                     rotation=-math.radians(a.rot[2]),
                                      extend_x=abs(a.size[1] * a.scale[1]) / 2,
                                      extend_y=abs(a.size[0] * a.scale[0]) / 2,
                                      extend_z=abs(a.size[2] * a.scale[2]) / 2))
         return out
+
+    def _area_ground(self, x: float, y: float) -> float:
+        """The ground an area stands on: :meth:`ground_at` at its own world point,
+        and 0 where there is none (off the tiles or over a hole)."""
+        height = float(self.ground_at(np.array([x]), np.array([y]))[0])
+        return 0.0 if math.isnan(height) else height
 
     def ground_at(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         """The terrain mesh's height at server-frame points (x, y), on

@@ -16,3 +16,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2. The lead's, in the MAIN checkout.
 - An item is fixed only when the code shows it, not because its step closed.
 
 ## Result
+✔ this commit: the 42 rows settled (27 fixed, 4 overtaken, 4 built and waiting on their step's look, 7 still there and reworded), ten more that were built but still listed; `task_status.py --check` went from 94 problems to 3, all in steps 419 and 421

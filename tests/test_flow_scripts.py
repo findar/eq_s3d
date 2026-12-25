@@ -40,6 +40,7 @@ def test_count_skips_fixed(tmp_path):
 def test_repo_tables_are_current():
     assert open_summary.main(["--check"]) == 0
     assert roadmap_slices.main(["--check"]) == 0
+    assert task_status.check() == []
 
 
 def test_goal_buckets():

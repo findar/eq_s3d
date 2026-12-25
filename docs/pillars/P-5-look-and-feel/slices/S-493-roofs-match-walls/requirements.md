@@ -20,7 +20,7 @@ The approach: **a natural wall brings its own roof.** Tried in memory on six of 
 | <a id="s-493-req-2"></a>S-493-Req-2 | A floor whose wall style asks for rock is rock, not polished stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-3"></a>S-493-Req-3 | A test over every theme and many seeds holds both, so no later theme or recipe can bring the clash back | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-4"></a>S-493-Req-4 | A floor or a roof in a laid picture (paving, tiles, brick vaults, coffers) lies flat; rock, earth and ice keep their rise and fall ([P-5-412](../../OPEN.md#p-5-412), [P-5-413](../../OPEN.md#p-5-413)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-493-req-5"></a>S-493-Req-5 | A laid roof is set out from its room's walls: whole panels where they fit, the same cut at both sides where they don't ([P-5-415](../../OPEN.md#p-5-415)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-5"></a>S-493-Req-5 | A laid roof is set out from its room's walls: whole panels where they fit; where they don't, the same cut at both sides, never to less than half a panel ([P-5-415](../../OPEN.md#p-5-415)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
@@ -31,4 +31,4 @@ The approach: **a natural wall brings its own roof.** Tried in memory on six of 
 
 ## Held files
 
-Only task 6's, [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py) and one call in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py): allowed by the lead, in the gap before phase 5's step 5. [`generators/wall_styles.py`](../../../../../generators/wall_styles.py) and [`generators/textures/`](../../../../../generators/textures) are free.
+Only task 6's, [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), one call in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py) and its line in the method table of [`generators/geometry.py`](../../../../../generators/geometry.py): allowed by the lead, in the gap before phase 5's step 5. [`generators/wall_styles.py`](../../../../../generators/wall_styles.py) and [`generators/textures/`](../../../../../generators/textures) are free.
