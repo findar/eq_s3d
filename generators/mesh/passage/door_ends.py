@@ -57,9 +57,8 @@ def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
     added (from polygon ``start``) whose corners past a door's plane lie within
     ``DOOR_TRIM_REACH`` of it is cut at the plane and keeps the part outside the room:
     a wall or ceiling face always, there meeting the room wall's jamb or lintel; an
-    up-facing face only when those corners lie on the floor the passage ends on there: the
-    room's, which reaches the plane and holds the rest, or a drop's edge, past which the
-    lower room's wall holds it up.
+    up-facing face only when those corners lie on the room's floor, which reaches the
+    plane and holds the rest. A drop's ledge (not on the room's floor) keeps its floor.
     No route decision or draw moves. ``doors`` is ``_door_planes``'s list; ``flared``
     ``(axis, plane)`` -> ``(lo, hi)``, a raced door's splay (``door_flares``), whose jambs
     are trimmed across its whole cut."""
@@ -86,7 +85,7 @@ def _trim_at_door(mb, poly: Polygon, axis: int, plane: float, inward: float, c0:
                   c1: float, floor: float, cut, fits: bool = True) -> List[Polygon]:
     """``poly`` less its part past one door's plane (``_trim_door_ends``): its pieces
     outside when it is a wall or ceiling face there, or an up-facing face lying on the
-    passage's end `floor` there; else itself."""
+    room's `floor` there; else itself."""
     from ...geometry import DOOR_TRIM_EPS, DOOR_TRIM_REACH, DOOR_TRIM_TOL, _fan_cut
     ids = (poly.v1, poly.v2, poly.v3)
     vs = [mb.vertices[i] for i in ids]

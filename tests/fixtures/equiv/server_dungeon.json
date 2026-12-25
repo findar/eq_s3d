@@ -17,8 +17,8 @@
   "zone_type": "fa91629af8d2220d",
   "rooms": "2c624232cdd22177",
   "seed": "3fdba35f04dc8c46",
-  "vertices": "02ca5d77cb438c1c",
-  "polygons": "b47f1606518fa827",
+  "vertices": "51a3fa9a83067347",
+  "polygons": "6c9a1c7d0e4c36d3",
   "materials": "2c624232cdd22177",
   "glb_url": "7bc1b05e8b7fa5a2",
   "zone_url": "6f4f28563f3c0415",
@@ -36,8 +36,8 @@
   "texture_override": "12ae32cb1ec02d01"
  },
  "files": {
-  "maps/server_dungeon.txt": "d90c491f8754a800",
-  "maps/server_dungeon_1.txt": "eeae4dd88faab2b7",
+  "maps/server_dungeon.txt": "dd6ee230a5faca76",
+  "maps/server_dungeon_1.txt": "56b69c2023899c68",
   "server_dungeon.attach.json": {
    "attachments": "4c35fbec467d65fc",
    "version": "d4735e3a265e16ee"
@@ -65,14 +65,14 @@
    "liquid_lava.txt": "e5777a2103322c2e",
    "dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "dungeon_floor_covered_rubble.dds": "3cab3d270830928b",
-   "ter_server_dungeon.ter": "fe51c26d28e20344",
+   "ter_server_dungeon.ter": "018845d6e59ce0b3",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
    "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
    "server_dungeon.zon": "6645cb9a60f3c1b8",
-   "(the archive)": "ffba4e3770aa40ab"
+   "(the archive)": "a02098406eedcdea"
   },
-  "server_dungeon.glb": "a758f095479f1d3d",
-  "server_dungeon.map.svg": "492a6b01416e18cc",
+  "server_dungeon.glb": "50288fd923c3285e",
+  "server_dungeon.map.svg": "bbcb081499da98db",
   "server_dungeon.request.json": {
    "mode": "733ccaa991e783a5",
    "controls": "70ad3ca50269f5ea",
@@ -119,14 +119,14 @@
   "server_dungeon.zone.json": {
    "name": "6ca249e890ab495b",
    "bounds": "f99213b0b48bf5d3",
-   "metrics": "690c411b0b593e5f",
+   "metrics": "b61ac8d3101c8ba3",
    "lights": "d4fa2d2c4174eb66",
    "regions": "2efdbd9344c93530",
    "rooms": "8cfef088902a7d7e",
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "f3078c324a1b8921",
+   "textures": "69a7e3c35e49ab6a",
    "sockets": "e0e7ae68acd56877",
    "seeds": "5991e31a04f9213a",
    "layout": "90ef2aec660dcf90",
@@ -136,7 +136,7 @@
    "seed": "3fdba35f04dc8c46",
    "mode": "733ccaa991e783a5",
    "map_files": "c0c5e39a4f198acf",
-   "outline": "d6c5001087edba3f",
+   "outline": "af0ff07a4d26ac66",
    "quality": "fb7e2974f919dcc0"
   }
  }

@@ -92,7 +92,8 @@ GOLDEN = {
     # that commit set was recorded on another machine and never matched here.
     # Recaptured by S-483 task 11 (a doorway frame's two sides step alike): with the old
     # `_surround_doors` it is 163ed249 again.
-    "dungeon_gnoll_temple": "f3eafcebe2cf815c9aad42ad",
+    # Recaptured by S-489 task 3: a door's cut never folds a wall's sloping foot.
+    "dungeon_gnoll_temple": "5af900330eb4715baf8c00d9",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat

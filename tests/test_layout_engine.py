@@ -106,7 +106,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
-        "66812d675441f21879ac31b291a2a594b7bce245493e3bbbbda62cf26dbcf2e3"),
+        "34887ce3ed4809c2c688a61621bbbc19ef07c6db3ab27fb22ee43429418a5b72"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -267,6 +267,8 @@ _GOLDENS = {
 # cuts follow the wall's courses; nothing else in the Zone_Spec moves. 6446e2dd's own pin
 # (8c3f45da) never matched its tree. With 6446e2dd^ (d167552e) the hashes are 69db8d79 and
 # f05b893b again.
+# temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by S-489 task 3: a door's cut never
+# folds a wall's sloping foot.
 #: Since S-465 a build reads nothing from an install, so a build with one is the build without
 #: (the with-install hashes, here until S-465 task 5, were these).
 GOLDENS = _GOLDENS

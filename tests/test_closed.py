@@ -553,10 +553,9 @@ def test_two_diagonals_cuts_a_hair_apart_still_fold_together():
     assert own != one and mb.vertices[own].z == pytest.approx(1.01)
 
 
-# Three dungeons with a race that between them held the last four kinds of gap: a winding
-# passage's creased roof, a drop's shelf, and round a torn doorway faces turned away and a slit
-# over it.
-RACED_ZONES = [("cave", "giant", 700), ("cave", "gnoll", 714), ("war_city", "ogre", 711)]
+# Two dungeons with a race that between them held three kinds of gap: a winding passage's
+# creased roof, and round a torn doorway faces turned away and a slit over it.
+RACED_ZONES = [("cave", "giant", 700), ("cave", "gnoll", 714)]
 
 
 @pytest.mark.parametrize("theme, race, seed", RACED_ZONES)

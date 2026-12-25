@@ -159,11 +159,9 @@ def _door_openings(room: RoomSpec, spec: ZoneSpec
 
 def _door_planes(cor: CorridorSpec, spec: ZoneSpec):
     """Each of ``cor``'s doors on its rooms' open walls: ``(axis, plane, inward, c0, c1,
-    floor, fits)``, ``axis`` 0 for an E or W wall (the plane an x) else 1, ``inward``
-    the sign into the room, ``c0..c1`` the opening along the wall, ``floor`` the height the
-    passage's floor ends on there (the room's floor, but ``cor.drop`` over it at a drop's
-    lower end, so the drop's floor ends at the wall too and leaves no shelf in the room),
-    ``fits`` whether the corridor as built meets the plane inside the opening.
+    room floor, fits)``, ``axis`` 0 for an E or W wall (the plane an x) else 1, ``inward``
+    the sign into the room, ``c0..c1`` the opening along the wall, ``fits`` whether the
+    corridor as built meets the plane inside the opening.
 
     A route line (``CorridorSpec.path``) is built as its own strip, and since step 263
     its door is cut where that strip crosses the plane (``_corridor_openings``), so it
@@ -172,7 +170,6 @@ def _door_planes(cor: CorridorSpec, spec: ZoneSpec):
     252), its walls and ceiling running on into the room as before step 256."""
     rooms = {r.id: r for r in spec.rooms}
     line = cor.path if len(cor.path or ()) >= 2 and cor.steps == 0 and not cor.bridge else None
-    low_end = drop_end(cor, rooms)
     doors = []
     for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
         room = rooms.get(rid)
@@ -191,8 +188,7 @@ def _door_planes(cor: CorridorSpec, spec: ZoneSpec):
             if line is not None:
                 cuts = _strip_crossing(line, cor.width / 2, end == "from", axis, plane)
                 fits = cuts is None or (cuts[0] >= c0 - DOOR_FIT_TOL and cuts[1] <= c1 + DOOR_FIT_TOL)
-            floor = room.floor_z + (cor.drop if end == low_end else 0.0)
-            doors.append((axis, plane, inward, c0, c1, floor, fits))
+            doors.append((axis, plane, inward, c0, c1, room.floor_z, fits))
     return doors
 
 
