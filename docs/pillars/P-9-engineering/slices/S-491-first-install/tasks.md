@@ -9,7 +9,7 @@ Expected merges into master: 1.
 
 ## Tasks
 
-- [ ] 1. It installs, and GitHub proves it
+- [x] 1. It installs, and GitHub proves it
   - Card: [cards/01-install.md](cards/01-install.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `pyproject.toml` (new), `scripts/check_install.py` (new), `tests/test_install.py` (new), `.github/workflows/install.yml` (new), `main.py` (`cmd_edit` only), README.md

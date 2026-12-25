@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -456,7 +457,12 @@ def cmd_edit(zone: str, version: str, name: str, params: list[str]) -> None:
     """``--edit <zone> <version> <op> [key=value ...]`` (zone-generator-edits Req 3.6): the edit
     route's own path (``server.app.edit_zone``) with one op of ``ai.edits.OPS``, on a zone in the
     Server's output folder. Prints the new version, its op and notes; an edit that applies
-    nothing exits 1 with why, a bad zone, version or parameter exits 2."""
+    nothing exits 1 with why, a bad zone, version or parameter exits 2. An installed copy has no
+    ``server`` package, so there it exits 2 saying so."""
+    if importlib.util.find_spec("server") is None:
+        print("error: --edit needs the server, which an installed copy leaves out: run it from "
+              "a checkout", file=sys.stderr)
+        sys.exit(2)
     from fastapi import HTTPException
 
     import server.app as app_mod
