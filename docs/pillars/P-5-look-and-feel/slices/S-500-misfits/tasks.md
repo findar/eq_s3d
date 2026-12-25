@@ -5,7 +5,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 Tasks 1, 2 and 3 are small and share one branch: three `Behaviour:` commits, each with the corpus re-recorded, and one quick tier at the end. Tasks 6 and 11 share another, `Behaviour:` too.
 
-Expected merges into master: 4: tasks 1 to 3; the sheets; the picked colours; and the rock from the art pipeline (task 10).
+Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; and from the art pipeline the rock (task 10) and the ice keep's roof (task 14).
 
 ## Tasks
 
@@ -60,8 +60,24 @@ Expected merges into master: 4: tasks 1 to 3; the sheets; the picked colours; an
   - Type: agent · Size: M · Depends: 2, 5, 6
   - Owns: `rules/doors/themes.toml`, `generators/transitions.py` (`finish_transitions`, `load_doorways`, `_doorways_file`, `doorway_material` only), `generators/textures/recipes.py` (`resolve` only), `generators/textures/factory.py`, `generators/textures/matched.py` (one new function), `generators/textures/brief.py` (`widen`, `collect` only), `generators/material_zone.py` (doorways only), `scripts/texture_gallery.py`, `styles/texture_sheet.json` (the doorway sheet's "what" only), `packs/painted_all/` (one picture out), `tests/test_transition_rules.py`, `tests/test_theme_colours.py`, and any other test that names a stone doorway picture; the texture gallery, the corpus and pins, made again
 
+- [ ] 12. Five roofs for the ice keep
+  - Card: [cards/12-ice-roofs.md](cards/12-ice-roofs.md)
+  - Type: agent · Size: S · Depends: 10
+  - Owns: nothing here: its sheet goes to the main checkout's `output/`
+  - Where: the art pipeline's session
+
+- [ ] 13. Pick the ice keep's roof
+  - Card: [cards/13-ice-pick.md](cards/13-ice-pick.md)
+  - Type: human · Size: S · Depends: 12
+
+- [ ] 14. The picked roof, in the pack
+  - Card: [cards/14-ice-roof.md](cards/14-ice-roof.md)
+  - Type: agent · Size: S · Depends: 13, S-501/1
+  - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`, `tests/test_pack_ledger.py`; the corpus and pins, re-recorded
+  - Where: the art pipeline's session; the lead merges
+
 - [ ] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout

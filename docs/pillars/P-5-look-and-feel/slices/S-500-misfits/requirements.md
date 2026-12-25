@@ -25,6 +25,8 @@
 
 In real roofs of rock 0 to 0.4 of 100 points hang so in most dungeons, and 1.4 in the worst; in ours 0.3 to 1.7. In 37 real dungeons of the game's first years a floor and the wall over it are at most 12 apart in hue as a rule, and under 15 in 95 views of 100; the sunken ruin's are 27 apart in every room. In lightness nine of ten real ones differ by at most 16, and none by more than 41; the ice keep's differ by 31 and the temple's by 48. A real joint is the stone's own darker shade: 95 of 100 differ from it by less than 8, the wizard's lair's by 30.
 
+Added the same day: since [step 493](../S-493-roofs-match-walls/requirements.md) the ice keep's roof wears its wall's ice, as roofs of rock do. That picture's cracks run upright, and laid overhead they become long streaks. How much a picture's fine edges run one way, from 0 to 1: 0.61 for our ice wall; 0.22 to 0.38 for our nine other rocks a roof can wear; 0.04 to 0.30 for the ice most used on the roofs of Permafrost, Velketor's Labyrinth and Crystal Caverns, which hang the wall's own picture overhead.
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -37,6 +39,7 @@ In real roofs of rock 0 to 0.4 of 100 points hang so in most dungeons, and 1.4 i
 | <a id="s-500-req-6"></a>S-500-Req-6 | A painting of rock has no mark that shows where it repeats | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-7"></a>S-500-Req-7 | Rock is drawn as solid rock in the fortress, the temple, the tomb and the wizard's lair too: our own generated rock at first, then a painting the owner picks from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-8"></a>S-500-Req-8 | A temple's pools read as water | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-9"></a>S-500-Req-9 | The ice keep's roof reads as ice seen from below, with no streaks: a picture of its own, picked by the owner from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
