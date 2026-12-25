@@ -72,6 +72,9 @@ is `arena`.
 1. Generate a build, in the web UI or with `python main.py generate ...`. The web UI saves it
    under `output/web/<build>/v<n>/`, the command line under `output/<build>/v1/`. The command
    line takes `--dungeon-race` too, like the page's Race control.
+   With no setting a dungeon draws the accepted painted pictures
+   ([`packs/painted_all`](../packs/painted_all)), and our own generated textures where none is
+   painted.
 2. Export it:
 
    ```

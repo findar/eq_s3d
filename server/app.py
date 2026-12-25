@@ -41,7 +41,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, Strict
 
 from core.env import env_value
 from core.paths import OutputRoot, assert_output_allowed, new_zone_id
-from generators.builder import asked_pack, offered_packs, with_decor_layers, with_district_notes
+from generators.builder import (DEFAULT_PACK, asked_pack, offered_packs, with_decor_layers,
+                                with_district_notes)
 from generators.pipeline import (
     REASON_DEGRADED, REASON_EDIT, REASON_PINNED, generate_validated, GenerationFailed,
 )
@@ -61,6 +62,7 @@ from ai.schema import (
     DECOR_ZONE_TYPES, DEFAULT_DECOR, VALID_DECOR, decor_seed, rooms_seed,
     HIDDEN_WALL_ZONE_TYPES, VALID_HIDDEN_WALLS,
 )
+from server.licence_page import licence_page
 
 logger = logging.getLogger("eq_s3d.server")
 
@@ -700,10 +702,10 @@ class GenerateRequest(BaseModel):
         default=None, description="Textures: \"\" (default), recipe or library")
 
     # The committed art pack the build is asked for by name (S-483-Req-3): "" or left out
-    # none, else one of ``builder.offered_packs()`` (``/api/controls`` lists them). Saved with
+    # the default one (S-501), else one of ``builder.offered_packs()`` (``/api/controls`` lists them). Saved with
     # the request when one is asked, so a rebuild or an edit keeps its parent's.
     pack: Optional[StrictStr] = Field(
-        default=None, description="Art pack: \"\" (none) or a name /api/controls lists under pack")
+        default=None, description="Art pack: \"\" (the default) or a name /api/controls lists under pack")
 
     # Keep this build for its look link (step 342, S-342-Req-3; scripts/warm_looks.py): a
     # later generate with the same inputs and the same pinned seed is answered from it.
@@ -885,8 +887,8 @@ def list_controls():
                          "zone_types": list(HIDDEN_WALL_ZONE_TYPES)},
         "edit_ops": listing(),
         # S-483-Req-3: the committed art packs a build can be asked for, read from packs/
-        # on every call; "" (the default) asks for none.
-        "pack": {"values": offered_packs(), "default": ""},
+        # on every call, and the one a build draws with no ``pack`` (S-501).
+        "pack": {"values": offered_packs(), "default": DEFAULT_PACK.name},
     }
 
 
@@ -1007,6 +1009,13 @@ def _warm_dir() -> Path:
     return OUTPUT_DIR.parent / "warm"
 
 
+def _own_pack(req: GenerateRequest) -> bool:
+    """Whether the request's asked pack makes it a build of its own (S-483). Asking for the
+    default pack doesn't (S-501), except beside ``textures: library``, which leaves the
+    default pack out unless it is asked for."""
+    return bool(req.pack) and (req.pack != DEFAULT_PACK.name or req.textures == "library")
+
+
 def warm_key(*, plan: Optional[dict], landscape: dict, req: GenerateRequest,
              override: str) -> str:
     """The warm key of one generate (see above): a sha1 of its deciding inputs."""
@@ -1019,7 +1028,7 @@ def warm_key(*, plan: Optional[dict], landscape: dict, req: GenerateRequest,
         "landscape": landscape, "seed": req.seed, "decor_seed": req.decor_seed,
         "rooms_seed": req.rooms_seed, "textures": TEXTURE_CHOICES.get(req.textures or "", ""),
         "override": override,
-        **({"pack": req.pack} if req.pack else {}),     # S-483: an asked pack is its own build
+        **({"pack": req.pack} if _own_pack(req) else {}),
     }
     return hashlib.sha1(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -2592,6 +2601,13 @@ def serve_scripts_as_javascript() -> None:
 
 
 serve_scripts_as_javascript()
+
+
+@app.get("/licence.html")
+def licence():
+    """The page behind the viewer's "Licence and credits" button (S-501)."""
+    return Response(licence_page(), media_type="text/html")
+
 
 if WEB_DIST.exists():
     app.mount("/", StaticFiles(directory=str(WEB_DIST), html=True), name="web")

@@ -2,6 +2,16 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `1e49ab40` | [`analyzer/closed.py`](../../../../../analyzer/closed.py): where a player can see out of a dungeon |
+| 2 | `5f926ce4`, `a5cd1f11`, `f2cc10b9` | No gap at a doorway: a passage's roof meets its mouth, the wall over a door closes, a frame goes round the whole hole |
+| 6 | `168bcd33` | A doorway is never half walled up |
+| 3 | `a1ff101d`, `97bfe1a8` | The last ten kinds of gap, but one left on purpose (decision 5) |
+| 4 | `9ed4bbeb` | A dungeon a player can see out of is refused: about 1 in 40 of 199 |
+
+Merged in `31639312`, `c050a9fa` and `131e0c07`.
+
 ## Decisions
 
 1. Opening (2026-12-25): the check comes before the fixes, so the fixes are proved by it. It joins the gate last, and only after a sweep with no false alarm. Cities, wilderness and outdoor dungeons are not judged.

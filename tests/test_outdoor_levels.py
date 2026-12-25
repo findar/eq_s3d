@@ -128,8 +128,7 @@ def _boxes(spec):
     rooms = spec.to_dict()["rooms"]
     for r in rooms:
         for key in ("outline", "floor_material", "wall_material", "ceiling_material", "features", "pois",
-                    "prop_hints",
-                    "door_surround"):
+                    "prop_hints", "wall_frieze", "wall_panel", "door_surround"):
             r.pop(key, None)
     return rooms
 

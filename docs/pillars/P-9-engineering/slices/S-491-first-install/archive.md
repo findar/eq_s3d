@@ -2,6 +2,13 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `f79195b0` | `pip install .` gives an `eq-s3d` command; [`scripts/check_install.py`](../../../../../scripts/check_install.py) proves an installed copy builds what the checkout builds, on GitHub too |
+| 3 | `edaba165` | The page, the help and the README mark cities, wilderness and outdoor dungeons as early |
+
+Merged in `31846766` and `0477cb8a`.
+
 ## Decisions
 
 1. Opening (2026-12-25): the package takes the exact versions [`requirements.txt`](../../../../../requirements.txt) pins, because numpy, scipy and Pillow decide a build's bytes and it lives in an environment of its own until phase 8.

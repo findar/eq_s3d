@@ -93,20 +93,20 @@ _GOLDENS = {
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "4962d33223c9be1b8128917899b1753abb66b43f2377b5fdccb2f5af9844b325",
-        "52d1bb59efb7428d711d9027dd84b936b900aea548339fafe1997f21b8d636bd"),
+        "df6a0a0886f4803dfbd9bb89917153f783dd59b8d5d8f9e8ef6b4e918dc937d4"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "a0f05b16a32b86fe07fb9a12ec90909f1538c3d2e2f403495430dc9b6af573a5",
-        "c2fe26199932f07738a53885138606ee33ebff7ded84270a250c597a98b32a15"),
+        "0ae1756961b2da3806740cfbb7457c47d24991967449417d8928573c92537fba"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
-        "34887ce3ed4809c2c688a61621bbbc19ef07c6db3ab27fb22ee43429418a5b72"),
+        "eb8c178ccb5146b93893374efc59d7d04bd39386d174e4118ef974e883a498c7"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -195,7 +195,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "bdd3ce551e516b7780feaedc882377b63d3746c9d8ca2e31f841f4150a6ed1a3",
-        "6ebb0712921ca7a2eb7b01e0e3e9cefb4941f6813cbb35d8e5b4576cebc8c486"),
+        "d833c4a73fd64821c6267df62e1972066c4741a7a3ad0c3a71f733f9e8e8de21"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -269,6 +269,9 @@ _GOLDENS = {
 # f05b893b again.
 # temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by S-489 task 3: a door's cut never
 # folds a wall's sloping foot.
+# The four dungeon .eqg goldens recaptured by S-501 task 1 (the Zone_Specs unchanged):
+# a dungeon draws the painted pictures with no setting, and its carved bands and panels lie on
+# their courses.
 #: Since S-465 a build reads nothing from an install, so a build with one is the build without
 #: (the with-install hashes, here until S-465 task 5, were these).
 GOLDENS = _GOLDENS

@@ -750,8 +750,14 @@ full corpus passes with no re-record.
 
 ### Phase 7: installable, versioned, and out of the server
 
-- `pyproject.toml` with **today's package names**, Python 3.11 or later stated, and runtime,
-  server and test requirements split. Rule data (`rules/`, `styles/`, the shipped part of
+[Step 491](pillars/P-9-engineering/slices/S-491-first-install/archive.md) did its first piece ahead of
+its turn, for [the first release](../GOALS.md#first-release): `pyproject.toml` with today's package
+names, an `eq-s3d` command, and a check on GitHub that an installed copy builds what the checkout
+builds. The data is still found by its old lookups from the repository's root, so the resource helper
+and everything below it are still to do.
+
+- `pyproject.toml` with **today's package names**, Python 3.12 or later stated (the pinned numpy and
+  scipy need it), and runtime, server and test requirements split. Rule data (`rules/`, `styles/`, the shipped part of
   `assets/`) is found through one resource helper in place of the 45 repo-root lookups. The
   helper keeps today's repo-relative paths as its keys, because the browser stores saved rule
   edits under them (`server/browser_edits.py`).

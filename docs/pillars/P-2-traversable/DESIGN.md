@@ -30,6 +30,21 @@ floods it from the safe point.
 | Connectors | `check_connector` | a stair or Bridge isn't climbable or is walled through a room |
 | Placed models | [`analyzer/footprints.py`](../../../analyzer/footprints.py) | a Prop, Structure or tree cuts the way (`footprint_cut`), or an Enterable opening is under 8 u wide or high |
 
+A dungeon that passes is then asked whether it is **closed**: can a player standing in it see out of
+it ([`analyzer/closed.py`](../../../analyzer/closed.py) `closed_report`,
+[step 489](slices/S-489-closed-rooms/archive.md))? It finds every edge that meets no other face, drops
+those a wall hides, and looks at the rest from the nearest places a player fits at. It also looks all
+round from one place in every room and corridor, which finds a wall that is missing or faces out. A
+look that gets through refuses the attempt as an unwalkable one is refused. Three things it leaves alone:
+
+- a slit narrower than 0.3 u, seen from no more than a step away: a dungeon has about eight;
+- what is never drawn or is seen through, such as the clear panel of a rail;
+- cities, wilderness and outdoor dungeons.
+
+Over 199 dungeons of every theme and race it refused about 1 in 40, nearly all for the ledge of a drop
+(a floor 2 u into the lower room with nothing under it), which is left as it is on purpose. It adds
+about 0.2 s to a 16-room dungeon.
+
 Landscapes (`wilderness`, `outdoor_dungeon`) also run the bowl gate
 ([`analyzer/bowl_gate.py`](../../../analyzer/bowl_gate.py) `bowl_report` and `outdoor_dungeon_report`). It checks
 that nothing falls out of the world, that the Spawn reaches the playable ground, and that every
@@ -40,7 +55,7 @@ outdoor-dungeon room is reached from the outdoor Spawn.
 [`generators/pipeline.py`](../../../generators/pipeline.py) `generate_validated`:
 
 - Each attempt builds into `output/.attempts/<zone>/a<k>/`. An attempt passes when every room is reached, the corridors
-  pass and the format check passes. A pass moves into `v<n>/`. A fail is logged to
+  pass, a dungeon is closed and the format check passes. A pass moves into `v<n>/`. A fail is logged to
   `output/validation_failures.jsonl` and removed, so a rejected attempt leaves nothing behind.
 - Blame: on a random seed, the pipeline rerolls only the stage it blames: Decor (a new
   `decor_seed`) or the rooms (a new `rooms_seed`), at most twice per World (`MAX_STAGE_REROLLS`). After

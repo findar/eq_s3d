@@ -79,13 +79,15 @@ def test_a_named_material_draws_its_picture_and_the_rest_are_unchanged(sheet, no
     pack, pictures = sheet
     others = [("temple_floor", "floor"), ("tomb_wall", "wall"), ("wild_plains", "ground"),
               ("liquid_lava", "liquid"), ("city_ceiling", "ceiling")]
-    before = {n: _draw(n, c) for n, c in others}
-    with texture_packs([pack]):
-        data, mode = _draw("temple_wall", "wall")
-        assert mode == "pack" and data == picture_dds(pack.sheets.named["temple_wall"].picture)
-        assert np.array_equal(dds_to_rgb(data), pictures["temple_wall.png"][..., :3])
-        assert {n: _draw(n, c) for n, c in others} == before
-    assert _draw("temple_wall", "wall")[1] == "library"
+    with texture_mode("library"):       # beside the library's pictures: no default pack
+        before = {n: _draw(n, c) for n, c in others}
+        with texture_packs([pack]):
+            data, mode = _draw("temple_wall", "wall")
+            assert mode == "pack"
+            assert data == picture_dds(pack.sheets.named["temple_wall"].picture)
+            assert np.array_equal(dds_to_rgb(data), pictures["temple_wall.png"][..., :3])
+            assert {n: _draw(n, c) for n, c in others} == before
+        assert _draw("temple_wall", "wall")[1] == "library"
 
 
 @pytest.mark.parametrize("mode", ["procedural", "placeholder"])
@@ -128,14 +130,16 @@ def test_a_pack_picture_for_a_carved_tile_wins_and_a_pack_wall_is_carved_as_a_li
     """The pack's wall is the library's own temple wall picture, so its carved panel and
     doorway frame are the library's bytes, drawn ``pack``; its frieze has a picture of its own."""
     pack, pictures = sheet
-    library = {n: _draw(n, "wall") for n in ("temple_panel_wall", "temple_doorframe_wall")}
-    assert {m for _, m in library.values()} == {"library"}
-    with texture_packs([pack]):
-        frieze, mode = _draw("temple_frieze_wall", "wall")
-        assert mode == "pack" and np.array_equal(dds_to_rgb(frieze), pictures["frieze.png"][..., :3])
-        for name, (data, _) in library.items():
-            assert _draw(name, "wall") == (data, "pack"), name
-        assert factory.pack_source("temple_panel_wall").picture.file == "temple_wall.png"
+    with texture_mode("library"):       # beside the library's pictures: no default pack
+        library = {n: _draw(n, "wall") for n in ("temple_panel_wall", "temple_doorframe_wall")}
+        assert {m for _, m in library.values()} == {"library"}
+        with texture_packs([pack]):
+            frieze, mode = _draw("temple_frieze_wall", "wall")
+            assert mode == "pack"
+            assert np.array_equal(dds_to_rgb(frieze), pictures["frieze.png"][..., :3])
+            for name, (data, _) in library.items():
+                assert _draw(name, "wall") == (data, "pack"), name
+            assert factory.pack_source("temple_panel_wall").picture.file == "temple_wall.png"
 
 
 def test_two_packs_in_one_process_share_no_cached_picture(sheet, tmp_path, no_api_keys):
@@ -164,7 +168,7 @@ def test_a_build_reads_sheets_without_loading_models(tmp_path, monkeypatch):
     monkeypatch.setattr(packs, "load", lambda *a, **k: pytest.fail("a model was loaded"))
     monkeypatch.setattr(builder, "_SHEETS", {})
     got = builder.pack_sheets()
-    assert [p.name for p in got] == ["fixture", "s"]
+    assert [p.name for p in got] == ["fixture", "s", "painted_all"]
     assert not got[0].sheets and "temple_wall" in got[1].sheets.named
 
 
@@ -205,8 +209,10 @@ def test_a_build_packs_the_pictures_the_loop_and_names_the_pack(tmp_path, no_api
         assert np.array_equal(dds_to_rgb(arc.get(file)), pictures[picture][..., :3]), file
     texture = result.scene.textures[stem]
     assert texture.frames == (stem, f"{stem}_f01") and texture.frame_ms == 120
-    assert side["lava_floor"]["texture_mode"] == "library"
-    assert {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"} == {"forge"}
+    floor = side["lava_floor"]          # the setting's pack paints none: the default one does
+    assert (floor["texture_mode"], floor["pack"]) == ("pack", "painted_all")
+    packs = {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"}
+    assert packs == {"forge", "painted_all"}
 
 
 def test_a_covered_floor_of_a_pack_floor_is_that_floor_under_its_ground(tmp_path, no_api_keys):

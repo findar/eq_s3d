@@ -41,9 +41,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 
 | Requirement | Served by |
 |---|---|
-| [P-5-Req-1](#p-5-req-1) | pre-spec Phase 0 (profiles), [step 4](slices/S-4-interesting-textures/tasks.md) (texture profiles), steps [7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) and [27](../P-7-engaging/slices/S-27-random-placement/tasks.md) (stock scale and room-size spread), [step 11](slices/S-11-room-decor/tasks.md) (stock decor) |
+| [P-5-Req-1](#p-5-req-1) | pre-spec Phase 0 (profiles), [step 4](slices/S-4-interesting-textures/tasks.md) (texture profiles), steps [7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) and [27](../P-7-engaging/slices/S-27-random-placement/tasks.md) (stock scale and room-size spread), [step 11](slices/S-11-room-decor/tasks.md) (stock decor), steps [483](slices/S-483-accepted-packs/tasks.md) (accepted painted pictures) and [487](slices/S-487-ossuary-walls/tasks.md) (an ossuary's walls) |
 | [P-5-Req-2](#p-5-req-2) | none |
-| [P-5-Req-3](#p-5-req-3) | [step 3](slices/S-3-placeholder-textures/tasks.md) |
+| [P-5-Req-3](#p-5-req-3) | [step 3](slices/S-3-placeholder-textures/tasks.md), [step 483](slices/S-483-accepted-packs/tasks.md) (how many of a theme's surfaces are painted) |
 | [P-5-Req-4](#p-5-req-4) | [step 21](slices/S-21-cave/tasks.md), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (cave Districts), [step 29](slices/S-29-cave-clumps/tasks.md) (cave clumps) |
 
 ## Slices
@@ -221,6 +221,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 500 | [`S-500-misfits`](slices/S-500-misfits/tasks.md) | queued | — | What doesn't fit goes: painted earth over paving, a door's frame at the wrong end, a lone peak in a rock floor or roof, colours that don't belong together in three themes, blue joints, and a rock picture that shows where it repeats |
 | 501 | [`S-501-painted-default`](slices/S-501-painted-default/tasks.md) | queued | — | A dungeon built with no setting draws the painted pictures the owner accepted, and our own where nobody has painted one; the stock library is left to cities and wilderness |
 | 502 | [`S-502-doorways-and-halls`](slices/S-502-doorways-and-halls/tasks.md) | queued | — | A doorway cut in rock reads as a dug opening: the passage behind it is darker, and its top corners are cut in a shape the owner picks from five; no large hall stands as one bare box |
+| 503 | [`S-503-picked-liquids`](slices/S-503-picked-liquids/tasks.md) | queued | — | Lava, dark water and green slime are the three the owner picked, moving, at the size they were picked; a pack can name one liquid without changing the others |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

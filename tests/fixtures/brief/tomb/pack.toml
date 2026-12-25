@@ -22,5 +22,7 @@ craft_skull_wall_wall = { slot = "crafted" }
 liquid_water = { slot = "liquid" }
 tomb_ceiling = { slot = "surface" }
 tomb_floor = { slot = "surface" }
+tomb_rock_ceiling = { slot = "surface" }
+tomb_rock_floor = { slot = "surface" }
 tomb_rock_wall = { slot = "surface" }
 tomb_wall = { slot = "surface" }

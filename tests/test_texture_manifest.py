@@ -92,8 +92,8 @@ def test_x6_manifest_lists_every_material_once_with_its_polygons(tmp_path, no_ap
     for e in manifest:
         assert e["texture"] in packed
         assert (e["texture_set"], e["surface"], e["surface_class"]) == surface_of(e["material"])
-        assert e["texture_mode"] in ("placeholder", "procedural", "ai", "library", "vegetation",
-                                     "sites", "decor")
+        assert e["texture_mode"] in ("placeholder", "procedural", "ai", "library", "pack",
+                                     "vegetation", "sites", "decor")
 
 
 def test_a_blend_takes_its_first_textures_mode(tmp_path, no_api_keys):

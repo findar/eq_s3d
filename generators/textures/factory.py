@@ -4,12 +4,14 @@ generators/textures/factory.py
 Provider selection, caching, and the back-compatible generate_texture().
 
 Texture_Mode (placeholder textures spec Req 4; interesting textures spec
-Req 7): every surface the texture library has a pick for is drawn from it by
-default (``library``, S-219, made the default for dungeons and cities by
-S-241: the texture library pack, Kenney's CC0 pictures, whose ``[picks]``
-``library.py`` reads, S-466). A surface with
-no pick keeps what it drew before: a dungeon or city surface with a recipe
-(the sky: ``city_ceiling``) its recipe painter (``procedural``), lava (a pool's
+Req 7). A dungeon's room surface that no sheet pack paints is our own: its
+recipe painter (``procedural``), the fallback recipe too (S-501). Every other
+surface the texture library has a pick for (a city's, wilderness ground,
+liquids) is drawn from it by default (``library``, S-219, made the default for
+cities by S-241: the texture library pack, Kenney's CC0 pictures, whose
+``[picks]`` ``library.py`` reads, S-466). A surface with no pick keeps what it
+drew before: a city surface with a recipe (the sky: ``city_ceiling``) its
+recipe painter, lava (a pool's
 ``liquid_lava``, the wilderness's ``wild_lava``) its own painted lava
 (``procedural``, S-419: the pack has none), anything else a labelled
 Placeholder, as in step 3.
@@ -25,8 +27,10 @@ with no network and no key.
 
 A sheet pack's picture (``pack``, S-466, ``packed.py``) goes before all of that: a
 material a pack the build reads names (``texture_packs``, handed in by the builder for the
-build's thread) is drawn from it, unless a provider is forced (``set_provider``) or the
-build or the env asks for ``procedural`` or ``placeholder``. It wins over a wall's carved
+build's thread; outside a build the default packs, ``packed.default_packs``, S-501) is drawn
+from it, unless a provider is forced (``set_provider``) or the build or the env asks for
+``procedural`` or ``placeholder``. ``library`` leaves out the pack read by default, so it still
+draws the library's pictures; a pack named or asked for still wins. It wins over a wall's carved
 tiles too (a frieze, a panel, a doorway frame): a pack wall with no picture for them is
 carved as a library wall is.
 
@@ -38,6 +42,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from pathlib import Path
 from typing import Dict, Iterator, Optional, Sequence, Tuple
 
 import numpy as np
@@ -49,8 +54,10 @@ from .procedural import ProceduralProvider, RecipeProvider
 from .placeholder import PlaceholderProvider
 from .recipes import (covered_recipes as _covered_recipes, painted as _painted,
                       resolve as _resolve_recipe)
+from .conformance import theme_for
 from .library import LibraryProvider, pick as _library_pick
-from .packed import Found, Picture, SheetPack, find as _pack_find
+from .packed import (PACKS_SETTING, Found, Picture, SheetPack, default_packs, folders_named,
+                     find as _pack_find)
 
 TEXTURE_MODES = ("placeholder", "procedural", "library")
 
@@ -58,8 +65,10 @@ _cache: Dict[Tuple, bytes] = {}
 _forced: Optional[TextureProvider] = None
 #: The build's own Texture_Mode (``texture_mode``); "" is the default rules.
 _build_mode: ContextVar[str] = ContextVar("texture_build_mode", default="")
-#: The sheet packs the build reads (``texture_packs``), first wins; none by default.
-_build_packs: ContextVar[Tuple[SheetPack, ...]] = ContextVar("texture_build_packs", default=())
+#: The sheet packs the build reads (``texture_packs``), first wins; None where no build has
+#: handed any: then the default ones (``packed.default_packs``).
+_build_packs: ContextVar[Optional[Tuple[SheetPack, ...]]] = ContextVar("texture_build_packs",
+                                                                     default=None)
 
 
 @contextmanager
@@ -93,13 +102,28 @@ def _override() -> str:
     return (env_value("EQ_S3D_TEXTURE_PROVIDER") or _build_mode.get() or "").lower()
 
 
+def setting_folders() -> Tuple[Path, ...]:
+    """The pack folders :data:`PACKS_SETTING` (the environment, else ``.env``) names."""
+    return folders_named(env_value(PACKS_SETTING) or "")
+
+
+def _packs_read() -> Tuple[SheetPack, ...]:
+    """The sheet packs pictures are drawn from now: those handed in (``texture_packs``), else
+    the default ones. Texture_Mode ``library`` leaves out a pack read only by default."""
+    packs = _build_packs.get()
+    if packs is None:
+        packs = default_packs(setting_folders())
+    if _override() == "library":
+        packs = tuple(p for p in packs if not p.by_default)
+    return packs
+
+
 def pack_found(name: str) -> Optional[Found]:
     """The sheet pack picture that draws material *name* in this build, or None: none when
     a provider is forced or the build draws ``procedural`` or ``placeholder``."""
-    packs = _build_packs.get()
-    if not packs or _forced is not None or _override() in ("procedural", "placeholder"):
+    if _forced is not None or _override() in ("procedural", "placeholder"):
         return None
-    return _pack_find(packs, name)
+    return _pack_find(_packs_read(), name)
 
 
 def pack_source(name: str) -> Optional[Found]:
@@ -160,6 +184,11 @@ def _has_recipe(name: str, surface_class: str) -> bool:
 CRAFTED_FAMILIES = ("polished", "vault")
 
 
+def _dungeon_surface(name: str, surface_class: str) -> bool:
+    """A room surface of a dungeon, which never takes a library picture on its own (S-501)."""
+    return surface_class in ("floor", "wall", "ceiling") and theme_for(name) == "dungeon"
+
+
 def _crafted(name: str, surface_class: str) -> bool:
     """A room surface whose own recipe (not the fallback) is a crafted family."""
     if surface_class not in ("floor", "wall", "ceiling"):
@@ -187,6 +216,10 @@ def get_provider(surface_class: str = "", name: str = "") -> TextureProvider:
         # library picture of water that its name would otherwise pick.
         if override != "placeholder" and _painted(name) is not None:
             return RecipeProvider()
+        # A dungeon's surface no pack paints is our own, never a stock picture, unless the
+        # library's pictures were asked for by name.
+        if override not in ("placeholder", "library") and _dungeon_surface(name, surface_class):
+            return RecipeProvider() if _has_recipe(name, surface_class) else ProceduralProvider()
         # A crafted material the user kept (a polished marble, a vault, 2026-12-12)
         # has no library picture of its own, so its recipe draws it, unless the
         # build asked for the library's pictures by name.
