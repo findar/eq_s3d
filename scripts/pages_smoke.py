@@ -14,10 +14,10 @@ it deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
-It also checks the accepted art packs (S-483): the first dungeon, built again from the page
-with the Art pack control set, draws materials from the pack where the build without it drew
-none; and the baseline page shows a row for every theme, the first with its count and a link
-that asks for the pack. ``--no-pack-checks`` leaves these two out.
+It also checks the accepted art packs (S-483, S-501): the first dungeon, asked for with no art
+pack, draws materials from the default one, and built again from the page with Recipe textures
+draws none; and the baseline page shows a row for every theme, the first with its count and a
+link that asks for the pack. ``--no-pack-checks`` leaves these two out.
 
 Needs ``pip install playwright`` and ``playwright install chromium``. It fails (exit 1) when
 the in-browser Python doesn't start, the build fails, or nothing is drawn in time.
@@ -509,53 +509,57 @@ PACK_READOUT_JS = """() => {
            link: location.search };
 }"""
 
-# In the viewer: set the Art pack control as a person would (its change handlers run); the
-# names it offers (from /api/controls) when called with null.
-PACK_SET_JS = """(name) => {
+# In the viewer: what the Art pack control offers (from /api/controls) and has chosen.
+PACK_OFFERED_JS = """() => {
   const e = document.getElementById("pack");
-  if (name === null) return [...e.options].map((o) => o.value).filter(Boolean);
-  e.value = name;
+  return { offered: [...e.options].map((o) => o.value).filter(Boolean), chosen: e.value };
+}"""
+
+# In the viewer: set the Textures control as a person would (its change handlers run).
+TEXTURES_SET_JS = """(value) => {
+  const e = document.getElementById("textures");
+  e.value = value;
   e.dispatchEvent(new Event("change", { bubbles: true }));
   e.dispatchEvent(new Event("input", { bubbles: true }));
-  return [e.value];
 }"""
 
 
 def pack_build(page, timeout: float, shot: str) -> list[str]:
-    """The viewer has just drawn the first dungeon, asked for with no art pack: its readout
-    names no material drawn by a pack. Set the Art pack control to the first pack the page
-    offers and press Generate (the page's own request, the same Controls and seed): the zone
-    builds, and its readout names at least one material drawn by the pack. Saves ``shot``.
+    """The viewer has just drawn the first dungeon, asked for with no art pack: the Art pack
+    control has the first pack it offers chosen, and the readout names materials that pack
+    drew. Choose Recipe textures and press Generate (the page's own request, the same Controls
+    and seed): the zone builds, and its readout names none drawn by a pack. Saves ``shot``.
     Returns the failures."""
     start = time.monotonic()
     plain = page.evaluate(PACK_READOUT_JS)
-    offered = page.evaluate(PACK_SET_JS, None)
-    if not offered:
+    control = page.evaluate(PACK_OFFERED_JS)
+    if not control["offered"]:
         return ["the page offers no art pack (/api/controls lists none under pack)"]
-    pack = offered[0]
-    page.evaluate(PACK_SET_JS, pack)
-    page.evaluate("() => { document.getElementById('status').textContent = 'waiting for the pack build'; }")
+    page.screenshot(path=shot)
+    page.evaluate(TEXTURES_SET_JS, "recipe")
+    page.evaluate("() => { document.getElementById('status').textContent = 'waiting for the recipe build'; }")
     page.locator("#generate").click()
     status = wait_built(page, timeout)
     page.wait_for_timeout(2000)
-    page.screenshot(path=shot)
-    asked = page.evaluate(PACK_READOUT_JS)
-    page.evaluate(PACK_SET_JS, "")
-    print(f"pack: asked for {pack!r}: {status!r}; {len(asked['packed'])} of {asked['materials']} "
-          f"materials drawn from the pack {asked['packed']}; Textures says {asked['textures']!r}; "
-          f"link {asked['link']!r}; with no pack {len(plain['packed'])} of {plain['materials']}; "
-          f"{time.monotonic() - start:.0f} s")
+    recipe = page.evaluate(PACK_READOUT_JS)
+    page.evaluate(TEXTURES_SET_JS, "")
+    print(f"pack: {control['chosen']!r} chosen; with no pack asked {len(plain['packed'])} of "
+          f"{plain['materials']} materials drawn from it {plain['packed']}; recipe: {status!r}, "
+          f"{len(recipe['packed'])} of {recipe['materials']}, Textures says "
+          f"{recipe['textures']!r}; {time.monotonic() - start:.0f} s")
     bad = []
-    if not BUILT.match(status):
-        return [f"the dungeon asked for with the art pack {pack} didn't build ({status!r})"]
-    if not plain["materials"] or plain["packed"]:
-        bad.append(f"a dungeon asked for with no art pack drew {plain['packed']} from one "
+    if control["chosen"] != control["offered"][0]:
+        bad.append(f"the Art pack control has {control['chosen']!r} chosen, not the pack")
+    if not plain["packed"]:
+        bad.append(f"a dungeon asked for with no art pack drew no material from the default one "
                    f"({plain['materials']} materials)")
-    if not asked["packed"]:
-        bad.append(f"the dungeon asked for with the art pack {pack} drew no material from it "
-                   f"({asked['materials']} materials)")
+    if not BUILT.match(status):
+        return [*bad, f"the dungeon with Recipe textures didn't build ({status!r})"]
+    if not recipe["materials"] or recipe["packed"]:
+        bad.append(f"a dungeon with Recipe textures drew {recipe['packed']} from a pack "
+                   f"({recipe['materials']} materials)")
     if not bad:
-        print("pack: passed (a build asked for with the pack draws its pictures; one without draws none)")
+        print("pack: passed (the default build draws the painted pictures; Recipe draws none)")
     return bad
 
 

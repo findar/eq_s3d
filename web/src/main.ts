@@ -1235,7 +1235,7 @@ async function refreshControls(): Promise<void> {
     fillList("dungeon-theme", listing.dungeon_theme);
     fillList("dungeon-race", listing.dungeon_race);
     fillList("elemental-tint", listing.elemental_tint);
-    fillPacks(listing.pack?.values ?? []);
+    fillPacks(listing.pack?.values ?? [], listing.pack?.default ?? "");
     copyDistrictOptions();
     fillDecorLayers(listing.decor_layers ?? []);
     setEditOps(listing.edit_ops ?? []);
@@ -1259,14 +1259,15 @@ async function refreshControls(): Promise<void> {
   syncControls();
 }
 
-// The Art pack list (S-483): "None", then each pack /api/controls lists by its own name,
-// keeping the user's choice when it survives (else None).
-function fillPacks(names: string[]): void {
+// The Art pack list (S-483): each pack /api/controls lists by its own name, keeping the
+// user's choice when it survives, else the default one (S-501), which is remembered on the
+// list so that a request leaves it out (address.ts packField).
+function fillPacks(names: string[], byDefault: string): void {
   const sel = $("pack") as HTMLSelectElement;
   const prev = sel.value;
-  for (const opt of Array.from(sel.options)) if (opt.value) opt.remove();
-  for (const name of names) sel.add(new Option(name, name));
-  sel.value = names.includes(prev) ? prev : "";
+  sel.replaceChildren(...names.map((name) => new Option(name, name)));
+  sel.dataset.default = byDefault;
+  sel.value = names.includes(prev) ? prev : byDefault;
 }
 
 function fillDecorLayers(layers: DecorLayerListing[]): void {

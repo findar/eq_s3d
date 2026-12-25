@@ -7,8 +7,10 @@ request, the way ``textures`` is.
 * ``/api/controls`` lists the offered packs under ``pack``;
 * a build asked for with ``pack`` draws the pack's pictures, names the pack in its answer and
   saves it with its request; a reroll and an edit keep it, and the versions listing names it;
-* the same request with no ``pack`` draws none and saves no ``pack`` key, and a warmed build
-  with the pack is not its answer;
+* the same request with no ``pack`` draws the default pack, the painted one (S-501), saves no
+  ``pack`` key, and is the same build: a warmed one answers either, but beside
+  ``textures: library`` the asked pack is a build of its own;
+* links made before S-501 open: ``pack=painted_all``, no ``pack``, and ``textures=recipe``;
 * a name that is not offered is a 400 naming the offered ones.
 
 One temple of 6 rooms is asked for with the pack once for the module (no shared build is
@@ -17,12 +19,14 @@ asked for with a pack); the tests read it and its later versions.
 
 from __future__ import annotations
 
+import html
 import json
 
 import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
+from server import licence_page
 from tests.test_pack_setting import PACK, _plain
 
 BODY = {"mode": "controls", "seed": 1,
@@ -57,9 +61,26 @@ def asked(tmp_path_factory):
         yield client, out, r.json()
 
 
+def test_the_licence_page_opens_on_a_local_server(asked):
+    client, _, _ = asked
+    r = client.get("/licence.html")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    text = html.unescape(r.text)
+    assert (licence_page.ROOT / "LICENSE").read_text(encoding="utf-8") in text
+    assert (licence_page.ROOT / "CREDITS.md").read_text(encoding="utf-8") in text
+    three = licence_page.THREE_LICENCE
+    notice = three.read_text(encoding="utf-8") if three.is_file() else licence_page.THREE_MISSING
+    assert notice in text
+
+
+def test_the_licence_page_says_when_threes_notice_is_missing(monkeypatch, tmp_path):
+    monkeypatch.setattr(licence_page, "THREE_LICENCE", tmp_path / "LICENSE")
+    assert html.escape(licence_page.THREE_MISSING) in licence_page.licence_page()
+
+
 def test_the_controls_list_the_offered_packs(asked):
     client, _, _ = asked
-    assert client.get("/api/controls").json()["pack"] == {"values": [PACK], "default": ""}
+    assert client.get("/api/controls").json()["pack"] == {"values": [PACK], "default": PACK}
 
 
 def test_an_asked_build_draws_names_and_saves_the_pack(asked):
@@ -87,22 +108,38 @@ def test_a_reroll_and_an_edit_keep_the_pack(asked):
     assert len(listing) == 3 and {v["pack"] for v in listing} == {PACK}
 
 
-def test_the_same_request_unasked_draws_no_pack(asked):
-    """Sent after the asked build, on the same server: nothing of it is left behind. The
-    asked build was kept warm, and it is the answer to its own request only."""
-    client, out, answer = asked
-    again = client.post("/api/generate", json={**BODY, "pack": PACK})
-    assert again.status_code == 200 and again.json()["id"] == answer["id"]     # the warm build
-    for body in (BODY, {**BODY, "pack": ""}):
+def test_the_same_request_unasked_is_the_same_build(asked):
+    """The asked build was kept warm: it answers its own request and one with no pack."""
+    client, _, answer = asked
+    for body in ({**BODY, "pack": PACK}, BODY, {**BODY, "pack": ""}):
         r = client.post("/api/generate", json=body)
-        assert r.status_code == 200, r.text
-        plain = r.json()
-        # An answer without a pack has no ``pack`` key: it is the answer it always was.
-        assert plain["id"] != answer["id"] and "pack" not in plain
-        assert _packs(out, plain["id"]) == set()
-        assert "pack" not in _saved(out, plain["id"])
-        listing = client.get(f"/api/zones/{plain['id']}/versions").json()["versions"]
-        assert [v["pack"] for v in listing] == [""]
+        assert r.status_code == 200 and r.json()["id"] == answer["id"], r.text
+
+
+@pytest.mark.parametrize("link,packs", [
+    ({"pack": PACK}, {PACK}),           # a link with pack=painted_all
+    ({}, {PACK}),                       # a link with no pack
+    ({"textures": "recipe"}, set()),    # a link with textures=recipe
+])
+def test_a_link_made_before_the_painted_default_still_opens(asked, link, packs):
+    client, out, _ = asked
+    body = {**BODY, "seed": 2, **link}
+    r = client.post("/api/generate", json=body)
+    assert r.status_code == 200, r.text
+    zone = r.json()["id"]
+    assert _packs(out, zone) == packs
+    assert ("pack" in r.json()) == ("pack" in link) == ("pack" in _saved(out, zone))
+
+
+def test_library_textures_leave_the_default_pack_out(asked):
+    client, out, _ = asked
+    r = client.post("/api/generate", json={**BODY, "textures": "library"})
+    assert r.status_code == 200, r.text
+    assert _packs(out, r.json()["id"]) == set()
+    req = app_mod.GenerateRequest(**BODY)
+    for textures, own in (("", False), ("library", True)):
+        asked_for = req.model_copy(update={"pack": PACK, "textures": textures})
+        assert app_mod._own_pack(asked_for) is own
 
 
 @pytest.mark.parametrize("bad", ["nope", "fixture", "Painted_All", "painted_all\n", 3])

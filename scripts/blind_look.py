@@ -48,7 +48,6 @@ from analyzer import look_faults, still  # noqa: E402
 from core.env import env_value  # noqa: E402
 
 OUTPUT = ROOT / "output" / "blind"
-PACK = "painted_all"
 JOBS = 4
 ROOMS = 16
 #: Pictures in a set; sets a zone of ours, each of other views; views a zone has ready for its
@@ -646,8 +645,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if name == "build":
             command.add_argument("--themes", nargs="+", choices=VALID_DUNGEON_THEMES,
                                  default=list(VALID_DUNGEON_THEMES), metavar="THEME")
-            command.add_argument("--pack", default=PACK,
-                                 help=f"the art pack (default {PACK}; \"\" for none)")
+            command.add_argument("--pack", default="",
+                                 help="an art pack to ask for (default none: what a person "
+                                      "gets)")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(errors="replace")            # a judge may write any letter
     return args.function(args)
