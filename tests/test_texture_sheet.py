@@ -90,7 +90,7 @@ def test_the_generator_reads_its_numbers_from_the_sheet():
     assert matched.SIZE == load_sheet()["tile_px"]
     from generators.textures.painters import crafted
     bones = load_sheet()["ossuary"]
-    assert crafted.SILL == bones["sill"] and crafted.SHELVES == bones["shelves"] and crafted.SKULL_COURSE == tuple(bones["skull_course"].values())
+    assert crafted.SILL == bones["sill"] and crafted.SHELVES == bones["shelves"] and crafted.SKULL_WALL == bones["skull_wall"] and crafted.SKULL_COURSE == tuple(bones["skull_course"].values())
 
 
 @pytest.mark.slow

@@ -165,8 +165,10 @@ DECORATED = {
 # that picture and its size alone; then 418ade82, through the sill's u alone (its joints mid-brick).
 # Recaptured by S-483 task 11 (a doorway frame's two sides step alike, a wide stone's picture drawn
 # across the whole stone): the frame round the ossuary's doorway.
+# Recaptured by S-487 task 7 (skulls sized to the player): acd8b84b, through the bone walls' pictures
+# alone.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "acd8b84b0c34b8b893ce26dba001569a312b0591bc49d6ebfdf10529700c4909")
+        "c4ac964816da43e20f1f893efe25f4b4086142ab686751030e3be32f7b2855c2")
 
 
 def _spec(fields, seed, decor, name="dec"):

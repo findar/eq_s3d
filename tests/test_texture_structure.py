@@ -199,6 +199,17 @@ def test_shelves_give_their_boards_and_no_bone_is_cut_by_the_upright():
     assert not got["hole"][wood].any()
 
 
+def test_no_skull_on_a_bone_wall_is_bigger_than_half_a_player():
+    """S-487: beside a player (6 u) a skull is at most half their height, on every bone wall."""
+    from generators.builder import texel_density
+    from generators.textures.conformance import theme_for
+    tile = texel_density(theme_for("tomb"), "wall")
+    for name in ("craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall", "craft_ossuary_shelves_wall"):
+        got = S.structure(entry(name))
+        tall = got["piece_h"][got["kind"] == S.SKULL].max() * tile / S.SIZE
+        assert tall <= (2.4 if name == "craft_skull_wall_wall" else 3.3), (name, tall)       # a tilt adds a little
+
+
 def test_a_sill_and_a_skull_cornice_give_their_shapes():
     """S-480, S-487: the two trims read out, and the bands the placeholder paints them in."""
     from generators.textures.painters import paint, seed_for

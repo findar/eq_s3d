@@ -87,8 +87,8 @@ def matched_rules() -> Dict[str, float]:
 
 
 def ossuary_rules() -> Dict[str, Dict[str, float]]:
-    """A bone room's layout numbers (``ossuary`` in the sheet): the shelved wall's and the
-    stone cornice's."""
+    """A bone room's layout numbers (``ossuary`` in the sheet): the shelved wall's, the
+    wall of skulls', the sill's and the stone cornice's."""
     return load_sheet()["ossuary"]
 
 

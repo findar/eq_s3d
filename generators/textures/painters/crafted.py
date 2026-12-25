@@ -362,12 +362,12 @@ def _hague_wall(p, rng):
     across, ``bands`` of them to a tile. Rows wrap a whole number of bones
     so the tile repeats without a seam."""
     bands = max(1, int(p["bands"]))
-    band = SIZE / bands
+    band, sk = SIZE / bands, SHELVES["skull"]
     wall = _Wall()
     for b_ in range(bands):
         top = b_ * band
-        _ends(wall, rng, top + 40, top + band, 7.0)
-        _skull_row(wall, rng, top + 20, 1.6, start=(b_ % 2) * 16.0)
+        _ends(wall, rng, top + 25 * sk, top + band, 7.0)
+        _skull_row(wall, rng, top + 12.5 * sk, sk, start=(b_ % 2) * 10 * sk)
     return wall
 
 
@@ -389,7 +389,7 @@ def _cemented_wall(p, rng):
     pillars a tile. A pillar is three long bones standing on end, each set
     half a bone down from the next so their knobs lock, running the tile's
     whole height; a skull sits at its head on a bone laid across."""
-    wall = _Wall()
+    wall, sk = _Wall(), SHELVES["skull"]
     _ends(wall, rng, 0, SIZE, 7.0)
     for cx, y0 in ((SIZE * 0.25, 24.0), (SIZE * 0.75, 24.0 + SIZE / 2)):
         for j in range(3):
@@ -398,7 +398,7 @@ def _cemented_wall(p, rng):
                                      flip=rng.random() < 0.5)
                 wall.add(prof, 0.6 + rng.uniform(-0.04, 0.04), px=4.0)
         wall.add(_femur(y0 + 21.85, cx, 54.0, 1.5, flip=rng.random() < 0.5), 0.68, px=4.5)
-        _set_skull(wall, rng, y0, cx, 1.9, depth=0.75, tilt=2.0)
+        _set_skull(wall, rng, y0 + 21.85 - 11.5 * sk, cx, sk, depth=0.75, tilt=2.0)     # its teeth on the bone
     return wall
 
 
@@ -411,14 +411,16 @@ def _cemented(p, rng, base_color):
 def _skull_wall_wall(p, rng):
     """A wall of skulls, as in Czermna's chapel or Rome's Crypt of the Skulls
     (S-450, relaid in S-487): skulls of mixed sizes loosely packed face out,
-    each row set half a skull over, and bone ends filling the gaps behind."""
+    each row set half a skull over, and bone ends filling the gaps behind. A
+    skull is a third of a player tall, not more: bigger ones read as giants'."""
     wall = _Wall()
     _ends(wall, rng, 0, SIZE, 6.0, depth=(0.08, 0.16))
-    rows, across = 5, 6
+    rows, across, least, most = (SKULL_WALL[k] for k in ("rows", "across", "least", "most"))
+    loose = 2.0 * least
     for r_ in range(rows):
         for i in range(across):
-            x = (r_ % 2) * 21.0 + (i + 0.5) * SIZE / across + rng.uniform(-5, 5)
-            _set_skull(wall, rng, (r_ + 0.47) * SIZE / rows + rng.uniform(-4, 4), x, rng.uniform(1.45, 2.0),
+            x = ((r_ % 2) * 0.5 + i + 0.5) * SIZE / across + rng.uniform(-loose, loose)
+            _set_skull(wall, rng, (r_ + 0.47) * SIZE / rows + rng.uniform(-loose, loose), x, rng.uniform(least, most),
                        tilt=14.0)
     return wall
 
@@ -433,6 +435,10 @@ def _skull_wall(p, rng, base_color):
 #: half width, the skulls' size and the bone ends' radius, in pixels of the 256 tile. The
 #: numbers are the texture sheet's (``ossuary.shelves``).
 SHELVES = dict(ossuary_rules()["shelves"])
+
+#: The wall of skulls' rows a tile, skulls across it, and its smallest and biggest (S-487), from
+#: the sheet too (``ossuary.skull_wall``).
+SKULL_WALL = dict(ossuary_rules()["skull_wall"])
 
 
 def _shelves_wall(p, rng):

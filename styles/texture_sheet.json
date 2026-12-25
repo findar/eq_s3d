@@ -9,8 +9,9 @@
     "min_strips": 3
   },
   "ossuary": {
-    "about": "A tomb's bone rooms (S-487), in pixels of the tile. shelves: the shelved bone wall's tiers a tile, a board's thickness, the upright's half width, the skulls' size (1 is 22 pixels tall) and a bone end's radius. skull_course: the stone cornice's bands by the row each ends at (its flat top, its rope, the band its skulls are carved in, its lower band), how many skulls cross the tile, and how long a stone of the course is. sill: the ledge under a bone wall, by the rows its lit top edge and its face end at (under it is the grout line it sits on), how many slabs cross the tile, and how many of the wall's tiles it is laid across (the tomb's brick has 5 to a tile, so 5 slabs over 2 tiles are two bricks each).",
+    "about": "A tomb's bone rooms (S-487), in pixels of the tile. shelves: the shelved bone wall's tiers a tile, a board's thickness, the upright's half width, the skulls' size (1 is 23 pixels tall) and a bone end's radius; the stacked wall's and the mortar wall's skulls are that size too, half a player tall (3 units), so no wall's are bigger. skull_wall: the wall of skulls' rows a tile, how many cross it, and its smallest and biggest skull, in the same size. skull_course: the stone cornice's bands by the row each ends at (its flat top, its rope, the band its skulls are carved in, its lower band), how many skulls cross the tile, and how long a stone of the course is. sill: the ledge under a bone wall, by the rows its lit top edge and its face end at (under it is the grout line it sits on), how many slabs cross the tile, and how many of the wall's tiles it is laid across (the tomb's brick has 5 to a tile, so 5 slabs over 2 tiles are two bricks each).",
     "shelves": {"tiers": 3, "board": 8.0, "post": 5.0, "skull": 1.4, "end": 6.6},
+    "skull_wall": {"rows": 10, "across": 12, "least": 0.8, "most": 0.95},
     "sill": {"top": 34, "foot": 236, "slabs": 5, "walls": 2},
     "skull_course": {"top": 26, "rope": 72, "band": 208, "foot": 232, "skulls": 4, "stone": 128}
   },
