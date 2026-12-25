@@ -6,7 +6,8 @@ Proves that an installed copy builds the same zones as the checkout.
 It makes an environment in a temporary folder, installs the checkout into it (from a copy of
 its files, so no ``build/`` is left behind or picked up), and runs the installed ``eq-s3d``
 command from an empty folder with ``EQ_PATH`` and ``PYTHONPATH`` unset: a small dungeon,
-wilderness and city at pinned seeds, each with ``--gltf``. Then it builds the same three from
+wilderness and city at pinned seeds, each with ``--gltf``. It also checks that the licence and
+the credits came with the package. Then it builds the same three from
 the checkout and compares the files. One line for each check; exit 1 on any failure; what it
 made is deleted (the temporary folder goes where ``TMP`` / ``TEMP`` point).
 
@@ -16,9 +17,11 @@ Usage::
     python scripts/check_install.py --offline     # nothing is downloaded
 
 ``--offline``: the environment sees the system's libraries, and pip installs with no index from
-a folder of wheels holding setuptools (``--wheels``; by default Python's own
-``Lib/test/wheeldata``). The system's libraries stand in for the declared ones, so only the run
-without ``--offline`` (``.github/workflows/install.yml``) proves the dependency list.
+a folder of wheels holding setuptools (``--wheels``). It needs setuptools 77.0.3 or later, as
+``pyproject.toml`` says; the default, Python's own ``Lib/test/wheeldata``, holds an older one,
+so name a folder that has a newer wheel. The system's libraries stand in for the declared ones,
+so only the run without ``--offline`` (``.github/workflows/install.yml``) proves the dependency
+list.
 """
 
 from __future__ import annotations
@@ -40,6 +43,8 @@ MAX_WHEEL_MB = 30.0
 OURS = ("main", "ai", "analyzer", "core", "exporters", "generators", "packs", "scene", "rules",
         "styles", "assets", "server", "scripts")
 NOT_COPIED = ("docs/", "tests/", "web/")
+#: What ``pyproject.toml``'s ``license-files`` puts beside the installed package's metadata.
+LICENCE_FILES = ("LICENSE", "CREDITS.md")
 #: Name (the build's too), zone type and pinned seed.
 ZONES = (("dungeon", "dungeon", 3), ("wilderness", "wilderness", 3), ("city", "city", 3))
 
@@ -154,6 +159,14 @@ def install(checks: Checks, tmp: Path, offline: bool, wheels: Path) -> Path | No
     return python
 
 
+def check_licence_files(checks: Checks, site: Path) -> None:
+    """The licence and the credits are in the installed package's ``licenses`` folder."""
+    held = {f.name for f in site.glob("eq_s3d-*.dist-info/licenses/*")}
+    missing = sorted(set(LICENCE_FILES) - held)
+    checks.line(not missing, "installed: the licence and the credits came with the package",
+                f"missing {', '.join(missing)}" if missing else ", ".join(LICENCE_FILES))
+
+
 def build(checks: Checks, label: str, command: list, zone: tuple, cwd: Path, env: dict,
           home: Path) -> Path | None:
     """One zone through ``command``; its build folder, or None on a failure. ``home`` is where
@@ -203,6 +216,7 @@ def check(checks: Checks, tmp: Path, offline: bool, wheels: Path) -> None:
     purelib = run([python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
                   tmp, env).stdout.strip()
     site = Path(purelib).resolve()
+    check_licence_files(checks, site)
     (site / "_check_install_record.py").write_text(RECORDER, encoding="utf-8")
     (site / "_check_install_record.pth").write_text("import _check_install_record\n",
                                                     encoding="utf-8")
@@ -236,7 +250,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--offline", action="store_true", help="download nothing")
     parser.add_argument("--wheels", type=Path,
                         default=Path(sysconfig.get_path("stdlib")) / "test" / "wheeldata",
-                        help="with --offline: the folder of wheels pip installs setuptools from")
+                        help="with --offline: the folder of wheels pip installs setuptools "
+                             "(77.0.3 or later) from")
     args = parser.parse_args(argv)
     checks = Checks()
     started = time.monotonic()
