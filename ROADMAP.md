@@ -514,7 +514,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 480 | [brief structure shapes](docs/pillars/P-9-engineering/slices/S-480-brief-structure-shapes/tasks.md) | P-9 | done 2026-12-23 |
 | 481 | [theme defaults](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/tasks.md) | P-9 | done 2026-12-23 |
 | 482 | [tomb roof slabs](docs/pillars/P-5-look-and-feel/slices/S-482-tomb-roof-slabs/tasks.md) | P-5 | done 2026-12-24 |
-| 483 | [accepted packs](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) | P-5 | in flight |
+| 483 | [accepted packs](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) | P-5 | waiting on the user's look |
 | 484 | [theme list](docs/pillars/P-9-engineering/slices/S-484-theme-list/tasks.md) | P-9 | done 2026-12-23 |
 | 485 | [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md) | P-9 | done 2026-12-23 |
 | 486 | [brief theme files](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/tasks.md) | P-9 | done 2026-12-24 |

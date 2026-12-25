@@ -3,36 +3,38 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-24, on master `361d2ec5`. Last batch: over `b9accc1c`, fast corpus 38 of 38, gate 889
+2026-12-24, on master `669bc00f`. Last batch: over `b9accc1c`, fast corpus 38 of 38, gate 889
 passed, full 8578 passed and 1 failed (`test_dense_trees_add_at_most_3s`, 3.11 s against 3 s;
-both tree timing tests pass alone). P-9-46 passed in that run and is closed. Since the batch: one
-picture in the painted pack (170 pack tests passed).
+it passes alone). Every merge since then owes a batch. GitHub's Tests run had been red on lint
+all day; it is green since `ea7b0e21`. Look at it after every push.
 
 ## In flight
 | Step | State | Waits on |
 |---|---|---|
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the gap work below, then its step 5 |
-| Step 483, accepted packs on the site | task 11 (a doorway's two sides step alike) merged at `f11879fb`; task 7 merged: the smoke run's two pack checks run on every deploy (`--no-pack-checks` leaves them out) | their first deploy on Linux; look 483.2; a batch; then its close |
-| Step 487, ossuary walls | tasks 1 to 3 and 6 in the batch; looks 487.2 and 487.4 passed. 487.1 failed (skulls too big beside a player): task 7 is the art session's, on `agent/s487skulls`. 487.3 failed (the band breaks round the room and distorts at corners; its picture is fine): task 8, phase A on `agent/s487band` | tasks 7 and 8, new pictures for the three walls, looks 487.1 and 487.3 again, a batch, then its close |
-| Step 488, rough walls | tasks 1 and 2 merged; task 3 (natural walls lean in) on `agent/s488relief`: works and passes the gate; corridors read as rock, big rooms too subtle, so two stronger versions are being tried in the viewer | the lead's pick; it records after step 487 task 7 |
+| Step 483, accepted packs on the site | tasks 7 and 11 merged; the pack checks pass on every deploy | look 483.2; a batch; then its close |
+| Step 487, ossuary walls | tasks 7 (skull sizes, with new pictures in the pack) and 8 (one level stone band, brick above it, lintels through it) merged; looks 487.2 and 487.4 passed | looks 487.1 and 487.3 again; a batch; then its close |
+| Step 488, rough walls | task 4 (8 u corridor sections, cut outer corners) is recording on `agent/s488relief`. Task 3 (leaning or jutting room walls) is held: tried up to 7 u deep in the viewer, the shapes hardly show, while the painted pack makes flat walls read as rock | the owner's answer on dropping task 3; then tasks 5 and 6 |
 
 ## Next
-1. Merge step 487 task 7, then step 488 task 3, then step 487 task 8. Each merges master before
-   it records, one at a time: they change the same goldens.
-2. Step 487 task 8: the owner picks how a bone wall ends under a curved ceiling, from drawings,
-   before anything is recorded.
-3. Step 488 tasks 4 and 5, its look, then a batch over both steps.
-4. The rest of the gap work, by priority: the jog trial P-5-350, the five themes' own
-   materials P-5-407, the Kenney pack's removal, P-7-201.
+1. Merge step 488 task 4 when its quick tier passes.
+2. A batch (fast corpus, gate, full) over everything since `b9accc1c`, then the closes of steps
+   483 and 487 once their looks pass.
+3. Step 488 task 5 and its look, with the painted pack. If the owner drops task 3, mark it `[~]`
+   and amend requirements 1, 2 and 6.
+4. The rest of the gap work, by priority: the jog trial P-5-350, the painted packs as the
+   default with the Kenney pack's removal, the five themes' own materials P-5-407, P-7-201,
+   P-5-408.
 5. Then phase 5 step 5 (the owner's choice), before the four steps `GOALS.md` names.
 6. If a tree timing test fails in the next batch too, give it P-9-46's fix (`73ab571c`): scale
    the reading by a reference job, keep the budget.
 
 ## Waiting on the owner
-- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 487.1 and 487.3
-  again once step 487 tasks 7 and 8 and the new pictures are in;
-  427.1, 427.3, 426.2 (these wait on held-file fixes or his local server). 483.2 (a doorway's
-  two sides) is ready. The review session brings them, with links.
+- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 483.2, 487.1 and
+  487.3 are ready;
+  427.1, 427.3, 426.2 (these wait on held-file fixes or the owner's local server). The review
+  session brings them, with links.
+- Whether to drop step 488 task 3 (above). Recommended: drop it.
 - Items for review go to the owner through a separate review session that asks in dialogs.
 
 ## For the owner
