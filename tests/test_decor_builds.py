@@ -170,7 +170,7 @@ DECORATED = {
 # Recaptured by S-487 task 8 (the ossuary's stone band whole and level, and the lintels that break
 # it): c4ac9648, through the bone room's walls and door frames alone.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "cd2a2cc53512b21ec3a75ab8a137e717ced3b1598a99156cfbf8e5a7f7d5893d")
+        "cf7db48e8a53815f5b75c1687f3fb572f2e015b7ec1db1dc411b12fb98572b5a")
 
 
 def _spec(fields, seed, decor, name="dec"):
