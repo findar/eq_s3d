@@ -6,7 +6,7 @@ IDs are `P-9-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-9-1"></a>P-9-1 | No CI, releases, migrations of saved builds and specs across format changes, or user docs beyond the README | gap 2026-11-27 | parked (someday) | code: no `.github/` |
+| <a id="p-9-1"></a>P-9-1 | No tagged releases, no migration of saved builds and specs across format changes, and no user docs beyond the README and [`docs/GUIDE.md`](../../GUIDE.md) | gap 2026-11-27 | parked (someday) | code 2026-12-25: GitHub runs the tests, the install and the site on every push ([`.github/workflows/`](../../../.github/workflows)) |
 | <a id="p-9-2"></a>P-9-2 | No failure dashboard: `output/validation_failures.jsonl` and sweep results have no viewer or summary | gap 2026-11-27 | parked (someday) | code |
 | <a id="p-9-4"></a>P-9-4 | Build time outside the gate: decor placement, map outline, [`generators/outline.py`](../../../generators/outline.py) containment | [step 28 archive](slices/S-28-test-speed/archive.md); [step 34 archive](../P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) (decor placement speed before decor comes back on) | parked (someday) | — |
 | <a id="p-9-7"></a>P-9-7 | Cave draw time outside [`embed.py`](../../../generators/topology/embed.py) (~1.7–2.1 s of a 30-room cave); `start_positions` and `_untangle` (partly done by `e9cfd89`, faster cave bearing draws) | steps [27](../P-7-engaging/slices/S-27-random-placement/archive.md) and [29](../P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) archives | parked (someday) | record |

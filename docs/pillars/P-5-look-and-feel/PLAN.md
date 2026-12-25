@@ -13,7 +13,7 @@ real zones, with conformance measured rather than claimed.
 - Measurement of stock zones ([`analyzer/`](../../../analyzer), `styles/*.json`, the `scripts/*_survey.py` scripts).
 - Textures ([`generators/textures/`](../../../generators/textures)) and the textured preview.
 - Wall styles ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls)), winding tunnels, cave clumps.
-- Decor: stock Props from the user's install ([`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor)).
+- Decor: Props from asset packs ([`packs/`](../../../packs), [`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor)).
 - The wilderness landscape and trees ([`generators/wilderness/`](../../../generators/wilderness), [`generators/vegetation/`](../../../generators/vegetation)).
 - The `cave` Purpose and its dressing.
 

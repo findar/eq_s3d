@@ -12,18 +12,18 @@ Expected merges into master: 3, one a task.
 - [ ] 1. Our own code, all of it
   - Card: [cards/01-own-code.md](cards/01-own-code.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `core/terrain_dat.py`, `tests/test_terrain_dat.py`, `tests/test_sqlexport.py` (`_eqemu_heading` only), `scripts/stair_survey.py`, `scripts/ladder_survey.py`, `generators/field/noise.py` (one comment), CREDITS.md (one row)
+  - Owns: `core/terrain_dat.py`, `tests/test_terrain_dat.py`, `tests/test_sqlexport.py` (`_eqemu_heading` and the docstring of the test that calls it), `scripts/stair_survey.py`, `scripts/ladder_survey.py`, `scripts/stair_well_survey.py` (docstrings only), `generators/field/noise.py` (one comment), CREDITS.md (one row)
 
 - [ ] 2. The licence, written in
   - Card: [cards/02-licence.md](cards/02-licence.md)
   - Type: agent · Size: S · Depends: 1, S-491/1
   - Waits: the owner's answers on the licence, levels made with the tool, the name and the mushrooms
-  - Owns: `LICENSE` (new), README.md, CREDITS.md, `pyproject.toml`, `packs/painted_all/SOURCE.md`, `packs/painted_all/pack.toml` (the licence lines), `packs/stayretro_mushrooms/`
+  - Owns: `LICENSE` (new), `LICENSE-LEVELS.md` (new, if levels are allowed), README.md, CREDITS.md, `pyproject.toml`, `scripts/parts.toml` (the mushrooms' line, if they go), `packs/painted_all/SOURCE.md`, `packs/painted_all/pack.toml` (the licence lines), `packs/stayretro_mushrooms/`
 
 - [ ] 3. The notices travel with the code
   - Card: [cards/03-notices.md](cards/03-notices.md)
   - Type: agent · Size: S · Depends: 2
-  - Owns: `scripts/build_pages.py`, `web/index.html`, `scripts/check_install.py`
+  - Owns: `scripts/build_pages.py`, `web/index.html`, `scripts/check_install.py`, `tests/test_pages_bundle.py` (new), `.github/workflows/pages.yml` (the list of paths)
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)

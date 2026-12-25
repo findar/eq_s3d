@@ -7,3 +7,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
       commits; the P-5 DESIGN updated; archive filled; requirements STATUS done; pushed.
 
 ## Result
+~ dropped with task 1: nothing landed

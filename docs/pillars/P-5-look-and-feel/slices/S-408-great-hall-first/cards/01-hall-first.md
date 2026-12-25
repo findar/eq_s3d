@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 401's archive (stair_floor, cap_halls); the race build profile settings (P-5-274); never loosen a check or swap a seed.
 
 ## Result
+~ dropped 2026-12-10: measured, no change, nothing landed ([decision 3](../archive.md#decisions))

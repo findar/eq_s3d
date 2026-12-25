@@ -33,7 +33,8 @@ from generators.zone_types import is_enabled, zone_type_listing
 def test_wilderness_is_offered():
     assert is_enabled("wilderness")
     wild = next(z for z in zone_type_listing() if z["name"] == "wilderness")
-    assert wild == {"name": "wilderness", "enabled": True, "reason": None}
+    assert wild == {"name": "wilderness", "enabled": True, "reason": None,
+                    "early": True}
 
 
 def test_edge_declarations_parse_and_default_to_mountain():

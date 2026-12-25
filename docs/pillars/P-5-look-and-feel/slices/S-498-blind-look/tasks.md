@@ -5,33 +5,39 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 No build changes, so no corpus and no gate run.
 
-Expected merges into master: 3, then the look itself.
+Expected merges into master: 3, then the two looks.
 
 ## Tasks
 
-- [ ] 1. Stills, and the shuffled set
+- [x] 1. Stills, and the shuffled set
   - Card: [cards/01-stills.md](cards/01-stills.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `analyzer/still.py` (new), `scripts/blind_look.py` (new), `tests/test_still.py` (new), `scripts/parts.toml`
 
 - [ ] 2. The judges' page and the score
   - Card: [cards/02-score.md](cards/02-score.md)
-  - Type: agent · Size: S · Depends: 1
-  - Owns: `scripts/blind_look.py`, `docs/acceptance/BLIND.md` (new), docs/acceptance/README.md
+  - Type: agent · Size: M · Depends: 1
+  - Owns: `scripts/blind_look.py`, `tests/test_blind_look.py` (new), `docs/acceptance/BLIND.md` (new), docs/acceptance/README.md
 
 - [ ] 3. The counts
   - Card: [cards/03-counts.md](cards/03-counts.md)
-  - Type: agent · Size: M · Depends: 1
+  - Type: agent · Size: M · Depends: 2
   - Owns: `analyzer/look_faults.py` (new), `scripts/blind_look.py`, `scripts/parts.toml`
 
 - [ ] 4. The second blind look
   - Card: [cards/04-again.md](cards/04-again.md)
-  - Type: agent · Size: M · Depends: 2, 3, S-489/4, S-493/1, S-493/5, S-493/6, S-494/1, S-494/2, S-494/3, S-494/4, S-496/3, S-497/3
-  - Owns: docs/acceptance/, OPEN.md, docs/pillars/
+  - Type: agent · Size: M · Depends: 2, 3, 6, S-489/4, S-493/1, S-493/5, S-493/6, S-494/1, S-494/2, S-494/3, S-494/4, S-496/3, S-497/3, S-497/6
+  - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, docs/pillars/
   - Where: MAIN checkout
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
+  - Where: MAIN checkout
+
+- [ ] 6. Does the look give the same answer twice
+  - Card: [cards/06-steady.md](cards/06-steady.md)
+  - Type: agent · Size: S · Depends: 2
+  - Owns: docs/acceptance/BLIND.md, this slice
   - Where: MAIN checkout

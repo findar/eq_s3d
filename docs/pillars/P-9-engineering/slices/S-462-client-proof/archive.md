@@ -21,4 +21,4 @@
 
 ## Notes
 
-- **What the pass rests on.** The owner counted the client look as passed on the strength of the earlier loads in the RoF2 client (two outdoor dungeons, the ZON version 1 fix), not on loading these three exports. So a city and the generator's own doors have still not been seen in the client. The format gate (task 1) holds every export to versions and pixel formats stock uses; the exports stay under `output/client_proof/` for a later load.
+- **What the pass rests on.** The owner counted the client look as passed on the strength of the earlier loads in the RoF2 client (two outdoor dungeons, the ZON version 1 fix), not on loading these three exports. So a city has still not been seen in the client (the generator's own doors were, on 2026-12-12: [step 423's look](../../../P-3-rof2-eqemu/slices/S-423-own-door-model/cards/03-look.md)). The format gate (task 1) holds every export to versions and pixel formats stock uses; the exports stay under `output/client_proof/` for a later load.

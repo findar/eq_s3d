@@ -37,6 +37,7 @@ Phase 5 of [the re-architecture](../../../../../AGENTS.md#the-re-architecture) h
 |---|---|---|
 | [`generators/mesh/passage/rough.py`](../../../../../generators/mesh/passage/rough.py) | 2 | `_add_rough_leg`: one corner of one roof face |
 | [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py) | 2 | `add_outline_room`: the wall over a door where the roof crosses the door's top |
-| [`generators/mesh/stairs.py`](../../../../../generators/mesh/stairs.py), [`generators/mesh/passage/`](../../../../../generators/mesh/passage) | 3 | a rail post's foot and a ledge's edge, wherever the check places them |
+| [`generators/mesh/bridges.py`](../../../../../generators/mesh/bridges.py) | 3 | `_rail_posts`: a post's foot |
+| [`generators/mesh/stairs.py`](../../../../../generators/mesh/stairs.py), [`generators/mesh/passage/`](../../../../../generators/mesh/passage) | 3 | a ledge's edge, wherever the check places it |
 
 It starts after [step 488](../../../P-5-look-and-feel/slices/S-488-rough-walls/tasks.md)'s task 4 is merged, because both re-record the corpus.

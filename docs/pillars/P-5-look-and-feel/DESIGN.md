@@ -369,7 +369,9 @@ top from above (`shapes/tops._shows_top`, [step 43](slices/S-43-feature-tops/tas
 
 ## The great hall, clashes and roofs
 
-A raced zone's great hall is its hub. The topology draws a stage's `first = true` rules (the
+A raced zone's great hall is meant to be its hub. Since step 432 it often isn't: the boss
+room takes the farthest room's place by swapping sizes with it, before the hall is chosen
+([P-5-318](OPEN.md#p-5-318)). The topology draws a stage's `first = true` rules (the
 `deep_hub` rules of classic_eq, delve and warren) before the rest. Then `embed.crown_hall` gives
 the huge room with the most links the biggest drawn footprint, squared to its longer side, and
 holds every other room to `HALL_LEAD` 0.64 of its floor. The hall can't grow past its race's
@@ -464,10 +466,11 @@ build reads the EverQuest install for Props; the stock catalogue and importer ar
   the door toward the entrance, with the nearest breaking ties
   ([step 148](slices/S-148-poi-way-in/tasks.md), [step 151](slices/S-151-entrance-door/tasks.md)).
   A far end is away from the shallowest doors ([step 156](slices/S-156-far-end/tasks.md)).
-- **Pack**: the EverQuest export copies the models a build uses unchanged into the `.eqg`, with
-  one ZON object each and a ZON light at each light Prop's flame. This needs `EQ_PATH`; without
-  it, Decor falls back to none with a warning. The glTF export leaves stock Props out and counts
-  them (`left_out`).
+- **Models**: Props come from asset packs, [`packs/fixture`](../../../packs) by default or the folders
+  `EQ_S3D_PACKS` names ([`rules/packs.toml`](../../../rules/packs.toml)); no build needs an
+  EverQuest install. The EverQuest export packs each model a build uses into the `.eqg`, with one
+  ZON object each and a ZON light at each light Prop's flame. The glTF export writes them as
+  meshes.
 - **Room view** ([`generators/decor/room_view.py`](../../../generators/decor/room_view.py),
   `/api/room_decor`, [`web/src/roomview.ts`](../../../web/src/roomview.ts)) decorates one saved
   room again with the rule files read fresh and the same seed derivation as the build. A reroll

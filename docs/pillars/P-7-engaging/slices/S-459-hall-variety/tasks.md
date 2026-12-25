@@ -48,3 +48,5 @@ needs it (both move the spring placement); task 3 checks the gate and bands. One
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7, 8, 9, 10, 11
+  - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
+  - Where: MAIN checkout

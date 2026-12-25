@@ -21,7 +21,7 @@ Expected merges into master: 2: the candidates, then the four themes.
 - [ ] 3. The picks go in
   - Card: [cards/03-picks.md](cards/03-picks.md)
   - Type: agent · Size: M · Depends: 2
-  - Owns: `rules/themes/mine_delve.toml`, `rules/themes/warren.toml`, `rules/themes/war_city.toml`, `rules/themes/corrupted_sanctum.toml`, `styles/texture_sheet.json`, `tests/test_theme_files.py`; the corpus, goldens and pins of those four themes, re-recorded
+  - Owns: `rules/themes/mine_delve.toml`, `rules/themes/warren.toml`, `rules/themes/war_city.toml`, `rules/themes/corrupted_sanctum.toml`, `styles/texture_sheet.json`, `tests/test_theme_files.py`, `tests/test_district_purposes.py`, `docs/acceptance/LOOKS.md` (the rooms an open look names); the corpus, goldens and pins of those four themes, re-recorded
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)

@@ -14,7 +14,7 @@ A red test run rarely means a fault, so red runs get explained away, and a real 
 - One real fault was written off as a busy machine, because it "passed alone" ([P-5-421](../../../P-5-look-and-feel/OPEN.md#p-5-421)). The random-draw tests draw other values when run alone: the library adds the constants of whatever modules the process has loaded. So "passes alone" clears nothing there.
 - Slices were closed on such runs after the failures passed alone, which the rules don't allow.
 - GitHub's machines, free for a public repository, run only the quick tier: 2,435 `slow` and `gate` tests and the corpus never run there.
-- The corpus records whatever a build gives. One case is there for a crossing it no longer has, and nothing noticed.
+- The corpus records whatever a build gives. One case is there for a one-way drop it no longer has, another for a refusal by the walk gate that no longer happens, and nothing noticed.
 
 The approach: what depends on the machine's speed runs apart and alone; a random-draw test draws the same values in every run; every run is written down with its commit; the whole suite runs on GitHub every night in parts; and a corpus case fails when it loses what it is there for.
 

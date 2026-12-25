@@ -24,12 +24,12 @@ Expected merges into master: 4, one a task.
   - Card: [cards/03-feet.md](cards/03-feet.md)
   - Type: agent · Size: M · Depends: 2
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/mesh/stairs.py`, `generators/mesh/passage/`, `tests/test_closed.py`; the corpus, room fixtures and pins, re-recorded
+  - Owns: `generators/mesh/bridges.py` (`_rail_posts` only), `generators/mesh/stairs.py`, `generators/mesh/passage/`, `tests/test_closed.py`; the corpus, room fixtures and pins, re-recorded
 
 - [ ] 4. A dungeon with a gap is refused
   - Card: [cards/04-gate.md](cards/04-gate.md)
   - Type: agent · Size: M · Depends: 3
-  - Owns: `generators/pipeline.py`, `analyzer/closed.py`, `tests/test_closed.py`, `tests/test_pipeline.py`
+  - Owns: `generators/pipeline.py`, `analyzer/closed.py`, `analyzer/traverse.py` (one field on `Shell`), `tests/test_closed.py`, `tests/test_pipeline.py`, and any test whose seed or count of attempts the new refusal moves (the seed or the count only)
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)

@@ -29,7 +29,7 @@ Expected merges into master: 3. `agent/s488rules` (tasks 1 and 2), `agent/s488re
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/geometry.py` (`ROUGH_SPACING` only), `generators/mesh/passage/winding.py`, `tests/test_winding_mesh.py`, `tests/test_rough_corridors.py`, `tests/test_hall_length.py`; the corpus, room fixtures and pins the card names, re-recorded
 
-- [ ] 5. The look's section
+- [x] 5. The look's section
   - Card: [cards/05-acceptance.md](cards/05-acceptance.md)
   - Type: agent · Size: S · Depends: 4
   - Owns: `docs/acceptance/LOOKS.md`
