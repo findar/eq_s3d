@@ -1,21 +1,42 @@
-# 6 — The picked colours go in
+# 6 — The picked floors, and a temple's water
 
-Index entry: [`tasks.md`](../tasks.md) task 6.
+Index entry: [`tasks.md`](../tasks.md) task 6. First on its branch, before [task 11](11-cut-frame.md).
 
 ## Goal
-[S-500-Req-4](../requirements.md#s-500-req-4), with the picks recorded in [`archive.md`](../archive.md#decisions).
+[S-500-Req-4](../requirements.md#s-500-req-4)'s floors and [S-500-Req-8](../requirements.md#s-500-req-8), as the owner picked them ([decision 9](../archive.md#decisions)). The sheets' floors were made by our own painters ([`candidates/colours.py`](../candidates/colours.py)), so a build can draw the same ones. It was tried in memory on 2026-12-25: with the settings below the temple's and the forge's floors come out as on the sheet, the ruin's and the ice keep's nearly so.
+
+Drawn by today's recipes alone they are wrong: grading pulls every colour toward the average dungeon's, and turned the slate bright green and the snow dark blue.
 
 ## Done when
-- [ ] **The floors.** The temple's, the sunken ruin's and the ice keep's rock floor are asked for in their theme files, so that what is drawn has the picked mean colours, to 5 levels a channel. No other theme's rock floor moves.
-- [ ] **The frames.** A door's frame in rock is the picked kind, in the lava forge, the sunken ruin, and any theme whose rock is as far from its frame. If the pick is the wall's own colour, `doorway_material` makes it from the wall's mean.
-- [ ] **A test over every theme** (`tests/test_theme_colours.py`): as the game's first dungeons are, floor and wall are within 12 in hue and 41 in lightness (Lab), roof and wall within 12 in hue, and a door's frame within 15 of the wall it stands in. The pictures it reads are the ones a build draws. It fails on master for the temple and the sunken ruin, by name. The wizard's lair is let off the hue rule by name, with the reason ([decision 4](../archive.md#decisions)). A theme whose hue means nothing because it is grey (a colour strength under 5) is held in lightness only.
-- [ ] **The painted pack.** `python scripts/pack_ledger.py packs/painted_all` names the pictures these changes make stale. They come out of the pack in the same commit (file, `[textures]` line, ledger entry), so a build draws our own until [task 7](07-pictures.md) brings the new ones. Nothing is typed into the ledger.
-- [ ] `tests/fixtures/material_snapshot.json` is recorded again with `python scripts/material_snapshot.py`: the lava forge's frame moves two of its rows (abandoned, and giant). The corpus case `tint_lava` moves for the same reason.
-- [ ] Before and after pictures of the three themes and of a door in rock, looked at, beside the owner's sheet.
-- [ ] One `Behaviour:` commit a theme and one for the frames, each with the cases that moved. `python scripts/check_commits.py master..HEAD` is clean. Quick tier under the lock; gate and full: lead batch.
+- [ ] **Three settings, in a commit of their own that changes no build** (`python scripts/heavy.py run -- python scripts/equiv.py check --fast` passes with nothing recorded):
+  - `mean = [r, g, b]` in a recipe row's `params`, for any family: the mean colour of what is drawn. `recipe_rgb` paints the family in that colour, grades it as today, then scales each channel until the picture's mean is that colour (`with_mean` in `candidates/colours.py`, four rounds). `_params` holds it to three whole numbers from 0 to 255. A row without it is drawn as before, to the byte.
+  - `damp` on `flagstone`, 0 by default: how much darker its damp patches are. With a random generator of its own (`seed + 1`), so that at 0 nothing else moves: `d = clip((fbm(own, base_period=3, octaves=4) - 0.5) * 4, 0, 1)`, and the picture times `1 - damp * d`.
+  - `bare` on `ice`, 0 by default: how strongly rock shows through in patches. Its own generator again: `t = clip((0.40 - fbm(own, base_period=5, octaves=5)) * 3.5, 0, 1) * bare`, and the picture goes toward a `cave_rock` picture (scale 10, strata 0.1, crack 0.6, in the colour times 0.36, 0.44 and 0.54) by `t`. Make the patches read as the sheet's do: dark, cracked rock, not smudges.
+- [ ] **The four floors.** Each theme's `[colours.floor]` takes the mean as its `rgb`, and words that fit:
+
+  | Material | Rows | Family and params | `mean` |
+  |---|---|---|---|
+  | `temple_floor` | `temple.toml` | `polished`: look `bedded`, accent 146, 108, 74, veins 0.5, layout `running`, block 72 by 48, no `color` | 112, 94, 68 |
+  | `water_floor` | `texture_recipes.json` (theme `water`), `sunken_ruin.toml` | `flagstone`: slab 128 by 64, grain 0.2, jitter 0.1, relief 0.1, joint 4, damp 0.35 | 42, 53, 49 |
+  | `lava_floor` | `texture_recipes.json` (theme `lava`), `lava_forge.toml` | `earth`: mottle 0.3, grain 0.7, pebbles 0.05 | 62, 49, 42 |
+  | `ice_rock_floor` | `texture_recipes.json`: two new rows, themes `ice_rock` and `ice_keep_rock` | `ice`: fractures 0, sheen 0, bare 0.7 | 161, 169, 179 |
+
+  No other theme's rock floor moves, and the ice keep's paved floor and its `[colours.floor]` stay.
+- [ ] **The water.** `rules/themes/temple.toml`: `water = "lake_water"`. The temple's row in `test_each_zone_draws_its_own_liquids` says so. New in `tests/test_liquid_looks.py`: the first frame of every dungeon theme's water and slime is no lighter than 58 (Lab), the ice keep let off by name (60.9; a real ice dungeon's water is 73.4). On master it fails for the temple alone (71.6).
+- [ ] **`tests/test_theme_colours.py`, new**, with the pictures a build draws:
+  - every theme, as the game's first dungeons are: floor and wall within 12 in hue and 41 in lightness (Lab), roof and wall within 12 in hue. A theme whose floor or wall is grey (a colour strength under 5) is held in lightness only. The wizard's lair is let off the hue rule by name, with the reason ([decision 4](../archive.md#decisions)). It fails on master for the temple and the sunken ruin, by name;
+  - each of the four floors is drawn with the mean in the table, to 2 levels a channel;
+  - a tint and its theme (`lava` and `lava_forge`, `ice` and `ice_keep`, `water` and `sunken_ruin`) have the same family and params for floor, wall and ceiling. Nothing notices today when only one of the two rows is changed.
+- [ ] **A worn part.** `temple_ruined_floor` and `lava_forge_abandoned_floor` draw their theme's picked floor ([step 501's task 1](../../S-501-painted-default/cards/01-default.md) makes that so): one line of the test.
+- [ ] **The painted pack.** `temple_floor`, `water_floor`, `ice_rock_floor`, `lava_floor` and `lava_rock_floor` come out of `packs/painted_all/` in the commit that changes them: picture, `[textures]` line, ledger entry, and the count in SOURCE.md. The last goes because no forge asks for it any more: ash is no masonry, so `_apply_look` leaves it in the rough rooms too. `python scripts/pack_ledger.py packs/painted_all` then finds nothing stale or unasked. Nothing is typed into the ledger.
+- [ ] `python scripts/material_snapshot.py` and `python scripts/texture_gallery.py` are run again; `tests/test_texture_gallery.py` passes.
+- [ ] The judged forge (graph layout, 16 rooms, seed 1787743069), a temple, a ruin and an ice keep are built with no setting: each passes the walk gate and `analyzer.closed.closed_report` finds no gap. Pictures of each before and after, from the sheets' places (`candidates/colours.py` has them), looked at beside the sheets in `output/picks/`.
+- [ ] One `Behaviour:` commit a theme, each with the corpus cases that moved and why; the water goes with the temple's. A forge's rooms get back a small rise in their floor (up to 4 u, in 8 of 16 rooms), because ash is natural ground: that is meant.
+- [ ] `python scripts/check_commits.py master..HEAD` is clean. The quick tier runs once, after task 11.
 
 ## Pitfalls
-- `polished` is never graded (`EXEMPT` in `generators/textures/conformance.py`), so such a floor's asked colour is its drawn one. A floor of another family may be pulled toward the average dungeon's brightness: measure what is drawn, not what is asked.
-- `tests/test_texture_conformance.py` holds every recipe inside the average's band. If a pick falls outside it, say so; don't widen the band.
+- `library.kind` still calls `lava_floor` built, by its old stock picture. Leave it: the rooms' sizes hang on it, and changing it would lay out every forge anew for nothing a player sees.
+- `polished` takes a `color` param that beats the colour it is asked for: with `mean`, leave `color` out.
+- Never edit `generators/textures/painters/liquids.py`: another session owns the liquids.
 
 ## Result

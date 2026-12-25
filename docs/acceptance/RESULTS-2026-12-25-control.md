@@ -86,13 +86,13 @@ All 165 faults that a judge saw at once in ours, by what makes them:
 | Marks | What it is | Step |
 |---|---|---|
 | 39 | Blocks, stumps and platforms cut from the wall's picture | [497](../pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) |
-| 28 | One painting of rock on floor, walls and roof, its shadows repeating in rows | [500](../pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 7 |
-| 19 | A floor from another place: the temple's white, the sunken ruin's polished marble, the ice keep's dark rock | 500 tasks 4 to 7 |
+| 28 | One painting of rock on floor, walls and roof, its shadows repeating in rows | [500](../pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 |
+| 19 | A floor from another place: the temple's white, the sunken ruin's polished marble, the ice keep's dark rock | 500 task 6 |
 | 13 | A big hall with nothing in it | being traced |
 | 11 | A doorway or a tunnel in rock that is a ruler-straight hole, with no edge to be seen | being traced |
-| 10 | The lava forge's paving, which looks like a wall's brick laid flat | being traced |
-| 9 | Liquids: a slime fall, a yellow pool, a stray strip of lava | the painted liquids ([421](../pillars/P-5-look-and-feel/slices/S-421-painted-liquids/requirements.md)); two being traced |
-| 8 | Rock painted as set stones, on floor, walls and roof at once | [P-5-418](../pillars/P-5-look-and-feel/OPEN.md#p-5-418), the owner's word |
+| 10 | The lava forge's paving, which looks like a wall's brick laid flat | 500 task 6 |
+| 9 | Liquids: a slime fall, a yellow pool, a stray strip of lava | the painted liquids ([421](../pillars/P-5-look-and-feel/slices/S-421-painted-liquids/requirements.md)); the pool 500 task 6; the strip 494 task 10 |
+| 8 | Rock painted as set stones, on floor, walls and roof at once | [P-5-418](../pillars/P-5-look-and-feel/OPEN.md#p-5-418), 500 task 10 |
 | 6 | Rails and a bridge's side in brick | 497 |
 | 5 | Painted earth over paving | 500 task 1 |
 | 4 | Paving that stops on a ruled line | [494](../pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) |

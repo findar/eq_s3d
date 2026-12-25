@@ -12,6 +12,10 @@
 6. 2026-12-25: what the art pipeline can do without the colour picks is split off as task 10 and goes first. The rock is painted again at today's size. A larger repeat (42 units, as real caves have) was weighed and left: it would move every build with rock walls and blur them close up, and the mark is what shows.
 7. Picked by the owner, 2026-12-25: worn rock (number 2) for all four themes, and all eighteen other pictures of task 10. Task 9 is dropped: the painted rock comes before anything would have drawn our own.
 8. Sheets (task 4): a picked floor or frame is a colour and a kind; the pictures in [`candidates/colours.py`](candidates/colours.py) are stand-ins for task 7 to paint. Temple c and d, and timber or sandstone frames on the sunken ruin, are further in hue from their wall than task 6's test allows: a pick of one needs that rule settled first.
+9. Picked by the owner, 2026-12-25: the temple's floor is ochre sandstone slabs, the sunken ruin's dark wet slate, the ice keep's rock floor packed snow over rock and the lava forge's packed ash (each letter a of its sheet); a door's stone frame is blocks in the wall's own colour (c); the temple's pools are lake water, blue (a). The white marble and the yellow holy water, both earlier choices of the owner's, give way.
+10. 2026-12-25: a build draws the picks itself, so task 7 (paint them) is dropped. The sheets' floors came from our own painters, and the frame was the pack's grey blocks, coloured: tried in memory, two floors come out as on their sheet, two nearly, and the frame exactly. What the next blind look marks is painted then.
+11. 2026-12-25: the frame's rule goes for every stone frame, not only those in rock: 7 of 36 stand in a laid wall, in another stone's colour too. Timber frames stay timber.
+12. 2026-12-25: a ruined or an abandoned part takes its theme's floor through [step 501's task 1](../S-501-painted-default/cards/01-default.md); today it falls back to set stones, whatever the theme's floor is.
 
 ## Follow-ups
 

@@ -629,6 +629,15 @@
      "alpha": false
     },
     {
+     "name": "ice_ceiling",
+     "file": "rooms/ice_ceiling.webp",
+     "uses": "ice (elemental tint)",
+     "detail": "Kenney picture wall_stone, tinted rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_floor",
      "file": "rooms/ice_floor.webp",
      "uses": "ice (elemental tint)",
@@ -651,6 +660,15 @@
      "file": "rooms/ice_keep_abandoned_wall.webp",
      "uses": "ice_keep_abandoned (abandoned District of ice_keep)",
      "detail": "Kenney picture wall_stone, tinted rgb(143, 149, 158)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_keep_ceiling",
+     "file": "rooms/ice_keep_ceiling.webp",
+     "uses": "ice_keep (dungeon theme)",
+     "detail": "Kenney picture wall_stone, tinted rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1287,7 +1305,7 @@
      "name": "cave_ceiling",
      "file": "rooms-painted/cave_ceiling.webp",
      "uses": "cave (dungeon theme)",
-     "detail": "recipe cave_rock (by fallback), in rgb(60, 56, 52)",
+     "detail": "recipe cave_rock (by theme), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1887,6 +1905,15 @@
      "alpha": false
     },
     {
+     "name": "ice_ceiling",
+     "file": "rooms-painted/ice_ceiling.webp",
+     "uses": "ice (elemental tint)",
+     "detail": "recipe ice (by theme), in rgb(60, 56, 52)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_floor",
      "file": "rooms-painted/ice_floor.webp",
      "uses": "ice (elemental tint)",
@@ -1909,6 +1936,15 @@
      "file": "rooms-painted/ice_keep_abandoned_wall.webp",
      "uses": "ice_keep_abandoned (abandoned District of ice_keep)",
      "detail": "recipe dressed_stone (by fallback), in rgb(143, 149, 158)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_keep_ceiling",
+     "file": "rooms-painted/ice_keep_ceiling.webp",
+     "uses": "ice_keep (dungeon theme)",
+     "detail": "recipe ice (by theme), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false

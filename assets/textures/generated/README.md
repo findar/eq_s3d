@@ -84,9 +84,11 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/fortress_ruined_floor.webp" width="96" alt="fortress_ruined_floor"> | `fortress_ruined_floor` | fortress_ruined (ruined District of fortress) | Kenney picture floor_stone_pattern_small, tinted rgb(63, 61, 60) |
 | <img src="rooms/fortress_ruined_wall.webp" width="96" alt="fortress_ruined_wall"> | `fortress_ruined_wall` | fortress_ruined (ruined District of fortress) | Kenney picture wall_brick_stone_center, tinted rgb(74, 72, 71) |
 | <img src="rooms/fortress_wall.webp" width="96" alt="fortress_wall"> | `fortress_wall` | fortress (dungeon theme) | Kenney picture wall_brick_stone_center, tinted rgb(112, 103, 94) |
+| <img src="rooms/ice_ceiling.webp" width="96" alt="ice_ceiling"> | `ice_ceiling` | ice (elemental tint) | Kenney picture wall_stone, tinted rgb(60, 56, 52) |
 | <img src="rooms/ice_floor.webp" width="96" alt="ice_floor"> | `ice_floor` | ice (elemental tint) | Kenney picture floor_tiles_blue_large, tinted rgb(150, 165, 180) |
 | <img src="rooms/ice_keep_abandoned_floor.webp" width="96" alt="ice_keep_abandoned_floor"> | `ice_keep_abandoned_floor` | ice_keep_abandoned (abandoned District of ice_keep) | Kenney picture floor_tiles_blue_large, tinted rgb(134, 140, 147) |
 | <img src="rooms/ice_keep_abandoned_wall.webp" width="96" alt="ice_keep_abandoned_wall"> | `ice_keep_abandoned_wall` | ice_keep_abandoned (abandoned District of ice_keep) | Kenney picture wall_stone, tinted rgb(143, 149, 158) |
+| <img src="rooms/ice_keep_ceiling.webp" width="96" alt="ice_keep_ceiling"> | `ice_keep_ceiling` | ice_keep (dungeon theme) | Kenney picture wall_stone, tinted rgb(60, 56, 52) |
 | <img src="rooms/ice_keep_floor.webp" width="96" alt="ice_keep_floor"> | `ice_keep_floor` | ice_keep (dungeon theme) | Kenney picture floor_tiles_blue_large, tinted rgb(150, 165, 180) |
 | <img src="rooms/ice_keep_ruined_floor.webp" width="96" alt="ice_keep_ruined_floor"> | `ice_keep_ruined_floor` | ice_keep_ruined (ruined District of ice_keep) | Kenney picture floor_tiles_blue_large, tinted rgb(113, 115, 118) |
 | <img src="rooms/ice_keep_ruined_wall.webp" width="96" alt="ice_keep_ruined_wall"> | `ice_keep_ruined_wall` | ice_keep_ruined (ruined District of ice_keep) | Kenney picture wall_stone, tinted rgb(121, 123, 127) |
@@ -163,7 +165,7 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 |---|---|---|---|
 | <img src="rooms-painted/cave_abandoned_floor.webp" width="96" alt="cave_abandoned_floor"> | `cave_abandoned_floor` | cave_abandoned (abandoned District of cave) | recipe flagstone (by fallback), in rgb(60, 61, 62) |
 | <img src="rooms-painted/cave_abandoned_wall.webp" width="96" alt="cave_abandoned_wall"> | `cave_abandoned_wall` | cave_abandoned (abandoned District of cave) | recipe dressed_stone (by fallback), in rgb(73, 73, 75) |
-| <img src="rooms-painted/cave_ceiling.webp" width="96" alt="cave_ceiling"> | `cave_ceiling` | cave (dungeon theme) | recipe cave_rock (by fallback), in rgb(60, 56, 52) |
+| <img src="rooms-painted/cave_ceiling.webp" width="96" alt="cave_ceiling"> | `cave_ceiling` | cave (dungeon theme) | recipe cave_rock (by theme), in rgb(60, 56, 52) |
 | <img src="rooms-painted/cave_floor.webp" width="96" alt="cave_floor"> | `cave_floor` | cave (dungeon theme) | recipe cave_rock (by theme), in rgb(70, 72, 74) |
 | <img src="rooms-painted/cave_ruined_floor.webp" width="96" alt="cave_ruined_floor"> | `cave_ruined_floor` | cave_ruined (ruined District of cave) | recipe flagstone (by fallback), in rgb(50, 50, 51) |
 | <img src="rooms-painted/cave_ruined_wall.webp" width="96" alt="cave_ruined_wall"> | `cave_ruined_wall` | cave_ruined (ruined District of cave) | recipe dressed_stone (by fallback), in rgb(60, 61, 61) |
@@ -230,9 +232,11 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/fortress_ruined_floor.webp" width="96" alt="fortress_ruined_floor"> | `fortress_ruined_floor` | fortress_ruined (ruined District of fortress) | recipe flagstone (by fallback), in rgb(63, 61, 60) |
 | <img src="rooms-painted/fortress_ruined_wall.webp" width="96" alt="fortress_ruined_wall"> | `fortress_ruined_wall` | fortress_ruined (ruined District of fortress) | recipe dressed_stone (by fallback), in rgb(74, 72, 71) |
 | <img src="rooms-painted/fortress_wall.webp" width="96" alt="fortress_wall"> | `fortress_wall` | fortress (dungeon theme) | recipe dressed_stone (by theme), in rgb(112, 103, 94) |
+| <img src="rooms-painted/ice_ceiling.webp" width="96" alt="ice_ceiling"> | `ice_ceiling` | ice (elemental tint) | recipe ice (by theme), in rgb(60, 56, 52) |
 | <img src="rooms-painted/ice_floor.webp" width="96" alt="ice_floor"> | `ice_floor` | ice (elemental tint) | recipe flagstone (by theme), in rgb(150, 165, 180) |
 | <img src="rooms-painted/ice_keep_abandoned_floor.webp" width="96" alt="ice_keep_abandoned_floor"> | `ice_keep_abandoned_floor` | ice_keep_abandoned (abandoned District of ice_keep) | recipe flagstone (by fallback), in rgb(134, 140, 147) |
 | <img src="rooms-painted/ice_keep_abandoned_wall.webp" width="96" alt="ice_keep_abandoned_wall"> | `ice_keep_abandoned_wall` | ice_keep_abandoned (abandoned District of ice_keep) | recipe dressed_stone (by fallback), in rgb(143, 149, 158) |
+| <img src="rooms-painted/ice_keep_ceiling.webp" width="96" alt="ice_keep_ceiling"> | `ice_keep_ceiling` | ice_keep (dungeon theme) | recipe ice (by theme), in rgb(60, 56, 52) |
 | <img src="rooms-painted/ice_keep_floor.webp" width="96" alt="ice_keep_floor"> | `ice_keep_floor` | ice_keep (dungeon theme) | recipe flagstone (by theme), in rgb(150, 165, 180) |
 | <img src="rooms-painted/ice_keep_ruined_floor.webp" width="96" alt="ice_keep_ruined_floor"> | `ice_keep_ruined_floor` | ice_keep_ruined (ruined District of ice_keep) | recipe flagstone (by fallback), in rgb(113, 115, 118) |
 | <img src="rooms-painted/ice_keep_ruined_wall.webp" width="96" alt="ice_keep_ruined_wall"> | `ice_keep_ruined_wall` | ice_keep_ruined (ruined District of ice_keep) | recipe dressed_stone (by fallback), in rgb(121, 123, 127) |

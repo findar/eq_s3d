@@ -10,15 +10,15 @@
   },
   "seed": 4
  },
- "seconds": 10.6,
+ "seconds": 11.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "6/6",
-  "faces": "1751/1751/5959",
+  "faces": "1746/1746/5876",
   "failed": [],
-  "detail": "3f88685f8858578a"
+  "detail": "ad2b5a7cccf64c53"
  },
  "format": {
   "passed": true,
@@ -27,13 +27,14 @@
  "warnings": [],
  "files": {
   "rebuild_decor.attach.json": {
-   "attachments": "827ac304aa1360d1",
+   "attachments": "dbe59e5df7e68e8c",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.eqg": {
    "prop_fixture_3d31fbf6a4.dds": "e8f1e161ca893fe0",
    "prop_fixture_chest.mod": "dc8d66a723c91cc9",
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
+   "tomb_rock_ceiling.dds": "dfc1fba27709001f",
    "craft_trim_sill_wall.dds": "9b9bcbce09864a58",
    "craft_ossuary_cemented_wall.dds": "b189038f3c4ab8ab",
    "prop_fixture_61331f5ad2.dds": "fecc7e83b88a049b",
@@ -53,7 +54,7 @@
    "tomb_doorframe_wall.dds": "de87b963e6e548c9",
    "tomb_floor.dds": "a666141eff0f9e64",
    "prop_fixture_a72d6282dd.dds": "1c91b5a570fa751c",
-   "rebuild_decor.zon": "67cbf6409e4de56d",
+   "rebuild_decor.zon": "75468f44d5aa6af9",
    "tomb_wall.dds": "24f222b78a37b1ec",
    "prop_fixture_99c062eb88.dds": "71adddb373582145",
    "prop_fixture_torch.mod": "53b0f2213a70a6cb",
@@ -65,13 +66,13 @@
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "ter_rebuild_decor.ter": "6bb9b911f1e4b17c",
-   "(the archive)": "cb0e7929b726e97e"
+   "ter_rebuild_decor.ter": "e4281042cc94ef18",
+   "(the archive)": "d66e2a2346b0f974"
   },
-  "rebuild_decor.glb": "fa360c1ae6d7dcbe",
+  "rebuild_decor.glb": "7c251f4d0c0ceea0",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
-   "rooms": "886ed9141a46d95c",
+   "rooms": "3c5c9d4338732618",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.spec.json": {
@@ -84,9 +85,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "9c2413d153a30f1a",
-   "materials": "14b7e1b7bb07bcd2",
-   "rooms": "68d8dc4d3e51ede3",
-   "corridors": "53678215854a3831",
+   "materials": "3c4e71355c3f7f53",
+   "rooms": "79a15725a03715f2",
+   "corridors": "eba57e233149509e",
    "lights": "b511c1a2c4573137",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
@@ -108,14 +109,14 @@
   "rebuild_decor.zone.json": {
    "name": "4d40d71acd68a400",
    "bounds": "6c59e19ab1266cea",
-   "metrics": "c40e3b883c73b9c5",
+   "metrics": "3ff5fc42376c9f7c",
    "lights": "0572270f063cca38",
    "regions": "4f53cda18c2baa0c",
-   "rooms": "61c6ec5f5bcb4657",
+   "rooms": "6a513145a0ecd0f2",
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "c48c925e5e704d19",
+   "textures": "b8c5a6571df18622",
    "decor": "f80d1c5ee2f55722",
    "corridors": "5321ae3f871e0698",
    "sockets": "880e3435a115ffeb",

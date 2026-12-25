@@ -20,16 +20,16 @@
   },
   "seed": 5
  },
- "seconds": 11.0,
+ "seconds": 11.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "088c3eb11ebf75fb",
+ "planned": "34c852bf5b553de9",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "4867/4922/18746",
+  "faces": "4871/4926/18759",
   "failed": [],
-  "detail": "3a9803f7ac8eb232"
+  "detail": "283f469610cea42c"
  },
  "format": {
   "passed": true,
@@ -38,7 +38,7 @@
  "warnings": [],
  "files": {
   "districts_intrusion.attach.json": {
-   "attachments": "9620738e864206c7",
+   "attachments": "d2949dc058533d93",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.eqg": {
@@ -50,11 +50,12 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "corrupted_sanctum_abandoned_rock_floor.dds": "c11cc7b7c4bb78a4",
    "prop_fixture_goblin_barrel.mod": "4edf10c3040f9e97",
-   "ter_districts_intrusion.ter": "945e43453e771616",
+   "ter_districts_intrusion.ter": "4ce5dfd961f600d0",
    "prop_fixture_candle.mod": "60cdccc90e7d330a",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "prop_fixture_goblin_brazier.mod": "76b35670e6b5bd1a",
    "liquid_slime_f05.dds": "b40db234a9c61d3e",
+   "fortress_rock_ceiling.dds": "c77c244e987b7381",
    "prop_fixture_727cad14f7.dds": "003813475a6d5524",
    "liquid_slime.txt": "cd48bb634fc63c9e",
    "prop_fixture_bed.mod": "c6cea52f4ddd4d65",
@@ -110,7 +111,8 @@
    "prop_fixture_843a8964ac.dds": "4585297eb0fc70b3",
    "corrupted_sanctum_abandoned_rock_wall.dds": "fbb1f756af40b4d7",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
-   "districts_intrusion.zon": "e9099e55a5795f5a",
+   "corrupted_sanctum_abandoned_rock_ceiling.dds": "fbb1f756af40b4d7",
+   "districts_intrusion.zon": "b48c1d888cac98e2",
    "fortress_floor.dds": "10d1c5ce0b900f4a",
    "prop_fixture_stool.mod": "4cf8cea84133a61c",
    "doorway_wall_wood_trimsheet_wall.dds": "05a4ee371f90b500",
@@ -120,18 +122,19 @@
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
    "prop_fixture_f570d88d5f.dds": "35a22c8c6103491c",
    "prop_fixture_web.mod": "b5f935acf671aa12",
+   "warren_rock_ceiling.dds": "9c4d48b81ddb4bb2",
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_34e3188866.dds": "0fc0fd0cac00e22f",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "(the archive)": "3908ff529cdb7edd"
+   "(the archive)": "28b588cb7f6d1487"
   },
-  "districts_intrusion.glb": "4deee273abaab23d",
+  "districts_intrusion.glb": "391aa9868de2f74a",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
-   "rooms": "43df4b816f3621d5",
+   "rooms": "48f9818fd187c884",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.spec.json": {
@@ -144,13 +147,13 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "24bd7aa34f4b6b2f",
-   "materials": "c69b5714a5d5fadb",
-   "rooms": "f499a0ef483ecf40",
-   "corridors": "5069fd0b0609bf7f",
+   "materials": "0086616c35a0cad3",
+   "rooms": "45473b23b8b15411",
+   "corridors": "e5b46f67261a9d6f",
    "lights": "ecbaa92ef2648877",
    "regions": "eb9f68c67cc183a5",
    "gates": "4f53cda18c2baa0c",
-   "layout": "5b7ac2b88930b338",
+   "layout": "5946a319835af0c3",
    "decor": "82fbb169e7983248",
    "decor_seed": "f8809aff4d69bece",
    "rooms_seed": "1253e9373e781b75",
@@ -169,20 +172,20 @@
   "districts_intrusion.zone.json": {
    "name": "6927e282b0b77f72",
    "bounds": "e828f266b411a9b0",
-   "metrics": "a95c814ddd8f6e8d",
+   "metrics": "4b540ca8a4a3871e",
    "lights": "95f1e321d715738f",
    "regions": "2c4e882da3b59add",
-   "rooms": "2425f66c1dc3ff76",
+   "rooms": "b5228efbca7e870f",
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "fc21648c46e3eca7",
+   "textures": "ddfc6bed05f217ce",
    "decor": "22b7bdb5b79b6a97",
    "corridors": "0d7375a5cdb6b313",
    "districts": "4d695aaeedf83ce2",
    "sockets": "171d44170cc98f4b",
    "seeds": "567a93bd541c8497",
-   "layout": "a844dc42673e9857"
+   "layout": "abf5a3b26889ad1a"
   }
  }
 }
