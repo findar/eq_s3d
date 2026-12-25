@@ -5,6 +5,16 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 ## Goal
 [S-489-Req-5](../requirements.md#s-489-req-5): the four kinds of gap left after [task 2](02-doorways.md) are closed. Each is traced ([`design.md`](../design.md#what-is-left-after-both-fixes)). The first three fixes are proven in memory: with them, 38 dungeons (the twelve zones, 24 on fresh seeds, the two filed sightings) have no gap and no place that sees out, where task 2's branch leaves 66.
 
+A sweep of 60 dungeons with a race and 169 without, on 2026-12-25, found six more kinds. Five went into the same commit:
+
+- **Two doors close together.** In a passage so short that its two widened mouths are neighbours, the second mouth set the first one's raised head back down (`_add_rough_leg`, `_add_winding_leg`).
+- **A winding passage's bend.** The roof is creased there, and a wobbled wall's top ran under the crease: that end of it now goes up to meet it (`_add_winding_leg`).
+- **A torn doorway's teeth.** A face round the hole was turned toward its middle, which is wrong on a tooth that leans: it is turned by the outline's own way round (`_add_broken_piece`).
+- **A slit over a torn doorway,** 0.1 u wide, is closed over (`add_breach_break`).
+- **A lava vent's crater** has rock under its lava (`_add_vent`).
+
+The sixth is left on purpose, a one-way drop's ledge. So are two seen once each: a bridge's shaft 1 u inside the next door's widened mouth (tomb, seed 2, 30 rooms), and a step of 0.12 u in the room's wall right beside a widened mouth, which leaves a slit (tomb, goblin, seed 724). [Task 4](04-gate.md) refuses such a dungeon, 8 of 199 in the last sweep, and the next seed is taken ([decision 5](../archive.md#decisions)).
+
 ## Done when
 - [x] **Post feet.** `_rail_posts` in `generators/mesh/bridges.py` gives each post an underside, two triangles.
 - [x] **A wall's foot.** A cut through a wall's outline never folds onto a diagonal's cut, however little the outline slopes. `_edge_cut` in `generators/geometry.py` can't tell the two apart by slope, so it is told: an edge one face uses is the outline, an edge two faces share is a diagonal, and each half of a cut outline edge is outline too. `_trim_door_ends` and `_cut_sill` work that out before they cut.

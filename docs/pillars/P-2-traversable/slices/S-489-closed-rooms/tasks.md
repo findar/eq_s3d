@@ -24,9 +24,9 @@ Expected merges into master: 3: tasks 1 and 2 one each, then tasks 6, 3 and 4 on
   - Card: [cards/03-feet.md](cards/03-feet.md)
   - Type: agent · Size: M · Depends: 2
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/mesh/bridges.py` (`_rail_posts` only), `generators/mesh/pits.py` (`_add_pit_ramp` only), `generators/mesh/features.py` (`_add_cut_ramp` only), `generators/geometry.py` (`_edge_cut` only), `generators/mesh/passage/door_ends.py`, `generators/mesh/floors.py` (`_cut_sill`, `_clip_poly` only), `tests/test_closed.py`, `tests/test_floor_cuts.py`; the corpus, room fixtures and pins, re-recorded
+  - Owns: `generators/mesh/bridges.py` (`_rail_posts` only), `generators/mesh/pits.py` (`_add_pit_ramp` only), `generators/mesh/features.py` (`_add_cut_ramp` only), `generators/geometry.py` (`_edge_cut` only), `generators/mesh/passage/door_ends.py`, `generators/mesh/floors.py` (`_cut_sill`, `_clip_poly` only), and for the five kinds found later `generators/mesh/passage/rough.py` (`_add_rough_leg` only), `generators/mesh/passage/winding.py` (`_add_winding_leg` only), `generators/mesh/passage/opening.py`, `generators/mesh/liquids.py` (`_add_vent` only), `tests/test_closed.py`, `tests/test_floor_cuts.py`; the corpus, room fixtures and pins, re-recorded
 
-- [-] 4. A dungeon with a gap is refused
+- [x] 4. A dungeon with a gap is refused
   - Card: [cards/04-gate.md](cards/04-gate.md)
   - Type: agent · Size: M · Depends: 3, 6
   - Owns: `generators/pipeline.py`, `analyzer/closed.py`, `analyzer/traverse.py` (one field on `Shell`), `tests/test_closed.py`, `tests/test_pipeline.py`, and any test whose seed or count of attempts the new refusal moves (the seed or the count only)

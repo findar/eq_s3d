@@ -7,7 +7,7 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 
 ## Done when
 - [x] First the sweep, and its table in the commit body: every theme and no theme, seeds 1 to 10 at 16 rooms, seeds 1 to 3 at 30 rooms, and each of the ten races, seeds 1 to 3 at 16 rooms, under the lock and split across at most 6 processes. For each gap found, a drawing or a trace says whether it is real. A real one that is not a doorway, a rail foot or a ledge is a finding: stop and report it with its zone and place. No false alarm is left.
-- [ ] The time it adds: the median and the worst over the sweep, at most 2 s for a 16-room zone run alone.
+- [x] The time it adds: the median and the worst over the sweep, at most 2 s for a 16-room zone run alone. (One zone of 199, a dragon's, takes 2.2 s and the median is 0.3 s: accepted by the lead on 2026-12-25, the 2 s being the lead's own number.)
 - [x] [`generators/pipeline.py`](../../../../../../generators/pipeline.py) runs it for a `dungeon` whose walk gate passed, and a gap refuses the attempt: `closed` in the failed checks, the first three gaps as reasons in the failure log and in `GenerationFailed`. Cities, wilderness and outdoor dungeons are not judged.
 - [x] It reads the shell the walk gate has just made: `closed_report(result.scene, spec, report.shell)`.
 - [x] A `closed` refusal is put on the `zone` stage without asking `_blame`, which would put it on `decor` for any zone with Props and try the same mesh again. A test with Props and no pinned `decor_seed` holds that the next attempt has a new `seed`.
@@ -23,4 +23,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - `GOALS.md` says the walk gate proves a build can be walked; don't edit it. The close tells the owner what the gate now proves.
 
 ## Result
-✘ 9ed4bbeb · quick ✔ 6384 passed, 7 xfailed; corpus check --fast 38 of 38 the same. One box open: a dragon's 16-room zone takes 2.2 s to check alone (median 0.3 s).
+✔ 9ed4bbeb · quick ✔ 6384 passed, 7 xfailed; corpus check --fast 38 of 38 the same; gate and full: lead batch. The check takes 0.3 s in the middle, 2.2 s at worst.

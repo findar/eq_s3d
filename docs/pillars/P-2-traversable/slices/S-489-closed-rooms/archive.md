@@ -14,3 +14,6 @@
 ## Follow-ups
 
 ## Notes
+
+- Hairline cracks don't count as gaps, and a dungeon has about eight (narrower than 0.3 u, seen from no more than a step away). One look in 160 can still slip through one: a goblin's tomb (seed 724) is refused for a slit of 0.06 u.
+- To close the drop's ledge: end the floor at the lower room's wall and change what `test_path_strip_pieces_and_ends` holds of a drop. It was tried on 2026-12-25 and closes all seven; worth it only if refusals turn out to be a nuisance (7 of 199).
