@@ -3,7 +3,7 @@
 Index entry: [`tasks.md`](../tasks.md) task 8.
 
 ## Goal
-[S-497-Req-4](../requirements.md#s-497-req-4) for the blocks and platforms that stand in rooms and for rails, drawn as [the boulders](01-boulders.md) and [the trims](04-trims.md) were: `candidates/boulders.py`, `candidates/trims.py` and their sheets are the pattern.
+[S-497-Req-4](../requirements.md#s-497-req-4) for the blocks and platforms that stand in rooms and for rails, drawn as [the boulders](01-boulders.md) were: `candidates/boulders.py` and its sheet are the pattern.
 
 ## Done when
 - [ ] **Five styles of mason's work**, in `candidates/blocks.py`, each drawn as a block and as a platform with its steps, so that one pick settles both. They differ in kind: for example a slab that overhangs a plain body on a foot course; two tiers, the upper smaller; sides that lean in under a moulded cap; a frame of dressed corner stones round a plain panel; a low wall of large blocks under a flat coping.

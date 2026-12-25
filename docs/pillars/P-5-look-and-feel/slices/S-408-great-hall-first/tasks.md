@@ -16,10 +16,9 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1
   - Owns: its section in docs/acceptance/LOOKS.md
 
-- [ ] 3. HUMAN: look
+- [~] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2
-  - Waits: the owner's word to drop it; nothing was built, so there is nothing to look at
 
 - [~] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)

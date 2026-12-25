@@ -119,7 +119,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 376 | [`S-376-seat-count`](slices/S-376-seat-count/tasks.md) | done 2026-12-09 | 2 | The intruder seat counts without drawing pits (P-9-84) |
 | 379 | [`S-379-route-reuse`](slices/S-379-route-reuse/tasks.md) | done 2026-12-09 | 2 | The seat count plans each route once (P-9-85) |
 | 405 | [`S-405-room-corpus-size`](slices/S-405-room-corpus-size/tasks.md) | done 2026-12-10 | 2 | Compact height grids: the room corpus well under its 5.0 MB budget (P-9-88) |
-| 437 | [`S-437-one-look-list`](slices/S-437-one-look-list/tasks.md) | in flight | — | One running look list; decisions as problem and approach, no quotes |
+| 437 | [`S-437-one-look-list`](slices/S-437-one-look-list/tasks.md) | done 2026-12-25 | 2 | One running look list; decisions as problem and approach, no quotes |
 | 460 | [`S-460-rearch-decisions`](slices/S-460-rearch-decisions/tasks.md) | done 2026-12-21 | 2 | Re-architecture phase 0: decisions, branches settled, replaced looks dropped |
 | 461 | [`S-461-safety-nets`](slices/S-461-safety-nets/tasks.md) | done 2026-12-21 | 21 | Re-architecture phase 1: the equivalence corpus, the part map, the commit check, checks on push |
 | 462 | [`S-462-client-proof`](slices/S-462-client-proof/tasks.md) | done 2026-12-21 | 1 | Re-architecture phase 2: three exports loaded in the RoF2 client |

@@ -10,7 +10,7 @@ Five shapes give our dungeons away, and none has one right answer, so each is dr
 
 **Boulders** ([P-5-32](../../OPEN.md#p-5-32)). A boulder is its outline on the floor, pulled straight up and cut off flat. All 51 in twelve random dungeons are such blocks, and people who don't know the project call them crates.
 
-**Corners** ([P-5-411](../../OPEN.md#p-5-411)). Where a picture band such as the tomb's skulls turns a room's corner, two pictures meet at a bare edge. A mason hides such a joint behind a stone that stands over the corner. One trim, built for any band and any wall, also does away with the rule that eases each wall's picture to a whole number of skulls.
+**The wall of skulls** ([P-5-411](../../OPEN.md#p-5-411)). Where a tomb's wall of skulls turns a room's corner, two pictures meet at a bare edge, and a whole column of skulls is cut. A stone over the corner was drawn five ways. The owner's choice is simpler: no trim, and no wall of skulls. The shelved wall has the same skulls, and its boards meet in the corner.
 
 **Blocks.** An altar, a strongbox's stand, a guard's post: each is a plinth, its outline pulled straight up and wrapped in the wall's picture, so its top course is cut off and it has no top or foot of its own. [Judged beside real dungeons](../../../../acceptance/RESULTS-2026-12-25-control.md), a block, a box or a stump was marked in 44 of our 120 pictures and in 17 of the real ones. Twelve random dungeons hold 52 plinths, most of them 9 to 12 u across and 3 to 6 u high.
 
@@ -24,7 +24,7 @@ Five shapes give our dungeons away, and none has one right answer, so each is dr
 |---|---|---|
 | <a id="s-497-req-1"></a>S-497-Req-1 | A boulder looks like a rock: its sides lean in unevenly, its top is broken, and it has few faces | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-2"></a>S-497-Req-2 | A boulder keeps the ground it stands on, so no layout, walk or decor changes for it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-497-req-3"></a>S-497-Req-3 | Where a picture band turns a corner, inner or outer, a trim covers the joint, for any band and any laid wall | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-3"></a>S-497-Req-3 | No room is lined with the wall of skulls: an ossuary wears the shelves, the stacked bones or the bones in mortar | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-4"></a>S-497-Req-4 | The owner picks each shape from five, drawn in a real room | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-5"></a>S-497-Req-5 | A block that stands in a room looks made for its use: it has a top and a foot of its own, and no side shows a wall's picture cut off | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-6"></a>S-497-Req-6 | A rail, over a stairwell or on a bridge, wears a picture sized for it and can be told from the wall behind it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
@@ -33,9 +33,9 @@ Five shapes give our dungeons away, and none has one right answer, so each is dr
 ## Not in this step
 
 - Sunken courts, and rock columns wider at the foot: recorded with P-5-32, not asked for.
-- Trim on corners with no band: a plain wall's corner is right as it is.
+- A trim over corners: the owner saw five and wants none. The carved band under the ceiling keeps its joint in the corner.
 - The steps down into a sunken floor: they go with the pit's sides ([step 494](../S-494-stone-edges/requirements.md)).
 
 ## Held files
 
-Tasks 3, 6, 10, 11 and 12 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.
+Tasks 3, 10, 11 and 12 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.

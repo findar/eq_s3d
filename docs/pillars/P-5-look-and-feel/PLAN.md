@@ -196,6 +196,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 415 | [`S-415-hub-links`](slices/S-415-hub-links/tasks.md) | done 2026-12-11 | 4 | Every raced great hall a hub with 3+ links, the biggest room (P-5-324) |
 | 416 | [`S-416-unraced-clashes`](slices/S-416-unraced-clashes/tasks.md) | done 2026-12-11 | 4 | Unraced zones take the clash moves; facing rooms keep straight corridors (P-5-333) |
 | 418 | [`S-418-no-block-roofs`](slices/S-418-no-block-roofs/tasks.md) | done 2026-12-11 | 4 | Step 409's block roofs removed: they read as thin walls (P-5-337, P-5-341) |
+| 419 | [`S-419-painted-lava`](slices/S-419-painted-lava/tasks.md) | done 2026-12-25 | 3 | Lava painted in the pack's liquid style, playing a loop (P-5-85) |
+| 421 | [`S-421-painted-liquids`](slices/S-421-painted-liquids/requirements.md) | done 2026-12-25 | 2 | Every open liquid painted as a loop with a pool and a falling form; a zone draws the one its type and theme call for |
 | 422 | [`S-422-conflict-drops`](slices/S-422-conflict-drops/tasks.md) | done 2026-12-23 | 1 merge | The largest remaining cause of links dropped to conflicts fixed (P-5-334, 342 to 344) |
 | 424 | [`S-424-liquid-test-zone`](slices/S-424-liquid-test-zone/tasks.md) | queued | — | Every liquid a rule entry; one test zone showing every liquid |
 | 426 | [`S-426-dais-halls`](slices/S-426-dais-halls/tasks.md) | in flight | — | A dais room is large and tall; a stage dais wall to wall (P-5-338, P-5-339) |

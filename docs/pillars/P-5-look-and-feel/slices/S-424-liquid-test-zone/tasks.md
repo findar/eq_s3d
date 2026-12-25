@@ -2,14 +2,14 @@
 
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards". Trailer
 `Task: S-424-liquid-test-zone/<n>`. A `Type: human` task is a validation: it waits on the user and blocks only what lists it in
-`Depends`. Queued until [step 421](../S-421-painted-liquids/requirements.md) closes: its session owns the liquid files.
+`Depends`. Queued until after the first release, which it serves no part of.
 
 ## Tasks
 
 - [ ] 1. Liquids as rules
   - Card: [cards/01-rules.md](cards/01-rules.md)
   - Type: agent · Size: M · Depends: —
-  - Waits: step 421 closed
+  - Waits: the first release; it serves none of its parts
   - Owns: `rules/liquids/`, `generators/textures/painters/liquids.py` (the specs only), `generators/textures/recipes.py` (`LIQUID_LOOKS`), `generators/rule_schema.py` (the liquids schema), their tests
 
 - [ ] 2. The liquid test zone

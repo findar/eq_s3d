@@ -149,7 +149,6 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | parked (someday) | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
 | [P-5-80](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-80) | No recorded room exercises `far_end` | parked (someday) | [step 156 archive](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/archive.md#follow-ups) |
 | [P-5-82](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-82) | Moved cut Props unchecked in 3D | parked (someday) | [step 167 archive](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/archive.md#follow-ups) |
-| [P-5-85](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-85) | No library lava texture | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-86](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-86) | Unused library art | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-87](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-87) | Library texture scale | parked (someday) | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-89](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-89) | Nearest for recipe textures too? | parked (someday) | [step 224 archive](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md#follow-ups) |

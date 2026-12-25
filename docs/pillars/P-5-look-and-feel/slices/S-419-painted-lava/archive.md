@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Lava is painted in the pack's liquid style in place of the labelled placeholder, and flips as a loop in the `.eqg` and the preview | `81367c31`, `47a9ec2f`, `ebbca1bc` |
 
 ## Decisions
 
@@ -17,7 +18,11 @@
 
 ## Follow-ups
 
-- **Look in the client**: load a `lava_forge` zone in RoF2 and see the lava flip. If the client ignores the `.txt`, the lava stands still (frame 0) and nothing else changes.
+None. The lava's texel size beside the floor's was filed later, from a look: [P-5-395](../../OPEN.md#p-5-395).
+
+## Notes
+
+- **Look in the client**: [step 499](../../../P-9-engineering/slices/S-499-opens-in-both/tasks.md)'s walk in the client covers it. Load a `lava_forge` zone in RoF2 and see the lava flip. If the client ignores the `.txt`, the lava stands still (frame 0) and nothing else changes.
 - **Water and slime** can flip the same way (frames from the pack's water picture, as lava's are); the preview's water already moves (step 51's scroll), slime doesn't.
 - **Size**: each frame is an uncompressed 256 px DDS (256 KB), so a lava material adds about 1.8 MB to the `.eqg`. DXT1 (stock's format) would cut that eightfold.
 - The viewer's flip (`applyFrameFlips`) and its test (`tests/test_frame_flip_view.py`) weren't run here: the frontend's packages aren't installed on this machine.

@@ -19,3 +19,4 @@ Index entry: [`tasks.md`](../tasks.md) task 6.
 - A trim narrows the walk by its depth: keep it under what the wall's own sill takes.
 
 ## Result
+Dropped 2026-12-25: the owner wants no trim ([decision 4](../archive.md#decisions)).

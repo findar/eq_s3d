@@ -19,9 +19,9 @@ starts as workers come free, at most three at a time, in the order given; "to sl
 | Part | Proof | Work, in order | State |
 |---|---|---|---|
 | No gap a player can see out of | the walk gate refuses a build with one, over every theme and 40 seeds | [step 489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | in flight |
-| Roofs and floors that match their walls | a test over every theme and many seeds | [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), then colours that belong together ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md)) and the four themes' own stone ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)); rock painted as set stones in four themes ([P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418)) | step 493 in flight; P-5-418 waits on the owner |
-| Passes a blind look, theme by theme | twelve verdicts of "pass" in [step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md)'s look; [the first one](docs/acceptance/RESULTS-2026-12-25-blind.md) had none | the look as a tool, with real dungeons judged beside ours ([step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md), after [a trial](docs/acceptance/RESULTS-2026-12-25-control.md)); a normal build draws the pictures that are judged ([step 501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md)); stone that meets its edges ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)); boulders, blocks, platforms, rails and corner trims from a pick ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)); covers, frames, peaks and colours that don't fit ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md)); then the look again | step 498 in flight, two picks asked for step 497, the rest queued |
-| Installs as a package | `scripts/check_install.py` on a clean machine, on every push | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md); one licence and its notices ([step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md)) | done, green on GitHub; the licence waits on the owner |
+| Roofs and floors that match their walls | a test over every theme and many seeds | [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), then colours that belong together ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md)) and the four themes' own stone ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)) | step 493 in flight; solid rock being painted for four themes (step 500) |
+| Passes a blind look, theme by theme | twelve verdicts of "pass" in [step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md)'s look; [the first one](docs/acceptance/RESULTS-2026-12-25-blind.md) had none | the look as a tool, with real dungeons judged beside ours ([step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md), after [a trial](docs/acceptance/RESULTS-2026-12-25-control.md)); a normal build draws the pictures that are judged ([step 501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md)); stone that meets its edges ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)); boulders, blocks, platforms and rails from a pick ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)); covers, frames, peaks and colours that don't fit ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md)); then the look again | step 498 in flight, the boulder picked for step 497, the rest queued |
+| Installs as a package | `scripts/check_install.py` on a clean machine, on every push | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md); one licence and its notices ([step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md)) | done, green on GitHub; the licence in flight |
 | Opens in the RoF2 client and in Godot | a script walks one level of each theme in Godot; the owner walks three levels in the client that hold between them all an export can hold | [step 499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | Godot queued, the client once the looks above land |
 | Cities and wilderness marked as early | the page, the help and [`README.md`](README.md) say so | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) task 3 | done 2026-12-25 |
 
@@ -35,8 +35,6 @@ Only the steps with open work. What a worker can start now: `python scripts/task
 - **Painted packs and ossuary walls**, steps [483](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) and [487](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md): both looks passed; they close on the next whole test run.
 - **Throne rooms**, steps [426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) and [427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md): one fix each, once phase 5 lets go of `generators/room_layouts.py`.
 - **Failed looks**, steps [54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) and [459](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md): each comes back with its item's fix ([P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201), [P-7-202](docs/pillars/P-7-engaging/OPEN.md#p-7-202)).
-- **Liquids**, [step 419](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/tasks.md) and [step 421](docs/pillars/P-5-look-and-feel/slices/S-421-painted-liquids/requirements.md): another session's; one zone that shows every liquid, [step 424](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md), comes after.
-- **One look list**, [step 437](docs/pillars/P-9-engineering/slices/S-437-one-look-list/tasks.md): one question for the owner.
 
 The [re-architecture](docs/REARCHITECTURE.md) is paused at phase 5's step 5, which opens next once the
 gap's work is done. Phase 4d closed on 2026-12-24
@@ -477,9 +475,9 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 416 | [unraced clashes moved, not dropped](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) | P-5 | done 2026-12-11 |
 | 417 | [rule editor](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | P-1 | done 2026-12-23 |
 | 418 | [no block roofs](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | P-5 | done 2026-12-11 |
-| 419 | [painted lava](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/tasks.md) | P-5 | in flight |
+| 419 | [painted lava](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/tasks.md) | P-5 | done 2026-12-25 |
 | 420 | [server axes](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | P-3 | done 2026-12-12 |
-| 421 | [painted liquids](docs/pillars/P-5-look-and-feel/slices/S-421-painted-liquids/requirements.md) | P-5 | in flight |
+| 421 | [painted liquids](docs/pillars/P-5-look-and-feel/slices/S-421-painted-liquids/requirements.md) | P-5 | done 2026-12-25 |
 | 422 | [conflict drops](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md) | P-5 | done 2026-12-23 |
 | 423 | [own door model](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md) | P-3 | done 2026-12-12 |
 | 424 | [liquid test zone and liquid rules](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md) | P-5 | queued |
@@ -494,7 +492,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 433 | [shapes that read](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/tasks.md) | P-5 | done 2026-12-16 |
 | 435 | [wall texture strip](docs/pillars/P-5-look-and-feel/slices/S-435-wall-strip/tasks.md) | P-5 | done 2026-12-16 |
 | 436 | [pillar height and one wall](docs/pillars/P-5-look-and-feel/slices/S-436-pillar-height-one-wall/tasks.md) | P-5 | done 2026-12-22 |
-| 437 | [one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/tasks.md) | P-9 | in flight |
+| 437 | [one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/tasks.md) | P-9 | done 2026-12-25 |
 | 438 | [climax room and branch band](docs/pillars/P-7-engaging/slices/S-438-climax-room-branch-band/tasks.md) | P-7 | done 2026-12-17 |
 | 439 | [wing budget and boss types](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/tasks.md) | P-7 | done 2026-12-17 |
 | 440 | [climax size and small-zone wings](docs/pillars/P-7-engaging/slices/S-440-climax-size-small-wings/tasks.md) | P-7 | done 2026-12-22 |
@@ -541,7 +539,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 494 | [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | P-5 | queued |
 | 495 | [licence](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) | P-9 | queued |
 | 496 | [theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | P-5 | queued |
-| 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | waiting on the user's look |
+| 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | in flight |
 | 498 | [blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) | P-5 | in flight |
 | 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | in flight |
 | 500 | [misfits](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) | P-5 | queued |
@@ -986,3 +984,6 @@ slice that closes from now on adds one row here.
 | [S-36 area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md) | The scarp at the hill's reach, giant and dragon faces tall enough for a cliff opening (none under 0.48 of its width), a Tunnel past the bar retrying the next layout, an unpinned generate redrawing a stranded area | `50f223c` (16 commits) |
 | [S-41 web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md) | The banner keyed on the source and dismissable, the Controls beside the view with lists from the server and an Element select, plain District names, "bare" plans no decor, and links that fill the Controls and generate | `077a1be` (8 commits) |
 | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | The docs by pillar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), nine pillars, [`OPEN.md`](OPEN.md); every step spec a slice under its pillar; this one-page roadmap; [`docs/acceptance/`](docs/acceptance/README.md) per slice; [`AGENTS.md`](AGENTS.md) and [`docs/LESSONS.md`](docs/LESSONS.md); `task_status.py --check`, [`scripts/heavy.py`](scripts/heavy.py), [`scripts/check_links.py`](scripts/check_links.py); no `.kiro/` | branch `agent/docs-3` (the lead merges) |
+| [S-419 painted lava](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md) | Lava painted in the pack's liquid style, playing a loop in the `.eqg` and the preview | `ebbca1bc` (3 commits) |
+| [S-421 painted liquids](docs/pillars/P-5-look-and-feel/slices/S-421-painted-liquids/archive.md) | Every open liquid painted as a loop with a pool and a falling form, drawn by a zone's type and theme | `1e3a36e1` (2 commits) |
+| [S-437 one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/archive.md) | One running list of looks in place of a file per step; decisions written as problem and approach | `e4c97913` (3 commits) |

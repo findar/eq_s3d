@@ -1,6 +1,6 @@
 # Requirements — S-421 Painted liquids (roadmap step 421)
 
-> **STATUS: roadmap step 421, built, look waiting.** Drafted 2026-12-12 by an agent, on the user, 2026-12-12: "ok the lava texture work turned out good. let's do it for a myriad of other liquids." The step number may need moving at integration.
+> **STATUS: roadmap step 421, done 2026-12-25; the looks passed on 2026-12-15.** Drafted 2026-12-12 by an agent, on the user, 2026-12-12: "ok the lava texture work turned out good. let's do it for a myriad of other liquids." The step number may need moving at integration.
 > Decisions: [`archive.md`](archive.md). Pillar: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

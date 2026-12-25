@@ -3,7 +3,7 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-497-picked-shapes/<n>`.
 
-Tasks 1, 4 and 8 draw candidates and land no code. Tasks 3, 6, 10, 11 and 12 are `Behaviour:` changes, the corpus re-recorded. The shapes don't wait for each other, but for the files two of them share.
+Tasks 1, 4 and 8 draw candidates and land no code. Tasks 3, 10, 11, 12 and 13 are `Behaviour:` changes, the corpus re-recorded. Task 13 shares a branch with [step 500's tasks 1 to 3](../S-500-misfits/tasks.md). The shapes don't wait for each other, but for the files two of them share.
 
 Expected merges into master: 6, the candidates and one a shape.
 
@@ -14,7 +14,7 @@ Expected merges into master: 6, the candidates and one a shape.
   - Type: agent · Size: S · Depends: S-498/1
   - Owns: this slice's `candidates/` (new)
 
-- [ ] 2. Pick a boulder
+- [x] 2. Pick a boulder
   - Card: [cards/02-pick-boulder.md](cards/02-pick-boulder.md)
   - Type: human · Size: S · Depends: 1
 
@@ -29,11 +29,11 @@ Expected merges into master: 6, the candidates and one a shape.
   - Type: agent · Size: S · Depends: S-498/1
   - Owns: this slice's `candidates/`
 
-- [ ] 5. Pick a trim
+- [x] 5. Pick a trim
   - Card: [cards/05-pick-trim.md](cards/05-pick-trim.md)
   - Type: human · Size: S · Depends: 4
 
-- [ ] 6. The picked trim
+- [~] 6. The picked trim
   - Card: [cards/06-trim.md](cards/06-trim.md)
   - Type: agent · Size: M · Depends: 5, S-494/4
   - Held: allowed by the lead, in the gap before phase 5's step 5
@@ -41,7 +41,7 @@ Expected merges into master: 6, the candidates and one a shape.
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -71,3 +71,8 @@ Expected merges into master: 6, the candidates and one a shape.
   - Type: agent · Size: M · Depends: 10, S-494/3
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/platform.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features`, `_add_dais_steps` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `tests/test_platforms.py` (new), `tests/test_feature_mesh.py`; the corpus and pins, re-recorded
+
+- [ ] 13. The wall of skulls goes
+  - Card: [cards/13-no-skull-wall.md](cards/13-no-skull-wall.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: `rules/materials/materials.toml`, `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `generators/textures/sheet.py` (a docstring), `styles/texture_recipes.json`, `styles/texture_sheet.json`, `packs/painted_all/`, `assets/textures/generated/` (by its script), `tests/fixtures/brief/tomb/`, and the tests that name the wall; the corpus and pins, re-recorded

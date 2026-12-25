@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 21 | 17 | 32 | 4 | 188 | 262 | 174 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 21 | 17 | 32 | 4 | 187 | 261 | 175 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 2 | 2 | 0 | 21 | 28 | 70 |
-| **All** | **43** | **19** | **51** | **8** | **393** | **514** | **563** |
+| **All** | **43** | **19** | **51** | **8** | **392** | **513** | **564** |
 
 ## Waiting on the user
 
@@ -50,8 +50,6 @@ layout, rooms, surfaces, decor, then the page.
 | ID | Item | Pillar |
 |---|---|---|
 | [The painted pack](packs/painted_all/SOURCE.md)'s licence | Its 58 pictures say MIT, so anyone may sell them, while the project is noncommercial from [step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) on. The same licence for both, or MIT for the pictures. To ask with the next questions | P-9 |
-| [S-497 tasks 2 and 5](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | Two picks from five, a boulder and a trim for the corners of a wall's band: the sheets are in `output/picks/`. Asked in a dialog on 2026-12-25 | P-5 |
-| Four old entries | Close them all or keep any: [step 408](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/tasks.md)'s look (nothing was built), [step 437](docs/pillars/P-9-engineering/slices/S-437-one-look-list/tasks.md)'s question (the list has been in use for ten days), and steps [419](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/tasks.md) and [421](docs/pillars/P-5-look-and-feel/slices/S-421-painted-liquids/requirements.md) (their liquids were approved on 2026-12-15). Asked in a dialog on 2026-12-25 | P-5, P-9 |
 | [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). Best after [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), which changes the mine's roof | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 5](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings seed 1's stage back: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
@@ -168,7 +166,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-407](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-407) | Five themes share the plain dungeon pictures | in flight ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)) | the theme materials ruling, 2026-12-23 ([P-5 decisions](docs/pillars/P-5-look-and-feel/DECISIONS.md#settled-dont-relitigate)) |
 | [P-5-408](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-408) | A brick doorway frame smears beside the opening | open | [step 483 archive](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/archive.md#follow-ups) |
 | [P-5-410](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-410) | A small see-through gap over a tomb doorway, under a curved ceiling | open | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
-| [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | A carved band doesn't turn a room's corner cleanly: a trim piece over the corner | in flight ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
+| [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | Skulls cut at a room's corner: the wall of skulls goes | in flight ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
 
 | [P-5-412](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-412) | Laid paving bends over a floor's humps | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-413](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-413) | Laid roofs hang in folds like cloth | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
