@@ -347,6 +347,7 @@ modules = [
 [parts.app]
 may_import = ["model", "scene", "packs", "shapes", "generators", "validate", "exporters.eq", "exporters.gltf"]
 modules = [
+    "analyzer.look_faults",  # the blind look's fault counts, of a built zone and its spec
     "core.env",  # reads .env settings (API keys, EQ_PATH)
     "core.paths",  # keeps every write inside the output folder
     "generators.builder",

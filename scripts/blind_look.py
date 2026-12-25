@@ -9,12 +9,14 @@ them, as shuffled pictures for judges who know nothing of the project. The page
     python scripts/heavy.py run -- python scripts/blind_look.py build --name <run>
     python scripts/heavy.py run -- python scripts/blind_look.py draw --name <run>
     python scripts/blind_look.py score --name <run> judge1.json judge2.json ...
+    python scripts/heavy.py run -- python scripts/blind_look.py count --name <run>
 
 ``build`` makes one dungeon a theme in ``output/blind/<run>/zones/``. ``draw`` deals sets of
 ten pictures to judges, a folder each in ``output/blind/<run>/judges/``, and writes what they
 show to ``output/blind/<run>/key.json``, which the judges never see: two sets of different
 views for each of our zones, a real dungeon for each judge, and test sets with planted faults,
-so every look also tests the judges. ``score`` turns the judges' answers into the table. The
+so every look also tests the judges. ``score`` turns the judges' answers into the table.
+``count`` counts the known kinds of fault in the run's zones (``analyzer.look_faults``). The
 same run name gives the same zones and the same pictures, byte for byte. Stills are
 ``analyzer.still``'s: no ladders, doors, props or shadows. A real dungeon's stills hold its
 publisher's pictures: ``output/`` is not in git, and none of them goes anywhere else.
@@ -42,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from ai.schema import VALID_DUNGEON_THEMES  # noqa: E402
-from analyzer import still  # noqa: E402
+from analyzer import look_faults, still  # noqa: E402
 from core.env import env_value  # noqa: E402
 
 OUTPUT = ROOT / "output" / "blind"
@@ -591,6 +593,34 @@ def score(args: argparse.Namespace) -> int:
     return 0
 
 
+# Counting
+# ---------------------------------------------------------------------------
+
+def count_table(rows: Dict[str, List[look_faults.Count]]) -> str:
+    """One row a zone and a total, then what each column counts."""
+    totals = [sum(column[1:], column[0]) for column in zip(*rows.values())]
+    headings = [heading for heading, _, _ in look_faults.COUNTS]
+    lines = [f"| Theme | {' | '.join(headings)} |", "|---" * (len(headings) + 1) + "|"]
+    lines += [f"| {zone} | {' | '.join(map(str, counts))} |"
+              for zone, counts in [*sorted(rows.items()), ("Total", totals)]]
+    lines.append("")
+    lines += [f"{heading}: {meaning}." for heading, meaning, _ in look_faults.COUNTS]
+    return "\n".join(lines)
+
+
+def count(args: argparse.Namespace) -> int:
+    start = time.time()
+    eqgs = built_zones(args.name)
+    if not eqgs:
+        print(f"no zones in {OUTPUT / args.name}: run build first")
+        return 1
+    with ProcessPoolExecutor(args.jobs) as pool:
+        rows = dict(zip(eqgs, pool.map(look_faults.count_zone, eqgs.values())))
+    print(count_table(rows))
+    print(f"counted {len(rows)} zones in {time.time() - start:.0f} s")
+    return 0
+
+
 def _run_name(text: str) -> str:
     if not re.fullmatch(r"[A-Za-z0-9_-]+", text):
         raise argparse.ArgumentTypeError("a run's name is letters, digits, - and _")
@@ -603,7 +633,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, function, help_text in (("build", build, "build the zones"),
                                       ("draw", draw, "draw and deal the judges' pictures"),
-                                      ("score", score, "turn the answers into the table")):
+                                      ("score", score, "turn the answers into the table"),
+                                      ("count", count, "count the known faults in the zones")):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--name", type=_run_name, required=True, help="the run's name")
         command.set_defaults(function=function)
