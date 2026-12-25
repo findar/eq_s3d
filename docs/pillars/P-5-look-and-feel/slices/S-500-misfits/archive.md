@@ -16,7 +16,9 @@
 10. 2026-12-25: a build draws the picks itself, so task 7 (paint them) is dropped. The sheets' floors came from our own painters, and the frame was the pack's grey blocks, coloured: tried in memory, two floors come out as on their sheet, two nearly, and the frame exactly. What the next blind look marks is painted then.
 11. 2026-12-25: the frame's rule goes for every stone frame, not only those in rock: 7 of 36 stand in a laid wall, in another stone's colour too. Timber frames stay timber.
 12. 2026-12-25: a ruined or an abandoned part takes its theme's floor through [step 501's task 1](../S-501-painted-default/cards/01-default.md); today it falls back to set stones, whatever the theme's floor is.
-13. 2026-12-25: the ice keep's roof gets a picture of its own (tasks 12 to 14), found by the art session while it looked at step 493's roofs with the new rock. The other themes' roofs keep their wall's rock: only the ice's marks run one way. The accepted ice wall stays as it is; upright cracks are right on a wall.
+13. 2026-12-25: the ice keep's roof gets a picture of its own (tasks 12 to 14), found by the art session while it looked at step 493's roofs with the new rock. The other themes' roofs keep their wall's rock: only the ice's marks run one way.
+14. 2026-12-25: the five roofs were judged good by the owner, and the ice wall beside them too high in fidelity. So the wall is painted again with them, quiet and at a player's scale, in five pairs of one ice.
+15. 2026-12-25: the same is measured for laid stone. The owner had said on 2026-12-22 that the painted rock was perhaps too high in fidelity; that was put right and then undone the same day, on twelve pictures from Befallen and Sebilis. Weighed by area over 25 dungeons, the real middle is far lower, and Befallen is among the three strongest. The owner picks the strength from a sheet; nothing is painted again for it.
 
 ## Follow-ups
 

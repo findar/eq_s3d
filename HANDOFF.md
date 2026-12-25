@@ -19,7 +19,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) tasks 6, 3, 4 | on `agent/s489closed`, the last corrections not committed yet. A run found 24 faults in winding passages, from two of its ten fixes: one is corrected, the other (a drop's thin shelf) is taken out, so such a dungeon is refused | its last run waits for the machine; then it commits and reports; then the lead's own check (`leadcheck\after489\`, with a fresh copy of the code) and the merge |
 | [498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) task 3 | started on `agent/s498count` | tasks 7 and 2 are merged: [the look](docs/acceptance/BLIND.md) is a command and a page. Task 3 counts the faults a look found |
 | [501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) tasks 1 and 2 | started on `agent/s501default` | the painted pictures by default. It records the corpus only after the rock pictures and 489 are in master |
-| [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | 23 accepted pictures released onto `agent/rock-pictures` | corpus check and quick tier pass; one check of its ledger waits for the machine; then merge, before 501 task 1 records the corpus. Then the same session makes tasks 12 to 14, a roof for the ice keep |
+| [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | 23 accepted pictures released onto `agent/rock-pictures` | corpus check and quick tier pass; one check of its ledger waits for the machine; then merge, before 501 task 1 records the corpus. The lead ran its last check too: all 58 fresh. The same session is making two sheets (task 12): quieter ice for the ice keep's walls and roof, and how strong laid stone is drawn |
 | 483, 487, [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1, [495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | the work is merged | a batch, then their closes |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (item 5) are in: they change its halls |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
@@ -43,8 +43,8 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 7. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (put master's hash for `@@BASE@@`).
 
 ## Waiting on the owner
-No pick is open. The next two, asked together: the shape of a doorway cut in rock (once its trace is checked)
-and the ice keep's roof (500 task 13, once its sheet is there).
+No pick is open. Next: the ice keep's ice and how strong laid stone is drawn (500 task 13, once its two sheets are
+there), and the shape of a doorway cut in rock (once its trace is checked).
 Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
 
 ## For the owner

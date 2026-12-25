@@ -27,6 +27,16 @@ In real roofs of rock 0 to 0.4 of 100 points hang so in most dungeons, and 1.4 i
 
 Added the same day: since [step 493](../S-493-roofs-match-walls/requirements.md) the ice keep's roof wears its wall's ice, as roofs of rock do. That picture's cracks run upright, and laid overhead they become long streaks. How much a picture's fine edges run one way, from 0 to 1: 0.61 for our ice wall; 0.22 to 0.38 for our nine other rocks a roof can wear; 0.04 to 0.30 for the ice most used on the roofs of Permafrost, Velketor's Labyrinth and Crystal Caverns, which hang the wall's own picture overhead.
 
+Beside five quiet roofs the ice wall itself proved too detailed for an old game: a photograph of a whole glacier on a wall 24 units wide. The same goes, by the numbers, for our walls of laid stone. They were painted near the top of the real game's range, after twelve pictures from two dungeons. Weighed by how much wall each picture covers in 25 real dungeons:
+
+| | Contrast (spread of brightness, %) | Fine detail (change from dot to dot, %) |
+|---|---|---|
+| Real laid stone, the middle (and the middle half) | 7.4 (5.4 to 10.2) | 3.4 (2.5 to 3.8) |
+| Real rock, ice and earth, the middle (and the middle half) | 8.9 (5.2 to 12.0) | 3.5 (2.2 to 4.6) |
+| Our 42 pictures of laid stone, carving and bone, the middle | 11.7 | 4.1 |
+| Our ice wall | 12.9 | 4.2 |
+| Our repainted rock (task 10), the middle | 6.3 | 2.7 |
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -39,7 +49,8 @@ Added the same day: since [step 493](../S-493-roofs-match-walls/requirements.md)
 | <a id="s-500-req-6"></a>S-500-Req-6 | A painting of rock has no mark that shows where it repeats | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-7"></a>S-500-Req-7 | Rock is drawn as solid rock in the fortress, the temple, the tomb and the wizard's lair too: our own generated rock at first, then a painting the owner picks from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-8"></a>S-500-Req-8 | A temple's pools read as water | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-500-req-9"></a>S-500-Req-9 | The ice keep's roof reads as ice seen from below, with no streaks: a picture of its own, picked by the owner from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-9"></a>S-500-Req-9 | The ice keep's walls and roof read as one ice, quiet and at a player's scale, the roof with no streaks: picked by the owner from five pairs | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-10"></a>S-500-Req-10 | Walls of laid stone, carving and bone are drawn no stronger than the real game's walls: the owner picks how strong | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
