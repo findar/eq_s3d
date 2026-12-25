@@ -30,4 +30,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ 350adc01 · 46 passed; godot1: 0 of 12 themes pass, one fault (the Godot player's step, in the commit body)
+✔ 9bbfc139 · 47 passed; godot2: 11 of 12 themes pass; corrupted_sanctum's long walk stops at a water basin's 0.76 m rim
