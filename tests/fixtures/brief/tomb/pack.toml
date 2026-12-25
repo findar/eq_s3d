@@ -18,9 +18,10 @@ doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
 craft_ossuary_cemented_wall = { slot = "crafted" }
 craft_ossuary_shelves_wall = { slot = "crafted" }
 craft_ossuary_wall = { slot = "crafted" }
-craft_skull_wall_wall = { slot = "crafted" }
 liquid_water = { slot = "liquid" }
 tomb_ceiling = { slot = "surface" }
 tomb_floor = { slot = "surface" }
+tomb_rock_ceiling = { slot = "surface" }
+tomb_rock_floor = { slot = "surface" }
 tomb_rock_wall = { slot = "surface" }
 tomb_wall = { slot = "surface" }

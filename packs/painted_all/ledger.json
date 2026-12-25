@@ -45,15 +45,6 @@
    "sha256": "21baeb9173cad52e48f27b55d69b335fbe0b2c9228b41fd55f69056ca6a1dc81",
    "style": "53e8c104770e60e7"
   },
-  "craft_skull_wall_wall.png": {
-   "accepted": "2026-12-24",
-   "candidate": 3,
-   "fingerprint": "725450ef4b03fe0026c039b679bb6e850a103064b5f9c5c6a01a61b817df8f4c",
-   "method": "slab",
-   "seed": 1,
-   "sha256": "b36bd0aab42da2b22f34e83d4e4188dc7bdfdad47344d88793d3486935211131",
-   "style": "53e8c104770e60e7"
-  },
   "craft_trim_sill_wall.png": {
    "accepted": "2026-12-24",
    "candidate": 3,

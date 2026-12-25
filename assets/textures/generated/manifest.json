@@ -422,15 +422,6 @@
      "alpha": false
     },
     {
-     "name": "craft_skull_wall_wall",
-     "file": "rooms/craft_skull_wall_wall.webp",
-     "uses": "craft_skull_wall (set)",
-     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
-     "frames": 1,
-     "ms": 0,
-     "alpha": false
-    },
-    {
      "name": "craft_statuary_white_floor",
      "file": "rooms/craft_statuary_white_floor.webp",
      "uses": "craft_statuary_white (set)",
@@ -1693,15 +1684,6 @@
      "file": "rooms-painted/craft_serpentine_floor.webp",
      "uses": "craft_serpentine (set)",
      "detail": "recipe polished (by set), in rgb(95, 88, 80)",
-     "frames": 1,
-     "ms": 0,
-     "alpha": false
-    },
-    {
-     "name": "craft_skull_wall_wall",
-     "file": "rooms-painted/craft_skull_wall_wall.webp",
-     "uses": "craft_skull_wall (set)",
-     "detail": "recipe bones (by set), in rgb(110, 100, 92)",
      "frames": 1,
      "ms": 0,
      "alpha": false

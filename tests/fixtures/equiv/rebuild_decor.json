@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 15.0,
+ "seconds": 10.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
@@ -27,7 +27,7 @@
  "warnings": [],
  "files": {
   "rebuild_decor.attach.json": {
-   "attachments": "dbe59e5df7e68e8c",
+   "attachments": "eaf06dff09c28cd8",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.eqg": {
@@ -36,7 +36,6 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "tomb_rock_ceiling.dds": "dfc1fba27709001f",
    "craft_trim_sill_wall.dds": "9b9bcbce09864a58",
-   "craft_ossuary_cemented_wall.dds": "b189038f3c4ab8ab",
    "prop_fixture_61331f5ad2.dds": "fecc7e83b88a049b",
    "prop_fixture_chain_on_a_wall.mod": "58e5c93a93a7d209",
    "prop_fixture_web_low.mod": "68daa3eef559fbef",
@@ -46,6 +45,7 @@
    "prop_fixture_1b2d286bed.dds": "81b6ff924910dd65",
    "craft_trim_skulls_wall.dds": "be2e0bb7241c7d18",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
+   "craft_ossuary_wall.dds": "ff9dca696b6ad7cf",
    "prop_fixture_candle_stand.mod": "3cfc53852285e608",
    "prop_fixture_125cf4db08.dds": "d803f2177c66501f",
    "prop_fixture_rock.mod": "b64cd8d23cc3f8ff",
@@ -65,10 +65,10 @@
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "ter_rebuild_decor.ter": "c019e72145c49701",
-   "(the archive)": "30967fd389563a2a"
+   "ter_rebuild_decor.ter": "975e7112b4b1221d",
+   "(the archive)": "76f9f418eb2c570b"
   },
-  "rebuild_decor.glb": "6b2c31c4bc7e7d27",
+  "rebuild_decor.glb": "ed089d386d777f30",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
    "rooms": "f74d097ed6040888",
@@ -84,9 +84,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "9c2413d153a30f1a",
-   "materials": "9a8db48dfd85d7d6",
-   "rooms": "79a15725a03715f2",
-   "corridors": "eba57e233149509e",
+   "materials": "dcd2ffd4c2bc68c4",
+   "rooms": "1be8117a781fec75",
+   "corridors": "1b0d9da155262591",
    "lights": "b511c1a2c4573137",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
@@ -115,7 +115,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "c24649a9626fcd13",
+   "textures": "3bb8f8bf2ef47205",
    "decor": "f80d1c5ee2f55722",
    "corridors": "5321ae3f871e0698",
    "sockets": "880e3435a115ffeb",

@@ -6,8 +6,7 @@ civilization, trim, raw materials and gems"):
 
 * ``bones``  — ossuary walls (S-450): ``stack`` (the Paris hague, leg bones
   end on with skull courses), ``cemented`` (Évora and Faro, bones on their
-  sides in mortar), ``skulls`` (Czermna and Rome's crypt, a wall of skulls)
-  and ``shelves`` (Hallstatt, skulls on a shelf over stacked bones);
+  sides in mortar) and ``shelves`` (Hallstatt, skulls on a shelf over stacked bones);
 * ``relief`` — carved stone: ``glyph``, ``serpent``, ``figures``, ``leaf`` and
   ``niches`` (tiered burial niches, some sealed);
 * ``vault``  — ceilings: ``barrel``, ``rib``, ``corbel``, ``coffered``;
@@ -408,38 +407,10 @@ def _cemented(p, rng, base_color):
     return _bone_finish(wall, rng, base_color, mortar, light=0.5)
 
 
-def _skull_wall_wall(p, rng):
-    """A wall of skulls, as in Czermna's chapel or Rome's Crypt of the Skulls
-    (S-450, relaid in S-487): skulls of mixed sizes loosely packed face out,
-    each row set half a skull over, and bone ends filling the gaps behind. A
-    skull is a third of a player tall, not more: bigger ones read as giants'."""
-    wall = _Wall()
-    _ends(wall, rng, 0, SIZE, 6.0, depth=(0.08, 0.16))
-    rows, across, least, most = (SKULL_WALL[k] for k in ("rows", "across", "least", "most"))
-    loose = 2.0 * least
-    for r_ in range(rows):
-        for i in range(across):
-            x = ((r_ % 2) * 0.5 + i + 0.5) * SIZE / across + rng.uniform(-loose, loose)
-            _set_skull(wall, rng, (r_ + 0.47) * SIZE / rows + rng.uniform(-loose, loose), x, rng.uniform(least, most),
-                       tilt=14.0)
-    return wall
-
-
-def _skull_wall(p, rng, base_color):
-    wall = _skull_wall_wall(p, rng)
-    ground = 0.06
-    return _bone_finish(wall, rng, base_color, ground)
-
-
 #: The shelved bone wall's layout (S-487): tiers a tile, a board's thickness, the upright's
 #: half width, the skulls' size and the bone ends' radius, in pixels of the 256 tile. The
 #: numbers are the texture sheet's (``ossuary.shelves``).
 SHELVES = dict(ossuary_rules()["shelves"])
-
-#: The wall of skulls' rows a tile, skulls across it, and its smallest and biggest (S-487), from
-#: the sheet too (``ossuary.skull_wall``).
-SKULL_WALL = dict(ossuary_rules()["skull_wall"])
-
 
 def _shelves_wall(p, rng):
     """Hallstatt's charnel house (S-450, relaid in S-487): plain boards on one
@@ -499,8 +470,7 @@ def bones_wall(params, seed):
     the brief's structure (``textures.structure``, S-480). The shelves' boards and upright
     are pieces of ``kind`` 2, wood (S-487)."""
     p = _p("bones", params)
-    make = {"stack": _hague_wall, "cemented": _cemented_wall, "skulls": _skull_wall_wall,
-            "shelves": _shelves_wall}.get(p["layout"])
+    make = {"stack": _hague_wall, "cemented": _cemented_wall, "shelves": _shelves_wall}.get(p["layout"])
     return make(p, np.random.default_rng(seed)) if make else None
 
 
@@ -513,8 +483,6 @@ def bones(params, base_color, seed):
         return _hague(p, rng, base_color)
     if layout == "cemented":
         return _cemented(p, rng, base_color)
-    if layout == "skulls":
-        return _skull_wall(p, rng, base_color)
     if layout == "shelves":
         return _shelves(p, rng, base_color)
     raise KeyError(f"bones layout {layout!r}")

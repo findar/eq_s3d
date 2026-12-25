@@ -272,7 +272,7 @@ def _to_edge(piece: np.ndarray) -> np.ndarray:
 
 
 def _bones(params: Dict[str, Any], seed: int) -> Optional[Dict[str, np.ndarray]]:
-    """A wall of bones (``painters.crafted.bones``: stacked, cemented, or a wall of skulls): one
+    """A wall of bones (``painters.crafted.bones``: stacked, cemented or shelved): one
     piece to a bone or skull, as the painter stamps them, and piece 0 the ground between (dark
     gaps, or mortar). No joint: the ground is what lies between two bones. A shelved wall's
     boards and upright are pieces too, of ``kind`` ``WOOD`` (S-487): no other family's file

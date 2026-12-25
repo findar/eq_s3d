@@ -61,7 +61,6 @@ Every texture set's floor, wall and ceiling as a default build draws it: the Ken
 | <img src="rooms/craft_relief_serpent_wall.webp" width="96" alt="craft_relief_serpent_wall"> | `craft_relief_serpent_wall` | craft_relief_serpent (set) | recipe relief (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_sandstone_floor.webp" width="96" alt="craft_sandstone_floor"> | `craft_sandstone_floor` | craft_sandstone (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_serpentine_floor.webp" width="96" alt="craft_serpentine_floor"> | `craft_serpentine_floor` | craft_serpentine (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms/craft_skull_wall_wall.webp" width="96" alt="craft_skull_wall_wall"> | `craft_skull_wall_wall` | craft_skull_wall (set) | recipe bones (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_statuary_white_floor.webp" width="96" alt="craft_statuary_white_floor"> | `craft_statuary_white_floor` | craft_statuary_white (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms/craft_trim_dentil_wall.webp" width="96" alt="craft_trim_dentil_wall"> | `craft_trim_dentil_wall` | craft_trim_dentil (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms/craft_trim_moulding_wall.webp" width="96" alt="craft_trim_moulding_wall"> | `craft_trim_moulding_wall` | craft_trim_moulding (set) | recipe trim (by set), in rgb(110, 100, 92) |
@@ -209,7 +208,6 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/craft_relief_serpent_wall.webp" width="96" alt="craft_relief_serpent_wall"> | `craft_relief_serpent_wall` | craft_relief_serpent (set) | recipe relief (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_sandstone_floor.webp" width="96" alt="craft_sandstone_floor"> | `craft_sandstone_floor` | craft_sandstone (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms-painted/craft_serpentine_floor.webp" width="96" alt="craft_serpentine_floor"> | `craft_serpentine_floor` | craft_serpentine (set) | recipe polished (by set), in rgb(95, 88, 80) |
-| <img src="rooms-painted/craft_skull_wall_wall.webp" width="96" alt="craft_skull_wall_wall"> | `craft_skull_wall_wall` | craft_skull_wall (set) | recipe bones (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_statuary_white_floor.webp" width="96" alt="craft_statuary_white_floor"> | `craft_statuary_white_floor` | craft_statuary_white (set) | recipe polished (by set), in rgb(95, 88, 80) |
 | <img src="rooms-painted/craft_trim_dentil_wall.webp" width="96" alt="craft_trim_dentil_wall"> | `craft_trim_dentil_wall` | craft_trim_dentil (set) | recipe trim (by set), in rgb(110, 100, 92) |
 | <img src="rooms-painted/craft_trim_moulding_wall.webp" width="96" alt="craft_trim_moulding_wall"> | `craft_trim_moulding_wall` | craft_trim_moulding (set) | recipe trim (by set), in rgb(110, 100, 92) |

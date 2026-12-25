@@ -57,7 +57,6 @@
     {"set": "craft_vault_corbel", "surface": "ceiling", "family": "vault", "params": {"layout": "corbel", "color": [128, 120, 108]}},
     {"set": "craft_ossuary", "surface": "wall", "family": "bones", "params": {"layout": "stack", "color": [110, 100, 86]}},
     {"set": "craft_ossuary_cemented", "surface": "wall", "family": "bones", "params": {"layout": "cemented", "color": [118, 108, 92]}},
-    {"set": "craft_skull_wall", "surface": "wall", "family": "bones", "params": {"layout": "skulls", "color": [112, 102, 88]}},
     {"set": "craft_ossuary_shelves", "surface": "wall", "family": "bones", "params": {"layout": "shelves", "color": [114, 104, 90]}},
     {"set": "craft_ossuary_footing", "surface": "wall", "family": "brick", "params": {"bond": "english", "color": [104, 80, 66]}},
     {"set": "craft_deck", "surface": "floor", "family": "timber", "params": {"form": "deck", "color": [124, 88, 58]}},

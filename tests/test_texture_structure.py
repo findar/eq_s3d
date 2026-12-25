@@ -160,7 +160,7 @@ def test_a_texture_with_no_pieces_read_out_gives_none(name):
     assert S.structure(entry(name)) is None
 
 
-@pytest.mark.parametrize("name", ["craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall"])
+@pytest.mark.parametrize("name", ["craft_ossuary_wall", "craft_ossuary_cemented_wall"])
 def test_a_wall_of_bones_gives_each_bone_its_shape_and_what_it_is(name):
     """S-480: a piece to a bone, the ground piece 0, and the placeholder's own height."""
     from generators.textures.painters import paint, seed_for
@@ -204,14 +204,13 @@ def test_no_skull_on_a_bone_wall_is_bigger_than_half_a_player():
     from generators.builder import texel_density
     from generators.textures.conformance import theme_for
     tile = texel_density(theme_for("tomb"), "wall")
-    for name in ("craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall", "craft_ossuary_shelves_wall"):
+    for name in ("craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_ossuary_shelves_wall"):
         got = S.structure(entry(name))
         tall = got["piece_h"][got["kind"] == S.SKULL].max() * tile / S.SIZE
-        assert tall <= (2.4 if name == "craft_skull_wall_wall" else 3.3), (name, tall)       # a tilt adds a little
+        assert tall <= 3.3, (name, tall)                                        # a tilt adds a little
 
 
-@pytest.mark.parametrize("name", ["craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall",
-                                  "craft_ossuary_shelves_wall"])
+@pytest.mark.parametrize("name", ["craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_ossuary_shelves_wall"])
 def test_a_band_over_a_bone_wall_cuts_no_skull(name):
     """S-487: at any height the stretched wall meets its band on a row that crosses no skull (3
     pixels of a crown aside), and is stretched by half a row of skulls at most."""
@@ -258,7 +257,7 @@ def test_a_sill_and_a_skull_cornice_give_their_shapes():
 
 
 def test_only_bones_and_trims_have_relief_and_numpy_reads_it(tmp_path):
-    got = S.structure(entry("craft_skull_wall_wall"))
+    got = S.structure(entry("craft_ossuary_wall"))
     S.save(tmp_path / "a.npz", got)
     S.save(tmp_path / "b.npz", got)
     assert (tmp_path / "a.npz").read_bytes() == (tmp_path / "b.npz").read_bytes()

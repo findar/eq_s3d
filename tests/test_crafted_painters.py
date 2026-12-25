@@ -10,7 +10,7 @@ from generators.textures.painters import SIZE, paint
 from generators.textures.painters.crafted import DEFAULTS
 
 LAYOUTS = [
-    ("bones", {"layout": v}) for v in ("stack", "cemented", "skulls", "shelves")
+    ("bones", {"layout": v}) for v in ("stack", "cemented", "shelves")
 ] + [
     ("relief", {"motif": v}) for v in ("glyph", "serpent", "figures", "leaf", "niches")
 ] + [

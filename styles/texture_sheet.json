@@ -9,15 +9,13 @@
     "min_strips": 3
   },
   "ossuary": {
-    "about": "A tomb's bone rooms (S-487), in pixels of the tile. shelves: the shelved bone wall's tiers a tile, a board's thickness, the upright's half width, the skulls' size (1 is 23 pixels tall) and a bone end's radius; the stacked wall's and the mortar wall's skulls are that size too, half a player tall (3 units), so no wall's are bigger. skull_wall: the wall of skulls' rows a tile, how many cross it, and its smallest and biggest skull, in the same size. skull_course: the stone cornice's bands by the row each ends at (its flat top, its rope, the band its skulls are carved in, its lower band), how many skulls cross the tile, and how long a stone of the course is. sill: the ledge under a bone wall, by the rows its lit top edge and its face end at (under it is the grout line it sits on), how many slabs cross the tile, and how many of the wall's tiles it is laid across (the tomb's brick has 5 to a tile, so 5 slabs over 2 tiles are two bricks each). clear: where a bone wall's tile can be cut level without cutting a skull, by its layout: its rows of skulls a tile, and the first and last pixel row of each row's clear stretch, counted from the tile's top (the next row's is a row further down).",
+    "about": "A tomb's bone rooms (S-487), in pixels of the tile. shelves: the shelved bone wall's tiers a tile, a board's thickness, the upright's half width, the skulls' size (1 is 23 pixels tall) and a bone end's radius; the stacked wall's and the mortar wall's skulls are that size too, half a player tall (3 units), so no wall's are bigger. skull_course: the stone cornice's bands by the row each ends at (its flat top, its rope, the band its skulls are carved in, its lower band), how many skulls cross the tile, and how long a stone of the course is. sill: the ledge under a bone wall, by the rows its lit top edge and its face end at (under it is the grout line it sits on), how many slabs cross the tile, and how many of the wall's tiles it is laid across (the tomb's brick has 5 to a tile, so 5 slabs over 2 tiles are two bricks each). clear: where a bone wall's tile can be cut level without cutting a skull, by its layout: its rows of skulls a tile, and the first and last pixel row of each row's clear stretch, counted from the tile's top (the next row's is a row further down).",
     "clear": {
       "stack": {"rows": 2, "from": 32, "to": 128},
       "cemented": {"rows": 2, "from": 42, "to": 142},
-      "skulls": {"rows": 10, "from": -2, "to": 1},
       "shelves": {"rows": 3, "from": 31, "to": 85}
     },
     "shelves": {"tiers": 3, "board": 8.0, "post": 5.0, "skull": 1.4, "end": 6.6},
-    "skull_wall": {"rows": 10, "across": 12, "least": 0.8, "most": 0.95},
     "sill": {"top": 34, "foot": 236, "slabs": 5, "walls": 2},
     "skull_course": {"top": 26, "rope": 72, "band": 208, "foot": 232, "skulls": 4, "stone": 128}
   },
@@ -220,7 +218,7 @@
       "Whether art matches today's average colours or aims at the middle of the band; today the average colour holds and the band is the limit (your decision).",
       "What makes delivered art pass, and who signs it off (your decision).",
       "Whether pictures keep to 256 colours as classic EverQuest's did (your decision).",
-      "Whether the big-block scale stays: a tomb wall course is about two thirds of a player's height, and a skull wall's skulls about three times life size (your decision).",
+      "Whether the big-block scale stays: a tomb wall course is about two thirds of a player's height (your decision).",
       "Whether the abandoned and ruined tiers are in the commission, and what shows where a ruined stone is missing (your decision).",
       "Who paints what: frames and carvings match their wall, so a theme's wall is signed off before they start (your decision).",
       "A reference board of chosen stock pictures per slot, and whether stock pictures may be shared with artists (your decision).",
