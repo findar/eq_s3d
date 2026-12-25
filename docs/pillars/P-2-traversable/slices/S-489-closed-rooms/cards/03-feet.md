@@ -6,20 +6,20 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 [S-489-Req-5](../requirements.md#s-489-req-5): the four kinds of gap left after [task 2](02-doorways.md) are closed. Each is traced ([`design.md`](../design.md#what-is-left-after-both-fixes)). The first three fixes are proven in memory: with them, 38 dungeons (the twelve zones, 24 on fresh seeds, the two filed sightings) have no gap and no place that sees out, where task 2's branch leaves 66.
 
 ## Done when
-- [ ] **Post feet.** `_rail_posts` in `generators/mesh/bridges.py` gives each post an underside, two triangles.
-- [ ] **A wall's foot.** A cut through a wall's outline never folds onto a diagonal's cut, however little the outline slopes. `_edge_cut` in `generators/geometry.py` can't tell the two apart by slope, so it is told: an edge one face uses is the outline, an edge two faces share is a diagonal, and each half of a cut outline edge is outline too. `_trim_door_ends` and `_cut_sill` work that out before they cut.
-- [ ] **A goblin pit's top.** In `_add_pit_ramp` (`generators/mesh/pits.py`) the wall of a section with no lap over it goes up to the roof at both its ends, and the lip beside the high doorway has its outer end closed.
-- [ ] **A pit's ramp out has a side.** `_add_cut_ramp` in `generators/mesh/features.py` lays the side by one order of corners, so in four of its eight places (`steps_side` SW, NE, WN and ES) the side faces into the ramp and is not drawn from the pit: the ramp is a thin sheet with the bed showing under it. Turn the corners round by the `ccw` the function already works out for the top. Its material stays as it is ([step 494's task 3](../../../../P-5-look-and-feel/slices/S-494-stone-edges/cards/03-sides.md) changes that).
-- [ ] Tests in `tests/test_closed.py`, each failing on the old code:
+- [x] **Post feet.** `_rail_posts` in `generators/mesh/bridges.py` gives each post an underside, two triangles.
+- [x] **A wall's foot.** A cut through a wall's outline never folds onto a diagonal's cut, however little the outline slopes. `_edge_cut` in `generators/geometry.py` can't tell the two apart by slope, so it is told: an edge one face uses is the outline, an edge two faces share is a diagonal, and each half of a cut outline edge is outline too. `_trim_door_ends` and `_cut_sill` work that out before they cut.
+- [x] **A goblin pit's top.** In `_add_pit_ramp` (`generators/mesh/pits.py`) the wall of a section with no lap over it goes up to the roof at both its ends, and the lip beside the high doorway has its outer end closed.
+- [x] **A pit's ramp out has a side.** `_add_cut_ramp` in `generators/mesh/features.py` lays the side by one order of corners, so in four of its eight places (`steps_side` SW, NE, WN and ES) the side faces into the ramp and is not drawn from the pit: the ramp is a thin sheet with the bed showing under it. Turn the corners round by the `ccw` the function already works out for the top. Its material stays as it is ([step 494's task 3](../../../../P-5-look-and-feel/slices/S-494-stone-edges/cards/03-sides.md) changes that).
+- [x] Tests in `tests/test_closed.py`, each failing on the old code:
   - a hand-built rail along a well's edge: no open edge on a post;
   - a passage whose floor falls 0.003 u over 26 u between its door's sill and its end, and one with a drop of 7 u: every foot of its walls lies on its floor's edge to 0.01 u;
   - the goblin warren of [P-5-378](../../../../P-5-look-and-feel/OPEN.md#p-5-378), which task 2's test builds already: no gap anywhere, where task 2 holds its doorways only.
-- [ ] A test in `tests/test_floor_cuts.py`, on its hand-made room, over all eight places of a ramp: every face of its side is turned to the pit's middle, and its top is turned up. It fails on the old code for four of them.
-- [ ] The tomb whose `room_6` sees out through such a ramp (`--dungeon-theme tomb --seed 5 --rooms 16 --size medium --decor none --pack painted_all`) has no gap and no place that sees out.
-- [ ] The check of [task 1](01-check.md) finds no gap in any of the twelve zones, rebuilt as in [task 2](02-doorways.md), none sees out, and the walk gate passes on all twelve. So too for the war city that showed the lifted foot: `--dungeon-theme war_city --seed 1145845995 --rooms 16 --pack painted_all`, `corr_0`.
-- [ ] The commit body says how many triangles each zone gains: two a post, which was 56 in a warren and 200 in a cave.
-- [ ] One `Behaviour:` commit for all four, so the corpus is checked once. The body lists each case and pin it moves, and which of the four moved it. `python scripts/check_commits.py master..HEAD` is clean.
-- [ ] Quick tier under the lock. Gate and full: lead batch.
+- [x] A test in `tests/test_floor_cuts.py`, on its hand-made room, over all eight places of a ramp: every face of its side is turned to the pit's middle, and its top is turned up. It fails on the old code for four of them.
+- [x] The tomb whose `room_6` sees out through such a ramp (`--dungeon-theme tomb --seed 5 --rooms 16 --size medium --decor none --pack painted_all`) has no gap and no place that sees out.
+- [x] The check of [task 1](01-check.md) finds no gap in any of the twelve zones, rebuilt as in [task 2](02-doorways.md), none sees out, and the walk gate passes on all twelve. So too for the war city that showed the lifted foot: `--dungeon-theme war_city --seed 1145845995 --rooms 16 --pack painted_all`, `corr_0`.
+- [x] The commit body says how many triangles each zone gains: two a post, which was 56 in a warren and 200 in a cave.
+- [x] One `Behaviour:` commit for all four, so the corpus is checked once. The body lists each case and pin it moves, and which of the four moved it. `python scripts/check_commits.py master..HEAD` is clean.
+- [x] Quick tier under the lock. Gate and full: lead batch.
 
 ## Pitfalls
 - The folding is wanted where it was made for: two diagonals' cuts a hair apart (its docstring says why). Keep the test that holds it, or write it if none does.
@@ -28,3 +28,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - If a gap needs a change outside the functions named here, stop and say so.
 
 ## Result
+✔ a1ff101d, 97bfe1a8 · quick ✔ 6384 passed, 7 xfailed; gate and full: lead batch. The twelve zones, the tomb and the war city have no gap and none sees out. Of six further kinds the lead added, five are closed; a drop's ledge is left and refused (archive decision 5).
