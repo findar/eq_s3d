@@ -8,7 +8,7 @@
 
 [The blind look of 2026-12-25](../../../../acceptance/RESULTS-2026-12-25-blind.md) found four places where a picture is right and its place is wrong. A strip of wall lies across 116 of 420 doorway floors. The sides of pits and pools wear floor paving that starts again at every corner. Every carving in the wizard's lair loses its right side. And the brick rooms of two themes have no stone round any door.
 
-Each has one cause in one function, named in [`design.md`](design.md). None needs a new picture.
+Each has one cause in one function, named in [`design.md`](design.md), and so has a joint that runs on past a panel's corner, which failed an earlier look. None needs a new picture.
 
 ## Requirements
 
@@ -27,4 +27,4 @@ Each has one cause in one function, named in [`design.md`](design.md). None need
 
 ## Held files
 
-Tasks 2 and 3 edit files phase 5 holds, by name, in the gap before its step 5: `sill_material` and `sill_ends` in [`generators/geometry.py`](../../../../../generators/geometry.py), `_lay_door_sills` in [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), and `_add_lava` in [`generators/mesh/liquids.py`](../../../../../generators/mesh/liquids.py).
+Tasks 2, 3, 4 and 8 edit files phase 5 holds, by name, in the gap before its step 5: `sill_material`, `register_sill` and `DOOR_SILL_DEPTH` in [`generators/geometry.py`](../../../../../generators/geometry.py), `_lay_door_sills` in [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), `_add_lava` in [`generators/mesh/liquids.py`](../../../../../generators/mesh/liquids.py), and `_set_walls` in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py).
