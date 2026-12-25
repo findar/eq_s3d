@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 49 | 56 | 78 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 0 | 9 | 13 | 13 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 22 | 36 | 28 | 4 | 187 | 277 | 148 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 23 | 36 | 28 | 4 | 187 | 278 | 148 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 70 |
-| **All** | **52** | **42** | **47** | **8** | **394** | **543** | **521** |
+| **All** | **53** | **42** | **47** | **8** | **394** | **544** | **521** |
 
 ## Waiting on the user
 
@@ -49,8 +49,6 @@ layout, rooms, surfaces, decor, then the page.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-483 task 12](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) | Look at a doorway's stone frame, now that its two sides step alike: do they match, and does it read as real stones ([483.2](docs/acceptance/LOOKS.md#step-483-a-doorways-two-sides)) | P-5 |
-| [S-487 task 4](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md) | Look again at an ossuary's bone walls, now that their skulls are smaller (487.1), and at the stone band, now that it runs level round the whole room (487.3) ([the looks](docs/acceptance/LOOKS.md#step-487-an-ossuarys-bone-walls-shelves-and-cornice)). The shelves and the ledge (487.2, 487.4) passed 2026-12-24 | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 5](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings seed 1's stage back: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
 
@@ -200,6 +198,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-407](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-407) | Five themes share the plain dungeon pictures | open | the theme materials ruling, 2026-12-23 ([P-5 decisions](docs/pillars/P-5-look-and-feel/DECISIONS.md#settled-dont-relitigate)) |
 | [P-5-408](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-408) | A brick doorway frame smears beside the opening | open | [step 483 archive](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/archive.md#follow-ups) |
 | [P-5-410](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-410) | A small see-through gap over a tomb doorway, under a curved ceiling | open | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
+| [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | A carved band doesn't turn a room's corner cleanly: a trim piece over the corner | open | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 

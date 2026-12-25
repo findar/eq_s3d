@@ -12,14 +12,14 @@ all day; it is green since `ea7b0e21`. Look at it after every push.
 | Step | State | Waits on |
 |---|---|---|
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the gap work below, then its step 5 |
-| Step 483, accepted packs on the site | tasks 7 and 11 merged; the pack checks pass on every deploy | look 483.2; a batch; then its close |
-| Step 487, ossuary walls | tasks 7 (skull sizes, new pictures in the pack) and 8 (one level stone band) merged; looks 487.2 and 487.4 passed. A low ossuary now lowers or drops its shelf to keep its bones (`agent/s487low`, merged) | looks 487.1 and 487.3; a batch; then its close |
+| Step 483, accepted packs on the site | tasks 7 and 11 merged; the pack checks pass on every deploy | all looks passed; a batch; then its close |
+| Step 487, ossuary walls | tasks 7 (skull sizes, new pictures in the pack) and 8 (one level stone band) merged; looks 487.2 and 487.4 passed. A low ossuary now lowers or drops its shelf to keep its bones (`agent/s487low`, merged) | all looks passed, but for the band at corners (P-5-411); a batch; then its close |
 | Step 488, rough walls | task 4 (8 u corridor sections, cut outer corners) is ready on `agent/s488relief` and records now. Task 3, leaning room walls, dropped for now by the owner (P-5-409) | that merge; tasks 5 and 6 |
 
 ## Next
 1. Merge step 488 task 4 when its quick tier passes.
 2. A batch (fast corpus, gate, full) over everything since `b9accc1c`, then the closes of steps
-   483 and 487 once their looks pass.
+   483 and 487.
 3. Step 488 task 5 and its look, with the painted pack.
 4. The rest of the gap work, by priority: the jog trial P-5-350, the painted packs as the
    default with the Kenney pack's removal, the five themes' own materials P-5-407, P-7-201,
@@ -29,10 +29,8 @@ all day; it is green since `ea7b0e21`. Look at it after every push.
    the reading by a reference job, keep the budget.
 
 ## Waiting on the owner
-- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 483.2, 487.1 and
-  487.3 are ready;
-  427.1, 427.3, 426.2 (these wait on held-file fixes or the owner's local server). The review
-  session brings them, with links.
+- Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md): 427.1, 427.3 and
+  426.2, which wait on held-file fixes or the owner's local server.
 - Items for review go to the owner through a separate review session that asks in dialogs.
 
 ## For the owner
@@ -41,7 +39,7 @@ Decisions not yet in [`GOALS.md`](GOALS.md):
   that phase 4d has ended; a theme with no pack then: undecided.
 - Priority 4 names P-3-1, the prompt-to-client loop; that item closed on 2026-12-24.
 - The colour grade stays; colours are fixed row by row when a look fails.
-- Priority 3 says no new look-and-feel slice opens while 10 or more looks wait; 5 wait now.
+- Priority 3 says no new look-and-feel slice opens while 10 or more looks wait; 2 wait now.
 
 ## Do not
 - Edit the painted-liquids slices (419, 421): another session owns them.

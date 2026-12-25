@@ -22,7 +22,7 @@ Expected merges into master: 3, the step branch `agent/s487bones`, then `agent/s
   - Type: agent · Size: M · Depends: 2
   - Owns: `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `rules/materials/materials.toml`, `styles/texture_recipes.json`, `styles/texture_sheet.json`, `docs/BRIEF_FORMAT.md`, `tests/test_crafted_painters.py`, `tests/test_texture_structure.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `assets/textures/generated/`, `docs/acceptance/LOOKS.md`
 
-- [ ] 4. Look: an ossuary's walls, shelves and cornice
+- [x] 4. Look: an ossuary's walls, shelves and cornice
   - Card: [cards/04-look.md](cards/04-look.md)
   - Type: human · Size: S · Depends: 3, 6, 7, 8
   - Owns: —

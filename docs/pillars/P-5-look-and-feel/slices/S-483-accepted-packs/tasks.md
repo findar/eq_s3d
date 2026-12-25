@@ -59,7 +59,7 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
   - Type: agent · Size: M · Depends: 9
   - Owns: `generators/mesh/rooms.py` (`_surround_doors` only, a held file, allowed by the lead 2026-12-24), `tests/test_door_frame_sides.py` (new), `docs/acceptance/LOOKS.md`; the corpus, room fixtures and pins the card names, re-recorded
 
-- [ ] 12. Look: a doorway's frame
+- [x] 12. Look: a doorway's frame
   - Card: [cards/12-frame-look.md](cards/12-frame-look.md)
   - Type: human · Size: S · Depends: 11
   - Owns: —

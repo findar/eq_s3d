@@ -21,6 +21,7 @@
 ## Follow-ups
 
 - **A small see-through gap over a doorway** in tomb seed 6 `room_1`: [P-5-410](../../OPEN.md#p-5-410).
+- **The band's skulls don't turn a corner cleanly**; a trim piece over the corner: [P-5-411](../../OPEN.md#p-5-411).
 
 ## Notes
 
