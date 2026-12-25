@@ -8,12 +8,13 @@ The first half of [S-502-Req-2](../requirements.md#s-502-req-2): a build can dra
 ## Done when
 - [ ] [`recipes.py`](../../../../../../generators/textures/recipes.py) has `INSIDE_PREFIX` and `plain_rock(name)`, which takes it off; `resolve` reads the plain name, and [`builder.hidden_base`](../../../../../../generators/builder.py) of a dark copy is its rock. Test: `test_an_inside_is_drawn_from_its_rock` in `tests/test_dark_insides.py` (new).
 - [ ] `_draw_textures` draws a dark copy as its rock's picture times the sheet's share of light, rounded, at the same texel density and in the same mode. Test, every pixel, on a spec given such a material by hand: `test_an_insides_picture_is_its_rocks_at_the_sheets_shade`.
-- [ ] [`styles/texture_sheet.json`](../../../../../../styles/texture_sheet.json) has a section `inside` with the share for each rock family: 0.65 for cave rock and earth, and 0.56, 0.65 and 0.76 of red, green and blue for ice. `sheet.inside_shade(family)` reads it, and `parse_sheet` refuses a share of 0 or less, one over 1, and a list that isn't three long. It has a slot `inside`, before `surface`. `python -m pytest tests/test_texture_sheet.py tests/test_theme_brief.py -n 4 -q` under the lock passes.
+- [ ] [`styles/texture_sheet.json`](../../../../../../styles/texture_sheet.json) has a section `inside` with the share for each rock family: 0.65 for cave rock and earth, and 0.56, 0.65 and 0.76 of red, green and blue for ice. `sheet.inside_shade(family)` reads it, and `parse_sheet` refuses a missing section, a share of 0 or less, one over 1, and a list that isn't three long: `test_the_sheet_refuses_a_wrong_share`. It has a slot `inside`, before `surface`. `python -m pytest tests/test_texture_sheet.py tests/test_theme_brief.py -n 4 -q` under the lock passes.
 - [ ] No build changes: `python scripts/heavy.py run -- python scripts/equiv.py check --fast` is all the same and no fixture is touched.
 
 ## Pitfalls
 - A prefix, not a suffix: `cave_deep_wall` would resolve to dressed stone and lay a door sill.
-- Ice at an even 0.65 turns dirty grey; less red and more blue reads as deeper ice.
+- Ice at an even 0.65 turns to grey concrete; less red and more blue reads as deeper ice.
+- 0.65 is a choice by eye. The Hole's own inside is less than half as light; Charasis has 0.75, Najena 0.35.
 - The rock must stand in `spec.materials` before its dark copy: `_draw_textures` takes them in order.
 
 ## Result
