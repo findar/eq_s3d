@@ -21,16 +21,16 @@ starts as workers come free, at most three at a time, in the order given; "to sl
 | No gap a player can see out of | the walk gate refuses a build with one, over every theme and 40 seeds | [step 489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | in flight |
 | Roofs and floors that match their walls | a test over every theme and many seeds | [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), then the four themes' own stone ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)); rock painted as set stones in four themes ([P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418)) | step 493 next; P-5-418 waits on the owner |
 | Passes a blind look, theme by theme | twelve verdicts of "pass" in [step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md)'s look; [the first one](docs/acceptance/RESULTS-2026-12-25-blind.md) had none | the look as a tool ([step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md)); stone that meets its edges ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)); boulders and corner trims from a pick ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)); then the look again | queued |
-| Installs as a package | `scripts/check_install.py` on a clean machine, on every push | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md); one licence and its notices ([step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md)) | merged, GitHub's first run watched; the licence waits on the owner |
-| Opens in the RoF2 client and in Godot | one level of each theme, walked in both | fresh exports for the client, a theme at a time; the same levels in [`godot/`](godot/README.md) | to slice, once the looks above land |
-| Cities and wilderness marked as early | the page, the help and [`README.md`](README.md) say so | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) task 3 | queued |
+| Installs as a package | `scripts/check_install.py` on a clean machine, on every push | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md); one licence and its notices ([step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md)) | done, green on GitHub; the licence waits on the owner |
+| Opens in the RoF2 client and in Godot | a script walks one level of each theme in Godot; the owner walks three levels in the client that hold between them all an export can hold | [step 499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | Godot queued, the client once the looks above land |
+| Cities and wilderness marked as early | the page, the help and [`README.md`](README.md) say so | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) task 3 | done 2026-12-25 |
 
 ## In flight
 
 Only the steps with open work. What a worker can start now: `python scripts/task_status.py --ready`.
 
 - **The first release**, being worked: [closed rooms](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md), [true trackers](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), [first install](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md), [honest runs](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md), [roofs that match their walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) and [the blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md).
-- **The first release**, queued behind them: [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md), [the licence](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [each theme's own stone](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) and [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md).
+- **The first release**, queued behind them: [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md), [the licence](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [each theme's own stone](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md), [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) and [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md).
 - **Mine walls**, [step 488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md): its look and its close are left.
 - **Painted packs and ossuary walls**, steps [483](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) and [487](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md): both looks passed; they close on the next whole test run.
 - **Throne rooms**, steps [426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) and [427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md): one fix each, once phase 5 lets go of `generators/room_layouts.py`.
@@ -532,7 +532,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 485 | [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md) | P-9 | done 2026-12-23 |
 | 486 | [brief theme files](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/tasks.md) | P-9 | done 2026-12-24 |
 | 487 | [ossuary walls](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md) | P-5 | in flight |
-| 488 | [rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | P-5 | in flight |
+| 488 | [rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | P-5 | waiting on the user's look |
 | 489 | [closed rooms](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | P-2 | in flight |
 | 490 | [true trackers](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md) | P-9 | in flight |
 | 491 | [first install](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | P-9 | in flight |
@@ -543,6 +543,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 496 | [theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | P-5 | queued |
 | 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | queued |
 | 498 | [blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) | P-5 | queued |
+| 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | queued |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
