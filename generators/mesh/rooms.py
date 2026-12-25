@@ -451,11 +451,13 @@ def _cap_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     mb._drop_slivers(start)
 
 
-def _hole_edges(mb, start, axis, at, along, c0, c1, top, floor, cap_mat, tol=0.05):
+def _hole_edges(mb, start, axis, at, along, c0, c1, top, floor, cap_mat, inward, tol=0.05):
     """The edges ``(c0, c1, top)`` of the hole a doorway leaves in a flat wall: the
     corridor's own (*c0*, *c1*, *top*) widened to the nearest wall faces beside and over
     it, so a splayed mouth's wider hole is framed from its own edges. A side with no wall
-    face near (within ``SURROUND_MAX * 2``) keeps the corridor's edge."""
+    face near (within ``SURROUND_MAX * 2``) keeps the corridor's edge. Only faces turned
+    into the room count, ``inward`` the sign of their normal across the wall: one turned
+    out of it is the back of the piece over a low door (``_wall_over_door``), no jamb."""
     from ..geometry import SURROUND_MAX
     mid, reachd = (c0 + c1) / 2, SURROUND_MAX * 2
     left, right, over = [], [], []
@@ -464,6 +466,8 @@ def _hole_edges(mb, start, axis, at, along, c0, c1, top, floor, cap_mat, tol=0.0
             continue
         vs = [mb.vertices[j] for j in (p.v1, p.v2, p.v3)]
         if not all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+            continue
+        if (vs[0].nx if axis == 0 else vs[0].ny) * inward < 0:
             continue
         a0, a1 = min(along(v) for v in vs), max(along(v) for v in vs)
         z0, z1 = min(v.z for v in vs), max(v.z for v in vs)
@@ -873,7 +877,8 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         # The frame stands round the hole the wall actually has, which a splayed corridor
         # mouth makes wider and taller than the corridor: its jambs and head start at the
         # hole's edges, not inside them where there is no wall to paint.
-        c0, c1, top = mb._hole_edges(start, axis, at, along, c0, c1, top, floor, cap_mat)
+        inward = -1.0 if side in "EN" else 1.0
+        c0, c1, top = mb._hole_edges(start, axis, at, along, c0, c1, top, floor, cap_mat, inward)
         width = c1 - c0
         w0 = min(SURROUND_MAX, max(SURROUND_MIN, width * SURROUND_SHARE))
         w = width / max(1, round(width / w0))

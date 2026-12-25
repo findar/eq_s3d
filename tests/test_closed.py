@@ -291,17 +291,7 @@ DOOR_TOP, ROOF = 10.0, 20.0
 ], ids=["above at both ends", "above at one, level at the other", "crossing the door's top",
         "below at one, level at the other", "below at both ends"])
 def test_the_wall_over_a_door_closes_under_a_sloping_roof(south, north, into_room, to_corridor):
-    verts = [(x, y) for y in (-30.0, -9.0, 9.0, 30.0) for x in (-30.0, 30.0)]
-    drop = [0.0] * len(verts)
-    drop[3], drop[5] = ROOF - south, ROOF - north           # (30, -9) and (30, 9)
-    outline = Outline(verts=verts, cells=[[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6]],
-                      core=(-30.0, -9.0, 30.0, 9.0), drop=drop)
-    room = RoomSpec("a", 0.0, 0.0, width=60.0, depth=60.0, height=ROOF, open_walls=["E"],
-                    outline=outline)
-    corridor = CorridorSpec("c", 30.0, 0.0, 130.0, 0.0, width=18.0, height=DOOR_TOP, from_room="a")
-    spec = ZoneSpec(name="o", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0),
-                    rooms=[room], corridors=[corridor])
-    _ensure_materials(spec)
+    room, spec = _room_with_a_door(south, north)
     mb = MeshBuilder()
     mb.add_outline_room(room, spec)
 
@@ -317,6 +307,43 @@ def test_the_wall_over_a_door_closes_under_a_sloping_roof(south, north, into_roo
             area[way] += np.linalg.norm(cross) / 2
     assert area[-1.0] == pytest.approx(into_room)
     assert area[1.0] == pytest.approx(to_corridor)
+
+
+def test_a_low_doors_frame_is_as_wide_as_under_a_level_roof():
+    """The back of the wall over a low door is no jamb: the frame goes round the whole hole,
+    here one 2 u wider each side than the passage, as a splayed mouth leaves it."""
+    holes = []
+    for south, north in ((ROOF, ROOF), (8.0, 14.0)):
+        room, spec = _room_with_a_door(south, north)
+        stone = "fortress_doorframe_wall"                     # laid in long and short stones
+        spec.materials[stone] = replace(spec.materials[room.wall_material], name=stone)
+        room.door_surround = stone
+        mb = MeshBuilder()
+        mb.add_outline_room(room, spec)
+        spec.corridors[0] = replace(spec.corridors[0], width=14.0)
+        mb._surround_doors(room, spec, 0)
+        hole = mb.ctx.reveals[("c", "from")]
+        holes.append((hole["c0"], hole["c1"]))
+    level, low = holes
+    assert level == pytest.approx((-9.0, 9.0))
+    assert low == pytest.approx(level)
+
+
+def _room_with_a_door(south, north):
+    """A room with a door in its east wall, under a roof ``south`` and ``north`` high at the
+    door's two ends, and its spec."""
+    verts = [(x, y) for y in (-30.0, -9.0, 9.0, 30.0) for x in (-30.0, 30.0)]
+    drop = [0.0] * len(verts)
+    drop[3], drop[5] = ROOF - south, ROOF - north           # (30, -9) and (30, 9)
+    outline = Outline(verts=verts, cells=[[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6]],
+                      core=(-30.0, -9.0, 30.0, 9.0), drop=drop)
+    room = RoomSpec("a", 0.0, 0.0, width=60.0, depth=60.0, height=ROOF, open_walls=["E"],
+                    outline=outline)
+    corridor = CorridorSpec("c", 30.0, 0.0, 130.0, 0.0, width=18.0, height=DOOR_TOP, from_room="a")
+    spec = ZoneSpec(name="o", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0),
+                    rooms=[room], corridors=[corridor])
+    _ensure_materials(spec)
+    return room, spec
 
 
 # Four dungeons that each had a gap at a doorway, the first two the ones filed as P-5-410 and
