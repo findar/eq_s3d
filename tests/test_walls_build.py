@@ -5,6 +5,11 @@ The bands are design finding 1's. Each measure is the median over a few seeds, w
 small tolerance for that sample. Two sides are one-sided, on purpose: built floors and
 ceilings are perfectly flat (flat share 1.0), a shade above Kurn's 0.99 and 0.97, and
 a built plain room's Fill can only come down toward stock.
+
+``run`` of ``hewn`` is not stock's but our own (S-488's decision 7): a hewn corridor's walls bend
+about every 8 u, where stock's walls run straight for 28 to 38 u, and the survey ends a run at each
+bend. Measured 24.7 u over 32 seeds (half of them 24.3 to 25.7, all of them 21.8 to 28.6), and
+27.4 u with 16 u pieces.
 """
 
 import os
@@ -30,7 +35,7 @@ BANDS = {
     "rough": {"axis": (.37, .57), "plumb": (.96, 1), "edge": (10, 14), "run": (17, 31), "fill": (.67, .74),
               "floor_relief": (0, 5.4), "floor_flat": (.63, .93), "ceil_spread": (.06, .65),
               "ceil_flat": (.34, .88)},
-    "hewn": {"axis": (.52, .69), "plumb": (.95, 1), "edge": (7, 14), "run": (28, 38), "fill": (.70, .74),
+    "hewn": {"axis": (.52, .69), "plumb": (.95, 1), "edge": (7, 14), "run": (23, 27), "fill": (.70, .74),
              "floor_relief": (0, 4.9), "floor_flat": (.51, .90), "ceil_spread": (.21, .54),
              "ceil_flat": (.48, .74)},
     "built": {"axis": (.71, .96), "plumb": (.97, 1), "edge": (5, 14), "run": (28, 39), "fill": (.71, .76),

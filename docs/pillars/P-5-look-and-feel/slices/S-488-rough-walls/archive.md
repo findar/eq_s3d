@@ -12,7 +12,7 @@ Settled by the lead when the slice opened (2026-12-24):
 4. **Ice leans; ladder shafts and bridge walls do not.**
 5. **Climbing corridors lean if the cave's failure (`corr_33`, seed 1) is found and cured.** If not, task 3 stops and tells the lead before it leaves them upright.
 6. **At most 11 degrees, 5.5 at the floor**, and at most 25% more polygons.
-7. **The upright and edge bands for `rough` and `hewn` become our own**, commented as a departure from stock. Every other band stays.
+7. **The run band for `hewn` becomes our own** (23 to 27 u, stock 28 to 38), commented as a departure from stock: task 4's 8 u pieces end a run sooner. Every other band stays, all of `rough`'s included, which still measure inside stock's. If walls ever lean, the upright and edge bands for `rough` and `hewn` become our own too.
 8. **The walk gate's time counts too:** task 3 reports a build's whole time before and after. Over a quarter more on any of the four zones stops the task for the lead.
 
 Found in task 2, for task 3:

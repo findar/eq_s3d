@@ -10,13 +10,13 @@
   },
   "seed": 4
  },
- "seconds": 8.8,
+ "seconds": 10.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "6/6",
-  "faces": "1717/1718/5842",
+  "faces": "1751/1751/5962",
   "failed": [],
   "detail": "3f88685f8858578a"
  },
@@ -53,7 +53,7 @@
    "tomb_doorframe_wall.dds": "de87b963e6e548c9",
    "tomb_floor.dds": "a666141eff0f9e64",
    "prop_fixture_a72d6282dd.dds": "1c91b5a570fa751c",
-   "rebuild_decor.zon": "b2faaf9ec968f6c8",
+   "rebuild_decor.zon": "45943b55733b6c03",
    "tomb_wall.dds": "24f222b78a37b1ec",
    "prop_fixture_99c062eb88.dds": "71adddb373582145",
    "prop_fixture_torch.mod": "53b0f2213a70a6cb",
@@ -65,13 +65,13 @@
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "ter_rebuild_decor.ter": "835049d5ae435e68",
-   "(the archive)": "a82f570b1908cfd8"
+   "ter_rebuild_decor.ter": "b4b59d097c9ce097",
+   "(the archive)": "988a648c7d09fe4d"
   },
-  "rebuild_decor.glb": "269164219b5a56ca",
+  "rebuild_decor.glb": "107a92eddc540b6c",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
-   "rooms": "6fe305c44084fac7",
+   "rooms": "a3b36a9cce83385d",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.spec.json": {
@@ -108,16 +108,16 @@
   "rebuild_decor.zone.json": {
    "name": "4d40d71acd68a400",
    "bounds": "6c59e19ab1266cea",
-   "metrics": "363a80fb3e49b250",
-   "lights": "9e80fa953433bf42",
+   "metrics": "711ea80aaede62ac",
+   "lights": "0572270f063cca38",
    "regions": "4f53cda18c2baa0c",
    "rooms": "61c6ec5f5bcb4657",
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "934e6efc22d12d12",
+   "textures": "60c856d9ece906d0",
    "decor": "f80d1c5ee2f55722",
-   "corridors": "54b7f7f37c52f689",
+   "corridors": "2b4b178e651679a0",
    "sockets": "880e3435a115ffeb",
    "seeds": "e736e3b1ced53739",
    "layout": "a07190528ad5f7a6"

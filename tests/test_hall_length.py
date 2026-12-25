@@ -389,6 +389,28 @@ def test_a_mines_galleries_read_dug(monkeypatch, shared_results):
     assert _bare(plain) == _bare(now)
 
 
+@functools.lru_cache(maxsize=None)
+def _look_459_3():
+    """The mine of look 459.3 and the walls of its two dug galleries, ``corr_2`` and ``corr_17``:
+    (the line, its walls (left, right)). Corridors alone, so no shared build fits."""
+    from generators.geometry import MeshBuilder
+    from tests.test_winding_mesh import leg_walls
+    out, spec = {}, _mine(4)
+    for cid in ("corr_2", "corr_17"):
+        cor = next(c for c in spec.corridors if c.id == cid)
+        mb = MeshBuilder()
+        mb.add_corridor(cor, spec)
+        out[cid] = (cor.path, leg_walls(mb))
+    return out
+
+
+@pytest.mark.parametrize("cid", ["corr_2", "corr_17"])
+def test_a_gallerys_wall_has_no_long_flat_piece(cid):
+    """S-488-Req-7: no piece of a gallery's wall runs over 12 u (up to 15 before)."""
+    _line, walls = _look_459_3()[cid]
+    assert max(math.dist(a, b) for w in walls for a, b in zip(w, w[1:])) <= 12.0
+
+
 def test_only_a_mines_rooms_have_dug_halls(monkeypatch):
     """S-459 task 11: a hall is dug only between rooms of a gallery theme. A fortress and a
     cave have none, so with the zone's gallery tunnel forced on (a zone of Districts whose

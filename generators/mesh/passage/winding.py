@@ -25,9 +25,9 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     task 3. The floor is a strip ``hw`` either side of ``line``, mitred at each turn, its
     height running from ``fz`` to ``tz`` along the path and level across it. Each run between
     turns is cut so no piece rises more than MAX_SEG_RISE (docs/LESSONS.md "A ramp must be
-    SUBDIVIDED") or runs past ROUGH_SPACING. The walls stand on the strip's edges with the
-    rough leg's wobble (in by up to ``rough`` × the width), the ceiling follows the strip and
-    falls by up to ``rough`` × the height. ``line`` starts and ends on axis-aligned runs, so
+    SUBDIVIDED") or runs past ROUGH_SPACING (twice that where ``rough`` is 0). The walls
+    stand on the strip's edges with the rough leg's wobble (in by up to ``rough`` × the width), the
+    ceiling follows the strip and falls by up to ``rough`` × the height. ``line`` starts and ends on axis-aligned runs, so
     both ends are the straight leg's square ends: the same corners at the same heights,
     which weld to the bend square or the room's opening as ``_add_rough_leg``'s do.
 
@@ -64,6 +64,8 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         # Spread by each run's span across the strip (step 265): a bend's inner edge
         # climbs at the line's grade, no steeper.
         zs = path_zs(pts, fz, tz, hw)
+    # A smooth passage's walls don't bend between turns, so its sections run twice as long.
+    spacing = ROUGH_SPACING if rough > 0 else 2 * ROUGH_SPACING
     # Sections across the strip: (left, right, floor z), level across.
     sections = []
     where = []          # each section's (run, t along it)
@@ -78,7 +80,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
             za = fz + (tz - fz) * done / total
             done += seg[j]
             zb = tz if j == m - 1 else fz + (tz - fz) * done / total
-        n = max(int(math.ceil(abs(zb - za) / MAX_SEG_RISE)), int(math.ceil(seg[j] / ROUGH_SPACING)), 1)
+        n = max(int(math.ceil(abs(zb - za) / MAX_SEG_RISE)), int(math.ceil(seg[j] / spacing)), 1)
         (la, ra), (lb, rb) = corners[j], corners[j + 1]
         run_z.append((za, zb))
         for k in range(n):

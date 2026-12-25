@@ -5,6 +5,7 @@ squares and room openings as the straight leg did.
 
 import copy
 import functools
+import math
 
 import numpy as np
 import pytest
@@ -14,7 +15,7 @@ from ai.schema import ZonePlan
 from analyzer.traverse import OUTLINE_TOL, validate
 from generators.builder import ZoneBuilder
 from generators.geometry import MAX_SEG_RISE, MeshBuilder, build_mesh
-from generators.routing import corridor_route, winding_legs
+from generators.routing import corridor_route, strip_corners, winding_legs
 
 #: (theme, seed, rooms, verticality): 10 cave and 5 warren dungeons on the graph layout,
 #: 8-30 rooms, each verticality.
@@ -81,6 +82,46 @@ def _straight(spec):
     for cor in flat.corridors:
         cor.wind = []
     return flat
+
+
+def leg_walls(mb, first=0):
+    """The two walls of the winding body whose polygons start at ``first``, (left, right): each
+    its points in plan along the leg. Each section lays two triangles of the right wall, then
+    two of the left (``_add_winding_leg``)."""
+    quads = [p for p in mb.polygons[first:] if abs(mb.vertices[p.v1].nz) < 0.5][::2]
+    out = []
+    for side in (quads[1::2], quads[0::2]):
+        ends = [list(dict.fromkeys((mb.vertices[i].x, mb.vertices[i].y) for i in (p.v1, p.v2, p.v3)))
+                for p in side]
+        line = [next(q for q in ends[0] if q not in ends[1])]
+        for a, b in ends:
+            line.append(b if a == line[-1] else a)
+        out.append(line)
+    return out
+
+
+def test_a_smooth_winding_passage_is_left_alone():
+    """S-488-Req-8: a built hall along a line has no natural wall: its corners stand on the
+    strip's, and it takes no more sections than its turns and its 16 u pieces need."""
+    line = [(0.0, 0.0), (48.0, 0.0), (76.0, 28.0), (124.0, 28.0)]
+    mb = MeshBuilder()
+    mb._uv_scale = {0: 1.0, 1: 1.0, 2: 1.0}
+    assert mb._add_winding_leg(line, 0.0, 0.0, 9.0, 15.0, 0.0, 0, 1, 2)
+    walls = leg_walls(mb)
+    assert [len(w) for w in walls] == [10, 10]
+    for k in (0, 1):
+        assert all(any(math.dist(p, c[k]) < 1e-6 for p in walls[k]) for c in strip_corners(line, 9.0))
+
+
+def test_a_smooth_square_passage_is_left_alone():
+    """S-488-Req-8: a built leg laid as a rough one that comes in nowhere (a raced hall with a
+    mouth) keeps its 16 u pieces; a rough one's are 8 u."""
+    def pieces(rough):
+        mb = MeshBuilder()
+        mb._uv_scale = {0: 1.0, 1: 1.0, 2: 1.0}
+        mb._add_rough_leg(0.0, 0.0, 0.0, 96.0, 0.0, 0.0, True, 9.0, 15.0, rough, 0, 1, 2)
+        return sum(abs(mb.vertices[p.v1].nz) < 0.5 for p in mb.polygons) // 4
+    assert (pieces(0.0), pieces(0.15)) == (6, 12)
 
 
 @pytest.mark.slow

@@ -169,8 +169,10 @@ DECORATED = {
 # alone.
 # Recaptured by S-487 task 8 (the ossuary's stone band whole and level, and the lintels that break
 # it): c4ac9648, through the bone room's walls and door frames alone.
+# Recaptured by S-488 task 4 (a rough corridor's walls in 8 u pieces, not 16): the build has two rough
+# corridors; the entry moves, its walls and its two rocks, and nothing else.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "cf7db48e8a53815f5b75c1687f3fb572f2e015b7ec1db1dc411b12fb98572b5a")
+        "b9350154cee370db5db040ed8ba1e4ad236e296f9b054be1e5c2457e384eb5ca")
 
 
 def _spec(fields, seed, decor, name="dec"):
