@@ -29,7 +29,7 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
-- [ ] 5. Laid stone lies flat
+- [-] 5. Laid stone lies flat
   - Card: [cards/05-flat.md](cards/05-flat.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/wall_styles.py`, `tests/test_wall_textures.py`; the corpus and pins, re-recorded

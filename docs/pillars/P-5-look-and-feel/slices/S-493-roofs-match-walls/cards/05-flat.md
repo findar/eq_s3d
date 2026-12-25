@@ -22,3 +22,5 @@ Index entry: [`tasks.md`](../tasks.md) task 5. Same branch as task 1, in a commi
 - Don't edit or delete anything in `evaldraw\`.
 
 ## Result
+
+6b781c18 · for the lead: all lines met but one, the triangle count: seven of the twelve zones have more (features fit differently on a flat floor); quick ✔ 6225 passed, 16 failed (pins since re-recorded; the rest in files outside the task's Owns); gate and full: lead batch
