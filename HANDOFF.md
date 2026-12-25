@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-25, about 10:45, on master `8d37bac2` plus this commit. Last batch: over `b9accc1c`, fast
+2026-12-25, about 11:20, on master `8ced521c` plus this commit. Last batch: over `b9accc1c`, fast
 corpus 38 of 38, gate 889 passed, full 8578 passed and 1 failed (`test_dense_trees_add_at_most_3s`,
 passes alone). Every merge since owes a batch. GitHub is watched after each push.
 
@@ -16,8 +16,8 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 
 | Step | State | Left to do |
 |---|---|---|
-| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) tasks 6, 3, 4 | all three committed on `agent/s489closed`, master (493) merged in: 199 dungeons, no gap | its last run (corpus recorded again, quick tier) waits for the machine; then merge |
-| [498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) tasks 7 and 2 | committed on `agent/s498look`, read by the lead | its quick tier waits for the machine; then merge; then task 3 by a fresh worker |
+| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) tasks 6, 3, 4 | all three committed on `agent/s489closed`, master (493) merged in: 199 dungeons, no gap | its last run is over; it commits and reports; then merge (first the lead's own check, `leadcheck\after489\`) |
+| [498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) task 3 | started on `agent/s498count` | tasks 7 and 2 are merged: [the look](docs/acceptance/BLIND.md) is a command and a page. Task 3 counts the faults a look found |
 | [501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) tasks 1 and 2 | started on `agent/s501default` | the painted pictures by default. It records the corpus only after the rock pictures and 489 are in master |
 | [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | 23 accepted pictures released onto `agent/rock-pictures` | checked: only accepted pictures are in it. Its corpus check and quick tier wait for the machine; then merge, before 501 task 1 records the corpus |
 | 483, 487, [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1, [495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | the work is merged | a batch, then their closes |
@@ -25,10 +25,10 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. Merge the branches as they finish: the rock pictures, 489, 498, then 501.
+1. Merge the branches as they finish: 489, the rock pictures, 498 task 3, then 501.
 2. Test runs take turns now (492 task 7, merged). Don't use `heavy.py run --small` while a worktree has
    the older `scripts/heavy.py`: that copy knows nothing of the second place, so a small run would go
-   beside its full run. The three branches in flight have it.
+   beside its full run. 489 and the rock pictures have it.
 3. Branches that change builds, two at a time; the first ready lands, the other merges master and
    records the corpus again:
    500 tasks 1 to 3 with [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) task 13, beside
@@ -36,7 +36,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
    494 tasks 3, 10, 4 and 8 beside 497 task 3 (the boulder);
    500 tasks 6 and 11 (the picked floors, water and frames) beside 497 task 11 (the rail), then 497 tasks 10 and 12.
 4. Beside them, one at a time, no builds changed: 496 task 1 (after 501 task 1, for the owner to pick from);
-   498 task 3; 492 task 3. 492 task 1 only when no branch that changes builds is out.
+   492 task 3. 492 task 1 only when no branch that changes builds is out.
 5. Two faults have no step yet: big empty halls, and square holes in rock. A traced cause and card for
    each is coming from a workflow; notes in `F:\Dev Projects\eq_s3d-scratch\leadcheck\diag\`.
 6. A batch over everything since `b9accc1c`, best after item 1, with no worker testing.
