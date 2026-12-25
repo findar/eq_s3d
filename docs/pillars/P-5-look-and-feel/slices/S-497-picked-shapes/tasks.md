@@ -45,7 +45,7 @@ Expected merges into master: 6, the candidates and one a shape.
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
-- [ ] 8. Five styles of block and platform, and five rails, to pick from
+- [x] 8. Five styles of block and platform, and five rails, to pick from
   - Card: [cards/08-blocks-rails.md](cards/08-blocks-rails.md)
   - Type: agent · Size: M · Depends: S-493/5
   - Owns: this slice's `candidates/`
