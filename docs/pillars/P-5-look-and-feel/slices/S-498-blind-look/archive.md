@@ -18,3 +18,5 @@
 ## Follow-ups
 
 ## Notes
+
+- `generators.textures.brief.collect` refuses a spec that has been built with a covered floor (`tomb_floor_covered_rubble`): such a floor is drawn from its floor's picture and its ground's, and has no slot of its own in the texture sheet. No tool hands it a built spec; `scripts/texture_brief.py --theme tomb` works (tried on 2026-12-25).

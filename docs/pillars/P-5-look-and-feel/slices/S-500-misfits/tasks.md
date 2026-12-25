@@ -60,7 +60,7 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
   - Type: agent · Size: M · Depends: 2, 5, 6
   - Owns: `rules/doors/themes.toml`, `generators/transitions.py` (`finish_transitions`, `load_doorways`, `_doorways_file`, `doorway_material` only), `generators/textures/recipes.py` (`resolve` only), `generators/textures/factory.py`, `generators/textures/matched.py` (one new function), `generators/textures/brief.py` (`widen`, `collect` only), `generators/material_zone.py` (doorways only), `scripts/texture_gallery.py`, `styles/texture_sheet.json` (the doorway sheet's "what" only), `packs/painted_all/` (one picture out), `tests/test_transition_rules.py`, `tests/test_theme_colours.py`, and any other test that names a stone doorway picture; the texture gallery, the corpus and pins, made again
 
-- [ ] 12. Two sheets: the ice keep's ice, and how strong a stone wall is
+- [x] 12. Two sheets: the ice keep's ice, and how strong a stone wall is
   - Card: [cards/12-quiet-sheets.md](cards/12-quiet-sheets.md)
   - Type: agent · Size: S · Depends: —
   - Owns: nothing here: its sheets go to the main checkout's `output/`

@@ -1,0 +1,53 @@
+# Tasks — S-502 Doorways in rock, and halls with nothing in them (roadmap step 502)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
+`Task: S-502-doorways-and-halls/<n>`.
+
+Tasks 1, 4 and 5 are `Behaviour:` changes, the corpus re-recorded; task 3 changes no build. Tasks 3, 4 and 5 go on one branch, in that order; task 1 stands alone.
+
+Expected merges into master: 2.
+
+## Tasks
+
+- [ ] 1. No hall stands bare
+  - Card: [cards/01-halls.md](cards/01-halls.md)
+  - Type: agent · Size: M · Depends: —
+  - Held: allowed by the lead, in the gap before phase 5's step 5: in `generators/room_layouts.py` the imports, `Placed`, `place`, `apply_features` and what is new
+  - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml` (one comment), docs/TOPOLOGY_RULES.md ("Room layouts" only), `tests/test_bare_floors.py` (new), `tests/test_door_width_ceiling.py`, `tests/test_pillar_height.py`, `tests/test_features_sweep.py`; the corpus, the room recordings and pins, re-recorded
+
+- [ ] 2. Pick the doorway's shape
+  - Card: [cards/02-pick.md](cards/02-pick.md)
+  - Type: human · Size: S · Depends: —
+
+- [ ] 3. A dark copy of a rock picture
+  - Card: [cards/03-dark-copy.md](cards/03-dark-copy.md)
+  - Type: agent · Size: S · Depends: S-501/1
+  - Owns: `generators/textures/recipes.py` (`resolve` and what is new), `generators/builder.py` (`hidden_base`, `_draw_textures` only), `generators/textures/sheet.py` (`parse_sheet` and what is new), `styles/texture_sheet.json`, `tests/test_dark_insides.py` (new)
+
+- [ ] 4. A rock passage is darker than its room
+  - Card: [cards/04-dark-inside.md](cards/04-dark-inside.md)
+  - Type: agent · Size: M · Depends: 3, S-489/3
+  - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_bridge_span` in `generators/mesh/passage/bridge.py`, `_add_opening` in `generators/mesh/passage/opening.py`, `add_hidden_wall` in `generators/mesh/passage/hidden.py`
+  - Owns: `generators/wall_styles.py` (`_draw_rooms` and what is new), `generators/mesh/passage/bridge.py`, `generators/mesh/passage/opening.py`, `generators/mesh/passage/hidden.py`, `generators/transitions.py` (`_raster_walls` only), `generators/textures/brief.py` (`collect` only), `scripts/material_snapshot.py`, `tests/test_dark_insides.py`, `tests/test_corridor_materials.py`, `tests/test_covered_floors.py`, `tests/test_texture_conformance.py`, `tests/test_transition_rules.py`; the corpus and pins, re-recorded
+
+- [ ] 5. The picked shape
+  - Card: [cards/05-shape.md](cards/05-shape.md)
+  - Type: agent · Size: M · Depends: 2, 4
+  - Held: allowed by the lead, in the gap before phase 5's step 5: `add_corridor` in `generators/mesh/passage/route.py`, and the new file
+  - Owns: `generators/mesh/passage/corners.py` (new), `generators/mesh/passage/route.py`, `scripts/parts.toml`, `scripts/check_passage.py`, `tests/test_passage_corners.py` (new), `tests/test_floor_joins.py`; the corpus, the room recordings and pins, re-recorded
+
+- [ ] 6. The look's section
+  - Card: [cards/06-look-section.md](cards/06-look-section.md)
+  - Type: agent · Size: S · Depends: 1, 5
+  - Owns: docs/acceptance/LOOKS.md
+  - Where: MAIN checkout
+
+- [ ] 7. Look: a mine and a forge
+  - Card: [cards/07-look.md](cards/07-look.md)
+  - Type: human · Size: S · Depends: 6
+
+- [ ] 8. Close
+  - Card: [cards/08-close.md](cards/08-close.md)
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7
+  - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
+  - Where: MAIN checkout
