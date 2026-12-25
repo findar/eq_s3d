@@ -20,7 +20,7 @@ Each has one cause in one function, named in [`design.md`](design.md), and so ha
 | <a id="s-494-req-2"></a>S-494-Req-2 | No doorway's floor wears a wall's picture ([P-5-399](../../OPEN.md#p-5-399)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-3"></a>S-494-Req-3 | The side of a pit, a pool or a sunken floor wears a wall's picture, unbroken round its rim but at one corner ([P-5-414](../../OPEN.md#p-5-414)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-4"></a>S-494-Req-4 | A carved panel shows its whole carving, whoever drew it, and no side of it runs on from an upright joint ([P-5-416](../../OPEN.md#p-5-416), [P-5-405](../../OPEN.md#p-5-405)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-494-req-5"></a>S-494-Req-5 | No glowing strip shows over a pit's rim with none of its lava in sight, if the owner picks so | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-494-req-5"></a>S-494-Req-5 | No glowing strip shows over a pit's rim with none of its lava in sight: a pool's vent is a low cup in its lava | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

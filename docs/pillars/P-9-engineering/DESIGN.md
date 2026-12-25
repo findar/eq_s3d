@@ -19,7 +19,7 @@ much past 25 s ([steps 81](slices/S-81-split-sweeps/tasks.md) and [88](slices/S-
 | Full | `python -m pytest tests/ -q` | once, alone, at a task's close | about 4060 s, 8550 tests, 13 GB |
 | Gate | `python -m pytest tests/ -q -m gate` | after geometry, layout or gate changes | about 1770 s, 943 tests |
 
-`EQ_PATH` must point at the RoF2 install for the decor and stock-survey tests. Only one heavy suite runs
+`EQ_PATH` must point at the RoF2 install for the decor and stock-survey tests. Only one tier runs
 at a time per machine, enforced by `scripts/heavy.py run --` (see "Agents and trackers"). Byte checks compare `.eqg` bytes without the 4-byte footer.
 `EQ_S3D_BUILD_LOG=<folder>` logs every test build, and `scripts/build_log_report.py` counts the repeats (2.6 % of worker time,
 [step 135](slices/S-135-shared-builds/tasks.md)). A new test reuses a shared build where one fits. A `spread` test is dealt to every worker's first block
@@ -182,9 +182,13 @@ as after other builds in the same process.
   follow-ups no `OPEN.md` links, an open-item ID that no `OPEN.md` has, a `Depends` that names nothing,
   and an item or a roadmap line called "in flight" when no step it names has an open task
   ([step 490](slices/S-490-true-trackers/tasks.md)). `--note` finds trailers under any of the slice's names.
-- [`scripts/heavy.py`](../../../scripts/heavy.py) `run -- <command>` runs heavy jobs one at a time. It holds an OS file lock on `heavy.lock` in the
-  main checkout's `.git` (shared by every worktree, and released if the process dies), writes the holder
-  to `heavy.holder.json`, and logs every start, wait and end in `heavy.log`.
+- [`scripts/heavy.py`](../../../scripts/heavy.py) `run -- <command>` gives heavy jobs the machine in the order they
+  asked. The machine has two places. A run said to be `--small` (at most four processes) takes one, any other
+  takes both, so two small runs go side by side and nothing goes beside a tier. A run that waits holds a
+  ticket in `heavy.queue/`, and none passes an older one. Places and tickets are OS file locks in the main
+  checkout's `.git`, shared by every worktree and dropped when a process dies. `heavy.holder.json` and
+  `heavy.holder2.json` say who holds a place, `heavy.log` every start, wait and end
+  ([step 492](slices/S-492-honest-runs/tasks.md)).
 - [`scripts/check_links.py`](../../../scripts/check_links.py) checks every relative Markdown link and anchor. `--mentions`
   also checks plain doc paths in docs and code comments.
 

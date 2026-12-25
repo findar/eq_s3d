@@ -49,8 +49,7 @@ layout, rooms, surfaces, decor, then the page.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-494 task 9](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | Pick what stands in a lava pool to show where the lava comes from: a low cup of rock, nothing, or today's tall vent, from `output/picks/lava_vent.png`. Asked on 2026-12-25 | P-5 |
-| [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). Best after [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), which changes the mine's roof | P-5 |
+| [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). Not yet: the doorways where these galleries meet the halls are about to change (they are square holes that can't be made out) | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; 427.1 waits on [task 6](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md); 427.3's walkway passed in the browser, its throne on the local server is left ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 5](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings seed 1's stage back: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
 

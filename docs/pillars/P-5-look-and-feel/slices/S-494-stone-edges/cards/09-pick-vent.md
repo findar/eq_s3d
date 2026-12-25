@@ -12,9 +12,11 @@ What stands in a lava pool to show where the lava comes from ([S-494-Req-5](../r
 With a or b the strip is gone, and so is the early sign of lava: some lava shows from 152 of 173 standing places today, from 122 with either.
 
 ## Done when
-- [ ] The pick is in [`archive.md`](../archive.md) "Decisions".
+- [x] The pick is in [`archive.md`](../archive.md) "Decisions".
 
 ## Pitfalls
 - None.
 
 ## Result
+
+✔ passed 2026-12-25: a, low

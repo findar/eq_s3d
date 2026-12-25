@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from core.pfs import PfsArchive
-from core.wld import load_wld, WLD_MAGIC, VERSION_OLD
+from core.wld import load_wld, WldMaterial, WLD_MAGIC, VERSION_OLD
 
 EQ = Path(os.environ.get("EQ_PATH", r"F:\everquest_rof2"))
 _GFAYDARK = EQ / "gfaydark.s3d"
@@ -135,3 +135,26 @@ def test_polygon_textures_index_the_zone_textures():
     # complete or absent, never partial.
     assert all(len(m.uvs) in (0, len(m.vertices)) for m in wld.meshes)
     assert sum(1 for m in wld.meshes if m.uvs) > len(wld.meshes) // 2
+
+
+# ---------------------------------------------------------------------------
+# Step 498 task 7: which picture each face wears
+# ---------------------------------------------------------------------------
+
+def test_a_material_says_that_it_is_invisible_or_see_through():
+    assert WldMaterial(None, 0).invisible
+    assert WldMaterial("grate.bmp", 0x80000013).see_through
+    wall = WldMaterial("wall.bmp", 0x80000001)
+    assert not wall.invisible and not wall.see_through
+
+
+@requires_eq
+def test_each_face_wears_a_picture_the_archive_holds():
+    archive = PfsArchive.from_file(_GFAYDARK)
+    wld = load_wld(archive.get("gfaydark.wld"))
+    in_archive = {name.lower() for name in archive.list_files()}
+    for mesh in wld.meshes:
+        assert not mesh.polygon_textures or max(mesh.polygon_textures) < len(mesh.materials)
+        worn = [mesh.materials[number] for number in set(mesh.polygon_textures)]
+        assert all(m.picture in in_archive for m in worn if not m.invisible)
+

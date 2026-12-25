@@ -53,12 +53,12 @@ Expected merges into master: 2.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/textures/matched.py`, `generators/mesh/rooms.py` (`_set_walls` only), `tests/test_matched_walls.py`; the corpus and pins, re-recorded
 
-- [ ] 9. Pick: a lava pool's vent
+- [x] 9. Pick: a lava pool's vent
   - Card: [cards/09-pick-vent.md](cards/09-pick-vent.md)
   - Type: human · Size: S · Depends: —
 
-- [ ] 10. The vent as picked
+- [ ] 10. The vent, low
   - Card: [cards/10-vent.md](cards/10-vent.md)
   - Type: agent · Size: S · Depends: 3, 9
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/geometry.py` (the `VENT_` numbers and `_add_vent`'s name only), `generators/mesh/liquids.py` (`_add_lava`, `_add_vent` only), `scripts/check_mesh.py` (its list of names only), `tests/test_lava_pools.py`; the corpus and pins, re-recorded
+  - Owns: `generators/geometry.py` (the `VENT_` numbers only), `generators/mesh/liquids.py` (`_add_lava`, `_add_vent` only), `tests/test_lava_pools.py`, `tests/test_closed.py` (the vent's test only); the corpus and pins, re-recorded

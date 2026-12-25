@@ -14,7 +14,7 @@ Expected merges into master: 4, then the look.
   - Type: agent · Size: M · Depends: —
   - Owns: `analyzer/still.py` (new), `scripts/blind_look.py` (new), `tests/test_still.py` (new), `scripts/parts.toml`
 
-- [ ] 2. The judges' page and the score
+- [x] 2. The judges' page and the score
   - Card: [cards/02-score.md](cards/02-score.md)
   - Type: agent · Size: M · Depends: 1, 7
   - Owns: `scripts/blind_look.py`, `tests/test_blind_look.py` (new), `tests/test_still.py` (only where it holds how `draw` deals), `docs/acceptance/BLIND.md` (new), docs/acceptance/README.md
@@ -42,7 +42,7 @@ Expected merges into master: 4, then the look.
   - Owns: docs/acceptance/, this slice
   - Where: MAIN checkout
 
-- [ ] 7. Stills of a real dungeon, and one way to choose a view
+- [x] 7. Stills of a real dungeon, and one way to choose a view
   - Card: [cards/07-real-ones.md](cards/07-real-ones.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `core/wld.py`, `analyzer/still.py`, `tests/test_still.py`, `tests/test_wld.py` (the file that tests `core/wld.py`, whatever its name), `scripts/parts.toml`

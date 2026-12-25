@@ -38,7 +38,7 @@ Expected merges into master: 6, one a task.
   - Type: agent · Size: S · Depends: 1, 7
   - Owns: `scripts/tier.py` (new), `tests/test_tier.py` (new), `scripts/heavy.py`
 
-- [ ] 7. The machine's lock lets small runs share, in the order they came
+- [x] 7. The machine's lock lets small runs share, in the order they came
   - Card: [cards/07-lock.md](cards/07-lock.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/heavy.py`, `tests/test_heavy.py` (new)

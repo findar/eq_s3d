@@ -7,6 +7,8 @@ and the looks cover the rest.
 - **[`LOOKS.md`](LOOKS.md)** is the one running list of looks waiting on the user, with a section
   per step. It holds nothing else: a look leaves it once it passes, or once later work replaces or
   supersedes it.
+- **[`BLIND.md`](BLIND.md)** is the blind look: how people who don't know the project judge our
+  dungeons beside real ones, and what a pass is.
 - **The [shared checklist](#shared-checklist)** below is what you walk after any major change
   (geometry backend, layout, pacing or gating, textures, the viewer). After it, walk the changed
   slice's sections of the running list.
