@@ -38,18 +38,24 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
 - Material names are `<Texture_Set>_<Surface>` (`gnoll_temple_wall`, `wild_plains`,
   `liquid_water`). The shader is `Opaque_MaxCB1.fx`; a ground blend uses
   `Opaque_MPLBlendNoBump.fx`.
-- Which painter draws a surface is decided in `factory.get_provider`. By default (the
-  **library** mode) a surface draws its picture from Kenney's CC0 Retro Textures Fantasy pack
-  (`generators/textures/library.py`, [step 219](slices/S-219-library-textures/tasks.md)), in
-  every zone type since [step 241](slices/S-241-library-default/tasks.md). A surface with no
-  picture draws its recipe from
-  [`styles/texture_recipes.json`](../../../styles/texture_recipes.json) with the **recipe
-  painter**. The file has 18 families, among them dressed stone, brick, flagstone, cobble,
-  cave rock, planks, plaster, ice and sky. Anything else draws a **Placeholder**: its base
-  colour, a pattern per surface class, and its name in a 5 by 7 bitmap font. The pack has no
-  lava, so lava is painted, as an animated loop
-  ([step 419](slices/S-419-painted-lava/tasks.md)). The crafted families `polished` and
-  `vault` draw their recipe unless the build asks for the library or placeholder mode. A
+- Which picture a surface draws is decided in `factory.get_provider`. The first of these that
+  has one for the material's name gives it
+  ([step 501](slices/S-501-painted-default/archive.md)):
+  1. the pack a build is asked for by name;
+  2. the packs in the folders `EQ_S3D_PACKS` names;
+  3. with no setting, the accepted painted pictures, `packs/painted_all`;
+  4. for a liquid, our own animated loop ([step 419](slices/S-419-painted-lava/tasks.md),
+     [step 421](slices/S-421-painted-liquids/requirements.md));
+  5. for a dungeon's room surface, its recipe from
+     [`styles/texture_recipes.json`](../../../styles/texture_recipes.json), drawn by the
+     **recipe painter**, or the fallback recipe where it has none of its own;
+  6. for a city's surface, wilderness ground and a water we have no loop for, Kenney's CC0 Retro
+     Textures Fantasy pack (`generators/textures/library.py`,
+     [step 219](slices/S-219-library-textures/tasks.md)), then the recipe;
+  7. a **Placeholder**: its base colour, a pattern per surface class, and its name in a 5 by 7
+     bitmap font.
+- The recipe file has 18 families, among them dressed stone, brick, flagstone, cobble,
+  cave rock, planks, plaster, ice and sky. A
   `vault` laid as a running bond takes its brick's size from the recipe's `block` (64 by 32
   where the row gives none), and the brief's structure file reads the same size
   ([step 482](slices/S-482-tomb-roof-slabs/archive.md)). A tomb's ceiling is that bond at
@@ -58,7 +64,9 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   [`rules/themes/tomb.toml`](../../../rules/themes/tomb.toml); no new slot of the texture
   sheet was needed.
 - You can override the choice with `EQ_S3D_TEXTURE_PROVIDER` (`placeholder`, `procedural` or
-  `library`). A build can also pick a mode for itself (`texture_mode`, the page's Textures
+  `library`). `procedural` draws our own recipes and no pack; `library` leaves out the painted
+  pictures a build draws with no setting, so a dungeon draws Kenney's as it did before step 501.
+  A build can also pick a mode for itself (`texture_mode`, the page's Textures
   field, [step 223](../P-1-web-app/slices/S-223-texture-control/tasks.md)); the environment
   variable wins when both are set. Trees and Structures have their own painters. Dry grass
   recolours the grass picture to straw ([step 257](slices/S-257-grass-pictures/tasks.md)).
@@ -135,7 +143,8 @@ brick footing.
 
 **An accepted art pack** ([step 483](slices/S-483-accepted-packs/archive.md)) is a committed pack
 whose manifest says `may_commit = true` and holds `[textures]`, such as
-[`packs/painted_all`](../../../packs/painted_all/SOURCE.md). A build is asked for one by name:
+[`packs/painted_all`](../../../packs/painted_all/SOURCE.md), which a build reads with no setting.
+A build can be asked for one by name:
 `builder.asked_pack(name)`, round the spec as well as the build, `--pack <name>` on the command
 line, the request's `pack` field, and `pack=<name>` in a link. The asked pack goes before the
 folders `EQ_S3D_PACKS` names.

@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 18 | 33 | 4 | 187 | 259 | 177 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 18 | 34 | 4 | 187 | 260 | 177 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 2 | 2 | 0 | 21 | 28 | 70 |
-| **All** | **39** | **20** | **52** | **8** | **392** | **511** | **566** |
+| **All** | **39** | **20** | **53** | **8** | **392** | **512** | **566** |
 
 ## Waiting on the user
 
@@ -175,6 +175,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-419](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-419) | Rock picture jumps at a wall's bend | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-420](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-420) | Brick courses cut at floors, roofs and platforms | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-421](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-421) | A pit's slot off a clover room's floor | in flight ([step 492 task 5](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md)) | [the test-run check](docs/pillars/P-9-engineering/slices/S-492-honest-runs/requirements.md#introduction), 2026-12-25 |
+| [P-5-422](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-422) | Steep rock roofs drawn out | parked (low value) | [step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md), 2026-12-25 |
 
 ### P-6 Iterative feedback
 
