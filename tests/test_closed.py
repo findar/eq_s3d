@@ -344,6 +344,6 @@ def test_no_doorway_of_a_built_dungeon_has_a_gap(name, tmp_path):
                                zone_id=plan.name, seed=seed, output_dir=tmp_path,
                                write_glb=False, validate_enabled=False, failure_log=None)
     report = _checked(build.result.scene, build.spec)
-    # Doorways only: the goblin warren also has three gaps at corridors' bends, a third fault.
+    # Doorways only: the goblin warren also has three gaps at the tops of pits, task 3's to close.
     doorway = [g for g in report.gaps if _at_a_doorway(g, build.spec)]
     assert not doorway and not report.see_out, [*map(str, doorway + report.see_out)]
