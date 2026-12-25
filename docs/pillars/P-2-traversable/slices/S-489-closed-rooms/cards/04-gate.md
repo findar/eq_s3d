@@ -6,7 +6,7 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 [S-489-Req-4](../requirements.md#s-489-req-4): a dungeon a player can see out of is refused by the build as an unwalkable one is ([`design.md`](../design.md#the-gate)).
 
 ## Done when
-- [ ] First the sweep, and its table in the commit body: every theme and no theme, seeds 1 to 10 at 16 rooms, and seeds 1 to 3 at 30 rooms, under the lock and split across at most 6 processes. For each gap found, a drawing or a trace says whether it is real. A real one that is not a doorway, a rail foot or a ledge is a finding: stop and report it with its zone and place. No false alarm is left.
+- [ ] First the sweep, and its table in the commit body: every theme and no theme, seeds 1 to 10 at 16 rooms, seeds 1 to 3 at 30 rooms, and each of the ten races, seeds 1 to 3 at 16 rooms, under the lock and split across at most 6 processes. For each gap found, a drawing or a trace says whether it is real. A real one that is not a doorway, a rail foot or a ledge is a finding: stop and report it with its zone and place. No false alarm is left.
 - [ ] The time it adds: the median and the worst over the sweep, at most 2 s for a 16-room zone run alone.
 - [ ] [`generators/pipeline.py`](../../../../../../generators/pipeline.py) runs it for a `dungeon` whose walk gate passed, and a gap refuses the attempt: `closed` in the failed checks, the first three gaps as reasons in the failure log and in `GenerationFailed`. Cities, wilderness and outdoor dungeons are not judged.
 - [ ] It reads the shell the walk gate has just made: `closed_report(result.scene, spec, report.shell)`.
@@ -17,7 +17,6 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - [ ] Quick tier under the lock. Gate and full: lead batch.
 
 ## Pitfalls
-- The tomb at seed 5 sees out of `room_6` until [step 494's task 3](../../../../P-5-look-and-feel/slices/S-494-stone-edges/cards/03-sides.md) has landed: a pit ramp's side faces the wrong way. The check was right.
 - A missing wall is in `see_out` and in no gap: refuse on `ClosedReport.closed`, which asks for both, and give reasons from both lists.
 - `closed_report` raises `ValueError` when the walk gate reached no floor: run it only after that gate has passed.
 - A test that counts attempts or pins a redrawn seed may move: `test_floor_cuts`, `test_floor_joins`, `test_outline_build`, `test_features_build`, `test_graph_layout_build`, `test_race_sizing`, `test_relief` and `test_resize` build pinned dungeons through the pipeline. Each one that does is named in the commit body with the gap that moved it.

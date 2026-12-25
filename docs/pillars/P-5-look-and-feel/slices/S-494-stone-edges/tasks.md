@@ -3,9 +3,9 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards", "Tests" and "The re-architecture". Trailer
 `Task: S-494-stone-edges/<n>`.
 
-Tasks 1 to 4 and 8 are `Behaviour:` changes. Tasks 1 to 4 share no file but the corpus, so they can be worked side by side. The corpus is re-recorded last in each: merge master first, then record. Each branch stops at the quick tier, under `python scripts/heavy.py run`; the gate and full runs are the lead's batch.
+Tasks 1 to 4 and 8 are `Behaviour:` changes. Tasks 1 and 2 go on one branch with [step 493's task 6](../S-493-roofs-match-walls/tasks.md); tasks 3, 4 and 8 on another. The two branches share no file but the corpus and `mesh/rooms.py`, so they can be worked side by side. The corpus is re-recorded last in each: merge master first, then record. Each branch stops at the quick tier, under `python scripts/heavy.py run`; the gate and full runs are the lead's batch.
 
-Expected merges into master: 5, one a task.
+Expected merges into master: 2.
 
 ## Tasks
 
@@ -22,7 +22,7 @@ Expected merges into master: 5, one a task.
 
 - [ ] 3. Pit and pool sides
   - Card: [cards/03-sides.md](cards/03-sides.md)
-  - Type: agent · Size: S · Depends: —
+  - Type: agent · Size: S · Depends: S-489/3
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/liquids.py` (`_add_lava` only), `generators/mesh/features.py` (`_add_sunken_steps` and `_add_cut_ramp` only), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`; the corpus and pins, re-recorded
 

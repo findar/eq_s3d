@@ -83,6 +83,8 @@ All three were traced on 2026-12-25, over the twelve zones, 24 dungeons on fresh
 
 **C. The top of a goblin's pit: 3 gaps in one warren,** each up to 15 u high, at `corr_3`, `corr_7` and `corr_9`. A pit's wall stops under the lap above it. Past the end of the last lap there is none, so the wall must reach the roof; but the section that starts where the last lap ends takes its near end's height from that lap, and a triangle up to the roof stays open. Beside it, the lip along the high doorway's edge is open at its outer end.
 
+**D. The side of a pit's ramp.** `_add_cut_ramp` in [`generators/mesh/features.py`](../../../../../generators/mesh/features.py) turns the ramp's top round by the way its lane runs (`ccw`) and its side not at all. In four of the eight places a ramp can stand (SW, NE, WN, ES) the side faces into the ramp, so from the pit it isn't drawn: the ramp is a sheet with nothing under it, and in the tomb at seed 5 a player in `room_6` looks out below it.
+
 ## A doorway half walled up
 
 Found on 2026-12-25 by the lead's check of task 2, in a mine delve nobody had built (seed 1765348383, 20 rooms, flat): in `room_1`'s east doorway 6 of 18 u are walled up. The wall is drawn from the room's side only, so from `corr_7` a player looks through it, sees nothing, and bumps into it.

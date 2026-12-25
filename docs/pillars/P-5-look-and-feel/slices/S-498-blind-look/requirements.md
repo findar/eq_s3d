@@ -27,4 +27,5 @@ The drawing part is useful on its own: it takes a still picture of a built zone 
 
 - Judging by a program. The counts find kinds of fault we know; the judges find the ones we don't.
 - Cities and wilderness.
+- Dungeons with a race. A race is asked for, never drawn by a plain build, and [step 501](../S-501-painted-default/requirements.md) gives such a dungeon the same pictures as its theme.
 - The client's pictures: they are read from the lead's own copy of the game, and none goes into the repository, a results page or anywhere else.

@@ -20,7 +20,7 @@ Two faults make the doorway gaps, and both are traced ([`design.md`](design.md#t
 | <a id="s-489-req-2"></a>S-489-Req-2 | It finds each kind of planted fault: a missing roof, a missing wall, a hole of 6 u in a floor, walls turned outwards, and a missing triangle over a doorway. It raises nothing on a closed zone | [P-2-Req-1](../../PLAN.md#p-2-req-1) |
 | <a id="s-489-req-3"></a>S-489-Req-3 | No doorway of the twelve zones has a gap, nor the doorways of P-5-378 and P-5-410 | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
 | <a id="s-489-req-4"></a>S-489-Req-4 | A dungeon with a gap is refused as one that can't be walked is: its seed is logged with the reason and another is drawn. The check adds at most 2 s to a 16-room dungeon | [P-2-Req-1](../../PLAN.md#p-2-req-1) |
-| <a id="s-489-req-5"></a>S-489-Req-5 | The three kinds of gap that are left are closed: the open undersides of stair-rail posts, a wall whose foot lifts off its floor, and the holes at the top of a goblin's pit | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
+| <a id="s-489-req-5"></a>S-489-Req-5 | The four kinds of gap that are left are closed: the open undersides of stair-rail posts, a wall whose foot lifts off its floor, the holes at the top of a goblin's pit, and the side of a pit's ramp that faces the wrong way | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
 | <a id="s-489-req-6"></a>S-489-Req-6 | A doorway is open over its passage's whole width: no piece of the room's own wall stands in it | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
 
 ## Not in this step
@@ -41,5 +41,6 @@ Phase 5 of [the re-architecture](../../../../../AGENTS.md#the-re-architecture) h
 | [`generators/mesh/bridges.py`](../../../../../generators/mesh/bridges.py) | 3 | `_rail_posts`: a post's foot |
 | [`generators/geometry.py`](../../../../../generators/geometry.py), [`generators/mesh/passage/door_ends.py`](../../../../../generators/mesh/passage/door_ends.py), [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py) | 3 | `_edge_cut` and its two callers, `_trim_door_ends` and `_cut_sill`: a wall's outline is never folded |
 | [`generators/mesh/pits.py`](../../../../../generators/mesh/pits.py) | 3 | `_add_pit_ramp`: the wall and the lip at the top of a pit |
+| [`generators/mesh/features.py`](../../../../../generators/mesh/features.py) | 3 | `_add_cut_ramp`: the ramp's side is turned to the pit |
 
 It starts after [step 488](../../../P-5-look-and-feel/slices/S-488-rough-walls/tasks.md)'s task 4 is merged, because both re-record the corpus.
