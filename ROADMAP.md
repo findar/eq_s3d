@@ -29,7 +29,7 @@ starts as workers come free, at most three at a time, in the order given; "to sl
 
 Only the steps with open work. What a worker can start now: `python scripts/task_status.py --ready`.
 
-- **The first release**, steps 489 to 501: the [table above](#first-release) says what each part waits for, and the [Slices](#slices) table each step's state.
+- **The first release**, steps [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) to [501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md): the [table above](#first-release) says what each part waits for, and the [Slices](#slices) table each step's state.
 - **Mine walls**, [step 488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md): its look and its close are left.
 - **Painted packs and ossuary walls**, steps [483](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/tasks.md) and [487](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md): both looks passed; they close on the next whole test run.
 - **Throne rooms**, steps [426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) and [427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md): one fix each, once phase 5 lets go of `generators/room_layouts.py`.
