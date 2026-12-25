@@ -25,3 +25,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): a patch on `generators.geometry` doesn't reach the moved code; commit message from a file in your worktree.
 
 ## Result
+Not done (a5cd1f11): both faults are fixed, but `test_wall_bands.py::test_the_stone_band_runs_whole_round_the_room[6]` fails; `_hole_edges` needs an edit this task doesn't own (archive, decision 3). Quick: 6244 passed, 3 failed, 2 of them re-pinned since. Gate and full: lead batch.

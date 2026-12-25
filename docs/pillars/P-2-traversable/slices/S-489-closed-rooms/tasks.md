@@ -14,7 +14,7 @@ Expected merges into master: 4, one a task.
   - Type: agent · Size: M · Depends: —
   - Owns: `analyzer/closed.py` (new), `tests/test_closed.py` (new), `scripts/parts.toml`
 
-- [ ] 2. The two doorway faults
+- [-] 2. The two doorway faults
   - Card: [cards/02-doorways.md](cards/02-doorways.md)
   - Type: agent · Size: M · Depends: 1, S-488/4
   - Held: allowed by the lead, in the gap before phase 5's step 5
