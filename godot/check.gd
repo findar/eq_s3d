@@ -10,7 +10,9 @@ extends SceneTree
 ## height its own height and stair (1.8 and 0.92). Lower voxels than the width, so the map is at
 ## most 0.04 m out and claims no rim much over the stair; a stair of the walk check's own 0.914 m
 ## is at most 23 of them, which is what the body climbs.
-const CELL := 0.1
+## The width is not the finer 0.1 or 0.075: at those Godot warns more often of "edge errors" when it
+## joins the map's polygons, and at 0.1 a stair of a good dungeon was left unjoined.
+const CELL := 0.15
 const CELL_HEIGHT := 0.04
 ## A way that ends this near the point asked for reaches it.
 const REACHED := 1.0

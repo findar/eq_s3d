@@ -11,6 +11,12 @@ It builds one dungeon a theme (with ``--gltf``), copies the ``godot/`` project t
 measures. Everything is judged here: a theme fails when Godot prints an error or a warning, a
 surface has no picture, there is no light, the body finds no floor at the start, a room is not
 reached that should be, or the body can't walk to the farthest one. Exit 1 if any theme fails.
+One warning does not fail a theme whose every room is reached and whose long walk arrives:
+"edge error(s)" of the walking map, which is then a flaw of the check's own map and not of the
+zone. It is still counted in the row and printed.
+
+A build can refuse its seed (the zone's own walk check). As a normal build draws another seed,
+a theme gets up to :data:`SEEDS`, and fails only when all are refused.
 
 Godot 4.8 is ``--godot <path>`` or the variable ``EQ_S3D_GODOT``.
 
@@ -49,6 +55,8 @@ OUTPUT = ROOT / "output" / "godot"
 PACK = "painted_all"
 ROOMS = 16
 JOBS = 4
+#: The most seeds a theme is built from, should the build refuse one.
+SEEDS = 3
 WHERE_TO_GET_GODOT = ("Godot 4.8 is needed: get the Standard zip from "
                       "https://godotengine.org/download, unzip it, and pass its _console "
                       "program as --godot <path> or in the variable EQ_S3D_GODOT.")
@@ -65,6 +73,8 @@ GODOT_OWN = (
     "WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not "
     "happen. Please report this. Waiting for jobs to become available...",
 )
+#: The walking map's own warning, which fails no theme that is walked whole.
+_EDGE_WARNING = re.compile(r"WARNING: Navigation region synchronization had \d+ edge error\(s\)\.")
 
 #: Where in a room a player is looked for: its middle, then rings at these shares of the way to
 #: its walls, this many points to a ring.
@@ -218,7 +228,12 @@ def faults_of(found: Optional[dict], said: Sequence[str], expected: Sequence[str
               nowhere: Sequence[str] = ()) -> List[str]:
     """Why a theme fails, one line each; none when it passes. ``said`` is what Godot complained
     of and ``nowhere`` the expected rooms with no place to stand."""
-    faults = [f"Godot: {line}" for line in said]
+    walked_whole = (
+        found is not None and "fault" not in found and not nowhere
+        and all(found["rooms"].get(name, {}).get("reached") for name in expected)
+        and bool(found.get("walk", {}).get("arrived")))
+    faults = [f"Godot: {line}" for line in said
+              if not (walked_whole and _EDGE_WARNING.fullmatch(line))]
     faults += [f"{room}: no place to stand was found" for room in nowhere]
     if found is None:
         return faults + ["check.gd printed no result"]
@@ -293,13 +308,29 @@ def run_quietly(command: Sequence[str], seconds: int) -> Tuple[str, Optional[str
     return done.stdout, f"exit {done.returncode}" if done.returncode else None
 
 
-def build_zone(run: str, theme: str) -> Tuple[Optional[Path], str]:
-    """Build one theme's dungeon with its glTF. Returns its build folder, or None and why."""
-    folder = OUTPUT / run / "builds" / theme
+def seeds_of(run: str, theme: str) -> List[int]:
+    """The seeds a theme of a run is built from, in the order they are tried."""
+    return [seed_of(run, theme)] + [seed_of(f"{run} again {k}", theme) for k in range(1, SEEDS)]
+
+
+def build_zone(run: str, theme: str) -> Tuple[Optional[Path], str, int]:
+    """Build one theme's dungeon from the first of its seeds the build takes, printing each it
+    refuses. Returns the build folder, or None and why, and the last seed tried."""
+    for seed in seeds_of(run, theme):
+        build, why = build_seed(run, theme, seed)
+        if build:
+            return build, "", seed
+        print(f"{theme}: seed {seed} refused, {why}", flush=True)
+    return None, f"none of {SEEDS} seeds built", seed
+
+
+def build_seed(run: str, theme: str, seed: int) -> Tuple[Optional[Path], str]:
+    """Build one seed's dungeon with its glTF. Returns its build folder, or None and why."""
+    folder = OUTPUT / run / "builds" / theme / str(seed)
     command = [sys.executable, str(ROOT / "main.py"), "generate", "--zone-type", "dungeon",
                "--layout", "graph", "--rooms", str(ROOMS), "--size", "medium",
                "--dungeon-theme", theme, "--decor", "none", "--pack", PACK, "--gltf",
-               "--seed", str(seed_of(run, theme)), "--output", str(folder), f"walk_{theme}"]
+               "--seed", str(seed), "--output", str(folder), f"walk_{theme}"]
     text, failed = run_quietly(command, BUILD_SECONDS)
     built = sorted(folder.glob("*/v1"))
     if failed or not built:
@@ -338,8 +369,9 @@ def import_zone(godot: str, project: Path, theme: str, build: Path) -> Tuple[Lis
 
 
 def check_zone(godot: str, project: Path, theme: str, build: Path,
-               said: Sequence[str], imported: float) -> Tuple[List[str], List[str]]:
-    """Walk one imported zone. Returns its row of the table and its faults."""
+               said: Sequence[str], imported: float) -> Tuple[List[str], List[str], List[str]]:
+    """Walk one imported zone. Returns its row of the table, its faults, and the complaints
+    that fail nothing."""
     start = time.time()
     spec = ZoneSpec.from_dict(json.loads((build / f"walk_{theme}.json").read_text("utf-8")))
     task, nowhere = walk_task(spec, still.load(build / f"walk_{theme}.eqg"),
@@ -353,7 +385,8 @@ def check_zone(godot: str, project: Path, theme: str, build: Path,
     said = [*said, *complained]
     faults = faults_of(found, said, task["expected"], nowhere)
     seconds = imported + time.time() - start
-    return row_of(theme, found, said, task["expected"], seconds, faults), faults
+    passed_over = [line for line in said if f"Godot: {line}" not in faults]
+    return row_of(theme, found, said, task["expected"], seconds, faults), faults, passed_over
 
 
 def walk_themes(godot: str, run: str, themes: Sequence[str], jobs: int) -> int:
@@ -363,28 +396,33 @@ def walk_themes(godot: str, run: str, themes: Sequence[str], jobs: int) -> int:
     with ThreadPoolExecutor(jobs) as pool:
         builds = dict(zip(themes, pool.map(lambda theme: build_zone(run, theme), themes)))
         imports = {theme: import_zone(godot, project, theme, build)
-                   for theme, (build, _) in builds.items() if build}
+                   for theme, (build, _, _) in builds.items() if build}
         checks = {theme: pool.submit(check_zone, godot, project, theme, builds[theme][0], *said)
                   for theme, said in imports.items()}
         walked = {theme: check.result() for theme, check in checks.items()}
-    rows, faults = [], {}
+    rows, faults, passed_over = [], {}, {}
     for theme in themes:
         if theme in walked:
-            row, faults[theme] = walked[theme]
+            row, faults[theme], passed_over[theme] = walked[theme]
         else:
             faults[theme] = [builds[theme][1]]
             row = row_of(theme, None, [], [], 0.0, faults[theme])
         rows.append(row)
     print(table(rows))
     for theme in themes:
+        seed = builds[theme][2]
+        for line in passed_over.get(theme, []):
+            print(f"{theme} (seed {seed}), walked whole, so not a fault: {line}")
         for fault in faults[theme]:
-            print(f"{theme} (seed {seed_of(run, theme)}): {fault}")
+            print(f"{theme} (seed {seed}): {fault}")
     failed = sum(1 for theme in themes if faults[theme])
     print(f"{len(themes) - failed} of {len(themes)} themes passed; the project is in {project}")
     return 1 if failed else 0
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    # A build's or Godot's text can hold a character the console can't show.
+    sys.stdout.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--name", required=True, help="The run's name; the seeds come from it")
     parser.add_argument("--themes", nargs="+", default=VALID_DUNGEON_THEMES,

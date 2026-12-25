@@ -70,8 +70,8 @@ func go_to_start() -> void:
 	flying = false
 
 
-## Lift the player onto a stair in the way: blocked here, free a step higher, and a floor there
-## flat enough to stand on. A wall stays a wall.
+## Lift the player onto a stair in the way: blocked here, free a step higher (or as high as a low
+## roof lets the body rise), and a floor there flat enough to stand on. A wall stays a wall.
 func climb_stair(stride: Vector3) -> void:
 	var hit := KinematicCollision3D.new()
 	if stride.is_zero_approx() or not test_move(global_transform, stride, hit):
@@ -81,8 +81,9 @@ func climb_stair(stride: Vector3) -> void:
 	var up := Vector3.UP * STEP
 	# Reach past the stair's edge, so the capsule's round foot lands on its top.
 	var reach := stride.normalized() * maxf(stride.length(), 0.15)
-	if test_move(global_transform, up):
-		return
+	var roof := KinematicCollision3D.new()
+	if test_move(global_transform, up, roof):
+		up = Vector3.UP * maxf(roof.get_travel().y, 0.0)
 	var raised := global_transform.translated(up)
 	if test_move(raised, reach):
 		return
@@ -91,6 +92,6 @@ func climb_stair(stride: Vector3) -> void:
 		return
 	if floor_hit.get_normal().angle_to(Vector3.UP) > floor_max_angle:
 		return
-	var rise := STEP + floor_hit.get_travel().y
+	var rise := up.y + floor_hit.get_travel().y
 	if rise > 0.01:
 		global_position += Vector3.UP * (rise + 0.01)

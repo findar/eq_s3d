@@ -4,6 +4,7 @@ reach and where it asks for them, and how it reads what Godot and ``godot/check.
 from __future__ import annotations
 
 import copy
+import io
 import json
 import re
 import sys
@@ -164,6 +165,46 @@ def test_the_godot_player_steps_as_high_as_the_walk_check_allows():
     # hardly higher, so what it calls a wall stays a wall.
     walk_check = AgentModel().max_step_up * godot_walk.METRES_PER_UNIT
     assert walk_check <= step <= walk_check + 0.1
+
+
+def test_the_walking_maps_edge_warning_fails_only_a_zone_not_walked_whole():
+    edge = "WARNING: Navigation region synchronization had 4 edge error(s)."
+    assert _faults(said=[edge]) == []
+    assert godot_walk.row_of("cave", _GOOD, [edge], _EXPECTED, 9.0, [])[1] == "1"
+    short = _faults(lambda f: f["walk"].update(arrived=False, why="stuck"), said=[edge])
+    assert short[0] == f"Godot: {edge}" and len(short) == 2
+    assert godot_walk.faults_of(_GOOD, [edge], _EXPECTED, ["room_1"])[0] == f"Godot: {edge}"
+
+
+def test_a_refused_seed_is_built_again_from_the_next(monkeypatch, tmp_path, capsys):
+    asked = []
+
+    def run(command, seconds):
+        asked.append(int(command[command.index("--seed") + 1]))
+        if len(asked) == 1:
+            return "open seam in room_1", "exit 1"
+        (Path(command[command.index("--output") + 1]) / "walk_cave" / "v1").mkdir(parents=True)
+        return "", None
+
+    monkeypatch.setattr(godot_walk, "OUTPUT", tmp_path)
+    monkeypatch.setattr(godot_walk, "run_quietly", run)
+    build, why, seed = godot_walk.build_zone("r", "cave")
+    first, second, _ = godot_walk.seeds_of("r", "cave")
+    assert asked == [first, second] and seed == second and build is not None and not why
+    assert f"cave: seed {first} refused" in capsys.readouterr().out
+
+
+def test_three_refused_seeds_fail_the_theme_and_any_character_prints(monkeypatch, tmp_path):
+    console = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", console)
+    monkeypatch.setattr(godot_walk, "OUTPUT", tmp_path)
+    monkeypatch.setattr(godot_walk, "run_quietly", lambda command, seconds: ("\ufffd", "exit 1"))
+    assert godot_walk.main(["--name", "r", "--themes", "cave", "--godot", sys.executable]) == 1
+    console.flush()
+    said = console.buffer.getvalue().decode("cp1252")
+    seeds = godot_walk.seeds_of("r", "cave")
+    assert len(set(seeds)) == 3 and said.count(" refused, ") == 3
+    assert f"cave (seed {seeds[-1]}): none of 3 seeds built" in said
 
 
 def test_without_godot_it_says_where_to_get_it_and_exits_2(monkeypatch, capsys):
