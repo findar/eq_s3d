@@ -28,7 +28,7 @@ Expected merges into master: 4, one a task.
 
 - [ ] 4. A dungeon with a gap is refused
   - Card: [cards/04-gate.md](cards/04-gate.md)
-  - Type: agent · Size: M · Depends: 3
+  - Type: agent · Size: M · Depends: 3, S-494/3
   - Owns: `generators/pipeline.py`, `analyzer/closed.py`, `analyzer/traverse.py` (one field on `Shell`), `tests/test_closed.py`, `tests/test_pipeline.py`, and any test whose seed or count of attempts the new refusal moves (the seed or the count only)
 
 - [ ] 5. Close
