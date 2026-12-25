@@ -9,10 +9,10 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
 
 ## Tasks
 
-- [-] 1. A natural wall brings its own roof
+- [x] 1. A natural wall brings its own roof
   - Card: [cards/01-rule.md](cards/01-rule.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `generators/wall_styles.py`, `generators/textures/recipes.py`, `generators/textures/packed.py`, `assets/textures/kenney-retro-fantasy/pack.toml`, `tests/test_wall_textures.py`, `tests/test_pack_textures.py`, `tests/test_texture_recipes.py`; the corpus and pins, re-recorded
+  - Owns: `generators/wall_styles.py`, `generators/textures/recipes.py`, `generators/textures/packed.py`, `assets/textures/kenney-retro-fantasy/pack.toml`, `tests/test_wall_textures.py`, `tests/test_pack_textures.py`, `tests/test_texture_recipes.py`, `tests/test_theme_files.py`, `tests/test_texel_density.py`, `tests/test_texture_gallery.py`, `assets/textures/generated/`, `tests/test_covered_floors.py` (allowed by the lead on 2026-12-25); the corpus and pins, re-recorded
 
 - [ ] 2. The look's section
   - Card: [cards/02-look.md](cards/02-look.md)
@@ -29,7 +29,7 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
-- [-] 5. Laid stone lies flat
+- [x] 5. Laid stone lies flat
   - Card: [cards/05-flat.md](cards/05-flat.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/wall_styles.py`, `tests/test_wall_textures.py`; the corpus and pins, re-recorded

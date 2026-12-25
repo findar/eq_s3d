@@ -14,8 +14,8 @@ Record the corpus last. [Step 489](../../../../P-2-traversable/slices/S-489-clos
 - [ ] `tests/test_pack_textures.py`: a roof with no picture takes its wall's and one with its own keeps it; a rock floor the same. `tests/test_texture_recipes.py`: `ice_ceiling` is ice, and a set whose wall is laid stone resolves as before.
 - [ ] `python -m pytest tests/test_texture_sheet.py -q -n 0` passes, and `python scripts/texture_brief.py --theme tomb` lists the new roof and floor. A slot is added to `styles/texture_sheet.json` only if that test asks for one; that file is then yours too.
 - [ ] The six zones before and after: copies of `match.py` and `cmp.py` from `F:\Dev Projects\eq_s3d-scratch\evaldraw\`, pointed at your worktree and with the in-memory patch taken out, give sheets that match `cmp_match_<theme>.png` there. Look at every sheet, and say in the commit body what you saw, theme by theme.
-- [ ] All twelve random zones pass the walk gate, and only materials changed: the same triangle count, zone by zone, as before.
-- [ ] One `Behaviour:` commit with the corpus and pins re-recorded: only the cases `python scripts/equiv.py check` names. The body lists them, and says that their meshes moved in nothing but materials. `python scripts/check_commits.py master..HEAD` is clean.
+- [ ] All twelve random zones pass the walk gate, with the same triangle count, zone by zone, as before, but where a laid floor became rock and lost its door sill (temple, 32 fewer).
+- [ ] One `Behaviour:` commit with the corpus and pins re-recorded: only the cases `python scripts/equiv.py check` names. The body lists them, and says that their meshes moved in nothing but materials, but where a laid floor became rock and lost its floor grid cuts, sills and rubble cover (`dungeon_shaft`, `tint_water`). `python scripts/check_commits.py master..HEAD` is clean.
 - [ ] Quick tier under the lock: `python scripts/heavy.py run -- python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`. Gate and full: lead batch.
 
 ## Pitfalls
@@ -26,4 +26,4 @@ Record the corpus last. [Step 489](../../../../P-2-traversable/slices/S-489-clos
 
 ## Result
 
-acbedc15 · for the lead: all lines met but one, the triangle count: temple has 15828, not 15860, since two passage floors turned from paving to rock lose a laid floor's door sill; gate and full: lead batch
+✔ acbedc15 · quick ✔ 6225 passed; gate and full: lead batch

@@ -447,7 +447,10 @@ def test_a_sill_opens_no_edge(monkeypatch):
     from the door) and holds no new one-faced edge. Seed 242886320 since the temple's sacred wing
     (themes.toml): 242886307 lays no sill on a seamed corridor any more; 242886320 is the first
     seed from 242886307 whose seamed corridor (corr_1) has its Seam within ``SILL_SNAP`` of its
-    sill's depth (7.46 u from the door) and its sill snapped onto the Seam's line."""
+    sill's depth (7.46 u from the door) and its sill snapped onto the Seam's line. Seed 242886438
+    since S-493 task 5 (242886320's corr_1 floor is rock now, so it lays no sill): the first seed
+    from 242886320 whose build adds no one-faced edge and whose seamed corridor (corr_2) opens some
+    (4) when its sill isn't snapped (``SILL_SNAP`` 0)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators.covered import floor_grids as grids_of
@@ -455,9 +458,9 @@ def test_a_sill_opens_no_edge(monkeypatch):
 
     plan = ZonePlan(name="sweep", zone_type="dungeon", room_count=10, dungeon_theme="temple", layout="graph",
                     rule_set="classic_eq", verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=242886320)
+    spec = plan_to_spec(plan, seed=242886438)
     assign_texel_densities(spec)
-    cor = next(c for c in spec.corridors if c.id == "corr_1")
+    cor = next(c for c in spec.corridors if c.id == "corr_2")
     assert sill_ends(cor, spec, grids_of(spec)) and cor.transition.floor_material
     on = _one_faced_edges(build_mesh(spec))
     monkeypatch.setattr(MeshBuilder, "_lay_door_sills", lambda self, c, s, start: None)
