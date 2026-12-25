@@ -3,9 +3,10 @@ core/wld.py
 -----------
 Minimal WLD reader for Classic–PoP era zones (the .s3d / WLD format).
 
-Scope: GEOMETRY ONLY. This reader extracts zone mesh geometry (vertices,
-polygons) and the texture/material list from the 0x36 Mesh and 0x31 Texture
-List fragments. It does NOT handle skeletons, animations, mob models, BSP
+Scope: GEOMETRY AND ITS PICTURES. This reader extracts zone mesh geometry
+(vertices, polygons), and which picture each polygon wears: from the mesh's
+material list (0x31) through the material (0x30), its texture reference (0x05)
+and texture (0x04) to the file name (0x03). It does NOT handle skeletons, animations, mob models, BSP
 trees, lights, or object placement — those aren't needed for the current goal
 (measuring geometric fidelity of real zones to calibrate the generator).
 
@@ -34,8 +35,33 @@ VERSION_OLD = 0x00015500   # 16-bit texture coords
 VERSION_NEW = 0x1000C800   # 32-bit texture coords
 
 FRAG_TEXTURE_NAMES = 0x03
+FRAG_TEXTURE       = 0x04
+FRAG_TEXTURE_REF   = 0x05
+FRAG_MATERIAL      = 0x30
 FRAG_TEXTURE_LIST  = 0x31
 FRAG_MESH          = 0x36
+
+#: The low byte of a render method that lets the eye through: masked (a grate, a banner's cut
+#: edge) or blended.
+_SEE_THROUGH_METHODS = frozenset({0x07, 0x0B, 0x13, 0x17})
+
+
+@dataclass(frozen=True)
+class WldMaterial:
+    """What one entry of a mesh's material list wears. ``picture`` is the file's name in the
+    zone's archive, in lower case (of an animation, the first frame), or None for none."""
+    picture: Optional[str] = None
+    render_method: int = 0
+
+    @property
+    def invisible(self) -> bool:
+        """The client draws nothing: a face that only stops a player, or bounds a region."""
+        return self.render_method == 0
+
+    @property
+    def see_through(self) -> bool:
+        """The client draws it with the eye let through, wholly or in part."""
+        return self.render_method & 0xFF in _SEE_THROUGH_METHODS
 
 
 @dataclass
@@ -46,11 +72,12 @@ class WldMesh:
     matches its vertex count (else it is empty); ``polygon_textures`` holds
     each polygon's index into the mesh's texture list, expanded from the
     fragment's polygon-texture groups (empty if they don't cover every
-    polygon)."""
+    polygon). ``materials`` is that texture list, one entry a material."""
     vertices: List[Tuple[float, float, float]] = field(default_factory=list)
     polygons: List[Tuple[int, int, int, int]] = field(default_factory=list)  # v1,v2,v3,flag
     uvs: List[Tuple[float, float]] = field(default_factory=list)
     polygon_textures: List[int] = field(default_factory=list)
+    materials: List[WldMaterial] = field(default_factory=list)
 
     @property
     def polygon_count(self) -> int:
@@ -116,6 +143,8 @@ def load_wld(data: bytes) -> WldZone:
     string_hash = _decode_string_hash(data[hash_start:hash_start + hash_size])
 
     pos = hash_start + hash_size
+    fragments: List[Tuple[int, int]] = []       # (id, where its body starts), from fragment 1
+    material_lists: List[int] = []              # of each mesh of the zone, its 0x31's number
     for _ in range(frag_count):
         if pos + 8 > len(data):
             break
@@ -124,11 +153,13 @@ def load_wld(data: bytes) -> WldZone:
         # name_ref field (inclusive) to the fragment's end.
         body_start = pos + 8
         body_end = body_start + size
+        fragments.append((frag_id, body_start))
 
         if frag_id == FRAG_MESH:
             mesh = _parse_mesh(data, body_start, body_end, is_old)
             if mesh is not None:
                 zone.meshes.append(mesh)
+                material_lists.append(struct.unpack_from("<I", data, body_start + 8)[0])
         elif frag_id == FRAG_TEXTURE_NAMES:
             name = _parse_texture_name(data, body_start, body_end, string_hash)
             if name:
@@ -136,7 +167,64 @@ def load_wld(data: bytes) -> WldZone:
 
         pos = body_end
 
+    lists = {number: _materials(data, fragments, number, string_hash)
+             for number in set(material_lists)}
+    for mesh, number in zip(zone.meshes, material_lists):
+        mesh.materials = lists[number]
+
     return zone
+
+
+def _body(fragments: List[Tuple[int, int]], number: int, wanted: int) -> Optional[int]:
+    """Where the body of fragment ``number`` (counted from 1) starts, or None where there is no
+    such fragment or it is not of the ``wanted`` id."""
+    if not 0 < number <= len(fragments) or fragments[number - 1][0] != wanted:
+        return None
+    return fragments[number - 1][1]
+
+
+def _materials(data: bytes, fragments: List[Tuple[int, int]], number: int,
+               string_hash: bytes) -> List[WldMaterial]:
+    """The materials of the 0x31 fragment ``number``: name_ref, flags, count, then one
+    reference to a 0x30 fragment for each."""
+    start = _body(fragments, number, FRAG_TEXTURE_LIST)
+    if start is None:
+        return []
+    count = struct.unpack_from("<I", data, start + 8)[0]
+    return [_material(data, fragments, ref, string_hash)
+            for ref in struct.unpack_from(f"<{count}I", data, start + 12)]
+
+
+def _material(data: bytes, fragments: List[Tuple[int, int]], number: int,
+              string_hash: bytes) -> WldMaterial:
+    """The 0x30 fragment ``number``: name_ref, flags, render method, pen, brightness, scaled
+    ambient, and a reference to a 0x05 fragment."""
+    start = _body(fragments, number, FRAG_MATERIAL)
+    if start is None:
+        return WldMaterial()
+    method = struct.unpack_from("<I", data, start + 8)[0]
+    reference = struct.unpack_from("<I", data, start + 24)[0]
+    return WldMaterial(_picture_name(data, fragments, reference, string_hash), method)
+
+
+def _picture_name(data: bytes, fragments: List[Tuple[int, int]], number: int,
+                  string_hash: bytes) -> Optional[str]:
+    """The first picture of the 0x05 fragment ``number``. It names a 0x04 (name_ref, flags,
+    frame count, a word for each of flags 4 and 8, then a reference a frame), which names a
+    0x03 with the file."""
+    start = _body(fragments, number, FRAG_TEXTURE_REF)
+    if start is None:
+        return None
+    start = _body(fragments, struct.unpack_from("<I", data, start + 4)[0], FRAG_TEXTURE)
+    if start is None:
+        return None
+    flags = struct.unpack_from("<I", data, start + 4)[0]
+    first = start + 12 + (4 if flags & 4 else 0) + (4 if flags & 8 else 0)
+    start = _body(fragments, struct.unpack_from("<I", data, first)[0], FRAG_TEXTURE_NAMES)
+    if start is None:
+        return None
+    name = _parse_texture_name(data, start, len(data), string_hash)
+    return name.split("\0")[0].lower() if name else None
 
 
 def _parse_texture_name(data: bytes, start: int, end: int, string_hash: bytes) -> Optional[str]:
