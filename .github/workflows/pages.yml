@@ -76,6 +76,8 @@ jobs:
             pages-rules*.png
             pages-rulestab*.png
             pages-tour*.png
+            pages-pack.png
+            pages-baseline.png
           if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3
