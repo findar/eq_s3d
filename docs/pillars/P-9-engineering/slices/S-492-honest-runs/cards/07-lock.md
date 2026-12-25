@@ -7,7 +7,7 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
 
 ## Done when
 - [x] **Two places.** `python scripts/heavy.py run --small -- <command>` says that the command uses at most four processes. The machine has two places: a small run takes one, any other run takes both. So two small runs go side by side, eight processes, fewer than the nine a tier uses. Nothing ever runs beside a run that isn't small.
-- [ ] `--small` with a pytest command that asks for more (`-n auto`, or a number over 4) is refused at once with a sentence that says why. A pytest command with no `-n` is one process, and is let through.
+- [x] `--small` with a pytest command that asks for more (`-n auto`, a number over 4, or no `-n`, to which `pytest.ini` adds `-n auto`) is refused at once with a sentence that says why.
 - [x] **First come, first served.** A run that has to wait puts a ticket in a folder beside the lock (`heavy.queue/`, named by the time it came and its process id) and holds an OS lock on it, as it does on `heavy.lock`. It takes its places only when no older ticket is held. A ticket nobody holds is a dead run's: whoever finds it removes it. A small run never passes an older run that waits, so a big run always gets its turn.
 - [x] The places are OS locks too (two bytes of `heavy.lock`, the first being the one held today), so a run that dies gives its places back, and an older copy of the script in another worktree still waits for a run that holds the first place.
 - [x] `status` lists every run that holds a place, then who waits, in order, with how long each has waited. `log` lines keep their form; a small run's say `small`.
@@ -23,4 +23,4 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
 
 ## Result
 
-497953b2 · 17 passed (20 runs); box 2 open: a pytest command with no `-n` is refused, not let through (`pytest.ini` adds `-n auto`), for the lead to decide.
+✔ 497953b2 · 17 passed, 20 times in a row

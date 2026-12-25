@@ -130,8 +130,8 @@ slices, from the MAIN checkout. Every other session is a worker.
 - **Close before opening.** At most three slices with open agent tasks at once. A slice that
   waits only on the owner doesn't count. A merged slice whose close waits on a batch does.
 - **At most three workers at once,** and at most two of them testing. One quick tier runs at a
-  time, and none beside a gate, full or sweep run: until the quick tier has a lock of its own,
-  wrap it in `python scripts/heavy.py run -- ...` too.
+  time, and none beside a gate, full or sweep run: `python scripts/heavy.py run -- ...` sees to it
+  ("Tests").
 - **One batch a day.** The gate and full runs go once over everything merged since the last
   batch, when the owner is away from the machine. The lead doesn't start a batch for one
   merge unless nothing else is ready.
@@ -350,11 +350,14 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
   workers (2026-12-20), alone on the machine. To find what a run spends, set
   `EQ_S3D_BUILD_LOG` (below): its report counts builds and plan draws made more than once.
 - `--hypothesis-profile thorough` only where a card asks for it.
-- **Wrap every gate, full and sweep run in the heavy-run lock:**
+- **Wrap every tier (quick, gate, full) and every sweep in the heavy-run lock:**
   `python scripts/heavy.py run -- python -m pytest tests/ -q` (or `... -m gate`, or a
-  `scripts/*_sweep.py` run). It takes a machine-wide lock in the main checkout's `.git`, waits
-  its turn while another worktree's heavy run finishes, and logs who holds it
-  (`python scripts/heavy.py status`, `python scripts/heavy.py log`). The quick tier doesn't need it.
+  `scripts/*_sweep.py` run). Its lock is in the main checkout's `.git`, one for the machine. Runs
+  get the machine in the order they asked (`python scripts/heavy.py status` says who has it and
+  who waits, `python scripts/heavy.py log` what ran).
+- **A run of at most four processes is small:** `python scripts/heavy.py run --small -- <command>`.
+  Two small runs share the machine; any other run has it alone. A small pytest run gives `-n 4` or
+  less, because `pytest.ini` adds `-n auto`. One or two test files with `-n 0` need no lock.
 - Build the frontend when web files change: `cd web; npx vite build`.
 - **Reuse a shared build.** A new test that needs a built zone takes one that already exists when
   it fits: a module or session fixture in its own file, or `shared_results` in

@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-25, about 10:15, on master `7d0e1cb8` plus this commit. Last batch: over `b9accc1c`, fast
+2026-12-25, about 10:45, on master `8d37bac2` plus this commit. Last batch: over `b9accc1c`, fast
 corpus 38 of 38, gate 889 passed, full 8578 passed and 1 failed (`test_dense_trees_add_at_most_3s`,
 passes alone). Every merge since owes a batch. GitHub is watched after each push.
 
@@ -16,20 +16,21 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 
 | Step | State | Left to do |
 |---|---|---|
-| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) tasks 6, 3, 4 | all three committed on `agent/s489closed`: 199 dungeons, no gap | merge master (493), record again, quick tier, then merge |
-| [498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) tasks 7 and 2 | committed on `agent/s498look`, read by the lead | quick tier, then merge; then task 3 by the same worker |
-| [492](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) task 7 | started on `agent/s492lock` | the test queue in the order runs came, two small runs at once |
-| [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | 23 accepted pictures released onto `agent/rock-pictures` | checked: only accepted pictures are in it. It merges master, runs the corpus check and the quick tier; then merge, before 501 task 1 records the corpus |
+| [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) tasks 6, 3, 4 | all three committed on `agent/s489closed`, master (493) merged in: 199 dungeons, no gap | its last run (corpus recorded again, quick tier) waits for the machine; then merge |
+| [498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) tasks 7 and 2 | committed on `agent/s498look`, read by the lead | its quick tier waits for the machine; then merge; then task 3 by a fresh worker |
+| [501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) tasks 1 and 2 | started on `agent/s501default` | the painted pictures by default. It records the corpus only after the rock pictures and 489 are in master |
+| [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10 | 23 accepted pictures released onto `agent/rock-pictures` | checked: only accepted pictures are in it. Its corpus check and quick tier wait for the machine; then merge, before 501 task 1 records the corpus |
 | 483, 487, [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1, [495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | the work is merged | a batch, then their closes |
-| [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1: 493 is in, so check its rooms and ask |
+| [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (item 5) are in: they change its halls |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. Merge the branches as they finish: the rock pictures, 489, 498, 492.
-2. After 492 task 7: its sentence goes into `AGENTS.md` "Tests", and `--small` into the briefs' rules.
+1. Merge the branches as they finish: the rock pictures, 489, 498, then 501.
+2. Test runs take turns now (492 task 7, merged). Don't use `heavy.py run --small` while a worktree has
+   the older `scripts/heavy.py`: that copy knows nothing of the second place, so a small run would go
+   beside its full run. The three branches in flight have it.
 3. Branches that change builds, two at a time; the first ready lands, the other merges master and
    records the corpus again:
-   [501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) tasks 1 and 2 beside 489;
    500 tasks 1 to 3 with [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) task 13, beside
    [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) tasks 1 and 2 with 493 task 6;
    494 tasks 3, 10, 4 and 8 beside 497 task 3 (the boulder);
@@ -42,8 +43,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 7. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (put master's hash for `@@BASE@@`).
 
 ## Waiting on the owner
-One pick, asked through the review session: what stands in a lava pool
-([494 task 9](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)).
+No pick is open. The next one, once its trace is checked: the shape of a doorway cut in rock.
 Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
 
 ## For the owner

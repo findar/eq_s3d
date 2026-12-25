@@ -30,8 +30,10 @@ Each room's shape, roof, floor and doorways.
 [P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
 [S-488-Req-9](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/requirements.md#s-488-req-9).
 It answers look 459.3, which failed on the walls a third time
-([P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202)). Waiting on your look
-([task 6](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/cards/06-look.md)).
+([P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202)). It waits on your look
+([task 6](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/cards/06-look.md)), but not yet:
+the doorways where these galleries meet the halls are about to change, and you would have to
+look twice.
 
 #### What changed
 
