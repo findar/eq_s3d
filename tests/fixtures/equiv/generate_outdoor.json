@@ -9,7 +9,7 @@
   },
   "seed": 12
  },
- "seconds": 3.4,
+ "seconds": 4.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 2038265566,
  "attempts": 1,
@@ -17,9 +17,9 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "6/6",
-  "faces": "5371/6549/11271",
+  "faces": "5405/6583/11376",
   "failed": [],
-  "detail": "2d6e250e9b75abcc"
+  "detail": "d696410d068897df"
  },
  "format": {
   "passed": true,
@@ -52,16 +52,16 @@
    "dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "veg_broadleaf.mod": "f8ced3a78094d034",
    "wild_drygrass.dds": "cfe4d02ba1cc9826",
-   "ter_generate_outdoor.ter": "60b221b4c67afbc7",
+   "ter_generate_outdoor.ter": "b65b0a528e05fd35",
    "veg_sapling.mod": "ce2917e41d1ac5c6",
    "site_barn_timber_timber_thatch.mod": "ce1f224747900ec6",
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "b44ede272340996e"
+   "(the archive)": "656ffcb85497d4f6"
   },
-  "generate_outdoor.glb": "9cec6609c3ef06d8",
-  "generate_outdoor.map.svg": "7fe87866faf61dc0",
+  "generate_outdoor.glb": "0a37d4d5bbf95efb",
+  "generate_outdoor.map.svg": "160910bac806bd66",
   "generate_outdoor.request.json": {
    "plan": "474c644473f9791b",
    "seed": "9cca1e37ba5215be",
@@ -107,7 +107,7 @@
   "generate_outdoor.zone.json": {
    "name": "247dff7be150402a",
    "bounds": "fe4fd837a9494656",
-   "metrics": "f5efe7ddefd11760",
+   "metrics": "f7b114ca5c027648",
    "lights": "fb93934a9eb4bccb",
    "regions": "4f53cda18c2baa0c",
    "rooms": "30de45ea978884c1",
@@ -123,7 +123,7 @@
    "outdoor_dungeon": "afe0a0ee027b47cc",
    "vegetation": "cb8d7f0e5247ea3d",
    "sites": "1cb4d0e9b2daa3b3",
-   "textures": "a2b74b724dff4391",
+   "textures": "e3736012568dd3a6",
    "sockets": "3257264f76cb4a9f",
    "seeds": "216f9dd776f4ce16",
    "layout": "04172c0ccfab1e74",
@@ -132,10 +132,10 @@
    "attempts": "6b86b273ff34fce1",
    "seed": "9cca1e37ba5215be",
    "map_files": "09dcbd4699f821f8",
-   "outline": "0f75093d484adaf2",
+   "outline": "70ea47a2b4cfe134",
    "quality": "8982d2f9ff6a712a"
   },
-  "maps/generate_outdoor.txt": "96b8cedd9e15b61e",
+  "maps/generate_outdoor.txt": "ba7e629cbed68222",
   "maps/generate_outdoor_1.txt": "1ed292b77e891073",
   "maps/generate_outdoor_2.txt": "e3b0c44298fc1c14"
  }

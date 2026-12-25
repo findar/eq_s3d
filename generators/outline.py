@@ -1316,9 +1316,14 @@ def _snap_to_doors(throats: List[Rect], doors: Sequence[Door],
     wholly on the floor, and one slot's top 0.012 u under another's bottom across the room
     left 1% of it off the floor (a hewn T, S-400's contract). Nor does a side already within
     ``SNAP`` of an earlier Throat's move off it to another: a slot's link moved 0.012 u off its
-    own slot's side would leave the hairline the snap is for."""
-    xs = [c for side, c0, c1 in doors if side in ("N", "S") for c in (c0, c1)]
-    ys = [c for side, c0, c1 in doors if side in ("E", "W") for c in (c0, c1)]
+    own slot's side would leave the hairline the snap is for.
+
+    A side already within ``SNAP`` of a door's end is not moved at all: it lies on its own door,
+    and two doors in facing walls a hair apart would otherwise swap lines, leaving half of each
+    doorway walled up (S-489: mine delve seed 1765348383's room_1)."""
+    door_xs = [c for side, c0, c1 in doors if side in ("N", "S") for c in (c0, c1)]
+    door_ys = [c for side, c0, c1 in doors if side in ("E", "W") for c in (c0, c1)]
+    xs, ys = list(door_xs), list(door_ys)
     if core is not None:
         xs += [core[0], core[2]]
         ys += [core[1], core[3]]
@@ -1337,7 +1342,10 @@ def _snap_to_doors(throats: List[Rect], doors: Sequence[Door],
         grow = tuple(t) in keep
         sides = []
         for k, v in enumerate(t):
-            ends, earlier = (xs, tx) if k % 2 == 0 else (ys, ty)
+            ends, earlier, on_door = (xs, tx, door_xs) if k % 2 == 0 else (ys, ty, door_ys)
+            if any(abs(e - v) < SNAP for e in on_door):
+                sides.append(v)
+                continue
             w = snap(v, ends, k, grow)
             if w == v and not any(abs(e - v) < SNAP for e in earlier):
                 w = snap(v, earlier, k, grow)
@@ -1834,7 +1842,11 @@ def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Re
     (the outer wall would move into a Throat). A notch's sides read as a wall into the floor:
     the bone template's corner cut, 0.022 u off the part's line where it met the W wall, left
     a 0.0058 u2 sliver the weld dropped and a fin 0.52 u into a corner door's Throat ("wall
-    across throat")."""
+    across throat").
+
+    Where neither vertex of the mouth lies on more sides of ``rects`` (the Bridge slots) than the
+    other, the one on the most sides of ``keep_still`` is kept: a door's end is a Throat's
+    corner, and a wall ending a hair past it leaves that doorway walled up (S-489)."""
     merge: Dict[int, int] = {}
     n = len(outer)
     if n < 4:
@@ -1852,7 +1864,8 @@ def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Re
             continue
         if _area([pa, ps, pb]) >= 0.5 or holding.get(a, set()) & holding.get(b, set()):
             continue
-        onto = _pinhole_target(verts, cells, [a, b], rects)
+        slot_decides = _on_rects(verts[a], rects) != _on_rects(verts[b], rects)
+        onto = _pinhole_target(verts, cells, [a, b], rects if slot_decides else keep_still)
         if keep_still and _inside_any(verts[onto], keep_still):
             continue
         merge.update({a: onto, b: onto})

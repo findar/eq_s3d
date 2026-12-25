@@ -24,12 +24,21 @@ fast and avoid the trimesh dependency.
 
 import json
 import random
+from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
+from analyzer.shipped import placed_in
+from generators import pipeline
+from generators.builder import ZoneBuilder
 from generators.layout import LayoutGenerator
-from generators.zone_spec import RoomSpec
+from generators.rebuild import SHELLS, rebuild_decor
+from generators.zone_spec import RoomSpec, ZoneSpec
 from generators.pipeline import (
     generate_validated,
     GenerationFailed,
@@ -1060,3 +1069,81 @@ class TestMapPostPass:
         cli_files, srv_files = map_files(cli_bd), map_files(srv_bd)
         assert f"maps/{name}.txt" in cli_files
         assert cli_files == srv_files
+
+
+# ---------------------------------------------------------------------------
+# A dungeon a player can see out of is refused (S-489-Req-4)
+# ---------------------------------------------------------------------------
+
+def _furnished_factory():
+    """A graph dungeon with Props (decor is off unless asked), on the pipeline's seed."""
+    plan = ZonePlan(name="pipe", zone_type="dungeon", layout="graph", room_count=8,
+                    dungeon_theme="tomb", decor="normal").validate()
+    return lambda seed: plan_to_spec(plan, seed=seed)
+
+
+def _without_the_roof_over(result, room):
+    """``result`` with every face of its mesh that looks down over ``room``'s top half gone."""
+    mesh = result.scene.world.mesh
+    a, b, c = (mesh.positions[mesh.triangles[:, k]] for k in range(3))
+    middle = (a + b + c) / 3
+    roof = ((np.cross(b - a, c - a)[:, 2] < 0)
+            & (np.abs(middle[:, 0] - room.center_x) < room.width / 2)
+            & (np.abs(middle[:, 1] - room.center_y) < room.depth / 2)
+            & (middle[:, 2] > room.floor_z + room.height / 2)
+            & (middle[:, 2] < room.floor_z + room.height * 1.5))
+    assert roof.any()
+    open_mesh = replace(mesh, triangles=mesh.triangles[~roof], material=mesh.material[~roof],
+                        solid=mesh.solid[~roof])
+    result.scene = replace(result.scene, world=replace(result.scene.world, mesh=open_mesh))
+
+
+def test_a_dungeon_with_a_roof_gone_is_refused_and_the_next_seed_taken(tmp_path, monkeypatch):
+    real, builds = ZoneBuilder.build, []
+
+    def build(self, *args, **kwargs):
+        result = real(self, *args, **kwargs)
+        builds.append(result)
+        if len(builds) == 1:
+            assert any(p.kind == "prop" for p in placed_in(result.scene)), "it has Props"
+            _without_the_roof_over(result, self.spec.rooms[0])
+        return result
+
+    monkeypatch.setattr(ZoneBuilder, "build", build)
+    vb = _run(_furnished_factory(), tmp_path, rng=random.Random(3), max_attempts=3)
+
+    refused = _log_lines(tmp_path / "fail.jsonl")
+    assert vb.attempts == 2 and len(refused) == 1
+    assert refused[0]["checks"] == ["closed"]
+    assert any("room_0" in reason for reason in refused[0]["reasons"]), refused[0]["reasons"]
+    # Not the decor's stage, which would have built the same open mesh again.
+    assert refused[0]["stage"] == "zone" and refused[0]["seed"] != vb.seed
+
+
+@pytest.mark.parametrize("zone_type, wilderness", [
+    ("city", None), ("wilderness", {}), ("dungeon", {"outdoor": True}),
+], ids=["a city", "a wilderness", "an outdoor dungeon"])
+def test_only_an_indoor_dungeon_is_asked_whether_it_is_closed(zone_type, wilderness, monkeypatch):
+    def never(*args):
+        raise AssertionError("the closed check ran")
+
+    monkeypatch.setattr(pipeline, "closed_report", never)
+    spec = ZoneSpec(name="o", zone_type=zone_type, safe_point=(0.0, 0.0, 1.0),
+                    wilderness=wilderness)
+    walked = SimpleNamespace(passed=True, corridors_passed=True,
+                             shell=SimpleNamespace(closed_judged=False))
+    assert pipeline._closed_verdict(SimpleNamespace(scene=None), spec, walked) is None
+
+
+def test_a_partial_rebuild_of_an_accepted_dungeon_does_not_look_again(tmp_path, monkeypatch):
+    SHELLS.clear()
+    built = _run(_furnished_factory(), tmp_path, rng=random.Random(3), max_attempts=3)
+
+    def never(*args):
+        raise AssertionError("the closed check ran again on a mesh found closed")
+
+    monkeypatch.setattr(pipeline, "closed_report", never)
+    again = rebuild_decor(built.build_dir, {"decor_seed": 9}, zone_id="pipe",
+                          zone_type="dungeon", output_dir=str(tmp_path), version=2,
+                          write_glb=False, failure_log=tmp_path / "fail.jsonl")
+    assert again.validated and again.spec.decor_seed == 9

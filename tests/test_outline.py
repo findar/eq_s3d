@@ -769,3 +769,55 @@ def test_a_throat_side_a_hair_off_a_doors_end_lies_on_it():
     assert got[0][2] == 4.709 and got[1] == south
     far = (-35.5, -25.079, 4.709 - 2 * THROAT_SNAP, -0.8730000000000002)     # clearly its own: kept
     assert _snap_to_doors([far], doors) == [far]
+
+
+def test_two_doors_a_hair_apart_in_facing_walls_keep_their_own_ends():
+    """S-489: a S and a N door's ends 0.0138 u apart are each near enough to the other's for the
+    snap to move them, and they changed places, each Throat on the other door's line."""
+    from generators.outline import _snap_to_doors
+    doors = [("N", -8.9862, 9.0138), ("S", -9.0, 9.0)]
+    south = (-9.0, -30.0, 9.0, 0.0)
+    north = (-8.9862, 0.0, 9.0138, 30.0)
+    assert _snap_to_doors([south, north], doors) == [south, north]
+
+
+def _walled_doorways(spec):
+    """(room, side, edge, doorway) of each edge of a room's wall that lies in a doorway but not
+    wholly, to the 0.01 u the wall builder opens an edge by."""
+    from generators.geometry import _merge_openings
+    from generators.shapes.doors import _door_openings
+
+    found = []
+    for room in spec.rooms:
+        if room.outline is None:
+            continue
+        (x0, y0, _z0), (x1, y1, _z1) = room.bounds
+        doors = _door_openings(room, spec)
+        verts = room.outline.verts
+        for side, axis, plane, extent in (("S", 1, y0, (x0, x1)), ("N", 1, y1, (x0, x1)),
+                                          ("W", 0, x0, (y0, y1)), ("E", 0, x1, (y0, y1))):
+            for c0, c1, _top in _merge_openings(doors.get(side, []), *extent):
+                for loop in room.outline.wall_loops():
+                    for i, j in zip(loop, loop[1:] + loop[:1]):
+                        a, b = verts[i], verts[j]
+                        if abs(a[axis] - plane) > 0.01 or abs(b[axis] - plane) > 0.01:
+                            continue
+                        lo, hi = sorted((a[1 - axis], b[1 - axis]))
+                        in_doorway = min(hi, c1) - max(lo, c0) > 0.5
+                        if in_doorway and not (lo >= c0 - 0.01 and hi <= c1 + 0.01):
+                            found.append((room.id, side, (lo, hi), (c0, c1)))
+    return found
+
+
+@pytest.mark.parametrize("theme,rooms,verticality,seed", [
+    ("mine_delve", 20, "flat", 1765348383),     # room_1: two doors' lines changed places
+    ("sunken_ruin", 16, "moderate", 5),         # room_1: a notch kept the corner past the door
+    ("cave", 16, "moderate", 22),               # room_4: the same
+])
+def test_no_piece_of_a_rooms_wall_stands_in_its_doorway(theme, rooms, verticality, seed):
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+
+    plan = ZonePlan.from_controls(dict(zone_type="dungeon", layout="graph", dungeon_theme=theme,
+                                       rooms=rooms, verticality=verticality))
+    assert not _walled_doorways(plan_to_spec(plan, seed=seed))

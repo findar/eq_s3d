@@ -136,6 +136,7 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
     opening (its walls, their feet on the floor's edges; its ceiling) is cut on it too,
     so each edge the floor's cut splits is split in the face beside it as well: no
     T-junction, no edge with one face."""
+    from .passage.door_ends import outline_edges
     from ..geometry import (DOOR_SILL_DEPTH, DOOR_TRIM_EPS, DOOR_TRIM_REACH, DOOR_TRIM_TOL, SILL_GRADE,
                             SILL_MIN, SILL_SLACK, SILL_SNAP)
     rise = DOOR_SILL_DEPTH * SILL_GRADE + DOOR_TRIM_TOL
@@ -179,6 +180,7 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
         return [False] * len(polys)
     line = plane + outward * depth
     cache: Dict[Tuple[int, int, int, float], int] = {}
+    outline = outline_edges(polys)
     kept: List[Polygon] = []
     picked: List[bool] = []
     for poly in polys:
@@ -194,7 +196,7 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
             picked.append(False)
             continue
         for low in (True, False):
-            for piece in mb._clip_poly(poly, ids, d, low, axis, line, cache):
+            for piece in mb._clip_poly(poly, ids, d, low, axis, line, cache, outline):
                 if low and sill:
                     piece.material = sill_idx
                 kept.append(piece)
@@ -203,10 +205,12 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
     return picked
 
 
-def _clip_poly(mb, poly: Polygon, ids, d, low: bool, axis: int, line: float, cache) -> List[Polygon]:
+def _clip_poly(mb, poly: Polygon, ids, d, low: bool, axis: int, line: float, cache,
+               outline=None) -> List[Polygon]:
     """The part of triangle ``poly`` (vertices ``ids``, each ``d`` past ``line`` on
     ``axis``) on the low side (``d <= 0``) or the high side, fanned into triangles; an
-    edge crossing the line is cut once (``_edge_cut``), so both sides stay welded."""
+    edge crossing the line is cut once (``_edge_cut``, told the ``outline``), so both sides
+    stay welded."""
     from ..geometry import DOOR_TRIM_EPS, _fan_cut
     out = []
     for k in range(3):
@@ -215,7 +219,7 @@ def _clip_poly(mb, poly: Polygon, ids, d, low: bool, axis: int, line: float, cac
         if (di <= DOOR_TRIM_EPS) if low else (di >= -DOOR_TRIM_EPS):
             out.append(i)
         if (di < -DOOR_TRIM_EPS and dj > DOOR_TRIM_EPS) or (di > DOOR_TRIM_EPS and dj < -DOOR_TRIM_EPS):
-            out.append(mb._edge_cut(cache, i, j, axis, line))
+            out.append(mb._edge_cut(cache, i, j, axis, line, outline))
     return _fan_cut(out, poly)
 
 

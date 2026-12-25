@@ -122,7 +122,9 @@ from generators.layout import room_links
 # the roof comes down to it): 8 more wall faces, and nothing else.
 # Rough and hewn recaptured by S-493 tasks 1 and 5: a rock wall's roof is its own rock, and a laid
 # floor under a hewn room's lies flat. Built keeps its hash.
-NAMED = {"rough": "199a416b552ffd26838a485b7685a5bc8f4335f055df74ff21b8ed36d0136e8d", "hewn": "399e26f4a4528d0ab0a7db79cbcb117c42620e1fdec609ff9c33c3419ee71d09", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
+# Built recaptured by S-489 task 3 (a door's cut never folds a wall's sloping foot), rough by the same
+# task (a winding passage's wall top meets its roof's crease in a bend). Hewn keeps its hash.
+NAMED = {"rough": "9df080baa58f0c7a8aabef0c4bc88f2367ef7b7ee0f0fee835d8ad5b59c4b99f", "hewn": "399e26f4a4528d0ab0a7db79cbcb117c42620e1fdec609ff9c33c3419ee71d09", "built": "220c9fef719937cb7fa4bf2728b409b70d21207f442887c0606c447fcb581c31"}
 
 
 def _plan(**fields):

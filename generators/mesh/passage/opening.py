@@ -239,7 +239,7 @@ def _add_opening(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
         return (line + u, middle + a, z) if t.along_x else (middle + a, line + u, z)
 
     mb._add_broken_piece(world, along, t.depth, -t.depth, (-back, back, foot, head), front, rear, m,
-                         mat, (0.0, (foot + top) / 2))
+                         mat)
     mb._add_breach_rim(cor, spec, dict(reaches), breach_drop(cor, spec, sloped=False), mat, rng)
 
 
@@ -275,12 +275,11 @@ def _add_breach_rim(mb, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float,
 
         foot, head = floor - 1.0, top + BREACH_RIM_OVER
         ins = (reaches[-1], drop, reaches[1])
-        centre = ((c0 + c1) / 2, (floor + top) / 2)
         rock, m_r = breach_outline(c0, c1, foot, top, ins, (0.0, 0.0, 0.0), rng)
         rock_rear = breach_slant(rock, m_r, c0, c1, top, ins, (0.0, 0.0, 0.0), rng)
         mb._add_broken_piece(world, n_in, -BREACH_SET_BACK, -BREACH_RIM_OUT,
                              (c0 - BREACH_RIM_BEHIND, c1 + BREACH_RIM_BEHIND, foot, head), rock, rock_rear,
-                             m_r, mat, centre)
+                             m_r, mat)
         if abs(t.z - floor) <= 0.3:           # on a ramp the passage's floor leaves the door's
             # in the passage's own floor, so its ground runs on under the loose rock
             line = t.x if t.along_x else t.y
@@ -301,8 +300,8 @@ def add_breach_break(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     broken thickness of ``BREACH_BRICK``, its faces through it slanting. It stays within
     the door's ends along the wall: there the room's wall and floor meet as they did, so
     every seam stays closed."""
-    from ...geometry import (BREACH_BRICK, BREACH_RIM_OVER, breach_backed, breach_outline,
-                             breach_slant)
+    from ...geometry import (BREACH_BRICK, BREACH_RIM_OVER, BREACH_SET_BACK, breach_backed,
+                             breach_outline, breach_slant)
     rim = mb.ctx.breach_rims.get(cor.id)
     if rim is None:
         return
@@ -332,7 +331,13 @@ def add_breach_break(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     rear = breach_slant(front, m, c0, c1, top, ins, outs, rng)
     front, rear = breach_backed(front, m, c0, c1, top, backing), breach_backed(rear, m, c0, c1, top, backing)
     mb._add_broken_piece(world, n_in, 0.0, -rng.uniform(*BREACH_BRICK), (c0, c1, floor, head), front, rear,
-                         m, wall_mat, ((c0 + c1) / 2, (floor + top) / 2), front_uv=uv, slots=slots)
+                         m, wall_mat, front_uv=uv, slots=slots)
+    # Where the wall breaks back up to the top of the break, it starts again BREACH_SET_BACK
+    # in front of the rock behind it, both ending at ``head``: the step is closed over (S-489).
+    step = ((0.0, c0), (0.0, c1), (-BREACH_SET_BACK, c1), (-BREACH_SET_BACK, c0))
+    for corners in (step[:3], (step[0], step[2], step[3])):
+        mb._put_tri([world(u, a, head) for u, a in corners], [uv(a, head - u) for u, a in corners],
+                    (0.0, 0.0, -1.0), wall_mat)
 
 
 def _wall_beside(mb, axis: int, plane: float, inward: float, mat: int, edge: float, sign: float,
@@ -458,14 +463,13 @@ def _put_tri(mb, pts, uvs, normal, mat: int, slots=None, flags: int = 0) -> None
 
 
 def _add_broken_piece(mb, world, n_in, u_front: float, u_back: float, box, front, rear, m: int, mat: int,
-                      centre, front_uv=None, slots=None) -> None:
+                      front_uv=None, slots=None) -> None:
     """A broken piece across an opening (S-336-Req-1): ``box`` (``(a0, a1, z0, z1)``
     along it) but for a hole inside the outline ``front`` at ``u_front`` and ``rear`` at
     ``u_back`` (:func:`breach_outline`, ``m`` points a side), so its faces through the
     hole slant. ``world(u, a, z)`` places a point; ``n_in`` is the way ``u`` grows. Its
     front faces that way (UVs from ``front_uv(a, z)`` where given, as a broken wall's
-    line up with the wall), its back the other, the faces round the hole into it
-    (toward ``centre``, ``(a, z)``)."""
+    line up with the wall), its back the other, the faces round the hole into it."""
     from ...geometry import breach_no_ledge
     scale = mb._uv_scale[mat]
     back_n = (-n_in[0], -n_in[1], -n_in[2])
@@ -481,11 +485,9 @@ def _add_broken_piece(mb, world, n_in, u_front: float, u_back: float, box, front
     strip = _RimStrip()
     for k in range(len(front) - 1):
         f0, f1, r0, r1 = front[k], front[k + 1], rear[k], rear[k + 1]
-        mid_a, mid_z = (f0[0] + f1[0] + r0[0] + r1[0]) / 4, (f0[1] + f1[1] + r0[1] + r1[1]) / 4
-        # Across the hole, toward its middle: the face's normal in the wall's plane.
-        na, nz = f1[1] - f0[1], -(f1[0] - f0[0])
-        if na * (centre[0] - mid_a) + nz * (centre[1] - mid_z) < 0:
-            na, nz = -na, -nz
+        # The face's normal in the wall's plane. The outline runs up the high side, over the
+        # head and down the low one, so the hole is on its left, however a tooth leans (S-489).
+        na, nz = f0[1] - f1[1], f1[0] - f0[0]
         length = math.hypot(na, nz) or 1.0
         normal = (ax_a[0] * na / length, ax_a[1] * na / length, nz / length)
         quad = [world(u_front, *f0), world(u_front, *f1), world(u_back, *r1), world(u_back, *r0)]

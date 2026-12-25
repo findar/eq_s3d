@@ -9,6 +9,7 @@ that fails either gate, and no rejected attempt is ever left on disk.
          |
          v   (each attempt builds into a per-attempt SCRATCH dir)
     build (ZoneBuilder)  ->  validate (traversability + corridor continuity)
+         |                        + closed (a dungeon only; analyzer.closed)
          |                        + fmt (Format_Checker; analyzer.rof2check)
          |                         |
          |  pass                   |  fail (gated theme, random seed)
@@ -60,6 +61,7 @@ from pathlib import Path
 from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence
 
 from analyzer.bowl_gate import bowl_report, outdoor_dungeon_report
+from analyzer.closed import ClosedReport, closed_report
 from analyzer.rof2check import FormatReport, check_eqg
 from analyzer.shipped import ShippedMesh, placed_in
 from analyzer.traverse import (
@@ -310,6 +312,27 @@ def _keep_shell(report: TraversalReport) -> None:
         SHELLS.keep_shell(shell.key, shell)
 
 
+def _closed_verdict(result: BuildResult, spec: ZoneSpec,
+                    report: TraversalReport) -> Optional[ClosedReport]:
+    """Where a player can see out of a dungeon whose walk gate passed (S-489-Req-4), or None
+    where that isn't asked: a city, a wilderness or an outdoor dungeon, a failed walk, or a
+    partial rebuild of a mesh found closed already (``Shell.closed_judged``). A pass is noted
+    on the report's shell."""
+    if spec.zone_type != "dungeon" or spec.wilderness is not None:
+        return None
+    if not (report.passed and report.corridors_passed) or report.shell.closed_judged:
+        return None
+    found = closed_report(result.scene, spec, report.shell)
+    report.shell.closed_judged = found.closed
+    return found
+
+
+def _gap_reasons(found: ClosedReport) -> List[str]:
+    """The first three gaps of a dungeon that isn't closed, and the first three rooms and
+    corridors that see out: a missing wall has no gap of its own."""
+    return [str(g) for g in found.gaps[:3]] + [str(s) for s in found.see_out[:3]]
+
+
 def _plan_failure_report(zone_id: str, error: Exception) -> TraversalReport:
     """A rejected attempt whose spec couldn't be planned, as a report: one
     unreachable "plan" room carrying the reason."""
@@ -330,11 +353,13 @@ def _failure_reasons(report: TraversalReport) -> List[str]:
     return out
 
 
-def _failed_checks(report: TraversalReport, fmt: FormatReport) -> List[str]:
+def _failed_checks(report: TraversalReport, fmt: FormatReport,
+                   found: Optional[ClosedReport] = None) -> List[str]:
     """The gate/check names a rejected attempt failed, in gate order.
 
     ``traversability`` (some room unreachable), ``corridor_continuity`` (a
-    corridor floor breaks or two corridors conflict), and the Format_Checker's
+    corridor floor breaks or two corridors conflict), ``closed`` (``found``: a
+    player can see out of the dungeon), and the Format_Checker's
     own failed-check names (``fmt.failed_checks`` — e.g. ``diffuse_textures``).
     This is the list that rides in the JSONL ``checks`` field and the
     GenerationFailed message (Req 4.2).
@@ -344,6 +369,8 @@ def _failed_checks(report: TraversalReport, fmt: FormatReport) -> List[str]:
         checks.append("traversability")
     if not report.corridors_passed:
         checks.append("corridor_continuity")
+    if found is not None and not found.closed:
+        checks.append("closed")
     if not fmt.passed:
         checks.extend(fmt.failed_checks or ["format"])
     return checks
@@ -355,6 +382,7 @@ def log_validation_failure(failure_log: Optional[str | Path], *,
                            checks: Sequence[str],
                            stage: str = "",
                            seeds: Optional[Mapping[str, Optional[int]]] = None,
+                           more_reasons: Sequence[str] = (),
                            ) -> AttemptFailure:
     """
     Record one rejected attempt: a structured line to stderr (via ``logging``)
@@ -364,7 +392,7 @@ def log_validation_failure(failure_log: Optional[str | Path], *,
     (world-sockets Req 9.4). Returns the AttemptFailure so the caller can
     accumulate it for GenerationFailed.
     """
-    reasons = _failure_reasons(report)
+    reasons = _failure_reasons(report) + list(more_reasons)
     seeds = dict(seeds) if seeds is not None else {"seed": seed}
     failure = AttemptFailure(
         seed=seed,
@@ -930,7 +958,9 @@ def generate_validated(
             fmt = check_eqg(result.eqg_path, spec,
                             sidecar_path=scratch / f"{spec.name.lower()}.zone.json",
                             agent=agent)
-            passed = report.passed and report.corridors_passed and fmt.passed
+            found = _closed_verdict(result, spec, report)
+            passed = (report.passed and report.corridors_passed and fmt.passed
+                      and (found is None or found.closed))
 
             if passed:
                 all_warnings = base_warnings + list(result.warnings)
@@ -960,12 +990,16 @@ def generate_validated(
                 )
 
             # Rejected — gather the failed checks, log for triage, drop scratch.
-            checks = _failed_checks(report, fmt)
-            stage = _blame(result, spec, report, fmt, agent)
+            checks = _failed_checks(report, fmt, found)
+            # A gap is in the mesh, which no other Props change: ``_blame`` would call it
+            # decor's in any zone with Props, and the same mesh would be built again.
+            seen_out = found is not None and not found.closed
+            stage = STAGE_ZONE if seen_out else _blame(result, spec, report, fmt, agent)
             failures.append(log_validation_failure(
                 failure_log, zone_id=zone_id, zone_type=zone_type,
                 seed=use_seed, attempt=attempt, report=report, checks=checks,
                 stage=stage, seeds=seeds,
+                more_reasons=_gap_reasons(found) if seen_out else (),
             ))
             _remove_scratch(root, output_dir, zone_id, scratch)
         except PLAN_ERRORS as e:

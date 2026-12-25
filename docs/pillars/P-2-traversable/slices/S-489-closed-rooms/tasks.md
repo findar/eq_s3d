@@ -20,18 +20,18 @@ Expected merges into master: 3: tasks 1 and 2 one each, then tasks 6, 3 and 4 on
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/passage/rough.py` (`_add_rough_leg` only), `generators/mesh/rooms.py` (`add_outline_room`; `_hole_edges`, allowed by the lead on 2026-12-25), `tests/test_closed.py`; the corpus, room fixtures and pins the card names, re-recorded
 
-- [ ] 3. Post feet, a wall's foot, a goblin's pit and a pit's ramp
+- [x] 3. Post feet, a wall's foot, a goblin's pit and a pit's ramp
   - Card: [cards/03-feet.md](cards/03-feet.md)
   - Type: agent · Size: M · Depends: 2
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/bridges.py` (`_rail_posts` only), `generators/mesh/pits.py` (`_add_pit_ramp` only), `generators/mesh/features.py` (`_add_cut_ramp` only), `generators/geometry.py` (`_edge_cut` only), `generators/mesh/passage/door_ends.py`, `generators/mesh/floors.py` (`_cut_sill`, `_clip_poly` only), `tests/test_closed.py`, `tests/test_floor_cuts.py`; the corpus, room fixtures and pins, re-recorded
 
-- [ ] 4. A dungeon with a gap is refused
+- [-] 4. A dungeon with a gap is refused
   - Card: [cards/04-gate.md](cards/04-gate.md)
   - Type: agent · Size: M · Depends: 3, 6
   - Owns: `generators/pipeline.py`, `analyzer/closed.py`, `analyzer/traverse.py` (one field on `Shell`), `tests/test_closed.py`, `tests/test_pipeline.py`, and any test whose seed or count of attempts the new refusal moves (the seed or the count only)
 
-- [ ] 6. A doorway is never half walled up
+- [x] 6. A doorway is never half walled up
   - Card: [cards/06-whole-doorway.md](cards/06-whole-doorway.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/outline.py` (`_snap_to_doors` and `_wall_notches` only), `tests/test_outline.py`, `tests/test_closed.py`; the corpus and pins, re-recorded

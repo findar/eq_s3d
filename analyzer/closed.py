@@ -424,6 +424,21 @@ def _posts(spec, routes: Mapping[str, np.ndarray], places: np.ndarray) -> Dict[s
     return posts
 
 
+def _fitting_posts(faces: _Faces, spec, routes: Mapping[str, np.ndarray],
+                   places: np.ndarray) -> Dict[str, np.ndarray]:
+    """:func:`_posts` among the places a player fits at: a post inside a dais or a wall sees
+    only backs of faces. Only the posts are tried, and picked again without those that fail."""
+    left = places
+    while len(left):
+        posts = _posts(spec, routes, left)
+        chosen = np.unique(np.array(list(posts.values())), axis=0)
+        unfit = chosen[~_fits(faces, chosen)]
+        if not len(unfit):
+            return posts
+        left = left[~(left[:, None] == unfit[None]).all(axis=2).any(axis=1)]
+    return _posts(spec, routes, places)
+
+
 def _ring() -> np.ndarray:
     """Level looks spread evenly round."""
     turn = np.arange(RING_LOOKS) * (2 * np.pi / RING_LOOKS)
@@ -573,5 +588,5 @@ def closed_report(scene: Scene, spec, shell) -> ClosedReport:
                  [names[m] for m in faces.materials[face[point[gap]]]])
     cracks = sorted({_point(p) for p in edge[crack]} - {_point(p) for p in edge[gap]})
 
-    see_out = _leaving(faces, _posts(spec, routes, places))
+    see_out = _leaving(faces, _fitting_posts(faces, spec, routes, places))
     return ClosedReport(gaps, see_out, cracks, time.perf_counter() - began)

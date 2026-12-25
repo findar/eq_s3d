@@ -4,7 +4,10 @@ split on one side, floors behind walls, thin walls, water, hairline cracks) is n
 
 from __future__ import annotations
 
+import random
+from collections import Counter
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -13,7 +16,10 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.closed import closed_report
 from analyzer.traverse import validate
-from generators.geometry import MeshBuilder, _ensure_materials
+from core.ter import FLAG_PASSABLE
+from generators.builder import ZoneBuilder
+from generators.geometry import (VENT_CRATER, MeshBuilder, _ensure_materials, breach_no_ledge,
+                                 breach_outline, breach_slant)
 from generators.outline import Outline
 from generators.pipeline import generate_validated
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -347,7 +353,8 @@ def _room_with_a_door(south, north):
 
 
 # Four dungeons that each had a gap at a doorway, the first two the ones filed as P-5-410 and
-# P-5-378. No build the suite already makes keeps its scene, so these are built here.
+# P-5-378; the goblin warren had three more at the tops of its pits. No build the suite already
+# makes keeps its scene, so these are built here.
 DOORWAY_ZONES = {
     "tomb": (6, dict(dungeon_theme="tomb")),
     "goblin warren": (1, dict(dungeon_theme="warren", dungeon_race="goblin")),
@@ -356,14 +363,8 @@ DOORWAY_ZONES = {
 }
 
 
-def _at_a_doorway(gap, spec):
-    """Whether ``gap`` is within 20 u, in plan, of a corridor's end: at a door or its mouth."""
-    ends = [end for c in spec.corridors for end in ((c.from_x, c.from_y), (c.to_x, c.to_y))]
-    return min(np.hypot(x - gap.at[0], y - gap.at[1]) for x, y in ends) < 20.0
-
-
 @pytest.mark.parametrize("name", DOORWAY_ZONES)
-def test_no_doorway_of_a_built_dungeon_has_a_gap(name, tmp_path):
+def test_a_built_dungeon_has_no_gap(name, tmp_path):
     seed, fields = DOORWAY_ZONES[name]
     plan = ZonePlan(name="doorways", zone_type="dungeon", layout="graph", room_count=12, **fields)
     plan.validate()
@@ -371,6 +372,197 @@ def test_no_doorway_of_a_built_dungeon_has_a_gap(name, tmp_path):
                                zone_id=plan.name, seed=seed, output_dir=tmp_path,
                                write_glb=False, validate_enabled=False, failure_log=None)
     report = _checked(build.result.scene, build.spec)
-    # Doorways only: the goblin warren also has three gaps at the tops of pits, task 3's to close.
-    doorway = [g for g in report.gaps if _at_a_doorway(g, build.spec)]
-    assert not doorway and not report.see_out, [*map(str, doorway + report.see_out)]
+    assert report.closed, [*map(str, report.gaps + report.see_out)]
+
+
+# ---------------------------------------------------------------------------
+# The four kinds of gap left (S-489 task 3)
+# ---------------------------------------------------------------------------
+
+def _short_rough_passage(length):
+    """A rough passage with ``length`` u between its two doors, which both splay."""
+    far, inset = 60.0 + length, 2.0
+    rooms = [RoomSpec(name, x, 0.0, width=60.0, depth=60.0, height=30.0, open_walls=[side])
+             for name, x, side in (("a", 0.0, "E"), ("b", far, "W"))]
+    cor = CorridorSpec("c", 30.0 - inset, 0.0, 30.0 + length + inset, 0.0, width=18.0,
+                       height=15.0, from_room="a", to_room="b", rough=0.1)
+    spec = ZoneSpec(name="c", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0),
+                    rooms=rooms, corridors=[cor])
+    _ensure_materials(spec)
+    mb = MeshBuilder()
+    mb.add_corridor(cor, spec)
+    return mb
+
+
+def test_both_mouths_of_a_short_rough_passage_keep_their_raised_heads():
+    """One door's mouth is the other's next knot: the second to splay set the first's head
+    back down, under a room wall cut to the raised one, and left a slot over the door."""
+    length = 3.5
+    mb = _short_rough_passage(length)
+    roof = [mb.vertices[i] for p in mb.polygons for i in (p.v1, p.v2, p.v3)
+            if mb.vertices[i].nz < -0.5]
+    for door in (30.0, 30.0 + length):
+        heads = [v.z for v in roof if v.x == pytest.approx(door, abs=0.01)]
+        assert heads and min(heads) > 16.0, (door, heads)
+
+
+def _inside(point, polygon):
+    """Whether ``point`` lies inside ``polygon``, both in the plane (ray casting)."""
+    x, y = point
+    crossings = sum((y1 > y) != (y2 > y) and x < x1 + (x2 - x1) * (y - y1) / (y2 - y1)
+                    for (x1, y1), (x2, y2) in zip(polygon, polygon[1:] + polygon[:1]))
+    return crossings % 2 == 1
+
+
+def test_every_face_round_a_torn_hole_looks_into_it():
+    """A tooth of the edge that leans over was turned away: its side was picked by where the
+    hole's middle lay."""
+    ins, outs = (4.0, 3.0, 3.0), (0.0, 0.0, 0.0)
+    for seed in range(40):
+        rng = random.Random(seed)
+        front, m = breach_outline(-9.0, 9.0, -1.0, 16.0, ins, outs, rng)
+        rear = breach_slant(front, m, -9.0, 9.0, 16.0, ins, outs, rng)
+        mb = MeshBuilder()
+        stone = mb.material_id(_wall_materials()["wall"])
+        # u is x, along the wall y: the hole's front at x = 0, its back at x = -1.
+        mb._add_broken_piece(lambda u, a, z: (u, a, z), (1.0, 0.0, 0.0), 0.0, -1.0,
+                             (-12.0, 12.0, -1.0, 19.0), front, rear, m, stone)
+        holes = {0.0: breach_no_ledge(front, m), -1.0: breach_no_ledge(rear, m)}
+
+        faces = 0
+        for p in mb.polygons:
+            corners = [np.array([mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z])
+                       for i in (p.v1, p.v2, p.v3)]
+            if len({c[0] for c in corners}) == 1:
+                continue                        # the piece's front or back
+            a, b, c = corners
+            normal = np.cross(b - a, c - a)[1:]
+            # The face's edge on the front or back outline: the two corners at one x.
+            x, pair = next((x, [q[1:] for q in corners if q[0] == x]) for x in holes
+                           if sum(q[0] == x for q in corners) == 2)
+            if np.linalg.norm(pair[1] - pair[0]) < 1e-6:
+                continue
+            faces += 1
+            just_off = (pair[0] + pair[1]) / 2 + 0.01 * normal / np.linalg.norm(normal)
+            assert _inside(tuple(just_off), list(holes[x])), (seed, x, pair)
+        assert faces
+
+
+def test_a_lava_vents_crater_has_a_rock_floor_under_its_lava():
+    """A liquid hides nothing from the check, nor from a look over the lip into an empty cone."""
+    mb = MeshBuilder()
+    materials = _wall_materials()
+    rock, lava = (mb.material_id(materials[n]) for n in ("wall", "floor"))
+    pool = SimpleNamespace(rim=[(0.0, 0.0), (60.0, 0.0), (60.0, 60.0), (0.0, 60.0)], bed=-6.0,
+                           surface=-1.0)
+    mb._add_vent(pool, 8.0, 40.0, rock, lava)
+
+    corners = [[mb.vertices[i] for i in (p.v1, p.v2, p.v3)] for p in mb.polygons]
+    flat = {p.material: [] for p in mb.polygons}
+    for p, vs in zip(mb.polygons, corners):
+        if len({round(v.z, 3) for v in vs}) == 1:
+            flat[p.material].append(vs)
+            if p.material == rock:
+                assert not p.flags & FLAG_PASSABLE, "rock collides: the format gate asks it"
+    sheet_z, floor_z = flat[lava][0][0].z, flat[rock][0][0].z
+    assert floor_z == pytest.approx(sheet_z - VENT_CRATER)
+    assert len(flat[rock]) == len(flat[lava]), "the floor covers what the sheet does"
+    # The lip reaches down to the floor, so nothing is open between them.
+    lip = [v.z for vs in corners for v in vs if max(u.z for u in vs) == 8.0
+           and min(u.z for u in vs) > sheet_z - 2 * VENT_CRATER]
+    assert min(lip) == pytest.approx(floor_z)
+
+
+def test_no_room_is_looked_round_from_inside_its_dais(tmp_path):
+    """The walk floor's middle under a dais's corner put the look inside the dais, which then
+    "saw out" of a closed room."""
+    plan = ZonePlan.from_controls(dict(zone_type="dungeon", rooms=16, layout="graph",
+                                       decor="none", dungeon_theme="tomb"))
+    spec = plan_to_spec(plan, seed=7)
+    build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    report = _checked(build.scene, spec)
+    assert not report.see_out, [*map(str, report.see_out)]
+
+
+def _wall_materials():
+    spec = ZoneSpec(name="hand", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0),
+                    rooms=[RoomSpec("a", 0.0, 0.0, width=60.0, depth=60.0, height=30.0)])
+    _ensure_materials(spec)
+    return spec.materials
+
+
+def test_a_rails_post_is_open_only_where_it_runs_into_the_top_rail():
+    mb = MeshBuilder()
+    stone = mb.material_id(_wall_materials()["wall"])
+    # A level stretch of rail 10 u long at a well's edge, its top rail 4 u over the floor.
+    mb._rail_posts(0.0, True, [(0.0, 10.0, 0.0)], [0.0, 10.0], [4.0, 4.0], 0.5, 2.0, 0.5, 0.4, stone)
+
+    def at(i):
+        v = mb.vertices[i]
+        return round(v.x, 3), round(v.y, 3), round(v.z, 3)
+
+    uses = Counter(tuple(sorted((at(a), at(b)))) for p in mb.polygons
+                   for a, b in ((p.v1, p.v2), (p.v2, p.v3), (p.v3, p.v1)))
+    open_edges = [edge for edge, count in uses.items() if count == 1]
+    top = max(end[2] for edge in uses for end in edge)
+    assert open_edges and all(a[2] == b[2] == top for a, b in open_edges), sorted(open_edges)
+
+
+@pytest.mark.parametrize("drop", [0.003, 7.0], ids=["falls 0.003 u", "drops 7 u"])
+def test_a_walls_sloping_foot_stays_on_its_floor_where_a_sill_cuts_it(drop):
+    """A passage 26 u from its door's plane to its end, its walls with a course 0.2 u high at
+    the foot: the sill's line crosses the course's diagonal just over the foot."""
+    materials = _wall_materials()
+    mb = MeshBuilder()
+    floor, wall, sill = (mb.material_id(materials[n]) for n in ("floor", "wall", "ceiling"))
+    length, half, course = 26.0, 9.0, 0.2
+    mb.add_quad((0.0, -half, 0.0), (length, -half, -drop), (length, half, -drop), (0.0, half, 0.0),
+                normal=(0.0, 0.0, 1.0), material=floor)
+    for y in (-half, half):
+        mb.add_quad((0.0, y, 0.0), (0.0, y, course), (length, y, course - drop), (length, y, -drop),
+                    normal=(0.0, -np.sign(y), 0.0), material=wall)
+
+    mb._cut_sill(0, 0, 0.0, 1.0, -half, half, 0.0, floor, sill)
+
+    foot = [mb.vertices[i] for p in mb.polygons if p.material == wall
+            for i in (p.v1, p.v2, p.v3)]
+    lowest = {}
+    for v in foot:
+        key = (round(v.x, 3), round(v.y, 3))
+        lowest[key] = min(v.z, lowest.get(key, v.z))
+    assert len({x for x, _y in lowest}) > 2, "the sill's line cuts the walls"
+    for (x, y), z in lowest.items():
+        assert z == pytest.approx(-drop * x / length, abs=0.01), (x, y)
+
+
+def test_two_diagonals_cuts_a_hair_apart_still_fold_together():
+    """S-401: a wall's fan diagonals cross a cut's plane a hair apart, and the band that thin
+    between them is folded away, where the outline's own cut never is."""
+    mb = MeshBuilder()
+    stone = mb.material_id(_wall_materials()["wall"])
+    for top in (10.0, 10.1):                # two diagonals from the foot's one end
+        mb.add_quad((0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (20.0, 0.0, top), (0.0, 0.0, top),
+                    normal=(0.0, 1.0, 0.0), material=stone)
+    first, second = mb.polygons[0], mb.polygons[2]
+    cache: dict = {}
+    one = mb._edge_cut(cache, first.v1, first.v3, 0, 2.0)
+    assert mb._edge_cut(cache, second.v1, second.v3, 0, 2.0) == one
+    outline = {tuple(sorted((second.v1, second.v3)))}
+    cache.pop((*sorted((second.v1, second.v3)), 0, 2.0))
+    own = mb._edge_cut(cache, second.v1, second.v3, 0, 2.0, outline)
+    assert own != one and mb.vertices[own].z == pytest.approx(1.01)
+
+
+# Two dungeons with a race that between them held three kinds of gap: a winding passage's
+# creased roof, and round a torn doorway faces turned away and a slit over it.
+RACED_ZONES = [("cave", "giant", 700), ("cave", "gnoll", 714)]
+
+
+@pytest.mark.parametrize("theme, race, seed", RACED_ZONES)
+def test_a_raced_dungeon_is_closed(theme, race, seed, tmp_path):
+    plan = ZonePlan.from_controls(dict(zone_type="dungeon", rooms=16, layout="graph",
+                                       decor="none", dungeon_theme=theme, dungeon_race=race))
+    spec = plan_to_spec(plan, seed=seed)
+    build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    report = _checked(build.scene, spec)
+    assert report.closed, [*map(str, report.gaps + report.see_out)]

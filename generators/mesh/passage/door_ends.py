@@ -1,6 +1,7 @@
 """The doors' planes: a modifier per end.
 
-Its functions: ``_door_runout``, ``_door_at``, ``_trim_door_ends`` and ``_trim_at_door`` (task 7).
+Its functions: ``_door_runout``, ``_door_at``, ``_trim_door_ends`` and ``_trim_at_door`` (task 7),
+and :func:`outline_edges`, which the two cuts through walls (these and the door sill's) share.
 
 Each function takes the builder first, as ``mb``, and the corridor's ``passage`` where it reads
 one. The module imports at load only the standard library, ``typing`` and ``..context``; it reads
@@ -11,7 +12,8 @@ reaches them. ``MeshBuilder`` keeps each moved name as an alias of its function 
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
+from collections import Counter
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Set, Tuple
 
 from ..context import NO_PASSAGE
 
@@ -36,6 +38,14 @@ def _door_at(mb, p, q, passage=None):
     return door_at(passage.doors, p, q)
 
 
+def outline_edges(polys: Sequence[Polygon]) -> Set[Tuple[int, int]]:
+    """The edges only one of ``polys`` uses, as (lower, higher) vertex numbers: the outline
+    of what they cover, where an edge two share is a diagonal inside it."""
+    uses = Counter((min(a, b), max(a, b)) for p in polys
+                   for a, b in ((p.v1, p.v2), (p.v2, p.v3), (p.v3, p.v1)))
+    return {edge for edge, count in uses.items() if count == 1}
+
+
 def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
     """End the corridor's floor, walls and ceiling at each room's wall plane (step 252,
     S-252-Req-1; step 256, S-256-Req-1).
@@ -55,9 +65,10 @@ def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
     if not doors:
         return
     cut_at: Dict[Tuple[int, int, int, float], int] = {}
+    outline = outline_edges(mb.polygons[start:])
 
     def cut(i, j, axis, plane):
-        return mb._edge_cut(cut_at, i, j, axis, plane)
+        return mb._edge_cut(cut_at, i, j, axis, plane, outline)
 
     kept: List[Polygon] = []
     for poly in mb.polygons[start:]:

@@ -63,6 +63,28 @@ def _cut_corners(sections, corners, moves, least) -> None:
                     break
 
 
+def _up_to_the_crease(p, q, hp, hq, la, rb, ha, hb):
+    """The heights of a wall's top from ``p`` to ``q`` (plan), at ``hp`` and ``hq``, under a
+    roof creased along the diagonal from ``la`` (at ``ha``) to ``rb`` (at ``hb``). Where the
+    wall crosses the diagonal and the roof is higher there, the end that stands off the
+    diagonal's own end is raised until the top goes through that point."""
+    wx, wy = q[0] - p[0], q[1] - p[1]
+    dx, dy = rb[0] - la[0], rb[1] - la[1]
+    turn = wx * dy - wy * dx
+    if abs(turn) < 1e-9:
+        return hp, hq
+    along = ((la[0] - p[0]) * dy - (la[1] - p[1]) * dx) / turn      # of the wall, from p
+    across = ((la[0] - p[0]) * wy - (la[1] - p[1]) * wx) / turn     # of the diagonal, from la
+    if not (1e-6 < along < 1 - 1e-6 and -1e-6 <= across <= 1 + 1e-6):
+        return hp, hq
+    roof = ha + across * (hb - ha)
+    if roof <= hp + along * (hq - hp) + 1e-6:
+        return hp, hq
+    if along < 0.5:
+        return (roof - along * hq) / (1 - along), hq
+    return hp, (roof - (1 - along) * hp) / along
+
+
 def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, ceiling_mat,
                      flat_ends=False, zs=None, passage=None) -> bool:
     """A rough leg built along a winding centreline (``routing.winding_legs``), winding-tunnels
@@ -219,6 +241,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         _cut_corners(sections, corners[1:-1], (s_left, s_right), 2 * hw * 2 / 3)
     # A mouth (S-392-Req-1): the square section on the wall plane splays out along it and
     # up, and a square section ``depth`` in brings the passage back to its width.
+    splayed = set()     # the sections that are a door's mouth, its head raised
     for first in (True, False):
         mouth = passage.mouths.get(planes_at.get(first))
         if mouth is None:
@@ -238,8 +261,10 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         rw[k] += out_r
         sections[i] = (tuple(lw), tuple(rw), zc)
         if min(runs) < depth + MOUTH_CLEAR:
-            # Too short a run for its own section: the next one, square, ends the splay.
-            s_left[j] = s_right[j] = fall[j] = 0.0
+            # Too short a run for its own section: the next one, square, ends the splay, unless
+            # it is the other door's mouth, which keeps its own head (S-489).
+            if j not in splayed:
+                s_left[j] = s_right[j] = fall[j] = 0.0
             cut = i
         else:
             tl, tr = depth / runs[0], depth / runs[1]
@@ -252,6 +277,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
                 arr.insert(at, 0.0)
             cut = i if first else i + 1
         fall[cut] = -head
+        splayed.add(cut)
         passage.mouths_done.add((axis, plane))
     count = len(sections)
 
@@ -309,6 +335,11 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         mb.polygons.append(Polygon(a_, c_, d_, floor_mat, 0))
         mb.add_quad((la[0], la[1], ha), (lb[0], lb[1], hb), (rb[0], rb[1], hb), (ra[0], ra[1], ha),
                     normal=(0, 0, -1), material=ceiling_mat)
-        along_r = wall(walls_r[i], walls_r[i + 1], za, zb, ha, hb, along_r)
-        along_l = wall(walls_l[i + 1], walls_l[i], zb, za, hb, ha, along_l, back=True)
+        # A wobbled wall stands in from the strip's edges, and in a bend the roof is creased
+        # there: the wobbled end of a wall's top goes up to meet the crease (S-489).
+        crease = (la, rb, ha, hb)
+        right_i, right_j = _up_to_the_crease(walls_r[i], walls_r[i + 1], ha, hb, *crease)
+        left_i, left_j = _up_to_the_crease(walls_l[i], walls_l[i + 1], ha, hb, *crease)
+        along_r = wall(walls_r[i], walls_r[i + 1], za, zb, right_i, right_j, along_r)
+        along_l = wall(walls_l[i + 1], walls_l[i], zb, za, left_j, left_i, along_l, back=True)
     return True

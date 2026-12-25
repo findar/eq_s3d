@@ -166,13 +166,15 @@ def _add_cut_ramp(mb, feat, room: RoomSpec, spec: ZoneSpec, wall_mat: int, floor
             q = q[::-1]
         mb.polygons.append(Polygon(q[0], q[1], q[2], floor_mat, 0))
         mb.polygons.append(Polygon(q[0], q[2], q[3], floor_mat, 0))
-        # Its inner side: a wall from the bed up to the slope, facing the pit's middle.
+        # Its inner side: a wall from the bed up to the slope, facing the pit's middle. Its
+        # corners turn round with the lane's way, as the top's do, or it faces into the ramp.
         (px, py), (qx, qy) = inner[k], inner[k + 1]
         s0, s1 = run * k / n, run * (k + 1) / n
-        mb._add_face([(px, py, bed), (qx, qy, bed), (qx, qy, zs[k + 1]), (px, py, zs[k])],
-                     [(s0 * side_uv, -bed * side_uv), (s1 * side_uv, -bed * side_uv),
-                      (s1 * side_uv, -zs[k + 1] * side_uv), (s0 * side_uv, -zs[k] * side_uv)],
-                     (nx, ny, 0.0), wall_mat)
+        corners = [(px, py, bed), (qx, qy, bed), (qx, qy, zs[k + 1]), (px, py, zs[k])]
+        uvs = [(s0 * side_uv, -bed * side_uv), (s1 * side_uv, -bed * side_uv),
+               (s1 * side_uv, -zs[k + 1] * side_uv), (s0 * side_uv, -zs[k] * side_uv)]
+        way = -1 if ccw else 1
+        mb._add_face(corners[::way], uvs[::way], (nx, ny, 0.0), wall_mat)
 
 
 def _add_dais_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:

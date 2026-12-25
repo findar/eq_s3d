@@ -398,7 +398,9 @@ def _add_quad_flags(mb, corners, normal, mat: int, flags: int) -> None:
 def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> None:
     """The pool's source: a rock cone from the bed to ``top`` toward the pool's far end
     (``vent_plan``), a lava sheet in its crater and a crack of lava down its side that
-    faces the pool's middle into the sheet. Its sides are too steep to stand on."""
+    faces the pool's middle into the sheet. Its sides are too steep to stand on. A rock face
+    lies under the sheet: a liquid hides nothing, so without it a look over the lip went out
+    through the inside of the cone (S-489)."""
     from ..geometry import FLAG_PASSABLE, VENT_CRACK, VENT_CRATER, VENT_PROUD, VENT_SIDES, vent_plan
     plan = vent_plan(pool.rim, h)
     if plan is None:
@@ -421,14 +423,15 @@ def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> N
         mb._add_quad_flags([(base[k][0], base[k][1], pool.bed), (base[k2][0], base[k2][1], pool.bed),
                             (ring[k2][0], ring[k2][1], top), (ring[k][0], ring[k][1], top)],
                            normal, rock_mat, 0)
-        # The crater's lip, a hair deep, facing in.
-        mb._add_quad_flags([(ring[k2][0], ring[k2][1], top - VENT_CRATER),
-                            (ring[k][0], ring[k][1], top - VENT_CRATER),
+        # The crater's lip, facing in, down past the sheet to the rock under it.
+        mb._add_quad_flags([(ring[k2][0], ring[k2][1], top - 2 * VENT_CRATER),
+                            (ring[k][0], ring[k][1], top - 2 * VENT_CRATER),
                             (ring[k][0], ring[k][1], top), (ring[k2][0], ring[k2][1], top)],
                            (-nx, -ny, 0.0), rock_mat, 0)
         dot = nx * (cx - mx) + ny * (cy - my)
         if dot > best_dot:
             best, best_dot = k, dot
+    mb._add_flat(ring, top - 2 * VENT_CRATER, rock_mat, 0)    # rock collides (the format gate)
     mb._add_flat(ring, top - VENT_CRATER, lava_mat, FLAG_PASSABLE)
     # The crack: the middle of the chosen side, from the lip down to the sheet.
     k, k2 = best, (best + 1) % n

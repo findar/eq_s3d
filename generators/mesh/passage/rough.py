@@ -125,8 +125,10 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
             continue
         cut = i
         if abs(nxt - plane) < depth + MOUTH_CLEAR:
-            # Too short a run for its own knot: the next one, square, ends the splay.
-            s0[i + toward] = s1[i + toward] = fall[i + toward] = 0.0
+            # Too short a run for its own knot: the next one, square, ends the splay, unless
+            # it is the other door's mouth, which keeps its own head (S-489).
+            if (axis, nxt) not in passage.mouths_done:
+                s0[i + toward] = s1[i + toward] = fall[i + toward] = 0.0
         else:
             at = i + 1 if toward > 0 else i
             z = zk[i] + (zk[i + toward] - zk[i]) * depth / abs(nxt - plane)
