@@ -16,4 +16,4 @@
 
 - The zone work of 17 and 18 December under the numbers 452 and 453 (ossuary walls, doorway frames) has no slice; step 487 reworked the walls since.
 - [`GOALS.md`](../../../../../GOALS.md#priority-4)'s Priority 4 names P-3-1, which closed on 2026-12-24. The file is the owner's.
-- Steps 408 and 437 each keep one task for the owner: whether to drop a look with nothing built to look at, and a question the last two weeks have answered.
+- Steps 408, 419, 421 and 437 closed on the owner's word on 2026-12-25; the check has found no problem since, and `test_repo_tables_are_current` holds it there.
