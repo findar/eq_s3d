@@ -37,7 +37,7 @@ Expected merges into master: 3, the step branch `agent/s487bones`, then `agent/s
   - Type: agent · Size: M · Depends: 6
   - Owns: `generators/textures/painters/crafted.py`, `generators/textures/sheet.py`, `styles/texture_sheet.json`, `tests/test_texture_structure.py`, `tests/test_texture_sheet.py`, `tests/test_crafted_painters.py`, `tests/test_decor_builds.py`, `tests/fixtures/`, `assets/textures/generated/`, `docs/acceptance/LOOKS.md`
 
-- [ ] 8. The stone band runs whole round the room
+- [x] 8. The stone band runs whole round the room
   - Card: [cards/08-band.md](cards/08-band.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/mesh/rooms.py` (the band's functions only, allowed by the lead 2026-12-24), `tests/test_wall_bands.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `docs/acceptance/LOOKS.md`
