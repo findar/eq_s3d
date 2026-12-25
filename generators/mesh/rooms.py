@@ -219,138 +219,161 @@ def _band_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
 
 
 def _cap_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
-    """A ``room.wall_cap`` trim ``WALL_CAP`` u deep along the top of the room's walls, where
-    they meet the ceiling (S-453), as a cornice: it follows the wall's top edge where the
-    ceiling slopes or curves, and covers whatever part of the wall's pattern the ceiling
-    cuts off. Each flat wall's top edge is found from its faces (the highest of them along
-    the wall); its faces are cut at the line ``WALL_CAP`` under that edge, and at the
-    edge's bends where the cut needs them. The trim's ``v`` runs down from the edge."""
-    from ..geometry import Polygon, WALL_CAP, _clip_keep
+    """A ``room.wall_cap`` trim ``WALL_CAP`` u deep along the top of the room's walls (S-453), as
+    a cornice laid level all round the room, its top at the lowest the ceiling comes down to on
+    any wall (S-487): under a level ceiling right under it, under a curved one where the curve
+    starts, with the room's ``wall_base`` (the dungeon's own masonry) from there up to the
+    curve. Level, the band has no bend in it and the wall's picture ends on one straight line.
+    Where the ceiling dips so little that it would cover no more than the band's plain top and
+    rope, the band stays at the ceiling's own height and the dip laps over it; a dip between
+    that and half a course of the masonry takes the band down half a course more, so no thin
+    wedge of masonry is left over it.
+
+    Along each flat wall the band's picture is laid whole: a skull starts at one end and ends at
+    the other, so none is folded round a corner, and its length is eased by under half a skull
+    over the whole wall (a wall too short for that shows it at its own size). The wall's own
+    picture, laid whole from the shelf up, is eased in height too, so the band's foot falls on a
+    line that cuts no skull (``matched.clear_stretch``)."""
+    from ..geometry import Polygon, WALL_CAP, _clip_z, _courses_per_tile
+    from ..textures.matched import clear_stretch
+    from ..textures.recipes import resolve
+    from ..textures.sheet import ossuary_rules
     cap = getattr(room, "wall_cap", "") or ""
     if cap not in spec.materials:
         return
-    import numpy as np
     wall_mat = mb.material_id(spec.materials[room.wall_material])
     cap_mat = mb.material_id(spec.materials[cap])
-    # One cap tile is as wide as the cap is deep, so a patterned cornice (a course of
-    # bone ends) keeps its shapes square whatever the room's texel density; a plain
-    # profile reads the same at any width.
-    k = 1.0 / (mb._uv_scale[wall_mat] * WALL_CAP)
-    # The room's own wall faces, grouped by the flat wall (plane) they lie on.
-    # Only faces wholly in the room's Box: a wall face that runs on past it (up a shaft,
-    # into the room beside) is left whole, as the walk gate reads the room by its Box.
+    base = getattr(room, "wall_base", "") or ""
+    over_mat = mb.material_id(spec.materials[base]) if base in spec.materials else wall_mat
+    s_wall, s_over = mb._uv_scale[wall_mat], mb._uv_scale[over_mat]
     (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
+    cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
     tol = 0.05
-    groups: Dict[Tuple, List[int]] = {}
+    # The room's own steep wall faces, each with its flat wall. A wall's place is measured from
+    # the room's middle and matched within a tolerance: rounded to a grid, a slanted wall's
+    # faces fell on both sides of a step and were read as two walls.
+    planes: List[Tuple[float, float, float]] = []
+    faces: List[Tuple[int, List, int]] = []
     for i in range(start, len(mb.polygons)):
         p = mb.polygons[i]
         if p.material != wall_mat:
             continue
-        a, b, c = (mb.vertices[j] for j in (p.v1, p.v2, p.v3))
-        if not all(bx0 - tol <= v.x <= bx1 + tol and by0 - tol <= v.y <= by1 + tol
-                   and bz0 - tol <= v.z <= bz1 + tol for v in (a, b, c)):
+        a, b, c = vs = [mb.vertices[j] for j in (p.v1, p.v2, p.v3)]
+        nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y)
+        ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z)
+        nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+        h = math.hypot(nx, ny)
+        if h < 1e-9 or abs(nz) > 0.7 * math.hypot(h, nz):
             continue
-        n = np.cross(np.array([b.x - a.x, b.y - a.y, b.z - a.z]), np.array([c.x - a.x, c.y - a.y, c.z - a.z]))
-        h = math.hypot(n[0], n[1])
-        if h < 1e-9 or abs(n[2]) > 0.7 * float(np.linalg.norm(n)):
-            continue
-        nx, ny = n[0] / h, n[1] / h
-        key = (round(nx, 2), round(ny, 2), round(nx * a.x + ny * a.y, 1))
-        groups.setdefault(key, []).append(i)
+        # Only faces wholly in the room's Box take the band: a wall face that runs on past it
+        # (up a shaft, into the room beside) is left whole, as the walk gate reads the room by its Box.
+        k = -1
+        if all(bx0 - tol <= v.x <= bx1 + tol and by0 - tol <= v.y <= by1 + tol
+               and bz0 - tol <= v.z <= bz1 + tol for v in vs):
+            nx, ny = nx / h, ny / h
+            for k, (px, py, pd) in enumerate(planes):
+                if px * nx + py * ny > 0.999 and all(
+                        abs(px * (v.x - cx) + py * (v.y - cy) - pd) <= tol for v in vs):
+                    break
+            else:
+                k = len(planes)
+                planes.append((nx, ny, sum(nx * (v.x - cx) + ny * (v.y - cy) for v in vs) / 3))
+        faces.append((i, vs, k))
+    if not faces:
+        return
+    # The one level: the band's top and foot.
+    drops = ([room.outline.drop_at(i) for loop in room.outline.wall_loops() for i in loop]
+             if room.outline is not None else [])
+    dip = max(drops, default=0.0)
+    rec = resolve(cap)
+    carved = ossuary_rules()["skull_course"] if rec is not None and rec.params.get("profile") == "skulls" else None
+    courses = _courses_per_tile(base) if over_mat != wall_mat else 0
+    half = 0.5 / (courses * s_over) if courses else 0.0
+    if dip <= (carved["rope"] / 256.0 * WALL_CAP if carved else 0.0):
+        dip = 0.0
+    elif dip < half:
+        dip += half
+    level = bz1 - dip
+    ease = 1.0
+    if base in spec.materials:
+        shelf = faces[0][1][0].z + faces[0][1][0].v / s_wall        # ``_band_walls`` puts v = 0 there
+        level = max(level, shelf + WALL_CAP)
+        if level - WALL_CAP - shelf > 1e-6:
+            # Masonry over the band leaves it free to stand a little lower: the least that
+            # brings its foot near a clear line, by up to half a course.
+            bones, tile = level - WALL_CAP - shelf, 1.0 / s_wall
+            for down in [half * k / 20 for k in range(21)] if dip else [0.0]:
+                if down < 0.5 * bones and abs(clear_stretch(room.wall_material, bones - down, tile) - 1.0) <= 0.03:
+                    level -= down
+                    break
+            ease = clear_stretch(room.wall_material, level - WALL_CAP - shelf, tile)
+    foot = level - WALL_CAP
+    # Each flat wall's unbroken runs, and how the band's picture lies along each.
+    each = WALL_CAP / (carved["skulls"] if carved else 1)
+
+    def along(k, v):
+        return -planes[k][1] * (v.x - cx) + planes[k][0] * (v.y - cy)
+
+    runs: Dict[int, List[List[float]]] = {}
+    for _i, vs, k in faces:
+        if k >= 0 and max(v.z for v in vs) > foot + 1e-3:
+            runs.setdefault(k, []).append([min(along(k, v) for v in vs), max(along(k, v) for v in vs)])
+    for k, spans in runs.items():
+        joined: List[List[float]] = []
+        for lo, hi in sorted(spans):
+            if joined and lo <= joined[-1][1] + 1e-2:
+                joined[-1][1] = max(joined[-1][1], hi)
+            else:
+                joined.append([lo, hi])
+        runs[k] = joined
     out: Dict[int, List[Polygon]] = {}
     corners = set()
-    for (nx, ny, _d), idx in groups.items():
-        along = lambda v: -ny * v.x + nx * v.y          # noqa: E731
-        faces = [[mb.vertices[j] for j in (mb.polygons[i].v1, mb.polygons[i].v2, mb.polygons[i].v3)]
-                 for i in idx]
-        spans = [(min(along(v) for v in f), max(along(v) for v in f)) for f in faces]
-
-        def top_at(f, s):
-            """The highest point of face *f* over ``along == s``."""
-            best = -math.inf
-            for m in range(3):
-                p, q = f[m], f[(m + 1) % 3]
-                sp, sq = along(p), along(q)
-                if abs(sq - sp) < 1e-9:
-                    if abs(s - sp) < 1e-6:
-                        best = max(best, p.z, q.z)
-                    continue
-                t = (s - sp) / (sq - sp)
-                if -1e-6 <= t <= 1 + 1e-6:
-                    best = max(best, p.z + (q.z - p.z) * t)
-            return best
-
-        cuts = sorted({round(along(v), 4) for f in faces for v in f})
-        lines = []                                       # (s0, s1, z at s0, slope)
-        for s0, s1 in zip(cuts, cuts[1:]):
-            if s1 - s0 < 1e-4:
+    for i, vs, k in faces:
+        poly = mb.polygons[i]
+        reach = k >= 0 and max(v.z for v in vs) > foot + 1e-3
+        if not reach and ease == 1.0:
+            continue
+        pieces: List[Tuple[List, int]] = []
+        if not reach:
+            pieces.append(([replace(v, v=v.v * ease) for v in vs], wall_mat))
+        else:
+            mid = sum(along(k, v) for v in vs) / 3
+            s0, s1 = next(r for r in runs[k] if r[0] - 1e-2 <= mid <= r[1] + 1e-2)
+            size = s1 - s0
+            whole = round(size / each)
+            u0, per = 0.0, whole * each / (size * WALL_CAP)
+            if abs(whole * each / size - 1.0) > 0.15:
+                # A wall too short to ease a whole number into: the picture at its own size,
+                # the middle of the wall on a skull, or between two where not one fits.
+                per = 1.0 / WALL_CAP
+                u0 = ((0.5 if size >= each else 0.0) * each - 0.5 * size) * per
+            pieces.append(([replace(v, v=v.v * ease) for v in _clip_z(vs, -math.inf, foot)], wall_mat))
+            pieces.append(([replace(v, u=u0 + (along(k, v) - s0) * per,
+                                    v=(level - v.z) / WALL_CAP)
+                            for v in _clip_z(vs, foot, level)], cap_mat))
+            # The masonry over the band starts a whole tile on it, as the wall's does on the shelf.
+            pieces.append(([replace(v, u=v.u * s_over / s_wall, v=(level - v.z) * s_over)
+                            for v in _clip_z(vs, level, math.inf)], over_mat))
+        polys = []
+        for part, mat in pieces:
+            if len(part) < 3:
                 continue
-            over = [f for f, (lo, hi) in zip(faces, spans) if lo <= s0 + 1e-6 and hi >= s1 - 1e-6]
-            if not over:
-                continue
-            za = max(top_at(f, s0) for f in over)
-            zb = max(top_at(f, s1) for f in over)
-            slope = (zb - za) / (s1 - s0)
-            if lines and abs(lines[-1][1] - s0) < 1e-6 and abs(lines[-1][3] - slope) < 1e-6 \
-                    and abs(lines[-1][2] + lines[-1][3] * (s0 - lines[-1][0]) - za) < 1e-4:
-                lines[-1] = (lines[-1][0], s1, lines[-1][2], slope)
-            else:
-                lines.append((s0, s1, za, slope))
-        for i, f in zip(idx, faces):
-            lo, hi = min(along(v) for v in f), max(along(v) for v in f)
-            pieces: List[Tuple[List, int]] = []
-            rest = []
-            for s0, s1, za, slope in lines:
-                if s1 <= lo + 1e-6 or s0 >= hi - 1e-6:
-                    continue
-                edge = lambda v, s0=s0, za=za, slope=slope: za + slope * (along(v) - s0)  # noqa: E731
-                if all(v.z < edge(v) - WALL_CAP + 1e-6 for v in f):
-                    continue
-                part = f
-                if s0 > lo + 1e-6:
-                    part = _clip_keep(part, lambda v, s0=s0: along(v) - s0)
-                if s1 < hi - 1e-6:
-                    part = _clip_keep(part, lambda v, s1=s1: s1 - along(v))
-                if not part:
-                    continue
-                upper = _clip_keep(part, lambda v, e=edge: v.z - (e(v) - WALL_CAP))
-                lower = _clip_keep(part, lambda v, e=edge: (e(v) - WALL_CAP) - v.z)
-                if upper:
-                    pieces.append(([replace(v, u=v.u * k, v=max(0.0, edge(v) - v.z) / WALL_CAP)
-                                    for v in upper], cap_mat))
-                if lower:
-                    rest.append(lower)
-            if not pieces:
-                continue
-            # The part of the face outside every bend's span that the cap reaches keeps its
-            # place too: cut the face at the spans' ends it crosses and keep what lies out.
-            covered = [(max(s0, lo), min(s1, hi)) for s0, s1, za, slope in lines
-                       if not (s1 <= lo + 1e-6 or s0 >= hi - 1e-6)]
-            ends = sorted({e for c_ in covered for e in c_} | {lo, hi})
-            for e0, e1 in zip(ends, ends[1:]):
-                if any(c0 <= e0 + 1e-6 and c1 >= e1 - 1e-6 for c0, c1 in covered):
-                    continue
-                part = _clip_keep(_clip_keep(f, lambda v, e0=e0: along(v) - e0), lambda v, e1=e1: e1 - along(v))
-                if part:
-                    rest.append(part)
-            pieces += [(r, wall_mat) for r in rest]
-            polys = []
-            for vs_, mat in pieces:
-                ids = []
-                for v in vs_:
+            ids = []
+            for v in part:
+                if reach:
                     corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
-                    ids.append(len(mb.vertices))
-                    mb.vertices.append(v)
-                for j in range(1, len(ids) - 1):
-                    polys.append(Polygon(ids[0], ids[j], ids[j + 1], mat, mb.polygons[i].flags))
-            out[i] = polys
+                ids.append(len(mb.vertices))
+                mb.vertices.append(v)
+            for j in range(1, len(ids) - 1):
+                polys.append(Polygon(ids[0], ids[j], ids[j + 1], mat, poly.flags))
+        out[i] = polys
     if not out:
         return
     new: List[Polygon] = []
     for i in range(start, len(mb.polygons)):
         new.extend(out.get(i, [mb.polygons[i]]))
     mb.polygons[start:] = new
-    # The cut's new corners on edges the cap shares with the ceiling and the walls beside it.
+    # The cut's new corners on edges the band shares with the ceiling and the walls beside it.
     mb._close_cuts(start, -1, sorted(corners), skip=set())
     mb._drop_slivers(start)
 
@@ -734,7 +757,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     frame widths along it so its stones and bricks come out the size of the wall's."""
     from ..geometry import (
         Polygon, SURROUND_EAR, SURROUND_HEAD, SURROUND_MAX, SURROUND_MIN, SURROUND_SHARE, SURROUND_SNAP,
-        _clip_keep, _corridor_openings, breach_rim_end)
+        _clip_keep, _corridor_openings, _courses_per_tile, breach_rim_end)
     sur = getattr(room, "door_surround", "") or ""
     if sur not in spec.materials:
         return
@@ -805,14 +828,41 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
         # A cornice too low over the door to leave room for a whole lintel under it is
         # broken over the door, as a cornice is round a tall opening: the lintel rises
-        # through it to the wall's head, and the jambs run up through it too.
+        # through it to the wall's head, and the jambs run up through it too. Where the wall
+        # goes on over the cornice (a level band under a curved ceiling, S-487), the lintel
+        # keeps its own height there, to the nearest bed joint of that wall, or the cornice's
+        # top where that is higher.
         break_cap = False
         if laid and cap_mat is not None:
             capv = [v for p in mb.polygons[start:] if p.material == cap_mat
                     for v in (mb.vertices[p.v1], mb.vertices[p.v2], mb.vertices[p.v3])
                     if abs((v.x if axis == 0 else v.y) - at) <= tol and elo < along(v) < ehi]
             if capv and min(v.z for v in capv) < zhi - 1e-3:
-                zhi = max(v.z for v in capv)
+                # ``_hole_edges`` doesn't count the cornice: one lying right on the hole gives
+                # the hole's own top.
+                mid, over = (c0 + c1) / 2, []
+                for p in mb.polygons[start:]:
+                    vs = [mb.vertices[j] for j in (p.v1, p.v2, p.v3)]
+                    if p.material == cap_mat and all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs) \
+                            and min(along(v) for v in vs) < mid < max(along(v) for v in vs):
+                        foot = min(v.z for v in vs)
+                        if floor + tol < foot < top:
+                            top, zhi = foot, zhi - (top - foot)
+                for p in mb.polygons[start:]:
+                    vs = [mb.vertices[j] for j in (p.v1, p.v2, p.v3)]
+                    if all(abs((v.x if axis == 0 else v.y) - at) <= tol for v in vs):
+                        over += [v.z for v in _clip_keep(_clip_keep(vs, lambda v: along(v) - elo) or [],
+                                                         lambda v: ehi - along(v)) or []]
+                brow, crown = max(v.z for v in capv), max(over)
+                n = _courses_per_tile(getattr(room, "wall_base", "") or "") if zhi > brow else 0
+                if n and crown > brow + 1e-3:
+                    # The masonry over the cornice starts a course on it (``_cap_walls``).
+                    bed = 1.0 / (n * mb._uv_scale[mb.material_id(spec.materials[room.wall_base])])
+                    zhi = mb._on_course(lambda z: (z - brow) / bed, 1.0 / bed, top + w, max(brow, top + 0.6 * w))
+                zhi = min(max(zhi, brow), crown) if crown > brow + 1e-3 else brow
+                # A hair under a line of the wall, so the snap below ends on that line and
+                # leaves no strip of the wall over the lintel.
+                zhi -= 0.01 if zhi in (brow, crown) else 0.0
                 break_cap = True
         # Where an edge would stop a hair short of a line the wall already has (its top, its
         # foot, the room's corner), it runs on to it: no thin strip of wall is left between

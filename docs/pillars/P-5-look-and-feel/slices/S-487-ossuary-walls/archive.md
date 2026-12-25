@@ -12,7 +12,15 @@
 - **Layouts were chosen from trial sheets**: five options a round, drawn with these painters' shapes outside the repository, then ported. The sheets are not kept.
 - **A sill's joint falls over the middle of a brick**: its slabs are two bricks long, and the tile is slid along by the course it stands on. How far a course steps comes from the wall's own bond in its recipe, not from a number in the sheet, so a wall in another bond is right too. A trim asks for it by naming how many wall tiles it spans (`walls`, in [`styles/texture_sheet.json`](../../../../../styles/texture_sheet.json)).
 - **A skull is sized to the player** (about 6 u tall): 3 u on the stacked, mortar and shelved walls, 1.7 to 2.1 u on the wall of skulls. That is still bigger than a real head, so its face reads at the game's texture size, but not a giant's.
+- **The band is one level line round the room** (the owner's pick of three drawn ways): laid along the ceiling's edge, the band leaned where the ceiling curves, and the bones under it ended on a slope that cut skulls. The bones and the band now stop level where the curve starts, and the tomb's own brick fills up to the ceiling.
+- **A ceiling that is nearly level leaves no thin wedge of brick**: a dip of up to 0.84 u, the depth of the band's plain top and rope, laps over the band, which stays at the ceiling's own height; one between that and half a brick course (2.0 u) takes the band half a course lower, so half a course of brick or more shows. Of 81 ossuaries in 40 tombs, 46 are level, 1 laps, 2 are lowered and 32 are curved.
+- **The band stands where it cuts no skull**: the bones are eased in height, once for the whole room, to end on a clear line (`matched.clear_stretch`). Where brick stands over the band, it may first come down by up to half a course to reach such a line, which cleared all 13 of the 81 ossuaries under brick that would else be eased by over 5%. Under a level ceiling the most is 19% (2 of 81), and it does not show.
+- **A doorway's lintel breaks the band**: a level band can cross a doorway, and the frame ended at the band's top, which left brick over an opening with no lintel (20 of 181 ossuary doorways in 40 tombs fell under half a stone, 9 to none). The lintel now keeps its own height, on a bed joint of the brick over the band, and the band stops against its sides; where the ceiling is lower than a whole lintel, the lintel goes up to the ceiling. The 52 still under half a stone all have the ceiling right on them.
 
 ## Follow-ups
 
 ## Notes
+
+- A doorway's stone can still cut a skull of the bone wall beside it: the frame stands where the door is, and the bones run on behind it.
+- A wall narrower than one carved skull shows it folded round the corner: seed 33's `room_11` has four such corners.
+- Under a ceiling that dips low, the level band leaves a short strip of bones, too low for a band of skulls on the stacked wall: 3.3 u in seed 6's `room_1`, 2.8 u in its `room_4`. Look 487.1 uses seed 10 for that wall.

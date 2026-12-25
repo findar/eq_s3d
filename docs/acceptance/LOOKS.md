@@ -305,21 +305,21 @@ You looked at these rooms once. The shelves and the ledge under the bones passed
 wall of skulls were too big: some were almost as tall as a player. Now they are about a third of a player. The skulls
 on the stacked wall and the mortar wall are smaller too, the same size as the ones on the shelves.
 
-These links show the drawn stand-in pictures. The painted ones follow, once you have picked them.
+These links show the painted pictures, with the smaller skulls.
 
 #### How to test
 
-Follow [How to run a test](README.md#how-to-run-a-test). Each link opens a tomb looking at a bone room, with drawn
-pictures (`textures=recipe`). Stand in the room and look at the walls, then up at the band under the ceiling.
+Follow [How to run a test](README.md#how-to-run-a-test). Each link opens a tomb looking at a bone room, with the
+painted pictures (`pack=painted_all`). Stand in the room and look at the walls, then up at the band under the ceiling.
 
 #### 487.1 The skulls on the three bone walls
 
 This is for whether the skulls look the right size beside you, and still read as skulls now that they are smaller.
 Walk right up to each wall, then step back across the room.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&textures=recipe&generate=1&focus=room_1): a wall of skulls
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=6&textures=recipe&generate=1&focus=room_1): stacked bones, with bands of skulls
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=5&textures=recipe&generate=1&focus=room_1): bones in mortar, with a skull on each pillar
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&pack=painted_all&generate=1&focus=room_1): a wall of skulls
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=10&pack=painted_all&generate=1&focus=room_1): stacked bones, with bands of skulls
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=5&pack=painted_all&generate=1&focus=room_1): bones in mortar, with a skull on every other pillar
 
 - [ ] **[MUST]** Does no skull look like a giant's when you stand next to it?
 - [ ] **[MUST]** Do the skulls still read as skulls from across the room?
@@ -327,9 +327,18 @@ Walk right up to each wall, then step back across the room.
 
 #### 487.3 The stone band under the ceiling
 
-This is for whether the band reads as carved stone that belongs in a bone room. Use any link above and look up.
+This is for whether the band looks like one stone course that a mason laid all round the room. The carving passed
+last time, but the band stopped and started, leaned where the ceiling curves, and cut skulls in half. Now it runs
+level round the whole room. Where the ceiling curves up, the tomb's own brick fills the space above the band.
 
-- [ ] **[MUST]** Does the band read as stone with a rope and carved skulls, not as bones?
+Stand in the middle of the room, look up at the band, and turn all the way round.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=15&pack=painted_all&generate=1&focus=room_1): a curved ceiling. The brick shows best over the long walls.
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&room_count=12&size=medium&dungeon_theme=tomb&seed=3&pack=painted_all&generate=1&focus=room_2): a flat ceiling and square corners. Look into each corner.
+
+- [ ] **[MUST]** Does the band run on round the room, stopping only at doorways?
+- [ ] **[MUST]** Under the curved ceiling, do the level band and the brick above it look built that way?
+- [ ] **[SHOULD]** Do the carved skulls turn each corner cleanly?
 
 <details>
 <summary>Reference</summary>
@@ -341,6 +350,6 @@ This is for whether the band reads as carved stone that belongs in a bone room. 
 | Bones in mortar (`craft_ossuary_cemented_wall`) | 4.1 u | 3.0 u |
 | Shelves (`craft_ossuary_shelves_wall`), passed | 3.0 u | 3.0 u |
 
-A player is about 6 u tall. Rooms: seeds 3, 6 and 5, `room_1`.
+A player is about 6 u tall. Rooms: seeds 3, 10 and 5, `room_1`.
 
 </details>
