@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import random
+from itertools import combinations
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -80,3 +85,42 @@ def test_a_missing_face_shows_as_void(zone):
 def test_stand_gives_an_eye_over_the_floor_and_refuses_a_point_inside_a_solid(zone):
     assert still.stand(zone, -5.0, -5.0, 0.0) == pytest.approx((-5.0, -5.0, still.EYE))
     assert still.stand(zone, 10.0, 10.0, 0.0) is None
+
+
+def test_open_views_stand_over_a_floor_under_a_roof_and_apart(zone):
+    found = still.open_views(zone, random.Random(3), 4)
+    assert len(found) >= 2
+    for view in found:
+        eye = np.array(view.eye)
+        assert still.cast(zone, eye, np.array([0.0, 0.0, -1.0]))[0] == pytest.approx(
+            still.EYE, abs=0.5)
+        assert 1 < still.cast(zone, eye, np.array([0.0, 0.0, 1.0]))[0] < 60
+        level = np.array([view.toward[0] - eye[0], view.toward[1] - eye[1], 0.0])
+        assert 25 < still.cast(zone, eye, level / np.linalg.norm(level))[0] < 160
+    for first, second in combinations(found, 2):
+        assert np.linalg.norm(np.subtract(first.eye, second.eye)) >= 15
+    assert still.open_views(zone, random.Random(3), 4) == found
+
+
+def test_load_real_says_what_is_missing(monkeypatch, tmp_path):
+    monkeypatch.delenv("EQ_PATH", raising=False)
+    with pytest.raises(FileNotFoundError, match="EQ_PATH is not set"):
+        still.load_real("befallen")
+    with pytest.raises(FileNotFoundError, match="befallen.s3d"):
+        still.load_real("befallen", tmp_path)
+
+
+_EQ = Path(os.environ.get("EQ_PATH", ""))
+
+
+@pytest.mark.skipif(not (_EQ / "befallen.s3d").is_file(), reason="needs EQ_PATH with befallen.s3d")
+def test_a_real_dungeon_loads_the_right_way_round():
+    real = still.load_real("befallen")
+    found = still.open_views(real, random.Random("befallen"), 3)
+    assert len(found) == 3
+    for view in found:                                  # the floor under each eye faces up
+        front, back = still.cast(real, np.array(view.eye), np.array([0.0, 0.0, -1.0]))
+        assert front == pytest.approx(still.EYE, abs=0.5) and front < back
+    picture = still.draw(real, found[0].eye, found[0].toward, size=(220, 138))
+    assert (picture.face >= 0).all()                    # no pixel sees nothing
+

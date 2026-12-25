@@ -2,11 +2,14 @@
 analyzer/still.py
 -----------------
 A still picture of a built zone, drawn from its ``.eqg`` with numpy and Pillow: no browser and
-no window.
+no window. A dungeon of the game client's own is drawn by the same code.
 
-    zone = load("output/myzone.eqg")
+    zone = load("output/myzone.eqg")                    # or load_real("befallen")
     eye = stand(zone, x, y, floor_z)                    # None where a player can't stand
-    draw(zone, eye, toward=(tx, ty, tz)).save("a.png")  # or views(zone, spec, rng) picks them
+    draw(zone, eye, toward=(tx, ty, tz)).save("a.png")  # or open_views(zone, rng, 10) picks them
+
+A real dungeon's pictures are its publisher's: a still of one goes into no repository, test or
+page.
 
 A still is the zone's own mesh in its own pictures, lit by one lamp beside the eye. A face seen
 from behind is not drawn, as in the client, so a missing wall shows as void. It is for judging
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import io
 import math
+import os
 import random
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -30,6 +34,7 @@ from PIL import Image
 
 from core.pfs import PfsArchive
 from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BOUNDARY, TerFile
+from core.wld import load_wld
 from generators.routing import corridor_route
 from generators.textures.dds import dds_alpha, dds_to_rgb
 
@@ -65,6 +70,38 @@ _ALONG_A_CORRIDOR = (0.25, 0.4, 0.55)
 _OUT_FROM_MIDDLE = (0.45, 0.8)
 _TURN_ROUND = 0.5
 _TRIES = 40
+
+#: The dungeons of the game's first years that :func:`load_real` draws beside ours, by the name
+#: of their archive: under a roof, and no town or palace.
+REAL_DUNGEONS = (
+    "befallen", "blackburrow", "charasis", "crystal", "dalnir", "droga", "frozenshadow",
+    "gukbottom", "guktop", "hole", "kaesora", "kurn", "najena", "paw", "permafrost", "qcat",
+    "runnyeye", "sebilis", "sleeper", "soldunga", "soldungb", "soltemple", "veeshan",
+    "velketor", "warrens",
+)
+#: Their pictures (file names without the ending) that are water, slime or lava, or that a
+#: surface under them wears: no player stands dry on those.
+REAL_LIQUIDS = frozenset("""
+    agua1 b1 bonesuwater1 caveuwater1 cw1 falls1 foam1 foambrikfalls1 frozuw1 grateb1 greenagua1
+    greengoop1 gukfalls1 gukw5under1 kw1 lava001 lavafall1 marbund1 mosstilefalls1 oily1 pawund1
+    pfalls1 redwat01 slime1 slime2trans slimefall1 stonefall1 underagua1 underlava1 underwater1
+    undrtil1 unslwall1 veelava1 velavaf1 vewater1 w1 wafl1 watersur1 waterwall1 watrock1
+    watwood1 wflr1 wguk1 wmarb1 wr1
+""".split())
+
+#: A face this flat is a floor to :func:`open_views` (the z of its normal).
+_FLOOR_FLAT = 0.85
+#: An open view's eye is this much over the floor point picked, give or take; it has a roof this
+#: far over it; it is this far from every eye before it.
+_OVER_POINT_SLACK = 0.5
+_ROOF_OVER = (1.0, 60.0)
+_EYES_APART = 15.0
+#: An open view looks level along one of these many ways, along the longest line that is open
+#: for a length within these bounds, and down this much (the z of a way one unit long).
+_OPEN_LINE = (25.0, 160.0)
+_LOOK_DOWN = 0.08
+#: Floor points tried for each view asked for before :func:`open_views` gives up.
+_TRIES_A_VIEW = 300
 
 
 @dataclass(frozen=True)
@@ -166,6 +203,56 @@ def _picture(data: bytes) -> Tuple[np.ndarray, np.ndarray]:
         return pixels[..., :3], pixels[..., 3]
     alpha = dds_alpha(data)
     return colour, np.uint8(255) if alpha is None else alpha
+
+
+def load_real(name: str, folder: str | Path | None = None) -> Zone:
+    """The dungeon of the client's ``<name>.s3d``, faces turned as ours are and named by their
+    picture's file, a liquid's with ``liquid_`` before it. ``folder`` is the client's, by
+    default the environment's ``EQ_PATH``. Leaves out invisible and see-through faces, every
+    placed model (ladders, doors, props), lights and every frame of an animation but the first.
+    Raises where the folder, the archive or a picture is missing."""
+    folder = folder or os.environ.get("EQ_PATH")
+    if not folder:
+        raise FileNotFoundError(f"EQ_PATH is not set: it names the folder of the game client "
+                                f"that {name}.s3d is read from")
+    path = Path(folder) / f"{name}.s3d"
+    if not path.is_file():
+        raise FileNotFoundError(f"no {path}: EQ_PATH must name the folder of the game client")
+    archive = PfsArchive.from_file(path)
+    meshes = load_wld(archive.get(f"{name}.wld")).meshes
+
+    numbers: dict = {}                              # a picture's file -> its material here
+    corners, uv, material = [], [], []
+    for mesh in meshes:
+        if not mesh.uvs or not mesh.polygon_textures:
+            continue                                # carries nothing to see
+        drawn = []                                  # the mesh's materials -> ours, or -1
+        for worn in mesh.materials:
+            hidden = worn.invisible or worn.see_through or worn.picture is None
+            drawn.append(-1 if hidden else numbers.setdefault(worn.picture, len(numbers)))
+        mine = np.array(drawn + [-1])[np.minimum(mesh.polygon_textures, len(drawn))]
+        # The client winds its faces the other way round from ours.
+        triangles = np.array([polygon[:3] for polygon in mesh.polygons])[mine >= 0][:, ::-1]
+        corners.append(np.array(mesh.vertices, dtype=float)[triangles])
+        uv.append(np.array(mesh.uvs, dtype=float)[triangles])
+        material.append(mine[mine >= 0])
+
+    pictures, names = [], []
+    for file in numbers:
+        data = archive.get(file)
+        if data is None:
+            raise FileNotFoundError(f"{path} has no picture {file}")
+        pictures.append(_picture(data)[0].astype(np.float32) / 255)
+        liquid = Path(file).stem in REAL_LIQUIDS
+        names.append(f"liquid_{file}" if liquid else file)
+
+    corners, uv, material = np.concatenate(corners), np.concatenate(uv), np.concatenate(material)
+    normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    length = np.linalg.norm(normal, axis=1)
+    whole = length > 1e-6
+    normal = normal[whole] / length[whole][:, None]
+    return Zone(corners[whole], np.repeat(normal[:, None], 3, axis=1), uv[whole],
+                material[whole], tuple(pictures), tuple(names))
 
 
 # Where a player can stand
@@ -415,3 +502,66 @@ def _corridor_view(zone: Zone, corridor, rooms) -> Optional[View]:
         if eye is not None:
             return _view(corridor.id, eye, (end[0], end[1], eye[2] - 1.0))
     return None
+
+
+# Views chosen by the ground alone
+# ---------------------------------------------------------------------------
+
+def open_views(zone: Zone, rng: random.Random, count: int) -> List[View]:
+    """Up to ``count`` views chosen with no spec, so a built zone and a real one are chosen for
+    alike: an eye over a dry floor picked by area, under a roof, away from every eye before it,
+    looking along the longest open line. The same ``rng`` gives the same views; a zone with too
+    few such places gives fewer. Leaves out ladders, doors and props, so an eye may stand
+    inside one."""
+    floors = zone.corners[(zone.facing[:, 2] > _FLOOR_FLAT) & ~zone.liquid]
+    areas = np.linalg.norm(np.cross(floors[:, 1] - floors[:, 0],
+                                    floors[:, 2] - floors[:, 0]), axis=1)
+    so_far = np.cumsum(areas)
+    out: List[View] = []
+    for _ in range(_TRIES_A_VIEW * count if len(floors) else 0):
+        if len(out) == count:
+            break
+        face = floors[np.searchsorted(so_far, rng.random() * so_far[-1])]
+        eye = _open_eye(zone, _point_on(face, rng), [view.eye for view in out])
+        if eye is None:
+            continue
+        toward = _longest_open(zone, eye)
+        if toward is not None:
+            out.append(_view(f"view_{len(out) + 1:02d}", eye, toward))
+    return out
+
+
+def _point_on(triangle: np.ndarray, rng: random.Random) -> np.ndarray:
+    """A point of the (3, 3) triangle, any part as likely as another."""
+    a, b = rng.random(), rng.random()
+    if a + b > 1:
+        a, b = 1 - a, 1 - b
+    return triangle[0] + a * (triangle[1] - triangle[0]) + b * (triangle[2] - triangle[0])
+
+
+def _open_eye(zone: Zone, point: np.ndarray, taken: Sequence) -> Optional[np.ndarray]:
+    """The eye of a player on the floor at ``point``, or None where they can't stand on that very
+    floor, no roof is over them, or an eye in ``taken`` is near."""
+    eye = stand(zone, *point)
+    if eye is None or abs(eye[2] - EYE - point[2]) > _OVER_POINT_SLACK:
+        return None
+    if not _ROOF_OVER[0] < cast(zone, eye, np.array([0.0, 0.0, 1.0]))[0] < _ROOF_OVER[1]:
+        return None
+    if any(np.linalg.norm(eye - other) < _EYES_APART for other in taken):
+        return None
+    return eye
+
+
+def _longest_open(zone: Zone, eye: np.ndarray) -> Optional[np.ndarray]:
+    """A point to look toward from ``eye``: along the level line that runs farthest before a
+    face, of those neither too short nor too long, and a little down. None where there is none."""
+    lines = []
+    for turn in np.linspace(0, 2 * math.pi, _LOOKS_ROUND, endpoint=False):
+        far = cast(zone, eye, np.array([math.cos(turn), math.sin(turn), 0.0]))[0]
+        if _OPEN_LINE[0] < far < _OPEN_LINE[1]:
+            lines.append((far, turn))
+    if not lines:
+        return None
+    turn = max(lines)[1]
+    return eye + 20.0 * np.array([math.cos(turn), math.sin(turn), -_LOOK_DOWN])
+

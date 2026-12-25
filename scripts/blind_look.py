@@ -2,24 +2,29 @@
 """
 scripts/blind_look.py
 ---------------------
-The blind look (roadmap step 498): dungeons nobody picked, as shuffled pictures for judges who
-know nothing of the project.
+The blind look (roadmap step 498): dungeons nobody picked, and real ones of the game among
+them, as shuffled pictures for judges who know nothing of the project. The page
+``docs/acceptance/BLIND.md`` says how to run it and what a pass is.
 
     python scripts/heavy.py run -- python scripts/blind_look.py build --name <run>
-    python scripts/blind_look.py draw --name <run>
+    python scripts/heavy.py run -- python scripts/blind_look.py draw --name <run>
+    python scripts/blind_look.py score --name <run> judge1.json judge2.json ...
 
-``build`` makes one dungeon a theme in ``output/blind/<run>/zones/``. ``draw`` writes the
-judges' pictures to ``output/blind/<run>/judges/`` and what they show to
-``output/blind/<run>/key.json``, which the judges never see. One picture of each zone holds a
-planted fault, so every look also tests the judges. The same run name gives the same zones and
-the same pictures, byte for byte. Stills are ``analyzer.still``'s: no ladders, doors, props or
-shadows.
+``build`` makes one dungeon a theme in ``output/blind/<run>/zones/``. ``draw`` deals sets of
+ten pictures to judges, a folder each in ``output/blind/<run>/judges/``, and writes what they
+show to ``output/blind/<run>/key.json``, which the judges never see: two sets of different
+views for each of our zones, a real dungeon for each judge, and test sets with planted faults,
+so every look also tests the judges. ``score`` turns the judges' answers into the table. The
+same run name gives the same zones and the same pictures, byte for byte. Stills are
+``analyzer.still``'s: no ladders, doors, props or shadows. A real dungeon's stills hold its
+publisher's pictures: ``output/`` is not in git, and none of them goes anywhere else.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import re
 import shutil
@@ -38,15 +43,26 @@ sys.path.insert(0, str(ROOT))
 
 from ai.schema import VALID_DUNGEON_THEMES  # noqa: E402
 from analyzer import still  # noqa: E402
-from generators.zone_spec import ZoneSpec  # noqa: E402
+from core.env import env_value  # noqa: E402
 
 OUTPUT = ROOT / "output" / "blind"
 PACK = "painted_all"
 JOBS = 4
 ROOMS = 16
-#: A zone's honest pictures: this many rooms, each from two ends, and this many corridors.
-ROOMS_SHOWN, CORRIDORS_SHOWN = 4, 2
-PICTURES = 2 * ROOMS_SHOWN + CORRIDORS_SHOWN
+#: Pictures in a set; sets a zone of ours, each of other views; views a zone has ready for its
+#: test set, from which the planted faults pick theirs; planted faults in a test set.
+SET_SIZE = 10
+SETS_A_ZONE = 2
+TEST_VIEWS = 20
+FAULTS_A_TEST_SET = 4
+#: The rule for a pass, as ``docs/acceptance/BLIND.md`` gives it: how far under the real
+#: dungeons' score a theme may be, how many of its pictures may show a fault at once, what
+#: share of the planted faults must be found for the look to count, and how far outside the
+#: key's box, in pixels, a judge's place still finds one.
+UNDER_THE_REAL = 0.5
+AT_ONCE_ALLOWED = 5
+FOUND_SHARE = 2 / 3
+BOX_MARGIN = 40
 #: A planted fault shows over at least this share of its picture, or it tests nobody.
 FAULT_SHARE = 0.01
 #: A pixel shows a fault when a colour in it moved by more than this (of 255), or, for a missing
@@ -108,26 +124,79 @@ def build(args: argparse.Namespace) -> int:
     return 1 if refused else 0
 
 
-# Choosing the views
+# Dealing
 # ---------------------------------------------------------------------------
 
-def choose_views(found: Sequence[still.View], room_ids: Sequence[str],
-                 rng: random.Random) -> List[still.View]:
-    """Views from both ends of a few rooms and along a few corridors, topped up from the rest
-    where a zone has too few of either."""
-    rooms: Dict[str, List[still.View]] = {}
-    corridors = []
-    for view in found:
-        if view.place in room_ids:
-            rooms.setdefault(view.place, []).append(view)
-        else:
-            corridors.append(view)
-    both = sorted(place for place, views in rooms.items() if len(views) == 2)
-    chosen = [view for place in rng.sample(both, min(ROOMS_SHOWN, len(both)))
-              for view in rooms[place]]
-    chosen += rng.sample(corridors, min(CORRIDORS_SHOWN, len(corridors)))
-    rest = [view for view in found if view not in chosen]
-    return chosen + rng.sample(rest, min(PICTURES - len(chosen), len(rest)))
+@dataclass
+class Set:
+    """Ten pictures of one place, for one judge."""
+
+    what: str                           # "ours", "real" or "test"
+    zone: str                           # a theme, or a real dungeon's name
+    judge: int                          # from 1
+    part: int = 0                       # of an "ours" set: which ten of the zone's views
+    name: str = ""                      # z01 and on, which says nothing of the above
+
+
+def judges_for(zones: int) -> Tuple[int, int]:
+    """How many judges and test sets a look at this many of our zones has. A judge is dealt
+    four sets, one of them real: the other three are ours or tests. A test set is a quarter of
+    the zones, or what fills the judges' hands. One or two zones leave no judge without the
+    zone, so they get no test."""
+    ours = SETS_A_ZONE * zones
+    if zones < 3:
+        return SETS_A_ZONE, 0
+    judges = math.ceil((ours + math.ceil(zones / 4)) / 3)
+    return judges, 3 * judges - ours
+
+
+def deal(themes: Sequence[str], reals: Sequence[str], run: str) -> List[Set]:
+    """The sets of a look, in the order of their names: each theme's zone to two judges, one
+    real dungeon of ``reals`` to each judge (none where ``reals`` is empty), and each test set
+    to a judge who has not that zone. ``run`` shuffles it all."""
+    rng = random.Random(f"{run} deal")
+    zones = rng.sample(sorted(themes), len(themes))
+    judges, tests = judges_for(len(zones))
+    order = rng.sample(range(1, judges + 1), judges)
+    testers, others = order[:tests], order[tests:]
+    # Judges take their zones in turn off one round of them after another, so nobody gets the
+    # same zone twice.
+    hand = 3 if tests else len(zones)
+    turns = iter(zones * (SETS_A_ZONE if tests else judges))
+    held = {judge: [next(turns) for _ in range(hand - (judge in testers))]
+            for judge in testers + others}
+    sets, seen = [], {}
+    for judge in sorted(held):
+        for zone in held[judge]:
+            sets.append(Set("ours", zone, judge, part=seen.get(zone, 0)))
+            seen[zone] = seen.get(zone, 0) + 1
+    sets += [Set("test", zone, judge)
+             for judge, zone in zip(testers, _test_zones(testers, held, zones, rng))]
+    real = random.Random(f"{run} real").sample(sorted(reals), min(judges, len(reals)))
+    sets += [Set("real", name, judge) for judge, name in enumerate(real, 1)]
+    names = rng.sample([f"z{number:02d}" for number in range(1, len(sets) + 1)], len(sets))
+    for one, name in zip(sets, names):
+        one.name = name
+    return sorted(sets, key=lambda one: one.name)
+
+
+def _test_zones(testers: Sequence[int], held: Dict[int, List[str]], zones: Sequence[str],
+                rng: random.Random) -> List[str]:
+    """One zone for each of ``testers``, all different, none of them in that judge's hand."""
+    def pick(rest: Sequence[int], taken: List[str]) -> Optional[List[str]]:
+        if not rest:
+            return taken
+        for zone in rng.sample(list(zones), len(zones)):
+            if zone not in held[rest[0]] and zone not in taken:
+                found = pick(rest[1:], taken + [zone])
+                if found is not None:
+                    return found
+        return None
+
+    found = pick(list(testers), [])
+    if found is None:
+        raise ValueError("no way to give each test to a judge without that zone")
+    return found
 
 
 # Planted faults
@@ -269,38 +338,61 @@ def plant(kind: str, zone: still.Zone, spare: Sequence[still.View],
     return None
 
 
-# Drawing the set
+# Drawing the sets
 # ---------------------------------------------------------------------------
 
-def draw_zone(run: str, theme: str, label: str, kind: str, eqgs: Dict[str, Path],
-              judges: Path) -> Dict[str, dict]:
-    """One zone's pictures, shuffled, as ``<label>_<nn>.png``. Returns each file's line of the
-    key."""
-    rng = random.Random(f"{run} {theme} views")
-    eqg = eqgs[theme]
-    zone = still.load(eqg)
-    spec = ZoneSpec.load(eqg.with_suffix(".spec.json"))
-    found = still.views(zone, spec, rng)
-    chosen = choose_views(found, [room.id for room in spec.rooms], rng)
+def draw_place(run: str, sets: Sequence[Set], eqgs: Dict[str, Path], folder: Optional[str],
+               judges: Path) -> Tuple[Dict[str, dict], str]:
+    """Draw every set of one place (all of ``sets`` are of it): our zone of that theme, or the
+    real dungeon read from the client's ``folder``. Returns each file's line of the key, and a
+    line to print."""
+    zone_name, real = sets[0].zone, sets[0].what == "real"
+    zone = still.load_real(zone_name, folder) if real else still.load(eqgs[zone_name])
+    tested = [one for one in sets if one.what == "test"]
+    before_test = SET_SIZE * (1 if real else SETS_A_ZONE)
+    wanted = before_test + (TEST_VIEWS if tested else 0)
+    views = still.open_views(zone, random.Random(f"{run} {zone_name} views"), wanted)
+    key, notes = {}, []
+    if len(views) < wanted:
+        notes.append(f"ONLY {len(views)} of {wanted} views")
+    for one in sets:
+        if one.what == "test":
+            pictures = _test_pictures(run, zone_name, zone, views[before_test:], eqgs)
+        else:
+            mine = views[SET_SIZE * one.part:SET_SIZE * (one.part + 1)]
+            pictures = [(view, still.draw(zone, view.eye, view.toward), None) for view in mine]
+        random.Random(f"{run} {one.name} order").shuffle(pictures)
+        out = judges / str(one.judge)
+        for number, (view, picture, planted) in enumerate(pictures, 1):
+            name = f"{one.name}_{number:02d}.png"
+            picture.save(out / name)
+            key[name] = {"judge": one.judge, "set": one.name, "what": one.what,
+                         "zone": zone_name, "place": view.place,
+                         "eye": [round(v, 2) for v in view.eye],
+                         "toward": [round(v, 2) for v in view.toward], "planted": planted}
+        faults = [planted["kind"] for _, _, planted in pictures if planted]
+        notes.append(f"{one.name} {one.what} to judge {one.judge}"
+                     + (f", planted: {'; '.join(sorted(faults))}" if one.what == "test" else ""))
+    return key, f"{zone_name:20s} " + " | ".join(notes)
+
+
+def _test_pictures(run: str, theme: str, zone: still.Zone, spare: Sequence[still.View],
+                   eqgs: Dict[str, Path]) -> list:
+    """A test set's ten pictures of views from ``spare``: a fault of each kind and one more of
+    any kind, and clean views to fill the set. Returns (view, picture, planted) as they come."""
     others = {name: roof_picture(still.load(path))
               for name, path in eqgs.items() if name != theme}
     others = {name: picture for name, picture in others.items() if picture is not None}
-
-    pictures = [(view, still.draw(zone, view.eye, view.toward), None) for view in chosen]
-    fault = plant(kind, zone, [view for view in found if view not in chosen], others,
-                  random.Random(f"{run} {theme} fault"))
-    if fault is not None:
-        pictures.append((fault.view, fault.picture, fault.record()))
-    rng.shuffle(pictures)
-
-    key = {}
-    for number, (view, picture, planted) in enumerate(pictures, 1):
-        name = f"{label}_{number:02d}.png"
-        picture.save(judges / name)
-        key[name] = {"theme": theme, "place": view.place,
-                     "eye": [round(v, 2) for v in view.eye],
-                     "toward": [round(v, 2) for v in view.toward], "planted": planted}
-    return key
+    rng = random.Random(f"{run} {theme} fault")
+    kinds = [*KINDS, *rng.choices(KINDS, k=FAULTS_A_TEST_SET - len(KINDS))]
+    pictures, used = [], []
+    for kind in kinds:
+        fault = plant(kind, zone, [view for view in spare if view not in used], others, rng)
+        if fault is not None:
+            used.append(fault.view)
+            pictures.append((fault.view, fault.picture, fault.record()))
+    clean = [view for view in spare if view not in used][:SET_SIZE - len(pictures)]
+    return pictures + [(view, still.draw(zone, view.eye, view.toward), None) for view in clean]
 
 
 def draw(args: argparse.Namespace) -> int:
@@ -309,29 +401,193 @@ def draw(args: argparse.Namespace) -> int:
     if not eqgs:
         print(f"no zones in {OUTPUT / args.name}: run build first")
         return 1
+    folder = env_value("EQ_PATH")
+    reals = still.REAL_DUNGEONS if folder else ()
+    if not folder:
+        print("EQ_PATH is not set: no real dungeon is drawn, so no theme can pass by this run")
+    sets = deal(sorted(eqgs), reals, args.name)
     run = OUTPUT / args.name
     judges = run / "judges"
     shutil.rmtree(judges, ignore_errors=True)
-    judges.mkdir(parents=True)
+    for number in sorted({one.judge for one in sets}):
+        (judges / str(number)).mkdir(parents=True)
 
-    rng = random.Random(f"{args.name} zones")
-    themes = rng.sample(sorted(eqgs), len(eqgs))
-    kinds = [KINDS[k % len(KINDS)] for k in range(len(themes))]
-    rng.shuffle(kinds)
-    jobs = [(args.name, theme, f"z{k:02d}", kind, eqgs, judges)
-            for k, (theme, kind) in enumerate(zip(themes, kinds), 1)]
+    places: Dict[Tuple[bool, str], List[Set]] = {}
+    for one in sets:
+        places.setdefault((one.what == "real", one.zone), []).append(one)
+    jobs = [(args.name, places[place], eqgs, folder, judges) for place in sorted(places)]
     with ProcessPoolExecutor(args.jobs) as pool:
-        keys = list(pool.map(draw_zone, *zip(*jobs)))
+        results = list(pool.map(draw_place, *zip(*jobs)))
 
-    pictures = {name: line for key in keys for name, line in sorted(key.items())}
-    (run / "key.json").write_text(json.dumps({"run": args.name, "pictures": pictures}, indent=1),
-                                  encoding="utf-8", newline="\n")
-    for theme, key in zip(themes, keys):
-        planted = next((line["planted"] for line in key.values() if line["planted"]), None)
-        fault = f"{planted['kind']}, {planted['share']:.1%}" if planted else "NO FAULT PLANTED"
-        print(f"{theme:20s} {len(key):3d} pictures, {fault}")
-    print(f"{len(pictures)} pictures in {judges}, the key beside it, in "
-          f"{time.time() - start:.0f} s")
+    pictures = {name: line for key, _ in results for name, line in key.items()}
+    (run / "key.json").write_text(
+        json.dumps({"run": args.name, "pictures": dict(sorted(pictures.items()))}, indent=1),
+        encoding="utf-8", newline="\n")
+    for _, note in results:
+        print(note)
+    print(f"{len(pictures)} pictures for {len({one.judge for one in sets})} judges in {judges}, "
+          f"the key beside it, in {time.time() - start:.0f} s")
+    return 0
+
+
+# Scoring
+# ---------------------------------------------------------------------------
+
+def read_answers(pictures: Dict[str, dict], answers: Sequence[Tuple[str, dict]]
+                 ) -> Tuple[Dict[str, dict], Dict[str, List[str]]]:
+    """The judges' answers, each (file name, its content), against the key's ``pictures``.
+    Returns each picture's answer, and each set's "what gives it away" texts. Raises
+    ValueError, naming them, where a picture is not the key's, is answered twice or is left
+    out, or a score is not 1 to 5."""
+    judged: Dict[str, dict] = {}
+    away: Dict[str, List[str]] = {}
+    for source, content in answers:
+        for answer in content["pictures"]:
+            name = answer["file"]
+            if name not in pictures:
+                raise ValueError(f"{source}: {name} is not a picture of this run")
+            if name in judged:
+                raise ValueError(f"{source}: {name} is answered twice")
+            if answer["score"] not in (1, 2, 3, 4, 5):
+                raise ValueError(f"{source}: {name} has the score {answer['score']!r}")
+            judged[name] = answer
+        for said in content.get("zones", []):
+            if said.get("gives_it_away"):
+                away.setdefault(said["zone"], []).append(said["gives_it_away"])
+    missing = sorted(set(pictures) - set(judged))
+    if missing:
+        raise ValueError(f"no answer for {', '.join(missing)}")
+    return judged, away
+
+
+def at_once(answer: dict) -> bool:
+    """Whether the judge saw a fault in this picture at once."""
+    return any(fault["noticed"] == "at once" for fault in answer["faults"])
+
+
+def found(planted: dict, answer: dict) -> bool:
+    """Whether a fault of the answer, of any kind, lies in the planted fault's box, widened."""
+    left, top, right, bottom = planted["box"]
+    return any(left - BOX_MARGIN <= fault["x"] <= right + BOX_MARGIN
+               and top - BOX_MARGIN <= fault["y"] <= bottom + BOX_MARGIN
+               for fault in answer["faults"])
+
+
+def _mean(values: Sequence[float]) -> float:
+    return sum(values) / len(values)
+
+
+def tally(pictures: Dict[str, dict], judged: Dict[str, dict]) -> dict:
+    """The rule for a pass over one look. ``reals`` is each real dungeon's score, ``bar`` what
+    they give (None with none), ``planted`` a (file, judge, kind, found) for each planted
+    fault, ``counts`` whether enough of them were found, and ``themes`` each theme's score,
+    (judge, score) pairs, pictures with a fault at once and whether it passed."""
+    reals: Dict[str, List[int]] = {}
+    ours: Dict[str, List[str]] = {}
+    planted = []
+    for name, line in sorted(pictures.items()):
+        if line["what"] == "real":
+            reals.setdefault(line["zone"], []).append(judged[name]["score"])
+        elif line["what"] == "ours":
+            ours.setdefault(line["zone"], []).append(name)
+        elif line["planted"]:
+            planted.append((name, line["judge"], line["planted"]["kind"],
+                            found(line["planted"], judged[name])))
+    scores = {name: _mean(values) for name, values in reals.items()}
+    bar = _mean(list(scores.values())) - UNDER_THE_REAL if scores else None
+    counts = bool(planted) and sum(row[3] for row in planted) >= FOUND_SHARE * len(planted) - 1e-9
+    themes = {}
+    for theme, names in ours.items():
+        by_judge: Dict[int, List[int]] = {}
+        for name in names:
+            by_judge.setdefault(pictures[name]["judge"], []).append(judged[name]["score"])
+        score = _mean([judged[name]["score"] for name in names])
+        seen = sum(at_once(judged[name]) for name in names)
+        themes[theme] = {
+            "score": score,
+            "judges": [(judge, _mean(values)) for judge, values in sorted(by_judge.items())],
+            "at_once": seen, "pictures": len(names),
+            "passed": (counts and bar is not None and score >= bar - 1e-9
+                       and seen <= AT_ONCE_ALLOWED),
+        }
+    return {"reals": scores, "bar": bar, "planted": planted, "counts": counts, "themes": themes}
+
+
+def report(pictures: Dict[str, dict], judged: Dict[str, dict],
+           away: Dict[str, List[str]]) -> str:
+    """What ``score`` prints: the bar, the table, the planted faults and every fault seen at
+    once in our own sets."""
+    result = tally(pictures, judged)
+    return "\n\n".join([_bar_lines(result), _table(pictures, result, away),
+                        _planted_lines(result), _to_check(pictures, judged)])
+
+
+def _bar_lines(result: dict) -> str:
+    if result["bar"] is None:
+        return "No bar: no real dungeon was judged, so no theme can pass by this run."
+    reals = result["reals"]
+    each = ", ".join(f"{name} {score:.1f}" for name, score in sorted(reals.items()))
+    return (f"Bar: {result['bar']:.2f}, the mean of {len(reals)} real dungeons "
+            f"({result['bar'] + UNDER_THE_REAL:.2f}) less {UNDER_THE_REAL}: {each}.")
+
+
+def _table(pictures: Dict[str, dict], result: dict, away: Dict[str, List[str]]) -> str:
+    rows = ["| Theme | Score | Judges' scores | At once | Passes | What gives it away most |",
+            "|---|---|---|---|---|---|"]
+    for theme, row in sorted(result["themes"].items(), key=lambda item: -item[1]["score"]):
+        sets = sorted({line["set"] for line in pictures.values()
+                       if line["zone"] == theme and line["what"] == "ours"})
+        said = " / ".join(text for one in sets for text in away.get(one, []))
+        judges = ", ".join(f"{score:.1f} (judge {judge})" for judge, score in row["judges"])
+        said = said.replace("|", "/").replace("\n", " ")
+        rows.append(f"| {theme} | {row['score']:.2f} | {judges} | "
+                    f"{row['at_once']} of {row['pictures']} | "
+                    f"{'yes' if row['passed'] else 'no'} | {said} |")
+    return "\n".join(rows)
+
+
+def _planted_lines(result: dict) -> str:
+    planted = result["planted"]
+    if not planted:
+        return "No planted fault in this run, so THE LOOK DOES NOT COUNT."
+    hits = sum(row[3] for row in planted)
+    lines = [f"Planted faults: {hits} of {len(planted)} found (needs "
+             f"{math.ceil(FOUND_SHARE * len(planted) - 1e-9)}), so THE LOOK "
+             f"{'COUNTS' if result['counts'] else 'DOES NOT COUNT: no theme passes by it'}."]
+    for title, column, label in (("judge", 1, "judge {}"), ("kind", 2, "{}")):
+        for value in sorted({row[column] for row in planted}):
+            mine = [row for row in planted if row[column] == value]
+            count = sum(row[3] for row in mine)
+            lines.append(f"  by {title}: {label.format(value)}: {count} found, "
+                         f"{len(mine) - count} missed")
+    lines += [f"  missed: {name} (judge {judge}, {kind})"
+              for name, judge, kind, hit in planted if not hit]
+    return "\n".join(lines)
+
+
+def _to_check(pictures: Dict[str, dict], judged: Dict[str, dict]) -> str:
+    """Every fault a judge saw at once in our own sets, for the checker."""
+    lines = [f"  {name} (judge {line['judge']}, {line['zone']}) at {fault['x']},{fault['y']}: "
+             f"{fault['kind']}: {fault['what']}"
+             for name, line in sorted(pictures.items()) if line["what"] == "ours"
+             for fault in judged[name]["faults"] if fault["noticed"] == "at once"]
+    return "\n".join([f"Faults seen at once in our own sets, to check: {len(lines)}", *lines])
+
+
+def score(args: argparse.Namespace) -> int:
+    path = OUTPUT / args.name / "key.json"
+    if not path.is_file():
+        print(f"no {path}: run draw first")
+        return 1
+    pictures = json.loads(path.read_text(encoding="utf-8"))["pictures"]
+    try:
+        answers = [(source.name, json.loads(source.read_text(encoding="utf-8-sig")))
+                   for source in args.answers]
+        judged, away = read_answers(pictures, answers)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"error: {error}")
+        return 1
+    print(report(pictures, judged, away))
     return 0
 
 
@@ -346,17 +602,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     for name, function, help_text in (("build", build, "build the zones"),
-                                      ("draw", draw, "draw and shuffle the judges' pictures")):
+                                      ("draw", draw, "draw and deal the judges' pictures"),
+                                      ("score", score, "turn the answers into the table")):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--name", type=_run_name, required=True, help="the run's name")
-        command.add_argument("--jobs", type=int, default=JOBS, help=f"at once (default {JOBS})")
         command.set_defaults(function=function)
+        if name == "score":
+            command.add_argument("answers", nargs="+", type=Path,
+                                 help="the answers, a JSON file a judge")
+            continue
+        command.add_argument("--jobs", type=int, default=JOBS, help=f"at once (default {JOBS})")
         if name == "build":
             command.add_argument("--themes", nargs="+", choices=VALID_DUNGEON_THEMES,
                                  default=list(VALID_DUNGEON_THEMES), metavar="THEME")
             command.add_argument("--pack", default=PACK,
                                  help=f"the art pack (default {PACK}; \"\" for none)")
     args = parser.parse_args(argv)
+    sys.stdout.reconfigure(errors="replace")            # a judge may write any letter
     return args.function(args)
 
 

@@ -11,6 +11,8 @@
 5. The judges of the first look were agents started in this repository, so they were given its rules and its memory index. From the second look on they are of a kind that is given neither, and their pictures sit in a folder that doesn't name the project. That makes the two looks a little less alike; [task 6](cards/06-steady.md) says how much a score moves by itself.
 6. The bar is the score of real dungeons judged in the same look, less half a point, with two judges a theme on different pictures and at most five pictures of twenty with a fault seen at once (2026-12-25, after [the trial](../../../../acceptance/RESULTS-2026-12-25-control.md)). A verdict word failed a third of the real dungeons at the first judging and changed for 9 of 24 at the second. Half a point is a little more than one judge's wobble.
 7. A theme that has passed is not judged again for the first release. With twelve themes and this much wobble, one look in which all twelve pass would fail most of the time even if every theme were as good as the real ones.
+8. Task 7: `still.REAL_LIQUIDS` leaves out Guk's rock walls (`gukw1a1`, `gukw1a2`, `gukw1bl`, `gukw4`, `gukrw1`), which the trial's list took for water, and takes in `b1`, a red pool. `still` reads `EQ_PATH` from the environment, not from `.env`; `blind_look.py` reads both and passes the folder.
+9. Task 2: `key.json` is `{"run", "pictures": {file: {judge, set, what, zone, place, eye, toward, planted}}}`; `what` is ours, real or test, and `zone` a theme or a real dungeon's name. Each test set holds four planted faults, so a look has twelve. A judge is started from a session whose working folder is the pictures' new folder, because the `Explore` type is told that path.
 
 ## Follow-ups
 
