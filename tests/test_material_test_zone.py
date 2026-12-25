@@ -140,7 +140,8 @@ def test_a_set_added_to_the_library_shows_up(tmp_path, monkeypatch):
                         {"floor": "floor_wood_planks", "wall": "timber_square_planks"})
     entries = mz.select(mz.catalogue(), theme="zz_fake")
     assert [e.key for e in entries] == ["zz_fake"]
-    res = mtz.write(tmp_path / "out", theme="zz_fake", gallery_dir=None)
+    res = mtz.write(tmp_path / "out", theme="zz_fake", gallery_dir=None,
+                    textures="library")     # a test about the library's own pictures
     assert res.validated
     assert res.materials == ["dungeon_ceiling", "zz_fake_floor", "zz_fake_wall"]
     side = json.loads((res.build_dir / f"{res.name}.zone.json").read_text(encoding="utf-8"))

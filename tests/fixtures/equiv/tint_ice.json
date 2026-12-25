@@ -32,15 +32,15 @@
    "version": "d4735e3a265e16ee"
   },
   "tint_ice.eqg": {
-   "ice_rock_floor.dds": "a64116cbb22fe846",
-   "ice_wall.dds": "ae1b80ed0e86de04",
+   "ice_rock_floor.dds": "e00c85764dc74a9a",
+   "ice_wall.dds": "ca0c393979315507",
    "ter_tint_ice.ter": "c5df032759c49939",
    "tint_ice.zon": "76e203c34d51649e",
-   "ice_ceiling.dds": "ae1b80ed0e86de04",
-   "ice_floor.dds": "9436ef4c0dc13aa3",
-   "(the archive)": "c7d638dd5780c988"
+   "ice_ceiling.dds": "ca0c393979315507",
+   "ice_floor.dds": "3145d200e30755a1",
+   "(the archive)": "f29527755f6851af"
   },
-  "tint_ice.glb": "95e78b9bdf6ec053",
+  "tint_ice.glb": "fc507580bea321cd",
   "tint_ice.rooms.json": {
    "recipe": "6070e02824be8a7c",
    "rooms": "4f53cda18c2baa0c",
@@ -87,7 +87,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "575cbd07d6fafa6e",
    "zone_type": "fa91629af8d2220d",
-   "textures": "befbad1898eaa4ad",
+   "textures": "39d1e4fb019843ea",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9b68206a62dcef36",
    "layout": "e96745d9ab51ef77"

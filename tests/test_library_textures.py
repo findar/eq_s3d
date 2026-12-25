@@ -14,7 +14,7 @@ import pytest
 from generators.textures import library
 from generators.textures.base import TextureSpec
 from generators.textures.dds import dds_to_rgb
-from generators.textures.factory import generate_with_mode, get_provider
+from generators.textures.factory import generate_with_mode, get_provider, texture_mode
 from generators.textures.library import (GROUND, LIQUIDS, SURFACE_DEFAULTS, THEMES,
                                          LibraryProvider, floor_rgb, library_rgb, load_png, pick,
                                          tile)
@@ -122,8 +122,10 @@ def test_default_mode_draws_from_the_library_and_keeps_the_rest(no_api_keys):
     assert get_provider(surface_class="liquid", name="liquid_water").name == "library"
     # S-419: the pack has no lava, so lava is painted (``procedural``), not a placeholder.
     assert get_provider(surface_class="ground", name="wild_lava").name == "procedural"
-    # S-241: rooms too; the sky (no pick) keeps its recipe.
-    assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "library"
+    # S-241: cities' rooms too; the sky (no pick) keeps its recipe. A dungeon's rooms draw
+    # the painted pictures (S-501).
+    assert get_provider(surface_class="wall", name="city_wall").name == "library"
+    assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "pack"
     assert get_provider(surface_class="ceiling", name="city_ceiling").name == "procedural"
     # A surface with neither a pick nor a recipe still draws its labelled placeholder.
     bare = TextureSpec(name="wild_moss", base_color=(70, 110, 50), surface_class="ground")
@@ -288,7 +290,8 @@ def test_a_covered_floor_is_drawn_by_the_library_with_its_seed():
     name = "fortress_floor_covered_dirt"
     assert pick("fortress_floor_covered_nothing", "floor") is None
     spec = TextureSpec(name=name, base_color=(118, 104, 92), surface_class="floor", seed=5)
-    assert get_provider(surface_class="floor", name=name).name == "library"
+    with texture_mode("library"):       # by default a dungeon's floor is the painted pack's
+        assert get_provider(surface_class="floor", name=name).name == "library"
     rgb = dds_to_rgb(LibraryProvider().generate(spec))
     assert np.array_equal(rgb, covered_rgb(name, (118, 104, 92), 256, seed=5))
     # A band's door row takes the most, its row behind less, a whole floor the least

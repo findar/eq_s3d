@@ -9,7 +9,7 @@
   },
   "seed": 2
  },
- "seconds": 2.6,
+ "seconds": 3.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "dfa55ad874e91a41",
  "walk": {
@@ -42,24 +42,24 @@
    "veg_conifer.mod": "00fdf09f65138d89",
    "veg_conifer_bark.dds": "8637a7da9c88312e",
    "veg_broadleaf_leaf.dds": "40ce9ec8443a36fd",
-   "dungeon_rock_floor.dds": "7b99c3b078844c8a",
+   "dungeon_rock_floor.dds": "00e5c783e2a50d73",
    "veg_sapling_bark.dds": "d23afc7afe5eb029",
    "wild_plains.dds": "eec9307e46a6757a",
    "outdoor_dungeon_small.zon": "3ec52fff3e8b6103",
    "site_hide.dds": "1b1db921c9ed44e3",
    "wild_dirt.dds": "58ea14ce15cc87c9",
-   "dungeon_rock_wall.dds": "0ce71ad002d0889f",
+   "dungeon_rock_wall.dds": "08033630d2775a0c",
    "veg_broadleaf.mod": "e8555d32c512a849",
    "wild_drygrass.dds": "cfe4d02ba1cc9826",
    "site_stone.dds": "f08c77b9cd8d64fc",
    "veg_sapling.mod": "42fe19d9c7386d77",
    "site_fire_ring_stone_hide_canvas.mod": "43eea989d7c228b6",
    "wild_rim.dds": "60e7fcdb5b330a5b",
-   "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
+   "dungeon_rock_ceiling.dds": "08033630d2775a0c",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "cfe68b3c6fa2385c"
+   "(the archive)": "8b48f2ed04ec5f59"
   },
-  "outdoor_dungeon_small.glb": "927593c6604ad628",
+  "outdoor_dungeon_small.glb": "f7f562f75c9f39ec",
   "outdoor_dungeon_small.rooms.json": {
    "recipe": "7824b71651aece71",
    "rooms": "4f53cda18c2baa0c",
@@ -116,7 +116,7 @@
    "outdoor_dungeon": "c000a2a1e1bf2bf5",
    "vegetation": "43a31778fb70e686",
    "sites": "0e1be3fce9eb19fd",
-   "textures": "f7e2f2db60ce30da",
+   "textures": "a64520962d285db2",
    "sockets": "8b0f5ce419bcc585",
    "seeds": "cf27a48561229170",
    "layout": "26b2e9fff8dd2b72"

@@ -27,8 +27,10 @@ from exporters.gltf import preview, sidecar
 from scene import Light
 from .zone_spec import ZoneSpec
 from .textures.dds import blend_textures, dds_to_rgb
-from .textures.factory import pack_found, pack_source, texture_packs, texture_with_mode
+from .textures.factory import (pack_found, pack_source, setting_folders, texture_packs,
+                               texture_with_mode)
 from .textures.library import covered_parts
+from .textures.packed import DEFAULT_PACK, PACKS_SETTING  # noqa: F401 (also named from here)
 from .to_scene import to_scene
 from .backends import backend_for, BoxBackend
 
@@ -667,8 +669,6 @@ def district_themes(spec: ZoneSpec) -> List[Tuple[int, str]]:
 #: The pack every build reads unless :data:`PACKS_SETTING` names others: plain models for every
 #: recipe line (``scripts/make_fixture_pack.py``).
 FIXTURE_PACK = Path(__file__).resolve().parents[1] / "packs" / "fixture"
-#: The setting (the environment, else ``.env``) naming the pack folders a build reads instead.
-PACKS_SETTING = "EQ_S3D_PACKS"
 
 
 class NotInPacks(KeyError):
@@ -677,38 +677,20 @@ class NotInPacks(KeyError):
 
 
 def pack_folders() -> Tuple[Path, ...]:
-    """The pack folders a build reads: the fixture pack, unless :data:`PACKS_SETTING` names
-    folders, separated by ``os.pathsep`` (``;`` on Windows), each a pack (a folder with a
-    ``pack.toml``) or a folder of packs. A pack that may not be committed lives in such a folder
-    outside the repository; a build made with it can't be made again without it. A setting that
-    names no pack is refused, naming it. Inside
-    :func:`asked_pack` the asked pack's folder goes before them."""
-    import os
-    from core.env import env_value
-    from packs import MANIFEST
+    """The pack folders a build reads, first wins: the asked pack's inside :func:`asked_pack`;
+    then the folders :data:`PACKS_SETTING` names (``textures.factory.setting_folders``), or
+    where it is unset the fixture pack; then the accepted painted pictures, :data:`DEFAULT_PACK`
+    (S-501). Props come from the packs before it, as it holds no model. A pack that may not be
+    committed lives in a folder outside the repository that the setting names; a build made with
+    it can't be made again without it."""
+    named = setting_folders() or (FIXTURE_PACK,)
+    return tuple(dict.fromkeys((*_asked_folders(), *named, DEFAULT_PACK)))
 
+
+def _asked_folders() -> Tuple[Path, ...]:
+    """The folder of the pack asked for by name (:func:`asked_pack`), if one is."""
     asked = _asked_pack.get()
-    if asked:           # asked for by name (asked_pack): its folder first, then the rest
-        token = _asked_pack.set("")
-        try:
-            rest = pack_folders()
-        finally:
-            _asked_pack.reset(token)
-        return tuple(dict.fromkeys((PACKS_HOME / asked, *rest)))
-    raw = (env_value(PACKS_SETTING) or "").strip()
-    if not raw:
-        return (FIXTURE_PACK,)
-    out: List[Path] = []
-    for part in filter(None, (p.strip() for p in raw.split(os.pathsep))):
-        folder = Path(part)
-        if (folder / MANIFEST).is_file():
-            out.append(folder)
-        elif folder.is_dir():
-            out += sorted(d for d in folder.iterdir() if (d / MANIFEST).is_file())
-    if not out:
-        raise ValueError(f"{PACKS_SETTING}={raw!r} names no pack: a folder with a {MANIFEST}, "
-                         "or a folder of them")
-    return tuple(dict.fromkeys(out))
+    return (PACKS_HOME / asked,) if asked else ()
 
 
 #: Where the committed packs are: :func:`offered_packs` reads it on each call.
@@ -833,19 +815,21 @@ def shelf() -> Shelf:
     return _SHELVES[folders]
 
 
-_SHEETS: Dict[Tuple[Path, ...], tuple] = {}
+_SHEETS: Dict[Tuple[Tuple[Path, bool], ...], tuple] = {}
 
 
 def pack_sheets() -> tuple:
     """The texture sheets of the packs a build reads now (:func:`pack_folders`), in their
     order, each ``textures.packed.read`` (no model measured, so a build with no Decor loads
-    none), read once per process."""
+    none), read once per process. The default pack is marked ``by_default`` unless it was also
+    asked for or named by the setting."""
     from .textures.packed import read
 
-    folders = pack_folders()
-    if folders not in _SHEETS:
-        _SHEETS[folders] = tuple(read(f) for f in folders)
-    return _SHEETS[folders]
+    named = (*_asked_folders(), *setting_folders())
+    key = tuple((f, f == DEFAULT_PACK and f not in named) for f in pack_folders())
+    if key not in _SHEETS:
+        _SHEETS[key] = tuple(read(f, by_default) for f, by_default in key)
+    return _SHEETS[key]
 
 
 def _plan_centre(model: TerFile) -> Tuple[float, float]:
