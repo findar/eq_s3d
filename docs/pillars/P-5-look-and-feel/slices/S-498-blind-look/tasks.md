@@ -19,7 +19,7 @@ Expected merges into master: 4, then the look.
   - Type: agent · Size: M · Depends: 1, 7
   - Owns: `scripts/blind_look.py`, `tests/test_blind_look.py` (new), `tests/test_still.py` (only where it holds how `draw` deals), `docs/acceptance/BLIND.md` (new), docs/acceptance/README.md
 
-- [ ] 3. The counts
+- [x] 3. The counts
   - Card: [cards/03-counts.md](cards/03-counts.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: `analyzer/look_faults.py` (new), `scripts/blind_look.py`, `scripts/parts.toml`

@@ -13,6 +13,7 @@
 7. A theme that has passed is not judged again for the first release. With twelve themes and this much wobble, one look in which all twelve pass would fail most of the time even if every theme were as good as the real ones.
 8. Task 7: `still.REAL_LIQUIDS` leaves out Guk's rock walls (`gukw1a1`, `gukw1a2`, `gukw1bl`, `gukw4`, `gukrw1`), which the trial's list took for water, and takes in `b1`, a red pool. `still` reads `EQ_PATH` from the environment, not from `.env`; `blind_look.py` reads both and passes the folder.
 9. Task 2: `key.json` is `{"run", "pictures": {file: {judge, set, what, zone, place, eye, toward, planted}}}`; `what` is ours, real or test, and `zone` a theme or a real dungeon's name. Each test set holds four planted faults, so a look has twelve. A judge is started from a session whose working folder is the pictures' new folder, because the `Explore` type is told that path.
+10. Task 3: `blind_look.py count` prints `analyzer.look_faults.COUNTS`. Its rules name materials by hand (the first look's), so a new floor, roof or wall material is counted nowhere until it is added to those tables.
 
 ## Follow-ups
 
