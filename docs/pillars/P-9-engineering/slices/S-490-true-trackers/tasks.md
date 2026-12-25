@@ -9,7 +9,7 @@ Expected merges into master: 1. Task 2 is the lead's, in the MAIN checkout.
 
 ## Tasks
 
-- [ ] 1. The tool shows only what can start
+- [x] 1. The tool shows only what can start
   - Card: [cards/01-ready.md](cards/01-ready.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/task_status.py`, `tests/test_flow_scripts.py`
