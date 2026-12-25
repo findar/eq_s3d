@@ -13,6 +13,8 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [ ] Nothing under `tests/fixtures/equiv/` changes. `python scripts/check_commits.py master..HEAD` is clean.
 - [ ] `tests/test_equiv.py`: a case that lacks what it holds isn't recorded; a refused build isn't recorded without `refused`, and is with it; every case names something. No new build: hand it a made-up result.
 - [ ] The docstring's "Recorded in ..." part describes both fields.
+- [ ] **In a commit of its own: the heavy-run lock is first come, first served.** Today everyone who waits asks again every five seconds and whoever asks at the right moment gets it: on 2026-12-25 a finished branch's tests waited 45 minutes while eight later runs went before them. `run` in [`scripts/heavy.py`](../../../../../../scripts/heavy.py) puts a ticket in a folder beside the lock (`heavy.queue/`, named by the time it came and its process), holds an OS lock on it as it does on `heavy.lock`, and only tries for the lock when no older ticket is held; a ticket nobody holds is a dead run's and is removed. `status` lists who waits, in order. A run started by the older script still works beside it.
+- [ ] `tests/test_heavy.py` (new), in under five seconds and with a lock folder of its own (never the real one): three runs that come one after another start in that order; a run that dies while it waits doesn't hold up the next.
 - [ ] Quick tier under the lock: `python scripts/heavy.py run -- python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`.
 
 ## Pitfalls

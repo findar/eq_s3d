@@ -20,7 +20,7 @@ Expected merges into master: 5, one a task.
 - [ ] 3. A corpus case says what it is there for
   - Card: [cards/03-corpus.md](cards/03-corpus.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `scripts/equiv.py`, `tests/test_equiv.py`
+  - Owns: `scripts/equiv.py`, `tests/test_equiv.py`, `scripts/heavy.py`, `tests/test_heavy.py` (new)
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
