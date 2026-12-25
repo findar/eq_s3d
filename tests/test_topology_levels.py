@@ -190,10 +190,12 @@ def _spec_hash(spec) -> str:
 # classic_eq recaptured by S-440 task 7: the climax room_11 is grown to 0.64 of room_6's floor,
 # its own shape kept (99.8 x 156 u), and room_6 keeps its 156 x 156; the rooms are placed at the
 # climax's own draw, so room_11 grows in place and every other room stands as drawn.
+# classic_eq, warren and ogre recaptured by S-493 tasks 1 and 5 (roofs of the walls' rock; laid
+# floors and roofs flat); ogre by task 5 alone. No room or corridor moves in plan.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "f7890496dfca6f836ea84931761afdc11b78b2c62eacbd6c899ed1fd296fcbf7"),
+                   "baf29a8b505658c9e785e3343c3e416997a6f73300408559a91b7918d941738f"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
@@ -201,7 +203,7 @@ GOLDENS = {
     # builds flush, as with no tag.
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "d60253ecb69cedd5fd7ac73d60074fbb4a1b67985a1e9c26944f5cbb00fc2db3"),
+               "a9c5f9739a4f1e6485a3d92b68ed19d4ef095575fcdb5b995c90530c22fb8140"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
@@ -262,7 +264,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "945a27ffe9552757f02ba0229c042010b8241af0406578aeed6eb08c6de592d8"),
+             "5b43f9b76c0f400d0e4342ee21f5c0fb1ffb149cec30d7819e8de98c007a049e"),
 }
 
 

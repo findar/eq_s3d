@@ -171,8 +171,10 @@ DECORATED = {
 # it): c4ac9648, through the bone room's walls and door frames alone.
 # Recaptured by S-488 task 4 (a rough corridor's walls in 8 u pieces, not 16): the build has two rough
 # corridors; the entry moves, its walls and its two rocks, and nothing else.
+# Recaptured by S-493 tasks 1 and 5: rock walls bring their own roofs, laid floors and roofs lie
+# flat, and the features that read a floor's rise follow.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "b9350154cee370db5db040ed8ba1e4ad236e296f9b054be1e5c2457e384eb5ca")
+        "c4151025e4bf14006231639fa999f327a8b82acc39ad4dcecc96efa324f4530c")
 
 
 def _spec(fields, seed, decor, name="dec"):

@@ -133,21 +133,23 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: intrusion case at S-455 task 10: the fortress grammar joins its wings' roots by a hall, never
 #: goes down a stair to the keep and puts the throne up a stair hall. And again when its way to
 #: the keep went mostly level (a giant's fortress stood too tall for its hill).
+#: Recaptured by S-493 tasks 1 and 5: rock walls bring their own roofs (materials), and floors and
+#: roofs in laid pictures lie flat (the Outlines' lift and drop, and what reads them).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "78c945217803edb803984778d608db81a9897f1e99af30f51e37093813f71ff8",
+        "d8a261e6d303d81cb0be0937b90b412831efa90bd380e27addbd174273e2a863",
     ('warren', 16, 2, ()):
-        "5a2aa196fbdfd30df40f44f26715c2d8eb9e3588b883ad7cf57c66fd2c8c063d",
+        "95704ac1bd64c3699ec9ec3c5b18b5108523559cd31a67c55a070157ba7f78d2",
     ('tomb', 30, 3, ()):
-        "c0df4c687cca459f2041be0a55c840aa1d6006a80d311ad0d20f712b76c4887a",
+        "d1bac441133b10e51b7d09fd67fede83af75479fd0b58d7defada2013e109acb",
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "af5fa2270579ea686db37c0783dd95896ed40b65d18725574ed03a9bd0c8e323",
+        "177f1d885b7739ac4fbf57dfd2f23e98cd28e3ff4e6944cf4789ee0f508b018f",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "d793f8e3569f1b0d3ee4d1e439578ee952cc826519e93774a73a502cbff4ba2b",
+        "135a324a3daa9b2ae41a350d079256a7ecdee96d2aa32466dae1ca92b5e699a8",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "d219f5a9adc0f9d1db634fbdf2bc1934b39f49546a7a56a882b21512478621d2",
+        "ec2505c77d62fb6986c80f7a6a56b6a61f445188057e426ee746b3ba0f5bb9b7",
     ('linear', 30, 7, ()):
-        "8cdfb175575cf9339e4d09994537af9dc77e1ae0377d42a4f44c9ee55a512549",
+        "4643cce92dafee9d99095ddefc0f635ebf26f033d90023c334aafacd044dd150",
 }
 
 
