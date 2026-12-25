@@ -1,0 +1,51 @@
+# A candidate theme file for corrupted_sanctum (S-496 task 1): the temple's shapes in sick dark colours.
+#
+# The theme's own file (rules/themes/corrupted_sanctum.toml) with colours_hold = "every zone" and the
+# surfaces a set of pictures is painted for. stage.py reads it; no build does. A row's family
+# says how a picture is laid and how large it is.
+
+place = 70
+colours_hold = "every zone"
+beside = ["tomb", "sunken_ruin"]
+against = ["fortress", "warren", "temple", "wizard_lair", "mine_delve"]
+
+[colours.floor]
+rgb = [84, 66, 76]
+words = "defiled temple flagstone, dark stains"
+
+[colours.wall]
+rgb = [98, 74, 88]
+words = "blighted shrine stone, profane sigils"
+
+[liquids]
+water = "void"
+slime = "blood"
+
+[wood]
+painter = "planks"
+rgb = [78, 62, 54]
+
+[[pools]]
+room = "inner_sanctum"
+form = "basin"
+chance = 0.3
+
+[[pools]]
+room = "ossuary"
+form = "slime"
+chance = 0.15
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { block = [48, 24], bevel = 1, grain = 0.35, frieze = "meander", panel = "wreath" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "veined", accent = [128, 66, 98], color = [44, 30, 40], veins = 0.8, layout = "pinwheel", block = [120, 40] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { bond = "running", color = [62, 46, 56] }
