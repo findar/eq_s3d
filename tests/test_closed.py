@@ -13,6 +13,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.closed import closed_report
 from analyzer.traverse import validate
+from generators.geometry import MeshBuilder, _ensure_materials
 from generators.pipeline import generate_validated
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 from scene import HIDDEN, OPAQUE, SEE_THROUGH, Material, Mesh, Model, Scene
@@ -232,3 +233,44 @@ def test_a_built_dungeon_without_one_rooms_roof_fails_by_that_rooms_name(dungeon
     report = _checked(replace(scene, world=replace(scene.world, mesh=open_mesh)), spec)
     assert not report.closed
     assert room.id in [s.place for s in report.see_out], [*map(str, report.see_out)]
+
+
+# ---------------------------------------------------------------------------
+# The two doorway faults (S-489 task 2)
+# ---------------------------------------------------------------------------
+
+def _rough_leg_mesh(dx, dy):
+    """A rough passage running the way (dx, dy) between two rooms, its ends 2 u inside them as a
+    build's are, so both of its mouths splay."""
+    length, inset = 120.0, 2.0
+    far = 60.0 + length
+    sides = {(1, 0): ("E", "W"), (-1, 0): ("W", "E"), (0, 1): ("N", "S"), (0, -1): ("S", "N")}[dx, dy]
+    rooms = [RoomSpec(name, x, y, width=60.0, depth=60.0, height=30.0, open_walls=[side])
+             for name, x, y, side in (("a", 0.0, 0.0, sides[0]), ("b", dx * far, dy * far, sides[1]))]
+    start, end = 30.0 - inset, 30.0 + length + inset
+    cor = CorridorSpec("c", dx * start, dy * start, dx * end, dy * end, width=18.0, height=15.0,
+                       from_room="a", to_room="b", rough=0.1)
+    spec = ZoneSpec(name="c", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0),
+                    rooms=rooms, corridors=[cor])
+    _ensure_materials(spec)
+    mb = MeshBuilder()
+    mb.add_corridor(cor, spec)
+    return mb
+
+
+@pytest.mark.parametrize("dx, dy", [(1, 0), (-1, 0), (0, 1), (0, -1)], ids=["+x", "-x", "+y", "-y"])
+def test_a_rough_legs_roof_is_as_wide_as_its_floor(dx, dy):
+    mb = _rough_leg_mesh(dx, dy)
+
+    def pieces(up):
+        """The plan corners of each floor (``up`` 1) or roof (-1) piece, two triangles each."""
+        triangles = [(p.v1, p.v2, p.v3) for p in mb.polygons if mb.vertices[p.v1].nz * up > 0.5]
+        return sorted(sorted({(round(mb.vertices[i].x, 3), round(mb.vertices[i].y, 3))
+                              for i in first + second})
+                      for first, second in zip(triangles[::2], triangles[1::2]))
+
+    floor = pieces(1)
+    across = 1 if dx else 0
+    assert any(abs(corner[across]) > 9.0 for piece in floor for corner in piece), "no mouth widened"
+    assert pieces(-1) == floor
+

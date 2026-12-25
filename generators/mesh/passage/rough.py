@@ -210,7 +210,7 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
             wall(p1, b1 - s1[i + 1], p0, b0 - s1[i], z1, z0, h1, h0, back, back=True)
         else:
             floor_quad((a0, p0, z0), (b0, p0, z0), (b1, p1, z1), (a1, p1, z1))
-            mb.add_quad((a0, p1, h1), (b1, p1, h1), (b0, p0, h0), (a0, p0, h0),
+            mb.add_quad((a1, p1, h1), (b1, p1, h1), (b0, p0, h0), (a0, p0, h0),
                         normal=(0, 0, -1), material=ceiling_mat)
             wall(p1, a1 + s0[i + 1], p0, a0 + s0[i], z1, z0, h1, h0, back, back=True)
             wall(p0, b0 - s1[i], p1, b1 - s1[i + 1], z0, z1, h0, h1, fore)
