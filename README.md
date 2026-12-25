@@ -36,10 +36,8 @@ Where to go next:
   the zone can always be solved.
 - **Fits rooms to their Purpose.** Each room gets a type that suits the zone's Purpose, sized
   for the race that lives there (giant halls dwarf a froglok warren), with an optional lava, ice
-  or water tint. For now, rooms are furnished with stock EverQuest models (Props) copied from
-  your own install; [step 465](docs/pillars/P-9-engineering/slices/S-465-packs/tasks.md) is
-  replacing them with models from asset packs (`packs/`). Encounters and boss spots are written
-  down as suggestions; nothing is spawned.
+  or water tint. Rooms are furnished with simple models (Props) from the asset packs in
+  [`packs/`](packs). Encounters and boss spots are written down as suggestions; nothing is spawned.
 - **Lets you walk it in the browser.** The Three.js viewer has WASD movement at EverQuest scale,
   a top-down map, room labels, and overlays for lights, regions and gates. The side panel shows
   which server and frontend build are running, and warns when either is out of date.
@@ -80,9 +78,9 @@ cp .env.example .env
 # Edit .env — set EQ_PATH to your RoF2 install
 ```
 
-You need Python 3.12 or newer. A legally obtained RoF2 client install is optional: the tool
-reads it to measure style and, until asset packs take over, to copy stock models into your own
-builds. No game assets are distributed with this repo.
+You need Python 3.12 or newer. A legally obtained RoF2 client install is optional: only the scripts
+that measure EverQuest's own zones read it. No build needs it or copies anything from it, and no
+game assets are distributed with this repo.
 
 ### Install it
 
@@ -135,8 +133,7 @@ date, the side panel shows a warning banner.
 (`server/app.py` and everything it imports) runs under [Pyodide](https://pyodide.org) in a web
 worker, and the viewer sends its `/api/` requests there instead of to a server. Anyone can
 generate, walk and download zones on the site. The first visit downloads the Python runtime,
-which takes a minute or so, and builds run slower than on a local server. There's no EverQuest
-install behind the site, so stock models are off there.
+which takes a minute or so, and builds run slower than on a local server.
 
 Edits you save to the config files on the site (today that's the rules page) are kept in your
 browser and come back on your next visit. The **Your edits** button at the bottom left

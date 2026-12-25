@@ -8,7 +8,8 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 - [ ] 1. Liquids as rules
   - Card: [cards/01-rules.md](cards/01-rules.md)
-  - Type: agent · Size: M · Depends: step 421 closed
+  - Type: agent · Size: M · Depends: —
+  - Waits: step 421 closed
   - Owns: `rules/liquids/`, `generators/textures/painters/liquids.py` (the specs only), `generators/textures/recipes.py` (`LIQUID_LOOKS`), `generators/rule_schema.py` (the liquids schema), their tests
 
 - [ ] 2. The liquid test zone

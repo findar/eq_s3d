@@ -37,7 +37,7 @@ Each room's shape, roof, floor and doorways.
 stood in two heights.
 [Task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md)
 fixes that and re-points the seed. 427.2 passed. 427.3's walkway passed in the browser on
-2026-12-23; only its throne, on the local server, is left.
+2026-12-23; only its throne is left.
 
 #### What changed
 
@@ -72,13 +72,13 @@ down to the walkway.
 Go to **room_11**, the ogres' throne room. Its walkway runs east to west, from its one door in
 the east wall, with raised floor on the north and south sides (the south side a narrow ledge,
 about half again as high as the north) and the throne standing on the walkway's floor at its west end.
-The throne is a stock model, which the GitHub Pages site can't show; look at it on the local
-server ([the same link there](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=12&generate=1&focus=room_11)).
+The throne is our own model now, so the site shows it. The link asks for Decor normal: with no Decor
+(the page's default) no throne is placed.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=12&generate=1&focus=room_11)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=12&generate=1&focus=room_11)
 
 - [x] **[MUST]** Does the walkway read as the way through the room, with the sides raised above it? (Yes, 2026-12-23.)
-- [ ] **[SHOULD]** On the local server, does the throne on the walkway look like a fair place for it?
+- [ ] **[SHOULD]** Does the throne on the walkway look like a fair place for it?
 
 #### Known, not this step
 
@@ -174,11 +174,10 @@ each test.
 The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11** in
 seed 3: step 455 and its task 10 laid the fortresses out again (a sarnak with no theme builds a
 fortress), and seed 1's throne room has no stage any more. The stage runs along the room's east end, with its steps down on its west front, and the throne stands on
-it, with a brazier on each side. The throne is a stock model, which the GitHub Pages site can't
-show, so this link is the local server's. It asks for Decor normal: with no Decor (the page's
-default) no throne is placed.
+it. The throne is our own model now, so the site shows it. The link asks for Decor normal: with no
+Decor (the page's default) no throne is placed.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=3&generate=1&focus=room_11)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=3&generate=1&focus=room_11)
 
 - [ ] **[SHOULD]** Does the throne on the stage look like the room's focus from the doors?
 

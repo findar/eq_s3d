@@ -1,6 +1,6 @@
 # Requirements — S-408 Great hall first (roadmap step 408)
 
-> **STATUS: roadmap step 408, ready.** Drafted 2026-12-10 at master `3758e2c2` by the lead.
+> **STATUS: roadmap step 408, stopped 2026-12-10: measured, no change.** Drafted 2026-12-10 at master `3758e2c2` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
