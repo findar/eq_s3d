@@ -1,7 +1,7 @@
 # The checkout is still how the server and the page run; this installs the generator and its
 # command line. scripts/check_install.py proves an installed copy builds what the checkout does.
 [build-system]
-requires = ["setuptools>=67"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,6 +9,8 @@ name = "eq-s3d"
 version = "0.1.0"
 description = "Procedural EverQuest zone generator: builds a walkable zone and writes it as .eqg and glTF"
 readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE", "CREDITS.md"]
 requires-python = ">=3.12"
 # requirements.txt's versions exactly: they decide a build's bytes (tests/test_install.py).
 dependencies = [

@@ -268,11 +268,22 @@ SDF caves) and why we chose what we did.
 ## Contributing
 
 Contributions are welcome. Please open an issue before you start on anything big, and run the
-tests before you send changes. [`ROADMAP.md`](ROADMAP.md) shows what's in progress and what's
-open.
+tests before you send changes. A change you send in comes under the same licence as the rest
+(see "License"). [`ROADMAP.md`](ROADMAP.md) shows what's in progress and what's open.
 
 ## License
 
-MIT. EverQuest is a registered trademark of Daybreak Game Company LLC. This project is not
+eq_s3d is under the [PolyForm Noncommercial License 1.0.0](LICENSE). The project is
+source-available: you may use it, change it and share it for anything but business. Making
+levels for a game that is sold is business too. If you want to do that, ask first by opening an
+issue. Every version published before this licence took its place stays under MIT.
+
+The licence doesn't cover the CC0 art in [`packs/fixture/`](packs/fixture),
+[`packs/made_props/`](packs/made_props), [`packs/wildenza_psx/`](packs/wildenza_psx) and
+[`assets/textures/kenney-retro-fantasy/`](assets/textures/kenney-retro-fantasy), which stays free
+for anyone. Nor does it cover the painted pictures in [`packs/painted_all/`](packs/painted_all),
+which say MIT themselves.
+
+EverQuest is a registered trademark of Daybreak Game Company LLC. This project is not
 affiliated with or endorsed by Daybreak Game Company LLC. No EverQuest game assets are included
 or distributed.

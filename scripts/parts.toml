@@ -143,7 +143,6 @@ modules = [
 may_import = []
 modules = [
     "packs.wildenza_psx.convert",
-    "packs.stayretro_mushrooms.convert",
 ]
 
 # Reads asset packs from disk.
