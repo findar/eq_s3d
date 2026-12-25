@@ -10,6 +10,21 @@ and full Done rows, is kept in
 This file is integration state: it is written only in the integration step from the main
 checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
+## First release
+
+What is left of the finish line in [`GOALS.md`](GOALS.md#first-release), part by part. A part is done
+when its proof passes, not when its steps close. "To slice" is work with a filed item and no slice
+yet; it opens as workers come free, in the order given.
+
+| Part | Proof | Work, in order | State |
+|---|---|---|---|
+| No gap a player can see out of | the walk gate refuses a build with one, over every theme and 40 seeds | [step 489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | in flight |
+| Roofs and floors that match their walls | a test over every theme and many seeds | [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md); laid stone lies flat ([P-5-412](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-412), [P-5-413](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-413)); the five themes' own materials ([P-5-407](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-407)); the tomb's and temple's rock ([P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418)) | step 493 queued; the rest to slice |
+| Passes a blind look, theme by theme | [the blind look](docs/acceptance/RESULTS-2026-12-25-blind.md) again: twelve verdicts of "pass" | pictures that start at the stone's edge ([P-5-414](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-414), [P-5-415](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-415), [P-5-416](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-416), [P-5-399](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-399)); door frames ([P-5-417](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-417)); boulders ([P-5-32](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-32)); the corner trim ([P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411)); a script that repeats the look | to slice |
+| Installs as a package | `scripts/check_install.py` on a clean machine | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md); the licence | in flight |
+| Opens in the RoF2 client and in Godot | one level of each theme, walked in both | fresh exports for the client, a theme at a time; the same levels in [`godot/`](godot/README.md) | to slice, once the looks above land |
+| Cities and wilderness marked as early | the page and [`README.md`](README.md) say so | a small change | to do |
+
 ## In flight
 
 - **Re-architecture phase 4d closed on 2026-12-24** ([P-9](docs/pillars/P-9-engineering/PLAN.md)), at its stop point after step 8, with its "Done when" run over the whole phase at master `54aec35e` ([step 486's archive](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/archive.md#the-phases-done-when)). Its steps: 1, the theme brief ([469](docs/pillars/P-9-engineering/slices/S-469-theme-brief/archive.md), with its additions [472](docs/pillars/P-9-engineering/slices/S-472-brief-layouts/archive.md), [473](docs/pillars/P-9-engineering/slices/S-473-brief-structure/archive.md), [474](docs/pillars/P-9-engineering/slices/S-474-brief-structure-more/archive.md), [475](docs/pillars/P-9-engineering/slices/S-475-stock-fidelity/archive.md), [479](docs/pillars/P-9-engineering/slices/S-479-brief-structure-mouldings/archive.md) and [480](docs/pillars/P-9-engineering/slices/S-480-brief-structure-shapes/archive.md)); 2, the "add one theme" test ([476](docs/pillars/P-9-engineering/slices/S-476-add-theme-test/archive.md)); 3, one file per theme ([477](docs/pillars/P-9-engineering/slices/S-477-theme-files/archive.md)); 4, a name test becomes a flag ([478](docs/pillars/P-9-engineering/slices/S-478-theme-flags/archive.md)); 5, a default for a theme with no row ([481](docs/pillars/P-9-engineering/slices/S-481-theme-defaults/archive.md)); 6, the list from the folder ([484](docs/pillars/P-9-engineering/slices/S-484-theme-list/archive.md)); 7, the checks ([485](docs/pillars/P-9-engineering/slices/S-485-theme-checks/archive.md)); 8, the brief reads the theme files ([486](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/archive.md)). A theme is one file, and the brief an art tool reads comes from it. Next in the plan, for the lead to open by priority, neither opened yet: phase 5 step 5, and the four steps the plan adds after step 8.

@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 3 | 0 | 3 | 1 | 49 | 56 | 78 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 3 | 0 | 0 | 9 | 13 | 13 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 23 | 36 | 28 | 4 | 187 | 278 | 148 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 30 | 36 | 29 | 5 | 187 | 287 | 148 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 3 | 0 | 0 | 0 | 20 | 23 | 34 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 17 | 3 | 9 | 3 | 73 | 105 | 108 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 70 |
-| **All** | **53** | **42** | **47** | **8** | **394** | **544** | **521** |
+| **All** | **60** | **42** | **48** | **9** | **394** | **553** | **521** |
 
 ## Waiting on the user
 
@@ -115,7 +115,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-4](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-4) | Stairs: two shapes, all alike, square in caves | open | the user, 2026-11-22, in [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes); steps [8](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) and [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) archives |
 | [P-5-13](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-13) | Shoreline below water; 150 u vs 160 u position drift (size half fixed, `a21413f`) | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-5-31](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-31) | Room view's slow first call | parked | [step 15 archive](docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/archive.md) |
-| [P-5-32](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-32) | Boulders as short pillars; sunken court; flared columns | parked | [step 9 archive](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) |
+| [P-5-32](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-32) | Boulders are square-cut blocks | open | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-33](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-33) | Look: water's edge at a doorway | waiting | [step 24 archive](docs/pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/archive.md) |
 | [P-5-35](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-35) | Look: [step 26](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/tasks.md) task 10's Bridges, dais decor, stalactite | waiting | [step 26 archive](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) |
 | [P-5-36](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-36) | Look: [step 29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md) cave clumps | waiting | [step 29 archive](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) |
@@ -199,6 +199,16 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-408](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-408) | A brick doorway frame smears beside the opening | open | [step 483 archive](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/archive.md#follow-ups) |
 | [P-5-410](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-410) | A small see-through gap over a tomb doorway, under a curved ceiling | open | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
 | [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | A carved band doesn't turn a room's corner cleanly: a trim piece over the corner | open | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
+
+| [P-5-412](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-412) | Laid paving bends over a floor's humps | open | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-413](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-413) | Laid roofs hang in folds like cloth | open | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-414](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-414) | Pit and pool sides in broken floor paving | open | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-415](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-415) | Ceiling panels cut at walls where whole ones fit | open | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-416](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-416) | Carved panels lose a side in the wizard's lair | open | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-417](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-417) | No door frames on the plain dungeon brick | open | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418) | The tomb's and temple's rock is painted as set stones | waiting | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-419](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-419) | Rock picture jumps at a wall's bend | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
+| [P-5-420](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-420) | Brick courses cut at floors, roofs and platforms | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 
 ### P-6 Iterative feedback
 

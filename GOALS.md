@@ -18,6 +18,19 @@ These hold for the life of the project. The detail is in
 | <a id="g-4"></a>G-4 | **A starting point for a person.** The output loads and is easy to finish by hand. |
 | <a id="g-5"></a>G-5 | **One generator, many outputs.** A build is a neutral scene. An EverQuest `.eqg` is one export of it and a glTF scene for game engines is another. The generator installs and runs as a library, with no EverQuest install and no EverQuest art. |
 
+## First release
+
+Set 2026-12-25. The first release is dungeons only. It is done when:
+
+- all twelve dungeon themes build with no gap a player can see out of, and with roofs and floors that
+  match their walls;
+- all twelve pass a blind look: viewers who don't know the project judge pictures of random builds
+  ([the first one](docs/acceptance/RESULTS-2026-12-25-blind.md));
+- it installs as a package;
+- a level opens in the EverQuest RoF2 client and in Godot.
+
+Cities and wilderness are not part of it, and stay marked as early.
+
 ## Priorities now
 
 Set 2026-12-12, Priority 0 added 2026-12-21, phase 4d added to it 2026-12-22; the owner changes them. Work is opened only for these, highest first, top down
