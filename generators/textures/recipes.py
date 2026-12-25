@@ -33,6 +33,9 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 RECIPES_PATH = Path(__file__).resolve().parent.parent.parent / "styles" / "texture_recipes.json"
 SURFACES = ("floor", "wall", "ceiling")
+#: The texture families that are natural ground or raw rock, nothing laid (S-493): a wall of one
+#: roofs itself (``wall_styles._roof_walls``).
+NATURAL = ("cave_rock", "earth", "ice")
 
 
 class RecipeError(ValueError):
@@ -65,7 +68,8 @@ class RecipeBook:
 
     def resolve(self, name: str) -> Optional[Recipe]:
         """The recipe for Material_Name *name*, or ``None`` for a name that
-        isn't ``<set>_<floor|wall|ceiling>``."""
+        isn't ``<set>_<floor|wall|ceiling>``. A ceiling with no entry of its own takes its
+        wall's recipe where that is natural (S-493): rock walls, a rock roof."""
         tex_set, _, surface = name.rpartition("_")
         if surface not in SURFACES or not tex_set:
             return None
@@ -86,6 +90,10 @@ class RecipeBook:
             if hits:
                 e = hits[0]
                 return Recipe(e.family, {**self.families[e.family], **dict(e.params)}, source)
+        if surface == "ceiling":
+            wall = self.resolve(f"{tex_set}_wall")
+            if wall is not None and wall.family in NATURAL:
+                return wall
         family = self.fallback[surface]
         return Recipe(family, dict(self.families[family]), "fallback")
 

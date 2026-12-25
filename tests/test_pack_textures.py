@@ -230,3 +230,25 @@ def test_a_covered_floor_of_a_pack_floor_is_that_floor_under_its_ground(tmp_path
         assert generate_with_mode(TextureSpec(name="temple_floor_covered_dirt", base_color=COLOUR, size=SIZE,
                                               surface_class="floor", seed=5))[1] != "pack"
     assert generate_with_mode(spec) == before
+
+
+def test_a_rock_roof_or_floor_with_no_picture_takes_its_walls(tmp_path):
+    """S-493: a natural set's roof takes its wall's picture and a rock floor its rock wall's,
+    unless the pack names one of its own; a laid wall's roof takes none."""
+    from generators.textures.packed import find
+    textures = "".join(f'{n} = {{ slot = "surface" }}\n' for n in (
+        "ice_wall", "temple_wall", "temple_rock_wall", "lava_wall", "lava_ceiling",
+        "tomb_rock_wall", "tomb_rock_floor"))
+    pictures = {f"{line.split()[0]}.png": _noise(i) for i, line in enumerate(textures.splitlines())}
+    pack = read(_pack(tmp_path / "rock", "rock", textures, pictures))
+
+    def drawn(name):
+        found = find([pack], name)
+        return None if found is None else found.picture.file
+
+    assert drawn("ice_ceiling") == "ice_wall.png"
+    assert drawn("temple_rock_ceiling") == drawn("temple_rock_floor") == "temple_rock_wall.png"
+    assert drawn("lava_ceiling") == "lava_ceiling.png"
+    assert drawn("tomb_rock_floor") == "tomb_rock_floor.png"
+    assert drawn("temple_ceiling") is None          # its wall is laid stone
+    assert drawn("temple_floor") is None

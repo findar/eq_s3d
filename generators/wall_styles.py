@@ -17,7 +17,7 @@ import math
 import random
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
@@ -29,7 +29,7 @@ from .shape_templates import ShapeTemplate
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
                                _type_name)
-from .textures.recipes import load_recipes, resolve as resolve_recipe
+from .textures.recipes import NATURAL, load_recipes, resolve as resolve_recipe
 from .transitions import DUG_LOOK, draw_transitions, finish_transitions
 from .zone_spec import ZoneSpec
 
@@ -424,12 +424,67 @@ def _apply_look(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> 
                 if surface == "wall":
                     _unframe(h)
             replaced.append(old)
+    _drop_unused(holders, spec, replaced)
+
+
+def _roof_walls(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> None:
+    """A natural wall brings its own roof (S-493-Req-1): a room, corridor or transition whose
+    wall's family is in ``recipes.NATURAL`` is roofed with ``<the wall's set>_ceiling``, in
+    the wall's colour and shader, whatever roof its theme gave it. Where its style asks for
+    rock floors and the floor is still polished, which ``MASONRY`` doesn't move, the floor is
+    ``<its set>_rock_floor`` (S-493-Req-2). It goes by the wall, so a bone wall in a hewn
+    room keeps its vault."""
+    replaced: List[str] = []
+
+    def move(holder, column: str, new: str, like: str, description: str) -> None:
+        old = getattr(holder, column)
+        if old == new:
+            return
+        if new not in spec.materials:
+            m = spec.materials[like]
+            spec.add_material(new, f"{new}.dds", shader=m.shader, color=m.color, description=description)
+        setattr(holder, column, new)
+        replaced.append(old)
+
+    for h, style in holders:
+        wall = resolve_recipe(h.wall_material)
+        if wall is None or wall.family not in NATURAL:
+            continue
+        move(h, "ceiling_material", h.wall_material[: -len("wall")] + "ceiling", h.wall_material,
+             f"{wall.family.replace('_', ' ')} roof over the wall")
+        floor = resolve_recipe(h.floor_material)
+        if style.look["floor"] in ("rock", DUG_LOOK) and floor is not None and floor.family == "polished":
+            move(h, "floor_material", h.floor_material[: -len("floor")] + "rock_floor", h.floor_material,
+                 "rough cave rock floor")
+    _drop_unused(holders, spec, replaced)
+
+
+def _lay_flat(rooms, race_roofed: Collection[str]) -> None:
+    """Laid stone lies flat (S-493-Req-4): a room whose floor's recipe is not natural
+    (``recipes.NATURAL``) gives up its Outline's ``lift``, and one whose roof's is not gives up
+    its ``drop``, but for the rooms in ``race_roofed``, whose race's roof (``_race_roof``: a
+    dome, a shaped or a varied fall) is a shape built on purpose. Empty lists are flat. Rock,
+    earth and ice keep their rise and fall. Goes after ``_roof_walls``, on the materials as
+    they finally are; nothing has read ``lift`` or ``drop`` by then."""
+    for room in rooms:
+        if room.outline is None:
+            continue
+        floor, roof = resolve_recipe(room.floor_material), resolve_recipe(room.ceiling_material)
+        if floor is not None and floor.family not in NATURAL:
+            room.outline.lift = []
+        if roof is not None and roof.family not in NATURAL and room.id not in race_roofed:
+            room.outline.drop = []
+
+
+def _drop_unused(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec, replaced: Sequence[str]) -> None:
+    """Take out of the spec each of ``replaced`` no holder names any more, and each doorway
+    frame no room has."""
     used = {getattr(h, f"{s}_material") for h, _ in holders for s in SURFACES}
     used |= {getattr(h, "door_surround", "") for h, _ in holders}
     # A room's banded wall (S-453) paints its base, shelf and cornice too: a base still
     # named there stays, though no holder's own wall is of it any more.
     used |= {getattr(h, k, "") or "" for h, _ in holders for k in ("wall_base", "wall_trim", "wall_cap")}
-    for name in [n for n in replaced if n not in used]:
+    for name in [n for n in dict.fromkeys(replaced) if n not in used and n in spec.materials]:
         del spec.materials[name]
     frames = {getattr(r, "door_surround", "") for r in spec.rooms} - {""}
     for name in [n for n in spec.materials if _is_frame(n) and n not in frames]:
@@ -553,6 +608,7 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     Throats are drawn on the doors as built. Neither reads an Outline."""
     records = spec.layout["rooms"]
     corridors = draw_transitions(spec, styles, seed)
+    race_roofed = set()
     for room in spec.rooms:
         style = styles[room.id]
         height = body_height(room_race(spec, room))     # its District's race, else the zone's
@@ -570,6 +626,8 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                                      fits=lambda name: name == RECT or shape_fits(box, doors, name, height, slots),
                                      again=random.Random(f"{seed}:{room.id}:fits"))
         fall, dome, relief_scale, lean = _race_roof(room_race(spec, room), seed, room.id)
+        if fall is not None or dome > 0:
+            race_roofed.add(room.id)
         room.outline = style.draw(box, doors, slots,
                                   shape, height, rng, room_height=plain_height(room, record), fall=fall, dome=dome,
                                   relief_scale_h=relief_scale, lean=lean)
@@ -586,7 +644,10 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                 for loop in room.outline.wall_loops()]
     spec.layout["walls"] = name
     corridors = _dress_passages(corridors, spec)
-    _apply_look([(room, styles[room.id]) for room in spec.rooms] + corridors, spec)
+    holders = [(room, styles[room.id]) for room in spec.rooms] + corridors
+    _apply_look(holders, spec)
+    _roof_walls(holders, spec)
+    _lay_flat(spec.rooms, race_roofed)
     finish_transitions(spec, styles)
     # The walls' matched tiles, on the walls as they finally are (a rock wall takes none).
     from .materials import apply_wall_sets

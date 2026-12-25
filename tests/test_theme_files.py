@@ -370,7 +370,7 @@ def test_every_shipped_theme_lists_every_colour_role_any_of_them_lists(tmp_path)
 
 
 #: The surfaces a shipped theme's file has no row for: each takes the recipe file's fallback
-#: for that surface. 15 of the 36. A row added to a theme file, or dropped from one, edits
+#: for that surface, but a ceiling under a natural wall takes the wall's recipe. 15 of the 36. A row added to a theme file, or dropped from one, edits
 #: this pin in the same commit. It pins which rows exist, never what a row says.
 _NO_ROW = {
     "war_city": ("floor", "wall", "ceiling"),
@@ -386,9 +386,10 @@ _NO_ROW = {
 def test_every_surface_of_every_shipped_theme_has_a_recipe():
     """Phase 4d step 7: every surface of every shipped theme resolves to a recipe of a family
     the book has. Where the theme's file has the row, the recipe is found by theme and is the
-    row's family; where it has none, the recipe is the book's fallback for that surface, and
-    which those are is pinned by name."""
-    from generators.textures.recipes import load_recipes
+    row's family; where it has none, the recipe is the book's fallback for that surface (a
+    ceiling whose wall is natural takes the wall's, S-493), and which those are is pinned by
+    name."""
+    from generators.textures.recipes import NATURAL, load_recipes
     book = load_recipes()
     shipped = _shipped()
     no_row = {}
@@ -401,6 +402,10 @@ def test_every_surface_of_every_shipped_theme_has_a_recipe():
                 assert (got.source, got.family) == ("theme", rows[surface]), (t.name, surface)
             else:
                 no_row.setdefault(t.name, []).append(surface)
+                wall = book.resolve(f"{t.name}_wall")
+                if surface == "ceiling" and wall.family in NATURAL:
+                    assert got == wall, (t.name, surface)
+                    continue
                 assert (got.source, got.family) == ("fallback", book.fallback[surface]), (t.name, surface)
                 assert got.params == book.families[got.family], (t.name, surface)
     assert {name: tuple(surfaces) for name, surfaces in no_row.items()} == _NO_ROW
