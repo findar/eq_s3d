@@ -14,6 +14,7 @@ from ai.schema import ZonePlan
 from analyzer.closed import closed_report
 from analyzer.traverse import validate
 from generators.geometry import MeshBuilder, _ensure_materials
+from generators.outline import Outline
 from generators.pipeline import generate_validated
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 from scene import HIDDEN, OPAQUE, SEE_THROUGH, Material, Mesh, Model, Scene
@@ -274,3 +275,75 @@ def test_a_rough_legs_roof_is_as_wide_as_its_floor(dx, dy):
     assert any(abs(corner[across]) > 9.0 for piece in floor for corner in piece), "no mouth widened"
     assert pieces(-1) == floor
 
+
+# A door 18 wide and 10 high in the east wall of a room, under a roof that is ``south`` high at the
+# door's south end and ``north`` at its north end. The last two numbers are the areas of wall the
+# doorway needs over the door: turned into the room, and turned to the corridor.
+DOOR_TOP, ROOF = 10.0, 20.0
+
+
+@pytest.mark.parametrize("south, north, into_room, to_corridor", [
+    (14.0, 13.0, 63.0, 0.0),
+    (14.0, 10.0, 36.0, 0.0),
+    (14.0, 8.0, 24.0, 6.0),
+    (10.0, 8.0, 0.0, 18.0),
+    (8.0, 7.0, 0.0, 45.0),
+], ids=["above at both ends", "above at one, level at the other", "crossing the door's top",
+        "below at one, level at the other", "below at both ends"])
+def test_the_wall_over_a_door_closes_under_a_sloping_roof(south, north, into_room, to_corridor):
+    verts = [(x, y) for y in (-30.0, -9.0, 9.0, 30.0) for x in (-30.0, 30.0)]
+    drop = [0.0] * len(verts)
+    drop[3], drop[5] = ROOF - south, ROOF - north           # (30, -9) and (30, 9)
+    outline = Outline(verts=verts, cells=[[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6]],
+                      core=(-30.0, -9.0, 30.0, 9.0), drop=drop)
+    room = RoomSpec("a", 0.0, 0.0, width=60.0, depth=60.0, height=ROOF, open_walls=["E"],
+                    outline=outline)
+    corridor = CorridorSpec("c", 30.0, 0.0, 130.0, 0.0, width=18.0, height=DOOR_TOP, from_room="a")
+    spec = ZoneSpec(name="o", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0),
+                    rooms=[room], corridors=[corridor])
+    _ensure_materials(spec)
+    mb = MeshBuilder()
+    mb.add_outline_room(room, spec)
+
+    area = {-1.0: 0.0, 1.0: 0.0}                            # by the way each face looks, in x
+    for p in mb.polygons:
+        a, b, c = (np.array([mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z])
+                   for i in (p.v1, p.v2, p.v3))
+        middle = (a + b + c) / 3
+        if np.allclose([a[0], b[0], c[0]], 30.0) and abs(middle[1]) < 9.0:
+            cross = np.cross(b - a, c - a)
+            way = float(np.sign(cross[0]))
+            assert mb.vertices[p.v1].nx == way, "wound against its normal"
+            area[way] += np.linalg.norm(cross) / 2
+    assert area[-1.0] == pytest.approx(into_room)
+    assert area[1.0] == pytest.approx(to_corridor)
+
+
+# Four dungeons that each had a gap at a doorway, the first two the ones filed as P-5-410 and
+# P-5-378. No build the suite already makes keeps its scene, so these are built here.
+DOORWAY_ZONES = {
+    "tomb": (6, dict(dungeon_theme="tomb")),
+    "goblin warren": (1, dict(dungeon_theme="warren", dungeon_race="goblin")),
+    "lava forge": (2, dict(dungeon_theme="lava_forge")),
+    "temple": (1, dict(dungeon_theme="temple")),
+}
+
+
+def _at_a_doorway(gap, spec):
+    """Whether ``gap`` is within 20 u, in plan, of a corridor's end: at a door or its mouth."""
+    ends = [end for c in spec.corridors for end in ((c.from_x, c.from_y), (c.to_x, c.to_y))]
+    return min(np.hypot(x - gap.at[0], y - gap.at[1]) for x, y in ends) < 20.0
+
+
+@pytest.mark.parametrize("name", DOORWAY_ZONES)
+def test_no_doorway_of_a_built_dungeon_has_a_gap(name, tmp_path):
+    seed, fields = DOORWAY_ZONES[name]
+    plan = ZonePlan(name="doorways", zone_type="dungeon", layout="graph", room_count=12, **fields)
+    plan.validate()
+    build = generate_validated(lambda s: plan_to_spec(plan, seed=s), zone_type="dungeon",
+                               zone_id=plan.name, seed=seed, output_dir=tmp_path,
+                               write_glb=False, validate_enabled=False, failure_log=None)
+    report = _checked(build.result.scene, build.spec)
+    # Doorways only: the goblin warren also has three gaps at corridors' bends, a third fault.
+    doorway = [g for g in report.gaps if _at_a_doorway(g, build.spec)]
+    assert not doorway and not report.see_out, [*map(str, doorway + report.see_out)]

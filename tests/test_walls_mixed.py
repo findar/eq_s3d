@@ -118,8 +118,9 @@ from generators.layout import room_links
 # Rough again by the same task (a bend's outer corner cut): the walls of corr_4, corr_10 and the entry.
 # Hewn and built keep theirs.
 # Rough and hewn recaptured by S-489 task 2 (a y-running passage's roof meets its mouth): roof faces
-# at the mouths alone. Built keeps its hash.
-NAMED = {"rough": "10902cb66351d547ff038648fd9ba26273bc976915d1f1ccea3a51f1ec07233c", "hewn": "8e7170ad457925d0d681fd9c09c829631fa2655af7c4e0919c680501a8751a70", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
+# at the mouths alone. Built keeps its hash. Hewn again by the same task (the wall over a door where
+# the roof comes down to it): 8 more wall faces, and nothing else.
+NAMED = {"rough": "10902cb66351d547ff038648fd9ba26273bc976915d1f1ccea3a51f1ec07233c", "hewn": "1632d11b1f927980983fd3c587cf8e3b914a783cdaecac0c9979d69ff1f0d526", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
 
 
 def _plan(**fields):

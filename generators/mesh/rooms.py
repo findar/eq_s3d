@@ -1452,6 +1452,35 @@ def _add_room_shell(mb, room: RoomSpec, spec: ZoneSpec,
                 mb._add_room_wall(room, side, max(c0, lo), min(c1, hi), z0, sill, wall_mat)
 
 
+def _wall_over_door(mb, a, b, top: float, roof_a: float, roof_b: float, normal, along: float,
+                    scale: float, wall_mat: int) -> None:
+    """Close the wall between a door's top (level, at ``top``) and the room's roof along the
+    wall edge ``a`` to ``b``, where the roof is ``roof_a`` and ``roof_b`` high at its ends and
+    may slope down past the door's top. Where the roof is over the door's top the wall faces
+    into the room (``normal``); where it is under, the corridor looks over the room's roof,
+    so the wall faces the other way. A roof that crosses the door's top makes one piece each
+    side of the crossing. ``along`` is the wall texture's run at ``a`` and ``scale`` its
+    repeats a world unit."""
+    roof_a, roof_b = (top if abs(z - top) < 1e-6 else z for z in (roof_a, roof_b))
+    over_a, over_b = roof_a - top, roof_b - top
+    if over_a * over_b < 0:
+        share = over_a / (over_a - over_b)
+        cross = (a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share)
+        pieces = [(a, roof_a, cross, top), (cross, top, b, roof_b)]
+    else:
+        pieces = [(a, roof_a, b, roof_b)]
+    for p, roof_p, q, roof_q in pieces:
+        if roof_p == top and roof_q == top:
+            continue                                    # the roof runs along the door's top
+        corners = [(p[0], p[1], top), (p[0], p[1], roof_p), (q[0], q[1], roof_q), (q[0], q[1], top)]
+        # An end with the roof at the door's top has one corner, not two: a triangle.
+        corners = [c for k, c in enumerate(corners) if c != corners[k - 1]]
+        faces_room = max(roof_p, roof_q) > top
+        # Under the door's top the same corners in the same order wind the other way.
+        mb._add_face(corners, [(-(along + math.dist(a, (x, y))) * scale, -z * scale) for x, y, z in corners],
+                     normal if faces_room else (-normal[0], -normal[1], 0.0), wall_mat)
+
+
 def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                      extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None,
                      pools=None) -> None:
@@ -1616,7 +1645,11 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                                                                  min(la, lb), max(ha, hb)))
                 top = door_top(a, b)
                 if top is not None:
-                    bands = [(top, ha, top, hb)]
+                    if min(ha, hb) > top:
+                        bands = [(top, ha, top, hb)]
+                    else:                       # the roof comes down to the door's top
+                        _wall_over_door(mb, a, b, top, ha, hb, normal, along, scale, wall_mat)
+                        bands = []
                     sill = door_sill(a, b) if sills else None
                     if sill is not None:
                         bands.append((la, sill, lb, sill))
