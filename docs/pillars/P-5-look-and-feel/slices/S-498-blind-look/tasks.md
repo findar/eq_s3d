@@ -9,7 +9,7 @@ Expected merges into master: 3, then the look itself.
 
 ## Tasks
 
-- [ ] 1. Stills, and the shuffled set
+- [x] 1. Stills, and the shuffled set
   - Card: [cards/01-stills.md](cards/01-stills.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `analyzer/still.py` (new), `scripts/blind_look.py` (new), `tests/test_still.py` (new), `scripts/parts.toml`

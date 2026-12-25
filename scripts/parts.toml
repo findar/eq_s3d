@@ -321,6 +321,7 @@ modules = [
     "analyzer.extractor",
     "analyzer.inspect",
     "analyzer.rof2check",
+    "analyzer.still",  # a still picture of a built zone, drawn from its .eqg
     "analyzer.style_builder",
     "analyzer.zonelist",  # the stock zone names an Export can take over
     "exporters",  # the empty package file
