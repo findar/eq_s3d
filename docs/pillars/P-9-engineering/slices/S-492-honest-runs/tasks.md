@@ -3,7 +3,7 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-492-honest-runs/<n>`.
 
-Expected merges into master: 5, one a task.
+Expected merges into master: 6, one a task.
 
 ## Tasks
 
@@ -20,11 +20,11 @@ Expected merges into master: 5, one a task.
 - [ ] 3. A corpus case says what it is there for
   - Card: [cards/03-corpus.md](cards/03-corpus.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `scripts/equiv.py`, `tests/test_equiv.py`, `scripts/heavy.py`, `tests/test_heavy.py` (new)
+  - Owns: `scripts/equiv.py`, `tests/test_equiv.py`
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6, 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/LESSONS.md, this slice
   - Where: MAIN checkout
 
@@ -35,5 +35,10 @@ Expected merges into master: 5, one a task.
 
 - [ ] 6. One command a tier
   - Card: [cards/06-tier.md](cards/06-tier.md)
-  - Type: agent · Size: S · Depends: 1
+  - Type: agent · Size: S · Depends: 1, 7
   - Owns: `scripts/tier.py` (new), `tests/test_tier.py` (new), `scripts/heavy.py`
+
+- [ ] 7. The machine's lock lets small runs share, in the order they came
+  - Card: [cards/07-lock.md](cards/07-lock.md)
+  - Type: agent · Size: S · Depends: —
+  - Owns: `scripts/heavy.py`, `tests/test_heavy.py` (new)
