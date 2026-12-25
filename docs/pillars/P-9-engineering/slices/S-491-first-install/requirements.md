@@ -20,6 +20,7 @@ This is the first piece of [the re-architecture's phase 7](../../../../REARCHITE
 | <a id="s-491-req-2"></a>S-491-Req-2 | The installed copy and the checkout build the same zone from the same seed | [P-9-Req-1](../../PLAN.md#p-9-req-1) |
 | <a id="s-491-req-3"></a>S-491-Req-3 | GitHub proves both on every push that changes code or data | [P-9-Req-10](../../PLAN.md#p-9-req-10) |
 | <a id="s-491-req-4"></a>S-491-Req-4 | The README says how to install it, and names a Python version that works | [P-9-Req-10](../../PLAN.md#p-9-req-10) |
+| <a id="s-491-req-5"></a>S-491-Req-5 | The page, the command's help and the README say that every zone type but a dungeon is early | [P-9-Req-10](../../PLAN.md#p-9-req-10) |
 
 ## Not in this step
 
