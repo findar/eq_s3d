@@ -1,0 +1,30 @@
+# Requirements — S-494 Stone that meets its edges (roadmap step 494)
+
+> **STATUS: roadmap step 494, opened 2026-12-25.**
+> Serves: Priority 3; G-1
+> Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
+
+## Introduction
+
+[The blind look of 2026-12-25](../../../../acceptance/RESULTS-2026-12-25-blind.md) found four places where a picture is right and its place is wrong. A strip of wall lies across 116 of 420 doorway floors. The sides of pits and pools wear floor paving that starts again at every corner. Every carving in the wizard's lair loses its right side. And the brick rooms of two themes have no stone round any door.
+
+Each has one cause in one function, named in [`design.md`](design.md). None needs a new picture.
+
+## Requirements
+
+| ID | Requirement | Parent |
+|---|---|---|
+| <a id="s-494-req-1"></a>S-494-Req-1 | Every doorway in a laid wall has its frame, whatever the wall's set is called ([P-5-417](../../OPEN.md#p-5-417)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-494-req-2"></a>S-494-Req-2 | No doorway's floor wears a wall's picture ([P-5-399](../../OPEN.md#p-5-399)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-494-req-3"></a>S-494-Req-3 | The side of a pit, a pool or a sunken floor wears a wall's picture, unbroken round its rim but at one corner ([P-5-414](../../OPEN.md#p-5-414)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-494-req-4"></a>S-494-Req-4 | A carved panel shows its whole carving, whoever drew it, and no side of it runs on from an upright joint ([P-5-416](../../OPEN.md#p-5-416), [P-5-405](../../OPEN.md#p-5-405)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+
+## Not in this step
+
+- New pictures.
+- Paving courses that jump at an unframed door: stock lets them ([P-5-165](../../OPEN.md#p-5-165), [P-5-202](../../OPEN.md#p-5-202), parked).
+- A kerb round a sunken floor: a matter of taste.
+
+## Held files
+
+Tasks 2 and 3 edit files phase 5 holds, by name, in the gap before its step 5: `sill_material` and `sill_ends` in [`generators/geometry.py`](../../../../../generators/geometry.py), `_lay_door_sills` in [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), and `_add_lava` in [`generators/mesh/liquids.py`](../../../../../generators/mesh/liquids.py).

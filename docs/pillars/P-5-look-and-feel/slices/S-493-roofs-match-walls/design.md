@@ -45,3 +45,17 @@ Each way of drawing textures must find one:
 | An art pack ([`generators/textures/packed.py`](../../../../../generators/textures/packed.py) `find`) | **its set's wall picture** | **its set's rock wall picture** |
 
 The prototype is `F:\Dev Projects\eq_s3d-scratch\evaldraw\match.py`; `cmp.py` there draws a zone before and after from the same places, and `cmp_match_<theme>.png` are its six sheets.
+
+## Laid stone lies flat
+
+A hewn or rough room's floor rises and its ceiling falls, per corner (`Outline.lift` and `Outline.drop`, drawn by `outline.add_relief`). That is right for rock. In the same twelve zones 66 floors in a laid picture rise too, and 26 laid roofs fall, by as much as 69 degrees: flags roll like a blanket and a brick vault hangs like cloth.
+
+`wall_styles._draw_rooms` draws every Outline first and settles every material after it, in `_apply_look`. Nothing has read `lift` or `drop` by then but the Outline itself; the features, the decor and the mesh come later. So the rule goes right after the roof rule above: **a room whose floor's recipe is not natural gives up its `lift`, and one whose roof's is not gives up its `drop`**, but for a race's own roof (`_race_roof`: a dome, a shaped or a varied fall), which is a built shape on purpose. Empty lists mean flat.
+
+Go by the recipe's family, not by `textures.library.kind`: that helper answers for the library's pictures, and calls every `vault` natural.
+
+## A laid roof is set out from its walls
+
+Only floors are laid on their room's own grid (`covered.floor_grids`, `mesh/floors._lay_floor_grid`). A roof keeps the world's, so coffers are cut in half against walls that would take whole ones: 11 of the fortress's 15 built rooms, 7 of the temple's 10 and 5 of the tomb's 8 are a whole number of panels, and none of those 23 roofs starts on a wall.
+
+A laid roof takes a grid centred on its room: whole panels start at the walls, and any left over is cut the same at both sides, as a mason sets out a ceiling. Natural roofs keep the world's grid. A roof's UVs are `(x * scale, y * scale)`, not a floor's `(x * scale, -y * scale)`.

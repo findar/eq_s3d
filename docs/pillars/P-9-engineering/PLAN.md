@@ -148,6 +148,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 490 | [`S-490-true-trackers`](slices/S-490-true-trackers/tasks.md) | in flight | — | `task_status.py` shows as READY only what a worker can start, its check fails on a row in flight under finished steps, and every such row is settled against the code |
 | 491 | [`S-491-first-install`](slices/S-491-first-install/tasks.md) | in flight | — | Re-architecture phase 7, first piece: `pip install` of a checkout gives an `eq-s3d` command that builds and exports glTF with no EverQuest install, proved on GitHub |
 | 492 | [`S-492-honest-runs`](slices/S-492-honest-runs/tasks.md) | in flight | — | Tests that time the machine run alone, a tier is one command that leaves a line with its commit, the full suite runs on GitHub every night in parts, and a corpus case fails when it loses what it is there for |
+| 495 | [`S-495-licence`](slices/S-495-licence/tasks.md) | queued | — | One licence, the owner's choice, with its whole text; no code that follows a GPL program; the licence, the credits and other people's notices travel with the package and the site |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

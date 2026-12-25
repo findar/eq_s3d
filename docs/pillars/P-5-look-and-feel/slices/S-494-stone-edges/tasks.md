@@ -1,0 +1,48 @@
+# Tasks — S-494 Stone that meets its edges (roadmap step 494)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards", "Tests" and "The re-architecture". Trailer
+`Task: S-494-stone-edges/<n>`.
+
+Tasks 1 to 4 are `Behaviour:` changes that share no file, so they can be worked side by side. The corpus is re-recorded last in each: merge master first, then record. Each branch stops at the quick tier, under `python scripts/heavy.py run`; the gate and full runs are the lead's batch.
+
+Expected merges into master: 4, one a task.
+
+## Tasks
+
+- [ ] 1. Frames on every laid wall
+  - Card: [cards/01-frames.md](cards/01-frames.md)
+  - Type: agent · Size: S · Depends: S-493/1
+  - Owns: `generators/semantics.py` (`_apply_tag_materials` only), `generators/wall_styles.py` (one call), `generators/layout.py` (one call, if a plan needs it), `tests/test_tag_materials.py`, `tests/test_door_frame_sides.py`; the corpus and pins, re-recorded
+
+- [ ] 2. A threshold, not a strip of wall
+  - Card: [cards/02-threshold.md](cards/02-threshold.md)
+  - Type: agent · Size: M · Depends: 1
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/geometry.py` (`sill_material`, `sill_ends`, `register_sill` only), `generators/mesh/floors.py` (`_lay_door_sills`, `_cut_sill` only), `styles/texture_sheet.json` (the door frame's "what" only), `tests/test_covered_floors.py`; the corpus and pins, re-recorded
+
+- [ ] 3. Pit and pool sides
+  - Card: [cards/03-sides.md](cards/03-sides.md)
+  - Type: agent · Size: S · Depends: —
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/mesh/liquids.py` (`_add_lava` only), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`; the corpus and pins, re-recorded
+
+- [ ] 4. Carvings shown whole
+  - Card: [cards/04-panels.md](cards/04-panels.md)
+  - Type: agent · Size: M · Depends: —
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/textures/matched.py`, `generators/textures/factory.py`, `generators/mesh/rooms.py` (`_set_walls` only), `tests/test_matched_walls.py`; the corpus and pins, re-recorded
+
+- [ ] 5. The look's section
+  - Card: [cards/05-look.md](cards/05-look.md)
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4
+  - Owns: docs/acceptance/LOOKS.md
+
+- [ ] 6. Look: thresholds and pit sides
+  - Card: [cards/06-human.md](cards/06-human.md)
+  - Type: human · Size: S · Depends: 5
+
+- [ ] 7. Close
+  - Card: [cards/07-close.md](cards/07-close.md)
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6
+  - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
+  - Where: MAIN checkout

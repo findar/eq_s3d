@@ -19,14 +19,16 @@ The approach: **a natural wall brings its own roof.** Tried in memory on six of 
 | <a id="s-493-req-1"></a>S-493-Req-1 | A room, corridor or passage whose wall is natural (cave rock, earth, ice) has a roof of the same rock, in every theme and every way of drawing textures | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-2"></a>S-493-Req-2 | A floor whose wall style asks for rock is rock, not polished stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-3"></a>S-493-Req-3 | A test over every theme and many seeds holds both, so no later theme or recipe can bring the clash back | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-4"></a>S-493-Req-4 | A floor or a roof in a laid picture (paving, tiles, brick vaults, coffers) lies flat; rock, earth and ice keep their rise and fall ([P-5-412](../../OPEN.md#p-5-412), [P-5-413](../../OPEN.md#p-5-413)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-5"></a>S-493-Req-5 | A laid roof is set out from its room's walls: whole panels where they fit, the same cut at both sides where they don't ([P-5-415](../../OPEN.md#p-5-415)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
 - Built rooms. A dressed-stone room keeps the roof its theme gives it. Five themes still share the plain dungeon's materials, its brown roof with them ([P-5-407](../../OPEN.md#p-5-407)).
 - Rooms walled with bones or shelves: they keep their brick vault.
 - New pictures. Where a pack has no roof of a rock, its wall's picture stands in.
-- The judges' next complaints (pictures cut or stretched, paving bent over a hump, shapes that make no sense): being checked against the builds, and opened as tasks or slices from what holds.
+- The rest of what [the blind look](../../../../acceptance/RESULTS-2026-12-25-blind.md) confirmed: the pictures on doorway floors, pit sides, carved panels and door frames, boulders, and the tomb's and temple's rock, painted as set stones ([P-5-418](../../OPEN.md#p-5-418)): the owner's to settle. Until then those rooms' roofs wear that picture too.
 
 ## Held files
 
-None: [`generators/wall_styles.py`](../../../../../generators/wall_styles.py) and [`generators/textures/`](../../../../../generators/textures) are free.
+Only task 6's, [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py) and one call in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py): allowed by the lead, in the gap before phase 5's step 5. [`generators/wall_styles.py`](../../../../../generators/wall_styles.py) and [`generators/textures/`](../../../../../generators/textures) are free.

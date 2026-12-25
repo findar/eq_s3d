@@ -3,20 +3,20 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-493-roofs-match-walls/<n>`.
 
-Task 1 changes builds in every theme with a natural wall: a `Behaviour:` commit, the corpus re-recorded with it.
+Tasks 1, 5 and 6 are `Behaviour:` changes, one commit each, the corpus re-recorded with it. [Step 489](../../../P-2-traversable/slices/S-489-closed-rooms/tasks.md) re-records it too: whichever is ready first goes in first, and the other merges master before it records.
 
-Expected merges into master: 1.
+Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
 
 ## Tasks
 
 - [ ] 1. A natural wall brings its own roof
   - Card: [cards/01-rule.md](cards/01-rule.md)
-  - Type: agent · Size: M · Depends: S-489/2
+  - Type: agent · Size: M · Depends: —
   - Owns: `generators/wall_styles.py`, `generators/textures/recipes.py`, `generators/textures/packed.py`, `assets/textures/kenney-retro-fantasy/pack.toml`, `tests/test_wall_textures.py`, `tests/test_pack_textures.py`, `tests/test_texture_recipes.py`; the corpus and pins, re-recorded
 
 - [ ] 2. The look's section
   - Card: [cards/02-look.md](cards/02-look.md)
-  - Type: agent · Size: S · Depends: 1
+  - Type: agent · Size: S · Depends: 1, 5, 6
   - Owns: docs/acceptance/LOOKS.md
 
 - [ ] 3. Look: rock rooms under rock roofs
@@ -25,6 +25,17 @@ Expected merges into master: 1.
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3
+  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
+
+- [ ] 5. Laid stone lies flat
+  - Card: [cards/05-flat.md](cards/05-flat.md)
+  - Type: agent · Size: S · Depends: 1
+  - Owns: `generators/wall_styles.py`, `tests/test_wall_textures.py`; the corpus and pins, re-recorded
+
+- [ ] 6. A laid roof is set out from its walls
+  - Card: [cards/06-roof-grid.md](cards/06-roof-grid.md)
+  - Type: agent · Size: M · Depends: 5, S-489/2
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/covered.py`, `generators/mesh/floors.py`, `generators/mesh/rooms.py` (one call), `generators/geometry.py` (the method table's line for it), `tests/test_covered_floors.py`; the corpus and pins, re-recorded

@@ -2,7 +2,7 @@
 
 Index entry: [`tasks.md`](../tasks.md) task 1.
 
-**Starts when** [step 489](../../../../P-2-traversable/slices/S-489-closed-rooms/tasks.md)'s task 2 is on master: both re-record the corpus.
+Record the corpus last. [Step 489](../../../../P-2-traversable/slices/S-489-closed-rooms/tasks.md)'s task 2 re-records it too: if that is on master when your code is done, merge master into your branch first, then record.
 
 ## Goal
 [S-493-Req-1](../requirements.md#s-493-req-1) to [S-493-Req-3](../requirements.md#s-493-req-3), by the rule in [`design.md`](../design.md#the-rule).
