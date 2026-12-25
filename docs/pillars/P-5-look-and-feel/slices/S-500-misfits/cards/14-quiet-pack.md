@@ -16,5 +16,7 @@ Index entry: [`tasks.md`](../tasks.md) task 14. The art pipeline's session relea
 ## Pitfalls
 - `release` empties the folder it writes to, `SOURCE.md` and `spare/` with it: release to a folder of its own and copy over.
 - Refit from the accepted picture, not from a picture already refitted: each pass loses colours.
+- Lowering the contrast lifts joints that were nearly black, and their colour noise then shows as red. Give dark pixels the hue of the stone round them, as the sheet did.
+- Fine detail falls with contrast (at 7.4 it is 2.6, where real walls have 3.4). If the pick is near the real middle, fit the two apart.
 
 ## Result

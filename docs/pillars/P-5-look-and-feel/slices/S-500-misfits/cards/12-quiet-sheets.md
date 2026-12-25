@@ -12,7 +12,7 @@ Two sheets the owner can pick from: [S-500-Req-9](../requirements.md#s-500-req-9
 
 ## Done when
 **The ice keep**
-- [ ] Five pairs, a to e: each of the five roofs as it is, with a new wall made of the same ice.
+- [ ] Five pairs, a to e, that all read as ice on a wall: packed snow; today's wall softened; clouded ice; soft folds that ran down and froze; frost. (Of the first five, each a roof with a wall of the same ice, three misread on a wall: melt scoops as honeycomb, veins as weaving, broken ice as glass.)
 - [ ] Each wall: contrast 6 to 7.5, fine detail at most 3, today's mean colour, `coh` at most 0.45 and mark (`peak` times `coh`) at most 0.10 (`F:\Dev Projects\eq_s3d-scratch\leadcheck\diag\repeats\measure.py`). No shape on it reads as a peak, a cliff or a far-off glacier.
 - [ ] `output\picks\ice_keep.png` in the main checkout: a row for today's and one for each pair, with large letters; in each row the same three views from where a player stands: across a room, up in it, along a passage.
 
