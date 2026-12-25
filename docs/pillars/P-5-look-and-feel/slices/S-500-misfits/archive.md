@@ -11,6 +11,7 @@
 5. The owner, 2026-12-25 ([P-5-418](../../OPEN.md#p-5-418)): the rock of the fortress, temple, tomb and wizard's lair is painted as solid rock, picked from five; until then those surfaces draw our own generated rock, and today's pictures of set stones are kept for walls that are built.
 6. 2026-12-25: what the art pipeline can do without the colour picks is split off as task 10 and goes first. The rock is painted again at today's size. A larger repeat (42 units, as real caves have) was weighed and left: it would move every build with rock walls and blur them close up, and the mark is what shows.
 7. Picked by the owner, 2026-12-25: worn rock (number 2) for all four themes, and all eighteen other pictures of task 10. Task 9 is dropped: the painted rock comes before anything would have drawn our own.
+8. Sheets (task 4): a picked floor or frame is a colour and a kind; the pictures in [`candidates/colours.py`](candidates/colours.py) are stand-ins for task 7 to paint. Temple c and d, and timber or sandstone frames on the sunken ruin, are further in hue from their wall than task 6's test allows: a pick of one needs that rule settled first.
 
 ## Follow-ups
 
