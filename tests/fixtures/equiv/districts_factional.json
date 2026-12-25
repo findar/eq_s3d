@@ -19,7 +19,7 @@
   },
   "seed": 2070
  },
- "seconds": 9.6,
+ "seconds": 15.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "b801a02591574164",
  "walk": {
@@ -55,13 +55,13 @@
    "prop_fixture_banner.mod": "1b9cab1e870be214",
    "prop_fixture_1b2d286bed.dds": "81b6ff924910dd65",
    "prop_fixture_trophy_stand.mod": "1fa447e0c83e1a3a",
-   "ter_districts_factional.ter": "c9baa986e838bc48",
+   "ter_districts_factional.ter": "ca949bb49f2ed46d",
    "prop_fixture_1f39f08126.dds": "f0fca96f3508c788",
    "warren_rock_wall.dds": "9c4d48b81ddb4bb2",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
    "liquid_swamp_water.dds": "9d075143a39ad69e",
    "temple_doorframe_wall.dds": "c7dc977ddb626a62",
-   "districts_factional.zon": "0258a39f9b724d62",
+   "districts_factional.zon": "5578a6ea01acec11",
    "warren_rock_floor.dds": "1633fdc10532d794",
    "liquid_swamp_water_f06.dds": "66114ddc49017fec",
    "prop_fixture_candle_stand.mod": "3cfc53852285e608",
@@ -100,12 +100,12 @@
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "liquid_swamp_water_f03.dds": "72d3a30d1184f3a8",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "f3641553f344f483"
+   "(the archive)": "6225fccbbc9e9d79"
   },
-  "districts_factional.glb": "a2f866f2b5b6d052",
+  "districts_factional.glb": "c98eec819fb3c4f0",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
-   "rooms": "22165e25ddfeaaae",
+   "rooms": "40eabdc719e1546d",
    "version": "d4735e3a265e16ee"
   },
   "districts_factional.spec.json": {
@@ -152,7 +152,7 @@
    "zone_type": "fa91629af8d2220d",
    "textures": "2d357ce95fdc2d26",
    "decor": "19d111cdd4559bda",
-   "corridors": "b890597468805550",
+   "corridors": "f2d9ab1b4638f77f",
    "districts": "3c3a52dcf1740266",
    "sockets": "70725cac22ca7562",
    "seeds": "2dee2c4d589b3b94",

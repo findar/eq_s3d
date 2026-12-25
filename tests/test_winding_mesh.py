@@ -100,6 +100,56 @@ def leg_walls(mb, first=0):
     return out
 
 
+def _gap(p, a, b):
+    """How far ``p`` stands from the segment a-b."""
+    p, a, b = np.array(p), np.array(a), np.array(b)
+    t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+    return float(np.hypot(*(p - a - (b - a) * t)))
+
+
+@pytest.mark.parametrize("turn", [-60, -30, -10, 15, 45, 60])
+@pytest.mark.parametrize("rough", [0.05, 0.15, 0.165])
+def test_a_bends_outer_corner_is_cut_inside_the_strip(turn, rough, monkeypatch):
+    """S-488-Req-7: at a turn only the outer wall's own point moves, in from the strip's corner,
+    never out; 2 H stay clear between the walls; and the floor and the ceiling are the uncut
+    leg's."""
+    hw, height = 9.0, 15.0
+    a = math.radians(turn)
+
+    def leg(x):
+        line = [(x, 0.0), (x + 50, 0.0), (x + 50 + 40 * math.cos(a), 40 * math.sin(a))]
+        line.append((line[-1][0] + 40, line[-1][1]))
+        mb = MeshBuilder()
+        mb._uv_scale = {0: 1.0, 1: 1.0, 2: 1.0}
+        assert mb._add_winding_leg(line, 0.0, 6.0, hw, height, rough, 0, 1, 2)
+        return line, mb
+    cut = {x: leg(x) for x in range(0, 200, 10)}
+    monkeypatch.setattr("generators.mesh.passage.winding._cut_corners", lambda *a: None)
+    moved = 0
+    for x, (line, mb) in cut.items():
+        _, before = leg(x)
+        for m in (0, 2):
+            def shell(b):
+                return [[(v.x, v.y, v.z) for v in (b.vertices[i] for i in (p.v1, p.v2, p.v3))]
+                        for p in b.polygons if p.material == m]
+            assert shell(mb) == shell(before)
+        walls, was = leg_walls(mb), leg_walls(before)
+        corners = strip_corners(line, hw)[1:-1]
+        for k in (0, 1):
+            for p, q in zip(walls[k], was[k]):
+                if p == q:
+                    continue
+                moved += 1
+                corner = min(corners, key=lambda c: math.dist(c[k], q))
+                full = math.dist(*corner)
+                # Along the section from the corner, further in than before.
+                assert math.dist(p, corner[k]) > math.dist(q, corner[k])
+                assert math.dist(p, corner[k]) + math.dist(p, corner[1 - k]) == pytest.approx(full)
+        for one, other in (walls, walls[::-1]):     # 2 H of a 3 H passage
+            assert min(_gap(p, *s) for p in one for s in zip(other, other[1:])) >= 12.0 - 1e-6
+    assert moved >= 20
+
+
 def test_a_smooth_winding_passage_is_left_alone():
     """S-488-Req-8: a built hall along a line has no natural wall: its corners stand on the
     strip's, and it takes no more sections than its turns and its 16 u pieces need."""
