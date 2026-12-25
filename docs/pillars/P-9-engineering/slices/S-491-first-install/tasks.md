@@ -20,7 +20,7 @@ Expected merges into master: 2, one a task.
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/REARCHITECTURE.md, this slice
   - Where: MAIN checkout
 
-- [ ] 3. What is early says so
+- [x] 3. What is early says so
   - Card: [cards/03-early.md](cards/03-early.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/zone_types.py`, `main.py` (the help line of `--zone-type`), `web/src/main.ts`, `web/src/api.ts`, `web/index.html`, README.md, `tests/test_server.py`, `tests/test_wilderness_build.py`
