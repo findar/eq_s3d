@@ -9,7 +9,7 @@ Expected merges into master: 2: the stage, then the four themes with their pictu
 
 ## Tasks
 
-- [ ] 1. A stage for the candidates
+- [x] 1. A stage for the candidates
   - Card: [cards/01-stage.md](cards/01-stage.md)
   - Type: agent · Size: M · Depends: S-498/1, S-493/1, S-501/1
   - Owns: this slice's `candidates/` (new)
