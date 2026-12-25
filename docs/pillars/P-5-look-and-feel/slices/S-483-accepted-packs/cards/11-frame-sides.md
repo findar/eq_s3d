@@ -32,3 +32,4 @@ Commit kind: `Behaviour:`, with the corpus re-recorded and the moved cases named
 - Pins it will move: most corpus cases with a stone-framed doorway, the recorded rooms in [`tests/fixtures/rooms/`](../../../../../../tests/fixtures/rooms), and pinned digests (`tests/test_decor_builds.py`, `tests/test_graph_drops.py`, `tests/test_export.py`). Name each one edited.
 
 ## Result
+✔ c67809b7 · 459 passed (the new test and the pin files, on the merged tip); corpus 47 of 47 the same; quick, before the amend: 6170 passed, 2 failed (pins in `test_walls_mixed.py` and `test_material_names.py`, now recorded); gate and full: lead batch
