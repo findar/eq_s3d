@@ -15,6 +15,7 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Contents
 
 - [Rooms](#rooms)
+  - [Step 488: Rough mine galleries](#step-488-rough-mine-galleries): 488.1
   - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.3
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
 - [Surfaces and light](#surfaces-and-light)
@@ -22,6 +23,66 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 ## Rooms
 
 Each room's shape, roof, floor and doorways.
+
+### Step 488: Rough mine galleries
+
+[Step 488](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) is part of
+[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-488-Req-9](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/requirements.md#s-488-req-9).
+It answers look 459.3, which failed on the walls a third time
+([P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202)). Waiting on your look
+([task 6](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/cards/06-look.md)).
+
+#### What changed
+
+- **The walls break more often.** A dug gallery's wall now bends every 8 units, not every 16,
+  so no stretch runs flat for long.
+- **Bends are cut across.** On the outside of a bend the wall turns in two steps, not one
+  hard corner.
+- **Only the walls move.** The floors, the ceilings and the rooms stay where they were.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). The zone has 30 rooms. Open the
+**Map** to find the two halls named below.
+
+#### 488.1 A mine's galleries read dug, with the painted pack (seed 4)
+
+This is for whether the mine's long halls now read as galleries dug along the ore. The
+floors already passed, so they are not asked about again here.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&pack=painted_all&generate=1)
+
+Walk corr_2 (from room_4 to room_9) and corr_17 (from room_3 toward room_6).
+
+- [ ] **[MUST]** Do the walls of both halls look broken and rough, with no long flat face?
+- [ ] **[MUST]** Where each hall bends, does the outside of the bend turn without one sharp edge?
+- [ ] **[MUST]** Do these two read as galleries dug along the ore, and not as passages somebody built?
+- [ ] **[SHOULD]** Where corr_17 leaves its bend, does the small lip across its ceiling bother you?
+
+#### Known, not this step
+
+- The inside of each bend is still one straight upright edge. Cutting it would push the wall
+  past its own line.
+- Where corr_17 leaves its bend, a small lip shows across the ceiling. The new cut left it.
+  The last check asks whether it bothers you.
+- The ceilings and the floors are as they were.
+
+<details>
+<summary>Reference</summary>
+
+- The change: `4b84fff1` (the wall pieces go from 16 u to 8 u
+  along a corridor that breaks) and `31bbc2ec` (the outside of each bend is cut across). The
+  leaning walls of task 3 were dropped, so none of their change is in this look.
+- Polygons: in the 30 corpus zones the first change touches, polygons rise by 0 to 5.4 %, under
+  the 25 % limit. The bend cut adds no polygon.
+- Moves: only the walls and the ceiling's line in corridors that break. No room, door or floor
+  moves. Props set against a moved wall are set down again, with their lights.
+- The link builds and passes the walk check. `tests/test_hall_length.py` builds corr_2 and
+  corr_17 at seed 4.
+- Not seen in the RoF2 client.
+
+</details>
 
 ### Step 427: Sunken aisle and bare dais rooms
 
