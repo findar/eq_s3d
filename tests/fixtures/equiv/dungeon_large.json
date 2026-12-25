@@ -10,9 +10,9 @@
   },
   "seed": 2
  },
- "seconds": 15.0,
+ "seconds": 15.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "bf80c7ab256cf853",
+ "planned": "0978e5c8ce04e43c",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_large.attach.json": {
-   "attachments": "9f82bb904a982d77",
+   "attachments": "66b59ac6c2cc9c5d",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_large.eqg": {
@@ -39,7 +39,7 @@
    "liquid_bog_mud.txt": "006aa8d8ddd716b1",
    "liquid_bog_mud_f07.dds": "53060220095af3f5",
    "liquid_bog_mud_f05.dds": "99b4b7b761aefc6c",
-   "ter_dungeon_large.ter": "0710635d50d94e47",
+   "ter_dungeon_large.ter": "bcdd5511a25bf780",
    "dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "liquid_bog_mud_f04.dds": "aac5335d088915ba",
    "liquid_bog_mud_f01.dds": "74887d95c641a065",
@@ -48,9 +48,9 @@
    "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
    "dungeon_large.zon": "ae728d14711d1493",
    "liquid_bog_mud_f03.dds": "51ec786de7ef572b",
-   "(the archive)": "49a792da68ce8b02"
+   "(the archive)": "c705f1a1e368e450"
   },
-  "dungeon_large.glb": "006e4e6a93301ee5",
+  "dungeon_large.glb": "75280604e35af30f",
   "dungeon_large.rooms.json": {
    "recipe": "d44b2d4cc1774de3",
    "rooms": "4f53cda18c2baa0c",
@@ -67,7 +67,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "0eacd342c5dd1278",
    "materials": "a197dbe8600092bd",
-   "rooms": "924334fae529a89a",
+   "rooms": "2187db4d27ba14ee",
    "corridors": "6a6bdd96846244b3",
    "lights": "429cff3dbaee93ee",
    "regions": "f6a639593268e419",

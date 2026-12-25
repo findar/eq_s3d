@@ -20,6 +20,7 @@
 14. 2026-12-25: the five roofs were judged good by the owner, and the ice wall beside them too high in fidelity. So the wall is painted again with them, quiet and at a player's scale, in five pairs of one ice.
 15. 2026-12-25: the same is measured for laid stone. The owner had said on 2026-12-22 that the painted rock was perhaps too high in fidelity; that was put right and then undone the same day, on twelve pictures from Befallen and Sebilis. Weighed by area over 25 dungeons, the real middle is far lower, and Befallen is among the three strongest. The owner picks the strength from a sheet; nothing is painted again for it.
 16. Picked by the owner, 2026-12-25: soft folds that ran down and froze (d) for the ice keep's walls and roof, and the real game's own middle strength (c, a contrast of 7.4 where today's is 11.6) for laid, carved and bone walls. The art session would have stopped one step stronger (b), for crisper joints.
+17. 2026-12-25 (task 3): the lone-point rule holds for every roof, race roofs too. It blunts the sharpest cone of a gnoll room (`room_2` of the warren roofs' test: share below 0.85 of peak 0.261 to 0.244, mean 0.353 to 0.335), so that test's least share is 0.24; and on a plain slope it raises a room's low corner on a long edge to 3 u past its furthest neighbour. Measured, not promised: 2 of 360 cases in the test, at most 0.59 u; 169 of 17,280 over 40 rooms and 24 directions, at most 1.42 u; the worst all at grade 0.45.
 
 ## Follow-ups
 

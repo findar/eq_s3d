@@ -10,9 +10,9 @@
   },
   "seed": 2
  },
- "seconds": 10.3,
+ "seconds": 8.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "bae78a258f0eabb2",
+ "planned": "a6549b83f77d046e",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_hewn.attach.json": {
-   "attachments": "23c6a082b9cb3bdc",
+   "attachments": "373565b730c9f424",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_hewn.eqg": {
@@ -67,11 +67,11 @@
    "liquid_lava.txt": "e5777a2103322c2e",
    "dungeon_rock_wall.dds": "0ce71ad002d0889f",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
-   "ter_dungeon_hewn.ter": "e2a68fb1b7b816ae",
+   "ter_dungeon_hewn.ter": "28a13f692cb1e395",
    "dungeon_rock_ceiling.dds": "0ce71ad002d0889f",
-   "(the archive)": "c0724a6f359a5ced"
+   "(the archive)": "fafc4c88cbaf5b3e"
   },
-  "dungeon_hewn.glb": "c9f1d5783771ccb8",
+  "dungeon_hewn.glb": "9aa23c4cfd7afbd2",
   "dungeon_hewn.rooms.json": {
    "recipe": "b1fc8a6485ac1248",
    "rooms": "4f53cda18c2baa0c",
@@ -88,7 +88,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "d787a1363c64c4cd",
    "materials": "d9f2980301b51665",
-   "rooms": "8ccc7677e51316b4",
+   "rooms": "d7655018296bb144",
    "corridors": "63160db211275892",
    "lights": "4dc6d723972bea0a",
    "regions": "69cb639122761df6",

@@ -18,7 +18,8 @@ Index entry: [`tasks.md`](../tasks.md) task 3. Last commit on task 1's branch, t
 - [ ] `tests/test_relief.py`, each failing on master:
   - with `outline._noise_01` replaced by a field with one high point among low ones, no inside point of the floor stands more than 1.5 u over its neighbours' plane, and no roof point hangs more than 3 u past it;
   - on a wall, no roof point hangs more than 3 u past its furthest neighbour.
-- [ ] A plain slope, at every grade up to `MAX_GRADE`, comes out as it went in: a test holds it. ("Over the mean of its neighbours" was tried and bent 1145 of 1176 such points; the plane bends none.)
+- [ ] A plain slope, at every grade up to `MAX_GRADE`, comes out as it went in: a test holds it. ("Over the mean of its neighbours" was tried and bent 1145 of 1176 such points; the plane bends none.) One kind of wall point may move: a room's low corner on a long edge, which a roof's slope hangs more than 3 u past its furthest neighbour; it stops at exactly that. Measured, not promised: 2 of 360 cases in the test, at most 0.59 u; 169 of 17,280 over 40 rooms and 24 directions, at most 1.42 u; the worst all at grade 0.45.
+- [ ] The warren roofs' test (`test_a_warrens_race_roofs_rise_and_fall`) asks a least share of 0.24, not 0.25: a lone cone's tip no longer counts towards it.
 - [ ] Over the twelve random zones, in the commit body: how many points moved (11 of the floor in 7 rooms and about 110 of the roof were expected on the first look's zones), the mean height of each room's floor and roof before and after, and no walk gate retry that wasn't there before.
 - [ ] The two places above, before and after, looked at: a low mound, and a roof that sags. [`analyzer/still.py`](../../S-498-blind-look/cards/01-stills.md) draws them.
 - [ ] One `Behaviour:` commit. Then `python scripts/check_commits.py master..HEAD` is clean, lint exits 0, and one quick tier under the lock for the branch. Gate and full: lead batch.

@@ -19,9 +19,9 @@
   },
   "seed": 2070
  },
- "seconds": 11.9,
+ "seconds": 12.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "a1fba2387c101646",
+ "planned": "0a0b929f9d6408f7",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -37,7 +37,7 @@
  "warnings": [],
  "files": {
   "districts_factional.attach.json": {
-   "attachments": "63d70a0afe3a9479",
+   "attachments": "f9c3d283bfd62a63",
    "version": "d4735e3a265e16ee"
   },
   "districts_factional.eqg": {
@@ -56,7 +56,7 @@
    "prop_fixture_banner.mod": "1b9cab1e870be214",
    "prop_fixture_1b2d286bed.dds": "81b6ff924910dd65",
    "prop_fixture_trophy_stand.mod": "1fa447e0c83e1a3a",
-   "ter_districts_factional.ter": "b0007a1ee0269c05",
+   "ter_districts_factional.ter": "a214b35f491b4814",
    "prop_fixture_1f39f08126.dds": "f0fca96f3508c788",
    "warren_rock_wall.dds": "9c4d48b81ddb4bb2",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
@@ -104,12 +104,12 @@
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "liquid_swamp_water_f03.dds": "72d3a30d1184f3a8",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "3a11906c1d79f3a6"
+   "(the archive)": "6092676adfadfaa9"
   },
-  "districts_factional.glb": "f8bfbce1a122b692",
+  "districts_factional.glb": "1f9fe019efe8d5a6",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
-   "rooms": "cfd3c633e98a8589",
+   "rooms": "9f3dd4e23c3c5518",
    "version": "d4735e3a265e16ee"
   },
   "districts_factional.spec.json": {
@@ -123,7 +123,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "69dc44fc6ba3b878",
    "materials": "fb9bbb873e2ae67b",
-   "rooms": "8471fe3ea3427598",
+   "rooms": "7b31357038375d91",
    "corridors": "1767cb94d76fd3a6",
    "lights": "ce45165360a292e5",
    "regions": "cdccf3ef55b7c733",
