@@ -24,7 +24,7 @@ Expected merges into master: 3. `agent/s488rules` (tasks 1 and 2), `agent/s488re
   - Type: agent · Size: M · Depends: 1, 2
   - Owns: `generators/wall_relief.py` (new), `generators/geometry.py` (`build_mesh` only), `scripts/parts.toml`, `tests/test_wall_relief.py` (new), `tests/test_walls_build.py`; the corpus, room fixtures and pins the card names, re-recorded
 
-- [ ] 4. A gallery's short sections and cut bends
+- [x] 4. A gallery's short sections and cut bends
   - Card: [cards/04-galleries.md](cards/04-galleries.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/geometry.py` (`ROUGH_SPACING` only), `generators/mesh/passage/winding.py`, `tests/test_winding_mesh.py`, `tests/test_rough_corridors.py`, `tests/test_hall_length.py`; the corpus, room fixtures and pins the card names, re-recorded

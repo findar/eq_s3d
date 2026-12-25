@@ -1,6 +1,7 @@
 """The winding leg or route: a body, built in place of the straight leg.
 
-Its functions: ``_add_winding_leg`` (task 9). It gives False when the line would fold, and the
+Its functions: ``_add_winding_leg`` (task 9) and ``_cut_corners``, the outer corners of its
+bends (S-488 task 4). ``_add_winding_leg`` gives False when the line would fold, and the
 funnel builds the straight leg instead.
 
 Each function takes the builder first, as ``mb``, and the corridor's ``passage`` where it reads
@@ -19,15 +20,59 @@ from typing import Dict, Tuple
 from ..context import NO_PASSAGE
 
 
+def _cut_corners(sections, corners, moves, least) -> None:
+    """The outer wall of each bend cuts across its corner (S-488-Req-7). ``corners`` are the
+    strip's (left, right) at the line's turns, and ``moves`` how far each section's walls stand
+    in, (left, right), changed in place: at a turn the outer wall comes in two thirds of the
+    way to the line between its points either side, so the three share the turn, and no stretch
+    is left flat across two sections. It comes in less, or not at all, where ``least`` u would
+    not stay clear to the inner wall, which keeps its place. The strip, so the floor and the
+    ceiling, runs on behind."""
+    turns = set(corners)
+
+    def at(i, k, more=0.0):
+        """Section ``i``'s wall on side ``k`` (0 left, 1 right), ``more`` further in."""
+        (px, py), (ox, oy) = sections[i][k], sections[i][1 - k]
+        t = (moves[k][i] + more) / math.hypot(ox - px, oy - py)
+        return px + (ox - px) * t, py + (oy - py) * t
+
+    def clear(p, a, b):
+        """How far ``p`` stands from the wall piece a-b."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = min(max(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1.0), 0.0), 1.0)
+        return math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t)
+
+    for i in range(1, len(sections) - 1):
+        if sections[i][:2] not in turns:
+            continue
+        for k in (0, 1):
+            a, p, b, (qx, qy) = at(i - 1, k), at(i, k), at(i + 1, k), at(i, k, 1.0)
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            across = dx * (qy - p[1]) - dy * (qx - p[0])
+            # How far in from the corner the line from a to b lies: behind it on the inner
+            # side of the turn, where nothing is cut.
+            deep = (dx * (a[1] - p[1]) - dy * (a[0] - p[0])) / across if abs(across) > 1e-9 else 0.0
+            if deep <= 0.0:
+                continue
+            inner = [at(n, 1 - k) for n in range(max(i - 2, 0), min(i + 3, len(sections)))]
+            for more in (deep * 2 / 3, deep / 3):
+                q = at(i, k, more)
+                if min([clear(q, *w) for w in zip(inner, inner[1:])]
+                       + [clear(n, *w) for n in inner for w in ((a, q), (q, b))]) >= least:
+                    moves[k][i] += more
+                    break
+
+
 def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, ceiling_mat,
                      flat_ends=False, zs=None, passage=None) -> bool:
     """A rough leg built along a winding centreline (``routing.winding_legs``), winding-tunnels
     task 3. The floor is a strip ``hw`` either side of ``line``, mitred at each turn, its
     height running from ``fz`` to ``tz`` along the path and level across it. Each run between
     turns is cut so no piece rises more than MAX_SEG_RISE (docs/LESSONS.md "A ramp must be
-    SUBDIVIDED") or runs past ROUGH_SPACING. The walls stand on the strip's edges with the
-    rough leg's wobble (in by up to ``rough`` × the width), the ceiling follows the strip and
-    falls by up to ``rough`` × the height. ``line`` starts and ends on axis-aligned runs, so
+    SUBDIVIDED") or runs past ROUGH_SPACING (twice that where ``rough`` is 0). The walls
+    stand on the strip's edges with the rough leg's wobble (in by up to ``rough`` × the width;
+    at a turn the outer wall of a rough passage cuts across the corner, ``_cut_corners``), the
+    ceiling follows the strip and falls by up to ``rough`` × the height. ``line`` starts and ends on axis-aligned runs, so
     both ends are the straight leg's square ends: the same corners at the same heights,
     which weld to the bend square or the room's opening as ``_add_rough_leg``'s do.
 
@@ -64,6 +109,8 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
         # Spread by each run's span across the strip (step 265): a bend's inner edge
         # climbs at the line's grade, no steeper.
         zs = path_zs(pts, fz, tz, hw)
+    # A smooth passage's walls don't bend between turns, so its sections run twice as long.
+    spacing = ROUGH_SPACING if rough > 0 else 2 * ROUGH_SPACING
     # Sections across the strip: (left, right, floor z), level across.
     sections = []
     where = []          # each section's (run, t along it)
@@ -78,7 +125,7 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
             za = fz + (tz - fz) * done / total
             done += seg[j]
             zb = tz if j == m - 1 else fz + (tz - fz) * done / total
-        n = max(int(math.ceil(abs(zb - za) / MAX_SEG_RISE)), int(math.ceil(seg[j] / ROUGH_SPACING)), 1)
+        n = max(int(math.ceil(abs(zb - za) / MAX_SEG_RISE)), int(math.ceil(seg[j] / spacing)), 1)
         (la, ra), (lb, rb) = corners[j], corners[j + 1]
         run_z.append((za, zb))
         for k in range(n):
@@ -167,6 +214,9 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     fall.append(0.0)
     for i in ([1] if True in square else []) + ([count - 2] if False in square else []):
         s_left[i] = s_right[i] = fall[i] = 0.0
+    if rough > 0:       # a built wall keeps its corner
+        # 2 H of a 3 H passage stay clear, as the wobble's share leaves them.
+        _cut_corners(sections, corners[1:-1], (s_left, s_right), 2 * hw * 2 / 3)
     # A mouth (S-392-Req-1): the square section on the wall plane splays out along it and
     # up, and a square section ``depth`` in brings the passage back to its width.
     for first in (True, False):

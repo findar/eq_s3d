@@ -113,7 +113,11 @@ from generators.layout import room_links
 # temple's panel wall picture and its UVs move). rough and hewn keep their hashes.
 # Built recaptured by S-483 task 11 (a doorway frame's two sides step alike): with the old
 # `_surround_doors` it is 5e9f9b45 again.
-NAMED = {"rough": "e2b0c962fb5794306094d12540ff0309ba316d72bd89c2a759a8b8e8407d79c3", "hewn": "dc0ee692254e464e5ebe866bb6041f365f9119bcce205a7a62887ab0042d2420", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
+# Rough and hewn recaptured by S-488 task 4 (a rough corridor's walls in 8 u pieces, not 16): 9 of their
+# 17 corridors each, all rough, and no room. Built keeps its hash.
+# Rough again by the same task (a bend's outer corner cut): the walls of corr_4, corr_10 and the entry.
+# Hewn and built keep theirs.
+NAMED = {"rough": "cfe130c5547d8535775ddb0e65b5a3bfaf058e2269741f67df56471d8e8898a5", "hewn": "ffd022212428d6f90c5c55732a5b192228f87df3fb3f86b3b2c371a906e94b7e", "built": "9c0beaf171cde416230b5a4d42443a6e7d2e449614e05323ffa836d4ad751bdd"}
 
 
 def _plan(**fields):

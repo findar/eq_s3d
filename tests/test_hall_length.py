@@ -389,6 +389,54 @@ def test_a_mines_galleries_read_dug(monkeypatch, shared_results):
     assert _bare(plain) == _bare(now)
 
 
+@functools.lru_cache(maxsize=None)
+def _look_459_3():
+    """The mine of look 459.3 and the walls of its two dug galleries, ``corr_2`` and ``corr_17``:
+    (the line, its walls (left, right)). Corridors alone, so no shared build fits."""
+    from generators.geometry import MeshBuilder
+    from tests.test_winding_mesh import leg_walls
+    out, spec = {}, _mine(4)
+    for cid in ("corr_2", "corr_17"):
+        cor = next(c for c in spec.corridors if c.id == cid)
+        mb = MeshBuilder()
+        mb.add_corridor(cor, spec)
+        out[cid] = (cor.path, leg_walls(mb))
+    return out
+
+
+@pytest.mark.parametrize("cid", ["corr_2", "corr_17"])
+def test_a_gallerys_wall_has_no_long_flat_piece(cid):
+    """S-488-Req-7: no piece of a gallery's wall runs over 12 u (up to 15 before)."""
+    _line, walls = _look_459_3()[cid]
+    assert max(math.dist(a, b) for w in walls for a, b in zip(w, w[1:])) <= 12.0
+
+
+def _turn(a, b, c):
+    """The turn at b going a, b, c, in degrees, left positive."""
+    u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+    return math.degrees(math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]))
+
+
+@pytest.mark.parametrize("cid", ["corr_2", "corr_17"])
+def test_a_gallerys_bend_turns_at_more_than_one_point(cid):
+    """S-488-Req-7: at each bend the outer wall turns by at most two thirds of the line's turn
+    at any one point by the corner (all of it, and more, before)."""
+    from generators.routing import strip_corners
+    line, walls = _look_459_3()[cid]
+    bends = 0
+    for i, corner in list(enumerate(strip_corners(line, 9.0)))[1:-1]:
+        turn = _turn(*line[i - 1:i + 2])
+        if abs(turn) < 1.0:
+            continue
+        outer = 1 if turn > 0 else 0
+        wall = walls[outer]
+        at = min(range(1, len(wall) - 1), key=lambda j: math.dist(wall[j], corner[outer]))
+        got = _turn(*wall[at - 1:at + 2])
+        assert abs(got) <= abs(turn) * 2 / 3, (cid, i, turn, got)
+        bends += 1
+    assert bends >= 2
+
+
 def test_only_a_mines_rooms_have_dug_halls(monkeypatch):
     """S-459 task 11: a hall is dug only between rooms of a gallery theme. A fortress and a
     cave have none, so with the zone's gallery tunnel forced on (a zone of Districts whose

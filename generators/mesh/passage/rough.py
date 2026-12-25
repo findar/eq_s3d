@@ -77,7 +77,7 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
     pb = b_pos if pb is None else pb
     share = 1.0 if flat_runout else (pb - pa) / run
     n = max(int(math.ceil(abs(b_z - a_z) * share / MAX_SEG_RISE)),
-            int(math.ceil((pb - pa) / ROUGH_SPACING)), 1)
+            int(math.ceil((pb - pa) / (ROUGH_SPACING if rough > 0 else 2 * ROUGH_SPACING))), 1)
     knots = [pa + (pb - pa) * i / n for i in range(n)] + [pb]
     if pa > a_pos:
         knots.insert(0, a_pos)

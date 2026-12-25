@@ -15,7 +15,7 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2588/2588/8556",
+  "faces": "2592/2592/8572",
   "failed": [],
   "detail": "bcd85ed9ef08e9d0"
  },
@@ -31,13 +31,13 @@
   },
   "dungeon_plain.eqg": {
    "dungeon_plain.zon": "3cd27efd36bc450a",
-   "ter_dungeon_plain.ter": "9694e89ffbb07d1b",
+   "ter_dungeon_plain.ter": "9e128b4ec88d6d2f",
    "dungeon_floor.dds": "4a5787b171bc8753",
    "dungeon_ceiling.dds": "145fdebab8d1c69a",
    "dungeon_wall.dds": "5c9887e5f5a4493b",
-   "(the archive)": "6466f865f50135ce"
+   "(the archive)": "db2b05eeecf57723"
   },
-  "dungeon_plain.glb": "4209fedacddad8b4",
+  "dungeon_plain.glb": "6f8c147aad7543f9",
   "dungeon_plain.rooms.json": {
    "recipe": "949269f0facc1abb",
    "rooms": "4f53cda18c2baa0c",
@@ -77,14 +77,14 @@
   "dungeon_plain.zone.json": {
    "name": "e4da19eae5358a07",
    "bounds": "2d500d5eced989ca",
-   "metrics": "8d9ee8e7759b9b4c",
+   "metrics": "1fa60275ef1d2023",
    "lights": "335a585df3dc1cc8",
    "regions": "4f53cda18c2baa0c",
    "rooms": "9568f31bcac695a8",
    "gates": "4f53cda18c2baa0c",
    "content": "d53299108cfb9587",
    "zone_type": "fa91629af8d2220d",
-   "textures": "adc983b4e7acae08",
+   "textures": "e129769744a709bc",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9d4661d773d47f49",
    "layout": "4795aee96e94fea0"

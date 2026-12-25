@@ -633,7 +633,7 @@ SILL_GRADE = 0.5        # a sill face's corners lie within this grade of the doo
 SILL_SLACK = 0.5        # a sill face's middle lies this far past the opening's ends at most (u)
 SILL_SNAP = 1.0         # a sill ends on a line of the floor's corners this near its depth (u)
 SILL_MIN = 4.0          # a straight run out of the door shorter than this takes no sill (u)
-ROUGH_SPACING = 16.0    # a rough corridor's walls bend about this often (u)
+ROUGH_SPACING = 8.0     # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
 #: A wall's row band thinner than this (u) at a cut is no band (``MeshBuilder._edge_cut``):
 #: its float32 UVs across it drift past 1e-6 a unit of the wall's scale (S-401).
