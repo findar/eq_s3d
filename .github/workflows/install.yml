@@ -1,0 +1,49 @@
+# Installs the checkout into a clean environment, builds a dungeon, a wilderness and a city with
+# the installed command and compares them with the checkout's own (scripts/check_install.py).
+name: Install
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - pyproject.toml
+      - requirements.txt
+      - main.py
+      - scripts/check_install.py
+      - .github/workflows/install.yml
+      - ai/**
+      - analyzer/**
+      - assets/**
+      - core/**
+      - exporters/**
+      - generators/**
+      - packs/**
+      - rules/**
+      - scene/**
+      - styles/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    # As tests.yml: a build's bytes depend on the processor. GitHub's are AVX-512 ones, on which
+    # OpenBLAS takes other routines (docs/LESSONS.md, "Environment / tooling").
+    runs-on: windows-latest
+    env:
+      OPENBLAS_CORETYPE: Haswell
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: An installed copy builds what the checkout builds
+        run: python scripts/check_install.py

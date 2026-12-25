@@ -80,9 +80,25 @@ cp .env.example .env
 # Edit .env — set EQ_PATH to your RoF2 install
 ```
 
-You need Python 3.11 or newer. A legally obtained RoF2 client install is optional: the tool
+You need Python 3.12 or newer. A legally obtained RoF2 client install is optional: the tool
 reads it to measure style and, until asset packs take over, to copy stock models into your own
 builds. No game assets are distributed with this repo.
+
+### Install it
+
+To use the generator from outside its checkout, install it into an environment of its own: its
+modules have plain names (`core`, `ai`, `scene`, `main`) that could clash with other code, and
+it pins the exact library versions a build's bytes depend on.
+
+```bash
+python -m venv eq-env
+eq-env\Scripts\activate          # Windows; source eq-env/bin/activate elsewhere
+pip install path/to/eq_s3d        # a checkout
+eq-s3d generate myrealm --zone-type dungeon --gltf
+```
+
+The files go under `output/` in the folder you run it from (`--output` picks another). The web
+app and `--edit` need the checkout.
 
 ## Usage
 
