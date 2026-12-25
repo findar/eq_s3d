@@ -30,4 +30,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ 9bbfc139 · 47 passed; godot2: 11 of 12 themes pass; corrupted_sanctum's long walk stops at a water basin's 0.76 m rim
+✔ b72cd75b · 47 passed; godot3: 11 of 12 themes pass; wizard_lair's walking map (0.1 m wide) fails to join a stair, 2 rooms short
