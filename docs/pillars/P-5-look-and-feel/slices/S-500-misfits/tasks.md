@@ -49,7 +49,7 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
   - Type: agent · Size: S · Depends: S-501/1
   - Owns: `packs/painted_all/`, `tests/test_pack_ledger.py`, `tests/test_pack_textures.py`; the corpus and pins, re-recorded
 
-- [ ] 10. Rock without a mark, and joints without blue
+- [x] 10. Rock without a mark, and joints without blue
   - Card: [cards/10-rock.md](cards/10-rock.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`

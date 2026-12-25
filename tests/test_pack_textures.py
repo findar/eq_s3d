@@ -11,6 +11,7 @@ loop, the archive, the scene and the sidecar.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -252,3 +253,37 @@ def test_a_rock_roof_or_floor_with_no_picture_takes_its_walls(tmp_path):
     assert drawn("tomb_rock_floor") == "tomb_rock_floor.png"
     assert drawn("temple_ceiling") is None          # its wall is laid stone
     assert drawn("temple_floor") is None
+
+
+# ---- A solid picture shows no mark that repeats (S-500 task 10) ----
+
+#: The strongest mark a solid picture may have. The rock with one slanting crack scored 0.28 to
+#: 0.43; nine in ten rock pictures of the real game are under 0.14.
+MARK_LIMIT = 0.2
+
+
+def _mark(rgb: np.ndarray) -> float:
+    """How strongly a tile shows where it repeats: how far its lightness, blurred by a 24th of
+    its side, gets from the mean (as a share of it), times how much its fine edges run one way
+    (0 to 1, by the structure tensor). The tile's edges are joined."""
+    lum = rgb.astype(np.float64) @ (0.2126, 0.7152, 0.0722) / 255
+    side = len(lum)
+    fy, fx = np.fft.fftfreq(side)[:, None], np.fft.fftfreq(side)[None, :]
+    soft = np.real(np.fft.ifft2(np.fft.fft2(lum) * np.exp(-2 * (np.pi * side / 24) ** 2 * (fy ** 2 + fx ** 2))))
+    peak = np.abs(soft - soft.mean()).max() / lum.mean()
+    gy = np.roll(lum, -1, 0) - np.roll(lum, 1, 0)
+    gx = np.roll(lum, -1, 1) - np.roll(lum, 1, 1)
+    xx, yy, xy = (gx * gx).mean(), (gy * gy).mean(), (gx * gy).mean()
+    return float(peak * np.hypot(xx - yy, 2 * xy) / (xx + yy))
+
+
+def test_no_solid_picture_of_a_committed_pack_has_a_mark():
+    """Over every pack with a ledger: a picture painted whole (rock, ice) has no one crack or
+    lump that a long wall would show again and again."""
+    solid = {}
+    for ledger in sorted((Path(__file__).resolve().parents[1] / "packs").glob("*/ledger.json")):
+        for file, row in json.loads(ledger.read_text(encoding="utf-8"))["pictures"].items():
+            if row["method"].startswith("whole"):
+                solid[file] = _mark(np.asarray(Image.open(ledger.parent / file).convert("RGB")))
+    assert {"cave_wall.png", "dungeon_ceiling.png", "fortress_rock_wall.png"} <= set(solid)
+    assert {f: round(m, 2) for f, m in solid.items() if m > MARK_LIMIT} == {}
