@@ -75,7 +75,7 @@ It is proven but not tidy; the task writes it as a small named function. `F:\Dev
 
 ## What is left after both fixes
 
-- The open underside of a stair-rail post where its foot hangs over the sloping parapet: 1 in the tomb, 9 in the wizard's lair, each under 0.5 u.
+- The open underside of a stair-rail post where its foot hangs over the sloping parapet: 1 in the tomb, 9 in the wizard's lair, each under 0.5 u. On a build, where the check also leaves the invisible `rail_clear` panel out, 3 and 10.
 - A slit 9.9 u long along the ledge of the fortress's `corr_13` (a 7.18 u drop), near (134.1, -231.7, -3.8).
 
 ## The gate

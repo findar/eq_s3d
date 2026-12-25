@@ -15,7 +15,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Pitfalls
 - A closed foot must not become something to stand on or catch on: the walk gate reads it.
-- `rail_clear` is the invisible barrier between posts, not a face to close against.
+- `rail_clear` is the invisible barrier between posts, not a face to close against. The check leaves it out on a build and not on an archive read back, so judge the scene a build makes: the wizard's lair then has 10 open feet, not 9, and the tomb 3, not 1 ([decision 2](../archive.md#decisions)).
 - If either needs a change outside `generators/mesh/stairs.py` and `generators/mesh/passage/`, stop and say so.
 
 ## Result

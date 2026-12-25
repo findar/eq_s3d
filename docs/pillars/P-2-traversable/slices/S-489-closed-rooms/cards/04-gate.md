@@ -15,6 +15,8 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 - [ ] Quick tier under the lock. Gate and full: lead batch.
 
 ## Pitfalls
+- A missing wall is in `see_out` and in no gap: refuse on `ClosedReport.closed`, which asks for both, and give reasons from both lists.
+- `closed_report` raises `ValueError` when the walk gate reached no floor: run it only after that gate has passed.
 - A test that counts attempts or pins a redrawn seed may move. Each one that does is named in the commit body with the gap that moved it.
 - `GOALS.md` says the walk gate proves a build can be walked; don't edit it. The close tells the owner what the gate now proves.
 
