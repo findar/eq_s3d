@@ -19,6 +19,7 @@
 | A floor like a choppy dark sea between walls of white ice | The ice keep's rock floor is the shared rock, much darker than the ice | its rock rooms; marked at once 3 times in 20 |
 | Blue-grey stone round a door in brown rock | The lava forge's frame, picked to stand out, and the sunken ruin's in sand | 4 of 5 such frames |
 | The same crack every 24 units | One painting of rock, with a crack that runs one way, is nine of the pack's pictures | 58 runs of three or more in six zones |
+| A room of round stones on floor, walls and roof, boulders overhead | The rock of four themes is painted as stones set in mortar, while the generator cuts boulders, steps and roofs out of it ([P-5-418](../../OPEN.md#p-5-418)) | every rock room of the fortress, temple, tomb and wizard's lair; marked at once 8 times |
 
 In real roofs of rock 0 to 0.4 of 100 points hang so in most dungeons, and 1.4 in the worst; in ours 0.3 to 1.7. In 37 real dungeons of the game's first years a floor and the wall over it are at most 12 apart in hue as a rule, and under 15 in 95 views of 100; the sunken ruin's are 27 apart in every room. In lightness nine of ten real ones differ by at most 16, and none by more than 41; the ice keep's differ by 31 and the temple's by 48. A real joint is the stone's own darker shade: 95 of 100 differ from it by less than 8, the wizard's lair's by 30.
 
@@ -32,6 +33,7 @@ In real roofs of rock 0 to 0.4 of 100 points hang so in most dungeons, and 1.4 i
 | <a id="s-500-req-4"></a>S-500-Req-4 | In the temple, the sunken ruin and the ice keep the floor belongs with its walls, and in every theme a door's frame belongs with the rock it stands in: no further apart in colour than real dungeons are, each picked by the owner from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-5"></a>S-500-Req-5 | The joints of a painted picture are a darker shade of its own stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-6"></a>S-500-Req-6 | A painting of rock has no mark that shows where it repeats | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-7"></a>S-500-Req-7 | Rock is drawn as solid rock in the fortress, the temple, the tomb and the wizard's lair too: our own generated rock at first, then a painting the owner picks from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

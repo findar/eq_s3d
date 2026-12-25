@@ -5,7 +5,9 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 Tasks 1, 2 and 3 are small and share one branch: three `Behaviour:` commits, each with the corpus re-recorded, and one quick tier at the end. Task 6 is `Behaviour:` too.
 
-Expected merges into master: 4: tasks 1 to 3; the sheets; the colours; the pictures from the art pipeline.
+Task 9 goes on step 501's branch, right after its task 1.
+
+Expected merges into master: 5: tasks 1 to 3; the sheets; the colours; and two from the art pipeline, the rock (task 10) and the picked colours (task 7).
 
 ## Tasks
 
@@ -38,14 +40,25 @@ Expected merges into master: 4: tasks 1 to 3; the sheets; the colours; the pictu
   - Type: agent · Size: M · Depends: 5, S-501/1
   - Owns: `rules/themes/temple.toml`, `rules/themes/sunken_ruin.toml`, `rules/themes/ice_keep.toml`, `rules/doors/themes.toml`, `styles/texture_recipes.json`, `generators/transitions.py` (`doorway_material` only), `packs/painted_all/` (stale pictures out), `tests/test_theme_colours.py` (new), `tests/test_texture_conformance.py`, `tests/test_transition_rules.py`; the corpus and pins, re-recorded
 
-- [ ] 7. The pictures, from the art pipeline
+- [ ] 7. The picked colours, painted
   - Card: [cards/07-pictures.md](cards/07-pictures.md)
-  - Type: agent · Size: M · Depends: 6
-  - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`
+  - Type: agent · Size: S · Depends: 6, 10
+  - Owns: `packs/painted_all/`
   - Where: the art pipeline's session; the lead merges
+
+- [ ] 9. Set stones no longer stand for rock
+  - Card: [cards/09-own-rock.md](cards/09-own-rock.md)
+  - Type: agent · Size: S · Depends: S-501/1
+  - Owns: `packs/painted_all/`, `tests/test_pack_ledger.py`, `tests/test_pack_textures.py`; the corpus and pins, re-recorded
+
+- [ ] 10. Rock without a mark, and joints without blue
+  - Card: [cards/10-rock.md](cards/10-rock.md)
+  - Type: agent · Size: M · Depends: 9
+  - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`
+  - Where: the art pipeline's session, which can paint before task 9 is in; the lead merges
 
 - [ ] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9, 10
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout

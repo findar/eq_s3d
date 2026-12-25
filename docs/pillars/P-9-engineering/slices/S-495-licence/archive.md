@@ -6,6 +6,7 @@
 
 1. Opening (2026-12-25): the code that follows the GPL server is removed, not written again. Its only users are two surveys that are done, and a second version by someone who knows the first would follow it too. Older commits still hold it: only new versions are clean.
 2. The two column tables in `generators/sqlexport.py` stay. They are the names of the database an export loads into; they match the server's in name and order because they must.
+3. The owner's answers, 2026-12-25: the licence is PolyForm Noncommercial 1.0.0; the copyright line names Andrew Hodge; no extra permission is given for levels in games that are sold, so making one is a commercial use and needs asking first; the Stay Retro mushrooms go, because their page asks people not to hand them on.
 
 ## Follow-ups
 

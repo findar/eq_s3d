@@ -8,6 +8,8 @@
 2. Opening: joints are mended in the pictures the owner accepted, not painted anew, so the stones the owner chose stay.
 3. 2026-12-25, after an independent check of the five causes and the fixes tried: task 2's fix keeps the old place where the wanted end can't take a frame (as first written it lost 2 frames of 45); task 3 measures a peak against the plane through its neighbours, not their mean (which would have bent 1145 of 1176 plain ramps), and covers roofs, at twice the floor's limit.
 4. 2026-12-25: the wizard's lair keeps its colours. They are the furthest apart of all in numbers, and a judge of the first look named them. But the two judges who saw ten pictures of it beside real dungeons never marked them, and scored it as they did the real ones. The ice keep's rock floor takes its place on the sheets.
+5. The owner, 2026-12-25 ([P-5-418](../../OPEN.md#p-5-418)): the rock of the fortress, temple, tomb and wizard's lair is painted as solid rock, picked from five; until then those surfaces draw our own generated rock, and today's pictures of set stones are kept for walls that are built.
+6. 2026-12-25: what the art pipeline can do without the colour picks is split off as task 10 and goes first. The rock is painted again at today's size. A larger repeat (42 units, as real caves have) was weighed and left: it would move every build with rock walls and blur them close up, and the mark is what shows.
 
 ## Follow-ups
 
