@@ -24,7 +24,7 @@ Found in task 2, for task 3:
 Settled in task 4:
 
 12. **A bend's outer corner comes in two thirds of the way to the line across it, not all the way.** The three points then share the turn; on the line itself they would leave a flat stretch of about 14 u. It comes in less where 2 H of a 3 H passage would not stay clear. The floor and ceiling run on behind.
-13. **Only a corridor that breaks (`rough` over 0) takes 8 u pieces and cut corners.** Built halls go through the same two builders with `rough` 0, along a line or with a race's mouth, and keep 16 u pieces and their corners ([S-488-Req-8](requirements.md#s-488-req-8)).
+13. **Only a corridor that breaks (`rough` over 0) takes 8 u pieces and cut corners.** Built halls go through the same two builders with `rough` 0, along a line or with a race's mouth, and keep 16 u pieces and their corners ([S-488-Req-8](requirements.md#s-488-req-8)). A hewn room's passages break even where their stone is dressed, so a fortress with five such rooms gains 64 polygons, 0.3 %.
 
 ## Follow-ups
 
