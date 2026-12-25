@@ -648,21 +648,13 @@ def test_door_rows_stand_centred_in_the_openings_the_mesh_cuts():
 # Step 420 (S-420-Req-1): the server's frame is the build's with x and y swapped.
 
 def _eqemu_heading(x1, y1, x2, y2):
-    """EQEmu ``zone/position.cpp`` ``CalculateHeadingAngleBetweenPositions``, ported: the
-    heading (0-512) from (x1, y1) facing (x2, y2), in the server's frame."""
-    xd, yd = abs(x1 - x2), max(abs(y1 - y2), 0.0000009999999974752427)
-    angle = math.degrees(math.atan2(xd, yd))
-    if y1 >= y2:
-        if x2 >= x1:
-            return (180.0 - angle) * 511.5 / 360.0
-        return (angle + 180.0) * 511.5 / 360.0
-    if x2 > x1:
-        return angle * 511.5 / 360.0
-    return (360.0 - angle) * 511.5 / 360.0
+    """The heading (0-512) from (x1, y1) facing (x2, y2) in the server's frame: 512 to a
+    full turn, 0 faces the server's +y and 128 its +x (``docs/LESSONS.md``)."""
+    return math.atan2(x2 - x1, y2 - y1) * 512.0 / (2.0 * math.pi) % 512.0
 
 
 def test_door_headings_face_the_same_way_in_the_servers_frame():
-    """Each door row's heading, read by EQEmu's own heading formula in the server's frame,
+    """Each door row's heading, read as the server reads headings (:func:`_eqemu_heading`),
     faces the way the build turned the door: the model's local +x (its facing, after its
     ``turn``) turned clockwise by the build heading, then swapped into the server's frame. The
     swap is a mirror, so the server's heading is the build's reversed (128 <-> 384)."""

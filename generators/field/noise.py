@@ -21,6 +21,7 @@ import numpy as np
 def _hash3(ix, iy, iz, seed):
     """Deterministic hash of integer lattice coords → pseudo-random [0,1)."""
     # Large primes; wrap in uint32 to keep it fast and deterministic.
+    # The hash's constants are published at https://stackoverflow.com/a/37221804
     h = (ix.astype(np.int64) * 374761393
          + iy.astype(np.int64) * 668265263
          + iz.astype(np.int64) * 2147483647
