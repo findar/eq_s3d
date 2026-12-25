@@ -49,6 +49,8 @@ from core.env import env_value  # noqa: E402
 
 OUTPUT = ROOT / "output" / "blind"
 JOBS = 4
+#: The seeds tried for a theme before the look goes without it.
+DRAWS = 5
 ROOMS = 16
 #: Pictures in a set; sets a zone of ours, each of other views; views a zone has ready for its
 #: test set, from which the planted faults pick theirs; planted faults in a test set.
@@ -83,27 +85,44 @@ SEEDS_A_VIEW = 4
 # Building
 # ---------------------------------------------------------------------------
 
-def seed_of(run: str, theme: str) -> int:
-    """The zone's seed: made from the two names, so nobody picks it."""
-    return random.Random(f"{run} {theme}").randint(1, 2**31 - 1)
+def seed_of(run: str, theme: str, draw: int = 0) -> int:
+    """The zone's seed: made from the two names, so nobody picks it. ``draw`` 0 is the first;
+    each later one is the run's next for the theme, for a seed the build refused."""
+    words = f"{run} {theme} {draw}" if draw else f"{run} {theme}"
+    return random.Random(words).randint(1, 2**31 - 1)
 
 
-def build_zone(run: str, theme: str, pack: str) -> Tuple[str, Optional[str]]:
-    """Build one theme's zone, replacing what an earlier build of this run left. Returns the
-    theme, and why it did not build (None when it did)."""
-    folder = OUTPUT / run / "zones" / theme
+def _generate(folder: Path, theme: str, seed: int, pack: str) -> Optional[str]:
+    """Build ``theme``'s zone at ``seed`` into ``folder``, cleared first. Why it did not
+    build, or None when it did."""
     shutil.rmtree(folder, ignore_errors=True)
     command = [sys.executable, str(ROOT / "main.py"), "generate", "--zone-type", "dungeon",
                "--layout", "graph", "--rooms", str(ROOMS), "--size", "medium",
-               "--dungeon-theme", theme, "--decor", "none", "--seed", str(seed_of(run, theme)),
+               "--dungeon-theme", theme, "--decor", "none", "--seed", str(seed),
                "--output", str(folder), *(["--pack", pack] if pack else []), f"blind_{theme}"]
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace",
                           creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
     if done.returncode == 0:
-        return theme, None
+        return None
     lines = [line.strip() for line in done.stderr.splitlines() if line.strip()]
     start = next((k for k, line in enumerate(lines) if line.startswith("error:")), -6)
-    return theme, f"exit {done.returncode}: " + " | ".join(lines[start:][:6])
+    return f"exit {done.returncode}: " + " | ".join(lines[start:][:6])
+
+
+def build_zone(run: str, theme: str,
+               pack: str) -> Tuple[str, Optional[int], List[Tuple[int, str]]]:
+    """Build one theme's zone, replacing what an earlier build of this run left. A seed the
+    build refuses gives way to the run's next one for the theme, up to :data:`DRAWS` in all, as
+    a person who presses Generate gets another. Returns the theme, the seed that built (None
+    when none did) and each refused seed with why."""
+    refused: List[Tuple[int, str]] = []
+    for draw in range(DRAWS):
+        seed = seed_of(run, theme, draw)
+        why = _generate(OUTPUT / run / "zones" / theme, theme, seed, pack)
+        if why is None:
+            return theme, seed, refused
+        refused.append((seed, why))
+    return theme, None, refused
 
 
 def built_zones(run: str) -> Dict[str, Path]:
@@ -117,12 +136,15 @@ def build(args: argparse.Namespace) -> int:
     with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda theme: build_zone(args.name, theme, args.pack),
                                 args.themes))
-    refused = [(theme, why) for theme, why in results if why is not None]
-    for theme, why in refused:
-        print(f"NOT BUILT {theme} (seed {seed_of(args.name, theme)}): {why}")
-    print(f"built {len(results) - len(refused)} of {len(results)} zones in "
+    for theme, _seed, refused in results:
+        for seed, why in refused:
+            print(f"refused {theme} (seed {seed}): {why}")
+    lost = [theme for theme, seed, _refused in results if seed is None]
+    for theme in lost:
+        print(f"NOT BUILT {theme}: all {DRAWS} seeds were refused")
+    print(f"built {len(results) - len(lost)} of {len(results)} zones in "
           f"{time.time() - start:.0f} s")
-    return 1 if refused else 0
+    return 1 if lost else 0
 
 
 # Dealing

@@ -18,7 +18,8 @@ a new name of letters, digits, `-` and `_`, and it names neither the project nor
 name gives the same zones and the same pictures.
 
 1. **Build** the dungeons, one a theme. A later look builds only the themes that have not passed
-   (`--themes`), and the pictures are then dealt to fewer judges.
+   (`--themes`), and the pictures are then dealt to fewer judges. A seed the build refuses is
+   replaced by the run's next one for that theme, and it is named.
 
    ```powershell
    python scripts/heavy.py run -- python scripts/blind_look.py build --name <run>
