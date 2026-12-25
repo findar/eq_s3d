@@ -25,3 +25,5 @@ Record the corpus last. [Step 489](../../../../P-2-traversable/slices/S-489-clos
 - Don't edit or delete anything in `evaldraw\`.
 
 ## Result
+
+acbedc15 · for the lead: all lines met but one, the triangle count: temple has 15828, not 15860, since two passage floors turned from paving to rock lose a laid floor's door sill; gate and full: lead batch
