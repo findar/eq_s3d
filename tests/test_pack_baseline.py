@@ -62,7 +62,7 @@ def test_the_route_lists_the_theme_files(client):
 def test_a_rows_lists_are_the_zones_materials(client):
     """One theme's row (a row costs a plan and a mesh): its two lists share no name and
     together are the materials of the zone's mesh, which hold every material of the spec
-    made inside the pack; the pack draws some of them, and none unasked."""
+    made inside the pack; the pack draws some of them, the same ones unasked (S-501)."""
     theme = THEMES[0]
     r = client.get("/api/pack_baseline", params={"pack": PACK, "theme": theme})
     assert r.status_code == 200, r.text
@@ -80,8 +80,8 @@ def test_a_rows_lists_are_the_zones_materials(client):
         named = set(spec.materials)
         assert sorted(painted + rest) == B.mesh_materials(spec)
     assert named and named <= set(painted + rest)
-    # With no pack asked nothing is drawn by one: the same question, outside the ``with``.
-    assert B.drawn(plan_to_spec(B.plan(theme), seed=row["seed"]))[0] == []
+    # With no pack asked the default one draws them: the same question, outside the ``with``.
+    assert B.drawn(plan_to_spec(B.plan(theme), seed=row["seed"]))[0] == painted
 
 
 def test_a_themes_own_seed_wins_over_the_common_one(client, monkeypatch, tmp_path):

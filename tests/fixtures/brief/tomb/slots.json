@@ -604,6 +604,72 @@
    "drawn": true
   },
   {
+   "file": "tomb_rock_ceiling.png",
+   "kind": "surface",
+   "slot": "Room surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "cave_rock",
+   "average_color": [
+    81,
+    71,
+    60
+   ],
+   "base_color": [
+    100,
+    96,
+    92
+   ],
+   "texel_density": 28.0,
+   "matches": null,
+   "pattern": "cave_rock",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [],
+   "layout_file": "layouts/tomb_rock_ceiling.png",
+   "words": "cave rock roof over the wall",
+   "structure_file": null,
+   "drawn": true
+  },
+  {
+   "file": "tomb_rock_floor.png",
+   "kind": "surface",
+   "slot": "Room surface",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": "cave_rock",
+   "average_color": [
+    75,
+    66,
+    55
+   ],
+   "base_color": [
+    85,
+    82,
+    78
+   ],
+   "texel_density": 28.1,
+   "matches": null,
+   "pattern": "cave_rock",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [],
+   "layout_file": "layouts/tomb_rock_floor.png",
+   "words": "rough cave rock floor",
+   "structure_file": null,
+   "drawn": true
+  },
+  {
    "file": "tomb_rock_wall.png",
    "kind": "surface",
    "slot": "Room surface",

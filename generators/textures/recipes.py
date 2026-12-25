@@ -31,6 +31,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from packs.sheets import VARIANTS
+
 RECIPES_PATH = Path(__file__).resolve().parent.parent.parent / "styles" / "texture_recipes.json"
 SURFACES = ("floor", "wall", "ceiling")
 #: The texture families that are natural ground or raw rock, nothing laid (S-493): a wall of one
@@ -68,8 +70,9 @@ class RecipeBook:
 
     def resolve(self, name: str) -> Optional[Recipe]:
         """The recipe for Material_Name *name*, or ``None`` for a name that
-        isn't ``<set>_<floor|wall|ceiling>``. A ceiling with no entry of its own takes its
-        wall's recipe where that is natural (S-493): rock walls, a rock roof."""
+        isn't ``<set>_<floor|wall|ceiling>``. A worn part's name (``temple_abandoned_wall``)
+        with no entry of its own takes its theme's (S-501). A ceiling with no entry of its own
+        takes its wall's recipe where that is natural (S-493): rock walls, a rock roof."""
         tex_set, _, surface = name.rpartition("_")
         if surface not in SURFACES or not tex_set:
             return None
@@ -90,6 +93,9 @@ class RecipeBook:
             if hits:
                 e = hits[0]
                 return Recipe(e.family, {**self.families[e.family], **dict(e.params)}, source)
+        unworn = _unworn(tex_set)
+        if unworn != tex_set:
+            return self.resolve(f"{unworn}_{surface}")
         if surface == "ceiling":
             wall = self.resolve(f"{tex_set}_wall")
             if wall is not None and wall.family in NATURAL:
@@ -253,6 +259,12 @@ def load_recipes(path: Optional[str] = None) -> RecipeBook:
     # the generators, so a module that loads while they load can't import ``ai``.
     from ai.themes import themes
     return parse_with_themes(json.loads(RECIPES_PATH.read_text(encoding="utf-8")), themes())
+
+
+def _unworn(tex_set: str) -> str:
+    """Texture_Set ``tex_set`` without the wear word it ends in (``packs.sheets.VARIANTS``)."""
+    head, _, last = tex_set.rpartition("_")
+    return head if head and last in VARIANTS else tex_set
 
 
 def resolve(name: str) -> Optional[Recipe]:

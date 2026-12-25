@@ -5,7 +5,7 @@ S-466-Req-3 end to end (S-466 task 4): a build pointed at a sheet pack with one 
 texture shows that picture in the ``.eqg`` and in the ``.glb``, and nothing else changes.
 
 A small dungeon of no theme (its walls are ``dungeon_wall``) is built twice at one seed: once
-with no sheet pack, and once with ``EQ_S3D_PACKS`` naming the fixture pack and a pack written
+with the default pack alone, and once with ``EQ_S3D_PACKS`` naming the fixture pack and a pack written
 here, whose one ``[textures]`` entry is a 256 px ``dungeon_wall.png`` made from numbers (a
 pattern no provider draws). The textures are read back from the build's own outputs, so the
 test holds whichever provider draws the other materials.
@@ -108,7 +108,7 @@ def builds(tmp_path_factory):
 
 def test_the_replaced_wall_is_the_packs_picture_in_the_eqg_and_the_glb(builds):
     (_, _, plain_side), (arc, glb, side) = builds
-    assert plain_side[WALL]["texture_mode"] != "pack"
+    assert plain_side[WALL]["pack"] == "painted_all"    # the default pack's, before (S-501)
     entry = side[WALL]
     assert entry["texture_mode"] == "pack"
     assert (entry["pack"], entry["pack_file"]) == (PACK, f"{WALL}.png")
@@ -132,7 +132,8 @@ def test_nothing_else_changes(builds):
         assert np.array_equal(glb[name], plain_glb[name]), name
     assert {k: v for k, v in side.items() if k != WALL} == \
            {k: v for k, v in plain_side.items() if k != WALL}
-    assert {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"} == {PACK}
+    drawn = {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"}
+    assert drawn == {PACK, "painted_all"}       # the default pack still fills the rest
 
 
 def _world_mesh(archive) -> TerFile:

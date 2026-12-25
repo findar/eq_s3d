@@ -13,10 +13,20 @@ builder reads their sheets with :func:`read` (the ``[textures]`` and ``[picks]``
 model is measured) and hands them to the factory for its thread (``factory.texture_packs``).
 The first pack that names a material wins.
 
+With no setting (S-501) a build reads the accepted painted pictures, :data:`DEFAULT_PACK`, after
+any pack it is asked for and any :data:`PACKS_SETTING` names. Code that asks the factory outside
+a build (a plan, a spec) is handed the same packs (:func:`default_packs`). A pack read only
+because it is the default (``SheetPack.by_default``) stays out of Texture_Mode ``library``.
+
 What a material takes (:func:`find`)
+    Every rule below is tried for the whole name first, then for the name without its race's
+    word (``goblin_temple_wall``: ``temple_wall``), then for that name with a tinted theme's
+    name turned into its tint's (``lava_forge_wall``: ``lava_wall``), as a whole dungeon of that
+    theme is named (S-501).
+
     The picture of the entry that fills it (its key, or one of its ``materials``). Else, for a
     wear variant (``<set>_abandoned_<surface>``, ``<set>_ruined_<surface>``), the entry that
-    fills its plain material (``<set>_<surface>``): the variant's own picture, or the plain one
+    fills its plain material (the same name without the wear word): the variant's own picture, or the plain one
     where the entry has none, as the library takes the plain picture where Kenney has no
     ``_damaged`` one. A liquid's ``frames`` are its loop after the picture
     (``builder.painted_flips`` packs it).
@@ -35,6 +45,7 @@ sidecar records its pictures' paths from :data:`ROOT`, so the folder must not mo
 from __future__ import annotations
 
 import hashlib
+import os
 import tomllib
 from dataclasses import dataclass
 from functools import lru_cache
@@ -43,6 +54,7 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from ai import themes as theme_files
 from packs import MANIFEST, PackError
 from packs.fields import Fault
 from packs.rules import default_rules
@@ -59,6 +71,7 @@ class SheetPack:
     name: str
     folder: Path
     sheets: Sheets
+    by_default: bool = False    # read only because it is DEFAULT_PACK: nobody named it
 
 
 @dataclass(frozen=True)
@@ -82,7 +95,7 @@ def _digest(pixels: np.ndarray) -> str:
     return hashlib.blake2b(np.ascontiguousarray(pixels).tobytes(), digest_size=16).hexdigest()
 
 
-def read(folder: Path) -> SheetPack:
+def read(folder: Path, by_default: bool = False) -> SheetPack:
     """The sheets of the pack in ``folder``: its ``[pack]`` name and its ``[textures]`` and
     ``[picks]``, read as ``packs.load`` reads them, with no model loaded. A
     :class:`packs.PackError` names what is wrong with them."""
@@ -99,11 +112,48 @@ def read(folder: Path) -> SheetPack:
     sheets = read_sheets(folder, tables[0], tables[1], faults, rules.limits)
     if faults:
         raise PackError(folder, faults)
-    return SheetPack(name, folder, sheets)
+    return SheetPack(name, folder, sheets, by_default)
 
 
 #: The repository's root: the sidecar names a library picture by its path from here.
 ROOT = Path(__file__).resolve().parents[2]
+#: The accepted painted pictures: the pack a build reads with no setting (S-501).
+DEFAULT_PACK = ROOT / "packs" / "painted_all"
+#: The setting (the environment, else ``.env``) naming the pack folders a build reads too.
+PACKS_SETTING = "EQ_S3D_PACKS"
+
+
+def folders_named(setting: str) -> Tuple[Path, ...]:
+    """The pack folders the text of :data:`PACKS_SETTING` names, separated by ``os.pathsep``
+    (``;`` on Windows), each a pack (a folder with a ``pack.toml``) or a folder of packs; none
+    when it is blank. A setting that names no pack is refused, naming it."""
+    if not setting.strip():
+        return ()
+    out: List[Path] = []
+    for part in filter(None, (p.strip() for p in setting.split(os.pathsep))):
+        folder = Path(part)
+        if (folder / MANIFEST).is_file():
+            out.append(folder)
+        elif folder.is_dir():
+            out += sorted(d for d in folder.iterdir() if (d / MANIFEST).is_file())
+    if not out:
+        raise ValueError(f"{PACKS_SETTING}={setting.strip()!r} names no pack: a folder with a "
+                         f"{MANIFEST}, or a folder of them")
+    return tuple(dict.fromkeys(out))
+
+
+@lru_cache(maxsize=None)
+def _read_once(folder: Path, by_default: bool) -> SheetPack:
+    return read(folder, by_default)
+
+
+def default_packs(named: Sequence[Path]) -> Tuple[SheetPack, ...]:
+    """The sheet packs read where no build has handed any to the factory: those in the folders
+    ``named`` by the setting, then :data:`DEFAULT_PACK`."""
+    return tuple(_read_once(f, f not in named)
+                 for f in dict.fromkeys((*named, DEFAULT_PACK)))
+
+
 #: Where the texture library pack is: the one pack here with ``[picks]``.
 LIBRARY_HOME = ROOT / "assets" / "textures"
 
@@ -134,21 +184,54 @@ def library_pack() -> SheetPack:
 
 
 def _variant_of(name: str) -> Optional[Tuple[str, str]]:
-    """``(variant, plain material)`` of a wear variant's Material_Name, else None."""
-    head, _, surface = name.rpartition("_")
-    if not head or not surface:
-        return None
+    """``(variant, plain material)`` of a wear variant's Material_Name, else None. The wear
+    word ends the Texture_Set, before any words of the surface (``temple_abandoned_wall``,
+    ``temple_abandoned_rock_floor``)."""
+    words = name.split("_")
     for v in VARIANTS:
-        if head == v:
-            return v, surface
-        if head.endswith("_" + v) and len(head) > len(v) + 1:
-            return v, f"{head[: -len(v) - 1]}_{surface}"
+        if v in words[:-1]:
+            at = words.index(v)
+            return v, "_".join(words[:at] + words[at + 1:])
     return None
 
 
 def find(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
     """The picture that draws material ``name`` from ``packs`` (the first that names it), or
     None (see the module docstring)."""
+    for other in _names_of(name):
+        found = _find_as(packs, other)
+        if found is not None:
+            return found
+    return None
+
+
+def _names_of(name: str) -> Tuple[str, ...]:
+    """The names material ``name`` is looked up by, best first: itself, itself without its
+    race's word, and that with a tinted theme's name turned into its tint's."""
+    plain = _without_race(name)
+    return tuple(dict.fromkeys((name, plain, _as_tinted(plain))))
+
+
+def _without_race(name: str) -> str:
+    """``name`` without the race's word it starts with, or ``name`` itself."""
+    from ..semantics import set_race        # here: semantics is far heavier than a pack
+
+    race = set_race(name)
+    return name[len(race) + 1:] if race else name
+
+
+def _as_tinted(name: str) -> str:
+    """``name`` as a whole tinted dungeon names it: the theme's name it starts with turned into
+    the theme's elemental tint (``lava_forge_wall``: ``lava_wall``), or ``name`` itself."""
+    for theme in theme_files.themes():
+        if theme.tint and name.startswith(f"{theme.name}_"):
+            return theme.tint + name[len(theme.name):]
+    return name
+
+
+def _find_as(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
+    """The picture ``packs`` have under exactly ``name``: the entry that fills it, its plain
+    material's for a wear variant, or for a rock surface its wall's."""
     for pack in packs:
         named = pack.sheets.for_material(name)
         if named is not None:
@@ -161,7 +244,7 @@ def find(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
             if named is not None:
                 return Found(pack, named, named.variants.get(v, named.picture), v)
     wall = _rock_wall_of(name)
-    return find(packs, wall) if wall else None
+    return _find_as(packs, wall) if wall else None
 
 
 def _rock_wall_of(name: str) -> str:

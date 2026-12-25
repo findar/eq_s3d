@@ -43,7 +43,10 @@ Where to go next:
 - **Lets you walk it in the browser.** The Three.js viewer has WASD movement at EverQuest scale,
   a top-down map, room labels, and overlays for lights, regions and gates. The side panel shows
   which server and frontend build are running, and warns when either is out of date.
-- **Needs no API key or network.** Textures and layouts are procedural.
+- **Draws painted dungeons.** With no setting a dungeon draws the accepted pictures of
+  [`packs/painted_all`](packs/painted_all), and our own generated textures where none is painted.
+- **Needs no API key or network.** Layouts are procedural, and no picture is fetched or made
+  by a service.
 - **Gives you a new zone each time.** Every build uses a fresh seed, so the same controls give
   a different zone. Pin a seed to rebuild one.
 

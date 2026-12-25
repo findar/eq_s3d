@@ -9,14 +9,14 @@
   },
   "seed": 3
  },
- "seconds": 12.8,
+ "seconds": 9.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "9b97151a8865abbc",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "10/10",
-  "faces": "5441/5455/42000",
+  "faces": "5441/5455/41806",
   "failed": [],
   "detail": "6029d1f1a595cc0a"
  },
@@ -31,17 +31,17 @@
    "version": "d4735e3a265e16ee"
   },
   "dungeon_giant.eqg": {
-   "giant_fortress_wall.dds": "638d2821805ff8b5",
-   "giant_fortress_frieze_wall.dds": "a602fc11c5019a9a",
+   "giant_fortress_wall.dds": "c23ec7f10d5e6721",
+   "giant_fortress_frieze_wall.dds": "6a74183205908d3b",
    "dungeon_giant.zon": "9c83d3e6fb192b37",
-   "ter_dungeon_giant.ter": "54f50913f9fe62e7",
-   "giant_fortress_floor.dds": "4a5787b171bc8753",
-   "giant_fortress_doorframe_wall.dds": "34540baa408fc9d8",
-   "giant_fortress_ceiling.dds": "50d0b0f6cfeea927",
-   "giant_fortress_panel_wall.dds": "254b1d477dbdbc42",
-   "(the archive)": "e015895dc2912bae"
+   "ter_dungeon_giant.ter": "128b55869d8f6b12",
+   "giant_fortress_floor.dds": "2066bdb4da22f3e8",
+   "giant_fortress_doorframe_wall.dds": "e14e3fa029fb3364",
+   "giant_fortress_ceiling.dds": "60984123dc533edf",
+   "giant_fortress_panel_wall.dds": "a2db33a667091dd0",
+   "(the archive)": "9647c555c4db7651"
   },
-  "dungeon_giant.glb": "54406123180cf278",
+  "dungeon_giant.glb": "d0979f9ee707dcc7",
   "dungeon_giant.rooms.json": {
    "recipe": "8f48d159d74f11dc",
    "rooms": "4f53cda18c2baa0c",
@@ -81,14 +81,14 @@
   "dungeon_giant.zone.json": {
    "name": "db7ef24e9555feb0",
    "bounds": "0006b0f8586d5451",
-   "metrics": "f5ac66df5c5aa9fc",
+   "metrics": "ddea8ca116bac3f4",
    "lights": "52140eb68ccfe6d7",
    "regions": "4f53cda18c2baa0c",
    "rooms": "d51e6027aca18d7b",
    "gates": "4f53cda18c2baa0c",
    "content": "2f26fe8447d27a9a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "98101f01a4c81cdf",
+   "textures": "571f5e265f547917",
    "sockets": "b784bf5148df7ad3",
    "seeds": "9b68206a62dcef36",
    "layout": "6a952c5bb50a9545"

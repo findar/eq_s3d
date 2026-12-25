@@ -124,7 +124,10 @@ from generators.layout import room_links
 # floor under a hewn room's lies flat. Built keeps its hash.
 # Built recaptured by S-489 task 3 (a door's cut never folds a wall's sloping foot), rough by the same
 # task (a winding passage's wall top meets its roof's crease in a bend). Hewn keeps its hash.
-NAMED = {"rough": "9df080baa58f0c7a8aabef0c4bc88f2367ef7b7ee0f0fee835d8ad5b59c4b99f", "hewn": "399e26f4a4528d0ab0a7db79cbcb117c42620e1fdec609ff9c33c3419ee71d09", "built": "220c9fef719937cb7fa4bf2728b409b70d21207f442887c0606c447fcb581c31"}
+# All three recaptured by S-501 task 1:
+# a dungeon draws the painted pictures with no setting, and its carved bands and panels lie on
+# their courses.
+NAMED = {"rough": "f76676f5be68a33817a886c81275497df7e0ab2010d65d237143b0cd1ce2fa21", "hewn": "800cd355303730fe7646352217ffeadec393b0021ddc992601dfacb8dd8d0e91", "built": "fce9cca8df6bd44230dbe0a1b525bc68c4004420e7aa0c3b68134572f36f37c5"}
 
 
 def _plan(**fields):
