@@ -306,6 +306,7 @@ modules = [
 may_import = ["model", "scene", "shapes"]
 modules = [
     "analyzer",  # the empty package file
+    "analyzer.closed",  # whether a player can see out of a built dungeon
     "analyzer.bowl_gate",  # bowl_report and outdoor_dungeon_report: the gate on open ground
     "analyzer.floor_seams",  # a check on a built floor; tests and sweeps call it
     "analyzer.traverse",
