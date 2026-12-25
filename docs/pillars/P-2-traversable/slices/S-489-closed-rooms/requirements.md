@@ -21,6 +21,7 @@ Two faults make the doorway gaps, and both are traced ([`design.md`](design.md#t
 | <a id="s-489-req-3"></a>S-489-Req-3 | No doorway of the twelve zones has a gap, nor the doorways of P-5-378 and P-5-410 | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
 | <a id="s-489-req-4"></a>S-489-Req-4 | A dungeon with a gap is refused as one that can't be walked is: its seed is logged with the reason and another is drawn. The check adds at most 2 s to a 16-room dungeon | [P-2-Req-1](../../PLAN.md#p-2-req-1) |
 | <a id="s-489-req-5"></a>S-489-Req-5 | The three kinds of gap that are left are closed: the open undersides of stair-rail posts, a wall whose foot lifts off its floor, and the holes at the top of a goblin's pit | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
+| <a id="s-489-req-6"></a>S-489-Req-6 | A doorway is open over its passage's whole width: no piece of the room's own wall stands in it | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
 
 ## Not in this step
 
