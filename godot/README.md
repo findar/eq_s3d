@@ -23,3 +23,7 @@ one folder up is only the browser's preview, and its walls aren't solid.
 | Esc | free the mouse; a click takes it again |
 
 You can't climb ladders (fly instead), and water and lava don't move.
+
+To open and walk a dungeon of every theme with nobody watching, from the repository's root run
+`python scripts/heavy.py run -- python scripts/godot_walk.py --name <run> --godot <Godot 4.8 _console program>`
+(or set `EQ_S3D_GODOT`). It prints a table, one row a theme, and exits 1 if any theme fails.
