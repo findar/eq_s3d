@@ -191,17 +191,30 @@ def _install():
     return _install_from_env()
 
 
-def _check_props(seed, ctx, props, cor, rooms):
+def _plan_box(p, model):
+    """A Prop's plan (u0, u1, v0, v1) about its (x, y), before its yaw. Placement gives it the
+    middle of its plan; a settled one stands on its ``model``'s origin, which is off that middle
+    (a rock's by up to 0.3 u), so its plan is the model's own."""
+    if model is None:
+        return -p.w / 2, p.w / 2, -p.d / 2, p.d / 2
+    turned = math.cos(p.roll)               # turned over, its plan is mirrored in Y
+    us = [v.x * p.scale for v in model.vertices]
+    vs = [v.y * turned * p.scale for v in model.vertices]
+    return min(us), max(us), min(vs), max(vs)
+
+
+def _check_props(seed, ctx, props, cor, rooms, models=None):
     """Each Prop of a winding corridor stands on its floor: a floor Prop's whole plan, a wall
-    Prop's origin (at its wall, a little out from it)."""
+    Prop's origin (at its wall, a little out from it). ``models``: a settled Prop's id -> its
+    model (``_plan_box``)."""
     strips, rects, _ = _shapes(cor, rooms)
     for p in props:
         if p.mount == "wall":
             ok = bool(_on_floor(p.x, p.y, strips, rects, 1.0))
         else:
             c, s = math.cos(p.yaw), math.sin(p.yaw)
-            corners = [(p.x + c * u - s * v, p.y + s * u + c * v)
-                       for u in (-p.w / 2, p.w / 2) for v in (-p.d / 2, p.d / 2)]
+            u0, u1, v0, v1 = _plan_box(p, models[id(p)] if models else None)
+            corners = [(p.x + c * u - s * v, p.y + s * u + c * v) for u in (u0, u1) for v in (v0, v1)]
             ok = all(_on_floor(x, y, strips, rects, TOL) for x, y in corners)
         assert ok, f"seed {seed} {ctx.id}: {p.key} at ({p.x}, {p.y}) is off the strip"
 
@@ -239,9 +252,10 @@ def test_decor_places_no_corridor_prop_off_the_strip():
         warnings = []
         built = decor_for(spec, ter, warnings)
         assert built is not None, warnings
+        models = {id(p): built.models[f] for f, p in built.placed}
         for ctx, d, _problems in built.rooms:
             if ctx.source == "corridor" and ctx.id in winding:
-                _check_props(seed, ctx, d.props, winding[ctx.id], rooms)
+                _check_props(seed, ctx, d.props, winding[ctx.id], rooms, models)
 
 
 # --- Map SVG -----------------------------------------------------------------------------
