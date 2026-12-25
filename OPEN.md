@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 15 | 16 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 21 | 17 | 32 | 4 | 187 | 261 | 175 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 17 | 32 | 4 | 187 | 259 | 177 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 2 | 2 | 0 | 21 | 28 | 70 |
-| **All** | **43** | **19** | **51** | **8** | **392** | **513** | **564** |
+| **All** | **41** | **19** | **51** | **8** | **392** | **511** | **566** |
 
 ## Waiting on the user
 
@@ -148,7 +148,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-363](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-363) | Doorway material scale and painter | parked (low value) | [step 428 archive](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/archive.md#follow-ups) |
 | [P-5-364](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-364) | Sarnak flat Box roofs | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
 | [P-5-365](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-365) | Shaped fall lowers headroom | parked (low value) | [step 429 archive](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/archive.md#follow-ups) |
-| [P-5-378](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-378) | Doorway roof hole at the wall | open | [step 406 look](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) |
 | [P-5-379](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-379) | Kobold throne floor uses fortress paving | open | [step 46 look](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) |
 | [P-5-380](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-380) | Covered dirt blurry, misses walls | open | [step 281 look](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) |
 | [P-5-383](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-383) | Hewn and built clovers look alike | parked (low value) | [step 433 archive](docs/pillars/P-5-look-and-feel/slices/S-433-shapes-that-read/archive.md#follow-ups) |
@@ -165,7 +164,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-406](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-406) | A raced zone's second hall barely leads the rooms after it | parked (low value) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-407](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-407) | Five themes share the plain dungeon pictures | in flight ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)) | the theme materials ruling, 2026-12-23 ([P-5 decisions](docs/pillars/P-5-look-and-feel/DECISIONS.md#settled-dont-relitigate)) |
 | [P-5-408](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-408) | A brick doorway frame smears beside the opening | open | [step 483 archive](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/archive.md#follow-ups) |
-| [P-5-410](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-410) | A small see-through gap over a tomb doorway, under a curved ceiling | open | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
 | [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | Skulls cut at a room's corner: the wall of skulls goes | in flight ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
 
 | [P-5-412](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-412) | Laid paving bends over a floor's humps | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
