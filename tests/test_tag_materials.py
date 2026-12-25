@@ -388,7 +388,6 @@ def test_no_look_of_a_role_with_a_choice_needs_a_frame_or_carved_tiles():
 def test_a_bone_rooms_sill_joints_fall_mid_brick_all_round_the_room():
     """S-487: on the built mesh, over each of the three course positions a tomb's brick can have
     under the sill, every joint along every wall, corner to corner, is over the middle of a brick."""
-    import numpy as np
     from generators.builder import assign_texel_densities
     from generators.geometry import MeshBuilder
     from generators.textures.factory import texture_mode

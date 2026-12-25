@@ -9,10 +9,10 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
 2. `baseline.html` shows one row for each theme `/api/controls` lists, the first row has its "N of M" numbers within the smoke run's time limit, and its link carries `pack=`.
 
 ## Done when
-- [ ] On a site built with `python scripts/build_pages.py --base /eq_s3d/` and served in the background from a folder that holds `web/dist` as `eq_s3d` (start `python -m http.server` with `Start-Process`, and stop it after), `python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot <scratch>/pages-smoke.png` exits 0 and prints both new checks as passed.
-- [ ] With the `pack` field taken out of the page's request by hand (not committed), the first check fails: say in the Result that this was tried.
+- [x] On a site built with `python scripts/build_pages.py --base /eq_s3d/` and served in the background from a folder that holds `web/dist` as `eq_s3d` (start `python -m http.server` with `Start-Process`, and stop it after), `python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot <scratch>/pages-smoke.png` exits 0 and prints both new checks as passed.
+- [x] With the `pack` field taken out of the page's request by hand (not committed), the first check fails: say in the Result that this was tried.
 - [ ] `python scripts/lint.py` is clean.
-- [ ] The Result says how much longer the smoke run takes with the two checks (the deploy's limit is 40 minutes).
+- [x] The Result says how much longer the smoke run takes with the two checks (the deploy's limit is 40 minutes).
 
 ## Pitfalls
 - Never start the server with a blocking shell call ([`docs/LESSONS.md`](../../../../../LESSONS.md), "Never start long-running processes").
@@ -23,4 +23,4 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
 - The screenshots go to a scratch folder under `F:\Dev Projects\eq_s3d-scratch`, deleted when done.
 
 ## Result
-In progress: 340972ee, then the flag · quick ✔ 6134 passed. The workflow's `packs/**` path is in. Both checks are written but run only with `--pack-checks`, off by default, and the workflow does not pass it: they were run by hand in a browser pane as in-page JavaScript and have never run under the smoke script (playwright is not on the machine; archive Decision 10). Open: with playwright, run `python scripts/pages_smoke.py <site> --pack-checks` on a built site, show the first check failing with the page's `pack` field taken out, time the two checks, then flip the flag's default. `exporters/` and `scene/` are not in the deploy's paths either (not this step's).
+✔ 7e9331d8 · quick ✔ 6167 passed; gate and full: lead batch. Both checks passed twice; the first failed with the page's `pack` field taken out by hand, the second with `pack` taken out of the baseline link. They add 21 to 28 s and wait at most 600 s each. Proved with the real graphics driver (d3d11) through a scratch wrapper, not the deploy's software renderer, which stalls at the first frame on this machine; plain `python -m http.server` sends `.js` as `text/plain` here, so a scratch server sent the right types. Not checked: Linux and the real deploy. `scripts/lint.py`: nothing new from this change, 3 findings already on master. `exporters/` and `scene/` are not in the deploy's paths either (not this step's).
