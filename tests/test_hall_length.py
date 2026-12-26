@@ -355,7 +355,8 @@ def test_a_mines_galleries_read_dug(monkeypatch, shared_results):
     or earth under foot, never a laid floor; so has a built part that meets a dug one at a
     plain seam (only a frame, a doorway, changes a hall's floor partway). Of the 222 level
     halls of 60 u or more, 104 had a laid floor before the task (96 flags, 8 a flooded
-    gallery's stained flags) and 98 a break under 0.12. A built hall keeps its floor, and
+    gallery's stained flags) and 98 a break under 0.12. A built hall keeps its floor (the mine's own floor
+    is trodden earth since S-496, so no hall of a mine has a laid one to look for), and
     the galleries move no room: without them seed 4 differs only in its halls."""
     from generators import transitions
     from generators.textures.recipes import resolve
@@ -385,18 +386,18 @@ def test_a_mines_galleries_read_dug(monkeypatch, shared_results):
     kept, was = kept_floors(now), kept_floors(plain)
     assert any(c.steps == 0 and not c.bridge for c in now.corridors if c.id in kept)
     assert all(was[cid] == f for cid, f in kept.items())
-    assert any(resolve(f).family not in DUG_GROUND for fs in kept.values() for f in fs)
     assert _bare(plain) == _bare(now)
 
 
 @functools.lru_cache(maxsize=None)
 def _look_459_3():
-    """The mine of look 459.3 and the walls of its two dug galleries, ``corr_2`` and ``corr_17``:
+    """The mine of look 459.3 and the walls of two of its dug galleries, ``corr_2`` and ``corr_10``
+    (S-496 laid the zone anew: ``corr_17``, the look's second hall, has no bent line any more):
     (the line, its walls (left, right)). Corridors alone, so no shared build fits."""
     from generators.geometry import MeshBuilder
     from tests.test_winding_mesh import leg_walls
     out, spec = {}, _mine(4)
-    for cid in ("corr_2", "corr_17"):
+    for cid in ("corr_2", "corr_10"):
         cor = next(c for c in spec.corridors if c.id == cid)
         mb = MeshBuilder()
         mb.add_corridor(cor, spec)
@@ -404,7 +405,7 @@ def _look_459_3():
     return out
 
 
-@pytest.mark.parametrize("cid", ["corr_2", "corr_17"])
+@pytest.mark.parametrize("cid", ["corr_2", "corr_10"])
 def test_a_gallerys_wall_has_no_long_flat_piece(cid):
     """S-488-Req-7: no piece of a gallery's wall runs over 12 u (up to 15 before)."""
     _line, walls = _look_459_3()[cid]
@@ -417,7 +418,7 @@ def _turn(a, b, c):
     return math.degrees(math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]))
 
 
-@pytest.mark.parametrize("cid", ["corr_2", "corr_17"])
+@pytest.mark.parametrize("cid", ["corr_2", "corr_10"])
 def test_a_gallerys_bend_turns_at_more_than_one_point(cid):
     """S-488-Req-7: at each bend the outer wall turns by at most two thirds of the line's turn
     at any one point by the corner (all of it, and more, before)."""

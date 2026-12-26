@@ -37,7 +37,9 @@ ANY_ROOF_HUE = (("water_ceiling", "water_wall"),)
 
 #: The mean colour each picked floor is drawn in (S-500 decision 9).
 PICKED = {"temple_floor": (112, 94, 68), "water_floor": (42, 53, 49),
-          "lava_floor": (62, 49, 42), "ice_rock_floor": (161, 169, 179)}
+          "lava_floor": (62, 49, 42), "ice_rock_floor": (161, 169, 179),
+          # S-496: the mean of the picture the pack lays on a theme's picked floor.
+          "mine_delve_floor": (46, 43, 41)}
 #: A worn part's floor, and the picked floor it takes its colour from.
 WORN = {"temple_ruined_floor": "temple_floor", "lava_forge_abandoned_floor": "lava_floor",
         "ice_keep_abandoned_rock_floor": "ice_rock_floor"}

@@ -293,7 +293,7 @@ MORE: Tuple[Case, ...] = (
          {"zone_type": "outdoor_dungeon", "size": "medium", "room_count": 16}, 4,
          holds=("dungeon_under_hill", "rooms_16")),
     # Step 462's three builds, loaded in the RoF2 client (its archive.md, decision 2).
-    _client("cp_dungeon", "the dungeon loaded in the client: a ladder, water, lava", 467, "arena",
+    _client("cp_dungeon", "the dungeon loaded in the client: a ladder, water, lava", 476, "arena",
             _dungeon(14, dungeon_theme="mine_delve", layout="classic", decor="none"),
          holds=("ladder", "water", "lava", "sql_export")),
     _client("cp_city", "the city loaded in the client", 462, "arena2",

@@ -360,7 +360,15 @@ def test_one_district_is_unchanged(archetype):
 
 
 def test_new_palettes_only_in_multi_district_zones():
-    for name in ("war_city", "warren", "corrupted_sanctum", "mine_delve"):
+    for name in ("warren", "war_city", "corrupted_sanctum"):
         assert name not in semantics._THEME_PALETTES
         d, _ = _single("absent", "absent", name)
         assert not any(name in m for m in d["materials"])
+
+
+def test_colours_hold_in_a_one_district_zone():
+    """S-496: these themes have stone of their own, in every zone."""
+    for name in ("mine_delve",):
+        assert name in semantics._THEME_PALETTES
+        d, _ = _single("absent", "absent", name)
+        assert any(name in m for m in d["materials"])

@@ -18,7 +18,7 @@
   },
   "seed": 1877
  },
- "seconds": 12.1,
+ "seconds": 8.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "586cd70b29db66f2",
  "walk": {
@@ -43,11 +43,11 @@
    "temple_rock_ceiling.dds": "95717dcb972142db",
    "liquid_fountain_water.dds": "f8c444557c726091",
    "cave_abandoned_floor.dds": "892942ea71a2c38a",
-   "war_city_floor.dds": "dde733cc0c6f2e96",
+   "war_city_floor.dds": "a6eb5894c0c0ce2c",
    "liquid_fountain_water_fall.txt": "7a7f53a042aac65e",
-   "war_city_wall.dds": "a83319c300a23a2c",
+   "war_city_wall.dds": "049572935210c325",
    "cave_abandoned_wall.dds": "9da334856dfc3730",
-   "war_city_doorframe_wall.dds": "0c52877ae0a5eff2",
+   "war_city_doorframe_wall.dds": "571ac4888585c0eb",
    "temple_doorframe_wall.dds": "eed1c557b4673e3e",
    "liquid_fountain_water_fall.dds": "bec0a50b7c9269fc",
    "liquid_fountain_water_fall_f06.dds": "15f4ec7ebe64123a",
@@ -77,9 +77,9 @@
    "liquid_fountain_water.txt": "395a28559b81df43",
    "ter_districts_breach.ter": "42bbb1ee4f56b4c4",
    "liquid_fountain_water_f07.dds": "4e227dd4ed5c789d",
-   "(the archive)": "38c7a8e1cc3cadd1"
+   "(the archive)": "dd3c1c4c771c7abb"
   },
-  "districts_breach.glb": "a53375d0659453c1",
+  "districts_breach.glb": "f65f5d41d5532797",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -127,7 +127,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "09fa3700caf89c1d",
+   "textures": "94e8d149f447dab8",
    "districts": "2b5391298e009328",
    "corridors": "db1ef6dfffd6bd6a",
    "sockets": "171d44170cc98f4b",

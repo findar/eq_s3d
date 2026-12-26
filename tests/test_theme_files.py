@@ -329,8 +329,8 @@ def test_the_shipped_files_rows_are_the_recipes_the_themes_resolve_to():
     book = load_recipes()
     shipped = _shipped()
     counts = {t.name: len(t.surfaces) for t in shipped if t.surfaces}
-    assert counts == {"fortress": 3, "temple": 3, "tomb": 3, "wizard_lair": 3, "sunken_ruin": 3,
-                      "lava_forge": 2, "ice_keep": 2, "cave": 2}
+    assert counts == {"fortress": 3, "temple": 3, "tomb": 3, "wizard_lair": 3, "mine_delve": 3,
+                      "sunken_ruin": 3, "lava_forge": 2, "ice_keep": 2, "cave": 2}
     for t in shipped:
         assert len({s.surface for s in t.surfaces}) == len(t.surfaces), t.name
         for row in t.rows():
@@ -370,13 +370,12 @@ def test_every_shipped_theme_lists_every_colour_role_any_of_them_lists(tmp_path)
 
 
 #: The surfaces a shipped theme's file has no row for: each takes the recipe file's fallback
-#: for that surface, but a ceiling under a natural wall takes the wall's recipe. 15 of the 36. A row added to a theme file, or dropped from one, edits
+#: for that surface, but a ceiling under a natural wall takes the wall's recipe. 12 of the 36. A row added to a theme file, or dropped from one, edits
 #: this pin in the same commit. It pins which rows exist, never what a row says.
 _NO_ROW = {
     "war_city": ("floor", "wall", "ceiling"),
     "warren": ("floor", "wall", "ceiling"),
     "corrupted_sanctum": ("floor", "wall", "ceiling"),
-    "mine_delve": ("floor", "wall", "ceiling"),
     "lava_forge": ("ceiling",),
     "ice_keep": ("ceiling",),
     "cave": ("ceiling",),
@@ -409,7 +408,32 @@ def test_every_surface_of_every_shipped_theme_has_a_recipe():
                 assert (got.source, got.family) == ("fallback", book.fallback[surface]), (t.name, surface)
                 assert got.params == book.families[got.family], (t.name, surface)
     assert {name: tuple(surfaces) for name, surfaces in no_row.items()} == _NO_ROW
-    assert (sum(map(len, no_row.values())), len(shipped) * len(T.SURFACES)) == (15, 36)
+    assert (sum(map(len, no_row.values())), len(shipped) * len(T.SURFACES)) == (12, 36)
+
+
+# -- the themes with stone of their own (S-496) ----------------------------------------------
+
+#: The themes that have walls, floors and roofs of their own since S-496.
+_OWN_STONE = ("mine_delve",)
+
+
+@pytest.mark.parametrize("seed", (1, 2, 3))
+@pytest.mark.parametrize("theme", _OWN_STONE)
+def test_a_theme_with_its_own_stone_builds_in_it(theme, seed):
+    """S-496-Req-1: in a zone of the theme (graph layout, 16 rooms) no wall, floor or roof is
+    the plain dungeon's, and each of the theme's three surfaces is there, drawn by its row."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators import pack_baseline
+    from generators.textures.recipes import load_recipes
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "dungeon_theme": theme,
+                                   "layout": "graph", "room_count": 16})
+    built = pack_baseline.mesh_materials(plan_to_spec(plan, seed=seed))
+    assert [m for m in built if m.startswith("dungeon_") and m.endswith(("_wall", "_floor", "_ceiling"))] == []
+    book = load_recipes()
+    for surface in T.SURFACES:
+        assert f"{theme}_{surface}" in built
+        assert book.resolve(f"{theme}_{surface}").source == "theme", surface
 
 
 def test_the_shipped_files_name_each_pair_on_both_sides():

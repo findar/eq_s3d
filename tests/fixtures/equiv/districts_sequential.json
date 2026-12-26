@@ -18,7 +18,7 @@
   },
   "seed": 1411
  },
- "seconds": 4.8,
+ "seconds": 2.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "d7bf163cae1d0202",
  "walk": {
@@ -49,8 +49,8 @@
    "liquid_lake_water_fall.dds": "d4963cc04dd19d73",
    "liquid_lake_water_f04.dds": "85a563c407365bec",
    "liquid_lake_water_f05.dds": "a8210977cf9346d5",
-   "war_city_ruined_wall.dds": "ca76a481729d2847",
-   "war_city_ruined_floor.dds": "02f749d719252e99",
+   "war_city_ruined_wall.dds": "049572935210c325",
+   "war_city_ruined_floor.dds": "a6eb5894c0c0ce2c",
    "liquid_lake_water_fall_f05.dds": "e4ca0a103046918e",
    "liquid_lake_water_fall_f04.dds": "a4bb765ef060a6c4",
    "liquid_lake_water_f01.dds": "7577b51e85570413",
@@ -62,16 +62,16 @@
    "liquid_lake_water_fall_f07.dds": "e1d9d425bd88bbeb",
    "temple_floor.dds": "24d64e04672ed630",
    "temple_panel_wall.dds": "b2811ff27c530bdd",
-   "war_city_ruined_doorframe_wall.dds": "cb5878251061b13e",
+   "war_city_ruined_doorframe_wall.dds": "5aeb6d63f1e4ee87",
    "liquid_lake_water.dds": "2bd1644f240ff9fa",
    "temple_wall.dds": "8af4de02f98d2a74",
    "temple_frieze_wall.dds": "b025f156d78c7bdc",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "liquid_lake_water_fall.txt": "92acea71a90ee28c",
    "districts_sequential.zon": "a36fa41ee8498371",
-   "(the archive)": "216a92f0ca998b04"
+   "(the archive)": "855630adb23bb052"
   },
-  "districts_sequential.glb": "37be19124cefb30e",
+  "districts_sequential.glb": "e2964fd9376d4b91",
   "districts_sequential.rooms.json": {
    "recipe": "1e83f7e367692408",
    "rooms": "4f53cda18c2baa0c",
@@ -119,7 +119,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "16287b5d0ca74618",
    "zone_type": "fa91629af8d2220d",
-   "textures": "1b3f019cc007898b",
+   "textures": "072bef06f5f3acf8",
    "districts": "53909bfb04caaac7",
    "corridors": "0cf5c31be860d118",
    "sockets": "d4ed677fb9d526cc",
