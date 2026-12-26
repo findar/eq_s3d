@@ -248,6 +248,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
         rim = list(pool.rim)
         n = len(rim)
         bottom: List[Tuple[float, float]] = []      # the bed's ring: every side's foot
+        brim: List[Tuple[float, float, float]] = []     # the same ring at the floor
         # A crack's other pieces (step 339): its sides inside one are open to it.
         kin = [list(q.rim) for q in pools if q.stem == pool.stem and q is not pool]
         # The sides' picture runs on round the rim, breaking at its sharpest corner alone.
@@ -281,6 +282,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
                     continue
                 p, q = along(t0), along(t1)
                 bottom.append(p)
+                brim.append((p[0], p[1], on[t0]))
                 mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
                 if any(_strictly_inside(mid, k) for k in kin):
                     continue
@@ -302,9 +304,10 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
             mb._add_flat(rim, pool.surface, slime_mat if pool.form == "slime" else water_mat,
                          FLAG_PASSABLE)
             continue
+        if pool.form != "lava":         # a fissure glows in its crack, with no vent
+            _add_brim(mb, brim, _floor_z_at(tris, *_middle(brim)), lava_mat)
+            continue
         mb._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
-        if pool.form != "lava":
-            continue                    # a fissure glows in its crack, with no vent
         mb._add_vent(pool, pool.surface + VENT_RISE * (room.floor_z - pool.surface), h,
                      stone_mat, lava_mat)
         mb._add_lavafall(room, spec, pool, tris, h, lava_mat)
@@ -316,6 +319,30 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
         mb._add_solid(island.plan, beds.get(island.steps_side, top - FOOTBRIDGE_DECK), top,
                       stone_mat, floor_mat, walkable=True)
         mb._add_solid(deck.plan, top - FOOTBRIDGE_DECK, top, stone_mat, floor_mat, walkable=True)
+
+
+def _middle(ring) -> Tuple[float, float]:
+    return sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
+
+
+#: A crack's lava lies this far under the floor at its rim (S-500-Req-15): near enough the
+#: brim that a player sees it from across the room.
+BRIM_DEPTH = 0.15
+
+
+def _add_brim(mb, brim, centre_z: float, mat: int) -> None:
+    """A crack's lava, passable: ``BRIM_DEPTH`` under the floor at every point of its rim
+    ``brim`` (x, y, floor z), following the floor's rise and fall, fanned from its middle
+    (where the floor would lie at ``centre_z``)."""
+    from ..geometry import FLAG_PASSABLE, Polygon, Vertex
+    uv = mb._uv_scale[mat]
+    cx, cy = _middle(brim)
+    base = len(mb.vertices)
+    for x, y, z in [(cx, cy, centre_z)] + list(brim):
+        mb.vertices.append(Vertex(x=x, y=y, z=z - BRIM_DEPTH, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
+    n = len(brim)
+    for k in range(n):
+        mb.polygons.append(Polygon(base, base + 1 + k, base + 1 + (k + 1) % n, mat, FLAG_PASSABLE))
 
 
 def _lava_quad(mb, corners, normal, lava_mat: int) -> None:
