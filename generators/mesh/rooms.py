@@ -890,6 +890,33 @@ def _on_course(q_at, dq, target, least):
     return min(cands, key=lambda z: abs(z - target)) if cands else target
 
 
+def _posts_over_floor(jamb, along, c0: float, c1: float, floor: float, tol: float):
+    """The two posts of a door's frame out of ``jamb`` (the face under its head, between the
+    frame's outer edges): each side of the middle as a list of convex parts, and the part
+    between the posts under the doorway's own ``floor``, or None. That part is the wall a
+    drop's door stands on and stays wall: a frame's picture there is drawn out into a plank."""
+    from ..geometry import _clip_keep
+
+    def clip(poly, *keeps):
+        for keep in keeps:
+            poly = _clip_keep(poly, keep) if poly else []
+        return poly
+
+    mid = (c0 + c1) / 2
+    under = clip(jamb, lambda v: along(v) - c0, lambda v: c1 - along(v), lambda v: floor - v.z)
+    if not (under and max(v.z for v in under) - min(v.z for v in under) > tol
+            and max(map(along, under)) - min(map(along, under)) > tol):
+        halves = (clip(jamb, lambda v: mid - along(v)), clip(jamb, lambda v: along(v) - mid))
+        return tuple([half] if half else [] for half in halves), None
+    posts = []
+    for side, inner in ((-1, c0), (1, c1)):
+        beside = clip(jamb, lambda v: side * (along(v) - inner))
+        over = clip(jamb, lambda v: along(v) - c0, lambda v: c1 - along(v), lambda v: v.z - floor,
+                    lambda v: side * (along(v) - mid))
+        posts.append([part for part in (beside, over) if part])
+    return tuple(posts), under
+
+
 def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     """A dressed stone surround round each doorway in a finished wall (S-453), as an
     opening in laid brick or stone is framed: jambs beside it and a head over it, painted
@@ -1149,6 +1176,10 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                 if out_part:
                     pieces.append((out_part, p.material))
                 jamb = _clip_keep(jamb, f_in)
+            # Each post as convex parts, less the wall a drop's door stands on.
+            posts, wall_under = _posts_over_floor(jamb, along, c0, c1, floor, tol)
+            if wall_under:
+                pieces.append((wall_under, p.material))
             if laid:
                 # Over the opening a stone wall's flat arch of upright stones or a brick
                 # wall's soldier course, whole stones or bricks across it; up each jamb
@@ -1173,8 +1204,8 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                                    sur_mat))
                 mid = (c0 + c1) / 2
                 for name, side_, part in (
-                        ("jamb", -1, _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []),
-                        ("jamb2", 1, _clip_keep(jamb, lambda v: along(v) - mid) if jamb else [])):
+                        [("jamb", -1, part) for part in posts[0]]
+                        + [("jamb2", 1, part) for part in posts[1]]):
                     if not part:
                         continue
                     inner = c0 if side_ < 0 else c1
@@ -1231,23 +1262,22 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                             pieces.append(([replace(v, u=u_of(v), v=strip(name, (along(v) - x0) / long_w))
                                             for v in slab], sur_mat))
                 head = jamb = None
+                posts = ([], [])
             span = hw if turn else w
             if head:
                 pieces.append(([replace(v, u=(along(v) - elo) / (w * reach), v=(zhi - v.z) / span)
                                 for v in head], sur_mat))
-            if jamb and turn:
-                mid = (c0 + c1) / 2
-                left = _clip_keep(jamb, lambda v: mid - along(v))
-                right = _clip_keep(jamb, lambda v: along(v) - mid)
-                if left:
+            if turn:
+                for left in posts[0]:
                     pieces.append(([replace(v, u=(top - v.z) / (w * reach), v=(along(v) - lo) / w)
                                     for v in left], sur_mat))
-                if right:
+                for right in posts[1]:
                     pieces.append(([replace(v, u=(top - v.z) / (w * reach), v=(hi - along(v)) / w)
                                     for v in right], sur_mat))
-            elif jamb:
-                pieces.append(([replace(v, u=(along(v) - lo) / w, v=(top - v.z) / w) for v in jamb],
-                               sur_mat))
+            else:
+                for post in [jamb] if jamb and not wall_under else posts[0] + posts[1]:
+                    pieces.append(([replace(v, u=(along(v) - lo) / w, v=(top - v.z) / w) for v in post],
+                                   sur_mat))
             changed = True
             cut_planes.add((axis, at))
             if laid:
