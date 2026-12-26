@@ -11,6 +11,10 @@ The sides of a pillar, plinth or dais in raw rock, earth or ice take a whole num
 round it, so their scale along ``u`` is not the material's (S-494, ``FeatureMesh._width_round``);
 their scale up the wall is still measured.
 
+The sides of a pillar that reaches its roof (step 497) end its brick on a joint and fit its rock
+round it, so they are let off by where they stand and held between two thirds and one and a half
+of the material's scale.
+
 Two measures over a build's wall faces (a vertical face of a wall material):
 
 - **scale**: the texels per world unit along ``u`` and along ``v``, against the material's
@@ -45,6 +49,8 @@ WALL_NZ = 0.3
 #: A face whose least height (twice its area over its longest edge) is under this many world
 #: units is a sliver (a cut's leftover), too thin to show its texture.
 SLIVER = 0.05
+#: A pillar's side may be this far off the material's scale.
+PILLAR_LEAST, PILLAR_MOST = 2 / 3, 1.5
 
 #: The sweep's plans, a seed's taking ``CONFIGS[seed % len(CONFIGS)]``: the user's look first,
 #: then races and themes whose walls come from rooms, halls (rough or square), stairs and
@@ -165,6 +171,28 @@ def _stands_on(centre, outlines) -> bool:
     return False
 
 
+def _pillar_rings(spec) -> list:
+    """The outline no part of a pillar that reaches its roof stands out of, for each of them."""
+    from generators.shapes.courses import corners_of
+    from generators.shapes.pillars import reach_of, reaches_roof
+
+    return [np.array(reach_of(corners_of(feature.plan)), dtype=float)
+            for room in spec.rooms for feature in room.features if reaches_roof(feature)]
+
+
+def _of_a_pillar(face, rings) -> bool:
+    """Whether the off face (``measure``'s) stands on a pillar and is within its bounds."""
+    _, _, ru, rv, centre = face
+    if not (PILLAR_LEAST <= ru <= PILLAR_MOST and PILLAR_LEAST <= rv <= PILLAR_MOST):
+        return False
+    for ring in rings:
+        along = np.roll(ring, -1, axis=0) - ring
+        to = np.array(centre[:2]) - ring
+        if (along[:, 0] * to[:, 1] - along[:, 1] * to[:, 0] >= -0.1 * np.linalg.norm(along, axis=1)).all():
+            return True
+    return False
+
+
 def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     """Build the sweep's plan for ``seed`` and measure it."""
     from ai.expand import plan_to_spec
@@ -186,8 +214,10 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     bones = {name for name in walls if (rec := resolve(name)) is not None and rec.family == "bones"}
     off, seams = measure(ter, densities, walls, bones, rail_footprints(spec))
     outlines = _natural_outlines(spec)
+    rings = _pillar_rings(spec)
     off = [face for face in off
-           if not (abs(face[3] - 1) <= SCALE_TOL and _stands_on(face[4], outlines))]
+           if not (abs(face[3] - 1) <= SCALE_TOL and _stands_on(face[4], outlines))
+           and not _of_a_pillar(face, rings)]
     return off, seams
 
 

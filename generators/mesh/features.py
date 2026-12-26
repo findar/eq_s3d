@@ -13,6 +13,7 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
     from ..room_features import BOULDER, DAIS, PIT, PLINTH, SUNKEN
     from ..room_layouts import rubble_material
+    from ..shapes.pillars import reaches_roof
     from ..textures.recipes import NATURAL, resolve as resolve_recipe
     from .liquids import _stone_name
     if not room.features:
@@ -22,6 +23,8 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     wall = resolve_recipe(room.wall_material)
     raw = wall is not None and wall.family in NATURAL     # its picture runs on round what stands here
     for feat in room.features:
+        if reaches_roof(feat) and _add_pillar(mb, feat, room, spec):
+            continue
         if feat.kind == SUNKEN:
             mb._add_sunken_steps(feat, room, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
             continue
@@ -363,3 +366,160 @@ def _add_dais_steps(mb, flight, base: float, stone, top, material: int, floor_ma
     is (``shapes.platform.steps``)."""
     from ..shapes.platform import steps
     _add_stone_faces(mb, steps(flight, base, stone, top), material, floor_mat)
+
+
+def _add_pillar(mb, feat, room: RoomSpec, spec: ZoneSpec) -> bool:
+    """A pillar that reaches the roof (step 497): its shape is ``shapes.pillars``'. False, and
+    nothing built, in a zone saved before pillars had a stone, which keeps them plain."""
+    from ..semantics import flood_level
+    from ..shapes.pillars import pillar_of
+    from ..stonework import DRESSED, pillar_stone
+    kind, body_name, stone_name = pillar_stone(room.wall_material, room.wall_base, room.door_surround)
+    if body_name not in spec.materials or stone_name not in spec.materials:
+        return False
+    body = mb.material_id(spec.materials[body_name])
+    stone = mb.material_id(spec.materials[stone_name])
+    water = flood_level(room, spec)
+    sides = pillar_of(room, feat, kind == DRESSED, -math.inf if water is None else water)
+    if kind == DRESSED:
+        _add_laid_pillar(mb, feat, spec, sides, (body_name, body), (stone_name, stone))
+    else:
+        _add_rock_pillar(mb, sides, body)
+    return True
+
+
+def _add_laid_pillar(mb, feat, spec: ZoneSpec, sides, body, stone) -> None:
+    """Lay a laid pillar's sides: its body in the wall's brick, the rest in the cut stone (or the
+    casing) of its foot and cap. ``body`` and ``stone`` are (material name, id)."""
+    from ..shapes.courses import corners_of
+    from ..shapes.pillars import BODY, scale_of
+    from ..textures.factory import masonry_joints
+    name, material = body
+    found = masonry_joints(name, spec.materials[name].color)
+    brick = _brick_layer(mb._uv_scale[material], found, sides)
+    dressed = _stone_layer(mb, stone, scale_of(corners_of(feat.plan)))
+    for number, side in enumerate(sides):
+        is_body = side.part == BODY
+        mb._add_face(list(side.corners), brick(side) if is_body else dressed(number, side),
+                     _facing(side.corners[:3]), material if is_body else stone[1])
+
+
+def _brick_layer(per_unit: float, found, sides):
+    """How the body's sides wear the wall's brick (``found``: its joints, ``factory
+    .masonry_joints``): each begins at the picture's left edge and ends on the upright joint
+    nearest its own width, with whole courses up. Where that would change the picture's size by
+    more than the sheet allows, the last brick is cut instead. A picture with no courses keeps its
+    own size."""
+    from ..shapes.pillars import BODY, SPREAD
+    from ..textures.sheet import load_sheet
+    give = load_sheet()["pillar"]["brick_give"]
+    shaft = []
+    for side in sides:                                  # the body below the cap, row on row
+        if side.part == SPREAD:
+            break
+        if side.part == BODY:
+            shaft += [corner[2] for corner in side.corners]
+    bottom, top = min(shaft), max(shaft)
+
+    def lay(side):
+        left, right = side.corners[0], side.corners[1]
+        width = math.dist(left[:2], right[:2])
+        px = per_unit * 256                             # picture dots to a unit, at its own size
+        span, offset, course = width * px, 0.0, px
+        if found is not None:
+            pitch, offset, columns = found
+            ends = [column + k * 256 for k in range(int(span // 256) + 2) for column in (0.0,) + columns]
+            joint = min((e for e in ends if e > 0), key=lambda e: abs(e - span), default=span)
+            if abs(joint / span - 1) <= give:
+                span = joint
+            courses = max(1, round((top - bottom) * px / pitch))
+            course = courses * pitch / (top - bottom)
+
+        def place(corner):
+            along = math.dist(corner[:2], left[:2]) / width
+            down = (top - corner[2]) * course
+            return along * span / 256, (offset + down) / 256
+        return [place(c) for c in side.corners]
+    return lay
+
+
+def _stone_layer(mb, stone, scale: float):
+    """How a laid pillar's foot and cap wear their stone (``stone``: material name, id): a course of
+    whole stones round a block and a slab, one stone over a sloping side, the plain middle of one
+    on a ledge. An iron casing is laid the same, its rivets round."""
+    from ..shapes.pillars import FOOT, SLAB, HIDDEN, LEDGE
+    from ..textures.recipes import frame_params, resolve
+    from ..textures.sheet import load_sheet
+    name, material = stone
+    numbers = load_sheet()["pillar"]
+    recipe = resolve(name)
+    frame = None if recipe is None else recipe.params.get("frame")
+    casing = recipe is not None and recipe.family == "trim"
+    if casing:
+        band, along = 1.0, numbers["casing_along"] / 256
+    else:
+        frame = frame or (frame_params(recipe.family, recipe.params) if recipe else None)
+        band = frame["band"] / 256 if frame else 0.25
+        along = frame["along"] / 256 if frame else 0.5
+    long = numbers["stone_length"] * scale
+
+    def level(corners):
+        xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+        wide, deep = max(max(xs) - min(xs), 1e-6), max(max(ys) - min(ys), 1e-6)
+        return [((0.2 + 0.6 * (x - min(xs)) / wide) * along, (0.2 + 0.6 * (y - min(ys)) / deep) * band)
+                for x, y, _z in corners]
+
+    def pieces(width, height):
+        """How many stones go along ``width``; a casing's piece keeps its shape."""
+        if casing:
+            each = max(height, 1e-6) * resolve(name).params["length"] * numbers["casing_along"] / 256
+            return max(1, round(width / each))
+        return max(1, round(width / long))
+
+    def lay(number, side):
+        c = side.corners
+        if side.part in (LEDGE, HIDDEN):
+            return level(c)
+        low, high = min(p[2] for p in c), max(p[2] for p in c)
+        if side.part not in (FOOT, SLAB):               # sloping: one stone, its wider edge whole
+            lower = [p for p in c if p[2] < (low + high) / 2]
+            upper = [p for p in c if p[2] >= (low + high) / 2]
+            pair = max((lower, upper), key=lambda q: math.dist(q[0], q[-1]))
+            a, b = (pair[0], pair[-1]) if pair is lower else (pair[-1], pair[0])
+            size = math.dist(a, b)
+            across = [(b[k] - a[k]) / size for k in range(3)]
+            middle = [(a[k] + b[k]) / 2 for k in range(3)]
+            stones = pieces(size, high - low)
+            return [((sum((p[k] - middle[k]) * across[k] for k in range(3)) / size + 0.5) * stones * along,
+                     band if p[2] < (low + high) / 2 else 0.0) for p in c]
+        size = math.dist(c[0][:2], c[1][:2])
+        stones = pieces(size, high - low)
+        return [(math.dist(p[:2], c[0][:2]) / size * stones * along,
+                 0.0 if p[2] > (low + high) / 2 else band) for p in c]
+    return lay
+
+
+def _add_rock_pillar(mb, sides, material: int) -> None:
+    """Lay a natural column in the wall's rock: the picture runs on round it, a whole number of
+    times where that stretches it little enough, else at its own size and broken once; up it at
+    the world's height. A level end takes it from above. A column is narrower at its waist than
+    at its ends, so its size round is taken between the two."""
+    from ..textures.sheet import load_sheet
+    give = load_sheet()["pillar"]["rock_give"]
+    scale = mb._uv_scale[material]
+    around = [math.dist(p[:2], q[:2]) / abs(a - b) for s in sides if s.share
+              for p, a in zip(s.corners, s.share) for q, b in zip(s.corners, s.share)
+              if abs(a - b) > 1e-6 and abs(p[2] - q[2]) < 1e-6]
+    # A little past the middle: a face splayed into the roof loses more than the waist gains.
+    rounds = 1.012 * math.sqrt(min(around) * max(around)) * scale if around else 0.0
+    whole = max(1, round(rounds))
+    # A whole number closes the picture on itself, where it leaves every ring near its size.
+    fits = 1 / (1 + give) <= rounds / whole <= 1 + give and all(
+        0.72 <= whole / (ring * scale) <= 1.4 for ring in around)
+    times = whole if fits else rounds
+    for side in sides:
+        if side.share:
+            uvs = [(share * times, -p[2] * scale) for share, p in zip(side.share, side.corners)]
+        else:
+            uvs = [(x * scale, -y * scale) for x, y, _z in side.corners]
+        mb._add_face(list(side.corners), uvs, _facing(side.corners[:3]), material)

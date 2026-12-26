@@ -71,6 +71,7 @@ import math
 import sys
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
@@ -86,7 +87,7 @@ from generators.shapes.bridges import _bridge_slots, bridge_layout
 from generators.shapes.doors import _door_openings, drop_end
 from generators.shapes.routes import _waypoint_zs
 from generators.shapes.stairs import is_auto_stair, stair_layout
-from generators.shapes.tops import _solid_ring, boulder_faces, lid_faces, plinth_faces
+from generators.shapes.tops import _solid_ring, boulder_faces, lid_faces, pillar_faces, plinth_faces
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 from scene import Scene
 
@@ -1257,15 +1258,17 @@ def _feature_solids(spec: Optional[ZoneSpec], agent: AgentModel):
     centre as the builder caps it, and each one's height band (S, 2): from a step under the
     room's floor (where the solid's foot stands) to its top (step 103)."""
     from generators.room_features import NOT_SOLID
+    from generators.shapes.pillars import foot_of
     tris, band = [], []
     for room in (spec.rooms if spec is not None else ()):
         for feat in room.features:
             if feat.kind in NOT_SOLID:
                 continue                # a floor cut (step 328): no solid stands there
-            ring = _solid_ring(feat.plan)
+            foot = foot_of(feat)
+            ring = _solid_ring(foot)
             cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
             top = room.floor_z + (feat.height if feat.height > 0 else room.height)
-            pts = [tuple(p) for p in feat.plan]
+            pts = [tuple(p) for p in foot]
             for a, b in zip(pts, pts[1:] + pts[:1]):
                 tris.append(((cx, cy), tuple(a), tuple(b)))
                 band.append((room.floor_z - agent.max_step_up, top))
@@ -1476,8 +1479,9 @@ def build_walk_surface(ter: ColumnMesh, agent: AgentModel, *,
 
     With ``spec``, its shown level Feature tops (step 43: a plinth's, a short pillar's,
     faced up so they draw) are read as the down-facing lid under each is: neither floor nor
-    solid, so the gate sees the solid as it did before they drew. A boulder's and a plinth's
-    up-facing faces (step 497) are no floor either, but stay solid: the shape has no lid under them
+    solid, so the gate sees the solid as it did before they drew. The up-facing faces of a
+    boulder, a plinth and a pillar (step 497) are no floor either, but stay solid: the shape has
+    no lid under them
     (:func:`generators.geometry.feature_top_faces`). The floor running on inside each of
     its solid Features is cut out as a low ceiling's is (step 103, :func:`_feature_solids`).
     ``cut_solids=False`` leaves that floor in, as a stock zone's runs on under its solids:
@@ -1512,7 +1516,8 @@ def build_walk_surface(ter: ColumnMesh, agent: AgentModel, *,
     if spec is not None:
         corners, up = np.stack([a, b, c], axis=1), normals[:, 2] > 0
         lids = lid_faces(corners, up, spec)
-        rocks = boulder_faces(corners, up, spec) | plinth_faces(corners, up, spec)
+        rocks = (boulder_faces(corners, up, spec) | plinth_faces(corners, up, spec)
+                 | pillar_faces(corners, up, spec))
     standable &= ~(lids | rocks)
     # Headroom (steps 83, 103): a floor counts only where a player's height is clear over
     # it. A face a low ceiling covers drops out, and its clear pieces join the surface as
@@ -3180,6 +3185,7 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
     up_z = surf.normals[faces[fl], 2]
     lifted = max(room.outline.lift) if room.outline is not None and room.outline.lift else 0.0
     raised = (zlo > z0 + lifted + 0.5) & (zhi < z1 - 0.5) & (up_z > 0)
+    raised &= ~_built_tops(room, tri[fl], up_z > 0)     # a block's top or a ledge is no way over
     under = (zhi < z0 + 0.5) & (up_z < 0)
     over = np.zeros((len(xs), len(ys)), bool)     # raised floor: you can walk over it
     capped = raised | under
@@ -3221,6 +3227,13 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
     return free, over
 
 
+def _built_tops(room: RoomSpec, tri: np.ndarray, up: np.ndarray) -> np.ndarray:
+    """Which of the triangles ``tri`` are up-facing faces of one of ``room``'s built shapes, a
+    plinth or a pillar, which nobody walks over (step 497)."""
+    one = SimpleNamespace(rooms=[room])
+    return plinth_faces(tri, up, one) | pillar_faces(tri, up, one)
+
+
 def _clear_points(surf: WalkSurface, room: RoomSpec, faces, tri, nz, xs, ys, free, wa, wb, lo, hi):
     """``_clear_at``'s ``free`` judged only at ``free``'s own points (``over=False``): each
     (point, wall) and (point, cap) pair in the dense pass's window, by its arithmetic."""
@@ -3246,6 +3259,7 @@ def _clear_points(surf: WalkSurface, room: RoomSpec, faces, tri, nz, xs, ys, fre
     flat = nz > 0.9
     lifted = max(room.outline.lift) if room.outline is not None and room.outline.lift else 0.0
     raised = flat & (zs.min(axis=1) > z0 + lifted + 0.5) & (zs.max(axis=1) < z1 - 0.5) & (surf.normals[faces, 2] > 0)
+    raised &= ~_built_tops(room, tri, surf.normals[faces, 2] > 0)
     under = flat & (zs.max(axis=1) < z0 + 0.5) & (surf.normals[faces, 2] < 0)
     cap = tri[raised | under][:, :, :2]
     a, b, c = cap[:, 0], cap[:, 1], cap[:, 2]

@@ -52,6 +52,13 @@
     "border": 1.3,
     "nosing": 0.7
   },
+  "pillar": {
+    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give the same for a rock picture to meet itself round a column. casing_along is how many dots of a moulded door casing (the iron one) make one of its pieces.",
+    "stone_length": 4.5,
+    "brick_give": 0.333,
+    "rock_give": 0.25,
+    "casing_along": 64
+  },
   "slots": [
     {
       "kind": "none",

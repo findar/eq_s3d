@@ -5,7 +5,8 @@ Moved by S-468 task 3 from ``generators/geometry.py``, which imports every name 
 
 A boulder has no level top: its rock's up-facing faces (``boulder_faces``, step 497) are what
 a reader of floor leaves out. A plinth has a shape of its own too (``plinth_faces``, step 497).
-``lid_faces`` is the level tops over a lid alone.
+A pillar that reaches the roof has ledges of its own (``pillar_faces``). ``lid_faces`` is the
+level tops over a lid alone.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from ..room_features import BOULDER, PLINTH
 from ..zone_spec import RoomSpec, ZoneSpec
 from .boulder import room_rock
 from .courses import corners_of, moved
+from .pillars import lowest_ledge, reach_of, reaches_roof
 from .plinth import CAP_OUT, stands_on
 
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge), to the nearest row
@@ -54,9 +56,39 @@ def feature_tops(spec: ZoneSpec) -> List[Tuple[float, List[Tuple[float, float]]]
 def feature_top_faces(tri, up, spec: ZoneSpec):
     """(M,) bool: which of the triangles ``tri`` ((M, 3, 3), ``up`` (M,) bool where one faces
     up) are the top of a Feature of ``spec``: a shown level top (step 43), or an up-facing face
-    of a boulder or a plinth (step 497). Such a face draws, but it isn't floor: the walk gate, the
-    room context and decor leave it out."""
-    return lid_faces(tri, up, spec) | boulder_faces(tri, up, spec) | plinth_faces(tri, up, spec)
+    of a boulder, a plinth or a pillar that reaches the roof (step 497). Such a face draws, but it
+    isn't floor: the walk gate, the room context and decor leave it out."""
+    return (lid_faces(tri, up, spec) | boulder_faces(tri, up, spec) | plinth_faces(tri, up, spec)
+            | pillar_faces(tri, up, spec))
+
+
+def pillar_faces(tri, up, spec: ZoneSpec):
+    """(M,) bool: which of the triangles are an up-facing face of a pillar that reaches the roof:
+    its foot's shoulder, its cap's top. By place, since a reader does not know what a pillar is cut
+    from: every corner lies over the pillar's outline or its head's edge, and no lower than the
+    top of its foot block. A pillar has other sides there, so the walk gate keeps these as
+    walls."""
+    import numpy as np
+    tri = np.asarray(tri, dtype=np.float64).reshape(-1, 3, 3)
+    out = np.zeros(len(tri), bool)
+    ups = np.nonzero(np.asarray(up, bool))[0]
+    if not len(ups):
+        return out
+    low, high = tri[ups].min(axis=1), tri[ups].max(axis=1)
+    for room in spec.rooms:
+        for feat in room.features:
+            if not reaches_roof(feat):
+                continue
+            ring = np.array(reach_of(corners_of(feat.plan)))
+            (x0, y0), (x1, y1) = ring.min(axis=0), ring.max(axis=0)
+            at = ups[(low[:, 0] >= x0) & (high[:, 0] <= x1) & (low[:, 1] >= y0) & (high[:, 1] <= y1)
+                     & (high[:, 2] <= room.floor_z + room.height + 0.1)]
+            if not len(at):
+                continue
+            at = at[tri[at][:, :, 2].min(axis=1) >= lowest_ledge(room, feat)]
+            if len(at):
+                out[at] |= _all_inside(tri[at][:, :, :2], ring)
+    return out
 
 
 def plinth_faces(tri, up, spec: ZoneSpec):

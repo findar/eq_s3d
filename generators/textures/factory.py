@@ -331,6 +331,19 @@ def matched_layout(wall: str, base_color):
     return layout_of(got[0])
 
 
+def masonry_joints(wall: str, base_color):
+    """The bed and upright joints of wall material *wall*'s picture as this build draws it
+    (``matched.joints``), or ``None`` where it shows no courses. A build drawn in placeholders
+    reads its recipe's picture, so its geometry is the painted build's."""
+    from .matched import joints_of
+    got = wall_picture(wall, base_color)
+    if got is None:
+        from .procedural import recipe_rgb
+        rgb = recipe_rgb(wall, tuple(int(c) for c in base_color))
+        return None if rgb is None else joints_of(rgb)
+    return joints_of(got[0])
+
+
 @lru_cache(maxsize=64)
 def brief_carving(tile: str, base_color: Tuple[int, int, int]) -> Optional[Tuple[float, float, float, float]]:
     """The part (x0, y0, x1, y1, in tile pixels) of matched tile *tile*'s picture that a painter

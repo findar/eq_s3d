@@ -15,6 +15,8 @@ from .textures.recipes import DOORFRAME_SUFFIX, NATURAL, resolve
 
 #: What a shape is: cut from the rock it stands on or by, or laid in dressed stone.
 HEWN, DRESSED = "hewn", "dressed"
+#: The walls of iron plates.
+PLATES = "metal"
 #: The floors a shape is hewn from whatever the wall is.
 ROCK_FLOORS = ("cave_rock", "ice")
 #: The cut stone of a laid floor where neither its set nor its wall's has a frame.
@@ -70,6 +72,22 @@ def dressed_of(floor: str, wall: str, frame: str = "") -> str:
         return material
     laid = _family(floor) not in NATURAL
     return FALLBACK_STONE if laid and _family(wall) == "ice" else ""
+
+
+def pillar_stone(wall: str, base: str, frame: str = "") -> Tuple[str, str, str]:
+    """What a pillar that reaches the roof is made of, between walls of ``wall`` whose foot is
+    ``base``: ``(HEWN or DRESSED, its body's material, its foot's and cap's)``. Raw rock, clay or
+    ice: the wall's own picture, whatever the floor is. An iron wall: its plates, between casings
+    like its doors'. Any other: the room's stone wall between the stone of its door frame."""
+    family = _family(wall)
+    if family in NATURAL:
+        return HEWN, wall, wall
+    if family == PLATES:
+        return DRESSED, wall, frame or wall
+    body = base or wall
+    if _laid_frame(frame):
+        return DRESSED, body, frame
+    return DRESSED, body, _frame_of_set(body) or FALLBACK_STONE
 
 
 # The rails a zone needs (step 497, S-497-Req-6)
