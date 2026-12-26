@@ -85,9 +85,10 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
 - Every surface is built or natural, and a blend joins only natural to natural, so a built
   floor meets natural ground with a hard seam ([step 278](slices/S-278-material-kinds/tasks.md);
   its [design](slices/S-278-material-kinds/design.md)). Covered tiles lie only where a cause
-  stands: a dug breach's two-row band, a ruin's band, an abandoned floor or a collapse's patch
+  stands: a dug breach's two-row band, a ruin's band or an abandoned floor
   ([step 281](slices/S-281-covered-floors/tasks.md),
-  [step 284](slices/S-284-cover-causes/tasks.md)). They are drawn from the floor's picture or
+  [step 284](slices/S-284-cover-causes/tasks.md)). A collapsed gallery's rocks lie on clean paving
+  ([step 500](slices/S-500-misfits/tasks.md)). They are drawn from the floor's picture or
   recipe with the ground over it ([step 285](slices/S-285-covered-modes/tasks.md)). A band is
   about stock's 29 u deep, in one or two whole-tile rows
   ([step 288](slices/S-288-band-depth/tasks.md)), and its dirt is packed earth in recipe mode
@@ -168,8 +169,9 @@ folders `EQ_S3D_PACKS` names.
 
 **An ossuary's walls** ([step 487](slices/S-487-ossuary-walls/archive.md)) are bones over the tomb's
 own brick, in one of the ways real charnel houses stack them, one way to a wing: bands of skulls
-between bone ends, bone ends set in mortar with skulls seated in pillars of long bones, a solid wall
-of skulls, or shelves of three boards on one upright. Every skull is whole and sized to the player.
+between bone ends, bone ends set in mortar with skulls seated in pillars of long bones, or shelves
+of three boards on one upright. A solid wall of skulls was a fourth, taken out because every corner
+of a room cuts a whole column of them ([step 497](slices/S-497-picked-shapes/archive.md#decisions)). Every skull is whole and sized to the player.
 
 - **The sill** between brick and bones is long slabs, two bricks to a slab, each joint over the
   middle of a brick.
@@ -299,7 +301,9 @@ A doorway frame stands only where the rules mean a door. A frame the transition 
 kept only where an end room's table in
 [`rules/rooms/transitions.toml`](../../../rules/rooms/transitions.toml) says `door = true`.
 Today that is a vault, a prison cell, an armory, an inner sanctum and a throne room, each with a
-Door_Spot. Any other doorway is a plain opening, and a Gate frames nothing, so a lock never
+Door_Spot. Where one end's room wants the door and the other's doesn't, the frame stands at that
+end, or, where that end can't take one, where it would have stood
+([step 500](slices/S-500-misfits/tasks.md)). Any other doorway is a plain opening, and a Gate frames nothing, so a lock never
 changes the TER. A frame takes a doorway material, not the wall's: `[doorways]` in
 [`rules/doors/themes.toml`](../../../rules/doors/themes.toml) lists each theme's pack pictures,
 best first. The frame takes the first one that neither room's wall nor its corridor's draws
@@ -402,6 +406,13 @@ zones raise one broad part of the floor, mostly along a wall and climbing gently
 and up to 4.9 u. Ours comes from the style's relief, not from a dais: hewn `floor_relief_h` in
 [`rules/walls/hewn.toml`](../../../rules/walls/hewn.toml) runs to 0.8 H (4.8 u), and the floor stays flat at each
 Throat. A dais is still smaller than stock's ([P-5-308](OPEN.md#p-5-308)).
+
+No point of a floor or a roof stands alone ([step 500](slices/S-500-misfits/tasks.md)): the noise a relief is
+drawn from can lift one corner far over its neighbours, which reads as a tent in the floor or a cone hung from the
+roof. A point inside the room may pass the plane that fits its neighbours best by `FLOOR_PEAK` (1.5 u) in a floor
+and `ROOF_PEAK` (3 u) in a roof; a roof's point on a wall may hang that far past its furthest neighbour. The pull
+takes turns with the steepest slope (`MAX_GRADE`, `CEILING_GRADE`) until nothing moves (`outline.add_relief`). A
+plain slope keeps its shape. The rule holds for race-shaped roofs too.
 
 A Feature whose top stands in the room under its ceiling and isn't floor (a plinth, a boulder, a short pillar) draws that
 top from above (`shapes/tops._shows_top`, [step 43](slices/S-43-feature-tops/tasks.md)).

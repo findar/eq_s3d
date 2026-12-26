@@ -8,7 +8,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3. Last commit on task 1's branch, t
 | Where to see one, in a dungeon built with `--rooms 16 --pack painted_all` | Seed | Place |
 |---|---|---|
 | A tent in the warren's floor | 1718275279 | `room_3`, near x 287, y 55 |
-| A cone in the war city's roof, marked at once | 1145845995 | `room_8`, near x 165, y -239 |
+| A cone in the war city's roof, marked at once | 1337736133 | `room_8`, near x 165, y -239 |
 
 ## Done when
 - [x] A small named function pulls a lone point back, and `add_relief` calls it after the loop that limits steepness and before `_cap_fans`, once for the floor and once for the roof:

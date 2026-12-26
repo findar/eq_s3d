@@ -87,7 +87,6 @@
  "tests/test_district_light.py | F401 | `random` imported but unused": 1,
  "tests/test_districts.py | F401 | `generators.districts.Partition` imported but unused": 1,
  "tests/test_door_width_ceiling.py | F401 | `random` imported but unused": 1,
- "tests/test_drops.py | F401 | `math` imported but unused": 1,
  "tests/test_edit_interpreter.py | F401 | `ai.schema.VALID_DECOR` imported but unused": 1,
  "tests/test_entryway.py | F401 | `generators.zone_spec.CorridorSpec` imported but unused": 1,
  "tests/test_gate_features.py | F401 | `numpy` imported but unused": 1,

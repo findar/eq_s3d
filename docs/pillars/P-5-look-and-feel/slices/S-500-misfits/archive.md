@@ -2,6 +2,15 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `0f2cfce6` | A collapsed gallery's floor stays clean: no painted earth round each fallen rock |
+| 2 | `83648215` | A door's frame stands at the room that wants the door |
+| 3 | `cf55019b` | No lone peak in a floor and no cone from a roof |
+| 10 | `ae7f7381` (merge) | Nine rocks painted again, solid rock for four themes, nine pictures with their joints mended |
+
+Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.md)'s task 13.
+
 ## Decisions
 
 1. Opening (2026-12-25): a collapsed gallery loses its painted earth altogether. A smaller patch of loose stones was thought of and dropped: a floor's picture is laid by the world, so nothing painted in it can lie beside a rock, and real stones are decor, which comes last.

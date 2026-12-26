@@ -2,6 +2,10 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 13 | `dfbe4a94` | The solid wall of skulls is gone; an ossuary picks among the three walls that stay, evenly |
+
 ## Decisions
 
 1. Opening (2026-12-25): the picked shape is the look. It is chosen from pictures of real rooms, so it gets no second look of its own; the blind look judges it with the rest.
