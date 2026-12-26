@@ -41,9 +41,9 @@ look that gets through refuses the attempt as an unwalkable one is refused. Thre
 - what is never drawn or is seen through, such as the clear panel of a rail;
 - cities, wilderness and outdoor dungeons.
 
-Over 199 dungeons of every theme and race it refused about 1 in 40, nearly all for the ledge of a drop
-(a floor 2 u into the lower room with nothing under it), which is left as it is on purpose. It adds
-about 0.2 s to a 16-room dungeon.
+It refused none of 130 first builds over every theme; where it does refuse one, the next draw takes its
+place. A drop's floor ends at the wall it comes through, so a player under it sees no open underside. The
+check adds about 0.2 s to a 16-room dungeon.
 
 Landscapes (`wilderness`, `outdoor_dungeon`) also run the bowl gate
 ([`analyzer/bowl_gate.py`](../../../analyzer/bowl_gate.py) `bowl_report` and `outdoor_dungeon_report`). It checks

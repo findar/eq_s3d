@@ -289,9 +289,10 @@ it is, so for these families alone the file gives the placeholder's own height.
 
 Their pieces: one to each bone or skull, as the placeholder stacks them, the nearer over the
 farther. Piece 0 is the ground, and `joint` is 0: the ground is what lies between two bones. A
-brick sill's pieces are its bricks, each from its top face down its end, with a joint between
-two bricks' sides. A knuckle cornice's piece 1 is its stone lip and chamfer, and each bone end
-under it is a piece.
+stone sill's pieces are its long slabs, each from the tile's top to the sill's foot, with a joint
+between two slabs. A skull cornice is one course of stones with a rope and a row of skulls carved
+in it: its pieces are the stones, and a skull's sockets and nose and the cuts of the rope are in
+`hole`.
 
 **Geometry only.** The file holds no bevel, lit edge, colour, nail or stain, and but for
 `relief` no height. How a texture is shaded, which stones stand proud and what a carving looks
@@ -305,11 +306,10 @@ a bond, paving of irregular stones, cobbles and setts, a deck of boards, floor b
 barrel vault's bricks (a running bond, a herringbone, coursed blocks), a corbelled vault's
 courses, a ribbed or coffered vault (its pieces and where its mouldings are), and a carved
 band or panel on a wall of pieces (its wall's pieces, with `carved`), a wall of bones
-(stacked, set in mortar, or a wall of skulls), and two trims (a brick sill, a knuckle
-cornice).
+(stacked, set in mortar, or on shelves), and two trims (a stone sill, a skull cornice).
 Irregular stones and bones are the placeholder's own: they come from the same seed. A texture
 with no pieces has none, and its `structure_file` is `null`: cave rock and ice (one surface),
-every other trim (a moulding's profile), a charnel house's shelves, metal. A doorway sheet has none either: it is a pack
+every other trim (a moulding's profile), metal. A doorway sheet has none either: it is a pack
 picture drawn as it is, with no recipe, so there is no layout to give. Two runs write the
 same bytes.
 
