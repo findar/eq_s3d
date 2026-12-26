@@ -21,7 +21,7 @@ The first is put right whatever the owner picks. The second waits for a pick.
 | <a id="s-504-req-1"></a>S-504-Req-1 | In the game client a zone's lamps stand where the page shows them, and a dungeon's walls are as light and of the same colour as on the page | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-504-req-2"></a>S-504-Req-2 | The glTF gives a lamp the colour the page gives it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-504-req-3"></a>S-504-Req-3 | A dungeon's rooms have the light the owner picked, and a theme's stone reads as what it is under it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-504-req-4"></a>S-504-Req-4 | Rooms are as bright as the owner picked, and a deeper room is still a little darker | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-504-req-4"></a>S-504-Req-4 | Rooms stay as bright as they are now, which is brighter than most of the client's own dungeons ([measured](design.md#how-bright)), and a deeper room is still a little darker | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

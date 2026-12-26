@@ -64,7 +64,7 @@ Expected merges into master: 3. `agent/s483setting` (tasks 1 to 3), `agent/s483l
   - Type: human · Size: S · Depends: 11
   - Owns: —
 
-- [ ] 10. Close
+- [x] 10. Close
   - Card: [cards/10-close.md](cards/10-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 8, 11, 12
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, docs/ARCHITECTURE.md, this slice

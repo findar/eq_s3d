@@ -42,7 +42,7 @@ Expected merges into master: 3, the step branch `agent/s487bones`, then `agent/s
   - Type: agent · Size: M · Depends: 3
   - Owns: `generators/mesh/rooms.py` (the band's functions only, allowed by the lead 2026-12-24), `tests/test_wall_bands.py`, `tests/fixtures/`, `tests/test_graph_drops.py`, `tests/test_decor_builds.py`, `docs/acceptance/LOOKS.md`
 
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 6, 7, 8
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, docs/pillars/, this slice

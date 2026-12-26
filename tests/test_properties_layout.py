@@ -13,6 +13,7 @@ umbrella requirement ids it validates.
 from __future__ import annotations
 
 import json
+import math
 
 import pytest
 from hypothesis import example, given, settings
@@ -23,6 +24,7 @@ from ai.schema import MAX_ROOMS, ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, drop_end,
                                  is_auto_stair, stair_layout)
 from generators.layout import LayoutGenerator, corridor_drop, room_links
+from generators.routing import DOOR_INSET, corridor_route
 from generators.zone_spec import ZoneSpec
 
 from .pbt_helpers import (
@@ -580,6 +582,15 @@ def test_project_elevation_settles_a_residual_exactly():
 # strategy are untouched, and a genuinely non-flush opening (threshold floor cut
 # above/below z_ref at a height that is NOT the far room's floor) is STILL caught
 # -- confirmed against an injected 1.5 u lip, which the probe still flags.
+def _at_the_wall(c, rooms, end):
+    """The point of drop ``c``'s lower opening where its floor ends: on its room's wall, not at
+    the door point ``DOOR_INSET`` inside it (S-489-Req-7), a hair out along the end leg."""
+    wps = corridor_route(c, rooms).waypoints
+    p, q = (wps[0], wps[1]) if end == "from" else (wps[-1], wps[-2])
+    out = (DOOR_INSET + 0.01) / math.dist(p, q)
+    return p[0] + (q[0] - p[0]) * out, p[1] + (q[1] - p[1]) * out
+
+
 @pytest.mark.slow
 @settings(deadline=None, max_examples=scaled(50))
 @example(seed=13, zone_type="dungeon", n=13, verticality="dramatic").via("discovered failure")
@@ -697,6 +708,8 @@ def test_flush_openings(seed, zone_type, n, verticality):
             ("from", (c.from_x, c.from_y), from_floor, to_room.floor_z),
             ("to", (c.to_x, c.to_y), to_floor, from_room.floor_z),
         ):
+            if label == low:
+                ox, oy = _at_the_wall(c, rooms_by_id, low)
             zs = opening_floor_z(ter, ox, oy, z_ref=floor_z, band=MAX_SEG_RISE,
                                  far_z=far_z)
             # The opening point is the corridor endpoint, which lies on the room

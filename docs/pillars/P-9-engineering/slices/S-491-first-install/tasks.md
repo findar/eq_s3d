@@ -14,7 +14,7 @@ Expected merges into master: 2, one a task.
   - Type: agent · Size: M · Depends: —
   - Owns: `pyproject.toml` (new), `scripts/check_install.py` (new), `tests/test_install.py` (new), `.github/workflows/install.yml` (new), `main.py` (`cmd_edit` only), README.md
 
-- [ ] 2. Close
+- [x] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
   - Type: agent · Size: S · Depends: 1, 3
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/REARCHITECTURE.md, this slice

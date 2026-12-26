@@ -355,7 +355,7 @@ def test_ramp_subdivision(s, zone_type, n, verticality):
 
     with fresh_dir() as out:
         _result, ter_bytes, _zon_bytes = build_raw(spec, out)
-        rises = ramp_rises(ter_bytes)
+        rises = ramp_rises(ter_bytes, spec)
 
     worst = max(rises) if rises else 0.0
     assert worst <= 2.51, (
