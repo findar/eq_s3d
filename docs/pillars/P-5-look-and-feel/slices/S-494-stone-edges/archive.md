@@ -20,6 +20,8 @@ Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/t
 6. A threshold is paved from the door frame's head stones and wears `*_doorframe_wall`: a count of wall pictures on floors leaves that name out.
 7. The wall survey reads a wall's run without the doorway frames. Their edges join the walls on the two sides of a doorway, so the frames are left out and the built style's band stays.
 8. A hidden wall's doorway takes no frame and so no threshold: from the room the wall reads unbroken.
+9. The stretches of one wall between its openings may each start their picture elsewhere. Anything that
+   places a picture by the wall's (a panel) reads the start from the face it lies on, not from the side.
 
 ## Follow-ups
 
