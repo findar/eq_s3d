@@ -179,8 +179,10 @@ DECORATED = {
 # And by S-502 task 1: its bare halls take pillars.
 # And by S-500 task 14 (the pack's laid stone softer): the build's picture entries
 # alone; the old pack rebuilds the old bytes.
+# Re-pinned by S-494 tasks 3, 4 and 8: cut sides wear stone, panels sit in their wall's bond and show
+# their whole carving; four floor props and one light of a low room take other places beside them.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "5e1c9a1db3d5efc46d6dcc158acebe2035b782872c1dd8ca64bdb9813fb478f3")
+        "0620539c016122453898632ab5c37f32656a95e9aad1c7af30fa4a8d2349344f")
 
 
 def _spec(fields, seed, decor, name="dec"):

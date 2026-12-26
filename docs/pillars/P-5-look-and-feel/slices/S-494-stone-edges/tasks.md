@@ -20,13 +20,13 @@ Expected merges into master: 2.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/geometry.py` (`sill_material`, `register_sill`, `DOOR_SILL_DEPTH` only), `generators/mesh/floors.py` (`_lay_door_sills`, `_cut_sill` only), `styles/texture_sheet.json` (the door frame's "what" only), `tests/test_covered_floors.py`; the corpus and pins, re-recorded
 
-- [ ] 3. Pit and pool sides
+- [x] 3. Pit and pool sides
   - Card: [cards/03-sides.md](cards/03-sides.md)
   - Type: agent · Size: S · Depends: S-489/3
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/liquids.py` (`_add_lava` only), `generators/mesh/features.py` (`_add_sunken_steps`, `_add_cut_ramp`, and the two calls of them in `_add_features`), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`; the corpus and pins, re-recorded
 
-- [ ] 4. Carvings shown whole
+- [x] 4. Carvings shown whole
   - Card: [cards/04-panels.md](cards/04-panels.md)
   - Type: agent · Size: M · Depends: —
   - Held: allowed by the lead, in the gap before phase 5's step 5
@@ -47,7 +47,7 @@ Expected merges into master: 2.
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
-- [ ] 8. A panel sits in the bond
+- [x] 8. A panel sits in the bond
   - Card: [cards/08-bond.md](cards/08-bond.md)
   - Type: agent · Size: M · Depends: 4
   - Held: allowed by the lead, in the gap before phase 5's step 5
@@ -57,7 +57,7 @@ Expected merges into master: 2.
   - Card: [cards/09-pick-vent.md](cards/09-pick-vent.md)
   - Type: human · Size: S · Depends: —
 
-- [ ] 10. The vent, low
+- [x] 10. The vent, low
   - Card: [cards/10-vent.md](cards/10-vent.md)
   - Type: agent · Size: S · Depends: 3, 9
   - Held: allowed by the lead, in the gap before phase 5's step 5

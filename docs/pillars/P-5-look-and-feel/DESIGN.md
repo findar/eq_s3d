@@ -139,7 +139,10 @@ A masonry wall `<set>_wall` takes two **matched tiles**, cut from its own pictur
 (`generators/textures/matched.py`): `<set>_frieze_wall`, the wall with a carved band in a
 well-known running pattern (a Greek key, dentils), and `<set>_panel_wall`, the wall with one
 carved panel. Both sit on the wall's own courses, and the geometry lays a band or panel piece
-over exactly the carved rows.
+over exactly the carved rows. A piece shows the part of its tile the painter was told to carve
+(`factory.carving_shown`, which the brief reads too), whatever wall it sits in. A panel sits in the
+wall's bond: it moves along the wall by half a stone at most, to where neither side carries on an
+upright joint of the wall ([step 494](slices/S-494-stone-edges/archive.md)).
 
 **Material roles** ([`rules/materials/materials.toml`](../../../rules/materials/materials.toml),
 read by [`generators/materials.py`](../../../generators/materials.py)) change a room's look only
@@ -495,8 +498,8 @@ Most Graph rooms have rough walls. Footprints come from
 
 A flooded room gets a flat, non-collidable `liquid_water` surface over its whole floor at 0.6 H,
 and its `AWT` region fills the room up to that line. The gate and decor skip non-solid faces. A
-lava room's lava is a pool or channel sunk 1.5 to 3 H under its floor, with a vent cone as its
-source. Its regions are strips of the lava alone, and a bank round it is kept clear by the
+lava room's lava is a pool or channel sunk 1.5 to 3 H under its floor, with a low cup of rock in the
+lava as its source, a third of the way up to the floor. Its regions are strips of the lava alone, and a bank round it is kept clear by the
 room's grid and Features ([step 246](slices/S-246-lava-pools/tasks.md)).
 [Step 328](../P-7-engaging/slices/S-328-floor-features-build/tasks.md) adds the other pool kinds
 (P-7's design, "What a room holds").
@@ -508,7 +511,9 @@ The material keeps its name, so only its picture changes. A pack is asked for a 
 zone draws, `liquid_dark_water` or `liquid_blood`, and `liquid_water` fills any water no pack has
 painted by its own name. Its entry may say how many units one repeat covers (`repeat`), else it is
 100: a pool, its column's foot and the falling water are each laid at their own picture's size
-([step 503](slices/S-503-picked-liquids/archive.md)).
+([step 503](slices/S-503-picked-liquids/archive.md)). The default pack has lava, dark water, dark water
+falling down a shaft, and green slime, each a painted loop that repeats every 40 units; the other
+liquids are our own.
 
 A water column's pour is one sheet: a closed tube from its lip's line to the column's whole top
 ring, with no cap, each ring point joined to the lip point beside it (`generators/shafts.py`

@@ -5,8 +5,9 @@
 | Task | Commit | What |
 |---|---|---|
 | 1 | `2c103269`, `d53f5568` | A pack names one liquid by what a zone draws, and says how large its picture is laid. The brief asks each theme for its own |
+| 2 | `faafca14` | The default pack brings four loops, the owner's accepted files unchanged: lava (16 pictures), dark water (8), dark water falling down a shaft (16) and green slime (8), each repeating every 40 units |
 
-Merged in `f4889ec9`.
+Merged in `f4889ec9` and `3df2ee75`.
 
 ## Decisions
 

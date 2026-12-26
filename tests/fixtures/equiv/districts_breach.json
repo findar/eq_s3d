@@ -18,7 +18,7 @@
   },
   "seed": 1877
  },
- "seconds": 12.1,
+ "seconds": 15.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "65fdc06de530b20e",
  "walk": {
@@ -75,11 +75,11 @@
    "liquid_fountain_water_fall_f02.dds": "a26252bcbb8a29b4",
    "liquid_fountain_water_fall_f03.dds": "60602a2a8f89c708",
    "liquid_fountain_water.txt": "395a28559b81df43",
-   "ter_districts_breach.ter": "0376f158e7e1cd05",
+   "ter_districts_breach.ter": "42bbb1ee4f56b4c4",
    "liquid_fountain_water_f07.dds": "4e227dd4ed5c789d",
-   "(the archive)": "e66027e9d456dcf7"
+   "(the archive)": "399d152b05335085"
   },
-  "districts_breach.glb": "1c19ba1d2571f917",
+  "districts_breach.glb": "c8d8fa68961c2e43",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -127,7 +127,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "c26cedf46751662b",
+   "textures": "d5886ddd701ebb9e",
    "districts": "2b5391298e009328",
    "corridors": "db1ef6dfffd6bd6a",
    "sockets": "171d44170cc98f4b",
