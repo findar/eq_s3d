@@ -30,7 +30,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 
 from .backends import backend_for
-from .builder import asked_pack, assign_texel_densities, hidden_base
+from .builder import asked_pack, assign_texel_densities, hidden_base, name_for_packs
 from .liquid_looks import apply_liquid_looks
 from .textures.factory import pack_source
 
@@ -107,7 +107,10 @@ def drawn(spec) -> Tuple[List[str], List[str]]:
     painted: List[str] = []
     not_painted: List[str] = []
     for name in mesh_materials(spec):
-        found = pack_source(hidden_base(name) or name) if name in spec.materials else None
+        found = None
+        if name in spec.materials:          # a liquid is asked for by what it is drawn as
+            asked = name_for_packs(hidden_base(name) or name, spec.materials[name].texture)
+            found = pack_source(asked)
         (painted if found is not None else not_painted).append(name)
     return painted, not_painted
 
