@@ -147,6 +147,7 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: Warren, fortress and delve again by S-496 task 3, the warren's own stone: its materials' names,
 #: colours and words move, a delve room takes a boulder, and the warren zone is laid anew.
 #: Tomb again by S-500 task 15: its two hewn rooms and one passage stand on raw ground.
+#: Delve again by the same task: its flooded rooms keep the dungeon's stone, not the ruin's.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
@@ -159,7 +160,7 @@ BEFORE = {
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
         "96f4fcacd683a6c1e69453219319c3fcf0f2b00a77ad0725e12c18216e439085",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "112cdf610013dadb3c629f5d7a6c94622c2ae89bbd5e56d3ca057d2815be0168",
+        "ac33f91fb282292f9de56562ff2e5a2cca8f449e9b16a52ee6cfaa24daee740a",
     ('linear', 30, 7, ()):
         "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
 }

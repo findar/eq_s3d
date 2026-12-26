@@ -39,36 +39,6 @@
    ],
    "library",
    "b9ef2df2236c53e4"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "cave#rough": {
@@ -111,36 +81,6 @@
    ],
    "library",
    "b9ef2df2236c53e4"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "cave+ice": {
@@ -183,36 +123,6 @@
    ],
    "library",
    "b9ef2df2236c53e4"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "cave+lava": {
@@ -255,36 +165,6 @@
    ],
    "library",
    "b9ef2df2236c53e4"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "cave+water": {
@@ -429,36 +309,6 @@
    ],
    "library",
    "b9ef2df2236c53e4"
-  ],
-  "water_floor": [
-   "water_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "procedural",
-   "71013dc0624e34cb"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "cave@giant": {
@@ -2179,36 +2029,6 @@
    ],
    "pack",
    "977118840ea1a337"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve#rough": {
@@ -2271,36 +2091,6 @@
    ],
    "pack",
    "977118840ea1a337"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve+ice": {
@@ -2363,36 +2153,6 @@
    ],
    "library",
    "b9ef2df2236c53e4"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve+lava": {
@@ -2455,36 +2215,6 @@
    ],
    "library",
    "b9ef2df2236c53e4"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve+water": {
@@ -2669,46 +2399,6 @@
    ],
    "pack",
    "977118840ea1a337"
-  ],
-  "water_floor": [
-   "water_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "procedural",
-   "71013dc0624e34cb"
-  ],
-  "water_rock_ceiling": [
-   "water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_floor": [
-   "water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "water_rock_wall": [
-   "water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve@giant": {
@@ -2751,46 +2441,6 @@
    ],
    "pack",
    "977118840ea1a337"
-  ],
-  "giant_water_floor": [
-   "giant_water_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "procedural",
-   "2f789939687c0982"
-  ],
-  "giant_water_rock_ceiling": [
-   "giant_water_rock_ceiling.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "giant_water_rock_floor": [
-   "giant_water_rock_floor.dds",
-   [
-    42,
-    53,
-    49
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
-  ],
-  "giant_water_rock_wall": [
-   "giant_water_rock_wall.dds",
-   [
-    86,
-    96,
-    92
-   ],
-   "pack",
-   "e0dd0862a7044d5b"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
