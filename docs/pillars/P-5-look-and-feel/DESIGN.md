@@ -163,6 +163,13 @@ folders `EQ_S3D_PACKS` names.
   works the same thing out from today's code, over 16 plans a theme, and fails when a theme asks
   something else now. It is cleared by changing the pack, never the check: release it again with the
   picture accepted again, or take the picture out in the commit that changed the material.
+- **How strong its pictures are.** A laid, carved or bone picture has a contrast of 7.4 hundredths, the
+  middle of the real game's walls weighed by area, and a fine detail of at most 3.0; rock and ice are
+  quieter ([step 500](slices/S-500-misfits/archive.md#decisions)). The numbers are in
+  [`styles/texture_sheet.json`](../../../styles/texture_sheet.json) (`style.strength`), and a test holds
+  every committed pack to them. Softening a wall keeps its joints: the mesh reads them to place a carving.
+- **A roof has no down.** Folds or streaks that suit a wall look wrong over it, so the ice keep's roof has
+  a picture of its own (`ice_ceiling`), and a test holds every rock or ice roof to edges that run every way.
 - **How far a pack has got.** The page `baseline.html` counts, theme by theme, the surfaces of one
   pinned dungeon that the pack draws and names the ones it doesn't
   ([`generators/pack_baseline.py`](../../../generators/pack_baseline.py)).
