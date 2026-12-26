@@ -12,11 +12,16 @@ blunt top, so it reads as weathered rock and not as a tent.
 
 from __future__ import annotations
 
+import heapq
 import math
 import random
-from typing import List, NamedTuple, Sequence, Tuple
+from collections import Counter
+from typing import Dict, List, NamedTuple, Sequence, Tuple
+
+import numpy as np
 
 from ..zone_spec import RoomSpec
+from .relax import keep_size, relax
 
 Flat = Tuple[float, float]
 Point = Tuple[float, float, float]
@@ -35,14 +40,18 @@ CROWN_HEIGHT = (0.86, 0.96)     # a crown corner's height, of its rock's
 CORNER_JITTER = 0.18            # how far a ring's corner turns from even spacing, either way
 CROWN_TURN = 0.6                # how far the crown's ring is turned from the shoulder's
 PEAK_LEAN = 0.35                # how far the peak stands from the crown's middle to one corner
+SIZE_KEPT = (0.65, 1.45)        # a face's picture at under or over this share of its size is cut free
 
 
 class Rock(NamedTuple):
     """A boulder's triangles, each counter-clockwise seen from outside: the ``sides`` a player
-    sees, and the ``underside`` that closes it on the floor."""
+    sees, and the ``underside`` that closes it on the floor. The sides are its two rocks' one
+    after the other, ``first`` of them the first rock's; the two meet at the ``saddle``."""
 
     sides: List[Triangle]
     underside: List[Triangle]
+    first: int
+    saddle: Point
 
 
 def room_rock(room: RoomSpec, outline: Sequence[Flat], height: float) -> Rock:
@@ -50,7 +59,12 @@ def room_rock(room: RoomSpec, outline: Sequence[Flat], height: float) -> Rock:
     the ceiling), standing on the room's floor. The same room and outline give the same rock."""
     points = " ".join(f"{x:.3f},{y:.3f}" for x, y in outline)
     rock = grown_rock(outline, height if height > 0 else room.height, random.Random(f"{room.id} {points}"))
-    return Rock(*([tuple((x, y, z + room.floor_z) for x, y, z in face) for face in faces] for faces in rock))
+    def up(point: Point) -> Point:
+        return point[0], point[1], point[2] + room.floor_z
+
+    sides, underside = ([tuple(up(p) for p in face) for face in faces]
+                        for faces in (rock.sides, rock.underside))
+    return Rock(sides, underside, rock.first, up(rock.saddle))
 
 
 def grown_rock(outline: Sequence[Flat], height: float, rng: random.Random) -> Rock:
@@ -65,7 +79,9 @@ def grown_rock(outline: Sequence[Flat], height: float, rng: random.Random) -> Ro
     saddle = ((ends[0][0] + ends[1][0]) / 2, (ends[0][1] + ends[1][1]) / 2, CLEFT_HEIGHT * height)
     big = max((0, 1), key=lambda i: _area(halves[i]))
     sides: List[Triangle] = []
+    first = 0
     for number, half in enumerate(halves):
+        first = len(sides)
         is_big = number == big
         sides += _one_rock(half, saddle, height * (1.0 if is_big else SMALL_HEIGHT),
                            BIG_SHOULDER if is_big else SMALL_SHOULDER,
@@ -73,7 +89,121 @@ def grown_rock(outline: Sequence[Flat], height: float, rng: random.Random) -> Ro
     floor = [(x, y, 0.0) for x, y in foot]
     centre = (middle[0], middle[1], 0.0)
     underside = [(centre, b, a) for a, b in zip(floor, floor[1:] + floor[:1])]
-    return Rock(sides, underside)
+    return Rock(sides, underside, first, saddle)
+
+
+def picture_places(rock: Rock, scale: float) -> List[List[Flat]]:
+    """Where each corner of ``rock``'s sides lies on its picture, ``scale`` repeats of it a
+    world unit, face by face. Each of the two rocks is one piece: cut once, from the saddle up
+    to its peak, opened out round the peak like a cone and relaxed (``relax``), so every face
+    keeps its size and the picture breaks only along that cut and where the rocks meet. The
+    few faces the opened rock can't hold at their size are cut free on their own."""
+    out: List[List[Flat]] = []
+    for faces in (rock.sides[:rock.first], rock.sides[rock.first:]):
+        out += _opened(faces, rock.saddle, scale)
+    return out
+
+
+def _opened(faces: List[Triangle], saddle: Point, scale: float) -> List[List[Flat]]:
+    """One rock's picture places, face by face (``picture_places``)."""
+    corners = np.array(faces)
+    spots, ids = np.unique(np.round(corners.reshape(-1, 3), 4), axis=0, return_inverse=True)
+    ids = ids.reshape(-1, 3)
+    peak = int(np.argmax(spots[:, 2]))
+    foot_of_cut = int(np.argmin(np.linalg.norm(spots - np.array(saddle), axis=1)))
+    cut_ids = _cut_open(ids, _way(spots, ids.tolist(), foot_of_cut, peak))
+    start = _cone(corners, cut_ids, peak, saddle) * scale
+    places = keep_size(corners * scale, relax(corners * scale, start, ids=cut_ids), *SIZE_KEPT)
+    return [[tuple(place) for place in face] for face in places.tolist()]
+
+
+def _way(spots: np.ndarray, faces: List[List[int]], start: int, end: int) -> List[int]:
+    """The shortest way from corner ``start`` to corner ``end`` along edges two faces share."""
+    shared = Counter(frozenset((f[k], f[(k + 1) % 3])) for f in faces for k in range(3))
+    near: Dict[int, set] = {}
+    for edge, count in shared.items():
+        if count == 2:
+            a, b = sorted(edge)
+            near.setdefault(a, set()).add(b)
+            near.setdefault(b, set()).add(a)
+    reached, came, queue = {start: 0.0}, {}, [(0.0, start)]
+    while queue:
+        length, at = heapq.heappop(queue)
+        for to in sorted(near.get(at, ())):
+            total = length + math.dist(spots[at], spots[to])
+            if total < reached.get(to, math.inf):
+                reached[to], came[to] = total, at
+                heapq.heappush(queue, (total, to))
+    way = [end]
+    while way[-1] != start:
+        way.append(came[way[-1]])
+    return way
+
+
+def _cut_open(ids: np.ndarray, way: List[int]) -> np.ndarray:
+    """``ids`` (faces, 3) with the surface cut along the edges of ``way``: where the faces
+    round a corner on it fall apart into two sides, the second side gets a corner of its own."""
+    cut = {frozenset(edge) for edge in zip(way, way[1:])}
+    faces = ids.tolist()
+    out = ids.copy()
+    fresh = int(ids.max()) + 1
+    for corner in way:
+        left = [f for f, face in enumerate(faces) if corner in face]
+        sides = 0
+        while left:
+            side, reach = {left.pop(0)}, True
+            while reach:
+                reach = [g for g in left
+                         if any(_joins(faces[f], faces[g], corner, cut) for f in side)]
+                side.update(reach)
+                left = [g for g in left if g not in side]
+            if sides:
+                for f in side:
+                    out[f, faces[f].index(corner)] = fresh
+                fresh += 1
+            sides += 1
+    return out
+
+
+def _joins(a: List[int], b: List[int], corner: int, cut: set) -> bool:
+    """Whether faces ``a`` and ``b`` share an edge at ``corner`` that isn't cut."""
+    return any(other != corner and other in b and frozenset((corner, other)) not in cut
+               for other in a)
+
+
+def _cone(corners: np.ndarray, ids: np.ndarray, peak: int, saddle: Point) -> np.ndarray:
+    """(faces, 3, 2): the rock opened round its peak, in world units: each corner as far from
+    the peak's place as it is from the peak, turned by its bearing from it, the bearings
+    shrunk so that the angles the faces have at the peak add up to what they are. ``v`` runs
+    the other way from y, so the picture isn't mirrored seen from outside."""
+    apex = corners.reshape(-1, 3)[ids.ravel() == peak][0]
+    zero = math.atan2(saddle[1] - apex[1], saddle[0] - apex[0])
+
+    def bearing(point) -> float:
+        return (math.atan2(point[1] - apex[1], point[0] - apex[0]) - zero) % FULL_TURN
+
+    middles = [bearing(face.mean(axis=0)) for face in corners]
+    facing: Dict[int, List[float]] = {}     # each corner's faces' bearings
+    angle = 0.0
+    for face, face_ids, middle in zip(corners, ids.tolist(), middles):
+        for k, i in enumerate(face_ids):
+            facing.setdefault(i, []).append(middle)
+            if i == peak:
+                a, b = face[(k + 1) % 3] - apex, face[(k + 2) % 3] - apex
+                cos = float(a @ b) / (np.linalg.norm(a) * np.linalg.norm(b))
+                angle += math.acos(min(1.0, max(-1.0, cos)))
+    shrink = angle / FULL_TURN
+    out = np.zeros((len(corners), 3, 2))
+    for f, (face, face_ids) in enumerate(zip(corners, ids.tolist())):
+        for k, i in enumerate(face_ids):
+            if i == peak:
+                continue
+            near = sum(facing[i]) / len(facing[i])
+            turn = bearing(face[k])
+            turn += FULL_TURN * round((near - turn) / FULL_TURN)    # the side of the cut it is on
+            far = math.dist(face[k], apex)
+            out[f, k] = far * math.cos(turn * shrink), -far * math.sin(turn * shrink)
+    return out
 
 
 def _one_rock(half: List[Flat], saddle: Point, height: float, shoulders: int, crowns: int,

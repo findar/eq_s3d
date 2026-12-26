@@ -17,7 +17,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
-from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
+from generators.geometry import DEFAULT_UV_SCALE, _ensure_materials, build_mesh, feature_top_faces
 from generators.room_features import BOULDER, Feature, solid_plan
 from generators.shapes.boulder import _edge_hit, _one_rock, grown_rock
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -205,3 +205,42 @@ def test_every_boulder_of_the_three_zones_can_be_laced(zone):
         height = feat.height if feat.height > 0 else room.height
         for stream in range(20):
             assert grown_rock(feat.plan, height, random.Random(stream)).sides
+
+
+def test_a_boulders_picture_runs_on_over_its_edges_at_its_own_size(zone):
+    """Each rock is one piece of picture, cut once: at most a quarter of the edges two faces
+    share are broken by more than a twentieth of a picture, and no face shows the picture at
+    under 0.6 or over 1.5 times its size."""
+    spec, ter, boulders = zone
+    place = np.array([(p.u, p.v) for p in ter.vertices])[np.array([(p.v1, p.v2, p.v3) for p in ter.polygons])]
+    tri = _arrays(ter)[0]
+    density = {r.id: spec.materials[r.wall_material].texel_density for r in spec.rooms}
+    scales = {rid: 1.0 / d if d else DEFAULT_UV_SCALE for rid, d in density.items()}
+    shared = broken = 0
+    for room, _feat, tris, normals in boulders:
+        underside = (np.abs(tris[:, :, 2] - room.floor_z) <= ON).all(axis=1) & (normals[:, 2] < -0.999)
+        keys = {frozenset(map(_key, t)) for t in tris[~underside]}
+        mine = [i for i, t in enumerate(tri) if frozenset(map(_key, t)) in keys]
+        edges = {}
+        for i in mine:
+            corners, places = tri[i] * scales[room.id], place[i]
+            e1, e2 = corners[1] - corners[0], corners[2] - corners[0]
+            along = e1 / np.linalg.norm(e1)
+            normal = np.cross(e1, e2)
+            across = np.cross(normal / np.linalg.norm(normal), along)
+            surface = np.array([[np.linalg.norm(e1), e2 @ along], [0.0, e2 @ across]])
+            picture = np.stack([places[1] - places[0], places[2] - places[0]], axis=1)
+            size = np.linalg.svd(picture @ np.linalg.inv(surface), compute_uv=False)
+            # A needle narrower than 0.15 u shows no picture: where the cleft all but meets a corner.
+            longest = max(np.linalg.norm(e1), np.linalg.norm(e2), np.linalg.norm(e2 - e1))
+            if np.linalg.norm(normal) >= 0.15 * scales[room.id] * longest:
+                assert 0.6 <= size.min() and size.max() <= 1.5, (room.id, size)
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                ends = sorted(((_key(tri[i][a]), place[i][a]), (_key(tri[i][b]), place[i][b])),
+                              key=lambda end: end[0])
+                edges.setdefault((ends[0][0], ends[1][0]), []).append(np.array([ends[0][1], ends[1][1]]))
+        for twice in edges.values():
+            if len(twice) == 2:
+                shared += 1
+                broken += np.linalg.norm(twice[0] - twice[1], axis=1).max() > 0.05
+    assert shared and broken <= 0.25 * shared, (broken, shared)

@@ -36,14 +36,16 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
 
 
 def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
-    """A boulder (step 497): its rock (``room_rock``), every face flat and wearing the picture
-    at its own size, however it slopes."""
-    from ..shapes.boulder import room_rock
+    """A boulder (step 497): its rock (``room_rock``), every face flat. Its sides wear the
+    picture at its own size, one piece over each of its two rocks (``picture_places``)."""
+    from ..shapes.boulder import picture_places, room_rock
     rock = room_rock(room, feat.plan, feat.height)
     scale = mb._uv_scale[material]
+    for face, places in zip(rock.sides, picture_places(rock, scale)):
+        mb._add_face(list(face), places, _facing(face), material)
     corners = [corner for face in rock.sides for corner in face]
     middle = tuple(sum(c[i] for c in corners) / len(corners) for i in range(3))
-    for face in rock.sides + rock.underside:
+    for face in rock.underside:     # on the floor, seen by nobody
         normal = _facing(face)
         mb._add_face(list(face), [_picture_place(c, middle, normal, scale) for c in face], normal, material)
 
