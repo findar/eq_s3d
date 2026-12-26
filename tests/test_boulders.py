@@ -1,12 +1,11 @@
 """Step 497 task 3 (S-497-Req-1, S-497-Req-2): a boulder is two rocks grown together. It keeps
 the floor outline the layout gave it, its sides lean in, its top is not one level face, and it
-is closed by an underside on its own foot. Its up-facing faces are no floor and stay walls. A
-rock that is tall for its foot keeps a blunt top; a low one is as it was before that.
+is closed by an underside on its own foot. Its up-facing faces are no floor and stay walls.
+Every rock, low or tall, has a blunt top (step 497 task 18).
 
 The shape is read from the built mesh, on rooms of a cave, a warren and a mine.
 """
 
-import hashlib
 import math
 import random
 from collections import Counter
@@ -19,7 +18,7 @@ from ai.schema import ZonePlan
 from ai.themes import themes
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
-from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
+from generators.geometry import DEFAULT_UV_SCALE, _ensure_materials, build_mesh, feature_top_faces
 from generators.room_features import BOULDER, Feature, solid_plan
 from generators.room_layouts import rubble_material
 from generators.shapes.boulder import _edge_hit, _one_rock, grown_rock
@@ -29,7 +28,7 @@ from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 AGENT = AgentModel()
 #: A cave, a warren and a mine with boulders; the mine's include square ones.
 ZONES = (("cave", 1), ("warren", 1), ("mine_delve", 3))
-MOST_TRIANGLES = 30
+MOST_TRIANGLES = 48
 ON = 0.01           # how near (u) a corner counts as on a line or a level
 
 
@@ -223,27 +222,67 @@ def test_the_rock_is_the_same_from_the_same_seed_and_another_from_another(form):
     assert max(z for face in rock.sides for _x, _y, z in face) == 7.0, "the big rock's peak"
 
 
-@pytest.mark.parametrize("form, faces", (("square", "2e9353b24c178c23"), ("rough", "8e248aced040f1a6")))
-def test_a_low_boulder_keeps_the_faces_it_had(form, faces):
-    """Recorded at bb65f66e, before tall rocks were blunted."""
-    rock = grown_rock(solid_plan(form, 3.0, -4.0, 11.0, random.Random(5)), 4.0, random.Random("a"))
-    text = " ".join(f"{v:.4f}" for part in rock for face in part for point in face for v in point)
-    assert hashlib.sha256(text.encode()).hexdigest()[:16] == faces
-
-
 @pytest.mark.parametrize("seed", range(20))
-@pytest.mark.parametrize("height", (12.0, 20.0))
-def test_a_tall_rock_has_a_blunt_top(height, seed):
-    """A half foot 4 by 8 is 6.4 across as a round one: 12 tall is past the line where the
-    crown is at its widest."""
+@pytest.mark.parametrize("height", (4.0, 7.0, 20.0))
+def test_every_rock_has_a_blunt_top(height, seed):
+    """The ring of corners under the peak stands high and wide: each at least 0.84 of the rock's
+    height up, and the ring a third of the way out to the foot's edge, on the mean of its
+    corners (the corners of one ring stand unevenly)."""
     half = [(0.0, 0.0), (4.0, 0.0), (4.0, 8.0), (0.0, 8.0)]
-    saddle = (0.0, 4.0, 2.0)
-    faces = _one_rock(half, saddle, height, 4, random.Random(seed))
+    saddle = (0.0, 4.0, 0.46 * height)
+    faces = _one_rock(half, saddle, height, 4, 3, random.Random(seed))
     peak = max((p for face in faces for p in face), key=lambda p: p[2])
-    crown = {p for face in faces for p in face if p[2] > 0 and p not in (saddle, peak)}
-    assert len(crown) == 4 and peak[2] == height
+    crown = {p for face in faces if peak in face for p in face if p != peak}
+    assert len(crown) == 3 and peak[2] == height
+    assert min(z for _x, _y, z in crown) >= 0.84 * height
     middle = (2.0, 4.0)
-    for x, y, z in crown:
-        edge = _edge_hit(half, middle, math.atan2(y - middle[1], x - middle[0]))
-        assert 0.76 - 1e-6 <= math.dist(middle, (x, y)) / math.dist(middle, edge) <= 0.86 + 1e-6
-        assert 0.80 - 1e-6 <= z / height <= 0.92 + 1e-6
+    out = [math.dist(middle, (x, y)) / math.dist(middle, _edge_hit(half, middle, math.atan2(y - middle[1], x - middle[0])))
+           for x, y, _z in crown]
+    assert sum(out) / len(out) >= 1 / 3, "a spike"
+
+
+def test_every_boulder_of_the_three_zones_can_be_laced(zone):
+    """A crown that stuck out of its shoulder could not be laced to it."""
+    for room, feat, _tris, _normals in zone[2]:
+        height = feat.height if feat.height > 0 else room.height
+        for stream in range(20):
+            assert grown_rock(feat.plan, height, random.Random(stream)).sides
+
+
+def test_a_boulders_picture_runs_on_over_its_edges_at_its_own_size(zone):
+    """Each rock is one piece of picture, cut once: at most a quarter of the edges two faces
+    share are broken by more than a twentieth of a picture, and no face shows the picture at
+    under 0.6 or over 1.5 times its size."""
+    spec, ter, boulders = zone
+    place = np.array([(p.u, p.v) for p in ter.vertices])[np.array([(p.v1, p.v2, p.v3) for p in ter.polygons])]
+    tri = _arrays(ter)[0]
+    density = {r.id: spec.materials[r.wall_material].texel_density for r in spec.rooms}
+    scales = {rid: 1.0 / d if d else DEFAULT_UV_SCALE for rid, d in density.items()}
+    shared = broken = 0
+    for room, _feat, tris, normals in boulders:
+        underside = (np.abs(tris[:, :, 2] - room.floor_z) <= ON).all(axis=1) & (normals[:, 2] < -0.999)
+        keys = {frozenset(map(_key, t)) for t in tris[~underside]}
+        mine = [i for i, t in enumerate(tri) if frozenset(map(_key, t)) in keys]
+        edges = {}
+        for i in mine:
+            corners, places = tri[i] * scales[room.id], place[i]
+            e1, e2 = corners[1] - corners[0], corners[2] - corners[0]
+            along = e1 / np.linalg.norm(e1)
+            normal = np.cross(e1, e2)
+            across = np.cross(normal / np.linalg.norm(normal), along)
+            surface = np.array([[np.linalg.norm(e1), e2 @ along], [0.0, e2 @ across]])
+            picture = np.stack([places[1] - places[0], places[2] - places[0]], axis=1)
+            size = np.linalg.svd(picture @ np.linalg.inv(surface), compute_uv=False)
+            # A needle narrower than 0.15 u shows no picture: where the cleft all but meets a corner.
+            longest = max(np.linalg.norm(e1), np.linalg.norm(e2), np.linalg.norm(e2 - e1))
+            if np.linalg.norm(normal) >= 0.15 * scales[room.id] * longest:
+                assert 0.6 <= size.min() and size.max() <= 1.5, (room.id, size)
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                ends = sorted(((_key(tri[i][a]), place[i][a]), (_key(tri[i][b]), place[i][b])),
+                              key=lambda end: end[0])
+                edges.setdefault((ends[0][0], ends[1][0]), []).append(np.array([ends[0][1], ends[1][1]]))
+        for twice in edges.values():
+            if len(twice) == 2:
+                shared += 1
+                broken += np.linalg.norm(twice[0] - twice[1], axis=1).max() > 0.05
+    assert shared and broken <= 0.25 * shared, (broken, shared)

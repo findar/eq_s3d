@@ -147,23 +147,30 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: Warren, fortress and delve again by S-496 task 3, the warren's own stone: its materials' names,
 #: colours and words move, a delve room takes a boulder, and the warren zone is laid anew.
 BEFORE = {
+    # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     ('classic_eq', 16, 1, ()):
-        "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
+        "f51ba73b4f9481f04f0e044d6bf7501a11c9a34457cdb2160ea33daec89feabe",
     # step 497 task 11: the spec also names the material its rails wear
+    # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     ('warren', 16, 2, ()):
-        "0c96646e8e5a306a51ca9aa7d422645ddbe5ce8e120ac154782bc31ca67e79c2",
+        "ee6719d0a7a1b0219ec139ab321bf6329119b4cadc8c5b908d2205e64b3a800b",
+    # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     ('tomb', 30, 3, ()):
-        "d5d372968724aaab0faaee9d91e46fd776d4b50dd9331ed7085da35716ccd187",
+        "2b445639541d337178454ac6e512dbabb65f7c5c025cdc070a79b472398af80e",
     # step 497 task 11: the spec also names the material its rails wear
+    # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "d9ae75b3d014e4e6aa4e0b1997a439300c00654398469111f19ebb434c88aeac",
+        "5bb12e07e866207a2739102166faed1fee408121b03e18ef21ed4f24467f923a",
+    # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "96f4fcacd683a6c1e69453219319c3fcf0f2b00a77ad0725e12c18216e439085",
+        "27bd5a16d6eb38af6068c3b7fba101ffd53090a12c85b5b9c00eee9edc7482dc",
     # step 497 task 11: the spec also names the material its rails wear
+    # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "28384b893e1a3d7acf7c15254cea794949410f21ab4ee28c842edd3f28849ee9",
+        "e825fb7edd1897f11aa3c8a27db0abf484ccd56eba1e08851a9d8023a3cbb8b0",
+    # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     ('linear', 30, 7, ()):
-        "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
+        "c3aa5b443e79862b03f023ceba10de72dc6cd6c58acc54c199d53ff5bcf6d1fa",
 }
 
 

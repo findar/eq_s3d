@@ -515,9 +515,9 @@
    "family": null,
    "average_color": null,
    "base_color": [
-    58,
-    104,
-    128
+    110,
+    170,
+    172
    ],
    "texel_density": null,
    "matches": null,
@@ -530,7 +530,7 @@
    "color_tolerance": 24,
    "guides": [],
    "layout_file": null,
-   "words": "still dark cave water surface",
+   "words": "Ectoplasm: pale cyan swirls; thick, drifting; ghostly glow that breathes in and out; wisps rise and curl off it",
    "structure_file": null,
    "drawn": true
   },
@@ -544,9 +544,9 @@
    "family": null,
    "average_color": null,
    "base_color": [
-    58,
-    104,
-    128
+    110,
+    170,
+    172
    ],
    "texel_density": null,
    "matches": null,
@@ -559,7 +559,7 @@
    "color_tolerance": 24,
    "guides": [],
    "layout_file": null,
-   "words": "still dark cave water surface falling",
+   "words": "Ectoplasm falling: slow glowing sheet; thick, drifting; ghostly glow that breathes in and out",
    "structure_file": null,
    "drawn": true
   },

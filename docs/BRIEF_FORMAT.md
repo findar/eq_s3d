@@ -227,7 +227,7 @@ it, don't compare its bytes). The texture sheet,
 
 A tool that paints a texture starts from `layout_file` and keeps what it shows in place; the
 template is the same picture marked up for a person to read. The words are those the build's
-materials carry (`MaterialSpec.description`); the brief writes none of its own.
+materials carry (`MaterialSpec.description`); the brief writes none of its own. A themed liquid's words and base colour are its painter's, set by `liquid_words` in `generators/textures/brief.py`, not the build's.
 
 `check_textures.py`'s opening lines say how the four look measures are taken.
 

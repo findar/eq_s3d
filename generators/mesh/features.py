@@ -142,35 +142,18 @@ def _add_stone_faces(mb, faces, material: int, floor: int = -1) -> None:
 
 
 def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
-    """A boulder (step 497): its rock (``room_rock``), every face flat and wearing the picture
-    at its own size, however it slopes."""
-    from ..shapes.boulder import room_rock
+    """A boulder (step 497): its rock (``room_rock``), every face flat. Its sides wear the
+    picture at its own size, one piece over each of its two rocks (``picture_places``)."""
+    from ..shapes.boulder import picture_places, room_rock
     rock = room_rock(room, feat.plan, feat.height)
     scale = mb._uv_scale[material]
+    for face, places in zip(rock.sides, picture_places(rock, scale)):
+        mb._add_face(list(face), places, _facing(face), material)
     corners = [corner for face in rock.sides for corner in face]
     middle = tuple(sum(c[i] for c in corners) / len(corners) for i in range(3))
-    faces = rock.sides + rock.underside
-    normals = [_facing(face) for face in faces]
-    for face, normal, laid in zip(faces, normals, _laid_as(faces, normals)):
-        mb._add_face(list(face), [_picture_place(c, middle, laid, scale) for c in face], normal, material)
-
-
-#: Two facets of a rock that meet and whose facings agree this well read as one face.
-ONE_FACE = 0.999
-
-
-def _laid_as(faces, normals):
-    """For each face, the facing its picture is laid by: its own, or that of the first of the
-    faces it is one with (``ONE_FACE``, across a shared edge), so the picture doesn't break
-    between two facets that are all but flat to each other."""
-    first = list(range(len(faces)))
-    for later in range(len(faces)):
-        for earlier in range(later):
-            if (len(set(faces[later]) & set(faces[earlier])) == 2
-                    and sum(a * b for a, b in zip(normals[later], normals[earlier])) >= ONE_FACE):
-                a, b = sorted((first[later], first[earlier]))
-                first = [a if f == b else f for f in first]
-    return [normals[f] for f in first]
+    for face in rock.underside:     # on the floor, seen by nobody
+        normal = _facing(face)
+        mb._add_face(list(face), [_picture_place(c, middle, normal, scale) for c in face], normal, material)
 
 
 def _facing(face):

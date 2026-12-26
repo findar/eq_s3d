@@ -198,17 +198,19 @@ def _spec_hash(spec) -> str:
 # All three recaptured by S-500 task 3 (no lone peak in a rock floor or roof).
 # All three again by S-502 task 1: a bare hall takes pillars, and its roof rises over them.
 GOLDENS = {
+    # Recorded with S-504/3 (dungeon lamps at half colour).
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "6f02b4ed743f7e9c56005d47c65f250749668c793234ed91443e4b6f12abdffa"),
+                   "937fb141ef0ad41995e92e8275e344e4e2d5381ff058c34aab0765928805ab74"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
     # are level and can't part (room_9 and room_6 are each held by a zero-grade link), so it
     # builds flush, as with no tag.
+    # Recorded with S-504/3 (dungeon lamps at half colour).
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "f435a227989019e4bfe2ed47ab8e1529a8275235145a0a5908a0f3d34fb2985e"),
+               "75e1d0dfd2e8854ac98550f3a4e45b447197b064998a5f3c2d337dc03a8d32e6"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
@@ -238,9 +240,10 @@ GOLDENS = {
 # again, so the graph and every room move (32bbec4a at eea315e2, before it).
 # temple recaptured by S-500 task 6 (its floor is the picked ochre sandstone): temple_floor's
 # colour and words move, and nothing else.
+    # Recorded with S-504/3 (dungeon lamps at half colour).
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "d4c39b420f1babbc16db8f8cf20f43eb4e8f333b68811693c5076134abcd56b8"),
+               "7e09c28610e1154e7618c3c3101a0addcfe81659efaf46a2491943c3283c1c49"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -270,10 +273,11 @@ GOLDENS = {
     # (24c8b673 with the hall alone, 8b9a6b1c with the roofs alone).
     # Recaptured by S-500 task 15: a fallen rock in a laid room names its rock, a material more.
     # classic_eq, temple, warren and ogre again by S-502 task 9: only the rooms' Features and heights.
+    # Recorded with S-504/3 (dungeon lamps at half colour).
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "2071ad5cbfdbbaebf46490fe99349451cb1209f5727b806dc10cb092a62a577f"),
+             "e7ff384fad1d55ea11cce9773131ed634b34e656f478ed27fca2646f14af0777"),
 }
 
 

@@ -18,7 +18,7 @@ Expected merges into master: 2.
   - Card: [cards/02-pick.md](cards/02-pick.md)
   - Type: human · Size: S · Depends: —
 
-- [ ] 3. The rooms' lamps as picked
+- [x] 3. The rooms' lamps as picked
   - Card: [cards/03-rooms.md](cards/03-rooms.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: `generators/semantics.py` (`_apply_regions_and_lights` and the new function), `generators/layout.py` (`_room_light_rgb`), `tests/test_room_light.py` (new), the tests that pin a room's light; the corpus, re-recorded
