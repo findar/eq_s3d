@@ -14,7 +14,9 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, check_outline
 from generators.geometry import build_mesh
-from generators.outline import MAX_GRADE, _fan_grades, add_relief, draw_outline
+from generators import outline as outline_module
+from generators.outline import (FLOOR_PEAK, MAX_GRADE, ROOF_PEAK, _fan_grades, _pull_lone_points,
+                                add_relief, draw_outline)
 from generators.pipeline import generate_validated
 from generators.wall_styles import MIN_HEAD, load_styles
 
@@ -57,6 +59,103 @@ def test_w7_floors_only_rise_and_ceilings_only_fall_within_bounds(seed, rise, fa
     # The mesh fans each Cell from its mean: a thin fan triangle must not climb past the
     # gate's walkable 40 degrees either (winding-tunnels task 5).
     assert (_fan_grades(o.cells, pts, lift) <= AGENT_GRADE).all(), "no fan triangle is too steep"
+
+
+def _neighbours(o):
+    """Each point's neighbours along the Cells' edges, and the points that stand on a wall (an
+    edge of only one Cell)."""
+    shared = {}
+    for c in o.cells:
+        for a, b in zip(c, c[1:] + c[:1]):
+            shared[frozenset((a, b))] = shared.get(frozenset((a, b)), 0) + 1
+    neighbours, on_wall = {}, set()
+    for edge, count in shared.items():
+        a, b = edge
+        neighbours.setdefault(a, []).append(b)
+        neighbours.setdefault(b, []).append(a)
+        if count == 1:
+            on_wall |= edge
+    return neighbours, on_wall
+
+
+def _over_plane(o, values, point, around):
+    """How far *values* at *point* passes the plane that fits its neighbours best."""
+    pts = np.array(o.verts)
+    offsets = np.column_stack([pts[around] - pts[point], np.ones(len(around))])
+    level, _, rank, _ = np.linalg.lstsq(offsets, values[around], rcond=None)
+    return values[point] - (level[2] if rank == 3 else values[around].mean())
+
+
+def _room_with_one_high_point(monkeypatch, on_wall):
+    """A room whose noise is low everywhere but at one point, clear of its Core and Throats:
+    of those inside the room, or on its walls, the one furthest from them. Returns the Outline
+    and that point's place in ``verts``."""
+    plain = _room(1, 0.0, 0.0)
+    pts = np.array(plain.verts)
+    neighbours, walls = _neighbours(plain)
+    flat = np.array(plain.throats + [plain.core])
+
+    def clearance(p):
+        dx = np.maximum(np.maximum(flat[:, 0] - pts[p, 0], pts[p, 0] - flat[:, 2]), 0.0)
+        dy = np.maximum(np.maximum(flat[:, 1] - pts[p, 1], pts[p, 1] - flat[:, 3]), 0.0)
+        return float(np.hypot(dx, dy).min())
+
+    high = max((p for p in neighbours if (p in walls) == on_wall), key=clearance)
+    assert clearance(high) > 14.0
+
+    def one_high_point(points, scale, seed):
+        field = np.zeros(len(points))
+        field[high] = 1.0
+        return field
+
+    monkeypatch.setattr(outline_module, "_noise_01", one_high_point)
+    o = _room(1, 8.0, 12.0)
+    assert o.verts == plain.verts
+    return o, high
+
+
+def test_no_point_inside_a_room_stands_alone(monkeypatch):
+    """S-500-Req-3: no tent in a floor, no cone from a roof."""
+    o, high = _room_with_one_high_point(monkeypatch, on_wall=False)
+    neighbours, walls = _neighbours(o)
+    lift, drop = np.array(o.lift), np.array(o.drop)
+    assert lift[high] > 0 and drop[high] > 0
+    for point, around in neighbours.items():
+        if point not in walls:
+            assert _over_plane(o, lift, point, around) <= FLOOR_PEAK + 2e-3, point
+            assert _over_plane(o, drop, point, around) <= ROOF_PEAK + 2e-3, point
+
+
+def test_no_roof_point_on_a_wall_hangs_alone(monkeypatch):
+    o, high = _room_with_one_high_point(monkeypatch, on_wall=True)
+    neighbours, walls = _neighbours(o)
+    drop = np.array(o.drop)
+    assert drop[high] > 0
+    for point in walls:
+        assert drop[point] <= drop[neighbours[point]].max() + ROOF_PEAK + 2e-3, point
+
+
+@pytest.mark.parametrize("complex", ["voronoi", "grid"])
+@pytest.mark.parametrize("way", [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.6, 0.8), (-0.8, -0.6)])
+def test_a_plain_slope_keeps_its_shape(complex, way):
+    """A ramp has no lone point, however steep it may be: every point inside the room stays where
+    it is, floor and roof. On a wall a roof point moves only where the ramp hangs it more than
+    ``ROOF_PEAK`` past its furthest-hanging neighbour, and it then stops at exactly that: such a
+    corner is a room's low corner on a long edge."""
+    for seed in range(4):
+        o = _room(seed, 0.0, 0.0, complex=complex)
+        pts = np.array(o.verts)
+        neighbours, walls = _neighbours(o)
+        along = pts @ np.array(way)
+        for grade in np.linspace(0.05, MAX_GRADE, 9):
+            ramp = (along - along.min()) * grade
+            floor = _pull_lone_points(o.cells, pts, ramp, FLOOR_PEAK, False)
+            assert np.abs(floor - ramp).max() <= 1e-6, (seed, float(grade), "floor")
+            roof = _pull_lone_points(o.cells, pts, ramp, ROOF_PEAK, True)
+            for point in neighbours:
+                held = ramp[neighbours[point]].max() + ROOF_PEAK
+                expected = min(ramp[point], held) if point in walls else ramp[point]
+                assert abs(roof[point] - expected) <= 1e-6, (seed, float(grade), int(point))
 
 
 def test_a_room_with_no_relief_stays_flat():

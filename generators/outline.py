@@ -1833,12 +1833,17 @@ def _inside_any(p, rects: Sequence[Rect], inset: float = 0.05) -> bool:
     return any(r[0] + inset < p[0] < r[2] - inset and r[1] + inset < p[1] < r[3] - inset for r in rects)
 
 
+#: A notch's mouth under this wide is closed however shallow it is: the wall beside it stands as
+#: a post as thin as a hair, open at the back, and in a doorway the player sees past it.
+NOTCH_HAIR = 0.2
+
+
 def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Rect],
              keep_still: Sequence[Rect]) -> Dict[int, int]:
     """The merges that close each notch in the outer wall ``outer``: a wall vertex whose two
-    neighbours along it lie closer to each other than half the nearer one's run to it, with
-    under a pinhole's area between, and no Cell holding both (a thin tip of floor does). The
-    mouth's two vertices merge onto ``_pinhole_target``'s pick, never one inside ``keep_still``
+    neighbours along it lie closer to each other than half the nearer one's run to it, or than
+    ``NOTCH_HAIR``, with under a pinhole's area between, and no Cell holding both (a thin tip of
+    floor does). The mouth's two vertices merge onto ``_pinhole_target``'s pick, never one inside ``keep_still``
     (the outer wall would move into a Throat). A notch's sides read as a wall into the floor:
     the bone template's corner cut, 0.022 u off the part's line where it met the W wall, left
     a 0.0058 u2 sliver the weld dropped and a fin 0.52 u into a corner door's Throat ("wall
@@ -1860,7 +1865,7 @@ def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Re
         if len({a, s, b}) < 3 or {a, s, b} & set(merge):
             continue
         pa, ps, pb = verts[a], verts[s], verts[b]
-        if math.dist(pa, pb) >= 0.5 * min(math.dist(pa, ps), math.dist(pb, ps)):
+        if math.dist(pa, pb) >= max(0.5 * min(math.dist(pa, ps), math.dist(pb, ps)), NOTCH_HAIR):
             continue
         if _area([pa, ps, pb]) >= 0.5 or holding.get(a, set()) & holding.get(b, set()):
             continue
@@ -3268,6 +3273,8 @@ def _on_box(verts: list, box: Rect) -> list:
 
 MAX_GRADE = 0.45        # a floor's rise over run between vertices: about 24 degrees
 CEILING_GRADE = 0.8     # a ceiling's, about 39 degrees: any steeper and it reads as wall
+FLOOR_PEAK = 1.5        # how far (u) a floor's point inside a room may stand over its neighbours' plane
+ROOF_PEAK = 3.0         # how far (u) a roof's point may hang under it, or on a wall past its neighbours
 
 
 #: The steepest a floor fan's triangle may climb (rise over run, about 35 degrees). The mesh
@@ -3326,6 +3333,41 @@ def _cap_fans(cells: List[List[int]], pts: np.ndarray, lift: np.ndarray, ea: np.
             if np.array_equal(before, lift):
                 break
     return lift
+
+
+def _pull_lone_points(cells: List[List[int]], pts: np.ndarray, values: np.ndarray, peak: float,
+                      hold_walls: bool) -> np.ndarray:
+    """``values`` (a floor's rise or a roof's fall at each point) with no point standing alone.
+    A point inside the room (each of its edges shared by two Cells) may pass the plane that
+    fits its neighbours best, read at the point itself, by ``peak`` at most; a plain slope
+    lies on that plane and keeps its shape. A point on a wall is left as it is, unless
+    ``hold_walls``: it may then pass its greatest neighbour by ``peak`` at most. Values only
+    fall."""
+    shared: dict = {}
+    for cell in cells:
+        for a, b in zip(cell, cell[1:] + cell[:1]):
+            shared[(min(a, b), max(a, b))] = shared.get((min(a, b), max(a, b)), 0) + 1
+    neighbours: dict = {}
+    on_wall = set()
+    for (a, b), count in shared.items():
+        neighbours.setdefault(a, []).append(b)
+        neighbours.setdefault(b, []).append(a)
+        if count == 1:
+            on_wall.update((a, b))
+    pulled = values.copy()
+    for point, around in sorted(neighbours.items()):
+        if point in on_wall:
+            if hold_walls:
+                pulled[point] = min(pulled[point], pulled[around].max() + peak)
+            continue
+        # A plane z = a x + b y + c about the point, so c is its height there. Fewer than
+        # three neighbours, or all of them in one line, make no plane: take their mean.
+        offsets = np.column_stack([pts[around] - pts[point], np.ones(len(around))])
+        level, _, rank, _ = np.linalg.lstsq(offsets, pulled[around], rcond=None)
+        height = level[2] if rank == 3 else pulled[around].mean()
+        if pulled[point] > height + peak + 1e-6:
+            pulled[point] = max(height + peak, 0.0)
+    return pulled
 
 
 def _noise_01(pts: np.ndarray, scale: float, seed: int) -> np.ndarray:
@@ -3488,19 +3530,27 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
         drop += dome * np.clip(1.0 - dist / reach, 0.0, 1.0)
     drop[pinned] = 0.0
 
-    # The steepest a floor may climb, along each edge of the mesh: relax to the bound.
+    # The steepest a floor may climb, along each edge of the mesh: relax to the bound. A point
+    # that still stands alone over its neighbours is pulled back, which can leave an edge
+    # beside it too steep, so the two take turns until nothing moves.
     edges = {(min(a, b), max(a, b)) for c in outline.cells for a, b in zip(c, c[1:] + c[:1])}
     ea = np.array([e[0] for e in edges], dtype=np.int64)
     eb = np.array([e[1] for e in edges], dtype=np.int64)
     cap = np.hypot(*(pts[ea] - pts[eb]).T) * MAX_GRADE
     ceiling_cap = cap / MAX_GRADE * CEILING_GRADE
-    for values, limit in ((lift, cap), (drop, ceiling_cap)):
-        for _ in range(len(pts)):
-            before = values.copy()
-            np.minimum.at(values, ea, values[eb] + limit)
-            np.minimum.at(values, eb, values[ea] + limit)
-            if np.array_equal(before, values):
+    for values, limit, peak, hold_walls in ((lift, cap, FLOOR_PEAK, False),
+                                            (drop, ceiling_cap, ROOF_PEAK, True)):
+        while True:
+            for _ in range(len(pts)):
+                before = values.copy()
+                np.minimum.at(values, ea, values[eb] + limit)
+                np.minimum.at(values, eb, values[ea] + limit)
+                if np.array_equal(before, values):
+                    break
+            pulled = _pull_lone_points(outline.cells, pts, values, peak, hold_walls)
+            if np.array_equal(pulled, values):
                 break
+            values[:] = pulled
 
     if lift.any():
         lift = _cap_fans(outline.cells, pts, lift, ea, eb, cap)

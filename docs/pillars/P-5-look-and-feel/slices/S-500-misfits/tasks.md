@@ -9,17 +9,17 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
 
 ## Tasks
 
-- [ ] 1. A collapsed gallery keeps a clean floor
+- [x] 1. A collapsed gallery keeps a clean floor
   - Card: [cards/01-covers.md](cards/01-covers.md)
   - Type: agent · Size: S · Depends: S-493/5
   - Owns: `generators/covered.py`, `tests/test_covered_floors.py`; the corpus and pins, re-recorded
 
-- [ ] 2. A frame stands at the room that wants the door
+- [x] 2. A frame stands at the room that wants the door
   - Card: [cards/02-frame-end.md](cards/02-frame-end.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/transitions.py` (`draw_transition` only), `tests/test_transition_rules.py`; the corpus, goldens and pins, re-recorded
 
-- [ ] 3. No lone peak in a rock floor or roof
+- [x] 3. No lone peak in a rock floor or roof
   - Card: [cards/03-peak.md](cards/03-peak.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/outline.py` (`add_relief`, one new function and two constants), `tests/test_relief.py`; the corpus and pins, re-recorded

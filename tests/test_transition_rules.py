@@ -129,6 +129,37 @@ def test_a_seam_at_a_stair_is_nothing_and_a_frame_stands_at_a_door():
     assert rec["form"] == "frame" and rec["x"] < 57.0
 
 
+class _VaultDoor(_Only):
+    """Rules that always ask for a frame and keep a door for a vault, as the real ones do."""
+    def __init__(self):
+        super().__init__("frame")
+
+    def wants_door(self, ends):
+        return any(semantic_type == "vault" for semantic_type, _ in ends)
+
+
+def _framed(cor, rooms, from_type, to_type):
+    """The record of one style's passage between a room of *from_type* and one of *to_type*."""
+    built = load_styles()["built"]
+    ends = [(from_type, "hall"), (to_type, "lair")]
+    return draw_transition(cor, rooms, built, built, ends, _VaultDoor(), 1, 6.0, door=True)
+
+
+@pytest.mark.parametrize("from_type, to_type, x", [("storeroom", "vault", 145.0), ("vault", "storeroom", 55.0)])
+def test_a_frame_stands_at_the_room_that_wants_the_door(from_type, to_type, x):
+    """S-500-Req-2."""
+    rec = _framed(*_corridor(), from_type, to_type)
+    assert rec["form"] == "frame" and rec["x"] == x
+
+
+def test_a_frame_stays_at_the_other_end_where_the_wanting_one_cannot_take_it():
+    """A room alongside the vault's end of a stair would hold a frame's pieces in its wall."""
+    cor, rooms = _corridor(steps=-1)
+    rooms["c"] = RoomSpec("c", 145.0, 9.5 + 20.0, width=10.0, depth=40.0, height=40.0)
+    rec = _framed(cor, rooms, "storeroom", "vault")
+    assert rec["form"] == "frame" and rec["x"] == 55.0
+
+
 def _mixed(seed, **kw):
     return plan_to_spec(_plan(**kw), seed=seed)
 

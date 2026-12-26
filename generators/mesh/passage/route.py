@@ -55,7 +55,7 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     identically regardless of route.
     """
     from ...geometry import (_room_rects, angled, bridge_layout, built_line, corridor_route,
-                             tunnel_for, winding_legs)
+                             drop_end, tunnel_for, winding_legs)
     floor_mat   = mb.material_id(spec.materials[cor.floor_material])
     wall_mat    = mb.material_id(spec.materials[cor.wall_material])
     ceiling_mat = mb.material_id(spec.materials[cor.ceiling_material])
@@ -106,7 +106,9 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     # A raced door's splay (S-406-Req-1) reaches past the trim's reach off the corridor's
     # edges: its jambs' pieces inside the room are trimmed across the whole cut.
     flared = _part_mouth.flared_mouths(mb, cor, spec, passage=passage)
-    mb._trim_door_ends(doors, start, flared)
+    lower = drop_end(cor, rooms)
+    ledge = None if lower is None else (cor.to_z if lower == "to" else cor.from_z)
+    mb._trim_door_ends(doors, start, flared, ledge)
     mb._wrap_reveals(cor, start, wall_mat, ceiling_mat)
     mb._lay_corridor_grid(cor, spec, start)
     mb._lay_door_sills(cor, spec, start)

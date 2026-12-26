@@ -12,9 +12,9 @@
   },
   "seed": 6
  },
- "seconds": 1.7,
+ "seconds": 2.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "38909308597ebeb5",
+ "planned": "0e0b6403fd4a210d",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -30,24 +30,24 @@
  "warnings": [],
  "files": {
   "classic_dramatic.attach.json": {
-   "attachments": "8c692ff64b704994",
+   "attachments": "4ad834c77c4ccb14",
    "version": "d4735e3a265e16ee"
   },
   "classic_dramatic.eqg": {
    "craft_trim_sill_wall.dds": "e8f0f2c06c03f0d6",
-   "ter_classic_dramatic.ter": "a2b6b2e46cf26981",
+   "ter_classic_dramatic.ter": "c3e4d5c5a1b67628",
    "craft_trim_skulls_wall.dds": "f554e1ef15101541",
    "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
    "classic_dramatic.zon": "aa5e9097bfb33aa3",
+   "craft_ossuary_wall.dds": "d0434a91fa6847f9",
    "tomb_ceiling.dds": "bc92661555a05197",
    "tomb_doorframe_wall.dds": "e48c1d9bd63fe6f6",
    "tomb_floor.dds": "16ab258d552082b1",
    "tomb_wall.dds": "5e85fd278ff953d8",
    "eqs_door_tomb.dds": "6617cf52e79d6f8f",
-   "craft_ossuary_shelves_wall.dds": "574c2ad7b85ddbac",
-   "(the archive)": "0332fa026bd6c20a"
+   "(the archive)": "c9c40be0e388019e"
   },
-  "classic_dramatic.glb": "1a8ba2fca34518e6",
+  "classic_dramatic.glb": "d0f592f711ae7939",
   "classic_dramatic.rooms.json": {
    "recipe": "f4de2387c8229fd6",
    "rooms": "4f53cda18c2baa0c",
@@ -63,9 +63,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "aa4ad01e5215b740",
-   "materials": "5552e788d513903c",
-   "rooms": "d2113d72f1166bf0",
-   "corridors": "41c7cc47af779bef",
+   "materials": "01c6ddb91d6baee5",
+   "rooms": "0dc2523b0f53421e",
+   "corridors": "af4fcbac612f3e36",
    "lights": "7218d6cc6bba40c3",
    "regions": "4f53cda18c2baa0c",
    "gates": "ee48b31858c8de4f",
@@ -93,7 +93,7 @@
    "gates": "80219080d340faf9",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "addca4f9bb240b9e",
+   "textures": "2d87a30cc667d88b",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "c4b43ce461508717",
    "layout": "fc6202986e1cc3fc"

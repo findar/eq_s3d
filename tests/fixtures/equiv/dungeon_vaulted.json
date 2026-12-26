@@ -10,14 +10,14 @@
   },
   "seed": 2134
  },
- "seconds": 3.4,
+ "seconds": 4.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "62d344720e40ba6e",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "3269/3306/16324",
+  "faces": "3302/3339/16370",
   "failed": [],
   "detail": "f7724a6a78955e07"
  },
@@ -45,14 +45,14 @@
    "lizardman_temple_panel_wall.dds": "bf1a9c341746ee69",
    "liquid_holy_water_f06.dds": "338b47ae9820c35e",
    "rail_clear.dds": "87a1bae81b4e74e0",
-   "ter_dungeon_vaulted.ter": "97b48fe52ecddba6",
+   "ter_dungeon_vaulted.ter": "53081952150fb5d8",
    "liquid_holy_water.dds": "f3ec358f24db1340",
    "lizardman_temple_frieze_wall.dds": "f203adf5673a8f56",
    "lizardman_temple_doorframe_wall.dds": "5dffd4f682929921",
    "lizardman_temple_floor.dds": "cbf04697f68d9440",
-   "(the archive)": "9f465514023830a4"
+   "(the archive)": "4d50c370717b7b32"
   },
-  "dungeon_vaulted.glb": "7c40146dda442fdf",
+  "dungeon_vaulted.glb": "fe19bccfa0a72acc",
   "dungeon_vaulted.rooms.json": {
    "recipe": "a28d1280ac1cd2b7",
    "rooms": "4f53cda18c2baa0c",
@@ -92,14 +92,14 @@
   "dungeon_vaulted.zone.json": {
    "name": "225d1ae07cf65b50",
    "bounds": "34dfd756d0e31821",
-   "metrics": "5e99fbb167682a97",
+   "metrics": "ff4c086b444409e2",
    "lights": "7ab32fe1dc211602",
    "regions": "3acf1c42bf976dc4",
    "rooms": "3ca543fc3f49bd31",
    "gates": "4f53cda18c2baa0c",
    "content": "8a71208e28559c2a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "e65ac25161fe6288",
+   "textures": "2387a73283fa40ab",
    "sockets": "70725cac22ca7562",
    "seeds": "eeeffa10ee5854b3",
    "layout": "83cb585d7e9f6887",

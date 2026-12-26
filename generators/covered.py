@@ -49,13 +49,6 @@ The causes:
   (S-360, :func:`floor_sources`). Its style carries
   on into the corridors and stairs that wear that floor at its doors (S-316,
   :func:`hall_covers`), the drifts running on across the door.
-* **Collapse** (S-284 task 1): a ``collapsed_gallery`` room with a built floor (a built
-  District's: a natural District's gallery is rock already), round each piece of its debris
-  (its ``boulder`` Features, ``rules/rooms/layouts.toml``): a patch of ``rubble``, the
-  boulder's footprint grown by ``PATCH_REACH`` and laid out to the tile grid, so its edge is
-  a closed hard seam on the grid (step 278's "loop"). A gallery whose debris line drew no
-  boulder has nothing to gather round and stays plain.
-
 A fade's :class:`Cover` names its blend (``material``, never in ``spec.materials``: it has
 no texture of its own) and the material its second picture is (``second``); the mesh cuts
 the floor under it on a ``FADE_CELL`` grid and gives each corner its weight
@@ -89,8 +82,8 @@ from .textures.recipes import NATURAL, resolve as resolve_recipe
 from .textures.sheet import vault_panels
 from .zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
-BREACH, RUIN, ABANDONED, COLLAPSE = "breach", "ruin", "abandoned", "collapse"
-#: The room type a collapse patch lies in, and the Feature its debris is.
+BREACH, RUIN, ABANDONED = "breach", "ruin", "abandoned"
+#: The room type whose fallen rocks open its floor onto earth, and the Feature its debris is.
 COLLAPSED = "collapsed_gallery"
 DEBRIS = "boulder"
 #: How likely an ``abandoned`` District beside a natural one wears the cover over its whole
@@ -117,9 +110,6 @@ ROW_TILES = (0.5, 2.0)
 #: have a joint at their half tile (the sand and tan slabs 2 x 2, the stone pattern in quarters,
 #: the wide planks' sides in quarters), so the band's edge runs along the picture's joints, and
 #: meets the bare floor with a hard seam (the blend rule).
-#: How far a collapse patch reaches past its debris's footprint (u), before it is laid out
-#: to the tile grid: about half a band, a tile of rubble round the fallen rock.
-PATCH_REACH = BAND_DEPTH / 2
 #: A ruin's debris (S-319, the user at 281.2: "more localized to the door and go from heavier
 #: to less dense as it goes away"): a tile at the door is certain to wear it, and the chance
 #: falls off to none at ``RUIN_REACH`` (u), about two bands, or ``RUIN_TILES`` tiles where
@@ -1068,56 +1058,12 @@ def hall_covers(spec: ZoneSpec, whole: Optional[Dict[str, List[Cover]]] = None) 
     return out
 
 
-def patch_rect(room: RoomSpec, plan, tile: float, origin: Origin = WORLD) -> Optional[Rect]:
-    """The collapse patch round a Feature of footprint *plan*: its bounding box grown by
-    ``PATCH_REACH``, out to the tile grid lines (*origin* plus whole tiles) past it, clipped
-    to the room."""
-    (x0, y0, _), (x1, y1, _) = room.bounds
-    xs, ys = [p[0] for p in plan], [p[1] for p in plan]
-
-    def out_lo(v, o):
-        return o + math.floor((v - o - PATCH_REACH) / tile + 1e-9) * tile
-
-    def out_hi(v, o):
-        return o + math.ceil((v - o + PATCH_REACH) / tile - 1e-9) * tile
-
-    ox, oy = origin
-    rect = (max(out_lo(min(xs), ox), x0), max(out_lo(min(ys), oy), y0),
-            min(out_hi(max(xs), ox), x1), min(out_hi(max(ys), oy), y1))
-    if rect[2] - rect[0] <= 1e-6 or rect[3] - rect[1] <= 1e-6:
-        return None
-    return rect
-
-
-def collapse_covers(spec: ZoneSpec, grids: Optional[Dict[str, Origin]] = None) -> Dict[str, List[Cover]]:
-    """Room id -> the collapse patches on its floor (S-284 task 1): one ``rubble`` patch
-    round each ``boulder`` of a built-floored ``collapsed_gallery``, on its floor's grid."""
-    if grids is None:
-        grids = floor_grids(spec)
-    out: Dict[str, List[Cover]] = {}
-    for room in spec.rooms:
-        if room.semantic_type != COLLAPSED or _floor_kind(room.floor_material) != "built":
-            continue
-        tile = tile_of(spec, room.floor_material)
-        for f in room.features:
-            if f.kind != DEBRIS or not f.plan:
-                continue
-            rect = patch_rect(room, f.plan, tile, grids.get(room.id, WORLD))
-            if rect is not None:
-                out.setdefault(room.id, []).append(Cover(
-                    covered_name(room.floor_material, "rubble"), room.floor_material, "rubble",
-                    COLLAPSE, "", rect))
-    return out
-
-
 def floor_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     """Room id -> every covered stretch of its floor: a whole covered floor alone, else its
-    breach and ruin bands and its collapse patches."""
+    breach and ruin bands."""
     doors = _band_doors(spec)
     grids = floor_grids(spec, doors)
     out = _bands(spec, doors, grids)
-    for rid, cs in collapse_covers(spec, grids).items():
-        out.setdefault(rid, []).extend(cs)
     out.update(abandoned_covers(spec))
     return out
 
@@ -1141,9 +1087,9 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return covers
 
 
-__all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "band_step", "COLLAPSE",
-           "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
-           "collapse_covers", "floor_covers", "floor_grids", "ground_of", "hall_covers", "patch_rect",
+__all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "band_step",
+           "COLLAPSED", "DEBRIS", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
+           "floor_covers", "floor_grids", "ground_of", "hall_covers",
            "roof_grid", "roof_grids",
            "DRIFT_LEVELS", "FADE_CELL", "drift_cause", "drift_lobes", "drift_warp", "fade_amount", "fade_name", "fade_noise",
            "spill_fall", "walk_lines", "SOURCE_LOW", "SOURCE_POOLS", "DUG_POOLS", "floor_sources", "source_distance", "source_doors", "source_share",

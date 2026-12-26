@@ -116,8 +116,19 @@ def test_crafted_walls_take_no_pack_picture():
     """A skull or bone wall (``craft_*``) is drawn by its recipe in the Default mode too: no
     pack picture is one (the user, Dec 19: "Use wall's picture")."""
     from generators.textures.library import pick
-    for name in ("craft_skull_wall", "craft_ossuary_wall", "craft_ossuary_cemented_wall"):
+    for name in ("craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_ossuary_shelves_wall"):
         assert pick(name, "wall") is None
+
+
+def test_a_saved_zone_that_names_the_wall_of_skulls_still_draws_a_wall():
+    """S-497-Req-3 took the wall of skulls away. A zone saved with it rebuilds: its name is one
+    nobody knows, so it draws the plain wall a name of its surface falls back to."""
+    from generators.textures.factory import texture_with_mode
+    from generators.textures.recipes import load_recipes, resolve
+    recipe = resolve("craft_skull_wall_wall")
+    assert (recipe.family, recipe.source) == (load_recipes().fallback["wall"], "fallback")
+    picture, _mode = texture_with_mode("a saved bone wall", (112, 102, 88), name="craft_skull_wall_wall")
+    assert picture[:4] == b"DDS "
 
 
 def test_a_frame_from_the_wall_keeps_the_walls_stone():

@@ -11,7 +11,8 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.ter import FLAG_PASSABLE
-from generators.geometry import MAX_SEG_RISE, MeshBuilder, _corridor_openings, _ensure_materials, room_mouths
+from generators.geometry import (MAX_SEG_RISE, MeshBuilder, _corridor_openings, _ensure_materials, drop_end,
+                                 room_mouths)
 from generators.layout import ENTRY_MAX
 from generators.routing import strip_corners
 
@@ -72,10 +73,12 @@ def test_path_strip_pieces_and_ends(case):
         rooms = {r.id: r for r in spec.rooms}
         mouths = [m for m in (_mouth(spec, cor, end, rooms.get(rid))
                               for end, rid in (("from", cor.from_room), ("to", cor.to_room))) if m]
-        for pair, z, rid, run in ((corners[0], cor.from_z, cor.from_room, (cor.path[0], cor.path[1])),
-                                  (corners[-1], cor.to_z, cor.to_room, (cor.path[-1], cor.path[-2]))):
+        lower = drop_end(cor, rooms)
+        for end, pair, z, rid, run in (
+                ("from", corners[0], cor.from_z, cor.from_room, (cor.path[0], cor.path[1])),
+                ("to", corners[-1], cor.to_z, cor.to_room, (cor.path[-1], cor.path[-2]))):
             for x, y in pair:
-                want = list(_at_wall_plane((x, y), z, rooms.get(rid), run))
+                want = list(_at_wall_plane((x, y), z, rooms.get(rid), run, ledge=end == lower))
                 for axis, plane, c0, c1, lo, hi, _depth in mouths:
                     if abs(want[axis] - plane) <= 1e-6 and c0 - 1e-6 <= want[1 - axis] <= c1 + 1e-6:
                         want[1 - axis] += -lo if want[1 - axis] <= (c0 + c1) / 2 else hi
@@ -139,11 +142,11 @@ def _mouth(spec, cor, end, room):
     return None
 
 
-def _at_wall_plane(pt, z, room, run):
+def _at_wall_plane(pt, z, room, run, ledge=False):
     """``pt`` (an end corner 2 u inside ``room``) slid along ``run`` (the end's run-out, from
-    the room outward) to the room's wall plane it leaves by, when the door is flush; else
-    ``pt`` itself."""
-    if room is None or abs(z - room.floor_z) > 0.01:
+    the room outward) to the room's wall plane it leaves by, when the door is flush or a
+    drop's ``ledge``; else ``pt`` itself."""
+    if room is None or (not ledge and abs(z - room.floor_z) > 0.01):
         return (pt[0], pt[1], z)
     (x0, y0, _), (x1, y1, _) = room.bounds
     (ax, ay), (bx, by) = run

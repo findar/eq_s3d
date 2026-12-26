@@ -18,7 +18,6 @@ doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
 craft_ossuary_cemented_wall = { slot = "crafted" }
 craft_ossuary_shelves_wall = { slot = "crafted" }
 craft_ossuary_wall = { slot = "crafted" }
-craft_skull_wall_wall = { slot = "crafted" }
 liquid_ectoplasm = { slot = "liquid" }
 liquid_ectoplasm_fall = { slot = "liquid" }
 tomb_ceiling = { slot = "surface" }

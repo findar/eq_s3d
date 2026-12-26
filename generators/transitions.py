@@ -308,8 +308,9 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
 
     A frame is a doorway built for a door (S-428): it stands only where *door* (the rules keep
     a Door_Spot for an end room, ``TransitionRules.wants_door``). A frame the weights draw
-    anywhere else is a plain opening, a seam where the look changes. Nothing here reads the
-    Gates: a lock never changes the geometry."""
+    anywhere else is a plain opening, a seam where the look changes. Where one end's room wants
+    the door and the other's doesn't, the frame stands at the end that does (S-500-Req-2), if
+    that end can take one. Nothing here reads the Gates: a lock never changes the geometry."""
     rng = random.Random(f"{seed}:{cor.id}:transition")
     if breach_host is None:
         asked = _choose(rules.weights(from_style.name, to_style.name, ends), rng)
@@ -343,10 +344,22 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
             at_from = not at_from
         return _door_line(legs, at_from, depth)
 
+    def line_at_the_wanting_room() -> Optional[_Line]:
+        """The frame's line at the one end whose room wants the door, or None where both rooms
+        do or neither does, or where that end can't take a frame."""
+        if len(ends) != 2 or rules.wants_door(ends[:1]) == rules.wants_door(ends[1:]):
+            return None
+        at = door_at(rules.wants_door(ends[:1]))
+        if at is None or _touches_a_room(cor, at, depth, rooms) or _lintel(cor, h, at.grade * depth) is None:
+            return None
+        return at
+
     if form == BREACH:
         line = door_at(finer_is_from)
     elif form == FRAME and larger is not None:
         line = door_at(cor.from_room == larger)
+    elif form == FRAME and (wanted := line_at_the_wanting_room()) is not None:
+        line = wanted
     elif form == FRAME and (not plain or not differ):
         line = door_at(True) or door_at(False)
     elif form in (SEAM, FRAME):

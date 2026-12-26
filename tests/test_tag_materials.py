@@ -162,8 +162,7 @@ def test_an_unknown_node_look_is_an_error(tmp_path):
 
 
 def test_tomb_ossuaries_get_one_bone_wall_and_other_rooms_keep_theirs():
-    bones = {"craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_skull_wall_wall",
-             "craft_ossuary_shelves_wall"}
+    bones = {"craft_ossuary_wall", "craft_ossuary_cemented_wall", "craft_ossuary_shelves_wall"}
     seen = set()
     for seed in range(12):
         spec = _spec(theme="tomb", seed=seed,
@@ -173,7 +172,7 @@ def test_tomb_ossuaries_get_one_bone_wall_and_other_rooms_keep_theirs():
         assert a.wall_material in bones and a.wall_material == b.wall_material
         assert crypt.wall_material == "goblin_fortress_wall"
         seen.add(a.wall_material)
-    assert len(seen) > 1                                    # the seed picks among the four
+    assert len(seen) > 1                                    # the seed picks among the three
     spec = _spec(theme="fortress", rooms=[("ossuary", [])])
     apply_tag_materials(spec)
     assert spec.rooms[0].wall_material == "goblin_fortress_wall"   # tomb theme only
@@ -285,7 +284,7 @@ def test_choices_for_is_the_same_in_each_district_and_holds_the_look_picked():
     assert any(x != y for x, y in picked)       # the Districts do pick apart; the choices don't
 
 
-BONE_LOOKS = ("ossuary_hague", "ossuary_cemented", "skull_wall", "ossuary_shelves")
+BONE_LOOKS = ("ossuary_hague", "ossuary_cemented", "ossuary_shelves")
 
 
 def _tomb(seed):

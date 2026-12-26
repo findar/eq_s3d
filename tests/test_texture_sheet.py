@@ -92,7 +92,7 @@ def test_the_generator_reads_its_numbers_from_the_sheet():
     assert [vault_panels(layout) for layout in ("rib", "coffered", "barrel")] == [2, 4, 1]
     from generators.textures.painters import crafted
     bones = load_sheet()["ossuary"]
-    assert crafted.SILL == bones["sill"] and crafted.SHELVES == bones["shelves"] and crafted.SKULL_WALL == bones["skull_wall"] and crafted.SKULL_COURSE == tuple(bones["skull_course"].values())
+    assert crafted.SILL == bones["sill"] and crafted.SHELVES == bones["shelves"] and crafted.SKULL_COURSE == tuple(bones["skull_course"].values())
 
 
 @pytest.mark.slow

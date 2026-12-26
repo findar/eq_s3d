@@ -244,6 +244,18 @@ def test_a_dropped_sliver_on_the_wall_leaves_no_fin_in_a_throat(corner):
                 if b.rule not in KNOWN]
 
 
+def test_a_hair_thin_notch_no_deeper_than_it_is_wide_is_closed():
+    """A notch 0.074 u wide and 0.1 u deep in a doorway built as a hair-thin post, open at the
+    back, and the closed check refused the dungeon (zone seed 1654615998, room_10): its mouth's
+    two vertices merge."""
+    from generators.outline import _wall_notches
+    verts = [(20.0, -91.683), (21.738, -91.683), (21.738, -91.583), (21.812, -91.683),
+             (30.0, -91.683), (30.0, -80.0), (20.0, -80.0)]
+    cells = [[0, 1, 2, 6], [2, 3, 4, 5, 6]]
+    merge = _wall_notches(verts, cells, list(range(len(verts))), [], [])
+    assert set(merge) == {1, 3} and len(set(merge.values())) == 1
+
+
 def test_a_door_step_reads_the_wall_back_on_the_box():
     """S-433: ``_door_steps`` reads a door's lip on the wall as the outline gives it, back on
     the Box's sides. A dog bone (seed 692) read 3.4989 u past its W door with a point rounded

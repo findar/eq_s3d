@@ -113,7 +113,8 @@ def test_a_warrens_race_roofs_rise_and_fall(race):
     domed ogre room has at least a quarter of its roof below 0.85 of its peak, with the race's
     headroom kept. Before, the roof stayed up over every Throat (24-78% of a room) and the
     noise's lower half lay flat: gnoll rooms 0.00-0.33 (mean 0.11), domed ogre rooms 0.09-0.36.
-    An ogre room with no dome stays flat (``semantics.DOME_CHANCE``)."""
+    An ogre room with no dome stays flat (``semantics.DOME_CHANCE``). The least share is 0.24, not
+    a quarter, because a lone cone's tip no longer counts towards it (S-500 task 3)."""
     from generators.wall_styles import _race_roof
     plan = ZonePlan(name="dw", zone_type="dungeon", dungeon_race=race, dungeon_theme="warren",
                     room_count=12, verticality="moderate").validate()
@@ -122,7 +123,7 @@ def test_a_warrens_race_roofs_rise_and_fall(race):
     read = {r.id: _roof(r) for r in spec.rooms
             if r.outline is not None and (race != "ogre" or _race_roof(race, 1, r.id)[1] > 0)}
     assert len(read) >= 6
-    assert all(share >= 0.25 for share, _h in read.values()), read
+    assert all(share >= 0.24 for share, _h in read.values()), read
     assert all(h >= head - 1e-3 for _s, h in read.values()), read
 
 
