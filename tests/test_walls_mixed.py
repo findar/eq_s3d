@@ -129,7 +129,9 @@ from generators.layout import room_links
 # their courses.
 # Built and hewn recaptured by S-494 task 2 (a threshold of the frame's stone, not a strip of
 # wall), and built again by S-493 task 6 (a laid roof is set out from its walls: roof UVs).
-NAMED = {"rough": "f76676f5be68a33817a886c81275497df7e0ab2010d65d237143b0cd1ce2fa21", "hewn": "eecf5a17aa3017923a3dcb77010c960b8ee1f5d732b317e00a72b575fa2f8022", "built": "cadc7c897ef1aeec5d52662b00e160f3fdd8452a0989545ce3b6771605dcbc89"}
+# Rough and hewn recaptured by S-500 task 3 (no lone peak in a rock floor or roof). Built keeps
+# its hash.
+NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "31a5b35eef3f0708e9897771e964fbbcba8849d3a0ef6794b926477f524b7126", "built": "cadc7c897ef1aeec5d52662b00e160f3fdd8452a0989545ce3b6771605dcbc89"}
 
 
 def _plan(**fields):
