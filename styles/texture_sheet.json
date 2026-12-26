@@ -41,6 +41,10 @@
     "plank_units": 6.0,
     "stone_length": 2.2
   },
+  "inside": {
+    "about": "A passage dug in rock wears its rock's own picture on its walls and roof with this share of the light (S-502), by the rock's recipe family: one number, or one each for red, green and blue (ice keeps its blue, or it reads as grey concrete).",
+    "shade": {"cave_rock": 0.65, "earth": 0.65, "ice": [0.56, 0.65, 0.76]}
+  },
   "slots": [
     {
       "kind": "none",
@@ -152,6 +156,15 @@
       "repeats": "both",
       "layout": "tile",
       "what": "Outdoor terrain (grass, dirt, rock, cliff). Tiles both ways, seen from above and far."
+    },
+    {
+      "kind": "inside",
+      "match": "^inside_.*_(wall|ceiling)$",
+      "name": "Dark inside of a rock passage",
+      "repeats": "both",
+      "layout": "none",
+      "families": ["cave_rock", "earth", "ice"],
+      "what": "The build makes it from the rock's own picture, with less light: no art."
     },
     {
       "kind": "surface",

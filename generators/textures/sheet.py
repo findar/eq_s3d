@@ -26,6 +26,23 @@ class SheetError(ValueError):
     """``styles/texture_sheet.json`` is malformed (the message names the field)."""
 
 
+def _is_share(value: Any) -> bool:
+    """Whether *value* is a share of light: a number over 0 and at most 1."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value <= 1
+
+
+def _check_inside(section: Any) -> None:
+    """Check the sheet's ``inside`` section; raise ``SheetError`` naming the bad field."""
+    shades = section.get("shade") if isinstance(section, dict) else None
+    if not isinstance(shades, dict) or not shades:
+        raise SheetError("inside.shade: expected a share of light for each rock family")
+    for family, share in shades.items():
+        channels = share if isinstance(share, list) else [share] * 3
+        if len(channels) != 3 or not all(_is_share(c) for c in channels):
+            raise SheetError(f"inside.shade.{family}: expected a number over 0 and at most 1, "
+                             f"or one each for red, green and blue")
+
+
 def parse_sheet(doc: Dict[str, Any]) -> Dict[str, Any]:
     """Check a sheet document; raise ``SheetError`` naming the bad field."""
     if not isinstance(doc, dict):
@@ -41,6 +58,7 @@ def parse_sheet(doc: Dict[str, Any]) -> Dict[str, Any]:
         for k in keys:
             if not isinstance(sec.get(k), (int, float)) or sec[k] <= 0:
                 raise SheetError(f"{part}.{k}: expected a positive number")
+    _check_inside(doc.get("inside"))
     vault = doc.get("vault")
     panels = vault.get("panels") if isinstance(vault, dict) else None
     if not isinstance(panels, dict):
@@ -97,6 +115,12 @@ def liquid_rules() -> Dict[str, float]:
 def matched_rules() -> Dict[str, float]:
     """A wall's matched tiles' numbers (``matched`` in the sheet)."""
     return load_sheet()["matched"]
+
+
+def inside_shade(family: str) -> Any:
+    """The share of its rock's light a dark copy keeps in rock of recipe family *family*
+    (``inside`` in the sheet): one number, or one each for red, green and blue."""
+    return load_sheet()["inside"]["shade"][family]
 
 
 def ossuary_rules() -> Dict[str, Dict[str, float]]:

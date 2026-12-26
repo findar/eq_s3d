@@ -85,12 +85,15 @@ def surface_of(material: str) -> Tuple[str, str, Optional[str]]:
 
 
 def hidden_base(material: str) -> Optional[str]:
-    """The wall material a hidden wall's material (``geometry.HIDDEN_PREFIX``, step 329) is
-    drawn as, or None for any other material."""
+    """The wall material another material is drawn from, or None for any other material: a
+    hidden wall's (``geometry.HIDDEN_PREFIX``, step 329) is its wall, and a rock's dark copy
+    (``textures.recipes.INSIDE_PREFIX``, S-502) is its rock."""
     from .geometry import HIDDEN_PREFIX
+    from .textures.recipes import plain_rock
     if material.startswith(HIDDEN_PREFIX) and len(material) > len(HIDDEN_PREFIX):
         return material[len(HIDDEN_PREFIX):]
-    return None
+    rock = plain_rock(material)
+    return rock if rock and rock != material else None
 
 
 def texel_density(theme: str, surface: str) -> float:
@@ -1694,6 +1697,14 @@ class ZoneBuilder:
             if wall in dds_by_name:
                 # A hidden wall is its wall's own picture (step 329), packed under its name.
                 dds, modes[mat_name] = dds_by_name[wall], modes[wall]
+                from .textures.recipes import plain_rock, resolve
+                if plain_rock(mat_name) != mat_name:
+                    # A rock's dark copy (S-502) is that picture with the sheet's share of light.
+                    import numpy as np
+                    from .textures.dds import dds_alpha, rgba_to_dds
+                    from .textures.sheet import inside_shade
+                    light = dds_to_rgb(dds) * np.asarray(inside_shade(resolve(mat_name).family))
+                    dds = rgba_to_dds(np.rint(light).astype(np.uint8), dds_alpha(dds))
                 textures[mat_spec.texture] = dds
                 dds_by_name[mat_name] = dds
                 continue
