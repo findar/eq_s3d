@@ -141,21 +141,22 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: All seven again at steps 500 and 497 task 13: no lone peak in a rock floor or roof (all but
 #: tomb), a door's frame at the room that wants it (delve, fortress), the wall of skulls gone
 #: (tomb) and a hair-thin wall notch closed (warren).
+#: All seven again at S-502 task 1: a bare hall takes pillars, and its roof rises over them.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "628231f6b3d9c7a39ee12b4cfbf224ee3300b9388212cc7b45fdbcc0e35dc1b9",
+        "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
     ('warren', 16, 2, ()):
-        "b2a2c8679540fb146e545b5071c6ab2a2251dfa62e885e615710fb78ecca8c88",
+        "03b1ce1ef83eaf1e14afa17584024bc25615f52b6cdebaf3b056c250c035137f",
     ('tomb', 30, 3, ()):
-        "dc371efb2169c74f67e07a425fcd51c8fc48ef28c15ca450e2a8b159e4fa5c64",
+        "d5d372968724aaab0faaee9d91e46fd776d4b50dd9331ed7085da35716ccd187",
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "a30a1f8cea47f23208d1c733c2eaeec754eb832f77e609ea25a7a5ad83cc6318",
+        "a34883759302b18b47c2ba2d00bf3c1fc4efbbf576a22314036d4802883279c1",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "d5228a28def6d2bec25c8873b9e60f8e24173fc8fe0d748ce0ff3b156eb230c1",
+        "038e98d78a386071d95c6af5f903551fa1329ce3bfd838c4d6604f31d7072b06",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "8e1ce8c8f370ce2d06f2c741e16b4bd35358ea86a3c5878179c4e6c62d88ccae",
+        "36d5f22e19332ad2c3682553e9d0d026de6c76e62f69bd42ebaadbb39de3ee42",
     ('linear', 30, 7, ()):
-        "b917b8da05f64eeb5d4fdb802571e99991a347abbb368ee246c9c5688e805305",
+        "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
 }
 
 

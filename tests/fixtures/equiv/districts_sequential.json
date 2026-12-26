@@ -18,16 +18,16 @@
   },
   "seed": 1411
  },
- "seconds": 2.4,
+ "seconds": 3.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "9834a7b569daa9ae",
+ "planned": "8992e1c465a4a382",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "1842/1842/8897",
+  "faces": "1974/1974/9324",
   "failed": [],
-  "detail": "5aa10500c695c6c8"
+  "detail": "1136c4f2a31d5c45"
  },
  "format": {
   "passed": true,
@@ -36,12 +36,12 @@
  "warnings": [],
  "files": {
   "districts_sequential.attach.json": {
-   "attachments": "452a92a78c991e1b",
+   "attachments": "845a2212d5850bcd",
    "version": "d4735e3a265e16ee"
   },
   "districts_sequential.eqg": {
    "liquid_holy_water_f03.dds": "dabb0dc818d31e4d",
-   "ter_districts_sequential.ter": "dd4c48ffe9de75cb",
+   "ter_districts_sequential.ter": "41190f7aabe778ec",
    "liquid_holy_water_f02.dds": "12a513aed8d8440d",
    "liquid_holy_water_f01.dds": "349bcb15c82f9b0b",
    "war_city_ruined_wall.dds": "ca76a481729d2847",
@@ -69,9 +69,9 @@
    "liquid_holy_water_fall_f02.dds": "2f7f82acc9c0b62a",
    "districts_sequential.zon": "a36fa41ee8498371",
    "liquid_holy_water_fall_f03.dds": "0a36f901389253eb",
-   "(the archive)": "6fb4285ddd826a47"
+   "(the archive)": "dc2c937e2bf8b4e6"
   },
-  "districts_sequential.glb": "0f3e3132cf913793",
+  "districts_sequential.glb": "900fb9d899c74b88",
   "districts_sequential.rooms.json": {
    "recipe": "1e83f7e367692408",
    "rooms": "4f53cda18c2baa0c",
@@ -88,12 +88,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "c45645107beec136",
    "materials": "a258e330b4ac22c9",
-   "rooms": "b79fb763fd3e978a",
+   "rooms": "acc52a3bc03fe183",
    "corridors": "3de139d891ea23d9",
    "lights": "468b21b02abd6893",
    "regions": "a32577a72cb5a98c",
    "gates": "4f53cda18c2baa0c",
-   "layout": "0e8d62501aada2a3",
+   "layout": "9e89b5837ec0c8c3",
    "decor": "30a0924a3360be68",
    "decor_seed": "68722dedde84631c",
    "rooms_seed": "0d0c9bc37ae955b2",
@@ -112,19 +112,19 @@
   "districts_sequential.zone.json": {
    "name": "1dcce76570833e32",
    "bounds": "c282c1db38724c50",
-   "metrics": "a076813249bd8ee8",
+   "metrics": "aa42e779d7ca2f8c",
    "lights": "1537d23c5579bdc3",
    "regions": "3b73c7e40bbccaf3",
    "rooms": "08e279868c5daa4c",
    "gates": "4f53cda18c2baa0c",
    "content": "16287b5d0ca74618",
    "zone_type": "fa91629af8d2220d",
-   "textures": "a04fadfbaf3c88c9",
+   "textures": "e1a0f2542d29ad38",
    "districts": "53909bfb04caaac7",
    "corridors": "0cf5c31be860d118",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "af2b272a002dead1",
-   "layout": "a07d94438c4bf571"
+   "layout": "650af711b83e15d6"
   }
  }
 }
