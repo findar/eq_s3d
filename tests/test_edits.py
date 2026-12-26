@@ -405,7 +405,9 @@ def test_an_edit_keeps_every_districts_room_ids_true():
                                  layout="classic", districts=True).validate(), seed=1)
     doc = spec.to_dict()
     assert len(doc["districts"]) >= 2 and _districts_true(doc)
-    room = _not_entrance(doc)
+    # A room with space to widen: most stand a hall's width and 1 u from a neighbour, where a
+    # resize leaves them be (step 489).
+    room = "room_6"
     for op in ({"op": "set_purpose", "target": room, "type": "forge"},
                {"op": "widen_room", "target": room, "by": 0.25}):
         res = apply_edits(doc, [op], 7, 1)
