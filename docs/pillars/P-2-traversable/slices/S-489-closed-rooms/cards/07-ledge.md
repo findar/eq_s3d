@@ -9,14 +9,14 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
 In memory, on 2026-12-25: a passage's level floor that stands over the room's floor is cut at the plane as a flush one is. Three dungeons the check refuses are closed by it, and still walk: a temple of 10 rooms, seed 7 (`room_2`, `corr_7`); an ogre's war city, 16 rooms, seed 711 (`room_7`); an ogre's temple, 16 rooms, seed 710 (`room_15`). Four with no drop don't change. The trial: `F:\Dev Projects\eq_s3d-scratch\leadcheck\seed7\try_cut.py`.
 
 ## Done when
-- [ ] A drop's floor ends on the lower room's wall plane, over the whole width of its mouth, a splayed one too. The two docstrings say so; "A drop's ledge keeps its floor" goes.
-- [ ] A new test in `tests/test_drops.py`: over the zones that file already builds, no floor of a passage lies more than 0.02 u inside the wall of a room whose floor it isn't on. It fails on the old code.
-- [ ] `test_path_strip_pieces_and_ends` in [`tests/test_wind_route_mesh.py`](../../../../../../tests/test_wind_route_mesh.py) holds a drop's end to the wall plane too (`_at_wall_plane` leaves it 2 u inside today). Nothing else in that file is loosened.
-- [ ] The three dungeons above are taken by the pipeline at their own seed, and the temple joins `test_a_raced_dungeon_is_closed` in `tests/test_closed.py` (or the test beside it that takes a dungeon with no race). It fails on the old code.
-- [ ] Twenty more dungeons that have a drop (`CorridorSpec.drop`, about one plan in eight) all walk and are closed; the numbers are in the commit body.
-- [ ] Seen from the room below, the temple's drop before and after, looked at (`analyzer/still.py`), and described in the commit body.
-- [ ] `python -m pytest tests/test_drops.py tests/test_graph_drops.py tests/test_wind_route_mesh.py tests/test_closed.py tests/test_winding_mesh.py -q -n 0`.
-- [ ] One `Behaviour:` commit. The corpus cases that move all have a drop; any other is a bug. `python scripts/check_commits.py` is clean.
+- [x] A drop's floor ends on the lower room's wall plane, over the whole width of its mouth, a splayed one too. The two docstrings say so; "A drop's ledge keeps its floor" goes.
+- [x] A new test in `tests/test_drops.py`: over the zones that file already builds, no floor of a passage lies more than 0.02 u inside the wall of a room whose floor it isn't on. It fails on the old code.
+- [x] `test_path_strip_pieces_and_ends` in [`tests/test_wind_route_mesh.py`](../../../../../../tests/test_wind_route_mesh.py) holds a drop's end to the wall plane too (`_at_wall_plane` leaves it 2 u inside today). Nothing else in that file is loosened.
+- [x] The three dungeons above are taken by the pipeline at their own seed, and the temple joins `test_a_raced_dungeon_is_closed` in `tests/test_closed.py` (or the test beside it that takes a dungeon with no race). It fails on the old code.
+- [x] Twenty more dungeons that have a drop (`CorridorSpec.drop`, about one plan in eight) all walk and are closed; the numbers are in the commit body.
+- [x] Seen from the room below, the temple's drop before and after, looked at (`analyzer/still.py`), and described in the commit body.
+- [x] `python -m pytest tests/test_drops.py tests/test_graph_drops.py tests/test_wind_route_mesh.py tests/test_closed.py tests/test_winding_mesh.py -q -n 0`.
+- [x] One `Behaviour:` commit. The corpus cases that move all have a drop; any other is a bug. `python scripts/check_commits.py` is clean.
 
 ## Pitfalls
 - `_door_planes` gives the room's floor, and `generators/transitions.py` reads it too. Change what the trim is told, not what the frames are.
@@ -24,3 +24,5 @@ In memory, on 2026-12-25: a passage's level floor that stands over the room's fl
 - The walk gate reads a drop from where the two floors lie. It took the three above; `tests/test_drops.py` holds the rest.
 
 ## Result
+
+✔ 17209a2d · quick tier pending; gate and full: lead batch

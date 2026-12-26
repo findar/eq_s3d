@@ -20,7 +20,7 @@ Index entry: [`tasks.md`](../tasks.md) task 2. Second commit on task 1's branch.
 - [x] `tests/test_transition_rules.py`, both ways round:
   - a straight passage from a storeroom to a vault, one style, has its frame by the vault: its record's `x` is 145, and 55 on master;
   - a stair passage whose wanting end can't take a frame keeps one at its other end.
-- [x] The door's record in the sidecar, the map and the SQL export stands at the frame: they read the same `Door_Spot`, so one test of one export holds it.
+- [x] The door's record in the sidecar and the map stands at the frame: they read the same `Door_Spot`, so one test holds it. The SQL export hangs a Gate's door at the passage's opening nearest the lock.
 - [x] One `Behaviour:` commit; the body lists the cases that moved and why. They may be many: a frame that moves takes its passage's change of look with it.
 
 ## Pitfalls
