@@ -312,11 +312,15 @@ def _light(path: Path) -> np.ndarray:
 
 def test_no_picture_of_a_committed_pack_is_far_over_the_picked_strength():
     """Contrast in hundredths, over every pack with a ledger, its spare pictures too: at most 1.5
-    over the strength the owner picked (``styles/texture_sheet.json``, ``style.strength``)."""
+    over the strength the owner picked (``styles/texture_sheet.json``, ``style.strength``). That
+    strength is a laid, carved or bone picture's: a liquid is held to its accepted files instead
+    (``test_pack_liquids``)."""
     sheet = json.loads((ROOT / "styles" / "texture_sheet.json").read_text(encoding="utf-8"))
     most = sheet["style"]["strength"]["contrast"] + 1.5
+    liquids = {ledger.parent / f for ledger in LEDGERS for n in read(ledger.parent).sheets.named.values()
+               if n.slot == "liquid" for f in (n.picture.file, *(frame.file for frame in n.frames))}
     found = {str(p.relative_to(ROOT)): round(_light(p).std() * 100, 1)
-             for ledger in LEDGERS for p in sorted(ledger.parent.rglob("*.png"))}
+             for ledger in LEDGERS for p in sorted(ledger.parent.rglob("*.png")) if p not in liquids}
     assert found
     assert {file: contrast for file, contrast in found.items() if contrast > most} == {}
 
