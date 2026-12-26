@@ -9,6 +9,7 @@
 3. The rule for halls rests on the judges, not on a measure of real dungeons (2026-12-25): theirs have as much wide bare floor by area as ours.
 4. Picked by the owner, 2026-12-25: cut corners (a), as a small opening in rock has in The Hole.
 5. The doorway cards were checked by a second agent, 2026-12-25, which built 47 other dungeons both ways: the cause and the cure hold. It corrected the shade for ice, a bridge's ends and the hidden panel, and named the hashes and recordings that move. Darkening costs no triangle, the cut corners 0.8%.
+6. Task 1 (2026-12-25): on master, without step 502, nine room recordings it doesn't touch already differ from their files (`record_rooms.py --check`). A task that records them compares its own tree with master's, and records only what it moved.
 
 ## Follow-ups
 
