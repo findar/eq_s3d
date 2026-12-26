@@ -6,8 +6,8 @@ small one, with a saddle between them.
 (``generators/shapes/tops.py``), so both call it and get the same rock.
 
 A boulder's plan is its foot. Every face stands on the plan or inside it and none leans out.
-A rock that is tall for its foot keeps a blunt top, its crown wider and higher, so it does not
-read as a spike.
+Each rock rises steeply to a wide shoulder, closes in over it to a low crown and ends in a
+blunt top, so it reads as weathered rock and not as a tent.
 """
 
 from __future__ import annotations
@@ -23,18 +23,18 @@ Point = Tuple[float, float, float]
 Triangle = Tuple[Point, Point, Point]
 
 FULL_TURN = 2 * math.pi
-CLEFT_HEIGHT = 0.24             # how high the cleft stands between the two rocks, of the height
+CLEFT_HEIGHT = 0.46             # how high the cleft stands between the two rocks, of the height
 CLEFT_SHIFT = (0.22, 0.30)      # how far the cleft passes from the middle, of the plan's reach
-SMALL_HEIGHT = 0.62             # the small rock's height, of the big one's
+SMALL_HEIGHT = 0.58             # the small rock's height, of the big one's
+BIG_SHOULDER, SMALL_SHOULDER = 5, 4     # corners in the ring of each rock's shoulder
 BIG_CROWN, SMALL_CROWN = 4, 3   # corners in the ring round each rock's peak
-CROWN_SPREAD = (0.54, 0.66)     # how far a crown corner stands from its rock's middle to the foot
-CROWN_HEIGHT = (0.66, 0.84)     # a crown corner's height, of its rock's
-TALL_CROWN_SPREAD = (0.76, 0.86)    # CROWN_SPREAD of a tall rock
-TALL_CROWN_HEIGHT = (0.80, 0.92)    # CROWN_HEIGHT of a tall rock
-# A rock's tallness is its height over the width of a round foot as big as its own. Up to the
-# first of these it has the crown above, from the second on the tall one, and between them a
-# crown part of the way.
-TALLNESS = (0.8, 1.4)
+SHOULDER_SPREAD = (0.80, 0.92)  # how far a shoulder corner stands from its rock's middle to the foot
+SHOULDER_HEIGHT = (0.44, 0.66)  # a shoulder corner's height, of its rock's
+CROWN_SPREAD = (0.52, 0.72)     # how far a crown corner stands from the shoulder's middle to its edge
+CROWN_HEIGHT = (0.86, 0.96)     # a crown corner's height, of its rock's
+CORNER_JITTER = 0.18            # how far a ring's corner turns from even spacing, either way
+CROWN_TURN = 0.6                # how far the crown's ring is turned from the shoulder's
+PEAK_LEAN = 0.35                # how far the peak stands from the crown's middle to one corner
 
 
 class Rock(NamedTuple):
@@ -68,6 +68,7 @@ def grown_rock(outline: Sequence[Flat], height: float, rng: random.Random) -> Ro
     for number, half in enumerate(halves):
         is_big = number == big
         sides += _one_rock(half, saddle, height * (1.0 if is_big else SMALL_HEIGHT),
+                           BIG_SHOULDER if is_big else SMALL_SHOULDER,
                            BIG_CROWN if is_big else SMALL_CROWN, rng)
     floor = [(x, y, 0.0) for x, y in foot]
     centre = (middle[0], middle[1], 0.0)
@@ -75,36 +76,33 @@ def grown_rock(outline: Sequence[Flat], height: float, rng: random.Random) -> Ro
     return Rock(sides, underside)
 
 
-def _one_rock(half: List[Flat], saddle: Point, height: float, corners: int,
+def _one_rock(half: List[Flat], saddle: Point, height: float, shoulders: int, crowns: int,
               rng: random.Random) -> List[Triangle]:
-    """One of the two rocks: from its half of the foot and the saddle up to a ring of
-    ``corners`` crown points, and from those to a peak over one of them."""
-    spread_range, height_range = _crown_ranges(half, height)
+    """One of the two rocks: from its half of the foot and the saddle up to a shoulder of
+    ``shoulders`` corners, on to a crown of ``crowns`` and from that to a low peak."""
     ring = [(x, y, 0.0) for x, y in half] + [saddle]
-    middle = _mean(half)
     start = rng.uniform(0, FULL_TURN)
-    crown = []
-    for k in range(corners):
-        turn = start + k * FULL_TURN / corners + rng.uniform(-0.25, 0.25)
-        edge = _edge_hit(half, middle, turn)
-        spread = rng.uniform(*spread_range)
-        crown.append(_toward(middle, edge, spread, height * rng.uniform(*height_range)))
-    over = crown[rng.randrange(corners)]
-    peak = _toward(middle, over, rng.uniform(0.0, 0.3), height)
-    return _lace(ring, crown) + [(a, b, peak) for a, b in zip(crown, crown[1:] + crown[:1])]
+    shoulder = _ring(shoulders, half, _mean(half), SHOULDER_SPREAD, SHOULDER_HEIGHT, height, start, rng)
+    # The crown is measured against the shoulder's own edge, so it lies inside it.
+    within = [p[:2] for p in shoulder]
+    crown = _ring(crowns, within, _mean(within), CROWN_SPREAD, CROWN_HEIGHT, height, start + CROWN_TURN, rng)
+    over = crown[rng.randrange(len(crown))]
+    peak = _toward(_mean([p[:2] for p in crown]), over, rng.uniform(0.0, PEAK_LEAN), height)
+    return (_lace(ring, shoulder) + _lace(shoulder, crown)
+            + [(p, q, peak) for p, q in zip(crown, crown[1:] + crown[:1])])
 
 
-def _crown_ranges(half: List[Flat], height: float) -> Tuple[Flat, Flat]:
-    """The spread and the height of the crown of a rock ``height`` tall on ``half`` of a foot,
-    each as the range a corner is drawn from: wider and higher the taller the rock is."""
-    width = 2 * math.sqrt(abs(_area(half)) / math.pi)
-    low, full = TALLNESS
-    share = min(1.0, max(0.0, (height / width - low) / (full - low)))
-
-    def part_way(usual: Flat, tall: Flat) -> Flat:
-        return usual[0] + (tall[0] - usual[0]) * share, usual[1] + (tall[1] - usual[1]) * share
-
-    return part_way(CROWN_SPREAD, TALL_CROWN_SPREAD), part_way(CROWN_HEIGHT, TALL_CROWN_HEIGHT)
+def _ring(count: int, within: List[Flat], centre: Flat, spread: Flat, tall: Flat, height: float,
+          first: float, rng: random.Random) -> List[Point]:
+    """``count`` corners round ``centre``, the first at about the turn ``first``, each
+    ``spread`` of the way out to ``within`` and ``tall`` of ``height`` up (ranges)."""
+    out = []
+    for k in range(count):
+        turn = first + k * FULL_TURN / count + rng.uniform(-CORNER_JITTER, CORNER_JITTER)
+        edge = _edge_hit(within, centre, turn)
+        share = rng.uniform(*spread)
+        out.append(_toward(centre, edge, share, height * rng.uniform(*tall)))
+    return out
 
 
 def _cleave(outline: List[Flat], turn: float, shift: float) -> Tuple[List[Flat], List[List[Flat]]]:
