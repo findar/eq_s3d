@@ -256,13 +256,14 @@ FAST: Tuple[Case, ...] = (
          {"zone_type": "outdoor_dungeon", "size": "small", "room_count": 10, "decor": "normal",
           "dungeon_theme": "tomb", "locks": 1}, 3,
          holds=("dungeon_under_hill", "props", "locked_doors")),
-    # It redraws for quality no longer: since a29c846f (S-455, the fortress walked round) the
-    # first draw passes. Give it "quality_redraw" with a seed that redraws.
+    # For the redraw: seed 1's first draw is refused for quality and its second is built, so the
+    # record holds what ``generate_validated`` does after a refusal.
     Case("generate_dungeon", "``generate_validated``: a redraw for quality, the map files, "
          "the saved inputs and an SQL export",
-         _dungeon(10, dungeon_theme="fortress", decor="normal", locks=2), 11,
+         _dungeon(10, dungeon_theme="mine_delve", verticality="dramatic", decor="normal",
+                  locks=2), 1,
          kind="generate", export="arena",
-         holds=("map_files", "saved_inputs", "sql_export")),
+         holds=("quality_redraw", "map_files", "saved_inputs", "sql_export")),
     Case("generate_outdoor", "``generate_validated`` on an outdoor dungeon: the bowl gate and "
          "Site marks on the map", {"zone_type": "outdoor_dungeon", "size": "small",
                                    "room_count": 5}, 12, kind="generate",
