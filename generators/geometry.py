@@ -1236,12 +1236,13 @@ def corridor_water_line(cor: CorridorSpec, spec: ZoneSpec) -> Optional[float]:
     return best
 
 
-#: A lava pool's vent (step 246): its top this far over the room's floor, in H, so it shows
-#: over the rim, but no more than ``VENT_OVER_MAX`` (u): under a player's waist, so it is no
-#: wall where the pool reaches into a doorway's Throat; its base this share of the way from
-#: the pool's middle to its far end.
-VENT_OVER_H = 0.5
-VENT_OVER_MAX = 2.5
+#: A lava pool's vent (step 246; made low in step 494): a cup of rock in the pool's lava, its
+#: rim ``VENT_RISE`` of the way from the lava up to the room's floor, so no strip of it shows
+#: over the floor's edge; its base ``VENT_OUT`` of the way from the pool's middle to its far end.
+#: Inside, it is a funnel down to one point ``VENT_FUNNEL`` of the crater's radius below the
+#: rim, too steep to stand on.
+VENT_RISE = 1 / 3
+VENT_FUNNEL = 1.25
 VENT_OUT = 0.45
 VENT_SIDES = 8
 VENT_TOP_SHARE = 0.3        # the crater's radius over the base's

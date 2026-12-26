@@ -16,9 +16,9 @@ from ai.schema import ZonePlan
 from ai.expand import plan_to_spec
 from analyzer.traverse import _on_rims
 from core.ter import FLAG_PASSABLE
-from generators.geometry import _clip, _plan_area, _tri_less_rim, build_mesh
+from generators.geometry import _clip, _plan_area, _tri_less_rim, build_mesh, vent_plan
 from generators.pipeline import GenerationFailed, generate_validated
-from generators.semantics import LAVA_MATERIAL, _hull, lava_pools, lava_stem
+from generators.semantics import LAVA_MATERIAL, _hull, body_height, lava_pools, lava_stem, room_race
 from tests.test_floor_cuts import floor_pictures_on_upright_faces, picture_breaks
 
 #: The seeds of the card's sweep (S-246 task 2): every one seats its forge rooms' pools.
@@ -254,6 +254,32 @@ def test_a_pools_sides_are_stone_with_one_break_in_their_picture(specs):
                 rim = list(pool.rim)
                 assert not floor_pictures_on_upright_faces(mb, spec, room, rim), (seed, pool.stem)
                 assert len(picture_breaks(mb, rim)) <= 1, (seed, pool.stem, picture_breaks(mb, rim))
+
+
+@pytest.mark.slow
+def test_a_lava_vent_stands_low_in_its_pool(specs):
+    """S-494-Req-5: a pool's vent reaches no higher than a third of the way from its lava up
+    to the floor, so no glowing strip of it shows over the floor's edge."""
+    for seed in (1, 6, 11):
+        spec = specs[seed]
+        mb = build_mesh(spec)
+        T = np.array([[(mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z)
+                       for i in (p.v1, p.v2, p.v3)] for p in mb.polygons])
+        middle = T.mean(axis=1)
+        rooms = {r.id: r for r in spec.rooms}
+        for pool in (p for p in lava_pools(spec) if p.form == "lava"):
+            room = rooms[pool.room]
+            plan = vent_plan(pool.rim, body_height(room_race(spec, room)))
+            if plan is None:
+                continue
+            (x, y), base, _crater = plan
+            # The faces at the vent's place that stand over the lava; higher ones are the roof's.
+            top = T[:, :, 2].max(axis=1)
+            here = ((np.hypot(middle[:, 0] - x, middle[:, 1] - y) < base)
+                    & (top > pool.surface + 1e-3) & (top < room.floor_z + 3.0))
+            assert here.any(), (seed, pool.stem)
+            highest = top[here].max() - pool.surface
+            assert highest <= (room.floor_z - pool.surface) / 3 + 1e-3, (seed, pool.stem, highest)
 
 
 @pytest.mark.gate

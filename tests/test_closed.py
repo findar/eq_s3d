@@ -18,7 +18,7 @@ from analyzer.closed import _ball, _Faces, _leaving, closed_report
 from analyzer.traverse import validate
 from core.ter import FLAG_PASSABLE
 from generators.builder import ZoneBuilder
-from generators.geometry import (VENT_CRATER, MeshBuilder, _ensure_materials, breach_no_ledge,
+from generators.geometry import (MeshBuilder, _ensure_materials, breach_no_ledge,
                                  breach_outline, breach_slant)
 from generators.outline import Outline
 from generators.pipeline import generate_validated
@@ -448,29 +448,30 @@ def test_every_face_round_a_torn_hole_looks_into_it():
         assert faces
 
 
-def test_a_lava_vents_crater_has_a_rock_floor_under_its_lava():
-    """A liquid hides nothing from the check, nor from a look over the lip into an empty cone."""
+def test_a_lava_vents_crater_has_rock_under_all_its_lava():
+    """A liquid hides nothing from the check, nor from a look over the lip into an empty cone:
+    a funnel of rock lies under the sheet, solid and too steep to stand on."""
     mb = MeshBuilder()
     materials = _wall_materials()
     rock, lava = (mb.material_id(materials[n]) for n in ("wall", "floor"))
-    pool = SimpleNamespace(rim=[(0.0, 0.0), (60.0, 0.0), (60.0, 60.0), (0.0, 60.0)], bed=-6.0,
+    pool = SimpleNamespace(rim=[(0.0, 0.0), (60.0, 0.0), (60.0, 60.0), (0.0, 60.0)], bed=-26.0,
                            surface=-1.0)
     mb._add_vent(pool, 8.0, 40.0, rock, lava)
 
-    corners = [[mb.vertices[i] for i in (p.v1, p.v2, p.v3)] for p in mb.polygons]
-    flat = {p.material: [] for p in mb.polygons}
-    for p, vs in zip(mb.polygons, corners):
-        if len({round(v.z, 3) for v in vs}) == 1:
-            flat[p.material].append(vs)
-            if p.material == rock:
-                assert not p.flags & FLAG_PASSABLE, "rock collides: the format gate asks it"
-    sheet_z, floor_z = flat[lava][0][0].z, flat[rock][0][0].z
-    assert floor_z == pytest.approx(sheet_z - VENT_CRATER)
-    assert len(flat[rock]) == len(flat[lava]), "the floor covers what the sheet does"
-    # The lip reaches down to the floor, so nothing is open between them.
-    lip = [v.z for vs in corners for v in vs if max(u.z for u in vs) == 8.0
-           and min(u.z for u in vs) > sheet_z - 2 * VENT_CRATER]
-    assert min(lip) == pytest.approx(floor_z)
+    def of(material):
+        """The faces that look up in that material: (the area under each, how level, is it solid)."""
+        out = []
+        for p in mb.polygons:
+            a, b, c = (np.array([mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z]) for i in (p.v1, p.v2, p.v3))
+            n = np.cross(b - a, c - a)
+            if p.material == material and n[2] > 1e-9 and min(a[2], b[2], c[2]) > pool.bed + 1.0:
+                out.append((n[2] / 2, n[2] / np.linalg.norm(n), not p.flags & FLAG_PASSABLE))
+        return out
+
+    sheet, funnel = of(lava), of(rock)
+    level = [f for f in sheet if f[1] > 0.999]
+    assert sum(f[0] for f in funnel) == pytest.approx(sum(f[0] for f in level))
+    assert all(solid and up < 0.7 for _area, up, solid in funnel)
 
 
 def test_no_room_is_looked_round_from_inside_its_dais(tmp_path):

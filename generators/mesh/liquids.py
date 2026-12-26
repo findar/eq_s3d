@@ -204,7 +204,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
     each pool's pit: sides of the room's stone (``_stone_name``) from the floor's rim down to
     the bed, their picture running on round the rim as a room's walls do, the bed, the
     passable lava sheet and its vent (``_add_vent``)."""
-    from ..geometry import FLAG_PASSABLE, Polygon, VENT_OVER_H, VENT_OVER_MAX, Vertex, _tri_less_rim
+    from ..geometry import FLAG_PASSABLE, Polygon, VENT_RISE, Vertex, _tri_less_rim
     from ..semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, body_height, room_race
     from .rooms import _loop_runs
     uv = mb._uv_scale[floor_mat]
@@ -304,7 +304,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
         mb._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
         if pool.form != "lava":
             continue                    # a fissure glows in its crack, with no vent
-        mb._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
+        mb._add_vent(pool, pool.surface + VENT_RISE * (room.floor_z - pool.surface), h,
                      stone_mat, lava_mat)
         mb._add_lavafall(room, spec, pool, tris, h, lava_mat)
     # A pool's island and its footbridge (step 328): closed solids, their tops floor.
@@ -424,12 +424,14 @@ def _add_quad_flags(mb, corners, normal, mat: int, flags: int) -> None:
 
 
 def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> None:
-    """The pool's source: a rock cone from the bed to ``top`` toward the pool's far end
-    (``vent_plan``), a lava sheet in its crater and a crack of lava down its side that
-    faces the pool's middle into the sheet. Its sides are too steep to stand on. A rock face
-    lies under the sheet: a liquid hides nothing, so without it a look over the lip went out
-    through the inside of the cone (S-489)."""
-    from ..geometry import FLAG_PASSABLE, VENT_CRACK, VENT_CRATER, VENT_PROUD, VENT_SIDES, vent_plan
+    """The pool's source: a cup of rock from the bed to ``top`` toward the pool's far end
+    (``vent_plan``), a lava sheet in it and a crack of lava down its side that faces the
+    pool's middle into the pool. Its sides are too steep to stand on. Inside, a funnel of
+    rock runs from the lip down to one point under the sheet: a liquid hides nothing, so
+    without it a look over the lip went out through the inside of the cup (S-489), and a
+    level face there would be a floor under lava."""
+    from ..geometry import (FLAG_PASSABLE, VENT_CRACK, VENT_CRATER, VENT_FUNNEL, VENT_PROUD,
+                            VENT_SIDES, vent_plan)
     plan = vent_plan(pool.rim, h)
     if plan is None:
         return
@@ -441,6 +443,11 @@ def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> N
     base = [(mx + rb * math.cos(t), my + rb * math.sin(t)) for t in ang]
     ring = [(mx + rt * math.cos(t), my + rt * math.sin(t)) for t in ang]
     best, best_dot = 0, -2.0
+    # The funnel: how far its point lies under the lip, and the slant of its sides' normals.
+    deep = VENT_FUNNEL * rt
+    across = rt * math.cos(math.pi / n)
+    steep, level = deep / math.hypot(deep, across), across / math.hypot(deep, across)
+    uv = mb._uv_scale[rock_mat]
     for k in range(n):
         k2 = (k + 1) % n
         mid = (ang[k] + ang[k2] + (2 * math.pi if k2 == 0 else 0)) / 2
@@ -451,15 +458,14 @@ def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> N
         mb._add_quad_flags([(base[k][0], base[k][1], pool.bed), (base[k2][0], base[k2][1], pool.bed),
                             (ring[k2][0], ring[k2][1], top), (ring[k][0], ring[k][1], top)],
                            normal, rock_mat, 0)
-        # The crater's lip, facing in, down past the sheet to the rock under it.
-        mb._add_quad_flags([(ring[k2][0], ring[k2][1], top - 2 * VENT_CRATER),
-                            (ring[k][0], ring[k][1], top - 2 * VENT_CRATER),
-                            (ring[k][0], ring[k][1], top), (ring[k2][0], ring[k2][1], top)],
-                           (-nx, -ny, 0.0), rock_mat, 0)
+        # The crater: from the lip down to the funnel's point.
+        corners = [ring[k], ring[k2], (mx, my)]
+        mb._add_face([(*ring[k], top), (*ring[k2], top), (mx, my, top - deep)],
+                     [(x * uv, -y * uv) for x, y in corners],
+                     (-nx * steep, -ny * steep, level), rock_mat)
         dot = nx * (cx - mx) + ny * (cy - my)
         if dot > best_dot:
             best, best_dot = k, dot
-    mb._add_flat(ring, top - 2 * VENT_CRATER, rock_mat, 0)    # rock collides (the format gate)
     mb._add_flat(ring, top - VENT_CRATER, lava_mat, FLAG_PASSABLE)
     # The crack: the middle of the chosen side, from the lip down to the sheet.
     k, k2 = best, (best + 1) % n
