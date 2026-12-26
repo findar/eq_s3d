@@ -426,8 +426,13 @@ and `ROOF_PEAK` (3 u) in a roof; a roof's point on a wall may hang that far past
 takes turns with the steepest slope (`MAX_GRADE`, `CEILING_GRADE`) until nothing moves (`outline.add_relief`). A
 plain slope keeps its shape. The rule holds for race-shaped roofs too.
 
-A Feature whose top stands in the room under its ceiling and isn't floor (a plinth, a boulder, a short pillar) draws that
-top from above (`shapes/tops._shows_top`, [step 43](slices/S-43-feature-tops/tasks.md)).
+A Feature whose top stands in the room under its ceiling and isn't floor (a plinth, a short pillar) draws that top from
+above (`shapes/tops._shows_top`, [step 43](slices/S-43-feature-tops/tasks.md)).
+
+A boulder has no level top ([step 497](slices/S-497-picked-shapes/tasks.md)). It is two rocks grown together, a big peaked
+one and a small one with a cleft between them, on the outline and at the height the layout gives it. One function makes it
+(`shapes/boulder.room_rock`, seeded by the room and the outline), for the mesh and for every reader of floor alike. None of
+its faces is floor; the walk gate keeps them as walls.
 
 ## Winding and clumps
 
