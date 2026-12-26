@@ -42,7 +42,7 @@ Expected merges into master: 5: tasks 1 and 2 one each, then tasks 6, 3 and 4 on
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/passage/door_ends.py` (`_trim_door_ends`, `_trim_at_door`), `generators/mesh/passage/route.py` (the call), `generators/shapes/doors.py` (`_door_planes`, only if the call can't tell it), `tests/test_wind_route_mesh.py` (`_at_wall_plane` and what uses it), `tests/test_drops.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
 
-- [ ] 8. The page says why a seed was refused
+- [x] 8. The page says why a seed was refused
   - Card: [cards/08-refused.md](cards/08-refused.md)
   - Type: agent · Size: M · Depends: 4
   - Owns: `server/app.py` (the refusal's words), `web/src/main.ts` (`failed` and what calls it), `web/src/api.ts` (`generateZone`), `web/index.html`, `web/src/style.css` (one new element), `scripts/pages_smoke.py` (`wait_built` and its twin loop), `tests/test_server.py`
