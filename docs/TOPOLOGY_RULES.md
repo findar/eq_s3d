@@ -1011,11 +1011,22 @@ features = [ { kind = "dais", at = "far_end", poi = "boss" },
 
 A recipe doesn't know how large the room is, so a hall can be left one empty
 box: its lines roll out, don't fit, or were never there (a passage). So a floor
-that still has a bare circle over 6.5 body heights in radius, clear of walls,
-pools and Features, takes pillars: two or four in line in a built or hewn hall,
-a rock column in a rough one. No added pillar stands round the room's lamp. A
-room drawn at structure 0 takes none, and stays bare. The room's record in the
-sidecar says how many it took (`bare_pillars`).
+that still has a wide bare circle, clear of walls, pools and Features, takes
+pillars: over 5 body heights in radius, two or four in line in a built or hewn
+hall; over 4.5 in a rough room, a rock column. A room counts as rough here when
+its finish is rough or its wall is raw rock, earth or ice. Where such a room is
+a mess (clutter 5 or more), half of what it takes is a fallen rock instead of a
+column. No added pillar stands round the room's lamp. A room drawn at structure
+0 takes none, and stays bare. The room's record in the sidecar says how many it
+took (`bare_pillars`).
+
+Two rules hold for every solid, the recipe's and these. No pillar, block or
+boulder stands within 4.2 body heights straight ahead of a doorway where it
+covers a quarter of the doorway's width or more (what stands on a platform is
+let off), and a ring of pillars is turned to where the most of them can stand.
+In a room whose wall is raw rock, earth or ice every pillar is an uneven
+column, whatever finish the room drew; blocks, boulders and platforms keep the
+room's form.
 
 A dais says a room matters, so it is decided before the room's size. The
 layout makes each room a dais room at the odds of its likeliest dais line

@@ -148,21 +148,23 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: colours and words move, a delve room takes a boulder, and the warren zone is laid anew.
 #: Tomb again by S-500 task 15: its two hewn rooms and one passage stand on raw ground.
 #: Delve again by the same task: its flooded rooms keep the dungeon's stone, not the ruin's.
+#: All seven again by S-502 task 9: nothing stands ahead of a doorway and more rooms take pillars
+#: and fallen rocks; only the rooms' Features, their heights and what they record differ.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
+        "bf3b21426780ef2246086563f88316f0a0b01d8b799df433b980d5256b501d40",
     ('warren', 16, 2, ()):
-        "bc56a9ca52971bb750d1f0384eeb40fabc415807ec2c461ec67791308f888ee7",
+        "c21a692daf5735ca3b12ea63709e9d3a03c2d0a730fc98ca9a7f548fdac3ed0c",
     ('tomb', 30, 3, ()):
-        "ea482b2ca6e816048d18145705fbfc6d7fc0e71089c8c9dbede9316378ef2d73",
+        "bf98e3ebc314c1c15c15c32826adaf0becb60f9effd2787d855f524163ac4580",
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "a34883759302b18b47c2ba2d00bf3c1fc4efbbf576a22314036d4802883279c1",
+        "cca9d7174fb3aec2c7bb5a0fa91de6d426844b6afd0e3bc464e24d1c22974cf0",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "96f4fcacd683a6c1e69453219319c3fcf0f2b00a77ad0725e12c18216e439085",
+        "27bd5a16d6eb38af6068c3b7fba101ffd53090a12c85b5b9c00eee9edc7482dc",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "ac33f91fb282292f9de56562ff2e5a2cca8f449e9b16a52ee6cfaa24daee740a",
+        "d38d1e3629f1b4d8089f9055b3268ddc02c98c3c05c59e820fc6be4f3f942a06",
     ('linear', 30, 7, ()):
-        "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
+        "aaaaafb7f78c8a769766cd2fa2f66888f49c88c6ee762352a0dbd7bed2c9ae57",
 }
 
 

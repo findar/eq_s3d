@@ -10,16 +10,16 @@
   },
   "seed": 2
  },
- "seconds": 20.0,
+ "seconds": 21.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "0330421a5d27c1c9",
+ "planned": "0162d72909679a3f",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "40/40",
-  "faces": "13678/13706/41504",
+  "faces": "14071/14099/43099",
   "failed": [],
-  "detail": "d79c176a47499b10"
+  "detail": "98f221fb680ccf19"
  },
  "format": {
   "passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_large.attach.json": {
-   "attachments": "778bae0f87ec4c00",
+   "attachments": "b9bc7323de68748a",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_large.eqg": {
@@ -41,16 +41,16 @@
    "liquid_bog_mud.txt": "006aa8d8ddd716b1",
    "liquid_bog_mud_f07.dds": "53060220095af3f5",
    "liquid_bog_mud_f05.dds": "99b4b7b761aefc6c",
-   "ter_dungeon_large.ter": "f44069df1bc86918",
+   "ter_dungeon_large.ter": "7ddfcb4189e8bdd0",
    "liquid_bog_mud_f04.dds": "aac5335d088915ba",
    "liquid_bog_mud_f01.dds": "74887d95c641a065",
    "liquid_bog_mud_f02.dds": "438a0b4bcf1666f2",
    "eqs_door_warren.dds": "4df92090323f663d",
    "dungeon_large.zon": "e16d9ffd05bc68e7",
    "liquid_bog_mud_f03.dds": "51ec786de7ef572b",
-   "(the archive)": "3360767bb4c21ba2"
+   "(the archive)": "f4ffb6124f841378"
   },
-  "dungeon_large.glb": "2847b58ed1d58fdc",
+  "dungeon_large.glb": "efa7322835457781",
   "dungeon_large.rooms.json": {
    "recipe": "d44b2d4cc1774de3",
    "rooms": "4f53cda18c2baa0c",
@@ -67,12 +67,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "d39a6986247cc985",
    "materials": "28f6e15de8687ca6",
-   "rooms": "9342fff39144b259",
+   "rooms": "8b5026ef844bf2a2",
    "corridors": "c141c2eb44dd7caf",
    "lights": "8ea042845ef2f879",
    "regions": "5f58045b731ea2f5",
    "gates": "ccbcc79a7f26a1dd",
-   "layout": "c7000f6a1e0bf49d",
+   "layout": "34fdc8098db3624e",
    "decor": "30a0924a3360be68",
    "decor_seed": "c17edaae86e4016a",
    "rooms_seed": "37834f2f25762f23",
@@ -90,17 +90,17 @@
   "dungeon_large.zone.json": {
    "name": "2cae3a15e7593232",
    "bounds": "d4b335a862e589e5",
-   "metrics": "270418df14de2872",
+   "metrics": "4eebf5f6c6de63ef",
    "lights": "144a305fcdb86ad4",
    "regions": "1a97cc289461a1df",
    "rooms": "0dfcd1ca5a0eecbc",
    "gates": "f856ea82212f90eb",
    "content": "31fe2bdd376a0a8a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "7a126930582043a2",
+   "textures": "fa33fcbf8dd0b5c7",
    "sockets": "a56131c029b62f44",
    "seeds": "cf27a48561229170",
-   "layout": "6f4af82cf22f9403"
+   "layout": "77f6efd43c4fb1b0"
   }
  }
 }

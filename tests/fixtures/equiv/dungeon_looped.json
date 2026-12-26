@@ -12,16 +12,16 @@
   },
   "seed": 6
  },
- "seconds": 3.8,
+ "seconds": 3.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "6600ff718a7ba227",
+ "planned": "4f178a2380d46e7f",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2463/2463/14191",
+  "faces": "2557/2557/14551",
   "failed": [],
-  "detail": "9daf524edcdbbf78"
+  "detail": "c8c1797702985a0a"
  },
  "format": {
   "passed": true,
@@ -30,7 +30,7 @@
  "warnings": [],
  "files": {
   "dungeon_looped.attach.json": {
-   "attachments": "50f632c2b191c81c",
+   "attachments": "b2f04e58fbc112a2",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_looped.eqg": {
@@ -45,16 +45,16 @@
    "liquid_mana_f07.dds": "961f306695d2226f",
    "liquid_mana_f05.dds": "24eff7f5c13f72ad",
    "liquid_mana_f04.dds": "a4f3b4248acac4ee",
-   "ter_dungeon_looped.ter": "14f861235593d1b9",
+   "ter_dungeon_looped.ter": "cafd871f32630da8",
    "liquid_mana.txt": "ede87807028835af",
    "liquid_mana_f01.dds": "1f496f0794885a0e",
    "wizard_lair_doorframe_wall.dds": "07b470f52c7ff033",
    "hidden_wizard_lair_wall.dds": "111092c034992f36",
    "liquid_mana_f02.dds": "f556d82143eaddda",
    "liquid_mana_f03.dds": "bd9bf2ecd9d40b54",
-   "(the archive)": "b7101c5ace1bc505"
+   "(the archive)": "5e1a740adb0b3737"
   },
-  "dungeon_looped.glb": "cd2b5299ab409732",
+  "dungeon_looped.glb": "7310b32058cbc765",
   "dungeon_looped.rooms.json": {
    "recipe": "3762670fe37bc4e7",
    "rooms": "4f53cda18c2baa0c",
@@ -71,12 +71,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "e5d603932272a30d",
    "materials": "328610d0ffe1b050",
-   "rooms": "69dc3387db79c745",
+   "rooms": "a8b12f348c7a219f",
    "corridors": "247c19fddb34fa5e",
    "lights": "291299bf1dc0ed80",
    "regions": "7221013f3ec205ae",
    "gates": "4f53cda18c2baa0c",
-   "layout": "af8c6bdfde13d154",
+   "layout": "0535528eff99ea8b",
    "decor": "30a0924a3360be68",
    "decor_seed": "5cf4e26bd3d87da5",
    "rooms_seed": "482d9673cfee5de3",
@@ -95,17 +95,17 @@
   "dungeon_looped.zone.json": {
    "name": "703e3278f93a34cb",
    "bounds": "ba0ac7e1ccfad637",
-   "metrics": "67636bdccb9dc13e",
+   "metrics": "24c92f021c8046e1",
    "lights": "1f2d1743ef8a2f39",
    "regions": "ffe72179d1683391",
    "rooms": "26bd755cb247244d",
    "gates": "4f53cda18c2baa0c",
    "content": "d0dc70acd999fd5b",
    "zone_type": "fa91629af8d2220d",
-   "textures": "99ae145ef5897395",
+   "textures": "7b86bcd81b873866",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "c4b43ce461508717",
-   "layout": "34a7979089118666",
+   "layout": "221753595fa00276",
    "hidden_walls": "67e85ecb8e4345e2"
   }
  }
