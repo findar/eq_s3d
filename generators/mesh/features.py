@@ -488,23 +488,34 @@ def _stone_layer(mb, stone, scale: float):
     return lay
 
 
+def _share_run(side) -> float:
+    """How fast the share of the way round runs across a side's face, a unit of the face; 0 for
+    a sliver, which shows no picture to speak of."""
+    a, b, c = side.corners[:3]
+    e, f = [q - p for p, q in zip(a, b)], [q - p for p, q in zip(a, c)]
+    ee, ef, ff = (sum(p * q for p, q in zip(x, y)) for x, y in ((e, e), (e, f), (f, f)))
+    gram = ee * ff - ef * ef        # four times the area, squared
+    if gram < 0.01 * max(ee, ff, ee + ff - 2 * ef):
+        return 0.0
+    du, dv = side.share[1] - side.share[0], side.share[2] - side.share[0]
+    return math.sqrt(max(0.0, ff * du * du - 2 * ef * du * dv + ee * dv * dv) / gram)
+
+
 def _add_rock_pillar(mb, sides, material: int) -> None:
     """Lay a natural column in the wall's rock: the picture runs on round it, a whole number of
     times where that stretches it little enough, else at its own size and broken once; up it at
     the world's height. A level end takes it from above. A column is narrower at its waist than
-    at its ends, so its size round is taken between the two."""
+    at its ends, and a face splayed into the roof loses more, so its size round is the one that
+    leaves the most stretched face and the most squeezed one equally far off."""
     from ..textures.sheet import load_sheet
     give = load_sheet()["pillar"]["rock_give"]
     scale = mb._uv_scale[material]
-    around = [math.dist(p[:2], q[:2]) / abs(a - b) for s in sides if s.share
-              for p, a in zip(s.corners, s.share) for q, b in zip(s.corners, s.share)
-              if abs(a - b) > 1e-6 and abs(p[2] - q[2]) < 1e-6]
-    # A little past the middle: a face splayed into the roof loses more than the waist gains.
-    rounds = 1.012 * math.sqrt(min(around) * max(around)) * scale if around else 0.0
+    runs = [run for side in sides if side.share for run in [_share_run(side)] if run]
+    rounds = scale / math.sqrt(min(runs) * max(runs)) if runs else 0.0
     whole = max(1, round(rounds))
-    # A whole number closes the picture on itself, where it leaves every ring near its size.
+    # A whole number closes the picture on itself, where it leaves every face near its size.
     fits = 1 / (1 + give) <= rounds / whole <= 1 + give and all(
-        0.72 <= whole / (ring * scale) <= 1.4 for ring in around)
+        0.7 <= whole * run / scale <= 1.43 for run in runs)
     times = whole if fits else rounds
     for side in sides:
         if side.share:
