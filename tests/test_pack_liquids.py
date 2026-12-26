@@ -238,6 +238,44 @@ def test_the_brief_names_a_liquid_by_what_it_is_drawn_as(folder):
     assert not {FLOOD_MATERIAL, FALL_MATERIAL} & names
 
 
+def test_a_themed_liquid_is_described_as_itself():
+    """Every liquid a theme file names is briefed with its own words and a colour of its own
+    ramp (``liquid_words``); dark water, slime and lava keep the plain material's words and
+    colour (``KEPT_LIQUIDS``), and the zone's material is left as it was."""
+    from generators.liquid_looks import SLIME_BY_THEME
+    from generators.textures.brief import KEPT_LIQUIDS, _as_a_build_draws
+    from generators.textures.painters.liquids import spec as liquid_spec
+
+    for theme in sorted(set(WATER_BY_THEME) | set(SLIME_BY_THEME)):
+        zone = ZoneSpec(name="liquids", dungeon_theme=theme,
+                        corridors=[CorridorSpec("c", 0, 0, 20, 0, shaft=True)])
+        for material in (FLOOD_MATERIAL, SLIME_MATERIAL):
+            zone.add_material(material, f"{material}.dds")
+        plain = {m: copy.copy(zone.materials[m]) for m in (FLOOD_MATERIAL, SLIME_MATERIAL)}
+        drawn = _as_a_build_draws(zone)
+        for material, key in ((FLOOD_MATERIAL, WATER_BY_THEME.get(theme, "dark_water")),
+                              (SLIME_MATERIAL, SLIME_BY_THEME.get(theme, "slime"))):
+            pool = drawn[f"liquid_{key}"]
+            if key in KEPT_LIQUIDS:
+                assert pool.description == plain[material].description, (theme, key)
+                assert pool.color == plain[material].color, (theme, key)
+                if material == FLOOD_MATERIAL:
+                    fall = drawn[f"liquid_{key}_fall"]
+                    assert fall.description == f"{plain[material].description} falling".strip()
+                continue
+            liquid = liquid_spec(key)
+            assert pool.description.startswith(f"{liquid.name}: "), (theme, key)
+            assert liquid.props["surface"] in pool.description, (theme, key)
+            assert tuple(pool.color) in [tuple(c) for c in liquid.ramp], (theme, key)
+            if material == FLOOD_MATERIAL:
+                fall = drawn[f"liquid_{key}_fall"]
+                assert fall.description.startswith(f"{liquid.name} falling: "), (theme, key)
+                assert liquid.props["fall"] in fall.description, (theme, key)
+                assert tuple(fall.color) == tuple(liquid.ramp[len(liquid.ramp) // 2]), (theme, key)
+        assert zone.materials[FLOOD_MATERIAL].description == plain[FLOOD_MATERIAL].description
+        assert zone.materials[SLIME_MATERIAL].description == plain[SLIME_MATERIAL].description
+
+
 # -- the picked liquids, in the committed pack (step 503 task 2) -------------------------------
 
 def test_the_committed_pack_has_the_picked_liquids_as_accepted():
