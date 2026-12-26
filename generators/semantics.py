@@ -1274,8 +1274,37 @@ def _apply_regions_and_lights(spec: ZoneSpec, tint: str) -> None:
         if room.role == "entrance":
             intensity = max(intensity, 0.95)
 
-        _set_room_light(spec, room, i,
-                        base_r * intensity, base_g * intensity, base_b * intensity)
+        lamp = (base_r * intensity, base_g * intensity, base_b * intensity)
+        if spec.zone_type == "dungeon":
+            lamp = soften_lamp(_clamp(lamp))
+        _set_room_light(spec, room, i, *lamp)
+
+
+#: How much of its colour a dungeon room's lamp loses: the owner's pick of 2026-12-26 from
+#: five lights (step 504, letter b). The kind of room still shows in the hue, and more of the
+#: theme's own stone does.
+LAMP_COLOUR_LOSS = 0.5
+#: How much red, green and blue each add to how bright a colour is to the eye.
+_EYE_WEIGHTS = (0.2126, 0.7152, 0.0722)
+
+
+def _eye_brightness(rgb: Sequence[float]) -> float:
+    """How bright a colour (red, green, blue) is to the eye."""
+    return sum(weight * channel for weight, channel in zip(_EYE_WEIGHTS, rgb))
+
+
+def soften_lamp(rgb: Sequence[float]) -> Tuple[float, ...]:
+    """A dungeon room's lamp colour *rgb* (each channel 0 to 1) with the hue it has, less
+    colour by :data:`LAMP_COLOUR_LOSS`, and as bright to the eye as before. No channel of the
+    result passes the brightest of *rgb*."""
+    brightest = max(rgb)
+    if brightest <= 0.0:
+        return tuple(rgb)
+    # Moving each channel toward the brightest keeps the hue but brightens the colour ...
+    paler = tuple(channel + (brightest - channel) * LAMP_COLOUR_LOSS for channel in rgb)
+    # ... so the whole of it is turned down again.
+    turn_down = _eye_brightness(rgb) / _eye_brightness(paler)
+    return tuple(channel * turn_down for channel in paler)
 
 
 #: The themes whose rooms are never torch-lit: those whose file says ``torchlit = false``
