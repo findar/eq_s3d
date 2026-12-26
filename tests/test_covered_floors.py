@@ -494,7 +494,8 @@ def _one_faced_edges(mb):
     return {k for k, n in count.items() if n == 1}
 
 
-@pytest.mark.parametrize("seed, corridor", [(242886349, "corr_5"), (242886391, "corr_2"), (242886438, "corr_2")])
+@pytest.mark.parametrize("seed, corridor", [(242886304, "corr_6"), (242886349, "corr_5"),
+                                            (242886391, "corr_2"), (242886438, "corr_2")])
 def test_a_sill_opens_no_edge(seed, corridor, monkeypatch):
     """S-301: a sill's cut splits the corridor's walls and ceiling with its floor, and ends on a
     Seam's line when that lies within ``SILL_SNAP`` of its depth, so it leaves no edge with one
@@ -513,8 +514,10 @@ def test_a_sill_opens_no_edge(seed, corridor, monkeypatch):
     seed from 242886307 whose seamed corridor (corr_1) has its Seam within ``SILL_SNAP`` of its
     sill's depth (7.46 u from the door) and its sill snapped onto the Seam's line. Seed 242886438
     since S-493 task 5 (242886320's corr_1 floor is rock now, so it lays no sill): the first seed
-    from 242886320 whose build adds no one-faced edge and whose seamed corridor (corr_2) opens some
-    (4) when its sill isn't snapped (``SILL_SNAP`` 0).
+    from 242886320 whose build adds no one-faced edge and has a sill on a seamed corridor (corr_2).
+    It no longer needs the snap (nor do 242886349 and 242886391): all three pass with
+    ``SILL_SNAP`` 0. Seed 242886304 is the case that does: unsnapped, its corr_5, corr_6 and
+    corr_8 cut at the full depth (8.1 u, 8.03 u on corr_6's Seam) and leave 4 new one-faced edges.
 
     Seeds 242886349 and 242886391 (S-494 task 2): the sill's line crosses a ceiling's long
     diagonal whose face reaches past the opening's side, so it wasn't cut and each opened 6
