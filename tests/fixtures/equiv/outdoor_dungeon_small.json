@@ -34,7 +34,7 @@
    "site_monument_burial_mound_hide_canvas.mod": "50a7ad72b988a6e4",
    "veg_conifer_leaf.dds": "98db95b28e4bf212",
    "site_lean_to_hide_hide_canvas.mod": "6f0c8a4f29406a96",
-   "ter_outdoor_dungeon_small.ter": "99a931b16d21c1be",
+   "ter_outdoor_dungeon_small.ter": "8a415ffaaa808b5e",
    "wild_cliff.dds": "51e10742cd98e437",
    "site_timber.dds": "6547a130c9ed03c5",
    "veg_broadleaf_bark.dds": "85d9df79719cada2",
@@ -57,9 +57,9 @@
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "dungeon_rock_ceiling.dds": "08033630d2775a0c",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "01af8e99e5d093e7"
+   "(the archive)": "59e397a89158a94c"
   },
-  "outdoor_dungeon_small.glb": "dea36259a81107af",
+  "outdoor_dungeon_small.glb": "4b87590469774518",
   "outdoor_dungeon_small.rooms.json": {
    "recipe": "7824b71651aece71",
    "rooms": "4f53cda18c2baa0c",
