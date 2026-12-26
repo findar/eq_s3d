@@ -1080,6 +1080,9 @@ async function showBuild(
   zoneScene.setVegetationVisible(treesToggle.checked);
   zoneScene.setWireframe(($("t-wire") as HTMLInputElement).checked);
   zoneScene.applyOverlays(sidecar);
+  // The lamp markers and room names are drawn anew: show them as their boxes say.
+  zoneScene.setLightsVisible(($("t-lights") as HTMLInputElement).checked);
+  zoneScene.setLabelsVisible(($("t-labels") as HTMLInputElement).checked);
   // An overlay toggle shows only when the build has what it toggles;
   // Wireframe and Room IDs always.
   showToggle("t-lights", zoneScene.hasLights());
@@ -1681,6 +1684,8 @@ Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
   const req = applyAddress(location.search, seedInput);
   addressNotes = req.notes;
   focusTarget = req.focus;
+  // A look names its room, so a link to one thing opens with the room names on.
+  if (req.focus) ($("t-labels") as HTMLInputElement).checked = true;
   if (req.notes.length) {
     renderWarnings([]);
     for (const n of req.notes) console.warn("[address]", n);

@@ -73,6 +73,9 @@ The section:
      `focus=x,y,z`). The page still builds the whole zone, then starts you at that thing with the
      rest hidden. The **Focus** and **Show neighbours** boxes under Overlays bring the rest back
      ([step 342](../pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md)).
+     The page opens a level without room names in the air. A link with `focus=` shows the name of
+     its room. A look over several rooms asks the person to tick **Room IDs** under Overlays
+     first.
    - **Checks**: checkboxes, each one a yes or no question. Mark each **[MUST]** or **[SHOULD]**.
 6. **Known, not this step** (`####`): things you may notice that belong to another item, each
    linked.

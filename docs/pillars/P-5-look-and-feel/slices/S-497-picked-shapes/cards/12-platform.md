@@ -14,7 +14,7 @@ Index entry: [`tasks.md`](../tasks.md) task 12. Same branch as [task 10](10-bloc
 - [ ] Any new part or number is in [`styles/texture_sheet.json`](../../../../../../styles/texture_sheet.json).
 - [ ] The commit body says how many triangles a platform gains: at most 4 for each corner of its outline and 6 a step.
 - [ ] Before and after pictures, looked at and described in the commit body: the six places of the candidate sheet, from below and from on top, and one platform in a war city.
-- [ ] One `Behaviour:` commit, the corpus and pins re-recorded; `python scripts/check_commits.py master..HEAD` is clean. One quick tier under the lock for both tasks; gate and full: lead batch.
+- [ ] One `Behaviour:` commit, the corpus and pins re-recorded; `python scripts/check_commits.py master..HEAD` is clean. One quick tier under the lock for the branch's three tasks; gate and full: lead batch.
 
 ## Pitfalls
 - [Step 496's task 3](../../S-496-theme-materials/tasks.md) laid the warren out anew after the sheet was drawn. The sheet's platform on bare rock (seed 1718275279, `room_15`) is still there, in another place in its room: aim the picture anew.

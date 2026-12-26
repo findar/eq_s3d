@@ -3,9 +3,9 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-497-picked-shapes/<n>`.
 
-Tasks 1, 4, 8 and 16 draw candidates and land no code. Tasks 3 and 10 to 15 are `Behaviour:` changes, the corpus re-recorded. Task 13 shares a branch with [step 500's tasks 1 to 3](../S-500-misfits/tasks.md). The rail (task 11) comes before the rest, since it makes the rule for what a shape is cut from. Then the block and the platform on one branch (10, 12), and the rim round a drop and the step fronts on the next (14, 15). The first starts once [step 500's task 15](../S-500-misfits/tasks.md) and [step 494's task 11](../S-494-stone-edges/tasks.md) are in: they edit `_add_features` too. [Step 502's tasks 3 to 5](../S-502-doorways-and-halls/tasks.md) share `generators/stonework.py`, `generators/textures/sheet.py` and `generators/mesh/passage/route.py` with both: one branch of the three at a time.
+Tasks 1, 4, 8 and 16 draw candidates and land no code. Tasks 3, 10 to 15 and 18 to 20 are `Behaviour:` changes, the corpus re-recorded. Task 13 shares a branch with [step 500's tasks 1 to 3](../S-500-misfits/tasks.md). The rail (task 11) comes before the rest, since it makes the rule for what a shape is cut from. Then the block, the platform and the pillar on one branch (10, 12, 19), and the rim round a drop and the step fronts on the next (14, 15). The first starts once [step 500's task 15](../S-500-misfits/tasks.md) and [step 494's task 11](../S-494-stone-edges/tasks.md) are in: they edit `_add_features` too. [Step 502's tasks 3 to 5](../S-502-doorways-and-halls/tasks.md) share `generators/stonework.py`, `generators/textures/sheet.py` and `generators/mesh/passage/route.py` with both: one branch of the three at a time. The frames along a passage (20) share no function with tasks 10 and 12, so the two branches may run side by side; the frames land before tasks 14 and 15 start, which edit `add_corridor` and `generators/transitions.py` too.
 
-Expected merges into master: 9: the candidates three times, the boulder twice (the second time on step 493's branch), the wall of skulls, the rail, the branch of tasks 10 and 12, and that of 14 and 15.
+Expected merges into master: 10: the candidates three times, the boulder twice (the second time on step 493's branch), the wall of skulls, the rail, the branch of tasks 10, 12 and 19, that of 14 and 15, and the frames along a passage.
 
 ## Tasks
 
@@ -41,7 +41,7 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -103,3 +103,15 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Type: agent · Size: S · Depends: 3, S-493/7, S-500/16
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/boulder.py`, `generators/mesh/features.py` (`_add_boulder`, `_picture_place` only), `tests/test_boulders.py`; the corpus and pins, re-recorded
+
+- [ ] 19. The picked pillar
+  - Card: [cards/19-pillar.md](cards/19-pillar.md)
+  - Type: agent · Size: M · Depends: 10, 12, 17
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/shapes/pillars.py` (new), `generators/shapes/courses.py`, `generators/shapes/tops.py`, `generators/outline.py` (what is new), `generators/mesh/features.py` (`_add_features`, and what is new), `generators/stonework.py`, `generators/textures/matched.py` and `generators/textures/factory.py` (what is new), `generators/mapgeom.py` (`with_solids` only), `analyzer/traverse.py` (`_feature_solids`, `build_walk_surface`, `_clear_at`, `_clear_points` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` (its lists), `tests/test_pillars.py` (new), `tests/test_wall_texel.py`, `tests/pbt_helpers.py`; the corpus and pins, re-recorded
+
+- [ ] 20. Frames along a long passage
+  - Card: [cards/20-passage-frames.md](cards/20-passage-frames.md)
+  - Type: agent · Size: M · Depends: 11, 17
+  - Held: allowed by the lead, in the gap before phase 5's step 5: `add_corridor` in `generators/mesh/passage/route.py`, a field of `PassageContext` in `generators/mesh/context.py`, `_add_rough_leg` and `_add_winding_leg` beside it, the alias in `generators/geometry.py`, and what is new
+  - Owns: `generators/shapes/passage_frames.py` (new), `generators/mesh/passage/frames.py` (new), those five files, `generators/zone_spec.py` (`CorridorSpec`, `_corridor_dict`), `generators/materials.py` (what is new), `generators/wall_styles.py` (`_draw_rooms`, `_drop_unused` only), `generators/room_context.py` (`corridor_contexts` only), `generators/transitions.py` (`_doorways` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` and `scripts/check_passage.py` (their lists), `tests/test_passage_frames.py` (new), `tests/pbt_helpers.py`, `tests/test_wall_texel.py`, `tests/test_texel_density.py`, `tests/test_wall_textures.py`, `tests/test_pack_textures.py`, `tests/fixtures/material_snapshot.json`; the corpus and pins, re-recorded

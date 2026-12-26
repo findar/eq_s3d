@@ -44,14 +44,15 @@ Added the same day, from [a trial of the four new themes](../../../../acceptance
 | <a id="s-497-req-8"></a>S-497-Req-8 | The edge of every drop in a laid floor can be seen from anywhere in the room | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-9"></a>S-497-Req-9 | The front of a step can be told from the wall behind it and shows whole stones where the floor is laid, and a timber post's grain runs along it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-10"></a>S-497-Req-10 | A frame across a passage in an iron wall is iron, like the casings of the wall's doorways | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-11"></a>S-497-Req-11 | A pillar shows where it begins and ends: in a laid hall brick between a stone foot and a stone cap, in rock and ice a column that widens at both ends | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-12"></a>S-497-Req-12 | A long level passage is broken up at even steps by frames of what its doorways are made of, and in a mine by pit props | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
 - Sunken courts: recorded with P-5-32, not asked for. Rock columns wider at the foot are drawn with [task 16](cards/16-pillar-passage-sheets.md)'s pillars.
 - A trim over corners: the owner saw five and wants none. The carved band under the ceiling keeps its joint in the corner.
 - The sides of a sunken floor: they stay in the wall's picture ([step 494](../S-494-stone-edges/requirements.md)). Its steps' fronts are task 15's.
-- Building the picked pillar and passage: its card is written once the owner has picked.
 
 ## Held files
 
-Tasks 3, 10, 11, 12, 14 and 15 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.
+Tasks 3, 10, 11, 12, 14, 15, 18, 19 and 20 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.
