@@ -14,7 +14,8 @@ the floor can be walked; this asks what the player sees (S-489):
 4. **A ball of looks.** From one place in every room and corridor, looks spread evenly all round
    each meet a face turned to the player. This finds what has no rim of its own: a missing wall,
    a wall facing out. A look that gets out of a slit, where looks a hair to both sides of it,
-   across it, meet a face, has gone through a hairline crack: no way out.
+   across it, meet a face, has gone through a hairline crack: no way out. The hair is never wider
+   than a slit under :data:`LOOK_PAST`, however far off.
 
 :func:`closed_report` is the whole check. It reads the mesh as it ships, without what is never
 drawn or is seen through, and uses no random numbers.
@@ -55,8 +56,9 @@ PLACES_A_RIM = 12
 #: Level looks that say whether a player fits at a place, and looks in the ball.
 RING_LOOKS = 12
 BALL_LOOKS = 160
-#: A look of the ball gets out only when one a hair to its side, this far round (radians), does
-#: too: across, and up or down.
+#: A look of the ball gets out only when one a hair to its side does too: across, and up or down.
+#: The hair is this far round (radians), and less for a far face: at the face it is never more
+#: than half of :data:`LOOK_PAST`, so no slit that wide is forgiven.
 HAIR = 0.005
 #: A wall drawn on both sides, this thin, counts as turned to the player.
 THIN_WALL = 0.05
@@ -501,18 +503,30 @@ def _gets_out(faces: _Faces, eyes: np.ndarray, targets: np.ndarray) -> np.ndarra
     return (stop > distance - 0.02) & ~turned
 
 
+def _looks_beside(faces: _Faces, eyes: np.ndarray, looks: np.ndarray,
+                  offsets: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """:meth:`_Faces.turned_to` along each look moved aside by its offset (unit length again)."""
+    beside = looks + offsets
+    return faces.turned_to(eyes, beside / np.linalg.norm(beside, axis=1)[:, None])
+
+
 def _hairline(faces: _Faces, eyes: np.ndarray, looks: np.ndarray) -> np.ndarray:
     """Whether each look that got out (unit, from its own eye) went through a hairline crack:
-    across it or up and down, the looks :data:`HAIR` to both sides of it meet a face turned to
-    the player."""
+    across it or up and down, the looks a hair to both sides of it meet a face turned to the
+    player. The hair is :data:`HAIR`, or the smaller angle that is ``LOOK_PAST / 2`` wide at the
+    farther of the faces those two looks meet, so the two together span less than ``LOOK_PAST``."""
     side = np.cross(looks, (0.0, 0.0, 1.0))
     side /= np.linalg.norm(side, axis=1)[:, None]         # no look of the ball is straight up
     crack = np.zeros(len(looks), dtype=bool)
     for across in (side, np.cross(side, looks)):
+        far = np.zeros(len(looks))
+        for side_way in (-1.0, 1.0):
+            stop, _ = _looks_beside(faces, eyes, looks, across * (side_way * HAIR))
+            far = np.maximum(far, np.where(np.isfinite(stop), stop, 0.0))
+        turn = np.minimum(HAIR, LOOK_PAST / 2 / np.maximum(far, 1e-9))[:, None]
         held = np.ones(len(looks), dtype=bool)
-        for turn in (-HAIR, HAIR):
-            beside = looks + across * turn
-            held &= faces.turned_to(eyes, beside / np.linalg.norm(beside, axis=1)[:, None])[1]
+        for side_way in (-1.0, 1.0):
+            held &= _looks_beside(faces, eyes, looks, across * (side_way * turn))[1]
         crack |= held
     return crack
 
