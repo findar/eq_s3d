@@ -54,10 +54,10 @@ kind = "door_model"
 [fields."doorways"]
 label = "Doorway frames"
 type = "map"
-help = "Each theme's doorway frame textures, best first; default serves every theme without its own"
+help = "Each theme's doorway frames, best first: pack textures, or cut; default serves every theme without its own"
 kind = "theme"
 
 [fields."doorways.*"]
 type = "names"
-help = "Built pack textures a frame's jambs and lintel use, best first; the first neither wall uses wins"
+help = "Built pack textures a frame's jambs and lintel use, best first (the first neither wall uses wins), or cut: blocks in the colour of the wall the frame stands in"
 new = ["wall_wood_trimsheet"]

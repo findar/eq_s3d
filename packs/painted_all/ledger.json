@@ -63,15 +63,6 @@
    "sha256": "552ae320296d7cff5c6100b2fd00d775a958c2b5915200f9387a8e8807e6cf55",
    "style": "a460661cd1c80564"
   },
-  "doorway_floor_stone_sand_trimsheet_wall.png": {
-   "accepted": "2026-12-25",
-   "candidate": 1,
-   "fingerprint": "81e693a5d53bc2d38f9dbb76b7c04facc64248b9361fd60839ea17e6553d9545",
-   "method": "laid, quieted from 11.7 and 3.9 to 7.4 and 2.7",
-   "seed": 1,
-   "sha256": "1591322bb40090e74e977d9235e330afff6b05ffbca8d2eec6182de0860835bf",
-   "style": "5dc861e82eba3de0"
-  },
   "doorway_floor_stone_trimsheet_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 2,

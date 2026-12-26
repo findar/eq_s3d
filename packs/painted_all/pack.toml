@@ -26,7 +26,6 @@ fortress_floor = { slot = "surface" }
 fortress_rock_floor = { slot = "surface" }
 fortress_rock_wall = { slot = "surface" }
 fortress_wall = { slot = "surface" }
-doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
 ice_ceiling = { slot = "surface" }
 ice_floor = { slot = "surface" }
 ice_wall = { slot = "surface" }

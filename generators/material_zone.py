@@ -156,7 +156,12 @@ def doorway_stems() -> List[str]:
 
 
 def doorway_name(stem: str) -> str:
+    """The doorway material of the doorway list's word *stem*; ``cut`` is shown in the shared
+    set's wall."""
+    from .transitions import DOORWAY_CUT
     from .textures.library import DOORWAY_PREFIX
+    if stem == DOORWAY_CUT:
+        return f"{DOORWAY_PREFIX}{SHARED_SET}_wall"
     return f"{DOORWAY_PREFIX}{stem}_wall"
 
 
@@ -334,10 +339,17 @@ def _dress(spec: ZoneSpec, room: RoomSpec, entry: Entry) -> None:
 
 def _add_doorway_material(spec: ZoneSpec, stem: str) -> None:
     """``doorway_<stem>_wall`` as ``transitions.doorway_material`` registers it: tinted its
-    own picture's mean colour, so the picture keeps its colour."""
+    own picture's mean colour, so the picture keeps its colour. A cut frame takes the colour
+    of the shared set's wall, which it is cut from."""
     from .textures.library import load_png
+    from .transitions import DOORWAY_CUT
     name = doorway_name(stem)
     if name in spec.materials:
+        return
+    if stem == DOORWAY_CUT:
+        wall = spec.materials[f"{SHARED_SET}_wall"]
+        spec.add_material(name, f"{name}.dds", shader=wall.shader, color=wall.color,
+                          description=f"doorway frame cut from {SHARED_SET}_wall")
         return
     rgb = load_png(stem).reshape(-1, 3).mean(axis=0)
     spec.add_material(name, f"{name}.dds", shader=spec.materials[f"{SHARED_SET}_wall"].shader,

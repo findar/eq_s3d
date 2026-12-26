@@ -2611,8 +2611,17 @@
   {
    "id": "doorways",
    "title": "Doorway frames",
-   "about": "The stock pictures a doorway's frame stands in (rules/doors/themes.toml [doorways]); a default dungeon draws the accepted art pack's where it has one.",
+   "about": "The pictures a doorway's frame stands in (rules/doors/themes.toml [doorways]): a stock picture, of which a default dungeon draws the accepted art pack's where it has one, or for a cut frame blocks in the colour of the wall it stands in.",
    "items": [
+    {
+     "name": "doorway_dungeon_wall",
+     "file": "doorways/doorway_dungeon_wall.webp",
+     "uses": "doorway_cut (doorway)",
+     "detail": "blocks in the colour of dungeon_wall",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
     {
      "name": "doorway_floor_stone_sand_trimsheet_wall",
      "file": "doorways/doorway_floor_stone_sand_trimsheet_wall.webp",
