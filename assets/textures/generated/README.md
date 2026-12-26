@@ -360,8 +360,8 @@ Lava and every painted liquid, pool and fall, as their animated loop (generators
 | <img src="liquids/liquid_hot_spring_fall.webp" width="96" alt="liquid_hot_spring_fall"> | `liquid_hot_spring_fall` | falls (water columns) of: painted, no zone picks it yet (generators/liquid_looks.py) | liquid painter, fall, 8 frames at 110 ms, see-through |
 | <img src="liquids/liquid_icy_water.webp" width="96" alt="liquid_icy_water"> | `liquid_icy_water` | ice_keep water | liquid painter, pool, 8 frames at 320 ms, see-through |
 | <img src="liquids/liquid_icy_water_fall.webp" width="96" alt="liquid_icy_water_fall"> | `liquid_icy_water_fall` | falls (water columns) of: ice_keep water | liquid painter, fall, 8 frames at 180 ms, see-through |
-| <img src="liquids/liquid_lake_water.webp" width="96" alt="liquid_lake_water"> | `liquid_lake_water` | temple water, wilderness and outdoor dungeon water | liquid painter, pool, 8 frames at 180 ms, see-through |
-| <img src="liquids/liquid_lake_water_fall.webp" width="96" alt="liquid_lake_water_fall"> | `liquid_lake_water_fall` | falls (water columns) of: temple water, wilderness and outdoor dungeon water | liquid painter, fall, 8 frames at 90 ms, see-through |
+| <img src="liquids/liquid_lake_water.webp" width="96" alt="liquid_lake_water"> | `liquid_lake_water` | wilderness and outdoor dungeon water | liquid painter, pool, 8 frames at 180 ms, see-through |
+| <img src="liquids/liquid_lake_water_fall.webp" width="96" alt="liquid_lake_water_fall"> | `liquid_lake_water_fall` | falls (water columns) of: wilderness and outdoor dungeon water | liquid painter, fall, 8 frames at 90 ms, see-through |
 | <img src="liquids/liquid_lava.webp" width="96" alt="liquid_lava"> | `liquid_lava` | every lava pool, fissure and flow (rule key: lava) | liquid painter, pool, 16 frames at 220 ms |
 | <img src="liquids/liquid_lava_fall.webp" width="96" alt="liquid_lava_fall"> | `liquid_lava_fall` | falls (water columns) of: painted, no zone picks it yet (generators/liquid_looks.py) | liquid painter, fall, 16 frames at 150 ms |
 | <img src="liquids/liquid_mana.webp" width="96" alt="liquid_mana"> | `liquid_mana` | wizard_lair water | liquid painter, pool, 8 frames at 150 ms, see-through |
@@ -370,8 +370,8 @@ Lava and every painted liquid, pool and fall, as their animated loop (generators
 | <img src="liquids/liquid_mithril_fall.webp" width="96" alt="liquid_mithril_fall"> | `liquid_mithril_fall` | falls (water columns) of: lava_forge water | liquid painter, fall, 8 frames at 170 ms |
 | <img src="liquids/liquid_moonwell.webp" width="96" alt="liquid_moonwell"> | `liquid_moonwell` | painted, no zone picks it yet (generators/liquid_looks.py) | liquid painter, pool, 8 frames at 220 ms, see-through |
 | <img src="liquids/liquid_moonwell_fall.webp" width="96" alt="liquid_moonwell_fall"> | `liquid_moonwell_fall` | falls (water columns) of: painted, no zone picks it yet (generators/liquid_looks.py) | liquid painter, fall, 8 frames at 150 ms, see-through |
-| <img src="liquids/liquid_sea_water.webp" width="96" alt="liquid_sea_water"> | `liquid_sea_water` | sunken_ruin water | liquid painter, pool, 8 frames at 200 ms, see-through |
-| <img src="liquids/liquid_sea_water_fall.webp" width="96" alt="liquid_sea_water_fall"> | `liquid_sea_water_fall` | falls (water columns) of: sunken_ruin water | liquid painter, fall, 8 frames at 90 ms, see-through |
+| <img src="liquids/liquid_sea_water.webp" width="96" alt="liquid_sea_water"> | `liquid_sea_water` | temple water, sunken_ruin water | liquid painter, pool, 8 frames at 200 ms, see-through |
+| <img src="liquids/liquid_sea_water_fall.webp" width="96" alt="liquid_sea_water_fall"> | `liquid_sea_water_fall` | falls (water columns) of: temple water, sunken_ruin water | liquid painter, fall, 8 frames at 90 ms, see-through |
 | <img src="liquids/liquid_sewer_water.webp" width="96" alt="liquid_sewer_water"> | `liquid_sewer_water` | every city's water | liquid painter, pool, 8 frames at 200 ms |
 | <img src="liquids/liquid_sewer_water_fall.webp" width="96" alt="liquid_sewer_water_fall"> | `liquid_sewer_water_fall` | falls (water columns) of: every city's water | liquid painter, fall, 8 frames at 130 ms |
 | <img src="liquids/liquid_slime.webp" width="96" alt="liquid_slime"> | `liquid_slime` | slime in any other dungeon | liquid painter, pool, 8 frames at 240 ms |

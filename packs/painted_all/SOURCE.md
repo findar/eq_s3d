@@ -6,7 +6,7 @@ whole.
 
 | | |
 |---|---|
-| What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 8 liquids, 256 pixels a side |
+| What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 6 liquids, 256 pixels a side |
 | Author | Andrew Hodge |
 | Licence | MIT |
 | Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `94c6bab`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
@@ -29,8 +29,8 @@ Thirteen pictures were mended on 2026-12-26 with nothing painted again: ten of r
 that showed where the picture repeats, now covered with rock from elsewhere in the same picture, and
 three of iron had straight cuts, now joined. The pipeline's `mends.json` says where.
 
-The liquids are lava, slime, dark water, the ruin's sea water and the temple's lake water (one picture,
-under both names), and each water falling down a shaft: loops of 8 or 16 still
+The liquids are lava, slime, dark water and sea water (the pools of the sunken ruin and of the
+temple), and each water falling down a shaft: loops of 8 or 16 still
 pictures, since the game can only flip through pictures. Each starts as a painted slab; its colours and
 its movement are put in by code. One repeat covers 40 units, the size the
 owner picked them at. A zone whose water or slime is another liquid (blood, venom, ectoplasm) still

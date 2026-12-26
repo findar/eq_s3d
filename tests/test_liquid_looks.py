@@ -58,7 +58,7 @@ def test_every_look_is_a_painted_liquid_in_both_forms():
 @pytest.mark.parametrize("kw, water, slime", [
     ({"zone_type": "city"}, "sewer_water", "slime"),
     ({"zone_type": "wilderness"}, "lake_water", "slime"),
-    ({"zone_type": "dungeon", "dungeon_theme": "temple"}, "lake_water", "slime"),
+    ({"zone_type": "dungeon", "dungeon_theme": "temple"}, "sea_water", "slime"),
     ({"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum"}, "void", "blood"),
     ({"zone_type": "dungeon", "dungeon_theme": "warren"}, "swamp_water", "bog_mud"),
     ({"zone_type": "dungeon", "dungeon_theme": "lava_forge"}, "mithril", "tar"),
@@ -181,7 +181,7 @@ def test_the_clear_waters_are_see_through_and_the_rest_solid():
 def test_a_clear_liquid_carries_its_alpha_into_the_eqg_and_the_preview():
     from generators.textures.dds import dds_alpha
 
-    spec = _zone(zone_type="dungeon", dungeon_theme="temple")     # lake water, slime
+    spec = _zone(zone_type="dungeon", dungeon_theme="temple")     # sea water, slime
     apply_liquid_looks(spec)
     flips = painted_flips(spec.materials, {n: "procedural" for n in spec.materials})
     holy, blood = flips[FLOOD_MATERIAL], flips[SLIME_MATERIAL]
