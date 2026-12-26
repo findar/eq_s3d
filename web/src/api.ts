@@ -640,10 +640,7 @@ export async function generateZone(params: GenerateParams): Promise<GenerateResu
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(params),
   });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`generate failed (${res.status}): ${text}`);
-  }
+  if (!res.ok) throw new Error(await errorDetail(res, "generate"));
   return res.json();
 }
 

@@ -12,12 +12,12 @@ Index entry: [`tasks.md`](../tasks.md) task 8.
 - Seen on the public site on 2026-12-25: a temple of 10 rooms, seed 7.
 
 ## Done when
-- [ ] **The server's words.** One function in `server/app.py` makes the sentence from the attempts' failed `checks`: `closed` a gap in a wall, floor or roof that a player could see out through; `traversability` a room that can't be reached on foot; `corridor_continuity` a passage that is broken; anything else a file the game can't read. A pinned seed: which seed, what was wrong with it, and to empty the seed box or type another number. No seed: how many levels were tried, the commonest fault, and to try again. A rebuild has no seed box: its words say to change the seed of what was rebuilt.
-- [ ] **A test in `tests/test_server.py`** makes the route fail with a `GenerationFailed` of each kind and reads the answer, with no zone built. It fails on the old code.
-- [ ] **The page's words.** They stand in the 3D view, where a player looks, on a phone too, and the next request takes them away. With no level open they are the only thing there. With one open it stays, as today, and they stand at its foot like the banner for a level outside its quality targets. The element is announced (`role="alert"`).
-- [ ] **The status line** says what wasn't done ("seed 7 not built", "rebuild not built"), and "see console" only where the server gave no words. `scripts/pages_smoke.py` stops waiting on either.
-- [ ] Looked at in a browser, desktop and phone size, with a refused seed on an empty page, one with a level open, and one that builds afterwards. A seed that is refused: `python main.py generate … --seed <n>` over a few, or the test's own failure served by hand. The commit body says what was seen.
-- [ ] `cd web; npx vite build` is clean. `python -m pytest tests/test_server.py tests/test_partial_rebuild.py tests/test_edit_route.py tests/test_versions.py -q -n 0`.
+- [x] **The server's words.** One function in `server/app.py` makes the sentence from the attempts' failed `checks`: `closed` a gap in a wall, floor or roof that a player could see out through; `traversability` a room that can't be reached on foot; `corridor_continuity` a passage that is broken; anything else a file the game can't read. A pinned seed: which seed, what was wrong with it, and to empty the seed box or type another number. No seed: how many levels were tried, the commonest fault, and to try again. A rebuild has no seed box: its words say to change the seed of what was rebuilt.
+- [x] **A test in `tests/test_server.py`** makes the route fail with a `GenerationFailed` of each kind and reads the answer, with no zone built. It fails on the old code.
+- [x] **The page's words.** They stand in the 3D view, where a player looks, on a phone too, and the next request takes them away. With no level open they are the only thing there. With one open it stays, as today, and they stand at its foot like the banner for a level outside its quality targets. The element is announced (`role="alert"`).
+- [x] **The status line** says what wasn't done ("seed 7 not built", "rebuild not built"), and "see console" only where the server gave no words. `scripts/pages_smoke.py` stops waiting on either.
+- [x] Looked at in a browser, desktop and phone size, with a refused seed on an empty page, one with a level open, and one that builds afterwards. A seed that is refused: `python main.py generate … --seed <n>` over a few, or the test's own failure served by hand. The commit body says what was seen.
+- [x] `cd web; npx vite build` is clean. `python -m pytest tests/test_server.py tests/test_partial_rebuild.py tests/test_edit_route.py tests/test_versions.py -q -n 0`.
 
 ## Pitfalls
 - The words go in as text, never as HTML: a plan's name can be in them.
@@ -25,3 +25,5 @@ Index entry: [`tasks.md`](../tasks.md) task 8.
 - `web/dist` is not in git: build it to look, commit the sources.
 
 ## Result
+
+✔ 9805099a · four files 165 passed; quick ✔ 6431 passed; gate and full: lead batch
