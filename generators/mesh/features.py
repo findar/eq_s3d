@@ -49,9 +49,28 @@ def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
     scale = mb._uv_scale[material]
     corners = [corner for face in rock.sides for corner in face]
     middle = tuple(sum(c[i] for c in corners) / len(corners) for i in range(3))
-    for face in rock.sides + rock.underside:
-        normal = _facing(face)
-        mb._add_face(list(face), [_picture_place(c, middle, normal, scale) for c in face], normal, material)
+    faces = rock.sides + rock.underside
+    normals = [_facing(face) for face in faces]
+    for face, normal, laid in zip(faces, normals, _laid_as(faces, normals)):
+        mb._add_face(list(face), [_picture_place(c, middle, laid, scale) for c in face], normal, material)
+
+
+#: Two facets of a rock that meet and whose facings agree this well read as one face.
+ONE_FACE = 0.999
+
+
+def _laid_as(faces, normals):
+    """For each face, the facing its picture is laid by: its own, or that of the first of the
+    faces it is one with (``ONE_FACE``, across a shared edge), so the picture doesn't break
+    between two facets that are all but flat to each other."""
+    first = list(range(len(faces)))
+    for later in range(len(faces)):
+        for earlier in range(later):
+            if (len(set(faces[later]) & set(faces[earlier])) == 2
+                    and sum(a * b for a, b in zip(normals[later], normals[earlier])) >= ONE_FACE):
+                a, b = sorted((first[later], first[earlier]))
+                first = [a if f == b else f for f in first]
+    return [normals[f] for f in first]
 
 
 def _facing(face):
