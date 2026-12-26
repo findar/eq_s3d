@@ -347,13 +347,16 @@ def upward_faces(ter) -> List[np.ndarray]:
     return out
 
 
-def ramp_rises(ter) -> List[float]:
-    """Rise (max z - min z) of every upward triangle."""
-    rises: List[float] = []
-    for tri in upward_faces(ter):
-        zs = tri[:, 2]
-        rises.append(float(zs.max() - zs.min()))
-    return rises
+def ramp_rises(ter, spec=None) -> List[float]:
+    """Rise (max z - min z) of every upward triangle. With ``spec``, the tops of its Features
+    (a boulder's facets, step 497) are left out, as the walk gate leaves them out: nobody walks
+    there."""
+    tris = upward_faces(ter)
+    if spec is not None and tris:
+        from generators.geometry import feature_top_faces
+        tops = feature_top_faces(np.array(tris), np.ones(len(tris), bool), spec)
+        tris = [tri for tri, top in zip(tris, tops) if not top]
+    return [float(tri[:, 2].max() - tri[:, 2].min()) for tri in tris]
 
 
 def _point_in_triangle_xy(px: float, py: float, tri: np.ndarray, tol: float) -> Tuple[bool, float]:
@@ -949,10 +952,10 @@ def doorway_spans(spec):
     that leg, centred on the leg's axis (the cross coordinate of the leg's
     first waypoint, as the mesh builds it: a near-collinear "straight" route
     keeps that axis to its far end), as long as the corridor is wide, at the
-    room's floor height (a drop's lower end, step 31 and step 457: that floor
-    plus the drop, where ``geometry.drop_end`` cuts the opening up the wall,
-    the wall below it a true edge of the floor). Its endpoints are the
-    opening's side edges. A span is clipped to its wall's extent: where a corridor end overhangs a room
+    room's floor height. Its endpoints are the opening's side edges. A drop's
+    lower end (``geometry.drop_end``, step 31 and step 457) has none: its
+    passage's floor ends at the wall, up over the room's (S-489-Req-7), so that
+    edge is a ledge the outline draws. A span is clipped to its wall's extent: where a corridor end overhangs a room
     corner, the part past the corner is not on the room's footprint boundary.
     Only ends whose room is known are returned (a hand-authored corridor
     without rooms has no footprint boundary to cross).
@@ -971,13 +974,11 @@ def doorway_spans(spec):
         for end, room_id, k, (ex, ey) in (("from", cor.from_room, 0, wps[0]),
                                           ("to", cor.to_room, len(wps) - 2, wps[-1])):
             room = rooms.get(room_id)
-            if room is None:
+            if room is None or end == low_end:
                 continue
             x0, x1 = room.center_x - room.width / 2.0, room.center_x + room.width / 2.0
             y0, y1 = room.center_y - room.depth / 2.0, room.center_y + room.depth / 2.0
             z = room.floor_z
-            if end == low_end:
-                z += drop          # a drop enters its lower room ``drop`` up the wall
             if route.axes[k]:      # end leg runs along X: an E or W wall
                 x = x1 if ex >= room.center_x else x0
                 axis = wps[k][1]
