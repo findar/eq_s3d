@@ -5,7 +5,8 @@
 | Task | Commit | What |
 |---|---|---|
 | 7 | `497953b2` | Two small runs share the machine, and every run gets it in the order it asked |
-| 3 | `606281cd` | Each of the corpus's 47 cases names what its build must hold; a build that lacks it, or that a gate refuses unsaid, isn't recorded. Two cases still wait for their words or their seed |
+| 3 | `606281cd`, `5876c80a`, `90ab9b3e` | Each of the corpus's 47 cases names what its build must hold; a build that lacks it, or that a gate refuses unsaid, isn't recorded |
+| — | `ac93a475` | Nine room recordings, stale since steps 493 to 502, made again. `scripts/record_rooms.py --check` says when one is; no quick test does |
 
 ## Decisions
 
