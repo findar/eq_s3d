@@ -44,7 +44,6 @@ temple_doorframe_wall = { slot = "doorframe" }
 temple_frieze_wall = { slot = "frieze" }
 temple_panel_wall = { slot = "panel" }
 temple_ceiling = { slot = "surface" }
-temple_floor = { slot = "surface" }
 temple_rock_wall = { slot = "surface" }
 temple_wall = { slot = "surface" }
 tomb_doorframe_wall = { slot = "doorframe" }

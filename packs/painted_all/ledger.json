@@ -449,15 +449,6 @@
    "sha256": "ce44d8c4daa121d938540f302e5bd480df985412f319b70e7491c3e9f3176c67",
    "style": "5dc861e82eba3de0"
   },
-  "temple_floor.png": {
-   "accepted": "2026-12-25",
-   "candidate": 1,
-   "fingerprint": "9db7236d6f18b8abfa0c78597c0cd65ea3e871489d4f6aa1801c9e5d1aa12108",
-   "method": "slab, quieted from 10.8 and 3.8 to 7.4 and 2.8",
-   "seed": 1,
-   "sha256": "992c501e2cc6651c4808c81c3cf6f79bddc24d8dd57cb86d743d10e816814062",
-   "style": "5dc861e82eba3de0"
-  },
   "temple_frieze_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 0,

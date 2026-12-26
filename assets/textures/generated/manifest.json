@@ -929,7 +929,7 @@
      "name": "temple_abandoned_floor",
      "file": "rooms/temple_abandoned_floor.webp",
      "uses": "temple_abandoned (abandoned District of temple)",
-     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(97, 93, 86)",
+     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(86, 79, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -956,7 +956,7 @@
      "name": "temple_floor",
      "file": "rooms/temple_floor.webp",
      "uses": "temple (dungeon theme)",
-     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(120, 110, 95)",
+     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(112, 94, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -965,7 +965,7 @@
      "name": "temple_ruined_floor",
      "file": "rooms/temple_ruined_floor.webp",
      "uses": "temple_ruined (ruined District of temple)",
-     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(78, 76, 74)",
+     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(68, 64, 60)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2196,7 +2196,7 @@
      "name": "temple_abandoned_floor",
      "file": "rooms-painted/temple_abandoned_floor.webp",
      "uses": "temple_abandoned (abandoned District of temple)",
-     "detail": "recipe polished (by theme), in rgb(97, 93, 86)",
+     "detail": "recipe polished (by theme), in rgb(86, 79, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2223,7 +2223,7 @@
      "name": "temple_floor",
      "file": "rooms-painted/temple_floor.webp",
      "uses": "temple (dungeon theme)",
-     "detail": "recipe polished (by theme), in rgb(120, 110, 95)",
+     "detail": "recipe polished (by theme), in rgb(112, 94, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2232,7 +2232,7 @@
      "name": "temple_ruined_floor",
      "file": "rooms-painted/temple_ruined_floor.webp",
      "uses": "temple_ruined (ruined District of temple)",
-     "detail": "recipe polished (by theme), in rgb(78, 76, 74)",
+     "detail": "recipe polished (by theme), in rgb(68, 64, 60)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2740,7 +2740,7 @@
     {
      "name": "liquid_holy_water",
      "file": "liquids/liquid_holy_water.webp",
-     "uses": "temple water",
+     "uses": "painted, no zone picks it yet (generators/liquid_looks.py)",
      "detail": "liquid painter, pool, 8 frames at 200 ms, see-through",
      "frames": 8,
      "ms": 200,
@@ -2749,7 +2749,7 @@
     {
      "name": "liquid_holy_water_fall",
      "file": "liquids/liquid_holy_water_fall.webp",
-     "uses": "falls (water columns) of: temple water",
+     "uses": "falls (water columns) of: painted, no zone picks it yet (generators/liquid_looks.py)",
      "detail": "liquid painter, fall, 8 frames at 120 ms, see-through",
      "frames": 8,
      "ms": 120,
@@ -2794,7 +2794,7 @@
     {
      "name": "liquid_lake_water",
      "file": "liquids/liquid_lake_water.webp",
-     "uses": "wilderness and outdoor dungeon water",
+     "uses": "temple water, wilderness and outdoor dungeon water",
      "detail": "liquid painter, pool, 8 frames at 180 ms, see-through",
      "frames": 8,
      "ms": 180,
@@ -2803,7 +2803,7 @@
     {
      "name": "liquid_lake_water_fall",
      "file": "liquids/liquid_lake_water_fall.webp",
-     "uses": "falls (water columns) of: wilderness and outdoor dungeon water",
+     "uses": "falls (water columns) of: temple water, wilderness and outdoor dungeon water",
      "detail": "liquid painter, fall, 8 frames at 90 ms, see-through",
      "frames": 8,
      "ms": 90,

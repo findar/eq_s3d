@@ -9,15 +9,15 @@ beside = ["war_city", "tomb", "sunken_ruin", "ice_keep"]
 against = ["wizard_lair", "corrupted_sanctum", "cave"]
 
 [colours.floor]
-rgb = [120, 110, 95]
-words = "carved temple flagstone, faded glyphs"
+rgb = [112, 94, 68]
+words = "ochre sandstone temple slabs"
 
 [colours.wall]
 rgb = [135, 122, 100]
 words = "sandstone temple wall, relief carvings"
 
 [liquids]
-water = "holy_water"
+water = "lake_water"
 
 [wood]
 painter = "planks"
@@ -31,7 +31,7 @@ params = { block = [48, 24], bevel = 1, grain = 0.25, frieze = "meander", panel 
 [[surfaces]]
 surface = "floor"
 family = "polished"
-params = { look = "veined", accent = [172, 172, 178], color = [218, 216, 210], veins = 0.5, layout = "pinwheel", block = [120, 40] }
+params = { look = "bedded", accent = [146, 108, 74], veins = 0.5, layout = "running", block = [72, 48], mean = [112, 94, 68] }
 
 [[surfaces]]
 surface = "ceiling"

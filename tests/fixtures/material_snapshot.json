@@ -3451,12 +3451,12 @@
   "temple_floor": [
    "temple_floor.dds",
    [
-    120,
-    110,
-    95
+    112,
+    94,
+    68
    ],
-   "pack",
-   "8973dcc3ebb9c1c1"
+   "procedural",
+   "beb057f2be2651e3"
   ],
   "temple_frieze_wall": [
    "temple_frieze_wall.dds",
@@ -3491,9 +3491,9 @@
   "temple_rock_floor": [
    "temple_rock_floor.dds",
    [
-    120,
-    110,
-    95
+    112,
+    94,
+    68
    ],
    "pack",
    "05e5ac0d25b33ac6"
@@ -3543,9 +3543,9 @@
   "temple_rock_floor": [
    "temple_rock_floor.dds",
    [
-    120,
-    110,
-    95
+    112,
+    94,
+    68
    ],
    "pack",
    "05e5ac0d25b33ac6"
@@ -3791,12 +3791,12 @@
   "temple_abandoned_floor": [
    "temple_abandoned_floor.dds",
    [
-    97,
-    93,
-    86
+    86,
+    79,
+    68
    ],
-   "pack",
-   "8973dcc3ebb9c1c1"
+   "procedural",
+   "7ab9a9d8d86d63e5"
   ],
   "temple_abandoned_frieze_wall": [
    "temple_abandoned_frieze_wall.dds",
@@ -3831,9 +3831,9 @@
   "temple_abandoned_rock_floor": [
    "temple_abandoned_rock_floor.dds",
    [
-    97,
-    93,
-    86
+    86,
+    79,
+    68
    ],
    "pack",
    "05e5ac0d25b33ac6"
@@ -3871,12 +3871,12 @@
   "temple_floor": [
    "temple_floor.dds",
    [
-    120,
-    110,
-    95
+    112,
+    94,
+    68
    ],
-   "pack",
-   "8973dcc3ebb9c1c1"
+   "procedural",
+   "beb057f2be2651e3"
   ],
   "temple_frieze_wall": [
    "temple_frieze_wall.dds",
@@ -3911,9 +3911,9 @@
   "temple_ruined_rock_floor": [
    "temple_ruined_rock_floor.dds",
    [
-    78,
-    76,
-    74
+    68,
+    64,
+    60
    ],
    "pack",
    "05e5ac0d25b33ac6"
@@ -3963,12 +3963,12 @@
   "giant_temple_floor": [
    "giant_temple_floor.dds",
    [
-    120,
-    110,
-    95
+    112,
+    94,
+    68
    ],
-   "pack",
-   "8973dcc3ebb9c1c1"
+   "procedural",
+   "4649265b493101df"
   ],
   "giant_temple_frieze_wall": [
    "giant_temple_frieze_wall.dds",
