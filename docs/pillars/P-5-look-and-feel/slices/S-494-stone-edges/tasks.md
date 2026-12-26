@@ -9,12 +9,12 @@ Expected merges into master: 2.
 
 ## Tasks
 
-- [ ] 1. Frames on every laid wall
+- [x] 1. Frames on every laid wall
   - Card: [cards/01-frames.md](cards/01-frames.md)
   - Type: agent · Size: S · Depends: S-493/1
   - Owns: `generators/semantics.py` (`_apply_tag_materials` only), `generators/wall_styles.py` (one call), `tests/test_tag_materials.py`, `tests/test_door_frame_sides.py`, `tests/test_outdoor_levels.py`, `tests/test_topology_levels.py`, `tests/test_graph_drops.py`; the corpus and pins, re-recorded
 
-- [ ] 2. A threshold, not a strip of wall
+- [x] 2. A threshold, not a strip of wall
   - Card: [cards/02-threshold.md](cards/02-threshold.md)
   - Type: agent · Size: M · Depends: 1
   - Held: allowed by the lead, in the gap before phase 5's step 5
