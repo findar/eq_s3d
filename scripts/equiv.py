@@ -23,6 +23,13 @@ of the ``.glb``'s bytes and of every other file the case writes; the walk gate's
 format gate's verdicts; the build's warnings; and how long the case took. The time is never
 part of a match: ``check`` warns when a list takes over 15% longer than recorded.
 
+Each case also says what it is there for, and a build that doesn't hold that is a fault:
+``record`` writes nothing for it and ``check`` reports it as a difference. ``holds`` names
+entries of ``HOLDS``, each a small check of the finished build (its spec, its sidecar and the
+files it wrote, never the plan it was asked for). ``refused`` names the gate (``walk`` or
+``format``) that must refuse the build, for a case that is there for its refusal; without it a
+build that either gate refuses is a fault. Neither field is part of a record.
+
 A fixture changes only in a ``Behaviour:`` commit (AGENTS.md, "The re-architecture").
 ``check`` exits 1 on a difference and names the case, the file and the entry; 2 when it
 can't run. Take the recorded times under the heavy-run lock, with nothing else running.
@@ -35,6 +42,7 @@ import dataclasses
 import hashlib
 import json
 import logging
+import math
 import multiprocessing
 import os
 import platform
@@ -45,7 +53,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator, List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -89,6 +97,8 @@ class Case:
     ops: Tuple[Mapping[str, object], ...] = ()      # ``edit``: the ops replayed
     export: str = ""                # also exported (SQL) as this short name
     args: Mapping[str, object] = field(default_factory=dict)    # more ``plan_to_spec`` arguments
+    holds: Tuple[str, ...] = ()     # what the build must have: names in ``HOLDS``
+    refused: str = ""               # the gate that must refuse the build: "walk", "format" or ""
 
     def inputs(self) -> dict:
         """What the case builds, as its record keeps it."""
@@ -107,9 +117,11 @@ def _dungeon(rooms: int, **fields) -> dict:
 
 
 
-def _client(name: str, why: str, seed: int, short: str, plan: dict) -> Case:
+def _client(name: str, why: str, seed: int, short: str, plan: dict,
+            holds: Tuple[str, ...]) -> Case:
     """A step 462 build: its three seeds are one, exported as ``short``."""
-    return Case(name, why, {**plan, "rooms_seed": seed, "decor_seed": seed}, seed, export=short)
+    return Case(name, why, {**plan, "rooms_seed": seed, "decor_seed": seed}, seed, export=short,
+                holds=holds)
 
 
 #: The fast list: every zone type, layout engine, wall style, tint, District relationship and
@@ -118,127 +130,177 @@ def _client(name: str, why: str, seed: int, short: str, plan: dict) -> Case:
 #: seeds were searched for: each reaches generator code the rest of the list does not.
 FAST: Tuple[Case, ...] = (
     Case("dungeon_graph", "the default dungeon: graph layout, built walls, Gates and their doors",
-         _dungeon(10, dungeon_theme="fortress", locks=2), 4),
+         _dungeon(10, dungeon_theme="fortress", locks=2), 4,
+         holds=("graph_layout", "built_walls", "locked_doors")),
     Case("dungeon_classic", "the classic layout engine, which cities use too; Props",
-         _dungeon(8, layout="classic", decor="normal", regions=["water"]), 5),
+         _dungeon(8, layout="classic", decor="normal", regions=["water"]), 5,
+         holds=("classic_layout", "props", "water")),
     Case("dungeon_rough", "rough walls: the outline and tunnel code",
-         _dungeon(8, dungeon_theme="cave", walls="rough"), 3),
+         _dungeon(8, dungeon_theme="cave", walls="rough"), 3,
+         holds=("rough_walls",)),
     Case("dungeon_levels", "rooms on several Levels, joined by stair towers",
-         _dungeon(12, dungeon_theme="mine_delve", verticality="dramatic"), 6),
-    Case("city_small", "the city zone type", {"zone_type": "city", "room_count": 8}, 5),
+         _dungeon(12, dungeon_theme="mine_delve", verticality="dramatic"), 6,
+         holds=("several_levels", "stair_towers")),
+    Case("city_small", "the city zone type", {"zone_type": "city", "room_count": 8}, 5,
+         holds=("city",)),
     Case("wilderness_small", "open terrain, trees and Sites",
-         {"zone_type": "wilderness", "size": "small"}, 4),
+         {"zone_type": "wilderness", "size": "small"}, 4,
+         holds=("open_terrain", "trees", "sites")),
     Case("outdoor_dungeon_small", "a dungeon under a hill on a wilderness",
-         {"zone_type": "outdoor_dungeon", "size": "small", "room_count": 5}, 2),
+         {"zone_type": "outdoor_dungeon", "size": "small", "room_count": 5}, 2,
+         holds=("dungeon_under_hill",)),
     Case("rebuild_decor", "a partial rebuild: new Props on a parent's saved TER and textures",
-         _dungeon(6, dungeon_theme="tomb", decor="normal"), 4, kind="rebuild"),
+         _dungeon(6, dungeon_theme="tomb", decor="normal"), 4, kind="rebuild",
+         holds=("parents_terrain_and_textures", "new_props")),
     Case("edit_replay", "a version's edits replayed on a freshly planned zone",
          _dungeon(8, dungeon_theme="temple"), 7, kind="edit",
          ops=({"op": "widen_room", "target": "room_4", "by": 0.25},
               {"op": "set_purpose", "target": "room_3", "type": "shrine"},
               {"op": "add_lock", "target": "room_4"},
-              {"op": "add_room", "target": "room_5", "count": 1, "seed": 11})),
-    Case("dungeon_plain", "no theme: the default archetype and materials", _dungeon(12), 8),
-    Case("dungeon_hewn", "hewn walls", _dungeon(12, dungeon_theme="mine_delve", walls="hewn"), 2),
-    Case("dungeon_warren", "a small digging race: the warren rules, a pit ramp and a one-way drop, "
-         "with Props", _dungeon(14, dungeon_race="kobold", decor="normal"), 2669),
+              {"op": "add_room", "target": "room_5", "count": 1, "seed": 11}),
+         holds=("shrine_in_room_3", "added_room", "locked_doors")),
+    Case("dungeon_plain", "no theme: the default archetype and materials", _dungeon(12), 8,
+         holds=("default_materials",)),
+    Case("dungeon_hewn", "hewn walls", _dungeon(12, dungeon_theme="mine_delve", walls="hewn"), 2,
+         holds=("hewn_walls",)),
+    Case("dungeon_warren", "a small digging race: the warren rules and a pit ramp, with Props",
+         _dungeon(14, dungeon_race="kobold", decor="normal"), 2669,
+         holds=("warren_rules", "pit_ramps", "props")),
     Case("dungeon_shaft", "a stairwell with a column of falling water, fed by a spring",
-         _dungeon(12, dungeon_theme="wizard_lair"), 955),
+         _dungeon(12, dungeon_theme="wizard_lair"), 955,
+         holds=("spring_fed_shaft",)),
     # rooms_seed 737 since S-455 task 10 (the fortress walked round): 718 builds no ladder any
     # more; 737 is the first from 718 that does.
     Case("dungeon_ladder", "a climb built as a ladder, which few zones have",
-         _dungeon(10, dungeon_theme="fortress", verticality="dramatic", rooms_seed=737), 4),
+         _dungeon(10, dungeon_theme="fortress", verticality="dramatic", rooms_seed=737), 4,
+         holds=("ladder",)),
     Case("dungeon_vaulted", "shaped rooms with notches and faceted walls",
-         _dungeon(14, dungeon_race="lizardman", verticality="dramatic"), 2134),
+         _dungeon(14, dungeon_race="lizardman", verticality="dramatic"), 2134,
+         holds=("shaped_rooms", "drops")),
     Case("dungeon_giant", "the big-race rooms and textures",
-         _dungeon(10, dungeon_race="giant"), 3),
+         _dungeon(10, dungeon_race="giant"), 3,
+         holds=("giant_rooms", "giant_textures")),
     Case("dungeon_flat", "flat verticality", _dungeon(12, dungeon_theme="war_city",
-                                                      verticality="flat"), 5),
+                                                      verticality="flat"), 5,
+         holds=("flat_floors",)),
     Case("dungeon_looped", "a reshaped room graph, long halls and hidden walls",
          _dungeon(12, dungeon_theme="wizard_lair", topology="looped", hall_length=1.5,
-                  hidden_walls="many"), 6),
+                  hidden_walls="many"), 6,
+         holds=("looped_graph", "long_halls", "hidden_walls")),
     Case("dungeon_winding", "winding rough corridors and dense Features",
-         _dungeon(12, dungeon_theme="cave", winding=2.0, features="dense"), 7),
-    Case("dungeon_junction", "two halls that cross at one square, about one zone in 300; the "
-         "walk gate refuses this one (a gap in corr_1), and the refusal is part of the record",
-         _dungeon(10, dungeon_theme="cave", dungeon_race="goblin", rooms_seed=963), 963),
+         _dungeon(12, dungeon_theme="cave", winding=2.0, features="dense"), 7,
+         holds=("winding_corridors", "dense_features")),
+    Case("dungeon_junction", "two halls that cross at one square, about one zone in 300",
+         _dungeon(10, dungeon_theme="cave", dungeon_race="goblin", rooms_seed=963), 963,
+         holds=("crossing_halls",)),
     Case("tint_lava", "the lava tint: lava volumes and the animated lava texture",
-         _dungeon(12, dungeon_theme="lava_forge", elemental_tint="lava"), 2),
+         _dungeon(12, dungeon_theme="lava_forge", elemental_tint="lava"), 2,
+         holds=("lava", "animated_lava")),
     Case("tint_ice", "the ice tint", _dungeon(12, dungeon_theme="ice_keep",
-                                              elemental_tint="ice"), 3),
+                                              elemental_tint="ice"), 3,
+         holds=("ice_textures",)),
     Case("tint_water", "the water tint: flooded rooms and swims",
-         _dungeon(12, dungeon_theme="sunken_ruin", elemental_tint="water"), 4),
+         _dungeon(12, dungeon_theme="sunken_ruin", elemental_tint="water"), 4,
+         holds=("water", "swimming_water")),
     Case("classic_dramatic", "the classic engine at dramatic verticality, with Gates",
-         _dungeon(12, layout="classic", dungeon_theme="tomb", verticality="dramatic", locks=2), 6),
+         _dungeon(12, layout="classic", dungeon_theme="tomb", verticality="dramatic", locks=2), 6,
+         holds=("classic_layout", "steep_climbs", "locked_doors")),
     Case("districts_factional", "contrasting Districts, dressed from their own layers, with dirt "
          "drifting in from the dug one",
          _dungeon(14, districts=True, district_plan=[{"purpose": "warren"}, {"purpose": "temple"}],
-                  district_relationship="factional", decor="normal"), 2070),
+                  district_relationship="factional", decor="normal"), 2070,
+         holds=("contrasting_districts", "district_decor", "drifted_dirt")),
     Case("districts_abandoned", "an abandoned and an active District: the state textures and "
          "floors that fade into dirt",
          _dungeon(14, districts=True, verticality="dramatic",
                   district_plan=[{"purpose": "mine_delve"}, {"purpose": "temple"}],
-                  district_relationship="abandoned_vs_active"), 2851),
+                  district_relationship="abandoned_vs_active"), 2851,
+         holds=("abandoned_and_active_districts", "fading_floors")),
     Case("districts_sequential", "one District after another, and a seep-fed shaft",
          _dungeon(12, districts=True,
                   district_plan=[{"purpose": "temple"}, {"purpose": "war_city"}],
-                  district_relationship="sequential"), 1411),
+                  district_relationship="sequential"), 1411,
+         holds=("districts_in_sequence", "seep_fed_shaft")),
     Case("districts_intrusion", "diggers who broke into a built zone: breaches and spills",
          _dungeon(16, districts=True,
                   district_plan=[{"purpose": "fortress"}, {"purpose": "warren", "race": "goblin"}],
-                  district_relationship="intrusion", decor="normal"), 5),
+                  district_relationship="intrusion", decor="normal"), 5,
+         holds=("districts_broken_into", "drawn_breaches", "spills")),
     Case("districts_breach", "a breach between two built Districts, its rubble over the floor",
          _dungeon(16, districts=True,
                   district_plan=[{"purpose": "war_city"}, {"purpose": "temple"}],
-                  district_relationship="intrusion"), 1877),
+                  district_relationship="intrusion"), 1877,
+         holds=("breach_between_built_districts", "spilled_floor")),
+    # It holds no switchback stair, and held none when first recorded (e480ee0b): give it
+    # "switchback_stair" with a seed that has one.
     Case("districts_switchback", "a switchback stair, and another intrusion",
          _dungeon(14, districts=True, district_plan=[{"purpose": "tomb"}, {"purpose": "temple"}],
-                  district_relationship="intrusion"), 1794),
+                  district_relationship="intrusion"), 1794,
+         holds=("districts_broken_into", "drawn_breaches")),
     Case("city_decor", "a city with Props and Gates",
-         {"zone_type": "city", "room_count": 14, "decor": "normal", "locks": 1}, 6),
+         {"zone_type": "city", "room_count": 14, "decor": "normal", "locks": 1}, 6,
+         holds=("city", "props", "locked_doors")),
     Case("city_dramatic", "a city at dramatic verticality",
-         {"zone_type": "city", "room_count": 12, "verticality": "dramatic"}, 7),
+         {"zone_type": "city", "room_count": 12, "verticality": "dramatic"}, 7,
+         holds=("city", "steep_climbs")),
     Case("wilderness_medium", "a bigger area with a zone line, a river and a vista in its Rim, "
          "many trees, and Props at its Sites",
          {"zone_type": "wilderness", "size": "medium", "sites": "dense", "decor": "normal"}, 5,
-         args={"edges": {"N": "zoneline", "E": "river", "S": "vista"}, "trees": "dense"}),
+         args={"edges": {"N": "zoneline", "E": "river", "S": "vista"}, "trees": "dense"},
+         holds=("zone_line", "river", "vista", "many_trees", "props_at_sites")),
     Case("wilderness_lava", "a lava landscape", {"zone_type": "wilderness", "size": "small",
-                                                 "elemental_tint": "lava"}, 6),
+                                                 "elemental_tint": "lava"}, 6,
+         holds=("open_terrain", "lava")),
     Case("outdoor_dungeon_decor", "a grown dungeon under a hill with Props and Gates",
          {"zone_type": "outdoor_dungeon", "size": "small", "room_count": 10, "decor": "normal",
-          "dungeon_theme": "tomb", "locks": 1}, 3),
+          "dungeon_theme": "tomb", "locks": 1}, 3,
+         holds=("dungeon_under_hill", "props", "locked_doors")),
+    # It redraws for quality no longer: since a29c846f (S-455, the fortress walked round) the
+    # first draw passes. Give it "quality_redraw" with a seed that redraws.
     Case("generate_dungeon", "``generate_validated``: a redraw for quality, the map files, "
          "the saved inputs and an SQL export",
          _dungeon(10, dungeon_theme="fortress", decor="normal", locks=2), 11,
-         kind="generate", export="arena"),
+         kind="generate", export="arena",
+         holds=("map_files", "saved_inputs", "sql_export")),
     Case("generate_outdoor", "``generate_validated`` on an outdoor dungeon: the bowl gate and "
          "Site marks on the map", {"zone_type": "outdoor_dungeon", "size": "small",
-                                   "room_count": 5}, 12, kind="generate"),
+                                   "room_count": 5}, 12, kind="generate",
+         holds=("bowl_gate", "sites_on_map")),
     Case("server_dungeon", "a generate as the page asks for one: ``server/app.py`` from the "
-         "request to its answer", _dungeon(8, dungeon_theme="mine_delve"), 13, kind="server"),
+         "request to its answer", _dungeon(8, dungeon_theme="mine_delve"), 13, kind="server",
+         holds=("asked_from_the_page",)),
 )
 
 #: The rest of the full list, run at a phase's close: big zones and the client's.
 MORE: Tuple[Case, ...] = (
     Case("dungeon_big", "a 24-room zone with normal Props, the size a user generates",
-         _dungeon(24, dungeon_theme="fortress", decor="normal", locks=2), 1),
+         _dungeon(24, dungeon_theme="fortress", decor="normal", locks=2), 1,
+         holds=("rooms_24", "props")),
     Case("dungeon_large", "40 rooms on the warren rules: long routes, many Levels and shafts",
-         _dungeon(40, dungeon_theme="warren", locks=3), 2),
+         _dungeon(40, dungeon_theme="warren", locks=3), 2,
+         holds=("rooms_40", "warren_rules", "long_halls", "many_levels", "many_stairwells")),
     Case("dungeon_ogre", "a big digging race: wide pit ramps past their neighbours",
-         _dungeon(16, dungeon_race="ogre"), 2031),
-    Case("city_large", "a 30-room city", {"zone_type": "city", "room_count": 30, "locks": 2}, 3),
+         _dungeon(16, dungeon_race="ogre"), 2031,
+         holds=("big_race_textures", "wide_pit_ramps")),
+    Case("city_large", "a 30-room city", {"zone_type": "city", "room_count": 30, "locks": 2}, 3,
+         holds=("city", "rooms_30")),
     Case("wilderness_large", "a large area, near the top of stock's range",
-         {"zone_type": "wilderness", "size": "large"}, 7),
+         {"zone_type": "wilderness", "size": "large"}, 7,
+         holds=("open_terrain", "large_area")),
     Case("outdoor_dungeon_medium", "a medium area with a 16-room dungeon under its hill",
-         {"zone_type": "outdoor_dungeon", "size": "medium", "room_count": 16}, 4),
+         {"zone_type": "outdoor_dungeon", "size": "medium", "room_count": 16}, 4,
+         holds=("dungeon_under_hill", "rooms_16")),
     # Step 462's three builds, loaded in the RoF2 client (its archive.md, decision 2).
     _client("cp_dungeon", "the dungeon loaded in the client: a ladder, water, lava", 467, "arena",
-            _dungeon(14, dungeon_theme="mine_delve", layout="classic", decor="none")),
+            _dungeon(14, dungeon_theme="mine_delve", layout="classic", decor="none"),
+         holds=("ladder", "water", "lava", "sql_export")),
     _client("cp_city", "the city loaded in the client", 462, "arena2",
-            {"zone_type": "city", "room_count": 14, "decor": "none"}),
+            {"zone_type": "city", "room_count": 14, "decor": "none"},
+         holds=("city", "sql_export")),
     _client("cp_doors", "the zone loaded in the client for its doors, our own model", 462,
             "brellsarena", _dungeon(14, dungeon_theme="fortress", layout="graph", locks=2,
-                                    decor="none")),
+                                    decor="none"),
+         holds=("locked_doors", "door_model", "sql_export")),
 )
 
 def full_list() -> List[Case]:
@@ -396,6 +458,638 @@ KINDS = {"build": _run_build, "edit": _run_edit, "rebuild": _run_rebuild,
 
 
 # ---------------------------------------------------------------------------
+# What a case holds
+# ---------------------------------------------------------------------------
+
+#: A corridor that rises more than this (u) climbs more than ``moderate`` verticality draws
+#: (21 u for a human, ``ai.expand._VERTICALITY``).
+STEEP_RISE = 22.0
+#: Floors within this of each other (u) are one flat floor: under the walk gate's step up.
+FLAT_SPREAD = 3.0
+#: A hall this long in plan (u), about three rooms.
+LONG_HALL = 150.0
+#: Water this deep (u) is swum: more than a player's height.
+SWIM_DEPTH = 6.0
+
+
+@dataclass
+class Built:
+    """A finished build, as the checks read it."""
+    case: Case
+    spec: Mapping                   # ``<name>.spec.json``
+    sidecar: Mapping                # ``<name>.zone.json``
+    files: Mapping                  # the record's ``files``: what was written, hashed
+    outcome: Mapping = field(default_factory=dict)      # the record's verdicts
+    map_svg: str = ""               # ``<name>.map.svg``, when one was written
+    parent_files: Mapping = field(default_factory=dict)     # a rebuild's parent, as ``files``
+
+    @property
+    def rooms(self) -> list:
+        return self.spec.get("rooms") or []
+
+    @property
+    def corridors(self) -> list:
+        return self.spec.get("corridors") or []
+
+    @property
+    def layout(self) -> Mapping:
+        return self.sidecar.get("layout") or {}
+
+    def climbs(self, *shapes: str) -> list:
+        """The sidecar's connectors built as a stair of one of ``shapes``."""
+        return [c for c in (self.layout.get("connectors") or {}).values() if c["stair"] in shapes]
+
+    def room_styles(self) -> List[str]:
+        """The wall style each room was built in (graph layout only)."""
+        return [room["style"] for room in (self.layout.get("rooms") or {}).values()]
+
+    def regions(self, kind: str) -> list:
+        return [r for r in self.sidecar.get("regions") or [] if r["kind"] == kind]
+
+    def textures(self) -> list:
+        return self.sidecar.get("textures") or []
+
+    def districts(self) -> list:
+        return self.spec.get("districts") or []
+
+    def entries(self) -> List[str]:
+        """The names inside the build's own archive."""
+        return list(self.files.get(f"{self.case.name}.eqg") or {})
+
+    def breaches(self) -> list:
+        """The corridors a breach is drawn in."""
+        return [c for c in self.corridors if (c.get("transition") or {}).get("form") == "breach"]
+
+
+#: What a case can hold, by name: each check's docstring is the line saying what it looks for.
+HOLDS: Dict[str, Callable[[Built], object]] = {}
+
+
+def holds_check(test: Callable[[Built], object]) -> Callable[[Built], object]:
+    """Put ``test`` in ``HOLDS`` under its own name."""
+    HOLDS[test.__name__] = test
+    return test
+
+
+# Zone types and layout ------------------------------------------------------
+
+@holds_check
+def graph_layout(built: Built):
+    """Rooms laid out by the graph engine."""
+    return built.layout.get("engine") == "graph"
+
+
+@holds_check
+def classic_layout(built: Built):
+    """Rooms laid out by the classic engine."""
+    return built.layout.get("engine") == "classic" and built.rooms
+
+
+@holds_check
+def warren_rules(built: Built):
+    """A graph grown by the warren rule set."""
+    return built.layout.get("rule_set") == "warren"
+
+
+@holds_check
+def city(built: Built):
+    """A city with its rooms."""
+    return built.spec.get("zone_type") == "city" and built.rooms
+
+
+@holds_check
+def open_terrain(built: Built):
+    """A landscape with a biome and no rooms."""
+    return built.sidecar.get("biome") and not built.rooms
+
+
+@holds_check
+def dungeon_under_hill(built: Built):
+    """Rooms under a wilderness, with a way in from it."""
+    return (built.sidecar.get("outdoor_dungeon") or {}).get("entrances") and built.rooms
+
+
+@holds_check
+def rooms_16(built: Built):
+    """At least 16 rooms."""
+    return len(built.rooms) >= 16
+
+
+@holds_check
+def rooms_24(built: Built):
+    """At least 24 rooms."""
+    return len(built.rooms) >= 24
+
+
+@holds_check
+def rooms_30(built: Built):
+    """At least 30 rooms."""
+    return len(built.rooms) >= 30
+
+
+@holds_check
+def rooms_40(built: Built):
+    """At least 40 rooms."""
+    return len(built.rooms) >= 40
+
+
+# Walls, rooms and halls -----------------------------------------------------
+
+@holds_check
+def built_walls(built: Built):
+    """Most rooms have built walls."""
+    styles = built.room_styles()
+    return 2 * styles.count("built") > len(styles)
+
+
+@holds_check
+def rough_walls(built: Built):
+    """Most rooms are rough rock with an outline, joined by rough tunnels."""
+    styles = built.room_styles()
+    return (2 * styles.count("rough") > len(styles)
+            and any(room.get("outline") for room in built.rooms)
+            and any(c.get("rough") for c in built.corridors))
+
+
+@holds_check
+def hewn_walls(built: Built):
+    """Most rooms have hewn walls."""
+    styles = built.room_styles()
+    return 2 * styles.count("hewn") > len(styles)
+
+
+@holds_check
+def shaped_rooms(built: Built):
+    """Rooms with notched footprints, and rooms with faceted walls."""
+    rooms = (built.layout.get("rooms") or {}).values()
+    return (any(r["shape"] in ("cut", "ell", "cross") for r in rooms)
+            and any(r["complex"] == "facet" for r in rooms))
+
+
+@holds_check
+def winding_corridors(built: Built):
+    """Rough corridors that wind."""
+    return any(c.get("path") or c.get("wind") for c in built.corridors)
+
+
+@holds_check
+def dense_features(built: Built):
+    """At least two Features a room on average."""
+    count = sum(len(r.get("features") or ()) for r in built.rooms)
+    return built.rooms and count >= 2 * len(built.rooms)
+
+
+@holds_check
+def looped_graph(built: Built):
+    """A room graph with at least two loops."""
+    return (built.layout.get("shape") or {}).get("cycle_rank", 0) >= 2
+
+
+@holds_check
+def long_halls(built: Built):
+    """A hall at least LONG_HALL long in plan, measured along its route with its bends."""
+    from generators.routing import corridor_route
+    from generators.zone_spec import ZoneSpec
+
+    spec = ZoneSpec.from_dict(dict(built.spec))
+    rooms = {room.id: room for room in spec.rooms}
+    for corridor in spec.corridors:
+        if corridor.from_room and corridor.to_room:
+            points = corridor_route(corridor, rooms).waypoints
+            if sum(math.dist(a[:2], b[:2]) for a, b in zip(points, points[1:])) >= LONG_HALL:
+                return True
+    return False
+
+
+@holds_check
+def hidden_walls(built: Built):
+    """A hidden wall in a doorway."""
+    return any(c.get("hidden") for c in built.corridors)
+
+
+@holds_check
+def crossing_halls(built: Built):
+    """Two halls that cross at one square (``generators.routing.junctions``)."""
+    from generators.routing import junctions
+    from generators.zone_spec import ZoneSpec
+
+    return junctions(ZoneSpec.from_dict(dict(built.spec)))
+
+
+@holds_check
+def locked_doors(built: Built):
+    """A Gate: a locked door and its key."""
+    return built.sidecar.get("gates")
+
+
+@holds_check
+def door_model(built: Built):
+    """Our own door model in the archive."""
+    return any(name.startswith("obj_eqsdoor") for name in built.entries())
+
+
+# Levels and climbs ----------------------------------------------------------
+
+@holds_check
+def several_levels(built: Built):
+    """Rooms on two Levels or more."""
+    return len(set((built.layout.get("levels") or {}).values())) >= 2
+
+
+@holds_check
+def many_levels(built: Built):
+    """Rooms on four Levels or more."""
+    return len(set((built.layout.get("levels") or {}).values())) >= 4
+
+
+@holds_check
+def flat_floors(built: Built):
+    """Every room's floor within FLAT_SPREAD of the others."""
+    floors = [r.get("floor_z", 0.0) for r in built.rooms]
+    return floors and max(floors) - min(floors) <= FLAT_SPREAD
+
+
+@holds_check
+def steep_climbs(built: Built):
+    """A corridor that rises more than STEEP_RISE."""
+    return any(abs(c["to_z"] - c["from_z"]) > STEEP_RISE for c in built.corridors)
+
+
+@holds_check
+def stair_towers(built: Built):
+    """A stair tower."""
+    return built.climbs("tower")
+
+
+@holds_check
+def many_stairwells(built: Built):
+    """Five climbs or more, each in a shaft of its own."""
+    return len(built.climbs("tower", "spiral", "water_column", "ladder")) >= 5
+
+
+@holds_check
+def switchback_stair(built: Built):
+    """A switchback stair (not a tower, a spiral or a water column)."""
+    return built.climbs("switchback")
+
+
+@holds_check
+def pit_ramps(built: Built):
+    """A climb built as a pit ramp."""
+    return built.climbs("pit")
+
+
+@holds_check
+def wide_pit_ramps(built: Built):
+    """A pit ramp wider than a human's 18 u corridor."""
+    widths = {c["id"]: c["width"] for c in built.corridors}
+    return any(record["stair"] == "pit" and widths[cid] > 18.0
+               for cid, record in (built.layout.get("connectors") or {}).items())
+
+
+@holds_check
+def ladder(built: Built):
+    """A ladder stood up a climb."""
+    return built.sidecar.get("ladders")
+
+
+@holds_check
+def drops(built: Built):
+    """A one-way drop."""
+    return any(c.get("drop") for c in built.corridors)
+
+
+@holds_check
+def spring_fed_shaft(built: Built):
+    """A water column fed by a stream from a spring."""
+    return any(c["feed"]["kind"] == "stream" for c in built.climbs("water_column"))
+
+
+@holds_check
+def seep_fed_shaft(built: Built):
+    """A water column fed by a seep."""
+    return any(c["feed"]["kind"] == "seep" for c in built.climbs("water_column"))
+
+
+# Liquids, textures and materials --------------------------------------------
+
+@holds_check
+def water(built: Built):
+    """A water volume."""
+    return built.regions("water")
+
+
+@holds_check
+def swimming_water(built: Built):
+    """Water deep enough to swim in (a volume's extent is its half size)."""
+    return any(2 * r["extent"][2] >= SWIM_DEPTH for r in built.regions("water"))
+
+
+@holds_check
+def lava(built: Built):
+    """A lava volume."""
+    return built.regions("lava")
+
+
+@holds_check
+def animated_lava(built: Built):
+    """A lava texture with more than one frame."""
+    return any(t.get("surface") == "lava" and t.get("frames", 0) > 1 for t in built.textures())
+
+
+@holds_check
+def ice_textures(built: Built):
+    """Every room's floor and walls in the ice tint's materials."""
+    return built.rooms and all(r[key].startswith("ice_") for r in built.rooms
+                               for key in ("floor_material", "wall_material"))
+
+
+@holds_check
+def default_materials(built: Built):
+    """Every room's floor and walls in the default archetype's materials."""
+    return built.rooms and all(r[key].startswith("dungeon_") for r in built.rooms
+                               for key in ("floor_material", "wall_material"))
+
+
+@holds_check
+def giant_rooms(built: Built):
+    """A room 100 u high or more."""
+    return any(r["height"] >= 100.0 for r in built.rooms)
+
+
+@holds_check
+def giant_textures(built: Built):
+    """Textures drawn at a giant's scale."""
+    return any(t.get("texture_set", "").startswith("giant_") for t in built.textures())
+
+
+@holds_check
+def big_race_textures(built: Built):
+    """Textures drawn at an ogre's scale."""
+    return any(t.get("texture_set", "").startswith("ogre_") for t in built.textures())
+
+
+# Districts ------------------------------------------------------------------
+
+def _relationship(built: Built, relationship: str) -> list:
+    """The Districts, when there are two or more and they are joined as ``relationship``."""
+    districts = built.districts()
+    joined = all(d.get("relationship") == relationship for d in districts)
+    return districts if len(districts) >= 2 and joined else []
+
+
+@holds_check
+def contrasting_districts(built: Built):
+    """Factional Districts of different purposes."""
+    districts = _relationship(built, "factional")
+    return len({d["purpose"] for d in districts}) >= 2
+
+
+@holds_check
+def district_decor(built: Built):
+    """Districts dressed from their own themes."""
+    dressed = (built.sidecar.get("decor") or {}).get("districts") or []
+    return len({d["theme"] for d in dressed}) >= 2
+
+
+@holds_check
+def drifted_dirt(built: Built):
+    """A floor that blends into the same floor covered in dirt."""
+    return any("covered_dirt" in picture
+               for t in built.textures() for picture in t.get("blend") or ())
+
+
+@holds_check
+def abandoned_and_active_districts(built: Built):
+    """An abandoned District and an active one, the abandoned in its state's textures."""
+    palettes = [d["palette"] for d in _relationship(built, "abandoned_vs_active")]
+    fallen = [p for p in palettes if p.endswith(("_abandoned", "_ruined"))]
+    return (fallen and len(fallen) < len(palettes)
+            and any(t.get("texture_set", "").startswith(fallen[0]) for t in built.textures()))
+
+
+@holds_check
+def fading_floors(built: Built):
+    """A floor that fades into a mine's dirt floor."""
+    return any(t.get("surface") == "floor" and "mine_delve" in picture
+               for t in built.textures() for picture in t.get("blend") or ())
+
+
+@holds_check
+def districts_in_sequence(built: Built):
+    """Districts that follow one another."""
+    return _relationship(built, "sequential")
+
+
+@holds_check
+def districts_broken_into(built: Built):
+    """Districts joined by intrusion."""
+    return _relationship(built, "intrusion")
+
+
+@holds_check
+def drawn_breaches(built: Built):
+    """A breach drawn in a corridor, its rubble at its foot."""
+    return built.breaches()
+
+
+@holds_check
+def breach_between_built_districts(built: Built):
+    """A breach between two Districts whose rooms both have built walls."""
+    styles = built.layout.get("rooms") or {}
+    district = {r["id"]: r.get("district", 0) for r in built.rooms}
+    return any(district[c["from_room"]] != district[c["to_room"]]
+               and styles[c["from_room"]]["style"] == styles[c["to_room"]]["style"] == "built"
+               for c in built.breaches())
+
+
+@holds_check
+def spilled_floor(built: Built):
+    """A built floor covered with the ground spilled onto it."""
+    return any("_floor_covered_" in t.get("material", "") for t in built.textures())
+
+
+@holds_check
+def spills(built: Built):
+    """An intruder's Props spilled into a room it broke into."""
+    return any(r.get("spill") for r in built.sidecar.get("rooms") or ())
+
+
+# Wilderness -----------------------------------------------------------------
+
+@holds_check
+def trees(built: Built):
+    """Trees."""
+    return (built.sidecar.get("vegetation") or {}).get("total", 0) > 0
+
+
+@holds_check
+def many_trees(built: Built):
+    """At least 800 trees: a small area at the normal level has a few hundred."""
+    return (built.sidecar.get("vegetation") or {}).get("total", 0) >= 800
+
+
+@holds_check
+def sites(built: Built):
+    """A Site."""
+    return (built.sidecar.get("sites") or {}).get("sites")
+
+
+@holds_check
+def props_at_sites(built: Built):
+    """Props at a Site."""
+    return any(s.get("props") for s in (built.sidecar.get("sites") or {}).get("sites") or ())
+
+
+@holds_check
+def zone_line(built: Built):
+    """A zone line volume."""
+    return built.regions("zoneline")
+
+
+@holds_check
+def river(built: Built):
+    """A river on an edge, with its water."""
+    edges = (built.sidecar.get("edge_connections") or {}).values()
+    return "river" in edges and built.regions("water")
+
+
+@holds_check
+def vista(built: Built):
+    """A vista in the Rim."""
+    return "vista" in (built.sidecar.get("edge_connections") or {}).values()
+
+
+@holds_check
+def large_area(built: Built):
+    """A zone at least 7000 u across."""
+    bounds = built.sidecar["bounds"]
+    return max(bounds["max"][axis] - bounds["min"][axis] for axis in (0, 1)) >= 7000.0
+
+
+# Props, rebuilds, edits and the pipeline ------------------------------------
+
+@holds_check
+def props(built: Built):
+    """Props placed."""
+    return (built.sidecar.get("decor") or {}).get("props", 0) > 0
+
+
+@holds_check
+def parents_terrain_and_textures(built: Built):
+    """The terrain, and every texture both have, byte for byte the parent's."""
+    name = f"{built.case.name}.eqg"
+    mine, parents = built.files.get(name) or {}, built.parent_files.get(name) or {}
+    shared = [entry for entry in mine if entry in parents and entry.endswith((".ter", ".dds"))]
+    return (any(entry.endswith(".ter") for entry in shared)
+            and all(mine[entry] == parents[entry] for entry in shared))
+
+
+@holds_check
+def new_props(built: Built):
+    """Props, placed otherwise than the parent's."""
+    name = f"{built.case.name}.zone.json"
+    mine, parents = built.files.get(name) or {}, built.parent_files.get(name) or {}
+    return props(built) and "decor" in parents and mine.get("decor") != parents["decor"]
+
+
+@holds_check
+def shrine_in_room_3(built: Built):
+    """``room_3`` is a shrine, as the replayed edit made it."""
+    return any(r["id"] == "room_3" and r.get("semantic_type") == "shrine" for r in built.rooms)
+
+
+@holds_check
+def added_room(built: Built):
+    """More rooms than the plan asked for."""
+    return len(built.rooms) > built.case.plan["room_count"]
+
+
+@holds_check
+def quality_redraw(built: Built):
+    """Built on another seed than the first one drawn: the quality gate refused that draw."""
+    first = random.Random(built.case.seed).randrange(2 ** 31)
+    return built.sidecar.get("seed") not in (None, first)
+
+
+@holds_check
+def map_files(built: Built):
+    """The map picture and the game's map files."""
+    return built.map_svg and any(name.startswith("maps/") for name in built.files)
+
+
+@holds_check
+def saved_inputs(built: Built):
+    """The request the zone was generated from."""
+    return f"{built.case.name}.request.json" in built.files
+
+
+@holds_check
+def sql_export(built: Built):
+    """An export with its SQL."""
+    return (built.outcome.get("export") or {}).get("sql")
+
+
+@holds_check
+def bowl_gate(built: Built):
+    """The walk gate judged the landscape as a room of its own, beside the dungeon's."""
+    judged = (built.outcome.get("walk") or {}).get("rooms", "/0").split("/")[1]
+    return int(judged) == len(built.rooms) + 1
+
+
+@holds_check
+def sites_on_map(built: Built):
+    """Sites marked on the map."""
+    return 'class="site"' in built.map_svg
+
+
+@holds_check
+def asked_from_the_page(built: Built):
+    """Built from the page's controls, as the server records it."""
+    return built.sidecar.get("mode") == "controls" and saved_inputs(built)
+
+
+def refusing_gates(built: Built) -> set:
+    """The gates that refused the build: ``walk``, ``format``. A ``server`` case records no
+    verdict, so its sidecar's are read."""
+    walk = built.outcome.get("walk")
+    formats = [built.outcome.get("format"), (built.outcome.get("export") or {}).get("format"),
+               built.sidecar.get("format")]
+    refused = set()
+    walked = not walk or (walk["passed"] and walk["corridors_passed"])
+    if not walked or built.sidecar.get("validated") is False:
+        refused.add("walk")
+    if any(verdict and not verdict["passed"] for verdict in formats):
+        refused.add("format")
+    return refused
+
+
+def faults(case: Case, built: Built) -> List[str]:
+    """One line for each thing ``built`` lacks that its case holds, and for each gate whose
+    verdict is not what the case says."""
+    lines = [f"lacks {name}: {HOLDS[name].__doc__.splitlines()[0]}"
+             for name in case.holds if not HOLDS[name](built)]
+    refused = refusing_gates(built)
+    lines += [f"the {gate} gate refuses it, and the case doesn't say so"
+              for gate in sorted(refused - {case.refused})]
+    if case.refused and case.refused not in refused:
+        lines.append(f"the case says the {case.refused} gate refuses it, and it doesn't")
+    return lines
+
+
+def _read_built(case: Case, out: Path, outcome: Mapping, files: Mapping) -> Built:
+    """The build in ``out`` as the checks read it; a rebuild's parent is the folder beside it."""
+    def read_json(ending: str) -> dict:
+        return json.loads((out / f"{case.name}{ending}").read_text(encoding="utf-8"))
+
+    map_svg = out / f"{case.name}.map.svg"
+    parent = out.parent / f"{out.name}_parent"
+    return Built(case, read_json(".spec.json"), read_json(".zone.json"), files, outcome,
+                 map_svg.read_text(encoding="utf-8") if map_svg.exists() else "",
+                 _folder_hashes(parent) if parent.is_dir() else {})
+
+
+# ---------------------------------------------------------------------------
 # Recording a case
 # ---------------------------------------------------------------------------
 
@@ -460,6 +1154,12 @@ def file_hashes(path: Path):
     return _digest(data)
 
 
+def _folder_hashes(folder: Path) -> dict:
+    """``file_hashes`` of every file under ``folder``, by its path from there."""
+    return {p.relative_to(folder).as_posix(): file_hashes(p)
+            for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
 def run_case(case: Case, work: Path) -> dict:
     """Build ``case`` in a folder of its own under ``work`` (removed after) and return its
     record."""
@@ -474,10 +1174,10 @@ def run_case(case: Case, work: Path) -> dict:
             start = time.perf_counter()
             outcome = KINDS[case.kind](case, out)
             seconds = time.perf_counter() - start
-        files = {p.relative_to(out).as_posix(): file_hashes(p)
-                 for p in sorted(out.rglob("*")) if p.is_file()}
+        files = _folder_hashes(out)
+        built = _read_built(case, out, outcome, files)
         return {"case": case.name, "inputs": case.inputs(), "seconds": round(seconds, 1),
-                "made_with": _versions(), **outcome, "files": files}
+                "made_with": _versions(), **outcome, "files": files, FAULTS: faults(case, built)}
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
@@ -493,8 +1193,11 @@ def _versions() -> str:
 # Comparing
 # ---------------------------------------------------------------------------
 
-#: Recorded to read, never compared.
-NOT_COMPARED = ("seconds", "made_with")
+#: Where ``run_case`` hands back what the build lacks of what its case says (``faults``).
+#: Never part of a record.
+FAULTS = "faults"
+#: Never compared: recorded to read, or never recorded.
+NOT_COMPARED = ("seconds", "made_with", FAULTS)
 
 
 def diff(old, new, where: str = "") -> List[str]:
@@ -527,7 +1230,8 @@ def load(case: Case) -> Optional[dict]:
 def save(record: dict) -> Path:
     FIXTURES.mkdir(parents=True, exist_ok=True)
     path = FIXTURES / f"{record['case']}.json"
-    path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
+    kept = {key: value for key, value in record.items() if key != FAULTS}
+    path.write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
@@ -571,6 +1275,7 @@ def check(cases: Sequence[Case], work: Path, jobs: int = 1, whole: bool = True) 
         else:
             lines = diff(old, new)
             took, recorded = took + new["seconds"], recorded + old["seconds"]
+        lines = [*new.get(FAULTS, ()), *lines]     # first, so ``SHOWN`` never cuts them
         times = (f"{new['seconds']:.1f} s" if "seconds" in new else "-") + (
             f" (recorded {old['seconds']:.1f} s)" if old else "")
         print(f"{'DIFFERS' if lines else 'same':8}{case.name:28}{times}", flush=True)
@@ -598,7 +1303,8 @@ def check(cases: Sequence[Case], work: Path, jobs: int = 1, whole: bool = True) 
 
 def record(cases: Sequence[Case], work: Path, force: bool = False) -> int:
     """Build each case and write its record. Refuses, before building anything, to replace
-    one that exists unless ``force``."""
+    one that exists unless ``force``; writes none for a case its build doesn't answer to
+    (``faults``)."""
     there = [case.name for case in cases if fixture(case).exists()]
     if there and not force:
         print("already recorded: " + ", ".join(there) + "\nA record changes only when a build "
@@ -609,6 +1315,12 @@ def record(cases: Sequence[Case], work: Path, force: bool = False) -> int:
         if "error" in new:
             failed += 1
             print(f"FAILED  {case.name}: {new['error']}", flush=True)
+            continue
+        if new.get(FAULTS):
+            failed += 1
+            print(f"REFUSED {case.name}: nothing written", flush=True)
+            for line in new[FAULTS]:
+                print(f"    {case.name}: {line}")
             continue
         old = load(case)
         save(new)
@@ -630,10 +1342,8 @@ def stable(cases: Sequence[Case], work: Path, times: int = 3) -> int:
               + ", ".join(f"{run.get('seconds', 0):.1f} s" for run in runs), flush=True)
         for line in lines[:SHOWN]:
             print(f"    {case.name}: {line}")
-        if not lines and "walk" in runs[0]:
-            walk, fmt = runs[0]["walk"], runs[0]["format"]
-            if not (walk["passed"] and walk["corridors_passed"] and fmt["passed"]):
-                print(f"    {case.name}: fails its gates: {walk['failed'][:3]} {fmt['failed']}")
+        for line in [] if lines else runs[0].get(FAULTS, ()):
+            print(f"    {case.name}: {line}")
     return 1 if bad else 0
 
 

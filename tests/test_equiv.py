@@ -3,13 +3,14 @@ tests/test_equiv.py
 -------------------
 The equivalence corpus's own logic (``scripts/equiv.py``, step 461): a changed hash is found
 and named by case, file and entry, times are never compared, and a record isn't replaced by
-accident. One tiny zone is built; the corpus itself is run by hand
-(``python scripts/equiv.py check --fast``), not by the suite.
+accident, nor written for a build that lacks what its case says. One tiny zone is built; the
+corpus itself is run by hand (``python scripts/equiv.py check --fast``), not by the suite.
 """
 
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -22,7 +23,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import equiv  # noqa: E402
 
 #: Two rooms and no Props: a quick build.
-TINY = equiv.Case("tiny", "a test's own", {"zone_type": "dungeon", "room_count": 2}, 4)
+TINY = equiv.Case("tiny", "a test's own", {"zone_type": "dungeon", "room_count": 2}, 4,
+                  holds=("graph_layout",))
 
 
 @pytest.fixture(scope="module")
@@ -100,6 +102,68 @@ def test_a_failed_build_is_a_difference(corpus, monkeypatch, capsys):
     monkeypatch.setattr(equiv, "run_case", boom)
     assert equiv.check([TINY], corpus) == 1
     assert "tiny: the build failed: ValueError: no such wall" in capsys.readouterr().out
+
+
+#: A walk verdict that refuses, as a record holds one.
+REFUSED_WALK = {"passed": False, "corridors_passed": False}
+
+
+def _hand_over(monkeypatch, record, built_sidecar=None, outcome=None):
+    """Make ``run_case`` give ``record``, its faults worked out from a made-up build."""
+    def made_up(case, work):
+        built = equiv.Built(case, spec={}, sidecar=built_sidecar or {}, files={},
+                            outcome=outcome or {})
+        return {**copy.deepcopy(record), equiv.FAULTS: equiv.faults(case, built)}
+    monkeypatch.setattr(equiv, "run_case", made_up)
+
+
+def test_a_case_that_lacks_what_it_holds_is_not_recorded(corpus, built, monkeypatch, capsys):
+    before = equiv.fixture(TINY).read_bytes()
+    case = dataclasses.replace(TINY, holds=("water",))
+    _hand_over(monkeypatch, {**built, "warnings": ["new"]})
+    assert equiv.record([case], corpus, force=True) == 1
+    assert "tiny: lacks water: A water volume." in capsys.readouterr().out
+    assert equiv.fixture(TINY).read_bytes() == before
+    assert equiv.check([case], corpus) == 1
+    assert "tiny: lacks water" in capsys.readouterr().out
+
+
+def test_a_refused_build_is_recorded_only_where_the_case_says_so(corpus, built, monkeypatch,
+                                                               capsys):
+    before = equiv.fixture(TINY).read_bytes()
+    record = {**built, "walk": {**built["walk"], **REFUSED_WALK}}
+    _hand_over(monkeypatch, record, outcome={"walk": REFUSED_WALK})
+    unsaid = dataclasses.replace(TINY, holds=())
+    assert equiv.record([unsaid], corpus, force=True) == 1
+    assert "the walk gate refuses it" in capsys.readouterr().out
+    assert equiv.fixture(TINY).read_bytes() == before
+    said = dataclasses.replace(unsaid, refused="walk")
+    assert equiv.record([said], corpus, force=True) == 0
+    assert equiv.check([said], corpus) == 0
+    assert equiv.FAULTS not in equiv.load(said)
+
+
+@pytest.mark.parametrize("sidecar, outcome, refused", [
+    ({}, {"format": {"passed": False}}, {"format"}),
+    ({}, {"export": {"format": {"passed": False}}}, {"format"}),
+    ({"validated": False, "format": {"passed": False}}, {}, {"walk", "format"}),
+    ({"validated": True, "format": {"passed": True}}, {}, set()),
+])
+def test_both_gates_are_read(sidecar, outcome, refused):
+    assert equiv.refusing_gates(equiv.Built(TINY, {}, sidecar, {}, outcome)) == refused
+
+
+def test_a_refusal_that_no_longer_happens_is_a_fault():
+    case = dataclasses.replace(TINY, holds=(), refused="walk")
+    assert equiv.faults(case, equiv.Built(case, {}, {}, {})) == [
+        "the case says the walk gate refuses it, and it doesn't"]
+
+
+def test_every_case_names_something():
+    for case in equiv.full_list():
+        assert case.holds, case.name
+        assert set(case.holds) <= set(equiv.HOLDS), case.name
+        assert case.refused in ("", "walk", "format"), case.name
 
 
 def test_every_case_has_its_record():
