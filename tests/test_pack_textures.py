@@ -211,7 +211,8 @@ def test_a_build_packs_the_pictures_the_loop_and_names_the_pack(tmp_path, no_api
     assert texture.frames == (stem, f"{stem}_f01") and texture.frame_ms == 120
     floor = side["lava_floor"]          # no pack paints a forge's floor: it is our own (S-500)
     assert floor["texture_mode"] == "procedural" and "pack" not in floor
-    packs = {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"}
+    packs = {e.get("pack") for name, e in side.items() if e["texture_mode"] == "pack"
+             and name != "doorway_wall_wood_trimsheet_wall"}     # a rail's timber (step 497)
     assert packs == {"forge"}
 
 

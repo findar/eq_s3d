@@ -314,3 +314,11 @@ def test_a_bridges_rails_leave_the_door_its_threshold():
 
     for end in (deck.s0, deck.s1):
         assert threshold_area(end) > 0.5 * (2 * deck.hw) * 4.0, end
+
+
+def test_the_floor_seam_check_knows_the_rails_timber():
+    """The check names the timber for itself (it may not import the generator's rule): the two
+    names are one."""
+    from analyzer.floor_seams import RAIL_TIMBER
+
+    assert RAIL_TIMBER == TIMBER

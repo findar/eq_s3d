@@ -279,8 +279,7 @@ from collections import Counter
 
 import numpy as np
 
-from tests.pbt_helpers import ramp_rises, upward_faces
-from tests.test_wall_texel import _inside, rail_footprints
+from tests.pbt_helpers import face_inside, rail_footprints, ramp_rises, upward_faces
 
 
 def _floor_rises(ter_bytes, spec) -> list:
@@ -288,7 +287,7 @@ def _floor_rises(ter_bytes, spec) -> list:
     with its slope in one face, under a clear ridge, and nobody walks there."""
     rails = rail_footprints(spec)
     on_rails = Counter(float(tri[:, 2].max() - tri[:, 2].min())
-                       for tri in upward_faces(ter_bytes) if _inside(np.asarray(tri), rails))
+                       for tri in upward_faces(ter_bytes) if face_inside(np.asarray(tri), rails))
     return list((Counter(ramp_rises(ter_bytes, spec)) - on_rails).elements())
 
 #: Verticality that actually elevates corridors (``flat`` would make the ramp
