@@ -12,6 +12,8 @@ The rules already mean a room cut from rock to be rock all round. They miss it f
 
 The approach: **a natural wall brings its own roof.** Tried in memory on six of the twelve zones, before and after from the same places, all six pass the walk gate and look plainly better.
 
+Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-2026-12-26-faults.md). Now that a rock room's roof wears its rock, one more thing shows: the picture is laid from straight above, so where the roof slopes it is drawn out into streaks and swirls. Judges marked that in 16 of 144 pictures, and the folded underside of a spiral stair, laid the same way, at once.
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -21,6 +23,8 @@ The approach: **a natural wall brings its own roof.** Tried in memory on six of 
 | <a id="s-493-req-3"></a>S-493-Req-3 | A test over every theme and many seeds holds both, so no later theme or recipe can bring the clash back | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-4"></a>S-493-Req-4 | A floor or a roof in a laid picture (paving, tiles, brick vaults, coffers) lies flat; rock, earth and ice keep their rise and fall ([P-5-412](../../OPEN.md#p-5-412), [P-5-413](../../OPEN.md#p-5-413)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-5"></a>S-493-Req-5 | A laid roof is set out from its room's walls: whole panels where they fit; where they don't, the same cut at both sides, never to less than half a panel ([P-5-415](../../OPEN.md#p-5-415)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-6"></a>S-493-Req-6 | In a room a rock roof's picture keeps its size where the roof slopes ([P-5-422](../../OPEN.md#p-5-422)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-7"></a>S-493-Req-7 | The underside of a spiral stair is of the wall's stone, with no picture bent over it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
@@ -31,4 +35,4 @@ The approach: **a natural wall brings its own roof.** Tried in memory on six of 
 
 ## Held files
 
-Only task 6's, [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), one call in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py) and its line in the method table of [`generators/geometry.py`](../../../../../generators/geometry.py): allowed by the lead, in the gap before phase 5's step 5. [`generators/wall_styles.py`](../../../../../generators/wall_styles.py) and [`generators/textures/`](../../../../../generators/textures) are free.
+Task 6's, [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), one call in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py) and its line in the method table of [`generators/geometry.py`](../../../../../generators/geometry.py); and task 7's, the same three, `_add_spiral_stair` in [`generators/mesh/stairs.py`](../../../../../generators/mesh/stairs.py) and one new file in [`generators/shapes/`](../../../../../generators/shapes): allowed by the lead, in the gap before phase 5's step 5. [`generators/wall_styles.py`](../../../../../generators/wall_styles.py) and [`generators/textures/`](../../../../../generators/textures) are free.

@@ -3,7 +3,7 @@
 The geometry knows two kinds of open liquid besides lava: water (``FLOOD_MATERIAL``, the
 flooded rooms, pools, water columns and the wilderness's lakes) and slime
 (``SLIME_MATERIAL``, the mire and slime pools). Which liquid that is depends on the zone: a
-city's water is its sewer, a temple's is holy water, a corrupted sanctum's slime is blood.
+city's water is its sewer, a tomb's is ectoplasm, a corrupted sanctum's slime is blood.
 ``apply_liquid_looks`` points each material's texture at the liquid
 (``liquid_<look>.dds``), which ``recipes.PAINTED`` paints as that liquid's animated loop
 (``painters.liquids``). The material keeps its name, so its regions, edits and collision

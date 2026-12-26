@@ -3,9 +3,9 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards", "Tests" and "The re-architecture". Trailer
 `Task: S-494-stone-edges/<n>`.
 
-Tasks 1 to 4, 8 and 10 are `Behaviour:` changes. Tasks 1 and 2 go on one branch with [step 493's task 6](../S-493-roofs-match-walls/tasks.md); tasks 3, 10, 4 and 8, in that order, on another. The two branches share no file but the corpus and `mesh/rooms.py`, so they can be worked side by side. The corpus is re-recorded last in each: merge master first, then record. Each branch stops at the quick tier, under `python scripts/heavy.py run`; the gate and full runs are the lead's batch.
+Tasks 1 to 4, 8, 10 and 11 are `Behaviour:` changes. Tasks 1 and 2 go on one branch with [step 493's task 6](../S-493-roofs-match-walls/tasks.md); tasks 3, 10, 4 and 8, in that order, on another. The two branches share no file but the corpus and `mesh/rooms.py`, so they can be worked side by side. Task 11 came later and goes on the branch of [S-500 task 15](../S-500-misfits/tasks.md), after it. The corpus is re-recorded last in each: merge master first, then record. Each branch stops at the quick tier, under `python scripts/heavy.py run`; the gate and full runs are the lead's batch.
 
-Expected merges into master: 2.
+Expected merges into master: 3.
 
 ## Tasks
 
@@ -34,7 +34,7 @@ Expected merges into master: 2.
 
 - [ ] 5. The look's section
   - Card: [cards/05-look.md](cards/05-look.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 8, 10
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 8, 10, S-497/14
   - Owns: docs/acceptance/LOOKS.md
 
 - [ ] 6. Look: thresholds and pit sides
@@ -43,7 +43,7 @@ Expected merges into master: 2.
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -62,3 +62,9 @@ Expected merges into master: 2.
   - Type: agent · Size: S · Depends: 3, 9
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/geometry.py` (the `VENT_` numbers only), `generators/mesh/liquids.py` (`_add_lava`, `_add_vent` only), `tests/test_lava_pools.py`, `tests/test_closed.py` (the vent's test and its imports only); the corpus and pins, re-recorded
+
+- [ ] 11. Rock runs on round a pillar
+  - Card: [cards/11-round-pillars.md](cards/11-round-pillars.md)
+  - Type: agent · Size: S · Depends: S-500/15
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/mesh/features.py` (`_add_solid`, `_add_features` only), `tests/test_feature_mesh.py`, `tests/test_wall_texel.py` (which faces it measures); the corpus and pins, re-recorded
