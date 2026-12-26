@@ -324,6 +324,10 @@
   <!-- 3D viewport -->
   <canvas id="viewport"></canvas>
 
+  <!-- Why the last request failed, in the server's words (main.ts showRefusal):
+       in the middle of the empty 3D view, or at its foot while a zone is open. -->
+  <div id="refusal" role="alert" hidden></div>
+
   <!-- The open version is walkable but outside its quality targets
        (zone-generator-quality Req 5; quality.ts). No close control: it stays
        while that version is open. It sits at the foot of the 3D view. -->

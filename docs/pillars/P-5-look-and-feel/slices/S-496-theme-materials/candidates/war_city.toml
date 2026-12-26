@@ -1,0 +1,40 @@
+# A candidate theme file for war_city (S-496 task 1): big plain sooty blocks, heavier than the fortress's.
+#
+# The theme's own file (rules/themes/war_city.toml) with colours_hold = "every zone" and the
+# surfaces a set of pictures is painted for. stage.py reads it; no build does. A row's family
+# says how a picture is laid and how large it is.
+
+place = 20
+colours_hold = "every zone"
+beside = ["fortress", "temple", "mine_delve", "lava_forge"]
+against = ["warren", "tomb"]
+
+[colours.floor]
+rgb = [102, 92, 78]
+words = "battle-worn paved street stone, ash"
+
+[colours.wall]
+rgb = [124, 108, 90]
+words = "fortified city wall, banner hooks, scorch marks"
+
+[liquids]
+water = "fountain_water"
+
+[wood]
+painter = "planks"
+rgb = [100, 76, 52]
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { block = [128, 64], jitter = 0.14, grain = 0.45, frieze = "dogtooth", panel = "shield" }
+
+[[surfaces]]
+surface = "floor"
+family = "cobble"
+params = { layout = "running", sett = [64, 40], jitter = 0.15, bulge = 0.4 }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { layout = "barrel", bond = "running", block = [128, 64], color = [70, 62, 54] }

@@ -7,6 +7,7 @@ The picked sets of [task 2](02-pick.md) are in `packs/painted_all/`, under the n
 
 ## Done when
 - [ ] Every picture of the four picked sets is in the pack, with its lines in `ledger.json` and `SOURCE.md`, and, where a zone has another name for the same picture, in `pack.toml`.
+- [ ] Each picture is made by a recipe in the art pipeline, painted by its ComfyUI, with its seed and words in the ledger: a candidate from a trial script is made again there first. Where the recipe's picture isn't the one that was picked, the lead sees it before it is released.
 - [ ] Your report names the theme file each set was drawn with: task 3 writes its rows into the project.
 
 ## Pitfalls

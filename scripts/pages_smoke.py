@@ -122,7 +122,7 @@ def wait_built(page, timeout: float) -> str:
     status = ""
     while time.monotonic() - start < timeout:
         status = page.locator("#status").inner_text().strip()
-        if BUILT.match(status) or "see console" in status:
+        if BUILT.match(status) or "see console" in status or status.endswith("not built"):
             break
         note = page.locator("#browser-backend-note")
         if note.count() and "didn't start" in note.inner_text():
@@ -740,7 +740,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{time.monotonic() - start:6.1f}s  {text}", flush=True)
                 if "didn't start" in text:
                     break
-            if BUILT.match(status) or "see console" in status:
+            if BUILT.match(status) or "see console" in status or status.endswith("not built"):
                 break
             time.sleep(2)
         elapsed = time.monotonic() - start

@@ -1,0 +1,41 @@
+# A candidate theme file for mine_delve (S-496 task 1): a mine lined with planks, under a boarded roof.
+#
+# The theme's own file (rules/themes/mine_delve.toml) with colours_hold = "every zone" and the
+# surfaces a set of pictures is painted for. stage.py reads it; no build does. A row's family
+# says how a picture is laid and how large it is.
+
+place = 80
+colours_hold = "every zone"
+sump_slime = true
+dug = true
+beside = ["fortress", "war_city", "wizard_lair", "lava_forge", "cave"]
+against = ["warren", "corrupted_sanctum"]
+
+[colours.floor]
+rgb = [82, 76, 70]
+words = "rough-hewn mine floor, ore dust, cart ruts"
+
+[colours.wall]
+rgb = [96, 88, 78]
+words = "pick-scarred rock wall, timber props"
+
+[liquids]
+slime = "acid"
+
+[wood]
+painter = "crude_timber"
+
+[[surfaces]]
+surface = "wall"
+family = "timber"
+params = { form = "deck", stagger = 4, knots = 1, wear = 0.6, color = [92, 72, 52] }
+
+[[surfaces]]
+surface = "floor"
+family = "earth"
+params = { mottle = 0.5, grain = 0.5, pebbles = 0.6 }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { layout = "barrel", bond = "running", block = [128, 32], color = [70, 56, 42] }
