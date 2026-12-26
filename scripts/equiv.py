@@ -231,12 +231,13 @@ FAST: Tuple[Case, ...] = (
                   district_plan=[{"purpose": "war_city"}, {"purpose": "temple"}],
                   district_relationship="intrusion"), 1877,
          holds=("breach_between_built_districts", "spilled_floor")),
-    # It holds no switchback stair, and held none when first recorded (e480ee0b): give it
-    # "switchback_stair" with a seed that has one.
-    Case("districts_switchback", "a switchback stair, and another intrusion",
+    # The name is older than the words: no graph dungeon plans a two-flight switchback now.
+    Case("districts_switchback", "every kind of stair the planner lays in one zone (towers, "
+         "a straight one, a spiral, a water column), and another intrusion",
          _dungeon(14, districts=True, district_plan=[{"purpose": "tomb"}, {"purpose": "temple"}],
                   district_relationship="intrusion"), 1794,
-         holds=("districts_broken_into", "drawn_breaches")),
+         holds=("stair_towers", "straight_stair", "spiral_stair", "water_column_stair",
+                "districts_broken_into", "drawn_breaches")),
     Case("city_decor", "a city with Props and Gates",
          {"zone_type": "city", "room_count": 14, "decor": "normal", "locks": 1}, 6,
          holds=("city", "props", "locked_doors")),
@@ -728,9 +729,21 @@ def many_stairwells(built: Built):
 
 
 @holds_check
-def switchback_stair(built: Built):
-    """A switchback stair (not a tower, a spiral or a water column)."""
-    return built.climbs("switchback")
+def straight_stair(built: Built):
+    """A straight stair."""
+    return built.climbs("straight")
+
+
+@holds_check
+def spiral_stair(built: Built):
+    """A spiral stair."""
+    return built.climbs("spiral")
+
+
+@holds_check
+def water_column_stair(built: Built):
+    """A climb swum up a water column."""
+    return built.climbs("water_column")
 
 
 @holds_check
