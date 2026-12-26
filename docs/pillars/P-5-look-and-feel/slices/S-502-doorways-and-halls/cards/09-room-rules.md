@@ -22,7 +22,7 @@ All of it is in [`generators/room_layouts.py`](../../../../../../generators/room
 - [x] [`docs/TOPOLOGY_RULES.md`](../../../../../../docs/TOPOLOGY_RULES.md), "Room layouts", says the three rules.
 - [x] One `Behaviour:` commit a rule, or one for all three if they can't be told apart in the corpus; the corpus, the room recordings (`python scripts/record_rooms.py`) and the pins recorded again (in the trial: the four builds in `tests/test_topology_levels.py`, the seven in `tests/test_graph_drops.py`, the tomb in `tests/test_decor_builds.py`), each body saying which cases moved and why. No city, wilderness or classic case moves for the bare floor. `python scripts/check_commits.py master..HEAD` is clean.
 - [x] Stills before and after, looked at and described in the commit body: a wizard's lair (seed 211218259, `room_11`), a war city (928760302, `room_6` and `room_9`), a warren (1594440929, `room_13`) and a tomb (1844082772, `room_15`).
-- [ ] One quick tier for the branch's three tasks: `python scripts/heavy.py run -- python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`. Then alone, `-n 0`: `tests/test_room_layouts.py`, `tests/test_pillar_height.py`, `tests/test_door_width_ceiling.py`, `tests/test_floor_cuts.py`, `tests/test_features_sweep.py -m "not gate"`, `tests/test_properties_build.py`, `tests/test_properties_layout.py`, `tests/test_properties_mapgeom.py`, `tests/test_resize.py`, `tests/test_texture_conformance.py`.
+- [x] One quick tier for the branch's three tasks: `python scripts/heavy.py run -- python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`. Then alone, `-n 0`: `tests/test_room_layouts.py`, `tests/test_pillar_height.py`, `tests/test_door_width_ceiling.py`, `tests/test_floor_cuts.py`, `tests/test_features_sweep.py -m "not gate"`, `tests/test_properties_build.py`, `tests/test_properties_layout.py`, `tests/test_properties_mapgeom.py`, `tests/test_resize.py`, `tests/test_texture_conformance.py`.
 
 ## Pitfalls
 - Every new draw comes from the stream task 1 made (`bare_rng`), copied before `place` draws anything. From the room's own stream every later choice in the room would move. That includes the rough plan of a recipe's own pillar where the room's form is square or cut: `solid_plan` draws from the stream in the rough form only.
@@ -35,4 +35,4 @@ All of it is in [`generators/room_layouts.py`](../../../../../../generators/room
 
 ## Result
 
-✔ e6ee527b · gate, full and quick tier: with the roofs' branch
+✔ e6ee527b · recorded 0d4f9185 · quick ✔ 6878 passed; gate and full: lead batch

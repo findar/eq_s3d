@@ -31,4 +31,4 @@ Index entry: [`tasks.md`](../tasks.md) task 7. Takes [P-5-422](../../../OPEN.md#
 
 ## Result
 
-✔ c6a18135, a9d4b7e1 · corpus, pins and quick tier: the branch's last commit; gate and full: lead batch
+✔ c6a18135, a9d4b7e1 · recorded 0d4f9185, 5c2f49b5 · quick ✔ 6878 passed; gate and full: lead batch

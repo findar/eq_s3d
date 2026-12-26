@@ -38,4 +38,4 @@ Index entry: [`tasks.md`](../tasks.md) task 15. Same branch as [S-494 task 11](.
 
 ## Result
 
-✔ 7ce7129f · gate, full and quick tier: with the roofs' branch
+✔ 7ce7129f · recorded 0d4f9185 · quick ✔ 6878 passed; gate and full: lead batch

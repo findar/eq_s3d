@@ -31,4 +31,4 @@ Several shapes were drawn on twelve of the 58 boulders of eight trial dungeons. 
 - If the opened cone doesn't suit the blunt shape, run the picture round the sides like a pillar's, up to the shoulder, and lay the crown from above: what counts is the test, and how it looks from where a player stands.
 
 ## Result
-✔ e2058316, cc48f43e · corpus, pins and quick tier: the branch's last commit; gate and full: lead batch
+✔ e2058316, cc48f43e · recorded 0d4f9185, 5c2f49b5 · quick ✔ 6878 passed; gate and full: lead batch
