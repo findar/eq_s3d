@@ -71,6 +71,8 @@ import generators.wilderness.build as wb
 # Every wild entry and od 3 recaptured by S-358 task 1 (a quad's corners never show three layers
 # it can't fade between; the wall's dirt band wanders): the TER alone; every other entry identical.
 # od-3 recaptured by S-494 task 2: its doors' sills are thresholds of the frames' stone, or gone.
+# od-3, and STEP10's od 1001, recaptured by S-500 task 14 (the pack's laid stone
+# softer): the build's picture entries alone; the old pack rebuilds the old bytes.
 STEP9 = {
     ("wild", 1955208177): "62ac6fad8f44e09bbe6072c4c0278f3074764aff347c158897c6e5ff19964a34",
     ("wild", 31337): "69ae44ca98b350c4ff54cf868d120580273f419f902133ead700efb488e31d33",
@@ -97,7 +99,7 @@ STEP9 = {
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
     # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
-    ("od", 3): "5563695b7eb577b9d1a83bdc804844e96ee4140deac714bd77b1e7b1b0eb5d6a",
+    ("od", 3): "4ba867a64ba4eb3cd3e03c42e78a85d2b212e6652e4b32ae6e7caf403dfc80ab",
 }
 
 
@@ -171,7 +173,7 @@ STEP10 = {
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
-    ("od", 1001, "dense"): "d82ba9a99c0d13704ce6635521e6cf794a5a4a9cf7f8d85bf849200ee9a82c43",
+    ("od", 1001, "dense"): "aec5ab9712690732f5fd858fd2c4b2d8875bff6c307d0256b815e894db656fb5",
 }
 
 

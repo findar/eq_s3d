@@ -12,7 +12,7 @@
   },
   "seed": 6
  },
- "seconds": 2.6,
+ "seconds": 2.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "0e0b6403fd4a210d",
  "walk": {
@@ -34,20 +34,20 @@
    "version": "d4735e3a265e16ee"
   },
   "classic_dramatic.eqg": {
-   "craft_trim_sill_wall.dds": "e8f0f2c06c03f0d6",
+   "craft_trim_sill_wall.dds": "3b284db7f389ef83",
    "ter_classic_dramatic.ter": "c3e4d5c5a1b67628",
-   "craft_trim_skulls_wall.dds": "f554e1ef15101541",
+   "craft_trim_skulls_wall.dds": "d29ba2af5a2424df",
    "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
    "classic_dramatic.zon": "aa5e9097bfb33aa3",
-   "craft_ossuary_wall.dds": "d0434a91fa6847f9",
-   "tomb_ceiling.dds": "bc92661555a05197",
-   "tomb_doorframe_wall.dds": "e48c1d9bd63fe6f6",
-   "tomb_floor.dds": "16ab258d552082b1",
-   "tomb_wall.dds": "5e85fd278ff953d8",
+   "craft_ossuary_wall.dds": "390342265179f3a5",
+   "tomb_ceiling.dds": "8db63a54f6be4ae6",
+   "tomb_doorframe_wall.dds": "fdd820539d73c84b",
+   "tomb_floor.dds": "663dc75f501e130d",
+   "tomb_wall.dds": "8af037c15947442d",
    "eqs_door_tomb.dds": "6617cf52e79d6f8f",
-   "(the archive)": "c9c40be0e388019e"
+   "(the archive)": "77b8b640f8d641f8"
   },
-  "classic_dramatic.glb": "d0f592f711ae7939",
+  "classic_dramatic.glb": "1bd1a8636b8895f5",
   "classic_dramatic.rooms.json": {
    "recipe": "f4de2387c8229fd6",
    "rooms": "4f53cda18c2baa0c",

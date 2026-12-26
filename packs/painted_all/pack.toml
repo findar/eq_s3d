@@ -8,14 +8,15 @@ licence = "MIT"
 may_commit = true
 
 [textures]
-cave_floor = { slot = "surface" }
-cave_wall = { slot = "surface" }
-dungeon_ceiling = { slot = "surface" }
 dungeon_frieze_wall = { slot = "frieze" }
+dungeon_ceiling = { slot = "surface" }
 dungeon_floor = { slot = "surface" }
 dungeon_rock_floor = { slot = "surface" }
 dungeon_rock_wall = { slot = "surface" }
 dungeon_wall = { slot = "surface" }
+cave_floor = { slot = "surface" }
+cave_wall = { slot = "surface" }
+doorway_floor_stone_trimsheet_wall = { slot = "doorway_sheet" }
 fortress_doorframe_wall = { slot = "doorframe" }
 fortress_frieze_wall = { slot = "frieze" }
 fortress_panel_wall = { slot = "panel" }
@@ -26,10 +27,10 @@ fortress_rock_floor = { slot = "surface" }
 fortress_rock_wall = { slot = "surface" }
 fortress_wall = { slot = "surface" }
 doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
+ice_ceiling = { slot = "surface" }
 ice_floor = { slot = "surface" }
 ice_rock_floor = { slot = "surface" }
 ice_wall = { slot = "surface" }
-doorway_floor_stone_trimsheet_wall = { slot = "doorway_sheet" }
 lava_floor = { slot = "surface" }
 lava_rock_floor = { slot = "surface" }
 lava_wall = { slot = "surface" }

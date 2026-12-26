@@ -10,7 +10,7 @@
   },
   "seed": 2134
  },
- "seconds": 3.6,
+ "seconds": 5.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "57654d2e5017d64b",
  "walk": {
@@ -33,26 +33,26 @@
   },
   "dungeon_vaulted.eqg": {
    "liquid_holy_water_f03.dds": "dabb0dc818d31e4d",
-   "lizardman_temple_wall.dds": "480259cb8504cd87",
+   "lizardman_temple_wall.dds": "8af4de02f98d2a74",
    "liquid_holy_water_f02.dds": "12a513aed8d8440d",
    "liquid_holy_water_f01.dds": "349bcb15c82f9b0b",
    "liquid_holy_water_f04.dds": "6ab81c4493ca7f27",
-   "lizardman_temple_ceiling.dds": "9f675770db200176",
+   "lizardman_temple_ceiling.dds": "7e8fbb7a6572e4a2",
    "liquid_holy_water_f05.dds": "94bc69625e48f3be",
    "dungeon_vaulted.zon": "94a60179b3c561bc",
    "liquid_holy_water_f07.dds": "538b8a3ec80fee78",
    "liquid_holy_water.txt": "900b9493ce22f2c2",
-   "lizardman_temple_panel_wall.dds": "bf1a9c341746ee69",
+   "lizardman_temple_panel_wall.dds": "b2811ff27c530bdd",
    "liquid_holy_water_f06.dds": "338b47ae9820c35e",
    "rail_clear.dds": "87a1bae81b4e74e0",
    "ter_dungeon_vaulted.ter": "7627e9aac9abccfa",
    "liquid_holy_water.dds": "f3ec358f24db1340",
-   "lizardman_temple_frieze_wall.dds": "f203adf5673a8f56",
-   "lizardman_temple_doorframe_wall.dds": "5dffd4f682929921",
-   "lizardman_temple_floor.dds": "cbf04697f68d9440",
-   "(the archive)": "c521457865324a3d"
+   "lizardman_temple_frieze_wall.dds": "b025f156d78c7bdc",
+   "lizardman_temple_doorframe_wall.dds": "eed1c557b4673e3e",
+   "lizardman_temple_floor.dds": "7dd875294c47e8fb",
+   "(the archive)": "76935cc3d7a13425"
   },
-  "dungeon_vaulted.glb": "2d5e03c2359fc9ba",
+  "dungeon_vaulted.glb": "0817c8ed6623ecf4",
   "dungeon_vaulted.rooms.json": {
    "recipe": "a28d1280ac1cd2b7",
    "rooms": "4f53cda18c2baa0c",
