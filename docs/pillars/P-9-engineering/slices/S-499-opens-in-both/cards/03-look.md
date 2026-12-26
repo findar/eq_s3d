@@ -7,9 +7,9 @@ The owner walks section 499 of [`docs/acceptance/LOOKS.md`](../../../../../accep
 
 Among its questions are three on the light, which nobody has seen in the client ([step 504](../../../../P-5-look-and-feel/slices/S-504-dungeon-light/design.md)):
 
-- Does a room's lamp light that room, on the side of the walls that faces it?
-- Is a wall turned away from every lamp dim, and not black?
-- Is the light the colour it has on the page?
+- Are the rooms as light as on the page, and the light the same colour? Without its stored light a level is an even, nearly black grey.
+- Is your own character lit by the lamps, brighter near one than away from it?
+- Does lava shine at full strength, with its glow on the rock round it?
 
 ## Done when
 - [ ] Each question answered.

@@ -2,48 +2,60 @@
 
 Requirements: [`requirements.md`](requirements.md).
 
-## How the client lights a wall
+## How the client lights a zone
 
-Read on 2026-12-25 from the client's own compiled shaders for zone geometry (`RenderEffects/SPL/RegionC1.fxo` and `RegionCB1.fxo`; ours is `Opaque_MaxCB1.fx`). At each corner of each triangle:
+Read on 2026-12-25 from the client's own drawing program and its compiled shaders for zone geometry (`RenderEffects/SPL/RegionCB1.fxo`; ours are `Opaque_MaxCB1.fx` and its kin), and held against the files of 197 stock zones. Our light has not been seen in the client yet.
+
+**At each corner of each triangle:**
 
 ```
-light = the corner's own colour
-      + the zone's ambient light, times the corner's alpha
-      + for each of at most three lamps:
+light = the corner's stored light
+      + the zone's ambient light and the sun, times the stored light's alpha
+      + for each of at most three live lamps:
             max(0, normal . way to the lamp) x the lamp's colour x (1 - (distance / reach)^2)
-      + the sun, times the corner's alpha
 ```
 
-The sum stops at 1, is carried across the triangle, and is multiplied by the picture. Every number is used as it is stored: nothing is turned into linear light and back, as the page and every newer engine do. The shader for the older `.s3d` zones is the same sum. Not known: which three lamps the client takes for a piece of wall, and what it uses for a corner that has no colour.
+The sum stops at 1, is carried across the triangle, and is multiplied by the picture. Every number is used as it is stored: nothing is turned into linear light and back, as the page and every newer engine do.
 
-## What the client's own files hold
+**Where the stored light is.** A `.lit` file in the archive: `EQGP`, a count, then blue, green, red and alpha for each vertex.
 
-Read from every `.eqg` of a RoF2 install with a binary `.zon`, 197 zones.
+- The terrain's is named as its `.ter`: `ter_<zone>.lit`. The terrain need not be a placed object for it.
+- A placed object's is named as the object, and holds one colour for each vertex of its model.
+- A count that isn't the mesh's vertex count, and the client ignores the file.
+- A terrain with none gets (31, 31, 31) and alpha 0 in every corner: an eighth of full light, and no sun or ambient.
 
-**A lamp stands a quarter turn from the walls.** A `.zon` lamp at (a, b) belongs at (b, -a) of the terrain's own vertices. Each zone's lamps were tried in all eight turns and mirrors against the nearest vertex of the terrain, and again against the nearest placed object. This turn is the nearest by one of the two in 100 of the 102 zones with twelve lamps or more, and by both in 82. The two left are a hall that is the same from both sides and a zone whose terrain is several files. The objects and the regions of the same files need no turn.
+Of the 34 stock zones with a version 1 `.zon`, 31 have one that fits their terrain, and 22,761 of their 22,790 objects have one. A version 2 `.zon` keeps the same colours in its object records instead. A version 3 terrain has a second colour in each vertex, which is a tint and no light: the shader doubles it, so 128 changes nothing, and an older terrain is given 128.
 
-**Every wall has light of its own.** 163 zones have a version 3 terrain, which carries it in its vertices. The other 34 have an older one with no room for it, and each has a `ter_<name>.lit` beside it, four bytes a vertex.
+**Two kinds of lamp.** The client looks at the third letter of a lamp's name.
 
-- In the version 3 dungeons it is mostly one neutral grey (128 of 255) and the lamps add colour near what casts it.
-- Nine version 2 dungeons (three catacombs, three sewers, three caves) store black, so their lamps alone light them. In built stone 62 to 79 lamps in a hundred are pure white and the rest an orange torch.
+- `B`, as in `LIB_torch`: a live lamp. It lights the walls while the game runs.
+- Anything else, as in `LIT_torch`: it lights only what moves, such as players and creatures. Its light on the walls has to be in the stored light. In stock zones it is, and that of the `LIB_` lamps isn't.
 
-Ours was version 2 with no `.lit`. No zone in the client is like that.
+**A lamp's place is a quarter turn from the walls.** The client puts a lamp stored at (a, b) at (b, -a) of the terrain's own vertices. In 100 of the 102 stock zones with twelve lamps or more, that turn is also the one that brings the lamps nearest to the terrain or to its objects. Objects and regions need no turn.
+
+**What this makes of our files so far.** A dungeon of ours has no `.lit`, and its lamps are called `light_3_shrine`. So in the client every wall has the same dark grey light and no lamp reaches one: a quarter as bright as the page, over the seven views below.
 
 ## What we write
 
-- **Place.** A lamp at (x, y, z) is written at (-y, x, z). For every kind of zone.
-- **Colour.** The scene's colour is linear light, as the page and glTF read it. The file gets it coded as a picture is (sRGB), times 0.7.
-- **The corners.** A dungeon's terrain is version 3. Each corner's colour is what the page's indoor sky gives a surface that faces the way its normal does, coded the same way: about 95 of 255 on a floor, 50 to 99 on a wall by the way it faces, 50 under a roof. Its alpha is 0, so neither the sun nor the zone's ambient light reaches indoors.
+For a dungeon, all of its light is stored:
 
-The two numbers (1 for the corners, 0.7 for the lamps) come from a fit. Seven views, one a dungeon, were drawn by the page's formula and by the client's, and the numbers were moved to bring the two pictures together. Mean difference in levels of 255:
+- **The terrain's `.lit`.** At each vertex, the page's own sum in linear light: the indoor sky by the way the normal points, every lamp of the scene, and the glow of every lava pool. It is coded as a picture is (sRGB) and stops at 255. Alpha is 0, since no sky reaches indoors. A corner of a material that glows is 255: the page shows lava at its full strength.
+- **A `.lit` for each placed object,** by the same sum where the object stands.
+- **Its lamps,** named `LIT_<name>`, for what moves.
 
-| Lamps | The page's own level | As we stored it, had the lamps stood right | As we store it now |
+For every kind of zone a lamp at (x, y, z) is written at (-y, x, z), and its colour, which the scene holds as linear light, is coded to sRGB. Outside a dungeon the name is `LIB_<name>`, so that the lamp lights the ground.
+
+## How near it comes to the page
+
+Seven views, one a dungeon, drawn by the page's formula and by the client's. Mean difference in levels of 255:
+
+| Lamps | The page's own level | The file so far | The light stored |
 |---|---|---|---|
-| today's | 44 | 30 | 5.5 |
-| a white lamp with a torch, as bright as today | 46 | 29 | 6.3 |
-| the same, half again as bright | 52 | 29 | 6.3 |
-| the same, twice as bright | 57 | 28 | 7.0 |
+| today's | 44 | 33 | 4.1 |
+| a white lamp with a torch, as bright as today | 46 | 35 | 4.1 |
+| the same, half again as bright | 52 | 41 | 5.3 |
+| the same, twice as bright | 57 | 46 | 6.6 |
 
-What is left is mostly the big flat faces, which take light only at their corners. In the wizard's lair and the tomb the client comes out about 10 levels darker than the page.
+What is left is mostly the big flat faces, which take light only at their corners. In the wizard's lair and the tomb the client comes out 5 to 10 levels darker than the page.
 
-None of this has been seen in the client. [Step 499](../../../P-9-engineering/slices/S-499-opens-in-both/tasks.md)'s look asks for it.
+[Step 499](../../../P-9-engineering/slices/S-499-opens-in-both/tasks.md)'s look asks whether the client shows it so.

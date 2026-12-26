@@ -12,7 +12,7 @@ Expected merges into master: 2.
 - [ ] 1. The file lights a room as the page does
   - Card: [cards/01-file.md](cards/01-file.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: `exporters/eq/__init__.py`, `exporters/gltf/__init__.py` (`lights`, `LIGHT_PER_METRE`), `generators/to_scene.py`, `scene/__init__.py` (its table), `core/zon.py` (its words), `tests/test_file_light.py` (new), docs/LESSONS.md ("File formats"); the tests that read a lamp's place or the terrain's version; the corpus, re-recorded
+  - Owns: `exporters/eq/`, `exporters/gltf/__init__.py` (`lights`, `LIGHT_PER_METRE`), `generators/to_scene.py`, `scene/__init__.py` (its table), `scene/types.py` (`Light`'s words), `core/zon.py` (its words), `analyzer/rof2check.py`, `generators/export.py` (the renaming), `scripts/parts.toml`, `tests/test_file_light.py` (new), docs/LESSONS.md ("File formats"); the tests that read a lamp or count an archive's files; the corpus, re-recorded
 
 - [ ] 2. Pick: which light, and how bright
   - Card: [cards/02-pick.md](cards/02-pick.md)
