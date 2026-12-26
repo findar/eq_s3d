@@ -11,7 +11,7 @@ from analyzer.traverse import AgentModel, shell_report
 from core.ter import FLAG_PASSABLE
 from generators import layout as L
 from generators.builder import ZoneBuilder
-from generators.geometry import HIDDEN_DEPTH, build_mesh, hidden_door
+from generators.geometry import HIDDEN_DEPTH, build_mesh, hidden_door, hidden_ends
 from generators.edits import solvable
 from generators.pipeline import judge_walk
 from generators.zone_spec import CorridorSpec, GateSpec, HiddenWall, RoomSpec, ZoneSpec
@@ -406,3 +406,18 @@ def test_a_kept_shell_does_not_hide_a_panel_that_ships_as_a_plain_wall(tmp_path)
             material[material == i] = names.index(name[len("hidden_"):])
     report = judge_walk(r, spec)
     assert not (report.passed and report.corridors_passed)
+
+
+@pytest.mark.parametrize("fields, seed", [(dict(), 7), (dict(dungeon_theme="war_city"), 3),
+                                          (dict(dungeon_theme="temple"), 1)],
+                         ids=["no_theme", "war_city", "temple"])
+def test_a_hidden_doorway_gets_no_frame_and_no_threshold(fields, seed):
+    """S-325, S-494: from the room a hidden wall's doorway reads as unbroken wall, so no stone
+    frame outlines it and, with no frame there, no threshold is laid in front of it."""
+    plan = ZonePlan(zone_type="dungeon", room_count=12, layout="graph", hidden_walls="many", **fields).validate()
+    spec = plan_to_spec(plan, seed=seed)
+    mb = build_mesh(spec)
+    hidden = {(cor.id, end) for cor in spec.corridors for end in hidden_ends(cor)}
+    assert hidden and mb.ctx.reveals, "the case has hidden doorways and framed ones"
+    assert not hidden & set(mb.ctx.reveals), sorted(hidden & set(mb.ctx.reveals))
+

@@ -834,7 +834,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     frame widths along it so its stones and bricks come out the size of the wall's."""
     from ..geometry import (
         Polygon, SURROUND_EAR, SURROUND_HEAD, SURROUND_MAX, SURROUND_MIN, SURROUND_SHARE, SURROUND_SNAP,
-        _clip_keep, _corridor_openings, _courses_per_tile, breach_rim_end)
+        _clip_keep, _corridor_openings, _courses_per_tile, breach_rim_end, hidden_ends)
     sur = getattr(room, "door_surround", "") or ""
     if sur not in spec.materials:
         return
@@ -871,6 +871,10 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         # with no frame laid round it.
         if (_cor.transition is not None and _cor.transition.form == "breach"
                 and breach_rim_end(_cor, spec) == _end):
+            continue
+        # A hidden wall fills this doorway (S-325): from the room the wall reads unbroken, so no
+        # frame outlines it, and with no frame here no threshold is laid either.
+        if _end in hidden_ends(_cor):
             continue
         axis, at = planes[side]
         along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
