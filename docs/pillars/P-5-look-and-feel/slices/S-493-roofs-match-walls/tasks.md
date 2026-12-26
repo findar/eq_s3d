@@ -25,7 +25,7 @@ Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then t
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6, 7
+  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6, 7, 8
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -45,3 +45,9 @@ Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then t
   - Type: agent · Size: M · Depends: 6
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_spiral_stair` in `generators/mesh/stairs.py`, one call in `add_room` in `generators/mesh/rooms.py`, and what is new
   - Owns: `generators/shapes/relax.py` (new), `generators/mesh/floors.py` (one new function), `generators/mesh/rooms.py`, `generators/mesh/stairs.py`, `generators/geometry.py` (the method table's line for it), `scripts/parts.toml`, `tests/test_roof_picture.py` (new), `tests/test_stair_geometry.py`; the corpus and pins, re-recorded
+
+- [ ] 8. A room's roof meets its passage's, and a smooth stair underside
+  - Card: [cards/08-roof-heights.md](cards/08-roof-heights.md)
+  - Type: agent · Size: M · Depends: 7, S-497/20, S-502/5
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/semantics.py` (`_apply_shape` only), `generators/mesh/rooms.py` (`_wall_over_door` only), `generators/mesh/stairs.py` (`_add_spiral_stair` only), `tests/test_roof_picture.py`, `tests/test_stair_geometry.py`; the corpus and pins, re-recorded
