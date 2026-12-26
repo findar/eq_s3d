@@ -625,6 +625,7 @@ def redress(spec: ZoneSpec) -> None:
     if spec.layout is None or "walls" not in spec.layout:
         return
     from generators.room_layouts import apply_features
+    from generators.stonework import add_rail_materials
     from generators.wall_styles import PLAN_RULES, apply_walls, apply_walls_by_finish, load_styles
     old = {c.id: c.transition for c in spec.corridors}
     seed = spec.rooms_seed if spec.rooms_seed is not None else spec.seed
@@ -633,6 +634,7 @@ def redress(spec: ZoneSpec) -> None:
     else:
         apply_walls(spec, load_styles()[spec.layout["walls"]], seed)
     apply_features(spec, "", seed, spec.layout.get("features", "normal"))
+    add_rail_materials(spec)
     for c in spec.corridors:
         t0, t1 = old.get(c.id), c.transition
         if t0 is not None and t1 is not None and t0.form == t1.form:

@@ -174,7 +174,8 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
         rail = RAIL_H * corridor_body_h(height)
         # Railed: every floor pair; open: those past ``rail_over`` (step 225).
         over = -math.inf if lay.well == "railed" else lay.rail_over
-        mb._well_walls(rec, a2, along_x, rail, wall_mat, over)
+        mb._well_walls(rec, a2, along_x, rail, wall_mat, over,
+                       passage.rail if passage is not None else None)
 
 
 def _shaft_water(mb, cor: CorridorSpec, spec: ZoneSpec):

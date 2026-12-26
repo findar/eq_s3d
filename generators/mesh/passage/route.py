@@ -88,14 +88,16 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
         mouths_done=set(),
         shaft_wall=mb._bridged_wall(cor, spec),
         # A junction's square (S-430-Req-2): the legs crossing there stop at its edges.
-        cuts=mb._junction_cuts(cor, spec))
+        cuts=mb._junction_cuts(cor, spec),
+        rail=mb._rail_look(cor, spec, rooms))
+    bridge = bridge_layout(cor, rooms) if cor.bridge else None
     mb._emit_route(
         list(route.waypoints), list(route.axes), carry=z_carry,
         from_z=cor.from_z, to_z=cor.to_z,
         hw=hw, height=cor.height, steps=cor.steps,
         floor_mat=floor_mat, wall_mat=wall_mat, ceiling_mat=ceiling_mat,
         avoid=_room_rects(spec.rooms) if cor.steps < 0 else (),
-        bridge=bridge_layout(cor, rooms) if cor.bridge else None, rough=cor.rough,
+        bridge=bridge, rough=cor.rough,
         seam=mb._seam(cor, spec), winds=winding_legs(cor, rooms, tunnel_for(cor, spec)),
         path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
         shaft=mb._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)),
@@ -112,6 +114,10 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     mb._wrap_reveals(cor, start, wall_mat, ceiling_mat)
     mb._lay_corridor_grid(cor, spec, start)
     mb._lay_door_sills(cor, spec, start)
+    # A bridge's rails only now: they stand past the deck's edges, and a floor-facing corner
+    # out there beside a door would cut its threshold short.
+    if bridge is not None:
+        mb._bridge_rails(bridge, cor.height, passage.rail or (wall_mat, False))
     mb._add_corridor_flood(cor, spec, start)
     mb._cover_hall(cor, spec, start)
     if cor.transition is not None and cor.transition.material:

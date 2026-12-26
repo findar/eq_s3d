@@ -1,101 +1,400 @@
-"""Rails: the rails along a well or a span."""
+"""Rails: the rails over a stairwell's well and along a bridge's deck (step 497, S-497-Req-6).
+
+A rail takes one of two shapes. Where the floor is laid it is a low wall of dressed stone under a
+wider coping; on natural ground it is timber, squared posts under a beam with a middle rail. Every
+part is a closed solid with its picture laid along it, sized for a human and grown with the race
+(``RAIL_*`` in ``geometry``). Over each flat top lies a clear ridge, so no one stands on a rail.
+
+The module imports at load only the standard library; it reads ``generators.geometry``'s names
+inside its functions, when they run.
+"""
 
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
+from typing import Callable, Tuple
+
+#: A rail stretch shorter than this along its line gets nothing (u).
+SHORTEST_RAIL = 0.05
 
 
-def _well_rail(mb, um, along_x, ch, vs, zs, h, wall_mat):
-    """The rail a player sees on a well's clear panel (step 322, S-322-Req-1):
-    one of ``_rail_chains``' rails, its stretches ``ch`` along the plane ``u =
-    um``, its ridge on the line ``vs``, ``zs``, at the race's H ``h``. Its top
-    rail is ``RAIL_TOP_D_H`` deep, with flat sides ``RAIL_TOP_SIDE_H`` high under
-    a ``RAIL_RIDGE`` ridge; square balusters (``RAIL_POST_H``) stand under it from
-    end to end, no gap wider than ``RAIL_GAP_H``. All of it is wall material and
-    solid; the clear panel in it stops a body at the gaps."""
-    from ..geometry import RAIL_GAP_H, RAIL_POST_H, RAIL_RIDGE, RAIL_TOP_D_H, RAIL_TOP_SIDE_H
+# Where a rail runs
+# ---------------------------------------------------------------------------
 
-    d, side, post = RAIL_TOP_D_H * h, RAIL_TOP_SIDE_H * h, RAIL_POST_H * h
-    rise = RAIL_RIDGE * d / 2
-    tall = side + rise
-    mb._rail_bar(um, along_x, vs, zs, d, tall, rise, wall_mat)
-    mb._rail_posts(um, along_x, ch, vs, zs, post, RAIL_GAP_H * h, tall, side, wall_mat)
+@dataclass(frozen=True)
+class RailLine:
+    """One rail to build. It runs along the world's y where ``turned``, else along x, at
+    ``across`` on the other axis. ``stations`` and ``tops`` are the line of its top; ``floors``
+    is (from, to, height at from, height at to) of what it stands on; ``ceiling`` answers, for
+    a stretch and a side of the line (-1 or 1), the height over each of the stretch's ends. ``outward`` is 0 on a well, which has a lane each side, else the
+    side of a deck's edge the rail stands off."""
+
+    turned: bool
+    across: float
+    stations: tuple
+    tops: tuple
+    floors: tuple
+    ceiling: Callable[[float, float, int], Tuple[float, float]]
+    outward: int = 0
+
+    def point(self, along: float, aside: float, z: float):
+        """A world point ``along`` the rail, ``aside`` of its line."""
+        across = self.across + aside
+        return (across, along, z) if self.turned else (along, across, z)
+
+    def aside(self, width: float) -> float:
+        """How far a part ``width`` wide stands from the line, so that beside a deck its inner
+        face is on the deck's edge and it takes no room from the deck."""
+        return self.outward * width / 2
+
+    def top(self, along: float) -> float:
+        """The height of the rail's top at ``along``."""
+        i = 0
+        while i < len(self.stations) - 2 and along > self.stations[i + 1]:
+            i += 1
+        a, b = self.stations[i], self.stations[i + 1]
+        share = (along - a) / (b - a) if b - a > 1e-12 else 0.0
+        return self.tops[i] + (self.tops[i + 1] - self.tops[i]) * share
+
+    def floor(self, first: float, last: float) -> float:
+        """The lowest floor under the stretch from ``first`` to ``last``."""
+        under = []
+        for a, b, za, zb in self.floors:
+            if a < last - 1e-6 and b > first + 1e-6:
+                under += [za + (zb - za) * (v - a) / (b - a)
+                          for v in (max(a, first), min(b, last))]
+        return min(under)
+
+    def marks(self, places) -> list:
+        """The rail's two ends and every one of ``places`` between them, in order."""
+        out = [self.start]
+        for place in sorted(places):
+            if out[-1] + 1e-5 < place < self.end - 1e-5:
+                out.append(place)
+        return out + [self.end]
+
+    @property
+    def start(self) -> float:
+        return self.stations[0]
+
+    @property
+    def end(self) -> float:
+        return self.stations[-1]
 
 
-def _rail_quad(mb, along_x, corners, out, mat):
-    """A solid face of a rail through ``corners`` ((u, v, z), three or four,
-    planar), wound to face ``out`` ((u, v, z), roughly)."""
-    from ..geometry import _uv_to_xy
+# Pictures laid along a part
+# ---------------------------------------------------------------------------
+# Each answers the uv of a point ``run`` along a part ``total`` long, ``across`` a face
+# (0 to 1 over the face, ``width`` wide); ``upright`` for a post.
 
-    pts = [(*_uv_to_xy(along_x, u, v), z) for u, v, z in corners]
-    o = (*_uv_to_xy(along_x, out[0], out[1]), out[2])
-    a, b, c = pts[:3]
-    e, f = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
-    n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]
-    if sum(n[i] * o[i] for i in range(3)) < 0:
-        pts, n = pts[::-1], [-x for x in n]
-    ln = math.sqrt(sum(x * x for x in n))
-    if ln < 1e-12:
+@dataclass(frozen=True)
+class _Plank:
+    """Timber: one plank across a face, its grain running along the part."""
+
+    numbers: dict
+
+    def uv(self, run, _total, across, _width, _upright):
+        u0, u1 = self.numbers["plank_along"]
+        v0, v1 = self.numbers["plank_across"]
+        return ((u0 + (u1 - u0) * run / self.numbers["plank_units"]) / 256,
+                (v0 + (v1 - v0) * across) / 256)
+
+
+@dataclass(frozen=True)
+class _Dressed:
+    """Dressed stone, a strip of a door frame's picture: a course of whole stones ``band``
+    pixels high and ``along`` pixels long. A post shows one stone from its foot to its head."""
+
+    band: float
+    along: float
+    stone_length: float
+
+    def uv(self, run, total, across, _width, upright):
+        if upright:
+            return (across * self.along / 256, (1 - run / total) * self.band / 256)
+        stones = max(1, round(total / self.stone_length))
+        return (run / total * stones * self.along / 256, across * self.band / 256)
+
+
+@dataclass(frozen=True)
+class _Plain:
+    """A wall's own picture at its own size, for a saved zone that names no rail material."""
+
+    per_unit: float
+
+    def uv(self, run, _total, across, width, upright):
+        u, v = run * self.per_unit, across * width * self.per_unit
+        return (v, -u) if upright else (u, v)
+
+
+def _skin(mb, material: int):
+    """How a rail in ``material`` wears its picture."""
+    from ..stonework import TIMBER
+    from ..textures.recipes import resolve
+    from ..textures.sheet import load_sheet
+    name = mb.materials[material].name
+    numbers = load_sheet()["rail"]
+    if name == TIMBER:
+        return _Plank(numbers)
+    recipe = resolve(name)
+    frame = None if recipe is None else recipe.params.get("frame")
+    if frame:
+        return _Dressed(frame["band"], frame["along"], numbers["stone_length"])
+    return _Plain(mb._uv_scale[material])
+
+
+# Solids
+# ---------------------------------------------------------------------------
+# A solid is a list of faces, each (corners, uvs), its corners going round one way.
+
+def _loft(rings, skin, upright: bool = False) -> list:
+    """A closed solid through ``rings`` of four points each, going round one way, its picture
+    running from the first ring to the last."""
+    middles = [[sum(p[i] for p in ring) / 4 for i in range(3)] for ring in rings]
+    runs = [0.0]
+    for a, b in zip(middles, middles[1:]):
+        runs.append(runs[-1] + math.dist(a, b))
+    total = runs[-1]
+    faces = []
+    for k in range(len(rings) - 1):
+        for j in range(4):
+            a, b = rings[k][j], rings[k][(j + 1) % 4]
+            c, d = rings[k + 1][(j + 1) % 4], rings[k + 1][j]
+            width = math.dist(a, b)
+            faces.append(((a, b, c, d),
+                          (skin.uv(runs[k], total, 0.0, width, upright),
+                           skin.uv(runs[k], total, 1.0, width, upright),
+                           skin.uv(runs[k + 1], total, 1.0, width, upright),
+                           skin.uv(runs[k + 1], total, 0.0, width, upright))))
+    for ring, turned in ((rings[0], True), (rings[-1], False)):
+        width = math.dist(ring[0], ring[1])
+        # The end of a part shows a short square of its picture.
+        square = [skin.uv((0.3 + along) * width, total, across, width, False)
+                  for across, along in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        corners = list(ring)
+        if turned:
+            corners, square = corners[::-1], square[::-1]
+        faces.append((tuple(corners), tuple(square)))
+    if _volume(faces) < 0:
+        faces = [(corners[::-1], uvs[::-1]) for corners, uvs in faces]
+    return faces
+
+
+def _volume(faces) -> float:
+    """Six times the volume the faces enclose: under 0 where they face inward."""
+    origin = faces[0][0][0]
+    total = 0.0
+    for corners, _uvs in faces:
+        a, *rest = [[p[i] - origin[i] for i in range(3)] for p in corners]
+        for b, c in zip(rest, rest[1:]):
+            total += sum(a[i] * (b[i - 2] * c[i - 1] - b[i - 1] * c[i - 2]) for i in range(3))
+    return total
+
+
+def _ring(line: RailLine, along: float, aside: float, width: float, low: float, high: float):
+    """The four corners of a part's cross section at ``along``."""
+    left, right = aside - width / 2, aside + width / 2
+    return [line.point(along, left, low), line.point(along, right, low),
+            line.point(along, right, high), line.point(along, left, high)]
+
+
+def _bar(line: RailLine, aside: float, width: float, under: float, deep: float, skin) -> list:
+    """A bar ``width`` wide and ``deep`` from end to end of the rail, its top ``under`` below
+    the rail's line."""
+    rings = [_ring(line, s, aside, width, line.top(s) - under - deep, line.top(s) - under)
+             for s in line.marks(line.stations)]
+    return _loft(rings, skin)
+
+
+def _post_places(line: RailLine, size: float, spacing: float) -> list:
+    """Where posts ``size`` thick stand: one at each end, no more than ``spacing`` apart."""
+    first, last = line.start + size / 2, line.end - size / 2
+    if last <= first:
+        return [(line.start + line.end) / 2]
+    count = max(1, math.ceil((last - first) / spacing - 1e-9))
+    return [first + (last - first) * i / count for i in range(count + 1)]
+
+
+def _posts(line: RailLine, size: float, spacing: float, under: float, skin) -> list:
+    """Square posts, each from the floor it stands on (the lower, where it straddles a riser)
+    to ``under`` below the rail's line."""
+    aside = line.aside(size)
+    solids = []
+    for at in _post_places(line, size, spacing):
+        first, last = max(at - size / 2, line.start), min(at + size / 2, line.end)
+        foot = line.floor(first, last)
+        head = min(line.top(first), line.top(last)) - under
+        if head - foot < 0.2:
+            continue
+        rings = [[line.point(first, aside - size / 2, z), line.point(last, aside - size / 2, z),
+                  line.point(last, aside + size / 2, z), line.point(first, aside + size / 2, z)]
+                 for z in (foot, head)]
+        solids.append(_loft(rings, skin, upright=True))
+    return solids
+
+
+# The two shapes
+# ---------------------------------------------------------------------------
+
+def _low_wall(line: RailLine, k: float, skin) -> Tuple[list, float]:
+    """A solid wall under a wider coping, a body for each stretch of floor. ``k`` is the
+    body's size over a human's. Returns the solids and the width of the flat top."""
+    from ..geometry import RAIL_BITE, RAIL_COPING_D, RAIL_COPING_W, RAIL_WALL_W
+
+    deep, width, thick = RAIL_COPING_D * k, RAIL_COPING_W * k, RAIL_WALL_W * k
+    solids = [_bar(line, line.aside(width), width, 0.0, deep, skin)]
+    places = set(line.stations)
+    for a, b, _za, _zb in line.floors:
+        places.update((a, b))
+    marks = line.marks(places)
+    for first, last in zip(marks, marks[1:]):
+        foot = line.floor(first, last)
+        rings = [_ring(line, s, line.aside(thick), thick, foot,
+                       max(line.top(s) - deep + RAIL_BITE, foot + 0.2))
+                 for s in (first, last)]
+        solids.append(_loft(rings, skin))
+    return solids, width
+
+
+def _timber(line: RailLine, k: float, skin) -> Tuple[list, float]:
+    """Squared posts, a beam on their heads and a middle rail through them. ``k`` is the body's
+    size over a human's. The middle rail stays ``RAIL_LID`` under the beam, so the beam keeps
+    anyone off it. Returns the solids and the width of the flat top."""
+    from ..geometry import (RAIL_BEAM_D, RAIL_BEAM_W, RAIL_BITE, RAIL_MIDDLE_D,
+                            RAIL_LID, RAIL_MIDDLE_DOWN, RAIL_MIDDLE_W, RAIL_POST_SPACING,
+                            RAIL_POST_W)
+
+    deep, width, post = RAIL_BEAM_D * k, RAIL_BEAM_W * k, RAIL_POST_W * k
+    high = line.top(line.start) - line.floor(line.start, line.start + 0.5)
+    down = max(RAIL_MIDDLE_DOWN * high, deep + RAIL_LID)
+    solids = [_bar(line, line.aside(width), width, 0.0, deep, skin),
+              _bar(line, line.aside(post), RAIL_MIDDLE_W * k, down, RAIL_MIDDLE_D * k, skin)]
+    solids += _posts(line, post, RAIL_POST_SPACING * k, deep - RAIL_BITE, skin)
+    return solids, width
+
+
+# The clear faces
+# ---------------------------------------------------------------------------
+
+def _add_clear(mb, corners) -> None:
+    """A flat face of the material that is collided with and never drawn, from both sides."""
+    from ..geometry import RAIL_CLEAR, RAIL_CLEAR_TEXTURE, MaterialSpec
+    from ..semantics import SHADER_ALPHA
+    clear = mb.material_id(MaterialSpec(RAIL_CLEAR, RAIL_CLEAR_TEXTURE, shader=SHADER_ALPHA))
+    uvs = ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))[:len(corners)]
+    for turned in (list(corners), list(corners)[::-1]):
+        mb._add_face(turned, uvs, _normal(turned), clear)
+
+
+def _ridge(line: RailLine, width: float) -> list:
+    """The clear ridge over a flat top ``width`` wide: two steep slopes, their foot just over a
+    lid's height above the top, so the walk gate takes the top under it for no floor. Each
+    slope is cut off under the ceiling of its side, which covers the rest of the top."""
+    from ..geometry import RAIL_LID, RAIL_RIDGE
+
+    aside, half = line.aside(width), width / 2
+    marks = line.marks(line.stations)
+    faces = []
+    for first, last in zip(marks, marks[1:]):
+        for side in (-1, 1):
+            foot, head = [], []
+            for s, over in zip((first, last), line.ceiling(first, last, side)):
+                low = line.top(s) + RAIL_LID
+                rise = min(RAIL_RIDGE * half, max(0.0, over - 0.02 - low))
+                foot.append(line.point(s, aside + side * half, low))
+                head.append(line.point(s, aside + side * (half - rise / RAIL_RIDGE), low + rise))
+            corners = [foot[0], foot[1]]
+            corners += [h for h, f in ((head[1], foot[1]), (head[0], foot[0])) if h != f]
+            if len(corners) > 2:
+                faces.append(corners)
+    return faces
+
+
+def _normal(corners):
+    """The way a flat face looks: out of the side its corners run counter-clockwise on."""
+    nx = ny = nz = 0.0
+    for (x1, y1, z1), (x2, y2, z2) in zip(corners, list(corners[1:]) + list(corners[:1])):
+        nx += (y1 - y2) * (z1 + z2)
+        ny += (z1 - z2) * (x1 + x2)
+        nz += (x1 - x2) * (y1 + y2)
+    length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+    return (nx / length, ny / length, nz / length)
+
+
+def _add_rail(mb, line: RailLine, h: float, look) -> None:
+    """Build one rail along ``line`` for a body ``h`` tall. ``look`` is (material, timber)."""
+    from ..geometry import DEFAULT_RACE_HEIGHT
+
+    if line.end - line.start < SHORTEST_RAIL:
         return
-    n = tuple(x / ln for x in n)
-    base = len(mb.polygons)
-    tri = len(pts) == 3
-    mb.add_quad(*(pts + [pts[-1]] if tri else pts), normal=n, material=mat)
-    if tri:
-        del mb.polygons[base + 1]
+    material, timber = look
+    shape = _timber if timber else _low_wall
+    solids, width = shape(line, h / DEFAULT_RACE_HEIGHT, _skin(mb, material))
+    for solid in solids:
+        for corners, uvs in solid:
+            mb._add_face(corners, uvs, _normal(corners), material)
+    for corners in _ridge(line, width):
+        _add_clear(mb, corners)
 
 
-def _rail_bar(mb, um, along_x, vs, zs, d, tall, rise, mat):
-    """A rail's top rail along ``vs`` (v), its ridge at ``zs``: per stretch its
-    two flat sides, two ridge slopes and underside, and a cap at each end."""
-    a, b = um - d / 2, um + d / 2
-    for v0, v1, z0, z1 in zip(vs, vs[1:], zs, zs[1:]):
-        if v1 - v0 < 1e-6:
-            continue
-        for u, s in ((a, -1.0), (b, 1.0)):
-            mb._rail_quad(along_x, [(u, v0, z0 - tall), (u, v1, z1 - tall),
-                                    (u, v1, z1 - rise), (u, v0, z0 - rise)],
-                          (s, 0.0, 0.0), mat)
-            mb._rail_quad(along_x, [(u, v0, z0 - rise), (u, v1, z1 - rise),
-                                    (um, v1, z1), (um, v0, z0)],
-                          (s, 0.0, 1.0), mat)
-        mb._rail_quad(along_x, [(a, v0, z0 - tall), (b, v0, z0 - tall),
-                                (b, v1, z1 - tall), (a, v1, z1 - tall)],
-                      (0.0, 0.0, -1.0), mat)
-    for v, z, s in ((vs[0], zs[0], -1.0), (vs[-1], zs[-1], 1.0)):
-        mb._rail_quad(along_x, [(a, v, z - tall), (b, v, z - tall),
-                                (b, v, z - rise), (a, v, z - rise)], (0.0, s, 0.0), mat)
-        mb._rail_quad(along_x, [(a, v, z - rise), (b, v, z - rise), (um, v, z)],
-                      (0.0, s, 0.0), mat)
+# A stairwell's rail and a bridge's
+# ---------------------------------------------------------------------------
+
+def _rail_look(mb, cor, spec, rooms):
+    """(material, timber) of corridor ``cor``'s rails, or None where it has none. A saved zone
+    that names no material for them has them in its wall's."""
+    from ..stonework import dressed_of, has_rail, rail_material
+    if not has_rail(cor, rooms):
+        return None
+    name = rail_material(cor.floor_material, cor.wall_material)
+    named = name if name in spec.materials else cor.wall_material
+    timber = not dressed_of(cor.floor_material, cor.wall_material)
+    return mb.material_id(spec.materials[named]), timber
 
 
-def _rail_posts(mb, um, along_x, ch, vs, zs, post, gap, tall, side, mat):
-    """A rail's square balusters, ``post`` a side, from end to end of its
-    stretches ``ch`` with no gap over ``gap``: each from the floor it stands
-    on (the lower, where it straddles a riser) up into the top rail."""
-    from ..geometry import _rail_line_at
+def _well_rail(mb, um, along_x, ch, vs, zs, h, look) -> None:
+    """The rail a player sees on a well's clear panel (step 322, S-322-Req-1): one of
+    ``_rail_chains``' rails, its stretches ``ch`` along the plane ``u = um``, the line of its
+    top through ``vs``, ``zs``, at the race's H ``h``. Each stretch carries, after its own,
+    the ceiling of the lane on either side (at its two ends). Where a ceiling is close over
+    the line the top stays ``RAIL_LID`` under it, so that ceiling keeps anyone off it."""
+    from ..geometry import RAIL_LID, _uv_to_xy
 
-    v0, v1 = vs[0], vs[-1]
-    span = v1 - v0
-    if span <= post:
-        centres = [(v0 + v1) / 2]
-    else:
-        n = int(math.ceil((span - post) / (post + gap) - 1e-9)) + 1
-        centres = [v0 + post / 2 + (span - post) * i / (n - 1) for i in range(n)]
-    half = min(post, span) / 2
-    a, b = um - half, um + half
-    for c in centres:
-        p0, p1 = max(c - half, v0), min(c + half, v1)
-        base = min(r[2] for r in ch if r[0] < p1 - 1e-9 and r[1] > p0 + 1e-9)
-        top = max(_rail_line_at(vs, zs, p0), _rail_line_at(vs, zs, p1)) - tall + side / 2
-        if top - base < 1e-6:
-            continue
-        # Its underside: a post half over a well's edge, or on a slope, shows it from below.
-        mb._rail_quad(along_x, [(a, p0, base), (b, p0, base), (b, p1, base), (a, p1, base)],
-                      (0.0, 0.0, -1.0), mat)
-        for u, out in ((a, (-1.0, 0.0, 0.0)), (b, (1.0, 0.0, 0.0))):
-            mb._rail_quad(along_x, [(u, p0, base), (u, p1, base), (u, p1, top),
-                                    (u, p0, top)], out, mat)
-        for v, out in ((p0, (0.0, -1.0, 0.0)), (p1, (0.0, 1.0, 0.0))):
-            mb._rail_quad(along_x, [(a, v, base), (b, v, base), (b, v, top),
-                                    (a, v, top)], out, mat)
+    def lowest(v):
+        """The lowest ceiling over ``v``: of both stretches where two meet there."""
+        over = [c0 + (c1 - c0) * (v - w0) / (w1 - w0) if w1 - w0 > 1e-9 else min(c0, c1)
+                for w0, w1, _top, c0, c1, _lanes in ch if w0 - 1e-6 <= v <= w1 + 1e-6]
+        return min(over)
+
+    def ceiling(first, last, side):
+        """The ceiling of the lane on ``side``, over ``first`` and over ``last``."""
+        w0, w1, lanes = next((r[0], r[1], r[5]) for r in ch if (first + last) / 2 <= r[1] + 1e-9)
+        c0, c1 = lanes[0 if side < 0 else 1]
+        return tuple(c0 + (c1 - c0) * (v - w0) / max(w1 - w0, 1e-9) for v in (first, last))
+
+    zs = [min(z, lowest(v) - RAIL_LID) for v, z in zip(vs, zs)]
+    floors = tuple((w0, w1, top, top) for w0, w1, top, _c0, _c1, _lanes in ch)
+    turned = _uv_to_xy(along_x, 0.0, 1.0) == (0.0, 1.0)
+    _add_rail(mb, RailLine(turned, um, tuple(vs), tuple(zs), floors, ceiling), h, look)
+
+
+def _bridge_rails(mb, bl, height, look) -> None:
+    """A bridge's two rails, one off each edge of its deck. Each stops short of the deck's
+    ends, where the walls of the rooms stand. A timber rail has a clear panel on the deck's
+    edge, since its gaps would let a foot through."""
+    from ..geometry import DECK_THICKNESS, RAIL_END_GAP, _uv_to_xy, corridor_body_h
+
+    first, last = bl.s0 + RAIL_END_GAP, bl.s1 - RAIL_END_GAP
+    turned = _uv_to_xy(bl.along_x, 1.0, 0.0) == (0.0, 1.0)
+    for side in (-1, 1):
+        line = RailLine(turned, bl.cross + side * bl.hw, (first, last),
+                        (bl.z_at(first) + bl.rail, bl.z_at(last) + bl.rail),
+                        ((first, last, bl.z_at(first) - DECK_THICKNESS,
+                          bl.z_at(last) - DECK_THICKNESS),),
+                        lambda a, b, _side: (bl.z_at(a) + height, bl.z_at(b) + height), side)
+        _add_rail(mb, line, corridor_body_h(height), look)
+        if look[1]:
+            _add_clear(mb, [line.point(bl.s0, 0.0, bl.z0), line.point(bl.s1, 0.0, bl.z1),
+                            line.point(bl.s1, 0.0, bl.z1 + bl.rail),
+                            line.point(bl.s0, 0.0, bl.z0 + bl.rail)])

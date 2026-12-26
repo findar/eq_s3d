@@ -8,6 +8,7 @@ a laid floor it is cut stone of the kind the door frames wear.
 
 from __future__ import annotations
 
+import math
 from typing import Optional, Tuple
 
 from .textures.recipes import DOORFRAME_SUFFIX, NATURAL, resolve
@@ -18,6 +19,9 @@ HEWN, DRESSED = "hewn", "dressed"
 ROCK_FLOORS = ("cave_rock", "ice")
 #: The cut stone of a laid floor where neither its set nor its wall's has a frame.
 FALLBACK_STONE = "fortress_doorframe_wall"
+#: The timber of a rail on natural ground: the pack picture a corridor's doorway frame takes.
+TIMBER_STEM = "wall_wood_trimsheet"
+TIMBER = f"doorway_{TIMBER_STEM}_wall"
 
 
 def _family(name: str) -> Optional[str]:
@@ -66,3 +70,75 @@ def dressed_of(floor: str, wall: str, frame: str = "") -> str:
         return material
     laid = _family(floor) not in NATURAL
     return FALLBACK_STONE if laid and _family(wall) == "ice" else ""
+
+
+# The rails a zone needs (step 497, S-497-Req-6)
+# ---------------------------------------------------------------------------
+
+def rail_material(floor: str, wall: str) -> str:
+    """The material a passage's rail wears, over ``floor`` between walls of ``wall``: cut stone
+    on a laid floor, else timber."""
+    return dressed_of(floor, wall) or TIMBER
+
+
+def has_rail(corridor, rooms) -> bool:
+    """Whether ``corridor`` builds a rail: along a bridge's deck, or over the well of a stair
+    whose two lanes a rail parts. ``rooms`` maps room id to room."""
+    from .shapes.bridges import bridge_layout
+    from .shapes.stairs import stair_layout
+    if corridor.bridge and bridge_layout(corridor, rooms) is not None:
+        return True
+    lay = stair_layout(corridor, rooms)
+    if lay is None or lay.spiral or lay.pit or lay.cramped or lay.dug_ramp:
+        return False
+    if lay.well == "walled" or lay.divider > 1e-9:
+        return False
+    # an open well rails only the floor pairs that drop further than ``rail_over``
+    return lay.well == "railed" or math.isfinite(lay.rail_over)
+
+
+def add_rail_materials(spec) -> None:
+    """Name in ``spec.materials`` what the zone's rails wear, so that a build draws its picture.
+    Nothing where the zone has no rail."""
+    rooms = {room.id: room for room in spec.rooms}
+    for corridor in spec.corridors:
+        if has_rail(corridor, rooms):
+            name = rail_material(corridor.floor_material, corridor.wall_material)
+            if name not in spec.materials:
+                register = _add_timber if name == TIMBER else _add_frame_stone
+                register(spec, name, corridor.wall_material)
+
+
+def _add_timber(spec, name: str, wall: str) -> None:
+    """Name the timber as a corridor's doorway frame names it: the same colour and words, so one
+    picture is asked for one way."""
+    from .textures.library import load_png
+    colour = load_png(TIMBER_STEM).reshape(-1, 3).mean(axis=0)
+    spec.add_material(name, f"{name}.dds", shader=spec.materials[wall].shader,
+                      color=tuple(int(round(c)) for c in colour),
+                      description=f"doorway frame ({TIMBER_STEM})")
+
+
+def _add_frame_stone(spec, name: str, wall: str) -> None:
+    """Name a set's frame stone as a room's door frame names it: in the colour and words of the
+    set's theme, whatever wall the rail stands by."""
+    texture_set = name.removesuffix(f"{DOORFRAME_SUFFIX}_wall")
+    colour = _theme_wall(texture_set)
+    if colour is None:
+        own = spec.materials.get(f"{texture_set}_wall", spec.materials[wall])
+        colour = (own.color, own.description or texture_set)
+    spec.add_material(name, f"{name}.dds", shader=spec.materials[wall].shader, color=colour[0],
+                      description=f"doorway frame of {colour[1]}")
+
+
+def _theme_wall(texture_set: str):
+    """(colour, words) of the walls of the theme whose surfaces ``texture_set`` names, after any
+    race word: the theme that wears that tint, else the theme of that name. None if neither."""
+    from ai.themes import themes
+    from .semantics import set_race
+    key = texture_set[len(set_race(texture_set)):].lstrip("_")
+    theme = (next((t for t in themes() if t.tint == key), None)
+             or next((t for t in themes() if t.name == key), None))
+    if theme is None or "wall" not in theme.colours:
+        return None
+    return tuple(theme.colours["wall"].rgb), theme.colours["wall"].words

@@ -883,6 +883,7 @@ def _redress(spec: ZoneSpec) -> None:
         return
     from generators.outdoor_dungeon import tunnel_doors
     from generators.room_layouts import apply_features
+    from generators.stonework import add_rail_materials
     from generators.wall_styles import PLAN_RULES, apply_walls, apply_walls_by_finish, load_styles
     extra = tunnel_doors(spec)
     old = {c.id: c.transition for c in spec.corridors}
@@ -892,6 +893,7 @@ def _redress(spec: ZoneSpec) -> None:
     else:
         apply_walls(spec, load_styles()[spec.layout["walls"]], seed, extra_doors=extra)
     apply_features(spec, "", seed, spec.layout.get("features", "normal"), extra_doors=extra)
+    add_rail_materials(spec)
     for c in spec.corridors:
         t0, t1 = old.get(c.id), c.transition
         if t0 is not None and t1 is not None and t0.form == t1.form:
