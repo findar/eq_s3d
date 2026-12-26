@@ -177,12 +177,23 @@ def courses(rgb: np.ndarray) -> Optional[Tuple[float, float]]:
     return pitch, off
 
 
-def perpends(rgb: np.ndarray, y0: float, y1: float) -> np.ndarray:
+def _darkest(rgb: np.ndarray) -> np.ndarray:
+    """Which pixels are the picture's darkest fifth: its joints. Kept by the picture's own bytes:
+    a wall asks for each of its panels."""
+    return _darkest_of(rgb.tobytes(), rgb.shape, rgb.dtype.str)
+
+
+@lru_cache(maxsize=16)
+def _darkest_of(raw: bytes, shape: Tuple[int, ...], kind: str) -> np.ndarray:
+    lum = np.frombuffer(raw, dtype=kind).reshape(shape).astype(np.float64).mean(axis=2)
+    return lum < np.percentile(lum, 18)
+
+
+def perpends(rgb: np.ndarray, y0: float, y1: float, dark: Optional[np.ndarray] = None) -> np.ndarray:
     """The columns (px, their centres) of the upright joints in the course between rows *y0*
-    and *y1*: columns dark (the picture's darkest fifth) down most of the course, away from
-    its bed joints."""
-    lum = rgb.astype(np.float64).mean(axis=2)
-    dark = lum < np.percentile(lum, 18)
+    and *y1*: columns dark (the picture's darkest fifth, *dark* where the caller has it) down
+    most of the course, away from its bed joints."""
+    dark = _darkest(rgb) if dark is None else dark
     rows = np.arange(int(np.ceil(y0)) + 3, int(np.floor(y1)) - 3) % SIZE
     if not len(rows):
         return np.zeros(0)
@@ -212,32 +223,33 @@ def off_the_perpends(rgb: np.ndarray, p0: float, p1: float, side: float, pitch: 
     first and the slivers second. Either way the smallest such move, of those *allowed*, and
     none where the courses show no upright joints or no move is allowed."""
     def near(sides, at):
+        """How far (px) each of *sides* stands from the nearest joint of *at*, round the tile."""
         if not len(at):
-            return np.full(len(sides), float(SIZE))
-        return np.abs((sides[:, None] - at[None, :] + SIZE / 2) % SIZE - SIZE / 2).min(axis=1)
+            return np.full(sides.shape, float(SIZE))
+        return np.abs((sides[..., None] - at + SIZE / 2) % SIZE - SIZE / 2).min(axis=-1)
 
-    beside = np.concatenate([perpends(rgb, p0 - pitch, p0), perpends(rgb, p1, p1 + pitch)])
+    dark = _darkest(rgb)
+    beside = np.concatenate([perpends(rgb, p0 - pitch, p0, dark), perpends(rgb, p1, p1 + pitch, dark)])
     n = max(1, round((p1 - p0) / pitch))
-    cut = [perpends(rgb, p0 + k * pitch, p0 + (k + 1) * pitch) for k in range(n)]
+    cut = [perpends(rgb, p0 + k * pitch, p0 + (k + 1) * pitch, dark) for k in range(n)]
     if not len(beside) and (on_wall or not any(len(c) for c in cut)):
         return 0.0
     # Half a stone: the two courses beside the panel hold ``len(beside)`` stones between them.
     reach = SIZE / len(beside) if on_wall else pitch
-    best, best_move = None, 0.0
-    for move in sorted(np.arange(-math.floor(reach), math.floor(reach) + 0.5, 1.0) if on_wall
-                       else np.arange(-pitch, pitch + 0.5, 1.0), key=abs):
-        if not allowed(float(move)):
-            continue
-        sides = np.array([middle - side / 2 + move, middle + side / 2 + move])
-        clear = float(near(sides, beside).min())
-        sliver = float(SIZE)
-        for at in cut:
-            d = near(sides, at)
-            sliver = min(sliver, float(np.where(d <= 1.5, float(SIZE), d).min()))   # on the joint: no sliver
-        score = (round(clear, 6), round(sliver, 6)) if on_wall else (round(min(clear, sliver), 6),)
-        if best is None or score > best:
-            best, best_move = score, float(move)
-    return best_move
+    moves = np.array(sorted(np.arange(-math.floor(reach), math.floor(reach) + 0.5, 1.0) if on_wall
+                            else np.arange(-pitch, pitch + 0.5, 1.0), key=abs))
+    sides = np.stack([middle - side / 2 + moves, middle + side / 2 + moves], axis=1)
+    clear = near(sides, beside).min(axis=1)
+    sliver = np.full(len(moves), float(SIZE))
+    for at in cut:
+        d = near(sides, at)
+        sliver = np.minimum(sliver, np.where(d <= 1.5, float(SIZE), d).min(axis=1))   # on the joint: no sliver
+    scored = [((round(c, 6), round(s, 6)) if on_wall else (round(min(c, s), 6),), move)
+              for c, s, move in zip(clear.tolist(), sliver.tolist(), moves.tolist())]
+    # The best first, the smallest move among equals. ``allowed`` reads the whole wall (over 50
+    # moves a panel, 8 s of a 30-room temple's build when each was asked), so it is asked last.
+    return next((move for _score, move in sorted(scored, key=lambda s: s[0], reverse=True)
+                 if allowed(move)), 0.0)
 
 
 def layout(rgb: np.ndarray) -> Optional[Dict[str, Tuple[float, ...]]]:
