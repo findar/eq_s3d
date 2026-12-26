@@ -119,7 +119,8 @@ def _material(m, drawn: Mapping[str, Texture]) -> Material:
 
     return Material(
         m.name, picture(FIRST_PICTURE), picture(SECOND_PICTURE), SURFACE_OF.get(m.shader, OPAQUE),
-        glows=m.name == "liquid_lava" or "_lava" in m.name,     # as the preview lights them
+        # The lava itself (liquid_lava, wild_lava). A giant's forge has giant_lava_wall: that is rock.
+        glows=m.name.endswith("_lava"),
         extras={"eq": {"shader": m.shader, "properties": [
             [p.name, int(p.type), float(p.value_f) if p.type == _FLOAT
              else p.value_s if p.type == _STRING else int(p.value_i)] for p in m.properties]}})
