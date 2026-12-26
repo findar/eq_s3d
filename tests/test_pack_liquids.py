@@ -31,9 +31,10 @@ from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL
 from generators.textures.brief import collect
 from generators.textures.dds import dds_to_rgb
 from generators.textures.factory import PACKS_SETTING, texture_mode, texture_packs
-from generators.textures.packed import read
+from generators.textures.packed import DEFAULT_PACK, read
 from generators.zone_spec import CorridorSpec, ZoneSpec
 from scripts.check_pack import sheet_faults
+from scripts.pack_ledger import digest, ledger_of
 
 SIZE = 256
 #: Each entry's picture files are ``<name>_0.png`` and ``<name>_1.png``.
@@ -235,3 +236,18 @@ def test_the_brief_names_a_liquid_by_what_it_is_drawn_as(folder):
         names = {e.name for e in collect([_plan_spec()]) if e.name.startswith("liquid_")}
     assert {"liquid_dark_water", "liquid_dark_water_fall"} <= names
     assert not {FLOOD_MATERIAL, FALL_MATERIAL} & names
+
+
+# -- the picked liquids, in the committed pack (step 503 task 2) -------------------------------
+
+def test_the_committed_pack_has_the_picked_liquids_as_accepted():
+    """Each loop's length, speed and size are the ones the owner picked, and every frame is the
+    accepted file: the pack's ledger check hashes only a loop's first picture."""
+    named, ledger = packs.load(DEFAULT_PACK).sheets.named, ledger_of(DEFAULT_PACK)
+    loops = {name: (1 + len(n.frames), n.frame_ms, n.repeat) for name, n in named.items() if n.slot == "liquid"}
+    assert loops == {"liquid_lava": (16, 220, 40), "liquid_dark_water": (8, 260, 40),
+                     "liquid_dark_water_fall": (16, 130, 40), "liquid_slime": (8, 240, 40)}
+    for name in loops:
+        row = ledger[f"{name}.png"]
+        assert [f.file for f in named[name].frames] == row["frames"]
+        assert [digest((DEFAULT_PACK / f).read_bytes()) for f in row["frames"]] == row["frames_sha256"], name

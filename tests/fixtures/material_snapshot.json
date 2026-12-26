@@ -1773,8 +1773,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "lava_forge#rough": {
@@ -1815,8 +1815,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "lava_forge+ice": {
@@ -1857,8 +1857,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "lava_forge+lava": {
@@ -1899,8 +1899,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "lava_forge+water": {
@@ -1911,8 +1911,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -2053,8 +2053,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "lava_forge@giant": {
@@ -2115,8 +2115,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "mine_delve": {
@@ -2167,8 +2167,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -2177,8 +2177,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2259,8 +2259,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -2269,8 +2269,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2361,8 +2361,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -2371,8 +2371,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2463,8 +2463,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -2473,8 +2473,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2525,8 +2525,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -2535,8 +2535,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2597,8 +2597,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2859,8 +2859,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -2869,8 +2869,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2891,8 +2891,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -2953,8 +2953,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3045,8 +3045,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3107,8 +3107,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3129,8 +3129,8 @@
     128,
     36
    ],
-   "procedural",
-   "46128a1da086daf1"
+   "pack",
+   "df55dc835f38b833"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -4365,8 +4365,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "tomb+water": {
@@ -5453,8 +5453,8 @@
     92,
     24
    ],
-   "procedural",
-   "8a27740788911c4c"
+   "pack",
+   "cd143d69ffd72b26"
   ]
  },
  "warren+water": {
