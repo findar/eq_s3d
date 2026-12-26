@@ -12,6 +12,8 @@ The page fixes of step 63 (S-63-Req-1 to S-63-Req-3), run under node: ``web/src/
 - ``api.ts``'s ``ZonePlan`` names every plan field the server sends (S-70-Req-2).
 - A link that asks for a zone in words opens the Controls and says so (S-464).
 - Controls a script sets with no event reach the address bar a Generate writes (step 44).
+- A level opens with no lamp markers and no room names, and a link to one room shows its name
+  (S-504-Req-5).
 """
 
 from __future__ import annotations
@@ -415,3 +417,30 @@ def test_the_edit_list_comes_from_the_server():
     assert re.search(r"setEditOps\(\w+\.edit_ops", main)
     edits = (WEB / "src" / "edits.ts").read_text(encoding="utf-8")
     assert not [op for op in OPS if f'"{op}"' in edits]
+
+
+@pytest.mark.parametrize("box", ["t-lights", "t-labels"])
+def test_the_marker_boxes_start_unticked(box):
+    """S-504-Req-5: a level opens without lamp markers and room names."""
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    tag = re.search(rf'<input [^>]*id="{box}"[^>]*>', html).group(0)
+    assert "checked" not in tag
+
+
+@pytest.mark.parametrize("box, call", [("t-lights", "setLightsVisible"),
+                                       ("t-labels", "setLabelsVisible")])
+def test_every_build_follows_the_marker_boxes(box, call):
+    """S-504-Req-5: the overlays are drawn anew by each build, so the view is set from the box
+    after them, not only when somebody clicks it."""
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    body = re.search(r"async function showBuild\(.*?\n\}\n", main, re.S).group(0)
+    line = f'zoneScene.{call}(($("{box}") as HTMLInputElement).checked);'
+    assert body.index("zoneScene.applyOverlays(sidecar);") < body.index(line)
+
+
+def test_a_focus_link_ticks_the_room_names_before_the_first_build():
+    """S-504-Req-5: a look names its room, so its link opens with the name showing."""
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    tick = 'if (req.focus) ($("t-labels") as HTMLInputElement).checked = true;'
+    assert main.index("focusTarget = req.focus;") < main.index(tick)
+    assert main.index(tick) < main.index("if (req.generate || !req.any) doGenerate();")

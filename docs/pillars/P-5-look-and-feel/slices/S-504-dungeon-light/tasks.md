@@ -32,7 +32,7 @@ Expected merges into master: 2.
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Size: S · Depends: 4
 
-- [ ] 7. The page opens without markers
+- [x] 7. The page opens without markers
   - Card: [cards/07-page-start.md](cards/07-page-start.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `web/index.html`, `web/src/main.ts`, `tests/test_web_panel.py`, docs/acceptance/README.md
