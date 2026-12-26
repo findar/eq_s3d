@@ -21,6 +21,10 @@
     "sill": {"top": 34, "foot": 236, "slabs": 5, "walls": 2},
     "skull_course": {"top": 26, "rope": 72, "band": 208, "foot": 232, "skulls": 4, "stone": 128}
   },
+  "vault": {
+    "about": "A laid roof's panels, how many lie along one side of the tile by the vault recipe's layout: a rib vault's bays and a coffered roof's coffers. Every other layout is one panel, the whole picture. The painter draws them and the roof is set out from its walls in whole ones (S-493-Req-5).",
+    "panels": {"rib": 2, "coffered": 4}
+  },
   "matched": {
     "about": "A wall's matched tiles (the user, Dec 19): its own picture with a carved band (frieze) or a carved panel cut into it, the rest pixel for pixel the wall's.",
     "frieze_px": 56.0,
@@ -48,7 +52,7 @@
         "dressed_stone",
         "brick"
       ],
-      "what": "Frames each doorway in a laid brick or dressed stone wall. The tile is horizontal strips, one per kind of frame stone, each repeating along its length only: a jamb strip (one for both jambs, or a left and a right where the tile has room), a head strip, and on a stone wall a quoin strip of short stones; its template boxes each one and marks rows never shown. The head runs the full width of the frame over both jambs, and the jambs stop under it. The head strip is laid as painted: its length runs across the opening and its top edge is the head's top; its stones stand upright, turned from the wall's. The jamb and quoin strips are laid flipped across the tile's diagonal: the strip's left end is at the head and its length runs down the jamb to the floor, and its top edge lies on the left of the jamb as you face the wall (the outer edge of the left jamb, the opening's edge on the right jamb), so paint both long edges of a jamb strip alike. Up a stone jamb, every other stone is a short quoin set against the opening, the wall's own courses filling in beside it, so the frame is toothed into the wall. Light painted from the top left stays top left on the jamb. The doorway's inner sides (reveals) take the same jamb strips, cropped to their depth. Same stone, colour and wear as its wall."
+      "what": "Frames each doorway in a laid brick or dressed stone wall. The tile is horizontal strips, one per kind of frame stone, each repeating along its length only: a jamb strip (one for both jambs, or a left and a right where the tile has room), a head strip, and on a stone wall a quoin strip of short stones; its template boxes each one and marks rows never shown. The head runs the full width of the frame over both jambs, and the jambs stop under it. The head strip is laid as painted: its length runs across the opening and its top edge is the head's top; its stones stand upright, turned from the wall's. The head strip also paves the threshold: laid flat across a doorway's floor, its length across the opening and one strip deep, so it must read as laid stone underfoot too. The jamb and quoin strips are laid flipped across the tile's diagonal: the strip's left end is at the head and its length runs down the jamb to the floor, and its top edge lies on the left of the jamb as you face the wall (the outer edge of the left jamb, the opening's edge on the right jamb), so paint both long edges of a jamb strip alike. Up a stone jamb, every other stone is a short quoin set against the opening, the wall's own courses filling in beside it, so the frame is toothed into the wall. Light painted from the top left stays top left on the jamb. The doorway's inner sides (reveals) take the same jamb strips, cropped to their depth. Same stone, colour and wear as its wall."
     },
     {
       "kind": "frieze",

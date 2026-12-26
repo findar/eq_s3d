@@ -18,14 +18,14 @@
   },
   "seed": 1877
  },
- "seconds": 9.3,
+ "seconds": 8.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "35dea941a8924c70",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "4729/4863/17858",
+  "faces": "4735/4879/17890",
   "failed": [],
   "detail": "a6ae2cadfb5eccc7"
  },
@@ -75,11 +75,11 @@
    "liquid_fountain_water_fall_f02.dds": "a26252bcbb8a29b4",
    "liquid_fountain_water_fall_f03.dds": "60602a2a8f89c708",
    "liquid_fountain_water.txt": "395a28559b81df43",
-   "ter_districts_breach.ter": "9893551542d48d16",
+   "ter_districts_breach.ter": "cb58f0ce520c43a1",
    "liquid_fountain_water_f07.dds": "4e227dd4ed5c789d",
-   "(the archive)": "4328e42d9fa6b48d"
+   "(the archive)": "5e8a4db47eda3cef"
   },
-  "districts_breach.glb": "86f70e8606cedaec",
+  "districts_breach.glb": "d2c3dab2dbbb6232",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -120,14 +120,14 @@
   "districts_breach.zone.json": {
    "name": "90a34129c7a94320",
    "bounds": "fe35763c19054a5c",
-   "metrics": "ac2699b96cdf8329",
+   "metrics": "f37a4cd99c0ca203",
    "lights": "efc63c27f90ed9c5",
    "regions": "727cb6edc12562cc",
    "rooms": "a76fff8c31b4171e",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "79f886c5e26fc1ac",
+   "textures": "5ee8838144adedae",
    "districts": "2b5391298e009328",
    "corridors": "db1ef6dfffd6bd6a",
    "sockets": "171d44170cc98f4b",

@@ -135,11 +135,12 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: the keep went mostly level (a giant's fortress stood too tall for its hill).
 #: Recaptured by S-493 tasks 1 and 5: rock walls bring their own roofs (materials), and floors and
 #: roofs in laid pictures lie flat (the Outlines' lift and drop, and what reads them).
-# classic_eq 16/1 and tomb 30/3 recaptured by S-501 task 1: the painted pack has a frieze and a
-# panel picture for their built rooms, which now name them (`wall_frieze`, `wall_panel`).
+#: The first classic_eq case and tomb 30/3 were recaptured by S-501 task 1 (painted friezes and
+#: panels), and classic_eq again by S-494 task 1: only the doorway frames moved it (two brick
+#: rooms take dungeon_doorframe_wall; with it taken out S-501's hash holds).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "60b62aa160d3fb7241afd8268bba6134cc4270af83c25e32de44ba74ab4df398",
+        "43592c5fc9217c139848250392894482f469bd1dd5907d05a800d184ce4ae108",
     ('warren', 16, 2, ()):
         "95704ac1bd64c3699ec9ec3c5b18b5108523559cd31a67c55a070157ba7f78d2",
     ('tomb', 30, 3, ()):

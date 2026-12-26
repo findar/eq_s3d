@@ -35,8 +35,9 @@ BANDS = {
     "rough": {"axis": (.37, .57), "plumb": (.96, 1), "edge": (10, 14), "run": (17, 31), "fill": (.67, .74),
               "floor_relief": (0, 5.4), "floor_flat": (.63, .93), "ceil_spread": (.06, .65),
               "ceil_flat": (.34, .88)},
+    # hewn's floor_flat has no top: its paving lies flat since S-493 task 5, above the stock 0.90.
     "hewn": {"axis": (.52, .69), "plumb": (.95, 1), "edge": (7, 14), "run": (23, 27), "fill": (.70, .74),
-             "floor_relief": (0, 4.9), "floor_flat": (.51, .90), "ceil_spread": (.21, .54),
+             "floor_relief": (0, 4.9), "floor_flat": (.51, 1), "ceil_spread": (.21, .54),
              "ceil_flat": (.48, .74)},
     "built": {"axis": (.71, .96), "plumb": (.97, 1), "edge": (5, 14), "run": (28, 39), "fill": (.71, .76),
               "floor_relief": (0, .5), "floor_flat": (.84, 1), "ceil_spread": (0, .27),

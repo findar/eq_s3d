@@ -16,7 +16,7 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "194/194/920",
+  "faces": "176/176/848",
   "failed": [],
   "detail": "66da9ef9a06b3b2a"
  },
@@ -34,11 +34,11 @@
    "city_ceiling.dds": "981c46bc67a0dde1",
    "city_dramatic.zon": "d63f2c00b0fecebb",
    "city_wall.dds": "4b29ecbb69551d61",
-   "ter_city_dramatic.ter": "043424e7c3c90eee",
+   "ter_city_dramatic.ter": "47372d34c3dfe392",
    "city_floor.dds": "27f5f5d0b56c5839",
-   "(the archive)": "00d32b3ee812bdd4"
+   "(the archive)": "af68dc5a5c360d13"
   },
-  "city_dramatic.glb": "422817cfd62e7f60",
+  "city_dramatic.glb": "08742d725e3e5bbd",
   "city_dramatic.rooms.json": {
    "recipe": "11b44a6c0be32e9b",
    "rooms": "4f53cda18c2baa0c",
@@ -77,14 +77,14 @@
   "city_dramatic.zone.json": {
    "name": "cbdf3395a8b21a63",
    "bounds": "20f717d1148b0dac",
-   "metrics": "4d1ad5d954531939",
+   "metrics": "4908e3f406b47fd8",
    "lights": "7c152630f5eabb5b",
    "regions": "4f53cda18c2baa0c",
    "rooms": "730321a17150207d",
    "gates": "4f53cda18c2baa0c",
    "content": "d53299108cfb9587",
    "zone_type": "b295162ccd7483bc",
-   "textures": "152f5113951102ca",
+   "textures": "8951dc004e0d72ff",
    "sockets": "942bd14df38f10cb",
    "seeds": "e87d6135f79efdda",
    "layout": "00e42dda710d3571"

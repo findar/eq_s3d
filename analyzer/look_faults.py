@@ -140,8 +140,9 @@ def wall_sills(faces: Faces) -> Count:
     """Doorway floors in a wall's picture that a player sees underfoot, of all doorways (two
     a passage). A doorway's floor is the flat faces at a passage's end; it counts when there
     are 8 square units of wall picture among them and, looking down on them, the wall picture
-    is the face on top over more than 0.6 of their area."""
-    wall = np.char.endswith(faces.name, "_wall")
+    is the face on top over more than 0.6 of their area. A threshold in the frame's own stone
+    (``*_doorframe_wall``) is no strip of wall, so those faces are not counted (S-494-Req-2)."""
+    wall = np.char.endswith(faces.name, "_wall") & ~np.char.endswith(faces.name, "_doorframe_wall")
     flat_wall = wall & (faces.normal[:, 2] > 0.8) & ~faces.liquid
     walls, others = faces.zone.keep(wall), faces.zone.keep(~wall)
     down = np.array([0.0, 0.0, -1.0])
@@ -421,7 +422,8 @@ def square_boulders(faces: Faces) -> Count:
 COUNTS: Tuple[Tuple[str, str, Callable[[Faces], Count]], ...] = (
     ("Bent floors", "rooms with a laid floor that is bent", bent_floors),
     ("Bent roofs", "rooms with a laid roof that is bent", bent_roofs),
-    ("Sills", "doorway floors in a wall's picture seen underfoot, of all doorways", wall_sills),
+    ("Sills", "doorway floors in a wall's picture, a frame's threshold aside, seen underfoot, of all doorways",
+     wall_sills),
     ("Bare brick", "doorways in a brick wall with no frame", unframed_brick),
     ("Bare stones", "doorways in a wall of set stones with no frame", unframed_stones),
     ("Cut breaks", "breaks in the picture at the joints of a cut's sides, of all joints",

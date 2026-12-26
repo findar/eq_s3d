@@ -41,11 +41,11 @@
    "fortress_doorframe_wall.dds": "e14e3fa029fb3364",
    "fortress_floor.dds": "2066bdb4da22f3e8",
    "doorway_wall_wood_trimsheet_wall.dds": "d68414a8a5ad3730",
-   "ter_dungeon_graph.ter": "81a62e4ad8f43ad2",
+   "ter_dungeon_graph.ter": "35dce5c9e604554c",
    "fortress_panel_wall.dds": "a2db33a667091dd0",
-   "(the archive)": "5fa4fe199cc35ac9"
+   "(the archive)": "4364f1b0bdc306ee"
   },
-  "dungeon_graph.glb": "e37b59a8f3d3b317",
+  "dungeon_graph.glb": "69b168379864419b",
   "dungeon_graph.rooms.json": {
    "recipe": "33997231d3f9d975",
    "rooms": "4f53cda18c2baa0c",
@@ -85,14 +85,14 @@
   "dungeon_graph.zone.json": {
    "name": "8b45f073c11d8615",
    "bounds": "3a8db8509c946eec",
-   "metrics": "ad7d81627008e623",
+   "metrics": "721c9c485195afdb",
    "lights": "cf86e291d0c62eef",
    "regions": "4f53cda18c2baa0c",
    "rooms": "28f1889b7139c983",
    "gates": "f933d49bad6babb2",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "53c2b022fa085f6c",
+   "textures": "2f6ef1663a6bc8ab",
    "sockets": "b784bf5148df7ad3",
    "seeds": "1833ae11a9b48f92",
    "layout": "be1375a55dbff740"

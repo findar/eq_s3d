@@ -32,7 +32,10 @@ from generators.geometry import SURROUND_SNAP, build_mesh
 from generators.textures.recipes import resolve
 
 ZONES = {"fortress": {}, "temple": {}, "tomb": {"walls": "built"},
-         "sunken_ruin": {"walls": "built"}, "mine_delve": {"walls": "built"}}
+         "sunken_ruin": {"walls": "built"}, "mine_delve": {"walls": "built"},
+         # Framed since every laid wall is (S-494-Req-1), in the plain dungeon's stone.
+         "war_city": {"walls": "built"}, "corrupted_sanctum": {"walls": "built"},
+         "warren": {"walls": "built"}}
 SAME = 0.05         # how alike the two sides' steps are, in u
 RISE = 0.25         # how far apart the heights measured are, in u
 

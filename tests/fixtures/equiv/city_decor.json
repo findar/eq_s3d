@@ -17,7 +17,7 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "248/248/1168",
+  "faces": "220/220/1056",
   "failed": [],
   "detail": "989479ff611ca010"
  },
@@ -46,7 +46,7 @@
    "obj_eqsdoor_084.mod": "4d854476eb8b7b7d",
    "prop_fixture_a760258d5a.dds": "f5dc5392a1e1ecfc",
    "city_floor.dds": "27f5f5d0b56c5839",
-   "city_decor.zon": "ce372186aac70801",
+   "city_decor.zon": "7b31a5a13f576d82",
    "prop_fixture_candle_stand.mod": "3cfc53852285e608",
    "prop_fixture_table.mod": "e27c79f04d2bf0f3",
    "prop_fixture_rock.mod": "b64cd8d23cc3f8ff",
@@ -58,18 +58,18 @@
    "prop_fixture_torch.mod": "53b0f2213a70a6cb",
    "eqs_door.dds": "d9d08a07fe8de46b",
    "prop_fixture_a907851a01.dds": "1214bc5ccec7427d",
-   "ter_city_decor.ter": "18333e36ab04059a",
+   "ter_city_decor.ter": "ab3f18ea142ce07a",
    "prop_fixture_plant.mod": "f6b2157429e4f898",
    "prop_fixture_f570d88d5f.dds": "35a22c8c6103491c",
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "208ba4c6f2067b9f"
+   "(the archive)": "3bb65c6a0e79d065"
   },
-  "city_decor.glb": "84c1a45675dcaece",
+  "city_decor.glb": "9ffaa9e138d687fe",
   "city_decor.rooms.json": {
    "recipe": "8d57f79eac18b202",
-   "rooms": "8aa75ca270f7bef3",
+   "rooms": "254a8685c2a9d8f7",
    "version": "d4735e3a265e16ee"
   },
   "city_decor.spec.json": {
@@ -105,16 +105,16 @@
   "city_decor.zone.json": {
    "name": "e70200b71bc372c2",
    "bounds": "c7d0549bc02881c0",
-   "metrics": "e7a19764ea64ce93",
-   "lights": "65691c476acde413",
+   "metrics": "e0308f599e9dfa7a",
+   "lights": "aabb383d4b84a6b6",
    "regions": "4f53cda18c2baa0c",
    "rooms": "aa1ce198021485fa",
    "gates": "699ebf4805d655ec",
    "content": "d53299108cfb9587",
    "zone_type": "b295162ccd7483bc",
-   "textures": "9af36b5fe85a0312",
+   "textures": "6c1dc452865ff3a7",
    "decor": "713470bc6da4ed70",
-   "corridors": "7fef205422ac226b",
+   "corridors": "25c5509e4924cc7c",
    "sockets": "f87a9bd040835b65",
    "seeds": "c4b43ce461508717",
    "layout": "561e5a46eb437483"

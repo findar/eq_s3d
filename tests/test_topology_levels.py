@@ -192,12 +192,13 @@ def _spec_hash(spec) -> str:
 # climax's own draw, so room_11 grows in place and every other room stands as drawn.
 # classic_eq, warren and ogre recaptured by S-493 tasks 1 and 5 (roofs of the walls' rock; laid
 # floors and roofs flat); ogre by task 5 alone. No room or corridor moves in plan.
-# classic_eq recaptured by S-501 task 1: the painted pack has a frieze and a panel picture for
-# its built rooms, which now name them (`wall_frieze`, `wall_panel`). Nothing moves in plan.
+# classic_eq recaptured by S-501 task 1 (the painted pack has a frieze and a panel picture for
+# its built rooms, which now name them: `wall_frieze`, `wall_panel`), and by S-494 task 1: its
+# brick rooms take dungeon_doorframe_wall and the spec that material. Nothing moves in plan.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "bd33708d1e7a62d8a716e3e10d523adca1f8bee191d230abadf472bb6c0f1363"),
+                   "07067ddab20ee1ee41656990b86b8718eac9f0708b20f43b5e02ac2f6bb257e6"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
