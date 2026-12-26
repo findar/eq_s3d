@@ -56,13 +56,14 @@ class Side(NamedTuple):
 class Ground(NamedTuple):
     """What a pillar stands on and under, world heights: the lowest floor its foot reaches and the
     floor its foot is measured from, the lowest and the highest roof over its head, and the roof at
-    a point."""
+    a point. ``sunk``: the foot goes down under the room's floor, into a floor cut."""
 
     foot: float
     floor: float
     low: float
     high: float
     roof: Callable[[float, float], float]
+    sunk: bool = False
 
 
 # Outlines
@@ -139,19 +140,21 @@ def ground_of(room: RoomSpec, points: Sequence[Flat], out: float, water: float =
     """What a pillar of ``room`` on ``points`` stands on and under, its head ``out`` out. A foot
     over a sunken floor goes down to its bed, and in a flooded room (``water``, its line) the foot
     is as tall over the water as it is over a dry floor."""
-    z0, z1 = room.floor_z, room.floor_z + room.height
+    # Plain floats: a spec just planned may hold numpy's, whose sums round another way than a
+    # reloaded spec's, and a zone rebuilt from its spec must come out the same.
+    z0, z1, water = float(room.floor_z), float(room.floor_z + room.height), float(water)
     base = moved(points, FOOT_OUT * scale_of(points))
     foot, floor = z0, z0
     for cut in room.features:
         if cut.kind in CUT_KINDS and _meet(base, corners_of(cut.plan)):
-            foot = min(foot, z0 + cut.height)
+            foot = min(foot, z0 + float(cut.height))
     if room.outline is None:
-        return Ground(foot, max(floor, water), z1, z1, lambda _x, _y: z1)
+        return Ground(foot, max(floor, water), z1, z1, lambda _x, _y: z1, foot < z0 - 0.05)
     outline = room.outline
-    floor = max(floor + outline.relief_over(outline.lift, base)[1], water)
-    least, most = outline.relief_over(outline.drop, moved(points, out))
+    floor = max(floor + float(outline.relief_over(outline.lift, base)[1]), water)
+    least, most = (float(v) for v in outline.relief_over(outline.drop, moved(points, out)))
     return Ground(foot, floor, z1 - most, z1 - least,
-                  lambda x, y: z1 - outline.relief_at(outline.drop, x, y))
+                  lambda x, y: z1 - float(outline.relief_at(outline.drop, x, y)), foot < z0 - 0.05)
 
 
 def _between(least: float, share: float, most: float) -> float:
@@ -221,6 +224,16 @@ def end(ring: Sequence[Point], up: bool) -> List[Side]:
             for a, b in zip(points, points[1:] + points[:1])]
 
 
+def _floor_caps(rings: Sequence[Sequence[Point]], ground: Ground) -> List[Side]:
+    """Where the skin goes down into a sunken floor, two faces back to back inside it at the
+    floor, seen by nobody (``pillar_faces`` keeps the upper one from reading as floor). The walk gate reads a room's faces from its floor up, and without them
+    the ring at the floor is an edge only one face uses."""
+    if not ground.sunk or rings[0][0][2] >= ground.floor - 0.5:
+        return []
+    ring = next(r for r in rings[1:] if abs(r[0][2] - ground.floor) < 1e-6)
+    return end(ring, True) + end(ring, False)
+
+
 def _at(points: Sequence[Flat], z: float) -> List[Point]:
     return [(x, y, z) for x, y in points]
 
@@ -266,7 +279,7 @@ def foot_and_cap(points: Sequence[Flat], ground: Ground, out: float, scale: floa
         else:                                           # no room in 70 triangles for a ledge
             rings.append(neck)
             parts.append(SPREAD)
-    return loft(rings, parts) + end(rings[0], False) + end(rings[-1], True)
+    return loft(rings, parts) + end(rings[0], False) + end(rings[-1], True) + _floor_caps(rings, ground)
 
 
 def _way_out(points: Sequence[Flat], middle: Flat, angle: float) -> float:
@@ -348,7 +361,7 @@ def flared_rock(points: Sequence[Flat], ground: Ground, out: float, scale: float
     # straight up and no ring is much worse off than another.
     round_of = [sum(shares) / len(rings) for shares in zip(*(_shares(ring) for ring in rings))]
     return (loft(rings, [ROCK] * (len(rings) - 1), round_of)
-            + end(rings[0], False) + end(rings[-1], True))
+            + end(rings[0], False) + end(rings[-1], True) + _floor_caps(rings, ground))
 
 
 def pillar_of(room: RoomSpec, feature: Feature, laid: bool, water: float = -math.inf) -> List[Side]:

@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 from typing import List, Tuple
 
-from ..room_features import BOULDER, PLINTH
+from ..room_features import BOULDER, NOT_SOLID, PLINTH
 from ..zone_spec import RoomSpec, ZoneSpec
 from .boulder import room_rock
 from .courses import corners_of, moved
@@ -64,7 +64,8 @@ def feature_top_faces(tri, up, spec: ZoneSpec):
 
 def pillar_faces(tri, up, spec: ZoneSpec):
     """(M,) bool: which of the triangles are an up-facing face of a pillar that reaches the roof:
-    its foot's shoulder, its cap's top. By place, since a reader does not know what a pillar is cut
+    its foot's shoulder, its cap's top, and, over a floor cut, the face that closes it at the room's
+    floor (``pillars._floor_caps``). By place, since a reader does not know what a pillar is cut
     from: every corner lies over the pillar's outline or its head's edge, and no lower than the
     top of its foot block. A pillar has other sides there, so the walk gate keeps these as
     walls."""
@@ -76,6 +77,7 @@ def pillar_faces(tri, up, spec: ZoneSpec):
         return out
     low, high = tri[ups].min(axis=1), tri[ups].max(axis=1)
     for room in spec.rooms:
+        cut = any(f.kind in NOT_SOLID and f.height < 0 for f in room.features)
         for feat in room.features:
             if not reaches_roof(feat):
                 continue
@@ -85,7 +87,9 @@ def pillar_faces(tri, up, spec: ZoneSpec):
                      & (high[:, 2] <= room.floor_z + room.height + 0.1)]
             if not len(at):
                 continue
-            at = at[tri[at][:, :, 2].min(axis=1) >= lowest_ledge(room, feat)]
+            z = tri[at][:, :, 2]
+            level = (np.ptp(z, axis=1) < 0.01) & (z[:, 0] >= room.floor_z - 0.01) & cut
+            at = at[(z.min(axis=1) >= lowest_ledge(room, feat)) | level]
             if len(at):
                 out[at] |= _all_inside(tri[at][:, :, :2], ring)
     return out
