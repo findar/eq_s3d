@@ -191,6 +191,11 @@ The throne is our own model now, so the site shows it. The link asks for Decor n
   (x -214 to -62, y 581 to 689) is 9.07 u high with its steps on the south; the south side
   (x -188 to -89, y 455 to 473, 18.6 u deep) is 13.49 u high with its steps on the north. The
   boss point is on the walkway at its west end, and one pillar stands on the walkway.
+- 427.3 re-read at S-496 task 3, which gave the warren its own surfaces and so laid its zones
+  anew (the link builds and passes the walk check in one attempt). Ogre 12 room_11: still the
+  throne room with an aisle, 150 x 234 u, one door (corr_9, east), the north side 9.0 u high and
+  the narrow south side 13.3 u, the throne on the walkway's floor at its west end, one pillar on
+  the walkway.
 - 427.1 and 427.2 re-read at S-455 task 10 (the fortress walked round: a hall between the wings'
   roots, the throne up a stair hall), with `plan_to_spec` at each link's settings; an aisle is
   two daises with their steps facing each other. Sarnak 13 room_11: still the throne room with

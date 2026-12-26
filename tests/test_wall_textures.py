@@ -53,7 +53,9 @@ def test_built_is_untouched_masonry():
 
 
 def test_a_themes_character_stays():
-    """An ice keep's walls stay ice under Rough; a lava forge's basalt stays basalt."""
+    """An ice keep's walls stay ice under Rough, a warren's scooped clay stays earth (S-496);
+    a lava forge's basalt stays basalt."""
+    assert _families(_spec("warren", "rough"), "wall") == {"earth"}
     assert _families(_spec("ice_keep", "rough"), "wall") == {"ice"}
     spec = _spec("lava_forge", "rough")
     assert _families(spec, "wall") == {"cave_rock"}
@@ -101,7 +103,7 @@ def test_recipe_file_still_parses():
     assert "cave_rock" in load_recipes().families
 
 
-@pytest.mark.parametrize("theme, walls", [("warren", "rough"), ("mine_delve", "hewn")])
+@pytest.mark.parametrize("theme, walls", [("temple", "rough"), ("mine_delve", "hewn")])
 def test_a_rock_style_gets_rock_walls_on_any_theme(theme, walls):
     assert _families(_spec(theme, walls), "wall") == {"cave_rock"}
 

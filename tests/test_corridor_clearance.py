@@ -390,7 +390,10 @@ def test_unraced_clash_moves_a_stair_round_the_links_in_its_way():
     room_7-room_3 clashed with room_6-room_3, and every other route of the stair met
     room_4-room_7's stair; the conflict pass dropped room_7-room_3. Unraced zones now take the
     moves raced ones do: the stair takes another route and the stair in its way moves too,
-    and every link is built, clear of every room and corridor. Seed 49 since warrens grow
+    and every link is built, clear of every room and corridor. Seed 111 since S-496 laid the
+    warrens anew (the warren's own stone): the first from 49 where a stair goes round a link
+    in its way and every link is built: the stair room_2-room_6 goes round room_2-room_5,
+    which takes another route. Before it, seed 49 since warrens grow
     infested wings: seed 3 is laid anew and no stair there goes round a link; of unraced warren
     seeds 4-49 a stair goes round the links in its way in 6, 13 and 49, and 49 is the first with
     every link built: the stair room_1-room_4 clashed with room_1-room_6, and takes another
@@ -398,10 +401,9 @@ def test_unraced_clash_moves_a_stair_round_the_links_in_its_way():
     which move of ``_resolve_conflicts`` clears each clash."""
     plan = ZonePlan(name="m", zone_type="dungeon", dungeon_theme="warren", room_count=12,
                     verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=49)     # 3 until the warren's wings
+    spec = plan_to_spec(plan, seed=111)    # 3 until the warren's wings, 49 until S-496
     built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
-    assert {frozenset(("room_1", "room_4")), frozenset(("room_1", "room_6")),
-            frozenset(("room_9", "room_4"))} <= built
+    assert {frozenset(("room_2", "room_6")), frozenset(("room_2", "room_5"))} <= built
     assert spec.layout["edge_fidelity"] == 1.0
     assert clearance_violations(spec) == []
 
