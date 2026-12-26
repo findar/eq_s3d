@@ -86,7 +86,7 @@ from generators.shapes.bridges import _bridge_slots, bridge_layout
 from generators.shapes.doors import _door_openings, drop_end
 from generators.shapes.routes import _waypoint_zs
 from generators.shapes.stairs import is_auto_stair, stair_layout
-from generators.shapes.tops import _solid_ring, feature_top_faces
+from generators.shapes.tops import _solid_ring, boulder_faces, lid_faces
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 from scene import Scene
 
@@ -1474,10 +1474,11 @@ def build_walk_surface(ter: ColumnMesh, agent: AgentModel, *,
     through them. Generated dungeon/city meshes are all solid, so this leaves
     their results unchanged.
 
-    With ``spec``, its shown Feature tops (step 43: a plinth's, a boulder's, a short
-    pillar's, faced up so they draw) are read as the down-facing lid under each is:
-    neither floor nor solid, so the gate sees the solid as it did before they drew
-    (:func:`generators.geometry.feature_top_faces`), and the floor running on inside each of
+    With ``spec``, its shown level Feature tops (step 43: a plinth's, a short pillar's,
+    faced up so they draw) are read as the down-facing lid under each is: neither floor nor
+    solid, so the gate sees the solid as it did before they drew. A boulder's up-facing faces
+    (step 497) are no floor either, but stay solid: a rock has no other sides
+    (:func:`generators.geometry.feature_top_faces`). The floor running on inside each of
     its solid Features is cut out as a low ceiling's is (step 103, :func:`_feature_solids`).
     ``cut_solids=False`` leaves that floor in, as a stock zone's runs on under its solids:
     the room surveys compare a generated zone with stock by finding a solid's walls over
@@ -1507,14 +1508,16 @@ def build_walk_surface(ter: ColumnMesh, agent: AgentModel, *,
     passable = (flags & FLAG_PASSABLE) != 0
     if skip_passable:
         standable &= ~passable
-    shown = (feature_top_faces(np.stack([a, b, c], axis=1), normals[:, 2] > 0, spec)
-             if spec is not None else np.zeros(len(faces), bool))
-    standable &= ~shown
+    lids = rocks = np.zeros(len(faces), bool)
+    if spec is not None:
+        corners, up = np.stack([a, b, c], axis=1), normals[:, 2] > 0
+        lids, rocks = lid_faces(corners, up, spec), boulder_faces(corners, up, spec)
+    standable &= ~(lids | rocks)
     # Headroom (steps 83, 103): a floor counts only where a player's height is clear over
     # it. A face a low ceiling covers drops out, and its clear pieces join the surface as
     # faces of their own after the mesh's (vertices likewise), so a face index under the
     # mesh's count is still its polygon.
-    solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
+    solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~lids
     # A hidden wall's faces (step 340) are never a wall to the walk: a one-way panel's far
     # face collides, so a player can't walk back through it, and the gate reads the panel
     # open as it read every panel at step 329. Which way it is walked is the layout's room
