@@ -10,14 +10,14 @@
   },
   "seed": 2
  },
- "seconds": 19.6,
+ "seconds": 13.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "253e587a16d796f5",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3508/3673/12459",
+  "faces": "3508/3673/12451",
   "failed": [],
   "detail": "f7310820f590ed43"
  },
@@ -54,11 +54,11 @@
    "liquid_lava_f08.dds": "df8d0ce16acc51e0",
    "liquid_lava.txt": "e5777a2103322c2e",
    "doorway_floor_stone_trimsheet_wall.dds": "5c67145f85a706ba",
-   "ter_tint_lava.ter": "236c24cdcc847104",
+   "ter_tint_lava.ter": "1db94268905aa4b2",
    "lava_floor.dds": "f461e77c4c6d0402",
-   "(the archive)": "d95fc7512205ad61"
+   "(the archive)": "81ff18df9274c024"
   },
-  "tint_lava.glb": "c557eefc223a01a6",
+  "tint_lava.glb": "c2df32cb4d6ff01c",
   "tint_lava.rooms.json": {
    "recipe": "5ec7e89f5707c02e",
    "rooms": "4f53cda18c2baa0c",
@@ -98,14 +98,14 @@
   "tint_lava.zone.json": {
    "name": "e3fc178aa0702f04",
    "bounds": "fa982a4facf32e75",
-   "metrics": "b82b042020c05712",
+   "metrics": "f47efa248873ee16",
    "lights": "22748dd644100b67",
    "regions": "b4d718c13b90c33e",
    "rooms": "3844b1787f0010b8",
    "gates": "4f53cda18c2baa0c",
    "content": "0639900042a7030a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "320fcd63a7fe28f8",
+   "textures": "85cd002e7bfe64ce",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "cf27a48561229170",
    "layout": "ee28566ce3677027"
