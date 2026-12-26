@@ -64,6 +64,8 @@ class PassageContext:
     mouths_done: Set[Tuple[int, float]]
     shaft_wall: Optional[int]
     cuts: Sequence[tuple]
+    #: (material, timber) of the corridor's rails (step 497), None where it has none.
+    rail: Optional[tuple] = None
 
 
 #: No corridor in flight: the values a reader saw before the first corridor or after one.

@@ -275,7 +275,20 @@ def test_corridor_continuity(case):
         )
 
 
-from tests.pbt_helpers import ramp_rises
+from collections import Counter
+
+import numpy as np
+
+from tests.pbt_helpers import face_inside, rail_footprints, ramp_rises, upward_faces
+
+
+def _floor_rises(ter_bytes, spec) -> list:
+    """``ramp_rises`` without the faces of the rails (step 497): a rail's long coping runs
+    with its slope in one face, under a clear ridge, and nobody walks there."""
+    rails = rail_footprints(spec)
+    on_rails = Counter(float(tri[:, 2].max() - tri[:, 2].min())
+                       for tri in upward_faces(ter_bytes) if face_inside(np.asarray(tri), rails))
+    return list((Counter(ramp_rises(ter_bytes, spec)) - on_rails).elements())
 
 #: Verticality that actually elevates corridors (``flat`` would make the ramp
 #: path vacuously true, so it is excluded from this property's strategy).
@@ -285,6 +298,8 @@ _elevated_verticality = st.sampled_from(["moderate", "dramatic"])
 @pytest.mark.slow
 @build_settings(20)
 @example(s=3, zone_type="dungeon", n=3, verticality="dramatic")
+# Step 497: a bridge's rail runs its ramp's whole rise in one face.
+@example(s=1, zone_type="dungeon", n=8, verticality="moderate")
 @given(
     s=seeds,
     zone_type=box_zone_types,
@@ -355,7 +370,7 @@ def test_ramp_subdivision(s, zone_type, n, verticality):
 
     with fresh_dir() as out:
         _result, ter_bytes, _zon_bytes = build_raw(spec, out)
-        rises = ramp_rises(ter_bytes, spec)
+        rises = _floor_rises(ter_bytes, spec)
 
     worst = max(rises) if rises else 0.0
     assert worst <= 2.51, (

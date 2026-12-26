@@ -15,6 +15,7 @@ tomb_panel_wall = { slot = "panel" }
 craft_trim_sill_wall = { slot = "trim" }
 craft_trim_skulls_wall = { slot = "trim" }
 doorway_floor_stone_trimsheet_wall = { slot = "doorway_sheet" }
+doorway_wall_wood_trimsheet_wall = { slot = "doorway_sheet" }
 craft_ossuary_cemented_wall = { slot = "crafted" }
 craft_ossuary_shelves_wall = { slot = "crafted" }
 craft_ossuary_wall = { slot = "crafted" }

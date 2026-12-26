@@ -363,6 +363,7 @@ def _dress_rooms(spec, plan: ZonePlan, seed: int, extra_doors=None, overlay: str
     """What a grown zone's rooms are like, then their walls, then what stands in them."""
     from generators.room_layouts import apply_features
     from generators.room_scales import draw_room_scales
+    from generators.stonework import add_rail_materials
     from generators.wall_styles import apply_walls, apply_walls_by_finish, load_styles
     asked = {name: getattr(plan, name) for name in SCALE_CONTROLS if getattr(plan, name) is not None}
     draw_room_scales(spec, seed, overlay=plan.overlay or overlay, asked=asked)
@@ -382,6 +383,7 @@ def _dress_rooms(spec, plan: ZonePlan, seed: int, extra_doors=None, overlay: str
     # each room's floor feature pool with them (step 328: by the Features control).
     semantics.settle_lava(spec, extra_doors, density=plan.features or "normal", seed=seed)
     apply_features(spec, "", seed, plan.features, extra_doors=extra_doors)
+    add_rail_materials(spec)
 
 
 def layout_engine(layout: str, rule_set: str = "", verticality: Optional[str] = None,

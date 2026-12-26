@@ -73,11 +73,11 @@ def _add_bridge_leg(mb, ends, fz, tz, bl: "BridgeLayout", height,
 
 def _add_bridge_span(mb, bl: "BridgeLayout", height, floor_mat, wall_mat,
                      ceiling_mat, passage=None) -> None:
-    """The deck (floor, underside, edges and rails) and the shaft round
+    """The deck (floor, underside and edges) and the shaft round
     it (side walls down to the lower room's ceiling, the corridor's
     ceiling across it, the two end walls), from ``bl.s0`` to ``bl.s1``.
     Subdivided like a ramp so each deck face rises at most MAX_SEG_RISE.
-    The deck and its rails are the corridor's; the shaft's walls are the
+    The deck is the corridor's (``add_corridor`` rails it); the shaft's walls are the
     bridged room's (``_bridged_wall``, step 290), so its texture changes at
     the tube's mouths and the doorways, not at the room's ceiling line."""
     from ...geometry import DECK_THICKNESS, MAX_SEG_RISE, _uv_to_xy
@@ -106,17 +106,13 @@ def _add_bridge_span(mb, bl: "BridgeLayout", height, floor_mat, wall_mat,
         p1 = bl.s0 + (bl.s1 - bl.s0) * (i + 1) / n
         za, zb = bl.z_at(p0), bl.z_at(p1)
         quad = mb._facing_quad
-        # Deck: floor, underside, its two edges and a rail on each edge
-        # (both faces of a thin wall).
+        # Deck: floor, underside and its two edges.
         quad([P(p0, d0, za), P(p1, d0, zb), P(p1, d1, zb), P(p0, d1, za)], up, floor_mat)
         quad([P(p0, d0, za - t), P(p1, d0, zb - t), P(p1, d1, zb - t), P(p0, d1, za - t)],
              down, wall_mat)
         for v, out in ((d0, neg(V)), (d1, V)):
             quad([P(p0, v, za - t), P(p1, v, zb - t), P(p1, v, zb), P(p0, v, za)],
                  out, wall_mat)
-            for face in (out, neg(out)):
-                quad([P(p0, v, za), P(p1, v, zb), P(p1, v, zb + bl.rail),
-                      P(p0, v, za + bl.rail)], face, wall_mat)
         # Shaft: side walls from the lower ceiling to the corridor's
         # ceiling, and that ceiling across the whole slot.
         for v, inward in ((w0, V), (w1, neg(V))):

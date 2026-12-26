@@ -149,16 +149,19 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
+    # step 497 task 11: the spec also names the material its rails wear
     ('warren', 16, 2, ()):
-        "bc56a9ca52971bb750d1f0384eeb40fabc415807ec2c461ec67791308f888ee7",
+        "0c96646e8e5a306a51ca9aa7d422645ddbe5ce8e120ac154782bc31ca67e79c2",
     ('tomb', 30, 3, ()):
         "d5d372968724aaab0faaee9d91e46fd776d4b50dd9331ed7085da35716ccd187",
+    # step 497 task 11: the spec also names the material its rails wear
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "a34883759302b18b47c2ba2d00bf3c1fc4efbbf576a22314036d4802883279c1",
+        "d9ae75b3d014e4e6aa4e0b1997a439300c00654398469111f19ebb434c88aeac",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
         "96f4fcacd683a6c1e69453219319c3fcf0f2b00a77ad0725e12c18216e439085",
+    # step 497 task 11: the spec also names the material its rails wear
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "112cdf610013dadb3c629f5d7a6c94622c2ae89bbd5e56d3ca057d2815be0168",
+        "28384b893e1a3d7acf7c15254cea794949410f21ab4ee28c842edd3f28849ee9",
     ('linear', 30, 7, ()):
         "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
 }

@@ -23,6 +23,7 @@ Task 3 merged in `bb65f66e` and `87ba719d`.
 10. **A frame in an iron wall is the owner's iron casing** (the lead, 2026-12-26), laid along its bars. Timber stays in the fortress, the warren, the mine and the cave, as the owner's rule for frames has it ([task 15](cards/15-steps-posts.md)).
 11. **A pillar is a column, style d** (the owner's pick, 2026-12-26): an eight-sided shaft on a square base under a spreading head. In rock and ice it is a cut shaft between two rough blocks. Judges had taken the plain square block for a piece of wall left standing; this one reads as a column at once in every theme.
 12. **A long level passage has frames across it, way a** (the owner's pick, 2026-12-26): stone at even steps, like the frames at the doors, and wooden pit props where a tunnel is dug. It breaks the length up the most of the five.
+13. **What a shape is cut from is `generators/stonework.py`** (`stone_of`, `dressed_of`; task 11). A rail's flat tops lie under a clear ridge and are no floor: a check that reads up-facing faces as floor leaves them out.
 
 ## Follow-ups
 

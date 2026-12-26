@@ -492,21 +492,22 @@ def _wall_materials():
     return spec.materials
 
 
-def test_a_rails_post_is_open_only_where_it_runs_into_the_top_rail():
+@pytest.mark.parametrize("timber", [True, False], ids=["timber", "low wall"])
+def test_every_part_of_a_rail_is_a_closed_solid(timber):
     mb = MeshBuilder()
     stone = mb.material_id(_wall_materials()["wall"])
-    # A level stretch of rail 10 u long at a well's edge, its top rail 4 u over the floor.
-    mb._rail_posts(0.0, True, [(0.0, 10.0, 0.0)], [0.0, 10.0], [4.0, 4.0], 0.5, 2.0, 0.5, 0.4, stone)
+    # A level stretch of rail 10 u long at a well's edge, its top 4 u over the floor.
+    lanes = ((20.0, 20.0), (20.0, 20.0))
+    mb._well_rail(0.0, True, [(0.0, 10.0, 0.0, 20.0, 20.0, lanes)], [0.0, 10.0], [4.25, 4.25],
+                  6.0, (stone, timber))
 
     def at(i):
         v = mb.vertices[i]
         return round(v.x, 3), round(v.y, 3), round(v.z, 3)
 
-    uses = Counter(tuple(sorted((at(a), at(b)))) for p in mb.polygons
-                   for a, b in ((p.v1, p.v2), (p.v2, p.v3), (p.v3, p.v1)))
-    open_edges = [edge for edge, count in uses.items() if count == 1]
-    top = max(end[2] for edge in uses for end in edge)
-    assert open_edges and all(a[2] == b[2] == top for a, b in open_edges), sorted(open_edges)
+    edges = Counter((at(a), at(b)) for p in mb.polygons if p.material == stone
+                    for a, b in ((p.v1, p.v2), (p.v2, p.v3), (p.v3, p.v1)))
+    assert edges and not [e for e in edges if edges[e[::-1]] != edges[e]]
 
 
 @pytest.mark.parametrize("drop", [0.003, 7.0], ids=["falls 0.003 u", "drops 7 u"])

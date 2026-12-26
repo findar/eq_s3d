@@ -123,6 +123,7 @@ PLANNERS = ("corridor_route", "_room_rects", "bridge_layout", "winding_legs", "t
             "_bend_square", "build_leg",                    # ladders.build_leg
             "_lay_corridor_grid", "_lay_door_sills", "_cover_hall",     # the floors' passes
             "_add_corridor_flood",                                      # the liquids' pass
+            "_rail_look", "_bridge_rails",                              # the rails' passes
             "drop_end",     # shapes.doors: a pure reader of which end of a drop is the lower one
             "material_id", "PassageContext")
 BUILTINS = ("len", "list", "set", "range", "abs", "bool", "getattr")

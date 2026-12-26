@@ -171,7 +171,7 @@ def _rail_run(hi, z1, eps: float = 1e-6):
     return (0.0, s) if h0 > h1 else (s, 1.0)
 
 
-def _well_walls(mb, rec, um, along_x, rail, wall_mat, over=-math.inf):
+def _well_walls(mb, rec, um, along_x, rail, wall_mat, over=-math.inf, look=None):
     """Close a railed or open well (step 178): the plane ``u = um`` between
     a Switchback's or tower's two lanes, which their pieces (``rec``, as
     ``_stair_piece`` records them) leave unwalled. At each depth, each
@@ -180,6 +180,8 @@ def _well_walls(mb, rec, um, along_x, rail, wall_mat, over=-math.inf):
     higher of the two floors up to the lower ceiling: ``rail`` over it where
     the two floors are more than ``over`` apart (all of a railed well's, a
     partly open well's past ``SAFE_FALL``, step 225), else from the floor.
+    Two floors of one height are never railed: there is nothing to fall from
+    (step 497).
     Elsewhere a lane's span faces a wall: the other lane's slab, its floor's
     edge or a rail (zero thick, a face to each lane). A piece across both
     lanes (a turning landing) is open on the plane, so it counts on both,
@@ -190,7 +192,8 @@ def _well_walls(mb, rec, um, along_x, rail, wall_mat, over=-math.inf):
     Step 322 (S-322-Req-1): the rail's panel (from the higher floor to
     ``rail`` over it, where the lanes' spaces meet over it) is drawn clear
     (``RAIL_CLEAR``), still collided with, and the rail the player sees is
-    built on it (``_well_rail``)."""
+    built on it (``_well_rail``) as ``look`` says, (material, timber); None is a
+    low wall in the wall's material."""
     from ..geometry import (MaterialSpec, RAIL_CLEAR, RAIL_CLEAR_TEXTURE, RAIL_H, _rail_line_at,
                             _well_spans)
 
@@ -198,7 +201,7 @@ def _well_walls(mb, rec, um, along_x, rail, wall_mat, over=-math.inf):
         fa, fb = a[0][0], b[0][0]
         if a == b and (round(fa, 6), round(a[1][0], 6), round(a[1][1], 6)) in both:
             return 0.0
-        return rail if abs(fa - fb) > over + 1e-9 else 0.0
+        return rail if abs(fa - fb) > max(over, 1e-6) + 1e-9 else 0.0
 
     stretches, runs = [], []
     for p, q, spans in _well_spans(rec, um):
@@ -212,9 +215,11 @@ def _well_walls(mb, rec, um, along_x, rail, wall_mat, over=-math.inf):
                 key = None
                 if run is not None:
                     key = len(runs)
+                    lanes = tuple(tuple(c[0] + (c[1] - c[0]) * s for s in run)
+                                  for c in (a[1], b[1]))
                     runs.append((p + (q - p) * run[0], p + (q - p) * run[1], top,
                                  hi[0] + (hi[1] - hi[0]) * run[0],
-                                 hi[0] + (hi[1] - hi[0]) * run[1]))
+                                 hi[0] + (hi[1] - hi[0]) * run[1], lanes))
                 pairs.append((top, up, hi, run, key))
         stretches.append((p, q, spans, pairs))
     chains, line_of = _rail_chains(runs, rail)
@@ -241,7 +246,7 @@ def _well_walls(mb, rec, um, along_x, rail, wall_mat, over=-math.inf):
                                   clear if in_band else wall_mat)
     h = rail / RAIL_H
     for ch, vs, zs in chains:
-        mb._well_rail(um, along_x, ch, vs, zs, h, wall_mat)
+        mb._well_rail(um, along_x, ch, vs, zs, h, look or (wall_mat, False))
 
 
 def _well_face(mb, along_x, um, w0, w1, lo, hi, k, wall_mat):
