@@ -88,6 +88,8 @@ def test_the_generator_reads_its_numbers_from_the_sheet():
     assert (matched.FRIEZE_PX, matched.PANEL_PX, matched.MIN_PITCH, matched.MIN_FIT) == \
         (mt["frieze_px"], mt["panel_px"], mt["min_pitch"], mt["min_fit"])
     assert matched.SIZE == load_sheet()["tile_px"]
+    from generators.textures.sheet import vault_panels
+    assert [vault_panels(layout) for layout in ("rib", "coffered", "barrel")] == [2, 4, 1]
     from generators.textures.painters import crafted
     bones = load_sheet()["ossuary"]
     assert crafted.SILL == bones["sill"] and crafted.SHELVES == bones["shelves"] and crafted.SKULL_COURSE == tuple(bones["skull_course"].values())

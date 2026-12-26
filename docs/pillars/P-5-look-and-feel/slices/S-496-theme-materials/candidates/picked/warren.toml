@@ -1,0 +1,41 @@
+# rules/themes/warren.toml -- the theme warren: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
+
+place = 30
+colours_hold = "every zone"
+dug = true
+races_dig = true
+beside = ["sunken_ruin", "ice_keep", "cave"]
+against = ["fortress", "war_city", "tomb", "corrupted_sanctum", "mine_delve"]
+
+[colours.floor]
+rgb = [92, 78, 60]
+words = "packed earth floor, straw and droppings"
+
+[colours.wall]
+rgb = [108, 90, 68]
+words = "dug earthen burrow wall, roots"
+
+[liquids]
+water = "swamp_water"
+slime = "bog_mud"
+
+[wood]
+painter = "crude_timber"
+
+[[surfaces]]
+surface = "wall"
+family = "earth"
+params = { mottle = 0.7, grain = 0.5, pebbles = 0.25 }
+
+[[surfaces]]
+surface = "floor"
+family = "earth"
+params = { mottle = 0.5, grain = 0.6, pebbles = 0.15 }
+
+[[surfaces]]
+surface = "ceiling"
+family = "earth"
+params = { mottle = 0.6, grain = 0.4, pebbles = 0.1 }

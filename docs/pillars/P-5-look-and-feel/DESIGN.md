@@ -94,8 +94,11 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   ([step 289](slices/S-289-earth-recipe/tasks.md)).
 - A built room's floor, with any covered band on it, is laid on the room's own tile grid,
   counted from its wall corner ([step 292](slices/S-292-room-floor-grid/tasks.md)). A built corridor's grid runs on from its
-  room's at one door ([step 296](slices/S-296-corridor-floor-grid/tasks.md)), with an 8 u sill
-  on the door line where it can't ([step 301](slices/S-301-door-sill/tasks.md)). The sweeps
+  room's at one door ([step 296](slices/S-296-corridor-floor-grid/tasks.md)). Where it can't, a
+  threshold lies on the door line ([step 301](slices/S-301-door-sill/tasks.md)): the doorway
+  frame's own head stones, one row of them, their joints straight under the head's. A doorway with
+  no frame gets none, and its tiles change on the bare line, as they mostly do in stock
+  ([step 494](slices/S-494-stone-edges/tasks.md)). The sweeps
   count every build's floor seams by class ([step 294](slices/S-294-sweep-floor-seams/tasks.md)),
   outdoor dungeons' too, with the Mouth as a doorway
   ([step 297](slices/S-297-outdoor-seams/tasks.md)), on the TER the build wrote
@@ -103,6 +106,11 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md). A seam
   corridor's texture changes at the finer room's door
   ([step 249](slices/S-249-door-line-seams/tasks.md)).
+- A room's laid roof is set out from its walls (`covered.roof_grids`,
+  [step 493](slices/S-493-roofs-match-walls/design.md#a-laid-roof-is-set-out-from-its-walls)):
+  whole panels start at the walls where they fit, to a tenth of a panel; where they don't, both
+  sides are cut the same, never to less than half a panel. How many panels a roof's picture holds
+  is in the texture sheet (`vault`, `panels`). A passage's roof keeps the world's grid.
 - Painters are tileable and pure. Their output is graded toward the theme's classic median and
   into the band between its 10th and 90th percentiles (`conformance.grade`). UVs repeat at the
   profile's texel density (`MaterialSpec.texel_density`), in EQ's Direct3D UV convention.
@@ -302,7 +310,10 @@ mines, warrens, fortresses and war cities, and dressed stone trim in the other t
 Separately, a room whose wall is a finished texture frames every doorway in it
 (`materials.apply_door_surrounds`, `MeshBuilder._surround_doors`, step 453). Laid brick and
 dressed stone walls frame their doors in their own masonry (`<set>_doorframe_wall`, drawn from
-the wall's own pack stone). Plaster, timber, metal, gem and carved walls take the `craft_door_*`
+the wall's own pack stone). The frames are asked for twice: when the rooms get their materials,
+which settles the order those are added in, and again on the final names, right before a room's
+look, so the plain dungeon brick has them too ([step 494](slices/S-494-stone-edges/tasks.md)). A
+city, and a dungeon with the old `classic` layout, never come that far and have none. Plaster, timber, metal, gem and carved walls take the `craft_door_*`
 frame their material calls for. Cave rock, ice and bone walls take none of their own.
 
 Every room Outline is held to one **shape contract**

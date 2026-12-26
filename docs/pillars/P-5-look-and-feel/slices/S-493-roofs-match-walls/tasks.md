@@ -34,7 +34,7 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
   - Type: agent · Size: S · Depends: 1
   - Owns: `generators/wall_styles.py`, `tests/test_wall_textures.py`; the corpus and pins, re-recorded
 
-- [ ] 6. A laid roof is set out from its walls
+- [x] 6. A laid roof is set out from its walls
   - Card: [cards/06-roof-grid.md](cards/06-roof-grid.md)
   - Type: agent · Size: M · Depends: 5, S-489/2
   - Held: allowed by the lead, in the gap before phase 5's step 5

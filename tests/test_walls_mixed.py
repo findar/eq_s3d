@@ -127,7 +127,9 @@ from generators.layout import room_links
 # All three recaptured by S-501 task 1:
 # a dungeon draws the painted pictures with no setting, and its carved bands and panels lie on
 # their courses.
-NAMED = {"rough": "f76676f5be68a33817a886c81275497df7e0ab2010d65d237143b0cd1ce2fa21", "hewn": "800cd355303730fe7646352217ffeadec393b0021ddc992601dfacb8dd8d0e91", "built": "fce9cca8df6bd44230dbe0a1b525bc68c4004420e7aa0c3b68134572f36f37c5"}
+# Built and hewn recaptured by S-494 task 2 (a threshold of the frame's stone, not a strip of
+# wall), and built again by S-493 task 6 (a laid roof is set out from its walls: roof UVs).
+NAMED = {"rough": "f76676f5be68a33817a886c81275497df7e0ab2010d65d237143b0cd1ce2fa21", "hewn": "eecf5a17aa3017923a3dcb77010c960b8ee1f5d732b317e00a72b575fa2f8022", "built": "cadc7c897ef1aeec5d52662b00e160f3fdd8452a0989545ce3b6771605dcbc89"}
 
 
 def _plan(**fields):

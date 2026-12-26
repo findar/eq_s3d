@@ -1889,7 +1889,7 @@ def hidden_material(room: RoomSpec) -> str:
 
 def register_hidden(room: RoomSpec, spec: ZoneSpec) -> MaterialSpec:
     """``spec.materials[hidden_material(room)]``, added when it isn't there at the shader,
-    colour, description and texel density of ``room``'s wall, as ``register_sill`` adds a sill;
+    colour, description and texel density of ``room``'s wall;
     the builder draws it as the wall's own texture (``ZoneBuilder.build``)."""
     name = hidden_material(room)
     m = spec.materials.get(name)

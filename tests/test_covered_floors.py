@@ -494,7 +494,8 @@ def _one_faced_edges(mb):
     return {k for k, n in count.items() if n == 1}
 
 
-@pytest.mark.parametrize("seed, corridor", [(242886349, "corr_5"), (242886391, "corr_2"), (242886438, "corr_2")])
+@pytest.mark.parametrize("seed, corridor", [(242886304, "corr_6"), (242886349, "corr_5"),
+                                            (242886391, "corr_2"), (242886438, "corr_2")])
 def test_a_sill_opens_no_edge(seed, corridor, monkeypatch):
     """S-301: a sill's cut splits the corridor's walls and ceiling with its floor, and ends on a
     Seam's line when that lies within ``SILL_SNAP`` of its depth, so it leaves no edge with one
@@ -513,8 +514,10 @@ def test_a_sill_opens_no_edge(seed, corridor, monkeypatch):
     seed from 242886307 whose seamed corridor (corr_1) has its Seam within ``SILL_SNAP`` of its
     sill's depth (7.46 u from the door) and its sill snapped onto the Seam's line. Seed 242886438
     since S-493 task 5 (242886320's corr_1 floor is rock now, so it lays no sill): the first seed
-    from 242886320 whose build adds no one-faced edge and whose seamed corridor (corr_2) opens some
-    (4) when its sill isn't snapped (``SILL_SNAP`` 0).
+    from 242886320 whose build adds no one-faced edge and has a sill on a seamed corridor (corr_2).
+    It no longer needs the snap (nor do 242886349 and 242886391): all three pass with
+    ``SILL_SNAP`` 0. Seed 242886304 is the case that does: unsnapped, its corr_5, corr_6 and
+    corr_8 cut at the full depth (8.1 u, 8.03 u on corr_6's Seam) and leave 4 new one-faced edges.
 
     Seeds 242886349 and 242886391 (S-494 task 2): the sill's line crosses a ceiling's long
     diagonal whose face reaches past the opening's side, so it wasn't cut and each opened 6
@@ -1459,8 +1462,8 @@ def test_a_covered_districts_corridors_and_stairs_wear_its_cover():
     assert not [s for s in floor_seams(spec, mb) if s.kind == OFF]
 
 
-#: A coffer of the test roof (u): its picture repeats every 28 u and holds four a side.
-COFFER = 7.0
+#: A bay of the test roof, a rib vault (u): its picture repeats every 28 u and holds two a side.
+BAY = 14.0
 
 
 def _roofed(width, depth, ceiling="fortress_ceiling", outlined=False):
@@ -1501,7 +1504,7 @@ def _panel_at_walls(spec, origin):
     """Where each of the room's walls falls in the roof's panels: how far into a panel the grid
     from ``origin`` is at the low and the high wall, per axis (0 is a panel's edge)."""
     (x0, y0, _), (x1, y1, _) = spec.rooms[0].bounds
-    return [(((lo - o) / COFFER) % 1.0, ((hi - o) / COFFER) % 1.0)
+    return [(((lo - o) / BAY) % 1.0, ((hi - o) / BAY) % 1.0)
             for lo, hi, o in ((x0, x1, origin[0]), (y0, y1, origin[1]))]
 
 
@@ -1511,7 +1514,8 @@ def _off_an_edge(at):
 
 @pytest.mark.parametrize("outlined", [False, True])
 def test_a_roof_of_whole_panels_starts_one_on_each_wall(outlined):
-    spec, mb = _roofed(8 * COFFER, 6 * COFFER, outlined=outlined)
+    """An odd number of bays each way, so a grid of whole pictures (two bays) would cut one."""
+    spec, mb = _roofed(7 * BAY, 5 * BAY, outlined=outlined)
     origin = roof_grids(spec)["r"]
     for low, high in _panel_at_walls(spec, origin):
         assert _off_an_edge(low) < 0.01 and _off_an_edge(high) < 0.01
@@ -1520,14 +1524,14 @@ def test_a_roof_of_whole_panels_starts_one_on_each_wall(outlined):
 
 
 def test_a_roof_a_little_off_whole_shares_the_difference():
-    spec, mb = _roofed(8.03 * COFFER, 5.96 * COFFER)
+    spec, mb = _roofed(8.03 * BAY, 5.96 * BAY)
     (x_low, x_high), (y_low, y_high) = _panel_at_walls(spec, _roof_origins(spec, mb)[0])
     assert x_low == pytest.approx(1 - 0.015, abs=1e-3) and x_high == pytest.approx(0.015, abs=1e-3)
     assert y_low == pytest.approx(0.02, abs=1e-3) and y_high == pytest.approx(1 - 0.02, abs=1e-3)
 
 
 def test_a_roof_that_cannot_be_whole_is_cut_the_same_at_both_walls():
-    spec, mb = _roofed(11.14 * COFFER, 9.5 * COFFER)
+    spec, mb = _roofed(11.14 * BAY, 9.5 * BAY)
     for (low, high), cut in zip(_panel_at_walls(spec, _roof_origins(spec, mb)[0]), (0.57, 0.75)):
         assert 1 - low == pytest.approx(cut, abs=0.01) and high == pytest.approx(cut, abs=0.01)
 
@@ -1535,7 +1539,7 @@ def test_a_roof_that_cannot_be_whole_is_cut_the_same_at_both_walls():
 @pytest.mark.parametrize("ceiling", ["cave_ceiling", "city_ceiling", "nothing_painted"])
 def test_a_roof_that_is_not_laid_keeps_the_worlds_grid(ceiling):
     """Rock, a city's sky and a material with no recipe."""
-    spec, mb = _roofed(11.14 * COFFER, 9.5 * COFFER, ceiling=ceiling)
+    spec, mb = _roofed(11.14 * BAY, 9.5 * BAY, ceiling=ceiling)
     assert roof_grids(spec) == {}
     for at in _roof_origins(spec, mb):
         assert at == pytest.approx((0.0, 0.0), abs=0.01)
@@ -1545,7 +1549,7 @@ def test_a_steep_roof_face_is_set_out_with_the_flat_one_beside_it():
     """Two down-facing faces of the ceiling share an edge, one flat and one at 70 degrees, each
     with its own two corners there as a room's shell makes them: both take the room's grid, so
     the picture runs across the edge."""
-    spec, mb = _roofed(11.14 * COFFER, 9.5 * COFFER)
+    spec, mb = _roofed(11.14 * BAY, 9.5 * BAY)
     room = spec.rooms[0]
     index = mb._material_index[room.ceiling_material]
     scale = mb._uv_scale[index]

@@ -1,0 +1,50 @@
+# rules/themes/corrupted_sanctum.toml -- the theme corrupted_sanctum: its place in the list, its colours and words, its surfaces' recipes.
+#
+# The file's name is the theme's. ai/themes.py reads it; rules/_templates/themes.toml says
+# what each field is.
+
+place = 70
+colours_hold = "every zone"
+beside = ["tomb", "sunken_ruin"]
+against = ["fortress", "warren", "temple", "wizard_lair", "mine_delve"]
+
+[colours.floor]
+rgb = [63, 58, 56]
+words = "defiled temple flagstone, dark stains"
+
+[colours.wall]
+rgb = [112, 107, 103]
+words = "ash-grey shrine stone, old dark blood seeping from its joints"
+
+[liquids]
+water = "void"
+slime = "blood"
+
+[wood]
+painter = "planks"
+rgb = [78, 62, 54]
+
+[[pools]]
+room = "inner_sanctum"
+form = "basin"
+chance = 0.3
+
+[[pools]]
+room = "ossuary"
+form = "slime"
+chance = 0.15
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { block = [48, 24], bevel = 1, grain = 0.35, frieze = "meander", panel = "wreath" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "veined", accent = [96, 88, 84], color = [42, 38, 37], veins = 0.3, layout = "pinwheel", block = [120, 40] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { bond = "running", color = [76, 70, 65] }

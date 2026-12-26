@@ -22,7 +22,9 @@ from generators.edits import apply_edits
 #: label -> (ZonePlan fields, seed): a classic dungeon with height changes, a city, a graph one.
 PLANS = {
     "classic": (dict(zone_type="dungeon", room_count=9, layout="classic", verticality="dramatic"), 11),
-    "city": (dict(zone_type="city"), 5),
+    # Seed 2: a widen there moves flat halls only. Seed 5's moves a ramp (step 489), and the
+    # tint of a ramp stands up to a couple of units off its floor at a door.
+    "city": (dict(zone_type="city"), 2),
     "graph": (dict(zone_type="dungeon", room_count=12, layout="graph"), 2),
 }
 

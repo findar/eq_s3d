@@ -61,6 +61,8 @@ Resizes keep the zone whole:
   slides part way, with the note naming the check that stopped it ([step 209](slices/S-209-far-doors/tasks.md)). Each try copies only what it
   moves ([step 213](slices/S-213-narrow-speed/tasks.md)). A bent ramp's jog is lengthened for its grade, and a Bridge's hall slides
   ([step 220](slices/S-220-last-narrows/tasks.md)).
+- A room stops short of the next one where the bent hall between them needs the space for its bends: any nearer, and a
+  hole stays beside the door.
 - Each room's water and lava move with it ([step 250](slices/S-250-resize-regions/tasks.md)), and a narrow is clamped to its lava pool
   ([step 255](slices/S-255-narrow-clamp/tasks.md)).
 

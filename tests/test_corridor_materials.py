@@ -60,6 +60,7 @@ def test_unthemed_builds_keep_the_shared_materials(kind):
     want = {f"{kind}_floor", f"{kind}_wall", f"{kind}_ceiling"}
     if kind == "dungeon":
         want.add("dungeon_frieze_wall")  # the painted pack has one, so a built room is banded (S-501)
+        want.add("dungeon_doorframe_wall")  # the plain brick frames its doorways (S-494 task 1)
     assert set(spec.materials) == want
     for part in (*spec.rooms, *spec.corridors):
         assert {part.floor_material, part.wall_material, part.ceiling_material} <= want

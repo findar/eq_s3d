@@ -74,6 +74,8 @@ CASES = {
 # fall by their varied profile. Rooms, corridors and layout otherwise unchanged.
 # The gnoll temple's roofs went to flat panels at S-409 task 1 and back at S-418 task 1 (the user
 # rejected the blocks): step 406's slope in Outline rooms, flat in Box rooms, its golden as before.
+# dungeon_gnoll_temple recaptured by S-494 task 2: its doors' sills are thresholds of the frames'
+# stone, or gone, so its faces are cut and named otherwise.
 GOLDEN = {
     # The two dungeons recaptured by S-489 task 2 (a y-running passage's roof meets its mouth): the
     # roof faces at the mouths alone.
@@ -93,7 +95,7 @@ GOLDEN = {
     # Recaptured by S-483 task 11 (a doorway frame's two sides step alike): with the old
     # `_surround_doors` it is 163ed249 again.
     # Recaptured by S-489 task 3: a door's cut never folds a wall's sloping foot.
-    "dungeon_gnoll_temple": "5af900330eb4715baf8c00d9",
+    "dungeon_gnoll_temple": "bb4ac580ffafdd6d81b0a863",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat

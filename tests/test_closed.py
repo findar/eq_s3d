@@ -568,30 +568,20 @@ def test_a_raced_dungeon_is_closed(theme, race, seed, tmp_path):
     assert report.closed, [*map(str, report.gaps + report.see_out)]
 
 
-def test_a_dungeon_with_a_one_way_drop_is_closed(tmp_path):
-    """S-489-Req-7: a temple whose drop into ``room_2`` hung a strip of floor over it."""
-    plan = ZonePlan.from_controls(dict(zone_type="dungeon", rooms=10, layout="graph",
-                                       decor="none", dungeon_theme="temple"))
-    spec = plan_to_spec(plan, seed=7)
-    assert any(cor.drop for cor in spec.corridors)
-    build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
-    report = _checked(build.scene, spec)
-    assert report.closed, [*map(str, report.gaps + report.see_out)]
-
-
-def _slit_box(width, upright):
-    """A closed box, 20 u a side, round an eye at its middle, with a slit ``width`` u wide in its
+def _slit_box(width, upright, half=10.0):
+    """A closed box, ``2 * half`` u a side, round an eye at its middle, with a slit ``width`` u wide in its
     east side where one look of the ball meets it: ``upright``, or lying level."""
     look = _ball()[np.argmax(_ball()[:, 0])]
-    _, y, z = 10.0 * look / look[0]
+    _, y, z = half * look / look[0]
     at = y if upright else z
     eye = (0.0, 0.0, 0.0)
-    faces = (_level(-10, 10, -10, 10, -10.0, 0.0) + _level(-10, 10, -10, 10, 10.0, 0.0)
-             + _upright(-10, -10, -10, 10, -10, 10, eye) + _upright(-10, -10, 10, -10, -10, 10, eye)
-             + _upright(-10, 10, 10, 10, -10, 10, eye))
-    for low, high in ((-10.0, at - width / 2), (at + width / 2, 10.0)):
-        faces += (_upright(10, low, 10, high, -10, 10, eye) if upright
-                  else _upright(10, -10, 10, 10, low, high, eye))
+    h = half
+    faces = (_level(-h, h, -h, h, -h, 0.0) + _level(-h, h, -h, h, h, 0.0)
+             + _upright(-h, -h, -h, h, -h, h, eye) + _upright(-h, -h, h, -h, -h, h, eye)
+             + _upright(-h, h, h, h, -h, h, eye))
+    for low, high in ((-h, at - width / 2), (at + width / 2, h)):
+        faces += (_upright(h, low, h, high, -h, h, eye) if upright
+                  else _upright(h, -h, h, h, low, high, eye))
     return _Faces(np.array(faces), np.zeros(len(faces))), {"box": np.array(eye)}
 
 
@@ -601,3 +591,18 @@ def test_a_hairline_crack_is_no_way_out(upright):
     of 0.5 u a player sees out."""
     assert _leaving(*_slit_box(0.003, upright)) == []
     assert [seen.place for seen in _leaving(*_slit_box(0.5, upright))] == ["box"]
+    # Far off the hair is narrower, so a slit of a rim gap's width is still reported.
+    assert _leaving(*_slit_box(0.003, upright, half=80.0)) == []
+    assert [seen.place for seen in _leaving(*_slit_box(0.4, upright, half=80.0))] == ["box"]
+
+
+
+def test_a_dungeon_with_a_one_way_drop_is_closed(tmp_path):
+    """S-489-Req-7: a temple whose drop into ``room_2`` hung a strip of floor over it."""
+    plan = ZonePlan.from_controls(dict(zone_type="dungeon", rooms=10, layout="graph",
+                                       decor="none", dungeon_theme="temple"))
+    spec = plan_to_spec(plan, seed=7)
+    assert any(cor.drop for cor in spec.corridors)
+    build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    report = _checked(build.scene, spec)
+    assert report.closed, [*map(str, report.gaps + report.see_out)]

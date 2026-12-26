@@ -17,6 +17,8 @@ redraw what hangs off it, built in full.
    half a corridor and 1 u inside its wall; each touching corridor's route kind, axes and leg
    directions the same; a ramp's grade at most max(0.5, its old grade); every stair's
    ``stair_layout`` and every Bridge's ``bridge_layout`` still there, ``cramped`` unchanged;
+   no bent hall too short for its bends (each bend's square 0.5 u clear of its room's wall,
+   or as clear as it was before the resize, where that was less);
    the room as tall as each touching corridor at its door. When nothing fits, it is refused.
    Where a size meets another hall with one of the room's own (step 189), or leaves a door off
    its shortened wall (step 191), that hall's door on the room slides along its wall instead, to
@@ -64,7 +66,7 @@ from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 from generators import geometry as geo
-from generators.routing import corridor_route, junctions, route_footprint
+from generators.routing import DOOR_INSET, corridor_route, junctions, route_footprint
 from generators.zone_spec import ZoneSpec
 
 __all__ = ["OPS", "ResizeResult", "factor", "fit", "redress", "resize_room"]
@@ -81,6 +83,8 @@ MAX_GRADE = 0.5
 _ON_WALL = 2.5
 #: A door keeps this much wall each side of it.
 _DOOR_MARGIN = 1.0
+#: A bend stands this clear of its rooms' walls, as the layout leaves it (``_room_gap``).
+_BEND_SPARE = 0.5
 #: Bisection steps between 1 and the factor asked for.
 _STEPS = 14
 #: A clamp this close to 1 is no change at all: refused.
@@ -137,6 +141,26 @@ def _carry_run(cor, route) -> float:
     rooms' wall planes, an L's longest leg less its door's run-out and its bend square."""
     from generators.layout import slope_run
     return slope_run(route, cor.width)
+
+
+def _bend_room(cor, route) -> float:
+    """How far a bent hall's bends stand clear of its two rooms' walls (u): a bend is a square
+    as wide as the hall, and its end leg starts ``DOOR_INSET`` inside its room. Under 0 the
+    square runs past the wall, which cuts the bend's own outer wall away."""
+    ends = (route.waypoints[:2], route.waypoints[-2:])
+    return min(math.dist(p, q) for p, q in ends) - DOOR_INSET - cor.width / 2
+
+
+def _too_short_for_bends(cor, before, after) -> bool:
+    """Whether a resize that turns route ``before`` into ``after`` leaves the hall bent with a
+    bend nearer a wall than ``_BEND_SPARE``, and nearer than it was. A straight route has no
+    bend, so one bent into a Z (step 209) is held to the whole spare."""
+    if len(after.axes) == 1:
+        return False
+    least = _BEND_SPARE
+    if len(before.axes) > 1:
+        least = min(least, _bend_room(cor, before))
+    return _bend_room(cor, after) < least - _EPS
 
 
 def _boxes_hit(a, b) -> bool:
@@ -367,6 +391,9 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
                 q = r1.waypoints[k1 + 1][i] - r1.waypoints[k1][i]
                 if abs(p) > 0.5 and p * q <= 0:
                     return spec, f"{cid} would turn round"
+        # The layout keeps two rooms a hall's width and 1 u apart (``_room_gap``).
+        if _too_short_for_bends(c, r0, r1):
+            return spec, f"{cid} would be too short for its bends"
         dz = abs(c.to_z - c.from_z)
         if c.steps == 0 and dz > 0.01:
             old = dz / max(_carry_run(c, r0), _EPS)
