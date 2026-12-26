@@ -1873,7 +1873,7 @@ def _add_rubble_material(spec, room) -> None:
         return
     stone = spec.materials[_stone_wall(room)]
     spec.add_material(name, f"{name}.dds", shader=stone.shader, color=stone.color,
-                      description="fallen rock")
+                      description="rough cave rock wall")    # its words as a hewn room has them
 
 
 def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DENSITY,

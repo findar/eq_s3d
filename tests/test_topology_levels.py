@@ -273,7 +273,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "e5b31dcd193e8f0fd2f2673b57804b722050974e4465440eab3976a8d955b041"),
+             "2071ad5cbfdbbaebf46490fe99349451cb1209f5727b806dc10cb092a62a577f"),
 }
 
 
