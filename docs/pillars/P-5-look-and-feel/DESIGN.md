@@ -387,6 +387,11 @@ the most floor lift and ceiling drop the mesh draws there (`room_layouts._over`)
 .88) ([step 410](slices/S-410-low-room-daises/tasks.md)). Low rough rooms still lose more
 ([P-5-317](OPEN.md#p-5-317)).
 
+No large hall stands bare ([step 502](slices/S-502-doorways-and-halls/tasks.md)). After a room's Features are placed, a floor
+that still has a bare circle over 6.5 body heights in radius takes pillars (`room_layouts._break_up`): two or four in
+line in a built or hewn hall, a rock column in a rough one. They are drawn last, on a random stream of their own, so
+nothing else in the plan moves; the sidecar counts them (`bare_pillars`).
+
 A room with a pillar stands taller ([step 436](slices/S-436-pillar-height-one-wall/tasks.md)). A room with a pillar
 Feature, a plinth, or a boulder whose top reaches half the room's plain height (`semantics.pillared`,
 `STUMP_SHARE`) stands one size-class step taller (`semantics.PILLAR_LIFT`, x1.41), kept in its race's band and a

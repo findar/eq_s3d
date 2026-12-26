@@ -2,6 +2,11 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 7 | `497953b2` | Two small runs share the machine, and every run gets it in the order it asked |
+| 3 | `606281cd` | Each of the corpus's 47 cases names what its build must hold; a build that lacks it, or that a gate refuses unsaid, isn't recorded. Two cases still wait for their words or their seed |
+
 ## Decisions
 
 1. Opening (2026-12-25): a time limit is kept as it is and moved to where it can be measured. Widening it would hide the slowdown it is there to catch.

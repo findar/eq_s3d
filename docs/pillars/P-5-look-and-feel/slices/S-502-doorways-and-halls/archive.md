@@ -2,6 +2,10 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `330772b2` | No large hall stands bare: a floor with a bare circle over 6.5 body heights in radius takes pillars |
+
 ## Decisions
 
 1. Opening (2026-12-25): both faults were traced on the twelve dungeons that were judged, and each trace was checked by a second agent, which built them again. The checks moved numbers and found one new fault in the first patch (a pillar round a room's only lamp); the causes held.
