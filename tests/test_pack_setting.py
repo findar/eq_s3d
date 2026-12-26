@@ -205,9 +205,7 @@ TINTED = [(t.name, t.tint) for t in theme_files.themes() if t.tint]
 def test_one_part_of_a_tinted_theme_draws_the_tints_pictures(plain, theme, tint):
     assert len(TINTED) == 3
     surfaces = [m[len(tint) + 1:] for m in _painted_materials() if m.startswith(f"{tint}_")]
-    assert "wall" in surfaces
-    # The water and lava floors are picked colours, drawn by their recipes (S-500).
-    assert ("floor" in surfaces) == (tint == "ice")
+    assert {"wall", "floor"} <= set(surfaces)
     for surface in surfaces:
         for race in ("", "goblin_", "giant_"):
             for wear in ("", "_abandoned", "_ruined"):
