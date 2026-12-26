@@ -2,6 +2,12 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `2c103269`, `d53f5568` | A pack names one liquid by what a zone draws, and says how large its picture is laid. The brief asks each theme for its own |
+
+Merged in `f4889ec9`.
+
 ## Decisions
 
 1. Picked by the owner, 2026-12-25, from moving samples laid at 40 units a repeat: lava 3, dark water 2, slime 3.
