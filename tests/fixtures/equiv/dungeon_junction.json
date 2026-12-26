@@ -11,7 +11,7 @@
   },
   "seed": 963
  },
- "seconds": 4.5,
+ "seconds": 7.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "54b3dd1804fedd0f",
  "walk": {
@@ -39,7 +39,7 @@
    "liquid_dark_water_f05.dds": "4ae22e4666d72ba7",
    "liquid_dark_water_f04.dds": "ccfca98c485bbc88",
    "liquid_dark_water_f01.dds": "ec068a1a59e4f5b6",
-   "ter_dungeon_junction.ter": "a8de87ee50c53546",
+   "ter_dungeon_junction.ter": "22f3da706c6402c7",
    "dungeon_junction.zon": "ffb6c05ef42037bb",
    "liquid_dark_water_f02.dds": "e30cead56b097a72",
    "liquid_dark_water_f03.dds": "e7a0bac526fc4248",
@@ -47,9 +47,9 @@
    "liquid_dark_water.txt": "0757c9f601c552f1",
    "goblin_cave_wall.dds": "9da334856dfc3730",
    "goblin_cave_floor.dds": "892942ea71a2c38a",
-   "(the archive)": "172e5babaa44e4ba"
+   "(the archive)": "5c0052211a1875fc"
   },
-  "dungeon_junction.glb": "43a43c3a5d6dd9d7",
+  "dungeon_junction.glb": "5b0e1411edf12ef5",
   "dungeon_junction.rooms.json": {
    "recipe": "9f65647efd37c392",
    "rooms": "4f53cda18c2baa0c",

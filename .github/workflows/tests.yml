@@ -1,6 +1,7 @@
-# The quick tier, the import checker and the lint check on every push, with no EverQuest install (EQ_PATH
-# unset), so tests that need one skip themselves. scripts/ci_report.py puts the failures and
-# the skips on the run as annotations, which anyone can read.
+# The quick tier, the import checker, the lint check, the checkers of what the mesh code's moves put
+# in place, and the link check on every push, with no EverQuest install (EQ_PATH unset), so tests
+# that need one skip themselves. scripts/ci_report.py puts the failures and the skips on the run as
+# annotations, which anyone can read.
 name: Tests
 
 on:
@@ -54,6 +55,16 @@ jobs:
       - name: No new lint or type findings
         if: always()
         run: python scripts/lint.py
+
+      - name: What a move put in place is still there, and no link is broken
+        if: always()
+        run: |
+          $failed = 0
+          foreach ($check in "check_mesh", "check_shapes", "check_context", "check_passage", "check_links") {
+            python "scripts/$check.py"
+            if ($LASTEXITCODE -ne 0) { $failed = 1 }
+          }
+          exit $failed
 
       - name: The quick tier
         if: always()

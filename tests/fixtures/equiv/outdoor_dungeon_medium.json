@@ -9,7 +9,7 @@
   },
   "seed": 4
  },
- "seconds": 6.6,
+ "seconds": 6.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "e9c18f069a514687",
  "walk": {
@@ -39,7 +39,7 @@
    "veg_sapling_leaf.dds": "b69dbd109fd88d35",
    "veg_conifer.mod": "9d40604ae3b69258",
    "outdoor_dungeon_medium.zon": "c58172be81ff3d49",
-   "ter_outdoor_dungeon_medium.ter": "e00c68fd1c245ff4",
+   "ter_outdoor_dungeon_medium.ter": "bfc4f3708af8732f",
    "veg_conifer_bark.dds": "f177cc149f78bd8b",
    "site_fence_rail_timber_thatch.mod": "574b21c44b8c1355",
    "site_thatch.dds": "60091e7f30b22ad7",
@@ -55,9 +55,9 @@
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "dungeon_rock_ceiling.dds": "08033630d2775a0c",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "1ddd7dfa593e4263"
+   "(the archive)": "e8c439171e94b001"
   },
-  "outdoor_dungeon_medium.glb": "4358dca2fadfef77",
+  "outdoor_dungeon_medium.glb": "fe0b8406915237fe",
   "outdoor_dungeon_medium.rooms.json": {
    "recipe": "1bcbdc1b61f10767",
    "rooms": "4f53cda18c2baa0c",
