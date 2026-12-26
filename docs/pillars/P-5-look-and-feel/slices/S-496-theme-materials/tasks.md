@@ -14,13 +14,13 @@ Expected merges into master: 2: the stage, then the four themes with their pictu
   - Type: agent · Size: M · Depends: S-498/1, S-493/1, S-501/1
   - Owns: this slice's `candidates/` (new)
 
-- [ ] 5. Five painted sets a theme
+- [x] 5. Five painted sets a theme
   - Card: [cards/05-painted-sets.md](cards/05-painted-sets.md)
   - Type: agent · Size: L · Depends: 1, S-500/13
   - Owns: nothing here: its sheets go to the main checkout's `output/`
   - Where: the art pipeline's session
 
-- [ ] 2. Pick one a theme
+- [x] 2. Pick one a theme
   - Card: [cards/02-pick.md](cards/02-pick.md)
   - Type: human · Size: S · Depends: 5
 

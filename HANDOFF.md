@@ -21,7 +21,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | [492](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) task 3 | on `agent/s492corpus`, started 18:33: a recorded build says what it is there for; no build changes | its report, then the merge |
 | [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 14 | on `agent/s500quiet`, uncommitted, by the art session: the quieter stone and the ice; every picture checked against the accepted files | the lead's hash once 500 is in; it merges master, records and runs the quick tier, then the merge |
 | [503](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md) | task 1 merged; the three liquids are picked, painted and accepted | task 2, by the art session, on a branch the lead makes once 500 task 14 is in |
-| [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | three of the four themes' stone picked, the warren asked again; the art session turns the picks into its recipes | task 6 (the pictures into the pack, on a branch the lead makes after 503 task 2), then task 3 (brief `s496_3`). The theme files as they go in are in `candidates/picked/` |
+| [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four themes' stone picked, the theme files as they go in written (`candidates/picked/`); the art session makes the last recipe, the warren's | the owner's word on two new door frames, then task 6 (the pictures into the pack, on a branch the lead makes after 503 task 2), then task 3 (brief `s496_3`) |
 | [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md), [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | 494 tasks 1 and 2 and 493 task 6 merged in `425d81da` | 494 tasks 3, 10, 4 and 8 (brief `s494_348`); 493's look (task 2) once 500 task 14 is in |
 | [501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md), 483, 487, [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md), [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1, [495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md), [490](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md), [491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | merged, and what they do is written up | a batch, then their closes: ticks, Done rows, items to "Fixed" |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (step 502) are in: they change its halls |
@@ -39,8 +39,8 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
    puts in master's hash.
 
 ## Waiting on the owner
-The warren's stone: a (earth full of roots) or b (clay scooped out by hand). Asked 2026-12-25; a was typed in one
-session and b picked in another, so it is asked once more. Pictures: `output/picks/theme_warren_a_or_b.png`.
+Two new door frames, asked 2026-12-25: the iron city's round doors, a to e (`output/picks/theme_war_city_door.png`, b
+advised), and the shrine's own stone frame, taken or left (`output/picks/theme_sanctum_door.png`, taken advised).
 Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
 
 ## For the owner
