@@ -514,6 +514,16 @@
    "pack",
    "f25a9c4972ab287b"
   ],
+  "dungeon_doorframe_wall": [
+   "dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "97f2a690f7731826"
+  ],
   "dungeon_floor": [
    "dungeon_floor.dds",
    [
@@ -965,6 +975,16 @@
    ],
    "pack",
    "f25a9c4972ab287b"
+  ],
+  "giant_dungeon_doorframe_wall": [
+   "giant_dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "19887cf59528740a"
   ],
   "giant_dungeon_floor": [
    "giant_dungeon_floor.dds",
@@ -4776,6 +4796,16 @@
    "pack",
    "f25a9c4972ab287b"
   ],
+  "dungeon_doorframe_wall": [
+   "dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "97f2a690f7731826"
+  ],
   "dungeon_floor": [
    "dungeon_floor.dds",
    [
@@ -5257,6 +5287,16 @@
    ],
    "pack",
    "f25a9c4972ab287b"
+  ],
+  "giant_dungeon_doorframe_wall": [
+   "giant_dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "19887cf59528740a"
   ],
   "giant_dungeon_floor": [
    "giant_dungeon_floor.dds",
