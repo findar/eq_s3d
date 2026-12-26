@@ -14,6 +14,7 @@
    compares them with a spec's reads them back with `scene_lamps` in `tests/test_file_light.py` (task 1).
 4. A room's lamp is letter b of [five](cards/02-pick.md): the hue it has, which tells the kind of room, at half its colour and as bright as before. The rule is in [card 3](cards/03-rooms.md). The lead had put forward a white lamp with a torch at the door; the owner chose the light nearest to today's (2026-12-26).
 5. The page opens a level without lamp markers and room names, and a link to one room still shows that room's name (the owner, 2026-12-26).
+6. The rooms under the hill of an outdoor dungeon are dungeon rooms: their lamps have half the colour too (the lead, 2026-12-26). The same room should look the same whatever stands over it.
 
 ## Follow-ups
 
