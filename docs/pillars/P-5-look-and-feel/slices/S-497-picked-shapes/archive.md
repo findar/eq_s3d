@@ -8,8 +8,9 @@
 | 3 | `d953cb37`, `2b572d30` | Every boulder is two rocks grown together, on the outline it had; no reader of floor takes its faces for ground. One taller than it is wide (8 in a hundred) keeps a blunt top |
 | 11 | `cb4d1eec`, `2e6e8481`, `f0a61727`, `a0447ab4` | Rails: a low stone wall under a coping over laid floors, timber posts and beams over rock, clay and ice; none between two floors of one height. `generators/stonework.py` says what a shape is cut from |
 | 18 | `e2058316`, `cc48f43e` | A boulder has a wide shoulder, a low crown and a blunt top, where it had read as folded paper or a tent; and its picture is cut once and spread flat over it |
+| 20 | `61daf4da`, `583a72ae` | A long, straight, level stretch of a passage has its doorway's frame at even steps: stone about every 48 u, pit props about every 24 u |
 
-Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b07763cd`.
+Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b07763cd`, task 20 in `2812d55c`.
 
 ## Decisions
 
