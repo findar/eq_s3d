@@ -96,7 +96,7 @@ STEP9 = {
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
     # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
-    ("od", 3): "0d9156a523087ce7507e3681f3b33c682a614dd28f296abc3f731093148ddd7b",
+    ("od", 3): "112f137af4712644d1eb53718e53133b17c8be5e143b5928bc7dc8d577e322a6",
 }
 
 
@@ -148,6 +148,9 @@ STEP9 = {
 # trees' bark and leaf .dds alone (painted by generators/textures/painters/foliage.py).
 # Again when the leaf cards' clear pixels took the nearest leaf's colour, not a dark fill: the
 # leaf .dds alone.
+# The outdoor dungeons' entries (here and STEP9's od 3) recaptured by S-501 task 1:
+# a dungeon draws the painted pictures with no setting, and its carved bands and panels lie on
+# their courses.
 STEP10 = {
     ("wild", 1955208177, "normal"): "4079fc66549f6085b89e3a0fb5dfc7966d191589357e589ade0c0afa4cbd3b47",
     ("wild", 31337, "dense"): "b8d09c640346f203380ec263539e64db554f8fbed186065b9747ecc323b8b1c0",
@@ -167,7 +170,7 @@ STEP10 = {
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
-    ("od", 1001, "dense"): "6d9591f20d22b6beecdecf373117d2850dd2a618385d724624249e916f8be80f",
+    ("od", 1001, "dense"): "d82ba9a99c0d13704ce6635521e6cf794a5a4a9cf7f8d85bf849200ee9a82c43",
 }
 
 

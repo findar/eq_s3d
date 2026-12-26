@@ -40,6 +40,13 @@ def parse_sheet(doc: Dict[str, Any]) -> Dict[str, Any]:
         for k in keys:
             if not isinstance(sec.get(k), (int, float)) or sec[k] <= 0:
                 raise SheetError(f"{part}.{k}: expected a positive number")
+    vault = doc.get("vault")
+    panels = vault.get("panels") if isinstance(vault, dict) else None
+    if not isinstance(panels, dict):
+        raise SheetError("vault.panels: expected an object")
+    for layout, n in panels.items():
+        if not isinstance(n, int) or n <= 0:
+            raise SheetError(f"vault.panels.{layout}: expected a positive whole number")
     slots = doc.get("slots")
     if not isinstance(slots, list) or not slots:
         raise SheetError("slots: expected a non-empty list")
@@ -90,6 +97,12 @@ def ossuary_rules() -> Dict[str, Dict[str, float]]:
     """A bone room's layout numbers (``ossuary`` in the sheet): the shelved wall's,
     the sill's and the stone cornice's."""
     return load_sheet()["ossuary"]
+
+
+def vault_panels(layout: str) -> int:
+    """How many panels a vault picture of *layout* holds along one side (``vault`` in the
+    sheet): one where the sheet names none."""
+    return load_sheet()["vault"]["panels"].get(layout, 1)
 
 
 def slots() -> List[Dict[str, Any]]:

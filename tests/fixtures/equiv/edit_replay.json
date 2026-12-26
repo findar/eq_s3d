@@ -31,14 +31,14 @@
    }
   ]
  },
- "seconds": 5.7,
+ "seconds": 3.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "69d36dd0407f5bfe",
+ "planned": "aa79784d148285db",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "9/9",
-  "faces": "2216/2216/11621",
+  "faces": "2216/2216/11209",
   "failed": [],
   "detail": "f24d13eb863a2943"
  },
@@ -49,26 +49,26 @@
  "warnings": [],
  "files": {
   "edit_replay.attach.json": {
-   "attachments": "82b4825f7c1c2985",
+   "attachments": "b8634bc4acdfac1c",
    "version": "d4735e3a265e16ee"
   },
   "edit_replay.eqg": {
-   "temple_rock_ceiling.dds": "dfcb02ed80398eea",
-   "temple_ceiling.dds": "7c0d99c3dd23230a",
+   "temple_rock_ceiling.dds": "95717dcb972142db",
+   "temple_ceiling.dds": "9f675770db200176",
    "obj_eqsdoor_084.mod": "622693f1a042b53c",
-   "ter_edit_replay.ter": "866d69c9c49aed5e",
-   "temple_doorframe_wall.dds": "c7dc977ddb626a62",
-   "temple_rock_wall.dds": "dfcb02ed80398eea",
+   "ter_edit_replay.ter": "bb5fd42ac46db36c",
+   "temple_doorframe_wall.dds": "5dffd4f682929921",
+   "temple_rock_wall.dds": "95717dcb972142db",
    "edit_replay.zon": "5c1982293c8e9289",
-   "temple_floor.dds": "7415c05d01155800",
-   "temple_panel_wall.dds": "7a2a2e401a6deb97",
-   "temple_wall.dds": "f22d4d0f6a27d3be",
-   "temple_frieze_wall.dds": "85bf387b41768e59",
+   "temple_floor.dds": "cbf04697f68d9440",
+   "temple_panel_wall.dds": "bf1a9c341746ee69",
+   "temple_wall.dds": "480259cb8504cd87",
+   "temple_frieze_wall.dds": "f203adf5673a8f56",
    "eqs_door_temple.dds": "b4116eaeb41e1607",
-   "temple_rock_floor.dds": "7d61b7a74434f6eb",
-   "(the archive)": "5ae8694971e36c60"
+   "temple_rock_floor.dds": "95717dcb972142db",
+   "(the archive)": "ec46eaef9fb4ca34"
   },
-  "edit_replay.glb": "0e89ad163e25c31f",
+  "edit_replay.glb": "08dd8eb277a0c41a",
   "edit_replay.rooms.json": {
    "recipe": "811c251bd11f87ea",
    "rooms": "4f53cda18c2baa0c",
@@ -85,7 +85,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "f2d5533af984676a",
    "materials": "ec990bc73b327b9c",
-   "rooms": "392aa082a5737c41",
+   "rooms": "cf2c9806e69b7da1",
    "corridors": "51901f1be62b0be9",
    "lights": "6b0e5135ee37a6ba",
    "regions": "4f53cda18c2baa0c",
@@ -108,14 +108,14 @@
   "edit_replay.zone.json": {
    "name": "bb7dba68e1d17b14",
    "bounds": "3c02bedf33ae3ee6",
-   "metrics": "681ec16c8b75d39b",
+   "metrics": "66354c814d12603b",
    "lights": "4636b92a76b9bd3a",
    "regions": "4f53cda18c2baa0c",
    "rooms": "7852a8297f9a9782",
    "gates": "f5943c556620c2e0",
    "content": "16287b5d0ca74618",
    "zone_type": "fa91629af8d2220d",
-   "textures": "5d6ebe80583034a5",
+   "textures": "385a3b7459d8e43d",
    "sockets": "a960a631a76b0041",
    "seeds": "e87d6135f79efdda",
    "layout": "fa859bb6806f6882"

@@ -173,8 +173,11 @@ DECORATED = {
 # corridors; the entry moves, its walls and its two rocks, and nothing else.
 # Recaptured by S-493 tasks 1 and 5: rock walls bring their own roofs, laid floors and roofs lie
 # flat, and the features that read a floor's rise follow.
+# TOMB recaptured by S-501 task 1:
+# a dungeon draws the painted pictures with no setting, and its carved bands and panels lie on
+# their courses.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "c4151025e4bf14006231639fa999f327a8b82acc39ad4dcecc96efa324f4530c")
+        "07c6644cbc5c2bc4414eee7a2de2c0471d12f8d8a3cd6343aa23318416d3bd68")
 
 
 def _spec(fields, seed, decor, name="dec"):

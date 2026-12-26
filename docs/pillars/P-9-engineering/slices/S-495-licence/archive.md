@@ -2,6 +2,14 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `d6701e1d` | The two pieces of code that followed a GPL program are gone |
+| 2 | `c0dc79ba` | PolyForm Noncommercial 1.0.0, with its whole text, named by the README, the package and the credits; the Stay Retro mushrooms removed |
+| 3 | `8b02c223` | The licence, the credits and three.js's notice travel with the package and the site |
+
+Merged in `caeaf3f3`.
+
 ## Decisions
 
 1. Opening (2026-12-25): the code that follows the GPL server is removed, not written again. Its only users are two surveys that are done, and a second version by someone who knows the first would follow it too. Older commits still hold it: only new versions are clean.

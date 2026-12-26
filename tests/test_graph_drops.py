@@ -135,13 +135,16 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: the keep went mostly level (a giant's fortress stood too tall for its hill).
 #: Recaptured by S-493 tasks 1 and 5: rock walls bring their own roofs (materials), and floors and
 #: roofs in laid pictures lie flat (the Outlines' lift and drop, and what reads them).
+#: The first classic_eq case and tomb 30/3 were recaptured by S-501 task 1 (painted friezes and
+#: panels), and classic_eq again by S-494 task 1: only the doorway frames moved it (two brick
+#: rooms take dungeon_doorframe_wall; with it taken out S-501's hash holds).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "d8a261e6d303d81cb0be0937b90b412831efa90bd380e27addbd174273e2a863",
+        "43592c5fc9217c139848250392894482f469bd1dd5907d05a800d184ce4ae108",
     ('warren', 16, 2, ()):
         "95704ac1bd64c3699ec9ec3c5b18b5108523559cd31a67c55a070157ba7f78d2",
     ('tomb', 30, 3, ()):
-        "d1bac441133b10e51b7d09fd67fede83af75479fd0b58d7defada2013e109acb",
+        "9a4d0accd50c00dde917c9a5837b52a37fb9b48ccb725762e9b99a1fbaae6cf6",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "177f1d885b7739ac4fbf57dfd2f23e98cd28e3ff4e6944cf4789ee0f508b018f",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):

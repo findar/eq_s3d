@@ -645,6 +645,11 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     spec.layout["walls"] = name
     corridors = _dress_passages(corridors, spec)
     holders = [(room, styles[room.id]) for room in spec.rooms] + corridors
+    # The frames again, now every wall has its final name (S-494-Req-1): a room's plain
+    # ``wall`` had no recipe when they were first asked for (``semantics``). Before the
+    # look, which takes them off the walls it makes rock (``_unframe``).
+    from .materials import apply_door_surrounds
+    apply_door_surrounds(spec)
     _apply_look(holders, spec)
     _roof_walls(holders, spec)
     _lay_flat(spec.rooms, race_roofed)

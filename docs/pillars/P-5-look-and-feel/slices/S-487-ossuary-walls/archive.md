@@ -4,6 +4,15 @@
 
 | Task | Commit | What |
 |---|---|---|
+| 1 | `036f378b` | The three bone walls redrawn: a skull after real ossuary skulls, bone ends packed until they touch |
+| 2 | `cca70cb1` | Shelves of three thin boards on one upright a tile, no bone cut by it, and their brief structure |
+| 3 | `9b14e178`, `94b320c4` | A stone cornice of a rope and carved skulls; its and the shelves' numbers in the texture sheet |
+| 6 | `d72c5b7d`, `76bf57e9` | A sill of long slabs, two bricks each, its joints over the middle of a brick |
+| 7 | `2738478a`, `726375ad` | Skulls sized to the player, and where a bone wall can be cut without cutting one |
+| 8 | `bee1e24c`, `39eb2ab6` | The stone band runs whole and level round the room; in a low room the shelf gives way first |
+| 4 |  | The looks of all of it passed |
+
+Merged in `e0a0233f`, `7a4f1167`, `4d26426d`, `669bc00f` and `c314648d`.
 
 ## Decisions
 

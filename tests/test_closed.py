@@ -14,7 +14,7 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from analyzer.closed import closed_report
+from analyzer.closed import _ball, _Faces, _leaving, closed_report
 from analyzer.traverse import validate
 from core.ter import FLAG_PASSABLE
 from generators.builder import ZoneBuilder
@@ -522,7 +522,7 @@ def test_a_walls_sloping_foot_stays_on_its_floor_where_a_sill_cuts_it(drop):
         mb.add_quad((0.0, y, 0.0), (0.0, y, course), (length, y, course - drop), (length, y, -drop),
                     normal=(0.0, -np.sign(y), 0.0), material=wall)
 
-    mb._cut_sill(0, 0, 0.0, 1.0, -half, half, 0.0, floor, sill)
+    mb._cut_sill(0, 0, 0.0, 1.0, -half, half, 0.0, floor, sill, sill_depth=8.0)
 
     foot = [mb.vertices[i] for p in mb.polygons if p.material == wall
             for i in (p.v1, p.v2, p.v3)]
@@ -577,3 +577,27 @@ def test_a_dungeon_with_a_one_way_drop_is_closed(tmp_path):
     build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     report = _checked(build.scene, spec)
     assert report.closed, [*map(str, report.gaps + report.see_out)]
+
+
+def _slit_box(width, upright):
+    """A closed box, 20 u a side, round an eye at its middle, with a slit ``width`` u wide in its
+    east side where one look of the ball meets it: ``upright``, or lying level."""
+    look = _ball()[np.argmax(_ball()[:, 0])]
+    _, y, z = 10.0 * look / look[0]
+    at = y if upright else z
+    eye = (0.0, 0.0, 0.0)
+    faces = (_level(-10, 10, -10, 10, -10.0, 0.0) + _level(-10, 10, -10, 10, 10.0, 0.0)
+             + _upright(-10, -10, -10, 10, -10, 10, eye) + _upright(-10, -10, 10, -10, -10, 10, eye)
+             + _upright(-10, 10, 10, 10, -10, 10, eye))
+    for low, high in ((-10.0, at - width / 2), (at + width / 2, 10.0)):
+        faces += (_upright(10, low, 10, high, -10, 10, eye) if upright
+                  else _upright(10, -10, 10, 10, low, high, eye))
+    return _Faces(np.array(faces), np.zeros(len(faces))), {"box": np.array(eye)}
+
+
+@pytest.mark.parametrize("upright", [True, False], ids=["upright", "level"])
+def test_a_hairline_crack_is_no_way_out(upright):
+    """A slit 0.003 u wide lets one look of the ball through and nobody sees it; through a slit
+    of 0.5 u a player sees out."""
+    assert _leaving(*_slit_box(0.003, upright)) == []
+    assert [seen.place for seen in _leaving(*_slit_box(0.5, upright))] == ["box"]

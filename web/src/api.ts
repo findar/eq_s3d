@@ -68,7 +68,7 @@ export interface GenerateParams {
   // How the surfaces are textured (S-223): left out the default, "recipe" or "library".
   // Saved with the request, so a rebuild or an edit keeps it.
   textures?: "recipe" | "library";
-  // The accepted art pack the build is asked for (S-483): left out for none, else a name
+  // The accepted art pack the build is asked for (S-483): left out for the default, else a name
   // /api/controls lists under `pack`. Saved with the request, so a rebuild or an edit keeps it.
   pack?: string;
 }
@@ -285,7 +285,8 @@ export interface ControlsListing {
   topology_zone_types?: string[];
   // The edits the edit route takes, and what each asks for (edits.ts).
   edit_ops?: EditOpListing[];
-  // S-483: the accepted art packs a build can be asked for ("" by default: none).
+  // S-483: the accepted art packs a build can be asked for, and the one it draws with no
+  // `pack` (S-501).
   pack?: { values: string[]; default: string };
 }
 

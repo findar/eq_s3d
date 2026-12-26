@@ -9,14 +9,14 @@
   },
   "seed": 3
  },
- "seconds": 0.4,
+ "seconds": 0.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "cb9d97bbe06001b3",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "30/30",
-  "faces": "618/618/2844",
+  "faces": "524/524/2478",
   "failed": [],
   "detail": "6ea2060a1604effc"
  },
@@ -35,12 +35,12 @@
    "city_large.zon": "139d910327adad6e",
    "city_wall.dds": "4b29ecbb69551d61",
    "obj_eqsdoor_084.mod": "4d854476eb8b7b7d",
-   "ter_city_large.ter": "41726801e8af3a69",
+   "ter_city_large.ter": "d77a0306d6d6290b",
    "city_floor.dds": "27f5f5d0b56c5839",
    "eqs_door.dds": "174cf82482e8cf51",
-   "(the archive)": "cdc110311644f388"
+   "(the archive)": "ff2557cee8468c15"
   },
-  "city_large.glb": "d3d74159e3af8410",
+  "city_large.glb": "7ae38ca85950f94d",
   "city_large.rooms.json": {
    "recipe": "49c3773be1ddd947",
    "rooms": "4f53cda18c2baa0c",
@@ -79,14 +79,14 @@
   "city_large.zone.json": {
    "name": "44b2c9d75ed1253a",
    "bounds": "4141a57c273e9d14",
-   "metrics": "7a0c3e507120bd56",
+   "metrics": "140dac7ade6373ee",
    "lights": "fcc33f5cdde2b9f9",
    "regions": "4f53cda18c2baa0c",
    "rooms": "3899c911dcb0a1fb",
    "gates": "21d368a956b5057e",
    "content": "d53299108cfb9587",
    "zone_type": "b295162ccd7483bc",
-   "textures": "577aef8d6db1459d",
+   "textures": "b1361ef533c954ea",
    "sockets": "b1d721e17e7d6beb",
    "seeds": "9b68206a62dcef36",
    "layout": "f53005747a922802"

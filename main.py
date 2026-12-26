@@ -629,13 +629,15 @@ def build_parser() -> argparse.ArgumentParser:
                    choices=VALID_DISTRICT_RELATIONSHIPS, default=None,
                    help="With --districts: how the Districts relate (default sequential)")
     g.add_argument("--textures", dest="textures", choices=list(TEXTURE_FLAG_MODES), default=None,
-                   help="How the surfaces are textured: default (the texture pack wherever it "
-                        "has a picture, else painted), recipe (painted everywhere) or library "
-                        "(the same as default); EQ_S3D_TEXTURE_PROVIDER, when set, still wins")
+                   help="How the surfaces are textured: default (a dungeon's accepted painted "
+                        "pictures, our own generated ones where none is painted; cities and "
+                        "wilderness draw the stock pictures), recipe (our own only) or library "
+                        "(the stock pictures); EQ_S3D_TEXTURE_PROVIDER, when set, still wins")
     g.add_argument("--pack", dest="pack", default=None, metavar="NAME",
                    help="Draw the textures a committed art pack has pictures for from it "
-                        "(a folder under packs/ with [textures] and may_commit = true, such "
-                        "as painted_all); --textures recipe draws no pack")
+                        "(a folder under packs/ with [textures] and may_commit = true; "
+                        "painted_all, the accepted painted pictures, is read with no --pack "
+                        "too); --textures recipe draws no pack")
     g.add_argument("--gltf", dest="gltf", action="store_true",
                    help="Also write the zone for a game engine such as Godot, as "
                         "<build dir>/gltf/<name>.glb (collision, lights, volumes and markers "

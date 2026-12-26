@@ -18,7 +18,8 @@
 //
 // Two fields ride at the body's top level, not in `controls`, and keep their names here:
 //   textures=library                    the Textures field (S-223): recipe or library
-//   pack=painted_all                    the Art pack field (S-483): a name /api/controls lists
+//   pack=painted_all                    the Art pack field (S-483): a name /api/controls lists;
+//                                       left out for the default one (S-501)
 //
 // One key is not a build input: where to look once the build is in (S-342):
 //   focus=room_2                        a room, corridor (corr_3) or region (lava_6) id, or
@@ -222,9 +223,9 @@ export function rebuildQuery(
   for (const [key, id, kind] of FIELDS) {
     if (changed(id, kind)) q.set(key, kind === "check" ? (el(id).checked ? "1" : "0") : read(id, kind));
   }
-  for (const [key, id] of TOP_FIELDS) {
-    if (changed(id, "select")) q.set(key, read(id, "select"));
-  }
+  if (changed("textures", "select")) q.set("textures", read("textures", "select"));
+  const { pack } = packField(applies);      // the default pack is not part of a link
+  if (pack) q.set("pack", pack);
   const sides = SIDES.filter((s) => changed(`edge-${s.toLowerCase()}`, "select"));
   if (sides.length) q.set("edges", sides.map((s) => `${s}:${el(`edge-${s.toLowerCase()}`).value}`).join(","));
   const slots = DISTRICT_SLOTS.map((n) => {
@@ -236,11 +237,12 @@ export function rebuildQuery(
   return q;
 }
 
-// The Art pack as the request carries it (S-483): the field `pack` only when one is chosen
-// and the control applies; None ("") sends nothing, so the build is the one it always was.
+// The Art pack as the request carries it (S-483): the field `pack` only when the control
+// applies and a pack other than the default is chosen. The default is drawn without being
+// asked for (S-501), so a request and its link are the same with or without it.
 export function packField(applies: (id: string) => boolean): { pack?: string } {
   const pack = applies("pack") ? read("pack", "select") : "";
-  return pack ? { pack } : {};
+  return pack && pack !== el("pack").dataset.default ? { pack } : {};
 }
 
 // The query with the build's seed and generate=1, as the page's own address:

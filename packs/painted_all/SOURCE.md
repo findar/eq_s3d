@@ -23,7 +23,8 @@ for walls that are built, and neither `pack.toml` nor the ledger names them, so 
 Not in the pack yet: liquids. Five themes (corrupted sanctum, mine delve, warren, war
 city, and no theme) share the plain `dungeon_` pictures.
 
-No build reads this folder yet: a build reads a pack only when `EQ_S3D_PACKS` names it.
+A dungeon build reads this folder with no setting, after any pack it is asked for and any
+`EQ_S3D_PACKS` names (step 501). Cities and wilderness draw what they drew.
 
 ## A stale picture
 

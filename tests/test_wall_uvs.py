@@ -123,16 +123,19 @@ def test_floor_and_ceiling_uvs_read_unmirrored(built):
     """Floors (seen from above) map v to -Y and ceilings (seen from below) to
     +Y, so a label reads unmirrored on both (task 6's finding, fixed in 7). A floor's grid
     starts at the world's origin, or a built room's at its wall corner (S-292,
-    ``covered.floor_grids``): ``u = (x - ox) * scale``, ``v = -(y - oy) * scale``."""
-    from generators.covered import WORLD, floor_grids
+    ``covered.floor_grids``): ``u = (x - ox) * scale``, ``v = -(y - oy) * scale``. A roof's
+    is the world's, or a laid roof's own (S-493-Req-5, ``covered.roof_grids``):
+    ``u = (x - ox) * scale``, ``v = (y - oy) * scale``."""
+    from generators.covered import WORLD, floor_grids, roof_grids
 
     spec, ter = built
     origins = [WORLD, *floor_grids(spec).values()]
+    roofs = [WORLD, *roof_grids(spec).values()]
     for p in ter.polygons:
         scale = uv_scale(spec, ter, p.material)
         if scale is None:
             continue                     # a door frame's soffit maps to its head's strip
-        ats = []
+        ats, unders = [], []
         for i in (p.v1, p.v2, p.v3):
             v = ter.vertices[i]
             if v.nz > 0.5:
@@ -140,5 +143,8 @@ def test_floor_and_ceiling_uvs_read_unmirrored(built):
                 assert any(at == pytest.approx(o, abs=0.01) for o in origins), (at, v)
                 ats.append(at)
             elif v.nz < -0.5:
-                assert (v.u, v.v) == pytest.approx((v.x * scale, v.y * scale), abs=1e-4)
-        assert all(a == pytest.approx(ats[0], abs=0.01) for a in ats), ats    # one grid a face
+                at = (v.x - v.u / scale, v.y - v.v / scale)
+                assert any(at == pytest.approx(o, abs=0.01) for o in roofs), (at, v)
+                unders.append(at)
+        for one in (ats, unders):
+            assert all(a == pytest.approx(one[0], abs=0.01) for a in one), one    # one grid a face

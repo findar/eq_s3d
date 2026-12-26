@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 import math
-from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple
 
 if TYPE_CHECKING:
     from ..geometry import Polygon, Vertex
@@ -22,6 +22,32 @@ def _lay_floor_grid(mb, room: RoomSpec, spec: ZoneSpec, first: int, covers) -> N
     if origin is None:
         return
     mb._grid_faces(first, {room.floor_material, *(c.material for c in covers)}, origin)
+
+
+def _lay_roof_grid(mb, room: RoomSpec, spec: ZoneSpec, first: int) -> None:
+    """A laid roof is set out from its room's walls (S-493-Req-5, ``covered.roof_grid``):
+    every down-facing face of the room's ceiling material from polygon ``first`` on maps
+    its UVs from the roof's own grid, ``u = (x - ox) * scale``, ``v = (y - oy) * scale``
+    (seen from below, so v runs the other way from a floor's)."""
+    from ..covered import roof_grid
+    origin = roof_grid(room, spec)
+    index = mb._material_index.get(room.ceiling_material)
+    if origin is None or index is None:
+        return
+    picked = [p.material == index and _faces_down(mb, p) for p in mb.polygons[first:]]
+    mb._grid_polys(first, picked, origin, v_sign=1.0)
+
+
+def _faces_down(mb, p: Polygon) -> bool:
+    """Whether triangle *p* looks down at all, however steep: a roof's face, not an upright
+    wall's. Not ``_faces_up`` turned over, whose 60 degree limit would leave a roof's steep
+    faces on the world's grid beside flatter ones on the room's, and the picture would jump
+    where the two meet."""
+    a, b, c = (mb.vertices[i] for i in (p.v1, p.v2, p.v3))
+    ux, uy, uz = b.x - a.x, b.y - a.y, b.z - a.z
+    vx, vy, vz = c.x - a.x, c.y - a.y, c.z - a.z
+    nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+    return nz < -0.001 * math.sqrt(nx * nx + ny * ny + nz * nz)
 
 
 def _floor_grids(mb, spec: ZoneSpec):
@@ -43,8 +69,9 @@ def _grid_faces(mb, first: int, names, origin) -> None:
                    origin)
 
 
-def _grid_polys(mb, first: int, picked, origin) -> None:
-    """``_grid_faces`` over the polygons from *first* on whose flag in *picked* is set."""
+def _grid_polys(mb, first: int, picked, origin, v_sign: float = -1.0) -> None:
+    """``_grid_faces`` over the polygons from *first* on whose flag in *picked* is set;
+    ``v_sign`` is -1 for faces seen from above and 1 for faces seen from below."""
     ox, oy = origin
     polys = mb.polygons[first:]
     if not any(picked):
@@ -70,7 +97,7 @@ def _grid_polys(mb, first: int, picked, origin) -> None:
             if i not in done:
                 done.add(i)
                 v = mb.vertices[i]
-                v.u, v.v = (v.x - ox) * scale, -(v.y - oy) * scale
+                v.u, v.v = (v.x - ox) * scale, v_sign * (v.y - oy) * scale
 
 
 def _lay_corridor_grid(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
@@ -87,26 +114,28 @@ def _lay_corridor_grid(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> Non
 
 
 def _lay_door_sills(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
-    """A sill at each door where a built corridor's floor grid jumps (S-301): its floor
-    there is its room's material on another room's grid (``sill_ends``), so the tiles
-    would change on the bare door line. The corridor's floor faces it added (from polygon
-    ``start``) within ``DOOR_SILL_DEPTH`` of the door's wall plane, across the opening,
-    are cut on that depth's line and take the sill material (``sill_material``), laid on
-    the room's grid; the change then sits on the sill's two laid edges. Only materials
-    change: no vertex moves, so the floor stays flush."""
-    from ..geometry import _corridor_openings, register_sill, sill_ends, sill_material
+    """A threshold at each framed door where a built corridor's floor grid jumps (S-301,
+    S-494-Req-2). Its floor there is its room's material on another room's grid
+    (``sill_ends``), so the tiles would change on the bare door line. The doorway's frame's
+    own dressed stones are laid flat there: the head strip of the frame's picture
+    (``mb.ctx.reveals``, which ``_surround_doors`` fills; rooms are built before corridors),
+    its length across the opening with its joints straight under the head's, one strip deep.
+    The corridor's floor faces it added (from polygon ``start``) within that depth of the
+    door's wall plane are cut on its line and take the frame's material; no vertex of the
+    floor moves. A door with no such frame gets no threshold and its floor is not cut."""
+    from ..geometry import _corridor_openings, sill_ends
     grids = mb._floor_grids(spec)
     ends = sill_ends(cor, spec, grids)
     if not ends:
         return
     rooms = {r.id: r for r in spec.rooms}
     for end, rid, mat in ends:
-        room = rooms[rid]
-        sill = sill_material(room, cor, spec)
-        if sill is None:
+        frame = mb.ctx.reveals.get((cor.id, end))
+        if frame is None or "head" not in frame["strips"]:
             continue
-        sill_idx = mb.material_id(register_sill(sill, room, spec))
+        room = rooms[rid]
         floor_idx = mb._material_index[mat]
+        height = _head_strip_height(mb, frame)
         (x0, y0, _), (x1, y1, _) = room.bounds
         for _c, e, side, c0, c1, _top, _floor in _corridor_openings(room, spec, [cor]):
             if e != end:
@@ -114,19 +143,54 @@ def _lay_door_sills(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
             axis = 0 if side in "EW" else 1
             plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
             outward = 1.0 if side in "EN" else -1.0
-            picked = mb._cut_sill(start, axis, plane, outward, c0, c1, room.floor_z,
-                                  floor_idx, sill_idx)
-            mb._grid_polys(start, picked, grids[rid])
+            picked, depth, corners = mb._cut_sill(start, axis, plane, outward, c0, c1,
+                                                  room.floor_z, floor_idx, frame["mat"], height)
+            _pave_threshold(mb, start, picked, frame, plane, outward, max(height, depth))
+            if corners:
+                # A face that reaches past the opening's side wasn't cut (a ceiling's long
+                # diagonal): it takes the corners the cut put on an edge it shares.
+                mb._close_cuts(start, -1, corners, skip=set())
+
+
+def _head_strip_height(mb, frame) -> float:
+    """How tall the head strip of a doorway frame's picture stands in the world (u), which is
+    how deep its threshold is."""
+    y0, y1 = frame["strips"]["head"]
+    return (y1 - y0) / 256.0 / mb._uv_scale[frame["mat"]]
+
+
+def _pave_threshold(mb, start: int, picked: Sequence[bool], frame, plane: float, outward: float,
+                    deep: float) -> None:
+    """Lay the head strip of ``frame``'s picture flat on the ``picked`` faces (from polygon
+    ``start``): along the opening as the head lays it, so their joints meet, and across the
+    ``deep`` u out from the door's ``plane``, the head's foot at the door's line."""
+    y0, y1 = frame["strips"]["head"]
+    axis = frame["axis"]
+    for poly, sill in zip(mb.polygons[start:], picked):
+        if not sill:
+            continue
+        ids = []
+        for i in (poly.v1, poly.v2, poly.v3):
+            v = mb.vertices[i]
+            along = v.y if axis == 0 else v.x
+            out = outward * ((v.x if axis == 0 else v.y) - plane)
+            across = min(max(out / deep, 0.0), 1.0)
+            # A copy: the corner is shared with the floor beside the strip.
+            ids.append(len(mb.vertices))
+            mb.vertices.append(replace(v, u=(along - frame["elo"]) / frame["run"],
+                                       v=(y1 - (y1 - y0) * across) / 256.0))
+        poly.v1, poly.v2, poly.v3 = ids
 
 
 def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float, c1: float,
-              floor: float, floor_idx: int, sill_idx: int) -> List[bool]:
+              floor: float, floor_idx: int, sill_idx: int, sill_depth: float
+              ) -> Tuple[List[bool], float, List[Tuple[float, float, float]]]:
     """Cut the up-facing ``floor_idx`` faces from polygon ``start`` on that lie within
-    ``DOOR_SILL_DEPTH`` outward of the door's ``plane``, across ``c0..c1``, on the line at
+    ``sill_depth`` outward of the door's ``plane``, across ``c0..c1``, on the line at
     that depth, and give the pieces on the door's side ``sill_idx``. A face counts when
     its corners in the strip lie within a ramp's grade of the door's ``floor`` (a
     stair's tread past its first riser doesn't). Returns, per polygon from ``start`` on,
-    whether it is a sill face.
+    whether it is a sill face; the depth the cut was made at; and the corners it made.
 
     The sill stays in the straight run out of the door: a floor corner past the opening's
     ends (a bend square, a jog leg crossing in front of it) ends the run, and a run
@@ -137,9 +201,9 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
     so each edge the floor's cut splits is split in the face beside it as well: no
     T-junction, no edge with one face."""
     from .passage.door_ends import outline_edges
-    from ..geometry import (DOOR_SILL_DEPTH, DOOR_TRIM_EPS, DOOR_TRIM_REACH, DOOR_TRIM_TOL, SILL_GRADE,
+    from ..geometry import (DOOR_TRIM_EPS, DOOR_TRIM_REACH, DOOR_TRIM_TOL, SILL_GRADE,
                             SILL_MIN, SILL_SLACK, SILL_SNAP)
-    rise = DOOR_SILL_DEPTH * SILL_GRADE + DOOR_TRIM_TOL
+    rise = sill_depth * SILL_GRADE + DOOR_TRIM_TOL
 
     def dist(v):
         return outward * ((v.x if axis == 0 else v.y) - plane)
@@ -160,7 +224,7 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
     polys = mb.polygons[start:]
     # The straight run out of the door: a floor corner past the opening's ends (a bend, a
     # jog leg crossing in front of the door) ends it, and the sill stays inside it.
-    reach = DOOR_SILL_DEPTH + SILL_SNAP
+    reach = sill_depth + SILL_SNAP
     run = reach
     for p in polys:
         if not mb._faces_up(p):
@@ -170,14 +234,14 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
             d = dist(v)
             if DOOR_TRIM_EPS < d < run and not c0 - SILL_SLACK <= across(v) <= c1 + SILL_SLACK:
                 run = d
-    depth = min(DOOR_SILL_DEPTH, run)
+    depth = min(sill_depth, run)
     near = [dist(mb.vertices[i]) for p in polys if is_floor(p, run + DOOR_TRIM_EPS)
             for i in (p.v1, p.v2, p.v3)]
     near = [d for d in near if abs(d - depth) <= SILL_SNAP and d <= run + DOOR_TRIM_EPS]
     if near:
         depth = min(near, key=lambda d: abs(d - depth))
     if depth < SILL_MIN:
-        return [False] * len(polys)
+        return [False] * len(polys), depth, []
     line = plane + outward * depth
     cache: Dict[Tuple[int, int, int, float], int] = {}
     outline = outline_edges(polys)
@@ -202,7 +266,9 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
                 kept.append(piece)
                 picked.append(low and sill)
     mb.polygons[start:] = kept
-    return picked
+    corners = [(mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z)
+               for key, i in cache.items() if key[0] != "column"]
+    return picked, depth, sorted(set(corners))
 
 
 def _clip_poly(mb, poly: Polygon, ids, d, low: bool, axis: int, line: float, cache,

@@ -2,6 +2,20 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `32d471a3` | A committed pack is asked for by name in a build (`builder.asked_pack`) and on the command line (`--pack`) |
+| 2 | `7b6843a9` | The request's `pack` field, saved with the build and listed by `/api/controls` |
+| 3 | `73fa2d19` | The page's Art pack control and the link key `pack` |
+| 4 | `10599f90` | [`scripts/pack_ledger.py`](../../../../../scripts/pack_ledger.py): which accepted pictures are stale, held by a test |
+| 5 | `2be7f649` | How many of a theme's surfaces a pack paints, and its route |
+| 6 | `13875d04` | The page `baseline.html` that shows it, one row a theme |
+| 7 | `340972ee`, `7e9331d8` | The deploy's paths, and the smoke run's two pack checks, on by default |
+| 8, 9 | `7f7439d6`, `833d17a5` | The look at a painted zone on the site; it passed, and a doorway's two sides became task 11 |
+| 11, 12 | `c67809b7` | A stone doorway's two sides step alike; its look passed |
+
+Merged in `7fc1fb30`, `5bc8df59`, `54aec35e`, `f11879fb` and `3f913337`.
+
 ## Decisions
 
 1. The lead's rulings at opening (2026-12-23): an asked pack holds for the spec as well as the pictures, since that is what a default pack will do and three themes' bands show only then; one pack name per build (`pack=`); only committed packs with `[textures]` and `may_commit = true` are offered; the asked pack goes before the environment's; the setting is a request field like `textures`, so `ai/schema.py` is untouched; the staleness check draws 16 seeds a theme and makes the pipeline's fingerprint again here, with the recipe in `docs/BRIEF_FORMAT.md`; a deliberate change is cleared by releasing the pack again or taking the stale picture out in the same commit, never by a list of allowed stale pictures; the baseline is counted live from the spec on its own page; the bundle is not trimmed here. The slice opens above Priority 3's look limit on the owner's decision of 2026-12-23 and adds one look.
@@ -20,7 +34,7 @@
 
 ## Follow-ups
 
-- **A brick doorway frame smears beside the opening.** Where a side of the frame was widened, one row of the picture's pixels is repeated across the last stretch of its bricks; the corpus zones `dungeon_shaft` and `dungeon_looped` have such sides. Fix: draw the strip across the side's whole width, as task 11 does for stone (`long_w` in `_surround_doors`, which today asks for a `quoin` strip), and re-record those two cases. Status: open.
+- **A brick doorway frame smears beside the opening.** Where a side of the frame was widened, one row of the picture's pixels is repeated across the last stretch of its bricks; the corpus zones `dungeon_shaft` and `dungeon_looped` have such sides. Fix: draw the strip across the side's whole width, as task 11 does for stone (`long_w` in `_surround_doors`, which today asks for a `quoin` strip), and re-record those two cases. Status: parked (low value), [P-5-408](../../OPEN.md#p-5-408).
 
 ## Notes
 

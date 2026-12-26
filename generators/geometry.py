@@ -625,10 +625,10 @@ def breach_drop(cor: CorridorSpec, spec: ZoneSpec, sloped: bool = True) -> float
 # ceiling face always (step 256).
 DOOR_TRIM_TOL = 0.01
 DOOR_TRIM_EPS = 1e-6
-# A door sill (S-301): a strip of a built material this deep (u) on a corridor's floor at a
-# door where its tile grid jumps, so the change sits on a laid edge. Stock trim strips across
-# a built floor run 2-14 u (vexthal's vtrailtrim01 5-11 u, hohonora's hohtrim08 6.5-7 u).
-DOOR_SILL_DEPTH = 8.0
+# A door sill (S-301): a threshold on a corridor's floor at a framed door where its tile grid
+# jumps, so the change sits on a laid edge. It is one head strip of the doorway's frame deep
+# (S-494: 8 u for dressed stone, 4.8 u for the wizard's lair's brick); stock trim strips
+# across a built floor run 2-14 u.
 SILL_GRADE = 0.5        # a sill face's corners lie within this grade of the door's floor (a ramp's)
 SILL_SLACK = 0.5        # a sill face's middle lies this far past the opening's ends at most (u)
 SILL_SNAP = 1.0         # a sill ends on a line of the floor's corners this near its depth (u)
@@ -743,6 +743,8 @@ class MeshBuilder:
     add_room = _rooms.add_room
 
     _lay_floor_grid = _floors._lay_floor_grid
+
+    _lay_roof_grid = _floors._lay_roof_grid
 
     _floor_grids = _floors._floor_grids
 
@@ -1869,27 +1871,6 @@ def sill_ends(cor: CorridorSpec, spec: ZoneSpec, grids) -> List[Tuple[str, str, 
     return out
 
 
-def sill_material(room: RoomSpec, cor: CorridorSpec, spec: ZoneSpec) -> Optional[str]:
-    """What a door sill into ``room`` is laid in (S-301): the room's wall stone carried across
-    its doorway (the stone its wall stands on, where it has one), else the corridor's, else the dressed wall of the floor's own set
-    (``<set>_floor`` to ``<set>_wall``: a laid floor in a room dug from rock), the first of
-    them that is a built material other than the floor's; None if none is. The first two are
-    in the spec; the set's wall may not be (no room of the set has dressed walls), and
-    ``register_sill`` adds it. A built sill on a built floor cuts hard on both edges (LESSONS,
-    blend by material) and is no floor seam (``analyzer.floor_seams`` judges built against
-    natural only)."""
-    from .textures.library import kind
-    floor = room.floor_material or ""
-    dressed = floor[:-len("_floor")] + "_wall" if floor.endswith("_floor") else ""
-    # A wall dressed over a base (an ossuary's bones over the tomb's stone) has its sill in the
-    # base's stone, as its door frame is: bones or skulls are no floor to walk on.
-    for name in (getattr(room, "wall_base", "") or "", room.wall_material, cor.wall_material, dressed):
-        if (name and name != floor and (name in spec.materials or name == dressed)
-                and kind(name, "wall") == "built"):
-            return name
-    return None
-
-
 #: A hidden wall's material is its room's wall material under this prefix (step 329): the
 #: format gate lets a passable face carry it (``rof2check.collision_policy``), and the builder
 #: packs it as the wall's own picture.
@@ -1956,19 +1937,6 @@ def hidden_records(spec: ZoneSpec) -> List[dict]:
                 rec["gate"], rec["behind"] = "hidden", [other]
             out.append(rec)
     return out
-
-
-def register_sill(name: str, room: RoomSpec, spec: ZoneSpec) -> MaterialSpec:
-    """``spec.materials[name]``, a sill material (``sill_material``), added when it isn't
-    there at the shader, colour and texel density of ``room``'s wall (a set's rock wall and
-    its dressed wall share them), as ``covered.register_covers`` adds a covered floor."""
-    m = spec.materials.get(name)
-    if m is None:
-        wall = spec.materials[room.wall_material]
-        m = spec.add_material(name, f"{name}.dds", shader=wall.shader, color=wall.color,
-                              description=f"dressed stone of {wall.description or room.wall_material}")
-        m.texel_density = wall.texel_density
-    return m
 
 
 def door_sills(room: RoomSpec, spec: ZoneSpec) -> Dict[str, List[Tuple[float, float, float]]]:

@@ -78,6 +78,8 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 from .textures.library import THIN, covered_name, kind as material_kind, pick as library_pick
+from .textures.recipes import NATURAL, resolve as resolve_recipe
+from .textures.sheet import vault_panels
 from .zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 BREACH, RUIN, ABANDONED = "breach", "ruin", "abandoned"
@@ -928,6 +930,43 @@ def floor_grids(spec: ZoneSpec, doors: Optional[Dict[str, List[BandDoor]]] = Non
     return out
 
 
+#: A room this near to a whole number of panels across (in panels) takes whole ones. Rooms are
+#: whole floor tiles, and a floor's picture repeats a little further than a roof's, so nearly
+#: every "whole" room is a little off.
+ROOF_WHOLE = 0.1
+
+
+def roof_grid(room: RoomSpec, spec: ZoneSpec) -> Optional[Origin]:
+    """Where the grid of ``room``'s roof starts, or None where the roof is not laid: rock, a
+    city's sky and a material with no recipe keep the world's grid."""
+    recipe = resolve_recipe(room.ceiling_material) if room.ceiling_material else None
+    if recipe is None or recipe.family == "sky" or recipe.family in NATURAL:
+        return None
+    panels = vault_panels(recipe.params.get("layout", "")) if recipe.family == "vault" else 1
+    panel = tile_of(spec, room.ceiling_material) / panels
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    return _set_out(x0, x1, panel), _set_out(y0, y1, panel)
+
+
+def _set_out(lo: float, hi: float, panel: float) -> float:
+    """Where panels ``panel`` wide start along a roof from ``lo`` to ``hi``, as a mason sets
+    out a ceiling: whole panels where they very nearly fit, the little over or under shared
+    between the two walls; else one more than fit, cut the same at both walls, so that no
+    cut piece is under half a panel."""
+    over = (hi - lo) % panel
+    if min(over, panel - over) <= ROOF_WHOLE * panel:
+        return lo + (over if over <= panel / 2 else over - panel) / 2
+    return lo - (panel - over) / 2
+
+
+def roof_grids(spec: ZoneSpec) -> Dict[str, Origin]:
+    """Room id -> where each laid roof's grid starts (S-493-Req-5), so that a coffered, ribbed
+    or vaulted roof is set out from its room's walls, not from the world's origin
+    (``roof_grid``). A room whose roof is not laid isn't listed."""
+    grids = {room.id: roof_grid(room, spec) for room in spec.rooms}
+    return {rid: origin for rid, origin in grids.items() if origin is not None}
+
+
 def _bands(spec: ZoneSpec, doors: Dict[str, List[BandDoor]], grids: Dict[str, Origin]
            ) -> Dict[str, List[Cover]]:
     rooms = {r.id: r for r in spec.rooms}
@@ -1051,6 +1090,7 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "band_step",
            "COLLAPSED", "DEBRIS", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
            "floor_covers", "floor_grids", "ground_of", "hall_covers",
+           "roof_grid", "roof_grids",
            "DRIFT_LEVELS", "FADE_CELL", "drift_cause", "drift_lobes", "drift_warp", "fade_amount", "fade_name", "fade_noise",
            "spill_fall", "walk_lines", "SOURCE_LOW", "SOURCE_POOLS", "DUG_POOLS", "floor_sources", "source_distance", "source_doors", "source_share",
            "register_covers", "ruin_covers", "ruin_density", "ruin_reach", "tile_of", "WORLD"]

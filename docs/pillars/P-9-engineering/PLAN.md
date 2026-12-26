@@ -37,7 +37,7 @@ parents, listed in the [pillar README](../README.md#proposed-product-requirement
 | <a id="p-9-req-7"></a>P-9-Req-7 | The settled design constraints bind the system | [ZG-Req-32](../../umbrella/requirements.md#requirement-32-settled-design-constraints) | Standing: each pillar's `DECISIONS.md` "Settled" list |
 | <a id="p-9-req-8"></a>P-9-Req-8 | Test tiers: quick on every edit, full once at a task's close, gate after geometry, layout or gate changes | proposed: [ZG-Req-38](../README.md#zg-req-38) | Built ([step 28](slices/S-28-test-speed/tasks.md)) |
 | <a id="p-9-req-9"></a>P-9-Req-9 | Heavy runs (full, gate, sweeps) are serialised across agents by a lock for the whole machine | proposed: [ZG-Req-39](../README.md#zg-req-39) | Planned ([project-docs task 5](slices/S-project-docs/cards/05-tooling.md), `scripts/heavy.py`) ([P-9-3](OPEN.md#p-9-3)) |
-| <a id="p-9-req-10"></a>P-9-Req-10 | Continuous integration, releases, and migration of saved builds across format changes | proposed: [ZG-Req-40](../README.md#zg-req-40) | Not built ([P-9-1](OPEN.md#p-9-1)) |
+| <a id="p-9-req-10"></a>P-9-Req-10 | Continuous integration, releases, and migration of saved builds across format changes | proposed: [ZG-Req-40](../README.md#zg-req-40) | In part. Every push is proved on GitHub: the import, commit and lint checks and the quick tier ([step 461](slices/S-461-safety-nets/tasks.md)), and an installed copy against the checkout ([step 491](slices/S-491-first-install/tasks.md)). Releases and the migration of saved builds are not built ([P-9-1](OPEN.md#p-9-1)) |
 | <a id="p-9-req-11"></a>P-9-Req-11 | A slice closes only when its pillar's `DESIGN.md` describes the new behaviour and its follow-ups are in its `OPEN.md` | proposed: [ZG-Req-41](../README.md#zg-req-41) | Met for the lists: `task_status.py --check` finds a follow-up no `OPEN.md` lists and a row in flight under finished steps, and a test holds it at no problem ([step 490](slices/S-490-true-trackers/tasks.md)). That a `DESIGN.md` says how the system works now is the close's own reading |
 | <a id="p-9-req-12"></a>P-9-Req-12 | A failure dashboard over `output/validation_failures.jsonl` and sweep results | proposed: [ZG-Req-42](../README.md#zg-req-42) | Not built ([P-9-2](OPEN.md#p-9-2)) |
 
@@ -56,7 +56,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | [P-9-Req-7](#p-9-req-7) | every slice |
 | [P-9-Req-8](#p-9-req-8) | [step 28](slices/S-28-test-speed/tasks.md) |
 | [P-9-Req-9](#p-9-req-9) | project-docs (task 5, planned) |
-| [P-9-Req-10](#p-9-req-10) | none |
+| [P-9-Req-10](#p-9-req-10) | [step 461](slices/S-461-safety-nets/tasks.md) (the push run), [step 491](slices/S-491-first-install/tasks.md) (the package and its proof), [step 495](slices/S-495-licence/tasks.md) (the licence and the notices) |
 | [P-9-Req-11](#p-9-req-11) | project-docs, [step 490](slices/S-490-true-trackers/tasks.md) |
 | [P-9-Req-12](#p-9-req-12) | none |
 

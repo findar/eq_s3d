@@ -26,7 +26,7 @@ Expected merges into master: 4, then the look.
 
 - [ ] 4. The second blind look
   - Card: [cards/04-again.md](cards/04-again.md)
-  - Type: agent · Size: M · Depends: 2, 3, 6, S-489/4, S-493/1, S-493/5, S-493/6, S-494/1, S-494/2, S-494/3, S-494/4, S-494/10, S-496/3, S-497/3, S-497/10, S-497/11, S-497/12, S-497/13, S-500/3, S-500/6, S-500/10, S-500/11, S-500/14, S-501/1, S-502/1, S-502/5
+  - Type: agent · Size: M · Depends: 2, 3, 6, S-489/4, S-493/1, S-493/5, S-493/6, S-494/1, S-494/2, S-494/3, S-494/4, S-494/10, S-496/3, S-497/3, S-497/10, S-497/11, S-497/12, S-497/13, S-500/3, S-500/6, S-500/10, S-500/11, S-500/14, S-501/1, S-502/1, S-502/5, S-503/2
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, docs/pillars/
   - Where: MAIN checkout
 

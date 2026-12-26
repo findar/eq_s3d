@@ -371,6 +371,7 @@ modules = [
     "server.app",
     "server.browser",
     "server.browser_edits",
+    "server.licence_page",
 ]
 
 # ==== Recorded theme names. A string constant that equals a shipped theme's name and is the

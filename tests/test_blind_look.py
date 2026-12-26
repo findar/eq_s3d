@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from collections import Counter
 
 import pytest
@@ -195,3 +196,21 @@ def test_a_wrong_answer_is_an_error_that_says_which(change, said):
     change(given)
     with pytest.raises(ValueError, match=said):
         blind_look.read_answers(pictures, [("judge.json", {"pictures": given})])
+
+
+def test_a_refused_seed_gives_way_to_the_runs_next(monkeypatch, tmp_path):
+    asked = []
+
+    def run(command, **_):
+        asked.append(int(command[command.index("--seed") + 1]))
+        failed = len(asked) == 1
+        return subprocess.CompletedProcess(command, int(failed), "",
+                                           "error: a gap" if failed else "")
+
+    monkeypatch.setattr(blind_look.subprocess, "run", run)
+    monkeypatch.setattr(blind_look, "OUTPUT", tmp_path)
+    theme, seed, refused = blind_look.build_zone("a_run", "temple", "")
+    assert asked == [blind_look.seed_of("a_run", "temple"),
+                     blind_look.seed_of("a_run", "temple", 1)]
+    assert (theme, seed) == ("temple", asked[1]) and asked[0] != asked[1]
+    assert refused == [(asked[0], "exit 1: error: a gap")]

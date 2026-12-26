@@ -20,7 +20,6 @@ To try it locally: ``python -m http.server -d web/dist 8080`` and open http://lo
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import os
 import shutil
@@ -33,6 +32,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 DIST = WEB / "dist"
+sys.path.insert(0, str(ROOT))
+
+from server.licence_page import THREE_LICENCE, licence_page  # noqa: E402
 
 # What the server imports and reads at run time. Tests, docs and scripts stay out.
 PY_DIRS = ("ai", "analyzer", "core", "exporters", "generators", "packs", "scene", "server", "rules", "styles", "assets")
@@ -41,8 +43,6 @@ SKIP_SUFFIXES = {".pyc", ".pyo"}
 
 # Whoever gets the code gets these with it.
 TOP_FILES = ("LICENSE", "CREDITS.md", "README.md")
-# The viewer's script is built with three.js, whose licence asks for its notice to travel with it.
-THREE_LICENCE = WEB / "node_modules" / "three" / "LICENSE"
 
 
 def _git(*args: str) -> str:
@@ -86,16 +86,11 @@ def build_python_bundle(dest: Path) -> int:
 
 
 def write_licence_page(dest: Path) -> None:
-    """Write the site's ``licence.html``: our licence, our credits and three.js's notice."""
-    sections = (("The eq_s3d licence", ROOT / "LICENSE"), ("Credits", ROOT / "CREDITS.md"),
-                ("three.js, which draws the viewer", THREE_LICENCE))
-    body = "".join(f"<h2>{html.escape(title)}</h2>\n<pre>{html.escape(path.read_text(encoding='utf-8'))}"
-                   "</pre>\n" for title, path in sections)
-    dest.write_text('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n'
-                    '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
-                    "<title>eq_s3d: licence and credits</title>\n"
-                    "<style>pre { white-space: pre-wrap; }</style>\n</head>\n<body>\n"
-                    f"<h1>Licence and credits</h1>\n{body}</body>\n</html>\n", encoding="utf-8")
+    """Write the site's ``licence.html`` (``server.licence_page``). The published site carries
+    three.js, so its notice must be there to go with it."""
+    if not THREE_LICENCE.is_file():
+        sys.exit(f"{THREE_LICENCE} is missing: `npm install` in web/")
+    dest.write_text(licence_page(), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:

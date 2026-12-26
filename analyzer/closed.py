@@ -13,7 +13,8 @@ the floor can be walked; this asks what the player sees (S-489):
    close to the rim is a hairline crack: counted, not a gap.
 4. **A ball of looks.** From one place in every room and corridor, looks spread evenly all round
    each meet a face turned to the player. This finds what has no rim of its own: a missing wall,
-   a wall facing out.
+   a wall facing out. A look that gets out of a slit, where looks a hair to both sides of it,
+   across it, meet a face, has gone through a hairline crack: no way out.
 
 :func:`closed_report` is the whole check. It reads the mesh as it ships, without what is never
 drawn or is seen through, and uses no random numbers.
@@ -54,6 +55,9 @@ PLACES_A_RIM = 12
 #: Level looks that say whether a player fits at a place, and looks in the ball.
 RING_LOOKS = 12
 BALL_LOOKS = 160
+#: A look of the ball gets out only when one a hair to its side, this far round (radians), does
+#: too: across, and up or down.
+HAIR = 0.005
 #: A wall drawn on both sides, this thin, counts as turned to the player.
 THIN_WALL = 0.05
 #: One standing place is kept for each box of this size, in x, y and z.
@@ -497,11 +501,30 @@ def _gets_out(faces: _Faces, eyes: np.ndarray, targets: np.ndarray) -> np.ndarra
     return (stop > distance - 0.02) & ~turned
 
 
+def _hairline(faces: _Faces, eyes: np.ndarray, looks: np.ndarray) -> np.ndarray:
+    """Whether each look that got out (unit, from its own eye) went through a hairline crack:
+    across it or up and down, the looks :data:`HAIR` to both sides of it meet a face turned to
+    the player."""
+    side = np.cross(looks, (0.0, 0.0, 1.0))
+    side /= np.linalg.norm(side, axis=1)[:, None]         # no look of the ball is straight up
+    crack = np.zeros(len(looks), dtype=bool)
+    for across in (side, np.cross(side, looks)):
+        held = np.ones(len(looks), dtype=bool)
+        for turn in (-HAIR, HAIR):
+            beside = looks + across * turn
+            held &= faces.turned_to(eyes, beside / np.linalg.norm(beside, axis=1)[:, None])[1]
+        crack |= held
+    return crack
+
+
 def _leaving(faces: _Faces, posts: Mapping[str, np.ndarray]) -> List[SeeOut]:
     """The rooms and corridors a look of the ball gets out of."""
     ball = _ball()
     eyes = np.array(list(posts.values())).reshape(-1, 3)
     _, turned = faces.turned_to(np.repeat(eyes, BALL_LOOKS, axis=0), np.tile(ball, (len(eyes), 1)))
+    lost = np.nonzero(~turned)[0]
+    if len(lost):
+        turned[lost] = _hairline(faces, eyes[lost // BALL_LOOKS], ball[lost % BALL_LOOKS])
     out = []
     for name, eye, seen in zip(posts, eyes, turned.reshape(-1, BALL_LOOKS)):
         if not seen.all():

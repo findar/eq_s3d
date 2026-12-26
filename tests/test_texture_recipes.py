@@ -11,9 +11,11 @@ import json
 
 import pytest
 
+from ai import themes as theme_files
 from generators import semantics
 from generators.textures.recipes import (
     RECIPES_PATH, RecipeError, load_recipes, parse_recipes, parse_with_themes, resolve)
+from packs.sheets import VARIANTS
 
 SURFACES = ("floor", "wall", "ceiling")
 THEMED_SURFACES = ("floor", "wall")   # semantics._apply_materials themes these
@@ -154,3 +156,12 @@ def test_a_roof_with_no_entry_takes_its_walls_recipe_where_that_is_natural():
     r = resolve("orc_newtheme_ceiling")          # its wall falls back to laid stone
     assert (r.family, r.source) == (load_recipes().fallback["ceiling"], "fallback")
     assert resolve("temple_ceiling").family == "vault"
+
+
+@pytest.mark.parametrize("theme", [t.name for t in theme_files.themes()])
+def test_a_worn_part_draws_its_themes_recipe(theme):
+    """S-501-Req-6: ``<theme>_abandoned_wall`` and ``_ruined`` are no theme of their own."""
+    for word in VARIANTS:
+        for surface in SURFACES:
+            worn, plain = resolve(f"{theme}_{word}_{surface}"), resolve(f"{theme}_{surface}")
+            assert worn == plain, f"{theme}_{word}_{surface}"

@@ -41,9 +41,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 
 | Requirement | Served by |
 |---|---|
-| [P-5-Req-1](#p-5-req-1) | pre-spec Phase 0 (profiles), [step 4](slices/S-4-interesting-textures/tasks.md) (texture profiles), steps [7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) and [27](../P-7-engaging/slices/S-27-random-placement/tasks.md) (stock scale and room-size spread), [step 11](slices/S-11-room-decor/tasks.md) (stock decor) |
+| [P-5-Req-1](#p-5-req-1) | pre-spec Phase 0 (profiles), [step 4](slices/S-4-interesting-textures/tasks.md) (texture profiles), steps [7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) and [27](../P-7-engaging/slices/S-27-random-placement/tasks.md) (stock scale and room-size spread), [step 11](slices/S-11-room-decor/tasks.md) (stock decor), steps [483](slices/S-483-accepted-packs/tasks.md) (accepted painted pictures) and [487](slices/S-487-ossuary-walls/tasks.md) (an ossuary's walls) |
 | [P-5-Req-2](#p-5-req-2) | none |
-| [P-5-Req-3](#p-5-req-3) | [step 3](slices/S-3-placeholder-textures/tasks.md) |
+| [P-5-Req-3](#p-5-req-3) | [step 3](slices/S-3-placeholder-textures/tasks.md), [step 483](slices/S-483-accepted-packs/tasks.md) (how many of a theme's surfaces are painted) |
 | [P-5-Req-4](#p-5-req-4) | [step 21](slices/S-21-cave/tasks.md), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (cave Districts), [step 29](slices/S-29-cave-clumps/tasks.md) (cave clumps) |
 
 ## Slices
@@ -213,14 +213,15 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 483 | [`S-483-accepted-packs`](slices/S-483-accepted-packs/tasks.md) | in flight | — | Accepted art packs are shown on the site through a link setting (`pack=`), with a test that fails when a theme changed under an accepted picture and a page counting each theme's painted materials; no default build changes |
 | 487 | [`S-487-ossuary-walls`](slices/S-487-ossuary-walls/tasks.md) | in flight | — | An ossuary's bone walls are redrawn from real ones (a whole skull, bone ends packed tight), its shelves have three tiers and one upright, and its cornice is a stone course with a rope and carved skulls |
 | 488 | [`S-488-rough-walls`](slices/S-488-rough-walls/tasks.md) | in flight | — | Natural walls (cave, hewn rock, earth, ice, mines) break into a few facets that lean in, never out; a mine's galleries get shorter sections and cut bends, which answers look 459.3; built walls stay flat |
-| 493 | [`S-493-roofs-match-walls`](slices/S-493-roofs-match-walls/tasks.md) | queued | — | A room cut from rock has a roof of the same rock, and a rock floor where its style asks for one, in every theme; paving, tiles and vaults lie flat, and a laid roof is set out from its walls |
-| 494 | [`S-494-stone-edges`](slices/S-494-stone-edges/tasks.md) | queued | — | Every doorway in a laid wall has its frame and a threshold of the frame's stone, pits and pools have sides in the wall's stone, and a carved panel shows its whole carving |
+| 493 | [`S-493-roofs-match-walls`](slices/S-493-roofs-match-walls/tasks.md) | in flight | — | A room cut from rock has a roof of the same rock, and a rock floor where its style asks for one, in every theme; paving, tiles and vaults lie flat, and a laid roof is set out from its walls |
+| 494 | [`S-494-stone-edges`](slices/S-494-stone-edges/tasks.md) | in flight | — | Every doorway in a laid wall has its frame and a threshold of the frame's stone, pits and pools have sides in the wall's stone, and a carved panel shows its whole carving |
 | 496 | [`S-496-theme-materials`](slices/S-496-theme-materials/tasks.md) | queued | — | The mine, the warren, the war city and the corrupted sanctum get their own walls, floors and roofs, each picked by the owner from five |
 | 497 | [`S-497-picked-shapes`](slices/S-497-picked-shapes/tasks.md) | queued | — | Boulders look like rocks, blocks and platforms like a mason's work, rails like rails, and a trim covers the joint where a picture band turns a corner; each picked by the owner from five |
 | 498 | [`S-498-blind-look`](slices/S-498-blind-look/tasks.md) | in flight | — | The blind look is one command, one page of instructions and a score: our dungeons and real ones judged together, unmarked, with planted faults that test the judges, and a count of the known faults |
-| 500 | [`S-500-misfits`](slices/S-500-misfits/tasks.md) | queued | — | What doesn't fit goes: painted earth over paving, a door's frame at the wrong end, a lone peak in a rock floor or roof, colours that don't belong together in three themes, blue joints, and a rock picture that shows where it repeats |
-| 501 | [`S-501-painted-default`](slices/S-501-painted-default/tasks.md) | queued | — | A dungeon built with no setting draws the painted pictures the owner accepted, and our own where nobody has painted one; the stock library is left to cities and wilderness |
+| 500 | [`S-500-misfits`](slices/S-500-misfits/tasks.md) | in flight | — | What doesn't fit goes: painted earth over paving, a door's frame at the wrong end, a lone peak in a rock floor or roof, colours that don't belong together in three themes, blue joints, and a rock picture that shows where it repeats |
+| 501 | [`S-501-painted-default`](slices/S-501-painted-default/tasks.md) | in flight | — | A dungeon built with no setting draws the painted pictures the owner accepted, and our own where nobody has painted one; the stock library is left to cities and wilderness |
 | 502 | [`S-502-doorways-and-halls`](slices/S-502-doorways-and-halls/tasks.md) | queued | — | A doorway cut in rock reads as a dug opening: the passage behind it is darker, and its top corners are cut in a shape the owner picks from five; no large hall stands as one bare box |
+| 503 | [`S-503-picked-liquids`](slices/S-503-picked-liquids/tasks.md) | queued | — | Lava, dark water and green slime are the three the owner picked, moving, at the size they were picked; a pack can name one liquid without changing the others |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

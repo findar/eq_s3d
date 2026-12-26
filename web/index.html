@@ -307,16 +307,16 @@
            set, wins. Sent at the top of the request, so a reroll keeps it. -->
       <fieldset class="group" id="group-textures">
         <legend>Textures</legend>
-        <label class="field" title="How the surfaces are textured: Default (the pixel-art texture pack wherever it has a picture, else painted), Recipe (painted everywhere) or Library (the same as Default)"><span>Textures</span>
+        <label class="field" title="How the surfaces are textured. Default: the accepted painted pictures, and our own generated ones where none is painted (cities and wilderness draw the stock pictures). Recipe: our own generated ones only. Library: the stock pictures"><span>Textures</span>
           <select id="textures"><option value="" selected>Default</option><option value="recipe">Recipe</option><option value="library">Library</option></select>
         </label>
-        <!-- An accepted art pack, asked for by name (S-483-Req-3): None, then the packs
-             /api/controls lists under `pack` (main.ts refreshControls; none are written
-             here). Sent at the top of the request, only when one is chosen. -->
-        <label class="field" title="Draw every surface an accepted art pack has a picture for from that pack. None: the build as it is without one"><span>Art pack</span>
-          <select id="pack"><option value="" selected>None</option></select>
+        <!-- The accepted art packs (S-483-Req-3): those /api/controls lists under `pack`,
+             with its default chosen (main.ts refreshControls; none are written here). Sent
+             at the top of the request, only when it isn't the default (S-501). -->
+        <label class="field" title="The accepted art pack whose pictures Default textures draw"><span>Art pack</span>
+          <select id="pack"></select>
         </label>
-        <p class="field-note" id="pack-note">Recipe textures draw no pack.</p>
+        <p class="field-note" id="pack-note">Recipe textures draw no pack; Library draws the stock pictures.</p>
       </fieldset>
     </div>
   </header>

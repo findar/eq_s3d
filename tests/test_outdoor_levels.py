@@ -123,11 +123,12 @@ def test_entrance_is_the_rules_entrance_on_the_top_level(verticality):
 
 
 def _boxes(spec):
-    """The rooms without what wall styles add (step 8)."""
+    """The rooms without what wall styles add (step 8), the doorway frames among it (they are
+    settled on the walls the styles leave, S-494-Req-1: only the frames moved them)."""
     rooms = spec.to_dict()["rooms"]
     for r in rooms:
         for key in ("outline", "floor_material", "wall_material", "ceiling_material", "features", "pois",
-                    "prop_hints"):
+                    "prop_hints", "wall_frieze", "wall_panel", "door_surround"):
             r.pop(key, None)
     return rooms
 

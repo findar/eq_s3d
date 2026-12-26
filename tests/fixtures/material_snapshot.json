@@ -7,8 +7,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "cave_floor": [
    "cave_floor.dds",
@@ -17,8 +17,8 @@
     72,
     74
    ],
-   "library",
-   "e89a69da91cdd70d"
+   "pack",
+   "200bee2dc759ce54"
   ],
   "cave_wall": [
    "cave_wall.dds",
@@ -27,8 +27,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -47,8 +47,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -57,8 +57,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -67,8 +67,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "cave#rough": {
@@ -79,8 +79,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "cave_floor": [
    "cave_floor.dds",
@@ -89,8 +89,8 @@
     72,
     74
    ],
-   "library",
-   "e89a69da91cdd70d"
+   "pack",
+   "200bee2dc759ce54"
   ],
   "cave_wall": [
    "cave_wall.dds",
@@ -99,8 +99,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -119,8 +119,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -129,8 +129,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -139,8 +139,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "cave+ice": {
@@ -151,8 +151,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -161,8 +161,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -171,8 +171,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -191,8 +191,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -201,8 +201,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -211,8 +211,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "cave+lava": {
@@ -223,8 +223,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -233,8 +233,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -243,8 +243,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -263,8 +263,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -273,8 +273,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -283,8 +283,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "cave+water": {
@@ -305,8 +305,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -315,8 +315,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -325,40 +325,40 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "cave/abandoned": {
-  "cave_abandoned_rock_ceiling": [
-   "cave_abandoned_rock_ceiling.dds",
+  "cave_abandoned_ceiling": [
+   "cave_abandoned_ceiling.dds",
    [
     73,
     73,
     75
    ],
-   "library",
-   "91cd791f343ee3a3"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
-  "cave_abandoned_rock_floor": [
-   "cave_abandoned_rock_floor.dds",
+  "cave_abandoned_floor": [
+   "cave_abandoned_floor.dds",
    [
     60,
     61,
     62
    ],
-   "library",
-   "f8faf231e0a02131"
+   "pack",
+   "200bee2dc759ce54"
   ],
-  "cave_abandoned_rock_wall": [
-   "cave_abandoned_rock_wall.dds",
+  "cave_abandoned_wall": [
+   "cave_abandoned_wall.dds",
    [
     73,
     73,
     75
    ],
-   "library",
-   "91cd791f343ee3a3"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "cave_ceiling": [
    "cave_ceiling.dds",
@@ -367,8 +367,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "cave_floor": [
    "cave_floor.dds",
@@ -377,8 +377,18 @@
     72,
     74
    ],
-   "library",
-   "e89a69da91cdd70d"
+   "pack",
+   "200bee2dc759ce54"
+  ],
+  "cave_ruined_ceiling": [
+   "cave_ruined_ceiling.dds",
+   [
+    60,
+    61,
+    61
+   ],
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "cave_ruined_floor": [
    "cave_ruined_floor.dds",
@@ -387,28 +397,18 @@
     50,
     51
    ],
-   "library",
-   "b05cc453578c4ebc"
+   "pack",
+   "200bee2dc759ce54"
   ],
-  "cave_ruined_rock_ceiling": [
-   "cave_ruined_rock_ceiling.dds",
+  "cave_ruined_wall": [
+   "cave_ruined_wall.dds",
    [
     60,
     61,
     61
    ],
-   "library",
-   "c68ab22025768a67"
-  ],
-  "cave_ruined_rock_wall": [
-   "cave_ruined_rock_wall.dds",
-   [
-    60,
-    61,
-    61
-   ],
-   "library",
-   "c68ab22025768a67"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "cave_wall": [
    "cave_wall.dds",
@@ -417,8 +417,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -437,8 +437,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -447,8 +447,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -457,8 +457,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "cave@giant": {
@@ -469,8 +469,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "giant_cave_floor": [
    "giant_cave_floor.dds",
@@ -479,8 +479,8 @@
     72,
     74
    ],
-   "library",
-   "e89a69da91cdd70d"
+   "pack",
+   "200bee2dc759ce54"
   ],
   "giant_cave_wall": [
    "giant_cave_wall.dds",
@@ -489,8 +489,8 @@
     86,
     90
    ],
-   "library",
-   "8c10476e1b1853af"
+   "pack",
+   "3d394fd5f4b6d1bc"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -511,8 +511,18 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
+  ],
+  "dungeon_doorframe_wall": [
+   "dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "97f2a690f7731826"
   ],
   "dungeon_floor": [
    "dungeon_floor.dds",
@@ -521,8 +531,18 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "cbc3d01854495e9e"
+  ],
+  "dungeon_frieze_wall": [
+   "dungeon_frieze_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "414c5936bcba9f31"
   ],
   "dungeon_rock_ceiling": [
    "dungeon_rock_ceiling.dds",
@@ -531,8 +551,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -541,8 +561,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -551,8 +571,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_wall": [
    "dungeon_wall.dds",
@@ -561,8 +581,8 @@
     100,
     92
    ],
-   "library",
-   "42c3a409623ce148"
+   "pack",
+   "57268133d64a9dae"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -583,8 +603,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -593,8 +613,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -603,8 +623,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -625,8 +645,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -635,8 +655,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -645,8 +665,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -655,8 +675,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -677,8 +697,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -687,8 +707,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -697,8 +717,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -707,8 +727,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -739,8 +759,8 @@
     120,
     108
    ],
-   "procedural",
-   "c29cdb17bb16af88"
+   "pack",
+   "9794847c18f00121"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -749,8 +769,8 @@
     96,
     92
    ],
-   "library",
-   "972164d22d37294c"
+   "pack",
+   "083ae4110c503966"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -759,8 +779,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -769,8 +789,8 @@
     96,
     92
    ],
-   "library",
-   "fe3edfce3cc529c9"
+   "pack",
+   "9397370169fe6ae5"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -779,8 +799,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -789,8 +809,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -799,8 +819,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_wall": [
    "water_wall.dds",
@@ -809,8 +829,8 @@
     96,
     92
    ],
-   "library",
-   "cef94c726b7b5e57"
+   "pack",
+   "17625dd0967461bb"
   ]
  },
  "corrupted_sanctum/abandoned": {
@@ -821,8 +841,8 @@
     68,
     74
    ],
-   "library",
-   "49f0ac35b8604772"
+   "procedural",
+   "cfee1d1ebd047604"
   ],
   "corrupted_sanctum_abandoned_floor": [
    "corrupted_sanctum_abandoned_floor.dds",
@@ -831,8 +851,8 @@
     60,
     64
    ],
-   "library",
-   "08368e1bb1acbe76"
+   "procedural",
+   "7c58c906ddb5c477"
   ],
   "corrupted_sanctum_abandoned_wall": [
    "corrupted_sanctum_abandoned_wall.dds",
@@ -841,8 +861,8 @@
     68,
     74
    ],
-   "library",
-   "5f576244350ce520"
+   "procedural",
+   "806cd175709cba36"
   ],
   "corrupted_sanctum_rock_ceiling": [
    "corrupted_sanctum_rock_ceiling.dds",
@@ -851,8 +871,8 @@
     74,
     88
    ],
-   "library",
-   "b74b2f740701b856"
+   "procedural",
+   "ad205441658a20ee"
   ],
   "corrupted_sanctum_rock_floor": [
    "corrupted_sanctum_rock_floor.dds",
@@ -861,8 +881,8 @@
     66,
     76
    ],
-   "library",
-   "5b3e63c630d8313e"
+   "procedural",
+   "e1e2a2c003fbf026"
   ],
   "corrupted_sanctum_rock_wall": [
    "corrupted_sanctum_rock_wall.dds",
@@ -871,8 +891,8 @@
     74,
     88
    ],
-   "library",
-   "b74b2f740701b856"
+   "procedural",
+   "2f26131a6d99e259"
   ],
   "corrupted_sanctum_ruined_rock_ceiling": [
    "corrupted_sanctum_ruined_rock_ceiling.dds",
@@ -881,8 +901,8 @@
     58,
     61
    ],
-   "library",
-   "682c3b4f6ea5a7b4"
+   "procedural",
+   "26d7fac6cefdc64a"
   ],
   "corrupted_sanctum_ruined_rock_floor": [
    "corrupted_sanctum_ruined_rock_floor.dds",
@@ -891,8 +911,8 @@
     51,
     53
    ],
-   "library",
-   "c182cf3bf2c4900b"
+   "procedural",
+   "dcb287a2fedaf2f5"
   ],
   "corrupted_sanctum_ruined_rock_wall": [
    "corrupted_sanctum_ruined_rock_wall.dds",
@@ -901,8 +921,8 @@
     58,
     61
    ],
-   "library",
-   "682c3b4f6ea5a7b4"
+   "procedural",
+   "07ffaa2ff2bc751d"
   ],
   "doorway_floor_stone_trimsheet_wall": [
    "doorway_floor_stone_trimsheet_wall.dds",
@@ -911,8 +931,8 @@
     114,
     125
    ],
-   "library",
-   "003576c00cdb6956"
+   "pack",
+   "216e32d4963a35d2"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -921,8 +941,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -943,8 +963,8 @@
     114,
     125
    ],
-   "library",
-   "003576c00cdb6956"
+   "pack",
+   "216e32d4963a35d2"
   ],
   "giant_dungeon_ceiling": [
    "giant_dungeon_ceiling.dds",
@@ -953,8 +973,18 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
+  ],
+  "giant_dungeon_doorframe_wall": [
+   "giant_dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "19887cf59528740a"
   ],
   "giant_dungeon_floor": [
    "giant_dungeon_floor.dds",
@@ -963,8 +993,18 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "cbc3d01854495e9e"
+  ],
+  "giant_dungeon_frieze_wall": [
+   "giant_dungeon_frieze_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "414c5936bcba9f31"
   ],
   "giant_dungeon_rock_ceiling": [
    "giant_dungeon_rock_ceiling.dds",
@@ -973,8 +1013,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "giant_dungeon_rock_wall": [
    "giant_dungeon_rock_wall.dds",
@@ -983,8 +1023,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "giant_dungeon_wall": [
    "giant_dungeon_wall.dds",
@@ -993,8 +1033,8 @@
     100,
     92
    ],
-   "library",
-   "42c3a409623ce148"
+   "pack",
+   "57268133d64a9dae"
   ]
  },
  "fortress": {
@@ -1005,8 +1045,8 @@
     132,
     120
    ],
-   "procedural",
-   "831fb34a3270eab7"
+   "pack",
+   "4edf8dc8b7f346e1"
   ],
   "fortress_doorframe_wall": [
    "fortress_doorframe_wall.dds",
@@ -1015,8 +1055,8 @@
     103,
     94
    ],
-   "library",
-   "6be47ac60bb57f6b"
+   "pack",
+   "12a7bf570f2edd95"
   ],
   "fortress_floor": [
    "fortress_floor.dds",
@@ -1025,8 +1065,8 @@
     88,
     80
    ],
-   "library",
-   "e8e712d21821f624"
+   "pack",
+   "5d64928b498cc38e"
   ],
   "fortress_frieze_wall": [
    "fortress_frieze_wall.dds",
@@ -1035,8 +1075,8 @@
     103,
     94
    ],
-   "library",
-   "465ca26900003f4d"
+   "pack",
+   "0792b763731580c9"
   ],
   "fortress_panel_wall": [
    "fortress_panel_wall.dds",
@@ -1045,8 +1085,8 @@
     103,
     94
    ],
-   "library",
-   "2cc9004412722d19"
+   "pack",
+   "ca5dee8c6d4111d2"
   ],
   "fortress_wall": [
    "fortress_wall.dds",
@@ -1055,8 +1095,8 @@
     103,
     94
    ],
-   "library",
-   "bcc1db196614ca12"
+   "pack",
+   "65e5aac4db6a4dc3"
   ]
  },
  "fortress#rough": {
@@ -1067,8 +1107,8 @@
     103,
     94
    ],
-   "library",
-   "8c6870cd14270a51"
+   "pack",
+   "a3a46e8ec7366b02"
   ],
   "fortress_rock_floor": [
    "fortress_rock_floor.dds",
@@ -1077,8 +1117,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "32d9848d88fa43bc"
   ],
   "fortress_rock_wall": [
    "fortress_rock_wall.dds",
@@ -1087,8 +1127,8 @@
     103,
     94
    ],
-   "library",
-   "8c6870cd14270a51"
+   "pack",
+   "a3a46e8ec7366b02"
   ]
  },
  "fortress+ice": {
@@ -1099,8 +1139,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -1109,8 +1149,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -1119,8 +1159,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "fortress+lava": {
@@ -1131,8 +1171,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -1141,8 +1181,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1151,8 +1191,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ]
  },
  "fortress+water": {
@@ -1163,8 +1203,8 @@
     120,
     108
    ],
-   "procedural",
-   "c29cdb17bb16af88"
+   "pack",
+   "9794847c18f00121"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -1173,8 +1213,8 @@
     96,
     92
    ],
-   "library",
-   "972164d22d37294c"
+   "pack",
+   "083ae4110c503966"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -1183,8 +1223,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -1193,8 +1233,8 @@
     96,
     92
    ],
-   "library",
-   "fe3edfce3cc529c9"
+   "pack",
+   "9397370169fe6ae5"
   ],
   "water_wall": [
    "water_wall.dds",
@@ -1203,8 +1243,8 @@
     96,
     92
    ],
-   "library",
-   "cef94c726b7b5e57"
+   "pack",
+   "17625dd0967461bb"
   ]
  },
  "fortress/abandoned": {
@@ -1215,8 +1255,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "fortress_doorframe_wall": [
    "fortress_doorframe_wall.dds",
@@ -1225,8 +1265,8 @@
     103,
     94
    ],
-   "library",
-   "6be47ac60bb57f6b"
+   "pack",
+   "12a7bf570f2edd95"
   ],
   "fortress_floor": [
    "fortress_floor.dds",
@@ -1235,8 +1275,8 @@
     88,
     80
    ],
-   "library",
-   "e8e712d21821f624"
+   "pack",
+   "5d64928b498cc38e"
   ],
   "fortress_frieze_wall": [
    "fortress_frieze_wall.dds",
@@ -1245,8 +1285,8 @@
     103,
     94
    ],
-   "library",
-   "465ca26900003f4d"
+   "pack",
+   "0792b763731580c9"
   ],
   "fortress_panel_wall": [
    "fortress_panel_wall.dds",
@@ -1255,8 +1295,8 @@
     103,
     94
    ],
-   "library",
-   "2cc9004412722d19"
+   "pack",
+   "ca5dee8c6d4111d2"
   ],
   "fortress_ruined_doorframe_wall": [
    "fortress_ruined_doorframe_wall.dds",
@@ -1265,8 +1305,8 @@
     72,
     71
    ],
-   "library",
-   "424a7839a14c8511"
+   "pack",
+   "12a7bf570f2edd95"
   ],
   "fortress_ruined_floor": [
    "fortress_ruined_floor.dds",
@@ -1275,8 +1315,28 @@
     61,
     60
    ],
-   "library",
-   "7eed92dac4a92319"
+   "pack",
+   "5d64928b498cc38e"
+  ],
+  "fortress_ruined_frieze_wall": [
+   "fortress_ruined_frieze_wall.dds",
+   [
+    74,
+    72,
+    71
+   ],
+   "pack",
+   "0792b763731580c9"
+  ],
+  "fortress_ruined_panel_wall": [
+   "fortress_ruined_panel_wall.dds",
+   [
+    74,
+    72,
+    71
+   ],
+   "pack",
+   "ca5dee8c6d4111d2"
   ],
   "fortress_ruined_wall": [
    "fortress_ruined_wall.dds",
@@ -1285,8 +1345,8 @@
     72,
     71
    ],
-   "library",
-   "a380894bf6423a2c"
+   "pack",
+   "65e5aac4db6a4dc3"
   ],
   "fortress_wall": [
    "fortress_wall.dds",
@@ -1295,8 +1355,8 @@
     103,
     94
    ],
-   "library",
-   "bcc1db196614ca12"
+   "pack",
+   "65e5aac4db6a4dc3"
   ]
  },
  "fortress@giant": {
@@ -1307,8 +1367,8 @@
     132,
     120
    ],
-   "procedural",
-   "4d8e15bb1996475d"
+   "pack",
+   "4edf8dc8b7f346e1"
   ],
   "giant_fortress_doorframe_wall": [
    "giant_fortress_doorframe_wall.dds",
@@ -1317,8 +1377,8 @@
     103,
     94
    ],
-   "library",
-   "f15a588b2882edfa"
+   "pack",
+   "12a7bf570f2edd95"
   ],
   "giant_fortress_floor": [
    "giant_fortress_floor.dds",
@@ -1327,8 +1387,8 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "5d64928b498cc38e"
   ],
   "giant_fortress_frieze_wall": [
    "giant_fortress_frieze_wall.dds",
@@ -1337,8 +1397,8 @@
     103,
     94
    ],
-   "library",
-   "465ca26900003f4d"
+   "pack",
+   "0792b763731580c9"
   ],
   "giant_fortress_panel_wall": [
    "giant_fortress_panel_wall.dds",
@@ -1347,8 +1407,8 @@
     103,
     94
    ],
-   "library",
-   "2cc9004412722d19"
+   "pack",
+   "ca5dee8c6d4111d2"
   ],
   "giant_fortress_wall": [
    "giant_fortress_wall.dds",
@@ -1357,8 +1417,8 @@
     103,
     94
    ],
-   "library",
-   "bcc1db196614ca12"
+   "pack",
+   "65e5aac4db6a4dc3"
   ]
  },
  "ice_keep": {
@@ -1369,8 +1429,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -1379,8 +1439,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -1389,8 +1449,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "ice_keep#rough": {
@@ -1401,8 +1461,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -1411,8 +1471,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -1421,8 +1481,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "ice_keep+ice": {
@@ -1433,8 +1493,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -1443,8 +1503,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -1453,8 +1513,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "ice_keep+lava": {
@@ -1465,8 +1525,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -1475,8 +1535,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1485,8 +1545,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ]
  },
  "ice_keep+water": {
@@ -1497,8 +1557,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -1507,8 +1567,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -1517,20 +1577,20 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "ice_keep/abandoned": {
-  "ice_keep_abandoned_rock_ceiling": [
-   "ice_keep_abandoned_rock_ceiling.dds",
+  "ice_keep_abandoned_ceiling": [
+   "ice_keep_abandoned_ceiling.dds",
    [
     143,
     149,
     158
    ],
-   "library",
-   "14953897baf2469b"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_keep_abandoned_rock_floor": [
    "ice_keep_abandoned_rock_floor.dds",
@@ -1539,18 +1599,18 @@
     140,
     147
    ],
-   "library",
-   "93ad6e330d205319"
+   "pack",
+   "8f5d20013de26c96"
   ],
-  "ice_keep_abandoned_rock_wall": [
-   "ice_keep_abandoned_rock_wall.dds",
+  "ice_keep_abandoned_wall": [
+   "ice_keep_abandoned_wall.dds",
    [
     143,
     149,
     158
    ],
-   "library",
-   "14953897baf2469b"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_keep_ceiling": [
    "ice_keep_ceiling.dds",
@@ -1559,8 +1619,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_keep_rock_floor": [
    "ice_keep_rock_floor.dds",
@@ -1569,8 +1629,18 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
+  ],
+  "ice_keep_ruined_ceiling": [
+   "ice_keep_ruined_ceiling.dds",
+   [
+    121,
+    123,
+    127
+   ],
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_keep_ruined_floor": [
    "ice_keep_ruined_floor.dds",
@@ -1579,18 +1649,8 @@
     115,
     118
    ],
-   "library",
-   "91c4660decaa9e20"
-  ],
-  "ice_keep_ruined_rock_ceiling": [
-   "ice_keep_ruined_rock_ceiling.dds",
-   [
-    121,
-    123,
-    127
-   ],
-   "library",
-   "9e964ddc41890099"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_keep_ruined_rock_floor": [
    "ice_keep_ruined_rock_floor.dds",
@@ -1599,18 +1659,18 @@
     115,
     118
    ],
-   "library",
-   "9aae115b02b08ab9"
+   "pack",
+   "8f5d20013de26c96"
   ],
-  "ice_keep_ruined_rock_wall": [
-   "ice_keep_ruined_rock_wall.dds",
+  "ice_keep_ruined_wall": [
+   "ice_keep_ruined_wall.dds",
    [
     121,
     123,
     127
    ],
-   "library",
-   "9e964ddc41890099"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_keep_wall": [
    "ice_keep_wall.dds",
@@ -1619,8 +1679,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "ice_keep@giant": {
@@ -1631,8 +1691,8 @@
     146,
     137
    ],
-   "library",
-   "333219d56f2a7006"
+   "pack",
+   "27cbf5d317018609"
   ],
   "giant_ice_ceiling": [
    "giant_ice_ceiling.dds",
@@ -1641,8 +1701,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "giant_ice_floor": [
    "giant_ice_floor.dds",
@@ -1651,8 +1711,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "giant_ice_rock_floor": [
    "giant_ice_rock_floor.dds",
@@ -1661,8 +1721,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "giant_ice_wall": [
    "giant_ice_wall.dds",
@@ -1671,8 +1731,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "lava_forge": {
@@ -1683,8 +1743,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -1693,8 +1753,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1703,8 +1763,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -1725,8 +1785,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -1735,8 +1795,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1745,8 +1805,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -1767,8 +1827,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -1777,8 +1837,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -1787,8 +1847,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -1809,8 +1869,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -1819,8 +1879,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1829,8 +1889,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -1861,8 +1921,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -1871,8 +1931,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -1881,8 +1941,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "lava_forge/abandoned": {
@@ -1893,28 +1953,18 @@
     114,
     125
    ],
-   "library",
-   "003576c00cdb6956"
+   "pack",
+   "216e32d4963a35d2"
   ],
-  "dungeon_ceiling": [
-   "dungeon_ceiling.dds",
-   [
-    60,
-    56,
-    52
-   ],
-   "library",
-   "b9798f4d970cba4b"
-  ],
-  "lava_forge_abandoned_doorframe_wall": [
-   "lava_forge_abandoned_doorframe_wall.dds",
+  "lava_forge_abandoned_ceiling": [
+   "lava_forge_abandoned_ceiling.dds",
    [
     81,
     71,
     67
    ],
-   "library",
-   "a0fac2e21daff4b5"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_forge_abandoned_floor": [
    "lava_forge_abandoned_floor.dds",
@@ -1923,28 +1973,8 @@
     62,
     59
    ],
-   "library",
-   "8bbd081bfd062577"
-  ],
-  "lava_forge_abandoned_rock_ceiling": [
-   "lava_forge_abandoned_rock_ceiling.dds",
-   [
-    81,
-    71,
-    67
-   ],
-   "library",
-   "4f976e777dda8f24"
-  ],
-  "lava_forge_abandoned_rock_wall": [
-   "lava_forge_abandoned_rock_wall.dds",
-   [
-    81,
-    71,
-    67
-   ],
-   "library",
-   "4f976e777dda8f24"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_forge_abandoned_wall": [
    "lava_forge_abandoned_wall.dds",
@@ -1953,8 +1983,8 @@
     71,
     67
    ],
-   "library",
-   "4f976e777dda8f24"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_forge_ceiling": [
    "lava_forge_ceiling.dds",
@@ -1963,8 +1993,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_forge_rock_floor": [
    "lava_forge_rock_floor.dds",
@@ -1973,18 +2003,18 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
-  "lava_forge_ruined_rock_ceiling": [
-   "lava_forge_ruined_rock_ceiling.dds",
+  "lava_forge_ruined_ceiling": [
+   "lava_forge_ruined_ceiling.dds",
    [
     63,
     59,
     58
    ],
-   "library",
-   "52dfd90b24f111aa"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_forge_ruined_rock_floor": [
    "lava_forge_ruined_rock_floor.dds",
@@ -1993,18 +2023,18 @@
     52,
     50
    ],
-   "library",
-   "3893a475ad86b68f"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
-  "lava_forge_ruined_rock_wall": [
-   "lava_forge_ruined_rock_wall.dds",
+  "lava_forge_ruined_wall": [
+   "lava_forge_ruined_wall.dds",
    [
     63,
     59,
     58
    ],
-   "library",
-   "52dfd90b24f111aa"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_forge_wall": [
    "lava_forge_wall.dds",
@@ -2013,8 +2043,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -2035,8 +2065,8 @@
     114,
     125
    ],
-   "library",
-   "003576c00cdb6956"
+   "pack",
+   "216e32d4963a35d2"
   ],
   "giant_lava_ceiling": [
    "giant_lava_ceiling.dds",
@@ -2045,8 +2075,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "giant_lava_floor": [
    "giant_lava_floor.dds",
@@ -2055,8 +2085,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "giant_lava_rock_floor": [
    "giant_lava_rock_floor.dds",
@@ -2065,8 +2095,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "giant_lava_wall": [
    "giant_lava_wall.dds",
@@ -2075,8 +2105,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -2097,8 +2127,8 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "cbc3d01854495e9e"
   ],
   "dungeon_rock_ceiling": [
    "dungeon_rock_ceiling.dds",
@@ -2107,8 +2137,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -2117,8 +2147,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -2127,8 +2157,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -2167,8 +2197,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2177,8 +2207,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2187,8 +2217,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve#rough": {
@@ -2199,8 +2229,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -2209,8 +2239,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -2219,8 +2249,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -2259,8 +2289,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2269,8 +2299,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2279,8 +2309,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve+ice": {
@@ -2291,8 +2321,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -2301,8 +2331,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -2311,8 +2341,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -2321,8 +2351,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -2361,8 +2391,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2371,8 +2401,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2381,8 +2411,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve+lava": {
@@ -2393,8 +2423,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -2403,8 +2433,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -2413,8 +2443,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -2423,8 +2453,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -2463,8 +2493,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2473,8 +2503,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2483,8 +2513,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve+water": {
@@ -2525,8 +2555,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -2535,8 +2565,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2545,8 +2575,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2555,8 +2585,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve/abandoned": {
@@ -2587,8 +2617,8 @@
     65,
     62
    ],
-   "library",
-   "f802fe6a089a3963"
+   "procedural",
+   "cc6715ef119835eb"
   ],
   "mine_delve_abandoned_rock_ceiling": [
    "mine_delve_abandoned_rock_ceiling.dds",
@@ -2597,8 +2627,8 @@
     75,
     70
    ],
-   "library",
-   "bf1bdc417fe541df"
+   "procedural",
+   "2c11eafa606ac12d"
   ],
   "mine_delve_abandoned_rock_floor": [
    "mine_delve_abandoned_rock_floor.dds",
@@ -2607,8 +2637,8 @@
     65,
     62
    ],
-   "library",
-   "f802fe6a089a3963"
+   "procedural",
+   "98f09fe4783d74e4"
   ],
   "mine_delve_abandoned_rock_wall": [
    "mine_delve_abandoned_rock_wall.dds",
@@ -2617,8 +2647,8 @@
     75,
     70
    ],
-   "library",
-   "bf1bdc417fe541df"
+   "procedural",
+   "a200b9b348361029"
   ],
   "mine_delve_floor": [
    "mine_delve_floor.dds",
@@ -2627,8 +2657,8 @@
     76,
     70
    ],
-   "library",
-   "3e4a0dc418c7a292"
+   "procedural",
+   "170f51fe7a6511e6"
   ],
   "mine_delve_rock_ceiling": [
    "mine_delve_rock_ceiling.dds",
@@ -2637,8 +2667,8 @@
     88,
     78
    ],
-   "library",
-   "f42b1589a5bdfadb"
+   "procedural",
+   "1f8b1bbe21e6a735"
   ],
   "mine_delve_rock_floor": [
    "mine_delve_rock_floor.dds",
@@ -2647,8 +2677,8 @@
     76,
     70
    ],
-   "library",
-   "3e4a0dc418c7a292"
+   "procedural",
+   "c59c8f120ca1afb4"
   ],
   "mine_delve_rock_wall": [
    "mine_delve_rock_wall.dds",
@@ -2657,8 +2687,8 @@
     88,
     78
    ],
-   "library",
-   "f42b1589a5bdfadb"
+   "procedural",
+   "006e120eed6fd8c0"
   ],
   "mine_delve_ruined_rock_ceiling": [
    "mine_delve_ruined_rock_ceiling.dds",
@@ -2667,8 +2697,8 @@
     61,
     59
    ],
-   "library",
-   "f48e0658d477fdb7"
+   "procedural",
+   "ba68bfa4d7941285"
   ],
   "mine_delve_ruined_rock_floor": [
    "mine_delve_ruined_rock_floor.dds",
@@ -2677,8 +2707,8 @@
     53,
     52
    ],
-   "library",
-   "66fdb477dc2e72fa"
+   "procedural",
+   "152fa28d6e51e323"
   ],
   "mine_delve_ruined_rock_wall": [
    "mine_delve_ruined_rock_wall.dds",
@@ -2687,8 +2717,8 @@
     61,
     59
    ],
-   "library",
-   "f48e0658d477fdb7"
+   "procedural",
+   "f23431760c3c40e8"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -2697,8 +2727,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -2707,8 +2737,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2717,8 +2747,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2727,8 +2757,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "mine_delve@giant": {
@@ -2739,8 +2769,8 @@
     72,
     61
    ],
-   "library",
-   "6f993680b50fea19"
+   "pack",
+   "3f705e4fcf8cd25e"
   ],
   "giant_dungeon_floor": [
    "giant_dungeon_floor.dds",
@@ -2749,8 +2779,8 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "cbc3d01854495e9e"
   ],
   "giant_dungeon_rock_ceiling": [
    "giant_dungeon_rock_ceiling.dds",
@@ -2759,8 +2789,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "giant_dungeon_rock_floor": [
    "giant_dungeon_rock_floor.dds",
@@ -2769,8 +2799,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "giant_dungeon_rock_wall": [
    "giant_dungeon_rock_wall.dds",
@@ -2779,8 +2809,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "giant_water_floor": [
    "giant_water_floor.dds",
@@ -2789,8 +2819,8 @@
     82,
     78
    ],
-   "procedural",
-   "7d5d16f96bbfa8d5"
+   "pack",
+   "24345eff1dec2604"
   ],
   "giant_water_rock_ceiling": [
    "giant_water_rock_ceiling.dds",
@@ -2799,8 +2829,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "giant_water_rock_floor": [
    "giant_water_rock_floor.dds",
@@ -2809,8 +2839,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "giant_water_rock_wall": [
    "giant_water_rock_wall.dds",
@@ -2819,8 +2849,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -2881,8 +2911,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -2891,8 +2921,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2901,8 +2931,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2911,8 +2941,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "sunken_ruin#rough": {
@@ -2943,8 +2973,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -2953,8 +2983,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -2963,8 +2993,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "sunken_ruin+ice": {
@@ -2975,8 +3005,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -2985,8 +3015,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -2995,8 +3025,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -3005,8 +3035,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -3037,8 +3067,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -3047,8 +3077,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -3057,8 +3087,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -3067,8 +3097,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_slime": [
    "liquid_slime.dds",
@@ -3119,8 +3149,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -3129,8 +3159,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -3139,8 +3169,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -3149,8 +3179,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "sunken_ruin/abandoned": {
@@ -3161,8 +3191,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3181,8 +3211,8 @@
     80,
     78
    ],
-   "library",
-   "a131a7f652b77ee6"
+   "pack",
+   "083ae4110c503966"
   ],
   "sunken_ruin_abandoned_floor": [
    "sunken_ruin_abandoned_floor.dds",
@@ -3191,8 +3221,18 @@
     68,
     66
    ],
-   "library",
-   "b247a52e5912b5ba"
+   "pack",
+   "24345eff1dec2604"
+  ],
+  "sunken_ruin_abandoned_frieze_wall": [
+   "sunken_ruin_abandoned_frieze_wall.dds",
+   [
+    75,
+    80,
+    78
+   ],
+   "pack",
+   "9397370169fe6ae5"
   ],
   "sunken_ruin_abandoned_rock_ceiling": [
    "sunken_ruin_abandoned_rock_ceiling.dds",
@@ -3201,8 +3241,8 @@
     80,
     78
    ],
-   "library",
-   "4b8b48201e9b4aae"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "sunken_ruin_abandoned_rock_wall": [
    "sunken_ruin_abandoned_rock_wall.dds",
@@ -3211,8 +3251,8 @@
     80,
     78
    ],
-   "library",
-   "4b8b48201e9b4aae"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "sunken_ruin_abandoned_wall": [
    "sunken_ruin_abandoned_wall.dds",
@@ -3221,8 +3261,8 @@
     80,
     78
    ],
-   "library",
-   "ba0dfa3f681a8e96"
+   "pack",
+   "17625dd0967461bb"
   ],
   "sunken_ruin_rock_ceiling": [
    "sunken_ruin_rock_ceiling.dds",
@@ -3231,8 +3271,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "sunken_ruin_rock_floor": [
    "sunken_ruin_rock_floor.dds",
@@ -3241,8 +3281,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "sunken_ruin_rock_wall": [
    "sunken_ruin_rock_wall.dds",
@@ -3251,8 +3291,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "sunken_ruin_ruined_rock_ceiling": [
    "sunken_ruin_ruined_rock_ceiling.dds",
@@ -3261,8 +3301,8 @@
     65,
     64
    ],
-   "library",
-   "5a1f6f8f5b626ce0"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "sunken_ruin_ruined_rock_floor": [
    "sunken_ruin_ruined_rock_floor.dds",
@@ -3271,8 +3311,8 @@
     55,
     55
    ],
-   "library",
-   "fcfca6d4856f543e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "sunken_ruin_ruined_rock_wall": [
    "sunken_ruin_ruined_rock_wall.dds",
@@ -3281,8 +3321,8 @@
     65,
     64
    ],
-   "library",
-   "5a1f6f8f5b626ce0"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "sunken_ruin@giant": {
@@ -3293,8 +3333,8 @@
     146,
     137
    ],
-   "library",
-   "333219d56f2a7006"
+   "pack",
+   "27cbf5d317018609"
   ],
   "giant_water_ceiling": [
    "giant_water_ceiling.dds",
@@ -3303,8 +3343,8 @@
     120,
     108
    ],
-   "procedural",
-   "256b770b8af6acda"
+   "pack",
+   "9794847c18f00121"
   ],
   "giant_water_doorframe_wall": [
    "giant_water_doorframe_wall.dds",
@@ -3313,8 +3353,8 @@
     96,
     92
    ],
-   "library",
-   "8989c7e07fa1f602"
+   "pack",
+   "083ae4110c503966"
   ],
   "giant_water_floor": [
    "giant_water_floor.dds",
@@ -3323,8 +3363,8 @@
     82,
     78
    ],
-   "procedural",
-   "7d5d16f96bbfa8d5"
+   "pack",
+   "24345eff1dec2604"
   ],
   "giant_water_frieze_wall": [
    "giant_water_frieze_wall.dds",
@@ -3333,8 +3373,8 @@
     96,
     92
    ],
-   "library",
-   "fe3edfce3cc529c9"
+   "pack",
+   "9397370169fe6ae5"
   ],
   "giant_water_rock_ceiling": [
    "giant_water_rock_ceiling.dds",
@@ -3343,8 +3383,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "giant_water_rock_wall": [
    "giant_water_rock_wall.dds",
@@ -3353,8 +3393,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "giant_water_wall": [
    "giant_water_wall.dds",
@@ -3363,8 +3403,8 @@
     96,
     92
    ],
-   "library",
-   "cef94c726b7b5e57"
+   "pack",
+   "17625dd0967461bb"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3395,8 +3435,8 @@
     120,
     108
    ],
-   "procedural",
-   "dd28fe826a457169"
+   "pack",
+   "32900d70f45fbfa7"
   ],
   "temple_doorframe_wall": [
    "temple_doorframe_wall.dds",
@@ -3405,8 +3445,8 @@
     122,
     100
    ],
-   "library",
-   "0265b95bb5527ee3"
+   "pack",
+   "287ceb02f6053e46"
   ],
   "temple_floor": [
    "temple_floor.dds",
@@ -3415,8 +3455,8 @@
     110,
     95
    ],
-   "procedural",
-   "8d383135786fd807"
+   "pack",
+   "fa84b93d2ae9672a"
   ],
   "temple_frieze_wall": [
    "temple_frieze_wall.dds",
@@ -3425,8 +3465,8 @@
     122,
     100
    ],
-   "library",
-   "567e4d55d36e2966"
+   "pack",
+   "95c5273407f65695"
   ],
   "temple_panel_wall": [
    "temple_panel_wall.dds",
@@ -3435,8 +3475,8 @@
     122,
     100
    ],
-   "library",
-   "ccc1461ac7edbccf"
+   "pack",
+   "b44e4d82f6206d6d"
   ],
   "temple_rock_ceiling": [
    "temple_rock_ceiling.dds",
@@ -3445,8 +3485,8 @@
     122,
     100
    ],
-   "library",
-   "2c3984ecedfd3c1d"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_rock_floor": [
    "temple_rock_floor.dds",
@@ -3455,8 +3495,8 @@
     110,
     95
    ],
-   "library",
-   "575735d8c508397a"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_rock_wall": [
    "temple_rock_wall.dds",
@@ -3465,8 +3505,8 @@
     122,
     100
    ],
-   "library",
-   "2c3984ecedfd3c1d"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_wall": [
    "temple_wall.dds",
@@ -3475,8 +3515,8 @@
     122,
     100
    ],
-   "library",
-   "c288a978ffe00ae7"
+   "pack",
+   "9f051a6f45f70513"
   ]
  },
  "temple#rough": {
@@ -3497,8 +3537,8 @@
     122,
     100
    ],
-   "library",
-   "2c3984ecedfd3c1d"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_rock_floor": [
    "temple_rock_floor.dds",
@@ -3507,8 +3547,8 @@
     110,
     95
    ],
-   "library",
-   "575735d8c508397a"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_rock_wall": [
    "temple_rock_wall.dds",
@@ -3517,8 +3557,8 @@
     122,
     100
    ],
-   "library",
-   "2c3984ecedfd3c1d"
+   "pack",
+   "05e5ac0d25b33ac6"
   ]
  },
  "temple+ice": {
@@ -3529,8 +3569,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -3539,8 +3579,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -3549,8 +3589,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -3559,8 +3599,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3581,8 +3621,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -3591,8 +3631,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -3601,8 +3641,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -3611,8 +3651,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3643,8 +3683,8 @@
     120,
     108
    ],
-   "procedural",
-   "c29cdb17bb16af88"
+   "pack",
+   "9794847c18f00121"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -3653,8 +3693,8 @@
     96,
     92
    ],
-   "library",
-   "972164d22d37294c"
+   "pack",
+   "083ae4110c503966"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -3663,8 +3703,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -3673,8 +3713,8 @@
     96,
     92
    ],
-   "library",
-   "fe3edfce3cc529c9"
+   "pack",
+   "9397370169fe6ae5"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -3683,8 +3723,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -3693,8 +3733,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -3703,8 +3743,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_wall": [
    "water_wall.dds",
@@ -3713,8 +3753,8 @@
     96,
     92
    ],
-   "library",
-   "cef94c726b7b5e57"
+   "pack",
+   "17625dd0967461bb"
   ]
  },
  "temple/abandoned": {
@@ -3725,8 +3765,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -3745,8 +3785,8 @@
     102,
     93
    ],
-   "library",
-   "0aac0a517c4aea1c"
+   "pack",
+   "287ceb02f6053e46"
   ],
   "temple_abandoned_floor": [
    "temple_abandoned_floor.dds",
@@ -3755,8 +3795,28 @@
     93,
     86
    ],
-   "library",
-   "e7e49ccd39d5bf9e"
+   "pack",
+   "fa84b93d2ae9672a"
+  ],
+  "temple_abandoned_frieze_wall": [
+   "temple_abandoned_frieze_wall.dds",
+   [
+    108,
+    102,
+    93
+   ],
+   "pack",
+   "95c5273407f65695"
+  ],
+  "temple_abandoned_panel_wall": [
+   "temple_abandoned_panel_wall.dds",
+   [
+    108,
+    102,
+    93
+   ],
+   "pack",
+   "b44e4d82f6206d6d"
   ],
   "temple_abandoned_rock_ceiling": [
    "temple_abandoned_rock_ceiling.dds",
@@ -3765,8 +3825,8 @@
     102,
     93
    ],
-   "library",
-   "1086ca82c2d5ab65"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_abandoned_rock_floor": [
    "temple_abandoned_rock_floor.dds",
@@ -3775,8 +3835,8 @@
     93,
     86
    ],
-   "library",
-   "e563a21b5635a7d7"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_abandoned_rock_wall": [
    "temple_abandoned_rock_wall.dds",
@@ -3785,8 +3845,8 @@
     102,
     93
    ],
-   "library",
-   "1086ca82c2d5ab65"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_abandoned_wall": [
    "temple_abandoned_wall.dds",
@@ -3795,8 +3855,8 @@
     102,
     93
    ],
-   "library",
-   "2c3a0cbabd422084"
+   "pack",
+   "9f051a6f45f70513"
   ],
   "temple_doorframe_wall": [
    "temple_doorframe_wall.dds",
@@ -3805,8 +3865,8 @@
     122,
     100
    ],
-   "library",
-   "0265b95bb5527ee3"
+   "pack",
+   "287ceb02f6053e46"
   ],
   "temple_floor": [
    "temple_floor.dds",
@@ -3815,8 +3875,8 @@
     110,
     95
    ],
-   "procedural",
-   "8d383135786fd807"
+   "pack",
+   "fa84b93d2ae9672a"
   ],
   "temple_frieze_wall": [
    "temple_frieze_wall.dds",
@@ -3825,8 +3885,8 @@
     122,
     100
    ],
-   "library",
-   "567e4d55d36e2966"
+   "pack",
+   "95c5273407f65695"
   ],
   "temple_panel_wall": [
    "temple_panel_wall.dds",
@@ -3835,8 +3895,8 @@
     122,
     100
    ],
-   "library",
-   "ccc1461ac7edbccf"
+   "pack",
+   "b44e4d82f6206d6d"
   ],
   "temple_ruined_rock_ceiling": [
    "temple_ruined_rock_ceiling.dds",
@@ -3845,8 +3905,8 @@
     84,
     80
    ],
-   "library",
-   "f6d497bfcee26ad7"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_ruined_rock_floor": [
    "temple_ruined_rock_floor.dds",
@@ -3855,8 +3915,8 @@
     76,
     74
    ],
-   "library",
-   "d4de63e5b79a7057"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_ruined_rock_wall": [
    "temple_ruined_rock_wall.dds",
@@ -3865,8 +3925,8 @@
     84,
     80
    ],
-   "library",
-   "f6d497bfcee26ad7"
+   "pack",
+   "05e5ac0d25b33ac6"
   ],
   "temple_wall": [
    "temple_wall.dds",
@@ -3875,8 +3935,8 @@
     122,
     100
    ],
-   "library",
-   "c288a978ffe00ae7"
+   "pack",
+   "9f051a6f45f70513"
   ]
  },
  "temple@giant": {
@@ -3887,8 +3947,8 @@
     120,
     108
    ],
-   "procedural",
-   "6f72824de1446f29"
+   "pack",
+   "32900d70f45fbfa7"
   ],
   "giant_temple_doorframe_wall": [
    "giant_temple_doorframe_wall.dds",
@@ -3897,8 +3957,8 @@
     122,
     100
    ],
-   "library",
-   "da0860acdc6bf08b"
+   "pack",
+   "287ceb02f6053e46"
   ],
   "giant_temple_floor": [
    "giant_temple_floor.dds",
@@ -3907,8 +3967,8 @@
     110,
     95
    ],
-   "procedural",
-   "a89f7f528a2b7d9e"
+   "pack",
+   "fa84b93d2ae9672a"
   ],
   "giant_temple_frieze_wall": [
    "giant_temple_frieze_wall.dds",
@@ -3917,8 +3977,8 @@
     122,
     100
    ],
-   "library",
-   "567e4d55d36e2966"
+   "pack",
+   "95c5273407f65695"
   ],
   "giant_temple_panel_wall": [
    "giant_temple_panel_wall.dds",
@@ -3927,8 +3987,8 @@
     122,
     100
    ],
-   "library",
-   "ccc1461ac7edbccf"
+   "pack",
+   "b44e4d82f6206d6d"
   ],
   "giant_temple_wall": [
    "giant_temple_wall.dds",
@@ -3937,20 +3997,20 @@
     122,
     100
    ],
-   "library",
-   "c288a978ffe00ae7"
+   "pack",
+   "9f051a6f45f70513"
   ]
  },
  "tomb": {
-  "craft_ossuary_shelves_wall": [
-   "craft_ossuary_shelves_wall.dds",
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
    [
-    114,
-    104,
-    90
+    112,
+    102,
+    88
    ],
-   "procedural",
-   "791ada5df2a19f53"
+   "pack",
+   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -3959,8 +4019,8 @@
     96,
     92
    ],
-   "procedural",
-   "acbf2530b1b6efec"
+   "pack",
+   "5f369a1527039591"
   ],
   "craft_trim_skulls_wall": [
    "craft_trim_skulls_wall.dds",
@@ -3969,8 +4029,8 @@
     112,
     98
    ],
-   "procedural",
-   "7bf356e26211166b"
+   "pack",
+   "865dc4a9b1a4a80e"
   ],
   "tomb_ceiling": [
    "tomb_ceiling.dds",
@@ -3979,8 +4039,8 @@
     70,
     68
    ],
-   "procedural",
-   "8afe455b7f8e1e29"
+   "pack",
+   "a6049f756f607759"
   ],
   "tomb_doorframe_wall": [
    "tomb_doorframe_wall.dds",
@@ -3989,8 +4049,8 @@
     96,
     92
    ],
-   "library",
-   "220607eac6017003"
+   "pack",
+   "07326217a5203b34"
   ],
   "tomb_floor": [
    "tomb_floor.dds",
@@ -3999,8 +4059,28 @@
     82,
     78
    ],
-   "procedural",
-   "c5e3f7c4c35ec810"
+   "pack",
+   "c82b71c0f1172516"
+  ],
+  "tomb_frieze_wall": [
+   "tomb_frieze_wall.dds",
+   [
+    100,
+    96,
+    92
+   ],
+   "pack",
+   "0d44c81eb40644c2"
+  ],
+  "tomb_panel_wall": [
+   "tomb_panel_wall.dds",
+   [
+    100,
+    96,
+    92
+   ],
+   "pack",
+   "337962f423241a3e"
   ],
   "tomb_rock_ceiling": [
    "tomb_rock_ceiling.dds",
@@ -4009,8 +4089,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_rock_wall": [
    "tomb_rock_wall.dds",
@@ -4019,8 +4099,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_wall": [
    "tomb_wall.dds",
@@ -4029,20 +4109,20 @@
     96,
     92
    ],
-   "library",
-   "c221ba5125bc9f64"
+   "pack",
+   "83e3ee348faf19c3"
   ]
  },
  "tomb#rough": {
-  "craft_ossuary_shelves_wall": [
-   "craft_ossuary_shelves_wall.dds",
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
    [
-    114,
-    104,
-    90
+    112,
+    102,
+    88
    ],
-   "procedural",
-   "791ada5df2a19f53"
+   "pack",
+   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4051,8 +4131,8 @@
     96,
     92
    ],
-   "procedural",
-   "acbf2530b1b6efec"
+   "pack",
+   "5f369a1527039591"
   ],
   "craft_trim_skulls_wall": [
    "craft_trim_skulls_wall.dds",
@@ -4061,8 +4141,8 @@
     112,
     98
    ],
-   "procedural",
-   "7bf356e26211166b"
+   "pack",
+   "865dc4a9b1a4a80e"
   ],
   "tomb_ceiling": [
    "tomb_ceiling.dds",
@@ -4071,8 +4151,8 @@
     70,
     68
    ],
-   "procedural",
-   "8afe455b7f8e1e29"
+   "pack",
+   "a6049f756f607759"
   ],
   "tomb_doorframe_wall": [
    "tomb_doorframe_wall.dds",
@@ -4081,8 +4161,8 @@
     96,
     92
    ],
-   "library",
-   "220607eac6017003"
+   "pack",
+   "07326217a5203b34"
   ],
   "tomb_floor": [
    "tomb_floor.dds",
@@ -4091,8 +4171,8 @@
     82,
     78
    ],
-   "procedural",
-   "c5e3f7c4c35ec810"
+   "pack",
+   "c82b71c0f1172516"
   ],
   "tomb_rock_ceiling": [
    "tomb_rock_ceiling.dds",
@@ -4101,8 +4181,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_rock_floor": [
    "tomb_rock_floor.dds",
@@ -4111,8 +4191,8 @@
     82,
     78
    ],
-   "library",
-   "0ec34427b4938e3f"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_rock_wall": [
    "tomb_rock_wall.dds",
@@ -4121,8 +4201,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_wall": [
    "tomb_wall.dds",
@@ -4131,20 +4211,20 @@
     96,
     92
    ],
-   "library",
-   "c221ba5125bc9f64"
+   "pack",
+   "83e3ee348faf19c3"
   ]
  },
  "tomb+ice": {
-  "craft_ossuary_shelves_wall": [
-   "craft_ossuary_shelves_wall.dds",
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
    [
-    114,
-    104,
-    90
+    112,
+    102,
+    88
    ],
-   "procedural",
-   "791ada5df2a19f53"
+   "pack",
+   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4153,8 +4233,8 @@
     96,
     92
    ],
-   "procedural",
-   "acbf2530b1b6efec"
+   "pack",
+   "5f369a1527039591"
   ],
   "craft_trim_skulls_wall": [
    "craft_trim_skulls_wall.dds",
@@ -4163,8 +4243,8 @@
     112,
     98
    ],
-   "procedural",
-   "7bf356e26211166b"
+   "pack",
+   "865dc4a9b1a4a80e"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -4173,8 +4253,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "ice_ceiling": [
    "ice_ceiling.dds",
@@ -4183,8 +4263,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -4193,8 +4273,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -4203,20 +4283,20 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "tomb+lava": {
-  "craft_ossuary_shelves_wall": [
-   "craft_ossuary_shelves_wall.dds",
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
    [
-    114,
-    104,
-    90
+    112,
+    102,
+    88
    ],
-   "procedural",
-   "791ada5df2a19f53"
+   "pack",
+   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4225,8 +4305,8 @@
     96,
     92
    ],
-   "procedural",
-   "acbf2530b1b6efec"
+   "pack",
+   "5f369a1527039591"
   ],
   "craft_trim_skulls_wall": [
    "craft_trim_skulls_wall.dds",
@@ -4235,8 +4315,8 @@
     112,
     98
    ],
-   "procedural",
-   "7bf356e26211166b"
+   "pack",
+   "865dc4a9b1a4a80e"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -4245,8 +4325,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "lava_ceiling": [
    "lava_ceiling.dds",
@@ -4255,8 +4335,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -4265,8 +4345,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -4275,8 +4355,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -4290,15 +4370,15 @@
   ]
  },
  "tomb+water": {
-  "craft_ossuary_shelves_wall": [
-   "craft_ossuary_shelves_wall.dds",
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
    [
-    114,
-    104,
-    90
+    112,
+    102,
+    88
    ],
-   "procedural",
-   "791ada5df2a19f53"
+   "pack",
+   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4307,8 +4387,8 @@
     96,
     92
    ],
-   "procedural",
-   "acbf2530b1b6efec"
+   "pack",
+   "5f369a1527039591"
   ],
   "craft_trim_skulls_wall": [
    "craft_trim_skulls_wall.dds",
@@ -4317,8 +4397,8 @@
     112,
     98
    ],
-   "procedural",
-   "7bf356e26211166b"
+   "pack",
+   "865dc4a9b1a4a80e"
   ],
   "water_ceiling": [
    "water_ceiling.dds",
@@ -4327,8 +4407,8 @@
     120,
     108
    ],
-   "procedural",
-   "c29cdb17bb16af88"
+   "pack",
+   "9794847c18f00121"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -4337,8 +4417,8 @@
     96,
     92
    ],
-   "library",
-   "972164d22d37294c"
+   "pack",
+   "083ae4110c503966"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -4347,8 +4427,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -4357,8 +4437,8 @@
     96,
     92
    ],
-   "library",
-   "fe3edfce3cc529c9"
+   "pack",
+   "9397370169fe6ae5"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -4367,8 +4447,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -4377,8 +4457,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_wall": [
    "water_wall.dds",
@@ -4387,8 +4467,8 @@
     96,
     92
    ],
-   "library",
-   "cef94c726b7b5e57"
+   "pack",
+   "17625dd0967461bb"
   ]
  },
  "tomb/abandoned": {
@@ -4399,8 +4479,18 @@
     104,
     90
    ],
-   "procedural",
-   "791ada5df2a19f53"
+   "pack",
+   "d2e4d2ea9f5fd96e"
+  ],
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
+   [
+    112,
+    102,
+    88
+   ],
+   "pack",
+   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4409,8 +4499,8 @@
     96,
     92
    ],
-   "procedural",
-   "acbf2530b1b6efec"
+   "pack",
+   "5f369a1527039591"
   ],
   "craft_trim_skulls_wall": [
    "craft_trim_skulls_wall.dds",
@@ -4419,8 +4509,8 @@
     112,
     98
    ],
-   "procedural",
-   "7bf356e26211166b"
+   "pack",
+   "865dc4a9b1a4a80e"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -4429,8 +4519,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "tomb_abandoned_doorframe_wall": [
    "tomb_abandoned_doorframe_wall.dds",
@@ -4439,8 +4529,8 @@
     82,
     80
    ],
-   "library",
-   "3452abbaf3fab834"
+   "pack",
+   "07326217a5203b34"
   ],
   "tomb_abandoned_floor": [
    "tomb_abandoned_floor.dds",
@@ -4449,8 +4539,8 @@
     70,
     68
    ],
-   "library",
-   "b9b640c42df5460c"
+   "pack",
+   "c82b71c0f1172516"
   ],
   "tomb_abandoned_rock_ceiling": [
    "tomb_abandoned_rock_ceiling.dds",
@@ -4459,8 +4549,8 @@
     82,
     80
    ],
-   "library",
-   "779194c3518085c5"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_abandoned_rock_wall": [
    "tomb_abandoned_rock_wall.dds",
@@ -4469,8 +4559,8 @@
     82,
     80
    ],
-   "library",
-   "779194c3518085c5"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_abandoned_wall": [
    "tomb_abandoned_wall.dds",
@@ -4479,8 +4569,8 @@
     82,
     80
    ],
-   "library",
-   "e496e1c8487912cf"
+   "pack",
+   "83e3ee348faf19c3"
   ],
   "tomb_doorframe_wall": [
    "tomb_doorframe_wall.dds",
@@ -4489,8 +4579,8 @@
     96,
     92
    ],
-   "library",
-   "220607eac6017003"
+   "pack",
+   "07326217a5203b34"
   ],
   "tomb_floor": [
    "tomb_floor.dds",
@@ -4499,8 +4589,8 @@
     82,
     78
    ],
-   "procedural",
-   "c5e3f7c4c35ec810"
+   "pack",
+   "c82b71c0f1172516"
   ],
   "tomb_rock_ceiling": [
    "tomb_rock_ceiling.dds",
@@ -4509,8 +4599,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_rock_wall": [
    "tomb_rock_wall.dds",
@@ -4519,8 +4609,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "tomb_ruined_doorframe_wall": [
    "tomb_ruined_doorframe_wall.dds",
@@ -4529,8 +4619,8 @@
     67,
     66
    ],
-   "library",
-   "6c3677813e5a7c08"
+   "pack",
+   "07326217a5203b34"
   ],
   "tomb_ruined_floor": [
    "tomb_ruined_floor.dds",
@@ -4539,8 +4629,28 @@
     57,
     57
    ],
-   "library",
-   "819b2f8f535d1c1a"
+   "pack",
+   "c82b71c0f1172516"
+  ],
+  "tomb_ruined_frieze_wall": [
+   "tomb_ruined_frieze_wall.dds",
+   [
+    68,
+    67,
+    66
+   ],
+   "pack",
+   "0d44c81eb40644c2"
+  ],
+  "tomb_ruined_panel_wall": [
+   "tomb_ruined_panel_wall.dds",
+   [
+    68,
+    67,
+    66
+   ],
+   "pack",
+   "337962f423241a3e"
   ],
   "tomb_ruined_wall": [
    "tomb_ruined_wall.dds",
@@ -4549,8 +4659,8 @@
     67,
     66
    ],
-   "library",
-   "0694a442f4c18780"
+   "pack",
+   "83e3ee348faf19c3"
   ],
   "tomb_wall": [
    "tomb_wall.dds",
@@ -4559,20 +4669,20 @@
     96,
     92
    ],
-   "library",
-   "c221ba5125bc9f64"
+   "pack",
+   "83e3ee348faf19c3"
   ]
  },
  "tomb@giant": {
-  "craft_ossuary_shelves_wall": [
-   "craft_ossuary_shelves_wall.dds",
+  "craft_skull_wall_wall": [
+   "craft_skull_wall_wall.dds",
    [
-    114,
-    104,
-    90
+    112,
+    102,
+    88
    ],
-   "procedural",
-   "791ada5df2a19f53"
+   "pack",
+   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4581,8 +4691,8 @@
     96,
     92
    ],
-   "procedural",
-   "acbf2530b1b6efec"
+   "pack",
+   "5f369a1527039591"
   ],
   "craft_trim_skulls_wall": [
    "craft_trim_skulls_wall.dds",
@@ -4591,8 +4701,8 @@
     112,
     98
    ],
-   "procedural",
-   "7bf356e26211166b"
+   "pack",
+   "865dc4a9b1a4a80e"
   ],
   "giant_tomb_ceiling": [
    "giant_tomb_ceiling.dds",
@@ -4601,8 +4711,8 @@
     70,
     68
    ],
-   "procedural",
-   "2807acb77685b4b9"
+   "pack",
+   "a6049f756f607759"
   ],
   "giant_tomb_doorframe_wall": [
    "giant_tomb_doorframe_wall.dds",
@@ -4611,8 +4721,8 @@
     96,
     92
    ],
-   "library",
-   "cc65cbcd49483c13"
+   "pack",
+   "07326217a5203b34"
   ],
   "giant_tomb_floor": [
    "giant_tomb_floor.dds",
@@ -4621,8 +4731,8 @@
     82,
     78
    ],
-   "procedural",
-   "8d8b5eaf3cda71a7"
+   "pack",
+   "c82b71c0f1172516"
   ],
   "giant_tomb_frieze_wall": [
    "giant_tomb_frieze_wall.dds",
@@ -4631,8 +4741,8 @@
     96,
     92
    ],
-   "library",
-   "93f97653168b9213"
+   "pack",
+   "0d44c81eb40644c2"
   ],
   "giant_tomb_panel_wall": [
    "giant_tomb_panel_wall.dds",
@@ -4641,8 +4751,8 @@
     96,
     92
    ],
-   "library",
-   "472af678d13d42cf"
+   "pack",
+   "337962f423241a3e"
   ],
   "giant_tomb_rock_ceiling": [
    "giant_tomb_rock_ceiling.dds",
@@ -4651,8 +4761,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "giant_tomb_rock_wall": [
    "giant_tomb_rock_wall.dds",
@@ -4661,8 +4771,8 @@
     96,
     92
    ],
-   "library",
-   "98d477f1cd5d0044"
+   "pack",
+   "492c61a770f47ef1"
   ],
   "giant_tomb_wall": [
    "giant_tomb_wall.dds",
@@ -4671,8 +4781,8 @@
     96,
     92
    ],
-   "library",
-   "0df2548674ce2801"
+   "pack",
+   "83e3ee348faf19c3"
   ]
  },
  "war_city": {
@@ -4683,8 +4793,18 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
+  ],
+  "dungeon_doorframe_wall": [
+   "dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "97f2a690f7731826"
   ],
   "dungeon_floor": [
    "dungeon_floor.dds",
@@ -4693,8 +4813,18 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "cbc3d01854495e9e"
+  ],
+  "dungeon_frieze_wall": [
+   "dungeon_frieze_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "414c5936bcba9f31"
   ],
   "dungeon_rock_ceiling": [
    "dungeon_rock_ceiling.dds",
@@ -4703,8 +4833,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -4713,8 +4843,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -4723,8 +4853,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_wall": [
    "dungeon_wall.dds",
@@ -4733,8 +4863,8 @@
     100,
     92
    ],
-   "library",
-   "42c3a409623ce148"
+   "pack",
+   "57268133d64a9dae"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -4755,8 +4885,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -4765,8 +4895,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -4775,8 +4905,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -4797,8 +4927,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -4807,8 +4937,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -4817,8 +4947,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -4827,8 +4957,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -4849,8 +4979,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -4859,8 +4989,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -4869,8 +4999,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -4879,8 +5009,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -4911,8 +5041,8 @@
     120,
     108
    ],
-   "procedural",
-   "c29cdb17bb16af88"
+   "pack",
+   "9794847c18f00121"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -4921,8 +5051,8 @@
     96,
     92
    ],
-   "library",
-   "972164d22d37294c"
+   "pack",
+   "083ae4110c503966"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -4931,8 +5061,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -4941,8 +5071,8 @@
     96,
     92
    ],
-   "library",
-   "fe3edfce3cc529c9"
+   "pack",
+   "9397370169fe6ae5"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -4951,8 +5081,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -4961,8 +5091,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -4971,8 +5101,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_wall": [
    "water_wall.dds",
@@ -4981,8 +5111,8 @@
     96,
     92
    ],
-   "library",
-   "cef94c726b7b5e57"
+   "pack",
+   "17625dd0967461bb"
   ]
  },
  "war_city/abandoned": {
@@ -4993,8 +5123,8 @@
     72,
     61
    ],
-   "library",
-   "6f993680b50fea19"
+   "pack",
+   "3f705e4fcf8cd25e"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -5003,8 +5133,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -5023,8 +5153,8 @@
     92,
     84
    ],
-   "library",
-   "b0f1e13305efd665"
+   "procedural",
+   "2a6d4188ca6f2f3a"
   ],
   "war_city_abandoned_rock_floor": [
    "war_city_abandoned_rock_floor.dds",
@@ -5033,8 +5163,8 @@
     78,
     72
    ],
-   "library",
-   "8bab4f50e999bf74"
+   "procedural",
+   "13e9f7c1754b4b37"
   ],
   "war_city_abandoned_rock_wall": [
    "war_city_abandoned_rock_wall.dds",
@@ -5043,8 +5173,8 @@
     92,
     84
    ],
-   "library",
-   "b0f1e13305efd665"
+   "procedural",
+   "8d2b80550565e762"
   ],
   "war_city_doorframe_wall": [
    "war_city_doorframe_wall.dds",
@@ -5053,8 +5183,8 @@
     108,
     90
    ],
-   "library",
-   "e020136726447310"
+   "procedural",
+   "7448e8d27dbc356d"
   ],
   "war_city_floor": [
    "war_city_floor.dds",
@@ -5063,8 +5193,8 @@
     92,
     78
    ],
-   "library",
-   "82643e07aeacb881"
+   "procedural",
+   "01ecc48af8acaff4"
   ],
   "war_city_rock_ceiling": [
    "war_city_rock_ceiling.dds",
@@ -5073,8 +5203,8 @@
     108,
     90
    ],
-   "library",
-   "b60bca82cec882b4"
+   "procedural",
+   "5cd7cb95ec1d297b"
   ],
   "war_city_rock_floor": [
    "war_city_rock_floor.dds",
@@ -5083,8 +5213,8 @@
     92,
     78
    ],
-   "library",
-   "7247e0615c1bafb5"
+   "procedural",
+   "f3d59aaacae6d6dc"
   ],
   "war_city_rock_wall": [
    "war_city_rock_wall.dds",
@@ -5093,8 +5223,8 @@
     108,
     90
    ],
-   "library",
-   "b60bca82cec882b4"
+   "procedural",
+   "161d25a5eeb5522f"
   ],
   "war_city_ruined_doorframe_wall": [
    "war_city_ruined_doorframe_wall.dds",
@@ -5103,8 +5233,8 @@
     75,
     72
    ],
-   "library",
-   "74e44eb8bd098b0a"
+   "procedural",
+   "79bc054d8afbac4d"
   ],
   "war_city_ruined_floor": [
    "war_city_ruined_floor.dds",
@@ -5113,8 +5243,8 @@
     64,
     61
    ],
-   "library",
-   "8c78979c4528769a"
+   "procedural",
+   "c37dc5c5b6b076ee"
   ],
   "war_city_ruined_wall": [
    "war_city_ruined_wall.dds",
@@ -5123,8 +5253,8 @@
     75,
     72
    ],
-   "library",
-   "729391060779c3bc"
+   "procedural",
+   "9846939faee73d24"
   ],
   "war_city_wall": [
    "war_city_wall.dds",
@@ -5133,8 +5263,8 @@
     108,
     90
    ],
-   "library",
-   "5d49fd55153ed8ea"
+   "procedural",
+   "29c22c7ec0c90774"
   ]
  },
  "war_city@giant": {
@@ -5145,8 +5275,8 @@
     72,
     61
    ],
-   "library",
-   "6f993680b50fea19"
+   "pack",
+   "3f705e4fcf8cd25e"
   ],
   "giant_dungeon_ceiling": [
    "giant_dungeon_ceiling.dds",
@@ -5155,8 +5285,18 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
+  ],
+  "giant_dungeon_doorframe_wall": [
+   "giant_dungeon_doorframe_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "19887cf59528740a"
   ],
   "giant_dungeon_floor": [
    "giant_dungeon_floor.dds",
@@ -5165,8 +5305,18 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "cbc3d01854495e9e"
+  ],
+  "giant_dungeon_frieze_wall": [
+   "giant_dungeon_frieze_wall.dds",
+   [
+    110,
+    100,
+    92
+   ],
+   "pack",
+   "414c5936bcba9f31"
   ],
   "giant_dungeon_wall": [
    "giant_dungeon_wall.dds",
@@ -5175,8 +5325,8 @@
     100,
     92
    ],
-   "library",
-   "42c3a409623ce148"
+   "pack",
+   "57268133d64a9dae"
   ]
  },
  "warren": {
@@ -5187,8 +5337,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -5197,8 +5347,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -5207,8 +5357,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ]
  },
  "warren#rough": {
@@ -5219,8 +5369,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "dungeon_rock_floor": [
    "dungeon_rock_floor.dds",
@@ -5229,8 +5379,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "dungeon_rock_wall": [
    "dungeon_rock_wall.dds",
@@ -5239,8 +5389,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ]
  },
  "warren+ice": {
@@ -5251,8 +5401,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -5261,8 +5411,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -5271,8 +5421,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ]
  },
  "warren+lava": {
@@ -5283,8 +5433,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -5293,8 +5443,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -5303,8 +5453,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_lava": [
    "liquid_lava.dds",
@@ -5325,8 +5475,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -5335,8 +5485,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -5345,8 +5495,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ]
  },
  "warren/abandoned": {
@@ -5357,8 +5507,8 @@
     76,
     67
    ],
-   "library",
-   "2fddca04a5cbb139"
+   "procedural",
+   "30ce95ac3398d341"
   ],
   "warren_abandoned_rock_floor": [
    "warren_abandoned_rock_floor.dds",
@@ -5367,8 +5517,8 @@
     66,
     58
    ],
-   "library",
-   "651b75e6f77cd563"
+   "procedural",
+   "95acd8b2276f7608"
   ],
   "warren_abandoned_rock_wall": [
    "warren_abandoned_rock_wall.dds",
@@ -5377,8 +5527,8 @@
     76,
     67
    ],
-   "library",
-   "2fddca04a5cbb139"
+   "procedural",
+   "b46d0c7c214d6ddb"
   ],
   "warren_rock_ceiling": [
    "warren_rock_ceiling.dds",
@@ -5387,8 +5537,8 @@
     90,
     68
    ],
-   "library",
-   "be58e1e3da89a191"
+   "procedural",
+   "0430b575ab7dfaad"
   ],
   "warren_rock_floor": [
    "warren_rock_floor.dds",
@@ -5397,8 +5547,8 @@
     78,
     60
    ],
-   "library",
-   "147509c0fcde23b9"
+   "procedural",
+   "219d9f9f10acafad"
   ],
   "warren_rock_wall": [
    "warren_rock_wall.dds",
@@ -5407,8 +5557,8 @@
     90,
     68
    ],
-   "library",
-   "be58e1e3da89a191"
+   "procedural",
+   "4cff3b7963ed66e0"
   ],
   "warren_ruined_rock_ceiling": [
    "warren_ruined_rock_ceiling.dds",
@@ -5417,8 +5567,8 @@
     62,
     58
    ],
-   "library",
-   "c78f5a351fd2893e"
+   "procedural",
+   "a44c3b47c7408c70"
   ],
   "warren_ruined_rock_floor": [
    "warren_ruined_rock_floor.dds",
@@ -5427,8 +5577,8 @@
     54,
     51
    ],
-   "library",
-   "2674fbd9b80783e7"
+   "procedural",
+   "955b4acd83b98add"
   ],
   "warren_ruined_rock_wall": [
    "warren_ruined_rock_wall.dds",
@@ -5437,8 +5587,8 @@
     62,
     58
    ],
-   "library",
-   "c78f5a351fd2893e"
+   "procedural",
+   "d9a9b014fe132e8e"
   ]
  },
  "warren@giant": {
@@ -5449,8 +5599,8 @@
     88,
     80
    ],
-   "library",
-   "3e472f5212baefb0"
+   "pack",
+   "cbc3d01854495e9e"
   ],
   "giant_dungeon_rock_ceiling": [
    "giant_dungeon_rock_ceiling.dds",
@@ -5459,8 +5609,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ],
   "giant_dungeon_rock_floor": [
    "giant_dungeon_rock_floor.dds",
@@ -5469,8 +5619,8 @@
     88,
     80
    ],
-   "library",
-   "e8ed4f7e39f95422"
+   "pack",
+   "bf96bf6f2f07aeff"
   ],
   "giant_dungeon_rock_wall": [
    "giant_dungeon_rock_wall.dds",
@@ -5479,8 +5629,8 @@
     100,
     92
    ],
-   "library",
-   "ad119dd75c95b161"
+   "pack",
+   "5bf0c77db1fbed60"
   ]
  },
  "wizard_lair": {
@@ -5501,8 +5651,8 @@
     140,
     124
    ],
-   "procedural",
-   "bd30ce32e489f9e0"
+   "pack",
+   "88f4409947428c44"
   ],
   "wizard_lair_doorframe_wall": [
    "wizard_lair_doorframe_wall.dds",
@@ -5511,8 +5661,8 @@
     86,
     100
    ],
-   "library",
-   "869d967c44d12857"
+   "pack",
+   "334a25a24cfa6cf1"
   ],
   "wizard_lair_floor": [
    "wizard_lair_floor.dds",
@@ -5521,8 +5671,28 @@
     74,
     82
    ],
-   "procedural",
-   "a86f775d93b9b713"
+   "pack",
+   "0b76f7289e62d783"
+  ],
+  "wizard_lair_frieze_wall": [
+   "wizard_lair_frieze_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "0ffe33acdb0f0e20"
+  ],
+  "wizard_lair_panel_wall": [
+   "wizard_lair_panel_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "8fe918906cd1f32e"
   ],
   "wizard_lair_rock_ceiling": [
    "wizard_lair_rock_ceiling.dds",
@@ -5531,8 +5701,8 @@
     86,
     100
    ],
-   "library",
-   "8f9218d2ec96f64e"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_rock_floor": [
    "wizard_lair_rock_floor.dds",
@@ -5541,8 +5711,8 @@
     74,
     82
    ],
-   "library",
-   "236d9a1ec3b0098b"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_rock_wall": [
    "wizard_lair_rock_wall.dds",
@@ -5551,8 +5721,8 @@
     86,
     100
    ],
-   "library",
-   "8f9218d2ec96f64e"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_wall": [
    "wizard_lair_wall.dds",
@@ -5561,8 +5731,8 @@
     86,
     100
    ],
-   "library",
-   "f6dc67371d4c8552"
+   "pack",
+   "7388001854938e98"
   ]
  },
  "wizard_lair#rough": {
@@ -5583,8 +5753,8 @@
     86,
     100
    ],
-   "library",
-   "8f9218d2ec96f64e"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_rock_floor": [
    "wizard_lair_rock_floor.dds",
@@ -5593,8 +5763,8 @@
     74,
     82
    ],
-   "library",
-   "236d9a1ec3b0098b"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_rock_wall": [
    "wizard_lair_rock_wall.dds",
@@ -5603,8 +5773,8 @@
     86,
     100
    ],
-   "library",
-   "8f9218d2ec96f64e"
+   "pack",
+   "bf1fb964917f43a5"
   ]
  },
  "wizard_lair+ice": {
@@ -5615,8 +5785,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "ice_floor": [
    "ice_floor.dds",
@@ -5625,8 +5795,8 @@
     165,
     180
    ],
-   "library",
-   "b84128c1b9d8511b"
+   "pack",
+   "dcec6c08a14bfe41"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -5635,8 +5805,8 @@
     165,
     180
    ],
-   "library",
-   "6c24ea224fd1af4d"
+   "pack",
+   "8f5d20013de26c96"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -5645,8 +5815,8 @@
     175,
     195
    ],
-   "library",
-   "a91555151811637a"
+   "pack",
+   "ab0786edc78f5ceb"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -5667,8 +5837,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "lava_floor": [
    "lava_floor.dds",
@@ -5677,8 +5847,8 @@
     72,
     64
    ],
-   "library",
-   "9c69479404f83943"
+   "pack",
+   "148c2c0b0c48d607"
   ],
   "lava_rock_floor": [
    "lava_rock_floor.dds",
@@ -5687,8 +5857,8 @@
     72,
     64
    ],
-   "library",
-   "edb88b64b5c9fa03"
+   "pack",
+   "173a0aaeb2e8c366"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -5697,8 +5867,8 @@
     82,
     72
    ],
-   "library",
-   "f2b5cc5b273d0a04"
+   "pack",
+   "de6f0d58da7e5412"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -5729,8 +5899,8 @@
     120,
     108
    ],
-   "procedural",
-   "c29cdb17bb16af88"
+   "pack",
+   "9794847c18f00121"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -5739,8 +5909,8 @@
     96,
     92
    ],
-   "library",
-   "972164d22d37294c"
+   "pack",
+   "083ae4110c503966"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -5749,8 +5919,8 @@
     82,
     78
    ],
-   "procedural",
-   "e7dbecb2a47be3c3"
+   "pack",
+   "24345eff1dec2604"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -5759,8 +5929,8 @@
     96,
     92
    ],
-   "library",
-   "fe3edfce3cc529c9"
+   "pack",
+   "9397370169fe6ae5"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -5769,8 +5939,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_floor": [
    "water_rock_floor.dds",
@@ -5779,8 +5949,8 @@
     82,
     78
    ],
-   "library",
-   "8836ef56a333e657"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_rock_wall": [
    "water_rock_wall.dds",
@@ -5789,8 +5959,8 @@
     96,
     92
    ],
-   "library",
-   "937456c158f47f8e"
+   "pack",
+   "e0dd0862a7044d5b"
   ],
   "water_wall": [
    "water_wall.dds",
@@ -5799,8 +5969,8 @@
     96,
     92
    ],
-   "library",
-   "cef94c726b7b5e57"
+   "pack",
+   "17625dd0967461bb"
   ]
  },
  "wizard_lair/abandoned": {
@@ -5811,8 +5981,8 @@
     56,
     52
    ],
-   "library",
-   "b9798f4d970cba4b"
+   "pack",
+   "f25a9c4972ab287b"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -5831,8 +6001,8 @@
     76,
     82
    ],
-   "library",
-   "c656fe6aee534960"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_abandoned_rock_floor": [
    "wizard_lair_abandoned_rock_floor.dds",
@@ -5841,8 +6011,8 @@
     65,
     68
    ],
-   "library",
-   "5f7a1bb29336de4f"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_abandoned_rock_wall": [
    "wizard_lair_abandoned_rock_wall.dds",
@@ -5851,8 +6021,8 @@
     76,
     82
    ],
-   "library",
-   "c656fe6aee534960"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_doorframe_wall": [
    "wizard_lair_doorframe_wall.dds",
@@ -5861,8 +6031,8 @@
     86,
     100
    ],
-   "library",
-   "869d967c44d12857"
+   "pack",
+   "334a25a24cfa6cf1"
   ],
   "wizard_lair_floor": [
    "wizard_lair_floor.dds",
@@ -5871,8 +6041,28 @@
     74,
     82
    ],
-   "procedural",
-   "a86f775d93b9b713"
+   "pack",
+   "0b76f7289e62d783"
+  ],
+  "wizard_lair_frieze_wall": [
+   "wizard_lair_frieze_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "0ffe33acdb0f0e20"
+  ],
+  "wizard_lair_panel_wall": [
+   "wizard_lair_panel_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "8fe918906cd1f32e"
   ],
   "wizard_lair_rock_ceiling": [
    "wizard_lair_rock_ceiling.dds",
@@ -5881,8 +6071,8 @@
     86,
     100
    ],
-   "library",
-   "8f9218d2ec96f64e"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_rock_floor": [
    "wizard_lair_rock_floor.dds",
@@ -5891,8 +6081,8 @@
     74,
     82
    ],
-   "library",
-   "236d9a1ec3b0098b"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_rock_wall": [
    "wizard_lair_rock_wall.dds",
@@ -5901,8 +6091,8 @@
     86,
     100
    ],
-   "library",
-   "8f9218d2ec96f64e"
+   "pack",
+   "bf1fb964917f43a5"
   ],
   "wizard_lair_ruined_doorframe_wall": [
    "wizard_lair_ruined_doorframe_wall.dds",
@@ -5911,8 +6101,8 @@
     64,
     66
    ],
-   "library",
-   "5b33602bb426139d"
+   "pack",
+   "334a25a24cfa6cf1"
   ],
   "wizard_lair_ruined_floor": [
    "wizard_lair_ruined_floor.dds",
@@ -5921,8 +6111,28 @@
     54,
     55
    ],
-   "library",
-   "dab8af140044bf67"
+   "pack",
+   "0b76f7289e62d783"
+  ],
+  "wizard_lair_ruined_frieze_wall": [
+   "wizard_lair_ruined_frieze_wall.dds",
+   [
+    65,
+    64,
+    66
+   ],
+   "pack",
+   "0ffe33acdb0f0e20"
+  ],
+  "wizard_lair_ruined_panel_wall": [
+   "wizard_lair_ruined_panel_wall.dds",
+   [
+    65,
+    64,
+    66
+   ],
+   "pack",
+   "8fe918906cd1f32e"
   ],
   "wizard_lair_ruined_wall": [
    "wizard_lair_ruined_wall.dds",
@@ -5931,8 +6141,8 @@
     64,
     66
    ],
-   "library",
-   "d17e961565e52f57"
+   "pack",
+   "7388001854938e98"
   ],
   "wizard_lair_wall": [
    "wizard_lair_wall.dds",
@@ -5941,8 +6151,8 @@
     86,
     100
    ],
-   "library",
-   "f6dc67371d4c8552"
+   "pack",
+   "7388001854938e98"
   ]
  },
  "wizard_lair@giant": {
@@ -5953,8 +6163,8 @@
     146,
     137
    ],
-   "library",
-   "333219d56f2a7006"
+   "pack",
+   "27cbf5d317018609"
   ],
   "giant_wizard_lair_ceiling": [
    "giant_wizard_lair_ceiling.dds",
@@ -5963,8 +6173,8 @@
     140,
     124
    ],
-   "procedural",
-   "0dd06c8fc05ac29c"
+   "pack",
+   "88f4409947428c44"
   ],
   "giant_wizard_lair_doorframe_wall": [
    "giant_wizard_lair_doorframe_wall.dds",
@@ -5973,8 +6183,8 @@
     86,
     100
    ],
-   "library",
-   "7762cb5cb815acbe"
+   "pack",
+   "334a25a24cfa6cf1"
   ],
   "giant_wizard_lair_floor": [
    "giant_wizard_lair_floor.dds",
@@ -5983,8 +6193,28 @@
     74,
     82
    ],
-   "procedural",
-   "7b3979d71b48e430"
+   "pack",
+   "0b76f7289e62d783"
+  ],
+  "giant_wizard_lair_frieze_wall": [
+   "giant_wizard_lair_frieze_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "0ffe33acdb0f0e20"
+  ],
+  "giant_wizard_lair_panel_wall": [
+   "giant_wizard_lair_panel_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "8fe918906cd1f32e"
   ],
   "giant_wizard_lair_wall": [
    "giant_wizard_lair_wall.dds",
@@ -5993,8 +6223,8 @@
     86,
     100
    ],
-   "library",
-   "f6dc67371d4c8552"
+   "pack",
+   "7388001854938e98"
   ]
  }
 }

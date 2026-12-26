@@ -48,6 +48,7 @@ import argparse
 import math
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -114,6 +115,29 @@ def _arrays(mesh):
     a = np.linalg.norm(n, axis=1)
     ok = a > 1e-6
     return tri[ok], f[ok], n[ok] / a[ok, None], a[ok] / 2
+
+
+def _without_frames(mesh):
+    """``mesh`` without the faces of its doorway frames (a material named ``*_doorframe_wall``).
+    A frame's stones are not a wall's run: their edges join the walls on the two sides of a
+    doorway into one (S-494-Req-1). A stock mesh names no materials, so it is read whole."""
+    frames = {i for i, m in enumerate(getattr(mesh, "materials", ()))
+              if m.name.endswith("_doorframe_wall")}
+    if not frames:
+        return mesh
+    return SimpleNamespace(vertices=mesh.vertices,
+                           polygons=[p for p in mesh.polygons if p.material not in frames])
+
+
+def _wall_runs_beside_floor(mesh, floor: Floor, chamber: np.ndarray):
+    """The straight wall runs of a zone, its doorway frames left out: (run id per wall face,
+    each run's length, the floor chamber each face stands beside)."""
+    tri, f, n, _ = _arrays(_without_frames(mesh))
+    wall = np.nonzero(np.abs(n[:, 2]) < WALL_NZ)[0]
+    node = walls_beside_floor(tri.mean(1), wall, floor)
+    wall, node = wall[node >= 0], node[node >= 0]
+    run, length = wall_runs(f[wall], n[wall], tri[wall])
+    return run, length, chamber[node]
 
 
 def walls_beside_floor(cen, wall_idx, floor: Floor) -> np.ndarray:
@@ -292,16 +316,15 @@ def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=No
     node = walls_beside_floor(cen, wall, floor)
     keep = node >= 0
     idx, node = wall[keep], node[keep]
-    wn, wa, wt, wf = n[idx], a[idx], tri[idx], f[idx]
+    wn, wa, wt = n[idx], a[idx], tri[idx]
     theta, off = _main_grid(wn, wa)
     total = wa.sum()
     lean = np.degrees(np.arcsin(np.minimum(1, np.abs(wn[:, 2]))))
     edges = np.linalg.norm(wt - np.roll(wt, 1, axis=1), axis=2).ravel()
 
-    run, length = wall_runs(wf, wn, wt)
+    run, length, wall_ch = _wall_runs_beside_floor(mesh, floor, chamber)
     long = length >= MIN_RUN
     corners = np.zeros(max(nch, 1))
-    wall_ch = chamber[node]
     for r in np.nonzero(long)[0]:
         chs = wall_ch[run == r]
         chs = chs[chs >= 0]

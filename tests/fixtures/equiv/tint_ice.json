@@ -10,14 +10,14 @@
   },
   "seed": 3
  },
- "seconds": 2.1,
+ "seconds": 1.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "2a89c6bae2f1ed76",
+ "planned": "710df54b5cc4edb7",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3042/3042/9462",
+  "faces": "3018/3018/9366",
   "failed": [],
   "detail": "e44e5c98f4f75ba4"
  },
@@ -28,19 +28,19 @@
  "warnings": [],
  "files": {
   "tint_ice.attach.json": {
-   "attachments": "c4476a2f5972258d",
+   "attachments": "cfe6c1fe615170ef",
    "version": "d4735e3a265e16ee"
   },
   "tint_ice.eqg": {
-   "ice_rock_floor.dds": "a64116cbb22fe846",
-   "ice_wall.dds": "ae1b80ed0e86de04",
-   "ter_tint_ice.ter": "82386a9a1970366c",
+   "ice_rock_floor.dds": "e00c85764dc74a9a",
+   "ice_wall.dds": "ca0c393979315507",
+   "ter_tint_ice.ter": "ed54ea4a05f51a99",
    "tint_ice.zon": "76e203c34d51649e",
-   "ice_ceiling.dds": "ae1b80ed0e86de04",
-   "ice_floor.dds": "9436ef4c0dc13aa3",
-   "(the archive)": "e25df6fb8922051b"
+   "ice_ceiling.dds": "ca0c393979315507",
+   "ice_floor.dds": "3145d200e30755a1",
+   "(the archive)": "20ac9a7c60403c6d"
   },
-  "tint_ice.glb": "9651e3d6e845059c",
+  "tint_ice.glb": "448e73d22382988b",
   "tint_ice.rooms.json": {
    "recipe": "6070e02824be8a7c",
    "rooms": "4f53cda18c2baa0c",
@@ -57,7 +57,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "5919a4fb033d4d80",
    "materials": "f195ada27cf3ddd0",
-   "rooms": "079b22ab667d0bc6",
+   "rooms": "daf3421ee11e9169",
    "corridors": "461270b9c8a9b2b3",
    "lights": "361a553cc7e62fef",
    "regions": "4f53cda18c2baa0c",
@@ -80,14 +80,14 @@
   "tint_ice.zone.json": {
    "name": "d12a6b4555e22339",
    "bounds": "e2aad2610fcd58ae",
-   "metrics": "57d224b3c034221a",
+   "metrics": "8328a0dda9f0e23a",
    "lights": "a7dc157d66366314",
    "regions": "4f53cda18c2baa0c",
    "rooms": "4d4cec5855b83954",
    "gates": "4f53cda18c2baa0c",
    "content": "575cbd07d6fafa6e",
    "zone_type": "fa91629af8d2220d",
-   "textures": "befbad1898eaa4ad",
+   "textures": "fe3099e3e7537d60",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9b68206a62dcef36",
    "layout": "e96745d9ab51ef77"
