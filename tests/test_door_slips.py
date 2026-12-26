@@ -1,6 +1,6 @@
 """Small slips at doors and corners (step 494 task 12, S-494-Req-7): no frame's picture under
-a drop's door, no splay where a passage turns at once and a framed door's posts left their
-wall."""
+a drop's door, no splay where a passage turns at once, a framed door's posts left their wall,
+and a rock wall's picture unbroken round its room."""
 
 import math
 from functools import lru_cache
@@ -12,6 +12,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import geometry
 from generators.geometry import _corridor_openings, corridor_route, door_flares, room_mouths
+from generators.textures.recipes import NATURAL, resolve
 
 TOL = 0.05
 
@@ -117,3 +118,53 @@ def test_a_splay_leaves_a_framed_doors_post_its_wall(theme):
                 if wall >= 6.0:
                     assert wall - splay >= 5.0, (room.id, cor.id, wall, splay)
     assert splayed, "the seed has no splay in a framed room"
+
+
+def on_the_outline(outline, corner) -> bool:
+    """Whether ``corner`` stands on one of the walls of ``outline``."""
+    point = np.asarray(corner[:2])
+    for loop in outline.wall_loops():
+        for i, j in zip(loop, loop[1:] + loop[:1]):
+            a, b = np.asarray(outline.verts[i]), np.asarray(outline.verts[j])
+            share = np.clip((point - a) @ (b - a) / max((b - a) @ (b - a), 1e-12), 0.0, 1.0)
+            if np.linalg.norm(a + share * (b - a) - point) < TOL:
+                return True
+    return False
+
+
+def breaks_round(room, spec, mesh) -> list:
+    """The corners of ``room``'s wall, clear of its doors, where the picture jumps: two faces
+    of the wall meet on an upright line there and lay it more than 0.05 of a picture apart."""
+    at, pictures, names = faces(mesh)
+    (x0, y0, z0), (x1, y1, z1) = room.bounds
+    middle = at.mean(axis=1)
+    normal = np.cross(at[:, 1] - at[:, 0], at[:, 2] - at[:, 0])
+    upright = np.abs(normal[:, 2]) < 0.2 * np.linalg.norm(normal, axis=1)
+    inside = (names == room.wall_material) & upright \
+        & np.all((middle >= (x0 - TOL, y0 - TOL, z0 - TOL)) & (middle <= (x1 + TOL, y1 + TOL, z1 + TOL)), axis=1)
+    doors = []
+    for _cor, _end, side, c0, c1, *_ in _corridor_openings(room, spec):
+        axis, plane = door_plane(room, side)
+        doors.append((axis, plane, c0 - 6.0, c1 + 6.0))
+    seen = {}
+    for f in np.flatnonzero(inside):
+        for corner, place in zip(at[f], pictures[f]):
+            seen.setdefault(tuple(np.round(corner, 2)), []).append(place[0])
+    out = []
+    for corner, places in seen.items():
+        by_door = any(abs(corner[axis] - plane) < TOL and lo <= corner[1 - axis] <= hi
+                      for axis, plane, lo, hi in doors)
+        apart = [p - places[0] for p in places]
+        # A whole picture apart is the same picture.
+        if not by_door and on_the_outline(room.outline, corner) and max(abs(a - round(a)) for a in apart) > TOL:
+            out.append(corner)
+    return out
+
+
+@pytest.mark.parametrize("theme", ["cave", "warren"])
+def test_a_rock_walls_picture_is_unbroken_round_its_room(theme):
+    spec, mesh = built(theme, 1)
+    rock = [r for r in spec.rooms if r.outline is not None and resolve(r.wall_material).family in NATURAL]
+    assert rock, "the seed has no shaped room of rock"
+    broken = {room.id: breaks_round(room, spec, mesh) for room in rock}
+    assert not any(broken.values()), {k: v[:3] for k, v in broken.items() if v}

@@ -14,6 +14,10 @@ Two measures over a build's wall faces (a vertical face of a wall material):
 - **seam**: two coplanar faces of one material sharing an edge whose ``(u, v)`` differ along
   it by other than a whole repeat: the texture breaks there.
 
+A rock wall's picture is drawn wider or narrower along the wall, so that a whole number of
+pictures goes round its room (S-494-Req-7), and a boulder's faces are not walls here: its
+picture is one unrolled rock, which ``tests/test_boulders.py`` judges.
+
 Seeds 1-40 cycle through several races and themes; each is a plain build (no gate), as
 the planner makes it from a ZonePlan, so the sweep covers what the generator draws.
 """
@@ -31,6 +35,9 @@ SCALE_TOL = 0.05
 #: A bone wall is eased in height, once for the whole room, so that the stone band over it cuts
 #: no skull (S-487, ``matched.clear_stretch``): by 19% at most in the 81 ossuaries of 40 tombs.
 EASE_TOL = 0.2
+#: A rock wall's picture along the wall: a whole number of them round a room that takes more
+#: than 0.7 of one, so each is between 2/3 and 1/0.7 of its size (S-494-Req-7).
+ROUND_SCALE = (2 / 3, 1 / 0.7)
 #: Two faces' (u, v) along a shared edge may differ by a whole repeat and this much.
 SEAM_TOL = 0.01
 #: A wall face stands within this of vertical (|normal z|).
@@ -60,9 +67,10 @@ CONFIGS: List[dict] = [
 SEEDS = range(1, 41)
 
 
-def wall_faces(ter, densities: Dict[str, float], walls: set):
+def wall_faces(ter, densities: Dict[str, float], walls: set, boulders=()):
     """Each wall face as (index, material name, corners (3, 3), uvs (3, 2), unit normal,
-    its material's UV per world unit)."""
+    its material's UV per world unit). A face inside one of the ``boulders``' boxes, each
+    its (low, high) corners, is left out."""
     out = []
     for i, p in enumerate(ter.polygons):
         name = ter.materials[p.material].name
@@ -75,6 +83,8 @@ def wall_faces(ter, densities: Dict[str, float], walls: set):
         longest = max(np.linalg.norm(P[a] - P[a - 1]) for a in range(3))
         if area < 1e-3 or area / longest < SLIVER:
             continue                     # a sliver shows no texture to judge
+        if any(np.all(P >= low) and np.all(P <= high) for low, high in boulders):
+            continue
         n /= area
         if abs(n[2]) > WALL_NZ:
             continue
@@ -91,17 +101,20 @@ def _gradients(P, UV):
     return k[0, 0] * e1 + k[1, 0] * e2, k[0, 1] * e1 + k[1, 1] * e2
 
 
-def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset()) -> Tuple[list, list]:
+def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset(), rock=frozenset(),
+            boulders=()) -> Tuple[list, list]:
     """(off-scale faces, broken seams) over a TER's wall faces: each off face as (index,
     material, u ratio, v ratio, centre), each seam as (index, index, material, edge midpoint,
-    (du, dv) off a whole repeat). The walls in ``eased`` may be off by ``EASE_TOL`` up the wall."""
-    faces = wall_faces(ter, densities, walls)
+    (du, dv) off a whole repeat). The walls in ``eased`` may be off by ``EASE_TOL`` up the wall,
+    those in ``rock`` by ``ROUND_SCALE`` along it."""
+    faces = wall_faces(ter, densities, walls, boulders)
     off, seams = [], []
     edges = defaultdict(list)
     for k, (i, name, P, UV, n, s) in enumerate(faces):
         gu, gv = _gradients(P, UV)
         ru, rv = np.linalg.norm(gu) / s, np.linalg.norm(gv) / s
-        if abs(ru - 1) > SCALE_TOL or abs(rv - 1) > (EASE_TOL if name in eased else SCALE_TOL):
+        low, high = ROUND_SCALE if name in rock else (1 - SCALE_TOL, 1 + SCALE_TOL)
+        if not low <= ru <= high or abs(rv - 1) > (EASE_TOL if name in eased else SCALE_TOL):
             off.append((i, name, round(float(ru), 3), round(float(rv), 3), P.mean(0).round(1).tolist()))
         keys = [tuple(np.round(c, 2)) for c in P]
         for a in range(3):
@@ -143,13 +156,29 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     result = ZoneBuilder(spec).build(output_dir=out_dir, write_glb=False)
     ter = TerFile.from_bytes(PfsArchive.from_file(result.eqg_path).get(f"ter_{spec.name}.ter"))
     densities = {m.name: (m.texel_density or 100.0) for m in spec.materials.values()}
-    from generators.textures.recipes import resolve
+    from generators.textures.recipes import NATURAL, resolve
     # A trim maps to its band (S-453) and a laid door frame to its strips (S-453): neither
     # keeps the wall's scale, as test_texel_density and test_wall_uvs leave them out too.
     walls = {name for name in densities if surface_of(name)[2] == "wall"
              and not ((rec := resolve(name)) is not None and (rec.family == "trim" or "frame" in rec.params))}
     bones = {name for name in walls if (rec := resolve(name)) is not None and rec.family == "bones"}
-    return measure(ter, densities, walls, bones)
+    rock = {name for name in walls if (rec := resolve(name)) is not None and rec.family in NATURAL}
+    return measure(ter, densities, walls, bones, rock, _boulder_boxes(spec))
+
+
+def _boulder_boxes(spec) -> list:
+    """The box round each boulder of ``spec``'s rooms, as its (low, high) corners."""
+    from generators.room_features import BOULDER
+    boxes = []
+    for room in spec.rooms:
+        for feature in room.features:
+            if feature.kind != BOULDER:
+                continue
+            plan = np.array(feature.plan)
+            top = room.floor_z + (feature.height or room.height)
+            boxes.append(((*(plan.min(axis=0) - 0.1), room.floor_z - 0.1),
+                          (*(plan.max(axis=0) + 0.1), top + 0.1)))
+    return boxes
 
 
 @pytest.mark.slow
