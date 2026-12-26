@@ -279,8 +279,13 @@ def _mark(rgb: np.ndarray) -> float:
     peak = np.abs(soft - soft.mean()).max() / lum.mean()
     gy = np.roll(lum, -1, 0) - np.roll(lum, 1, 0)
     gx = np.roll(lum, -1, 1) - np.roll(lum, 1, 1)
+    return float(peak * _one_way(gx, gy))
+
+
+def _one_way(gx: np.ndarray, gy: np.ndarray) -> float:
+    """How much a picture's fine edges run one way, 0 to 1, by the structure tensor."""
     xx, yy, xy = (gx * gx).mean(), (gy * gy).mean(), (gx * gy).mean()
-    return float(peak * np.hypot(xx - yy, 2 * xy) / (xx + yy))
+    return float(np.hypot(xx - yy, 2 * xy) / (xx + yy))
 
 
 def test_no_solid_picture_of_a_committed_pack_has_a_mark():
@@ -289,7 +294,68 @@ def test_no_solid_picture_of_a_committed_pack_has_a_mark():
     solid = {}
     for ledger in sorted((Path(__file__).resolve().parents[1] / "packs").glob("*/ledger.json")):
         for file, row in json.loads(ledger.read_text(encoding="utf-8"))["pictures"].items():
-            if row["method"].startswith("whole"):
+            if row["method"].startswith(("whole", "folds")):
                 solid[file] = _mark(np.asarray(Image.open(ledger.parent / file).convert("RGB")))
-    assert {"cave_wall.png", "dungeon_ceiling.png", "fortress_rock_wall.png"} <= set(solid)
+    assert {"cave_wall.png", "dungeon_ceiling.png", "fortress_rock_wall.png", "ice_wall.png"} <= set(solid)
     assert {f: round(m, 2) for f, m in solid.items() if m > MARK_LIMIT} == {}
+
+
+# ---- The picked strength, and a roof with no way to it (S-500 task 14) ----
+
+ROOT = Path(__file__).resolve().parents[1]
+LEDGERS = sorted((ROOT / "packs").glob("*/ledger.json"))
+
+
+def _light(path: Path) -> np.ndarray:
+    return np.asarray(Image.open(path).convert("RGB")).astype(np.float64) @ (0.2126, 0.7152, 0.0722) / 255
+
+
+def test_no_picture_of_a_committed_pack_is_far_over_the_picked_strength():
+    """Contrast in hundredths, over every pack with a ledger, its spare pictures too: at most 1.5
+    over the strength the owner picked (``styles/texture_sheet.json``, ``style.strength``)."""
+    sheet = json.loads((ROOT / "styles" / "texture_sheet.json").read_text(encoding="utf-8"))
+    most = sheet["style"]["strength"]["contrast"] + 1.5
+    found = {str(p.relative_to(ROOT)): round(_light(p).std() * 100, 1)
+             for ledger in LEDGERS for p in sorted(ledger.parent.rglob("*.png"))}
+    assert found
+    assert {file: contrast for file, contrast in found.items() if contrast > most} == {}
+
+
+def test_no_natural_roof_of_a_committed_pack_runs_one_way():
+    """A roof has no up or down, so folds or streaks that suit a wall look wrong on it. Of every
+    natural wall a pack names, the picture ``find`` gives its roof has edges that run every way."""
+    from generators.textures.packed import find
+    from generators.textures.recipes import NATURAL, resolve
+    roofs = {}
+    for ledger in LEDGERS:
+        pack = read(ledger.parent)
+        for name in pack.sheets.named:
+            recipe = resolve(name) if name.endswith("_wall") else None
+            if recipe is not None and recipe.family in NATURAL:
+                roof = name[:-len("wall")] + "ceiling"
+                lum = _light(ledger.parent / find([pack], roof).picture.file)
+                roofs[roof] = _one_way(np.roll(lum, -1, 1) - np.roll(lum, 1, 1), np.roll(lum, -1, 0) - np.roll(lum, 1, 0))
+    assert {"cave_ceiling", "ice_ceiling", "lava_ceiling", "tomb_rock_ceiling"} <= set(roofs)
+    assert {roof: round(way, 2) for roof, way in roofs.items() if way > 0.45} == {}
+
+
+def test_a_committed_packs_panel_is_carved_where_its_brief_says():
+    """A theme's brief boxes a panel's carving on its wall recipe's own courses, and only that box
+    is the emblem's, so the painted picture must be carved in it, not where the painted wall's
+    joints happen to fall. The carving is the window the wall's bed joints don't cross."""
+    from generators.textures.matched import layout_of
+    from generators.textures.procedural import recipe_rgb
+    off = {}
+    for ledger in LEDGERS:
+        for path in sorted(ledger.parent.glob("*_panel_wall.png")):
+            lay = layout_of(recipe_rgb(path.stem.replace("_panel_wall", "_wall"), COLOUR))
+            y0, y1, x0, x1 = lay["panel"]
+            pitch, width = lay["pitch"][0], round(x1 - x0)
+            lum = np.asarray(Image.open(path).convert("RGB")).astype(np.float64).mean(axis=2)
+            inner = [round(y0 + k * pitch) + d for k in range(1, round((y1 - y0) / pitch)) for d in (-1, 0, 1)]
+            dark = (lum < np.percentile(lum, 18))[np.array(inner) % SIZE].mean(axis=0)
+            crossed = np.array([np.roll(dark, -x)[2:width - 2].sum() for x in range(SIZE)])
+            carved = np.nonzero(crossed <= crossed.min() + 1e-9)[0]
+            off[path.name] = float(np.abs((carved - x0 + SIZE / 2) % SIZE - SIZE / 2).min())
+    assert len(off) >= 4
+    assert {name: miss for name, miss in off.items() if miss > 2.0} == {}

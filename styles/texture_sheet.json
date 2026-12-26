@@ -174,7 +174,12 @@
     "about": "The style guide (the user, Dec 20, 2026: commissioned art shares one style). Its look targets are not kept here: they are each profile's band measured from stock EverQuest zones (styles/<profile>.json, textures.look), the same bands the painted textures are graded into (generators/textures/conformance.py), so the guide and the build can't disagree.",
     "reference": "Classic EverQuest (the original game through Velious): the zones each look band below is measured from.",
     "light": "Painted in, from the top left, as the generator's own painters light every raised edge: raised work lit on its top and left edges and shadowed on its bottom and right, joints and recesses dark. No light spot and no strong cast shadow (the game lights the room), and no normal or height maps.",
-    "finish": "Read those zones' textures for the finish: low resolution, soft detail, colour carried in broad areas rather than fine noise, dark dungeons and brighter cities. Painted, not photographic: shapes read at 256 px seen from a few metres away; joints and edges are clear, faces carry a little grain and tone change from stone to stone, and no detail is finer than about two pixels.",
+    "finish": "Read those zones' textures for the finish: low resolution, soft detail, colour carried in broad areas rather than fine noise, dark dungeons and brighter cities. Painted, not photographic: shapes read at 256 px seen from a few metres away; joints and edges are clear, faces carry a little grain and tone change from stone to stone, and no detail is finer than about two pixels. The average colour of a picture is the material's own; its contrast aims at the middle of what the real game's walls have, weighed by how much wall each picture covers (strength, below), not at the top of the look band.",
+    "strength": {
+      "about": "How strong a laid, carved or bone picture is, in hundredths (the owner, Dec 25, 2026): the contrast it is brought to, and the most fine detail it keeps. Rock and ice are quieter.",
+      "contrast": 7.4,
+      "detail_at_most": 3.0
+    },
     "wear": [
       {
         "tier": "as built",
@@ -219,7 +224,6 @@
     "open": [
       "Which two or three stock zones each theme should look like (your decision). Each look band pools many zones, so two artists can both stay inside it and still not match.",
       "A palette per theme (swatches for stone, joint, grime and accent colours), taken from those zones once they are chosen.",
-      "Whether art matches today's average colours or aims at the middle of the band; today the average colour holds and the band is the limit (your decision).",
       "What makes delivered art pass, and who signs it off (your decision).",
       "Whether pictures keep to 256 colours as classic EverQuest's did (your decision).",
       "Whether the big-block scale stays: a tomb wall course is about two thirds of a player's height (your decision).",

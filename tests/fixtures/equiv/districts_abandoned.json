@@ -19,7 +19,7 @@
   },
   "seed": 2851
  },
- "seconds": 10.9,
+ "seconds": 12.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "a2bec8057a99e59d",
  "walk": {
@@ -42,7 +42,7 @@
   },
   "districts_abandoned.eqg": {
    "mine_delve_abandoned_floor.dds": "9d342b9a7cf3d100",
-   "temple_ruined_frieze_wall.dds": "f203adf5673a8f56",
+   "temple_ruined_frieze_wall.dds": "b025f156d78c7bdc",
    "liquid_lava_f07.dds": "f31d99c6469cc91d",
    "liquid_lava_f10.dds": "3bcdf4fb189bf84c",
    "liquid_lava_f11.dds": "bfac49daa26956cc",
@@ -53,7 +53,7 @@
    "liquid_lava_f12.dds": "40883113badf78ba",
    "mine_delve_rock_ceiling.dds": "d1815cd0ef625793",
    "ter_districts_abandoned.ter": "a9483c78cc6bf415",
-   "temple_ruined_wall.dds": "480259cb8504cd87",
+   "temple_ruined_wall.dds": "8af4de02f98d2a74",
    "liquid_lava_f01.dds": "76988f19cac1a5ab",
    "liquid_lava_f14.dds": "01b0af42eea1bdb5",
    "liquid_lava_f03.dds": "4fed631154d64cea",
@@ -61,10 +61,10 @@
    "liquid_lava_f02.dds": "49a5f31a597ea901",
    "mine_delve_floor.dds": "948512e11b234d30",
    "liquid_lava_f15.dds": "46490c73d90a029f",
-   "temple_ruined_panel_wall.dds": "bf1a9c341746ee69",
+   "temple_ruined_panel_wall.dds": "b2811ff27c530bdd",
    "liquid_lava_f09.dds": "fb034ecf8d096de7",
    "mine_delve_abandoned_rock_wall.dds": "cc54d3b77aee861e",
-   "temple_ruined_floor.dds": "cbf04697f68d9440",
+   "temple_ruined_floor.dds": "7dd875294c47e8fb",
    "liquid_lava_f08.dds": "df8d0ce16acc51e0",
    "districts_abandoned.zon": "d32ed844e19593a4",
    "liquid_lava.txt": "e5777a2103322c2e",
@@ -72,12 +72,12 @@
    "mine_delve_abandoned_rock_floor.dds": "c1d8a77938897c80",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "mine_delve_rock_wall.dds": "89f50c3daceaf865",
-   "doorway_wall_wood_trimsheet_wall.dds": "d68414a8a5ad3730",
-   "temple_ruined_doorframe_wall.dds": "5dffd4f682929921",
+   "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
+   "temple_ruined_doorframe_wall.dds": "eed1c557b4673e3e",
    "mine_delve_abandoned_rock_ceiling.dds": "28e2ed8c18f697ee",
-   "(the archive)": "4072443070900687"
+   "(the archive)": "c4b3f56e3f53efc1"
   },
-  "districts_abandoned.glb": "c91a7b33563fd0ea",
+  "districts_abandoned.glb": "37167708ff878573",
   "districts_abandoned.rooms.json": {
    "recipe": "99aba68df673068e",
    "rooms": "4f53cda18c2baa0c",

@@ -131,7 +131,9 @@ from generators.layout import room_links
 # wall), and built again by S-493 task 6 (a laid roof is set out from its walls: roof UVs).
 # Rough and hewn recaptured by S-500 task 3 (no lone peak in a rock floor or roof). Built keeps
 # its hash.
-NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "31a5b35eef3f0708e9897771e964fbbcba8849d3a0ef6794b926477f524b7126", "built": "cadc7c897ef1aeec5d52662b00e160f3fdd8452a0989545ce3b6771605dcbc89"}
+# Built and hewn recaptured by S-500 task 14 (the pack's laid stone softer): the
+# build's picture entries alone; the old pack rebuilds the old bytes.
+NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "c9d5c2110583f88bb867627e365e3c597db8143d89ffd7537f75a99e09fc9f59", "built": "133b6cdafe25458f1b194ab433c08c261a4a2a2f313359c23687f4d56ed17d55"}
 
 
 def _plan(**fields):

@@ -9,7 +9,7 @@
   },
   "seed": 955
  },
- "seconds": 4.2,
+ "seconds": 4.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "eee46e6bb95d93e4",
  "walk": {
@@ -31,17 +31,17 @@
    "version": "d4735e3a265e16ee"
   },
   "dungeon_shaft.eqg": {
-   "wizard_lair_frieze_wall.dds": "30d01e0674659549",
+   "wizard_lair_frieze_wall.dds": "116a3e6d3cdc8bfd",
    "wizard_lair_rock_floor.dds": "27c766d3f7f9b2cb",
    "liquid_mana.dds": "e2866c300a51fe09",
    "liquid_mana_fall.txt": "f12fe692634141ee",
-   "wizard_lair_floor.dds": "630e6b1180f06eff",
+   "wizard_lair_floor.dds": "3024d9f63b169a1b",
    "wizard_lair_rock_wall.dds": "27c766d3f7f9b2cb",
-   "wizard_lair_wall.dds": "64e451c9fb67cff8",
-   "wizard_lair_panel_wall.dds": "716b150ed792e1d9",
+   "wizard_lair_wall.dds": "111092c034992f36",
+   "wizard_lair_panel_wall.dds": "9a32ffdf755f38e5",
    "liquid_mana_f06.dds": "bc16b744abb065df",
    "liquid_mana_fall_f01.dds": "f0dddf0045799774",
-   "wizard_lair_ceiling.dds": "5b3c4c312efb7bd4",
+   "wizard_lair_ceiling.dds": "8205df617295ad3f",
    "liquid_mana_f07.dds": "961f306695d2226f",
    "dungeon_shaft.zon": "50b3caabf616a199",
    "liquid_mana_fall_f02.dds": "1871f1d6818f8ee5",
@@ -50,7 +50,7 @@
    "liquid_mana_fall_f03.dds": "14290b34731751eb",
    "liquid_mana.txt": "ede87807028835af",
    "liquid_mana_f01.dds": "1f496f0794885a0e",
-   "wizard_lair_doorframe_wall.dds": "10a1bb8f3e059fb8",
+   "wizard_lair_doorframe_wall.dds": "07b470f52c7ff033",
    "liquid_mana_fall_f06.dds": "8ca443ba822fc76c",
    "ter_dungeon_shaft.ter": "447d59233e499cd2",
    "liquid_mana_fall.dds": "dd838d381ab33370",
@@ -60,9 +60,9 @@
    "liquid_mana_f03.dds": "bd9bf2ecd9d40b54",
    "wizard_lair_rock_ceiling.dds": "27c766d3f7f9b2cb",
    "liquid_mana_fall_f04.dds": "c9ca79b425b88655",
-   "(the archive)": "c5a4efe12f7fba4a"
+   "(the archive)": "aa64b2b8cc3554f4"
   },
-  "dungeon_shaft.glb": "7f9ee09f0cb1bfbc",
+  "dungeon_shaft.glb": "39c1b44cc8e6c3c9",
   "dungeon_shaft.rooms.json": {
    "recipe": "c285a38ea2075385",
    "rooms": "4f53cda18c2baa0c",

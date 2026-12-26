@@ -70,7 +70,7 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
   - Card: [cards/13-quiet-pick.md](cards/13-quiet-pick.md)
   - Type: human · Size: S · Depends: 12
 
-- [ ] 14. The picks, in the pack
+- [x] 14. The picks, in the pack
   - Card: [cards/14-quiet-pack.md](cards/14-quiet-pack.md)
   - Type: agent · Size: M · Depends: 10, 13, S-501/1
   - Owns: `packs/painted_all/`, `styles/texture_sheet.json` (the style guide's words only), `tests/test_pack_textures.py`, `tests/test_pack_ledger.py`; the corpus and pins, re-recorded
