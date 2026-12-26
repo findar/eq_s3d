@@ -113,8 +113,10 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   sides are cut the same, never to less than half a panel. How many panels a roof's picture holds
   is in the texture sheet (`vault`, `panels`). A passage's roof keeps the world's grid.
 - Painters are tileable and pure. Their output is graded toward the theme's classic median and
-  into the band between its 10th and 90th percentiles (`conformance.grade`). UVs repeat at the
-  profile's texel density (`MaterialSpec.texel_density`), in EQ's Direct3D UV convention.
+  into the band between its 10th and 90th percentiles (`conformance.grade`). A colour the owner
+  picked is held through that: a recipe that names a `mean` comes out with exactly that mean
+  colour ([step 500](slices/S-500-misfits/tasks.md)). UVs repeat at the profile's texel
+  density (`MaterialSpec.texel_density`), in EQ's Direct3D UV convention.
 - Textures are diffuse only. [`core/ter.py`](../../../core/ter.py) can write
   `e_TextureNormal0`, but nothing calls `add_normal`.
 - The browser preview ([`exporters/gltf/preview.py`](../../../exporters/gltf/preview.py))
@@ -506,7 +508,7 @@ room's grid and Features ([step 246](slices/S-246-lava-pools/tasks.md)).
 
 Which painted liquid a zone's water and slime are drawn as depends on its theme
 (`generators/liquid_looks.py`, [step 421 archive](slices/S-421-painted-liquids/archive.md)): a
-temple's water is holy water, a tomb's is ectoplasm, and a corrupted sanctum's slime is blood.
+temple's water is a blue lake's, a tomb's is ectoplasm, and a corrupted sanctum's slime is blood.
 The material keeps its name, so only its picture changes. A pack is asked for a liquid by what the
 zone draws, `liquid_dark_water` or `liquid_blood`, and `liquid_water` fills any water no pack has
 painted by its own name. Its entry may say how many units one repeat covers (`repeat`), else it is

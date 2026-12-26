@@ -7,6 +7,7 @@
 | 1 | `0f2cfce6` | A collapsed gallery's floor stays clean: no painted earth round each fallen rock |
 | 2 | `83648215` | A door's frame stands at the room that wants the door |
 | 3 | `cf55019b` | No lone peak in a floor and no cone from a roof |
+| 6 | `1cb4967a`, `09085807`, `4a8cc6d5`, `e262d818`, `70202b4e`, merged in `a9e16053` | The four picked floors, drawn by our own painters in the picked colours: a temple's ochre sandstone, a sunken ruin's dark wet slate, a lava forge's packed ash, an ice keep's packed snow over rock; and a temple's pools are lake water. Five painted floors left the pack |
 | 10 | `ae7f7381` (merge) | Nine rocks painted again, solid rock for four themes, nine pictures with their joints mended |
 | 14 | `273e5370`, merged in `4120beea` | The laid, carved and bone pictures as quiet as the real game's, and an ice keep of soft folds with a roof of its own |
 
@@ -33,6 +34,7 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 17. 2026-12-25 (task 3): the lone-point rule holds for every roof, race roofs too. It blunts the sharpest cone of a gnoll room (`room_2` of the warren roofs' test: share below 0.85 of peak 0.261 to 0.244, mean 0.353 to 0.335), so that test's least share is 0.24; and on a plain slope it raises a room's low corner on a long edge to 3 u past its furthest neighbour. Measured, not promised: 2 of 360 cases in the test, at most 0.59 u; 169 of 17,280 over 40 rooms and 24 directions, at most 1.42 u; the worst all at grade 0.45.
 18. 2026-12-25 (task 14): the refitted pictures keep a fine detail of at most 3.0, where the real middle is 3.4. Held at 3.4 while the contrast came down, the edges of the stones looked embossed; with the two free of each other, skulls lost their round shade and were only outlines. So detail may keep at most 1.3 times the share that the broad light keeps.
 19. 2026-12-25 (task 14): softening a wall holds its joints: the darkest fifth of its pixels stay the same ones. The mesh places a carved panel by them, and a first softened `fortress_wall` moved every shield half a brick, off its own carving.
+20. 2026-12-26 (task 15): nobody has painted a tomb's rock floor, so when its rock rooms lose their marble, the picture of their rock wall stands in, until the owner picks a floor from five.
 
 ## Follow-ups
 

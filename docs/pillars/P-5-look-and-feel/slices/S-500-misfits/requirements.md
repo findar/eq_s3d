@@ -37,6 +37,12 @@ Beside five quiet roofs the ice wall itself proved too detailed for an old game:
 | Our ice wall | 12.9 | 4.2 |
 | Our repainted rock (task 10), the middle | 6.3 | 2.7 |
 
+Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-2026-12-26-faults.md) in twelve fresh dungeons:
+
+- 12 of the 16 rooms of one tomb are raw caves on polished marble: marked at once in all nine pictures taken there. Task 2 of [step 493](../S-493-roofs-match-walls/requirements.md) took such floors out of rooms whose style asks for rock, and a hewn room's asks for its theme's floor.
+- Fallen rock in a brick room is papered with brick, courses and all: four of one ruin's eight heaps, marked at once in all four pictures.
+- The liquids nobody has painted yet are drawn four times coarser than the stone beside them, 2.6 picture dots to a unit against 9 to 10: a temple's water and a mine's acid read as big loose squares.
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -51,6 +57,9 @@ Beside five quiet roofs the ice wall itself proved too detailed for an old game:
 | <a id="s-500-req-8"></a>S-500-Req-8 | A temple's pools read as water | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-9"></a>S-500-Req-9 | The ice keep's walls and roof read as one ice, quiet and at a player's scale, the roof with no streaks: picked by the owner from five pairs | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-10"></a>S-500-Req-10 | Walls of laid stone, carving and bone are drawn no stronger than the real game's walls: the owner picks how strong | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-11"></a>S-500-Req-11 | In a theme whose floor is too fine for it (a tomb's marble, an ice keep's paving, a wizard's lair's marble) a room or passage of raw rock or ice stands on raw ground | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-12"></a>S-500-Req-12 | In a dungeon a liquid nobody has painted yet is drawn at the size of the painted ones | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-13"></a>S-500-Req-13 | A fallen rock looks like rock in a room of laid stone too | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
@@ -60,3 +69,8 @@ Beside five quiet roofs the ice wall itself proved too detailed for an old game:
 - Platforms and their steps in the wall's picture: [step 497](../S-497-picked-shapes/requirements.md) too. The first half of the look beside real dungeons read as if real ones had this fault as often; over both halves they were marked in 20 of our pictures and in 1 of theirs.
 - Stalactites and other hanging rock: they are decor, which comes last.
 - The jump of the picture at a wall's bend ([P-5-419](../../OPEN.md#p-5-419)): it jumps at 94 of 100 bends in real dungeons and at 26 of 100 in ours.
+- The ruin's slate and the sanctum's paving under hewn walls. The slate is the owner's pick, and a judge marked the paving once in twelve pictures, not at once.
+
+## Held files
+
+Task 15 edits two functions phase 5 holds, `apply_features` in [`generators/room_layouts.py`](../../../../../generators/room_layouts.py) and `_add_features` in [`generators/mesh/features.py`](../../../../../generators/mesh/features.py), in the gap before its step 5.

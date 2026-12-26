@@ -3,9 +3,9 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-493-roofs-match-walls/<n>`.
 
-Tasks 1, 5 and 6 are `Behaviour:` changes, one commit each, the corpus re-recorded with it. [Step 489](../../../P-2-traversable/slices/S-489-closed-rooms/tasks.md) re-records it too: whichever is ready first goes in first, and the other merges master before it records.
+Tasks 1, 5 and 6 are `Behaviour:` changes, one commit each, and task 7 is two; the corpus is re-recorded with each. Task 7 and [step 497's task 11](../S-497-picked-shapes/tasks.md) share a line of `generators/geometry.py` and `tests/test_stair_geometry.py`: whichever is ready first goes in first. [Step 489](../../../P-2-traversable/slices/S-489-closed-rooms/tasks.md) re-records it too: whichever is ready first goes in first, and the other merges master before it records.
 
-Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
+Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then task 7.
 
 ## Tasks
 
@@ -16,7 +16,7 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
 
 - [ ] 2. The look's section
   - Card: [cards/02-look.md](cards/02-look.md)
-  - Type: agent · Size: S · Depends: 1, 5, 6
+  - Type: agent · Size: S · Depends: 1, 5, 6, 7, S-500/15
   - Owns: docs/acceptance/LOOKS.md
 
 - [ ] 3. Look: rock rooms under rock roofs
@@ -25,7 +25,7 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6, 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -39,3 +39,9 @@ Expected merges into master: 2: tasks 1 and 5 on one branch, then task 6.
   - Type: agent · Size: M · Depends: 5, S-489/2
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/covered.py`, `generators/mesh/floors.py`, `generators/mesh/rooms.py` (one call), `generators/geometry.py` (the method table's line for it), `styles/texture_sheet.json`, `generators/textures/sheet.py`, `generators/textures/painters/crafted.py` (the two panel sizes), `tests/test_covered_floors.py`, `tests/test_wall_uvs.py`, `tests/test_texture_sheet.py`; the corpus and pins, re-recorded
+
+- [ ] 7. A rock roof's picture keeps its size
+  - Card: [cards/07-roof-picture.md](cards/07-roof-picture.md)
+  - Type: agent · Size: M · Depends: 6
+  - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_spiral_stair` in `generators/mesh/stairs.py`, one call in `add_room` in `generators/mesh/rooms.py`, and what is new
+  - Owns: `generators/shapes/relax.py` (new), `generators/mesh/floors.py` (one new function), `generators/mesh/rooms.py`, `generators/mesh/stairs.py`, `generators/geometry.py` (the method table's line for it), `scripts/parts.toml`, `tests/test_roof_picture.py` (new), `tests/test_stair_geometry.py`; the corpus and pins, re-recorded
