@@ -7,7 +7,7 @@ Index entry: [`tasks.md`](../tasks.md) task 2. The art pipeline's session does i
 
 ## Done when
 - [ ] `packs/painted_all/` has `liquid_lava` (16 frames, 220 ms), `liquid_dark_water` (8 frames, 260 ms) and `liquid_slime` (8 frames, 240 ms), each with `repeat = 40`, their entries in `ledger.json` and the count in `SOURCE.md`.
-- [ ] `liquid_dark_water_fall`: the same water running down a shaft, made from the accepted one, so that it reads as one water where the two meet. It runs down and loops with no jump. It goes in only once the owner has said yes to it: until then a shaft keeps the falling water it has.
+- [ ] `liquid_dark_water_fall`: the same water running down a shaft, made from the accepted one, so that it reads as one water where the two meet. It runs down and loops with no jump. Accepted on 2026-12-25 ([decision 3](../archive.md#decisions)): the picture the owner saw, unchanged.
 - [ ] `python scripts/check_pack.py packs/painted_all` and `python scripts/pack_ledger.py packs/painted_all` find nothing wrong, stale or unasked.
 - [ ] Stills from the same places before and after, looked at: the judged forge (graph layout, 16 rooms, seed 1787743069), a mine or cave with a pool and a water column, and a fortress, tomb or ice keep with a slime pool. Then the forge in the web page, where the lava moves.
 - [ ] One `Behaviour:` commit. The corpus cases that move are those with one of the three liquids: pictures, and the texture coordinates of the liquid's own faces. Any other change is a bug.
