@@ -16,6 +16,7 @@ from generators.builder import ZoneBuilder, paint_name, painted_flips, pixel_art
 from generators.liquid_looks import (FALL_MATERIAL, SLIME_BY_THEME, WATER_BY_THEME,
                                      apply_liquid_looks, slime_look, water_look)
 from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL
+from generators.textures.factory import texture_mode
 from generators.textures.painters.liquids import spec as liquid
 from generators.textures.recipes import (LIQUID_LOOKS, frame_count, frame_ms,
                                          painted)
@@ -104,7 +105,9 @@ def _built(tmp):
     # One water column: seed 13 until S-454 (rule-tagged columns), 25 the first after it with one.
     spec = plan_to_spec(plan, seed=25, warnings=[])
     assert any(c.shaft for c in spec.corridors)
-    return spec, ZoneBuilder(spec).build(output_dir=tmp)
+    # Our own liquids: by default the accepted pack's dark water is drawn (step 503 task 2).
+    with texture_mode("procedural"):
+        return spec, ZoneBuilder(spec).build(output_dir=tmp)
 
 
 def test_a_water_column_falls_as_its_liquid(tmp_path_factory):
