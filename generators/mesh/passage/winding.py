@@ -239,6 +239,20 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     if rough > 0:       # a built wall keeps its corner
         # 2 H of a 3 H passage stay clear, as the wobble's share leaves them.
         _cut_corners(sections, corners[1:-1], (s_left, s_right), 2 * hw * 2 / 3)
+    # Beside a frame the walls and the roof keep clear of it, whatever a bend moved. A section
+    # near a turn is slanted, so each wall is asked on its own edge of the strip.
+    for f in passage.frames:
+        axis = 0 if f.along_x else 1
+        for i in range(count - 1):
+            pair = sections[i:i + 2]
+            if min(abs((lft[1 - axis] + rgt[1 - axis]) / 2 - f.middle) for lft, rgt, _z in pair) > hw:
+                continue
+            for side, moves in enumerate((s_left, s_right)):
+                lo, hi = sorted(s[side][axis] for s in pair)
+                if lo > f.line + f.reach or hi < f.line - f.reach:
+                    continue
+                for k in (i, i + 1):
+                    moves[k], fall[k] = min(moves[k], f.wall_in), min(fall[k], f.roof_in)
     # A mouth (S-392-Req-1): the square section on the wall plane splays out along it and
     # up, and a square section ``depth`` in brings the passage back to its width.
     splayed = set()     # the sections that are a door's mouth, its head raised

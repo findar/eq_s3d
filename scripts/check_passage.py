@@ -111,6 +111,8 @@ PARTS: dict[str, Part] = {
                      "_unit", "_cross", "_dot"),
                     ("opening_jambs",), ("opening_jambs", "_trim_breach_head", "_add_opening")),
     "hidden": Part("hidden", "hidden wall (per end)", ("add_hidden_wall",), (), (), ()),
+    "frames": Part("frames", "a long passage's frames (over its length)",
+                   ("_add_passage_frames",), (), (), ("_add_passage_frames",)),
     "end_wall": Part("end_wall", "the entryway's dead end (per end)", ("add_end_wall",), (), (),
                      ()),
 }
@@ -124,6 +126,7 @@ PLANNERS = ("corridor_route", "_room_rects", "bridge_layout", "winding_legs", "t
             "_lay_corridor_grid", "_lay_door_sills", "_cover_hall",     # the floors' passes
             "_add_corridor_flood",                                      # the liquids' pass
             "_rail_look", "_bridge_rails",                              # the rails' passes
+            "passage_frames",     # shapes.passage_frames: where the frames stand
             "drop_end",     # shapes.doors: a pure reader of which end of a drop is the lower one
             "material_id", "PassageContext")
 BUILTINS = ("len", "list", "set", "range", "abs", "bool", "getattr")

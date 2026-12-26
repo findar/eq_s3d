@@ -52,6 +52,7 @@ from .mesh.passage import mouth as _part_mouth  # noqa: F401
 from .mesh.passage import door_ends as _part_door_ends  # noqa: F401
 from .mesh.passage import reveal as _part_reveal  # noqa: F401
 from .mesh.passage import opening as _part_opening  # noqa: F401
+from .mesh.passage import frames as _part_frames  # noqa: F401
 from .mesh.passage import hidden as _part_hidden  # noqa: F401
 from .mesh.passage import end_wall as _part_end_wall  # noqa: F401
 
@@ -1083,6 +1084,8 @@ class MeshBuilder:
     _bridged_wall = _part_bridge._bridged_wall
 
     _add_opening = _part_opening._add_opening
+
+    _add_passage_frames = _part_frames._add_passage_frames
 
     _add_breach_rim = _part_opening._add_breach_rim
 

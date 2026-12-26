@@ -173,6 +173,7 @@ modules = [
     "generators.shapes.doors",
     "generators.shapes.flights",
     "generators.shapes.measures",
+    "generators.shapes.passage_frames",
     "generators.shapes.passages",
     "generators.shapes.pits",
     "generators.shapes.routes",
@@ -221,6 +222,7 @@ modules = [
     "generators.mesh.passage.bridge",
     "generators.mesh.passage.door_ends",
     "generators.mesh.passage.end_wall",
+    "generators.mesh.passage.frames",
     "generators.mesh.passage.hidden",
     "generators.mesh.passage.junction",
     "generators.mesh.passage.ladder",
@@ -390,6 +392,12 @@ module = "generators.layout"
 name = "cave"
 count = 3
 what = "a style profile's name (styles/cave.json), which a theme reaches through its file's `profile`: the keys of PROFILE_RUN_FACTOR, JITTER_PROFILES and HALL_RUN_SLOPE"
+
+[[theme_names]]
+module = "generators.materials"
+name = "cave"
+count = 1
+what = "a style profile's name, as in generators.layout: a theme whose file's `profile` is it is a natural cave, whose passages have no frames"
 
 [[theme_names]]
 module = "generators.semantics"

@@ -290,6 +290,11 @@ class CorridorSpec:
     # corridor and a Z or L entryway from before step 369; the JSON carries it only when set.
     turns: List[Tuple[float, float, float, float]] = field(default_factory=list)
 
+    # The material of the frames that break up its long, straight, level stretches (step 497);
+    # where they stand is worked out from the plan (``shapes.passage_frames``). "" for a passage
+    # with none, and every one from before step 497; the JSON carries it only when set.
+    frames: str = ""
+
     # Back-compat: `floor_z` as an alias that sets both ends flat
     @property
     def floor_z(self) -> float:
@@ -434,7 +439,7 @@ def _corridor_dict(cor: CorridorSpec) -> Dict[str, Any]:
     carry none of them; ``wind`` only when a leg winds)."""
     d = asdict(cor)
     for key in ("side", "bridge", "rough", "path", "entry", "transition", "threshold", "drop",
-                "drop_return", "shaft", "pit", "ladder", "hidden", "entryway", "turns"):
+                "drop_return", "shaft", "pit", "ladder", "hidden", "entryway", "turns", "frames"):
         if not d.get(key):
             d.pop(key, None)
     if not any(d.get("wind") or ()):

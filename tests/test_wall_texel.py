@@ -27,7 +27,7 @@ import numpy as np
 import pytest
 
 from generators.stonework import TIMBER
-from tests.pbt_helpers import face_inside, rail_footprints
+from tests.pbt_helpers import face_inside, frame_footprints, rail_footprints
 
 #: A face whose texel scale differs from its material's by more than this is off.
 SCALE_TOL = 0.05
@@ -63,7 +63,8 @@ CONFIGS: List[dict] = [
 SEEDS = range(1, 41)
 
 
-def wall_faces(ter, densities: Dict[str, float], walls: set, rails=()):
+def wall_faces(ter, densities: Dict[str, float], walls: set, rails=(), frames=(),
+               framed=frozenset()):
     """Each wall face as (index, material name, corners (3, 3), uvs (3, 2), unit normal,
     its material's UV per world unit)."""
     out = []
@@ -76,6 +77,10 @@ def wall_faces(ter, densities: Dict[str, float], walls: set, rails=()):
         # A timber rail's planks are laid along each part, finer than a wall: left out by
         # where it stands, since a doorway's timber is the same material.
         if name == TIMBER and face_inside(P, rails):
+            continue
+        # So is a frame along a passage (``framed``: what the frames are made of): its stones
+        # are fitted to each of its parts.
+        if name in framed and face_inside(P, frames):
             continue
         n = np.cross(P[1] - P[0], P[2] - P[0])
         area = np.linalg.norm(n)
@@ -99,12 +104,13 @@ def _gradients(P, UV):
 
 
 def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset(),
-            rails=()) -> Tuple[list, list]:
+            rails=(), frames=(), framed=frozenset()) -> Tuple[list, list]:
     """(off-scale faces, broken seams) over a TER's wall faces: each off face as (index,
     material, u ratio, v ratio, centre), each seam as (index, index, material, edge midpoint,
     (du, dv) off a whole repeat). The walls in ``eased`` may be off by ``EASE_TOL`` up the wall.
-    The timber on ``rails`` (``rail_footprints``) isn't measured."""
-    faces = wall_faces(ter, densities, walls, rails)
+    The timber on ``rails`` (``rail_footprints``) isn't measured, nor what stands on ``frames``
+    (``frame_footprints``) in a material of ``framed``."""
+    faces = wall_faces(ter, densities, walls, rails, frames, framed)
     off, seams = [], []
     edges = defaultdict(list)
     for k, (i, name, P, UV, n, s) in enumerate(faces):
@@ -158,7 +164,8 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     walls = {name for name in densities if surface_of(name)[2] == "wall"
              and not ((rec := resolve(name)) is not None and (rec.family == "trim" or "frame" in rec.params))}
     bones = {name for name in walls if (rec := resolve(name)) is not None and rec.family == "bones"}
-    return measure(ter, densities, walls, bones, rail_footprints(spec))
+    return measure(ter, densities, walls, bones, rail_footprints(spec), frame_footprints(spec),
+                   {cor.frames for cor in spec.corridors if cor.frames})
 
 
 @pytest.mark.slow
