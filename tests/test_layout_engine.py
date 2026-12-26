@@ -108,8 +108,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
-        "896d048a80afecac6ab53a13b76f54731354cf2a4d24f630dc54ab8062418ad3"),
+        "2a251367f3311ced1ded7a89895a832d415f1704856de27b33d909547fe32cda",
+        "90ba244d3df29f6c0bcaa9b371104124ee12bcab8601e3bf1b3cccca4ad9fa24"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -278,6 +278,8 @@ _GOLDENS = {
 # city, dungeon, dungeon_flat, outdoor_dungeon and temple_locks (.eqg only) recaptured by S-494
 # task 2: a door the grid jumps at takes a threshold of its frame's stone, or with no stone frame
 # no sill at all. temple_locks moves once more by S-493 task 6 (its laid roofs' UVs).
+# temple_locks (Zone_Spec, .eqg) recaptured by S-500 task 6: the temple's floor is the picked ochre
+# sandstone, so troll_temple_floor's colour, words and picture move, and nothing else.
 #: Since S-465 a build reads nothing from an install, so a build with one is the build without
 #: (the with-install hashes, here until S-465 task 5, were these).
 GOLDENS = _GOLDENS
