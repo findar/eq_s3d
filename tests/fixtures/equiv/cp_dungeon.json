@@ -57,6 +57,7 @@
    "liquid_lava_f13.dds": "df5fcf18ac0f94a8",
    "liquid_lava_f04.dds": "8db1de76470f0a3d",
    "mine_delve_wall.dds": "78409b3698139489",
+   "ter_cp_dungeon.lit": "14d29d999ffc577d",
    "liquid_lava_f05.dds": "df5fcf18ac0f94a8",
    "liquid_lava_f12.dds": "8db1de76470f0a3d",
    "liquid_acid_f05.dds": "de2780665d289b84",
@@ -71,8 +72,10 @@
    "liquid_acid.dds": "83e02fcdfad73d40",
    "liquid_lava_f15.dds": "c18205758a3ca8cb",
    "liquid_acid_f02.dds": "b9e2c5f5d3bd5fd4",
+   "ladder_0000.lit": "56181aa023e7e9ae",
    "liquid_lava_f09.dds": "0e2dfaf146d661be",
-   "cp_dungeon.zon": "295745daa087d9d4",
+   "cp_dungeon.zon": "d6dcab4fc03a8707",
+   "ladder_0001.lit": "64754be407d1997f",
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "liquid_acid.txt": "cb855cf2d934888e",
    "liquid_lava.txt": "e5777a2103322c2e",
@@ -81,7 +84,7 @@
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "ladder_slab.dds": "87a1bae81b4e74e0",
    "ladder_mine_delve.dds": "5a0b5421ac7613a5",
-   "(the archive)": "15d798284e61200e"
+   "(the archive)": "93288eb136c29ebc"
   },
   "cp_dungeon.glb": "96ff449ebc710866",
   "cp_dungeon.rooms.json": {
@@ -136,7 +139,7 @@
    "ladders": "85806d3d26683f05"
   },
   "export/arena/arena.eqg": {
-   "arena.zon": "815c39ac8ffb4ed5",
+   "arena.zon": "7488111da6652b7a",
    "liquid_lava_f07.dds": "c18205758a3ca8cb",
    "liquid_acid_f07.dds": "95ba38cf0d461a80",
    "liquid_lava_f10.dds": "07cf0ae4febda233",
@@ -163,7 +166,10 @@
    "liquid_acid.dds": "83e02fcdfad73d40",
    "liquid_lava_f15.dds": "c18205758a3ca8cb",
    "liquid_acid_f02.dds": "b9e2c5f5d3bd5fd4",
+   "ladder_0000.lit": "56181aa023e7e9ae",
    "liquid_lava_f09.dds": "0e2dfaf146d661be",
+   "ter_arena.lit": "14d29d999ffc577d",
+   "ladder_0001.lit": "64754be407d1997f",
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "liquid_acid.txt": "cb855cf2d934888e",
    "liquid_lava.txt": "e5777a2103322c2e",
@@ -171,7 +177,7 @@
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "ladder_slab.dds": "87a1bae81b4e74e0",
    "ladder_mine_delve.dds": "5a0b5421ac7613a5",
-   "(the archive)": "5d9f374953c0b637"
+   "(the archive)": "2e1299fee9a32398"
   },
   "export/arena/arena.sql": "1790d9643cddc63d",
   "export/arena/arena.zone.json": {

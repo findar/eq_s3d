@@ -10,9 +10,9 @@
   },
   "seed": 2
  },
- "seconds": 8.3,
+ "seconds": 9.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "5eecb8101b07f9d4",
+ "planned": "ae692c5bc0be21d8",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "tint_lava.attach.json": {
-   "attachments": "7fc42391dc182567",
+   "attachments": "a2a7dc2cf29063e8",
    "version": "d4735e3a265e16ee"
   },
   "tint_lava.eqg": {
@@ -41,6 +41,7 @@
    "liquid_lava_f05.dds": "df5fcf18ac0f94a8",
    "liquid_lava_f12.dds": "8db1de76470f0a3d",
    "lava_ceiling.dds": "3cdea26c7b415bf5",
+   "ter_tint_lava.lit": "12e80a9be19250f3",
    "liquid_lava_f01.dds": "0e2dfaf146d661be",
    "liquid_lava_f14.dds": "103753cd7b155fa2",
    "liquid_lava_f03.dds": "95226423af01c4e3",
@@ -49,15 +50,15 @@
    "liquid_lava_f15.dds": "c18205758a3ca8cb",
    "liquid_lava_f09.dds": "0e2dfaf146d661be",
    "lava_wall.dds": "3cdea26c7b415bf5",
-   "tint_lava.zon": "349a12c03d6373ba",
+   "tint_lava.zon": "1ddfd43ee8178984",
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "liquid_lava.txt": "e5777a2103322c2e",
-   "doorway_floor_stone_trimsheet_wall.dds": "5c67145f85a706ba",
-   "ter_tint_lava.ter": "90b31b1de7003edf",
+   "doorway_lava_wall.dds": "3b9a84d571360463",
+   "ter_tint_lava.ter": "0084260eedd365a3",
    "lava_floor.dds": "a1e7e682f7785908",
-   "(the archive)": "233b011602cdf9d3"
+   "(the archive)": "867df43ea2c94ff6"
   },
-  "tint_lava.glb": "243eb5984ce8828e",
+  "tint_lava.glb": "7a6cb74a38dfb32e",
   "tint_lava.rooms.json": {
    "recipe": "5ec7e89f5707c02e",
    "rooms": "4f53cda18c2baa0c",
@@ -73,9 +74,9 @@
    "elemental_tint": "0ed5636a32087d55",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "e19bb84e88641237",
-   "materials": "28227c02de6f8930",
+   "materials": "971c9d6019348c07",
    "rooms": "2b8c3e605202b4b7",
-   "corridors": "920b7d60e96f8d2f",
+   "corridors": "af350d53ea255f5b",
    "lights": "4dc79a3e2af52f73",
    "regions": "058357d266be7d9d",
    "gates": "4f53cda18c2baa0c",
@@ -104,7 +105,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "0639900042a7030a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "6c4cf4841e3d64f6",
+   "textures": "40c54fefd5ad310d",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "cf27a48561229170",
    "layout": "65ffee36296de0c4"

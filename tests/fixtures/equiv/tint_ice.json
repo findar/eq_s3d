@@ -10,7 +10,7 @@
   },
   "seed": 3
  },
- "seconds": 2.5,
+ "seconds": 2.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "15c07e6611d439b1",
  "walk": {
@@ -35,9 +35,10 @@
    "ice_rock_floor.dds": "4bffcc4cf6705855",
    "ice_wall.dds": "bae322320f440acf",
    "ter_tint_ice.ter": "011dbfd3197e2227",
-   "tint_ice.zon": "76e203c34d51649e",
+   "tint_ice.zon": "01d37f165badab09",
    "ice_ceiling.dds": "b19972308ad373e5",
-   "(the archive)": "f9046305f4e48fbf"
+   "ter_tint_ice.lit": "425fb558b74c7cd5",
+   "(the archive)": "5d9eab3da7fbd81b"
   },
   "tint_ice.glb": "8eeedc5b6ca06503",
   "tint_ice.rooms.json": {

@@ -9,6 +9,7 @@
 | 3 | `cf55019b` | No lone peak in a floor and no cone from a roof |
 | 6 | `1cb4967a`, `09085807`, `4a8cc6d5`, `e262d818`, `70202b4e`, merged in `a9e16053` | The four picked floors, drawn by our own painters in the picked colours: a temple's ochre sandstone, a sunken ruin's dark wet slate, a lava forge's packed ash, an ice keep's packed snow over rock; and a temple's pools are lake water. Five painted floors left the pack |
 | 10 | `ae7f7381` (merge) | Nine rocks painted again, solid rock for four themes, nine pictures with their joints mended |
+| 11 | `97fd0001`, `b75bc84f`, `44549a11`, merged in `7011ffea` | A passage's stone frame is cut from the wall it stands in, in seven themes. One painted frame left the pack |
 | 14 | `273e5370`, merged in `4120beea` | The laid, carved and bone pictures as quiet as the real game's, and an ice keep of soft folds with a roof of its own |
 
 Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.md)'s task 13.

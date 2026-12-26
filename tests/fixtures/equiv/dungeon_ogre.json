@@ -9,7 +9,7 @@
   },
   "seed": 2031
  },
- "seconds": 5.1,
+ "seconds": 5.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "1e3af85cdb875fd8",
  "walk": {
@@ -35,8 +35,9 @@
    "ogre_warren_wall.dds": "9c04e81ad0cb6400",
    "ogre_warren_ceiling.dds": "f4fc72765a5061df",
    "ogre_warren_floor.dds": "04ff9f9367656b8d",
-   "dungeon_ogre.zon": "107832798e9411e5",
-   "(the archive)": "a3219f78cd340b85"
+   "dungeon_ogre.zon": "bd8e25bc5c265a27",
+   "ter_dungeon_ogre.lit": "df23da2ecc0c9dde",
+   "(the archive)": "4e511dc6da277802"
   },
   "dungeon_ogre.glb": "2919996101f72fcd",
   "dungeon_ogre.rooms.json": {

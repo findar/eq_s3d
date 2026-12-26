@@ -23,6 +23,13 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   pitch, roll) in radians, and a region's rotation is one float in radians (stock values mostly
   −π/2). Stock object tilts reach ~0.46 rad. 53 of the 88 stock zones ship ZON as the `EQTZ`
   text format instead, which `core/zon.py` doesn't read.
+- **The client reads a zone's light, it doesn't work it out.** It is one colour for each corner,
+  in a `.lit` named as the terrain's `.ter` or as the placed object. A terrain with none gets
+  (31, 31, 31) and no sun or ambient: a dungeon is an even, nearly black grey ([step 504's design](pillars/P-5-look-and-feel/slices/S-504-dungeon-light/design.md#how-the-client-lights-a-zone)).
+- **The third letter of a lamp's name says what it lights.** `LIB_` is a live lamp and lights
+  the walls; any other, such as `LIT_`, lights only what moves ([step 504's design](pillars/P-5-look-and-feel/slices/S-504-dungeon-light/design.md#how-the-client-lights-a-zone)).
+- **A lamp's place is a quarter turn from the mesh.** The client puts a lamp stored at (a, b)
+  at (b, -a) of the terrain's vertices; objects and regions need no turn ([step 504's design](pillars/P-5-look-and-feel/slices/S-504-dungeon-light/design.md#how-the-client-lights-a-zone)).
 - **Write ZON as version 1; the RoF2 client hides a version 2 file's objects.** Version 2 adds a
   count and an array after every object record. A file with that count at 0 still loads (the
   terrain draws, the log says "Loaded arena.EQG."), but not one tree, Site or Prop shows, and

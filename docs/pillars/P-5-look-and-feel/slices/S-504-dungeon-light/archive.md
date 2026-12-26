@@ -4,11 +4,14 @@
 
 | Task | Commit | What |
 |---|---|---|
+| 1 | `795c848b`, `f7ea6435`, `44549a11`, merged in `7011ffea` | A dungeon's file holds the light the page shows: a colour for each corner of its walls and of every object in it. Its lamps stand where the client reads them. Three fresh levels were read back: no corner is more than half a level of 255 off the page, and all 51 lamps are in place. The glTF gives a lamp the page's colour |
 
 ## Decisions
 
 1. The file is made to match the page, not the page the file: every look so far was judged on the page (the lead, 2026-12-25).
 2. All of a dungeon's light is stored in the corners, in a `.lit` named after the terrain's file, and its lamps light only what moves. Live lamps would reach a wall three at a time, by the client's own choice of three; the stored sum is the page's, and is what nearly every real zone has (the lead, 2026-12-26). This replaces a version 3 terrain with its light in the vertices, which rested on a wrong reading: that colour is a tint.
+3. Our own `.zon` now holds its lamps as the client reads them (turned, `LIT_` or `LIB_`, sRGB): a test that
+   compares them with a spec's reads them back with `scene_lamps` in `tests/test_file_light.py` (task 1).
 
 ## Follow-ups
 

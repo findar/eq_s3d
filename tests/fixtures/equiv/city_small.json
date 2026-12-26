@@ -8,7 +8,7 @@
   },
   "seed": 5
  },
- "seconds": 0.5,
+ "seconds": 0.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "5d7938d24069404d",
  "walk": {
@@ -34,8 +34,8 @@
    "city_wall.dds": "4b29ecbb69551d61",
    "city_floor.dds": "27f5f5d0b56c5839",
    "ter_city_small.ter": "5cb4df087397d99f",
-   "city_small.zon": "f66d2ba936eeff4a",
-   "(the archive)": "b5a05a7d09e9112e"
+   "city_small.zon": "0308f8e4c73c1bcc",
+   "(the archive)": "94505deaf72734f9"
   },
   "city_small.glb": "e86fd7a332f08ab7",
   "city_small.rooms.json": {

@@ -8,7 +8,7 @@
   },
   "seed": 8
  },
- "seconds": 3.4,
+ "seconds": 4.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "adae2e5f046feda6",
  "walk": {
@@ -31,13 +31,14 @@
   },
   "dungeon_plain.eqg": {
    "dungeon_doorframe_wall.dds": "901a990924039891",
-   "dungeon_plain.zon": "3cd27efd36bc450a",
+   "dungeon_plain.zon": "f8c8f2b93e784f90",
    "ter_dungeon_plain.ter": "716fac63a5e045ce",
    "dungeon_floor.dds": "32ab30b59490fe77",
    "dungeon_frieze_wall.dds": "076b6caa0db1a36f",
+   "ter_dungeon_plain.lit": "586b427a8ff65c4e",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "dungeon_wall.dds": "21dbc8bd8af08c6e",
-   "(the archive)": "0f2899a4573dbd1e"
+   "(the archive)": "465a623d0eb76375"
   },
   "dungeon_plain.glb": "1abe474665d39578",
   "dungeon_plain.rooms.json": {

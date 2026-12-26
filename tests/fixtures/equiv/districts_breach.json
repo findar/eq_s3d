@@ -18,7 +18,7 @@
   },
   "seed": 1877
  },
- "seconds": 10.1,
+ "seconds": 11.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6be85b33e82c40e8",
  "walk": {
@@ -45,6 +45,7 @@
    "liquid_dark_water_fall_f06.dds": "23b7f367eeb093e1",
    "liquid_dark_water_fall_f07.dds": "24e8f25da2b66be5",
    "temple_rock_ceiling.dds": "95717dcb972142db",
+   "ter_districts_breach.lit": "e2a17d40251c9845",
    "liquid_dark_water_fall_f10.dds": "9976231ac5fe1fcc",
    "liquid_dark_water_f07.dds": "008fbd93b84d591a",
    "liquid_dark_water_fall_f05.dds": "a5362c3f993c255a",
@@ -78,14 +79,14 @@
    "temple_panel_wall.dds": "b2811ff27c530bdd",
    "temple_wall.dds": "8af4de02f98d2a74",
    "temple_frieze_wall.dds": "b025f156d78c7bdc",
-   "districts_breach.zon": "306737f9f9d0fec8",
+   "districts_breach.zon": "edad3d14cdba91a6",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "liquid_dark_water_fall.dds": "2afee4c7c9f2ac0f",
    "craft_door_iron_wall.dds": "e8528c9ecc5d51c1",
    "temple_rock_floor.dds": "95717dcb972142db",
    "ter_districts_breach.ter": "d5acb69ca2a5f1a8",
-   "(the archive)": "ad86d1bc6aa8b73d"
+   "(the archive)": "9d3bdff6befe7bc8"
   },
   "districts_breach.glb": "bfbec579d74f5bd1",
   "districts_breach.rooms.json": {

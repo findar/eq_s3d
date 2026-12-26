@@ -28,6 +28,7 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.zon import ZonFile
 from generators.builder import ZoneBuilder
+from tests.test_file_light import scene_lamps
 from tests.test_layout_engine import GOLDENS
 
 
@@ -181,9 +182,11 @@ DECORATED = {
 # alone; the old pack rebuilds the old bytes.
 # Re-pinned by S-494 tasks 3, 4 and 8: cut sides wear stone, panels sit in their wall's bond and show
 # their whole carving; four floor props and one light of a low room take other places beside them.
+# Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
+# light (.lit); with both turned off the old pin is built.
 # Re-pinned by S-502 task 9: room_4's bare floor takes two more pillars.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "cf6e8442bcebbdf0a62318909b20e19e6da3a1638b19fad8f2c97e25e5ebc800")
+        "2969f0d4974e753a250dbaf04f6d2657332bca0058e0808a766fff5e15ff9394")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -577,14 +580,15 @@ def test_light_one_zon_light_per_light_bearing_prop(decorated, label):
     _arc, zon, side = _loaded(result)
     lit = [p for p in _rows(side) if p["category"] == "light"]
     assert lit, "no light-bearing Prop placed"
-    names = [l.name for l in zon.lights]
+    lamps = scene_lamps(zon)
+    names = [l.name for l in lamps]
     assert [n for n in names if not n.startswith("decor_")] == _own_lights(spec)
-    extra = [l for l in zon.lights if l.name.startswith("decor_light_")]
+    extra = [l for l in lamps if l.name.startswith("decor_light_")]
     assert len(extra) == len(lit) == side["decor"]["lights"]
     for light, p in zip(extra, lit):
         # (a model may be drawn wholly over its origin: GENTORCH700 from 12 to 17.4 u up)
         reach = max(p["w"], p["d"], abs(p["h"]), abs(p["below"])) * 1.5 + 1.0
-        assert math.dist((light.x, light.y, light.z), (p["x"], p["y"], p["z"])) <= reach
+        assert math.dist(light.position, (p["x"], p["y"], p["z"])) <= reach
 
 
 # ---------------------------------------------------------------------------
@@ -598,7 +602,7 @@ def _placed(result):
     from core.ter import TerFile
 
     arc, zon, side = _loaded(result)
-    ter = TerFile.from_bytes(arc.get(next(f for f in arc.list_files() if f.startswith("ter_"))))
+    ter = TerFile.from_bytes(arc.get(next(f for f in arc.list_files() if f.startswith("ter_") and f.endswith(".ter"))))
     v = np.array([(p.x, p.y, p.z) for p in ter.vertices])
     vn = np.array([(p.nx, p.ny, p.nz) for p in ter.vertices])
     idx = np.array([(p.v1, p.v2, p.v3) for p in ter.polygons])
@@ -866,4 +870,4 @@ def test_light_none_adds_no_lights(decorated):
     """With Decor ``none`` the ZON lights are the rooms' own."""
     spec, result = decorated["dungeon", "none"]
     _arc, zon, _side = _loaded(result)
-    assert [l.name for l in zon.lights] == _own_lights(spec)
+    assert [l.name for l in scene_lamps(zon)] == _own_lights(spec)

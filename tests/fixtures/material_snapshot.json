@@ -794,15 +794,15 @@
    "pack",
    "c9027269ef16d888"
   ],
-  "doorway_floor_stone_trimsheet_wall": [
-   "doorway_floor_stone_trimsheet_wall.dds",
+  "doorway_corrupted_sanctum_abandoned_wall": [
+   "doorway_corrupted_sanctum_abandoned_wall.dds",
    [
-    111,
-    114,
-    125
+    93,
+    91,
+    89
    ],
    "pack",
-   "b79b715a45aaf345"
+   "5be145009a3780fe"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -826,15 +826,15 @@
   ]
  },
  "corrupted_sanctum@giant": {
-  "doorway_floor_stone_trimsheet_wall": [
-   "doorway_floor_stone_trimsheet_wall.dds",
+  "doorway_giant_corrupted_sanctum_rock_wall": [
+   "doorway_giant_corrupted_sanctum_rock_wall.dds",
    [
-    111,
-    114,
-    125
+    112,
+    107,
+    103
    ],
    "pack",
-   "b79b715a45aaf345"
+   "17a7f645ac3bcbe2"
   ],
   "giant_corrupted_sanctum_ceiling": [
    "giant_corrupted_sanctum_ceiling.dds",
@@ -1554,15 +1554,15 @@
   ]
  },
  "ice_keep@giant": {
-  "doorway_floor_stone_sand_trimsheet_wall": [
-   "doorway_floor_stone_sand_trimsheet_wall.dds",
+  "doorway_giant_ice_wall": [
+   "doorway_giant_ice_wall.dds",
    [
-    158,
-    146,
-    137
+    160,
+    175,
+    195
    ],
    "pack",
-   "6df0261282d05fe8"
+   "bff38ca61d4edc4d"
   ],
   "giant_ice_ceiling": [
    "giant_ice_ceiling.dds",
@@ -1806,15 +1806,15 @@
   ]
  },
  "lava_forge/abandoned": {
-  "doorway_floor_stone_trimsheet_wall": [
-   "doorway_floor_stone_trimsheet_wall.dds",
+  "doorway_lava_forge_abandoned_wall": [
+   "doorway_lava_forge_abandoned_wall.dds",
    [
-    111,
-    114,
-    125
+    81,
+    71,
+    67
    ],
    "pack",
-   "b79b715a45aaf345"
+   "ec661f5a07d15d81"
   ],
   "lava_forge_abandoned_ceiling": [
    "lava_forge_abandoned_ceiling.dds",
@@ -1918,15 +1918,15 @@
   ]
  },
  "lava_forge@giant": {
-  "doorway_floor_stone_trimsheet_wall": [
-   "doorway_floor_stone_trimsheet_wall.dds",
+  "doorway_giant_lava_wall": [
+   "doorway_giant_lava_wall.dds",
    [
-    111,
-    114,
-    125
+    104,
+    82,
+    72
    ],
    "pack",
-   "b79b715a45aaf345"
+   "ec661f5a07d15d81"
   ],
   "giant_lava_ceiling": [
    "giant_lava_ceiling.dds",
@@ -2896,15 +2896,15 @@
   ]
  },
  "sunken_ruin@giant": {
-  "doorway_floor_stone_sand_trimsheet_wall": [
-   "doorway_floor_stone_sand_trimsheet_wall.dds",
+  "doorway_giant_water_rock_wall": [
+   "doorway_giant_water_rock_wall.dds",
    [
-    158,
-    146,
-    137
+    86,
+    96,
+    92
    ],
    "pack",
-   "6df0261282d05fe8"
+   "1d1a1c9a4f019f74"
   ],
   "giant_water_ceiling": [
    "giant_water_ceiling.dds",
@@ -5676,15 +5676,15 @@
   ]
  },
  "wizard_lair@giant": {
-  "doorway_floor_stone_sand_trimsheet_wall": [
-   "doorway_floor_stone_sand_trimsheet_wall.dds",
+  "doorway_giant_wizard_lair_wall": [
+   "doorway_giant_wizard_lair_wall.dds",
    [
-    158,
-    146,
-    137
+    92,
+    86,
+    100
    ],
    "pack",
-   "6df0261282d05fe8"
+   "5f84cf9022f72fdf"
   ],
   "giant_wizard_lair_ceiling": [
    "giant_wizard_lair_ceiling.dds",

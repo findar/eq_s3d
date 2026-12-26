@@ -9,7 +9,7 @@
   },
   "seed": 13
  },
- "seconds": 3.5,
+ "seconds": 4.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "answer": {
   "id": "6ca249e890ab495b",
@@ -47,6 +47,7 @@
    "liquid_lava_f10.dds": "07cf0ae4febda233",
    "liquid_lava_f11.dds": "95226423af01c4e3",
    "liquid_lava_f06.dds": "103753cd7b155fa2",
+   "ter_server_dungeon.lit": "1375fd899ef3809c",
    "liquid_lava_f13.dds": "df5fcf18ac0f94a8",
    "liquid_lava_f04.dds": "8db1de76470f0a3d",
    "mine_delve_wall.dds": "78409b3698139489",
@@ -64,8 +65,8 @@
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "liquid_lava.txt": "e5777a2103322c2e",
    "ter_server_dungeon.ter": "e841fb9a26a85982",
-   "server_dungeon.zon": "5cba5922ab5746b9",
-   "(the archive)": "04609dd138505ae2"
+   "server_dungeon.zon": "324c9132ece668bd",
+   "(the archive)": "2c6381b5615105ea"
   },
   "server_dungeon.glb": "cec865161d7f2845",
   "server_dungeon.map.svg": "7f29488bd8c93925",

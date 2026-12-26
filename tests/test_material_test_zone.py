@@ -18,7 +18,7 @@ from generators import material_zone as mz
 from generators import semantics
 from generators.textures import library
 from generators.textures.recipes import COVER_RECIPES, load_recipes
-from generators.transitions import load_doorways
+from generators.transitions import DOORWAY_CUT, load_doorways
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import material_test_zone as mtz  # noqa: E402
@@ -53,7 +53,7 @@ def test_every_room_picture_the_library_picks_is_shown():
     drawn = {library.pick(m) for e in mz.catalogue() for m in e.materials}
     wanted = {v for t in library.THEMES.values() for v in t.values() if v}
     wanted |= {v for v in library.SURFACE_DEFAULTS.values() if v}
-    wanted |= {s for v in load_doorways().values() for s in v}
+    wanted |= {s for v in load_doorways().values() for s in v if s != DOORWAY_CUT}
     assert wanted <= drawn, wanted - drawn
 
 

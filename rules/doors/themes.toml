@@ -51,14 +51,13 @@ cave = { zones = ["blackburrow", "crushbone", "runnyeye", "kerraridge", "warrens
 [wide]
 models = ["DKTEMPLEDRB400", "DNDOOR202", "HPCDRIN400", "SOLTEMPDOOR101"]
 
-# Doorway frames (step 428, S-428-Req-2): the pack pictures (assets/textures/kenney-retro-fantasy,
-# Kenney's CC0 pack; nothing from the client) a frame's jambs and lintel stand in, for each
+# Doorway frames (step 428, S-428-Req-2): what a frame's jambs and lintel stand in, for each
 # theme, best first. A frame stands only where the rules keep a Door_Spot
-# (rules/rooms/transitions.toml `door`; never by a Gate, step 428 task 5), and takes the first picture neither room's
-# wall draws, then `default`'s, so a doorway never matches its wall. Timber where the builders
-# shore and frame in wood (a cave, a mine, a warren, a fort, a city); dressed stone trim where
-# they build in stone, in the other stone's colour so it stands out: warm sandstone trim in
-# grey-stone walls, grey trim in the sand-brick temples and in a forge's dark rock.
+# (rules/rooms/transitions.toml `door`; never by a Gate, step 428 task 5). Where the builders
+# shore and frame in wood (a cave, a mine, a warren, a fort, a city) a frame takes the first pack
+# picture (assets/textures/kenney-retro-fantasy, Kenney's CC0 pack; nothing from the client)
+# neither room's wall draws, then `default`'s, so a doorway never matches its wall. Where they
+# build in stone it is `cut`: blocks in the colour of the wall the frame stands in (S-500-Req-4).
 [doorways]
 default = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
 fortress = ["wall_wood_trimsheet", "floor_stone_sand_trimsheet"]
@@ -66,10 +65,10 @@ war_city = ["wall_wood_trimsheet", "floor_stone_sand_trimsheet"]
 warren = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
 mine_delve = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
 cave = ["wall_wood_trimsheet", "floor_stone_trimsheet"]
-temple = ["floor_stone_trimsheet", "wall_wood_trimsheet"]
-corrupted_sanctum = ["floor_stone_trimsheet", "wall_wood_trimsheet"]
-tomb = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]
-wizard_lair = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]
-sunken_ruin = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]
-lava_forge = ["floor_stone_trimsheet", "wall_wood_trimsheet"]
-ice_keep = ["floor_stone_sand_trimsheet", "wall_wood_trimsheet"]
+temple = ["cut"]
+corrupted_sanctum = ["cut"]
+tomb = ["cut"]
+wizard_lair = ["cut"]
+sunken_ruin = ["cut"]
+lava_forge = ["cut"]
+ice_keep = ["cut"]

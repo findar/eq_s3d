@@ -12,7 +12,7 @@
   "seed": 462,
   "export": "arena2"
  },
- "seconds": 0.3,
+ "seconds": 0.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "3cee53bde0e06f84",
  "walk": {
@@ -45,11 +45,11 @@
   },
   "cp_city.eqg": {
    "city_ceiling.dds": "981c46bc67a0dde1",
-   "cp_city.zon": "967f56f10770a696",
+   "cp_city.zon": "c7d531abfbe0c137",
    "city_wall.dds": "4b29ecbb69551d61",
    "ter_cp_city.ter": "fffce0f0ce87b8c1",
    "city_floor.dds": "27f5f5d0b56c5839",
-   "(the archive)": "f8939395b6875c1a"
+   "(the archive)": "624286845431bf2d"
   },
   "cp_city.glb": "a399a0e922e7555a",
   "cp_city.rooms.json": {
@@ -106,9 +106,9 @@
    "city_ceiling.dds": "981c46bc67a0dde1",
    "city_wall.dds": "4b29ecbb69551d61",
    "city_floor.dds": "27f5f5d0b56c5839",
-   "arena2.zon": "ba0402b5a106ad53",
+   "arena2.zon": "0717d2985c487db2",
    "ter_arena2.ter": "fffce0f0ce87b8c1",
-   "(the archive)": "813e4c6e19ecd809"
+   "(the archive)": "c1614912188946ba"
   },
   "export/arena2/arena2.sql": "9fca75d9e658e48f",
   "export/arena2/arena2.zone.json": {
