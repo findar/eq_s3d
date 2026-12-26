@@ -35,8 +35,8 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
 
 - [ ] 6. The picked floors, and a temple's water
   - Card: [cards/06-colours.md](cards/06-colours.md)
-  - Type: agent · Size: M · Depends: 5, S-501/1
-  - Owns: `generators/textures/procedural.py` (`recipe_rgb` only), `generators/textures/recipes.py` (`_params` only), `generators/textures/painters/stone.py` (`flagstone` only), `generators/textures/painters/natural.py` (`ice` only), `rules/themes/temple.toml`, `rules/themes/sunken_ruin.toml`, `rules/themes/lava_forge.toml`, `rules/_templates/themes.toml`, `styles/texture_recipes.json`, `packs/painted_all/` (five pictures out), `tests/test_theme_colours.py` (new), `tests/test_texture_conformance.py`, `tests/test_texture_recipes.py`, `tests/test_liquid_looks.py`, `tests/fixtures/material_snapshot.json`; the texture gallery, the corpus and pins, made again
+  - Type: agent · Size: M · Depends: 5, 14, S-501/1
+  - Owns: `generators/textures/procedural.py` (`recipe_rgb` and one new function), `generators/textures/recipes.py` (`parse_recipes` only), `generators/wall_styles.py` (`DUG_GROUND` only), `analyzer/look_faults.py` (`LAID_FLOORS` only), `generators/textures/painters/stone.py` (`flagstone` only), `generators/textures/painters/natural.py` (`ice` only), `rules/themes/temple.toml`, `rules/themes/sunken_ruin.toml`, `rules/themes/lava_forge.toml`, `rules/_templates/themes.toml`, `styles/texture_recipes.json`, `packs/painted_all/` (five pictures out), `tests/test_theme_colours.py` (new), `tests/test_texture_conformance.py`, `tests/test_texture_recipes.py`, `tests/test_liquid_looks.py`, `tests/test_pack_textures.py`, `tests/test_pack_setting.py`, `tests/fixtures/material_snapshot.json`; the texture gallery, the corpus and pins, made again
 
 - [~] 7. The picked colours, painted
   - Card: [cards/07-pictures.md](cards/07-pictures.md)
@@ -58,7 +58,7 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
 - [ ] 11. A stone frame is cut from its wall
   - Card: [cards/11-cut-frame.md](cards/11-cut-frame.md)
   - Type: agent · Size: M · Depends: 2, 5, 6
-  - Owns: `rules/doors/themes.toml`, `generators/transitions.py` (`finish_transitions`, `load_doorways`, `_doorways_file`, `doorway_material` only), `generators/textures/recipes.py` (`resolve` only), `generators/textures/factory.py`, `generators/textures/matched.py` (one new function), `generators/textures/brief.py` (`widen`, `collect` only), `generators/material_zone.py` (doorways only), `scripts/texture_gallery.py`, `styles/texture_sheet.json` (the doorway sheet's "what" only), `packs/painted_all/` (one picture out), `tests/test_transition_rules.py`, `tests/test_theme_colours.py`, and any other test that names a stone doorway picture; the texture gallery, the corpus and pins, made again
+  - Owns: `rules/doors/themes.toml`, `generators/transitions.py` (`finish_transitions`, `load_doorways`, `_doorways_file`, `doorway_material` only), `generators/textures/recipes.py` (`resolve` only), `generators/textures/factory.py`, `generators/textures/matched.py` (one new function), `generators/textures/brief.py` (`widen`, `collect` only), `generators/material_zone.py` (doorways only), `scripts/texture_gallery.py`, `styles/texture_sheet.json` (the doorway sheet's "what" only), `packs/painted_all/` (one picture out), `tests/test_transition_rules.py`, `tests/test_theme_colours.py`, `tests/test_material_test_zone.py`, `rules/_templates/doors.toml`, `tests/fixtures/brief/tomb/`, `tests/fixtures/material_snapshot.json`, and any other test that names a stone doorway picture; the texture gallery, the corpus and pins, made again
 
 - [x] 12. Two sheets: the ice keep's ice, and how strong a stone wall is
   - Card: [cards/12-quiet-sheets.md](cards/12-quiet-sheets.md)
