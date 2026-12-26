@@ -5,6 +5,9 @@
 | Task | Commit | What |
 |---|---|---|
 | 13 | `dfbe4a94` | The solid wall of skulls is gone; an ossuary picks among the three walls that stay, evenly |
+| 3 | `d953cb37` | Every boulder is two rocks grown together, on the outline it had; no reader of floor takes its faces for ground |
+
+Task 3 merged in `bb65f66e`.
 
 ## Decisions
 
