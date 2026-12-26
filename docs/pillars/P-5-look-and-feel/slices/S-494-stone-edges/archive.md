@@ -7,8 +7,13 @@
 | 1 | `13109b38`, `c4059cf6` | Every doorway in a laid wall has its stone frame, the plain dungeon brick's too: bare doorways in brick rooms go from 38 to 0 over the twelve random dungeons. The survey that measures a wall's unbroken run leaves the frames out |
 | 2 | `e1a040f5` | The strip on a doorway's floor is a row of the frame's own head stones, joint under joint, where it was a strip of wall. No frame, no strip |
 | 1, after a review | `b33a0c69` | A hidden wall's doorway takes no frame. Themes with their own stone had framed it since step 453, which gave the hidden door away |
+| 3 | `a957770d` | The sides of pits, pools and sunken floors, their steps, ramps and islands wear the room's stone, in one run round the rim. In twelve random dungeons 401 breaks in floor pictures on such sides become none |
+| 10 | `613e2a50` | A lava pool's vent is a low cup of rock in the lava |
+| 4 | `03728b19` | A carved frieze or panel shows its whole carving, read from where the painter was told to put it |
+| 4 | `03728b19` | A panel reads where its own stretch of wall starts its picture. One reading for a whole side had set 44 of 801 panel corners of a tomb's room in brick |
+| 8 | `a13729e1` | A panel sits in the bond of its wall. Sides within 4 px of an upright joint: wizard's lair 60 of 81, fortress 17 of 64, temple 25 of 63 before, none after |
 
-Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/tasks.md)'s task 6.
+Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/tasks.md)'s task 6; tasks 3, 10, 4 and 8 in `528259ca`.
 
 ## Decisions
 

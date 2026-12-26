@@ -222,6 +222,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 501 | [`S-501-painted-default`](slices/S-501-painted-default/tasks.md) | in flight | — | A dungeon built with no setting draws the painted pictures the owner accepted, and our own where nobody has painted one; the stock library is left to cities and wilderness |
 | 502 | [`S-502-doorways-and-halls`](slices/S-502-doorways-and-halls/tasks.md) | in flight | — | A doorway cut in rock reads as a dug opening: the passage behind it is darker, and its top corners are cut in a shape the owner picks from five; no large hall stands as one bare box |
 | 503 | [`S-503-picked-liquids`](slices/S-503-picked-liquids/tasks.md) | in flight | — | Lava, dark water and green slime are the three the owner picked, moving, at the size they were picked; a pack can name one liquid without changing the others |
+| 504 | [`S-504-dungeon-light`](slices/S-504-dungeon-light/tasks.md) | in flight | — | A room's lamp is one the owner picked and leaves the stone its own colour; and the exported file lights a room as the page does, with its lamps where they belong |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
