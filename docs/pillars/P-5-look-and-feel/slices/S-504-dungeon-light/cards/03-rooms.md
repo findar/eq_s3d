@@ -41,4 +41,4 @@ Read on 2026-12-26. `semantics._apply_regions_and_lights` gives each room of a d
 
 ## Result
 
-✔ 15c3b479 · recorded 0d4f9185, 5c2f49b5 · quick ✔ 6878 passed; gate and full: lead batch
+✔ 15c3b479 · recorded 0d4f9185, 5c2f49b5 · quick 6876 passed, 2 pins mended after it and passing alone; gate and full: lead batch

@@ -5,6 +5,7 @@
 | Task | Commit | What |
 |---|---|---|
 | 1 | `330772b2` | No large hall stands bare: a floor with a bare circle over 6.5 body heights in radius takes pillars |
+| 9 | `e6ee527b`, `cac8aad3`, merged in `b07763cd` | Nothing stands right in front of a doorway (16 solids did in 576 rooms, now none); pillars in raw rock are uneven columns; more big rooms hold something (rooms with nothing in them at all: 37 in a hundred before, 26 after) |
 
 ## Decisions
 

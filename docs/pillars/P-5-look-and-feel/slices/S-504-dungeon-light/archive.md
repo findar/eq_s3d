@@ -5,6 +5,8 @@
 | Task | Commit | What |
 |---|---|---|
 | 1 | `795c848b`, `f7ea6435`, `44549a11`, merged in `7011ffea` | A dungeon's file holds the light the page shows: a colour for each corner of its walls and of every object in it. Its lamps stand where the client reads them. Three fresh levels were read back: no corner is more than half a level of 255 off the page, and all 51 lamps are in place. The glTF gives a lamp the page's colour |
+| 3 | `15c3b479`, merged in `b07763cd` | A dungeon room's lamp has half the colour its kind of room names, the same hue, and is as bright to the eye: the stone's own colour shows |
+| 7 | `772ade6a`, `991633de`, merged in `e5530568` and `2328aa38` | A level opens without lamp markers and room names, as a player sees it. A link to one room shows that room's name, small and near the ceiling |
 
 ## Decisions
 

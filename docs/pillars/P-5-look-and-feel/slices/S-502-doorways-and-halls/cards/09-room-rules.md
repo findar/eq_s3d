@@ -35,4 +35,4 @@ All of it is in [`generators/room_layouts.py`](../../../../../../generators/room
 
 ## Result
 
-✔ e6ee527b · recorded 0d4f9185 · quick ✔ 6878 passed; gate and full: lead batch
+✔ e6ee527b · recorded 0d4f9185 · quick 6876 passed, 2 pins mended after it and passing alone; gate and full: lead batch

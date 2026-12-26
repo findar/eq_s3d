@@ -25,4 +25,4 @@ A trial was looked at in five of those places (warren, sanctum, ice keep, lava f
 
 ## Result
 
-✔ 10f1de86 · recorded 0d4f9185 · quick ✔ 6878 passed; gate and full: lead batch
+✔ 10f1de86 · recorded 0d4f9185 · quick 6876 passed, 2 pins mended after it and passing alone; gate and full: lead batch

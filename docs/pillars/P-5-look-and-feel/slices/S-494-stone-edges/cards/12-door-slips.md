@@ -33,4 +33,4 @@ All four were tried together. 36 dungeons, three of each theme, passed the walk 
 - [`tests/test_floor_joins.py`](../../../../../../tests/test_floor_joins.py), [`tests/test_door_width_ceiling.py`](../../../../../../tests/test_door_width_ceiling.py) and [`tests/test_closed.py`](../../../../../../tests/test_closed.py) read the mouths.
 
 ## Result
-✔ 68c9da08, 4a77d5ac · walk 36 of 36 · recorded 0d4f9185, 5c2f49b5 · quick ✔ 6878 passed; gate and full: lead batch
+✔ 68c9da08, 4a77d5ac · walk 36 of 36 · recorded 0d4f9185, 5c2f49b5 · quick 6876 passed, 2 pins mended after it and passing alone; gate and full: lead batch

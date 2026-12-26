@@ -64,6 +64,7 @@ Added the same day, from [a trial of the four new themes](../../../../acceptance
 | <a id="s-500-req-13"></a>S-500-Req-13 | A fallen rock looks like rock in a room of laid stone too | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-14"></a>S-500-Req-14 | A flooded room is cut from its own dungeon's stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-15"></a>S-500-Req-15 | Lava has a place it comes from: a fall runs out of a crack in the rock, and a crack in the floor shows the lava in it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-16"></a>S-500-Req-16 | What a dungeon shows most of, its floors, walls, roofs and pools, is painted by the owner's art pipeline, each picture picked by the owner from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

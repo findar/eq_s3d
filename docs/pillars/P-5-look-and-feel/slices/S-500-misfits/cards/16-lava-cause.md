@@ -31,4 +31,4 @@ The game's own lava falls were looked at too: they stand out from the wall as a 
 
 ## Result
 
-✔ e857f233, bdacc8b8 · recorded 0d4f9185, 5c2f49b5 · quick ✔ 6878 passed; gate and full: lead batch
+✔ e857f233, bdacc8b8 · recorded 0d4f9185, 5c2f49b5 · quick 6876 passed, 2 pins mended after it and passing alone; gate and full: lead batch
