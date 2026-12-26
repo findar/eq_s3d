@@ -17,6 +17,7 @@ import copy
 import functools
 import hashlib
 import json
+import math
 
 import pytest
 
@@ -141,14 +142,19 @@ def test_nothing_outside_the_affected_set_moves(label):
     # S-440 task 7 (b60d8e13: a climax grown in place, not traded): graph16_s2 lays anew, the same
     # eight rooms as low as their halls, and room_11 widens again (with b60d8e13's
     # layout_engine.py undone, room_11's widen is refused as before).
+    # S-489 (a resize leaves a bent hall room for its bends): a room the layout put a hall's width
+    # and 1 u from its neighbour across a Z can't widen towards it at all. graph16_s2's room_4 and
+    # room_7, the tomb's room_0 and room_1, and classic seed 3's seven rooms: the widens checked
+    # here, built, left a gap or a wall across the hall.
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
-    want = {"graph16_s2": low(1, 3, 5, 6, 8, 9, 10, 14),
+    wide = lambda *ids: [(f"room_{k}", "widen_room") for k in ids]
+    want = {"graph16_s2": low(1, 3) + wide(4) + low(5, 6) + wide(7) + low(8, 9, 10, 14),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_2", "widen_room"),
                                     ("room_2", "taller_room"), ("room_3", "lower_room"),
                                     ("room_6", "widen_room")] + low(7, 8)
             + [("room_9", "widen_room"), ("room_10", "lower_room")],
-            "tomb_s4": [],
-            "classic8_s3": []}.get(label, [])
+            "tomb_s4": wide(0, 1),
+            "classic8_s3": wide(0, 1, 2, 4, 5, 6, 7)}.get(label, [])
     assert refused == want
 
 
@@ -509,6 +515,43 @@ def test_a_resized_build_passes_the_gate(tmp_path, label, room, op):
     assert vb.attempts == 1
 
 
+def _bend_clearance(spec: ZoneSpec, cor) -> float:
+    """How far the bend squares of ``cor``'s route stand from the walls of the rooms they leave
+    (u), measured from the rooms' boxes: under 0, a square runs past a wall. ``inf`` for a
+    straight route, which has no bend."""
+    rooms = {r.id: r for r in spec.rooms}
+    route = corridor_route(cor, rooms)
+    if len(route.axes) == 1:
+        return math.inf
+    clear = math.inf
+    for rid, (x, y) in ((cor.from_room, route.waypoints[1]), (cor.to_room, route.waypoints[-2])):
+        if rid in rooms:        # the entryway's far end is in no room
+            (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+            off = math.hypot(max(x0 - x, x - x1, 0.0), max(y0 - y, y - y1, 0.0))
+            clear = min(clear, off - cor.width / 2)
+    return clear
+
+
+def test_a_widened_room_leaves_its_bent_halls_room_for_their_bends():
+    # Step 489: forge seed 2's room_2 widened 25% kept to its S wall left corr_0, a Z hall,
+    # less than its width between its two rooms: each bend's square ran past the far wall, and
+    # a gap stayed beside the door. No layout puts rooms that near (``_room_gap``), so a resize
+    # doesn't either. Builds nothing: the routes of the resized specs are enough.
+    docs = [_doc("classic8_s3"), _doc("tomb_s4"), _region_doc("forge_s2")]
+    near = []
+    for doc in docs:
+        before = _spec(doc)
+        was = {c.id: min(0.5, _bend_clearance(before, c)) for c in before.corridors}
+        for room in before.rooms:
+            for anchor in (None, "N", "S", "E", "W"):
+                spec = fit(doc, room.id, "widen_room", 1.25, anchor=anchor)[0]
+                if spec is None:
+                    continue
+                near += [(doc["name"], room.id, anchor, c.id) for c in spec.corridors
+                         if _bend_clearance(spec, c) < was[c.id] - 1e-6]
+    assert near == []
+
+
 # -- the room's regions (step 250, S-250-Req-1) --------------------------------------------------
 
 #: A sunken ruin's flooded rooms and a lava forge's forge rooms (each region kind a resize
@@ -548,7 +591,8 @@ def _pools(spec: ZoneSpec, rid: str) -> list:
 #: its pool back).
 #: Since step 440 (a small zone's always-on wing takes a smaller claim) forge_s2's room_1 widened
 #: kept to its S wall moves its middle where its pool, drawn again there, no longer seats; room_2,
-#: the next pool room, widens the full 25% kept to it.
+#: the next pool room, is carried kept to it: it widens 21% of the 25%, where corr_0 would be too
+#: short for its bends (step 489: the full 25% left a gap beside its door).
 CARRIES = [
     ("ruin_s4", "room_3", "widen_room", None),
     ("ruin_s4", "room_3", "narrow_room", None),
