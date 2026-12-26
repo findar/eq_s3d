@@ -142,6 +142,8 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: tomb), a door's frame at the room that wants it (delve, fortress), the wall of skulls gone
 #: (tomb) and a hair-thin wall notch closed (warren).
 #: All seven again at S-502 task 1: a bare hall takes pillars, and its roof rises over them.
+#: Delve again by S-500 task 6: the sunken ruin's two floors here are the picked wet slate, so their
+#: colours and words move, and nothing else.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
@@ -154,7 +156,7 @@ BEFORE = {
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
         "038e98d78a386071d95c6af5f903551fa1329ce3bfd838c4d6604f31d7072b06",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "36d5f22e19332ad2c3682553e9d0d026de6c76e62f69bd42ebaadbb39de3ee42",
+        "454fd153835a90c4e956907e21df198ca1d6539cb06a96fad351b581c94524fc",
     ('linear', 30, 7, ()):
         "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
 }

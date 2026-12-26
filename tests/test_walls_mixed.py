@@ -135,7 +135,9 @@ from generators.layout import room_links
 # build's picture entries alone; the old pack rebuilds the old bytes.
 # Built recaptured by S-494 tasks 4 and 8 (a panel sits in its wall's bond, and panels and friezes
 # show their whole carving): the terrain alone.
-NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "c9d5c2110583f88bb867627e365e3c597db8143d89ffd7537f75a99e09fc9f59", "built": "a3ceb6aa96740e2c34f1236eb2186b06eef62bdff820453256f0a554d15491dc"}
+# Hewn and built recaptured by S-500 task 6 (the temple's floor is the picked ochre sandstone): the
+# floor's picture alone. Rough keeps its hash.
+NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "ae50ccf06ce57de4c65c7293b78c51b9cf6f0dc445dee0818b1a052533e320f2", "built": "9f8e983caa749f40a9b45d5b33fad05d809bb50797bd8a29dc73ffac8c15c3c6"}
 
 
 def _plan(**fields):

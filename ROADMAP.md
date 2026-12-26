@@ -539,7 +539,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 496 | [theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | P-5 | in flight |
 | 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | in flight |
 | 498 | [blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) | P-5 | in flight |
-| 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | waiting on the user's look |
+| 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | in flight |
 | 500 | [misfits](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) | P-5 | in flight |
 | 501 | [painted default](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) | P-5 | done 2026-12-25 |
 | 502 | [doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | P-5 | in flight |
