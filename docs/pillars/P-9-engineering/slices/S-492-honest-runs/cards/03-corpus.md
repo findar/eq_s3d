@@ -6,7 +6,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 [S-492-Req-4](../requirements.md#s-492-req-4): the corpus ([`scripts/equiv.py`](../../../../../../scripts/equiv.py)) covers a list of things a build can have. Each case names what it alone brings in words (`why`); nothing checks that it still does. Two are known to say more than they hold, checked on 2026-12-25: `dungeon_junction` still has its two halls that cross at one square, but the walk gate, which its `why` says refuses it, lets it through; and `dungeon_warren` has its pit ramps but no one-way drop.
 
 ## Done when
-- [ ] `Case` has `holds`: names of things its build must have, each a small function over the build's spec, sidecar and scene, in one table with a line saying what it looks for. Every case of the full list has at least one, and they say in code what its `why` says in words.
+- [x] `Case` has `holds`: names of things its build must have, each a small function over the build's spec, sidecar and scene, in one table with a line saying what it looks for. Every case of the full list has at least one, and they say in code what its `why` says in words.
 - [x] `Case` has `refused`: the gate that must refuse this build, for a case that is there for its refusal. Without it, a build that fails the walk gate or the format gate is an error.
 - [x] `record` writes nothing for a case that lacks what it holds, or whose gates don't say what the case says; it prints which and why, and exits 1. `check` reports the same as a difference.
 - [x] Every case is checked once: `python scripts/heavy.py run -- python scripts/equiv.py check --jobs 6`. Two are put right in words alone, with no new record, since `why` is not part of one: `dungeon_junction` gets the crossing check (`generators.routing.junctions(spec)`) and no `refused`, and its `why` drops the refusal; `dungeon_warren` gets the pit-ramp check and its `why` drops the one-way drop, which `dungeon_vaulted` holds (two of them: give that case a drop check). If any other case lacks what its `why` says, stop and report it: the lead picks its new seed.
@@ -23,4 +23,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Other steps re-record the corpus this week (S-489, S-493): merge master before the last check.
 
 ## Result
-606281cd · 47 of 47 the same; quick 6503 passed, 7 xfailed. Open (first line): `districts_switchback` has no switchback stair and `generate_dungeon` no redraw; each needs a new seed, then its check (`switchback_stair`, `quality_redraw`) in `holds`.
+✔ 90ab9b3e · 47 of 47 the same and quick 6503 passed, 7 xfailed at 606281cd; the two cases open then are put right (5876c80a; 90ab9b3e, recorded again alone, 1 of 1 the same; test_equiv 20 passed).
