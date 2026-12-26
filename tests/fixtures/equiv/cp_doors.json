@@ -15,7 +15,7 @@
   "seed": 462,
   "export": "brellsarena"
  },
- "seconds": 3.1,
+ "seconds": 3.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "f46e3a32d74d0ea7",
  "walk": {
@@ -54,13 +54,13 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "6a74183205908d3b",
    "fortress_doorframe_wall.dds": "e14e3fa029fb3364",
-   "ter_cp_doors.ter": "e1976df1e47f0d2e",
+   "ter_cp_doors.ter": "cbf834790a9ecb08",
    "fortress_floor.dds": "2066bdb4da22f3e8",
    "doorway_wall_wood_trimsheet_wall.dds": "d68414a8a5ad3730",
    "fortress_panel_wall.dds": "a2db33a667091dd0",
-   "(the archive)": "4071725cabc35d75"
+   "(the archive)": "d6b9e8a54d01a0f2"
   },
-  "cp_doors.glb": "f65b34f399c4de32",
+  "cp_doors.glb": "1bfdd207c3c520b8",
   "cp_doors.rooms.json": {
    "recipe": "de4550c14840271e",
    "rooms": "4f53cda18c2baa0c",
@@ -107,7 +107,7 @@
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "0952904286bfae7f",
+   "textures": "6fc8c11616509dc3",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
    "layout": "bf45f609297dd588"
@@ -120,11 +120,11 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "6a74183205908d3b",
    "fortress_doorframe_wall.dds": "e14e3fa029fb3364",
-   "ter_brellsarena.ter": "e1976df1e47f0d2e",
+   "ter_brellsarena.ter": "cbf834790a9ecb08",
    "fortress_floor.dds": "2066bdb4da22f3e8",
    "doorway_wall_wood_trimsheet_wall.dds": "d68414a8a5ad3730",
    "fortress_panel_wall.dds": "a2db33a667091dd0",
-   "(the archive)": "b441befbf15a7a72"
+   "(the archive)": "79028bd2cf9fb554"
   },
   "export/brellsarena/brellsarena.sql": "b812f090679b5d21",
   "export/brellsarena/brellsarena.zone.json": {
@@ -137,7 +137,7 @@
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "0952904286bfae7f",
+   "textures": "6fc8c11616509dc3",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
    "layout": "bf45f609297dd588",

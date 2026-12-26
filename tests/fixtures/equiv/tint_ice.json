@@ -10,7 +10,7 @@
   },
   "seed": 3
  },
- "seconds": 1.8,
+ "seconds": 2.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "1d33476b552e1fd5",
  "walk": {
@@ -34,13 +34,13 @@
   "tint_ice.eqg": {
    "ice_rock_floor.dds": "e00c85764dc74a9a",
    "ice_wall.dds": "ca0c393979315507",
-   "ter_tint_ice.ter": "2e9422bae2a93f53",
+   "ter_tint_ice.ter": "88ce5da5ffc8024f",
    "tint_ice.zon": "76e203c34d51649e",
    "ice_ceiling.dds": "ca0c393979315507",
    "ice_floor.dds": "3145d200e30755a1",
-   "(the archive)": "f10e31fa819a3433"
+   "(the archive)": "a43e1c5d0cd3aa6c"
   },
-  "tint_ice.glb": "bbb5fbee1a44c8bd",
+  "tint_ice.glb": "f99ea58271533c9b",
   "tint_ice.rooms.json": {
    "recipe": "6070e02824be8a7c",
    "rooms": "4f53cda18c2baa0c",
@@ -87,7 +87,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "575cbd07d6fafa6e",
    "zone_type": "fa91629af8d2220d",
-   "textures": "97ceeb5a5114ded7",
+   "textures": "67de0c88dd619477",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9b68206a62dcef36",
    "layout": "bb005b4d8a6f09c9"

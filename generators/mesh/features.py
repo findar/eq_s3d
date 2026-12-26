@@ -12,16 +12,17 @@ if TYPE_CHECKING:
 def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
     from ..room_features import PIT, SUNKEN
+    from .liquids import _stone_name
     if not room.features:
         return
     wall_mat = mb.material_id(spec.materials[room.wall_material])
     floor_mat = mb.material_id(spec.materials[room.floor_material])
     for feat in room.features:
         if feat.kind == SUNKEN:
-            mb._add_sunken_steps(feat, room, wall_mat, floor_mat)
+            mb._add_sunken_steps(feat, room, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
             continue
         if feat.kind == PIT:
-            mb._add_cut_ramp(feat, room, spec, wall_mat, floor_mat)
+            mb._add_cut_ramp(feat, room, spec, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
             continue
         top = feat.height if feat.height > 0 else room.height
         mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,

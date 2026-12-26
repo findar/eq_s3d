@@ -18,7 +18,7 @@
   },
   "seed": 1794
  },
- "seconds": 7.0,
+ "seconds": 7.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "4bda56ee0d701192",
  "walk": {
@@ -45,7 +45,7 @@
    "tomb_panel_wall.dds": "757c863932ce54f6",
    "craft_trim_sill_wall.dds": "e8f0f2c06c03f0d6",
    "temple_abandoned_frieze_wall.dds": "f203adf5673a8f56",
-   "ter_districts_switchback.ter": "6c5f1f36ed75f5e3",
+   "ter_districts_switchback.ter": "bd54fc736c548368",
    "wizard_lair_abandoned_panel_wall.dds": "716b150ed792e1d9",
    "wizard_lair_abandoned_wall.dds": "64e451c9fb67cff8",
    "wizard_lair_abandoned_floor.dds": "630e6b1180f06eff",
@@ -85,9 +85,9 @@
    "liquid_ectoplasm_fall_f05.dds": "568e5c2d22622974",
    "wizard_lair_abandoned_rock_wall.dds": "27c766d3f7f9b2cb",
    "liquid_ectoplasm_f01.dds": "5eef7c2332de20af",
-   "(the archive)": "e65fa5561098c2dc"
+   "(the archive)": "3533754794b08edb"
   },
-  "districts_switchback.glb": "eeb5388e153789b3",
+  "districts_switchback.glb": "188e83615df65007",
   "districts_switchback.rooms.json": {
    "recipe": "15bf91a088224795",
    "rooms": "4f53cda18c2baa0c",
@@ -135,7 +135,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "afcb42916d897a44",
+   "textures": "1e5eb78e08b2fb1f",
    "districts": "7afc1cdcccf290c5",
    "corridors": "0e90e623ee4b020f",
    "sockets": "70725cac22ca7562",

@@ -175,13 +175,38 @@ def _add_corridor_flood(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> No
                 mb.polygons.append(Polygon(ids[0], ids[k], ids[k + 1], mat, FLAG_PASSABLE))
 
 
+def _stone_name(room: RoomSpec) -> str:
+    """The material of the stone a pit in ``room`` is cut through: the room's wall, or the
+    masonry under it where the wall is dressed over one (bones line no pit)."""
+    return room.wall_base or room.wall_material
+
+
+def _steps_run_shift(room: RoomSpec, pool, runs: List[float]) -> float:
+    """How far to move the whole run of a sunken floor's rim, so that the edge its steps stand
+    against is laid by the world, as the steps' fronts are (``_add_solid``); 0 for any other
+    pit. ``runs`` is the run at the start of each rim edge (``rooms._loop_runs``)."""
+    from ..geometry import _start_run
+    from ..room_features import SUNKEN
+    if pool.form != SUNKEN:
+        return 0.0
+    side = room.features[int(pool.stem.rsplit("_", 1)[1])].steps_side
+    axis = 1 if side in ("N", "S") else 0
+    furthest = (max if side in ("N", "E") else min)(p[axis] for p in pool.rim)
+    for i, (a, b) in enumerate(zip(pool.rim, pool.rim[1:] + pool.rim[:1])):
+        if a[axis] == furthest and b[axis] == furthest:
+            return _start_run(a, b) - runs[i]
+    return 0.0
+
+
 def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -> None:
     """The room's floor ``tris`` (each three (x, y, z) corners, counter-clockwise from
     above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, then
-    each pool's pit: rock sides from the floor's rim down to the bed, the bed, the
+    each pool's pit: sides of the room's stone (``_stone_name``) from the floor's rim down to
+    the bed, their picture running on round the rim as a room's walls do, the bed, the
     passable lava sheet and its vent (``_add_vent``)."""
     from ..geometry import FLAG_PASSABLE, Polygon, VENT_OVER_H, VENT_OVER_MAX, Vertex, _tri_less_rim
     from ..semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, body_height, room_race
+    from .rooms import _loop_runs
     uv = mb._uv_scale[floor_mat]
     at: Dict[Tuple[float, float, float], int] = {}
     exact: List[Tuple[float, float, float]] = []
@@ -215,6 +240,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
     water_mat = mb.material_id(water) if water is not None else floor_mat
     slime = spec.materials.get(SLIME_MATERIAL)
     slime_mat = mb.material_id(slime) if slime is not None else water_mat
+    stone_mat = mb.material_id(spec.materials[_stone_name(room)])
     h = body_height(room_race(spec, room))
     rim_pts = exact
     for pool in pools:
@@ -223,6 +249,9 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
         bottom: List[Tuple[float, float]] = []      # the bed's ring: every side's foot
         # A crack's other pieces (step 339): its sides inside one are open to it.
         kin = [list(q.rim) for q in pools if q.stem == pool.stem and q is not pool]
+        # The sides' picture runs on round the rim, breaking at its sharpest corner alone.
+        runs = _loop_runs(rim, list(range(n)))
+        shift = _steps_run_shift(room, pool, runs)
         for i in range(n):
             a, b = rim[i], rim[(i + 1) % n]
             dx, dy = b[0] - a[0], b[1] - a[1]
@@ -245,7 +274,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
                     ts.append(t)        # a crossing a hair from another is one corner
             ts.append(1.0)
             normal = (-dy / run, dx / run, 0.0)          # into the pit
-            scale = mb._uv_scale[floor_mat]
+            scale = mb._uv_scale[stone_mat]
             for t0, t1 in zip(ts, ts[1:]):
                 if t1 - t0 < 1e-7:
                     continue
@@ -255,11 +284,11 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
                 if any(_strictly_inside(mid, k) for k in kin):
                     continue
                 hp, hq = on[t0], on[t1]
-                s0, s1 = t0 * run, t1 * run
+                s0, s1 = runs[i] + shift + t0 * run, runs[i] + shift + t1 * run
                 mb._add_face([(p[0], p[1], pool.bed), (p[0], p[1], hp), (q[0], q[1], hq), (q[0], q[1], pool.bed)],
                              [(-s0 * scale, -pool.bed * scale), (-s0 * scale, -hp * scale),
                               (-s1 * scale, -hq * scale), (-s1 * scale, -pool.bed * scale)],
-                             normal, floor_mat)
+                             normal, stone_mat)
         # The bed meets its sides edge to edge (step 252, S-252-Req-1): its ring is every
         # side's foot, split where the sides split, fanned from its middle (the ring is
         # convex, its extra points on the rim's edges) so no piece is a sliver.
@@ -276,17 +305,16 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
         if pool.form != "lava":
             continue                    # a fissure glows in its crack, with no vent
         mb._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
-                     floor_mat, lava_mat)
+                     stone_mat, lava_mat)
         mb._add_lavafall(room, spec, pool, tris, h, lava_mat)
     # A pool's island and its footbridge (step 328): closed solids, their tops floor.
     from ..semantics import FOOTBRIDGE_DECK, lava_islands
     beds = {pool.stem: pool.bed for pool in pools}
-    wall_mat = mb.material_id(spec.materials[room.wall_material])
     for island, deck in lava_islands(spec, room):
         top = room.floor_z + island.height
         mb._add_solid(island.plan, beds.get(island.steps_side, top - FOOTBRIDGE_DECK), top,
-                      wall_mat, floor_mat, walkable=True)
-        mb._add_solid(deck.plan, top - FOOTBRIDGE_DECK, top, wall_mat, floor_mat, walkable=True)
+                      stone_mat, floor_mat, walkable=True)
+        mb._add_solid(deck.plan, top - FOOTBRIDGE_DECK, top, stone_mat, floor_mat, walkable=True)
 
 
 def _lava_quad(mb, corners, normal, lava_mat: int) -> None:

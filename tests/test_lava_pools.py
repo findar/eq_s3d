@@ -19,6 +19,7 @@ from core.ter import FLAG_PASSABLE
 from generators.geometry import _clip, _plan_area, _tri_less_rim, build_mesh
 from generators.pipeline import GenerationFailed, generate_validated
 from generators.semantics import LAVA_MATERIAL, _hull, lava_pools, lava_stem
+from tests.test_floor_cuts import floor_pictures_on_upright_faces, picture_breaks
 
 #: The seeds of the card's sweep (S-246 task 2): every one seats its forge rooms' pools.
 SEEDS = list(range(1, 21))
@@ -234,6 +235,25 @@ def test_a_lava_rooms_floor_keeps_its_corners_where_the_walls_have_them(specs):
             # The pit's sides recompute a rim crossing to the last bit or two (1e-14 u): one point.
             pairs = pairs[np.linalg.norm(V[pairs[:, 0]] - V[pairs[:, 1]], axis=1) > 1e-9]
             assert len(pairs) == 0, (seed, room.id, V[pairs[:3, 0]], V[pairs[:3, 1]])
+
+
+@pytest.mark.slow
+def test_a_pools_sides_are_stone_with_one_break_in_their_picture(specs):
+    """S-494: the sides of a pool wear no floor's picture, and their picture runs on round
+    the rim but at one corner."""
+    from generators.geometry import MeshBuilder, _ensure_materials
+
+    for seed in (1, 6, 11):
+        spec = specs[seed]
+        _ensure_materials(spec)
+        pools = lava_pools(spec)
+        for room in (r for r in spec.rooms if r.id in {p.room for p in pools}):
+            mb = MeshBuilder()
+            mb.add_room(room, spec)
+            for pool in (p for p in pools if p.room == room.id):
+                rim = list(pool.rim)
+                assert not floor_pictures_on_upright_faces(mb, spec, room, rim), (seed, pool.stem)
+                assert len(picture_breaks(mb, rim)) <= 1, (seed, pool.stem, picture_breaks(mb, rim))
 
 
 @pytest.mark.gate
