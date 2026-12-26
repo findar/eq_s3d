@@ -94,7 +94,7 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Type: agent · Size: M · Depends: 8, S-500/11
   - Owns: this slice's `candidates/`
 
-- [ ] 17. Pick a pillar and a passage
+- [x] 17. Pick a pillar and a passage
   - Card: [cards/17-pick-pillar-passage.md](cards/17-pick-pillar-passage.md)
   - Type: human · Size: S · Depends: 16
 
