@@ -227,24 +227,38 @@ def _draw_cut(rng: random.Random, scale: float):
 def _lay_in_wall_plane(mb, corner: DoorCorner, facing, inward: float, material: int) -> None:
     """The cut-off corner as a triangle in the doorway's wall plane, facing ``facing``, its
     picture run on from the wall beside it (``ctx.plane_runs``)."""
-    axis, plane, _inward, c0, c1, z0, z1 = corner.doorway
+    axis, plane = corner.doorway[:2]
+    points = [corner.wall_point, corner.roof_point, corner.corner]
     scale = mb._uv_scale[material]
-    middle = (c0 + c1) / 2
     right = inward if axis == 0 else -inward
-    runs = mb.ctx.plane_runs.get((axis, round(plane, 3), inward), ())
-    run = next((r for r in runs
-                if min(r[0], r[1]) - 1e-6 <= middle <= max(r[0], r[1]) + 1e-6
-                and r[3] < z1 and r[4] > z0), None)
+    along = _wall_run(mb.ctx.plane_runs.get((axis, round(plane, 3), inward), ()),
+                      sum(p[1 - axis] for p in points) / 3, corner.doorway[5:])
 
     def uv(point):
         across, z = point[1 - axis], point[2]
-        if run is None:
+        if along is None:
             return (right * across * scale, -z * scale)
-        along = run[2] + (across - run[0]) * (1.0 if run[1] >= run[0] else -1.0)
-        return (-along * scale, -z * scale)
+        return (-along(across) * scale, -z * scale)
 
-    points = [corner.wall_point, corner.roof_point, corner.corner]
     _lay_triangle(mb, points, [uv(p) for p in points], facing, material)
+
+
+def _wall_run(runs, middle: float, heights: tuple):
+    """Where a room wall's picture has got to at a point across one of its planes, as a
+    function of the point, read from the piece of the wall in ``runs`` (``ctx.plane_runs``)
+    that holds ``middle`` between the ``heights`` (floor, top); None where none does.
+
+    A piece holds the run at its first end. The run at its other end is the next piece's, and
+    is read from there: a rock wall's picture is drawn a little wider or narrower so that it
+    closes round the room, so it does not count one for one."""
+    floor, top = heights
+    piece = next((r for r in runs if min(r[0], r[1]) - 1e-6 <= middle <= max(r[0], r[1]) + 1e-6
+                  and r[3] < top and r[4] > floor), None)
+    if piece is None:
+        return None
+    a, b, at_a = piece[:3]
+    at_b = next((r[2] for r in runs if abs(r[0] - b) < 1e-3 and r[2] > at_a), at_a + abs(b - a))
+    return lambda across: at_a + (across - a) / (b - a) * (at_b - at_a)
 
 
 # The long level edges
