@@ -60,7 +60,7 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/plinth.py` (new), `generators/shapes/courses.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features` only), `generators/stonework.py`, `styles/texture_sheet.json`, `scripts/parts.toml`, `analyzer/traverse.py` (`build_walk_surface` only), `tests/test_plinths.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
 
-- [ ] 11. The picked rail
+- [-] 11. The picked rail
   - Card: [cards/11-rail.md](cards/11-rail.md)
   - Type: agent · Size: M · Depends: 9, S-489/3, S-493/1
   - Held: allowed by the lead, in the gap before phase 5's step 5

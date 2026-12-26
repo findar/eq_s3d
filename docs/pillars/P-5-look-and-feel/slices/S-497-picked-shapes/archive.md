@@ -21,6 +21,7 @@ Task 3 merged in `bb65f66e` and `87ba719d`.
 8. A boulder has no level top (task 3). `feature_top_faces` is `lid_faces` (level tops, which the walk gate also takes out of its walls) or `boulder_faces` (the up-facing faces of a rock, which stay walls). A tall one keeps a blunt top.
 9. **A boulder has a blunt top** (the lead, 2026-12-26). It is still the owner's shape d, two rocks grown together. Several forms were drawn on twelve boulders of eight dungeons; the one taken has a wide shoulder and a low crown, for about 18 triangles more ([task 18](cards/18-blunt-boulder.md)).
 10. **A frame in an iron wall is the owner's iron casing** (the lead, 2026-12-26), laid along its bars. Timber stays in the fortress, the warren, the mine and the cave, as the owner's rule for frames has it ([task 15](cards/15-steps-posts.md)).
+11. **What a shape is cut from is `generators/stonework.py`** (`stone_of`, `dressed_of`; task 11). A rail's flat tops lie under a clear ridge and are no floor: a check that reads up-facing faces as floor leaves them out.
 
 ## Follow-ups
 
