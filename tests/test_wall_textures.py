@@ -187,7 +187,8 @@ def test_a_natural_wall_brings_its_own_roof(drawn, theme):
         dropped = {m for h in plan["holders"] for m in h["before"].values()} - used
         assert not dropped & set(materials), (theme, seed)
         assert used - {""} <= set(materials), (theme, seed)
-    assert natural, theme
+    # the war city is iron plate all through (S-496): no wall of it is natural
+    assert bool(natural) == (theme != "war_city"), (theme, natural)
 
 
 # --- S-493-Req-4: laid stone lies flat -----------------------------------------------------

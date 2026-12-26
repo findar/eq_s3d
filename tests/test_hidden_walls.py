@@ -408,9 +408,9 @@ def test_a_kept_shell_does_not_hide_a_panel_that_ships_as_a_plain_wall(tmp_path)
     assert not (report.passed and report.corridors_passed)
 
 
-@pytest.mark.parametrize("fields, seed", [(dict(), 7), (dict(dungeon_theme="war_city"), 3),
+@pytest.mark.parametrize("fields, seed", [(dict(), 7), (dict(dungeon_theme="corrupted_sanctum"), 4),
                                           (dict(dungeon_theme="temple"), 1)],
-                         ids=["no_theme", "war_city", "temple"])
+                         ids=["no_theme", "corrupted_sanctum", "temple"])
 def test_a_hidden_doorway_gets_no_frame_and_no_threshold(fields, seed):
     """S-325, S-494: from the room a hidden wall's doorway reads as unbroken wall, so no stone
     frame outlines it and, with no frame there, no threshold is laid in front of it."""

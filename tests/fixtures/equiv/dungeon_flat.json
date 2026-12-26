@@ -10,16 +10,16 @@
   },
   "seed": 5
  },
- "seconds": 3.0,
+ "seconds": 3.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "93c89dd890bc2a50",
+ "planned": "f85ca6414dca64dd",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2639/2641/11684",
+  "faces": "2453/2455/8883",
   "failed": [],
-  "detail": "a4128fd777ff7674"
+  "detail": "d824b76734e61d49"
  },
  "format": {
   "passed": true,
@@ -28,21 +28,20 @@
  "warnings": [],
  "files": {
   "dungeon_flat.attach.json": {
-   "attachments": "4c6b35f289a5965b",
+   "attachments": "635865962ec07f72",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_flat.eqg": {
-   "dungeon_doorframe_wall.dds": "901a990924039891",
-   "dungeon_floor.dds": "32ab30b59490fe77",
+   "war_city_floor.dds": "a6eb5894c0c0ce2c",
+   "war_city_wall.dds": "049572935210c325",
    "dungeon_flat.zon": "d90b39a84f84326f",
-   "dungeon_frieze_wall.dds": "076b6caa0db1a36f",
-   "dungeon_ceiling.dds": "e7ceea56d6e12966",
-   "dungeon_wall.dds": "21dbc8bd8af08c6e",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
-   "ter_dungeon_flat.ter": "7e2368bd534fa351",
-   "(the archive)": "1db171f49ad6523c"
+   "ter_dungeon_flat.ter": "8862a61fd961e198",
+   "war_city_ceiling.dds": "18fef82dfa785205",
+   "craft_door_iron_wall.dds": "e8528c9ecc5d51c1",
+   "(the archive)": "3ada544e2aa6450f"
   },
-  "dungeon_flat.glb": "7a1109f8be45b193",
+  "dungeon_flat.glb": "508f372503fa4bf8",
   "dungeon_flat.rooms.json": {
    "recipe": "a5797bb0f2fdd826",
    "rooms": "4f53cda18c2baa0c",
@@ -58,9 +57,9 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "205a51a466c5c5d1",
-   "materials": "45b26f6db982d4a2",
-   "rooms": "c1b987c50dbab05f",
-   "corridors": "5e80bf888fe6f573",
+   "materials": "10b628f3af1739aa",
+   "rooms": "768e80dd345e7845",
+   "corridors": "e487996343705480",
    "lights": "4fe3fcf8d26039a9",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
@@ -82,14 +81,14 @@
   "dungeon_flat.zone.json": {
    "name": "ebe0843225c4788a",
    "bounds": "6971aa3a60420b85",
-   "metrics": "5402eb5b08dfc60a",
+   "metrics": "8a6ff9247f8c632d",
    "lights": "f0f6ae5aa1b55e55",
    "regions": "4f53cda18c2baa0c",
    "rooms": "e812a87d8ffcf9ac",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "6fcbc89ba026a160",
+   "textures": "923d5a66ab148bcb",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "567a93bd541c8497",
    "layout": "f7d19e03023d66d7"
