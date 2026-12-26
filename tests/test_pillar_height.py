@@ -142,8 +142,10 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
             key = (semantics.room_race(spec, room) or "default", rec.get("drawn") or rec.get("size"))
             base = semantics.plain_height(room, rec)
             if semantics.pillared(room, base):
-                want = min(base * semantics.PILLAR_LIFT,
-                           semantics.ROOM_HEIGHT_BAND[1] * semantics.body_height(key[0]))
+                # No higher than the band or the room over it allows, and never under ``base``.
+                want = max(base, min(base * semantics.PILLAR_LIFT,
+                                     semantics.ROOM_HEIGHT_BAND[1] * semantics.body_height(key[0]),
+                                     semantics._above_limit(spec, room, room.floor_z + base) - room.floor_z))
                 assert room.height == pytest.approx(want), (seed, room.id, room.height, base)
                 if not rec.get("dais_room"):
                     lifted.append((key, room.height, seed, room.id))

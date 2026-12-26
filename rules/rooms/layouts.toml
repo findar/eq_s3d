@@ -159,8 +159,9 @@ features = [ { kind = "dais", at = "far_end", share = 0.3, poi = "boss" },
              { kind = "boulder", at = "scatter", count = [2, 4], side_h = 2, height_h = 1 },
              { kind = "pillar", at = "scatter", count = [1, 2], side_h = 3, chance = 0.4 } ]   # rock columns
 
-# passage and sump stand bare: they're listed so that's a choice, not an omission. A prison
-# cell may be an oubliette (step 328).
+# passage and sump stand bare: they're listed so that's a choice, not an omission. Bare up to a
+# size: a floor with a bare circle over 6.5 body heights in radius takes pillars (step 502,
+# room_layouts._break_up). A prison cell may be an oubliette (step 328).
 [types.passage]
 features = []
 

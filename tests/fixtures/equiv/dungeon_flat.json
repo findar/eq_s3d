@@ -10,16 +10,16 @@
   },
   "seed": 5
  },
- "seconds": 2.1,
+ "seconds": 2.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "e45bb2a97a108343",
+ "planned": "93c89dd890bc2a50",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2549/2551/11212",
+  "faces": "2639/2641/11684",
   "failed": [],
-  "detail": "3b0e74daaac731f7"
+  "detail": "a4128fd777ff7674"
  },
  "format": {
   "passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_flat.attach.json": {
-   "attachments": "c1108a9612934dba",
+   "attachments": "4c6b35f289a5965b",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_flat.eqg": {
@@ -39,10 +39,10 @@
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "dungeon_wall.dds": "466de34d8bd305cd",
    "doorway_wall_wood_trimsheet_wall.dds": "d68414a8a5ad3730",
-   "ter_dungeon_flat.ter": "de95a0943d386323",
-   "(the archive)": "35b3590cde318a11"
+   "ter_dungeon_flat.ter": "236be4d6bbf7a329",
+   "(the archive)": "752a5859bcaf6243"
   },
-  "dungeon_flat.glb": "138080052a664ed3",
+  "dungeon_flat.glb": "547eaf597ecbb550",
   "dungeon_flat.rooms.json": {
    "recipe": "a5797bb0f2fdd826",
    "rooms": "4f53cda18c2baa0c",
@@ -59,12 +59,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "205a51a466c5c5d1",
    "materials": "45b26f6db982d4a2",
-   "rooms": "1a6c5f9188331076",
+   "rooms": "c1b987c50dbab05f",
    "corridors": "5e80bf888fe6f573",
    "lights": "4fe3fcf8d26039a9",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
-   "layout": "fb99e2627ba6ca44",
+   "layout": "0483c072eb2bd8e1",
    "decor": "30a0924a3360be68",
    "decor_seed": "f8809aff4d69bece",
    "rooms_seed": "1253e9373e781b75",
@@ -82,17 +82,17 @@
   "dungeon_flat.zone.json": {
    "name": "ebe0843225c4788a",
    "bounds": "6971aa3a60420b85",
-   "metrics": "bd37fff35a2ce1ed",
+   "metrics": "5402eb5b08dfc60a",
    "lights": "f0f6ae5aa1b55e55",
    "regions": "4f53cda18c2baa0c",
    "rooms": "e812a87d8ffcf9ac",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "ba6323113e6804ba",
+   "textures": "948491cff390ef27",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "567a93bd541c8497",
-   "layout": "e11c0160f5831422"
+   "layout": "f7d19e03023d66d7"
   }
  }
 }

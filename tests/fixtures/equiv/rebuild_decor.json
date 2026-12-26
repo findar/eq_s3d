@@ -10,15 +10,15 @@
   },
   "seed": 4
  },
- "seconds": 6.6,
+ "seconds": 7.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "6/6",
-  "faces": "1356/1356/6671",
+  "faces": "1442/1442/7093",
   "failed": [],
-  "detail": "ac5affc44b329fc4"
+  "detail": "3b034ee761ba654b"
  },
  "format": {
   "passed": true,
@@ -27,7 +27,7 @@
  "warnings": [],
  "files": {
   "rebuild_decor.attach.json": {
-   "attachments": "c37400fc4b560e89",
+   "attachments": "61f8adba22299381",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.eqg": {
@@ -54,7 +54,7 @@
    "tomb_doorframe_wall.dds": "e48c1d9bd63fe6f6",
    "tomb_floor.dds": "16ab258d552082b1",
    "prop_fixture_a72d6282dd.dds": "1c91b5a570fa751c",
-   "rebuild_decor.zon": "15e33c0dfaaa3536",
+   "rebuild_decor.zon": "8f6543cede115537",
    "tomb_frieze_wall.dds": "eaeb35ee3254e6b4",
    "tomb_wall.dds": "5e85fd278ff953d8",
    "prop_fixture_99c062eb88.dds": "71adddb373582145",
@@ -67,13 +67,13 @@
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "ter_rebuild_decor.ter": "16fa91144824a4bc",
-   "(the archive)": "c8a3fd1c1ed8bbde"
+   "ter_rebuild_decor.ter": "857ea24876b64405",
+   "(the archive)": "7a68f07f993b71a9"
   },
-  "rebuild_decor.glb": "00fb18d9a0e17f3e",
+  "rebuild_decor.glb": "d82cadfb1bfef02d",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
-   "rooms": "02fd4925b32be6c6",
+   "rooms": "13041765ed0a0775",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.spec.json": {
@@ -87,12 +87,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "9c2413d153a30f1a",
    "materials": "e84a55cbac3d3e8a",
-   "rooms": "90ccb501273ab5cd",
+   "rooms": "01deeff8ed15a8a5",
    "corridors": "1b0d9da155262591",
    "lights": "b511c1a2c4573137",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
-   "layout": "d7feba9489d6fb32",
+   "layout": "fbae98b2bed982a0",
    "decor": "82fbb169e7983248",
    "decor_seed": "d874e4e4a5df2117",
    "rooms_seed": "5ef6fdf32513aa7c",
@@ -110,19 +110,19 @@
   "rebuild_decor.zone.json": {
    "name": "4d40d71acd68a400",
    "bounds": "6c7eb3359f9fea95",
-   "metrics": "da2229b306187c80",
-   "lights": "cf81392a01a44d1e",
+   "metrics": "a19ee46c95ecbf87",
+   "lights": "bf78c77234ceb1bf",
    "regions": "4f53cda18c2baa0c",
-   "rooms": "33382872e355c1d1",
+   "rooms": "c37cccf8ab8f9fcb",
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "d62102746fc71bf0",
+   "textures": "5908fa43c101d85e",
    "decor": "f80d1c5ee2f55722",
    "corridors": "5321ae3f871e0698",
    "sockets": "880e3435a115ffeb",
    "seeds": "e736e3b1ced53739",
-   "layout": "a07190528ad5f7a6"
+   "layout": "e8edad83d9baba60"
   }
  }
 }

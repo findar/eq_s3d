@@ -84,9 +84,9 @@ def test_a_dome_lifts_the_middle_over_the_walls():
     assert drop.max() <= 60.0 - 12.0 + 1e-6
 
 
-def _roof(room, n=8):
+def _roof(room, height, n=8):
     """The share of the room's roof, by plan area as the mesh fans each Cell from its middle,
-    below 0.85 of its peak; and its least headroom."""
+    below 0.85 of its peak; and its least headroom. The roof stands at ``height``."""
     o = room.outline
     v = np.asarray(o.verts, dtype=float)
     drop = np.asarray(o.drop or [0.0] * len(v))
@@ -100,8 +100,8 @@ def _roof(room, n=8):
             p, q = v[a] - c, v[b] - c
             area = abs(p[0] * q[1] - p[1] * q[0]) / 2
             d = dm + u * (drop[a] - dm) + w * (drop[b] - dm)
-            tops.append(room.height - d)
-            heads.append(room.height - d - (lm + u * (lift[a] - lm) + w * (lift[b] - lm)))
+            tops.append(height - d)
+            heads.append(height - d - (lm + u * (lift[a] - lm) + w * (lift[b] - lm)))
             weights.append(np.full(len(u), area))
     t, wt = np.concatenate(tops), np.concatenate(weights)
     return float(wt[t < 0.85 * t.max()].sum() / wt.sum()), float(np.concatenate(heads).min())
@@ -114,13 +114,14 @@ def test_a_warrens_race_roofs_rise_and_fall(race):
     headroom kept. Before, the roof stayed up over every Throat (24-78% of a room) and the
     noise's lower half lay flat: gnoll rooms 0.00-0.33 (mean 0.11), domed ogre rooms 0.09-0.36.
     An ogre room with no dome stays flat (``semantics.DOME_CHANCE``). The least share is 0.24, not
-    a quarter, because a lone cone's tip no longer counts towards it (S-500 task 3)."""
+    a quarter, because a lone cone's tip no longer counts towards it (S-500 task 3). Each roof is read
+    at its room's plain height: pillars raise the whole roof (step 436), so its fall is a smaller share."""
     from generators.wall_styles import _race_roof
     plan = ZonePlan(name="dw", zone_type="dungeon", dungeon_race=race, dungeon_theme="warren",
                     room_count=12, verticality="moderate").validate()
     spec = plan_to_spec(plan, seed=1)
     head = max(2.0 * semantics.body_height(race), 8.0)
-    read = {r.id: _roof(r) for r in spec.rooms
+    read = {r.id: _roof(r, semantics.plain_height(r, spec.layout["rooms"][r.id])) for r in spec.rooms
             if r.outline is not None and (race != "ogre" or _race_roof(race, 1, r.id)[1] > 0)}
     assert len(read) >= 6
     assert all(share >= 0.24 for share, _h in read.values()), read

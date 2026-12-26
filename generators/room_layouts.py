@@ -18,10 +18,10 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy.ndimage import binary_dilation, label
+from scipy.ndimage import binary_dilation, distance_transform_edt, label
 
 from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, PILLAR, PIT, PLINTH, POI, SUNKEN, Feature,
-                            dais_plan, solid_plan)
+                            CUT, ROUGH, SQUARE, dais_plan, solid_plan)
 from .semantics import ROOM_TYPES
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import _Checker, _is_number, _one_of, _read_toml
@@ -68,6 +68,7 @@ class Placed:
     features: List[Feature] = field(default_factory=list)
     pois: List[POI] = field(default_factory=list)
     dropped: List[str] = field(default_factory=list)
+    bare_pillars: int = 0    # pillars a bare floor took (``_break_up``), the last of ``features``
 
 
 def _in_rim(rim, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
@@ -1233,10 +1234,146 @@ def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None,
     return None
 
 
+# ---------------------------------------------------------------------------
+# A bare floor is broken up
+# ---------------------------------------------------------------------------
+
+#: A recipe's lines don't know how large the room is, so a hall could stand as one empty box: every
+#: line rolled out, no line at all (a passage, a sump), or one plinth in 21,000 u2. A floor whose
+#: widest bare circle (clear of walls, pools and its Features) has a radius over ``BARE_H`` (H)
+#: stands pillars till none has.
+BARE_H = 6.5
+BARE_SIDE_H = {SQUARE: 2.0, CUT: 2.0, ROUGH: 3.0}   # their width, in H, by form (a rock column's is uneven)
+#: A built or hewn hall's sets, as shares of a circle's radius from its middle: a pair either way,
+#: or a square of four where the circle is over ``BARE_FOUR_H`` (H) and the recipe stood no pillar.
+BARE_PAIRS = (((-0.4, 0.0), (0.4, 0.0)), ((0.0, -0.4), (0.0, 0.4)))
+BARE_FOUR = ((-0.36, -0.36), (0.36, -0.36), (0.36, 0.36), (-0.36, 0.36))
+BARE_FOUR_H = 8.0
+BARE_SHIFTS = (1.0, 0.85, 1.15)     # a set is drawn in or out a little where the way through runs under one
+BARE_RINGS = 6                      # one pillar alone tries this many rings out, a tenth of the radius apart
+BARE_STRETCHES = 4                  # at most this many bare stretches are broken up (an L's arms are two)
+
+
+def _widest_circle(grid: RoomGrid, bare: np.ndarray) -> Tuple[float, float, float]:
+    """The widest circle inside ``bare`` (cells of the plan grid): its middle and its radius. A
+    long hall holds a whole row of them: the middle one."""
+    far = distance_transform_edt(np.pad(bare, 1))[1:-1, 1:-1] * CELL
+    most = np.argwhere(far >= far.max() - CELL)
+    i, j = most[np.abs(most - most.mean(0)).sum(1).argmin()]
+    return float(grid.xs[i]), float(grid.ys[j]), float(far.max())
+
+
+def _bare_floor(grid: RoomGrid, slots: Sequence, features: Sequence[Feature]) -> np.ndarray:
+    """The cells of floor nothing breaks up: clear of walls, pools, ``slots`` and the Features' own
+    outlines. A dais's steps and a cut's way in are bare, though ``grid.taken`` holds them too."""
+    bare = grid.floor.copy()
+    for cells in [grid.rect(s) for s in slots] + [grid.footprint(f.plan) for f in features]:
+        bare &= ~cells
+    return bare
+
+
+def _set_tries(grid: RoomGrid, circles: Sequence[Tuple[float, float, float]], pairs: Sequence,
+               squares: Sequence) -> List[List[Tuple[float, float]]]:
+    """Where a hall's sets of pillars may stand: each of ``pairs``, and in a wide circle each of
+    ``squares``, about each circle's middle, at each of ``BARE_SHIFTS``."""
+    tries: List[List[Tuple[float, float]]] = []
+    for x, y, r in circles:
+        sets = list(pairs) + (list(squares) if r > BARE_FOUR_H * grid.h else [])
+        tries += [[(x + dx * r * f, y + dy * r * f) for dx, dy in spots] for spots in sets for f in BARE_SHIFTS]
+    return tries
+
+
+def _lone_tries(circle: Tuple[float, float, float], turn: float) -> List[List[Tuple[float, float]]]:
+    """Where one pillar alone may stand: the middle of ``circle``, then further off, eight ways
+    round, starting at ``turn``."""
+    x, y, r = circle
+    tries = [[(x, y)]]
+    for ring in range(1, BARE_RINGS + 1):
+        off = r * 0.1 * ring
+        for eighth in range(8):
+            way = turn + math.pi / 4 * eighth
+            tries.append([(x + off * math.cos(way), y + off * math.sin(way))])
+    return tries
+
+
+def _stand_pillars(grid: RoomGrid, spots: Sequence[Tuple[float, float]], form: str, rng: random.Random,
+                   keep: Sequence[POI]) -> Optional[Tuple[List[Feature], np.ndarray]]:
+    """A pillar at each of ``spots``, and the cells they cover, or None: a set stands whole or not
+    at all. None stands on ``keep``, within a wall margin of what stood before, or in the way
+    through. ``grid`` is left as it was."""
+    side, gap = BARE_SIDE_H[form] * grid.h, max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
+    before = grid.taken
+    grid.taken = before.copy()      # the set's own pillars count against the way through
+    pillars: List[Feature] = []
+    covered = np.zeros_like(before)
+    for at in spots:
+        plan = solid_plan(form, *at, side, rng)
+        cells = grid.footprint(plan)
+        if (_covers_poi(plan, keep) or (binary_dilation(cells, iterations=gap) & before).any()
+                or not grid.clear_for(cells) or not grid.doors_stay_joined(cells)):
+            break
+        grid.taken |= cells
+        covered |= cells
+        pillars.append(Feature(PILLAR, plan))
+    grid.taken = before
+    return (pillars, covered) if len(pillars) == len(spots) else None
+
+
+def _least_bare(grid: RoomGrid, tries: Sequence, bare: np.ndarray, form: str, rng: random.Random,
+                keep: Sequence[POI]) -> Optional[Tuple[List[Feature], np.ndarray]]:
+    """Of ``tries``, what leaves the narrowest bare circle. One pillar alone stands only where no
+    set does, and then the first that fits."""
+    best, narrowest = None, math.inf
+    for spots in tries:
+        if best is not None and len(spots) == 1:
+            break
+        stood = _stand_pillars(grid, spots, form, rng, keep)
+        if stood is None:
+            continue
+        left = _widest_circle(grid, bare & ~stood[1])[2]
+        if left < narrowest:
+            best, narrowest = stood, left
+    return best
+
+
+def _break_up(grid: RoomGrid, form: str, rng: random.Random, placed: Placed, slots: Sequence) -> List[Feature]:
+    """Pillars for a floor still bare over ``BARE_H``. A built or hewn hall takes the set that
+    leaves the least bare, about its own middle or its bare stretch's; a rough room, and a hall
+    no set fits, takes one by the bare stretch's middle."""
+    pairs = rng.sample(BARE_PAIRS, 2)       # of two that do as well, either
+    squares = [] if any(f.kind == PILLAR for f in placed.features) else [BARE_FOUR]
+    # The room's one lamp hangs over its middle (``layout._add_room_lights``): a pillar round it
+    # would stand black, so none stands there, as none stands on a POI.
+    lamp = POI("", grid.room.center_x, grid.room.center_y, grid.z0)
+    keep = [*placed.pois, lamp]
+    bare = _bare_floor(grid, slots, placed.features)
+    out: List[Feature] = []
+    for stretch in range(BARE_STRETCHES):
+        widest = _widest_circle(grid, bare)
+        if widest[2] <= BARE_H * grid.h:
+            break
+        if form == ROUGH:
+            circles = []                    # a rock column stands alone
+        elif stretch:
+            circles = [widest]
+        else:
+            circles = [_widest_circle(grid, grid.floor), widest]
+        tries = _set_tries(grid, circles, pairs, squares) + _lone_tries(widest, rng.uniform(0.0, 2 * math.pi))
+        stood = _least_bare(grid, tries, bare, form, rng, keep)
+        if stood is None:
+            placed.dropped.append("pillar at a bare floor")
+            break
+        pillars, covered = stood
+        grid.taken = grid.taken | covered
+        bare = bare & ~covered
+        out += pillars
+    return out
+
+
 def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_height: float,
           form: str, rng: random.Random, lava: Sequence = (), below=None, theme: str = "",
           cut_ok: bool = True, axes: Sequence[Tuple[float, float]] = (),
-          dais_room: Optional[Tuple[bool, float]] = None) -> Placed:
+          dais_room: Optional[Tuple[bool, float]] = None, break_up: bool = False) -> Placed:
     """Stand a recipe's Features in a finished room. Touches nothing else about it.
     ``below(box)``: the lowest a cut's bed may go there (``semantics._below_limit``);
     ``theme``: the room's, which a line's ``themes`` name; ``cut_ok``: whether the room may
@@ -1247,7 +1384,9 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     engine drew so, whose dais lines roll their own chance as before). A dais room takes its
     dais lines, the draw having been their chance (S-427-Req-2: typed to a kind that has one,
     ``semantics._dais_typed``), in the form each draws, else any other form its line may take
-    before none; any other room takes none (S-426-Req-1)."""
+    before none; any other room takes none (S-426-Req-1). ``break_up``: whether
+    a floor still bare after its recipe takes pillars, last in the list (``_break_up``,
+    S-502-Req-1)."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
@@ -1261,6 +1400,7 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     # of the room's taken without drawing from it, so a room that takes no cut draws every
     # solid as before; a cut is listed last, so no POI's Feature index moves.
     cut_rng = random.Random(str(rng.getstate()))
+    bare_rng = random.Random(f"bare:{rng.getstate()}")
     cuts: List[Feature] = []
     cut_drops: List[str] = []
 
@@ -1406,6 +1546,10 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     carve()
     out.features += cuts
     out.dropped += cut_drops
+    if break_up:
+        more = _break_up(grid, form, bare_rng, out, slots)
+        out.features += more
+        out.bare_pillars = len(more)
     return out
 
 
@@ -1673,7 +1817,8 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
                        theme=room.room_theme or spec.dungeon_theme or "", cut_ok=cut_ok,
                        axes=basin_axes(room, spec),
                        dais_room=((bool(record["dais_room"]), float(record.get("dais_odds", 1.0)))
-                                  if "dais_room" in record else None))
+                                  if "dais_room" in record else None),
+                       break_up=(record.get("scales") or {}).get(STRUCTURE, AS_WRITTEN) > 0)
         room.features, room.pois = placed.features, placed.pois
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):
@@ -1694,6 +1839,9 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         record.update(room_layout=name, features=[f.kind for f in room.features], dropped=placed.dropped,
                       pois=[{"purpose": p.purpose, "x": round(p.x, 1), "y": round(p.y, 1), "z": round(p.z, 1),
                              "feature": p.feature} for p in room.pois])
+        record.pop("bare_pillars", None)
+        if placed.bare_pillars:
+            record["bare_pillars"] = placed.bare_pillars
         # Any pillar: the room stands taller, so the pillars hold up a roof (S-436-Req-1).
         lift = pillar_lift(spec, room, room.height)
         if lift > 0:

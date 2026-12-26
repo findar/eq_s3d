@@ -1,8 +1,9 @@
 """Room layouts task 11 (Requirement 9; design F9, F10): built zones measure like stock by the room
 survey's own code, and pass the gate as often as before.
 
-Rooms with a solid: stock's band is a floor, and 0.6 of rooms a ceiling, because Features stand in
-for placed objects until step 11 (design finding 1). Raised floor: stock's band, with its low end
+Rooms with a solid: stock's band is a floor, and 0.6 of rooms a ceiling on the solids the recipes
+place, because Features stand in for placed objects until step 11 (design finding 1). A bare hall's
+pillars come on top of those (step 502): all solids together have a ceiling of 0.75. Raised floor: stock's band, with its low end
 taken loosely, since themed zones trade some of it for solids. The sample's few seeds get a small
 tolerance.
 """
@@ -29,7 +30,8 @@ from room_feature_survey import measure_rooms  # noqa: E402
 from tests.conftest import gated_attempts, gated_key  # noqa: E402
 
 SOLID_FLOOR = {"rough": 0.00, "hewn": 0.05, "built": 0.20}
-SOLID_CEILING = 0.60
+SOLID_CEILING = 0.60        # rooms with a solid its recipe placed
+ALL_SOLID_CEILING = 0.75    # rooms with any solid, a bare floor's pillars too
 RAISED = {"rough": (0.00, 0.47), "hewn": (0.15, 0.65), "built": (0.00, 0.17)}
 TOLERANCE = 0.06
 
@@ -40,15 +42,25 @@ def _plan(walls="", theme="", features="normal", rooms=16, verticality="flat", r
                     dungeon_theme=theme, rule_set=rule_set, dungeon_race=race, verticality=verticality).validate()
 
 
+def _with_solid(spec, added_too: bool) -> float:
+    """The share of ``spec``'s rooms with a solid (a floor cut is none, step 328): any solid, or
+    with ``added_too`` off only one its recipe placed (a bare floor's pillars are listed last)."""
+    count = 0
+    for r in spec.rooms:
+        added = 0 if added_too else spec.layout["rooms"][r.id].get("bare_pillars", 0)
+        count += any(f.kind != "dais" and f.kind not in NOT_SOLID for f in r.features[:len(r.features) - added])
+    return count / len(spec.rooms)
+
+
 def _measure(walls, theme=""):
     agent = AgentModel()
-    rows, solid = [], []
+    rows, solid, all_solid = [], [], []
     for seed in (2, 4, 7, 10):
         spec = plan_to_spec(_plan(walls, theme), seed=seed)
         rows.append(measure_rooms(build_mesh(spec).to_ter("w11"), agent, floors_up=True, spec=spec))
-        solid.append(sum(any(f.kind != "dais" and f.kind not in NOT_SOLID for f in r.features)
-                         for r in spec.rooms) / len(spec.rooms))   # a floor cut is no solid (step 328)
-    return {"survey": median(r["with_free"] for r in rows), "solid": median(solid),
+        solid.append(_with_solid(spec, added_too=False))
+        all_solid.append(_with_solid(spec, added_too=True))
+    return {"survey": median(r["with_free"] for r in rows), "solid": median(solid), "all_solid": median(all_solid),
             "raised": median(r["raised"] for r in rows), "rise": median(r["rise"] for r in rows)}
 
 
@@ -59,6 +71,7 @@ def test_f9_plain_zones_measure_like_their_stock_zones(walls):
     print(f"\n{walls}: {m}")
     assert m["survey"] >= SOLID_FLOOR[walls] - TOLERANCE
     assert m["solid"] <= SOLID_CEILING
+    assert m["all_solid"] <= ALL_SOLID_CEILING
     lo, hi = RAISED[walls]
     assert lo - TOLERANCE <= m["raised"] <= hi + TOLERANCE
     assert 2.0 <= m["rise"] <= 8.0
@@ -71,6 +84,7 @@ def test_f9_themed_zones_stand_out_and_stay_under_the_ceiling(walls, theme):
     m = _measure(walls, theme)
     print(f"\n{walls} {theme}: {m}")
     assert SOLID_FLOOR[walls] <= m["solid"] <= SOLID_CEILING + TOLERANCE
+    assert m["all_solid"] <= ALL_SOLID_CEILING
     assert m["raised"] > 0
 
 

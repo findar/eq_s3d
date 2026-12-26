@@ -1009,6 +1009,14 @@ features = [ { kind = "dais", at = "far_end", poi = "boss" },
 | `by` | the Scale that moves this line (`structure` unless named, or `clutter`): a room's value of 5 is the line as written, 0 nothing, 10 twice as much |
 | `from` | the line is there only from this value of its Scale up |
 
+A recipe doesn't know how large the room is, so a hall can be left one empty
+box: its lines roll out, don't fit, or were never there (a passage). So a floor
+that still has a bare circle over 6.5 body heights in radius, clear of walls,
+pools and Features, takes pillars: two or four in line in a built or hewn hall,
+a rock column in a rough one. No added pillar stands round the room's lamp. A
+room drawn at structure 0 takes none, and stays bare. The room's record in the
+sidecar says how many it took (`bare_pillars`).
+
 A dais says a room matters, so it is decided before the room's size. The
 layout makes each room a dais room at the odds of its likeliest dais line
 (over every recipe it may take once typed), and sizes it at the top of its

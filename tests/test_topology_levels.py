@@ -196,10 +196,11 @@ def _spec_hash(spec) -> str:
 # its built rooms, which now name them: `wall_frieze`, `wall_panel`), and by S-494 task 1: its
 # brick rooms take dungeon_doorframe_wall and the spec that material. Nothing moves in plan.
 # All three recaptured by S-500 task 3 (no lone peak in a rock floor or roof).
+# All three again by S-502 task 1: a bare hall takes pillars, and its roof rises over them.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "40813855cea1bcb5ec9424c92d93ed226e60badd1eb13a781989e8f13be71281"),
+                   "7044acacf561450aeca2b22bcf0d7f37afc65635abb00f72c3458ab07b98bc56"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
@@ -237,7 +238,7 @@ GOLDENS = {
 # again, so the graph and every room move (32bbec4a at eea315e2, before it).
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "49e88923725030b0fc67e1c8f5b3b48810124a37cd62f758bc38c7a8f6a308ee"),
+               "30b5af5f7dd41abcade214be5f0b2581abf11540c3daca4fe5477d0a18ae63c2"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -268,7 +269,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "03343cba119cddc45d109fcbdd49b9f9e0a9257422d63a45873dfe496e68e98c"),
+             "655be4bcf7b3e124c9985cee47a5587494b152ac7e7af40a26f2403cc8a986e0"),
 }
 
 

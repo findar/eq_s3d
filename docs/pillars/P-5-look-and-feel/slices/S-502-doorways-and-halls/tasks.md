@@ -9,7 +9,7 @@ Expected merges into master: 2.
 
 ## Tasks
 
-- [ ] 1. No hall stands bare
+- [x] 1. No hall stands bare
   - Card: [cards/01-halls.md](cards/01-halls.md)
   - Type: agent · Size: M · Depends: —
   - Held: allowed by the lead, in the gap before phase 5's step 5: in `generators/room_layouts.py` the imports, `Placed`, `place`, `apply_features` and what is new
