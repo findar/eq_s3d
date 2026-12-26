@@ -175,13 +175,38 @@ def _add_corridor_flood(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> No
                 mb.polygons.append(Polygon(ids[0], ids[k], ids[k + 1], mat, FLAG_PASSABLE))
 
 
+def _stone_name(room: RoomSpec) -> str:
+    """The material of the stone a pit in ``room`` is cut through: the room's wall, or the
+    masonry under it where the wall is dressed over one (bones line no pit)."""
+    return room.wall_base or room.wall_material
+
+
+def _steps_run_shift(room: RoomSpec, pool, runs: List[float]) -> float:
+    """How far to move the whole run of a sunken floor's rim, so that the edge its steps stand
+    against is laid by the world, as the steps' fronts are (``_add_solid``); 0 for any other
+    pit. ``runs`` is the run at the start of each rim edge (``rooms._loop_runs``)."""
+    from ..geometry import _start_run
+    from ..room_features import SUNKEN
+    if pool.form != SUNKEN:
+        return 0.0
+    side = room.features[int(pool.stem.rsplit("_", 1)[1])].steps_side
+    axis = 1 if side in ("N", "S") else 0
+    furthest = (max if side in ("N", "E") else min)(p[axis] for p in pool.rim)
+    for i, (a, b) in enumerate(zip(pool.rim, pool.rim[1:] + pool.rim[:1])):
+        if a[axis] == furthest and b[axis] == furthest:
+            return _start_run(a, b) - runs[i]
+    return 0.0
+
+
 def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -> None:
     """The room's floor ``tris`` (each three (x, y, z) corners, counter-clockwise from
     above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, then
-    each pool's pit: rock sides from the floor's rim down to the bed, the bed, the
+    each pool's pit: sides of the room's stone (``_stone_name``) from the floor's rim down to
+    the bed, their picture running on round the rim as a room's walls do, the bed, the
     passable lava sheet and its vent (``_add_vent``)."""
-    from ..geometry import FLAG_PASSABLE, Polygon, VENT_OVER_H, VENT_OVER_MAX, Vertex, _tri_less_rim
+    from ..geometry import FLAG_PASSABLE, Polygon, VENT_RISE, Vertex, _tri_less_rim
     from ..semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, body_height, room_race
+    from .rooms import _loop_runs
     uv = mb._uv_scale[floor_mat]
     at: Dict[Tuple[float, float, float], int] = {}
     exact: List[Tuple[float, float, float]] = []
@@ -215,6 +240,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
     water_mat = mb.material_id(water) if water is not None else floor_mat
     slime = spec.materials.get(SLIME_MATERIAL)
     slime_mat = mb.material_id(slime) if slime is not None else water_mat
+    stone_mat = mb.material_id(spec.materials[_stone_name(room)])
     h = body_height(room_race(spec, room))
     rim_pts = exact
     for pool in pools:
@@ -223,6 +249,9 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
         bottom: List[Tuple[float, float]] = []      # the bed's ring: every side's foot
         # A crack's other pieces (step 339): its sides inside one are open to it.
         kin = [list(q.rim) for q in pools if q.stem == pool.stem and q is not pool]
+        # The sides' picture runs on round the rim, breaking at its sharpest corner alone.
+        runs = _loop_runs(rim, list(range(n)))
+        shift = _steps_run_shift(room, pool, runs)
         for i in range(n):
             a, b = rim[i], rim[(i + 1) % n]
             dx, dy = b[0] - a[0], b[1] - a[1]
@@ -245,7 +274,7 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
                     ts.append(t)        # a crossing a hair from another is one corner
             ts.append(1.0)
             normal = (-dy / run, dx / run, 0.0)          # into the pit
-            scale = mb._uv_scale[floor_mat]
+            scale = mb._uv_scale[stone_mat]
             for t0, t1 in zip(ts, ts[1:]):
                 if t1 - t0 < 1e-7:
                     continue
@@ -255,11 +284,11 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
                 if any(_strictly_inside(mid, k) for k in kin):
                     continue
                 hp, hq = on[t0], on[t1]
-                s0, s1 = t0 * run, t1 * run
+                s0, s1 = runs[i] + shift + t0 * run, runs[i] + shift + t1 * run
                 mb._add_face([(p[0], p[1], pool.bed), (p[0], p[1], hp), (q[0], q[1], hq), (q[0], q[1], pool.bed)],
                              [(-s0 * scale, -pool.bed * scale), (-s0 * scale, -hp * scale),
                               (-s1 * scale, -hq * scale), (-s1 * scale, -pool.bed * scale)],
-                             normal, floor_mat)
+                             normal, stone_mat)
         # The bed meets its sides edge to edge (step 252, S-252-Req-1): its ring is every
         # side's foot, split where the sides split, fanned from its middle (the ring is
         # convex, its extra points on the rim's edges) so no piece is a sliver.
@@ -275,18 +304,17 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
         mb._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
         if pool.form != "lava":
             continue                    # a fissure glows in its crack, with no vent
-        mb._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
-                     floor_mat, lava_mat)
+        mb._add_vent(pool, pool.surface + VENT_RISE * (room.floor_z - pool.surface), h,
+                     stone_mat, lava_mat)
         mb._add_lavafall(room, spec, pool, tris, h, lava_mat)
     # A pool's island and its footbridge (step 328): closed solids, their tops floor.
     from ..semantics import FOOTBRIDGE_DECK, lava_islands
     beds = {pool.stem: pool.bed for pool in pools}
-    wall_mat = mb.material_id(spec.materials[room.wall_material])
     for island, deck in lava_islands(spec, room):
         top = room.floor_z + island.height
         mb._add_solid(island.plan, beds.get(island.steps_side, top - FOOTBRIDGE_DECK), top,
-                      wall_mat, floor_mat, walkable=True)
-        mb._add_solid(deck.plan, top - FOOTBRIDGE_DECK, top, wall_mat, floor_mat, walkable=True)
+                      stone_mat, floor_mat, walkable=True)
+        mb._add_solid(deck.plan, top - FOOTBRIDGE_DECK, top, stone_mat, floor_mat, walkable=True)
 
 
 def _lava_quad(mb, corners, normal, lava_mat: int) -> None:
@@ -396,12 +424,14 @@ def _add_quad_flags(mb, corners, normal, mat: int, flags: int) -> None:
 
 
 def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> None:
-    """The pool's source: a rock cone from the bed to ``top`` toward the pool's far end
-    (``vent_plan``), a lava sheet in its crater and a crack of lava down its side that
-    faces the pool's middle into the sheet. Its sides are too steep to stand on. A rock face
-    lies under the sheet: a liquid hides nothing, so without it a look over the lip went out
-    through the inside of the cone (S-489)."""
-    from ..geometry import FLAG_PASSABLE, VENT_CRACK, VENT_CRATER, VENT_PROUD, VENT_SIDES, vent_plan
+    """The pool's source: a cup of rock from the bed to ``top`` toward the pool's far end
+    (``vent_plan``), a lava sheet in it and a crack of lava down its side that faces the
+    pool's middle into the pool. Its sides are too steep to stand on. Inside, a funnel of
+    rock runs from the lip down to one point under the sheet: a liquid hides nothing, so
+    without it a look over the lip went out through the inside of the cup (S-489), and a
+    level face there would be a floor under lava."""
+    from ..geometry import (FLAG_PASSABLE, VENT_CRACK, VENT_CRATER, VENT_FUNNEL, VENT_PROUD,
+                            VENT_SIDES, vent_plan)
     plan = vent_plan(pool.rim, h)
     if plan is None:
         return
@@ -413,6 +443,11 @@ def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> N
     base = [(mx + rb * math.cos(t), my + rb * math.sin(t)) for t in ang]
     ring = [(mx + rt * math.cos(t), my + rt * math.sin(t)) for t in ang]
     best, best_dot = 0, -2.0
+    # The funnel: how far its point lies under the lip, and the slant of its sides' normals.
+    deep = VENT_FUNNEL * rt
+    across = rt * math.cos(math.pi / n)
+    steep, level = deep / math.hypot(deep, across), across / math.hypot(deep, across)
+    uv = mb._uv_scale[rock_mat]
     for k in range(n):
         k2 = (k + 1) % n
         mid = (ang[k] + ang[k2] + (2 * math.pi if k2 == 0 else 0)) / 2
@@ -423,15 +458,14 @@ def _add_vent(mb, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> N
         mb._add_quad_flags([(base[k][0], base[k][1], pool.bed), (base[k2][0], base[k2][1], pool.bed),
                             (ring[k2][0], ring[k2][1], top), (ring[k][0], ring[k][1], top)],
                            normal, rock_mat, 0)
-        # The crater's lip, facing in, down past the sheet to the rock under it.
-        mb._add_quad_flags([(ring[k2][0], ring[k2][1], top - 2 * VENT_CRATER),
-                            (ring[k][0], ring[k][1], top - 2 * VENT_CRATER),
-                            (ring[k][0], ring[k][1], top), (ring[k2][0], ring[k2][1], top)],
-                           (-nx, -ny, 0.0), rock_mat, 0)
+        # The crater: from the lip down to the funnel's point.
+        corners = [ring[k], ring[k2], (mx, my)]
+        mb._add_face([(*ring[k], top), (*ring[k2], top), (mx, my, top - deep)],
+                     [(x * uv, -y * uv) for x, y in corners],
+                     (-nx * steep, -ny * steep, level), rock_mat)
         dot = nx * (cx - mx) + ny * (cy - my)
         if dot > best_dot:
             best, best_dot = k, dot
-    mb._add_flat(ring, top - 2 * VENT_CRATER, rock_mat, 0)    # rock collides (the format gate)
     mb._add_flat(ring, top - VENT_CRATER, lava_mat, FLAG_PASSABLE)
     # The crack: the middle of the chosen side, from the lip down to the sheet.
     k, k2 = best, (best + 1) % n

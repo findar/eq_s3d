@@ -162,16 +162,8 @@ def carving(e: Entry) -> Optional[Tuple[float, float, float, float]]:
     """A matched tile's carved area (x0, y0, x1, y1) in tile pixels, or ``None``."""
     if e.slot["layout"] not in ("frieze", "panel") or not e.wall:
         return None
-    from .matched import layout_of
-    wall = _wall_picture(e)
-    lay = layout_of(wall) if wall is not None else None
-    if not lay:
-        return None
-    if e.slot["layout"] == "frieze":
-        y0, y1 = lay["frieze"]
-        return (0.0, y0, 256.0, y1)
-    y0, y1, x0, x1 = lay["panel"]
-    return (x0, y0, x1, y1)
+    from .factory import brief_carving
+    return brief_carving(e.name, e.color)
 
 
 def bed_joints(e: Entry) -> Optional[Tuple[float, float]]:
