@@ -46,7 +46,7 @@ Expected merges into master: 3.
   - Card: [cards/07-look.md](cards/07-look.md)
   - Type: human · Size: S · Depends: 6
 
-- [ ] 9. Nothing before a door, and something in every big room
+- [x] 9. Nothing before a door, and something in every big room
   - Card: [cards/09-room-rules.md](cards/09-room-rules.md)
   - Type: agent · Size: M · Depends: 1, S-494/11, S-500/15
   - Held: allowed by the lead, in the gap before phase 5's step 5: in `generators/room_layouts.py` `RoomGrid`, `place`, `_bare_floor` to `_break_up`, `apply_features` and what is new
