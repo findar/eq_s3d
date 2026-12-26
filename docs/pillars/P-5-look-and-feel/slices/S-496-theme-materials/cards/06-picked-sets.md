@@ -8,7 +8,8 @@ The picked sets of [task 2](02-pick.md) are in `packs/painted_all/`, under the n
 ## Done when
 - [ ] Every picture of the four picked sets is in the pack, with its lines in `ledger.json` and `SOURCE.md`, and, where a zone has another name for the same picture, in `pack.toml`.
 - [ ] Each picture is made by a recipe in the art pipeline, painted by its ComfyUI, with its seed and words in the ledger: a candidate from a trial script is made again there first. Where the recipe's picture isn't the one that was picked, the lead sees it before it is released.
-- [ ] Your report names the theme file each set was drawn with: task 3 writes its rows into the project.
+- [ ] Each fingerprint in the ledger is taken from the brief of the final theme file, in [`candidates/picked/`](../candidates/picked) (`stage.py brief candidates/picked/<theme>.toml`): its colours and words are part of the fingerprint, and task 3 puts those files in the project as they are.
+- [ ] The iron city's door casing, `craft_door_iron_wall`, is painted in the plates' own iron. It is a new picture: the owner sees it first, on a built door before and after. A stone wall's frame needs none ([step 500 task 11](../../S-500-misfits/tasks.md) cuts it from the wall).
 
 ## Pitfalls
 - Nothing asks for these names until task 3's rows are in, so the pack's own checks may call them unused on this branch. That is why it isn't merged alone.

@@ -14,6 +14,9 @@ python docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/candidates/st
 ```
 
 - A theme file is one of the files in this folder; its name alone will do (`war_city.toml`).
+  [`picked/`](picked) holds the four as they go into the project once the owner has picked: the
+  theme's own file with the picked set's rows, and colours and words that say what its pictures
+  show. A picture is accepted against the brief written from those.
 - `build` builds the zone and lists each material name it asks for. A set is one
   `<material name>.png` for each name that starts with the theme's name, 256 x 256. A doorway
   frame (`..._doorframe_wall`) needs none: it is cut from its wall.

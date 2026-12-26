@@ -6,7 +6,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 [S-496-Req-1](../requirements.md#s-496-req-1) and [S-496-Req-3](../requirements.md#s-496-req-3), on the branch that holds [the picked pictures](06-picked-sets.md).
 
 ## Done when
-- [ ] Four `Behaviour:` commits, one a theme: the picked candidate's `colours_hold = "every zone"`, its `[colours]` and its `[[surfaces]]` rows go into the theme's own file, and only the cases `python scripts/equiv.py check` names are re-recorded. Each body lists them. A case of another theme that moved is a bug.
+- [ ] Four `Behaviour:` commits, one a theme: its file in [`candidates/picked/`](../candidates/picked) takes the place of the theme's own (that file, with `colours_hold = "every zone"`, the picked set's rows, and colours and words for what its pictures show), and only the cases `python scripts/equiv.py check` names are re-recorded. Each body lists them. A case of another theme that moved is a bug.
 - [ ] That one line lays the mine's and the warren's zones anew (room sizes, outlines, corridor paths), so their cases differ in more than materials: the body says so. Every open look in [`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md) on one of the four themes is pointed at a room or corridor that still shows its case (488.1 names a mine's `corr_2` and `corr_17` at seed 4).
 - [ ] A test plans each of the four themes (graph, 16 rooms, seeds 1 to 3) and finds no `dungeon_*` wall or floor, and each wall, floor and roof the picked rows name resolves to its row. It fails on master.
 - [ ] `test_new_palettes_only_in_multi_district_zones` in `tests/test_district_purposes.py` pins the old behaviour for these four: it becomes the opposite check. `_NO_ROW` and the row counts in `tests/test_theme_files.py` change too.
