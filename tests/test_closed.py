@@ -522,7 +522,7 @@ def test_a_walls_sloping_foot_stays_on_its_floor_where_a_sill_cuts_it(drop):
         mb.add_quad((0.0, y, 0.0), (0.0, y, course), (length, y, course - drop), (length, y, -drop),
                     normal=(0.0, -np.sign(y), 0.0), material=wall)
 
-    mb._cut_sill(0, 0, 0.0, 1.0, -half, half, 0.0, floor, sill)
+    mb._cut_sill(0, 0, 0.0, 1.0, -half, half, 0.0, floor, sill, sill_depth=8.0)
 
     foot = [mb.vertices[i] for p in mb.polygons if p.material == wall
             for i in (p.v1, p.v2, p.v3)]
