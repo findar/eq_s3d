@@ -59,9 +59,10 @@ def plinth(outline: Sequence[Flat], base: float, top: float, stone, rng: random.
 
 def _dressed_levels(height: float, width: float, corners: int) -> List[Tuple[float, float]]:
     """The rings of a dressed block as (height over its foot, how far out of the outline), foot to
-    top. Two rings at one height make a ledge."""
-    cap = min(max(0.26 * height, 0.8), 1.8)
-    foot = min(max(0.18 * height, 0.6), 1.4)
+    top. Two rings at one height make a ledge. No ring stands under the one before it: a very low
+    block's cap takes at most 0.55 of it, and its foot course most of what is left."""
+    cap = min(max(0.26 * height, 0.8), 1.8, 0.55 * height)
+    foot = min(max(0.18 * height, 0.6), 1.4, 0.6 * (height - cap))
     lean = -min(max(0.12 * width, 0.7), 1.5)
     if corners >= 7:                        # no room in 44 triangles for more than a lip
         return [(0, 0), (height - cap, lean), (height, 0.35)]
@@ -99,7 +100,7 @@ def _stump(points: List[Flat], base: float, top: float, stone, rng: random.Rando
     corners uneven and its foot on the outline. In a zone that names no rock it is built even, as a
     dressed block is."""
     height, width = top - base, narrowest(points)
-    cap = min(max(0.28 * height, 0.9), 2.4)
+    cap = min(max(0.28 * height, 0.9), 2.4, height)
     deep = -min(max(0.18 * width, 0.8), 1.5)
     levels = [(0, 0), (height - cap * 0.6, 0.55 * deep), (height, deep - 0.3)]
     rings = [at_height(points, base)]

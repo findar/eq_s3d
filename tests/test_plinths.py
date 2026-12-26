@@ -19,7 +19,7 @@ from core.ter import TerFile
 from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
 from generators.room_features import PLINTH
 from generators.shapes.courses import corners_of, moved
-from generators.shapes.plinth import CAP_OUT, MOST_FACES, stands_on
+from generators.shapes.plinth import CAP_OUT, MOST_FACES, _dressed_levels, stands_on
 from generators.stonework import DRESSED, stone_of
 
 AGENT = AgentModel()
@@ -133,3 +133,14 @@ def test_no_face_of_it_is_floor_and_the_room_still_walks(built):
     every, normals, _names = _arrays(ter)
     tops = feature_top_faces(every, normals[:, 2] > 0, spec)
     assert not surface.standable[:len(every)][tops].any()
+
+
+@pytest.mark.parametrize("height", (0.3, 0.8, 1.0, 1.4, 1.5, 2.0, 3.0))
+def test_a_very_low_block_still_rises_ring_on_ring(height):
+    """Its cap and its foot course never cross, whatever its height: no ring stands under the one
+    before it, and two rings at one height are a ledge, which stands further out or in."""
+    for corners in (4, 6, 8):
+        levels = _dressed_levels(height, 6.0, corners)
+        assert levels[0][0] == 0 and levels[-1][0] == pytest.approx(height)
+        for (z0, out0), (z1, out1) in zip(levels, levels[1:]):
+            assert z1 >= z0 and (z1 > z0 or out1 != out0), levels
