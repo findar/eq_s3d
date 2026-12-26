@@ -55,7 +55,7 @@ Expected merges into master: 7: tasks 1 to 3; the sheets; the picked floors; the
   - Owns: `packs/painted_all/`, `tests/test_pack_textures.py`
   - Where: the art pipeline's session; the lead merges
 
-- [ ] 11. A stone frame is cut from its wall
+- [x] 11. A stone frame is cut from its wall
   - Card: [cards/11-cut-frame.md](cards/11-cut-frame.md)
   - Type: agent · Size: M · Depends: 2, 5, 6
   - Owns: `rules/doors/themes.toml`, `generators/transitions.py` (`finish_transitions`, `load_doorways`, `_doorways_file`, `doorway_material` only), `generators/textures/recipes.py` (`resolve` only), `generators/textures/factory.py`, `generators/textures/matched.py` (one new function), `generators/textures/brief.py` (`widen`, `collect` only), `generators/material_zone.py` (doorways only), `scripts/texture_gallery.py`, `styles/texture_sheet.json` (the doorway sheet's "what" only), `packs/painted_all/` (one picture out), `tests/test_transition_rules.py`, `tests/test_theme_colours.py`, `tests/test_material_test_zone.py`, `rules/_templates/doors.toml`, `tests/fixtures/brief/tomb/`, `tests/fixtures/material_snapshot.json`, and any other test that names a stone doorway picture; the texture gallery, the corpus and pins, made again
