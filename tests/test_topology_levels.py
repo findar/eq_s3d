@@ -268,10 +268,11 @@ GOLDENS = {
     # not a vertical rule, so it fires at flat too), so the graph and every room move.
     # Recaptured at the merge of S-455 task 10 with S-406 task 6: both changes together
     # (24c8b673 with the hall alone, 8b9a6b1c with the roofs alone).
+    # Recaptured by S-500 task 15: a fallen rock in a laid room names its rock, a material more.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "655be4bcf7b3e124c9985cee47a5587494b152ac7e7af40a26f2403cc8a986e0"),
+             "e89e2ce570a8e54c446932d0301c02c93135fc5109f149ff42440db23f1fddd6"),
 }
 
 

@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
     from ..room_features import BOULDER, PIT, SUNKEN
+    from ..room_layouts import rubble_material
     from .liquids import _stone_name
     if not room.features:
         return
@@ -25,7 +26,9 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
             mb._add_cut_ramp(feat, room, spec, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
             continue
         if feat.kind == BOULDER:
-            _add_boulder(mb, feat, room, wall_mat)
+            # a zone saved before boulders had a rock of their own keeps them in its wall
+            rock = spec.materials.get(rubble_material(room))
+            _add_boulder(mb, feat, room, mb.material_id(rock) if rock else wall_mat)
             continue
         top = feat.height if feat.height > 0 else room.height
         mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,

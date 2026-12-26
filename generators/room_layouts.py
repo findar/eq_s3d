@@ -23,6 +23,7 @@ from scipy.ndimage import binary_dilation, distance_transform_edt, label
 from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, PILLAR, PIT, PLINTH, POI, SUNKEN, Feature,
                             CUT, ROUGH, SQUARE, dais_plan, solid_plan)
 from .semantics import ROOM_TYPES
+from .textures.recipes import NATURAL, resolve as resolve_recipe
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import _Checker, _is_number, _one_of, _read_toml
 
@@ -1780,6 +1781,40 @@ def _floor_poi(grid: RoomGrid, purpose: str, taken: Sequence[Feature]) -> Option
     return POI(purpose, float(x), float(y), grid.z0 + _lift_at(grid.room, x, y))
 
 
+def _is_natural(material: str) -> bool:
+    """Whether ``material``'s picture is raw rock, earth or ice (``recipes.NATURAL``)."""
+    recipe = resolve_recipe(material)
+    return recipe is not None and recipe.family in NATURAL
+
+
+def _stone_wall(room) -> str:
+    """The wall whose stone ``room`` is built of: its ``wall_base`` where it has one (bones
+    stand on the dungeon's stone), else its wall."""
+    return room.wall_base or room.wall_material
+
+
+def rubble_material(room) -> str:
+    """The material a fallen rock in ``room`` wears (S-500-Req-13): the wall where that is
+    natural, else the rock wall of the set the room's stone belongs to, so it is not papered
+    with that wall's courses."""
+    stone = _stone_wall(room)
+    if _is_natural(room.wall_material) or not stone.endswith("_wall"):
+        return room.wall_material
+    return stone if _is_natural(stone) else f"{stone[:-len('wall')]}rock_wall"
+
+
+def _add_rubble_material(spec, room) -> None:
+    """Name in the spec the material ``room``'s fallen rocks wear, in the colour and shader of
+    the wall its set was taken from. Nothing is added where the room has no boulder, or where
+    the spec has the material already."""
+    name = rubble_material(room)
+    if name in spec.materials or not any(f.kind == BOULDER for f in room.features):
+        return
+    stone = spec.materials[_stone_wall(room)]
+    spec.add_material(name, f"{name}.dds", shader=stone.shader, color=stone.color,
+                      description="fallen rock")
+
+
 def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DENSITY,
                    extra_doors=None) -> None:
     """Stand each room's recipe in it, last, after its walls. Each room draws from its own
@@ -1820,6 +1855,7 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
                                   if "dais_room" in record else None),
                        break_up=(record.get("scales") or {}).get(STRUCTURE, AS_WRITTEN) > 0)
         room.features, room.pois = placed.features, placed.pois
+        _add_rubble_material(spec, room)
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):
             want.append("boss")

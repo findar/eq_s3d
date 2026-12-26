@@ -261,6 +261,29 @@ def test_a_rock_roof_or_floor_with_no_picture_takes_its_walls(tmp_path):
     assert drawn("temple_floor") is None
 
 
+def test_a_rock_wall_with_no_picture_takes_its_rock_floors(tmp_path):
+    """S-500: an iron war city has a painted rock floor and no rock wall. A rock floor and a
+    rock wall stand in for each other, and where neither is painted the search ends."""
+    from generators.textures.packed import find
+    names = ("war_city_rock_floor", "tomb_rock_wall", "temple_rock_wall", "temple_rock_floor")
+    textures = "".join(f'{n} = {{ slot = "surface" }}\n' for n in names)
+    pictures = {f"{name}.png": _noise(i) for i, name in enumerate(names)}
+    pack = read(_pack(tmp_path / "rock", "rock", textures, pictures))
+
+    def drawn(name):
+        found = find([pack], name)
+        return None if found is None else found.picture.file
+
+    for name in ("war_city_rock_wall", "war_city_rock_ceiling", "war_city_abandoned_rock_wall"):
+        assert drawn(name) == "war_city_rock_floor.png", name
+    assert drawn("tomb_rock_floor") == "tomb_rock_wall.png"
+    assert drawn("temple_rock_wall") == "temple_rock_wall.png"
+    assert drawn("temple_rock_floor") == "temple_rock_floor.png"
+    for name in ("mine_delve_rock_wall", "mine_delve_rock_floor", "mine_delve_rock_ceiling",
+                 "war_city_wall", "war_city_ceiling"):
+        assert drawn(name) is None, name
+
+
 # ---- A solid picture shows no mark that repeats (S-500 task 10) ----
 
 #: The strongest mark a solid picture may have. The rock with one slanting crack scored 0.28 to
