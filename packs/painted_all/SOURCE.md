@@ -6,10 +6,10 @@ whole.
 
 | | |
 |---|---|
-| What | 58 wall, bone wall, floor, ceiling, cornice, sill, door frame, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 4 liquids, 256 pixels a side |
+| What | 78 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 4 liquids, 256 pixels a side |
 | Author | Andrew Hodge |
 | Licence | MIT |
-| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `299293f`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
+| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `8b69aff`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
 | Accepted | 2026-12-23 to 25, by the owner, from the pipeline's contact sheets |
 
 [`ledger.json`](ledger.json) says, for each picture, the brief it answers (a fingerprint of the
@@ -31,8 +31,10 @@ its movement are put in by code. One repeat covers 40 units, the size the
 owner picked them at. A zone whose water or slime is another liquid (blood, venom, holy water) still
 draws the generator's own.
 
-Five themes (corrupted sanctum, mine delve, warren, war
-city, and no theme) share the plain `dungeon_` pictures.
+The mine delve, the warren, the war city and the corrupted sanctum have had pictures of their own since
+step 496; before that they shared the plain `dungeon_` ones, which a dungeon of no theme draws. Code
+draws some of what shows on them: the coal's faint blue sheen, the scoop marks in the warren's clay,
+the war city's rivets and bolts, and the blood in the sanctum's joints.
 
 A dungeon build reads this folder with no setting, after any pack it is asked for and any
 `EQ_S3D_PACKS` names (step 501). Cities and wilderness draw what they drew.

@@ -70,3 +70,23 @@ liquid_lava = { slot = "liquid", frames = ["liquid_lava_f02.png", "liquid_lava_f
 liquid_dark_water = { slot = "liquid", frames = ["liquid_dark_water_f02.png", "liquid_dark_water_f03.png", "liquid_dark_water_f04.png", "liquid_dark_water_f05.png", "liquid_dark_water_f06.png", "liquid_dark_water_f07.png", "liquid_dark_water_f08.png"], frame_ms = 260, repeat = 40 }
 liquid_slime = { slot = "liquid", frames = ["liquid_slime_f02.png", "liquid_slime_f03.png", "liquid_slime_f04.png", "liquid_slime_f05.png", "liquid_slime_f06.png", "liquid_slime_f07.png", "liquid_slime_f08.png"], frame_ms = 240, repeat = 40 }
 liquid_dark_water_fall = { slot = "liquid", frames = ["liquid_dark_water_fall_f02.png", "liquid_dark_water_fall_f03.png", "liquid_dark_water_fall_f04.png", "liquid_dark_water_fall_f05.png", "liquid_dark_water_fall_f06.png", "liquid_dark_water_fall_f07.png", "liquid_dark_water_fall_f08.png", "liquid_dark_water_fall_f09.png", "liquid_dark_water_fall_f10.png", "liquid_dark_water_fall_f11.png", "liquid_dark_water_fall_f12.png", "liquid_dark_water_fall_f13.png", "liquid_dark_water_fall_f14.png", "liquid_dark_water_fall_f15.png", "liquid_dark_water_fall_f16.png"], frame_ms = 130, repeat = 40 }
+mine_delve_ceiling = { slot = "surface" }
+mine_delve_floor = { slot = "surface" }
+mine_delve_wall = { slot = "surface" }
+warren_ceiling = { slot = "surface" }
+warren_floor = { slot = "surface" }
+warren_wall = { slot = "surface" }
+war_city_ceiling = { slot = "surface" }
+war_city_floor = { slot = "surface" }
+war_city_rock_floor = { slot = "surface" }
+war_city_wall = { slot = "surface" }
+craft_door_iron_wall = { slot = "door_surround" }
+corrupted_sanctum_doorframe_wall = { slot = "doorframe" }
+corrupted_sanctum_frieze_wall = { slot = "frieze" }
+corrupted_sanctum_panel_wall = { slot = "panel" }
+corrupted_sanctum_ceiling = { slot = "surface" }
+corrupted_sanctum_floor = { slot = "surface" }
+corrupted_sanctum_rock_ceiling = { slot = "surface" }
+corrupted_sanctum_rock_floor = { slot = "surface" }
+corrupted_sanctum_rock_wall = { slot = "surface" }
+corrupted_sanctum_wall = { slot = "surface" }
