@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import random
 import struct
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
@@ -329,66 +330,198 @@ def _lava_quad(mb, corners, normal, lava_mat: int) -> None:
 
 
 def _add_lavafall(mb, room: RoomSpec, spec: ZoneSpec, pool, tris, h: float, lava_mat: int) -> None:
-    """A forge pool's lavafall (step 328, S-328-Req-3): at ``LAVAFALL_CHANCE`` (drawn from
-    the pool's stem), where a wall with no door stands within ``LAVAFALL_REACH_H`` of the
-    rim, a passable lava strip ``LAVAFALL_WIDTH_H`` wide a hair proud of the wall from its
-    top to the floor, across the floor to the rim and down the pit's side to the sheet.
-    Mesh only: it changes no collision (``lavafall_path``)."""
-    from ..geometry import LAVAFALL_OVER, LAVAFALL_PROUD, LAVAFALL_STEP, lavafall_path
+    """A forge pool's lavafall (step 328, S-328-Req-3; its shape S-500-Req-15): at
+    ``LAVAFALL_CHANCE`` (drawn from the pool's stem), where a wall with no door stands within
+    ``LAVAFALL_REACH_H`` of the rim, passable lava comes out of a crack in that wall, runs
+    down it, lies on the floor to the rim and pours down the pit's side to the sheet
+    (``shapes.lavafall``). On the wall all of it takes its picture from one direction, so
+    the lava runs on over every fold. Mesh only: it changes no collision
+    (``lavafall_path``)."""
+    from ..geometry import LAVAFALL_OVER, LAVAFALL_PROUD, lavafall_path
+    from ..shapes.lavafall import lava_fall, split_at
     path = lavafall_path(room, spec, pool, h)
     if path is None:
         return
-    wall, rim = path
-    cx = sum(q[0] for q in pool.rim) / len(pool.rim)
-    cy = sum(q[1] for q in pool.rim) / len(pool.rim)
-    # Each wall edge's normal toward the pool, then each wall point moved off the wall once,
-    # along its edges' mean, so the quads meeting there share it exactly.
-    normals = []
-    for (p, _lp, _hp), (q, _lq, _hq) in zip(wall, wall[1:]):
-        ex, ey = q[0] - p[0], q[1] - p[1]
-        run = math.hypot(ex, ey) or 1.0
-        nx, ny = -ey / run, ex / run
-        if nx * (cx - p[0]) + ny * (cy - p[1]) < 0:
-            nx, ny = -nx, -ny
-        normals.append((nx, ny))
-    off = []
-    for k, (p, _lo, _hi) in enumerate(wall):
-        near = normals[max(0, k - 1):k + 1]
-        mx, my = sum(n[0] for n in near), sum(n[1] for n in near)
-        ml = math.hypot(mx, my) or 1.0
-        off.append((p[0] + mx / ml * LAVAFALL_PROUD, p[1] + my / ml * LAVAFALL_PROUD))
-    for k, ((p, lo_p, hi_p), (q, lo_q, hi_q)) in enumerate(zip(wall, wall[1:])):
-        if math.dist(p, q) < 1e-6:
-            continue
-        (px, py), (qx, qy) = off[k], off[k + 1]
-        mb._lava_quad([(px, py, lo_p), (qx, qy, lo_q), (qx, qy, hi_q), (px, py, hi_p)],
-                      (*normals[k], 0.0), lava_mat)
-    # Across the floor: from the wall's foot to the rim, a hair over the floor.
-    feet = off
-    for k in range(len(feet) - 1):
-        a0, a1, b0, b1 = feet[k], feet[k + 1], rim[k], rim[k + 1]
-        n = max(1, math.ceil(max(math.dist(a0, b0), math.dist(a1, b1)) / LAVAFALL_STEP))
+    wall = _FallWall(path[0], pool.rim)
+    fall = lava_fall(wall.length, h, random.Random(f"lavafall shape:{pool.stem}:{room.id}"))
+    middle = wall.length / 2
+    face = wall.normal(middle)
+
+    heights: Dict[Tuple[float, float], float] = {}
+
+    def on_floor(x: float, y: float):
+        """The point a hair over the floor at (x, y)."""
+        z = heights.get((x, y))
+        if z is None:
+            z = heights[(x, y)] = _floor_z_at(tris, x, y) + LAVAFALL_OVER
+        return (x, y, z)
+
+    for flat in fall.wall:
+        for piece in split_at(flat, wall.turns):
+            _lava_face(mb, [wall.point(s, share, LAVAFALL_PROUD + out) for s, share, out in piece],
+                       (face[0], face[1], 0.0), lava_mat)
+
+    # The rim under the fall: distances along it run the way the wall's do.
+    ring = _Ring(pool.rim)
+    at = ring.nearest(*wall.point(middle, 0.0, 0.0)[:2])
+    (ax, ay), (bx, by) = wall.point(middle - 1.0, 0.0, 0.0)[:2], wall.point(middle + 1.0, 0.0, 0.0)[:2]
+    tx, ty = (bx - ax) / (math.dist((ax, ay), (bx, by)) or 1.0), (by - ay) / (math.dist((ax, ay), (bx, by)) or 1.0)
+    rx, ry = ring.tangent(at)
+    way = 1.0 if tx * rx + ty * ry >= 0 else -1.0
+    brink = [ring.point(at + way * along) for along in fall.drip[0][1]]
+
+    # The puddle: from the flow's own foot (the same corners) to the rim.
+    foot = [wall.point(s, share, LAVAFALL_PROUD + out) for s, share, out in fall.foot]
+    lanes = [[(x, y, z + LAVAFALL_OVER) for x, y, z in foot]]
+    for share, shifts in fall.puddle:
+        lanes.append([on_floor(x + (bx_ - x) * share + tx * shift, y + (by_ - y) * share + ty * shift)
+                      for (x, y, _), (bx_, by_), shift in zip(foot, brink, shifts)])
+    for low, high in zip(lanes, lanes[1:]):
+        for i in range(len(low) - 1):
+            _lava_face(mb, [low[i], low[i + 1], high[i + 1], high[i]], (0.0, 0.0, 1.0), lava_mat)
+
+    # Over the rim and down the pit's side, a hair into the pit.
+    top = lanes[-1]
+    rows = [top]
+    for share, alongs, outs in fall.drip[1:]:
         row = []
-        for t in range(n + 1):
-            f = t / n
-            row.append([(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f) for a, b in ((a0, b0), (a1, b1))])
-        for (p0, p1), (q0, q1) in zip(row, row[1:]):
-            quad = [(x, y, _floor_z_at(tris, x, y) + LAVAFALL_OVER) for x, y in (p0, p1, q1, q0)]
-            if _poly_area_2d([c[:2] for c in quad]) > 1e-6:
-                mb._lava_quad(quad, (0.0, 0.0, 1.0), lava_mat)
-    # Down the pit's side to the sheet, a hair inside the rim.
-    for a, b in zip(rim, rim[1:]):
-        if math.dist(a, b) < 1e-6:
-            continue
-        pts = []
-        for x, y in (a, b):
-            dx, dy = cx - x, cy - y
-            dl = math.hypot(dx, dy) or 1.0
-            pts.append((x + dx / dl * LAVAFALL_PROUD, y + dy / dl * LAVAFALL_PROUD, _floor_z_at(tris, x, y)))
-        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        dl = math.hypot(cx - mx, cy - my) or 1.0
-        mb._lava_quad([(pts[0][0], pts[0][1], pool.surface), (pts[1][0], pts[1][1], pool.surface),
-                       pts[1], pts[0]], ((cx - mx) / dl, (cy - my) / dl, 0.0), lava_mat)
+        for (_, _, z), along, out in zip(top, alongs, outs):
+            x, y = ring.point(at + way * along)
+            nx, ny = ring.inward(at + way * along)
+            row.append((x + nx * (LAVAFALL_PROUD + out), y + ny * (LAVAFALL_PROUD + out),
+                        z - (z - pool.surface) * share))
+        rows.append(row)
+    into = ring.inward(at)
+    for high, low in zip(rows, rows[1:]):
+        for i in range(len(low) - 1):
+            _lava_face(mb, [low[i], low[i + 1], high[i + 1], high[i]], (into[0], into[1], 0.0), lava_mat)
+
+
+class _FallWall:
+    """The run of wall a lavafall comes down: ``lavafall_path``'s (plan point, foot z, top z)
+    each, with the pool ``rim`` it faces."""
+
+    def __init__(self, run, rim) -> None:
+        self.run = [p for i, p in enumerate(run) if i == 0 or math.dist(p[0], run[i - 1][0]) > 1e-6]
+        self.at = [0.0]
+        for (p, _, _), (q, _, _) in zip(self.run, self.run[1:]):
+            self.at.append(self.at[-1] + math.dist(p, q))
+        self.length = self.at[-1]
+        cx = sum(q[0] for q in rim) / len(rim)
+        cy = sum(q[1] for q in rim) / len(rim)
+        self.normals = []
+        for (p, _, _), (q, _, _) in zip(self.run, self.run[1:]):
+            ex, ey = q[0] - p[0], q[1] - p[1]
+            nx, ny = -ey / math.hypot(ex, ey), ex / math.hypot(ex, ey)
+            if nx * (cx - p[0]) + ny * (cy - p[1]) < 0:
+                nx, ny = -nx, -ny
+            self.normals.append((nx, ny))
+        #: The distances along the run where it turns or its foot or top bends.
+        self.turns = self.at[1:-1]
+
+    def _piece(self, s: float) -> int:
+        return next((k for k in range(len(self.normals)) if s <= self.at[k + 1] + 1e-9),
+                    len(self.normals) - 1)
+
+    def normal(self, s: float) -> Tuple[float, float]:
+        """The wall's way into the room ``s`` along; at a corner, the way that stands a
+        distance out of both walls."""
+        k = self._piece(s)
+        nx, ny = self.normals[k]
+        for other, corner in ((k - 1, k), (k + 1, k + 1)):
+            if 0 <= other < len(self.normals) and abs(s - self.at[corner]) < 1e-6:
+                mx, my = self.normals[other]
+                lean = max(1.0 + nx * mx + ny * my, 0.5)
+                return (nx + mx) / lean, (ny + my) / lean
+        return nx, ny
+
+    def point(self, s: float, share: float, out: float) -> Tuple[float, float, float]:
+        """The point ``s`` along the run, ``share`` of the wall's height up, ``out`` from it."""
+        s = min(max(s, 0.0), self.length)
+        k = self._piece(s)
+        (p, lo_p, hi_p), (q, lo_q, hi_q) = self.run[k], self.run[k + 1]
+        t = (s - self.at[k]) / (self.at[k + 1] - self.at[k])
+        nx, ny = self.normal(s)
+        lo, hi = lo_p + (lo_q - lo_p) * t, hi_p + (hi_q - hi_p) * t
+        return (p[0] + (q[0] - p[0]) * t + nx * out, p[1] + (q[1] - p[1]) * t + ny * out,
+                lo + (hi - lo) * share)
+
+
+class _Ring:
+    """A pool's rim walked round by distance."""
+
+    def __init__(self, rim) -> None:
+        self.points = [tuple(p) for i, p in enumerate(rim) if math.dist(p, rim[i - 1]) > 1e-6]
+        n = len(self.points)
+        self.sides = [(self.points[i], self.points[(i + 1) % n]) for i in range(n)]
+        self.at = [0.0]
+        for a, b in self.sides:
+            self.at.append(self.at[-1] + math.dist(a, b))
+        self.middle = (sum(p[0] for p in self.points) / n, sum(p[1] for p in self.points) / n)
+
+    def _side(self, s: float):
+        s %= self.at[-1]
+        k = next(k for k in range(len(self.sides)) if s <= self.at[k + 1])
+        a, b = self.sides[k]
+        return k, (s - self.at[k]) / (self.at[k + 1] - self.at[k]), a, b
+
+    def point(self, s: float) -> Tuple[float, float]:
+        _, t, a, b = self._side(s)
+        return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+
+    def tangent(self, s: float) -> Tuple[float, float]:
+        k, _, a, b = self._side(s)
+        run = self.at[k + 1] - self.at[k]
+        return (b[0] - a[0]) / run, (b[1] - a[1]) / run
+
+    def inward(self, s: float) -> Tuple[float, float]:
+        """The way into the pit from the rim ``s`` round."""
+        tx, ty = self.tangent(s)
+        x, y = self.point(s)
+        nx, ny = -ty, tx
+        if nx * (self.middle[0] - x) + ny * (self.middle[1] - y) < 0:
+            nx, ny = ty, -tx
+        return nx, ny
+
+    def nearest(self, x: float, y: float) -> float:
+        """The distance round to the rim's point nearest (x, y)."""
+        best = (math.inf, 0.0)
+        for k, ((ax, ay), (bx, by)) in enumerate(self.sides):
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+            gap = math.hypot(x - ax - dx * t, y - ay - dy * t)
+            if gap < best[0]:
+                best = (gap, self.at[k] + t * (self.at[k + 1] - self.at[k]))
+        return best[1]
+
+
+def _lava_face(mb, corners, normal, lava_mat: int) -> None:
+    """A passable lava face over the convex ``corners``, turned to face ``normal``, its
+    picture laid as a quad facing ``normal`` lays it (``add_quad``)."""
+    from ..geometry import FLAG_PASSABLE
+    kept = [c for i, c in enumerate(corners) if math.dist(c, corners[i - 1]) > 1e-6]
+    if len(kept) < 3:
+        return
+    lean = [0.0, 0.0, 0.0]          # the face's own way, by Newell's sum
+    for a, b in zip(kept, kept[1:] + kept[:1]):
+        for k in range(3):
+            i, j = (k + 1) % 3, (k + 2) % 3
+            lean[k] += (a[i] - b[i]) * (a[j] + b[j])
+    if math.hypot(*lean) < 1e-9:
+        return
+    if sum(u * v for u, v in zip(lean, normal)) < 0:
+        kept = kept[::-1]
+    scale = mb._uv_scale[lava_mat]
+    if abs(normal[2]) > 0.5:
+        uvs = [(x * scale, -y * scale) for x, y, _ in kept]
+    else:
+        run = math.hypot(normal[0], normal[1])
+        rx, ry = -normal[1] / run, normal[0] / run
+        uvs = [((x * rx + y * ry) * scale, -z * scale) for x, y, z in kept]
+    first = len(mb.polygons)
+    mb._add_face(kept, uvs, normal, lava_mat)
+    for polygon in mb.polygons[first:]:
+        polygon.flags = FLAG_PASSABLE
 
 
 def _add_flat(mb, poly, z: float, mat: int, flags: int) -> None:
