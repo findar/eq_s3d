@@ -398,7 +398,8 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
 `room_type_diversity`, `size_cv` (the spread of room sizes), `district_balance` and `climax_depth` (step 432). The
 bands (`BAND_TABLE`) are keyed by zone type, layout, room count, verticality and District count. They are one-sided,
 on each metric's dull side, and set so at most 1% of ordinary Draws fail (0.5% for an outdoor dungeon). Zones under
-4 rooms are unbounded, and the rows run to 60 rooms, the cap since [step 458](slices/S-458-stock-size/tasks.md).
+4 rooms are unbounded, a graph of 6 has no bound on `role_diversity` (a mine lays only three kinds of room at that
+size, so every one was refused), and the rows run to 60 rooms, the cap since [step 458](slices/S-458-stock-size/tasks.md).
 
 A random-seed generate redraws a failing plan before building, up to 32 Draws (about 1.03 per generate on
 average). A pinned seed, a rebuild or an edit is built anyway and marked degraded (`quality_outside_bands_pinned`,
