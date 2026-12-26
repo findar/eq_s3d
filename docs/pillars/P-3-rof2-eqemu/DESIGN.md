@@ -18,11 +18,21 @@ exporter, [`exporters/eq`](../../../exporters/eq/__init__.py), writes that scene
 |---|---|
 | `ter_<name>.ter` | the TER: the whole mesh, per-triangle collision flags and materials (file format in `core/ter.py`) |
 | `<name>.zon` | the ZON: the model reference `TER_<NAME>.TER`, objects (trees, Structures, Props, ladders), lights and regions (`core/zon.py`; rotations in radians, yaw first) |
+| `ter_<name>.lit`, `<object name>.lit` | a dungeon's stored light: one colour for each corner of the terrain and of each placed object ([`exporters/eq/light.py`](../../../exporters/eq/light.py)) |
 | `*.dds` | textures: one per material, plus model textures |
 | `veg_*.mod`, `site_*.mod`, Prop and door `.mod` models | generated trees and Structures; Props from the asset packs ([step 465](../P-9-engineering/slices/S-465-packs/tasks.md)), each a model with its pack's textures; our own door models |
 
 [`core/pfs.py`](../../../core/pfs.py) computes EQ's own filename CRC (big-endian, polynomial `0x04C11DB7`, over the name with its closing null byte)
 and writes the time in the footer, so two writes differ only in their last 4 bytes.
+
+The client works out no light for a wall: it reads one colour for each corner from the `.lit`
+beside the mesh, and a mesh with none is an even, nearly black grey. So a dungeon's file stores
+the light the page shows: the sum of the indoor sky, every lamp and the glow of every lava pool
+at each corner, with no limit on how many lamps reach it. Its lamps are written where the client
+puts them, a quarter turn from the mesh, and light only what moves (`LIT_` names). A city's and an
+outdoor zone's file has no stored light yet ([P-3-36](OPEN.md#p-3-36)); its lamps are live
+(`LIB_` names). How the client lights a zone was read from the client itself:
+[step 504's design](../P-5-look-and-feel/slices/S-504-dungeon-light/design.md#how-the-client-lights-a-zone).
 
 `main.py generate --gltf` also writes the scene for a game engine, through the glTF exporter
 ([`exporters/gltf`](../../../exporters/gltf/__init__.py)); that file is not for the EverQuest client.
@@ -42,7 +52,7 @@ a failed check that names its cause, and the checks that depend on it are marked
 1. The short name must be in the Known_Zone_List ([`analyzer/data/rof2_zones.json`](../../../analyzer/data/rof2_zones.json): 496 zone short
    names from a RoF2 install, with long names from the client's zone table. The run-time scan of
    `EQ_PATH` only marks `in_install`.) The default is `arena`.
-2. Rename, never rebuild: `<short>.eqg` gets `ter_<short>.ter`, `<short>.zon` and the model
+2. Rename, never rebuild: `<short>.eqg` gets `ter_<short>.ter` and its `.lit`, `<short>.zon` and the model
    reference `TER_<SHORT>.TER`, and every other entry is copied byte for byte. The maps and sidecar are renamed too.
 3. The renamed archive goes through the format gate, which expects the short name.
 4. Only if it passes: `<short>.sql` and `INSTALL.txt`, and on request a `<short>.bundle.zip`.

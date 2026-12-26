@@ -316,11 +316,14 @@ Today that is a vault, a prison cell, an armory, an inner sanctum and a throne r
 Door_Spot. Where one end's room wants the door and the other's doesn't, the frame stands at that
 end, or, where that end can't take one, where it would have stood
 ([step 500](slices/S-500-misfits/tasks.md)). Any other doorway is a plain opening, and a Gate frames nothing, so a lock never
-changes the TER. A frame takes a doorway material, not the wall's: `[doorways]` in
-[`rules/doors/themes.toml`](../../../rules/doors/themes.toml) lists each theme's pack pictures,
-best first. The frame takes the first one that neither room's wall nor its corridor's draws
-(`doorway_<stem>_wall`, tinted to its own picture's mean colour). That gives timber in caves,
-mines, warrens, fortresses and war cities, and dressed stone trim in the other themes
+changes the TER. What a frame is made of is its theme's word in `[doorways]` in
+[`rules/doors/themes.toml`](../../../rules/doors/themes.toml). Seven themes say `cut`: dressed
+blocks cut from the wall the frame stands in (`doorway_<that wall>`). They take the light and
+shade of one painted picture of blocks, in the mean colour of the wall's own picture, so a frame
+is always its wall's stone and only its joints are darker. A frame between a rock passage and a
+laid one takes the wall at its own end ([step 500](slices/S-500-misfits/tasks.md)). Caves, mines,
+warrens, fortresses and war cities list pack pictures instead, best first, and take the first one
+that neither room's wall nor the corridor's draws, which gives them timber
 ([step 428](slices/S-428-doorway-frames/tasks.md)).
 
 Separately, a room whose wall is a finished texture frames every doorway in it
@@ -438,6 +441,13 @@ A boulder has no level top ([step 497](slices/S-497-picked-shapes/tasks.md)). It
 one and a small one with a cleft between them, on the outline and at the height the layout gives it. One function makes it
 (`shapes/boulder.room_rock`, seeded by the room and the outline), for the mesh and for every reader of floor alike. None of
 its faces is floor; the walk gate keeps them as walls.
+
+A rail over a stairwell or along a bridge ([step 497](slices/S-497-picked-shapes/tasks.md)) is a low wall under a coping where
+the floor is laid, and squared posts, a beam and a middle rail where the ground is natural (`mesh/bridges.py`). What it is cut
+from is one rule for every shape a mason would make ([`generators/stonework.py`](../../../generators/stonework.py)): the stone of
+the theme's door frames, or the timber of a passage's frames. The plan names the material, and its picture is laid along each
+part, never by the world, by the numbers under `rail` in the texture sheet. Its sizes are a human's and grow with the race. A
+bridge's rail stands outside its deck, so the deck keeps its width.
 
 ## Winding and clumps
 

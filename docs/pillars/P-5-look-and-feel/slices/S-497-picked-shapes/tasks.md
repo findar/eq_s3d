@@ -60,11 +60,11 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/plinth.py` (new), `generators/shapes/courses.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features` only), `generators/stonework.py`, `styles/texture_sheet.json`, `scripts/parts.toml`, `analyzer/traverse.py` (`build_walk_surface` only), `tests/test_plinths.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
 
-- [ ] 11. The picked rail
+- [x] 11. The picked rail
   - Card: [cards/11-rail.md](cards/11-rail.md)
   - Type: agent · Size: M · Depends: 9, S-489/3, S-493/1
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/stonework.py` (new), `generators/mesh/bridges.py`, `generators/mesh/pits.py` (`_well_walls` only), `generators/mesh/passage/bridge.py` (the rail in `_add_bridge_span` only), `generators/mesh/passage/stair.py` (the call of `_well_walls`), `ai/expand.py`, `generators/edits.py` and `generators/resize.py` (one call each), `generators/mesh/context.py` (a field of `PassageContext`), `generators/mesh/passage/route.py` (`add_corridor` fills it), `generators/geometry.py` (the `RAIL_*` numbers, and the rail functions' lines on `MeshBuilder`), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` (its `bridges` line), `tests/test_bridges.py`, `tests/test_rails.py` (new), `tests/test_stair_geometry.py`, `tests/test_closed.py` (the rail post's test only), `tests/test_wall_texel.py` (which faces it measures), `tests/fixtures/material_snapshot.json`, `tests/fixtures/brief/tomb/`; the corpus and pins, re-recorded
+  - Owns: `generators/stonework.py` (new), `generators/mesh/bridges.py`, `generators/mesh/pits.py` (`_well_walls` only), `generators/mesh/passage/bridge.py` (the rail in `_add_bridge_span` only), `generators/mesh/passage/stair.py` (the call of `_well_walls`), `ai/expand.py`, `generators/edits.py` and `generators/resize.py` (one call each), `generators/mesh/context.py` (a field of `PassageContext`), `generators/mesh/passage/route.py` (`add_corridor` fills it), `generators/geometry.py` (the `RAIL_*` numbers, and the rail functions' lines on `MeshBuilder`), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` (its `bridges` line), `tests/test_bridges.py`, `tests/test_rails.py` (new), `tests/test_stair_geometry.py`, `tests/test_closed.py` (the rail post's test only), `tests/test_wall_texel.py` (which faces it measures), `tests/fixtures/material_snapshot.json`, `tests/fixtures/brief/tomb/`, `analyzer/floor_seams.py`, `tests/test_pack_textures.py`, `tests/pbt_helpers.py` and `tests/test_properties_build.py` (what the rails change there); the corpus and pins, re-recorded
 
 - [ ] 12. The picked platform
   - Card: [cards/12-platform.md](cards/12-platform.md)
@@ -94,7 +94,7 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Type: agent · Size: M · Depends: 8, S-500/11
   - Owns: this slice's `candidates/`
 
-- [ ] 17. Pick a pillar and a passage
+- [x] 17. Pick a pillar and a passage
   - Card: [cards/17-pick-pillar-passage.md](cards/17-pick-pillar-passage.md)
   - Type: human · Size: S · Depends: 16
 

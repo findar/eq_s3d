@@ -30,6 +30,9 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pytest
 
+from generators.stonework import TIMBER
+from tests.pbt_helpers import face_inside, rail_footprints
+
 #: A face whose texel scale differs from its material's by more than this is off.
 SCALE_TOL = 0.05
 #: A bone wall is eased in height, once for the whole room, so that the stone band over it cuts
@@ -67,7 +70,7 @@ CONFIGS: List[dict] = [
 SEEDS = range(1, 41)
 
 
-def wall_faces(ter, densities: Dict[str, float], walls: set, boulders=()):
+def wall_faces(ter, densities: Dict[str, float], walls: set, rails=(), boulders=()):
     """Each wall face as (index, material name, corners (3, 3), uvs (3, 2), unit normal,
     its material's UV per world unit). A face inside one of the ``boulders``' boxes, each
     its (low, high) corners, is left out."""
@@ -78,6 +81,10 @@ def wall_faces(ter, densities: Dict[str, float], walls: set, boulders=()):
             continue
         vs = [ter.vertices[j] for j in (p.v1, p.v2, p.v3)]
         P = np.array([[v.x, v.y, v.z] for v in vs])
+        # A timber rail's planks are laid along each part, finer than a wall: left out by
+        # where it stands, since a doorway's timber is the same material.
+        if name == TIMBER and face_inside(P, rails):
+            continue
         n = np.cross(P[1] - P[0], P[2] - P[0])
         area = np.linalg.norm(n)
         longest = max(np.linalg.norm(P[a] - P[a - 1]) for a in range(3))
@@ -101,13 +108,14 @@ def _gradients(P, UV):
     return k[0, 0] * e1 + k[1, 0] * e2, k[0, 1] * e1 + k[1, 1] * e2
 
 
-def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset(), rock=frozenset(),
-            boulders=()) -> Tuple[list, list]:
+def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset(), rails=(),
+            rock=frozenset(), boulders=()) -> Tuple[list, list]:
     """(off-scale faces, broken seams) over a TER's wall faces: each off face as (index,
     material, u ratio, v ratio, centre), each seam as (index, index, material, edge midpoint,
     (du, dv) off a whole repeat). The walls in ``eased`` may be off by ``EASE_TOL`` up the wall,
-    those in ``rock`` by ``ROUND_SCALE`` along it."""
-    faces = wall_faces(ter, densities, walls, boulders)
+    those in ``rock`` by ``ROUND_SCALE`` along it. The timber on ``rails`` (``rail_footprints``)
+    isn't measured."""
+    faces = wall_faces(ter, densities, walls, rails, boulders)
     off, seams = [], []
     edges = defaultdict(list)
     for k, (i, name, P, UV, n, s) in enumerate(faces):
@@ -163,7 +171,7 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
              and not ((rec := resolve(name)) is not None and (rec.family == "trim" or "frame" in rec.params))}
     bones = {name for name in walls if (rec := resolve(name)) is not None and rec.family == "bones"}
     rock = {name for name in walls if (rec := resolve(name)) is not None and rec.family in NATURAL}
-    return measure(ter, densities, walls, bones, rock, _boulder_boxes(spec))
+    return measure(ter, densities, walls, bones, rail_footprints(spec), rock, _boulder_boxes(spec))
 
 
 def _boulder_boxes(spec) -> list:

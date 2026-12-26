@@ -254,6 +254,7 @@ modules = [
     "generators.sites.rules",
     "generators.stages",  # drives the stages inside a build: the World, then what attaches to it
     "generators.stock_zones",
+    "generators.stonework",
     "generators.tags",
     "generators.textures",
     "generators.textures.base",
