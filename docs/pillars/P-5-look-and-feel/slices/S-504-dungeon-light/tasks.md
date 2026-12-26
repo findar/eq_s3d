@@ -14,14 +14,14 @@ Expected merges into master: 2.
   - Type: agent · Size: M · Depends: —
   - Owns: `exporters/eq/`, `exporters/gltf/__init__.py` (`lights`, `LIGHT_PER_METRE`), `generators/to_scene.py`, `scene/__init__.py` (its table), `scene/types.py` (`Light`'s words), `core/zon.py` (its words), `analyzer/rof2check.py`, `generators/export.py` (the renaming), `scripts/parts.toml`, `tests/test_file_light.py` (new), docs/LESSONS.md ("File formats"); the tests that read a lamp or count an archive's files; the corpus, re-recorded
 
-- [ ] 2. Pick: which light
+- [x] 2. Pick: which light
   - Card: [cards/02-pick.md](cards/02-pick.md)
   - Type: human · Size: S · Depends: —
 
 - [ ] 3. The rooms' lamps as picked
   - Card: [cards/03-rooms.md](cards/03-rooms.md)
-  - Type: agent · Size: M · Depends: 1, 2
-  - Owns: `generators/semantics.py`, `generators/layout.py` (`_add_room_lights`), `generators/edits.py` (`_light_for` and its callers), `generators/builder.py` (`_lights`, `room_light_rgb`, `entry_light`, `fill_lights`), `ai/themes.py` (`torchlit`), `rules/themes/cave.toml`, `rules/lights/rooms.toml` (new), the tests that pin a room's light; the corpus, re-recorded
+  - Type: agent · Size: S · Depends: 1, 2
+  - Owns: `generators/semantics.py` (`_apply_regions_and_lights` and the new function), `generators/layout.py` (`_room_light_rgb`), `tests/test_room_light.py` (new), the tests that pin a room's light; the corpus, re-recorded
 
 - [ ] 4. Look section
   - Card: [cards/04-look-section.md](cards/04-look-section.md)
@@ -32,8 +32,13 @@ Expected merges into master: 2.
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Size: S · Depends: 4
 
+- [ ] 7. The page opens without markers
+  - Card: [cards/07-page-start.md](cards/07-page-start.md)
+  - Type: agent · Size: S · Depends: —
+  - Owns: `web/index.html`, `web/src/main.ts`, `tests/test_web_panel.py`, docs/acceptance/README.md
+
 - [ ] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
-  - Type: agent · Size: S · Depends: 1, 3, 5
+  - Type: agent · Size: S · Depends: 1, 3, 5, 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout

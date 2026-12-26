@@ -544,7 +544,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 501 | [painted default](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) | P-5 | done 2026-12-25 |
 | 502 | [doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | P-5 | in flight |
 | 503 | [picked liquids](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md) | P-5 | done 2026-12-25 |
-| 504 | [dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | P-5 | waiting on the user's look |
+| 504 | [dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

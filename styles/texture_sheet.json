@@ -34,6 +34,13 @@
     "min_pitch": 10.0,
     "min_fit": 0.65
   },
+  "rail": {
+    "about": "A rail over a stairwell or along a bridge (step 497). Timber: one plank of the doorway sheet's timber picture runs along each part, plank_along its first and last pixel along the plank and plank_across across it, plank_units of rail to that length. Dressed stone: the jamb strip of a door frame's picture, a stone about stone_length units long.",
+    "plank_along": [3, 125],
+    "plank_across": [2, 30],
+    "plank_units": 6.0,
+    "stone_length": 2.2
+  },
   "slots": [
     {
       "kind": "none",

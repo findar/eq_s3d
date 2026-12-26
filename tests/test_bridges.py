@@ -37,7 +37,8 @@ from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface
 from core.ter import TerFile
 from generators.builder import connector_record
-from generators.geometry import (AUTO_STAIRS, RAIL_MIN, bridge_layout, build_mesh)
+from generators.geometry import (AUTO_STAIRS, RAIL_COPING_W, RAIL_END_GAP, RAIL_MIN,
+                                 bridge_layout, build_mesh)
 from generators.layout import LayoutGenerator
 from generators.pipeline import GenerationFailed, generate_validated
 from generators.topology.embed import SLAB
@@ -168,13 +169,17 @@ class TestBridgeGeometry:
         # hall's own, far below.
         for v in (c - bl.hw - bl.margin / 2, c + bl.hw + bl.margin / 2):
             assert floor_z((bl.s0 + bl.s1) / 2, v) == [0.0]
-        # Rails: a wall on each deck edge from the deck to the rail's top.
+        # Rails: a low wall stands outward from each deck edge, its inner face on the edge,
+        # from under the deck to the rail's top, a little short of the deck's ends.
         side = np.abs(n[:, 2]) < 1e-6
-        for v in (c - bl.hw, c + bl.hw):
-            on = side & np.all(np.abs(T3[:, :, ic] - v) < 1e-6, axis=1)
-            on &= np.all((T3[:, :, ia] >= bl.s0 - 1e-6) & (T3[:, :, ia] <= bl.s1 + 1e-6), axis=1)
-            top = T3[on][:, :, 2].max()
-            assert top == pytest.approx(max(bl.z0, bl.z1) + bl.rail)
+        within = np.all((T3[:, :, ia] >= bl.s0 + RAIL_END_GAP - 1e-6)
+                        & (T3[:, :, ia] <= bl.s1 - RAIL_END_GAP + 1e-6), axis=1)
+        for edge, out in ((c - bl.hw, -1), (c + bl.hw, 1)):
+            off = (T3[:, :, ic] - edge) * out
+            rail = side & within & np.all((off > -1e-6) & (off < RAIL_COPING_W * 3), axis=1)
+            assert np.abs(off[rail]).min() < 1e-6, "no slit at the deck's edge"
+            assert T3[rail][:, :, 2].max() == pytest.approx(
+                bl.z_at(bl.s1 - RAIL_END_GAP) + bl.rail)
 
     def test_gate_passes_the_deck(self, along_x):
         spec = bridge_spec(along_x=along_x)

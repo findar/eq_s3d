@@ -8,16 +8,16 @@
   },
   "seed": 8
  },
- "seconds": 4.1,
+ "seconds": 5.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "adae2e5f046feda6",
+ "planned": "dcb7d3d8f8ab87e7",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3023/3024/13264",
+  "faces": "2717/2718/11975",
   "failed": [],
-  "detail": "fa3be95f2c749c1a"
+  "detail": "d45bf4a3c08dba20"
  },
  "format": {
   "passed": true,
@@ -26,21 +26,22 @@
  "warnings": [],
  "files": {
   "dungeon_plain.attach.json": {
-   "attachments": "08ab337c3f0123ce",
+   "attachments": "71ae6dc3711bba18",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_plain.eqg": {
    "dungeon_doorframe_wall.dds": "901a990924039891",
    "dungeon_plain.zon": "f8c8f2b93e784f90",
-   "ter_dungeon_plain.ter": "716fac63a5e045ce",
+   "ter_dungeon_plain.ter": "c1f35628bd99c2b8",
    "dungeon_floor.dds": "32ab30b59490fe77",
+   "rail_clear.dds": "87a1bae81b4e74e0",
    "dungeon_frieze_wall.dds": "076b6caa0db1a36f",
-   "ter_dungeon_plain.lit": "586b427a8ff65c4e",
+   "ter_dungeon_plain.lit": "d35ccfebe71fdb78",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "dungeon_wall.dds": "21dbc8bd8af08c6e",
-   "(the archive)": "465a623d0eb76375"
+   "(the archive)": "94d7bf529b01c3e1"
   },
-  "dungeon_plain.glb": "1abe474665d39578",
+  "dungeon_plain.glb": "65065c0c45fa38ab",
   "dungeon_plain.rooms.json": {
    "recipe": "949269f0facc1abb",
    "rooms": "4f53cda18c2baa0c",
@@ -57,12 +58,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "dfe339a838d90d74",
    "materials": "3a93fa393069ee56",
-   "rooms": "8f0a03386be720af",
+   "rooms": "11a4e42099b944d7",
    "corridors": "eb8dbedb6c0b9669",
    "lights": "ea083add2a6fb4dc",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
-   "layout": "a00b48f9882f7898",
+   "layout": "bb7b3061c970a7c1",
    "decor": "30a0924a3360be68",
    "decor_seed": "8df66f64b5742439",
    "rooms_seed": "9537f32ec7599e1a",
@@ -79,18 +80,18 @@
   },
   "dungeon_plain.zone.json": {
    "name": "e4da19eae5358a07",
-   "bounds": "41bf026119b2c3e1",
-   "metrics": "e6a24f6cfd772530",
+   "bounds": "c1c679d6eeacd9ee",
+   "metrics": "e5958b9dc63262fc",
    "lights": "335a585df3dc1cc8",
    "regions": "4f53cda18c2baa0c",
    "rooms": "9568f31bcac695a8",
    "gates": "4f53cda18c2baa0c",
    "content": "d53299108cfb9587",
    "zone_type": "fa91629af8d2220d",
-   "textures": "be5561834da0cc0e",
+   "textures": "c038cf54bae643d8",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9d4661d773d47f49",
-   "layout": "28ba1bbee657b39b"
+   "layout": "1ebe5ba9e6dc3efc"
   }
  }
 }

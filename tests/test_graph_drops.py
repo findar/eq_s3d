@@ -146,25 +146,24 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: colours and words move, and nothing else.
 #: Warren, fortress and delve again by S-496 task 3, the warren's own stone: its materials' names,
 #: colours and words move, a delve room takes a boulder, and the warren zone is laid anew.
-#: Tomb again by S-500 task 15: its two hewn rooms and one passage stand on raw ground.
-#: Delve again by the same task: its flooded rooms keep the dungeon's stone, not the ruin's.
-#: All seven again by S-502 task 9: nothing stands ahead of a doorway and more rooms take pillars
-#: and fallen rocks; only the rooms' Features, their heights and what they record differ.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "bf3b21426780ef2246086563f88316f0a0b01d8b799df433b980d5256b501d40",
+        "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
+    # step 497 task 11: the spec also names the material its rails wear
     ('warren', 16, 2, ()):
-        "c21a692daf5735ca3b12ea63709e9d3a03c2d0a730fc98ca9a7f548fdac3ed0c",
+        "0c96646e8e5a306a51ca9aa7d422645ddbe5ce8e120ac154782bc31ca67e79c2",
     ('tomb', 30, 3, ()):
-        "bf98e3ebc314c1c15c15c32826adaf0becb60f9effd2787d855f524163ac4580",
+        "d5d372968724aaab0faaee9d91e46fd776d4b50dd9331ed7085da35716ccd187",
+    # step 497 task 11: the spec also names the material its rails wear
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "cca9d7174fb3aec2c7bb5a0fa91de6d426844b6afd0e3bc464e24d1c22974cf0",
+        "d9ae75b3d014e4e6aa4e0b1997a439300c00654398469111f19ebb434c88aeac",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "27bd5a16d6eb38af6068c3b7fba101ffd53090a12c85b5b9c00eee9edc7482dc",
+        "96f4fcacd683a6c1e69453219319c3fcf0f2b00a77ad0725e12c18216e439085",
+    # step 497 task 11: the spec also names the material its rails wear
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "d38d1e3629f1b4d8089f9055b3268ddc02c98c3c05c59e820fc6be4f3f942a06",
+        "28384b893e1a3d7acf7c15254cea794949410f21ab4ee28c842edd3f28849ee9",
     ('linear', 30, 7, ()):
-        "aaaaafb7f78c8a769766cd2fa2f66888f49c88c6ee762352a0dbd7bed2c9ae57",
+        "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
 }
 
 

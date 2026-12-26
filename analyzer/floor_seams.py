@@ -23,7 +23,7 @@ import math
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from generators.covered import floor_covers
-from generators.textures.library import covered_parts, kind
+from generators.textures.library import DOORWAY_PREFIX, covered_parts, kind
 from generators.transitions import _doorways
 from generators.zone_spec import ZoneSpec
 
@@ -42,6 +42,8 @@ SLOPE_BREAK = 5.0
 DOOR, SLOPE, COVER, OFF = "door", "slope", "cover", "off"
 #: The classes in report order (a sweep's columns, S-294-Req-1).
 CLASSES = (DOOR, COVER, SLOPE, OFF)
+#: The material of a timber rail (``generators.stonework.TIMBER``, which a check may not import).
+RAIL_TIMBER = f"{DOORWAY_PREFIX}wall_wood_trimsheet_wall"
 
 
 class FloorSeam(NamedTuple):
@@ -95,7 +97,8 @@ def _ground_cells(mb, meeting: bool = False):
 
     kinds = {}
     for m in mb.materials:
-        k = ground_kinds(m.name)
+        # A timber rail's flat tops are no floor (step 497): a clear ridge keeps everyone off.
+        k = None if m.name == RAIL_TIMBER else ground_kinds(m.name)
         if k:
             kinds[m.index] = k
     cells: Dict[Tuple[int, int], list] = {}

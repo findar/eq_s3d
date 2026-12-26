@@ -1012,3 +1012,38 @@ def save_as_described(version_dir: Path, prompt: str, **extra) -> dict:
         was["textures"] = now["textures"]
     path.write_text(json.dumps(was, indent=2), encoding="utf-8")
     return was
+
+
+def rail_footprints(spec) -> list:
+    """Where the rails of ``spec`` stand, as (x0, y0, x1, y1): along each deck's two edges and
+    on the plane of each bare well."""
+    from generators.geometry import (RAIL_COPING_W, bridge_layout, corridor_body_h, lane_edges,
+                                     stair_layout)
+    from generators.semantics import DEFAULT_RACE_HEIGHT
+
+    rooms = {r.id: r for r in spec.rooms}
+    out = []
+    for cor in spec.corridors:
+        width = RAIL_COPING_W * corridor_body_h(cor.height) / DEFAULT_RACE_HEIGHT
+        deck = bridge_layout(cor, rooms) if cor.bridge else None
+        if deck is not None:
+            for side in (-1, 1):
+                edges = sorted((deck.cross + side * deck.hw,
+                                deck.cross + side * (deck.hw + width)))
+                out.append((deck.along_x, deck.s0, deck.s1, *edges))
+        lay = stair_layout(cor, rooms)
+        if lay is not None and lay.well != "walled" and not (lay.spiral or lay.pit):
+            plane = lane_edges(lay)[1]
+            x0, y0, x1, y1 = lay.stairwell
+            along = (y0, y1) if lay.along_x else (x0, x1)
+            out.append((not lay.along_x, *along, plane - width / 2, plane + width / 2))
+    # each as (runs along x, from, to, across from, across to)
+    return [(a0, c0, a1, c1) if along_x else (c0, a0, c1, a1)
+            for along_x, a0, a1, c0, c1 in out]
+
+
+def face_inside(P, footprints) -> bool:
+    """Whether the face with corners ``P`` lies wholly in one of ``footprints``."""
+    return any((P[:, 0] >= x0 - 0.01).all() and (P[:, 0] <= x1 + 0.01).all()
+               and (P[:, 1] >= y0 - 0.01).all() and (P[:, 1] <= y1 + 0.01).all()
+               for x0, y0, x1, y1 in footprints)

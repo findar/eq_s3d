@@ -184,9 +184,9 @@ DECORATED = {
 # their whole carving; four floor props and one light of a low room take other places beside them.
 # Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
 # light (.lit); with both turned off the old pin is built.
-# Re-pinned by S-502 task 9: room_4's bare floor takes two more pillars.
+# Re-pinned by step 497 task 11: the bridge's rails are low walls of the door frames' stone.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "2969f0d4974e753a250dbaf04f6d2657332bca0058e0808a766fff5e15ff9394")
+        "bf589f15916fb63368e974db586afb9e580e22202d99bf82377cc34c7770312e")
 
 
 def _spec(fields, seed, decor, name="dec"):

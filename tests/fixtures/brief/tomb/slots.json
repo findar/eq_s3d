@@ -374,6 +374,39 @@
    "drawn": true
   },
   {
+   "file": "doorway_wall_wood_trimsheet_wall.png",
+   "kind": "doorway_sheet",
+   "slot": "Corridor doorway sheet",
+   "repeats": "both",
+   "layout": "tile",
+   "size_px": 256,
+   "family": null,
+   "average_color": [
+    78,
+    58,
+    44
+   ],
+   "base_color": [
+    90,
+    72,
+    61
+   ],
+   "texel_density": 24.1,
+   "matches": null,
+   "pattern": "",
+   "motif": null,
+   "look": "dungeon",
+   "look_profile": "dungeon",
+   "own_targets": null,
+   "own_tolerance": 0.25,
+   "color_tolerance": 24,
+   "guides": [],
+   "layout_file": "layouts/doorway_wall_wood_trimsheet_wall.png",
+   "words": "doorway frame (wall_wood_trimsheet)",
+   "structure_file": null,
+   "drawn": true
+  },
+  {
    "file": "craft_ossuary_cemented_wall.png",
    "kind": "crafted",
    "slot": "Crafted surface",

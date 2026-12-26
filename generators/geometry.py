@@ -131,24 +131,35 @@ from .semantics import CORRIDOR_HEIGHT_H, DEFAULT_RACE_HEIGHT   # noqa: E402, F4
 # morellcastle, sarithcity, shipmvp: 56 faces of a clear "alpha" material, solid,
 # over the whole run). A well's rail is both: the panel stays (the collision the
 # client and the walk gate read) in a clear material (``RAIL_CLEAR``), and the rail
-# the player sees is drawn on it (``MeshBuilder._well_rail``): a thick top rail on
-# square balusters, gaps between them under a body's width, solid as stock's posts
-# (the format gate lets only a liquid surface be passable). Rail and panel slope
-# with the stair (``_rail_chains``): RAIL_H over the line through the treads' upper
-# corners, so a riser more at a tread's far end than before, where the panel
-# stepped and the gate could step round a step's corner between two of them.
-#: The top rail's depth across the well, in H (0.75 u for a human).
-RAIL_TOP_D_H = 0.75 / DEFAULT_RACE_HEIGHT
-#: Its flat sides' height, in H; over them a ridge, too steep to stand on.
-RAIL_TOP_SIDE_H = 0.15 / DEFAULT_RACE_HEIGHT
-#: The ridge's rise over half the depth (tan 61°: past the walk agent's 40° and
+# the player sees is drawn on it (``MeshBuilder._well_rail``), and a bridge's rails
+# are drawn the same way (``_bridge_rails``): a low wall of dressed stone under a
+# coping where the floor is laid, timber posts and beams on natural ground (step
+# 497, the owner's pick), solid as stock's posts (the format gate lets only a
+# liquid surface be passable). Rail and panel slope with the stair
+# (``_rail_chains``): RAIL_H over the line through the treads' upper corners, so a
+# riser more at a tread's far end than before, where the panel stepped and the
+# gate could step round a step's corner between two of them.
+# The sizes are a human's, 6 u tall; a rail's grow with the race
+# (``DEFAULT_RACE_HEIGHT`` over the corridor's H).
+#: The low wall's coping: how deep and how wide it is, and how thick the wall under it.
+RAIL_COPING_D, RAIL_COPING_W, RAIL_WALL_W = 0.55, 1.2, 0.8
+#: The timber's top beam: how wide and how deep.
+RAIL_BEAM_W, RAIL_BEAM_D = 1.0, 0.8
+#: Its middle rail: how wide, how deep, and how far down the rail's height its top is.
+RAIL_MIDDLE_W, RAIL_MIDDLE_D, RAIL_MIDDLE_DOWN = 0.4, 0.6, 0.45
+#: Its posts: how thick, and the farthest apart they stand.
+RAIL_POST_W, RAIL_POST_SPACING = 0.8, 5.0
+#: A rail's parts run into one another by this.
+RAIL_BITE = 0.1
+#: A bridge's rail stops this short of its deck's two ends: a closed end lying on
+#: the wall of the room it leads to is an open seam of that room to the walk gate.
+RAIL_END_GAP = 0.1
+#: How far over a flat top its clear ridge starts: just over ``analyzer.traverse.HEAD_LID``,
+#: so the walk gate reads the ridge as a low ceiling over the top, not a solid resting on it.
+RAIL_LID = 1.05
+#: The ridge's rise over half the width (tan 61°: past the walk agent's 40° and
 #: steeper than 60°, so no check reads the cap as floor).
 RAIL_RIDGE = 1.8
-#: A baluster's side, in H (0.5 u for a human).
-RAIL_POST_H = 0.5 / DEFAULT_RACE_HEIGHT
-#: The widest gap between balusters, in H: 2.4 u for a human, under a body's
-#: width (``ladders.BODY_H``, 3 u), so no one squeezes through.
-RAIL_GAP_H = 0.4
 #: The clear material of a rail's panel (``SHADER_ALPHA`` over a clear texture,
 #: as a ladder's slab, step 242): collided with, never drawn.
 RAIL_CLEAR = "rail_clear"
@@ -1164,11 +1175,9 @@ class MeshBuilder:
 
     _well_rail = _bridges._well_rail
 
-    _rail_quad = _bridges._rail_quad
+    _bridge_rails = _bridges._bridge_rails
 
-    _rail_bar = _bridges._rail_bar
-
-    _rail_posts = _bridges._rail_posts
+    _rail_look = _bridges._rail_look
 
     _well_face = _pits._well_face
 
