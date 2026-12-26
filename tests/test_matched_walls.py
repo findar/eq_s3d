@@ -1,13 +1,24 @@
 """A wall's matched tiles (the user, Dec 19: walls in matching tile sets, as EverQuest's are;
 ``generators/textures/matched.py``)."""
 
+import copy
+import tomllib
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from generators.builder import assign_texel_densities
+from generators.geometry import MeshBuilder
+from generators.textures import brief, packed
 from generators.textures.base import TextureSpec
-from generators.textures.factory import dds_rgb, generate_with_mode, texture_mode, wall_picture
+from generators.textures.factory import dds_rgb, generate_with_mode, texture_mode, texture_packs, wall_picture
 from generators.textures.matched import carve, courses, layout, matched_name, matched_of
 from generators.textures.recipes import resolve
+from generators.zone_spec import RoomSpec, ZoneSpec
+
+PACKS = sorted((Path(__file__).parent.parent / "packs").glob("*/pack.toml"))
+PIXEL = 1.0 + 1e-6           # "to a pixel", with room for the sums' last digits
 
 WALLS = {"temple_wall": (150, 140, 120), "fortress_wall": (120, 116, 110),
          "tomb_wall": (120, 110, 96), "wizard_lair_wall": (110, 90, 140)}
@@ -149,3 +160,84 @@ def test_a_frame_from_the_wall_keeps_the_walls_stone():
     f_lum = frame.astype(np.float64).mean(axis=2)
     w_lum = wall.astype(np.float64).mean(axis=2)
     assert np.corrcoef(lum.ravel(), f_lum.ravel())[0, 1] > np.corrcoef(lum.ravel(), w_lum.ravel())[0, 1]
+
+
+def _painted_carvings():
+    """Each frieze and panel picture of every pack: (pack folder, the material it was painted
+    for, a material that wears it). Beside its own material, a race's wall and a ruined one."""
+    wearers = {"temple": ("temple", "goblin_temple"), "tomb": ("tomb", "gnoll_tomb", "tomb_ruined")}
+    for manifest in PACKS:
+        for painted in tomllib.loads(manifest.read_text(encoding="utf-8")).get("textures", {}):
+            found = matched_of(painted)
+            if found is None:
+                continue
+            tex_set = found[0].removesuffix("_wall")
+            for worn in wearers.get(tex_set, (tex_set,)):
+                yield manifest.parent, painted, matched_name(f"{worn}_wall", found[1])
+
+
+def _walled_room(wall, tile, kind, colour):
+    """One large square room of *wall* that takes *tile* as its frieze or panel."""
+    room = RoomSpec("a", 0.0, 0.0, width=200.0, depth=200.0, height=60.0, wall_material=wall)
+    setattr(room, f"wall_{kind}", tile)
+    spec = ZoneSpec(name="carved", zone_type="dungeon", safe_point=(0.0, 0.0, 1.0), rooms=[room])
+    for name in (wall, tile, room.floor_material, room.ceiling_material):
+        spec.add_material(name, f"{name}.dds", color=colour)
+    return spec
+
+
+@pytest.mark.parametrize("folder, painted, tile", list(_painted_carvings()),
+                         ids=lambda v: v.name if isinstance(v, Path) else v)
+def test_a_built_piece_shows_the_carving_the_painter_was_asked_for(folder, painted, tile):
+    """S-494-Req-4: the part of a painted picture that the wall's carved pieces show is the
+    part the brief told its painter to carve, to a pixel."""
+    wall, kind = matched_of(tile)
+    colour = WALLS.get(matched_of(painted)[0], (128, 128, 128))
+    spec = _walled_room(wall, tile, kind, colour)
+    with texture_packs((packed.read(folder),)):
+        assign_texel_densities(spec)
+        mb = MeshBuilder()
+        mb.add_room(spec.rooms[0], spec)
+    index = next(i for i, m in enumerate(mb.materials) if m.name == tile)
+    shown = np.array([(mb.vertices[i].u, mb.vertices[i].v)
+                      for p in mb.polygons if p.material == index for i in (p.v1, p.v2, p.v3)])
+    assert len(shown), "the room takes no carved piece"
+
+    asked_of = copy.copy(spec)
+    asked_of.materials = {}
+    asked_of.add_material(painted, f"{painted}.dds", color=colour)
+    (entry,) = brief.collect([asked_of])
+    x0, y0, x1, y1 = brief.carving(entry)
+
+    low, high = shown.min(axis=0) * 256.0, shown.max(axis=0) * 256.0
+    assert (low[1], high[1]) == pytest.approx((y0, y1), abs=PIXEL)
+    if kind == "panel":                 # a frieze runs on along the wall
+        assert (low[0], high[0]) == pytest.approx((x0, x1), abs=PIXEL)
+
+
+@pytest.mark.slow
+def test_every_panel_of_a_built_tomb_shows_its_carving_and_nothing_beside_it():
+    """S-494-Req-4: the stretches of one wall between its openings may each start their
+    picture somewhere else. A panel on any of them still shows the carving's part and no
+    other (in this tomb a panel of ``room_12`` stands on a second stretch)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.geometry import build_mesh
+    from generators.textures.factory import carving_shown, matched_layout
+
+    plan = ZonePlan(name="carved", zone_type="dungeon", dungeon_theme="tomb", room_count=16,
+                    layout="graph").validate()
+    with texture_mode("procedural"):
+        spec = plan_to_spec(plan, seed=2)
+        assign_texel_densities(spec)
+        mb = build_mesh(spec)
+        tiles = sorted({r.wall_panel for r in spec.rooms if r.wall_panel})
+        parts = {t: carving_shown(t, spec.materials[t].color,
+                                  matched_layout(matched_of(t)[0], spec.materials[matched_of(t)[0]].color))
+                 for t in tiles}
+    assert tiles, "the tomb takes no panel"
+    for tile, (x0, y0, x1, y1) in parts.items():
+        corners = {i for p in mb.polygons if mb.materials[p.material].name == tile for i in (p.v1, p.v2, p.v3)}
+        shown = np.array([(mb.vertices[i].u, mb.vertices[i].v) for i in corners]) * 256.0
+        beside = ((shown < np.array([x0, y0]) - PIXEL) | (shown > np.array([x1, y1]) + PIXEL)).any(axis=1)
+        assert not beside.any(), f"{tile}: {int(beside.sum())} of {len(shown)} corners lie beside the carving"

@@ -519,13 +519,15 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     (``room.wall_panel``). Each piece covers exactly the carved rows of its tile and its
     UVs are the wall's own shifted by whole courses (and, a panel, along the wall), so its
     edges fall on the wall's bed joints and the wall's texel density is kept; the wall's
-    faces of the room's own material from polygon ``start`` on are cut round them."""
+    faces of the room's own material from polygon ``start`` on are cut round them. A piece's
+    corners take the corners of its tile's carving (``factory.carving_shown``), so it shows
+    the whole carving, stretched by the little the two sizes differ."""
     from ..geometry import Polygon, SURROUND_HEAD, SURROUND_MAX, _clip_keep, _corridor_openings
     frieze_n = getattr(room, "wall_frieze", "") or ""
     panel_n = getattr(room, "wall_panel", "") or ""
     if frieze_n not in spec.materials and panel_n not in spec.materials:
         return
-    from generators.textures.factory import matched_layout
+    from generators.textures.factory import carving_shown, matched_layout
     wall = spec.materials[room.wall_material]
     lay = matched_layout(room.wall_material, wall.color)
     if lay is None:
@@ -619,6 +621,12 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
             pz0 = None
     else:
         pz0 = None
+
+    def u_start(vs, along, cu):
+        """Where the stretch of wall that face *vs* lies on starts its ``u``: ``u`` less the
+        side's run of it. The stretches between a wall's openings may each start elsewhere."""
+        return vs[0].u - cu[0] * along(vs[0]) - cu[1] * vs[0].z
+
     if pz0 is not None:
         for side, (axis, at, along, cu, cv) in maps.items():
             lo_e, hi_e = (bx0, bx1) if axis == 1 else (by0, by1)
@@ -658,6 +666,11 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         return
     fr_mat = mb.material_id(spec.materials[frieze_n]) if band else None
     pa_mat = mb.material_id(spec.materials[panel_n]) if rects else None
+    # The part of each tile its pieces show, as shares of the picture.
+    if band:
+        fr_top, fr_foot = (y / 256.0 for y in carving_shown(frieze_n, spec.materials[frieze_n].color, lay)[1::2])
+    if rects:
+        left, top, right, foot = (y / 256.0 for y in carving_shown(panel_n, spec.materials[panel_n].color, lay))
     new: List[Polygon] = []          # faces left whole
     cut: List[Polygon] = []          # the pieces of the faces cut
     cut_p: List[Polygon] = []        # ... on a wall that takes a panel
@@ -697,9 +710,11 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                 mid_ = _clip_keep(over, lambda v: z1_ - v.z) if over else []
                 nxt += [x for x in (lo_, hi_) if x]
                 if mid_:
-                    # The frieze's rows over the band: v shifted so its foot is row f1.
-                    dv = f1 - (cv[0] * along(mid_[0]) + cv[1] * z0_ + cv[2])
-                    pieces.append(([replace(v, v=v.v + dv) for v in mid_], fr_mat))
+                    # The frieze's rows over the band: v runs from its carving's foot row
+                    # at the band's foot to its top row at the band's top.
+                    v_foot = cv[0] * along(mid_[0]) + cv[1] * z0_ + cv[2]
+                    stretch = (fr_foot - fr_top) / (f1 - f0)
+                    pieces.append(([replace(v, v=fr_foot + (v.v - v_foot) * stretch) for v in mid_], fr_mat))
             rest = nxt
         for (a0, a1, z0_, z1_) in (rects.get(side, ()) if side is not None else ()):
             nxt = []
@@ -726,12 +741,13 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                     part = _clip_keep(part, lambda v, f=f: -f(v))
                     if not part:
                         break
-                # The panel's rows and columns: v so its foot is row p1, u so its side
-                # with the lower u is column x0.
-                dv = p1 - (cv[0] * (a0 + a1) / 2 + cv[1] * z0_ + cv[2])
-                u_lo = min(cu[0] * a0, cu[0] * a1) + cu[1] * (z0_ + z1_) / 2 + cu[2]
-                du = x0 - u_lo
-                pieces.append(([replace(v, u=v.u + du, v=v.v + dv) for v in inside], pa_mat))
+                # The panel's corners take its carving's: its foot the carving's foot row,
+                # its side with the lower u the carving's left column.
+                v_foot = cv[0] * (a0 + a1) / 2 + cv[1] * z0_ + cv[2]
+                u_lo = min(cu[0] * a0, cu[0] * a1) + cu[1] * (z0_ + z1_) / 2 + u_start(vs, along, cu)
+                across, down = (right - left) / (x1 - x0), (foot - top) / (p1 - p0)
+                pieces.append(([replace(v, u=left + (v.u - u_lo) * across, v=foot + (v.v - v_foot) * down)
+                                for v in inside], pa_mat))
             rest = nxt
         for part in rest:
             pieces.append((part, p.material))

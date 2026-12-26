@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 8.2,
+ "seconds": 10.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
@@ -67,10 +67,10 @@
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "ter_rebuild_decor.ter": "856fd14feb1c28dd",
-   "(the archive)": "7717d3c259fed5a6"
+   "ter_rebuild_decor.ter": "f6659d923da5c831",
+   "(the archive)": "c54b9f83d7742776"
   },
-  "rebuild_decor.glb": "0d942e4ad05c0fb8",
+  "rebuild_decor.glb": "2d2d6eb5f8757a80",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
    "rooms": "13041765ed0a0775",

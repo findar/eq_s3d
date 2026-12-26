@@ -508,6 +508,16 @@ def _panel_height(motif: str, y0, y1, x0, x1) -> Tuple[np.ndarray, np.ndarray]:
     return h, rect
 
 
+def carved_part(lay: Dict[str, Tuple[float, ...]], kind: str) -> Tuple[float, float, float, float]:
+    """The part (x0, y0, x1, y1, in tile pixels) a *kind* carved at *lay* (``layout``) takes of
+    its tile: a frieze's rows across the whole tile, or a panel's rect."""
+    if kind == "frieze":
+        y0, y1 = lay["frieze"]
+        return (0.0, y0, float(SIZE), y1)
+    y0, y1, x0, x1 = lay["panel"]
+    return (x0, y0, x1, y1)
+
+
 def carve(rgb: np.ndarray, kind: str, motif: str, lay: Dict[str, Tuple[float, ...]]) -> np.ndarray:
     """The wall picture *rgb* with its *kind* (``frieze`` or ``panel``) carved in at *lay*
     (``layout``): the carved rows become the wall's stone dressed smooth, lit as relief.
