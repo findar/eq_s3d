@@ -32,6 +32,7 @@ import { maybeStartTour, startTour, VIEWER_TOUR } from "./tour";
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $("viewport") as HTMLCanvasElement;
 const statusEl = $("status");
+const refusalEl = $("refusal");
 const generateBtn = $("generate") as HTMLButtonElement;
 const hintOverlay = $("hint-overlay");
 const seedInput = $("seed") as HTMLInputElement;
@@ -843,6 +844,7 @@ function beginBusy(text: string): void {
   rerollRoomsBtn.disabled = true;
   statusEl.textContent = text;
   statusEl.title = "";
+  refusalEl.hidden = true;     // the last request's words (showRefusal)
   syncVersionNav();
 }
 
@@ -854,14 +856,34 @@ function endBusy(): void {
   syncVersionNav();
 }
 
-// Say a request failed in the status line (its words in the tooltip and the
-// console) and answer the words.
+// The server's own words in a failed request's error, which api.ts writes as
+// "<request> failed (<status>): <words>"; null when the server gave none.
+function serverWords(message: string): string | null {
+  return /^[\w ]+ failed \(\d+\): (.+)$/s.exec(message)?.[1] ?? null;
+}
+
+// Show why a request failed in the 3D view, until the next request (beginBusy):
+// in the middle while no zone is open, else at its foot, above the quality banner.
+function showRefusal(words: string): void {
+  const banner = $("quality-banner");
+  const open = lastResult !== null;
+  refusalEl.textContent = words;       // text, never HTML: a plan's name can be in it
+  refusalEl.classList.toggle("alone", !open);
+  refusalEl.style.bottom = open && !banner.hidden ? `${banner.offsetHeight}px` : "";
+  refusalEl.hidden = false;
+}
+
+// Say a request failed: `what` wasn't done, in the status line, and the server's
+// words in the 3D view. Without words the status line points to the console.
+// Answers the words, else the error's message.
 function failed(what: string, err: unknown): string {
   console.error(err);
   const msg = String((err as Error)?.message ?? err);
-  statusEl.textContent = `${what} — see console`;
+  const words = serverWords(msg);
+  statusEl.textContent = words ? what : `${what} — see console`;
   statusEl.title = msg;
-  return msg;
+  if (words) showRefusal(words);
+  return words ?? msg;
 }
 
 const versionKey = (zone: string, n: number) => `${zone}/v${n}`;
@@ -894,7 +916,8 @@ async function runGenerate(params: GenerateParams, link?: URLSearchParams): Prom
       `build=${result.build_commit ?? "unknown"}`,
     );
   } catch (err) {
-    failed("error", err);
+    const unbuilt = params.seed === undefined ? "level" : `seed ${params.seed}`;
+    failed(`${unbuilt} not built`, err);
   } finally {
     endBusy();
   }
@@ -925,7 +948,7 @@ async function runRebuild(
     );
     return null;
   } catch (err) {
-    return failed("rebuild failed", err);
+    return failed("rebuild not built", err);
   } finally {
     endBusy();
   }
@@ -963,7 +986,7 @@ async function runEdit(op: EditOp): Promise<EditResult> {
     }
     return res;
   } catch (err) {
-    failed("edit failed", err);
+    failed("edit not applied", err);
     throw err;
   } finally {
     endBusy();
@@ -1017,7 +1040,7 @@ async function openVersion(n: number): Promise<void> {
     const known = results.has(versionKey(result.id, n));
     await showBuild(result, true, undefined, !known);
   } catch (err) {
-    failed(`v${n} unavailable`, err);
+    failed(`v${n} not opened`, err);
   } finally {
     endBusy();
   }
