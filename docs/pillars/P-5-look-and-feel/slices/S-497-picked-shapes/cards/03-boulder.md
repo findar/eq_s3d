@@ -25,4 +25,4 @@ The shape is d, two rocks grown together: `grown(outline, height, rng)` in `cand
 
 ## Result
 
-✔ d953cb37 · quick ✔ 6527 passed; gate and full: lead batch
+✔ d953cb37, 2b572d30 · quick ✔ 6569 passed; gate and full: lead batch
