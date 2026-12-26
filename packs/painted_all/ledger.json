@@ -566,15 +566,6 @@
    "sha256": "993dcdeb0d9a0a751940f35ccddeb2084b05b9f134e8da295dec76109926113a",
    "style": "5dc861e82eba3de0"
   },
-  "water_floor.png": {
-   "accepted": "2026-12-25",
-   "candidate": 0,
-   "fingerprint": "7619b0074e69575194d247875195cb0737af0fa6af3e436ede380048775f5ac8",
-   "method": "slab, quieted from 11.7 and 3.9 to 7.4 and 2.8",
-   "seed": 1,
-   "sha256": "0c6c365b9a55644e5b20f0ebf770d4840a2b615501ec146bf252f29cab8bdb9a",
-   "style": "5dc861e82eba3de0"
-  },
   "water_frieze_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 2,

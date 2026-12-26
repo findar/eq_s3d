@@ -26,7 +26,7 @@
     {"theme": "dungeon",     "surface": "ceiling", "family": "cave_rock"},
 
     {"theme": "water",       "surface": "wall",    "family": "dressed_stone", "params": {"jitter": 0.25, "grain": 0.6, "frieze": "guilloche"}},
-    {"theme": "water",       "surface": "floor",   "family": "polished",      "params": {"look": "bedded", "accent": [146, 108, 74], "color": [172, 136, 98], "layout": "running", "block": [72, 48]}},
+    {"theme": "water",       "surface": "floor",   "family": "flagstone",     "params": {"slab": [128, 64], "grain": 0.2, "jitter": 0.1, "relief": 0.1, "joint": 4, "damp": 0.35, "mean": [42, 53, 49]}},
     {"theme": "water",       "surface": "ceiling", "family": "vault",         "params": {"layout": "corbel", "color": [128, 120, 108]}},
 
     {"theme": "ice",         "surface": "wall",    "family": "ice"},

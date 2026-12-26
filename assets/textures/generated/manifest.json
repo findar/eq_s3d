@@ -866,7 +866,7 @@
      "name": "sunken_ruin_abandoned_floor",
      "file": "rooms/sunken_ruin_abandoned_floor.webp",
      "uses": "sunken_ruin_abandoned (abandoned District of sunken_ruin)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(65, 68, 66)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(38, 43, 41)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -893,7 +893,7 @@
      "name": "sunken_ruin_floor",
      "file": "rooms/sunken_ruin_floor.webp",
      "uses": "sunken_ruin (dungeon theme)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -902,7 +902,7 @@
      "name": "sunken_ruin_ruined_floor",
      "file": "rooms/sunken_ruin_ruined_floor.webp",
      "uses": "sunken_ruin_ruined (ruined District of sunken_ruin)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(54, 55, 55)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(33, 34, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1172,7 +1172,7 @@
      "name": "water_floor",
      "file": "rooms/water_floor.webp",
      "uses": "water (elemental tint)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2133,7 +2133,7 @@
      "name": "sunken_ruin_abandoned_floor",
      "file": "rooms-painted/sunken_ruin_abandoned_floor.webp",
      "uses": "sunken_ruin_abandoned (abandoned District of sunken_ruin)",
-     "detail": "recipe polished (by theme), in rgb(65, 68, 66)",
+     "detail": "recipe flagstone (by theme), in rgb(38, 43, 41)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2160,7 +2160,7 @@
      "name": "sunken_ruin_floor",
      "file": "rooms-painted/sunken_ruin_floor.webp",
      "uses": "sunken_ruin (dungeon theme)",
-     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
+     "detail": "recipe flagstone (by theme), in rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2169,7 +2169,7 @@
      "name": "sunken_ruin_ruined_floor",
      "file": "rooms-painted/sunken_ruin_ruined_floor.webp",
      "uses": "sunken_ruin_ruined (ruined District of sunken_ruin)",
-     "detail": "recipe polished (by theme), in rgb(54, 55, 55)",
+     "detail": "recipe flagstone (by theme), in rgb(33, 34, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2439,7 +2439,7 @@
      "name": "water_floor",
      "file": "rooms-painted/water_floor.webp",
      "uses": "water (elemental tint)",
-     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
+     "detail": "recipe flagstone (by theme), in rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false

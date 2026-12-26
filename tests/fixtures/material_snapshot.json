@@ -53,9 +53,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -125,9 +125,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -197,9 +197,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -269,9 +269,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -311,9 +311,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -433,12 +433,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -775,12 +775,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -805,9 +805,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -1219,12 +1219,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -1563,9 +1563,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -1927,9 +1927,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2203,9 +2203,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2295,9 +2295,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2397,9 +2397,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2499,9 +2499,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2551,12 +2551,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -2571,9 +2571,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2723,12 +2723,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -2743,9 +2743,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2815,12 +2815,12 @@
   "giant_water_floor": [
    "giant_water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "2f789939687c0982"
   ],
   "giant_water_rock_ceiling": [
    "giant_water_rock_ceiling.dds",
@@ -2835,9 +2835,9 @@
   "giant_water_rock_floor": [
    "giant_water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2907,12 +2907,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -2927,9 +2927,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -2979,9 +2979,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -3145,12 +3145,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
@@ -3165,9 +3165,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -3217,12 +3217,12 @@
   "sunken_ruin_abandoned_floor": [
    "sunken_ruin_abandoned_floor.dds",
    [
-    65,
-    68,
-    66
+    38,
+    43,
+    41
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "8db039773b9752e0"
   ],
   "sunken_ruin_abandoned_frieze_wall": [
    "sunken_ruin_abandoned_frieze_wall.dds",
@@ -3277,9 +3277,9 @@
   "sunken_ruin_rock_floor": [
    "sunken_ruin_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -3307,9 +3307,9 @@
   "sunken_ruin_ruined_rock_floor": [
    "sunken_ruin_ruined_rock_floor.dds",
    [
-    54,
-    55,
-    55
+    33,
+    34,
+    34
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -3359,12 +3359,12 @@
   "giant_water_floor": [
    "giant_water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "2f789939687c0982"
   ],
   "giant_water_frieze_wall": [
    "giant_water_frieze_wall.dds",
@@ -3699,12 +3699,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -3729,9 +3729,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -4423,12 +4423,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -5047,12 +5047,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -5077,9 +5077,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -5471,9 +5471,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"
@@ -5905,12 +5905,12 @@
   "water_floor": [
    "water_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
-   "pack",
-   "12807cdcafdfbccd"
+   "procedural",
+   "71013dc0624e34cb"
   ],
   "water_frieze_wall": [
    "water_frieze_wall.dds",
@@ -5935,9 +5935,9 @@
   "water_rock_floor": [
    "water_rock_floor.dds",
    [
-    74,
-    82,
-    78
+    42,
+    53,
+    49
    ],
    "pack",
    "e0dd0862a7044d5b"

@@ -230,6 +230,19 @@ min = 0
 max = 1
 marks = [[0, "no damp patches"], [0.35, "a wet floor"]]
 
+[fields."surfaces[].params.relief"]
+type = "number"
+help = "The share of stones or slabs that stand proud or sit back, shaded so"
+min = 0
+max = 1
+marks = [[0.1, "nearly flat"], [0.2, "dressed stone's own"]]
+
+[fields."surfaces[].params.joint"]
+type = "number"
+help = "How wide the joints between stones or slabs are, in pixels"
+min = 0
+marks = [[3, "the family's own"], [4, "a wide joint"]]
+
 [fields."surfaces[].params.bare"]
 type = "number"
 help = "How strongly rock shows through ice or snow in patches"

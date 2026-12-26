@@ -34,7 +34,6 @@ ice_wall = { slot = "surface" }
 lava_floor = { slot = "surface" }
 lava_rock_floor = { slot = "surface" }
 lava_wall = { slot = "surface" }
-water_floor = { slot = "surface" }
 water_rock_wall = { slot = "surface" }
 water_doorframe_wall = { slot = "doorframe" }
 water_frieze_wall = { slot = "frieze" }
