@@ -9,4 +9,4 @@ The owner picks a letter from each of [task 16's](16-pillar-passage-sheets.md) s
 - [x] Both picks are recorded in [`archive.md`](../archive.md#decisions).
 
 ## Result
-✔ passed 2026-12-26: pillar d, passage a
+✔ passed 2026-12-26: pillar a (first d, changed the same day), passage a

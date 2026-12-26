@@ -111,7 +111,8 @@ outdoor-dungeon room is reached from the outdoor Spawn.
     within a safe 9.5 u ([step 193](slices/S-193-safe-wells/tasks.md)); one whose fall would pass it stays open over the
     floor pairs within it and rails the rest, where that is most of its opening ([step 225](slices/S-225-part-open-wells/tasks.md)). A big race's fall is its corridor's height less the player,
     whatever its flight ([step 216](slices/S-216-big-race-wells/tasks.md)). A railed well rails its whole edge, as stock's do
-    ([step 233](slices/S-233-railed-stock/tasks.md)).
+    ([step 233](slices/S-233-railed-stock/tasks.md)), but where its two floors are of one height, which has nothing to fall from
+    ([step 497](../P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)).
   - Ends and joins: a rough piece or ramp ends exactly on its end point, so a corridor split at a frame closes
     ([step 228](slices/S-228-corr5-seam/tasks.md)). A corridor's floor ends at its room's wall plane
     ([step 252](../P-5-look-and-feel/slices/S-252-floor-joins/tasks.md)), and so do its walls, ceiling and slope
@@ -155,8 +156,12 @@ under its dry neighbours (its water depth plus 1 u, within each corridor's grade
 facing walls line up, so they slope down into the water. Where a door can't slope (a stair, a cave throat, an angled
 line), the water is a deep pool sunk in the floor toward the room's far end, with a 2 u dry ledge at every door.
 
-A well's rail is posts and a thick top rail with gaps, and an invisible `RAIL_CLEAR` face across the gaps stops a body
-([step 322](slices/S-322-real-rails/tasks.md)). A spring's fall curls over its lip downstream into the stream's line
+A rail, over a well or along a bridge, is a low wall or posts and beams
+([P-5's design](../P-5-look-and-feel/DESIGN.md#walls-generatorswall_stylespy-ruleswalls) has their look). What stops a body is
+invisible (`RAIL_CLEAR`): a face on the well's plane, one on a deck's edge where a timber rail has gaps, and a steep ridge over
+each flat top, so that no one stands on a rail ([step 322](slices/S-322-real-rails/tasks.md),
+[step 497](../P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)). A check that reads up-facing faces as floor leaves a
+rail's faces out. A spring's fall curls over its lip downstream into the stream's line
 ([step 323](slices/S-323-spring-curve/tasks.md)).
 
 A 5 u wall splits a turning stair's two lanes at stock's 12.2 u lane width, where its leg has room for them

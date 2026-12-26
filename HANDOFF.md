@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-26, about 08:20, on master `7011ffea` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
+2026-12-26, about 09:40, on master `08a3ee3b` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
 gate 889 passed, full 9017 passed and 6 failed, all six mended. The next batch covers everything merged after it.
 
 The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
@@ -18,9 +18,9 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | Step | State | Left to do |
 |---|---|---|
 | [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | task 1 is in (`7011ffea`, with [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 11): the file holds its light, and a stone frame is cut from its wall | the owner picked: a lamp keeps its hue at half its colour, and a level opens without markers. Tasks 3 and 7 are ready for one worker (`leadcheck\briefs\s504_3.full.md`); read a built file's light with `leadcheck\lights\pick\check504.py` |
-| 500 task 15, [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) task 11, [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) task 9 | with a worker, `agent/s500rooms`: four of its commits are in, the room rules are left | merges master `7011ffea` or later, then records; [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 16 is with the roofs |
-| [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) task 11 | with a worker, `agent/s497rail`: the picked rail is built and recorded; 14 quick tests failed, all from it: a check took a timber rail's top for a floor | the mend is read and approved, its quick tier runs again; it lands first of the three. The owner picked the eight-sided pillar and the stone frames along a passage (pit props in a mine): the lead writes task 19 from the trial in `eq_s3d-scratch\s497_19\` |
-| [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) task 7, 500 task 16, 497 task 18, 494 task 12 | with a worker since 07:00, `agent/s493roof`, from `7011ffea`: rock roofs, lava out of cracks, blunter boulders, small slips at doors | merges master last, records once |
+| 500 task 15, [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) task 11, [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) task 9 | built, with a worker, `agent/s500rooms`: floors, pools, room rules | it merges master `08a3ee3b` and hands over without recording: the roofs' worker records both |
+| [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | task 11, the rails, is in (`08a3ee3b`) | tasks 10 and 12 next. The owner picked the pillar (a, brick with a stone foot and cap; first d) and stone frames along a passage (pit props in a mine): the lead writes tasks 19 and 20 from the trials in `eq_s3d-scratch\s497_19\` (the frames have a patch that builds) |
+| [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) task 7, 500 task 16, 497 task 18, 494 task 12 | built, with a worker, `agent/s493roof`: rock roofs, lava out of cracks, blunter boulders, small slips at doors; read and looked at by the lead | merges `agent/s500rooms`, then one recording and one quick tier for both |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four picked themes are in (`d731f7fb`) | its close (task 4), after the batch |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (step 502) are in: they change its halls |

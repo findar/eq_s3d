@@ -442,6 +442,13 @@ one and a small one with a cleft between them, on the outline and at the height 
 (`shapes/boulder.room_rock`, seeded by the room and the outline), for the mesh and for every reader of floor alike. None of
 its faces is floor; the walk gate keeps them as walls.
 
+A rail over a stairwell or along a bridge ([step 497](slices/S-497-picked-shapes/tasks.md)) is a low wall under a coping where
+the floor is laid, and squared posts, a beam and a middle rail where the ground is natural (`mesh/bridges.py`). What it is cut
+from is one rule for every shape a mason would make ([`generators/stonework.py`](../../../generators/stonework.py)): the stone of
+the theme's door frames, or the timber of a passage's frames. The plan names the material, and its picture is laid along each
+part, never by the world, by the numbers under `rail` in the texture sheet. Its sizes are a human's and grow with the race. A
+bridge's rail stands outside its deck, so the deck keeps its width.
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline from door to door

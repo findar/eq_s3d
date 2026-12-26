@@ -6,8 +6,9 @@
 |---|---|---|
 | 13 | `dfbe4a94` | The solid wall of skulls is gone; an ossuary picks among the three walls that stay, evenly |
 | 3 | `d953cb37`, `2b572d30` | Every boulder is two rocks grown together, on the outline it had; no reader of floor takes its faces for ground. One taller than it is wide (8 in a hundred) keeps a blunt top |
+| 11 | `cb4d1eec`, `2e6e8481`, `f0a61727`, `a0447ab4` | Rails: a low stone wall under a coping over laid floors, timber posts and beams over rock, clay and ice; none between two floors of one height. `generators/stonework.py` says what a shape is cut from |
 
-Task 3 merged in `bb65f66e` and `87ba719d`.
+Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`.
 
 ## Decisions
 
@@ -21,7 +22,7 @@ Task 3 merged in `bb65f66e` and `87ba719d`.
 8. A boulder has no level top (task 3). `feature_top_faces` is `lid_faces` (level tops, which the walk gate also takes out of its walls) or `boulder_faces` (the up-facing faces of a rock, which stay walls). A tall one keeps a blunt top.
 9. **A boulder has a blunt top** (the lead, 2026-12-26). It is still the owner's shape d, two rocks grown together. Several forms were drawn on twelve boulders of eight dungeons; the one taken has a wide shoulder and a low crown, for about 18 triangles more ([task 18](cards/18-blunt-boulder.md)).
 10. **A frame in an iron wall is the owner's iron casing** (the lead, 2026-12-26), laid along its bars. Timber stays in the fortress, the warren, the mine and the cave, as the owner's rule for frames has it ([task 15](cards/15-steps-posts.md)).
-11. **A pillar is a column, style d** (the owner's pick, 2026-12-26): an eight-sided shaft on a square base under a spreading head. In rock and ice it is a cut shaft between two rough blocks. Judges had taken the plain square block for a piece of wall left standing; this one reads as a column at once in every theme.
+11. **A pillar is brick between a stone foot and a stone cap, style a** (the owner's pick, 2026-12-26; first d, an eight-sided column, changed to a the same day after a second look at [the sheet](cards/16-pillar-passage-sheets.md)). In rock and ice it is a natural column, wider at both ends. Judges had taken the plain square block for a piece of wall left standing; the foot and the cap show where a pillar begins and ends, and it stays closest to what the walls are built of.
 12. **A long level passage has frames across it, way a** (the owner's pick, 2026-12-26): stone at even steps, like the frames at the doors, and wooden pit props where a tunnel is dug. It breaks the length up the most of the five.
 13. **What a shape is cut from is `generators/stonework.py`** (`stone_of`, `dressed_of`; task 11). A rail's flat tops lie under a clear ridge and are no floor: a check that reads up-facing faces as floor leaves them out.
 
