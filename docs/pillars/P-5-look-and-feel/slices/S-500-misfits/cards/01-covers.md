@@ -17,4 +17,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1. First of three commits on one bra
 
 ## Result
 
-✔ 0f2cfce6 · quick tier pending (after master is merged); gate and full: lead batch
+✔ 0f2cfce6 · quick ✔ 6495 passed (6491 in the run, four pins re-recorded and run again); gate and full: lead batch

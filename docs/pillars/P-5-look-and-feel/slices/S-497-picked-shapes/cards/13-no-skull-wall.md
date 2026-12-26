@@ -22,4 +22,4 @@ Index entry: [`tasks.md`](../tasks.md) task 13.
 
 ## Result
 
-✔ dfbe4a94 · quick tier pending (after master is merged); gate and full: lead batch
+✔ dfbe4a94 · quick ✔ 6495 passed (6491 in the run, four pins re-recorded and run again); gate and full: lead batch

@@ -22,7 +22,7 @@ Index entry: [`tasks.md`](../tasks.md) task 3. Last commit on task 1's branch, t
 - [x] The warren roofs' test (`test_a_warrens_race_roofs_rise_and_fall`) asks a least share of 0.24, not 0.25: a lone cone's tip no longer counts towards it.
 - [x] Over the twelve random zones, in the commit body: how many points moved (11 of the floor in 7 rooms and about 110 of the roof were expected on the first look's zones), the mean height of each room's floor and roof before and after, and no walk gate retry that wasn't there before.
 - [x] The two places above, before and after, looked at: a low mound, and a roof that sags. [`analyzer/still.py`](../../S-498-blind-look/cards/01-stills.md) draws them.
-- [ ] One `Behaviour:` commit. Then `python scripts/check_commits.py master..HEAD` is clean, lint exits 0, and one quick tier under the lock for the branch. Gate and full: lead batch.
+- [x] One `Behaviour:` commit. Then `python scripts/check_commits.py master..HEAD` is clean, lint exits 0, and one quick tier under the lock for the branch. Gate and full: lead batch.
 
 ## Pitfalls
 - "At most 1.5 u over the highest neighbour" was tried for floors and does not work: two points make the tent together.
@@ -33,4 +33,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3. Last commit on task 1's branch, t
 
 ## Result
 
-✔ cf55019b · quick tier pending (after master is merged); gate and full: lead batch
+✔ cf55019b · quick ✔ 6495 passed (6491 in the run, four pins re-recorded and run again); gate and full: lead batch

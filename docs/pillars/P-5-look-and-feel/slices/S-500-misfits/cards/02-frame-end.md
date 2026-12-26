@@ -29,4 +29,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2. Second commit on task 1's branch.
 
 ## Result
 
-✔ 83648215 · quick tier pending (after master is merged); gate and full: lead batch
+✔ 83648215 · quick ✔ 6495 passed (6491 in the run, four pins re-recorded and run again); gate and full: lead batch
