@@ -5,8 +5,8 @@ and each end room's type or kind: **none**, a **seam** where the look changes at
 with a Door_Spot for the SQL export, or a **breach** broken into the finer room. A frame is a
 doorway built for a door (S-428): it stands only where the rules keep a Door_Spot
 (``door = true``), in its theme's doorway material (``rules/doors/themes.toml`` [doorways],
-:func:`doorway_material`), never a wall's; a frame drawn anywhere else is a plain opening flush
-with the wall. A Gate never frames its corridor: gates are advisory and never touch geometry, so
+:func:`doorway_material`), a stone one cut from the wall it stands in (S-500-Req-4); a frame
+drawn anywhere else is a plain opening flush with the wall. A Gate never frames its corridor: gates are advisory and never touch geometry, so
 its door hangs in a plain doorway (S-428 task 5).
 A corridor draws from its own stream, so one corridor's choice can't move another's. A form that
 can't stand gives way to a plainer one and says so in ``layout.transitions``: a build never fails
