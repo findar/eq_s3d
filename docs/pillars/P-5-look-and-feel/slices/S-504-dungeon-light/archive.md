@@ -8,8 +8,10 @@
 ## Decisions
 
 1. The file is made to match the page, not the page the file: every look so far was judged on the page (the lead, 2026-12-25).
-2. A dungeon's terrain is written as version 3, with its light in the vertices, and not as version 2 with a `.lit` beside it. Every `.lit` in the client goes with a terrain that is also a placed object, and ours isn't one (the lead, 2026-12-25).
+2. All of a dungeon's light is stored in the corners, in a `.lit` named after the terrain's file, and its lamps light only what moves. Live lamps would reach a wall three at a time, by the client's own choice of three; the stored sum is the page's, and is what nearly every real zone has (the lead, 2026-12-26). This replaces a version 3 terrain with its light in the vertices, which rested on a wrong reading: that colour is a tint.
 
 ## Follow-ups
+
+- Outdoors and in cities the export has no stored light either, so by the client's program their ground gets no sun: [P-3-36](../../../P-3-rof2-eqemu/OPEN.md#p-3-36), parked, since the first release is dungeons only.
 
 ## Notes

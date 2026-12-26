@@ -12,7 +12,7 @@ The picked sets of [task 2](02-pick.md) are in `packs/painted_all/`, under the n
 - [x] The iron city's door casing, `craft_door_iron_wall`, is painted in the plates' own iron, and the shrine's door frame, `corrupted_sanctum_doorframe_wall`, in the shrine wall's own stone. Both are picked ([decision 7](../archive.md#decisions)): the pack takes those two pictures as they were shown. (What [step 500 task 11](../../S-500-misfits/tasks.md) cuts from a wall is another frame, the one across a passage, `doorway_<set>_wall`: nobody paints that.)
 
 ## Pitfalls
-- Nothing asks for these names until task 3's rows are in, so the pack's own checks may call them unused on this branch. That is why it isn't merged alone.
+- Nothing asks for these names until task 3's rows are in, so the pack's own checks may call them unused on this branch, and `test_a_committed_packs_panel_is_carved_where_its_brief_says` (`tests/test_pack_textures.py`, since step 500 task 14) fails for the sanctum's panel. That is why it isn't merged alone.
 - `release` empties the folder it writes to, `SOURCE.md` and `spare/` with it: release to a folder of its own and copy over.
 
 ## Result

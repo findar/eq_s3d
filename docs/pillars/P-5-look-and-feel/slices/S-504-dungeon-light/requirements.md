@@ -8,7 +8,7 @@
 
 Two things are wrong with a dungeon's light.
 
-**The exported file lights the wrong places.** The page shows a zone's lamps where they stand. The game client reads the same file another way, which we had never checked. It takes a lamp's place a quarter turn from the walls, multiplies its colour in as it is stored, and adds the light each corner of a wall has of its own. Our file turns nothing, stores its colours for the page's way of reading, and gives the corners nothing. So in the game a room's lamp stands outside the room, and what it does reach is dark and far too strongly coloured ([design](design.md)).
+**In the game our dungeons are dark.** The page works a dungeon's light out as it draws. The game client doesn't: a real zone's file holds the light already worked out, one colour for each corner of its walls, and most lamps light only what moves. Our file holds no such light, so the client gives every wall the same dark grey, and no lamp of ours reaches one. Our lamps also stand a quarter turn from their rooms, by the client's way of reading their places. All this is read from the client's own program and files ([design](design.md)); nobody has compared the two on screen yet.
 
 **A room's lamp paints over its stone.** Each room has one lamp, coloured by the kind of room: orange in a barracks, violet at a shrine, cold blue in a bone room. That was chosen when every wall was grey. Each theme has a stone of its own now. An ice keep's barracks reads as tan sandstone, and a temple's white marble is orange in the hall, lilac at the altar and blue in the bone room. Over seven dungeons the lamp takes a quarter to a third of the stone from warm to cold or back.
 
@@ -26,6 +26,5 @@ The first is put right whatever the owner picks. The second waits for a pick.
 ## Not in this step
 
 - A zone with Districts keeps the light that tells one District from the next ([`rules/lights/districts.toml`](../../../../../rules/lights/districts.toml)).
-- Cities and outdoor zones, but for where their lamps stand and how a lamp's colour is stored: one function writes every zone's. The corners of their ground are stored white, which by the client's sum is full light by day and by night. The first release is dungeons only.
-- The light on Props. A real zone gives each placed object its own; ours have none, and decor is off by default.
+- Cities and outdoor zones, but for their lamps: one function writes every zone's. By the same reading their ground gets no sun in the client ([archive](archive.md), "Follow-ups"). The first release is dungeons only.
 - How many lamps the page lights at once (eight).
