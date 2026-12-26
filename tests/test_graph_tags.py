@@ -855,8 +855,10 @@ def test_the_entryway_is_the_one_the_rules_ask(monkeypatch):
 OLD_DRAWS = {
     ("city", 2): (2, 0, "10b1a7e2c52d5dd3"),
     ("city", 4): (2, 0, "951dcf56f3c01e75"),
-    ("classic", 4): (2, 1, "1bd824a8581a3475"),
-    ("classic", 5): (2, 1, "7a854c6c82949c0a"),
+    # S-504/3: a dungeon room's lamp has half the colour; only the lights' r, g, b moved.
+    ("classic", 4): (2, 1, "2155076e818f666f"),
+    # S-504/3: a dungeon room's lamp has half the colour; only the lights' r, g, b moved.
+    ("classic", 5): (2, 1, "ef4fa5c2819f2f75"),
 }
 OLD_CONTROLS = {
     "city": {"zone_type": "city", "room_count": 12},
