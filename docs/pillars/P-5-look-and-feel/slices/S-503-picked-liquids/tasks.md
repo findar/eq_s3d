@@ -15,7 +15,7 @@ Expected merges into master: 2.
   - Type: agent · Size: M · Depends: S-501/1
   - Owns: `generators/builder.py` (`assign_texel_densities`, `painted_flips`, `paint_name`, `texture_manifest`, `_draw_textures`, and what is new), `generators/liquid_looks.py`, `generators/textures/brief.py` (`collect` and what is new), `generators/pack_baseline.py`, `packs/sheets.py`, `packs/__init__.py` (its words), `scripts/check_pack.py` (`sheet_faults`), `styles/texture_sheet.json` (the liquid slot), docs/BRIEF_FORMAT.md, `tests/test_pack_liquids.py` (new), `tests/test_packs.py`, `tests/test_pack_textures.py`
 
-- [ ] 2. The three liquids in the pack
+- [x] 2. The three liquids in the pack
   - Card: [cards/02-pack.md](cards/02-pack.md)
   - Type: agent · Size: M · Depends: 1, S-500/14
   - Owns: `packs/painted_all/`, `tests/test_pack_liquids.py`; the corpus and pins, re-recorded

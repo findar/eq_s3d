@@ -27,7 +27,7 @@ from core.pfs import PfsArchive
 from generators.builder import ZoneBuilder
 from generators.textures.base import TextureSpec
 from generators.textures.dds import dds_to_rgb, rgba_to_dds
-from generators.textures.factory import generate_with_mode, get_provider
+from generators.textures.factory import generate_with_mode, get_provider, texture_mode
 from generators.textures.painters import PAINTERS, paint, seed_for
 from generators.textures.placeholder import placeholder_dds
 from generators.textures.procedural import painted_frames, painted_rgb
@@ -115,10 +115,16 @@ def test_colour_follows_the_base():
 
 
 def test_default_and_library_modes_paint_lava(no_api_keys, monkeypatch):
+    """The pool's lava is the accepted pack's by default since step 503 task 2; ours is what
+    ``library`` draws, and the ground's in both."""
     for mode in ("", "library"):
         if mode:
             monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", mode)
         for name, (colour, surface_class) in LAVA.items():
+            if not mode and name == "liquid_lava":
+                assert generate_with_mode(TextureSpec(name=name, base_color=colour,
+                                                      surface_class=surface_class))[1] == "pack"
+                continue
             assert get_provider(surface_class=surface_class, name=name).name == "procedural"
             spec = TextureSpec(name=name, base_color=colour, surface_class=surface_class)
             data, got = generate_with_mode(spec)
@@ -171,11 +177,13 @@ def test_the_bytes_are_the_same_in_a_fresh_process(images):
 def test_a_lava_forge_packs_painted_lava_and_names_its_family(tmp_path, no_api_keys):
     """A build's lava pool (no shared build has one: ``test_glb_textures`` builds this
     plan with a GLB and compares two builds, so it can't be reused): the ``.eqg`` packs the
-    painted lava, and the sidecar lists it as ``procedural``, family ``liquid``."""
+    painted lava, and the sidecar lists it as ``procedural``, family ``liquid``. Built in
+    ``procedural`` mode: by default the accepted pack's lava is drawn (step 503 task 2)."""
     plan = ZonePlan(name="lavat", zone_type="dungeon", dungeon_theme="lava_forge",
                     room_count=10, layout="graph").validate()
     spec = plan_to_spec(plan, seed=1)
-    result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    with texture_mode("procedural"):
+        result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
     lava = [e for e in side["textures"] if e["material"] == "liquid_lava"]
     assert len(lava) == 1 and lava[0]["texture_mode"] == "procedural"

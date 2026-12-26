@@ -22,6 +22,7 @@ from exporters.gltf import preview
 from exporters.gltf.preview import BLEND_ATTRIBUTE, CLEAR, GLOW, NEAREST_SAMPLER, WATER
 from generators.builder import ZoneBuilder, _diffuse_of, pixel_art
 from generators.textures.dds import blend_textures, dds_alpha, dds_to_rgb
+from generators.textures.factory import texture_mode
 from generators.textures.procedural import painted_frames
 from generators.textures.recipes import frame_count, frame_ms
 
@@ -253,12 +254,14 @@ def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
     """S-251-Req-1: a lava forge's ``liquid_lava`` takes its own texture as its emissive
     map at full strength in the GLB, so the preview draws it lit in a dark room; every
     other material stays unlit, and the ``.eqg`` is the same as a build without the GLB
-    (less the archive's 4-byte write-time footer)."""
+    (less the archive's 4-byte write-time footer). In ``procedural`` mode, so the lava is ours:
+    by default the accepted pack's is drawn (step 503 task 2)."""
     plan = ZonePlan(name="glbt", zone_type="dungeon", dungeon_theme="lava_forge",
                     room_count=10, layout="graph").validate()
     spec = plan_to_spec(plan, seed=1)
-    with_glb = ZoneBuilder(spec).build(output_dir=tmp_path / "glb")
-    without = ZoneBuilder(spec).build(output_dir=tmp_path / "plain", write_glb=False)
+    with texture_mode("procedural"):
+        with_glb = ZoneBuilder(spec).build(output_dir=tmp_path / "glb")
+        without = ZoneBuilder(spec).build(output_dir=tmp_path / "plain", write_glb=False)
     assert with_glb.eqg_path.read_bytes()[:-4] == without.eqg_path.read_bytes()[:-4]
     doc, blob = read_glb(with_glb.glb_path.read_bytes())
     glows = {m.name for m in with_glb.scene.world.materials if m.glows}
