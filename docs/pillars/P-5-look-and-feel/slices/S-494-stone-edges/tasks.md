@@ -43,7 +43,7 @@ Expected merges into master: 4.
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -74,3 +74,9 @@ Expected merges into master: 4.
   - Type: agent · Size: S · Depends: S-493/7, S-497/18
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/geometry.py` (`_mouth_draws`, `room_mouths` and the `MOUTH_` numbers only), `generators/mesh/rooms.py` (`_surround_doors`, `add_outline_room`, `_wall_over_door` only), `tests/test_door_slips.py` (new), `tests/test_floor_joins.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
+
+- [ ] 13. Sills, stair rails and twin doorways
+  - Card: [cards/13-sills-rails-lintels.md](cards/13-sills-rails-lintels.md)
+  - Type: agent · Size: M · Depends: 12, S-497/20, S-502/5
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/mesh/floors.py` (`_cut_sill` only), `generators/mesh/bridges.py` (`_well_rail` only), `generators/mesh/rooms.py` (`_surround_doors` only), `tests/test_door_slips.py`; the corpus and pins, re-recorded
