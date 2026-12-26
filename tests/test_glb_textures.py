@@ -292,7 +292,8 @@ def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
 
 @pytest.mark.parametrize("name, glows", [
     ("liquid_lava", True), ("wild_lava", True),
-    ("lava_wall", False), ("giant_lava_wall", False), ("hidden_lava_wall", False)])
+    ("lava_wall", False), ("giant_lava_wall", False), ("hidden_lava_wall", False),
+    ("doorway_lava_wall", False)])
 def test_only_the_lava_itself_glows(name, glows):
     """A giant's forge and a hidden door name their rock ``<word>_lava_wall``: it was drawn lit."""
     assert _material(Material(0, name), {}).glows is glows

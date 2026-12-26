@@ -26,6 +26,7 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.zon import ZonFile
 from generators.builder import ZoneBuilder
+from tests.test_file_light import scene_lamps
 from tests.test_layout_engine import GOLDENS
 
 
@@ -130,7 +131,7 @@ def test_site_props_are_zon_objects_lights_and_sidecar_rows(built, label):
     assert len(used) == side["decor"]["models"]
     # A ZON light per light-bearing Prop, after the zone's own.
     lit = [p for p in rows if p["category"] == "light"]
-    assert len([l for l in zon.lights if l.name.startswith("decor_light_")]) == len(lit)
+    assert len([l for l in scene_lamps(zon) if l.name.startswith("decor_light_")]) == len(lit)
     # Per Site: props, dressing by POI, drops; the summary counts the Sites.
     assert side["decor"]["sites"] == len(sites) and side["decor"]["check"] == []
     assert side["decor"]["rooms"] == len(spec.rooms)

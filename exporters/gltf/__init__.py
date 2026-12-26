@@ -49,10 +49,13 @@ COLLISION = "collision-colonly"
 
 #: A full-strength light's candela for each metre it reaches. EverQuest's lights fall evenly to
 #: nothing at their radius and never pass full strength; an engine's fall with the square of the
-#: distance, and Godot takes candela as its energy. So one that reaches 15 m shows a surface's own
-#: colours at 8.7 m, about a room's half width, and one that reaches 40 m at 14 m. Growing with the
-#: square of the reach, as the falloff asks, burns out the floor of a wide, low room.
-LIGHT_PER_METRE = 5.0
+#: distance, and Godot takes candela as its energy. So a white one that reaches 15 m shows a
+#: surface's own colours at 7.6 m, about a room's half width, and one that reaches 40 m at 12 m.
+#: Growing with the square of the reach, as the falloff asks, burns out the floor of a wide, low
+#: room. It was 5 while a lamp's colour, linear already, was decoded again. 3.9 keeps the mean
+#: strength (the brightest channel times this and the reach) over the lamps of a built temple,
+#: tomb and cave, so a room's floor under its lamp stays as bright.
+LIGHT_PER_METRE = 3.9
 
 #: How solid a see-through surface is when its picture has no alpha of its own: the painted
 #: water, shown as the browser preview shows it (180 of 255).
@@ -126,11 +129,11 @@ class _Writer:
             self.top.append(self.node(name, children=nodes))
 
     def lights(self) -> None:
-        """EverQuest multiplies a light's colour into the picture's as stored; glTF wants both
-        linear. The colour goes out at full brightness and the strength holds the rest."""
+        """A scene's light colour is linear, as glTF wants it. It goes out at full brightness
+        and the strength holds the rest."""
         nodes = []
         for light in self.scene.lights:
-            colour = _linear(np.asarray(light.colour))
+            colour = np.asarray(light.colour)
             peak = float(colour.max())
             reach = light.radius * METRES_PER_UNIT
             source = {"type": "point", "name": light.name,

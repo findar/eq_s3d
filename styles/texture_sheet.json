@@ -106,7 +106,7 @@
       "name": "Corridor doorway sheet",
       "repeats": "both",
       "layout": "tile",
-      "what": "A picture the door rules name per theme for a corridor's doorway, taken from the texture pack as it is; one file serves every theme that names it, so it is not part of a theme's own set unless chosen. It has no painted recipe of its own today (the template shows the plain stone stand-in). Tiles both ways like a wall."
+      "what": "A picture the door rules name per theme for a corridor's doorway, taken from the texture pack as it is; one file serves every theme that names it, so it is not part of a theme's own set unless chosen. Where the rules say cut, the doorway_floor_stone_trimsheet picture gives the blocks of every theme's frames, and the game colours them as the wall each stands in, so only its light and shade show. It has no painted recipe of its own today (the template shows the plain stone stand-in). Tiles both ways like a wall."
     },
     {
       "kind": "crafted",

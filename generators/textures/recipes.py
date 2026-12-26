@@ -79,6 +79,13 @@ class RecipeBook:
         tex_set, _, surface = name.rpartition("_")
         if surface not in SURFACES or not tex_set:
             return None
+        if surface == "wall":
+            from .factory import cut_frame_wall    # here: factory imports this module
+            if cut_frame_wall(name) is not None:
+                # A frame cut from its wall where no pack paints the blocks (S-500-Req-4):
+                # our own, of which only the light and shade are drawn (``factory._cut_frame``).
+                blocks = {"block": [64, 32], "bevel": 2, "relief": 0.3, "jitter": 0.2, "grain": 0.6}
+                return Recipe("dressed_stone", {**self.families["dressed_stone"], **blocks}, "set")
         if surface == "wall" and tex_set.endswith(DOORFRAME_SUFFIX):
             return self._doorframe(tex_set[: -len(DOORFRAME_SUFFIX)])
         from .matched import matched_of

@@ -38,6 +38,7 @@ from generators.builder import ZoneBuilder
 from generators.eqmap import (PROP_COLOUR, MapLine, PropFootprint, PropMarks, build_map_file,
                               parse_map_layer, prop_marks)
 from generators.mapview import render_map_svg
+from tests.test_file_light import scene_lamps
 
 
 
@@ -248,7 +249,8 @@ def _not_props(zon: ZonFile) -> dict:
             for o in zon.objects if not o.name.startswith("decor_")]
     used = {zon.models[o.model_id] for o in zon.objects if not o.name.startswith("decor_")}
     return {"objects": objs, "regions": [dataclasses.asdict(r) for r in zon.regions],
-            "lights": [dataclasses.asdict(l) for l in zon.lights if not l.name.startswith("decor_")],
+            "lights": [dataclasses.asdict(l) for l in scene_lamps(zon)
+                       if not l.name.startswith("decor_")],
             "models": [m for m in zon.models if m in used or m.lower().endswith(".ter")]}
 
 
@@ -261,8 +263,9 @@ def test_p10_a_decor_seed_changes_only_props(tmp_path):
         (name,) = [f for f in arc.list_files() if f.lower().endswith(".zon")]
         zons.append((name, ZonFile.from_bytes(arc.get(name))))
     props = [_prop_files(arc, zon) for arc, (_, zon) in zip(arcs, zons)]
+    # The stored light (.lit) is left out too: the Props' lamps light the walls.
     rest = [{f: arc.get(f) for f in arc.list_files()
-             if f.lower() not in prop and not f.lower().endswith(".zon")}
+             if f.lower() not in prop and not f.lower().endswith((".zon", ".lit"))}
             for arc, prop in zip(arcs, props)]
     assert rest[0].keys() == rest[1].keys() and len(rest[0]) > 2
     assert all(rest[0][f] == rest[1][f] for f in rest[0]), \

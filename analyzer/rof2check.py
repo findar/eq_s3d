@@ -56,6 +56,10 @@ not (a door's is placed by the server). ``diffuse_textures`` compares the pixel 
 every packed DDS, named by a material or not (an animation's later frames), with
 :data:`STOCK_DDS_FORMATS`.
 
+A stored light (``.lit``, S-504-Req-1) rides on two of them as well. The client ignores one
+whose count isn't its mesh's vertex count, so ``ter_roundtrip`` fails such a terrain's and
+``zon_model_ref`` such a placed object's.
+
 ``passed = all(c.passed for c in checks)`` (Req 9.1). ``name_consistent`` is the
 build half of umbrella Req 9.7 by default. Given ``expected_name`` (an Export's
 Target_Shortname, step 17), the checks expect that name instead of the spec's
@@ -399,6 +403,33 @@ def _version_problem(raw: bytes, magic: bytes, label: str) -> Optional[str]:
     return None
 
 
+def _lit_problem(entries: List[RawEntry], stem: str, mesh: TerFile) -> Optional[str]:
+    """Why ``<stem>.lit``, the stored light of ``mesh``, is one the client would not take:
+    ``EQGP``, the vertex count, four bytes a vertex. ``None`` when it fits, or there is none."""
+    entry = _entry_by_name(entries, f"{stem}.lit")
+    if entry is None or entry.data is None:
+        return None
+    if entry.data[:4] != b"EQGP":
+        return f"{entry.name} is not an EQGP file"
+    (count,) = struct.unpack_from("<I", entry.data, 4)
+    vertices = len(mesh.column("x"))
+    if count != vertices or len(entry.data) != 8 + 4 * count:
+        return (f"{entry.name} holds {count} colours in {len(entry.data)} bytes, "
+                f"and its mesh has {vertices} vertices")
+    return None
+
+
+def _check_terrain(raw: bytes, parse: Callable[[bytes], TerFile], entry_label: str,
+                   entries: List[RawEntry]) -> FormatCheck:
+    """``ter_roundtrip``: the terrain's file, and its stored light if it has one."""
+    name = "ter_roundtrip"
+    check = _check_roundtrip(name, raw, parse, entry_label, MAGIC_TERRAIN)
+    if not check.passed:
+        return check
+    problem = _lit_problem(entries, entry_label.rpartition(".")[0], parse(raw))
+    return _fail(name, problem) if problem else check
+
+
 def _check_roundtrip(name: str, raw: bytes, parse: Callable[[bytes], object],
                      entry_label: str, magic: bytes) -> FormatCheck:
     """The named entry has a stock version, and ``parse(raw).to_bytes() == raw``."""
@@ -431,15 +462,21 @@ def _check_zon_model_ref(zon: ZonFile, expected: str,
                 name,
                 f"object {obj.name!r} model index {obj.model_id} out of range [0, {n})",
             )
+    meshes: Dict[str, TerFile] = {}
     for model in zon.models[1:]:
         entry = _entry_by_name(entries, model)
         if entry is None or entry.data is None:
             return _fail(name, f"model {model!r} is not packed")
         if entry.data[:4] != MAGIC_MODEL:
             return _fail(name, f"model {model!r} is not an EQGM model")
-        out = TerFile.from_bytes(entry.data).to_bytes()
-        if out != entry.data:
+        meshes[model] = TerFile.from_bytes(entry.data)
+        if meshes[model].to_bytes() != entry.data:
             return _fail(name, f"model {model!r} does not round-trip")
+    for obj in zon.objects:
+        mesh = meshes.get(zon.models[obj.model_id])     # the terrain's own object has none
+        problem = None if mesh is None else _lit_problem(entries, obj.name, mesh)
+        if problem:
+            return _fail(name, problem)
     for e in entries:
         if e.name is not None and e.data is not None and e.name.lower().endswith(".mod"):
             problem = _version_problem(e.data, MAGIC_MODEL, f"model {e.name!r}")
@@ -848,13 +885,12 @@ def check_eqg(eqg_path: Path, spec: ZoneSpec, *,
     else:
         checks.append(
             _wrap("ter_roundtrip",
-                  lambda: _check_roundtrip(
-                      "ter_roundtrip", ter_entry.data,
+                  lambda: _check_terrain(
+                      ter_entry.data,
                       # The parse above is of these same bytes (step 35 task 14:
                       # a giant zone's TER takes most of a second to parse).
                       lambda b: ter_obj if ter_obj is not None
-                      else TerFile.from_bytes(b, name=build), ter_name,
-                      MAGIC_TERRAIN))
+                      else TerFile.from_bytes(b, name=build), ter_name, entries))
         )
 
     # --- zon_roundtrip (depends on the ZON entry) -------------------------

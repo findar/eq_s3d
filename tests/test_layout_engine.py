@@ -96,24 +96,24 @@ _GOLDENS = {
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "4962d33223c9be1b8128917899b1753abb66b43f2377b5fdccb2f5af9844b325",
-        "0ac8eac95cdf764545c19b4748ae590b5fdae0d23f84960f528d4493fba630ff"),
+        "c5ccd7441777857eb1e7c36c93f029240c163aabee0dbdaf75e8eaa43c301dcd"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "a0f05b16a32b86fe07fb9a12ec90909f1538c3d2e2f403495430dc9b6af573a5",
-        "acb993f2d8f24a2df2e91e194ecf4c629a12dcd64d6ae628a2286837e6541202"),
+        "a56e3bde612fd58f014ab020275fa846650caa711876f9284a84659da4447df9"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "2a251367f3311ced1ded7a89895a832d415f1704856de27b33d909547fe32cda",
-        "90ba244d3df29f6c0bcaa9b371104124ee12bcab8601e3bf1b3cccca4ad9fa24"),
+        "e53b786d82cd2adea41f446bf5b463df61530d03ab4ca8cf3dcfc65994da4a20"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
-        "4b18fb6f29d0aed690a6a9848e1354d2c523251cc70023bb9f108a701012d71f"),
+        "148f35b18adadd14936851abdffc8929e00cdf906a233bf420b2729bf3284154"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
@@ -198,7 +198,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "bdd3ce551e516b7780feaedc882377b63d3746c9d8ca2e31f841f4150a6ed1a3",
-        "1343f15eb118733e47d555189860b2386b09564ea6256f30e8d16796fd4c388a"),
+        "fa251cfc08433a2ea1c98cdc75a51a3da2ba774910f0e7a5da8eaf877c36d436"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -280,6 +280,8 @@ _GOLDENS = {
 # no sill at all. temple_locks moves once more by S-493 task 6 (its laid roofs' UVs).
 # temple_locks (Zone_Spec, .eqg) recaptured by S-500 task 6: the temple's floor is the picked ochre
 # sandstone, so troll_temple_floor's colour, words and picture move, and nothing else.
+# Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
+# light (.lit); with both turned off the old pin is built.
 #: Since S-465 a build reads nothing from an install, so a build with one is the build without
 #: (the with-install hashes, here until S-465 task 5, were these).
 GOLDENS = _GOLDENS

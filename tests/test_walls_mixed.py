@@ -137,7 +137,9 @@ from generators.layout import room_links
 # show their whole carving): the terrain alone.
 # Hewn and built recaptured by S-500 task 6 (the temple's floor is the picked ochre sandstone): the
 # floor's picture alone. Rough keeps its hash.
-NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "ae50ccf06ce57de4c65c7293b78c51b9cf6f0dc445dee0818b1a052533e320f2", "built": "9f8e983caa749f40a9b45d5b33fad05d809bb50797bd8a29dc73ffac8c15c3c6"}
+# Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
+# light (.lit); with both turned off the old pin is built.
+NAMED = {"rough": "6b79e521f7b9c3a5bd90153f50ca3bbb00248f1cc74283c7054f3a1d9ba93b7b", "hewn": "9acffc4294ce026d2c3db98d32336e3f4acec5fbeda8a905436077fdbfa775a9", "built": "bc4e1e0dc48a1a9d5d660c116ffa8a768e5c244dc02efc194a06dd33aa767873"}
 
 
 def _plan(**fields):

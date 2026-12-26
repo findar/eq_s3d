@@ -157,7 +157,9 @@ class ZonRegion:
 
 @dataclass
 class ZonLight:
-    """A point light source in the zone."""
+    """A point light source in the zone, as the file has it. The client puts a light stored at
+    (x, y) at (y, -x) of the terrain's vertices, a quarter turn from where objects and regions
+    are placed, and takes its colour as it is, coded as a picture's."""
     name: str
     x: float = 0.0
     y: float = 0.0

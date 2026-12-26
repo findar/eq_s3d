@@ -146,6 +146,8 @@ def pack_source(name: str) -> Optional[Found]:
     tex_set, _, surface = name.rpartition("_")
     if surface == "wall" and tex_set.endswith(DOORFRAME_SUFFIX):
         return pack_found(tex_set[: -len(DOORFRAME_SUFFIX)] + "_wall")
+    if cut_frame_wall(name) is not None:
+        return pack_found(CUT_BLOCKS)
     return None
 
 
@@ -259,7 +261,8 @@ def generate_with_mode(spec: TextureSpec) -> Tuple[bytes, str]:
     panel, ``matched.py``) is its wall's own picture, however that is drawn, carved, unless a
     sheet pack has a picture of its own for it."""
     if pack_found(spec.name) is None:
-        carved = _matched_tile(spec) or _frame_from_wall(spec) or _covered_pack_floor(spec)
+        carved = (_matched_tile(spec) or _frame_from_wall(spec) or _cut_frame(spec)
+                  or _covered_pack_floor(spec))
         if carved is not None:
             return carved
     provider = get_provider(surface_class=spec.surface_class, name=spec.name)
@@ -378,6 +381,42 @@ def _frame_from_wall(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
     if structure is None:
         return None
     return rgba_to_dds(frame_from_wall(structure, got[0])), got[1]
+
+
+#: The picture whose blocks a frame cut from its wall takes (S-500-Req-4), and its material: a
+#: painted pack's where it has one, else our own dressed stone. A pack texture's name, so it
+#: is no cut frame itself.
+CUT_STEM = "floor_stone_trimsheet"
+CUT_BLOCKS = f"doorway_{CUT_STEM}_wall"
+
+
+def cut_frame_wall(name: str) -> Optional[str]:
+    """The wall a cut frame ``doorway_<set>_wall`` is cut from (``<set>_wall``), or None where
+    *name* is no cut frame: a frame named for a pack texture is that texture."""
+    from .library import DOORWAY_PREFIX, _has
+    tex_set, _, surface = name.rpartition("_")
+    if surface != "wall" or not tex_set.startswith(DOORWAY_PREFIX):
+        return None
+    wall_set = tex_set[len(DOORWAY_PREFIX):]
+    return f"{wall_set}_wall" if wall_set and not _has(wall_set) else None
+
+
+def _cut_frame(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
+    """A frame cut from its wall (S-500-Req-4): the blocks' light and shade in the mean colour
+    of the wall's picture, as this build draws it. None for any other material, and where the
+    wall is a placeholder (``wall_picture``)."""
+    from .matched import cut_from_wall
+    from .procedural import recipe_rgb
+    wall = cut_frame_wall(spec.name)
+    got = wall_picture(wall, spec.base_color, spec.size) if wall is not None else None
+    if got is None:
+        return None
+    painted = pack_found(CUT_BLOCKS)
+    if painted is not None:
+        blocks, mode = painted.picture.pixels[..., :3], "pack"
+    else:
+        blocks, mode = recipe_rgb(spec.name, spec.base_color), "procedural"
+    return rgba_to_dds(cut_from_wall(blocks, got[0])), mode
 
 
 def _covered_pack_floor(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:

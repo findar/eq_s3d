@@ -28,6 +28,9 @@ Model       ``version``      the TER layout, 2 or 3 (3 adds the colour and secon
                              when the mesh has either
 Model       ``blend_rest``   the second UV's other half, beside ``Mesh.blend``: (N,) float64;
                              else ``1 - blend``
+Model       ``sky``          on the world: ``"indoor"`` when no sky reaches it, so the archive
+                             stores the light of it and of what stands in it; else no light
+                             is stored
 ==========  ===============  ==================================================================
 
 An Instance and a Light need no key today: the ZON takes their own names and values.
