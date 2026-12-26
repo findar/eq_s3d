@@ -18,7 +18,7 @@ How a theme looks is the owner's choice: five sets each, drawn on the same room.
 |---|---|---|
 | <a id="s-496-req-1"></a>S-496-Req-1 | The mine, the warren, the war city and the corrupted sanctum each have their own wall, floor and roof, and trim where their walls are laid, in every zone of that theme | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-496-req-2"></a>S-496-Req-2 | The owner picks each theme's set from five painted ones, drawn on the same room | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-496-req-3"></a>S-496-Req-3 | No other theme's build moves, nor a build's with no theme | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-496-req-3"></a>S-496-Req-3 | No build moves that wears none of the four. A zone of Districts wears its Districts' themes, and a goblin's, kobold's, gnoll's, troll's or ogre's dungeon with no theme is a warren | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

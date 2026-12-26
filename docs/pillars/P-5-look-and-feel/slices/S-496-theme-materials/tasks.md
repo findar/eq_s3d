@@ -33,7 +33,7 @@ Expected merges into master: 2: the stage, then the four themes with their pictu
 - [ ] 3. The picks go in
   - Card: [cards/03-picks.md](cards/03-picks.md)
   - Type: agent · Size: M · Depends: 2, 6
-  - Owns: `rules/themes/mine_delve.toml`, `rules/themes/warren.toml`, `rules/themes/war_city.toml`, `rules/themes/corrupted_sanctum.toml`, `styles/texture_sheet.json`, `tests/test_theme_files.py`, `tests/test_district_purposes.py`, `tests/test_theme_colours.py` and `tests/test_rails.py` (those four themes' lines), `docs/acceptance/LOOKS.md` (the rooms an open look names); the corpus, goldens and pins of those four themes, re-recorded
+  - Owns: `rules/themes/mine_delve.toml`, `rules/themes/warren.toml`, `rules/themes/war_city.toml`, `rules/themes/corrupted_sanctum.toml`, `rules/_templates/themes.toml`, `scripts/equiv.py` (`cp_dungeon`'s seed only), `styles/texture_sheet.json`, `tests/test_theme_files.py`, `tests/test_district_purposes.py`, `tests/test_door_frame_sides.py`, `tests/test_wall_textures.py`, `tests/test_hidden_walls.py`, `tests/test_texel_density.py`, `tests/test_hall_length.py`, `tests/test_door_width_ceiling.py`, `tests/test_corridor_clearance.py`, `tests/test_junctions.py`, `tests/test_theme_colours.py` and `tests/test_rails.py` (those four themes' lines, and only where master has the file by then: step 500's task 6 and step 497's task 11 make them), in any other test a zone's seed or these four themes' lines, `docs/acceptance/LOOKS.md` (the rooms an open look names); the corpus, the room recordings, the texture gallery, `tests/fixtures/material_snapshot.json`, goldens and pins, made again
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
