@@ -28,6 +28,9 @@ import pytest
 
 #: A face whose texel scale differs from its material's by more than this is off.
 SCALE_TOL = 0.05
+#: A bone wall is eased in height, once for the whole room, so that the stone band over it cuts
+#: no skull (S-487, ``matched.clear_stretch``): by 19% at most in the 81 ossuaries of 40 tombs.
+EASE_TOL = 0.2
 #: Two faces' (u, v) along a shared edge may differ by a whole repeat and this much.
 SEAM_TOL = 0.01
 #: A wall face stands within this of vertical (|normal z|).
@@ -88,17 +91,17 @@ def _gradients(P, UV):
     return k[0, 0] * e1 + k[1, 0] * e2, k[0, 1] * e1 + k[1, 1] * e2
 
 
-def measure(ter, densities: Dict[str, float], walls: set) -> Tuple[list, list]:
+def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset()) -> Tuple[list, list]:
     """(off-scale faces, broken seams) over a TER's wall faces: each off face as (index,
     material, u ratio, v ratio, centre), each seam as (index, index, material, edge midpoint,
-    (du, dv) off a whole repeat)."""
+    (du, dv) off a whole repeat). The walls in ``eased`` may be off by ``EASE_TOL`` up the wall."""
     faces = wall_faces(ter, densities, walls)
     off, seams = [], []
     edges = defaultdict(list)
     for k, (i, name, P, UV, n, s) in enumerate(faces):
         gu, gv = _gradients(P, UV)
         ru, rv = np.linalg.norm(gu) / s, np.linalg.norm(gv) / s
-        if abs(ru - 1) > SCALE_TOL or abs(rv - 1) > SCALE_TOL:
+        if abs(ru - 1) > SCALE_TOL or abs(rv - 1) > (EASE_TOL if name in eased else SCALE_TOL):
             off.append((i, name, round(float(ru), 3), round(float(rv), 3), P.mean(0).round(1).tolist()))
         keys = [tuple(np.round(c, 2)) for c in P]
         for a in range(3):
@@ -145,14 +148,16 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     # keeps the wall's scale, as test_texel_density and test_wall_uvs leave them out too.
     walls = {name for name in densities if surface_of(name)[2] == "wall"
              and not ((rec := resolve(name)) is not None and (rec.family == "trim" or "frame" in rec.params))}
-    return measure(ter, densities, walls)
+    bones = {name for name in walls if (rec := resolve(name)) is not None and rec.family == "bones"}
+    return measure(ter, densities, walls, bones)
 
 
 @pytest.mark.slow
 @pytest.mark.parametrize("block", range(4))
 def test_wall_faces_keep_scale_and_line_up(block, tmp_path, no_api_keys):
-    """Seeds 1-40 (ten each block): no wall face off its material's scale by more than 5%,
-    and no broken seam between two coplanar faces of one wall (S-435-Req-1)."""
+    """Seeds 1-40 (ten each block): no wall face off its material's scale by more than 5% (a
+    bone wall may be eased further in height), and no broken seam between two coplanar faces of
+    one wall (S-435-Req-1)."""
     bad = {}
     for seed in list(SEEDS)[block * 10:(block + 1) * 10]:
         off, seams = build_and_measure(seed, tmp_path / str(seed))
