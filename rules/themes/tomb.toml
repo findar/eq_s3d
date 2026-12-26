@@ -5,6 +5,7 @@
 
 place = 50
 colours_hold = "every zone"
+rock_ground = true
 beside = ["fortress", "temple", "wizard_lair", "corrupted_sanctum", "sunken_ruin", "ice_keep", "cave"]
 against = ["war_city", "warren"]
 

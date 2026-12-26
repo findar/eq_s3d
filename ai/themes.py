@@ -11,7 +11,8 @@ more folders, read as well. A file holds::
     colours_hold = "every zone"     # or "multi-District zones"; absent: "every zone"
     tint = "water"                  # the elemental tint that wears these colours; absent: none
     islands = true                  # what the theme has (step 4): islands, lava, sump_slime,
-    torchlit = false                #   dug, races_dig (absent: false) and torchlit (absent: true)
+    torchlit = false                #   dug, races_dig, rock_ground (absent: false) and torchlit
+                                    #   (absent: true)
     profile = "cave"                # the style profile it brings; absent: its zone type's
     beside = ["tomb"]               # the themes it may sit next to; absent: none
     against = ["temple"]            # the themes it stands against; absent: none
@@ -83,7 +84,7 @@ POOL_FORMS: Tuple[str, ...] = ("pool", "basin", "slime", "fissure")
 #: What a theme has or has not, each true or false, with what a file that leaves it out gets.
 FLAGS: Mapping[str, bool] = MappingProxyType({
     "islands": False, "lava": False, "sump_slime": False, "torchlit": True,
-    "dug": False, "races_dig": False,
+    "dug": False, "races_dig": False, "rock_ground": False,
 })
 
 _TOP_KEYS = ("place", "colours", "colours_hold", "tint", "surfaces", "liquids",
@@ -153,6 +154,8 @@ class Theme:
     dug: bool = False
     #: A race whose home this is digs pit ramps.
     races_dig: bool = False
+    #: Its own floor is too fine to lie under raw rock or ice, which stands on raw ground (S-500).
+    rock_ground: bool = False
     #: The style profile the theme brings; ``None``: its zone type's.
     profile: Optional[str] = None
     #: Its ladder's wood; ``None``: the Site timber.
