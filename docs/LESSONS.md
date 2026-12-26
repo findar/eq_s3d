@@ -208,7 +208,10 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   line can move tiers with the worker count. Tests that only read a module or sweep fixture stay
   unmarked and pay its setup in quick (test_export, test_decor_placement, test_handoffs...).
   Green quick is for iterating; close a task on the full run, plus `-m gate` after geometry,
-  layout or gate changes.
+  layout or gate changes. A branch that changes rooms, passages, shapes or wall pictures on
+  purpose also runs the slow files that read them, `-n 0`: `test_properties_build`, `_layout`
+  and `_mapgeom`, `test_resize`, `test_texture_conformance`. Nobody had, and five of the six
+  failures of the full run of 2026-12-26 were there.
 - **A random-draw test that passes alone is not cleared.** Hypothesis adds to its draws the
   constants of every module of ours the process has loaded, whatever `derandomize` says, so a
   rerun alone tries other cases: 4 of 150 were the same, measured on 2026-12-25. A real fault

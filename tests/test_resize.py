@@ -146,12 +146,14 @@ def test_nothing_outside_the_affected_set_moves(label):
     # and 1 u from its neighbour across a Z can't widen towards it at all. graph16_s2's room_4 and
     # room_7, the tomb's room_0 and room_1, and classic seed 3's seven rooms: the widens checked
     # here, built, left a gap or a wall across the hall.
+    # S-502 (a bare hall takes pillars, and stands taller for them): graph12_dramatic_s7's room_3 is
+    # no longer as low as its halls: it lowers.
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
     wide = lambda *ids: [(f"room_{k}", "widen_room") for k in ids]
     want = {"graph16_s2": low(1, 3) + wide(4) + low(5, 6) + wide(7) + low(8, 9, 10, 14),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_2", "widen_room"),
-                                    ("room_2", "taller_room"), ("room_3", "lower_room"),
-                                    ("room_6", "widen_room")] + low(7, 8)
+                                    ("room_2", "taller_room"), ("room_6", "widen_room")]
+            + low(7, 8)
             + [("room_9", "widen_room"), ("room_10", "lower_room")],
             "tomb_s4": wide(0, 1),
             "classic8_s3": wide(0, 1, 2, 4, 5, 6, 7)}.get(label, [])

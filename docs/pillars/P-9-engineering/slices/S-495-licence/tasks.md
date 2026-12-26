@@ -24,7 +24,7 @@ Expected merges into master: 1. Tasks 1, 2 and 3 share a branch, a commit each.
   - Type: agent · Size: S · Depends: 2
   - Owns: `scripts/build_pages.py`, `web/index.html`, `scripts/check_install.py`, `tests/test_pages_bundle.py` (new), `.github/workflows/pages.yml` (the list of paths)
 
-- [ ] 4. Close
+- [x] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

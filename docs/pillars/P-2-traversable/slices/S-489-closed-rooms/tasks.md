@@ -47,7 +47,7 @@ Expected merges into master: 5: tasks 1 and 2 one each, then tasks 6, 3 and 4 on
   - Type: agent · Size: M · Depends: 4
   - Owns: `server/app.py` (the refusal's words), `web/src/main.ts` (`failed` and what calls it), `web/src/api.ts` (`generateZone`), `web/index.html`, `web/src/style.css` (one new element), `scripts/pages_smoke.py` (`wait_built` and its twin loop), `tests/test_server.py`
 
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7, 8
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/ARCHITECTURE.md, this slice

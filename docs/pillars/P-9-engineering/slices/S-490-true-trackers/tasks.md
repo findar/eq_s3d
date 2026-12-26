@@ -20,7 +20,7 @@ Expected merges into master: 1. Task 2 is the lead's, in the MAIN checkout.
   - Owns: OPEN.md, ROADMAP.md, docs/pillars/
   - Where: MAIN checkout
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, this slice, `tests/test_flow_scripts.py`
