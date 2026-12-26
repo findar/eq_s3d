@@ -91,11 +91,11 @@ def test_a_hand_set_texture_is_kept():
 
 
 @pytest.mark.parametrize("theme, zone_type, repeat", [
-    ("temple", "dungeon", 40), ("mine_delve", "dungeon", 40), ("temple", "wilderness", None),
+    ("corrupted_sanctum", "dungeon", 40), ("mine_delve", "dungeon", 40), ("temple", "wilderness", None),
     ("temple", "outdoor_dungeon", None), ("temple", "city", None),
 ])
 def test_a_dungeons_unpainted_liquid_is_laid_as_large_as_a_painted_one(theme, zone_type, repeat):
-    """Nobody has painted a temple's water or a mine's acid: in a dungeon one repeat is 40 u,
+    """Nobody has painted a sanctum's water or a mine's acid: in a dungeon one repeat is 40 u,
     anywhere else the mesh's 100 (no size of its own)."""
     spec = _zone(zone_type=zone_type, dungeon_theme=theme)
     apply_liquid_looks(spec)
