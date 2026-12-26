@@ -100,7 +100,14 @@ def test_no_side_wears_the_wall_and_the_edge_of_the_top_differs_from_its_middle(
             continue
         normals = _normals(tri)
         sides = np.abs(normals[:, 2]) < 0.9
-        assert set(names[sides]) == {cut}, (room.id, "a side or a step's front")
+        # An end that lies in a plane of the room's Box is in the wall, where nobody sees it: it
+        # wears the floor's picture, not the stone a door's frame there is cut from.
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        buried = np.zeros(len(tri), bool)
+        for axis, at in ((0, x0), (0, x1), (1, y0), (1, y1)):
+            buried |= (np.abs(tri[:, :, axis] - at) < 0.05).all(axis=1)
+        assert set(names[sides & ~buried]) == {cut}, (room.id, "a side or a step's front")
+        assert set(names[sides & buried]) <= {floor}, (room.id, "an end in the wall")
         top = (np.abs(tri[:, :, 2] - (room.floor_z + feat.height)) < 0.01).all(axis=1) & (normals[:, 2] > 0)
         assert set(names[top]) == {cut, floor}, (room.id, "a course round the paving")
 

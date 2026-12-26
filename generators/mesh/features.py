@@ -73,9 +73,11 @@ def _add_platform(mb, feat, room: RoomSpec, spec: ZoneSpec, floor_mat: int) -> N
     flight = _flight_of(feat, room)
     riser = flight.riser if flight else feat.height / 3
     faces = platform(feat.plan, room.floor_z, feat.height, riser, stone, top, room_rng(room, feat.plan))
-    _add_stone_faces(mb, faces, material, floor_mat)
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    walls = ((x0, x1), (y0, y1))
+    _add_stone_faces(mb, faces, material, floor_mat, walls)
     if flight:
-        mb._add_dais_steps(flight, room.floor_z, stone, top, material, floor_mat)
+        mb._add_dais_steps(flight, room.floor_z, stone, top, material, floor_mat, walls)
 
 
 #: A side with no floor this far out from it, anywhere along it, stands against a wall.
@@ -134,11 +136,15 @@ def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
                     numbers["stone_back"] * scale)
 
 
-def _add_stone_faces(mb, faces, material: int, floor: int = -1) -> None:
-    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``."""
+def _add_stone_faces(mb, faces, material: int, floor: int = -1, walls=()) -> None:
+    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``. So are those that
+    lie in one of ``walls`` (the room's Box, its two x planes and its two y planes): nobody sees
+    them, and in the stone of a door's frame they would read as part of the frame."""
     for face in faces:
+        hidden = face.on_floor or any(all(abs(c[axis] - at) < 0.05 for c in face.corners)
+                                      for axis, planes in enumerate(walls) for at in planes)
         mb._add_face(list(face.corners), list(face.uv), _facing(face.corners),
-                     floor if face.on_floor else material)
+                     floor if hidden else material)
 
 
 def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
@@ -344,11 +350,11 @@ def _add_cut_ramp(mb, feat, room: RoomSpec, spec: ZoneSpec, wall_mat: int, floor
         mb._add_face(corners[::way], uvs[::way], (nx, ny, 0.0), wall_mat)
 
 
-def _add_dais_steps(mb, flight, base: float, stone, top, material: int, floor_mat: int) -> None:
+def _add_dais_steps(mb, flight, base: float, stone, top, material: int, floor_mat: int, walls=()) -> None:
     """A platform's flight of steps up from the floor at ``base`` (step 497), cut as the platform
     is (``shapes.platform.steps``)."""
     from ..shapes.platform import steps
-    _add_stone_faces(mb, steps(flight, base, stone, top), material, floor_mat)
+    _add_stone_faces(mb, steps(flight, base, stone, top), material, floor_mat, walls)
 
 
 def _add_pillar(mb, feat, room: RoomSpec, spec: ZoneSpec) -> bool:
