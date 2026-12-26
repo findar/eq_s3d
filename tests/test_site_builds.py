@@ -101,7 +101,8 @@ STEP9 = {
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
     # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
-    ("od", 3): "3a2fea921c8c261cc3fc831ee1ca073d4bf462c29aaaff3acf2185f4a8e9129e",
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
+    ("od", 3): "039a2fd95a6fe35a8e04ca769505b9bc5849bb0b4aa6f18ec69d07a40329d19f",
 }
 
 
@@ -175,7 +176,8 @@ STEP10 = {
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
-    ("od", 1001, "dense"): "4318c822778484c44772d09a8b3e1be062cd49c03fd2fc8b5dd58b88c2bad478",
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
+    ("od", 1001, "dense"): "5a8f5630d17345088b2991c4db9511c7d2a5b8290f0930ce6a1462912f898575",
 }
 
 

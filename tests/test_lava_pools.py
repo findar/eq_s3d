@@ -124,7 +124,8 @@ def test_every_forge_room_gets_a_sunk_pool(specs):
 @pytest.mark.slow
 def test_no_floor_under_a_lava_region_and_the_lava_is_passable(specs):
     """The mesh over each region is the pit's: no standable solid face from its bed up to
-    its room's floor, and the lava sheet at its surface is passable ``liquid_lava``."""
+    its room's floor, and the lava sheet over it is passable ``liquid_lava``: at the region's
+    top, or for a crack just under the floor, above its region (step 500, S-500-Req-15)."""
     for seed in (1, 6, 11):
         spec = specs[seed]
         mb = build_mesh(spec)
@@ -145,8 +146,13 @@ def test_no_floor_under_a_lava_region_and_the_lava_is_passable(specs):
             bottom = rg.center_z - rg.extent_z
             floor = over & (up > 0.7) & (c[:, 2] > bottom + 0.1) & (c[:, 2] < top) & ((flags & FLAG_PASSABLE) == 0)
             assert not floor.any(), (seed, rg.id, c[floor][:3])
-            # The lava sheet lies over the region's middle, at its top, passable.
-            level = np.abs(T[:, :, 2] - (rg.center_z + rg.extent_z)).max(axis=1) < 1e-3
+            # The lava sheet lies over the region's middle, passable: at its top, or a
+            # crack's brim above it, at the floor.
+            surface = rg.center_z + rg.extent_z
+            if rg.id.startswith("fissure_"):
+                level = (T[:, :, 2].min(axis=1) > surface) & (T[:, :, 2].max(axis=1) < top)
+            else:
+                level = np.abs(T[:, :, 2] - surface).max(axis=1) < 1e-3
             hits = [f for f in np.flatnonzero(level & (mats == lava))
                     if _inside([tuple(q[:2]) for q in T[f]], rg.center_x, rg.center_y, tol=-1e-6)]
             assert hits, (seed, rg.id)
