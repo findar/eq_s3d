@@ -8,6 +8,7 @@
 | 2 | `83648215` | A door's frame stands at the room that wants the door |
 | 3 | `cf55019b` | No lone peak in a floor and no cone from a roof |
 | 10 | `ae7f7381` (merge) | Nine rocks painted again, solid rock for four themes, nine pictures with their joints mended |
+| 14 | `273e5370`, merged in `4120beea` | The laid, carved and bone pictures as quiet as the real game's, and an ice keep of soft folds with a roof of its own |
 
 Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.md)'s task 13.
 
