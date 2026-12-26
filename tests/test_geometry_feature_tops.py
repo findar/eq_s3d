@@ -17,7 +17,8 @@ from generators.room_features import BOULDER, DAIS, FORMS, PILLAR, PLINTH, Featu
 from tests.test_feature_mesh import HEIGHT, _spec
 
 AGENT = AgentModel()
-SHORT = (PLINTH, BOULDER, PILLAR)      # a pillar is short when it's given a height (on a dais)
+SHORT = (PLINTH, PILLAR)      # a pillar is short when it's given a height (on a dais); a boulder
+                              # has no level top (tests/test_boulders.py)
 HEIGHTS = (1.0, 2.5, 6.0, 17.0, HEIGHT - 0.5)
 
 
@@ -80,8 +81,8 @@ def test_a_full_height_feature_and_a_dais_add_nothing():
 
 @pytest.mark.parametrize("walls, seed", [("hewn", 1), ("built", 3)])
 def test_every_top_seen_from_above_faces_up_in_a_temple_build(walls, seed):
-    """S-100-Req-2 (P-5-41), on a built temple, not a hand-made room: every plinth, boulder and
-    short pillar has a top facing up over its whole plan, with its down lid under it (the
+    """S-100-Req-2 (P-5-41), on a built temple, not a hand-made room: every plinth and short
+    pillar has a top facing up over its whole plan, with its down lid under it (the
     readers' solid, S-100 decision 2); a full-height Feature meets its ceiling, so no top of it
     is seen from above."""
     from ai.expand import plan_to_spec
@@ -94,7 +95,7 @@ def test_every_top_seen_from_above_faces_up_in_a_temple_build(walls, seed):
     short = full = 0
     for room in spec.rooms:
         for feat in room.features:
-            if feat.kind == "dais":
+            if feat.kind in ("dais", BOULDER):
                 continue
             if not G._shows_top(feat, room):
                 assert feat.height <= 0 or feat.height >= room.height, (room.id, feat.kind)
@@ -115,7 +116,7 @@ def test_every_top_seen_from_above_faces_up_in_a_temple_build(walls, seed):
 
 
 FEATURES = [Feature(PLINTH, solid_plan("cut", -35.0, 0.0, 10.0, random.Random(2)), height=2.0),
-            Feature(BOULDER, solid_plan("rough", 20.0, -25.0, 14.0, random.Random(3)), height=9.0),
+            Feature(PILLAR, solid_plan("rough", 20.0, -25.0, 14.0, random.Random(3)), height=9.0),
             Feature(DAIS, [(-30.0, 22.0), (10.0, 22.0), (10.0, 40.0), (-30.0, 40.0)], height=6.0, steps_side="S"),
             Feature(PLINTH, solid_plan("square", -10.0, 31.0, 6.0, random.Random(4)), height=10.0)]
 

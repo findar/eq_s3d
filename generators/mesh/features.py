@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
-    from ..room_features import PIT, SUNKEN
+    from ..room_features import BOULDER, PIT, SUNKEN
     from .liquids import _stone_name
     if not room.features:
         return
@@ -24,12 +24,59 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
         if feat.kind == PIT:
             mb._add_cut_ramp(feat, room, spec, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
             continue
+        if feat.kind == BOULDER:
+            _add_boulder(mb, feat, room, wall_mat)
+            continue
         top = feat.height if feat.height > 0 else room.height
         mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
                       floor_mat if feat.kind == "dais" else wall_mat,
                       walkable=feat.kind == "dais", shown_top=_shows_top(feat, room))
         if feat.kind == "dais":
             mb._add_dais_steps(feat, room, wall_mat, floor_mat)
+
+
+def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
+    """A boulder (step 497): its rock (``room_rock``), every face flat and wearing the picture
+    at its own size, however it slopes."""
+    from ..shapes.boulder import room_rock
+    rock = room_rock(room, feat.plan, feat.height)
+    scale = mb._uv_scale[material]
+    corners = [corner for face in rock.sides for corner in face]
+    middle = tuple(sum(c[i] for c in corners) / len(corners) for i in range(3))
+    for face in rock.sides + rock.underside:
+        normal = _facing(face)
+        mb._add_face(list(face), [_picture_place(c, middle, normal, scale) for c in face], normal, material)
+
+
+def _cross(a, b):
+    """The cross product of two vectors."""
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _unit(a):
+    """A vector at length 1."""
+    length = math.sqrt(sum(v * v for v in a))
+    return tuple(v / length for v in a)
+
+
+def _facing(face):
+    """The way a triangle faces: out of the side its corners run counter-clockwise on."""
+    a, b, c = face
+    return _unit(_cross([b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]))
+
+
+def _picture_place(corner, middle, normal, scale):
+    """Where ``corner`` of a face turned to ``normal`` sits on its picture, laid in the face's
+    own plane from ``middle``: ``u`` to a viewer's right and ``v`` down the face, so a sloped
+    face keeps the picture's size."""
+    across = _cross((0.0, 0.0, 1.0), normal)
+    if math.hypot(*across) < 0.25:          # nearly level: up is no guide, so take north
+        across = _cross((0.0, 1.0, 0.0), normal)
+    across = _unit(across)
+    up = _cross(normal, across)
+    place = [corner[i] - middle[i] for i in range(3)]
+    return (sum(p * a for p, a in zip(place, across)) * scale,
+            -sum(p * a for p, a in zip(place, up)) * scale)
 
 
 def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:

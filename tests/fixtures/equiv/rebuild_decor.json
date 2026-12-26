@@ -10,13 +10,13 @@
   },
   "seed": 4
  },
- "seconds": 10.2,
+ "seconds": 8.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "6/6",
-  "faces": "1442/1442/7093",
+  "faces": "1442/1442/7163",
   "failed": [],
   "detail": "3b034ee761ba654b"
  },
@@ -67,10 +67,10 @@
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "ter_rebuild_decor.ter": "f6659d923da5c831",
-   "(the archive)": "c54b9f83d7742776"
+   "ter_rebuild_decor.ter": "9340eae46b5ca0ce",
+   "(the archive)": "e454b10426a9387c"
   },
-  "rebuild_decor.glb": "2d2d6eb5f8757a80",
+  "rebuild_decor.glb": "a0e6fc875874489c",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
    "rooms": "13041765ed0a0775",
@@ -110,14 +110,14 @@
   "rebuild_decor.zone.json": {
    "name": "4d40d71acd68a400",
    "bounds": "6c7eb3359f9fea95",
-   "metrics": "a19ee46c95ecbf87",
+   "metrics": "5ec0158c165d4add",
    "lights": "bf78c77234ceb1bf",
    "regions": "4f53cda18c2baa0c",
    "rooms": "c37cccf8ab8f9fcb",
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "7b08e43d66e104b7",
+   "textures": "99911b326708ce8d",
    "decor": "f80d1c5ee2f55722",
    "corridors": "5321ae3f871e0698",
    "sockets": "880e3435a115ffeb",

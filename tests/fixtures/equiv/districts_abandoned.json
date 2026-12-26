@@ -19,7 +19,7 @@
   },
   "seed": 2851
  },
- "seconds": 12.4,
+ "seconds": 13.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "a2bec8057a99e59d",
  "walk": {
@@ -52,7 +52,7 @@
    "liquid_lava_f05.dds": "f7801a36cff98e37",
    "liquid_lava_f12.dds": "40883113badf78ba",
    "mine_delve_rock_ceiling.dds": "d1815cd0ef625793",
-   "ter_districts_abandoned.ter": "4e2bd55bcae5dbd2",
+   "ter_districts_abandoned.ter": "45b862b80128d7b9",
    "temple_ruined_wall.dds": "8af4de02f98d2a74",
    "liquid_lava_f01.dds": "76988f19cac1a5ab",
    "liquid_lava_f14.dds": "01b0af42eea1bdb5",
@@ -75,9 +75,9 @@
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "temple_ruined_doorframe_wall.dds": "eed1c557b4673e3e",
    "mine_delve_abandoned_rock_ceiling.dds": "28e2ed8c18f697ee",
-   "(the archive)": "db7be7aed91341f0"
+   "(the archive)": "6f0b65a02a41f7e3"
   },
-  "districts_abandoned.glb": "43be4fec60ca051b",
+  "districts_abandoned.glb": "a17e8d3c94e71d2d",
   "districts_abandoned.rooms.json": {
    "recipe": "99aba68df673068e",
    "rooms": "4f53cda18c2baa0c",
@@ -118,14 +118,14 @@
   "districts_abandoned.zone.json": {
    "name": "3ec9601babfe9ede",
    "bounds": "8be82ef5fb999a64",
-   "metrics": "c60e95e3067fa4d7",
+   "metrics": "806063d67cea0462",
    "lights": "d76b5fec9bf3cc94",
    "regions": "e7a4260ec413343a",
    "rooms": "f8dd2f6936ff498f",
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "1c4669d43940de08",
+   "textures": "3b1c6f9570355d43",
    "districts": "0e5e48a9fbd4f855",
    "corridors": "08bc07bbdb627c9e",
    "sockets": "70725cac22ca7562",
