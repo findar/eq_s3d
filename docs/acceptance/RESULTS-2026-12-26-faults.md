@@ -52,6 +52,7 @@ checkers; all else was marked by the judges.
 | Pillars of raw rock that are square boxes | 2 | 2 | the same |
 | Polished marble under walls of raw rock | 9 | 9 | [S-500 task 15](../pillars/P-5-look-and-feel/slices/S-500-misfits/cards/15-floors-pools-rubble.md) |
 | Fallen rock papered with neat brick | 4 | 4 | the same |
+| A mine's flooded room is cut from another dungeon's green rock | 1 | 0 | the same |
 | A pool drawn four times coarser than the stone beside it | 7 | 1 | the same |
 | Built pillars are plain boxes of wall brick; a long built passage has nothing in it | 11 | 3 | [S-497 task 16](../pillars/P-5-look-and-feel/slices/S-497-picked-shapes/cards/16-pillar-passage-sheets.md), a pick |
 | The edge of a sunken floor or a pool can't be seen, or cuts the paving where it falls | 10 | 2 | [S-497 task 14](../pillars/P-5-look-and-feel/slices/S-497-picked-shapes/cards/14-rim.md) |
