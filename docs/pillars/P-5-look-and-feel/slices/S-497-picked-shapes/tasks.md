@@ -18,7 +18,7 @@ Expected merges into master: 6, the candidates and one a shape.
   - Card: [cards/02-pick-boulder.md](cards/02-pick-boulder.md)
   - Type: human · Size: S · Depends: 1
 
-- [ ] 3. The picked boulder
+- [x] 3. The picked boulder
   - Card: [cards/03-boulder.md](cards/03-boulder.md)
   - Type: agent · Size: M · Depends: 2
   - Held: allowed by the lead, in the gap before phase 5's step 5
