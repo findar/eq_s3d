@@ -6,6 +6,7 @@ the grown graph and its Levels stay as they are. At 1 nothing changes.
 import functools
 import math
 import statistics
+from unittest.mock import patch
 
 import pytest
 
@@ -402,8 +403,8 @@ def _look_459_3():
         mb = MeshBuilder()
         # The walls alone: a long passage's frames (step 497) stand on them, and are no piece of
         # them.
-        mb._add_passage_frames = lambda *a, **k: None
-        mb.add_corridor(cor, spec)
+        with patch.object(MeshBuilder, "_add_passage_frames", lambda *a, **k: None):
+            mb.add_corridor(cor, spec)
         out[cid] = (cor.path, leg_walls(mb))
     return out
 
