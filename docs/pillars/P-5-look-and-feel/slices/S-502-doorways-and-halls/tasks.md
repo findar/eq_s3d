@@ -34,7 +34,7 @@ Expected merges into master: 3.
   - Card: [cards/05-shape.md](cards/05-shape.md)
   - Type: agent · Size: M · Depends: 2, 4
   - Held: allowed by the lead, in the gap before phase 5's step 5: `add_corridor` in `generators/mesh/passage/route.py`, and the new file
-  - Owns: `generators/mesh/passage/corners.py` (new), `generators/mesh/passage/route.py`, `scripts/parts.toml`, `scripts/check_passage.py`, `tests/test_passage_corners.py` (new), `tests/test_floor_joins.py`, `tests/test_hall_length.py` (`_look_459_3` only); the corpus, the room recordings and two pins, re-recorded
+  - Owns: `generators/mesh/passage/corners.py` (new), `generators/mesh/passage/route.py`, `scripts/parts.toml`, `scripts/check_passage.py`, `tests/test_passage_corners.py` (new), `tests/test_floor_joins.py`, `tests/test_hall_length.py` (`_look_459_3` only), `generators/resize.py` (`_affected` only); the corpus, the room recordings and two pins, re-recorded
 
 - [ ] 6. The look's section
   - Card: [cards/06-look-section.md](cards/06-look-section.md)
