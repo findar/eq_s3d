@@ -26,7 +26,8 @@ python docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/candidates/st
   named too.
 
 Built zones are kept in `output/theme_stage/` (`--zones <folder>` puts them elsewhere). A changed
-theme file is built again by itself. After a change to the generator, delete that folder.
+theme file is built again by itself. After a change to the generator, delete that folder. Run one
+`sheet` at a time, or give each its own `--zones`: two at once write over each other's rows.
 
 The zone is built with our own pictures, and a folder's pictures are then put on it. The carved
 band and panel sit where our own wall's courses put them, so keep the courses the brief's

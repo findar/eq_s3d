@@ -11,6 +11,8 @@
 
 4. A candidate's timber or metal wall is not natural rock, so its roof shows only with a `vault` ceiling row: `mine_delve_2.toml` and `war_city_2.toml` carry one (task 1). Today's row on a sheet is the shipped build for the war city and the sanctum, and a control zone for the mine and the warren.
 
+5. What a set may not be (the lead, 2026-12-25, on the first round of twenty): another theme. A purple shrine stone was the wizard's lair again and a green marble the sunken ruin, so each new wall is laid three by three beside every settled theme's before the owner sees it. A patch of colour that comes round in rows counts as a repeat, as a patch of light does. The sanctum's stains are blood, as its pools are.
+
 ## Follow-ups
 
 ## Notes
