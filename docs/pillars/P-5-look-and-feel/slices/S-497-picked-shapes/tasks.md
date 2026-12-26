@@ -56,9 +56,9 @@ Expected merges into master: 6, the candidates and one a shape.
 
 - [ ] 10. The picked block
   - Card: [cards/10-block.md](cards/10-block.md)
-  - Type: agent · Size: M · Depends: 3, 9, 11
+  - Type: agent · Size: M · Depends: 3, 9, 11, S-494/3, S-500/6
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/shapes/plinth.py` (new), `generators/shapes/courses.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features` only), `generators/stonework.py`, `styles/texture_sheet.json`, `scripts/parts.toml`, `tests/test_plinths.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
+  - Owns: `generators/shapes/plinth.py` (new), `generators/shapes/courses.py` (new), `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features` only), `generators/stonework.py`, `styles/texture_sheet.json`, `scripts/parts.toml`, `analyzer/traverse.py` (`build_walk_surface` only), `tests/test_plinths.py` (new), `tests/test_geometry_feature_tops.py`; the corpus and pins, re-recorded
 
 - [ ] 11. The picked rail
   - Card: [cards/11-rail.md](cards/11-rail.md)

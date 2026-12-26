@@ -8,10 +8,10 @@ Index entry: [`tasks.md`](../tasks.md) task 11.
 ## Done when
 - [ ] **What it is cut from**, in a new small file, `generators/stonework.py`, that knows nothing of rails, altars or themes. `stone_of(floor, wall, frame="")` takes material names and answers a kind and a material name. It goes by the recipes' families (`textures.recipes.resolve(...).family`), in this order:
   1. a floor of `cave_rock` or `ice`: hewn, from the floor's picture;
-  2. a floor of `earth`: hewn from the wall's picture where the wall is `cave_rock` or `ice`; else as a laid floor;
+  2. a floor of `earth`: hewn from the wall's picture where the wall is natural too (`recipes.NATURAL`: rock, earth or ice); else as a laid floor;
   3. a laid floor: dressed. The room's own door frame where it is laid stone; else the wall's set's (`tomb_rock_wall` gives `tomb_doorframe_wall`), else the floor's set's, where the recipes have one; else, in a room walled in ice, hewn from the wall; else `fortress_doorframe_wall`.
 
-  A table test over the twelve themes, a race among them, holds every line of it.
+  A table test over the twelve themes, a race among them, holds every line of it, and an `earth` floor under an `earth` wall: the clay warren the owner picked is one, once [step 496's task 3](../../S-496-theme-materials/tasks.md) is in, and a block in a burrow is hewn from its clay.
 - [ ] A rail over a laid floor is the low wall in that dressed stone (a passage walled in ice takes the fortress's); over natural ground it is timber, `doorway_wall_wood_trimsheet_wall`. The plan names the material: a second function in that file adds to `spec.materials` what the zone's rails need, and nothing when there is none. It is called right after each of the three calls of `apply_features` (`ai/expand.py`, `generators/edits.py`, `generators/resize.py`). In a saved zone from before, which names none, the rail wears its wall's material.
 - [ ] A stairwell's rail and a bridge's are built by the same functions in `generators/mesh/bridges.py`. Every part is a closed solid, and every size grows with the race as today's rails do.
 - [ ] **On a bridge** the rail stands outside the deck, so the deck keeps its width, and the wall's inner face stands on the deck's edge: the candidate left a slit 0.2 wide there. The bridge rails stay as high as they are.
