@@ -17,7 +17,7 @@ Expected merges into master: 6, one a task.
   - Type: agent · Size: M · Depends: 6
   - Owns: `.github/workflows/nightly.yml` (new), `.github/workflows/tests.yml`, `tests/conftest.py`, `tests/parts.json` (new), `scripts/ci_report.py`, `scripts/tier.py`, `tests/test_tier.py`
 
-- [ ] 3. A corpus case says what it is there for
+- [-] 3. A corpus case says what it is there for
   - Card: [cards/03-corpus.md](cards/03-corpus.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/equiv.py`, `tests/test_equiv.py`

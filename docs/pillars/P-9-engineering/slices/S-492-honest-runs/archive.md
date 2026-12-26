@@ -8,6 +8,7 @@
 2. Opening (2026-12-25): GitHub's nightly run becomes the full run a slice closes on, with the tests that need an EverQuest install run here. The machine here is the owner's.
 3. 2026-12-25: a checker read the output of 34 red full runs. Its counts replace those of the six kept logs in the introduction, and its finding on random draws is task 5.
 4. Task 7: `pytest.ini` adds `-n auto`, so `heavy.py run --small` refuses a pytest command with no `-n`: let through, it would start nine processes beside another run. The card had it the other way round.
+5. Task 3: a corpus case's `holds` checks read the written spec, sidecar and file hashes. A new or re-seeded case names at least one check in `HOLDS`; `equiv.py stable` prints what a candidate lacks.
 
 ## Follow-ups
 
