@@ -326,6 +326,7 @@ modules = [
     "analyzer.zonelist",  # the stock zone names an Export can take over
     "exporters",  # the empty package file
     "exporters.eq",
+    "exporters.eq.light",  # the stored light of a dungeon's walls (step 504)
     "exporters.eq.read",  # an archive read back, for a caller that has only the file
     "generators.eqmap",
     "generators.export",

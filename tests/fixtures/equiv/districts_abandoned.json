@@ -19,7 +19,7 @@
   },
   "seed": 2851
  },
- "seconds": 10.8,
+ "seconds": 5.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "a2bec8057a99e59d",
  "walk": {
@@ -66,8 +66,9 @@
    "mine_delve_abandoned_rock_wall.dds": "cc54d3b77aee861e",
    "temple_ruined_floor.dds": "7dd875294c47e8fb",
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
-   "districts_abandoned.zon": "d32ed844e19593a4",
+   "districts_abandoned.zon": "3883d5788ccebf2e",
    "liquid_lava.txt": "e5777a2103322c2e",
+   "ter_districts_abandoned.lit": "7c026b825f57a9de",
    "mine_delve_rock_floor.dds": "ae6c0fb0df1085e0",
    "mine_delve_abandoned_rock_floor.dds": "c1d8a77938897c80",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
@@ -75,7 +76,7 @@
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "temple_ruined_doorframe_wall.dds": "eed1c557b4673e3e",
    "mine_delve_abandoned_rock_ceiling.dds": "28e2ed8c18f697ee",
-   "(the archive)": "a72ad76630f23b73"
+   "(the archive)": "0ec13e741402ade8"
   },
   "districts_abandoned.glb": "d9325e3668ab26c7",
   "districts_abandoned.rooms.json": {

@@ -135,7 +135,9 @@ from generators.layout import room_links
 # build's picture entries alone; the old pack rebuilds the old bytes.
 # Built recaptured by S-494 tasks 4 and 8 (a panel sits in its wall's bond, and panels and friezes
 # show their whole carving): the terrain alone.
-NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "c9d5c2110583f88bb867627e365e3c597db8143d89ffd7537f75a99e09fc9f59", "built": "a3ceb6aa96740e2c34f1236eb2186b06eef62bdff820453256f0a554d15491dc"}
+# Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
+# light (.lit); with both turned off the old pin is built.
+NAMED = {"rough": "6b79e521f7b9c3a5bd90153f50ca3bbb00248f1cc74283c7054f3a1d9ba93b7b", "hewn": "8b5e5bd93616fe5ac0d74c0964f5bb7acd5529a1f3a6de98a8f62e05de1e441b", "built": "3babf1e0d9dcd46a71294aa50b6831dcc7930b861a53a2250141ca6787f84d17"}
 
 
 def _plan(**fields):

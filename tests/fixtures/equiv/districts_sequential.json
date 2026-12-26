@@ -18,7 +18,7 @@
   },
   "seed": 1411
  },
- "seconds": 3.8,
+ "seconds": 2.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8992e1c465a4a382",
  "walk": {
@@ -67,9 +67,10 @@
    "liquid_holy_water_fall_f01.dds": "ef04dd42d91c6c47",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "liquid_holy_water_fall_f02.dds": "2f7f82acc9c0b62a",
-   "districts_sequential.zon": "a36fa41ee8498371",
+   "ter_districts_sequential.lit": "df68499fe2fd0969",
+   "districts_sequential.zon": "3fbdbcefc73c3924",
    "liquid_holy_water_fall_f03.dds": "0a36f901389253eb",
-   "(the archive)": "2180bc3484ff3294"
+   "(the archive)": "52a65ee122e93812"
   },
   "districts_sequential.glb": "5b77ef8883a590ad",
   "districts_sequential.rooms.json": {

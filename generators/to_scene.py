@@ -54,6 +54,8 @@ def to_scene(spec, ter, *, textures: Mapping[str, bytes], lights: Iterable[Light
     world_file = f"ter_{name}.ter"
     out = Scene(name=name, world=_model("world", world_file, ter, drawn, world_file.upper()),
                 textures=drawn)
+    if spec.zone_type == "dungeon":     # roofed over: the archive stores its light
+        out.world.extras["eq"]["sky"] = "indoor"
 
     def layer(kind: str, source, placed: List[Tuple[str, str, Any, dict]], listed: bool = True,
               written=str) -> None:

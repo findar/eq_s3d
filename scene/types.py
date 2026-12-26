@@ -145,7 +145,7 @@ class Light(_Data):
 
     name: str
     position: Vec3
-    colour: Vec3                            # red, green, blue, each 0 to 1
+    colour: Vec3                            # red, green, blue, each 0 to 1, linear light
     radius: float
     extras: Dict[str, dict] = field(default_factory=dict)
 

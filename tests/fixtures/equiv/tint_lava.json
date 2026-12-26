@@ -10,7 +10,7 @@
   },
   "seed": 2
  },
- "seconds": 10.1,
+ "seconds": 6.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "253e587a16d796f5",
  "walk": {
@@ -41,6 +41,7 @@
    "liquid_lava_f05.dds": "df5fcf18ac0f94a8",
    "liquid_lava_f12.dds": "8db1de76470f0a3d",
    "lava_ceiling.dds": "3cdea26c7b415bf5",
+   "ter_tint_lava.lit": "8dc7d436a2807002",
    "liquid_lava_f01.dds": "0e2dfaf146d661be",
    "liquid_lava_f14.dds": "103753cd7b155fa2",
    "liquid_lava_f03.dds": "95226423af01c4e3",
@@ -50,13 +51,13 @@
    "lava_rock_floor.dds": "20feaf6269371c5b",
    "liquid_lava_f09.dds": "0e2dfaf146d661be",
    "lava_wall.dds": "3cdea26c7b415bf5",
-   "tint_lava.zon": "349a12c03d6373ba",
+   "tint_lava.zon": "1ddfd43ee8178984",
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "liquid_lava.txt": "e5777a2103322c2e",
    "doorway_floor_stone_trimsheet_wall.dds": "5c67145f85a706ba",
    "ter_tint_lava.ter": "a505e87a511f2683",
    "lava_floor.dds": "f461e77c4c6d0402",
-   "(the archive)": "942a9255cc71607c"
+   "(the archive)": "b3fe391f27536079"
   },
   "tint_lava.glb": "9b2f805bcff20e9f",
   "tint_lava.rooms.json": {
