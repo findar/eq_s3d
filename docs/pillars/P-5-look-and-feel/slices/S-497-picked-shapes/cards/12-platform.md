@@ -21,7 +21,7 @@ Index entry: [`tasks.md`](../tasks.md) task 12. Same branch as [task 10](10-bloc
 - A platform may stand against a wall or in a corner: no course runs along a side nobody can see.
 - Steps always stand before the platform's side, never cut into it (`step_plans` in `generators/geometry.py`): in the middle of the side, or across a stage's whole front from wall to wall (`spans_walls`). Look at both.
 - A long platform needs its picture to run on round the outline, as a room's walls do (`mesh/rooms._loop_runs`).
-- The steps down into a sunken floor (`_add_sunken_steps`) stay as [step 494](../../S-494-stone-edges/cards/03-sides.md) leaves them.
+- The steps down into a sunken floor (`_add_sunken_steps`) stay as [step 494](../../S-494-stone-edges/cards/03-sides.md) leaves them: [task 15](15-steps-posts.md) does their fronts.
 - On bare rock the top's edge looks as it does today, seen from on top. That was so in all five styles, and the owner saw it.
 
 ## Result

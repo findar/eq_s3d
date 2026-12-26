@@ -3,9 +3,9 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
 `Task: S-502-doorways-and-halls/<n>`.
 
-Tasks 1, 4 and 5 are `Behaviour:` changes, the corpus re-recorded; task 3 changes no build. Tasks 3, 4 and 5 go on one branch, in that order; task 1 stands alone.
+Tasks 1, 4, 5 and 9 are `Behaviour:` changes, the corpus re-recorded; task 3 changes no build. Tasks 3, 4 and 5 go on one branch, in that order; task 1 stands alone; task 9 goes last on the branch of [S-500 task 15](../S-500-misfits/tasks.md) and [S-494 task 11](../S-494-stone-edges/tasks.md).
 
-Expected merges into master: 2.
+Expected merges into master: 3.
 
 ## Tasks
 
@@ -38,7 +38,7 @@ Expected merges into master: 2.
 
 - [ ] 6. The look's section
   - Card: [cards/06-look-section.md](cards/06-look-section.md)
-  - Type: agent · Size: S · Depends: 1, 5
+  - Type: agent · Size: S · Depends: 1, 5, 9
   - Owns: docs/acceptance/LOOKS.md
   - Where: MAIN checkout
 
@@ -46,8 +46,14 @@ Expected merges into master: 2.
   - Card: [cards/07-look.md](cards/07-look.md)
   - Type: human · Size: S · Depends: 6
 
+- [ ] 9. Nothing before a door, and something in every big room
+  - Card: [cards/09-room-rules.md](cards/09-room-rules.md)
+  - Type: agent · Size: M · Depends: 1, S-494/11, S-500/15
+  - Held: allowed by the lead, in the gap before phase 5's step 5: in `generators/room_layouts.py` `RoomGrid`, `place`, `_bare_floor` to `_break_up`, `apply_features` and what is new
+  - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml` (one comment), docs/TOPOLOGY_RULES.md ("Room layouts" only), `tests/test_bare_floors.py`, `tests/test_features_sweep.py`, `tests/test_door_width_ceiling.py`, `tests/test_pillar_height.py`; the corpus, the room recordings and pins, re-recorded
+
 - [ ] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout

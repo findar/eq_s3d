@@ -12,6 +12,8 @@ A fifth came out of [the look beside real dungeons](../../../../acceptance/RESUL
 
 Each has one cause in one function, named in [`design.md`](design.md), and so has a joint that runs on past a panel's corner, which failed an earlier look. None needs a new picture.
 
+Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-2026-12-26-faults.md): the picture of rock starts again at every corner of a pillar. That is right for bricks, but on a many-sided column each narrow face shows the same piece of rock, so one dark hollow stands side by side in rows all the way up. Judges marked it in 13 of 144 pictures.
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -21,13 +23,14 @@ Each has one cause in one function, named in [`design.md`](design.md), and so ha
 | <a id="s-494-req-3"></a>S-494-Req-3 | The side of a pit, a pool or a sunken floor wears a wall's picture, unbroken round its rim but at one corner ([P-5-414](../../OPEN.md#p-5-414)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-4"></a>S-494-Req-4 | A carved panel shows its whole carving, whoever drew it, and no side of it runs on from an upright joint ([P-5-416](../../OPEN.md#p-5-416), [P-5-405](../../OPEN.md#p-5-405)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-5"></a>S-494-Req-5 | No glowing strip shows over a pit's rim with none of its lava in sight: a pool's vent is a low cup in its lava | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-494-req-6"></a>S-494-Req-6 | The picture of raw rock, earth or ice runs on round a pillar, a block or a platform with no break | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
 - New pictures.
 - Paving courses that jump at an unframed door: stock lets them ([P-5-165](../../OPEN.md#p-5-165), [P-5-202](../../OPEN.md#p-5-202), parked).
-- A kerb round a sunken floor: a matter of taste.
+- A rim round a sunken floor: once a matter of taste, now [step 497's task 14](../S-497-picked-shapes/tasks.md), since judges missed the edge.
 
 ## Held files
 
-Tasks 2, 3, 4 and 8 edit files phase 5 holds, by name, in the gap before its step 5: `sill_material`, `register_sill` and `DOOR_SILL_DEPTH` in [`generators/geometry.py`](../../../../../generators/geometry.py), `_lay_door_sills` in [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), `_add_lava` in [`generators/mesh/liquids.py`](../../../../../generators/mesh/liquids.py), and `_set_walls` in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py).
+Tasks 2, 3, 4, 8 and 11 edit files phase 5 holds, by name, in the gap before its step 5: `sill_material`, `register_sill` and `DOOR_SILL_DEPTH` in [`generators/geometry.py`](../../../../../generators/geometry.py), `_lay_door_sills` in [`generators/mesh/floors.py`](../../../../../generators/mesh/floors.py), `_add_lava` in [`generators/mesh/liquids.py`](../../../../../generators/mesh/liquids.py), `_set_walls` in [`generators/mesh/rooms.py`](../../../../../generators/mesh/rooms.py), and `_add_solid` and `_add_features` in [`generators/mesh/features.py`](../../../../../generators/mesh/features.py).

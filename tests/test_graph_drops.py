@@ -144,19 +144,21 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: All seven again at S-502 task 1: a bare hall takes pillars, and its roof rises over them.
 #: Delve again by S-500 task 6: the sunken ruin's two floors here are the picked wet slate, so their
 #: colours and words move, and nothing else.
+#: Warren, fortress and delve again by S-496 task 3, the warren's own stone: its materials' names,
+#: colours and words move, a delve room takes a boulder, and the warren zone is laid anew.
 BEFORE = {
     ('classic_eq', 16, 1, ()):
         "e76c455506cd3f3c69e615b05bee01ccaa97c7a7f332fbc9d6064287bbd4940d",
     ('warren', 16, 2, ()):
-        "03b1ce1ef83eaf1e14afa17584024bc25615f52b6cdebaf3b056c250c035137f",
+        "bc56a9ca52971bb750d1f0384eeb40fabc415807ec2c461ec67791308f888ee7",
     ('tomb', 30, 3, ()):
         "d5d372968724aaab0faaee9d91e46fd776d4b50dd9331ed7085da35716ccd187",
     ('classic_eq', 16, 4, (('locks', 2),)):
         "a34883759302b18b47c2ba2d00bf3c1fc4efbbf576a22314036d4802883279c1",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "038e98d78a386071d95c6af5f903551fa1329ce3bfd838c4d6604f31d7072b06",
+        "96f4fcacd683a6c1e69453219319c3fcf0f2b00a77ad0725e12c18216e439085",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "454fd153835a90c4e956907e21df198ca1d6539cb06a96fad351b581c94524fc",
+        "112cdf610013dadb3c629f5d7a6c94622c2ae89bbd5e56d3ca057d2815be0168",
     ('linear', 30, 7, ()):
         "ad3f8c1aa6a18fd5350e356cec00437a301bd6643039ed0e843fe132f8cd30cd",
 }

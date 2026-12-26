@@ -10,6 +10,7 @@ The integration step, from the MAIN checkout:
 
 ## Done when
 - [ ] The lead's batch over the merges passes.
+- [ ] The picked pillar and passage have a task of their own, here or in another slice, or a line in [`archive.md`](../archive.md#decisions) says why not.
 - [ ] The four doc checks report no new problem.
 
 ## Pitfalls
