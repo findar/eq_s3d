@@ -133,7 +133,9 @@ from generators.layout import room_links
 # its hash.
 # Built and hewn recaptured by S-500 task 14 (the pack's laid stone softer): the
 # build's picture entries alone; the old pack rebuilds the old bytes.
-NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "c9d5c2110583f88bb867627e365e3c597db8143d89ffd7537f75a99e09fc9f59", "built": "133b6cdafe25458f1b194ab433c08c261a4a2a2f313359c23687f4d56ed17d55"}
+# Built recaptured by S-494 tasks 4 and 8 (a panel sits in its wall's bond, and panels and friezes
+# show their whole carving): the terrain alone.
+NAMED = {"rough": "7e8c2791801468efafdaa32bfc48e50d7f29319748078bcd2e841a2263cf779e", "hewn": "c9d5c2110583f88bb867627e365e3c597db8143d89ffd7537f75a99e09fc9f59", "built": "a3ceb6aa96740e2c34f1236eb2186b06eef62bdff820453256f0a554d15491dc"}
 
 
 def _plan(**fields):

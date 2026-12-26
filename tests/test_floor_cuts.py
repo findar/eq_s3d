@@ -8,15 +8,17 @@ each one: a reached floor on its bed, inside its plan.
 from __future__ import annotations
 
 import functools
+import math
+import random
 
 import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
-from generators.geometry import MeshBuilder, _ensure_materials
+from generators.geometry import TREAD_DEPTH, MeshBuilder, _ensure_materials, dais_steps
 from generators.pipeline import generate_validated
-from generators.room_features import PIT, SUNKEN, Feature
+from generators.room_features import FORMS, PIT, SUNKEN, Feature, dais_plan
 from generators.room_layouts import PIT_DEPTH_H, SUNKEN_DEEPEST, SUNKEN_DEPTH_H
 from generators.semantics import body_height, room_race
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -116,6 +118,115 @@ def test_a_pit_ramps_side_is_turned_to_the_pit_in_every_place(steps_side):
             middle_x, middle_y = (a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3
             assert nx * -middle_x + ny * -middle_y > 0, "the side is turned to the pit's middle"
     assert sides and tops
+
+
+def upright_faces(mb):
+    """Each upright face of ``mb``: (its three vertices, its material's name)."""
+    for p in mb.polygons:
+        a, b, c = vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y)
+        ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z)
+        nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+        if math.hypot(nx, ny) > 1e-6 and abs(nz) < 1e-3 * math.hypot(nx, ny):
+            yield vs, mb.materials[p.material].name
+
+
+def rim_sides(mb, rim):
+    """The upright faces standing on an edge of the counter-clockwise ``rim`` and looking
+    into the pit: its sides (a step's back against the rim looks the other way)."""
+    edges = list(zip(rim, list(rim[1:]) + list(rim[:1])))
+    for vs, _name in upright_faces(mb):
+        for (ax, ay), (bx, by) in edges:
+            run = math.hypot(bx - ax, by - ay)
+            if run < 1e-9:
+                continue
+            nx, ny = -(by - ay) / run, (bx - ax) / run
+            if (all(abs((v.x - ax) * nx + (v.y - ay) * ny) < 1e-3 for v in vs)
+                    and all(-1e-3 < (v.x - ax) * ny - (v.y - ay) * nx for v in vs)
+                    and all((v.x - ax) * ny - (v.y - ay) * nx < run + 1e-3 for v in vs)
+                    and vs[0].nx * nx + vs[0].ny * ny > 0.9):
+                yield vs
+                break
+
+
+def _same_picture(u, other) -> bool:
+    """Whether two places along a repeating picture show the same column of it."""
+    return abs((u - other) - round(u - other)) < 0.01
+
+
+def picture_breaks(mb, rim):
+    """The places round ``rim`` where the sides' picture doesn't run on from one face to the
+    next: the plan points at which two faces show different columns of it."""
+    at = {}
+    for vs in rim_sides(mb, rim):
+        for v in vs:
+            at.setdefault((round(v.x, 3), round(v.y, 3)), []).append(v.u)
+    assert at, "the pit has sides"
+    return [point for point, us in at.items() if not all(_same_picture(us[0], u) for u in us)]
+
+
+def floor_pictures_on_upright_faces(mb, spec, room, rim):
+    """The upright faces under ``room``'s floor, on or inside ``rim``, that wear a floor's
+    picture."""
+    floors = {r.floor_material for r in spec.rooms} | {c.floor_material for c in spec.corridors}
+    edges = list(zip(rim, list(rim[1:]) + list(rim[:1])))
+
+    def inside(x, y):
+        return all((bx - ax) * (y - ay) - (by - ay) * (x - ax) > -1e-3 for (ax, ay), (bx, by) in edges)
+
+    return [(name, [(v.x, v.y, v.z) for v in vs]) for vs, name in upright_faces(mb)
+            if name in floors and min(v.z for v in vs) < room.floor_z - 0.5
+            and max(v.z for v in vs) < room.floor_z + 1e-3
+            and inside(sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3)]
+
+
+@pytest.mark.parametrize("form", FORMS)
+@pytest.mark.parametrize("feat", [SUNK, PITTED], ids=["sunken", "pit"])
+def test_a_cuts_sides_are_stone_with_one_break_in_their_picture(feat, form):
+    """S-494: the sides of a sunken floor or a pit, its steps and its ramp wear no floor's
+    picture, and the sides' picture runs on round the rim but at one corner."""
+    plan = dais_plan(form, (-20.0, -14.0, 20.0, 14.0), feat.steps_side[0], random.Random(494))
+    cut = Feature(feat.kind, plan, height=feat.height, steps_side=feat.steps_side)
+    spec = _hand([cut])
+    mb = MeshBuilder()
+    mb.add_room(spec.rooms[0], spec)
+
+    assert not floor_pictures_on_upright_faces(mb, spec, spec.rooms[0], plan)
+    assert len(picture_breaks(mb, plan)) <= 1
+
+
+@pytest.mark.parametrize("form", FORMS)
+@pytest.mark.parametrize("side", ["N", "S", "E", "W"])
+def test_a_sunken_floors_top_step_shows_the_picture_of_the_side_behind_it(side, form):
+    """S-494: the riser of the top step and the rim's side behind it show the same column of
+    the picture at the same place along, so the steps meet the rim."""
+    plan = dais_plan(form, (-20.0, -14.0, 20.0, 14.0), side, random.Random(494))
+    spec = _hand([Feature(SUNKEN, plan, height=-6.0, steps_side=side)])
+    mb = MeshBuilder()
+    mb.add_room(spec.rooms[0], spec)
+
+    # ``across`` is the axis from the steps' edge into the pit, ``along`` the edge's own.
+    across, along = ("y", "x") if side in "NS" else ("x", "y")
+    inward = -1 if side in "NE" else 1
+    edge = {"N": 14.0, "S": -14.0, "E": 20.0, "W": -20.0}[side]
+    top_of_steps = -6.0 / (dais_steps(6.0) + 1)
+
+    def facing_in(place, top):
+        """The faces looking into the pit at ``place`` along ``across`` that reach ``top``."""
+        return [vs for vs, _name in upright_faces(mb)
+                if all(abs(getattr(v, across) - place) < 1e-3 for v in vs)
+                and getattr(vs[0], "n" + across) * inward > 0.9
+                and abs(max(v.z for v in vs) - top) < 1e-3]
+
+    rim = facing_in(edge, 0.0)
+    step = facing_in(edge + inward * TREAD_DEPTH, top_of_steps)
+    assert rim and step
+    places = sorted((getattr(v, along), v.u) for v in rim[0])
+    a, b = places[0], places[-1]
+    slope = (b[1] - a[1]) / (b[0] - a[0])
+    for vs in step:
+        for v in vs:
+            assert _same_picture(v.u, a[1] + slope * (getattr(v, along) - a[0])), (side, form, v.x, v.y)
 
 
 @functools.lru_cache(maxsize=None)

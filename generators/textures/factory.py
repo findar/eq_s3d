@@ -42,6 +42,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Iterator, Optional, Sequence, Tuple
 
@@ -325,6 +326,37 @@ def matched_layout(wall: str, base_color):
         rgb = recipe_rgb(wall, tuple(int(c) for c in base_color))
         return None if rgb is None else layout_of(rgb)
     return layout_of(got[0])
+
+
+@lru_cache(maxsize=64)
+def brief_carving(tile: str, base_color: Tuple[int, int, int]) -> Optional[Tuple[float, float, float, float]]:
+    """The part (x0, y0, x1, y1, in tile pixels) of matched tile *tile*'s picture that a painter
+    is told to carve (``matched.carved_part``), laid out on its wall's recipe drawn in
+    *base_color*. ``None`` where *tile* is no matched tile or that wall shows no courses."""
+    from .matched import carved_part, layout_of, matched_of
+    from .procedural import recipe_rgb
+    m = matched_of(tile)
+    if m is None:
+        return None
+    wall, kind = m
+    rgb = recipe_rgb(wall, base_color)
+    lay = None if rgb is None else layout_of(rgb)
+    return None if lay is None else carved_part(lay, kind)
+
+
+def carving_shown(tile: str, base_color, lay: Dict) -> Tuple[float, float, float, float]:
+    """The part of matched tile *tile*'s picture that a carved piece of wall shows. Where a
+    pack painted the picture, it is what the painter was told to carve, for the material the
+    picture was painted for (a goblin temple wears the plain temple's). Where we carve it
+    ourselves, it is where the carving lies on the wall as this build draws it (*lay*,
+    ``matched_layout``)."""
+    from .matched import carved_part, matched_of
+    found = pack_found(tile)
+    if found is not None:
+        part = brief_carving(found.named.material, tuple(int(c) for c in base_color))
+        if part is not None:
+            return part
+    return carved_part(lay, matched_of(tile)[1])
 
 
 def _frame_from_wall(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:
