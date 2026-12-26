@@ -379,11 +379,14 @@ def _well_rail(mb, um, along_x, ch, vs, zs, h, look) -> None:
     _add_rail(mb, RailLine(turned, um, tuple(vs), tuple(zs), floors, ceiling), h, look)
 
 
-def _bridge_rails(mb, bl, height, look) -> None:
+def _bridge_rails(mb, bl, height, wall_mat, passage) -> None:
     """A bridge's two rails, one off each edge of its deck. Each stops short of the deck's
     ends, where the walls of the rooms stand. A timber rail has a clear panel on the deck's
-    edge, since its gaps would let a foot through."""
+    edge, since its gaps would let a foot through. A passage that names no material for its
+    rails has low walls in ``wall_mat``."""
     from ..geometry import DECK_THICKNESS, RAIL_END_GAP, _uv_to_xy, corridor_body_h
+
+    look = passage.rail or (wall_mat, False)
 
     first, last = bl.s0 + RAIL_END_GAP, bl.s1 - RAIL_END_GAP
     turned = _uv_to_xy(bl.along_x, 1.0, 0.0) == (0.0, 1.0)

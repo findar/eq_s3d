@@ -117,7 +117,7 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     # A bridge's rails only now: they stand past the deck's edges, and a floor-facing corner
     # out there beside a door would cut its threshold short.
     if bridge is not None:
-        mb._bridge_rails(bridge, cor.height, passage.rail or (wall_mat, False))
+        mb._bridge_rails(bridge, cor.height, wall_mat, passage=passage)
     mb._add_corridor_flood(cor, spec, start)
     mb._cover_hall(cor, spec, start)
     if cor.transition is not None and cor.transition.material:
