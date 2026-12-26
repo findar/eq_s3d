@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-26, about 04:40, on master `269ff4ab` plus this commit. Last batch: over `6ac2677d`, whole corpus 47 of 47,
+2026-12-26, about 04:50, on master `25b70979` plus this commit. Last batch: over `6ac2677d`, whole corpus 47 of 47,
 gate 889 passed, full 9017 passed and 6 failed, all six mended. The next batch covers everything merged after it.
 
 The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
@@ -19,7 +19,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 |---|---|---|
 | [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 11 | with a worker, `agent/s500colours`, scratch `s500c\` | door frames in the wall's colour; task 6 is merged |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) task 3 | with a worker, `agent/s496themes`; the pictures are committed there | the four theme files; it lands as one merge |
-| [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) task 1 | with a worker, `agent/s504file`, quick tier passed | it merges master and records again; read a built file's light with `leadcheck\lights\pick\check504.py` before merging; task 2 is the owner's |
+| [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) task 1 | with a worker, `agent/s504file` | its quick tier: 6619 passed, 3 byte pins of outdoor dungeons to record again; it is proving that only lamps moved; read a built file's light with `leadcheck\lights\pick\check504.py` before merging; task 2 is the owner's |
 | [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md), [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md), [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | the new tasks' cards are checked against the code | see "Next"; at their closes, `leadcheck\briefs\fixed_later.txt` has the items for "Fixed" |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (step 502) are in: they change its halls |

@@ -60,6 +60,7 @@ Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-202
 | <a id="s-500-req-11"></a>S-500-Req-11 | In a theme whose floor is too fine for it (a tomb's marble, an ice keep's paving, a wizard's lair's marble) a room or passage of raw rock or ice stands on raw ground | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-12"></a>S-500-Req-12 | In a dungeon a liquid nobody has painted yet is drawn at the size of the painted ones | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-13"></a>S-500-Req-13 | A fallen rock looks like rock in a room of laid stone too | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-14"></a>S-500-Req-14 | A flooded room is cut from its own dungeon's stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

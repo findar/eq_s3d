@@ -20,7 +20,7 @@ Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-202
 
 | ID | Requirement | Parent |
 |---|---|---|
-| <a id="s-502-req-1"></a>S-502-Req-1 | No large room of a dungeon stands as one bare box: where no Feature breaks its floor up, pillars do, and in raw rock fallen rocks as often | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-502-req-1"></a>S-502-Req-1 | No large room of a dungeon stands as one bare box: where no Feature breaks its floor up, pillars do, and in raw rock, where the room is a mess, fallen rocks as often | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-502-req-2"></a>S-502-Req-2 | A doorway cut in rock reads as an opening from anywhere in the room: the passage behind it is darker than the wall round it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-502-req-3"></a>S-502-Req-3 | A doorway cut in rock, and a long level passage behind it, looks dug: not square, in a shape the owner picks from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-502-req-4"></a>S-502-Req-4 | Neither costs a walk, a gap or a place that sees out | [P-2-Req-1](../../../P-2-traversable/PLAN.md#p-2-req-1) |

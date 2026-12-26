@@ -81,7 +81,7 @@ Expected merges into master: 8: the candidates three times, the boulder, the wal
   - Card: [cards/14-rim.md](cards/14-rim.md)
   - Type: agent · Size: M · Depends: 12, S-494/10
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_lava` in `generators/mesh/liquids.py` and what is new
-  - Owns: `generators/mesh/liquids.py`, `generators/shapes/courses.py`, `generators/stonework.py`, `styles/texture_sheet.json`, `generators/textures/sheet.py` (what is new), `tests/test_rims.py` (new), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`; the corpus and pins, re-recorded
+  - Owns: `generators/mesh/liquids.py`, `generators/shapes/courses.py`, `generators/stonework.py`, `styles/texture_sheet.json`, `generators/textures/sheet.py` (what is new), `tests/test_rims.py` (new), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`, `tests/fixtures/material_snapshot.json`; the corpus and pins, re-recorded
 
 - [ ] 15. Steps of cut stone, posts of upright planks
   - Card: [cards/15-steps-posts.md](cards/15-steps-posts.md)
