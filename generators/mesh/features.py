@@ -1,4 +1,4 @@
-"""Feature solids: a room's features built as solids, sunken steps, cut ramps and dais steps."""
+"""Feature solids: a room's features built as solids and as cut stone, sunken steps and cut ramps."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
-    from ..room_features import BOULDER, PIT, PLINTH, SUNKEN
+    from ..room_features import BOULDER, DAIS, PIT, PLINTH, SUNKEN
     from ..room_layouts import rubble_material
     from ..textures.recipes import NATURAL, resolve as resolve_recipe
     from .liquids import _stone_name
@@ -36,12 +36,12 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
         if feat.kind == PLINTH and _shows_top(feat, room):
             _add_plinth(mb, feat, room, spec)
             continue
+        if feat.kind == DAIS:
+            _add_platform(mb, feat, room, spec, floor_mat)
+            continue
         top = feat.height if feat.height > 0 else room.height
-        mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
-                      floor_mat if feat.kind == "dais" else wall_mat,
-                      walkable=feat.kind == "dais", shown_top=_shows_top(feat, room), runs_on=raw)
-        if feat.kind == "dais":
-            mb._add_dais_steps(feat, room, wall_mat, floor_mat)
+        mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat, wall_mat,
+                      shown_top=_shows_top(feat, room), runs_on=raw)
 
 
 def _add_plinth(mb, feat, room: RoomSpec, spec: ZoneSpec) -> None:
@@ -52,6 +52,55 @@ def _add_plinth(mb, feat, room: RoomSpec, spec: ZoneSpec) -> None:
     faces = plinth(feat.plan, room.floor_z + stands_on(room, feat), room.floor_z + feat.height,
                    stone, room_rng(room, feat.plan))
     _add_stone_faces(mb, faces, material)
+
+
+def _add_platform(mb, feat, room: RoomSpec, spec: ZoneSpec, floor_mat: int) -> None:
+    """A platform and its steps (step 497): their shape is ``shapes.platform``'s."""
+    from ..semantics import room_race, texture_scale
+    from ..shapes.courses import corners_of
+    from ..shapes.platform import Top, platform
+    from ..shapes.plinth import room_rng
+    from ..textures.sheet import load_sheet
+    stone, material = _stone_for(mb, room, spec)
+    numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
+    points = corners_of(feat.plan)
+    seen = [_side_seen(room, a, b) for a, b in zip(points, points[1:] + points[:1])]
+    top = Top(mb._uv_scale[floor_mat], numbers["border"] * scale, numbers["nosing"] * scale,
+              numbers["edge_stone"] * scale, seen)
+    flight = _flight_of(feat, room)
+    riser = flight.riser if flight else feat.height / 3
+    faces = platform(feat.plan, room.floor_z, feat.height, riser, stone, top, room_rng(room, feat.plan))
+    _add_stone_faces(mb, faces, material, floor_mat)
+    if flight:
+        mb._add_dais_steps(flight, room.floor_z, stone, top, material, floor_mat)
+
+
+#: A side with no floor this far out from it, anywhere along it, stands against a wall.
+_BESIDE = 0.5
+
+
+def _side_seen(room: RoomSpec, a, b) -> bool:
+    """Whether the side from ``a`` to ``b`` (counter-clockwise) has room floor in front of it, and
+    so can be seen."""
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    out = ((b[1] - a[1]) / length * _BESIDE, -(b[0] - a[0]) / length * _BESIDE)
+    probes = [(a[0] + (b[0] - a[0]) * share + out[0], a[1] + (b[1] - a[1]) * share + out[1])
+              for share in (0.25, 0.5, 0.75)]
+    if room.outline is not None:
+        return bool(room.outline.contains(probes).any())
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    return any(x0 < x < x1 and y0 < y < y1 for x, y in probes)
+
+
+def _flight_of(feat, room: RoomSpec):
+    """The flight of steps up a platform, or None: a platform within one step-up needs none."""
+    from ..geometry import dais_steps, spans_walls, step_plans
+    from ..shapes.platform import flight_of
+    count = dais_steps(feat.height)
+    if not count or not feat.steps_side:
+        return None
+    plans = step_plans(feat, count, across=spans_walls(feat, room))
+    return flight_of(plans, feat.steps_side, feat.height / (count + 1))
 
 
 def _stone_for(mb, room: RoomSpec, spec: ZoneSpec):
@@ -309,13 +358,8 @@ def _add_cut_ramp(mb, feat, room: RoomSpec, spec: ZoneSpec, wall_mat: int, floor
         mb._add_face(corners[::way], uvs[::way], (nx, ny, 0.0), wall_mat)
 
 
-def _add_dais_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
-    """Steps up the dais's ``steps_side``: each a closed block, the lowest furthest out. A
-    dais within one step-up needs none."""
-    from ..geometry import dais_steps, spans_walls, step_plans
-    n = dais_steps(feat.height)
-    if n == 0 or not feat.steps_side:
-        return
-    for k, plan in enumerate(step_plans(feat, n, across=spans_walls(feat, room))):
-        mb._add_solid(plan, room.floor_z, room.floor_z + feat.height * (k + 1) / (n + 1),
-                      wall_mat, floor_mat, walkable=True)
+def _add_dais_steps(mb, flight, base: float, stone, top, material: int, floor_mat: int) -> None:
+    """A platform's flight of steps up from the floor at ``base`` (step 497), cut as the platform
+    is (``shapes.platform.steps``)."""
+    from ..shapes.platform import steps
+    _add_stone_faces(mb, steps(flight, base, stone, top), material, floor_mat)

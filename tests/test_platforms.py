@@ -1,0 +1,133 @@
+"""Step 497 task 12 (S-497-Req-7): a raised platform has sides that lean in under a cap one step
+high, a course of cut stone along its top's edge and along each tread's front, and flat step
+fronts; on natural ground the same shape is hewn. It is closed, the walk gate climbs it, and its
+top and treads are floor as before.
+
+The shape is read from the mesh the builder makes for one platform of a wizard's lair, a lava
+forge, a tomb and a warren.
+"""
+
+from collections import Counter
+
+import numpy as np
+import pytest
+
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
+from analyzer.traverse import AgentModel, build_walk_surface, check_features
+from core.ter import TerFile
+from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, feature_top_faces
+from generators.mesh.features import _add_platform
+from generators.room_features import DAIS
+from generators.shapes.courses import corners_of
+from generators.stonework import DRESSED, stone_of
+from generators.textures.recipes import resolve
+
+AGENT = AgentModel()
+ZONES = (("wizard_lair", 3), ("lava_forge", 3), ("tomb", 3), ("warren", 1))
+
+
+@pytest.fixture(scope="module", params=ZONES, ids=lambda z: z[0])
+def zone(request):
+    theme, seed = request.param
+    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, dungeon_theme=theme,
+                    layout="graph", verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    _ensure_materials(spec)
+    return spec, TerFile.from_bytes(build_mesh(spec).to_ter("p").to_bytes(), "p")
+
+
+def _platforms(spec):
+    """Each platform with the faces built for it alone: (room, feature, corners (M, 3, 3), uv
+    (M, 3, 2), material names)."""
+    for room in spec.rooms:
+        for feat in room.features:
+            if feat.kind != DAIS:
+                continue
+            mb = MeshBuilder()
+            _add_platform(mb, feat, room, spec, mb.material_id(spec.materials[room.floor_material]))
+            corners, uv, names = [], [], []
+            for p in mb.polygons:
+                points = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+                corners.append([(v.x, v.y, v.z) for v in points])
+                uv.append([(v.u, v.v) for v in points])
+                names.append(mb.materials[p.material].name)
+            yield room, feat, np.array(corners), np.array(uv), np.array(names)
+
+
+def _normals(tri):
+    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    return n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+
+
+def _key(point):
+    return tuple(np.round(point, 3) + 0.0)
+
+
+def _within(points, ring):
+    """(N,) bool: which XY points lie inside ``ring``."""
+    a = np.asarray(ring, float)
+    b = np.roll(a, -1, axis=0)
+    x, y = points[:, 0:1], points[:, 1:2]
+    spans = (a[:, 1] > y) != (b[:, 1] > y)
+    rise = np.where(b[:, 1] == a[:, 1], 1.0, b[:, 1] - a[:, 1])
+    return (spans & (x < a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / rise)).sum(axis=1) % 2 == 1
+
+
+def test_it_is_closed_and_turned_out(zone):
+    spec, _ter = zone
+    seen = 0
+    for room, feat, tri, _uv, _names in _platforms(spec):
+        seen += 1
+        edges = Counter((_key(t[i]), _key(t[(i + 1) % 3])) for t in tri for i in range(3))
+        assert all(edges[a, b] == edges[b, a] for a, b in list(edges)), (room.id, "an open edge")
+        assert np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1).min() > 1e-6
+        origin = tri[0][0]
+        assert sum(np.dot(a - origin, np.cross(b - origin, c - origin)) for a, b, c in tri) > 0, room.id
+        assert tri[:, :, 2].min() == pytest.approx(room.floor_z), room.id
+        assert tri[:, :, 2].max() == pytest.approx(room.floor_z + feat.height), room.id
+    assert seen, "the zone has platforms"
+
+
+def test_no_side_wears_the_wall_and_the_edge_of_the_top_differs_from_its_middle(zone):
+    spec, _ter = zone
+    for room, feat, tri, _uv, names in _platforms(spec):
+        kind, stone = stone_of(room.floor_material, room.wall_material, room.door_surround)
+        floor = spec.materials[room.floor_material].name
+        cut = spec.materials[stone].name
+        if kind != DRESSED:
+            assert set(names) == {cut}, (room.id, "hewn from one rock")
+            continue
+        normals = _normals(tri)
+        sides = np.abs(normals[:, 2]) < 0.9
+        assert set(names[sides]) == {cut}, (room.id, "a side or a step's front")
+        top = (np.abs(tri[:, :, 2] - (room.floor_z + feat.height)) < 0.01).all(axis=1) & (normals[:, 2] > 0)
+        assert set(names[top]) == {cut, floor}, (room.id, "a course round the paving")
+
+
+def test_a_step_front_shows_whole_stones(zone):
+    spec, _ter = zone
+    for room, feat, tri, uv, names in _platforms(spec):
+        kind, stone = stone_of(room.floor_material, room.wall_material, room.door_surround)
+        if kind != DRESSED or not feat.steps_side:
+            continue
+        out = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}[feat.steps_side]
+        normals = _normals(tri)
+        front = (normals[:, 0] * out[0] + normals[:, 1] * out[1] > 0.999) & (names == spec.materials[stone].name)
+        outside = ~_within(tri.mean(axis=1)[:, :2], corners_of(feat.plan))
+        assert (front & outside).any(), (room.id, "the steps have fronts")
+        frame = resolve(stone).params["frame"]
+        for face in uv[front & outside]:
+            stones = (face[:, 0].max() - face[:, 0].min()) / (frame["along"] / 256)
+            assert stones == pytest.approx(round(stones)) and stones >= 1, (room.id, "a stone cut off")
+            assert face[:, 1].max() == pytest.approx(frame["band"] / 256), (room.id, "one course")
+            assert face[:, 1].min() == pytest.approx(0.0, abs=1e-6), (room.id, "a course cut across")
+
+
+def test_the_walk_gate_climbs_it_and_its_top_is_floor(zone):
+    spec, ter = zone
+    surface = build_walk_surface(ter, AGENT, spec=spec)
+    for room, feat, tri, _uv, _names in _platforms(spec):
+        assert not feature_top_faces(tri, np.ones(len(tri), bool), spec).any() or any(
+            f.kind != DAIS for f in room.features), (room.id, "a platform's face read as no floor")
+        assert check_features(surface, room, spec, AGENT).reason == "", room.id

@@ -99,7 +99,7 @@ def has_rail(corridor, rooms) -> bool:
 
 def add_stone_materials(spec) -> None:
     """Name in ``spec.materials`` what the zone's built shapes are cut from, so that a build draws
-    its picture: the rails' first, then the blocks'."""
+    its picture: the rails' first, then the blocks' and platforms'."""
     _add_rails_materials(spec)
     _add_block_materials(spec)
 
@@ -109,10 +109,10 @@ add_rail_materials = add_stone_materials
 
 
 def _add_block_materials(spec) -> None:
-    """The cut stone of the rooms that hold a block. Hewn rock is the room's own floor or wall,
-    which the zone names already."""
+    """The cut stone of the rooms that hold a block or a platform. Hewn rock is the room's own
+    floor or wall, which the zone names already."""
     for room in spec.rooms:
-        if any(feature.kind == "plinth" for feature in room.features):
+        if any(feature.kind in ("plinth", "dais") for feature in room.features):
             kind, name = stone_of(room.floor_material, room.wall_material, room.door_surround)
             if kind == DRESSED and name not in spec.materials:
                 _add_frame_stone(spec, name, room.wall_material)
