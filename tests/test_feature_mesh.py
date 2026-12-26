@@ -3,6 +3,7 @@ and under any ceiling, a dais walks from the floor, and the room's own checks st
 Driven by hand; no layout places one yet.
 """
 
+import math
 import random
 
 import numpy as np
@@ -13,6 +14,7 @@ from tests.pbt_helpers import scaled
 
 from analyzer.traverse import AgentModel, build_walk_surface, check_features, check_outline
 from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, dais_steps, room_doors, step_plans
+from generators.mesh.features import _add_features
 from generators.outline import add_relief, draw_outline
 from generators.room_features import CUT, DAIS, FORMS, PILLAR, PLINTH, ROUGH, SQUARE, Feature, POI, dais_plan, solid_plan
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -196,3 +198,80 @@ def test_every_form_of_dais_walks_and_closes(form):
     spec = _spec([Feature(DAIS, plan, height=6.0, steps_side="S")], shaped=False)
     for v in _checks(spec):
         assert v.ok, v.reason
+
+
+# -- S-494-Req-6: rock runs on round a pillar ------------------------------------------------
+
+#: World units a picture covers on a built wall.
+PICTURE = 24.1
+
+
+def _sides_of(plan, wall):
+    """The sides of a pillar on ``plan`` in a room of ``wall``, as a build adds them: each
+    corner of the outline with the ``u`` the faces give it from either side, and its ``v``."""
+    feature = Feature(PILLAR, plan, height=10.0)
+    spec = _spec(features=[feature])
+    room = spec.rooms[0]
+    room.wall_material = wall
+    spec.add_material(wall, f"{wall}.dds")
+    for name in (wall, room.floor_material):
+        spec.materials[name].texel_density = PICTURE
+    mb = MeshBuilder()
+    mb._uv_scale = {mb.material_id(spec.materials[name]): 1.0 / PICTURE
+                    for name in (wall, room.floor_material)}
+    _add_features(mb, room, spec)
+    side = mb.material_id(spec.materials[wall])
+    at = {}
+    for p in mb.polygons:
+        if p.material != side:
+            continue
+        verts = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        if max(abs(v.nz) for v in verts) > 0.5:
+            continue
+        for v in verts:
+            at.setdefault((round(v.x, 4), round(v.y, 4)), {}).setdefault(
+                (round(v.nx, 4), round(v.ny, 4)), []).append((v.u, v.v, v.z))
+    return at
+
+
+def _breaks(corners):
+    """The outline's points where the two faces meeting give ``u`` that differ by other than
+    a whole number of pictures."""
+    out = []
+    for point, faces in corners.items():
+        by_height = {}
+        for normal, seen in faces.items():
+            for u, v, z in seen:
+                by_height.setdefault(round(z, 4), {})[normal] = u
+                assert v == pytest.approx(-z / PICTURE), "the height is the world's"
+        for us in by_height.values():
+            values = list(us.values())
+            if any(abs((u - values[0]) - round(u - values[0])) > 1e-6 for u in values[1:]):
+                out.append(point)
+                break
+    return out
+
+
+def _round_plan(radius, sides=10):
+    return tuple((radius * math.cos(2 * math.pi * k / sides), radius * math.sin(2 * math.pi * k / sides))
+                 for k in range(sides))
+
+
+def test_rocks_picture_runs_on_round_a_pillar():
+    plan = _round_plan(9.0)
+    corners = _sides_of(plan, "cave_wall")
+    assert len(corners) >= len(plan) and not _breaks(corners), _breaks(corners)
+
+
+def test_brick_starts_anew_at_every_corner_of_a_pillar():
+    plan = _round_plan(9.0)
+    assert len(_breaks(_sides_of(plan, "city_wall"))) >= len(plan) - 1
+
+
+def test_a_thin_rock_pillar_keeps_its_scale_and_breaks_at_one_corner():
+    plan = _round_plan(2.0)                              # 12.4 u round: half a picture
+    corners = _sides_of(plan, "cave_wall")
+    assert len(_breaks(corners)) == 1
+    us = [u for faces in corners.values() for seen in faces.values() for u, _v, _z in seen]
+    around = sum(math.dist(a, b) for a, b in zip(plan, plan[1:] + plan[:1]))
+    assert max(us) - min(us) == pytest.approx(around / PICTURE)

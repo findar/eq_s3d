@@ -13,11 +13,14 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
     from ..room_features import BOULDER, PIT, SUNKEN
     from ..room_layouts import rubble_material
+    from ..textures.recipes import NATURAL, resolve as resolve_recipe
     from .liquids import _stone_name
     if not room.features:
         return
     wall_mat = mb.material_id(spec.materials[room.wall_material])
     floor_mat = mb.material_id(spec.materials[room.floor_material])
+    wall = resolve_recipe(room.wall_material)
+    raw = wall is not None and wall.family in NATURAL     # its picture runs on round what stands here
     for feat in room.features:
         if feat.kind == SUNKEN:
             mb._add_sunken_steps(feat, room, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
@@ -33,7 +36,7 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
         top = feat.height if feat.height > 0 else room.height
         mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
                       floor_mat if feat.kind == "dais" else wall_mat,
-                      walkable=feat.kind == "dais", shown_top=_shows_top(feat, room))
+                      walkable=feat.kind == "dais", shown_top=_shows_top(feat, room), runs_on=raw)
         if feat.kind == "dais":
             mb._add_dais_steps(feat, room, wall_mat, floor_mat)
 
@@ -73,12 +76,15 @@ def _picture_place(corner, middle, normal, scale):
             -sum(p * a for p, a in zip(place, up)) * scale)
 
 
-def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:
+def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False,
+               runs_on=False) -> None:
     """A closed solid over ``plan``, from z0 to z1. Its foot and head stand past a moving
     floor or ceiling, so those meet it with no gap. Its caps close it; only a walkable
     top faces up as floor. A ``shown_top`` (a short Feature's, step 43) adds a face up on
     the down-facing lid, so the top draws from above; it is collidable, as the lid is,
-    and every reader of floor leaves it out by its Feature (:func:`feature_top_faces`)."""
+    and every reader of floor leaves it out by its Feature (:func:`feature_top_faces`).
+    With ``runs_on`` (raw rock, earth or ice, S-494-Req-6) the sides' picture goes on round
+    every corner (``_width_round``); without it, laid stone, it starts again at each one."""
     from ..geometry import SOLID_CORNER, WALL_ROW, Polygon, Vertex, _solid_ring, _start_run
     pts = _solid_ring(plan)
     rows = max(1, round((z1 - z0) / WALL_ROW))
@@ -105,6 +111,7 @@ def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=Fa
     for k in range(n):
         if turns[k] is not None and turns[k] > (turns[first] if turns[first] is not None else -1.0) + 1e-9:
             first = k
+    across = _width_round(pts, scale) if runs_on else scale     # repeats per unit along a side
     alongs: Dict[int, float] = {}
     along = 0.0
     for j in range(n):
@@ -113,7 +120,8 @@ def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=Fa
         run = math.hypot(b[0] - a[0], b[1] - a[1])
         if run < 1e-9:
             continue
-        if j == 0 or turns[k] is None or turns[k] > 1.0 - SOLID_CORNER:
+        corner = turns[k] is None or turns[k] > 1.0 - SOLID_CORNER
+        if j == 0 or (corner and not runs_on):
             along = _start_run(b, a)
         alongs[k] = along
         along += run
@@ -127,8 +135,8 @@ def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=Fa
         for row in range(rows):
             lo, hi = z0 + (z1 - z0) * row / rows, z0 + (z1 - z0) * (row + 1) / rows
             mb._add_face([(a[0], a[1], lo), (a[0], a[1], hi), (b[0], b[1], hi), (b[0], b[1], lo)],
-                         [((along + run) * scale, -lo * scale), ((along + run) * scale, -hi * scale),
-                          (along * scale, -hi * scale), (along * scale, -lo * scale)],
+                         [((along + run) * across, -lo * scale), ((along + run) * across, -hi * scale),
+                          (along * across, -hi * scale), (along * across, -lo * scale)],
                          normal, side_mat)
     cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
     top_uv = mb._uv_scale[top_mat]
@@ -155,6 +163,21 @@ def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=Fa
     if shown_top and not walkable:
         for a, b in zip(pts, pts[1:] + pts[:1]):
             mb.polygons.append(Polygon(top_vertex(cx, cy), top_vertex(*a), top_vertex(*b), top_mat, 0))
+
+
+#: An outline shorter than this many pictures round keeps its scale: fitting one picture round it
+#: would squeeze it too far.
+FITTED_FROM = 0.7
+
+
+def _width_round(pts, scale: float) -> float:
+    """The repeats per unit along the outline ``pts`` that bring a whole number of pictures
+    round it, each as near its own width (``scale``) as that allows, so the picture meets itself
+    where it closes. ``scale`` itself round an outline too short for one (``FITTED_FROM``)."""
+    around = sum(math.dist(a, b) for a, b in zip(pts, pts[1:] + pts[:1]))
+    if around * scale < FITTED_FROM:
+        return scale
+    return max(1, round(around * scale)) / around
 
 
 def _add_sunken_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:

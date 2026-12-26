@@ -13,7 +13,7 @@
   "seed": 1,
   "export": "arena"
  },
- "seconds": 8.7,
+ "seconds": 8.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 271041745,
  "attempts": 1,
@@ -74,7 +74,7 @@
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
    "liquid_lava_f03.dds": "95226423af01c4e3",
    "liquid_dark_water_f02.dds": "ee8e33a85a7b980e",
-   "ter_arena.ter": "4b95badce89d3d9a",
+   "ter_arena.ter": "708f33af9692247e",
    "liquid_lava.dds": "8d9abd6492c3b7d5",
    "liquid_dark_water_f03.dds": "008fbd93b84d591a",
    "liquid_lava_f02.dds": "07cf0ae4febda233",
@@ -106,7 +106,7 @@
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "de399f266c205d9a"
+   "(the archive)": "e2875e25f4f8fd03"
   },
   "export/arena/arena.sql": "2382bbad5e45f5de",
   "export/arena/arena.zone.json": {
@@ -200,7 +200,7 @@
    "prop_fixture_tool.mod": "1c812a6327e162f7",
    "prop_fixture_torch.mod": "53b0f2213a70a6cb",
    "prop_fixture_db2ca98d7e.dds": "0a7de12130551372",
-   "ter_generate_dungeon.ter": "4b95badce89d3d9a",
+   "ter_generate_dungeon.ter": "708f33af9692247e",
    "prop_fixture_a907851a01.dds": "1214bc5ccec7427d",
    "eqs_door_mine_delve.dds": "fedfb558c6eab929",
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
@@ -210,9 +210,9 @@
    "generate_dungeon.zon": "8d9d02f4af508995",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "3a96232975213b2a"
+   "(the archive)": "748e9d9c5c1585a5"
   },
-  "generate_dungeon.glb": "0e37338d407eaff5",
+  "generate_dungeon.glb": "483d1016e89d65b7",
   "generate_dungeon.map.svg": "75301275db8921b2",
   "generate_dungeon.request.json": {
    "plan": "45b0b1e0cdfb4ab1",

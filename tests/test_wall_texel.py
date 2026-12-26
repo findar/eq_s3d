@@ -7,6 +7,10 @@ side. The giant hall past room_1 was a rough leg (``_add_rough_leg``) whose far 
 pieces one way while counting its texture run the other, so every piece's bricks started a
 piece and a half off from where its neighbour's ended.
 
+The sides of a pillar, plinth or dais in raw rock, earth or ice take a whole number of pictures
+round it, so their scale along ``u`` is not the material's (S-494, ``FeatureMesh._width_round``);
+their scale up the wall is still measured.
+
 Two measures over a build's wall faces (a vertical face of a wall material):
 
 - **scale**: the texels per world unit along ``u`` and along ``v``, against the material's
@@ -130,6 +134,28 @@ def _uv_at(face, c):
     return UV[0] + np.array([gu @ d, gv @ d])
 
 
+def _natural_outlines(spec) -> list:
+    """The outline (N, 2) of every pillar, plinth and dais standing in a room of raw rock, earth
+    or ice."""
+    from generators.room_features import DAIS, PILLAR, PLINTH
+    from generators.textures.recipes import NATURAL, resolve
+
+    return [np.array(feature.plan, dtype=float) for room in spec.rooms
+            if (rec := resolve(room.wall_material)) is not None and rec.family in NATURAL
+            for feature in room.features if feature.kind in (PILLAR, PLINTH, DAIS)]
+
+
+def _stands_on(centre, outlines) -> bool:
+    """Whether the point ``centre`` lies, seen from above, on a side of one of ``outlines``."""
+    point = np.array(centre[:2])
+    for outline in outlines:
+        along = np.roll(outline, -1, axis=0) - outline
+        share = np.clip(((point - outline) * along).sum(axis=1) / (along * along).sum(axis=1), 0.0, 1.0)
+        if np.linalg.norm(outline + share[:, None] * along - point, axis=1).min() < 0.1:
+            return True
+    return False
+
+
 def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     """Build the sweep's plan for ``seed`` and measure it."""
     from ai.expand import plan_to_spec
@@ -149,7 +175,11 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     walls = {name for name in densities if surface_of(name)[2] == "wall"
              and not ((rec := resolve(name)) is not None and (rec.family == "trim" or "frame" in rec.params))}
     bones = {name for name in walls if (rec := resolve(name)) is not None and rec.family == "bones"}
-    return measure(ter, densities, walls, bones)
+    off, seams = measure(ter, densities, walls, bones)
+    outlines = _natural_outlines(spec)
+    off = [face for face in off
+           if not (abs(face[3] - 1) <= SCALE_TOL and _stands_on(face[4], outlines))]
+    return off, seams
 
 
 @pytest.mark.slow

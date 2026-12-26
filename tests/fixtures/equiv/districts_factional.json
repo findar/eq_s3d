@@ -19,7 +19,7 @@
   },
   "seed": 2070
  },
- "seconds": 14.6,
+ "seconds": 12.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "47764877d6ba330c",
  "walk": {
@@ -60,7 +60,7 @@
    "prop_fixture_banner.mod": "1b9cab1e870be214",
    "prop_fixture_1b2d286bed.dds": "81b6ff924910dd65",
    "prop_fixture_trophy_stand.mod": "1fa447e0c83e1a3a",
-   "ter_districts_factional.ter": "b39344bc4fcaf017",
+   "ter_districts_factional.ter": "47737f6274c1532e",
    "prop_fixture_1f39f08126.dds": "f0fca96f3508c788",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
    "liquid_swamp_water.dds": "9d075143a39ad69e",
@@ -108,9 +108,9 @@
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "liquid_swamp_water_f03.dds": "72d3a30d1184f3a8",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "7ffdbef32227b4f1"
+   "(the archive)": "9338cc600926b42a"
   },
-  "districts_factional.glb": "e6966fadb012afe5",
+  "districts_factional.glb": "54c979dc8567331a",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
    "rooms": "a29f59e5ec8c4d6c",
