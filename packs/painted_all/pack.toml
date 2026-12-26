@@ -29,12 +29,8 @@ fortress_wall = { slot = "surface" }
 doorway_floor_stone_sand_trimsheet_wall = { slot = "doorway_sheet" }
 ice_ceiling = { slot = "surface" }
 ice_floor = { slot = "surface" }
-ice_rock_floor = { slot = "surface" }
 ice_wall = { slot = "surface" }
-lava_floor = { slot = "surface" }
-lava_rock_floor = { slot = "surface" }
 lava_wall = { slot = "surface" }
-water_floor = { slot = "surface" }
 water_rock_wall = { slot = "surface" }
 water_doorframe_wall = { slot = "doorframe" }
 water_frieze_wall = { slot = "frieze" }
@@ -44,7 +40,6 @@ temple_doorframe_wall = { slot = "doorframe" }
 temple_frieze_wall = { slot = "frieze" }
 temple_panel_wall = { slot = "panel" }
 temple_ceiling = { slot = "surface" }
-temple_floor = { slot = "surface" }
 temple_rock_wall = { slot = "surface" }
 temple_wall = { slot = "surface" }
 tomb_doorframe_wall = { slot = "doorframe" }

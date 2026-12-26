@@ -38,6 +38,9 @@ SURFACES = ("floor", "wall", "ceiling")
 #: The texture families that are natural ground or raw rock, nothing laid (S-493): a wall of one
 #: roofs itself (``wall_styles._roof_walls``).
 NATURAL = ("cave_rock", "earth", "ice")
+#: The one parameter every family takes (S-500): the mean colour of what is drawn, for a
+#: colour somebody picked, which grading would otherwise pull toward the average dungeon's.
+MEAN = "mean"
 
 
 class RecipeError(ValueError):
@@ -181,6 +184,12 @@ def frame_params(family: str, params: Dict[str, Any]) -> Dict[str, Any]:
             "wall_cols": size / wall_bh, "strips": strips, "draft": draft}
 
 
+def _is_colour(value: Any) -> bool:
+    """Whether *value* is a colour: three whole numbers from 0 to 255."""
+    return (isinstance(value, list) and len(value) == 3
+            and all(type(channel) is int and 0 <= channel <= 255 for channel in value))
+
+
 def parse_recipes(doc: Dict[str, Any]) -> RecipeBook:
     """Validate a recipe document; raise ``RecipeError`` naming the bad field."""
     if not isinstance(doc, dict):
@@ -212,9 +221,12 @@ def parse_recipes(doc: Dict[str, Any]) -> RecipeBook:
         params = m.get("params", {})
         if not isinstance(params, dict):
             raise RecipeError(f"{where}.params: expected an object")
-        unknown = set(params) - set(families[family])
+        unknown = set(params) - set(families[family]) - {MEAN}
         if unknown:
             raise RecipeError(f"{where}.params: {sorted(unknown)} not parameters of {family}")
+        if MEAN in params and not _is_colour(params[MEAN]):
+            raise RecipeError(f"{where}.params.{MEAN}: expected three whole numbers "
+                              f"from 0 to 255")
         entries.append(_Entry(keys[0], m[keys[0]], surface, family,
                               tuple(sorted(params.items()))))
 

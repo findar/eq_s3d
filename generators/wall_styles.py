@@ -55,7 +55,7 @@ TUNABLE: Tuple[str, ...] = ("wobble_h", "fill", "floor_relief_h", "ceiling_sprea
 #: The texture families that read as laid stone or carpentry, not rock.
 MASONRY: Tuple[str, ...] = ("dressed_stone", "brick", "flagstone", "cobble", "planks", "plaster")
 #: The texture families a dug corridor's floor keeps (``_apply_look``): ground nobody laid.
-DUG_GROUND: Tuple[str, ...] = ("cave_rock", "earth")
+DUG_GROUND: Tuple[str, ...] = ("cave_rock", "earth", "ice")
 Band = Tuple[float, float]
 MIN_HEAD_H = 2.0        # the least headroom, in body heights
 MIN_HEAD = 8.0          # and in u: the player is 6 u tall

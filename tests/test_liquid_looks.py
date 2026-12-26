@@ -6,21 +6,26 @@ import dataclasses
 from collections import Counter
 from functools import lru_cache
 
+import numpy as np
 import pytest
 
+from ai import themes as theme_files
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, paint_name, painted_flips, pixel_art
 from generators.liquid_looks import (FALL_MATERIAL, SLIME_BY_THEME, WATER_BY_THEME,
-                                     apply_liquid_looks, slime_look, water_look)
+                                     apply_liquid_looks, name_for_packs, slime_look,
+                                     water_look)
 from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL
-from generators.textures.factory import texture_mode
+from generators.textures.factory import pack_found, texture_mode
 from generators.textures.painters.liquids import spec as liquid
+from generators.textures.procedural import painted_rgb
 from generators.textures.recipes import (LIQUID_LOOKS, frame_count, frame_ms,
                                          painted)
 from generators.zone_spec import ZoneSpec
+from tests.test_theme_colours import lab
 
 
 def _zone(**kw) -> ZoneSpec:
@@ -53,7 +58,7 @@ def test_every_look_is_a_painted_liquid_in_both_forms():
 @pytest.mark.parametrize("kw, water, slime", [
     ({"zone_type": "city"}, "sewer_water", "slime"),
     ({"zone_type": "wilderness"}, "lake_water", "slime"),
-    ({"zone_type": "dungeon", "dungeon_theme": "temple"}, "holy_water", "slime"),
+    ({"zone_type": "dungeon", "dungeon_theme": "temple"}, "lake_water", "slime"),
     ({"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum"}, "void", "blood"),
     ({"zone_type": "dungeon", "dungeon_theme": "warren"}, "swamp_water", "bog_mud"),
     ({"zone_type": "dungeon", "dungeon_theme": "lava_forge"}, "mithril", "tar"),
@@ -159,7 +164,7 @@ def test_the_clear_waters_are_see_through_and_the_rest_solid():
 def test_a_clear_liquid_carries_its_alpha_into_the_eqg_and_the_preview():
     from generators.textures.dds import dds_alpha
 
-    spec = _zone(zone_type="dungeon", dungeon_theme="temple")     # holy water, blood
+    spec = _zone(zone_type="dungeon", dungeon_theme="temple")     # lake water, slime
     apply_liquid_looks(spec)
     flips = painted_flips(spec.materials, {n: "procedural" for n in spec.materials})
     holy, blood = flips[FLOOD_MATERIAL], flips[SLIME_MATERIAL]
@@ -171,3 +176,29 @@ def test_a_clear_liquid_carries_its_alpha_into_the_eqg_and_the_preview():
         if name.endswith(".dds"):
             assert dds_alpha(dds) is None, name
     assert all(f.shape[2] == 3 for f in blood["frames"])
+
+
+#: The lightest a dungeon's water or slime may be, in Lab: a real ice dungeon's water is 73.4,
+#: and only the ice keep's comes near (60.9).
+LIGHTEST_LIQUID = 58.0
+LIGHT_LIQUIDS = ("ice_keep",)
+
+
+def _first_picture(spec, name):
+    """The first picture of the loop a build draws liquid material *name* with: its pack's,
+    else the one painted."""
+    material = spec.materials[name]
+    found = pack_found(name_for_packs(name, material.texture))
+    if found is not None:
+        return found.picture.pixels[..., :3]
+    return painted_rgb(paint_name(name, material.texture), material.color)
+
+
+@pytest.mark.parametrize("theme", sorted(t.name for t in theme_files.themes()
+                                         if t.name not in LIGHT_LIQUIDS))
+def test_no_dungeons_water_or_slime_is_a_pale_sheet(theme):
+    spec = _zone(zone_type="dungeon", dungeon_theme=theme)
+    apply_liquid_looks(spec)
+    for name in (FLOOD_MATERIAL, SLIME_MATERIAL):
+        lightness = lab(np.asarray(_first_picture(spec, name), float))[..., 0].mean()
+        assert lightness <= LIGHTEST_LIQUID, (name, spec.materials[name].texture, lightness)

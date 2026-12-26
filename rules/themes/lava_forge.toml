@@ -12,8 +12,8 @@ beside = ["fortress", "war_city", "wizard_lair", "mine_delve", "cave"]
 against = ["sunken_ruin", "ice_keep"]
 
 [colours.floor]
-rgb = [88, 72, 64]
-words = "soot-blackened forge stone, ember glow"
+rgb = [62, 49, 42]
+words = "packed forge ash, ember glow"
 
 [colours.wall]
 rgb = [104, 82, 72]
@@ -34,5 +34,5 @@ params = { strata = 0.1, crack = 0.6 }
 
 [[surfaces]]
 surface = "floor"
-family = "flagstone"
-params = { slab = [80, 52], grain = 0.55 }
+family = "earth"
+params = { mottle = 0.3, grain = 0.7, pebbles = 0.05, mean = [62, 49, 42] }

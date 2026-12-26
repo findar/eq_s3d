@@ -108,6 +108,9 @@ def _doc():
     (lambda d: d["materials"][1].update(surface="roof"), "materials[1].surface"),
     (lambda d: d["materials"][2].pop("theme"), "materials[2]"),
     (lambda d: d["materials"][0]["params"].update(sparkle=1), "materials[0].params"),
+    (lambda d: d["materials"][0]["params"].update(mean=[1, 2]), "materials[0].params.mean"),
+    (lambda d: d["materials"][0]["params"].update(mean=[1, 2, 256]), "materials[0].params.mean"),
+    (lambda d: d["materials"][0]["params"].update(mean=[1.5, 2, 3]), "materials[0].params.mean"),
     (lambda d: d["fallback"].pop("ceiling"), "fallback.ceiling"),
 ])
 def test_malformed_recipes_name_the_field(mutate, needle):
@@ -165,3 +168,13 @@ def test_a_worn_part_draws_its_themes_recipe(theme):
         for surface in SURFACES:
             worn, plain = resolve(f"{theme}_{word}_{surface}"), resolve(f"{theme}_{surface}")
             assert worn == plain, f"{theme}_{word}_{surface}"
+
+
+def test_every_family_takes_a_mean_colour():
+    """A picked colour (S-500) is given the same way whatever draws it."""
+    doc = _doc()
+    doc["materials"] = [{"set": family, "surface": "floor", "family": family,
+                         "params": {"mean": [10, 20, 30]}} for family in doc["families"]]
+    book = parse_recipes(doc)
+    for family in doc["families"]:
+        assert book.resolve(f"{family}_floor").params["mean"] == [10, 20, 30]
