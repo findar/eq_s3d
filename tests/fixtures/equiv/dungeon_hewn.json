@@ -10,14 +10,14 @@
   },
   "seed": 2
  },
- "seconds": 3.7,
+ "seconds": 2.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "0378dd627f1fb1c7",
+ "planned": "e116f06afd864bc1",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2098/2270/7657",
+  "faces": "2098/2270/8054",
   "failed": [],
   "detail": "0d3a7994c0834032"
  },
@@ -28,11 +28,11 @@
  "warnings": [],
  "files": {
   "dungeon_hewn.attach.json": {
-   "attachments": "5fa14929b44893be",
+   "attachments": "a08b9b9ad46bcd96",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_hewn.eqg": {
-   "ter_dungeon_hewn.lit": "13c1532e68d7f80a",
+   "ter_dungeon_hewn.lit": "b4a6649c5729f11b",
    "liquid_lava_f07.dds": "c18205758a3ca8cb",
    "liquid_acid_f07.dds": "95ba38cf0d461a80",
    "liquid_lava_f10.dds": "07cf0ae4febda233",
@@ -46,7 +46,7 @@
    "liquid_lava_f05.dds": "df5fcf18ac0f94a8",
    "liquid_lava_f12.dds": "8db1de76470f0a3d",
    "liquid_acid_f05.dds": "de2780665d289b84",
-   "dungeon_hewn.zon": "7b11da7e2606486c",
+   "dungeon_hewn.zon": "c205b691d99e6129",
    "liquid_acid_f01.dds": "8d4d8895df1e5c9b",
    "liquid_lava_f01.dds": "0e2dfaf146d661be",
    "liquid_acid_f03.dds": "520976f0f38a70de",
@@ -63,10 +63,10 @@
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "liquid_acid.txt": "cb855cf2d934888e",
    "liquid_lava.txt": "e5777a2103322c2e",
-   "ter_dungeon_hewn.ter": "2d6c99a86e7a48af",
-   "(the archive)": "a31099ffec45a928"
+   "ter_dungeon_hewn.ter": "a8874581dccb1bdc",
+   "(the archive)": "10f5a44870d8a453"
   },
-  "dungeon_hewn.glb": "20e723574ef68dc9",
+  "dungeon_hewn.glb": "2889bc08f9f9f1b2",
   "dungeon_hewn.rooms.json": {
    "recipe": "b1fc8a6485ac1248",
    "rooms": "4f53cda18c2baa0c",
@@ -85,7 +85,7 @@
    "materials": "5b649e0b28d41fb0",
    "rooms": "9438db36af0d72aa",
    "corridors": "d6e524eb814c442f",
-   "lights": "9df3910e3f300a1b",
+   "lights": "b97faed3a2fca8a7",
    "regions": "f57aebdc41d26b2d",
    "gates": "4f53cda18c2baa0c",
    "layout": "ffc1d0a08144df73",
@@ -106,14 +106,14 @@
   "dungeon_hewn.zone.json": {
    "name": "1caa91b00b8ed8fa",
    "bounds": "4a28ebdfdd908d4c",
-   "metrics": "5754cdc6ec4b0159",
-   "lights": "0cef3f6474f9a638",
+   "metrics": "db24a26aece267a3",
+   "lights": "c9876f31e4945590",
    "regions": "2d4989788c83fb13",
    "rooms": "6c27b3db4ab2094e",
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "4009e026a55fee5b",
+   "textures": "1d89bb151e96c2ca",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "cf27a48561229170",
    "layout": "69339754116ca1d0"

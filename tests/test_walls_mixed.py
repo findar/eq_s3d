@@ -139,7 +139,8 @@ from generators.layout import room_links
 # floor's picture alone. Rough keeps its hash.
 # Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
 # light (.lit); with both turned off the old pin is built.
-NAMED = {"rough": "6b79e521f7b9c3a5bd90153f50ca3bbb00248f1cc74283c7054f3a1d9ba93b7b", "hewn": "9acffc4294ce026d2c3db98d32336e3f4acec5fbeda8a905436077fdbfa775a9", "built": "bc4e1e0dc48a1a9d5d660c116ffa8a768e5c244dc02efc194a06dd33aa767873"}
+# Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
+NAMED = {"rough": "333ba0187ca81c0f02bc80e6c9bc18d7a97ce4fd74e9665646e4899530183669", "hewn": "0d2f04a7f4b6d7c3f3073dc9eb459ec68ae8dbfba190828ec73143ead9132aa9", "built": "cb97f10258f01212900bf3c30106440ce55007795190fa098bda1a451460ecb8"}
 
 
 def _plan(**fields):

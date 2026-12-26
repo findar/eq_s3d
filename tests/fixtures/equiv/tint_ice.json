@@ -10,14 +10,14 @@
   },
   "seed": 3
  },
- "seconds": 2.7,
+ "seconds": 2.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "15c07e6611d439b1",
+ "planned": "191785b8f855b9f8",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3414/3414/11140",
+  "faces": "3414/3414/11194",
   "failed": [],
   "detail": "f03a191c4bf0767d"
  },
@@ -28,19 +28,19 @@
  "warnings": [],
  "files": {
   "tint_ice.attach.json": {
-   "attachments": "03ecb20fafe590d4",
+   "attachments": "2b7c08b394bd0e99",
    "version": "d4735e3a265e16ee"
   },
   "tint_ice.eqg": {
    "ice_rock_floor.dds": "4bffcc4cf6705855",
    "ice_wall.dds": "bae322320f440acf",
-   "ter_tint_ice.ter": "011dbfd3197e2227",
-   "tint_ice.zon": "01d37f165badab09",
+   "ter_tint_ice.ter": "0793db0525d76170",
+   "tint_ice.zon": "f7d415a2ce72af27",
    "ice_ceiling.dds": "b19972308ad373e5",
-   "ter_tint_ice.lit": "425fb558b74c7cd5",
-   "(the archive)": "5d9eab3da7fbd81b"
+   "ter_tint_ice.lit": "f56ee6ab249bf4a2",
+   "(the archive)": "109f0ae157bceafc"
   },
-  "tint_ice.glb": "8eeedc5b6ca06503",
+  "tint_ice.glb": "7c0adb9db8691f88",
   "tint_ice.rooms.json": {
    "recipe": "6070e02824be8a7c",
    "rooms": "4f53cda18c2baa0c",
@@ -59,7 +59,7 @@
    "materials": "06b6cb8141f1e6e2",
    "rooms": "204602974cabe9f0",
    "corridors": "30561d133dcf6e73",
-   "lights": "361a553cc7e62fef",
+   "lights": "5143bfb451b40a95",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
    "layout": "15b2fed4f4d77240",
@@ -80,14 +80,14 @@
   "tint_ice.zone.json": {
    "name": "d12a6b4555e22339",
    "bounds": "d5a72e883141ce3b",
-   "metrics": "d70baaed67922607",
-   "lights": "a7dc157d66366314",
+   "metrics": "e420d5e4290031ea",
+   "lights": "3938a56f92baa1fa",
    "regions": "4f53cda18c2baa0c",
    "rooms": "4d4cec5855b83954",
    "gates": "4f53cda18c2baa0c",
    "content": "575cbd07d6fafa6e",
    "zone_type": "fa91629af8d2220d",
-   "textures": "0af9c6b5a94e6ac7",
+   "textures": "e1e516015c17f6be",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9b68206a62dcef36",
    "layout": "79a7b55266437b7b"

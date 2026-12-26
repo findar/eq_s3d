@@ -11,14 +11,14 @@
   },
   "seed": 7
  },
- "seconds": 5.0,
+ "seconds": 4.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "be2199778b4f47b1",
+ "planned": "64a9d5a72578229c",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "6060/6087/19677",
+  "faces": "6060/6087/20091",
   "failed": [],
   "detail": "efbd4d027a7cd200"
  },
@@ -29,7 +29,7 @@
  "warnings": [],
  "files": {
   "dungeon_winding.attach.json": {
-   "attachments": "5f10cffdfd7b1e1a",
+   "attachments": "416b3645f0218059",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_winding.eqg": {
@@ -38,19 +38,19 @@
    "liquid_dark_water_f05.dds": "5e74647588729a8f",
    "liquid_dark_water_f04.dds": "6d535f2d714746da",
    "cave_floor.dds": "892942ea71a2c38a",
-   "dungeon_winding.zon": "08440f71e683ad2d",
+   "dungeon_winding.zon": "9033f619d128fa32",
    "liquid_dark_water_f01.dds": "5e74647588729a8f",
    "liquid_dark_water_f02.dds": "ee8e33a85a7b980e",
    "liquid_dark_water_f03.dds": "008fbd93b84d591a",
-   "ter_dungeon_winding.lit": "0fe04c631f95160b",
+   "ter_dungeon_winding.lit": "26fabfc284698c68",
    "liquid_dark_water.dds": "6d535f2d714746da",
    "cave_ceiling.dds": "9da334856dfc3730",
    "cave_wall.dds": "9da334856dfc3730",
-   "ter_dungeon_winding.ter": "cc1ec994c6466a67",
+   "ter_dungeon_winding.ter": "7815d718fe3bccce",
    "liquid_dark_water.txt": "0757c9f601c552f1",
-   "(the archive)": "132d2141d6fd33fd"
+   "(the archive)": "316e8a491ac4166e"
   },
-  "dungeon_winding.glb": "5985b681f14281d1",
+  "dungeon_winding.glb": "223f692ace48a7be",
   "dungeon_winding.rooms.json": {
    "recipe": "feb76a8adeb78a01",
    "rooms": "4f53cda18c2baa0c",
@@ -69,7 +69,7 @@
    "materials": "f737d1930b416811",
    "rooms": "bc62f09c5798f10d",
    "corridors": "dec54121043823de",
-   "lights": "9dc86db625479837",
+   "lights": "cbd09d147f07313b",
    "regions": "2cc4e95d4181e71c",
    "gates": "4f53cda18c2baa0c",
    "layout": "80a9219283535998",
@@ -91,14 +91,14 @@
   "dungeon_winding.zone.json": {
    "name": "e9c0b0bcd23ab01d",
    "bounds": "3bf0fa1f05f2c7ae",
-   "metrics": "60411947957db277",
-   "lights": "7c334932570fde8c",
+   "metrics": "f446cca6ec0ca755",
+   "lights": "c79bffdbf7ab6da3",
    "regions": "7d402c503c881b80",
    "rooms": "5e94c44a417c50d7",
    "gates": "4f53cda18c2baa0c",
    "content": "5fe01b58c4b59977",
    "zone_type": "fa91629af8d2220d",
-   "textures": "73856e52689ce45e",
+   "textures": "0d1cd61aef25d79b",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "e87d6135f79efdda",
    "layout": "d812e86ce9e7e2cc"

@@ -30,16 +30,6 @@
    "pack",
    "3d394fd5f4b6d1bc"
   ],
-  "doorway_wall_wood_trimsheet_wall": [
-   "doorway_wall_wood_trimsheet_wall.dds",
-   [
-    90,
-    72,
-    61
-   ],
-   "pack",
-   "70ece3b7b4032c7d"
-  ],
   "liquid_water": [
    "liquid_water.dds",
    [
@@ -81,16 +71,6 @@
    ],
    "pack",
    "3d394fd5f4b6d1bc"
-  ],
-  "doorway_wall_wood_trimsheet_wall": [
-   "doorway_wall_wood_trimsheet_wall.dds",
-   [
-    90,
-    72,
-    61
-   ],
-   "pack",
-   "70ece3b7b4032c7d"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -4543,6 +4523,16 @@
    ],
    "pack",
    "1b4c1803e4585517"
+  ],
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
   ],
   "giant_tomb_ceiling": [
    "giant_tomb_ceiling.dds",
