@@ -21,7 +21,7 @@ Expected merges into master: 2.
   - Owns: `packs/painted_all/`, `tests/test_pack_liquids.py`; the corpus and pins, re-recorded
   - Where: the art pipeline's session, on a branch the lead makes
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

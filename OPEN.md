@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 16 | 17 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 18 | 34 | 4 | 187 | 260 | 177 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 15 | 34 | 4 | 186 | 256 | 181 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 2 | 2 | 0 | 21 | 28 | 70 |
-| **All** | **39** | **20** | **53** | **8** | **393** | **513** | **566** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 72 |
+| **All** | **39** | **15** | **53** | **8** | **392** | **507** | **572** |
 
 ## Waiting on the user
 
@@ -157,13 +157,11 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-388](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-388) | Cave mouth roof uses the dungeon's ceiling | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-389](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-389) | Cliff edge reads flat | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-390](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-390) | Recorded corridors skip the prop strip check | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
-| [P-5-395](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-395) | Lava texture coarser than the floor beside it | in flight ([step 503](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md)) | [step 419 archive](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md#follow-ups) |
 | [P-5-399](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-399) | A doorway's threshold takes the wall's texture | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | adversarial review, Dec 18 |
 | [P-5-405](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-405) | A carved panel's right side meets a joint of the course over it | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | the panel bond look (PB.3), [2026-12-23](docs/acceptance/RESULTS-2026-12-23-pm.md) |
 | [P-5-406](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-406) | A raced zone's second hall barely leads the rooms after it | parked (low value) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-407](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-407) | Five themes share the plain dungeon pictures | in flight ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)) | the theme materials ruling, 2026-12-23 ([P-5 decisions](docs/pillars/P-5-look-and-feel/DECISIONS.md#settled-dont-relitigate)) |
 | [P-5-408](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-408) | A brick doorway frame smears beside the opening | parked (low value) | [step 483 archive](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/archive.md#follow-ups) |
-| [P-5-411](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-411) | Skulls cut at a room's corner: the wall of skulls goes | in flight ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [step 487 archive](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/archive.md#follow-ups) |
 
 | [P-5-412](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-412) | Laid paving bends over a floor's humps | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-413](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-413) | Laid roofs hang in folds like cloth | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
@@ -171,7 +169,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-415](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-415) | Ceiling panels cut at walls where whole ones fit | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-416](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-416) | Carved panels lose a side in the wizard's lair | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-417](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-417) | No door frames on the plain dungeon brick | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
-| [P-5-418](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-418) | Four themes' rock is painted as set stones | in flight ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 10) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-419](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-419) | Rock picture jumps at a wall's bend | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-420](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-420) | Brick courses cut at floors, roofs and platforms | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-421](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-421) | A pit's slot off a clover room's floor | in flight ([step 492 task 5](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md)) | [the test-run check](docs/pillars/P-9-engineering/slices/S-492-honest-runs/requirements.md#introduction), 2026-12-25 |
@@ -230,8 +227,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-9-79](docs/pillars/P-9-engineering/OPEN.md#p-9-79) | Docs disagree with the code | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-80](docs/pillars/P-9-engineering/OPEN.md#p-9-80) | Quick tier slow and mis-stated | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-90](docs/pillars/P-9-engineering/OPEN.md#p-9-90) | Pack check answers wrong or unclear | open | [step 465 archive](docs/pillars/P-9-engineering/slices/S-465-packs/archive.md#follow-ups), [step 466 archive](docs/pillars/P-9-engineering/slices/S-466-texture-packs/archive.md#follow-ups) |
-| [P-9-94](docs/pillars/P-9-engineering/OPEN.md#p-9-94) | Two pieces of code follow a GPL program | in flight ([step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md)) | [the licence check](docs/pillars/P-9-engineering/slices/S-495-licence/requirements.md#introduction), 2026-12-25 |
-| [P-9-95](docs/pillars/P-9-engineering/OPEN.md#p-9-95) | One licence with its text, and the notices beside the code | in flight ([step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md)) | [the licence check](docs/pillars/P-9-engineering/slices/S-495-licence/requirements.md#introduction), 2026-12-25 |
 
 ## Already fixed (dropped)
 
