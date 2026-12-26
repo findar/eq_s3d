@@ -365,16 +365,18 @@ def test_no_floor_hangs_off_the_core_by_a_sliver():
     cut_off = sum(_area([o.verts[i] for i in c]) for k, c in enumerate(o.cells) if k not in seen)
     assert cut_off < STRANDED_POCKET, cut_off
 
-@pytest.mark.parametrize("seed", [54, 335])
+@pytest.mark.parametrize("seed", [335, 1443])
 def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     """District races task 10 (seed 1309416488, room_16, "floor walled off"): growth joined a
     Cell by a 7.4 u neck, then the wall wander moved both sides in to 5.7 u, under PASS_MIN,
     and the gate's body couldn't pass. The wander now backs off rather than close a way that
-    was open. Seeds 54 and 275 pinch the same room's box at full wander (54 was 163 until
+    was open. Seeds 54 and 275 pinched the same room's box at full wander (54 was 163 until
     step 39 task 2: its fingers left out, 163's full wander pinches nothing; 275 was 283 until
     S-355: the door's Cells join whole, and 283's full wander pinches nothing; 277 was 275 until
     S-385: a corner's cut adds a Cell, which moves the draws after it; 335 was 277 until S-433:
-    the wander folds no Cell, and 277's full wander pinches nothing)."""
+    the wander folds no Cell, and 277's full wander pinches nothing; 1443 was 54 until a
+    hair-thin wall notch was closed, which left 54's full wander pinching nothing: the first seed
+    from 0 whose wander backs off for a pinch)."""
     import generators.outline as O
     calls = []
     real = O._wander

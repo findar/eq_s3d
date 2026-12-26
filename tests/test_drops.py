@@ -15,9 +15,10 @@ import statistics
 import pytest
 
 from analyzer.traverse import AgentModel, build_walk_surface, find_drops, shell_report, _RoomFloors
+from core.ter import FLAG_PASSABLE
 from generators import layout as L
 from generators.districts import INTRUSION
-from generators.geometry import build_mesh, door_sills, drop_end
+from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, door_sills, drop_end
 from generators.layout import LayoutGenerator, gate_oneway, room_links
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
@@ -412,3 +413,55 @@ def test_a_door_line_stands_at_the_flush_end(form):
     flush, dropped = line_x(0.0), line_x(20.0)
     assert (flush > 100.0) == asks_b            # at the door it asks for
     assert (dropped > 100.0) != asks_b          # that door is the drop's: the other one
+
+
+# --- A drop's floor ends at the wall (S-489-Req-7) ------------------------------------------
+
+INSIDE = 0.02       # how far a floor's corner may stand inside a wall
+
+
+def _passage_floors(spec, cor):
+    """The up-facing triangles ``add_corridor`` lays for ``cor`` alone: (3 x (x, y, z))."""
+    _ensure_materials(spec)
+    mb = MeshBuilder()
+    mb.add_corridor(cor, spec)
+    out = []
+    for poly in mb.polygons:
+        if poly.flags & FLAG_PASSABLE:
+            continue
+        a, b, c = [(v.x, v.y, v.z) for v in (mb.vertices[i] for i in (poly.v1, poly.v2, poly.v3))]
+        u, v = [q - p for p, q in zip(a, b)], [q - p for p, q in zip(a, c)]
+        normal = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        if normal[2] > 0.7 * math.hypot(*normal):
+            out.append((a, b, c))
+    return out
+
+
+def _hanging(point, room):
+    """Whether a floor's corner ``point`` stands inside ``room``'s walls, off its floor."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    x, y, z = point
+    return (x0 + INSIDE < x < x1 - INSIDE and y0 + INSIDE < y < y1 - INSIDE
+            and room.floor_z + INSIDE < z < room.floor_z + room.height)
+
+
+def _drop_zones():
+    """The zones this file builds."""
+    yield "pair", _pair(back=False)
+    yield "pair back", _pair(back=True)
+    yield "alongside", _alongside()
+    for layout in ("classic", "graph"):
+        for seed in range(2000, 2012):
+            yield f"{layout} {seed}", _intrusion(seed, layout)[1]
+
+
+def test_no_passage_floor_hangs_inside_a_room():
+    """A strip of floor past a room's wall, over its floor, has no underside: a player below
+    sees out of the level."""
+    hanging = []
+    for name, spec in _drop_zones():
+        for cor in spec.corridors:
+            floors = _passage_floors(spec, cor)
+            hanging += [(name, cor.id, room.id) for room in spec.rooms
+                        if any(_hanging(p, room) for tri in floors for p in tri)]
+    assert not hanging, hanging

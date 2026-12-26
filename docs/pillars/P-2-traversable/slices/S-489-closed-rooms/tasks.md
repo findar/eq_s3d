@@ -36,7 +36,7 @@ Expected merges into master: 5: tasks 1 and 2 one each, then tasks 6, 3 and 4 on
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/outline.py` (`_snap_to_doors` and `_wall_notches` only), `tests/test_outline.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
 
-- [ ] 7. A drop's floor ends at the wall
+- [x] 7. A drop's floor ends at the wall
   - Card: [cards/07-ledge.md](cards/07-ledge.md)
   - Type: agent · Size: S · Depends: 3, 4
   - Held: allowed by the lead, in the gap before phase 5's step 5

@@ -49,7 +49,7 @@ def test_a_cut_a_hair_from_a_corner_adds_no_corner():
     assert len(_clip_keep(face, lambda v: 9.999 - v.z)) == 3
 
 
-#: Step 487's look: a tomb at these seeds has its ossuaries' four walls, level and curved ceilings.
+#: Step 487's look: a tomb at these seeds has its ossuaries' three walls, level and curved ceilings.
 LOOK_SEEDS = [3, 5, 6, 15]
 #: The least height of bones (u) an ossuary keeps under its band, however low its ceiling dips.
 LEAST_BONES = 5.0

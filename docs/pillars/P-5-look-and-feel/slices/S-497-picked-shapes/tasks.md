@@ -72,7 +72,7 @@ Expected merges into master: 6, the candidates and one a shape.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/platform.py` (new), `generators/shapes/courses.py`, `generators/shapes/tops.py`, `generators/mesh/features.py` (`_add_features`, `_add_dais_steps` only), `generators/stonework.py`, `styles/texture_sheet.json`, `scripts/parts.toml`, `tests/test_platforms.py` (new), `tests/test_feature_mesh.py`; the corpus and pins, re-recorded
 
-- [ ] 13. The wall of skulls goes
+- [x] 13. The wall of skulls goes
   - Card: [cards/13-no-skull-wall.md](cards/13-no-skull-wall.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `rules/materials/materials.toml`, `generators/textures/painters/crafted.py`, `generators/textures/structure.py`, `generators/textures/sheet.py` (a docstring), `styles/texture_recipes.json`, `styles/texture_sheet.json`, `packs/painted_all/`, `assets/textures/generated/` (by its script), `tests/fixtures/brief/tomb/`, and the tests that name the wall; the corpus and pins, re-recorded

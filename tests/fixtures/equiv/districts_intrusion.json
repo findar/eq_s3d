@@ -20,9 +20,9 @@
   },
   "seed": 5
  },
- "seconds": 12.3,
+ "seconds": 13.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "34c852bf5b553de9",
+ "planned": "63c5abc55544944a",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -38,7 +38,7 @@
  "warnings": [],
  "files": {
   "districts_intrusion.attach.json": {
-   "attachments": "d2949dc058533d93",
+   "attachments": "468c1bd10dae96fa",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.eqg": {
@@ -50,7 +50,7 @@
    "prop_fixture_e302ee40dc.dds": "0b9a52ed7760a096",
    "corrupted_sanctum_abandoned_rock_floor.dds": "f973a52d0d6fb92b",
    "prop_fixture_goblin_barrel.mod": "4edf10c3040f9e97",
-   "ter_districts_intrusion.ter": "69aa43d1ce1cf19c",
+   "ter_districts_intrusion.ter": "f4451be1dab6d489",
    "prop_fixture_candle.mod": "60cdccc90e7d330a",
    "liquid_dark_water_f07.dds": "64c4dff1b7294bc9",
    "prop_fixture_goblin_brazier.mod": "76b35670e6b5bd1a",
@@ -129,12 +129,12 @@
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "liquid_slime.dds": "bb5f06913d31a15a",
-   "(the archive)": "5403469e5f2e5f04"
+   "(the archive)": "e9f4a4c38f8da4b1"
   },
-  "districts_intrusion.glb": "b53a7e2789b2269e",
+  "districts_intrusion.glb": "f5eaad3a6beb3831",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
-   "rooms": "a8929e815aeabc91",
+   "rooms": "72741192b2914174",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.spec.json": {
@@ -148,12 +148,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "24bd7aa34f4b6b2f",
    "materials": "0086616c35a0cad3",
-   "rooms": "45473b23b8b15411",
-   "corridors": "e5b46f67261a9d6f",
+   "rooms": "e0b738b15dd65f24",
+   "corridors": "67c333ee1066f546",
    "lights": "ecbaa92ef2648877",
    "regions": "eb9f68c67cc183a5",
    "gates": "4f53cda18c2baa0c",
-   "layout": "5946a319835af0c3",
+   "layout": "33da0c38729cd61b",
    "decor": "82fbb169e7983248",
    "decor_seed": "f8809aff4d69bece",
    "rooms_seed": "1253e9373e781b75",
@@ -185,7 +185,7 @@
    "districts": "4d695aaeedf83ce2",
    "sockets": "171d44170cc98f4b",
    "seeds": "567a93bd541c8497",
-   "layout": "abf5a3b26889ad1a"
+   "layout": "c036266c4c1a8142"
   }
  }
 }

@@ -138,21 +138,24 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: The first classic_eq case and tomb 30/3 were recaptured by S-501 task 1 (painted friezes and
 #: panels), and classic_eq again by S-494 task 1: only the doorway frames moved it (two brick
 #: rooms take dungeon_doorframe_wall; with it taken out S-501's hash holds).
+#: All seven again at steps 500 and 497 task 13: no lone peak in a rock floor or roof (all but
+#: tomb), a door's frame at the room that wants it (delve, fortress), the wall of skulls gone
+#: (tomb) and a hair-thin wall notch closed (warren).
 BEFORE = {
     ('classic_eq', 16, 1, ()):
-        "43592c5fc9217c139848250392894482f469bd1dd5907d05a800d184ce4ae108",
+        "628231f6b3d9c7a39ee12b4cfbf224ee3300b9388212cc7b45fdbcc0e35dc1b9",
     ('warren', 16, 2, ()):
-        "95704ac1bd64c3699ec9ec3c5b18b5108523559cd31a67c55a070157ba7f78d2",
+        "b2a2c8679540fb146e545b5071c6ab2a2251dfa62e885e615710fb78ecca8c88",
     ('tomb', 30, 3, ()):
-        "9a4d0accd50c00dde917c9a5837b52a37fb9b48ccb725762e9b99a1fbaae6cf6",
+        "dc371efb2169c74f67e07a425fcd51c8fc48ef28c15ca450e2a8b159e4fa5c64",
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "177f1d885b7739ac4fbf57dfd2f23e98cd28e3ff4e6944cf4789ee0f508b018f",
+        "a30a1f8cea47f23208d1c733c2eaeec754eb832f77e609ea25a7a5ad83cc6318",
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "135a324a3daa9b2ae41a350d079256a7ecdee96d2aa32466dae1ca92b5e699a8",
+        "d5228a28def6d2bec25c8873b9e60f8e24173fc8fe0d748ce0ff3b156eb230c1",
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "ec2505c77d62fb6986c80f7a6a56b6a61f445188057e426ee746b3ba0f5bb9b7",
+        "8e1ce8c8f370ce2d06f2c741e16b4bd35358ea86a3c5878179c4e6c62d88ccae",
     ('linear', 30, 7, ()):
-        "4643cce92dafee9d99095ddefc0f635ebf26f033d90023c334aafacd044dd150",
+        "b917b8da05f64eeb5d4fdb802571e99991a347abbb368ee246c9c5688e805305",
 }
 
 
