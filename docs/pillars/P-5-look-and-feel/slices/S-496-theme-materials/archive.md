@@ -16,6 +16,8 @@
 6. Picked by the owner, 2026-12-25, from the second sheets. **Mine: b, the coal seam** (black lumpy rock, coal crumbs on an earth floor; its faint blue sheen is drawn by code), on the rows of `mine_delve.toml`. The copper mine, d, was liked second: the one to take if there is ever another kind of mine. **War city: b, riveted plates of rusty iron** with an iron roof over the grey street (the rivets are drawn by code), on the rows of `war_city_2.toml`. **Corrupted sanctum: e, ash-grey shrine stone with old dark blood seeping from its joints** (the blood is drawn by code). **Warren: b, clay scooped out by hand**, trodden straw on its floor (the scoop marks are drawn by code), on the rows of `warren.toml`. It had two answers at first, a (earth full of roots) and three minutes later b, and was asked once more. The four theme files as they go into the project are in [`candidates/picked/`](candidates/picked).
 7. Picked by the owner, 2026-12-25: the iron city's round doors get a casing of **black iron, one row of big bolts** (b of five; `craft_door_iron_wall`), because it alone shows where the door is from across a room; and the shrine gets a **door frame of its own stone** (`corrupted_sanctum_doorframe_wall`), old blood in its joints and no runs, which would go sideways on the jambs.
 
+8. The pack lays a picture by its name, so task 6's pictures moved five Districts cases of the corpus with no new record; task 3 recorded them with the themes. A change to a pack needs `equiv.py check`.
+
 ## Follow-ups
 
 ## Notes
