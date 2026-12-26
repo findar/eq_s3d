@@ -98,7 +98,7 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Card: [cards/17-pick-pillar-passage.md](cards/17-pick-pillar-passage.md)
   - Type: human · Size: S · Depends: 16
 
-- [ ] 18. A boulder with a blunt top, and one picture over it
+- [x] 18. A boulder with a blunt top, and one picture over it
   - Card: [cards/18-blunt-boulder.md](cards/18-blunt-boulder.md)
   - Type: agent · Size: S · Depends: 3, S-493/7, S-500/16
   - Held: allowed by the lead, in the gap before phase 5's step 5
