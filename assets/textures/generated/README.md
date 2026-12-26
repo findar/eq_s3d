@@ -321,10 +321,11 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 
 ## Doorway frames
 
-The stock pictures a doorway's frame stands in (rules/doors/themes.toml [doorways]); a default dungeon draws the accepted art pack's where it has one.
+The pictures a doorway's frame stands in (rules/doors/themes.toml [doorways]): a stock picture, of which a default dungeon draws the accepted art pack's where it has one, or for a cut frame blocks in the colour of the wall it stands in.
 
 | Picture | Material | Used by | How it's drawn |
 |---|---|---|---|
+| <img src="doorways/doorway_dungeon_wall.webp" width="96" alt="doorway_dungeon_wall"> | `doorway_dungeon_wall` | doorway_cut (doorway) | blocks in the colour of dungeon_wall |
 | <img src="doorways/doorway_floor_stone_sand_trimsheet_wall.webp" width="96" alt="doorway_floor_stone_sand_trimsheet_wall"> | `doorway_floor_stone_sand_trimsheet_wall` | doorway_floor_stone_sand_trimsheet (doorway) | Kenney picture floor_stone_sand_trimsheet, its own colour |
 | <img src="doorways/doorway_floor_stone_trimsheet_wall.webp" width="96" alt="doorway_floor_stone_trimsheet_wall"> | `doorway_floor_stone_trimsheet_wall` | doorway_floor_stone_trimsheet (doorway) | Kenney picture floor_stone_trimsheet, its own colour |
 | <img src="doorways/doorway_wall_wood_trimsheet_wall.webp" width="96" alt="doorway_wall_wood_trimsheet_wall"> | `doorway_wall_wood_trimsheet_wall` | doorway_wall_wood_trimsheet (doorway) | Kenney picture wall_wood_trimsheet, its own colour |

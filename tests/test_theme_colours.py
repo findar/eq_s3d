@@ -4,6 +4,7 @@ each floor the owner picked is drawn in the colour it was picked in.
 Hue here is how far apart two mean colours are in Lab's a and b; lightness is Lab's L.
 """
 
+from contextlib import nullcontext
 from functools import lru_cache
 
 import numpy as np
@@ -14,8 +15,11 @@ from ai.schema import ZonePlan
 from ai.themes import themes
 from generators import resize
 from generators.textures.base import TextureSpec
-from generators.textures.factory import dds_rgb, generate_with_mode
+from generators.textures.factory import (CUT_BLOCKS, dds_rgb, generate_with_mode, pack_found,
+                                         pack_source, texture_packs)
+from generators.textures.procedural import recipe_rgb
 from generators.textures.recipes import resolve
+from generators.transitions import DOORWAY_CUT, doorway_material, load_doorways
 
 THEMES = sorted(theme.name for theme in themes())
 #: The themes whose plans take 10 s and more to draw.
@@ -60,12 +64,29 @@ def lab(rgb) -> np.ndarray:
                      200 * (f[..., 1] - f[..., 2])], -1)
 
 
-def mean_colour(name: str, colour=(128, 128, 128)) -> np.ndarray:
-    """The mean colour of the picture a build draws material *name* with."""
+def picture(name: str, colour=(128, 128, 128)) -> np.ndarray:
+    """The picture a build draws material *name* with."""
     surface = name.rpartition("_")[2]
     data, _ = generate_with_mode(TextureSpec(name=name, base_color=tuple(colour),
                                              surface_class=surface))
-    return dds_rgb(data).reshape(-1, 3).mean(axis=0)
+    return dds_rgb(data)
+
+
+def mean_colour(name: str, colour=(128, 128, 128)) -> np.ndarray:
+    """The mean colour of the picture a build draws material *name* with."""
+    return picture(name, colour).reshape(-1, 3).mean(axis=0)
+
+
+def light_and_shade(rgb: np.ndarray) -> float:
+    """How strong a picture's light and shade are: the spread of its pixels' light, 0 to 255."""
+    return float((rgb @ np.array([0.2126, 0.7152, 0.0722])).std())
+
+
+@lru_cache(maxsize=None)
+def plans(theme: str):
+    """The plans of *theme* the tests here read, one a seed."""
+    return tuple(plan_to_spec(ZonePlan(name="colours", room_count=ROOMS, dungeon_theme=theme),
+                              seed=seed) for seed in SEEDS)
 
 
 @lru_cache(maxsize=None)
@@ -73,9 +94,7 @@ def drawn(theme: str):
     """The (floor, wall, roof) names the rooms and passages of *theme*'s plans wear, and each
     material's mean colour in Lab."""
     worn, colours = set(), {}
-    for seed in SEEDS:
-        spec = plan_to_spec(ZonePlan(name="colours", room_count=ROOMS, dungeon_theme=theme),
-                            seed=seed)
+    for spec in plans(theme):
         for part in [*spec.rooms, *spec.corridors]:
             names = (part.floor_material, part.wall_material, part.ceiling_material)
             worn.add(names)
@@ -127,6 +146,41 @@ def test_a_tint_and_its_theme_are_drawn_alike(tint, theme):
     for surface in ("floor", "wall", "ceiling"):
         assert resolve(f"{tint}_{surface}") == resolve(f"{theme}_{surface}"), surface
     assert resolve(f"{tint}_rock_floor") == resolve(f"{theme}_rock_floor")
+
+
+#: The themes whose frames are cut from the wall they stand in.
+CUT_THEMES = sorted(theme for theme, words in load_doorways().items() if DOORWAY_CUT in words)
+#: How far a cut frame's mean colour may be from its wall's (Lab).
+FRAME_LIMIT = 3.0
+
+
+@pytest.mark.parametrize("painted", [True, False], ids=["painted pack", "no pack"])
+@pytest.mark.parametrize("theme", CUT_THEMES)
+def test_a_cut_frame_is_the_colour_of_its_wall(theme, painted):
+    """Every wall a frame of the theme can stand in (S-500-Req-4)."""
+    faults, seen = [], set()
+    with nullcontext() if painted else texture_packs(()):
+        for spec in plans(theme):
+            for part in [*spec.rooms, *spec.corridors]:
+                wall = part.wall_material
+                if wall in seen:
+                    continue
+                seen.add(wall)
+                frame = doorway_material(spec, [], wall)
+                assert frame == f"doorway_{wall}"
+                assert (pack_source(frame) is not None) == painted
+                apart = np.linalg.norm(
+                    lab(mean_colour(frame, spec.materials[frame].color))
+                    - lab(mean_colour(wall, spec.materials[wall].color)))
+                if apart > FRAME_LIMIT:
+                    faults.append(f"{frame}: {apart:.1f} from its wall")
+                blocks = (pack_found(CUT_BLOCKS).picture.pixels[..., :3] if painted
+                          else recipe_rgb(frame, spec.materials[frame].color))
+                strength = light_and_shade(picture(frame, spec.materials[frame].color))
+                if strength > light_and_shade(blocks) + 1:
+                    faults.append(f"{frame}: light and shade {strength:.1f}, its blocks' "
+                                  f"{light_and_shade(blocks):.1f}")
+    assert seen and not faults
 
 
 def test_dressing_an_iced_mine_again_renames_nothing():

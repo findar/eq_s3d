@@ -341,7 +341,7 @@
    "drawn": true
   },
   {
-   "file": "doorway_floor_stone_sand_trimsheet_wall.png",
+   "file": "doorway_floor_stone_trimsheet_wall.png",
    "kind": "doorway_sheet",
    "slot": "Corridor doorway sheet",
    "repeats": "both",
@@ -349,14 +349,14 @@
    "size_px": 256,
    "family": null,
    "average_color": [
-    108,
-    90,
-    77
+    74,
+    80,
+    100
    ],
    "base_color": [
-    158,
-    146,
-    137
+    111,
+    114,
+    125
    ],
    "texel_density": 24.1,
    "matches": null,
@@ -368,8 +368,8 @@
    "own_tolerance": 0.25,
    "color_tolerance": 24,
    "guides": [],
-   "layout_file": "layouts/doorway_floor_stone_sand_trimsheet_wall.png",
-   "words": "doorway frame (floor_stone_sand_trimsheet)",
+   "layout_file": "layouts/doorway_floor_stone_trimsheet_wall.png",
+   "words": "doorway frame (floor_stone_trimsheet)",
    "structure_file": null,
    "drawn": true
   },

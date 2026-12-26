@@ -12,9 +12,10 @@ from analyzer.traverse import AgentModel, build_walk_surface, check_transition
 from generators.geometry import build_mesh
 from generators.mapview import render_map_svg
 from generators.topology.ruleset import RuleSetError
-from generators.transitions import TRANSITIONS_FILE, draw_transition, load_transitions
+from generators.transitions import (DOORWAY_CUT, TRANSITIONS_FILE, draw_transition,
+                                    finish_transitions, load_doorways, load_transitions)
 from generators.wall_styles import load_styles
-from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
+from generators.zone_spec import CorridorSpec, RoomSpec, Transition, ZoneSpec
 from generators.layout import room_links
 
 AGENT = AgentModel()
@@ -615,6 +616,40 @@ def test_a_bad_door_flag_is_named(tmp_path):
     assert any(e.field.endswith("door") for e in exc.value.errors), str(exc.value)
 
 
+def _frame_material(theme, corridor_wall, far_wall, x):
+    """The material ``finish_transitions`` gives a frame at *x* on a passage from a room at
+    x = 0 to one at x = 200, whose wall is *far_wall* past the frame's line where that is set."""
+    rooms = [RoomSpec("a", 0.0, 0.0, width=40.0, depth=40.0, wall_material=corridor_wall),
+             RoomSpec("b", 200.0, 0.0, width=40.0, depth=40.0,
+                      wall_material=far_wall or corridor_wall)]
+    cor = CorridorSpec("corr_0", 20.0, 0.0, 180.0, 0.0, from_room="a", to_room="b",
+                       wall_material=corridor_wall)
+    cor.transition = Transition("frame", x, 0.0, 0.0, True, wall_material=far_wall)
+    spec = ZoneSpec(name="t", zone_type="dungeon", dungeon_theme=theme, rooms=rooms,
+                    corridors=[cor])
+    for name in {corridor_wall, far_wall} - {""}:
+        spec.add_material(name, f"{name}.dds", color=(90, 90, 90))
+    spec.layout = {"rooms": {}, "transitions": [{"corridor": "corr_0", "form": "frame"}]}
+    finish_transitions(spec, {})
+    return cor.transition.material
+
+
+@pytest.mark.parametrize("theme, wall, frame", [
+    ("lava_forge", "lava_wall", "doorway_lava_wall"),
+    ("sunken_ruin", "water_wall", "doorway_water_wall"),
+    ("fortress", "fortress_wall", "doorway_wall_wood_trimsheet_wall"),
+])
+def test_a_frame_is_cut_from_its_wall_where_they_build_in_stone(theme, wall, frame):
+    assert _frame_material(theme, wall, "", 30.0) == frame
+
+
+@pytest.mark.parametrize("x, frame", [(30.0, "doorway_water_rock_wall"),
+                                      (170.0, "doorway_water_wall")])
+def test_a_cut_frame_takes_the_wall_at_its_own_end(x, frame):
+    """A rock passage into a laid one, its look changing at the frame's line."""
+    assert _frame_material("sunken_ruin", "water_rock_wall", "water_wall", x) == frame
+
+
 def test_every_theme_has_doorway_pictures():
     from ai.schema import VALID_DUNGEON_THEMES
     from generators.transitions import load_doorways
@@ -642,8 +677,9 @@ def test_a_doorway_picture_is_one_the_library_pack_names(tmp_path, stem):
 @pytest.mark.parametrize("theme, race", [("tomb", "lizardman"), ("lava_forge", "giant"), ("mine_delve", "goblin")])
 def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
     """S-428-Req-2: every frame stands where the rules keep a Door_Spot (never by a Gate: the
-    zones have 3 locks, S-428 task 5) and is drawn in a pack picture neither room's wall draws,
-    a built one. Seeds to 12 since the mine's wings (laid out whole) moved its vault: a goblin
+    zones have 3 locks, S-428 task 5). A timber frame is drawn in a pack picture neither room's
+    wall draws, a built one; where the theme's frames are cut (S-500-Req-4), it is cut from
+    the wall it stands in. Seeds to 12 since the mine's wings (laid out whole) moved its vault: a goblin
     mine frames its vault's door first at seed 11."""
     from generators.textures.library import kind, pick
     seen = 0
@@ -662,7 +698,12 @@ def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
             ends = [(rooms[i].semantic_type, records.get(i, {}).get("kind", rooms[i].kind))
                     for i in (cor.from_room, cor.to_room)]
             assert rules.wants_door(ends), cor.id
+            assert t.material in spec.materials
+            if DOORWAY_CUT in load_doorways()[theme]:
+                stands_in = {f"doorway_{w}" for w in (cor.wall_material, t.wall_material) if w}
+                assert t.material in stands_in, (seed, cor.id, t.material)
+                continue
             walls = {pick(rooms[i].wall_material, "wall") for i in (cor.from_room, cor.to_room)}
             assert pick(t.material, "wall") not in walls, (seed, cor.id, t.material)
-            assert kind(t.material, "wall") == "built" and t.material in spec.materials
+            assert kind(t.material, "wall") == "built"
     assert seen

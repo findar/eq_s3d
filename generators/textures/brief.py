@@ -61,8 +61,11 @@ def widen(specs: Iterable[Any]) -> Tuple[str, ...]:
     gets its size as a drawn one does."""
     from .. import materials, transitions
     from ..semantics import room_race
+    from .factory import CUT_BLOCKS, cut_frame_wall
     specs = list(specs)
     held = {name for spec in specs for name in spec.materials}
+    if any(cut_frame_wall(name) is not None for name in held):
+        held.add(CUT_BLOCKS)                  # a cut frame drawn is its blocks asked for
     doors = transitions.load_transitions()
     for spec in specs:
         for room in spec.rooms:
@@ -104,11 +107,21 @@ def collect(specs: Iterable[Any], undrawn: Iterable[str] = ()) -> List[Entry]:
     """Every material the zone specs *specs* name, once, by slot then name; a liquid by what
     it is drawn as (``_as_a_build_draws``). One named in
     *undrawn* (``widen``'s answer) is marked as not drawn (``Entry.drawn``)."""
+    from .. import transitions
+    from .factory import cut_frame_wall
     from .recipes import resolve
     undrawn = frozenset(undrawn)
     seen: Dict[str, Entry] = {}
     for spec in specs:
         for name, mat in _as_a_build_draws(spec).items():
+            if cut_frame_wall(name) is not None:
+                # Nobody paints a cut frame: the brief asks for the blocks it is coloured from.
+                asked = copy.copy(spec)
+                asked.materials = {}
+                density = mat.texel_density
+                name = transitions.doorway_material(asked, [])
+                mat = asked.materials[name]
+                mat.texel_density = density
             if name in seen:
                 continue
             slot = slot_of(name)
