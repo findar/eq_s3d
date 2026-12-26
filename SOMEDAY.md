@@ -97,6 +97,7 @@ Sorted in the [agent flow review](docs/reviews/agent-flow-review-2026-12-17.md).
 | [P-3-31](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-31) | GLB extra meshes load as metal | parked (someday) | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
 | [P-3-32](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-32) | Ladder test zone's goto spots | parked (someday) | [step 420 archive](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/archive.md#follow-ups) |
 | [P-3-34](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-34) | Retire the stock door picker | parked (someday) | [step 423 archive](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/archive.md#follow-ups) |
+| [P-3-36](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-36) | No sun on exported cities and outdoor zones | parked (someday) | [step 504 archive](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/archive.md#follow-ups) |
 
 ## P-4 True-layout artifacts
 

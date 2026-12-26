@@ -22,19 +22,19 @@ Expected merges into master: 2.
 - [ ] 3. A dark copy of a rock picture
   - Card: [cards/03-dark-copy.md](cards/03-dark-copy.md)
   - Type: agent · Size: M · Depends: S-501/1, S-503/1
-  - Owns: `generators/textures/recipes.py` (`resolve` and what is new), `generators/builder.py` (`hidden_base`, `_draw_textures` only), `generators/textures/sheet.py` (`parse_sheet` and what is new), `styles/texture_sheet.json`, `tests/test_dark_insides.py` (new)
+  - Owns: `generators/textures/recipes.py` (`resolve` and what is new), `generators/builder.py` (`hidden_base`, `_draw_textures` only), `generators/textures/factory.py` (`pack_source` only), `generators/textures/sheet.py` (`parse_sheet` and what is new), `styles/texture_sheet.json`, `tests/test_dark_insides.py` (new)
 
 - [ ] 4. A rock passage is darker than its room
   - Card: [cards/04-dark-inside.md](cards/04-dark-inside.md)
-  - Type: agent · Size: M · Depends: 3, S-489/3, S-494/1
+  - Type: agent · Size: M · Depends: 3, S-489/3, S-494/1, S-497/11
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_bridge_span` in `generators/mesh/passage/bridge.py`, `_add_opening` in `generators/mesh/passage/opening.py`, `add_hidden_wall` in `generators/mesh/passage/hidden.py`
-  - Owns: `generators/wall_styles.py` (`_draw_rooms` and what is new), `generators/mesh/passage/bridge.py`, `generators/mesh/passage/opening.py`, `generators/mesh/passage/hidden.py`, `generators/transitions.py` (`_raster_walls` only), `generators/textures/brief.py` (`collect` only), `generators/stonework.py` (the names `stone_of` reads), `scripts/material_snapshot.py`, `tests/test_dark_insides.py`, `tests/test_rails.py`, `tests/test_corridor_materials.py`, `tests/test_covered_floors.py`, `tests/test_texture_conformance.py`, `tests/test_transition_rules.py`; the corpus and eleven pins, re-recorded
+  - Owns: `generators/wall_styles.py` (`_draw_rooms` and what is new), `generators/mesh/passage/bridge.py`, `generators/mesh/passage/opening.py`, `generators/mesh/passage/hidden.py`, `generators/transitions.py` (`_raster_walls` only), `generators/textures/brief.py` (`collect` only), `generators/to_scene.py` (`_material` only), `generators/stonework.py` (the names `stone_of` reads), `scripts/material_snapshot.py`, `tests/test_dark_insides.py`, `tests/test_rails.py`, `tests/test_corridor_materials.py`, `tests/test_covered_floors.py`, `tests/test_texture_conformance.py`, `tests/test_transition_rules.py`; the corpus and eleven pins, re-recorded
 
 - [ ] 5. The picked shape
   - Card: [cards/05-shape.md](cards/05-shape.md)
   - Type: agent · Size: M · Depends: 2, 4
   - Held: allowed by the lead, in the gap before phase 5's step 5: `add_corridor` in `generators/mesh/passage/route.py`, and the new file
-  - Owns: `generators/mesh/passage/corners.py` (new), `generators/mesh/passage/route.py`, `scripts/parts.toml`, `scripts/check_passage.py`, `tests/test_passage_corners.py` (new), `tests/test_floor_joins.py`; the corpus, the room recordings and two pins, re-recorded
+  - Owns: `generators/mesh/passage/corners.py` (new), `generators/mesh/passage/route.py`, `scripts/parts.toml`, `scripts/check_passage.py`, `tests/test_passage_corners.py` (new), `tests/test_floor_joins.py`, `tests/test_hall_length.py` (`_look_459_3` only); the corpus, the room recordings and two pins, re-recorded
 
 - [ ] 6. The look's section
   - Card: [cards/06-look-section.md](cards/06-look-section.md)
