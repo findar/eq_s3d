@@ -25,6 +25,7 @@ Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-202
 | <a id="s-493-req-5"></a>S-493-Req-5 | A laid roof is set out from its room's walls: whole panels where they fit; where they don't, the same cut at both sides, never to less than half a panel ([P-5-415](../../OPEN.md#p-5-415)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-6"></a>S-493-Req-6 | In a room a rock roof's picture keeps its size where the roof slopes ([P-5-422](../../OPEN.md#p-5-422)) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-493-req-7"></a>S-493-Req-7 | The underside of a spiral stair is of the wall's stone, with no picture bent over it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-493-req-8"></a>S-493-Req-8 | A room's roof is level with its passage's or plainly higher, and the underside of a spiral stair is smooth | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

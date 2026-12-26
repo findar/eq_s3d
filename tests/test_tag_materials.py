@@ -48,7 +48,7 @@ ROLES = {
 
 def test_shipped_file_loads():
     rules = load_materials()
-    assert {"frozen", "wet_stone", "polished"} <= set(rules.roles)
+    assert {"frozen", "scorched", "polished"} <= set(rules.roles)
     assert "pale_marble" in look_names()
 
 
@@ -446,3 +446,16 @@ def test_a_room_of_a_planned_dungeon_has_a_frame_exactly_when_its_final_wall_tak
             if bool(room.door_surround) != any(door_frame(wall) for wall in walls):
                 wrong.append(f"seed {seed} {room.id}: {room.wall_material}, frame {room.door_surround or 'none'}")
     assert not wrong, f"{len(wrong)} rooms: {wrong[:8]}"
+
+
+def test_a_mines_flooded_rooms_are_cut_from_the_mines_own_stone():
+    """S-500-Req-14: standing water asks for no stone of its own."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    spec = plan_to_spec(ZonePlan(name="t", zone_type="dungeon", room_count=16, layout="graph",
+                                 dungeon_theme="mine_delve").validate(), seed=1)
+    flooded = {r.id: r for r in spec.rooms if "flooded" in r.tags}
+    assert set(flooded) == {"room_11", "room_13"}
+    for room in flooded.values():
+        assert room.wall_material.startswith("mine_delve_"), (room.id, room.wall_material)
+        assert room.floor_material.startswith("mine_delve_"), (room.id, room.floor_material)

@@ -27,6 +27,7 @@ Added later that day, from [a trial of the four new themes](../../../../acceptan
 | <a id="s-494-req-5"></a>S-494-Req-5 | No glowing strip shows over a pit's rim with none of its lava in sight: a pool's vent is a low cup in its lava | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-6"></a>S-494-Req-6 | The picture of raw rock, earth or ice runs on round a pillar, a block or a platform with no break | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-494-req-7"></a>S-494-Req-7 | A stone doorway is one clean frame round its opening, and a rock wall's picture goes round a room without a break ([P-5-419](../../OPEN.md#p-5-419), [P-5-423](../../OPEN.md#p-5-423), both in part) | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-494-req-8"></a>S-494-Req-8 | A doorway in paving has its threshold, a rail's posts stand on the floor, and two doorways side by side each have a whole head | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

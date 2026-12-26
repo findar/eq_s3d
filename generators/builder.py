@@ -117,7 +117,7 @@ def assign_texel_densities(spec: ZoneSpec) -> None:
     for name, mat in spec.materials.items():
         _, _, surface_class = surface_of(name)
         if surface_class == "liquid":
-            mat.texel_density = liquid_repeat(name, mat.texture)
+            mat.texel_density = liquid_repeat(name, mat.texture, spec.zone_type)
             continue
         if mat.texel_density is not None or surface_class not in _ROOM_SURFACES:
             continue

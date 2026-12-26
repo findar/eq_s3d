@@ -230,8 +230,18 @@ def _as_tinted(name: str) -> str:
 
 
 def _find_as(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
-    """The picture ``packs`` have under exactly ``name``: the entry that fills it, its plain
-    material's for a wear variant, or for a rock surface its wall's."""
+    """The picture ``packs`` have for ``name``: its own, else that of the first material
+    standing in for it (``_stand_ins``) that has one."""
+    for material in (name, *_stand_ins(name)):
+        found = _find_own(packs, material)
+        if found is not None:
+            return found
+    return None
+
+
+def _find_own(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
+    """The picture ``packs`` have under exactly ``name``: the entry that fills it, or for a
+    wear variant its plain material's."""
     for pack in packs:
         named = pack.sheets.for_material(name)
         if named is not None:
@@ -243,18 +253,33 @@ def _find_as(packs: Sequence[SheetPack], name: str) -> Optional[Found]:
             named = pack.sheets.for_material(plain)
             if named is not None:
                 return Found(pack, named, named.variants.get(v, named.picture), v)
-    wall = _rock_wall_of(name)
-    return _find_as(packs, wall) if wall else None
+    return None
 
 
-def _rock_wall_of(name: str) -> str:
-    """The wall whose picture stands in for rock surface ``name`` (S-493), else ""."""
+def _stand_ins(name: str) -> Tuple[str, ...]:
+    """The materials whose pictures serve rock surface ``name`` when it has none, the first
+    with one winning: for a roof or a rock floor its rock wall's (S-493), and for a rock wall
+    (or what asked for one) its set's rock floor's (S-500). Each is looked for by its own
+    name alone, so a wall and a floor standing in for each other never run in a circle."""
     head, _, surface = name.rpartition("_")
-    if not (surface == "ceiling" or (surface == "floor" and head.endswith("_rock"))):
-        return ""
-    wall = f"{head}_wall"
-    recipe = resolve_recipe(wall)
-    return wall if recipe is not None and recipe.family in NATURAL else ""
+    stand_ins: List[str] = []
+    wall = name
+    if surface == "ceiling" or (surface == "floor" and head.endswith("_rock")):
+        wall = f"{head}_wall"
+        if not _natural(wall):
+            return ()
+        stand_ins.append(wall)
+    head, _, surface = wall.rpartition("_")
+    floor = f"{head}_floor"
+    if surface == "wall" and head.endswith("_rock") and floor != name:
+        stand_ins.append(floor)
+    return tuple(stand_ins)
+
+
+def _natural(material: str) -> bool:
+    """Whether ``material``'s picture is raw rock, earth or ice (``recipes.NATURAL``)."""
+    recipe = resolve_recipe(material)
+    return recipe is not None and recipe.family in NATURAL
 
 
 def frames_rgba(found: Found) -> Optional[List[np.ndarray]]:

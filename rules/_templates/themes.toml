@@ -61,6 +61,11 @@ label = "Its races dig"
 type = "bool"
 help = "A race whose home this theme is digs its climbs as pit ramps; absent is no"
 
+[fields."rock_ground"]
+label = "Raw ground under raw rock"
+type = "bool"
+help = "Its own floor is too fine to lie under raw rock or ice: a room or passage with such a wall stands on raw ground; absent is no"
+
 [fields."profile"]
 label = "Style profile"
 type = "text"

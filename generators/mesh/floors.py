@@ -38,6 +38,47 @@ def _lay_roof_grid(mb, room: RoomSpec, spec: ZoneSpec, first: int) -> None:
     mb._grid_polys(first, picked, origin, v_sign=1.0)
 
 
+def _relax_pictures(mb, first: int, picked: Sequence[bool]) -> None:
+    """Relax the pictures of the polygons from *first* on whose flag in *picked* is set
+    over their surface (``shapes.relax``, S-493-Req-6): each
+    joined piece that slopes keeps its size and stays joined; a flat one keeps its places.
+    No corner moves. A vertex another polygon shares, or two pieces that touch at a point
+    want two places of, is copied."""
+    from ..shapes.relax import relax
+    polys = [p for p, k in zip(mb.polygons[first:], picked) if k]
+    if not polys:
+        return
+    corners, places = [], []
+    for p in polys:
+        scale = mb._uv_scale[p.material]
+        vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        corners.append([(v.x * scale, v.y * scale, v.z * scale) for v in vs])
+        places.append([(v.u, v.v) for v in vs])
+    relaxed = relax(corners, places).tolist()
+    # The vertices that must keep the places they have: an unpicked polygon's, and a
+    # corner whose place stays.
+    taken = {i for p, k in zip(mb.polygons[first:], picked) if not k for i in (p.v1, p.v2, p.v3)}
+    for p, old, new in zip(polys, places, relaxed):
+        taken.update(i for i, was, now in zip((p.v1, p.v2, p.v3), old, new) if tuple(now) == was)
+    at: Dict[Tuple[int, float, float], int] = {}
+    for p, old, new in zip(polys, places, relaxed):
+        ids = []
+        for i, was, (u, v) in zip((p.v1, p.v2, p.v3), old, new):
+            if (u, v) != was:
+                j = at.get((i, u, v))
+                if j is None:
+                    j = i
+                    if j in taken:
+                        j = len(mb.vertices)
+                        mb.vertices.append(replace(mb.vertices[i]))
+                    taken.add(j)
+                    mb.vertices[j].u, mb.vertices[j].v = u, v
+                    at[(i, u, v)] = j
+                i = j
+            ids.append(i)
+        p.v1, p.v2, p.v3 = ids
+
+
 def _faces_down(mb, p: Polygon) -> bool:
     """Whether triangle *p* looks down at all, however steep: a roof's face, not an upright
     wall's. Not ``_faces_up`` turned over, whose 60 degree limit would leave a roof's steep

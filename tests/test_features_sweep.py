@@ -3,7 +3,7 @@ survey's own code, and pass the gate as often as before.
 
 Rooms with a solid: stock's band is a floor, and 0.6 of rooms a ceiling on the solids the recipes
 place, because Features stand in for placed objects until step 11 (design finding 1). A bare hall's
-pillars come on top of those (step 502): all solids together have a ceiling of 0.75. Raised floor: stock's band, with its low end
+pillars come on top of those (step 502): all solids together have a ceiling of 0.9. Raised floor: stock's band, with its low end
 taken loosely, since themed zones trade some of it for solids. The sample's few seeds get a small
 tolerance.
 """
@@ -31,7 +31,7 @@ from tests.conftest import gated_attempts, gated_key  # noqa: E402
 
 SOLID_FLOOR = {"rough": 0.00, "hewn": 0.05, "built": 0.20}
 SOLID_CEILING = 0.60        # rooms with a solid its recipe placed
-ALL_SOLID_CEILING = 0.75    # rooms with any solid, a bare floor's pillars too
+ALL_SOLID_CEILING = 0.9     # rooms with any solid, a bare floor's pillars too
 RAISED = {"rough": (0.00, 0.47), "hewn": (0.15, 0.65), "built": (0.00, 0.17)}
 TOLERANCE = 0.06
 

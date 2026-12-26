@@ -12,8 +12,10 @@
 | 4 | `03728b19` | A carved frieze or panel shows its whole carving, read from where the painter was told to put it |
 | 4 | `03728b19` | A panel reads where its own stretch of wall starts its picture. One reading for a whole side had set 44 of 801 panel corners of a tomb's room in brick |
 | 8 | `a13729e1` | A panel sits in the bond of its wall. Sides within 4 px of an upright joint: wizard's lair 60 of 81, fortress 17 of 64, temple 25 of 63 before, none after |
+| 11 | `10f1de86` | Round a pillar, a block or a platform in raw rock the picture of the rock runs on, with no upright line at each corner |
+| 12 | `68c9da08`, `4a77d5ac` | A stone doorway is one frame round its opening: no plank under a drop's door, no slanting mouth where a passage turns at once, at least 6 u of wall beside the post. A rock wall's picture goes round its room without a break |
 
-Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/tasks.md)'s task 6; tasks 3, 10, 4 and 8 in `528259ca`.
+Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/tasks.md)'s task 6; tasks 3, 10, 4 and 8 in `528259ca`; tasks 11 and 12 in `b07763cd`.
 
 ## Decisions
 
@@ -28,9 +30,10 @@ Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/t
 9. The stretches of one wall between its openings may each start their picture elsewhere. Anything that
    places a picture by the wall's (a panel) reads the start from the face it lies on, not from the side.
 
+10. 2026-12-26 (task 11): only what stands in a room of raw rock, earth or ice has its picture run round; `_add_solid` is told by its caller, so steps, islands and door frames stay laid by the world.
+
 ## Follow-ups
 
 ## Notes
 
 - Three doorways of very short stepped passages take no threshold: the straight run out of the door is shorter than `SILL_MIN`.
-- A round rock pillar shows one closing seam.

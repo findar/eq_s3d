@@ -166,18 +166,19 @@ def _units_per_repeat_of_level_faces(ter: TerFile, material: str) -> float:
 def test_the_pool_and_the_fall_are_laid_at_their_own_pictures_sizes(built, run):
     ter, ours = built[run][2], built["ours"][2]
     # The pool is level; the column's flared foot (its water too) and the falling water are
-    # sheets, so they are measured against our own 100 u.
+    # sheets, so they are measured against our own build, which lays both at the sheet's 40 u.
     assert _units_per_repeat_of_level_faces(ter, FLOOD_MATERIAL) == pytest.approx(40, rel=1e-3)
-    assert _units_per_repeat_of_level_faces(ours, FLOOD_MATERIAL) == pytest.approx(100, rel=1e-3)
+    assert _units_per_repeat_of_level_faces(ours, FLOOD_MATERIAL) == pytest.approx(40, rel=1e-3)
     for material, repeat in ((FLOOD_MATERIAL, 40), (FALL_MATERIAL, 60)):     # ring and foot; sheet
         ratio = _uv_length(ter, material) / _uv_length(ours, material)
-        assert ratio == pytest.approx(100 / repeat, rel=1e-3), material
+        assert ratio == pytest.approx(40 / repeat, rel=1e-3), material
 
 
 def test_a_built_zone_keeps_no_size_from_the_build_before(built):
+    """Built again with our own textures, the pack's sizes are gone: both take the sheet's."""
     spec_sizes = {name: built["ours"][0].spec.materials[name].texel_density
                   for name in (FLOOD_MATERIAL, FALL_MATERIAL)}
-    assert spec_sizes == {FLOOD_MATERIAL: None, FALL_MATERIAL: None}
+    assert spec_sizes == {FLOOD_MATERIAL: 40, FALL_MATERIAL: 40}
 
 
 def test_the_eqg_and_the_sidecar_carry_the_packs_loop(built, folder):
@@ -236,6 +237,44 @@ def test_the_brief_names_a_liquid_by_what_it_is_drawn_as(folder):
         names = {e.name for e in collect([_plan_spec()]) if e.name.startswith("liquid_")}
     assert {"liquid_dark_water", "liquid_dark_water_fall"} <= names
     assert not {FLOOD_MATERIAL, FALL_MATERIAL} & names
+
+
+def test_a_themed_liquid_is_described_as_itself():
+    """Every liquid a theme file names is briefed with its own words and a colour of its own
+    ramp (``liquid_words``); dark water, slime and lava keep the plain material's words and
+    colour (``KEPT_LIQUIDS``), and the zone's material is left as it was."""
+    from generators.liquid_looks import SLIME_BY_THEME
+    from generators.textures.brief import KEPT_LIQUIDS, _as_a_build_draws
+    from generators.textures.painters.liquids import spec as liquid_spec
+
+    for theme in sorted(set(WATER_BY_THEME) | set(SLIME_BY_THEME)):
+        zone = ZoneSpec(name="liquids", dungeon_theme=theme,
+                        corridors=[CorridorSpec("c", 0, 0, 20, 0, shaft=True)])
+        for material in (FLOOD_MATERIAL, SLIME_MATERIAL):
+            zone.add_material(material, f"{material}.dds")
+        plain = {m: copy.copy(zone.materials[m]) for m in (FLOOD_MATERIAL, SLIME_MATERIAL)}
+        drawn = _as_a_build_draws(zone)
+        for material, key in ((FLOOD_MATERIAL, WATER_BY_THEME.get(theme, "dark_water")),
+                              (SLIME_MATERIAL, SLIME_BY_THEME.get(theme, "slime"))):
+            pool = drawn[f"liquid_{key}"]
+            if key in KEPT_LIQUIDS:
+                assert pool.description == plain[material].description, (theme, key)
+                assert pool.color == plain[material].color, (theme, key)
+                if material == FLOOD_MATERIAL:
+                    fall = drawn[f"liquid_{key}_fall"]
+                    assert fall.description == f"{plain[material].description} falling".strip()
+                continue
+            liquid = liquid_spec(key)
+            assert pool.description.startswith(f"{liquid.name}: "), (theme, key)
+            assert liquid.props["surface"] in pool.description, (theme, key)
+            assert tuple(pool.color) in [tuple(c) for c in liquid.ramp], (theme, key)
+            if material == FLOOD_MATERIAL:
+                fall = drawn[f"liquid_{key}_fall"]
+                assert fall.description.startswith(f"{liquid.name} falling: "), (theme, key)
+                assert liquid.props["fall"] in fall.description, (theme, key)
+                assert tuple(fall.color) == tuple(liquid.ramp[len(liquid.ramp) // 2]), (theme, key)
+        assert zone.materials[FLOOD_MATERIAL].description == plain[FLOOD_MATERIAL].description
+        assert zone.materials[SLIME_MATERIAL].description == plain[SLIME_MATERIAL].description
 
 
 # -- the picked liquids, in the committed pack (step 503 task 2) -------------------------------
