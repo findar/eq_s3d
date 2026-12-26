@@ -7,6 +7,7 @@ Bridge crosses, lie as a channel under the deck. The walk gate walks onto every 
 from __future__ import annotations
 
 import functools
+import math
 
 import numpy as np
 import pytest
@@ -161,3 +162,110 @@ def test_lava_set_builds_pass_the_gate_first_try(tmp_path, theme, seed):
     assert all(r.reachable for r in vb.report.rooms)
     bad = [(o.room_id, o.reason) for o in vb.report.outlines if not o.ok]
     assert not bad, bad
+
+
+#: The lava forge of seed 2 on the graph-16 plan: falls on a straight wall (room_13) and on
+#: two with a bend near 50 degrees (room_4, room_12).
+FALL_ROOMS = ("room_4", "room_12", "room_13")
+
+
+@functools.lru_cache(maxsize=None)
+def _falls():
+    """Each of ``FALL_ROOMS``'s built fall: (room id, the triangles of its lava on the wall,
+    the wall's way into the room, the foot's and the top's heights, the rock's triangles)."""
+    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, dungeon_theme="lava_forge",
+                    layout="graph", verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=2)
+    mesh = build_mesh(spec)
+    lava = next(i for i, m in enumerate(mesh.materials) if m.name == LAVA_MATERIAL)
+    corners = np.array([[(mesh.vertices[i].x, mesh.vertices[i].y, mesh.vertices[i].z)
+                         for i in (p.v1, p.v2, p.v3)] for p in mesh.polygons])
+    is_lava = np.array([p.material == lava for p in mesh.polygons])
+    rock = np.array([not p.flags & FLAG_PASSABLE for p in mesh.polygons])
+    normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    normal /= np.maximum(np.linalg.norm(normal, axis=1), 1e-12)[:, None]
+    out = []
+    for rid in FALL_ROOMS:
+        room = _room(spec, rid)
+        pool = next(p for p in lava_pools(spec) if p.room == rid and p.form == "lava")
+        h = body_height(room_race(spec, room))
+        run, _ = lavafall_path(room, spec, pool, h)
+        low = np.min([p for p, _, _ in run], axis=0) - h
+        high = np.max([p for p, _, _ in run], axis=0) + h
+        near = np.all((corners[:, :, :2] >= low) & (corners[:, :, :2] <= high), axis=(1, 2))
+        # A face of the fall on the wall stands, its middle within a body's width of the wall.
+        middle = corners.mean(axis=1)[:, :2]
+        gap = np.full(len(corners), np.inf)
+        for (a, _, _), (b, _, _) in zip(run, run[1:]):
+            a, b = np.array(a), np.array(b)
+            t = np.clip((middle - a) @ (b - a) / max((b - a) @ (b - a), 1e-12), 0.0, 1.0)
+            gap = np.minimum(gap, np.linalg.norm(middle - a - t[:, None] * (b - a), axis=1))
+        on_wall = near & is_lava & (np.abs(normal[:, 2]) < 0.6) & (gap < 0.3 * h) \
+            & (corners[:, :, 2].max(axis=1) > room.floor_z + 0.2)
+        centre = np.mean([q for q in pool.rim], axis=0)
+        ways = []
+        for (a, _, _), (b, _, _) in zip(run, run[1:]):
+            n = np.array((a[1] - b[1], b[0] - a[0])) / math.dist(a, b)
+            ways.append(n if n @ (centre - a) > 0 else -n)
+        out.append((rid, corners[on_wall], run, ways, corners[near & rock]))
+    return out
+
+
+def _width_at(faces, z):
+    """How much of the plan the faces cross at height ``z``: their cuts there, summed."""
+    total = 0.0
+    for tri in faces:
+        cuts = []
+        for a, b in zip(tri, np.roll(tri, -1, axis=0)):
+            if (a[2] - z) * (b[2] - z) < 0:
+                cuts.append(a + (b - a) * (z - a[2]) / (b[2] - a[2]))
+        if len(cuts) == 2:
+            total += float(np.linalg.norm(cuts[1][:2] - cuts[0][:2]))
+    return total
+
+
+def test_no_lava_on_a_wall_reaches_the_walls_top():
+    for rid, lava, run, _, _ in _falls():
+        assert len(lava), rid
+        top = min(hi for _, _, hi in run)
+        assert lava[:, :, 2].max() < top - 0.2, rid
+
+
+def test_a_fall_widens_as_it_runs_down():
+    """Half way up, the flow is under half as wide as at its foot."""
+    for rid, lava, run, _, _ in _falls():
+        foot = max(lo for _, lo, _ in run)
+        top = min(hi for _, _, hi in run)
+        assert _width_at(lava, (foot + top) / 2) < 0.5 * _width_at(lava, foot + 0.3), rid
+
+
+def test_a_fall_lies_on_its_wall_not_in_it():
+    """At most a twentieth of the lava on the wall lies behind the rock: a ray back to each
+    piece from 2 u out meets none on the way."""
+    for rid, lava, run, ways, rock in _falls():
+        total = hidden = 0.0
+        for tri in lava:
+            area = np.linalg.norm(np.cross(tri[1] - tri[0], tri[2] - tri[0])) / 2
+            point = tri.mean(axis=0)
+            k = int(np.argmin([semantics._seg_dist_2d(point[0], point[1], a[0], b[0])
+                               for a, b in zip(run, run[1:])]))
+            start = point + 2.0 * np.array((*ways[k], 0.0))
+            total += area
+            hidden += area * _blocked(start, point, rock)
+        assert hidden <= 0.05 * total, rid
+
+
+def _blocked(start, end, faces) -> bool:
+    """Whether any of ``faces`` stands between ``start`` and ``end``."""
+    way = end - start
+    e1, e2 = faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0]
+    p = np.cross(way, e2)
+    det = (e1 * p).sum(axis=1)
+    sound = np.abs(det) > 1e-12
+    inverse = np.where(sound, 1.0 / np.where(sound, det, 1.0), 0.0)
+    s = start - faces[:, 0]
+    u = (s * p).sum(axis=1) * inverse
+    q = np.cross(s, e1)
+    v = (q @ way) * inverse
+    t = (e2 * q).sum(axis=1) * inverse
+    return bool(np.any(sound & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < 1 - 1e-4)))

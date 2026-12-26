@@ -112,6 +112,11 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   whole panels start at the walls where they fit, to a tenth of a panel; where they don't, both
   sides are cut the same, never to less than half a panel. How many panels a roof's picture holds
   is in the texture sheet (`vault`, `panels`). A passage's roof keeps the world's grid.
+- A rock room's roof keeps its picture's size where it slopes ([step 493](slices/S-493-roofs-match-walls/tasks.md)).
+  Each joined piece of rock, earth or ice roof has its picture laid from above and then eased, corner by
+  corner, until every triangle shows it as near its true size as the piece allows (`shapes/relax.py`). The
+  underside of a spiral stair is laid the same way, in the wall's stone. A passage's roof isn't: its picture
+  would jump where it meets a room's.
 - Painters are tileable and pure. Their output is graded toward the theme's classic median and
   into the band between its 10th and 90th percentiles (`conformance.grade`). A colour the owner
   picked is held through that: a recipe that names a `mean` comes out with exactly that mean
@@ -150,10 +155,14 @@ upright joint of the wall ([step 494](slices/S-494-stone-edges/archive.md)).
 read by [`generators/materials.py`](../../../generators/materials.py)) change a room's look only
 where it asks for more than its District's and zone's materials. A room takes its graph node's
 own `look`, else a role an `[[ask]]` on its tags gives it, else one an `[[ask]]` on its room
-type, kind, race or the like gives it. A role (polished stone, wet stone, a bone wall) names the
+type, kind, race or the like gives it. A role (polished stone, frozen stone, a bone wall) names the
 looks that fill it, chosen once per zone or once per District from the zone's seed. A look can
 also lay a base, a trim course or a cap on the same wall, such as an ossuary's bones over a
 brick footing.
+
+Raw rock or ice doesn't stand on a theme's finest floor. Where the theme's file says `rock_ground = true` (the tomb,
+the ice keep, the wizard's lair), a room with such a wall takes the set's rock floor
+([step 500](slices/S-500-misfits/tasks.md)).
 
 **An accepted art pack** ([step 483](slices/S-483-accepted-packs/archive.md)) is a committed pack
 whose manifest says `may_commit = true` and holds `[textures]`, such as
@@ -197,8 +206,10 @@ of a room cuts a whole column of them ([step 497](slices/S-497-picked-shapes/arc
 A wall's texture runs on across its pieces ([step 435](slices/S-435-wall-strip/tasks.md)).
 A passage's wall pieces carry the run from one to the next, and straight halls start
 world-aligned. Curved walls (a spiral stair's newel and well, a pit ramp's wall and ledge) take
-`u` from the distance along them. An Outline wall loop closes its run at its sharpest corner. A
-rough leg's side counts from both ends toward its sharpest bend. A pillar restarts world-aligned
+`u` from the distance along them. An Outline wall loop closes its run at its sharpest corner. In
+rock, earth and ice the picture is drawn a little wider or narrower, so that a whole number goes round and nothing
+breaks there, and so it is round what stands in such a room ([step 494](slices/S-494-stone-edges/tasks.md)). A
+rough leg's side counts from both ends toward its sharpest bend. A pillar of laid stone restarts world-aligned
 at a turn over 10 degrees, and a broken opening's rim strip is unfolded triangle by triangle.
 `tests/test_wall_texel.py` holds every wall face to its material's texel scale and every shared
 edge to a whole repeat.
@@ -306,7 +317,9 @@ A plain rough passage's mouth is dug out of its wall (`room_mouths`). Each end s
 to the passage's own section over `MOUTH_DEPTH` 2.5 to 4 u, and the room's wall opening widens
 to match. A side stays square where it would cross another door, the wall's end, a collar or
 raised relief, or where the room is too low. A framed, breached, stepped or shared door keeps a
-square mouth. A breach passage's ceiling ends at the rim's face (`_trim_breach_head`), so no gap
+square mouth, and so does one whose passage turns within `MOUTH_RUN` 1.5 u of the wall. A splay leaves at least
+`MOUTH_POST` 6 u of wall beside a framed door, and under a door that opens over a drop the wall runs on between
+the frame's posts ([step 494](slices/S-494-stone-edges/tasks.md)). A breach passage's ceiling ends at the rim's face (`_trim_breach_head`), so no gap
 shows under the broken wall ([step 392](slices/S-392-dug-mouths/tasks.md)).
 
 A doorway frame stands only where the rules mean a door. A frame the transition weights draw is
@@ -402,10 +415,13 @@ the most floor lift and ceiling drop the mesh draws there (`room_layouts._over`)
 .88) ([step 410](slices/S-410-low-room-daises/tasks.md)). Low rough rooms still lose more
 ([P-5-317](OPEN.md#p-5-317)).
 
-No large hall stands bare ([step 502](slices/S-502-doorways-and-halls/tasks.md)). After a room's Features are placed, a floor
-that still has a bare circle over 6.5 body heights in radius takes pillars (`room_layouts._break_up`): two or four in
-line in a built or hewn hall, a rock column in a rough one. They are drawn last, on a random stream of their own, so
-nothing else in the plan moves; the sidecar counts them (`bare_pillars`).
+No large hall stands bare, and nothing stands before a door ([step 502](slices/S-502-doorways-and-halls/tasks.md)).
+After a room's Features are placed, a floor that still has a wide bare circle takes pillars (`room_layouts._break_up`):
+over 5 body heights in radius two or four in line in a built or hewn hall, over 4.5 a rock column in a rough one, or,
+where such a room is a mess, a fallen rock. They are drawn last, on a random stream of their own; the sidecar counts
+them (`bare_pillars`). No pillar, block or boulder stands within 4.2 body heights straight ahead of a doorway where it
+would cover a quarter of its width. In raw rock, earth or ice every pillar is an uneven column. The three rules in
+full are in [the topology rules](../../TOPOLOGY_RULES.md).
 
 A room with a pillar stands taller ([step 436](slices/S-436-pillar-height-one-wall/tasks.md)). A room with a pillar
 Feature, a plinth, or a boulder whose top reaches half the room's plain height (`semantics.pillared`,
@@ -437,10 +453,12 @@ plain slope keeps its shape. The rule holds for race-shaped roofs too.
 A Feature whose top stands in the room under its ceiling and isn't floor (a plinth, a short pillar) draws that top from
 above (`shapes/tops._shows_top`, [step 43](slices/S-43-feature-tops/tasks.md)).
 
-A boulder has no level top ([step 497](slices/S-497-picked-shapes/tasks.md)). It is two rocks grown together, a big peaked
-one and a small one with a cleft between them, on the outline and at the height the layout gives it. One function makes it
-(`shapes/boulder.room_rock`, seeded by the room and the outline), for the mesh and for every reader of floor alike. None of
-its faces is floor; the walk gate keeps them as walls.
+A boulder has no level top ([step 497](slices/S-497-picked-shapes/tasks.md)). It is two rocks grown together, a big one and a
+small one with a cleft between them, on the outline and at the height the layout gives it. Each rises to a wide shoulder,
+closes in to a low crown and ends in a blunt top. One function makes it (`shapes/boulder.room_rock`, seeded by the room and
+the outline), for the mesh and for every reader of floor alike. None of its faces is floor; the walk gate keeps them as
+walls. Its sides wear one picture, cut open once and spread flat, and it is always rock: in a room of laid stone it wears
+the set's rock wall ([step 500](slices/S-500-misfits/tasks.md)).
 
 A rail over a stairwell or along a bridge ([step 497](slices/S-497-picked-shapes/tasks.md)) is a low wall under a coping where
 the floor is laid, and squared posts, a beam and a middle rail where the ground is natural (`mesh/bridges.py`). What it is cut
@@ -512,7 +530,11 @@ A flooded room gets a flat, non-collidable `liquid_water` surface over its whole
 and its `AWT` region fills the room up to that line. The gate and decor skip non-solid faces. A
 lava room's lava is a pool or channel sunk 1.5 to 3 H under its floor, with a low cup of rock in the
 lava as its source, a third of the way up to the floor. Its regions are strips of the lava alone, and a bank round it is kept clear by the
-room's grid and Features ([step 246](slices/S-246-lava-pools/tasks.md)).
+room's grid and Features ([step 246](slices/S-246-lava-pools/tasks.md)). A lava fall comes out of a kinked crack high on
+a wall with no door in it, widens as it runs down, stands out from the wall in its middle, lies on the ledge as a
+puddle and draws in over the rim to the sheet (`shapes/lavafall.py`). It is only a picture: a body passes through it.
+The lava of a crack in the floor lies 0.15 u under the floor all along its rim, so it shows from across the room
+([step 500](slices/S-500-misfits/tasks.md)).
 [Step 328](../P-7-engaging/slices/S-328-floor-features-build/tasks.md) adds the other pool kinds
 (P-7's design, "What a room holds").
 
@@ -522,8 +544,9 @@ temple's water is a blue lake's, a tomb's is ectoplasm, and a corrupted sanctum'
 The material keeps its name, so only its picture changes. A pack is asked for a liquid by what the
 zone draws, `liquid_dark_water` or `liquid_blood`, and `liquid_water` fills any water no pack has
 painted by its own name. Its entry may say how many units one repeat covers (`repeat`), else it is
-100: a pool, its column's foot and the falling water are each laid at their own picture's size
-([step 503](slices/S-503-picked-liquids/archive.md)). The default pack has lava, dark water, dark water
+40 in a dungeon, as the painted ones are (`liquid` in the texture sheet), and 100 anywhere else: a pool, its column's
+foot and the falling water are each laid at their own picture's size
+([step 503](slices/S-503-picked-liquids/archive.md), [step 500](slices/S-500-misfits/tasks.md)). The default pack has lava, dark water, dark water
 falling down a shaft, and green slime, each a painted loop that repeats every 40 units; the other
 liquids are our own.
 
@@ -535,6 +558,15 @@ crest (no round is drawn there) out and down over `COLUMN_POUR_SEEP` 1.0. No swi
 drawn in the water. The column is low poly, `COLUMN_SIDES` 8 with a row every `COLUMN_ROW`
 12 u, close to stock falls' faces per unit of height
 ([step 368](slices/S-368-seep-arc/tasks.md)).
+
+## Light
+
+A room of a dungeon has one lamp, and its hue says what kind of room it is: a torch's orange, a crypt's cold
+blue, a shrine's violet. A dungeon room's lamp has half the colour its kind names and is as bright to the eye
+(`semantics.soften_lamp`, [step 504](slices/S-504-dungeon-light/archive.md#decisions)), so that the stone's own colour
+shows. The rooms under an outdoor dungeon's hill are dungeon rooms too. Districts, cities and wilderness keep the
+full colour, and a burning Prop keeps a flame's. The page adds the lamps up as it draws; a dungeon's file holds the
+same sum, worked out once for each corner ([P-3's design](../P-3-rof2-eqemu/DESIGN.md)).
 
 ## Decor ([`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor))
 

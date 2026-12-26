@@ -758,6 +758,8 @@ class MeshBuilder:
 
     _lay_roof_grid = _floors._lay_roof_grid
 
+    _relax_pictures = _floors._relax_pictures
+
     _floor_grids = _floors._floor_grids
 
     _grid_faces = _floors._grid_faces
@@ -2027,6 +2029,8 @@ MOUTH_DEPTH = (2.5, 4.0)
 MOUTH_HEAD = (1.5, 3.0)
 MOUTH_CLEAR = 1.0
 MOUTH_LEAST = 0.5       # a splay narrower than this (u) is left square
+MOUTH_RUN = 1.5         # a passage turning within this (u) past the wall has no splay there
+MOUTH_POST = 6.0        # the wall a splay leaves a framed door's post (u)
 
 
 def _plain_door(cor: CorridorSpec, end: str) -> bool:
@@ -2117,10 +2121,21 @@ def _mouth_draws(room: RoomSpec, spec: ZoneSpec, openings=None):
         t = cor.transition
         if t is not None and inward * ((t.x, t.y)[0 if side in "EW" else 1] - plane) < depth + 2 * MOUTH_CLEAR:
             continue
+        # A passage that turns right behind its door has no room to splay in: the bend's square
+        # starts under ``MOUTH_RUN`` past the wall. Its door is cut to the passage's own size.
+        if flare is None and not cor.path:
+            legs = corridor_route(cor, {r.id: r for r in spec.rooms}).waypoints
+            first, then = legs[:2] if end == "from" else legs[:-3:-1]
+            if len(legs) > 2 and math.dist(first[:2], then[:2]) - abs(first[0 if side in "EW" else 1] - plane) \
+                    - cor.width / 2 < MOUTH_RUN:
+                continue
         below = max([b for a, b in others if b <= c0] + [lo_wall - 2 * MOUTH_CLEAR])
         above = min([a for a, b in others if a >= c1] + [hi_wall + 2 * MOUTH_CLEAR])
         # A raced door's cut keeps step 391's share of its wall to the corner.
-        margin = MOUTH_CLEAR if flare is None else max(MOUTH_CLEAR, _corner_margin(hi_wall - lo_wall))
+        if flare is None:
+            margin = MOUTH_POST if room.door_surround else MOUTH_CLEAR
+        else:
+            margin = max(MOUTH_CLEAR, _corner_margin(hi_wall - lo_wall))
         lo = min(lo, (c0 - below) / 2 - MOUTH_CLEAR / 2, c0 - lo_wall - margin)
         hi = min(hi, (above - c1) / 2 - MOUTH_CLEAR / 2, hi_wall - c1 - margin)
         if flare is not None:
@@ -2174,8 +2189,12 @@ def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[f
                 edge = [(plane + inward * 1e-3, a) if side in "EW" else (a, plane + inward * 1e-3) for a in along]
                 return all(abs(outline.rise_at(x, y)) <= 0.01 for x, y in edge)
 
-            lo = lo if lo == 0.0 or stands(c0 - lo, c0) else 0.0
-            hi = hi if hi == 0.0 or stands(c1, c1 + hi) else 0.0
+            # A framed doorway's splay leaves its post a stone's width of the wall.
+            post = MOUTH_POST if room.door_surround and not flared else 0.0
+            while lo > 0.0 and not stands(c0 - lo - post, c0):
+                lo = lo - 0.5 if post and lo - 0.5 >= MOUTH_LEAST else 0.0
+            while hi > 0.0 and not stands(c1, c1 + hi + post):
+                hi = hi - 0.5 if post and hi - 0.5 >= MOUTH_LEAST else 0.0
         if lo == hi == head == 0.0:
             continue
         out[(cor.id, end)] = (lo, hi, depth, head)

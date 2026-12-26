@@ -4,6 +4,7 @@
 # what each field is.
 
 place = 60
+rock_ground = true
 colours_hold = "every zone"
 beside = ["tomb", "mine_delve", "lava_forge", "ice_keep"]
 against = ["temple", "corrupted_sanctum", "cave"]

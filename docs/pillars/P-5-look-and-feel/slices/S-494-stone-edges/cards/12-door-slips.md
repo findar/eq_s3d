@@ -16,14 +16,14 @@ Judges and checkers of [a trial of the four new themes](../../../../../acceptanc
 All four were tried together. 36 dungeons, three of each theme, passed the walk check, and in the marked places the doorways read as one frame. The trial's code is named in the worker's brief.
 
 ## Done when
-- [ ] **The plank.** What lies between the posts under the doorway's own floor keeps the wall's picture, for laid frames and for turned ones (iron, timber) alike.
-- [ ] **The splay.** A passage whose first bend's square starts under 1.5 u past the wall (`MOUTH_RUN`) has no splay at that end, and `_mouth_draws` says so, so the room's wall is cut to the passage's own size. Not only in the passage: then a ring of wall shows inside the frame. A raced door's splay (`door_flare`) stays as it is, since its room's outline was drawn round it before the passage had its route.
-- [ ] **The post.** In a room whose doors are framed a splay leaves 6 u of wall for the post (`MOUTH_POST`), measured to where the wall really ends (`room_mouths`' `stands`, for a room with an outline) and not to the room's box. It shrinks until that fits, or is none.
-- [ ] **The rock.** In `add_outline_room` a natural wall's picture (`recipes.NATURAL`) is drawn a little wider or narrower, so that a whole number goes round the room; the wall over a door goes by the same width. A way round under 0.7 of a picture keeps its scale. Laid walls stay exactly as they are.
-- [ ] A new test file, `tests/test_door_slips.py`, on plans built with `build_mesh` only, one claim a fault, and each fails on master: no doorway frame's picture lies between its posts under the doorway's floor (find a seed with such a drop first and name it); no door of a passage that turns at once has a splay (`corrupted_sanctum` 287458798 has eight such doors); no splayed doorway in a framed room leaves a post under 5 u where the wall without the splay had 6 (`tomb` 2 and `temple` 2); round a cave's and a warren's rooms the picture is unbroken at every corner but where a door or a pillar cuts the wall.
-- [ ] The walk check passes on the same 36 dungeons (every theme, seeds 1 to 3); the count goes in the commit body.
-- [ ] Two `Behaviour:` commits: doors (the first three), then the rock. The corpus and pins are recorded again once, with the last commit of the branch.
-- [ ] Before and after pictures of two sanctum doorways, a drop's door and a warren's doorway, looked at and described in the commit body.
+- [x] **The plank.** What lies between the posts under the doorway's own floor keeps the wall's picture, for laid frames and for turned ones (iron, timber) alike.
+- [x] **The splay.** A passage whose first bend's square starts under 1.5 u past the wall (`MOUTH_RUN`) has no splay at that end, and `_mouth_draws` says so, so the room's wall is cut to the passage's own size. Not only in the passage: then a ring of wall shows inside the frame. A raced door's splay (`door_flare`) stays as it is, since its room's outline was drawn round it before the passage had its route.
+- [x] **The post.** In a room whose doors are framed a splay leaves 6 u of wall for the post (`MOUTH_POST`), measured to where the wall really ends (`room_mouths`' `stands`, for a room with an outline) and not to the room's box. It shrinks until that fits, or is none.
+- [x] **The rock.** In `add_outline_room` a natural wall's picture (`recipes.NATURAL`) is drawn a little wider or narrower, so that a whole number goes round the room; the wall over a door goes by the same width. A way round under 0.7 of a picture keeps its scale. Laid walls stay exactly as they are.
+- [x] A new test file, `tests/test_door_slips.py`, on plans built with `build_mesh` only, one claim a fault, and each fails on master: no doorway frame's picture lies between its posts under the doorway's floor (find a seed with such a drop first and name it); no door of a passage that turns at once has a splay (`corrupted_sanctum` 287458798 has eight such doors); no splayed doorway in a framed room leaves a post under 5 u where the wall without the splay had 6 (`tomb` 2 and `temple` 2); round a cave's and a warren's rooms the picture is unbroken at every corner but where a door or a pillar cuts the wall.
+- [x] The walk check passes on the same 36 dungeons (every theme, seeds 1 to 3); the count goes in the commit body.
+- [x] Two `Behaviour:` commits: doors (the first three), then the rock. The corpus and pins are recorded again once, with the last commit of the branch.
+- [x] Before and after pictures of two sanctum doorways, a drop's door and a warren's doorway, looked at and described in the commit body.
 
 ## Pitfalls
 - A mouth's draws come from one seed per door. Leave the draws as they are and drop the mouth after them, or every other door's splay changes too.
@@ -33,3 +33,4 @@ All four were tried together. 36 dungeons, three of each theme, passed the walk 
 - [`tests/test_floor_joins.py`](../../../../../../tests/test_floor_joins.py), [`tests/test_door_width_ceiling.py`](../../../../../../tests/test_door_width_ceiling.py) and [`tests/test_closed.py`](../../../../../../tests/test_closed.py) read the mouths.
 
 ## Result
+✔ 68c9da08, 4a77d5ac · walk 36 of 36 · recorded 0d4f9185, 5c2f49b5 · quick 6876 passed, 2 pins mended after it and passing alone; gate and full: lead batch

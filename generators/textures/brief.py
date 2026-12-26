@@ -83,11 +83,41 @@ def widen(specs: Iterable[Any]) -> Tuple[str, ...]:
     return tuple(dict.fromkeys(name for spec in specs for name in spec.materials if name not in held))
 
 
+# The themed liquids whose words and base colour stay the plain material's: dark water, green
+# slime and lava. Their packs were accepted with those words and that colour (packs/painted_all's
+# ledger fingerprints hold them), so changing them would make every accepted picture stale.
+KEPT_LIQUIDS = frozenset({"dark_water", "slime", "lava"})
+
+
+def liquid_words(name: str, mat: Any) -> None:
+    """Give *mat*, a copy of a painted liquid's material drawn as *name* (``liquid_<key>`` or
+    its ``_fall``), its painter's words and base colour. A pool's words are ``<name>: <surface>;
+    <thickness>; <light>; <special>``, a falling one's ``<name> falling: <fall>; <thickness>;
+    <light>``, and its colour the middle of its ramp. Dark water, slime and lava (``KEPT_LIQUIDS``)
+    and any name no painter draws keep what *mat* has."""
+    from ..textures.painters.liquids import COLOURWAYS, LIQUIDS, spec
+    key = name[len("liquid_"):]
+    falling = key.endswith("_fall")
+    if falling:
+        key = key[: -len("_fall")]
+    if key in KEPT_LIQUIDS or (key not in LIQUIDS and key not in COLOURWAYS):
+        return
+    liquid = spec(key)
+    if falling:
+        head, fields = f"{liquid.name} falling", ("fall", "thickness", "light")
+    else:
+        head, fields = liquid.name, ("surface", "thickness", "light", "special")
+    words = "; ".join(part for part in (liquid.props.get(field, "") for field in fields) if part)
+    mat.description = f"{head}: {words}"
+    mat.color = tuple(liquid.ramp[len(liquid.ramp) // 2])
+
+
 def _as_a_build_draws(spec: Any) -> Dict[str, Any]:
     """*spec*'s materials by the name the brief asks for: each under its own, but a liquid
     under the liquid it is drawn as (step 503: a tomb's water is ``liquid_ectoplasm``), and
     with its falling water where a corridor is a water column. A liquid gets no tile size:
-    the pack that paints it says one. A copy is worked on, so *spec* is not touched."""
+    the pack that paints it says one, and its words and colour are its painter's
+    (``liquid_words``). A copy is worked on, so *spec* is not touched."""
     from ..liquid_looks import apply_liquid_looks, fall_material, paint_name
     drawn = copy.copy(spec)
     drawn.materials = {name: copy.copy(mat) for name, mat in spec.materials.items()}
@@ -99,6 +129,7 @@ def _as_a_build_draws(spec: Any) -> Dict[str, Any]:
         if name.startswith("liquid_"):
             mat.texel_density = None
             name = paint_name(name, mat.texture)
+            liquid_words(name, mat)
         asked[name] = mat
     return asked
 

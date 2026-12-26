@@ -234,7 +234,7 @@ def _ask(chk: _Checker, i: int, body: Any, roles: Mapping[str, Any]) -> Optional
     from generators.conditions import parse_when
     where = f"ask.{i + 1}"
     if not isinstance(body, dict):
-        chk.fail("ask", str(i + 1), _show(body), 'a table: when = { tag = "water" }, role = "wet_stone"', raw=True)
+        chk.fail("ask", str(i + 1), _show(body), 'a table: when = { tag = "ice" }, role = "frozen"', raw=True)
         return None
     chk.keys(body, where, ("when", "role") + SURFACES, required=("when",))
     conds = parse_when(chk, body.get("when", {}), where, ASK_KEYS)
@@ -277,7 +277,7 @@ def parse_materials(data: Mapping[str, Any], file: str = MATERIALS_FILE.name) ->
         if got is not None:
             roles[name] = got
     asks = []
-    arr = chk.array(data.get("ask", []), "top level", "ask", '[[ask]] tables: when = { tag = "water" }, role = "wet_stone"')
+    arr = chk.array(data.get("ask", []), "top level", "ask", '[[ask]] tables: when = { tag = "ice" }, role = "frozen"')
     for i, body in enumerate(arr or ()):
         got = _ask(chk, i, body, raw_roles)
         if got is not None:

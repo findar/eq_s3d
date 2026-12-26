@@ -890,6 +890,33 @@ def _on_course(q_at, dq, target, least):
     return min(cands, key=lambda z: abs(z - target)) if cands else target
 
 
+def _posts_over_floor(jamb, along, c0: float, c1: float, floor: float, tol: float):
+    """The two posts of a door's frame out of ``jamb`` (the face under its head, between the
+    frame's outer edges): each side of the middle as a list of convex parts, and the part
+    between the posts under the doorway's own ``floor``, or None. That part is the wall a
+    drop's door stands on and stays wall: a frame's picture there is drawn out into a plank."""
+    from ..geometry import _clip_keep
+
+    def clip(poly, *keeps):
+        for keep in keeps:
+            poly = _clip_keep(poly, keep) if poly else []
+        return poly
+
+    mid = (c0 + c1) / 2
+    under = clip(jamb, lambda v: along(v) - c0, lambda v: c1 - along(v), lambda v: floor - v.z)
+    if not (under and max(v.z for v in under) - min(v.z for v in under) > tol
+            and max(map(along, under)) - min(map(along, under)) > tol):
+        halves = (clip(jamb, lambda v: mid - along(v)), clip(jamb, lambda v: along(v) - mid))
+        return tuple([half] if half else [] for half in halves), None
+    posts = []
+    for side, inner in ((-1, c0), (1, c1)):
+        beside = clip(jamb, lambda v: side * (along(v) - inner))
+        over = clip(jamb, lambda v: along(v) - c0, lambda v: c1 - along(v), lambda v: v.z - floor,
+                    lambda v: side * (along(v) - mid))
+        posts.append([part for part in (beside, over) if part])
+    return tuple(posts), under
+
+
 def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     """A dressed stone surround round each doorway in a finished wall (S-453), as an
     opening in laid brick or stone is framed: jambs beside it and a head over it, painted
@@ -1149,6 +1176,10 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                 if out_part:
                     pieces.append((out_part, p.material))
                 jamb = _clip_keep(jamb, f_in)
+            # Each post as convex parts, less the wall a drop's door stands on.
+            posts, wall_under = _posts_over_floor(jamb, along, c0, c1, floor, tol)
+            if wall_under:
+                pieces.append((wall_under, p.material))
             if laid:
                 # Over the opening a stone wall's flat arch of upright stones or a brick
                 # wall's soldier course, whole stones or bricks across it; up each jamb
@@ -1173,8 +1204,8 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                                    sur_mat))
                 mid = (c0 + c1) / 2
                 for name, side_, part in (
-                        ("jamb", -1, _clip_keep(jamb, lambda v: mid - along(v)) if jamb else []),
-                        ("jamb2", 1, _clip_keep(jamb, lambda v: along(v) - mid) if jamb else [])):
+                        [("jamb", -1, part) for part in posts[0]]
+                        + [("jamb2", 1, part) for part in posts[1]]):
                     if not part:
                         continue
                     inner = c0 if side_ < 0 else c1
@@ -1231,23 +1262,22 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                             pieces.append(([replace(v, u=u_of(v), v=strip(name, (along(v) - x0) / long_w))
                                             for v in slab], sur_mat))
                 head = jamb = None
+                posts = ([], [])
             span = hw if turn else w
             if head:
                 pieces.append(([replace(v, u=(along(v) - elo) / (w * reach), v=(zhi - v.z) / span)
                                 for v in head], sur_mat))
-            if jamb and turn:
-                mid = (c0 + c1) / 2
-                left = _clip_keep(jamb, lambda v: mid - along(v))
-                right = _clip_keep(jamb, lambda v: along(v) - mid)
-                if left:
+            if turn:
+                for left in posts[0]:
                     pieces.append(([replace(v, u=(top - v.z) / (w * reach), v=(along(v) - lo) / w)
                                     for v in left], sur_mat))
-                if right:
+                for right in posts[1]:
                     pieces.append(([replace(v, u=(top - v.z) / (w * reach), v=(hi - along(v)) / w)
                                     for v in right], sur_mat))
-            elif jamb:
-                pieces.append(([replace(v, u=(along(v) - lo) / w, v=(top - v.z) / w) for v in jamb],
-                               sur_mat))
+            else:
+                for post in [jamb] if jamb and not wall_under else posts[0] + posts[1]:
+                    pieces.append(([replace(v, u=(along(v) - lo) / w, v=(top - v.z) / w) for v in post],
+                                   sur_mat))
             changed = True
             cut_planes.add((axis, at))
             if laid:
@@ -1453,6 +1483,20 @@ def add_room(mb, room: RoomSpec, spec: ZoneSpec,
                       {mb._material_index[c.material] for c in fades if c.material in mb._material_index})
     mb._lay_floor_grid(room, spec, first, covers or ())
     mb._lay_roof_grid(room, spec, first)
+    _relax_rock_roof(mb, room, spec, first)
+
+
+def _relax_rock_roof(mb, room: RoomSpec, spec: ZoneSpec, first: int) -> None:
+    """A rock roof's picture keeps its size where the roof slopes (S-493-Req-6): the
+    down-facing faces of the room's ceiling material from polygon ``first`` on, where that
+    material is natural rock, earth or ice. A laid roof keeps the grid it is set out on."""
+    from ..textures.recipes import NATURAL, resolve
+    from .floors import _faces_down
+    recipe = resolve(room.ceiling_material)
+    index = mb._material_index.get(room.ceiling_material)
+    if recipe is None or recipe.family not in NATURAL or index is None:
+        return
+    mb._relax_pictures(first, [p.material == index and _faces_down(mb, p) for p in mb.polygons[first:]])
 
 
 def _add_room_shell(mb, room: RoomSpec, spec: ZoneSpec,
@@ -1529,14 +1573,14 @@ def _add_room_shell(mb, room: RoomSpec, spec: ZoneSpec,
 
 
 def _wall_over_door(mb, a, b, top: float, roof_a: float, roof_b: float, normal, along: float,
-                    scale: float, wall_mat: int) -> None:
+                    scale: float, wide: float, wall_mat: int) -> None:
     """Close the wall between a door's top (level, at ``top``) and the room's roof along the
     wall edge ``a`` to ``b``, where the roof is ``roof_a`` and ``roof_b`` high at its ends and
     may slope down past the door's top. Where the roof is over the door's top the wall faces
     into the room (``normal``); where it is under, the corridor looks over the room's roof,
     so the wall faces the other way. A roof that crosses the door's top makes one piece each
-    side of the crossing. ``along`` is the wall texture's run at ``a`` and ``scale`` its
-    repeats a world unit."""
+    side of the crossing. ``along`` is the wall texture's run at ``a``, ``scale`` its
+    repeats a world unit and ``wide`` its repeats a unit along the wall."""
     roof_a, roof_b = (top if abs(z - top) < 1e-6 else z for z in (roof_a, roof_b))
     over_a, over_b = roof_a - top, roof_b - top
     if over_a * over_b < 0:
@@ -1553,7 +1597,7 @@ def _wall_over_door(mb, a, b, top: float, roof_a: float, roof_b: float, normal, 
         corners = [c for k, c in enumerate(corners) if c != corners[k - 1]]
         faces_room = max(roof_p, roof_q) > top
         # Under the door's top the same corners in the same order wind the other way.
-        mb._add_face(corners, [(-(along + math.dist(a, (x, y))) * scale, -z * scale) for x, y, z in corners],
+        mb._add_face(corners, [(-(along + math.dist(a, (x, y))) * wide, -z * scale) for x, y, z in corners],
                      normal if faces_room else (-normal[0], -normal[1], 0.0), wall_mat)
 
 
@@ -1577,6 +1621,9 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
     def under_slot(cx, cy):
         return any(s[0] <= cx <= s[2] and s[1] <= cy <= s[3] for s in slots)
 
+    from ..textures.recipes import NATURAL, resolve
+    recipe = resolve(room.wall_material)
+    natural_wall = recipe is not None and recipe.family in NATURAL
     floor_uv = mb._uv_scale[floor_mat]
     ceiling_uv = mb._uv_scale[ceiling_mat]
     floor_at: Dict[Tuple[float, float], int] = {}
@@ -1707,6 +1754,11 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
         # other on its plane (step 435: a loop that closed mid-wall left a seam on it).
         # The faces still go in in the loop's own order; only the run's start moves.
         runs_at = _loop_runs(outline.verts, loop)
+        # A rock wall's picture is drawn a little wider or narrower, so that a whole number
+        # goes round the room and it has no break where it closes (S-494-Req-7).
+        pictures = scale * sum(math.dist(outline.verts[i], outline.verts[j])
+                               for i, j in zip(loop, loop[1:] + loop[:1]))
+        wide = scale * max(1, round(pictures)) / pictures if natural_wall and pictures > 0.7 else scale
         for k, (i, i2) in enumerate(zip(loop, loop[1:] + loop[:1])):
             along = runs_at[k]
             for a, b, la, lb, ha, hb in pieces(outline.verts[i], outline.verts[i2],
@@ -1717,14 +1769,14 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                 for axis in (0, 1):
                     if abs(a[axis] - b[axis]) < 1e-6:
                         mb.ctx.plane_runs.setdefault((axis, round(a[axis], 3), 1.0 if normal[axis] > 0 else -1.0),
-                                                     []).append((a[1 - axis], b[1 - axis], along,
+                                                     []).append((a[1 - axis], b[1 - axis], along * wide / scale,
                                                                  min(la, lb), max(ha, hb)))
                 top = door_top(a, b)
                 if top is not None:
                     if min(ha, hb) > top:
                         bands = [(top, ha, top, hb)]
                     else:                       # the roof comes down to the door's top
-                        _wall_over_door(mb, a, b, top, ha, hb, normal, along, scale, wall_mat)
+                        _wall_over_door(mb, a, b, top, ha, hb, normal, along, scale, wide, wall_mat)
                         bands = []
                     sill = door_sill(a, b) if sills else None
                     if sill is not None:
@@ -1739,7 +1791,7 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                     if hi_a <= lo_a or hi_b <= lo_b:
                         continue
                     mb._add_face([(a[0], a[1], lo_a), (a[0], a[1], hi_a), (b[0], b[1], hi_b), (b[0], b[1], lo_b)],
-                                 [(-along * scale, -lo_a * scale), (-along * scale, -hi_a * scale),
-                                  (-(along + run) * scale, -hi_b * scale), (-(along + run) * scale, -lo_b * scale)],
+                                 [(-along * wide, -lo_a * scale), (-along * wide, -hi_a * scale),
+                                  (-(along + run) * wide, -hi_b * scale), (-(along + run) * wide, -lo_b * scale)],
                                  normal, wall_mat)
                 along += run

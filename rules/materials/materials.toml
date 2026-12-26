@@ -5,7 +5,7 @@
 # one stone for the whole keep. This file changes a room only where it asks for more:
 #
 #   1. A graph room's own look (a topology rule's replace node: look = "pale_marble").
-#   2. Else a role its tags ask for (a flooded room asks for wet stone).
+#   2. Else a role its tags ask for (an iced room asks for frozen stone).
 #   3. Else a role its room type, kind or race asks for (a throne room asks for polished).
 #   4. Else its District's and zone's materials, as before.
 #
@@ -37,9 +37,6 @@ like = "ice"
 [looks.lava]
 like = "lava"
 
-[looks.water]
-like = "water"
-
 [looks.pale_marble]
 floor = "craft_pale_grey_marble"
 
@@ -57,10 +54,6 @@ looks = ["ice"]
 about = "heat-cracked, soot-black stone"
 looks = ["lava"]
 
-[roles.wet_stone]
-about = "stone stained by standing water"
-looks = ["water"]
-
 [roles.polished]
 about = "smooth dressed stone: a bath, a sanctum"
 looks = ["pale_marble", "black_marble"]
@@ -76,10 +69,6 @@ role = "frozen"
 [[ask]]
 when = { tag = "fire" }
 role = "scorched"
-
-[[ask]]
-when = { tag = "water" }
-role = "wet_stone"
 
 # Bone walls (S-450, S-452): an ossuary in a tomb is lined with bones, in one of the three
 # ways real charnel houses stack them. Each wing picks one, so one crypt's ossuaries match.

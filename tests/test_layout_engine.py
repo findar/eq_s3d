@@ -93,23 +93,29 @@ def _spec_hash(spec) -> str:
 # picture entries alone; the old pack rebuilds the old bytes.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "4962d33223c9be1b8128917899b1753abb66b43f2377b5fdccb2f5af9844b325",
-        "c5ccd7441777857eb1e7c36c93f029240c163aabee0dbdaf75e8eaa43c301dcd"),
+        "130cec3e9044db7a04ce06e7921e88b6c6f7c163f0d471b9f8fc2458a5a19f0d",
+        "a2cff69dffb608f95753e33215a026491f7127ae5316dc0c4a0e6ceeccaddc76"),
     # Flat dungeon (no elevation pass).
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
-        "a0f05b16a32b86fe07fb9a12ec90909f1538c3d2e2f403495430dc9b6af573a5",
-        "a56e3bde612fd58f014ab020275fa846650caa711876f9284a84659da4447df9"),
+        "7c3b1d57cab53479547fb1fb1a4ea02419346d46c460246e216d5243c6789701",
+        "94b7715449dc89fb36d5756bc7439c9e19de58734935d9123d92168bdd5eecab"),
     # Themed dungeon with locks, race scale and dramatic elevation.
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "2a251367f3311ced1ded7a89895a832d415f1704856de27b33d909547fe32cda",
-        "e53b786d82cd2adea41f446bf5b463df61530d03ab4ca8cf3dcfc65994da4a20"),
+        "43dfe5a2f687db0267007fc58faead75427e06f02c063d095fedb4be7073b10a",
+        "7b0f0cbc7b8c9c9086503dd3344da4e73ad7d5e79e34ed8f15b591170573e858"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -194,11 +200,13 @@ _GOLDENS = {
     # band: the TER alone; here and in WITH_INSTALL), and by S-374 task 1 (the natural Mouth: its
     # arch, rock face, jambs and flare: the TER alone; with outdoor_dungeon._rim returning None,
     # the old bytes; here and in WITH_INSTALL).
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
+    # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "bdd3ce551e516b7780feaedc882377b63d3746c9d8ca2e31f841f4150a6ed1a3",
-        "fa251cfc08433a2ea1c98cdc75a51a3da2ba774910f0e7a5da8eaf877c36d436"),
+        "5485c5c8cdbe4e107b7514cf8a0fe4dcea296d9ffb1c843d7c21493cb5fc03c2",
+        "d524d29918df737d29c92b1d8c268c9983ae316081939125a7d85e96c491edc9"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a

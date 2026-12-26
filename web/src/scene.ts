@@ -153,6 +153,11 @@ export const FOCUS_PAD = 60;
 export const FOCUS_POINT_HALF = 150;
 /** The camera's height over the focused floor. */
 export const FOCUS_EYE = 40;
+/** A room name's width, and how far over its floor it floats: read from above a dungeon. */
+const NAME_WIDTH = 90;
+const NAME_LIFT = 30;
+/** A name's width under a focus: the camera stands in the room, where a big one hides the look. */
+const NAME_NEAR_WIDTH = 8;
 
 export interface FocusView {
   kind: "room" | "corridor" | "region" | "point";
@@ -191,6 +196,18 @@ function roomPlan(sc: FocusSidecar, id: string): [number, number, number, number
   }
   const rad = Math.max(30, Math.min(120, Number.isFinite(nearest) ? nearest * 0.45 : 80));
   return [room.center[0] - rad, room.center[1] - rad, room.center[0] + rad, room.center[1] + rad];
+}
+
+/** How far over its floor a room's name floats: `far` to be read from above the dungeon,
+ *  `near` at four fifths of the room's height for a focus. The sidecar's room holds no
+ *  height, but its own lamp hangs at three quarters of it; a room with no lamp keeps `far`. */
+export function nameLifts(center: [number, number, number],
+  lights: ZoneSidecar["lights"]): { far: number; near: number } {
+  const [x, y, floor] = center;
+  // The lowest one over this floor: a room stacked above has its lamp at the same spot.
+  const lamps = lights.filter((l) => Math.abs(l.pos[0] - x) < 1 && Math.abs(l.pos[1] - y) < 1
+    && l.pos[2] > floor).map((l) => l.pos[2] - floor);
+  return { far: NAME_LIFT, near: lamps.length ? Math.min(...lamps) * (0.8 / 0.75) : NAME_LIFT };
 }
 
 /** A room's box: its plan, from FOCUS_BELOW under its floor (or half way to a room under
@@ -754,11 +771,11 @@ export class ZoneScene {
     for (const r of sidecar.rooms ?? []) {
       const sprite = this.makeLabelSprite(r.id);
       sprite.name = r.id;   // a focus shows only its own rooms' labels
-      sprite.position.set(
-        r.center[0] + offset.x,
-        r.center[1] + offset.y,
-        r.center[2] + offset.z + 30   // float above the floor (Z is up)
-      );
+      // Over the floor (Z is up); under a focus, near the ceiling (applyFocus).
+      const lift = nameLifts(r.center, sidecar.lights);
+      sprite.userData = { z: r.center[2] + offset.z + lift.far,
+        nearZ: r.center[2] + offset.z + lift.near };
+      sprite.position.set(r.center[0] + offset.x, r.center[1] + offset.y, sprite.userData.z);
       this.labelGroup.add(sprite);
     }
     // A focus outlives a rebuild: the new overlays take its clip and hide as well.
@@ -816,7 +833,13 @@ export class ZoneScene {
     // neighbours' when they show.
     const shown = f ? new Set([f.view.kind === "room" ? f.view.id : "",
       ...(f.neighbours ? f.view.neighbours : [])]) : null;
-    for (const s of this.labelGroup.children) s.visible = !shown || shown.has(s.name);
+    for (const s of this.labelGroup.children) {
+      s.visible = !shown || shown.has(s.name);
+      // Small and out of the way under a focus, their full size and place without one.
+      const width = f ? NAME_NEAR_WIDTH : NAME_WIDTH;
+      s.scale.set(width, width * (s.scale.y / s.scale.x), 1);
+      s.position.z = f ? s.userData.nearZ : s.userData.z;
+    }
   }
 
   /**
@@ -863,9 +886,9 @@ export class ZoneScene {
     const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
     const sprite = new THREE.Sprite(material);
 
-    // Scale to a sensible world size: ~90u wide, height kept to the canvas
-    // aspect so the text isn't stretched.
-    const worldW = 90;
+    // Scale to a sensible world size, height kept to the canvas aspect so the
+    // text isn't stretched.
+    const worldW = NAME_WIDTH;
     const worldH = worldW * (canvas.height / canvas.width);
     sprite.scale.set(worldW, worldH, 1);
     return sprite;

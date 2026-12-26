@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-26, about 09:40, on master `08a3ee3b` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
+2026-12-26, about 10:50, on master `2328aa38` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
 gate 889 passed, full 9017 passed and 6 failed, all six mended. The next batch covers everything merged after it.
 
 The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
@@ -17,22 +17,23 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 
 | Step | State | Left to do |
 |---|---|---|
-| [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | task 1 is in (`7011ffea`, with [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 11): the file holds its light, and a stone frame is cut from its wall | the owner picked: a lamp keeps its hue at half its colour, and a level opens without markers. Tasks 3 and 7 are ready for one worker (`leadcheck\briefs\s504_3.full.md`); read a built file's light with `leadcheck\lights\pick\check504.py` |
-| 500 task 15, [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) task 11, [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) task 9 | built, with a worker, `agent/s500rooms`: floors, pools, room rules | it merges master `08a3ee3b` and hands over without recording: the roofs' worker records both |
-| [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | task 11, the rails, is in (`08a3ee3b`) | tasks 10 and 12 next. The owner picked the pillar (a, brick with a stone foot and cap; first d) and stone frames along a passage (pit props in a mine): the lead writes tasks 19 and 20 from the trials in `eq_s3d-scratch\s497_19\` (the frames have a patch that builds) |
-| [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) task 7, 500 task 16, 497 task 18, 494 task 12 | built, with a worker, `agent/s493roof`: rock roofs, lava out of cracks, blunter boulders, small slips at doors; read and looked at by the lead | merges `agent/s500rooms`, then one recording and one quick tier for both |
+| [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | tasks 1, 2 and 7 are in. Task 3, half the colour in a room's lamps, is built on `agent/s504rooms` (`3c681976`) | goes in with the roofs' branch, then its look (tasks 4 to 6) |
+| 500 task 15, [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) task 11, [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) task 9 | built and read by the lead on `agent/s500rooms` (`cac8aad3`): floors, pools, room rules | goes in with the roofs' branch |
+| [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | task 20, frames along a passage, with a worker, `agent/s497frames`; tasks 10, 12 and 19 (blocks, platforms, pillars) with a worker, `agent/s497stone`, which already holds the rooms' branch | each records after the shared merge: tell both workers when it is in |
+| [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) task 7, 500 task 16, 497 task 18, 494 task 12 | built on `agent/s493roof`: rock roofs, lava out of cracks, blunter boulders, small slips at doors | its worker merges master, the rooms and the light, makes the one recording for all three and runs one quick tier. Then the lead merges it and runs `leadcheck\design_next.py` and `landed_next.py <merge>` |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four picked themes are in (`d731f7fb`) | its close (task 4), after the batch |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (step 502) are in: they change its halls |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. As places come free (three workers at most, two of them testing), in this order: 502 task 3 (no build changes) once the rooms are in, then 502 tasks 4 and 5 after the rail;
-   497 tasks 10 and 12 on one branch, 14 and 15 on the next; 504 tasks 3 and 7 on one, in the first free place;
-   492 task 1 when no branch that changes builds is out. Doorways cut bare in rock are the fault seen at once most often, so 502 goes early.
-   The first ready lands, the others merge master and record again. One branch at a time lands in `packs/painted_all/`.
-2. A message to the art session when a place is free: five rock floors for a tomb to pick from, the rock pictures
-   without the small dark spot that repeats, and the iron pictures without hard cuts inside a plate.
+1. As places come free (three workers at most, two of them testing), in this order: 502 tasks 3 to 5, the rock doorways (`s502_345`, cards checked again on 26 December);
+   497 tasks 14 and 15 (`s497_1415`) after 20 and the roofs; 492 task 1 when no branch that changes builds is out.
+   Doorways cut bare in rock are the fault seen at once most often, so 502 goes early.
+   The first ready lands, the others merge master and record again. One branch at a time lands in `packs/painted_all/`: the art session's now.
+2. The art session checks the dungeon textures, asked by the owner on 26 December before anything new is begun. The lead sent it what to paint:
+   the four floors our own code draws (temple, forge, ice keep, ruin), a rock floor for the tomb, the ruin's blue water, the rock pictures without the dark
+   smudge that repeats, the iron without straight cuts. It sends a branch and records nothing: the lead merges and records.
 3. A batch over them, a new look for faults on fresh dungeons, the second blind look (498 task 4) and the closes;
    `leadcheck\briefs\fixed_later.txt` has the items for "Fixed".
 4. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (`mk.py` there holds what they share);

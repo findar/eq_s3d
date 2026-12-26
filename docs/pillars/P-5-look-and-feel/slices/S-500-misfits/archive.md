@@ -11,6 +11,8 @@
 | 10 | `ae7f7381` (merge) | Nine rocks painted again, solid rock for four themes, nine pictures with their joints mended |
 | 11 | `97fd0001`, `b75bc84f`, `44549a11`, merged in `7011ffea` | A passage's stone frame is cut from the wall it stands in, in seven themes. One painted frame left the pack |
 | 14 | `273e5370`, merged in `4120beea` | The laid, carved and bone pictures as quiet as the real game's, and an ice keep of soft folds with a roof of its own |
+| 15 | `bd6c0459`, `2b76727a`, `496d5078`, `84c40723`, merged in `b07763cd` | Raw rock stands on rock floors in the tomb, the ice keep and the wizard's lair; a dungeon's unpainted pools are laid as large as the painted ones; fallen rock in a brick room is rock; a flooded room keeps its dungeon's stone |
+| 16 | `e857f233`, `bdacc8b8`, merged in `b07763cd` | A lava fall comes out of a kinked crack in the rock, puddles and drips into the pool, where it was a flat orange strip; a crack in the floor shows the lava in it from across the room |
 
 Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.md)'s task 13.
 
@@ -38,6 +40,8 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 20. 2026-12-26 (task 15): nobody has painted a tomb's rock floor, so when its rock rooms lose their marble, the picture of their rock wall stands in, until the owner picks a floor from five.
 21. 2026-12-26 ([task 16](cards/16-lava-cause.md)): a lava fall stays where it was, and changes its shape: out of a crack in the rock, down in a widening flow, over the ledge. A lip of rock over it was tried and dropped: solid, it left a gap the walk check finds, and drawn it was not to be seen.
 22. 2026-12-26 (task 15): the iron city's tanks hold dark water. The blue fountain water was the generator's own choice for a city, made before the city was iron.
+23. 2026-12-26 (task 15): whether a theme's floor is too fine to lie under raw rock or ice is said by its file (`rock_ground`), not read from the recipe's family: the picked sanctum and temple floors are `polished` and are rough slabs.
+24. 2026-12-26: the four floors our own code draws are painted after all, against decision 10, and with them a rock floor for the tomb and the ruin's water ([task 17](cards/17-last-pictures.md)). The owner wants the dungeons' textures right before anything new is begun, and new dungeon art made in their own pipeline.
 
 ## Follow-ups
 
