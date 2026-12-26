@@ -17,6 +17,7 @@ Index entry: [`tasks.md`](../tasks.md) task 12. Same branch as [task 10](10-bloc
 - [ ] One `Behaviour:` commit, the corpus and pins re-recorded; `python scripts/check_commits.py master..HEAD` is clean. One quick tier under the lock for both tasks; gate and full: lead batch.
 
 ## Pitfalls
+- [Step 496's task 3](../../S-496-theme-materials/tasks.md) laid the warren out anew after the sheet was drawn. The sheet's platform on bare rock (seed 1718275279, `room_15`) is still there, in another place in its room: aim the picture anew.
 - Two of the sheet's six places are in the lava forge, drawn while its floor was laid stone. Since [step 500's task 6](../../S-500-misfits/tasks.md) that floor is packed ash, so those platforms are hewn from the wall's rock, top included: your pictures won't look like the sheet there. Say how they do look.
 - A platform may stand against a wall or in a corner: no course runs along a side nobody can see.
 - Steps always stand before the platform's side, never cut into it (`step_plans` in `generators/geometry.py`): in the middle of the side, or across a stage's whole front from wall to wall (`spans_walls`). Look at both.

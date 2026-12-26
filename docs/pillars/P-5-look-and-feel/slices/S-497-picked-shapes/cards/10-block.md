@@ -16,6 +16,7 @@ Index entry: [`tasks.md`](../tasks.md) task 10. Same branch as [task 12](12-plat
 - [ ] One `Behaviour:` commit, the corpus and pins re-recorded; `python scripts/check_commits.py master..HEAD` is clean.
 
 ## Pitfalls
+- [Step 496's task 3](../../S-496-theme-materials/tasks.md) laid the warren out anew after the sheet was drawn. The sheet's block on bare rock (seed 1718275279, `room_11`) is still there, in another place in its room: aim the picture anew.
 - [Task 3](03-boulder.md) gives boulders a function of their own in the same place in `_add_features`: follow its way of doing it, its random stream too.
 - A plinth may stand on a platform: a shrine's altar, a throne's block (6 of the 52). Its height then counts the platform's too, and today it is built up from the room's floor, through the platform. Build the shape from the platform's top, or its foot and its first course are buried in there.
 - The cap is a low ceiling over a strip of floor 0.45 u wide round every plinth under about 6 u high, so the walk gate cuts that strip off. Its face counts move in the corpus for that, and a verdict could flip in a tight place: say so if one does.
