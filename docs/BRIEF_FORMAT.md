@@ -204,7 +204,7 @@ it, don't compare its bytes). The texture sheet,
 | `look_bands` | object | by look profile, the band of the four look measures a picture keeps to (from `styles/<profile>.json` `textures.look`) | |
 | `slots` | list | one entry a material, by slot then name | |
 | `fidelity_bands` | object | by look profile, how rich the stock game's pictures are: [the stock fidelity](#the-stock-fidelity). Advice; the check does not judge it | |
-| `slots[].file` | string | the picture's file name: the game's material name and `.png` | |
+| `slots[].file` | string | the picture's file name: the game's material name and `.png`. A liquid is named by the liquid it is drawn as (`liquid_holy_water.png`, `liquid_blood.png`), and a water column's falling water by that name and `_fall`; its `texel_density` is `null`, as the pack that paints it says its size | |
 | `slots[].kind`, `slot` | string | the texture sheet's slot: its key and its name | |
 | `slots[].repeats` | string | how the tile repeats on the mesh: `both`, `across`, `strips` (a frame's strips) or `none` | |
 | `slots[].layout` | string | how the picture is laid out (`tile`, `frame_strips`, `frieze`, `panel`, `trim_band`, `none` for a face never seen) | |

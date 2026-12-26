@@ -138,6 +138,9 @@ def sheet_faults(pack: Pack) -> List[Fault]:
         if named.frames and named.slot != LOOPS:
             out.append(Fault(named.material, "frames", f"only a {LOOPS} loops, and this is in the "
                                                        f"{named.slot} slot"))
+        if named.repeat is not None and named.slot != LOOPS:
+            out.append(Fault(named.material, "repeat", f"only a {LOOPS} says how large it is laid, "
+                                                       f"and this is in the {named.slot} slot"))
         for field, picture in named.pictures:
             if picture.size != (tile, tile):
                 out.append(Fault(named.material, field,

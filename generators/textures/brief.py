@@ -7,6 +7,7 @@ The brief is written from the sheet and the recipes, the numbers the generator i
 so it can't drift from the build."""
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -79,14 +80,35 @@ def widen(specs: Iterable[Any]) -> Tuple[str, ...]:
     return tuple(dict.fromkeys(name for spec in specs for name in spec.materials if name not in held))
 
 
+def _as_a_build_draws(spec: Any) -> Dict[str, Any]:
+    """*spec*'s materials by the name the brief asks for: each under its own, but a liquid
+    under the liquid it is drawn as (step 503: a temple's water is ``liquid_holy_water``), and
+    with its falling water where a corridor is a water column. A liquid gets no tile size:
+    the pack that paints it says one. A copy is worked on, so *spec* is not touched."""
+    from ..liquid_looks import apply_liquid_looks, fall_material, paint_name
+    drawn = copy.copy(spec)
+    drawn.materials = {name: copy.copy(mat) for name, mat in spec.materials.items()}
+    apply_liquid_looks(drawn)
+    if any(corridor.shaft for corridor in drawn.corridors):
+        fall_material(drawn)
+    asked: Dict[str, Any] = {}
+    for name, mat in drawn.materials.items():
+        if name.startswith("liquid_"):
+            mat.texel_density = None
+            name = paint_name(name, mat.texture)
+        asked[name] = mat
+    return asked
+
+
 def collect(specs: Iterable[Any], undrawn: Iterable[str] = ()) -> List[Entry]:
-    """Every material the zone specs *specs* name, once, by slot then name. One named in
+    """Every material the zone specs *specs* name, once, by slot then name; a liquid by what
+    it is drawn as (``_as_a_build_draws``). One named in
     *undrawn* (``widen``'s answer) is marked as not drawn (``Entry.drawn``)."""
     from .recipes import resolve
     undrawn = frozenset(undrawn)
     seen: Dict[str, Entry] = {}
     for spec in specs:
-        for name, mat in spec.materials.items():
+        for name, mat in _as_a_build_draws(spec).items():
             if name in seen:
                 continue
             slot = slot_of(name)
