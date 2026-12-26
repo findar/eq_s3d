@@ -26,10 +26,12 @@ Merged in `31639312`, `c050a9fa`, `131e0c07` and `c3c36e4b`.
 
 8. Task 8: the page's words for a refusal come from `server/app.py` `REFUSAL_FAULTS`. A new gate check in `_failed_checks` needs its entry there, or the page calls it a bad file.
 
+9. 2026-12-25: a look of the ball that gets out through a hairline crack is let go, as the rims already let one go: the looks a hair to both sides of it, across or up and down, must meet a face turned to the player. The hair is an angle, capped so that the two looks are never 0.3 u or more apart at the wall. As an angle alone it forgave 0.4 u at 60 u, and one hole seen from 82 u away (`1351310e`).
+
 ## Follow-ups
 
 ## Notes
 
-- Hairline cracks don't count as gaps, and a dungeon has about eight (narrower than 0.3 u, seen from no more than a step away). One look in 160 can still slip through one: a goblin's tomb (seed 724) is refused for a slit of 0.06 u.
+- Hairline cracks don't count as gaps, and a dungeon has about eight (narrower than 0.3 u, seen from no more than a step away). Until decision 9 a look of the ball could slip through one: a goblin's tomb (seed 724) was refused for a slit of 0.06 u.
 - A room made wider could leave the bent passage beside it a hole. Fixed as a small change (`6dd5785a`, merged in `794e29b1`); no generated dungeon had it.
 - The page's highlight of a changed passage stands 1 to 2.6 u off a ramp's floor at its doors: `_leg` in `generators/edit_tint.py` spreads the rise over half a width more at each end than the ramp has. To see it: 12 rooms, classic, seed 11, `corr_1`.

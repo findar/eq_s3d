@@ -2,6 +2,14 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `13109b38`, `c4059cf6` | Every doorway in a laid wall has its stone frame, the plain dungeon brick's too: bare doorways in brick rooms go from 38 to 0 over the twelve random dungeons. The survey that measures a wall's unbroken run leaves the frames out |
+| 2 | `e1a040f5` | The strip on a doorway's floor is a row of the frame's own head stones, joint under joint, where it was a strip of wall. No frame, no strip |
+| 1, after a review | `b33a0c69` | A hidden wall's doorway takes no frame. Themes with their own stone had framed it since step 453, which gave the hidden door away |
+
+Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/tasks.md)'s task 6.
+
 ## Decisions
 
 1. Opening (2026-12-25): a doorway with no frame gets no sill. [Step 301](../S-301-door-sill/archive.md#decisions)'s survey found that stock mostly lets the paving jump there, and any stone laid in its place would be one no wall there wears.
