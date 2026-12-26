@@ -141,7 +141,8 @@ from generators.layout import room_links
 # light (.lit); with both turned off the old pin is built.
 # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
 # Recorded with step 497 task 20: frames along the long passages (terrain, light and materials).
-NAMED = {"rough": "5295f0e38bd489feb67d5217301875c89ce2e62af3c2135e4ba3327a028c0d87", "hewn": "12a3b1f43ab0bdc77599656c96f1274fd9475d4a5c69bff774a2deb5e91464fa", "built": "e76dbbfd7d4489b8aa361d6591ae788a60b561643b05a8ed9c86c629cb6f5696"}
+# All three recaptured by S-500/17: the temple's painted floor and mended rock (.dds entries alone).
+NAMED = {"rough": "24cba17dec32542102e62b16f67522ace639bc7fcf2cf010baf3b199d6a3a65e", "hewn": "630a9a021507d2f774cc6a3761a2076c924843fb71a2ab6291be83e3dc7ab5a0", "built": "f175b324c55958c09acad855bc0bea720f81c6deafd695c9313e5234243d5993"}
 
 
 def _plan(**fields):

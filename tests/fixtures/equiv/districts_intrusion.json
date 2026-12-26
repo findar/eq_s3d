@@ -20,7 +20,7 @@
   },
   "seed": 5
  },
- "seconds": 12.5,
+ "seconds": 14.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "abb9f4eb0995ad71",
  "walk": {
@@ -82,7 +82,7 @@
    "decor_0106.lit": "64218aa62c6c128e",
    "decor_0055.lit": "38bd1f4b0a8980c3",
    "decor_0000.lit": "e5d5f3a3ac833e18",
-   "fortress_rock_ceiling.dds": "853af65dcfc50323",
+   "fortress_rock_ceiling.dds": "6f01af69d0638447",
    "decor_0085.lit": "1419d8123b680fd4",
    "decor_0129.lit": "b942dbfee318cb4c",
    "prop_fixture_727cad14f7.dds": "003813475a6d5524",
@@ -216,8 +216,8 @@
    "decor_0063.lit": "52437f2f7e65b2c4",
    "decor_0019.lit": "a7f6fea3a9a2acd7",
    "fortress_frieze_wall.dds": "9a1f56222bf6c937",
-   "fortress_rock_wall.dds": "853af65dcfc50323",
-   "fortress_rock_floor.dds": "3317eece0b7f6d74",
+   "fortress_rock_wall.dds": "6f01af69d0638447",
+   "fortress_rock_floor.dds": "998a97142a689529",
    "decor_0131.lit": "e55585d74517a233",
    "decor_0062.lit": "d25bd38f74b25023",
    "decor_0037.lit": "6e2dcaa5795e5252",
@@ -286,9 +286,9 @@
    "decor_0027.lit": "10bef028ba5b421e",
    "decor_0072.lit": "18fd00138c038d8f",
    "decor_0121.lit": "19d75ab4314ecfa9",
-   "(the archive)": "2f31f5e5279550be"
+   "(the archive)": "1c0181c9fc79deea"
   },
-  "districts_intrusion.glb": "200f0d9a883cf715",
+  "districts_intrusion.glb": "10dcefa8d828e742",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
    "rooms": "01dc6ea9f316e644",
