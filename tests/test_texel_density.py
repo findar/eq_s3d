@@ -11,6 +11,7 @@ import json
 import math
 import statistics
 
+import numpy as np
 import pytest
 
 from ai.expand import plan_to_spec
@@ -20,6 +21,7 @@ from core.ter import TerFile
 from generators.builder import ZoneBuilder, surface_of, texel_density
 from generators.zone_spec import MaterialSpec, ZoneSpec
 from generators.layout import room_links
+from tests.pbt_helpers import face_inside, frame_footprints
 
 SPECS = {
     "dungeon": lambda: plan_to_spec(ZonePlan(
@@ -42,16 +44,21 @@ def _trim(name):
     return rec is not None and (rec.family == "trim" or bool(rec.params.get("frame")))
 
 
-def repeat_lengths(ter):
+def repeat_lengths(ter, spec=None):
     """{material name: median world units per UV unit along its edges}. A floor's and a
     ceiling's UVs are a projection from above, so their density is per unit of plan: their
     edges count by plan length (a sloped roof's edge is longer in 3D, S-406 task 6); a
-    wall's by its length in 3D."""
+    wall's by its length in 3D. With ``spec`` the frames along its passages aren't measured:
+    their stones are fitted to each of their parts."""
+    frames = [] if spec is None else frame_footprints(spec)
+    framed = set() if spec is None else {cor.frames for cor in spec.corridors if cor.frames}
     per = {}
     for p in ter.polygons:
         name = ter.materials[p.material].name
         flat = surface_of(name)[2] in ("floor", "ceiling")
         vs = [ter.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        if name in framed and face_inside(np.array([[v.x, v.y, v.z] for v in vs]), frames):
+            continue
         for a, b in ((vs[0], vs[1]), (vs[1], vs[2])):
             dw = math.dist((a.x, a.y), (b.x, b.y)) if flat else math.dist((a.x, a.y, a.z), (b.x, b.y, b.z))
             du = math.hypot(a.u - b.u, a.v - b.v)
@@ -63,7 +70,7 @@ def repeat_lengths(ter):
 @pytest.mark.parametrize("kind, theme", [("dungeon", "dungeon"), ("city", "city")])
 def test_y6_default_mode_repeats_at_the_profile_density(tmp_path, no_api_keys, kind, theme):
     spec = SPECS[kind]()
-    lengths = repeat_lengths(_build(tmp_path, spec, kind))
+    lengths = repeat_lengths(_build(tmp_path, spec, kind), spec)
     assert lengths
     for name, length in lengths.items():
         if surface_of(name)[2] not in ("floor", "wall", "ceiling"):
@@ -80,7 +87,7 @@ def test_y6_default_mode_repeats_at_the_profile_density(tmp_path, no_api_keys, k
 def test_y6_placeholder_mode_keeps_100u(tmp_path, no_api_keys, monkeypatch, kind):
     monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "placeholder")
     spec = SPECS[kind]()
-    lengths = repeat_lengths(_build(tmp_path, spec, kind))
+    lengths = repeat_lengths(_build(tmp_path, spec, kind), spec)
     assert all(m.texel_density is None for m in spec.materials.values())
     assert all(length == pytest.approx(100.0, rel=1e-3) for name, length in lengths.items()
                if not _trim(name))

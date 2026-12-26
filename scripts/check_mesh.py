@@ -84,6 +84,8 @@ TO_PASSAGE: tuple[str, ...] = (
     # the funnel and what it kept per corridor
     "add_corridor", "_emit_route", "_add_leg", "_leg_mouthed", "_seam", "_shaft_water",
     "_bridged_wall", "_ladder_leg",
+    # the frames of a long passage
+    "_add_passage_frames",
 )
 
 

@@ -5,6 +5,7 @@ rest, every floor piece rising at most ``MAX_SEG_RISE``; the traversability gate
 
 import functools
 import math
+from unittest.mock import patch
 
 import pytest
 
@@ -38,7 +39,9 @@ def _floor_tris(spec, cor):
     """The floor triangles ``add_corridor`` lays for ``cor`` alone: (3 x (x, y, z))."""
     _ensure_materials(spec)
     mb = MeshBuilder()
-    mb.add_corridor(cor, spec)
+    # The frames of a long passage (step 497) are no floor, though a beam's top faces up.
+    with patch.object(MeshBuilder, "_add_passage_frames", lambda *a, **k: None):
+        mb.add_corridor(cor, spec)
     out = []
     for p in mb.polygons:
         if p.flags & FLAG_PASSABLE:

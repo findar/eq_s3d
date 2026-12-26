@@ -10,14 +10,14 @@
   },
   "seed": 2134
  },
- "seconds": 3.5,
+ "seconds": 3.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "53f6ae387ad6b606",
+ "planned": "2dce0fd1b79d841e",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "3382/3419/17150",
+  "faces": "3382/3419/17366",
   "failed": [],
   "detail": "d14d49605e63ae93"
  },
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_vaulted.attach.json": {
-   "attachments": "01403e081e72434b",
+   "attachments": "eed934b0a958c947",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_vaulted.eqg": {
@@ -38,7 +38,7 @@
    "liquid_lake_water_f04.dds": "85a563c407365bec",
    "liquid_lake_water_f05.dds": "a8210977cf9346d5",
    "lizardman_temple_ceiling.dds": "7e8fbb7a6572e4a2",
-   "ter_dungeon_vaulted.lit": "78f92c65c298f1e3",
+   "ter_dungeon_vaulted.lit": "9579497b1f355d3a",
    "liquid_lake_water_f01.dds": "7577b51e85570413",
    "dungeon_vaulted.zon": "c372449c13c9bb54",
    "liquid_lake_water_f03.dds": "e7de8f84bcc7e8b4",
@@ -47,13 +47,13 @@
    "liquid_lake_water.txt": "b9e287488c226f5c",
    "rail_clear.dds": "87a1bae81b4e74e0",
    "liquid_lake_water.dds": "2bd1644f240ff9fa",
-   "ter_dungeon_vaulted.ter": "50494643dd774866",
+   "ter_dungeon_vaulted.ter": "a7983a00234410f4",
    "lizardman_temple_frieze_wall.dds": "b025f156d78c7bdc",
    "lizardman_temple_doorframe_wall.dds": "eed1c557b4673e3e",
    "lizardman_temple_floor.dds": "1a1d82960a0d6372",
-   "(the archive)": "a149095f3993887a"
+   "(the archive)": "3fc5ed006e08dfc5"
   },
-  "dungeon_vaulted.glb": "33eb4d35483482ff",
+  "dungeon_vaulted.glb": "4fe56ed729ab93b6",
   "dungeon_vaulted.rooms.json": {
    "recipe": "a28d1280ac1cd2b7",
    "rooms": "4f53cda18c2baa0c",
@@ -71,7 +71,7 @@
    "safe_point": "fa286f032084e669",
    "materials": "8df30cbee1a018e0",
    "rooms": "84a1efcf3e1a9f72",
-   "corridors": "d56946b1cfdca717",
+   "corridors": "94ec2f39638cb27b",
    "lights": "11c1b3408f09e456",
    "regions": "77d667b5f94719dc",
    "gates": "4f53cda18c2baa0c",
@@ -93,14 +93,14 @@
   "dungeon_vaulted.zone.json": {
    "name": "225d1ae07cf65b50",
    "bounds": "34dfd756d0e31821",
-   "metrics": "9067848038407186",
+   "metrics": "9b2f6e9d6f4b7c28",
    "lights": "0bdcbfff69b51c71",
    "regions": "3acf1c42bf976dc4",
    "rooms": "b51ce1d12cc9dc25",
    "gates": "4f53cda18c2baa0c",
    "content": "8a71208e28559c2a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "22b328de105143f6",
+   "textures": "7ee8bffe2a713f56",
    "sockets": "70725cac22ca7562",
    "seeds": "eeeffa10ee5854b3",
    "layout": "50480686920b66c8",

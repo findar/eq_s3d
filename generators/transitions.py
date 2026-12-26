@@ -1276,8 +1276,10 @@ def _doorways(spec: ZoneSpec):
     ``depth`` how far its pieces stand each side), or a Bridge tube's mouth into its shaft over
     the bridged room's wall (``room`` empty, ``depth`` 0; step 290), where the shaft's walls,
     the bridged room's, meet the corridor's."""
+    from .routing import junctions
+    from .shapes.passage_frames import passage_frames
     out = []
-    rooms = {r.id: r for r in spec.rooms}
+    rooms, crossings = {r.id: r for r in spec.rooms}, junctions(spec)
     rim = max(BREACH_RIM_IN[1], BREACH_RIM_OUT)
     for cor in spec.corridors:
         bl = bridge_layout(cor, rooms) if cor.bridge else None
@@ -1309,6 +1311,9 @@ def _doorways(spec: ZoneSpec):
             across = t.y if t.along_x else t.x
             out.append((cor.id, "", 0 if t.along_x else 1, t.x if t.along_x else t.y,
                         across - cor.width / 2, across + cor.width / 2, t.depth))
+        # A long passage's frames (step 497) are a doorway's frame again: their pieces are too.
+        for f in passage_frames(spec, cor, rooms, crossings):
+            out.append((cor.id, "", 0 if f.along_x else 1, f.line, f.middle - f.half, f.middle + f.half, f.reach))
     return out
 
 

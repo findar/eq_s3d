@@ -162,6 +162,8 @@ def test_room_graph_builds_draw_recipe_textures_under_recipe(tmp_path, no_api_ke
         stats = look_stats(rgb)
         assert e["look_stats"] == {k: round(v, 4) for k, v in stats.items()}
         assert list(out_of_band(stats, theme_for(e["texture_set"]), recipe.family)) == []
+        if factory.cut_frame_wall(e["material"]):
+            continue    # cut from its wall (a long passage's frames, step 497): no recipe's paint
         colour = spec.materials[e["material"]].color
         matched = matched_of(e["material"])
         # A wall's matched tile (its frieze or panel, Dec 19) is its wall's picture, carved.

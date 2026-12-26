@@ -41,6 +41,16 @@
     "plank_units": 6.0,
     "stone_length": 2.2
   },
+  "passage_frame": {
+    "about": "The frames along a long passage (step 497). Lengths are in units for a human and grow with the passage; a part takes whole pieces of about that length. Dressed stone: the jamb and head strips of a door frame's picture, a stone about stone_length units long. A block cut from the wall: block_along pixels of rows block_across, about block_length units. Timber: the plank of the rail block, about plank_length units. A moulded band, as iron's: band_along pixels of rows band_across, at the length its recipe gives.",
+    "stone_length": 2.5,
+    "block_along": 64,
+    "block_across": [0, 32],
+    "block_length": 4.0,
+    "plank_length": 18.0,
+    "band_along": 64,
+    "band_across": [0, 256]
+  },
   "slots": [
     {
       "kind": "none",

@@ -56,6 +56,7 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     """
     from ...geometry import (_room_rects, angled, bridge_layout, built_line, corridor_route,
                              drop_end, tunnel_for, winding_legs)
+    from ...shapes.passage_frames import passage_frames
     floor_mat   = mb.material_id(spec.materials[cor.floor_material])
     wall_mat    = mb.material_id(spec.materials[cor.wall_material])
     ceiling_mat = mb.material_id(spec.materials[cor.ceiling_material])
@@ -89,7 +90,8 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
         shaft_wall=mb._bridged_wall(cor, spec),
         # A junction's square (S-430-Req-2): the legs crossing there stop at its edges.
         cuts=mb._junction_cuts(cor, spec),
-        rail=mb._rail_look(cor, spec, rooms))
+        rail=mb._rail_look(cor, spec, rooms),
+        frames=passage_frames(spec, cor, rooms, mb._junctions(spec)))
     bridge = bridge_layout(cor, rooms) if cor.bridge else None
     mb._emit_route(
         list(route.waypoints), list(route.axes), carry=z_carry,
@@ -123,6 +125,8 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     if cor.transition is not None and cor.transition.material:
         mb._trim_breach_head(cor, spec, start)
         mb._add_opening(cor, spec)
+    # A long passage's frames: after every pass that cuts its faces again.
+    mb._add_passage_frames(cor, spec, passage=passage)
     # The joint, once both its passages stand: with the later of the two.
     for j in mb._junctions(spec):
         if j.ids[1] == cor.id:
