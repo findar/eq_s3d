@@ -157,8 +157,10 @@ def test_a_described_version_keeps_library_and_every_answer_names_it(client):
     zone = first["id"]
     assert first["textures"] == "library"
     modes = _modes(out, zone, 1)
-    walls = [m for m in modes if m.endswith(("_floor", "_wall"))]
+    walls = [m for m in modes if m.endswith(("_floor", "_wall")) and not m.startswith("doorway_")]
     assert len(walls) >= 2 and all(modes[m] == "library" for m in walls), modes
+    # A stone frame is cut from its wall (S-500-Req-4): the library has no blocks, so they are ours.
+    assert modes["doorway_tomb_wall"] == "procedural", modes
     assert save_as_described(out / zone / "v1", "a small crypt with three rooms")["textures"] == "library"
     r = c.post("/api/rebuild", json={"zone": zone, "version": 1, "rooms_seed": 12345})
     assert r.status_code == 200, r.text

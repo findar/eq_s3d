@@ -84,8 +84,11 @@ def test_archive_is_the_build_renamed(one, which, short):
 
     src = {f.name: f.data for f in PfsArchive.from_file(vb.result.eqg_path).files}
     got = {f.name: f.data for f in PfsArchive.from_file(res.eqg_path).files}
-    renamed = {f"ter_{name}.ter": f"ter_{short}.ter", f"{name}.zon": f"{short}.zon"}
+    renamed = {f"ter_{name}.ter": f"ter_{short}.ter", f"ter_{name}.lit": f"ter_{short}.lit",
+               f"{name}.zon": f"{short}.zon"}
     assert sorted(got) == sorted(renamed.get(n, n) for n in src)
+    # A dungeon's stored light goes with its terrain (S-504): the client looks for it by name.
+    assert (f"ter_{short}.lit" in got) == (vb.spec.zone_type == "dungeon")
     for n, data in src.items():
         if n != f"{name}.zon":
             assert got[renamed.get(n, n)] == data, n          # byte-identical (TER included)

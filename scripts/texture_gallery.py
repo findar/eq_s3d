@@ -84,8 +84,9 @@ GROUPS: Tuple[Tuple[str, str, str], ...] = (
      "(styles/texture_recipes.json). A default dungeon draws these wherever the accepted art "
      "pack has no picture; the pack's own pictures are on the Art packs page."),
     ("doorways", "Doorway frames",
-     "The stock pictures a doorway's frame stands in (rules/doors/themes.toml [doorways]); a "
-     "default dungeon draws the accepted art pack's where it has one."),
+     "The pictures a doorway's frame stands in (rules/doors/themes.toml [doorways]): a stock "
+     "picture, of which a default dungeon draws the accepted art pack's where it has one, or "
+     "for a cut frame blocks in the colour of the wall it stands in."),
     ("liquids", "Liquids",
      "Lava and every painted liquid, pool and fall, as their animated loop "
      "(generators/textures/painters/liquids.py; which zone uses which: "
@@ -180,6 +181,7 @@ def _set_group(tex_set: str) -> str:
 
 def _room_items() -> List[Item]:
     from generators import material_zone as mz
+    from generators.textures.factory import cut_frame_wall
     from generators.textures.library import pick
 
     entries = mz.catalogue()
@@ -198,6 +200,11 @@ def _room_items() -> List[Item]:
     for name in sorted(shown):
         mat = spec.materials[name]
         uses = ", ".join(shown[name])
+        if cut_frame_wall(name) is not None:
+            img, _ = _texture(name, mat, "procedural")
+            out.append(Item("doorways", name, uses, f"blocks in the colour of {cut_frame_wall(name)}",
+                            [img]))
+            continue
         if name.startswith("doorway_"):
             img, _ = _texture(name, mat, "library")
             out.append(Item("doorways", name, uses, f"Kenney picture {pick(name)}, its own colour",

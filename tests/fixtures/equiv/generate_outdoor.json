@@ -9,7 +9,7 @@
   },
   "seed": 12
  },
- "seconds": 4.1,
+ "seconds": 3.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 2038265566,
  "attempts": 1,
@@ -46,7 +46,7 @@
    "dungeon_rock_floor.dds": "00e5c783e2a50d73",
    "veg_sapling_bark.dds": "fb190902b44a59a4",
    "rail_clear.dds": "87a1bae81b4e74e0",
-   "generate_outdoor.zon": "4f005ff542135110",
+   "generate_outdoor.zon": "ef46d085d88d6bb5",
    "wild_plains.dds": "eec9307e46a6757a",
    "wild_dirt.dds": "58ea14ce15cc87c9",
    "dungeon_rock_wall.dds": "08033630d2775a0c",
@@ -58,7 +58,7 @@
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "dungeon_rock_ceiling.dds": "08033630d2775a0c",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "ab6cdde99c80df5d"
+   "(the archive)": "baa931f916d6f5da"
   },
   "generate_outdoor.glb": "a882fd5137dd6e42",
   "generate_outdoor.map.svg": "d21fab5eb26e0880",

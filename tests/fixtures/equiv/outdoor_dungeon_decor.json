@@ -12,7 +12,7 @@
   },
   "seed": 3
  },
- "seconds": 8.6,
+ "seconds": 6.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "b51686cc6028ae27",
  "walk": {
@@ -99,13 +99,13 @@
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
    "prop_fixture_f570d88d5f.dds": "35a22c8c6103491c",
    "prop_fixture_log.mod": "7b5033e62cbd21f1",
-   "outdoor_dungeon_decor.zon": "ee8ebbb02d8ca153",
+   "outdoor_dungeon_decor.zon": "c897716c73a53e2d",
    "prop_fixture_27c15fe161.dds": "82e0de925218895a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "wild_rock.dds": "98e894592bee2267",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "69e343aad81af8d3"
+   "(the archive)": "963b128394c4a903"
   },
   "outdoor_dungeon_decor.glb": "656588277a66fe3d",
   "outdoor_dungeon_decor.rooms.json": {

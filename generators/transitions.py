@@ -5,8 +5,8 @@ and each end room's type or kind: **none**, a **seam** where the look changes at
 with a Door_Spot for the SQL export, or a **breach** broken into the finer room. A frame is a
 doorway built for a door (S-428): it stands only where the rules keep a Door_Spot
 (``door = true``), in its theme's doorway material (``rules/doors/themes.toml`` [doorways],
-:func:`doorway_material`), never a wall's; a frame drawn anywhere else is a plain opening flush
-with the wall. A Gate never frames its corridor: gates are advisory and never touch geometry, so
+:func:`doorway_material`), a stone one cut from the wall it stands in (S-500-Req-4); a frame
+drawn anywhere else is a plain opening flush with the wall. A Gate never frames its corridor: gates are advisory and never touch geometry, so
 its door hangs in a plain doorway (S-428 task 5).
 A corridor draws from its own stream, so one corridor's choice can't move another's. A form that
 can't stand gives way to a plainer one and says so in ``layout.transitions``: a build never fails
@@ -963,22 +963,37 @@ def finish_transitions(spec: ZoneSpec, styles: Mapping[str, object]) -> None:
         if t.form == BREACH:
             t.material = cor.wall_material
             continue
-        # A frame is a doorway built for a door, in its theme's doorway material, never a wall's
-        # (S-428-Req-2).
+        # A frame is a doorway built for a door, in its theme's doorway material: a pack picture no
+        # wall draws (S-428-Req-2), or blocks cut from its wall (S-500-Req-4).
         walls = [rooms[i].wall_material for i in (cor.from_room, cor.to_room) if i in rooms]
-        t.material = doorway_material(spec, walls + [cor.wall_material, t.wall_material])
+
+        def gap(room_id: str) -> float:
+            """How far the frame's line is from the room's footprint (u)."""
+            room = rooms.get(room_id)
+            if room is None:
+                return math.inf
+            return math.hypot(max(abs(t.x - room.center_x) - room.width / 2, 0.0),
+                              max(abs(t.y - room.center_y) - room.depth / 2, 0.0))
+
+        # A frame cut from its wall takes the wall it stands in: past the line, where the
+        # passage changes its look, that is the transition's own.
+        past = t.wall_material and gap(cor.to_room) < gap(cor.from_room)
+        stands_in = t.wall_material if past else cor.wall_material
+        t.material = doorway_material(spec, walls + [cor.wall_material, t.wall_material], stands_in)
         finishes = [records.get(i, {}).get("scales", {}).get("finish") for i in (cor.from_room, cor.to_room)]
         written[cor.id]["door_spot"] = _door_spot(cor, finishes)
 
 
 DOORWAYS_FILE = REPO_ROOT / "rules" / "doors" / "themes.toml"
 DOORWAY_DEFAULT = "default"
+#: In a theme's doorway list: a frame cut from the wall it stands in (S-500-Req-4).
+DOORWAY_CUT = "cut"
 
 
 def load_doorways(path=DOORWAYS_FILE) -> Dict[str, Tuple[str, ...]]:
     """``rules/doors/themes.toml`` [doorways]: each dungeon theme's doorway pack textures, best
     first, and ``default`` for a zone with none (S-428-Req-2). Every one must be a pack picture
-    of something built. Raises ``RuleSetError`` naming every failure."""
+    of something built, or ``cut`` (:data:`DOORWAY_CUT`). Raises ``RuleSetError`` naming every failure."""
     return dict(_doorways_file(str(path)))
 
 
@@ -995,6 +1010,8 @@ def _doorways_file(path: str) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
             chk.fail("doorways", theme, stems, "a list of pack texture names")
             continue
         for stem in stems:
+            if stem == DOORWAY_CUT:
+                continue                    # no picture: the frame's wall gives its colour
             if not _has(stem):              # a picture the pack names, as pick reads it
                 chk.fail("doorways", theme, stem, "a pack texture", raw=True)
             elif stem_kind(stem) != "built":
@@ -1006,24 +1023,37 @@ def _doorways_file(path: str) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
     return tuple(out.items())
 
 
-def doorway_material(spec: ZoneSpec, walls: Sequence[str]) -> str:
-    """The material a frame stands in (S-428-Req-2): the first of the zone's theme's doorway
-    pack textures (:func:`load_doorways`) no wall in *walls* draws, then the default list's,
-    as ``doorway_<stem>_wall`` (``textures.library.DOORWAY_PREFIX``), added to
-    ``spec.materials`` tinted its own picture's mean colour, so the picture keeps its colour."""
+def doorway_material(spec: ZoneSpec, walls: Sequence[str], stands_in: str = "") -> str:
+    """The material a frame stands in (S-428-Req-2), added to ``spec.materials``: the first of
+    the zone's theme's doorway list (:func:`load_doorways`) no wall in *walls* draws, then the
+    default list's.
+
+    A pack texture is ``doorway_<stem>_wall`` (``textures.library.DOORWAY_PREFIX``), tinted its
+    own picture's mean colour, so the picture keeps its colour. ``cut`` is blocks in the colour
+    of *stands_in*, the wall the frame stands in: ``doorway_<that wall>``, with its colour and
+    shader (S-500-Req-4). With no *stands_in*, ``cut`` names the blocks every such frame is
+    coloured from, which is what the artist's brief asks for."""
+    from .textures.factory import CUT_STEM
     from .textures.library import DOORWAY_PREFIX, load_png, pick
     table = load_doorways()
     taken = {pick(w, "wall") for w in walls if w}
     stems = table.get(spec.dungeon_theme or "", ()) + table[DOORWAY_DEFAULT]
     stem = next((s for s in stems if s not in taken), stems[0])
-    name = f"{DOORWAY_PREFIX}{stem}_wall"
-    if name not in spec.materials:
+    if stem == DOORWAY_CUT and stands_in in spec.materials:
+        wall = spec.materials[stands_in]
+        name, shader, color = f"{DOORWAY_PREFIX}{stands_in}", wall.shader, wall.color
+        description = f"doorway frame cut from {stands_in}"
+    else:
+        stem = CUT_STEM if stem == DOORWAY_CUT else stem
+        name = f"{DOORWAY_PREFIX}{stem}_wall"
         src = next((spec.materials[w] for w in walls if w in spec.materials), None)
+        shader = src.shader if src is not None else None
         rgb = load_png(stem).reshape(-1, 3).mean(axis=0)
-        spec.add_material(name, f"{name}.dds",
-                          **({"shader": src.shader} if src is not None else {}),
-                          color=tuple(int(round(c)) for c in rgb),
-                          description=f"doorway frame ({stem})")
+        color = tuple(int(round(c)) for c in rgb)
+        description = f"doorway frame ({stem})"
+    if name not in spec.materials:
+        spec.add_material(name, f"{name}.dds", color=color, description=description,
+                          **({"shader": shader} if shader is not None else {}))
     return name
 
 

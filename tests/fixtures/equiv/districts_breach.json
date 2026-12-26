@@ -41,6 +41,7 @@
   },
   "districts_breach.eqg": {
    "temple_rock_ceiling.dds": "95717dcb972142db",
+   "ter_districts_breach.lit": "b56d3c6e55a5070a",
    "liquid_fountain_water.dds": "f8c444557c726091",
    "cave_abandoned_floor.dds": "892942ea71a2c38a",
    "war_city_floor.dds": "a6eb5894c0c0ce2c",
@@ -64,7 +65,7 @@
    "temple_wall.dds": "8af4de02f98d2a74",
    "liquid_fountain_water_fall_f01.dds": "c73eb663cfe0eae9",
    "temple_frieze_wall.dds": "b025f156d78c7bdc",
-   "districts_breach.zon": "306737f9f9d0fec8",
+   "districts_breach.zon": "edad3d14cdba91a6",
    "liquid_fountain_water_f05.dds": "82ae9aba9e0c7383",
    "liquid_fountain_water_f04.dds": "a2ccf9ba7a0b18b8",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
@@ -77,7 +78,7 @@
    "liquid_fountain_water.txt": "395a28559b81df43",
    "ter_districts_breach.ter": "c7003ae4aa2465a7",
    "liquid_fountain_water_f07.dds": "4e227dd4ed5c789d",
-   "(the archive)": "4eadcb5d00993d3e"
+   "(the archive)": "4c459943491835e7"
   },
   "districts_breach.glb": "1d5fda9d6a20f372",
   "districts_breach.rooms.json": {

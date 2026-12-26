@@ -162,9 +162,9 @@ def stock_models(src: PfsArchive) -> List[str]:
 
 
 def export_archive(src: PfsArchive, name: str, short: str) -> PfsArchive:
-    """The exported archive: ``src``'s entries with the TER and ZON renamed for
-    ``short`` and the ZON's first model set to ``TER_<SHORT>.TER``; every other
-    entry carried through unchanged. Raises :class:`ExportError` for an archive
+    """The exported archive: ``src``'s entries with the TER, its stored light (which the client
+    looks for by the TER's name) and the ZON renamed for ``short``, and the ZON's first
+    model set to ``TER_<SHORT>.TER``; every other entry carried through unchanged. Raises :class:`ExportError` for an archive
     that holds stock models (:func:`stock_models`)."""
     stock = stock_models(src)
     if stock:
@@ -181,6 +181,8 @@ def export_archive(src: PfsArchive, name: str, short: str) -> PfsArchive:
         if low == ter_old:
             out.add(f"ter_{short}.ter", f.data)
             seen.add(ter_old)
+        elif low == f"ter_{name}.lit":
+            out.add(f"ter_{short}.lit", f.data)
         elif low == zon_old:
             zon = ZonFile.from_bytes(f.data)
             if not zon.models:

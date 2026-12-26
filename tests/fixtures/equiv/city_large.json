@@ -9,7 +9,7 @@
   },
   "seed": 3
  },
- "seconds": 0.5,
+ "seconds": 0.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "cb9d97bbe06001b3",
  "walk": {
@@ -32,13 +32,13 @@
   },
   "city_large.eqg": {
    "city_ceiling.dds": "981c46bc67a0dde1",
-   "city_large.zon": "139d910327adad6e",
+   "city_large.zon": "4aa5066c776d7248",
    "city_wall.dds": "4b29ecbb69551d61",
    "obj_eqsdoor_084.mod": "4d854476eb8b7b7d",
    "ter_city_large.ter": "d77a0306d6d6290b",
    "city_floor.dds": "27f5f5d0b56c5839",
    "eqs_door.dds": "174cf82482e8cf51",
-   "(the archive)": "ff2557cee8468c15"
+   "(the archive)": "36b00e2c29928544"
   },
   "city_large.glb": "7ae38ca85950f94d",
   "city_large.rooms.json": {

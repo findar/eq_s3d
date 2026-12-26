@@ -349,6 +349,20 @@ def frame_from_wall(structure: np.ndarray, wall: np.ndarray) -> np.ndarray:
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
 
+def cut_from_wall(blocks: np.ndarray, wall: np.ndarray) -> np.ndarray:
+    """*blocks*' light and shade in one colour, the picture *wall*'s mean, so a frame is its
+    wall's stone and each joint a darker shade of it (S-500-Req-4). On a wall brighter than the
+    blocks their light and shade keep their own strength, so a pale wall's frame is no harsher."""
+    from .procedural import with_mean
+    luma = np.array([0.2126, 0.7152, 0.0722])
+    colour = wall.reshape(-1, 3).mean(axis=0)
+    light = blocks.astype(np.float64) @ luma
+    mean = max(float(light.mean()), 1.0)
+    hold = min(1.0, mean / max(float(colour @ luma), 1.0))
+    out = np.clip(np.rint(colour * (1.0 + (light / mean - 1.0) * hold)[..., None]), 0, 255)
+    return with_mean(out.astype(np.uint8), colour)
+
+
 def _shade(h: np.ndarray, strength: float) -> np.ndarray:
     """Light a height field from the top left, as the walls' own lips are lit."""
     gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5

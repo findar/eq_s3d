@@ -3,7 +3,8 @@ exporters/eq
 ------------
 A scene as an EverQuest ``.eqg``: :func:`entries` gives its files, :func:`archive` packs them and
 :func:`export` writes the archive. They are written from the scene alone. ``extras["eq"]`` (listed in the ``scene`` package) says how
-a build spelled and ordered things; a scene without it gets plain defaults.
+a build spelled and ordered things; a scene without it gets plain defaults. A dungeon's
+archive also holds its light, a ``.lit`` for its terrain and each placed object (``light.py``).
 
 Positions, normals and UVs are 64-bit in a scene and 32-bit here, rounded to nearest.
 """
@@ -24,8 +25,10 @@ from core.ter import (FLAG_PASSABLE, MAGIC_MODEL, MAGIC_TERRAIN, POLYGON, PROP_D
 from core.ter import Material as TerMaterial
 from core.zon import (REGION_GENERIC, REGION_ICE, REGION_LAVA, REGION_PVP, REGION_WATER,
                       REGION_ZONELINE, ZonFile, ZonLight, ZonObject, ZonRegion)
+from exporters.eq.light import lit_files, srgb
 from generators.textures.dds import rgba_to_dds
-from scene import CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Material, Mesh, Model, Scene, Texture
+from scene import (CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Light, Material, Mesh, Model, Scene,
+                   Texture)
 
 _SHADER_OF = {OPAQUE: SHADER_OPAQUE, CUTOUT: SHADER_CHROMA, SEE_THROUGH: SHADER_ALPHA,
               HIDDEN: SHADER_BOUNDARY}
@@ -56,6 +59,8 @@ def entries(scene: Scene) -> Dict[str, bytes]:
     out[_model_file(scene.world)] = _ter(scene.world, scene, MAGIC_TERRAIN)
     for model in scene.models:
         out[_model_file(model)] = _ter(model, scene, MAGIC_MODEL)
+    if _stores_light(scene):
+        out.update(lit_files(scene, _model_file(scene.world)))
     return out
 
 
@@ -83,6 +88,11 @@ def archive(scene: Scene) -> PfsArchive:
 
 def _eq(thing: Any) -> dict:
     return thing.extras.get("eq", {})
+
+
+def _stores_light(scene: Scene) -> bool:
+    """Whether the archive holds the light of the scene's walls: no sky reaches them."""
+    return _eq(scene.world).get("sky") == "indoor"
 
 
 def _texture_file(texture: Texture) -> str:
@@ -176,6 +186,17 @@ def _zon(scene: Scene) -> ZonFile:
         zon.regions.append(ZonRegion(
             f"{_PREFIX_OF.get(v.kind, REGION_GENERIC)}_{v.name}", *v.centre,
             extend_x=v.half_size[0], extend_y=v.half_size[1], extend_z=v.half_size[2]))
-    for light in scene.lights:
-        zon.lights.append(ZonLight(light.name, *light.position, *light.colour, light.radius))
+    stored = _stores_light(scene)
+    zon.lights.extend(_zon_light(light, stored) for light in scene.lights)
     return zon
+
+
+def _zon_light(light: Light, stored: bool) -> ZonLight:
+    """A lamp as the client reads it (the design, "How the client lights a zone":
+    ``docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/design.md``). Its place is a
+    quarter turn from the mesh's, its colour is coded as a picture is, and the third letter of
+    its name says whether it lights the walls: ``LIB_`` does, ``LIT_``, for a zone whose walls
+    have their light ``stored``, only what moves."""
+    x, y, z = light.position
+    r, g, b = srgb(np.asarray(light.colour)).tolist()
+    return ZonLight(("LIT_" if stored else "LIB_") + light.name, -y, x, z, r, g, b, light.radius)

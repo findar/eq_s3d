@@ -76,6 +76,8 @@ import generators.wilderness.build as wb
 STEP9 = {
     ("wild", 1955208177): "62ac6fad8f44e09bbe6072c4c0278f3074764aff347c158897c6e5ff19964a34",
     ("wild", 31337): "69ae44ca98b350c4ff54cf868d120580273f419f902133ead700efb488e31d33",
+# od-3, and STEP10's od 1001, recaptured by S-504 task 1: the .zon's lamps as the client reads them;
+# with the old lamps the old pins are built.
 # Every entry of STEP9 and STEP10 recaptured by S-281 task 1 (the rim draws the pack's rock,
 # not masonry): wild_rim.dds alone; every other archive entry identical (the old picture
 # rebuilds the old bytes).
@@ -99,7 +101,7 @@ STEP9 = {
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
     # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
-    ("od", 3): "4ba867a64ba4eb3cd3e03c42e78a85d2b212e6652e4b32ae6e7caf403dfc80ab",
+    ("od", 3): "3a2fea921c8c261cc3fc831ee1ca073d4bf462c29aaaff3acf2185f4a8e9129e",
 }
 
 
@@ -173,7 +175,7 @@ STEP10 = {
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
-    ("od", 1001, "dense"): "aec5ab9712690732f5fd858fd2c4b2d8875bff6c307d0256b815e894db656fb5",
+    ("od", 1001, "dense"): "4318c822778484c44772d09a8b3e1be062cd49c03fd2fc8b5dd58b88c2bad478",
 }
 
 

@@ -150,8 +150,9 @@ def test_a_packs_prop_is_exported():
 def test_a_light(made):
     light, = made.doc["extensions"]["KHR_lights_punctual"]["lights"]
     assert light["range"] == pytest.approx(40 * M)
-    assert light["color"] == pytest.approx([1.0, 0.0508761 / 0.2140411, 0.0])
-    assert light["intensity"] == pytest.approx(0.2140411 * gltf.LIGHT_PER_METRE * 40 * M)
+    # The scene's colour (0.5, 0.25, 0) is linear light, as glTF's is: nothing is decoded.
+    assert light["color"] == pytest.approx([1.0, 0.25 / 0.5, 0.0])
+    assert light["intensity"] == pytest.approx(0.5 * gltf.LIGHT_PER_METRE * 40 * M)
 
 
 def test_the_collider_is_the_solid_triangles(made):

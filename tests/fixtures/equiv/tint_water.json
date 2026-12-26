@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 6.0,
+ "seconds": 4.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "2976d79ed54ee7ef",
  "walk": {
@@ -42,12 +42,13 @@
    "water_floor.dds": "c111ab6b657f735e",
    "liquid_sea_water_f01.dds": "e756b0d78206bcd5",
    "liquid_sea_water_f03.dds": "a73906ccb68b572e",
+   "ter_tint_water.lit": "b466846891a3b4ce",
    "liquid_sea_water.txt": "1d48957694560e7d",
    "liquid_sea_water_f02.dds": "bc3ddb2debe49fe3",
    "ter_tint_water.ter": "6199670dfa45f14e",
    "liquid_sea_water.dds": "460f31b4d50ebdea",
-   "tint_water.zon": "ac4c4e8c6c0de3ce",
-   "(the archive)": "78a5c1bd844900ad"
+   "tint_water.zon": "6365110ebdff5981",
+   "(the archive)": "4d2015a52be722f5"
   },
   "tint_water.glb": "ae87d8e7d19d403c",
   "tint_water.rooms.json": {

@@ -16,6 +16,7 @@ from core.pfs import PfsArchive
 from core.ter import TerFile
 from core.zon import ZonFile
 from generators.layout import room_links
+from tests.test_file_light import scene_lamps
 
 
 class TestZoneSpec:
@@ -541,14 +542,15 @@ class TestBuilder:
         arc = PfsArchive.from_file(result.eqg_path)
         zon = ZonFile.from_bytes(arc.get("lighttest.zon"))
         # The three rooms' lights, then the entryway's by its landing (step 363).
-        assert [lt.name for lt in zon.lights] == [lt.id for lt in spec.lights] + ["entry_light"]
+        lamps = scene_lamps(zon)
+        assert [lt.name for lt in lamps] == [lt.id for lt in spec.lights] + ["entry_light"]
         assert len(spec.lights) == 3
         # S-363-Req-1: the landing is in its reach, the light under the passage's ceiling.
         import math
         from generators.layout import entryway_of
-        entry, cor = zon.lights[-1], entryway_of(spec)
-        assert math.dist((entry.x, entry.y, entry.z), spec.safe_point) <= entry.radius
-        assert cor.to_z < entry.z < cor.to_z + cor.height
+        entry, cor = lamps[-1], entryway_of(spec)
+        assert math.dist(entry.position, spec.safe_point) <= entry.radius
+        assert cor.to_z < entry.position[2] < cor.to_z + cor.height
 
     def test_fill_light_reaches_props_no_light_reaches(self):
         """S-363-Req-2: a room's Props out of every light's reach get a fill light that

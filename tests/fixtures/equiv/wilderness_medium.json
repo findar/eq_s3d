@@ -18,7 +18,7 @@
    "trees": "dense"
   }
  },
- "seconds": 6.2,
+ "seconds": 6.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6ebfb3a0796ee83c",
  "walk": {
@@ -76,7 +76,7 @@
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
    "veg_broadleaf_leaf.dds": "03c761447fdb3aed",
    "veg_sapling_bark.dds": "f59d5e584698268f",
-   "wilderness_medium.zon": "b9e22035638f17b0",
+   "wilderness_medium.zon": "7e11037f4624db53",
    "wild_mud.dds": "6f4d43599dfb2501",
    "liquid_lake_water_f02.dds": "48991b1164bbebec",
    "liquid_lake_water.txt": "b9e287488c226f5c",
@@ -117,7 +117,7 @@
    "wild_rock.dds": "98e894592bee2267",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "ac95eaec1138d8e2"
+   "(the archive)": "aac989663f198442"
   },
   "wilderness_medium.glb": "f9fdce0a51151eee",
   "wilderness_medium.rooms.json": {
