@@ -6,6 +6,7 @@
 place = 110
 colours_hold = "every zone"
 tint = "ice"
+rock_ground = true
 beside = ["fortress", "warren", "temple", "tomb", "wizard_lair", "cave"]
 against = ["sunken_ruin", "lava_forge"]
 

@@ -200,7 +200,7 @@ def _spec_hash(spec) -> str:
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "7044acacf561450aeca2b22bcf0d7f37afc65635abb00f72c3458ab07b98bc56"),
+                   "6f02b4ed743f7e9c56005d47c65f250749668c793234ed91443e4b6f12abdffa"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
@@ -208,7 +208,7 @@ GOLDENS = {
     # builds flush, as with no tag.
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "9dc7f921211df047193bdb69f7afaa34f5dca57b9f09c7d4dff4cfc9be5cf9bf"),
+               "f435a227989019e4bfe2ed47ab8e1529a8275235145a0a5908a0f3d34fb2985e"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
@@ -240,7 +240,7 @@ GOLDENS = {
 # colour and words move, and nothing else.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "79a3c030d3ed3c2ce852b19d291186421878b1a798545dd983a1a3dfb4385992"),
+               "d4c39b420f1babbc16db8f8cf20f43eb4e8f333b68811693c5076134abcd56b8"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -268,10 +268,12 @@ GOLDENS = {
     # not a vertical rule, so it fires at flat too), so the graph and every room move.
     # Recaptured at the merge of S-455 task 10 with S-406 task 6: both changes together
     # (24c8b673 with the hall alone, 8b9a6b1c with the roofs alone).
+    # Recaptured by S-500 task 15: a fallen rock in a laid room names its rock, a material more.
+    # classic_eq, temple, warren and ogre again by S-502 task 9: only the rooms' Features and heights.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "655be4bcf7b3e124c9985cee47a5587494b152ac7e7af40a26f2403cc8a986e0"),
+             "2071ad5cbfdbbaebf46490fe99349451cb1209f5727b806dc10cb092a62a577f"),
 }
 
 

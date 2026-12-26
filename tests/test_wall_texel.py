@@ -15,8 +15,9 @@ Two measures over a build's wall faces (a vertical face of a wall material):
   it by other than a whole repeat: the texture breaks there.
 
 A rock wall's picture is drawn wider or narrower along the wall, so that a whole number of
-pictures goes round its room (S-494-Req-7), and a boulder's faces are not walls here: its
-picture is one unrolled rock, which ``tests/test_boulders.py`` judges.
+pictures goes round its room, and round a pillar, plinth or dais in it (S-494-Req-7,
+``FeatureMesh._width_round``). A boulder's faces are not walls here: its picture is one
+unrolled rock, which ``tests/test_boulders.py`` judges.
 
 Seeds 1-40 cycle through several races and themes; each is a plain build (no gate), as
 the planner makes it from a ZonePlan, so the sweep covers what the generator draws.

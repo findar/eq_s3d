@@ -19,6 +19,10 @@
     "sill": {"top": 34, "foot": 236, "slabs": 5, "walls": 2},
     "skull_course": {"top": 26, "rope": 72, "band": 208, "foot": 232, "skulls": 4, "stone": 128}
   },
+  "liquid": {
+    "about": "A liquid nobody has painted yet, or whose pack gives no size (S-500-Req-12): in a dungeon one repeat of its loop is laid this many units across, falling water too, the size the painted liquids are laid at. Elsewhere it stays at the mesh's 100.",
+    "dungeon_repeat": 40
+  },
   "vault": {
     "about": "A laid roof's panels, how many lie along one side of the tile by the vault recipe's layout: a rib vault's bays and a coffered roof's coffers. Every other layout is one panel, the whole picture. The painter draws them and the roof is set out from its walls in whole ones (S-493-Req-5).",
     "panels": {"rib": 2, "coffered": 4}
@@ -139,7 +143,7 @@
       "name": "Liquid surface",
       "repeats": "both",
       "layout": "tile",
-      "what": "Water, lava, slime and the other liquids, one file a liquid, named by the liquid (liquid_dark_water, liquid_blood; water falling down a shaft, the same name and _fall), shared by every theme that has it. A loop, painted by us where no pack has it, so there is no template. The pack says how large it is laid (repeat, in units; else 100). Tiles both ways."
+      "what": "Water, lava, slime and the other liquids, one file a liquid, named by the liquid (liquid_dark_water, liquid_blood; water falling down a shaft, the same name and _fall), shared by every theme that has it. A loop, painted by us where no pack has it, so there is no template. The pack says how large it is laid (repeat, in units); with none, in a dungeon it is laid at 40 units and elsewhere at 100. Tiles both ways."
     },
     {
       "kind": "ground",

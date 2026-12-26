@@ -71,7 +71,9 @@ def test_a_human_fortress_room_with_plinths_stands_taller():
     # with a lifted one, room_4.
     spec = _spec(17, "human", "fortress")
     room = next(r for r in spec.rooms if r.id == "room_4")
-    assert sorted(f.kind for f in room.features) == ["plinth", "plinth"]
+    # Since S-502 task 9 its bare floor also takes pillars, last in the list, left off here.
+    own = room.features[:len(room.features) - spec.layout["rooms"]["room_4"].get("bare_pillars", 0)]
+    assert sorted(f.kind for f in own) == ["plinth", "plinth"]
     plain, lifted = spec.layout["rooms"]["room_4"]["pillar_lift"]
     assert room.height == lifted == pytest.approx(plain * semantics.PILLAR_LIFT)
 

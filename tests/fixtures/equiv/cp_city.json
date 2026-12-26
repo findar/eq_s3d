@@ -12,7 +12,7 @@
   "seed": 462,
   "export": "arena2"
  },
- "seconds": 0.2,
+ "seconds": 0.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "3cee53bde0e06f84",
  "walk": {
