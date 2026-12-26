@@ -508,7 +508,9 @@ The material keeps its name, so only its picture changes. A pack is asked for a 
 zone draws, `liquid_dark_water` or `liquid_blood`, and `liquid_water` fills any water no pack has
 painted by its own name. Its entry may say how many units one repeat covers (`repeat`), else it is
 100: a pool, its column's foot and the falling water are each laid at their own picture's size
-([step 503](slices/S-503-picked-liquids/archive.md)).
+([step 503](slices/S-503-picked-liquids/archive.md)). The default pack has lava, dark water, dark water
+falling down a shaft, and green slime, each a painted loop that repeats every 40 units; the other
+liquids are our own.
 
 A water column's pour is one sheet: a closed tube from its lip's line to the column's whole top
 ring, with no cap, each ring point joined to the lip point beside it (`generators/shafts.py`
