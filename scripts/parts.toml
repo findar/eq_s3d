@@ -175,6 +175,7 @@ modules = [
     "generators.shapes.measures",
     "generators.shapes.passages",
     "generators.shapes.pits",
+    "generators.shapes.relax",
     "generators.shapes.routes",
     "generators.shapes.spirals",
     "generators.shapes.stairs",

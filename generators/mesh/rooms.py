@@ -1453,6 +1453,20 @@ def add_room(mb, room: RoomSpec, spec: ZoneSpec,
                       {mb._material_index[c.material] for c in fades if c.material in mb._material_index})
     mb._lay_floor_grid(room, spec, first, covers or ())
     mb._lay_roof_grid(room, spec, first)
+    _relax_rock_roof(mb, room, spec, first)
+
+
+def _relax_rock_roof(mb, room: RoomSpec, spec: ZoneSpec, first: int) -> None:
+    """A rock roof's picture keeps its size where the roof slopes (S-493-Req-6): the
+    down-facing faces of the room's ceiling material from polygon ``first`` on, where that
+    material is natural rock, earth or ice. A laid roof keeps the grid it is set out on."""
+    from ..textures.recipes import NATURAL, resolve
+    from .floors import _faces_down
+    recipe = resolve(room.ceiling_material)
+    index = mb._material_index.get(room.ceiling_material)
+    if recipe is None or recipe.family not in NATURAL or index is None:
+        return
+    mb._relax_pictures(first, [p.material == index and _faces_down(mb, p) for p in mb.polygons[first:]])
 
 
 def _add_room_shell(mb, room: RoomSpec, spec: ZoneSpec,

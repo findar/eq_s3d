@@ -746,6 +746,8 @@ class MeshBuilder:
 
     _lay_roof_grid = _floors._lay_roof_grid
 
+    _relax_pictures = _floors._relax_pictures
+
     _floor_grids = _floors._floor_grids
 
     _grid_faces = _floors._grid_faces
