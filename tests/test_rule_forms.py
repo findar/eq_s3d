@@ -106,7 +106,7 @@ def test_a_nested_array_inside_a_named_table():
 def test_named_entries_added_to_each_family():
     _edit(PURPOSES, lambda d: d["purposes"]["fortress"]["kinds"]["chamber"].append("shrine"))
     _edit(TAGS, lambda d: d["tags"].update(moss={"about": "mossy", "filter": "prefer"}))
-    _edit(MATERIALS, lambda d: d["roles"].update(mossy={"about": "moss", "looks": ["water"]}))
+    _edit(MATERIALS, lambda d: d["roles"].update(mossy={"about": "moss", "looks": ["ice"]}))
 
 
 # --- What the form shows about each field (the form rework) ---------------------------------
