@@ -38,6 +38,8 @@ def _floor_tris(spec, cor):
     """The floor triangles ``add_corridor`` lays for ``cor`` alone: (3 x (x, y, z))."""
     _ensure_materials(spec)
     mb = MeshBuilder()
+    # The frames of a long passage (step 497) are no floor, though a beam's top faces up.
+    mb._add_passage_frames = lambda *a, **k: None
     mb.add_corridor(cor, spec)
     out = []
     for p in mb.polygons:

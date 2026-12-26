@@ -400,6 +400,9 @@ def _look_459_3():
     for cid in ("corr_2", "corr_10"):
         cor = next(c for c in spec.corridors if c.id == cid)
         mb = MeshBuilder()
+        # The walls alone: a long passage's frames (step 497) stand on them, and are no piece of
+        # them.
+        mb._add_passage_frames = lambda *a, **k: None
         mb.add_corridor(cor, spec)
         out[cid] = (cor.path, leg_walls(mb))
     return out
