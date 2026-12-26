@@ -24,6 +24,32 @@ def _lay_floor_grid(mb, room: RoomSpec, spec: ZoneSpec, first: int, covers) -> N
     mb._grid_faces(first, {room.floor_material, *(c.material for c in covers)}, origin)
 
 
+def _lay_roof_grid(mb, room: RoomSpec, spec: ZoneSpec, first: int) -> None:
+    """A laid roof is set out from its room's walls (S-493-Req-5, ``covered.roof_grid``):
+    every down-facing face of the room's ceiling material from polygon ``first`` on maps
+    its UVs from the roof's own grid, ``u = (x - ox) * scale``, ``v = (y - oy) * scale``
+    (seen from below, so v runs the other way from a floor's)."""
+    from ..covered import roof_grid
+    origin = roof_grid(room, spec)
+    index = mb._material_index.get(room.ceiling_material)
+    if origin is None or index is None:
+        return
+    picked = [p.material == index and _faces_down(mb, p) for p in mb.polygons[first:]]
+    mb._grid_polys(first, picked, origin, v_sign=1.0)
+
+
+def _faces_down(mb, p: Polygon) -> bool:
+    """Whether triangle *p* looks down at all, however steep: a roof's face, not an upright
+    wall's. Not ``_faces_up`` turned over, whose 60 degree limit would leave a roof's steep
+    faces on the world's grid beside flatter ones on the room's, and the picture would jump
+    where the two meet."""
+    a, b, c = (mb.vertices[i] for i in (p.v1, p.v2, p.v3))
+    ux, uy, uz = b.x - a.x, b.y - a.y, b.z - a.z
+    vx, vy, vz = c.x - a.x, c.y - a.y, c.z - a.z
+    nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+    return nz < -0.001 * math.sqrt(nx * nx + ny * ny + nz * nz)
+
+
 def _floor_grids(mb, spec: ZoneSpec):
     """``covered.floor_grids`` for *spec*, worked out once per spec this builder builds."""
     from ..covered import floor_grids
@@ -43,8 +69,9 @@ def _grid_faces(mb, first: int, names, origin) -> None:
                    origin)
 
 
-def _grid_polys(mb, first: int, picked, origin) -> None:
-    """``_grid_faces`` over the polygons from *first* on whose flag in *picked* is set."""
+def _grid_polys(mb, first: int, picked, origin, v_sign: float = -1.0) -> None:
+    """``_grid_faces`` over the polygons from *first* on whose flag in *picked* is set;
+    ``v_sign`` is -1 for faces seen from above and 1 for faces seen from below."""
     ox, oy = origin
     polys = mb.polygons[first:]
     if not any(picked):
@@ -70,7 +97,7 @@ def _grid_polys(mb, first: int, picked, origin) -> None:
             if i not in done:
                 done.add(i)
                 v = mb.vertices[i]
-                v.u, v.v = (v.x - ox) * scale, -(v.y - oy) * scale
+                v.u, v.v = (v.x - ox) * scale, v_sign * (v.y - oy) * scale
 
 
 def _lay_corridor_grid(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:

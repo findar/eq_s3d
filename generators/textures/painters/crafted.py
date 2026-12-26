@@ -35,7 +35,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import SIZE, ashlar, bond_layout, cells, fbm, per_cell, register, shade, speckle, to_uint8
-from ..sheet import ossuary_rules
+from ..sheet import ossuary_rules, vault_panels
 
 DEFAULTS = {
     "bones": {"layout": "stack", "bands": 2},
@@ -709,9 +709,10 @@ def vault(params, base_color, seed):
         tone = tone + (0.5 - course) * 0.22
         tone = np.where(course > 0.86, tone - 0.25, tone)
     elif layout == "rib":
-        u, v = (X % 128) - 64, (Y % 128) - 64
+        bay = SIZE // vault_panels("rib")
+        u, v = (X % bay) - bay // 2, (Y % bay) - bay // 2
         diag = np.minimum(np.abs(u - v), np.abs(u + v)) / np.sqrt(2)
-        trans = np.minimum(64 - np.abs(u), 64 - np.abs(v))
+        trans = np.minimum(bay // 2 - np.abs(u), bay // 2 - np.abs(v))
         rib = np.minimum(diag, trans)
         h = np.clip(1 - rib / 7, 0, 1) ** 0.6
         web = 0.55 + (fbm(rng, 8, 4) - 0.5) * 0.18
@@ -725,8 +726,9 @@ def vault(params, base_color, seed):
         boss = np.maximum(boss, _dome(_ellipse(192, 64, 9, 9)))
         tone = np.where(boss > 0, 0.55 + _emboss(boss * 10, 0.1), tone)
     elif layout == "coffered":
-        u, v = (X % 64) - 32, (Y % 64) - 32
-        inset = 32 - np.maximum(np.abs(u), np.abs(v))
+        coffer = SIZE // vault_panels("coffered")
+        u, v = (X % coffer) - coffer // 2, (Y % coffer) - coffer // 2
+        inset = coffer // 2 - np.maximum(np.abs(u), np.abs(v))
         h = np.select([inset < 5, inset < 9, inset < 13], [1.0, 0.66, 0.33], 0.0)
         tone = _stone(rng, p["grain"]) + _emboss(h * 6, 0.12) - (1 - h) * 0.1
         rose = _dome(_ellipse(32, 32, 7, 7)) + 0 * Y

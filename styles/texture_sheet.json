@@ -21,6 +21,10 @@
     "sill": {"top": 34, "foot": 236, "slabs": 5, "walls": 2},
     "skull_course": {"top": 26, "rope": 72, "band": 208, "foot": 232, "skulls": 4, "stone": 128}
   },
+  "vault": {
+    "about": "A laid roof's panels, how many lie along one side of the tile by the vault recipe's layout: a rib vault's bays and a coffered roof's coffers. Every other layout is one panel, the whole picture. The painter draws them and the roof is set out from its walls in whole ones (S-493-Req-5).",
+    "panels": {"rib": 2, "coffered": 4}
+  },
   "matched": {
     "about": "A wall's matched tiles (the user, Dec 19): its own picture with a carved band (frieze) or a carved panel cut into it, the rest pixel for pixel the wall's.",
     "frieze_px": 56.0,

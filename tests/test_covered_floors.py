@@ -12,11 +12,13 @@ from analyzer.floor_seams import OFF, floor_seams
 from generators.builder import assign_texel_densities, surface_of
 from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, HALF_TILE_H, ROW_TILES, WORLD, band_rect,
                                 band_rows, band_step, breach_covers, floor_covers, floor_grids, laid_tile,
-                                ruin_reach, tile_of, whole_tiles)
-from generators.geometry import MeshBuilder, _split_convex, build_mesh
+                                ruin_reach, roof_grids, tile_of, whole_tiles)
+from core.ter import Vertex
+from generators.geometry import MeshBuilder, Polygon, _split_convex, build_mesh
 from generators.textures.library import kind
 from generators.transitions import breach_hosts
-from generators.zone_spec import RoomSpec
+from generators.outline import Outline
+from generators.zone_spec import RoomSpec, ZoneSpec
 from generators.layout import LayoutGenerator, class_band, room_links
 
 PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
@@ -1505,3 +1507,109 @@ def test_a_covered_districts_corridors_and_stairs_wear_its_cover():
                            np.array([v.z for v in vs]))                 # a hall reads heights (S-356)
         assert np.allclose([1.0 - v.su for v in vs], want, atol=1e-6), cid
     assert not [s for s in floor_seams(spec, mb) if s.kind == OFF]
+
+
+#: A coffer of the test roof (u): its picture repeats every 28 u and holds four a side.
+COFFER = 7.0
+
+
+def _roofed(width, depth, ceiling="fortress_ceiling", outlined=False):
+    """One room ``width`` by ``depth`` u, built under a ``ceiling`` whose picture repeats
+    every 28 u; ``outlined``, an eight-sided Outline that reaches all four of its Box's sides.
+    Returns its spec and its built mesh."""
+    spec = ZoneSpec(name="roof", zone_type="dungeon", seed=1)
+    for name in ("fortress_floor", "fortress_wall", ceiling):
+        spec.add_material(name, f"{name}.dds").texel_density = 28.0
+    room = RoomSpec(id="r", center_x=3.7, center_y=-5.1, width=width, depth=depth, height=30.0)
+    room.floor_material, room.wall_material = "fortress_floor", "fortress_wall"
+    room.ceiling_material = ceiling
+    if outlined:
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        cut = 8.0
+        verts = [(x0 + cut, y0), (x1 - cut, y0), (x1, y0 + cut), (x1, y1 - cut),
+                 (x1 - cut, y1), (x0 + cut, y1), (x0, y1 - cut), (x0, y0 + cut)]
+        room.outline = Outline(verts=verts, cells=[list(range(8))], core=(x0 + cut, y0 + cut, x1 - cut, y1 - cut))
+    spec.rooms.append(room)
+    return spec, build_mesh(spec)
+
+
+def _roof_origins(spec, mb):
+    """The points the roof's UVs map from, ``(x - u / scale, y - v / scale)`` of every corner of
+    the down-facing faces of the room's ceiling."""
+    index = mb._material_index[spec.rooms[0].ceiling_material]
+    scale = mb._uv_scale[index]
+    out = []
+    for p in mb.polygons:
+        if p.material == index and mb._faces_up(Polygon(p.v1, p.v3, p.v2, p.material, p.flags)):
+            out += [(v.x - v.u / scale, v.y - v.v / scale)
+                    for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3))]
+    assert out
+    return out
+
+
+def _panel_at_walls(spec, origin):
+    """Where each of the room's walls falls in the roof's panels: how far into a panel the grid
+    from ``origin`` is at the low and the high wall, per axis (0 is a panel's edge)."""
+    (x0, y0, _), (x1, y1, _) = spec.rooms[0].bounds
+    return [(((lo - o) / COFFER) % 1.0, ((hi - o) / COFFER) % 1.0)
+            for lo, hi, o in ((x0, x1, origin[0]), (y0, y1, origin[1]))]
+
+
+def _off_an_edge(at):
+    return min(at, 1.0 - at)
+
+
+@pytest.mark.parametrize("outlined", [False, True])
+def test_a_roof_of_whole_panels_starts_one_on_each_wall(outlined):
+    spec, mb = _roofed(8 * COFFER, 6 * COFFER, outlined=outlined)
+    origin = roof_grids(spec)["r"]
+    for low, high in _panel_at_walls(spec, origin):
+        assert _off_an_edge(low) < 0.01 and _off_an_edge(high) < 0.01
+    for at in _roof_origins(spec, mb):
+        assert at == pytest.approx(origin, abs=0.01)
+
+
+def test_a_roof_a_little_off_whole_shares_the_difference():
+    spec, mb = _roofed(8.03 * COFFER, 5.96 * COFFER)
+    (x_low, x_high), (y_low, y_high) = _panel_at_walls(spec, _roof_origins(spec, mb)[0])
+    assert x_low == pytest.approx(1 - 0.015, abs=1e-3) and x_high == pytest.approx(0.015, abs=1e-3)
+    assert y_low == pytest.approx(0.02, abs=1e-3) and y_high == pytest.approx(1 - 0.02, abs=1e-3)
+
+
+def test_a_roof_that_cannot_be_whole_is_cut_the_same_at_both_walls():
+    spec, mb = _roofed(11.14 * COFFER, 9.5 * COFFER)
+    for (low, high), cut in zip(_panel_at_walls(spec, _roof_origins(spec, mb)[0]), (0.57, 0.75)):
+        assert 1 - low == pytest.approx(cut, abs=0.01) and high == pytest.approx(cut, abs=0.01)
+
+
+@pytest.mark.parametrize("ceiling", ["cave_ceiling", "city_ceiling", "nothing_painted"])
+def test_a_roof_that_is_not_laid_keeps_the_worlds_grid(ceiling):
+    """Rock, a city's sky and a material with no recipe."""
+    spec, mb = _roofed(11.14 * COFFER, 9.5 * COFFER, ceiling=ceiling)
+    assert roof_grids(spec) == {}
+    for at in _roof_origins(spec, mb):
+        assert at == pytest.approx((0.0, 0.0), abs=0.01)
+
+
+def test_a_steep_roof_face_is_set_out_with_the_flat_one_beside_it():
+    """Two down-facing faces of the ceiling share an edge, one flat and one at 70 degrees, each
+    with its own two corners there as a room's shell makes them: both take the room's grid, so
+    the picture runs across the edge."""
+    spec, mb = _roofed(11.14 * COFFER, 9.5 * COFFER)
+    room = spec.rooms[0]
+    index = mb._material_index[room.ceiling_material]
+    scale = mb._uv_scale[index]
+    first = len(mb.polygons)
+
+    def face(*points):
+        at = len(mb.vertices)
+        mb.vertices += [Vertex(x, y, z, u=x * scale, v=y * scale) for x, y, z in points]
+        mb.polygons.append(Polygon(at, at + 1, at + 2, index, 0))
+
+    face((0.0, 0.0, 30.0), (0.0, 4.0, 30.0), (4.0, 0.0, 30.0))       # flat
+    face((0.0, 0.0, 30.0), (4.0, 0.0, 30.0), (0.0, -1.0, 27.25))     # 70 degrees
+    mb._lay_roof_grid(room, spec, first)
+    flat, steep = [{(v.x, v.y, v.z): (v.u, v.v) for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3))}
+                   for p in mb.polygons[first:]]
+    for end in [(0.0, 0.0, 30.0), (4.0, 0.0, 30.0)]:
+        assert steep[end] == pytest.approx(flat[end]), end

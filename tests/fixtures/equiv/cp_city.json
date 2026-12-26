@@ -19,7 +19,7 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "262/262/1216",
+  "faces": "256/256/1192",
   "failed": [],
   "detail": "dc503cfd68fa99db"
  },
@@ -47,11 +47,11 @@
    "city_ceiling.dds": "981c46bc67a0dde1",
    "cp_city.zon": "967f56f10770a696",
    "city_wall.dds": "4b29ecbb69551d61",
-   "ter_cp_city.ter": "a719a84bdda87374",
+   "ter_cp_city.ter": "fffce0f0ce87b8c1",
    "city_floor.dds": "27f5f5d0b56c5839",
-   "(the archive)": "0060ce8679d8c8bb"
+   "(the archive)": "f8939395b6875c1a"
   },
-  "cp_city.glb": "0e439c3ac09404bc",
+  "cp_city.glb": "a399a0e922e7555a",
   "cp_city.rooms.json": {
    "recipe": "a95628886d183e57",
    "rooms": "4f53cda18c2baa0c",
@@ -90,14 +90,14 @@
   "cp_city.zone.json": {
    "name": "f377cbf5ea4de913",
    "bounds": "0509b7bb44d1246e",
-   "metrics": "1b24cd05e0a2d408",
+   "metrics": "795dea466c439f03",
    "lights": "f113e918fe2c5a30",
    "regions": "4f53cda18c2baa0c",
    "rooms": "5a82f24367935242",
    "gates": "4f53cda18c2baa0c",
    "content": "d53299108cfb9587",
    "zone_type": "b295162ccd7483bc",
-   "textures": "3baa03cfc32c0b6c",
+   "textures": "95a67de134df640d",
    "sockets": "f87a9bd040835b65",
    "seeds": "d57eaeb442f9c07c",
    "layout": "6892a960005ef2f6"
@@ -107,21 +107,21 @@
    "city_wall.dds": "4b29ecbb69551d61",
    "city_floor.dds": "27f5f5d0b56c5839",
    "arena2.zon": "ba0402b5a106ad53",
-   "ter_arena2.ter": "a719a84bdda87374",
-   "(the archive)": "2e1092d80d583841"
+   "ter_arena2.ter": "fffce0f0ce87b8c1",
+   "(the archive)": "813e4c6e19ecd809"
   },
   "export/arena2/arena2.sql": "9fca75d9e658e48f",
   "export/arena2/arena2.zone.json": {
    "name": "f377cbf5ea4de913",
    "bounds": "0509b7bb44d1246e",
-   "metrics": "1b24cd05e0a2d408",
+   "metrics": "795dea466c439f03",
    "lights": "f113e918fe2c5a30",
    "regions": "4f53cda18c2baa0c",
    "rooms": "5a82f24367935242",
    "gates": "4f53cda18c2baa0c",
    "content": "d53299108cfb9587",
    "zone_type": "b295162ccd7483bc",
-   "textures": "3baa03cfc32c0b6c",
+   "textures": "95a67de134df640d",
    "sockets": "f87a9bd040835b65",
    "seeds": "d57eaeb442f9c07c",
    "layout": "6892a960005ef2f6",

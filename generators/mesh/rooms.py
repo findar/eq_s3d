@@ -1382,6 +1382,7 @@ def add_room(mb, room: RoomSpec, spec: ZoneSpec,
         mb._bare_lips(room, start, lips, floor_mat,
                       {mb._material_index[c.material] for c in fades if c.material in mb._material_index})
     mb._lay_floor_grid(room, spec, first, covers or ())
+    mb._lay_roof_grid(room, spec, first)
 
 
 def _add_room_shell(mb, room: RoomSpec, spec: ZoneSpec,
