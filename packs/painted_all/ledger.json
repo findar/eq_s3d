@@ -887,12 +887,12 @@
    "style": "2a4210c035b53b9b"
   },
   "ice_wall.png": {
-   "accepted": "2026-12-25",
-   "candidate": 0,
+   "accepted": "2026-12-26",
+   "candidate": 7,
    "fingerprint": "0d736519354590e419b3befafa8d53782b746be452acdf2430fb43d144e4d1e5",
    "method": "folds",
-   "seed": 1,
-   "sha256": "5bac34d2b60203819a6373e3084a5fdcb7c53c75188ae8fa4e3a6a3681e7ce2e",
+   "seed": 31,
+   "sha256": "2056226b36d96591996ef558f7ec16b81b5cb9dd36d1cb5c3bc6abb180224d7a",
    "style": "2a4210c035b53b9b"
   },
   "lava_floor.png": {
