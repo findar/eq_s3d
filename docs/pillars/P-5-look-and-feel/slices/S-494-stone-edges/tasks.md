@@ -69,7 +69,7 @@ Expected merges into master: 4.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/features.py` (`_add_solid`, `_add_features` only), `tests/test_feature_mesh.py`, `tests/test_wall_texel.py` (which faces it measures); the corpus and pins, re-recorded
 
-- [ ] 12. Small slips at doors and corners
+- [x] 12. Small slips at doors and corners
   - Card: [cards/12-door-slips.md](cards/12-door-slips.md)
   - Type: agent · Size: S · Depends: S-493/7, S-497/18
   - Held: allowed by the lead, in the gap before phase 5's step 5
