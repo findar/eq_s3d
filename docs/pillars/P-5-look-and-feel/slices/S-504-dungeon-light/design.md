@@ -60,6 +60,18 @@ What is left is mostly the big flat faces, which take light only at their corner
 
 [Step 499](../../../P-9-engineering/slices/S-499-opens-in-both/tasks.md)'s look asks whether the client shows it so.
 
+## The colour of a room's lamp
+
+Picked on 2026-12-26: each lamp keeps its hue and loses half its colour, at the brightness it had ([card 3](cards/03-rooms.md)). Measured in seven dungeons, from two corners of every room, with brightness taken out:
+
+| Lamps | The stone is off its own colour by (Lab) | Stone that turns from warm to cold or back | Two rooms differ by (Lab) |
+|---|---|---|---|
+| before | 12.2 | 34% | 13.9 |
+| as picked | 5.6 | 9% | 6.1 |
+| nearly white everywhere | 3.4 | 1% | 2.6 |
+
+So a bone room still looks colder than a barracks, by less than half of what it did.
+
 ## How bright
 
 As bright as today. Measured on 2026-12-26: twenty of the client's newer dungeons, and one of ours in each theme (16 rooms, today's lamps, all light stored). Each was drawn from five places a player can stand in, by the client's own sum. The mean level of the picture, of 255:
