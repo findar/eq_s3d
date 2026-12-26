@@ -12,3 +12,6 @@
 ## Follow-ups
 
 ## Notes
+
+- A pack's `repeat` doesn't reach a wilderness lake: `generators/wilderness/water.py` lays it at a fixed 128 units. The first release is dungeons only.
+- A themed liquid's brief still has the plain material's words and base colour (the tomb's ectoplasm reads "still dark cave water surface"): put it right before those liquids are painted.

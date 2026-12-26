@@ -16,9 +16,9 @@ Read on 2026-12-25, on the code step 501 leaves:
 
 ## Done when
 - [x] **By what it is drawn as.** The packs are asked for the liquid a material is drawn as, by its texture's name. Where none has it, for the material's own name, but only where that is no liquid of its own: `liquid_water` in a pack fills any water nobody has painted, and `liquid_slime` is green slime and nothing else. One function beside `paint_name` says so, and all four places ask it.
-- [ ] **How large.** A liquid's entry in `[textures]` may have `repeat = 40`, the units one repeat of its picture covers: a number, over 0 and at most 200. `packs/sheets.py` reads it and names a wrong one; `scripts/check_pack.py` refuses it on anything but a liquid; `packs/__init__.py` has it in its table and its example. A liquid drawn from such a picture is laid at that size. Every other liquid stays at 100.
+- [x] **How large.** A liquid's entry in `[textures]` may have `repeat = 40`, the units one repeat of its picture covers: a number, over 0 and at most 200. `packs/sheets.py` reads it and names a wrong one; `scripts/check_pack.py` refuses it on anything but a liquid; `packs/__init__.py` has it in its table and its example. A liquid drawn from such a picture is laid at that size. Every other liquid stays at 100.
 - [x] **Decided in every build.** The size goes with the picture, so a zone saved with one and built again with other textures is laid for what it draws now. A fall takes the size of its own picture, not the pool's.
-- [ ] **Tests** in `tests/test_pack_liquids.py`, with a small pack made for them (dark water in two frames with a repeat, its fall, and green slime). Each fails before the change:
+- [x] **Tests** in `tests/test_pack_liquids.py`, with a small pack made for them (dark water in two frames with a repeat, its fall, and green slime). Each fails before the change:
   - a cave's water and a fortress's slime come from the pack; a sanctum's blood and a ruin's sea water don't;
   - the pool's texture repeats every 40 units on the mesh, and every 100 when our own textures are asked for; the same after a rebuild from the saved zone;
   - the `.eqg` has the loop's frames and their list under the texture's own name, and the sidecar names the pack and the file.
@@ -33,4 +33,4 @@ Read on 2026-12-25, on the code step 501 leaves:
 - `texel_density` on a room surface is never decided twice (a density already set is left alone). For a liquid it is, so keep the two apart.
 
 ## Result
-`2c103269` · quick 6434 passed, 7 xfailed; gate and full: lead batch. Open: the flared foot of a water column takes the fall's size, not the pool's (`generators/shafts.py`, outside `Owns`).
+`2c103269` and the column-foot fix after it · quick 6434 passed, 7 xfailed (before the fix; no second run, the lead's batch covers it); after it 476 passed in the liquid, shaft and water tests, equiv 38 of 38; gate and full: lead batch.

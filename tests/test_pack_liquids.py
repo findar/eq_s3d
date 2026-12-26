@@ -164,12 +164,13 @@ def _units_per_repeat_of_level_faces(ter: TerFile, material: str) -> float:
 @pytest.mark.parametrize("run", ["first", "again"])
 def test_the_pool_and_the_fall_are_laid_at_their_own_pictures_sizes(built, run):
     ter, ours = built[run][2], built["ours"][2]
-    # The pool is level; the falling water is a sheet, measured against our own 100 u. Not
-    # covered: the flared foot of the column, which ``shafts`` lays with the fall's size.
+    # The pool is level; the column's flared foot (its water too) and the falling water are
+    # sheets, so they are measured against our own 100 u.
     assert _units_per_repeat_of_level_faces(ter, FLOOD_MATERIAL) == pytest.approx(40, rel=1e-3)
     assert _units_per_repeat_of_level_faces(ours, FLOOD_MATERIAL) == pytest.approx(100, rel=1e-3)
-    ratio = _uv_length(ter, FALL_MATERIAL) / _uv_length(ours, FALL_MATERIAL)
-    assert ratio == pytest.approx(100 / 60, rel=1e-3)
+    for material, repeat in ((FLOOD_MATERIAL, 40), (FALL_MATERIAL, 60)):     # ring and foot; sheet
+        ratio = _uv_length(ter, material) / _uv_length(ours, material)
+        assert ratio == pytest.approx(100 / repeat, rel=1e-3), material
 
 
 def test_a_built_zone_keeps_no_size_from_the_build_before(built):
