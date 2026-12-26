@@ -31,3 +31,5 @@ Merged in `31639312`, `c050a9fa`, `131e0c07` and `c3c36e4b`.
 ## Notes
 
 - Hairline cracks don't count as gaps, and a dungeon has about eight (narrower than 0.3 u, seen from no more than a step away). One look in 160 can still slip through one: a goblin's tomb (seed 724) is refused for a slit of 0.06 u.
+- A room made wider could leave the bent passage beside it a hole. Fixed as a small change (`6dd5785a`, merged in `794e29b1`); no generated dungeon had it.
+- The page's highlight of a changed passage stands 1 to 2.6 u off a ramp's floor at its doors: `_leg` in `generators/edit_tint.py` spreads the rise over half a width more at each end than the ramp has. To see it: 12 rooms, classic, seed 11, `corr_1`.
