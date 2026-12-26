@@ -101,7 +101,7 @@
      "name": "corrupted_sanctum_abandoned_floor",
      "file": "rooms/corrupted_sanctum_abandoned_floor.webp",
      "uses": "corrupted_sanctum_abandoned (abandoned District of corrupted_sanctum)",
-     "detail": "Kenney picture floor_tiles_tan_small_damaged, tinted rgb(68, 60, 64)",
+     "detail": "Kenney picture floor_tiles_tan_small_damaged, tinted rgb(52, 50, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -110,7 +110,16 @@
      "name": "corrupted_sanctum_abandoned_wall",
      "file": "rooms/corrupted_sanctum_abandoned_wall.webp",
      "uses": "corrupted_sanctum_abandoned (abandoned District of corrupted_sanctum)",
-     "detail": "Kenney picture wall_brick_sand_center_depth, tinted rgb(78, 68, 74)",
+     "detail": "Kenney picture wall_brick_sand_center_depth, tinted rgb(93, 91, 89)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "corrupted_sanctum_ceiling",
+     "file": "rooms/corrupted_sanctum_ceiling.webp",
+     "uses": "corrupted_sanctum (dungeon theme)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -119,7 +128,7 @@
      "name": "corrupted_sanctum_floor",
      "file": "rooms/corrupted_sanctum_floor.webp",
      "uses": "corrupted_sanctum (dungeon theme)",
-     "detail": "Kenney picture floor_tiles_tan_small_damaged, tinted rgb(84, 66, 76)",
+     "detail": "Kenney picture floor_tiles_tan_small_damaged, tinted rgb(63, 58, 56)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -128,7 +137,7 @@
      "name": "corrupted_sanctum_ruined_floor",
      "file": "rooms/corrupted_sanctum_ruined_floor.webp",
      "uses": "corrupted_sanctum_ruined (ruined District of corrupted_sanctum)",
-     "detail": "Kenney picture floor_tiles_tan_small_damaged, tinted rgb(54, 51, 53)",
+     "detail": "Kenney picture floor_tiles_tan_small_damaged, tinted rgb(42, 41, 41)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -137,7 +146,7 @@
      "name": "corrupted_sanctum_ruined_wall",
      "file": "rooms/corrupted_sanctum_ruined_wall.webp",
      "uses": "corrupted_sanctum_ruined (ruined District of corrupted_sanctum)",
-     "detail": "Kenney picture wall_brick_sand_center_depth, tinted rgb(63, 58, 61)",
+     "detail": "Kenney picture wall_brick_sand_center_depth, tinted rgb(76, 75, 74)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -146,7 +155,7 @@
      "name": "corrupted_sanctum_wall",
      "file": "rooms/corrupted_sanctum_wall.webp",
      "uses": "corrupted_sanctum (dungeon theme)",
-     "detail": "Kenney picture wall_brick_sand_center_depth, tinted rgb(98, 74, 88)",
+     "detail": "Kenney picture wall_brick_sand_center_depth, tinted rgb(112, 107, 103)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -821,7 +830,7 @@
      "name": "mine_delve_abandoned_floor",
      "file": "rooms/mine_delve_abandoned_floor.webp",
      "uses": "mine_delve_abandoned (abandoned District of mine_delve)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(67, 65, 62)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(48, 46, 45)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -830,7 +839,16 @@
      "name": "mine_delve_abandoned_wall",
      "file": "rooms/mine_delve_abandoned_wall.webp",
      "uses": "mine_delve_abandoned (abandoned District of mine_delve)",
-     "detail": "Kenney picture wall_rock, tinted rgb(78, 75, 70)",
+     "detail": "Kenney picture wall_rock, tinted rgb(56, 56, 57)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "mine_delve_ceiling",
+     "file": "rooms/mine_delve_ceiling.webp",
+     "uses": "mine_delve (dungeon theme)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -839,7 +857,7 @@
      "name": "mine_delve_floor",
      "file": "rooms/mine_delve_floor.webp",
      "uses": "mine_delve (dungeon theme)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(82, 76, 70)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(58, 54, 51)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -848,7 +866,7 @@
      "name": "mine_delve_ruined_floor",
      "file": "rooms/mine_delve_ruined_floor.webp",
      "uses": "mine_delve_ruined (ruined District of mine_delve)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(54, 53, 52)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(39, 38, 37)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -857,7 +875,7 @@
      "name": "mine_delve_ruined_wall",
      "file": "rooms/mine_delve_ruined_wall.webp",
      "uses": "mine_delve_ruined (ruined District of mine_delve)",
-     "detail": "Kenney picture wall_rock, tinted rgb(63, 61, 59)",
+     "detail": "Kenney picture wall_rock, tinted rgb(46, 46, 47)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -866,7 +884,7 @@
      "name": "mine_delve_wall",
      "file": "rooms/mine_delve_wall.webp",
      "uses": "mine_delve (dungeon theme)",
-     "detail": "Kenney picture wall_rock, tinted rgb(96, 88, 78)",
+     "detail": "Kenney picture wall_rock, tinted rgb(66, 66, 67)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1091,7 +1109,7 @@
      "name": "war_city_abandoned_floor",
      "file": "rooms/war_city_abandoned_floor.webp",
      "uses": "war_city_abandoned (abandoned District of war_city)",
-     "detail": "Kenney picture floor_stone_pattern_small_depth, tinted rgb(82, 78, 72)",
+     "detail": "Kenney picture floor_stone_pattern_small_depth, tinted rgb(68, 66, 65)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1100,7 +1118,16 @@
      "name": "war_city_abandoned_wall",
      "file": "rooms/war_city_abandoned_wall.webp",
      "uses": "war_city_abandoned (abandoned District of war_city)",
-     "detail": "Kenney picture wall_brick_stone_center, tinted rgb(98, 92, 84)",
+     "detail": "Kenney picture wall_brick_stone_center, tinted rgb(77, 69, 62)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "war_city_ceiling",
+     "file": "rooms/war_city_ceiling.webp",
+     "uses": "war_city (dungeon theme)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1109,7 +1136,7 @@
      "name": "war_city_floor",
      "file": "rooms/war_city_floor.webp",
      "uses": "war_city (dungeon theme)",
-     "detail": "Kenney picture floor_stone_pattern_small_depth, tinted rgb(102, 92, 78)",
+     "detail": "Kenney picture floor_stone_pattern_small_depth, tinted rgb(82, 78, 74)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1118,7 +1145,7 @@
      "name": "war_city_ruined_floor",
      "file": "rooms/war_city_ruined_floor.webp",
      "uses": "war_city_ruined (ruined District of war_city)",
-     "detail": "Kenney picture floor_stone_pattern_small_depth, tinted rgb(65, 64, 61)",
+     "detail": "Kenney picture floor_stone_pattern_small_depth, tinted rgb(55, 55, 54)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1127,7 +1154,7 @@
      "name": "war_city_ruined_wall",
      "file": "rooms/war_city_ruined_wall.webp",
      "uses": "war_city_ruined (ruined District of war_city)",
-     "detail": "Kenney picture wall_brick_stone_center, tinted rgb(78, 75, 72)",
+     "detail": "Kenney picture wall_brick_stone_center, tinted rgb(60, 57, 54)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1136,7 +1163,7 @@
      "name": "war_city_wall",
      "file": "rooms/war_city_wall.webp",
      "uses": "war_city (dungeon theme)",
-     "detail": "Kenney picture wall_brick_stone_center, tinted rgb(124, 108, 90)",
+     "detail": "Kenney picture wall_brick_stone_center, tinted rgb(100, 80, 65)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1145,7 +1172,7 @@
      "name": "warren_abandoned_floor",
      "file": "rooms/warren_abandoned_floor.webp",
      "uses": "warren_abandoned (abandoned District of warren)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(72, 66, 58)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(70, 62, 54)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1154,7 +1181,16 @@
      "name": "warren_abandoned_wall",
      "file": "rooms/warren_abandoned_wall.webp",
      "uses": "warren_abandoned (abandoned District of warren)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(84, 76, 67)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(85, 73, 63)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "warren_ceiling",
+     "file": "rooms/warren_ceiling.webp",
+     "uses": "warren (dungeon theme)",
+     "detail": "Kenney picture wall_rock, tinted rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1163,7 +1199,7 @@
      "name": "warren_floor",
      "file": "rooms/warren_floor.webp",
      "uses": "warren (dungeon theme)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(92, 78, 60)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(92, 72, 55)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1172,7 +1208,7 @@
      "name": "warren_ruined_floor",
      "file": "rooms/warren_ruined_floor.webp",
      "uses": "warren_ruined (ruined District of warren)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(56, 54, 51)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(54, 51, 48)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1181,7 +1217,7 @@
      "name": "warren_ruined_wall",
      "file": "rooms/warren_ruined_wall.webp",
      "uses": "warren_ruined (ruined District of warren)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(65, 62, 58)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(66, 61, 57)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1190,7 +1226,7 @@
      "name": "warren_wall",
      "file": "rooms/warren_wall.webp",
      "uses": "warren (dungeon theme)",
-     "detail": "Kenney picture floor_ground_dirt, tinted rgb(108, 90, 68)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(114, 85, 62)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1404,7 +1440,7 @@
      "name": "corrupted_sanctum_abandoned_floor",
      "file": "rooms-painted/corrupted_sanctum_abandoned_floor.webp",
      "uses": "corrupted_sanctum_abandoned (abandoned District of corrupted_sanctum)",
-     "detail": "recipe flagstone (by fallback), in rgb(68, 60, 64)",
+     "detail": "recipe polished (by theme), in rgb(52, 50, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1413,7 +1449,16 @@
      "name": "corrupted_sanctum_abandoned_wall",
      "file": "rooms-painted/corrupted_sanctum_abandoned_wall.webp",
      "uses": "corrupted_sanctum_abandoned (abandoned District of corrupted_sanctum)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(78, 68, 74)",
+     "detail": "recipe dressed_stone (by theme), in rgb(93, 91, 89)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "corrupted_sanctum_ceiling",
+     "file": "rooms-painted/corrupted_sanctum_ceiling.webp",
+     "uses": "corrupted_sanctum (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1422,7 +1467,7 @@
      "name": "corrupted_sanctum_floor",
      "file": "rooms-painted/corrupted_sanctum_floor.webp",
      "uses": "corrupted_sanctum (dungeon theme)",
-     "detail": "recipe flagstone (by fallback), in rgb(84, 66, 76)",
+     "detail": "recipe polished (by theme), in rgb(63, 58, 56)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1431,7 +1476,7 @@
      "name": "corrupted_sanctum_ruined_floor",
      "file": "rooms-painted/corrupted_sanctum_ruined_floor.webp",
      "uses": "corrupted_sanctum_ruined (ruined District of corrupted_sanctum)",
-     "detail": "recipe flagstone (by fallback), in rgb(54, 51, 53)",
+     "detail": "recipe polished (by theme), in rgb(42, 41, 41)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1440,7 +1485,7 @@
      "name": "corrupted_sanctum_ruined_wall",
      "file": "rooms-painted/corrupted_sanctum_ruined_wall.webp",
      "uses": "corrupted_sanctum_ruined (ruined District of corrupted_sanctum)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(63, 58, 61)",
+     "detail": "recipe dressed_stone (by theme), in rgb(76, 75, 74)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1449,7 +1494,7 @@
      "name": "corrupted_sanctum_wall",
      "file": "rooms-painted/corrupted_sanctum_wall.webp",
      "uses": "corrupted_sanctum (dungeon theme)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(98, 74, 88)",
+     "detail": "recipe dressed_stone (by theme), in rgb(112, 107, 103)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2124,7 +2169,7 @@
      "name": "mine_delve_abandoned_floor",
      "file": "rooms-painted/mine_delve_abandoned_floor.webp",
      "uses": "mine_delve_abandoned (abandoned District of mine_delve)",
-     "detail": "recipe flagstone (by fallback), in rgb(67, 65, 62)",
+     "detail": "recipe earth (by theme), in rgb(48, 46, 45)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2133,7 +2178,16 @@
      "name": "mine_delve_abandoned_wall",
      "file": "rooms-painted/mine_delve_abandoned_wall.webp",
      "uses": "mine_delve_abandoned (abandoned District of mine_delve)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(78, 75, 70)",
+     "detail": "recipe cave_rock (by theme), in rgb(56, 56, 57)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "mine_delve_ceiling",
+     "file": "rooms-painted/mine_delve_ceiling.webp",
+     "uses": "mine_delve (dungeon theme)",
+     "detail": "recipe cave_rock (by theme), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2142,7 +2196,7 @@
      "name": "mine_delve_floor",
      "file": "rooms-painted/mine_delve_floor.webp",
      "uses": "mine_delve (dungeon theme)",
-     "detail": "recipe flagstone (by fallback), in rgb(82, 76, 70)",
+     "detail": "recipe earth (by theme), in rgb(58, 54, 51)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2151,7 +2205,7 @@
      "name": "mine_delve_ruined_floor",
      "file": "rooms-painted/mine_delve_ruined_floor.webp",
      "uses": "mine_delve_ruined (ruined District of mine_delve)",
-     "detail": "recipe flagstone (by fallback), in rgb(54, 53, 52)",
+     "detail": "recipe earth (by theme), in rgb(39, 38, 37)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2160,7 +2214,7 @@
      "name": "mine_delve_ruined_wall",
      "file": "rooms-painted/mine_delve_ruined_wall.webp",
      "uses": "mine_delve_ruined (ruined District of mine_delve)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(63, 61, 59)",
+     "detail": "recipe cave_rock (by theme), in rgb(46, 46, 47)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2169,7 +2223,7 @@
      "name": "mine_delve_wall",
      "file": "rooms-painted/mine_delve_wall.webp",
      "uses": "mine_delve (dungeon theme)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(96, 88, 78)",
+     "detail": "recipe cave_rock (by theme), in rgb(66, 66, 67)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2394,7 +2448,7 @@
      "name": "war_city_abandoned_floor",
      "file": "rooms-painted/war_city_abandoned_floor.webp",
      "uses": "war_city_abandoned (abandoned District of war_city)",
-     "detail": "recipe flagstone (by fallback), in rgb(82, 78, 72)",
+     "detail": "recipe cobble (by theme), in rgb(68, 66, 65)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2403,7 +2457,16 @@
      "name": "war_city_abandoned_wall",
      "file": "rooms-painted/war_city_abandoned_wall.webp",
      "uses": "war_city_abandoned (abandoned District of war_city)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(98, 92, 84)",
+     "detail": "recipe metal (by theme), in rgb(77, 69, 62)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "war_city_ceiling",
+     "file": "rooms-painted/war_city_ceiling.webp",
+     "uses": "war_city (dungeon theme)",
+     "detail": "recipe vault (by theme), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2412,7 +2475,7 @@
      "name": "war_city_floor",
      "file": "rooms-painted/war_city_floor.webp",
      "uses": "war_city (dungeon theme)",
-     "detail": "recipe flagstone (by fallback), in rgb(102, 92, 78)",
+     "detail": "recipe cobble (by theme), in rgb(82, 78, 74)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2421,7 +2484,7 @@
      "name": "war_city_ruined_floor",
      "file": "rooms-painted/war_city_ruined_floor.webp",
      "uses": "war_city_ruined (ruined District of war_city)",
-     "detail": "recipe flagstone (by fallback), in rgb(65, 64, 61)",
+     "detail": "recipe cobble (by theme), in rgb(55, 55, 54)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2430,7 +2493,7 @@
      "name": "war_city_ruined_wall",
      "file": "rooms-painted/war_city_ruined_wall.webp",
      "uses": "war_city_ruined (ruined District of war_city)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(78, 75, 72)",
+     "detail": "recipe metal (by theme), in rgb(60, 57, 54)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2439,7 +2502,7 @@
      "name": "war_city_wall",
      "file": "rooms-painted/war_city_wall.webp",
      "uses": "war_city (dungeon theme)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(124, 108, 90)",
+     "detail": "recipe metal (by theme), in rgb(100, 80, 65)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2448,7 +2511,7 @@
      "name": "warren_abandoned_floor",
      "file": "rooms-painted/warren_abandoned_floor.webp",
      "uses": "warren_abandoned (abandoned District of warren)",
-     "detail": "recipe flagstone (by fallback), in rgb(72, 66, 58)",
+     "detail": "recipe earth (by theme), in rgb(70, 62, 54)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2457,7 +2520,16 @@
      "name": "warren_abandoned_wall",
      "file": "rooms-painted/warren_abandoned_wall.webp",
      "uses": "warren_abandoned (abandoned District of warren)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(84, 76, 67)",
+     "detail": "recipe earth (by theme), in rgb(85, 73, 63)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "warren_ceiling",
+     "file": "rooms-painted/warren_ceiling.webp",
+     "uses": "warren (dungeon theme)",
+     "detail": "recipe earth (by theme), in rgb(60, 56, 52)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2466,7 +2538,7 @@
      "name": "warren_floor",
      "file": "rooms-painted/warren_floor.webp",
      "uses": "warren (dungeon theme)",
-     "detail": "recipe flagstone (by fallback), in rgb(92, 78, 60)",
+     "detail": "recipe earth (by theme), in rgb(92, 72, 55)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2475,7 +2547,7 @@
      "name": "warren_ruined_floor",
      "file": "rooms-painted/warren_ruined_floor.webp",
      "uses": "warren_ruined (ruined District of warren)",
-     "detail": "recipe flagstone (by fallback), in rgb(56, 54, 51)",
+     "detail": "recipe earth (by theme), in rgb(54, 51, 48)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2484,7 +2556,7 @@
      "name": "warren_ruined_wall",
      "file": "rooms-painted/warren_ruined_wall.webp",
      "uses": "warren_ruined (ruined District of warren)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(65, 62, 58)",
+     "detail": "recipe earth (by theme), in rgb(66, 61, 57)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2493,7 +2565,7 @@
      "name": "warren_wall",
      "file": "rooms-painted/warren_wall.webp",
      "uses": "warren (dungeon theme)",
-     "detail": "recipe dressed_stone (by fallback), in rgb(108, 90, 68)",
+     "detail": "recipe earth (by theme), in rgb(114, 85, 62)",
      "frames": 1,
      "ms": 0,
      "alpha": false

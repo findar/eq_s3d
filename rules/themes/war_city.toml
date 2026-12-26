@@ -4,17 +4,17 @@
 # what each field is.
 
 place = 20
-colours_hold = "multi-District zones"
+colours_hold = "every zone"
 beside = ["fortress", "temple", "mine_delve", "lava_forge"]
 against = ["warren", "tomb"]
 
 [colours.floor]
-rgb = [102, 92, 78]
-words = "battle-worn paved street stone, ash"
+rgb = [82, 78, 74]
+words = "grey street setts, worn by boots and carts, ash"
 
 [colours.wall]
-rgb = [124, 108, 90]
-words = "fortified city wall, banner hooks, scorch marks"
+rgb = [100, 80, 65]
+words = "riveted plates of rusty iron, scorch marks"
 
 [liquids]
 water = "fountain_water"
@@ -22,3 +22,18 @@ water = "fountain_water"
 [wood]
 painter = "planks"
 rgb = [100, 76, 52]
+
+[[surfaces]]
+surface = "wall"
+family = "metal"
+params = { form = "plate", patina = 0.35, patina_kind = "rust", rivet_pitch = 32, color = [72, 66, 62] }
+
+[[surfaces]]
+surface = "floor"
+family = "cobble"
+params = { layout = "running", sett = [64, 40], jitter = 0.15, bulge = 0.4 }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { layout = "barrel", bond = "running", block = [128, 64], color = [70, 62, 54] }

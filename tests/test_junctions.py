@@ -42,9 +42,11 @@ from generators.zone_spec import CorridorSpec, RoomSpec
 # 4081 is the first goblin seed from 2237 with one and every link built (none in 2238-4080), and
 # the gate walks it: room_0-room_2 crosses room_4-room_9. Seed 4771 since warrens grow infested
 # wings: 4081 lost its junction, and 4771 is the first goblin seed from 4081 with one and every
-# link built (none in 4082-4770), and the gate walks it: room_5-room_10 crosses room_2-room_6.
-SEED, RACE = 4771, "goblin"     # "gnoll" until S-432, 121 until 439, 1059 until 459, 1610, 2237, 4081
-LINKS = (frozenset(("room_5", "room_10")), frozenset(("room_2", "room_6")))
+# link built (none in 4082-4770), and the gate walks it: room_5-room_10 crosses room_2-room_6. Seed 5619 since S-496 laid the warrens
+# anew (the warren's own stone): 4771 lost its junction, and 5619 is the first goblin seed from
+# 4771 with one and every link built that the gate walks: room_0-room_1 crosses room_2-room_7.
+SEED, RACE = 5619, "goblin"     # "gnoll" until S-432, 121 until 439, 1059 until 459, 1610, 2237, 4081, 4771
+LINKS = (frozenset(("room_1", "room_0")), frozenset(("room_2", "room_7")))
 
 
 @pytest.fixture(scope="module")

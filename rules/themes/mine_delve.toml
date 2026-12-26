@@ -4,22 +4,37 @@
 # what each field is.
 
 place = 80
-colours_hold = "multi-District zones"
+colours_hold = "every zone"
 sump_slime = true
 dug = true
 beside = ["fortress", "war_city", "wizard_lair", "lava_forge", "cave"]
 against = ["warren", "corrupted_sanctum"]
 
 [colours.floor]
-rgb = [82, 76, 70]
-words = "rough-hewn mine floor, ore dust, cart ruts"
+rgb = [58, 54, 51]
+words = "trodden earth black with coal dust, crumbs of coal"
 
 [colours.wall]
-rgb = [96, 88, 78]
-words = "pick-scarred rock wall, timber props"
+rgb = [66, 66, 67]
+words = "a seam of black coal, lumpy, with a faint sheen"
 
 [liquids]
 slime = "acid"
 
 [wood]
 painter = "crude_timber"
+
+[[surfaces]]
+surface = "wall"
+family = "cave_rock"
+params = { scale = 6, strata = 0.35, grain = 0.6, crack = 0.6 }
+
+[[surfaces]]
+surface = "floor"
+family = "earth"
+params = { mottle = 0.5, grain = 0.5, pebbles = 0.6 }
+
+[[surfaces]]
+surface = "ceiling"
+family = "cave_rock"
+params = { scale = 6, strata = 0.15, grain = 0.5, crack = 0.3 }

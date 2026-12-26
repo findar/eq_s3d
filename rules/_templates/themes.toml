@@ -326,6 +326,41 @@ help = "How fine the rock's facets are: the higher, the more facets cross the ti
 min = 1
 marks = [[4, "the family's own, broad facets"], [7, "small facets"]]
 
+[fields."surfaces[].params.form"]
+type = "text"
+help = "What a metal or timber piece is made as, such as a riveted plate or a deck of boards"
+
+[fields."surfaces[].params.patina"]
+type = "number"
+help = "How much of a metal's face its patina covers"
+min = 0
+max = 1
+marks = [[0.35, "rust in places"], [0.5, "the family's own"]]
+
+[fields."surfaces[].params.patina_kind"]
+type = "text"
+help = "What the patina is"
+values = ["rust", "verdigris", "tarnish"]
+
+[fields."surfaces[].params.rivet_pitch"]
+type = "number"
+help = "The distance from one rivet to the next, in pixels of the tile"
+min = 1
+marks = [[16, "the family's own, close rivets"], [32, "half as many"]]
+
+[fields."surfaces[].params.sett"]
+type = "numbers"
+help = "A paving sett's width and height in pixels of the tile"
+min = 1
+marks = [[32, "the family's own width"], [64, "a broad sett"]]
+
+[fields."surfaces[].params.bulge"]
+type = "number"
+help = "How rounded the top of each cobble or sett is"
+min = 0
+max = 1
+marks = [[0.4, "nearly flat"], [0.6, "the family's own"]]
+
 [[new_file]]
 label = "theme"
 folder = "themes"

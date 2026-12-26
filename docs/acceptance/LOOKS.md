@@ -42,6 +42,9 @@ look twice.
 - **Bends are cut across.** On the outside of a bend the wall turns in two steps, not one
   hard corner.
 - **Only the walls move.** The floors, the ceilings and the rooms stay where they were.
+- **The mine has its own stone now.** Since then it wears black coal and a floor of coal dust
+  ([step 496](../pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)), and its
+  zones are laid out anew. The second hall to walk is a different one for that reason.
 
 #### How to test
 
@@ -55,20 +58,17 @@ floors already passed, so they are not asked about again here.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&pack=painted_all&generate=1)
 
-Walk corr_2 (from room_4 to room_9) and corr_17 (from room_3 toward room_6).
+Walk corr_2 (from room_4 to room_9) and corr_10 (from room_17 to room_23).
 
 - [ ] **[MUST]** Do the walls of both halls look broken and rough, with no long flat face?
 - [ ] **[MUST]** Where each hall bends, does the outside of the bend turn without one sharp edge?
 - [ ] **[MUST]** Do these two read as galleries dug along the ore, and not as passages somebody built?
-- [ ] **[SHOULD]** Where corr_17 leaves its bend, does the small lip across its ceiling bother you?
 
 #### Known, not this step
 
 - The inside of each bend is still one straight upright edge. Cutting it would push the wall
   past its own line.
-- Where corr_17 leaves its bend, a small lip shows across the ceiling. The new cut left it.
-  The last check asks whether it bothers you.
-- The ceilings and the floors are as they were.
+- The ceilings and the floors are shaped as they were.
 
 <details>
 <summary>Reference</summary>
@@ -81,7 +81,11 @@ Walk corr_2 (from room_4 to room_9) and corr_17 (from room_3 toward room_6).
 - Moves: only the walls and the ceiling's line in corridors that break. No room, door or floor
   moves. Props set against a moved wall are set down again, with their lights.
 - The link builds and passes the walk check. `tests/test_hall_length.py` builds corr_2 and
-  corr_17 at seed 4.
+  corr_10 at seed 4.
+- Re-pointed at S-496 task 3, which gave the mine its own surfaces and so laid seed 4 anew.
+  corr_2 kept its two bends. corr_17 has no bent line any more, so corr_10 takes its place:
+  two bends of 45 degrees, 107 u along its line. A lip across corr_17's ceiling was asked about
+  here; it was not looked for by measure in corr_10.
 - Not seen in the RoF2 client.
 
 </details>
@@ -187,6 +191,11 @@ The throne is our own model now, so the site shows it. The link asks for Decor n
   (x -214 to -62, y 581 to 689) is 9.07 u high with its steps on the south; the south side
   (x -188 to -89, y 455 to 473, 18.6 u deep) is 13.49 u high with its steps on the north. The
   boss point is on the walkway at its west end, and one pillar stands on the walkway.
+- 427.3 re-read at S-496 task 3, which gave the warren its own surfaces and so laid its zones
+  anew (the link builds and passes the walk check in one attempt). Ogre 12 room_11: still the
+  throne room with an aisle, 150 x 234 u, one door (corr_9, east), the north side 9.0 u high and
+  the narrow south side 13.3 u, the throne on the walkway's floor at its west end, one pillar on
+  the walkway.
 - 427.1 and 427.2 re-read at S-455 task 10 (the fortress walked round: a hall between the wings'
   roots, the throne up a stair hall), with `plan_to_spec` at each link's settings; an aisle is
   two daises with their steps facing each other. Sarnak 13 room_11: still the throne room with

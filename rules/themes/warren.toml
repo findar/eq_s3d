@@ -4,19 +4,19 @@
 # what each field is.
 
 place = 30
-colours_hold = "multi-District zones"
+colours_hold = "every zone"
 dug = true
 races_dig = true
 beside = ["sunken_ruin", "ice_keep", "cave"]
 against = ["fortress", "war_city", "tomb", "corrupted_sanctum", "mine_delve"]
 
 [colours.floor]
-rgb = [92, 78, 60]
-words = "packed earth floor, straw and droppings"
+rgb = [92, 72, 55]
+words = "packed clay floor, trodden straw and droppings"
 
 [colours.wall]
-rgb = [108, 90, 68]
-words = "dug earthen burrow wall, roots"
+rgb = [114, 85, 62]
+words = "warm brown clay scooped out by hand, rounded dig marks"
 
 [liquids]
 water = "swamp_water"
@@ -24,3 +24,18 @@ slime = "bog_mud"
 
 [wood]
 painter = "crude_timber"
+
+[[surfaces]]
+surface = "wall"
+family = "earth"
+params = { mottle = 0.7, grain = 0.5, pebbles = 0.25 }
+
+[[surfaces]]
+surface = "floor"
+family = "earth"
+params = { mottle = 0.5, grain = 0.6, pebbles = 0.15 }
+
+[[surfaces]]
+surface = "ceiling"
+family = "earth"
+params = { mottle = 0.6, grain = 0.4, pebbles = 0.1 }
