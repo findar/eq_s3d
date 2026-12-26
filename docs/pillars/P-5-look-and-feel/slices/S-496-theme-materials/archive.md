@@ -13,7 +13,7 @@
 
 5. What a set may not be (the lead, 2026-12-25, on the first round of twenty): another theme. A purple shrine stone was the wizard's lair again and a green marble the sunken ruin, so each new wall is laid three by three beside every settled theme's before the owner sees it. A patch of colour that comes round in rows counts as a repeat, as a patch of light does. The sanctum's stains are blood, as its pools are.
 
-6. Picked by the owner, 2026-12-25, from the second sheets. **Mine: b, the coal seam** (black lumpy rock, coal crumbs on an earth floor; its faint blue sheen is drawn by code), on the rows of `mine_delve.toml`. The copper mine, d, was liked second: the one to take if there is ever another kind of mine. **Warren: a, brown earth with thick roots** (nothing drawn by code), on the rows of `warren.toml`, less the one ringed piece of root that comes round in rows along a wall.
+6. Picked by the owner, 2026-12-25, from the second sheets. **Mine: b, the coal seam** (black lumpy rock, coal crumbs on an earth floor; its faint blue sheen is drawn by code), on the rows of `mine_delve.toml`. The copper mine, d, was liked second: the one to take if there is ever another kind of mine. **War city: b, riveted plates of rusty iron** with an iron roof over the grey street (the rivets are drawn by code), on the rows of `war_city_2.toml`. **Corrupted sanctum: e, ash-grey shrine stone with old dark blood seeping from its joints** (the blood is drawn by code). The warren got two answers, a (earth full of roots) and three minutes later b (clay scooped out by hand); which of the two is asked once more.
 
 ## Follow-ups
 
