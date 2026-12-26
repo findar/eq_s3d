@@ -132,7 +132,7 @@
       "name": "Liquid surface",
       "repeats": "both",
       "layout": "tile",
-      "what": "Water, lava or slime, one file shared by every theme that has it. Taken from the texture pack today; it has no painted recipe, so no template. Tiles both ways."
+      "what": "Water, lava, slime and the other liquids, one file a liquid, named by the liquid (liquid_dark_water, liquid_blood; water falling down a shaft, the same name and _fall), shared by every theme that has it. A loop, painted by us where no pack has it, so there is no template. The pack says how large it is laid (repeat, in units; else 100). Tiles both ways."
     },
     {
       "kind": "ground",

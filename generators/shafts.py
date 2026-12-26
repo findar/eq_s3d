@@ -893,22 +893,25 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
             nrm.append((ux * (zs - zp), uy * (zs - zp), dr))
         sk_rows.append(row)
         sk_norms.append(nrm)
+    # The foot and the ring round it are the pool's water, at its picture's size, not the
+    # fall's (step 503).
+    pool_uv = mb._uv_scale.get(water_mat, 0.01)
     if zs > zp + 1e-9:
-        _sheet(mb, sk_rows, water_mat, passable, uv, normals=sk_norms)
+        _sheet(mb, sk_rows, water_mat, passable, pool_uv, normals=sk_norms)
     # The pool's ring: from the skirt's foot out to the pool's round edge.
     inner = [(x, y) for x, y, _ in sk_rows[-1]]
-    _pool_ring(mb, inner, (scx, scy), pool, oval, zp, water_mat, passable)
+    _pool_ring(mb, inner, (scx, scy), pool, oval, zp, water_mat, passable, pool_uv)
     return top_ring, ztop
 
 
-def _pool_ring(mb, inner, centre, pool, oval, z, mat, passable) -> None:
+def _pool_ring(mb, inner, centre, pool, oval, z, mat, passable, uv) -> None:
     """The flat ring at height ``z`` between the closed ring ``inner`` (CCW from above, round
     ``centre``) and the pool's edge round it: the ellipse of half-axes ``oval`` on ``centre``,
     cut by the rectangle ``pool`` (the shaft's walls and the leg's edge), facing up. Each of
     the ring's wedges takes ``POOL_ROUND`` pieces of the edge, and a corner of ``pool`` inside
-    the ellipse (where two walls meet) is a point of its own."""
+    the ellipse (where two walls meet) is a point of its own. ``uv`` is the pool's texture
+    repeats per unit, the same the column's foot is laid with."""
     from core.ter import Polygon, Vertex
-    uv = mb._uv_scale.get(mat, 0.01)
     cx, cy = centre
     n = len(inner)
     corners = [(pool[0], pool[1]), (pool[2], pool[1]), (pool[2], pool[3]), (pool[0], pool[3])]

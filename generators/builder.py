@@ -26,6 +26,7 @@ from exporters import eq
 from exporters.gltf import preview, sidecar
 from scene import Light
 from .zone_spec import ZoneSpec
+from .liquid_looks import liquid_repeat, name_for_packs, paint_name
 from .textures.dds import blend_textures, dds_to_rgb
 from .textures.factory import (pack_found, pack_source, setting_folders, texture_packs,
                                texture_with_mode)
@@ -107,11 +108,17 @@ def assign_texel_densities(spec: ZoneSpec) -> None:
     surface, times its builder race's ``semantics.texture_scale`` (S-327: a
     giant's bricks are 2.65 times a human's). Placeholder-mode materials keep
     100 u so their labels stay readable; wilderness materials and any density
-    already set are left as they are (interesting textures spec Req 6)."""
+    already set are left as they are (interesting textures spec Req 6).
+
+    A liquid is different: its size goes with its picture (``liquid_repeat``,
+    step 503), so it is decided here every time, whatever it had."""
     from .textures.factory import get_provider
 
     for name, mat in spec.materials.items():
         _, _, surface_class = surface_of(name)
+        if surface_class == "liquid":
+            mat.texel_density = liquid_repeat(name, mat.texture)
+            continue
         if mat.texel_density is not None or surface_class not in _ROOM_SURFACES:
             continue
         provider = get_provider(surface_class=surface_class, name=name)
@@ -310,7 +317,7 @@ def painted_flips(materials, modes: Dict[str, str]) -> Dict[str, dict]:
     for name, mat in materials.items():
         mode = modes.get(name)
         if mode == "pack":
-            found = pack_found(name)
+            found = pack_found(name_for_packs(name, mat.texture))
             frames = None if found is None else frames_rgba(found)
             if frames is None:
                 continue
@@ -337,16 +344,6 @@ def painted_flips(materials, modes: Dict[str, str]) -> Dict[str, dict]:
                                   + "\r\n").encode("ascii")
         out[name] = {"frames": frames, "ms": ms, "files": entries}
     return out
-
-
-def paint_name(name: str, texture: str = "") -> str:
-    """The name material *name* is painted by: its texture's stem when that names a painted
-    liquid (step 421: a zone's water drawn as ``liquid_swamp_water.dds``), else its own."""
-    from .textures.recipes import painted
-
-    stem = texture.lower()
-    stem = stem[:-4] if stem.endswith(".dds") else stem
-    return stem if stem and stem != name and painted(stem) is not None else name
 
 
 def pixel_art(name: str, mode: str, texture: str = "") -> bool:
@@ -440,7 +437,8 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     for e in entries.values():
         if e["texture_mode"] == "pack":
             src = entries.get(blend_first.get(e["material"]), e)
-            found = pack_source(hidden_base(src["material"]) or src["material"])
+            material = hidden_base(src["material"]) or src["material"]
+            found = pack_source(name_for_packs(material, src["texture"]))
             if found is not None:
                 e["pack"], e["pack_file"] = found.pack.name, found.picture.file
     # A covered floor names both its pictures, built then ground (S-285, as a blend names
@@ -1699,12 +1697,14 @@ class ZoneBuilder:
                 textures[mat_spec.texture] = dds
                 dds_by_name[mat_name] = dds
                 continue
-            # A sheet pack names a material by its own name (S-466), before its painted look.
+            # A sheet pack's picture (S-466) comes before our painted look; for a liquid it
+            # is asked for by what the material is drawn as (step 503, ``name_for_packs``).
+            asked = name_for_packs(mat_name, mat_spec.texture)
             dds, modes[mat_name] = texture_with_mode(
                 mat_spec.description,
                 mat_spec.color,
                 size=256,
-                name=(mat_name if pack_found(mat_name) is not None
+                name=(asked if pack_found(asked) is not None
                       else paint_name(mat_name, mat_spec.texture)),
                 seed=_stable_seed(self._base_seed(name), mat_name),
                 surface_class=surface_of(mat_name)[2] or "",

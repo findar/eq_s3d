@@ -58,16 +58,22 @@ it is::
     [textures]
     temple_wall = { slot = "surface" }                  # its file is temple_wall.png
     temple_floor = { slot = "surface", file = "floors/t.png", abandoned = "floors/t_worn.png" }
-    liquid_water = { slot = "liquid", frames = ["water_f02.png"], frame_ms = 150 }
+    liquid_dark_water = { slot = "liquid", frames = ["water_f02.png"], frame_ms = 150, repeat = 40 }
 
 ===============  =================================================================================
 ``slot``         needed: the texture sheet's slot for the material, its ``kind`` in the brief
 ``file``         its picture in the pack's folder; else ``<its name>.png``
 ``materials``    more materials the same picture fills, as ``["liquid_water_deep"]``
 ``frames``       a liquid's loop after the first picture; ``frame_ms``, each frame's time
+``repeat``       a liquid's: the units one repeat of its picture covers, at most 200; else 100
 ``abandoned``    the picture of its abandoned wear variant; ``ruined``, of its ruined one. A
                  variant with none takes the plain picture
 ===============  =================================================================================
+
+A liquid is named by what a zone's liquid is drawn as, as the brief names it: ``liquid_lava``,
+``liquid_dark_water``, ``liquid_slime`` (green slime alone), ``liquid_blood``, and so on, with
+``_fall`` for water running down a shaft. ``liquid_water`` fills any water the packs have not
+painted by its own name.
 
 ``[picks]`` holds tables that choose a picture by rule, the way the Kenney library does, from
 every PNG at the top of the pack's folder, by its file name without ``.png`` (``""`` is none):
