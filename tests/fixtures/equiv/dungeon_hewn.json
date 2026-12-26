@@ -10,7 +10,7 @@
   },
   "seed": 2
  },
- "seconds": 2.8,
+ "seconds": 2.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6a6b621f4501dfc0",
  "walk": {
@@ -32,6 +32,7 @@
    "version": "d4735e3a265e16ee"
   },
   "dungeon_hewn.eqg": {
+   "ter_dungeon_hewn.lit": "e63499611eaec185",
    "liquid_lava_f07.dds": "c18205758a3ca8cb",
    "water_rock_ceiling.dds": "035bfdab6f19a161",
    "liquid_acid_f07.dds": "95ba38cf0d461a80",
@@ -48,7 +49,7 @@
    "liquid_acid_f05.dds": "de2780665d289b84",
    "water_rock_wall.dds": "035bfdab6f19a161",
    "water_floor.dds": "c111ab6b657f735e",
-   "dungeon_hewn.zon": "6edf5b54b9931c47",
+   "dungeon_hewn.zon": "129b9a983f24da4d",
    "liquid_acid_f01.dds": "8d4d8895df1e5c9b",
    "liquid_lava_f01.dds": "0e2dfaf146d661be",
    "liquid_acid_f03.dds": "520976f0f38a70de",
@@ -66,7 +67,7 @@
    "liquid_acid.txt": "cb855cf2d934888e",
    "liquid_lava.txt": "e5777a2103322c2e",
    "ter_dungeon_hewn.ter": "59cef41305858294",
-   "(the archive)": "037023df009cd87e"
+   "(the archive)": "b17753f708eb79ac"
   },
   "dungeon_hewn.glb": "f1adc8f10e674d1b",
   "dungeon_hewn.rooms.json": {

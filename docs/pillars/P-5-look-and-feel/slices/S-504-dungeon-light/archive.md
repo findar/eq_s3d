@@ -4,6 +4,7 @@
 
 | Task | Commit | What |
 |---|---|---|
+| 1 | `795c848b`, `f7ea6435`, `44549a11`, merged in `7011ffea` | A dungeon's file holds the light the page shows: a colour for each corner of its walls and of every object in it. Its lamps stand where the client reads them. Three fresh levels were read back: no corner is more than half a level of 255 off the page, and all 51 lamps are in place. The glTF gives a lamp the page's colour |
 
 ## Decisions
 

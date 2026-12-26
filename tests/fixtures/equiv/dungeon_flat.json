@@ -10,7 +10,7 @@
   },
   "seed": 5
  },
- "seconds": 3.4,
+ "seconds": 1.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "f85ca6414dca64dd",
  "walk": {
@@ -33,13 +33,14 @@
   },
   "dungeon_flat.eqg": {
    "war_city_floor.dds": "a6eb5894c0c0ce2c",
+   "ter_dungeon_flat.lit": "7dbdee92a47fc4d1",
    "war_city_wall.dds": "049572935210c325",
-   "dungeon_flat.zon": "d90b39a84f84326f",
+   "dungeon_flat.zon": "a61a3551409a9f2f",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "ter_dungeon_flat.ter": "8862a61fd961e198",
    "war_city_ceiling.dds": "18fef82dfa785205",
    "craft_door_iron_wall.dds": "e8528c9ecc5d51c1",
-   "(the archive)": "3ada544e2aa6450f"
+   "(the archive)": "25fc774dd8e7a2b2"
   },
   "dungeon_flat.glb": "508f372503fa4bf8",
   "dungeon_flat.rooms.json": {
