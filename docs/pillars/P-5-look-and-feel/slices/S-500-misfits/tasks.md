@@ -76,7 +76,7 @@ Expected merges into master: 7: tasks 1 to 3; the sheets; the picked floors; the
   - Owns: `packs/painted_all/`, `styles/texture_sheet.json` (the style guide's words only), `tests/test_pack_textures.py`, `tests/test_pack_ledger.py`; the corpus and pins, re-recorded
   - Where: the art pipeline's session; the lead merges
 
-- [ ] 15. Rock floors, pools and rubble that fit their rooms
+- [x] 15. Rock floors, pools and rubble that fit their rooms
   - Card: [cards/15-floors-pools-rubble.md](cards/15-floors-pools-rubble.md)
   - Type: agent · Size: M · Depends: 6, S-496/3
   - Held: allowed by the lead, in the gap before phase 5's step 5: `apply_features` in `generators/room_layouts.py`, `_add_features` in `generators/mesh/features.py`

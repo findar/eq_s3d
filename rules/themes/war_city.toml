@@ -17,7 +17,7 @@ rgb = [100, 80, 65]
 words = "riveted plates of rusty iron, scorch marks"
 
 [liquids]
-water = "fountain_water"
+water = "dark_water"
 
 [wood]
 painter = "planks"

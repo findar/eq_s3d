@@ -32,9 +32,10 @@ from generators.geometry import SURROUND_SNAP, build_mesh
 from generators.textures.recipes import resolve
 
 ZONES = {"fortress": {}, "temple": {}, "tomb": {"walls": "built"},
-         "sunken_ruin": {"walls": "built"}, "mine_delve": {"walls": "built"},
+         "sunken_ruin": {"walls": "built"},
          # Framed since every laid wall is (S-494-Req-1). The war city's iron plates and the
-         # warren's clay take no stone frame (S-496).
+         # warren's clay take no stone frame (S-496), and a mine's only stone frames were in the wet
+         # stone of its flooded rooms (S-500-Req-14).
          "corrupted_sanctum": {"walls": "built"}}
 SAME = 0.05         # how alike the two sides' steps are, in u
 RISE = 0.25         # how far apart the heights measured are, in u

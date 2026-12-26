@@ -52,8 +52,8 @@ def test_the_made_up_fixture_loads():
                            "params": {"jitter": 0.25, "grain": 0.6, "frieze": "guilloche"}}
     # What it has beyond its colours (step 4): its water, its wood and the theme it sits beside.
     # It names no flag, profile, pool or theme it stands against: the absent values hold.
-    assert (t.islands, t.lava, t.sump_slime, t.torchlit, t.dug, t.races_dig) == (
-        False, False, False, True, False, False)
+    assert (t.islands, t.lava, t.sump_slime, t.torchlit, t.dug, t.races_dig, t.rock_ground) == (
+        False, False, False, True, False, False, False)
     assert t.wood == ("planks", (47, 113, 89)) and t.beside == ("fortress",)
     assert (t.profile, t.against, t.pools) == (None, (), ())
 
@@ -85,6 +85,7 @@ sump_slime = true
 torchlit = false
 dug = true
 races_dig = true
+rock_ground = true
 profile = "cave"
 beside = ["tomb", "elsewhere"]
 against = ["temple"]
@@ -113,8 +114,8 @@ def test_what_a_theme_has_is_read(tmp_path):
     """Step 4's fields: the flags, the profile, the liquids, the wood, the pairs and the pools.
     A wood's colour is a tuple of whole numbers and a pool's chance the number as written."""
     t = T.load_theme(_write(tmp_path, "full", _HAS))
-    assert (t.islands, t.lava, t.sump_slime, t.torchlit, t.dug, t.races_dig) == (
-        True, True, True, False, True, True)
+    assert (t.islands, t.lava, t.sump_slime, t.torchlit, t.dug, t.races_dig, t.rock_ground) == (
+        True, True, True, False, True, True, True)
     assert t.profile == "cave"
     assert (t.beside, t.against) == (("tomb", "elsewhere"), ("temple",))
     assert dict(t.liquids) == {"water": "mana", "slime": "tar"}
@@ -227,6 +228,7 @@ BAD = [
     ("torchlit not a truth value", 'place = 1\ntorchlit = "false"\n', "torchlit"),
     ("dug not a truth value", "place = 1\ndug = 0.5\n", "dug"),
     ("races_dig not a truth value", "place = 1\nraces_dig = []\n", "races_dig"),
+    ("rock_ground not a truth value", 'place = 1\nrock_ground = "no"\n', "rock_ground"),
     ("profile not a plain name", 'place = 1\nprofile = "Cave Profile"\n', "profile"),
     ("profile not a name", "place = 1\nprofile = 3\n", "profile"),
     ("beside not a list", 'place = 1\nbeside = "tomb"\n', "beside"),

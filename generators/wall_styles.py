@@ -19,6 +19,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
+from ai.themes import themes as theme_files
+
 from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
 from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
@@ -427,12 +429,25 @@ def _apply_look(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> 
     _drop_unused(holders, spec, replaced)
 
 
+def _too_fine_for_rock(floor_material: str) -> bool:
+    """Whether ``floor_material`` belongs to a theme whose own floor is too fine to lie under
+    raw rock (its file's ``rock_ground``): its set holds the theme's name, or the tint's by
+    which a tinted dungeon names it (``ice_keep_floor``, ``giant_tomb_abandoned_floor``,
+    ``ice_floor``)."""
+    tex_set = f"_{floor_material.rpartition('_')[0]}_"
+    return any(f"_{name}_" in tex_set
+               for theme in theme_files() if theme.rock_ground
+               for name in (theme.name, theme.tint) if name)
+
+
 def _roof_walls(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> None:
     """A natural wall brings its own roof (S-493-Req-1): a room, corridor or transition whose
     wall's family is in ``recipes.NATURAL`` is roofed with ``<the wall's set>_ceiling``, in
-    the wall's colour and shader, whatever roof its theme gave it. Where its style asks for
-    rock floors and the floor is still polished, which ``MASONRY`` doesn't move, the floor is
-    ``<its set>_rock_floor`` (S-493-Req-2). It goes by the wall, so a bone wall in a hewn
+    the wall's colour and shader, whatever roof its theme gave it. It may give up its floor
+    for ``<the floor's set>_rock_floor`` too: where its style asks for rock floors and the
+    floor is still polished, which ``MASONRY`` doesn't move (S-493-Req-2), and where its style
+    asks for a natural wall and the floor is a laid one too fine to lie under it
+    (``_too_fine_for_rock``, S-500-Req-11). It goes by the wall, so a bone wall in a hewn
     room keeps its vault."""
     replaced: List[str] = []
 
@@ -453,7 +468,12 @@ def _roof_walls(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> 
         move(h, "ceiling_material", h.wall_material[: -len("wall")] + "ceiling", h.wall_material,
              f"{wall.family.replace('_', ' ')} roof over the wall")
         floor = resolve_recipe(h.floor_material)
-        if style.look["floor"] in ("rock", DUG_LOOK) and floor is not None and floor.family == "polished":
+        if floor is None:
+            continue
+        polished = style.look["floor"] in ("rock", DUG_LOOK) and floor.family == "polished"
+        too_fine = (style.look["wall"] in ("rock", DUG_LOOK) and floor.family not in NATURAL
+                    and _too_fine_for_rock(h.floor_material))
+        if polished or too_fine:
             move(h, "floor_material", h.floor_material[: -len("floor")] + "rock_floor", h.floor_material,
                  "rough cave rock floor")
     _drop_unused(holders, spec, replaced)

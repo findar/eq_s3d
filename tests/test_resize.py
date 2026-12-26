@@ -147,13 +147,14 @@ def test_nothing_outside_the_affected_set_moves(label):
     # room_7, the tomb's room_0 and room_1, and classic seed 3's seven rooms: the widens checked
     # here, built, left a gap or a wall across the hall.
     # S-502 (a bare hall takes pillars, and stands taller for them): graph12_dramatic_s7's room_3 is
-    # no longer as low as its halls: it lowers.
+    # no longer as low as its halls: it lowers. By task 9 of the same step more bare floors take
+    # pillars: that zone's room_7 now stands taller for them and lowers too.
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
     wide = lambda *ids: [(f"room_{k}", "widen_room") for k in ids]
     want = {"graph16_s2": low(1, 3) + wide(4) + low(5, 6) + wide(7) + low(8, 9, 10, 14),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_2", "widen_room"),
                                     ("room_2", "taller_room"), ("room_6", "widen_room")]
-            + low(7, 8)
+            + low(8)
             + [("room_9", "widen_room"), ("room_10", "lower_room")],
             "tomb_s4": wide(0, 1),
             "classic8_s3": wide(0, 1, 2, 4, 5, 6, 7)}.get(label, [])
@@ -480,9 +481,11 @@ def test_lower_stops_where_the_room_is_no_taller_than_its_corridors():
     # its stop as they were. corr_4 since S-440 (a climax trades draws with its District's biggest
     # room before placement: the corridors renumbered), room_0 and its stop as they were. corr_5
     # again since S-440 task 7 (a climax grown in place, not traded), room_0 and its stop the same.
+    # room_4 and corr_13 since S-502 task 9: room_0 takes pillars, stands taller for them and
+    # lowers all the way; room_4 now stops a sixth of the way down.
     doc = _doc("graph16_s2")
-    spec, got, why = fit(doc, "room_0", "lower_room", 0.7)
-    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_5"
+    spec, got, why = fit(doc, "room_4", "lower_room", 0.7)
+    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_13"
 
 
 def test_rooms_under_a_hill_need_the_hills_check():

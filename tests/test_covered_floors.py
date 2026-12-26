@@ -1271,7 +1271,7 @@ def test_a_dug_basin_in_an_abandoned_floor_is_a_dirt_source(monkeypatch):
 
 TOMB_WARREN = [{"purpose": "tomb", "race": "human"}, {"purpose": "warren", "race": "goblin"}]
 LAVA_FORTRESS = [{"purpose": "lava_forge", "race": "dwarf"}, {"purpose": "fortress", "race": "giant"}]
-ICE_TEMPLE = [{"purpose": "ice_keep", "race": "human"}, {"purpose": "temple", "race": "human"}]
+ICE_LAVA = [{"purpose": "ice_keep", "race": "human"}, {"purpose": "lava_forge", "race": "dwarf"}]
 
 
 # TOMB_WARREN 2017 for 2009 and LAVA_FORTRESS 2021 for 2003 since S-427 (a drawn dais room is typed
@@ -1280,8 +1280,11 @@ ICE_TEMPLE = [{"purpose": "ice_keep", "race": "human"}, {"purpose": "temple", "r
 # 2021 since S-432 (the climax in the deepest room, descents on the main path): 2021 has no built
 # gallery with debris now; 2033 is the first from 2001 with one, but its fortress is abandoned, whose
 # halls wear the cover outside any room's (S-316), which this test doesn't read; 2086 is the next.
-@pytest.mark.parametrize("plan, seed", [(TOMB_WARREN, 2004), (TOMB_WARREN, 2007), (TOMB_WARREN, 2017),
-                                        (LAVA_FORTRESS, 2086), (ICE_TEMPLE, 2003)])
+# Since S-500 task 15 a hewn ice keep or tomb room stands on raw ground, not paving: TOMB_WARREN
+# 2008 for 2007, and ICE_LAVA 2014 for an ice keep beside a temple 2003, a pair that in 87 seeds
+# has no built gallery with debris left.
+@pytest.mark.parametrize("plan, seed", [(TOMB_WARREN, 2004), (TOMB_WARREN, 2008), (TOMB_WARREN, 2017),
+                                        (LAVA_FORTRESS, 2086), (ICE_LAVA, 2014)])
 def test_a_collapsed_gallery_in_a_built_district_keeps_a_clean_floor(plan, seed):
     """S-500-Req-1: a fallen rock lays no painted earth over a paved floor. A built-floored
     ``collapsed_gallery`` with its boulders has no cover, and every face of its floor wears the

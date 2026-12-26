@@ -16,8 +16,8 @@ from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, paint_name, painted_flips, pixel_art
 from generators.liquid_looks import (FALL_MATERIAL, SLIME_BY_THEME, WATER_BY_THEME,
-                                     apply_liquid_looks, name_for_packs, slime_look,
-                                     water_look)
+                                     apply_liquid_looks, liquid_repeat, name_for_packs,
+                                     slime_look, water_look)
 from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL
 from generators.textures.factory import pack_found, texture_mode
 from generators.textures.painters.liquids import spec as liquid
@@ -63,7 +63,7 @@ def test_every_look_is_a_painted_liquid_in_both_forms():
     ({"zone_type": "dungeon", "dungeon_theme": "warren"}, "swamp_water", "bog_mud"),
     ({"zone_type": "dungeon", "dungeon_theme": "lava_forge"}, "mithril", "tar"),
     ({"zone_type": "dungeon", "dungeon_theme": "ice_keep"}, "icy_water", "slime"),
-    ({"zone_type": "dungeon", "dungeon_theme": "war_city"}, "fountain_water", "slime"),
+    ({"zone_type": "dungeon", "dungeon_theme": "war_city"}, "dark_water", "slime"),
     ({"zone_type": "dungeon", "dungeon_theme": "cave"}, "dark_water", "venom"),
     ({"zone_type": "dungeon", "dungeon_theme": "fortress"}, "dark_water", "slime"),
 ])
@@ -88,6 +88,23 @@ def test_a_hand_set_texture_is_kept():
     apply_liquid_looks(spec)
     assert spec.materials[FLOOD_MATERIAL].texture == "my_water.dds"
     assert paint_name(FLOOD_MATERIAL, "my_water.dds") == FLOOD_MATERIAL
+
+
+@pytest.mark.parametrize("theme, zone_type, repeat", [
+    ("temple", "dungeon", 40), ("mine_delve", "dungeon", 40), ("temple", "wilderness", None),
+    ("temple", "outdoor_dungeon", None), ("temple", "city", None),
+])
+def test_a_dungeons_unpainted_liquid_is_laid_as_large_as_a_painted_one(theme, zone_type, repeat):
+    """Nobody has painted a temple's water or a mine's acid: in a dungeon one repeat is 40 u,
+    anywhere else the mesh's 100 (no size of its own)."""
+    spec = _zone(zone_type=zone_type, dungeon_theme=theme)
+    apply_liquid_looks(spec)
+    name = SLIME_MATERIAL if theme == "mine_delve" else FLOOD_MATERIAL
+    texture = spec.materials[name].texture
+    assert pack_found(name_for_packs(name, texture)) is None
+    assert liquid_repeat(name, texture, zone_type) == repeat
+    with texture_mode("placeholder"):
+        assert liquid_repeat(name, texture, zone_type) is None
 
 
 def test_each_loop_flips_at_its_liquids_pace():

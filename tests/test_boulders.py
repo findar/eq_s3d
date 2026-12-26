@@ -16,11 +16,14 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from ai.themes import themes
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
 from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
 from generators.room_features import BOULDER, Feature, solid_plan
+from generators.room_layouts import rubble_material
 from generators.shapes.boulder import _edge_hit, _one_rock, grown_rock
+from generators.textures.recipes import NATURAL, resolve
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -58,12 +61,11 @@ def _within(points, plan):
     return inside | (_off_edges(points, plan) <= ON)
 
 
-def _boulders(spec, ter):
-    """Each boulder of ``spec`` with the faces built for it: (room, feature, triangles, normals)."""
-    tri, normal, names = _arrays(ter)
-    out = []
+def _over_outlines(spec, ter):
+    """Each boulder of ``spec`` with which of the built faces lie over its outline, from the
+    floor to its top: (room, feature, mask)."""
+    tri, normal, _names = _arrays(ter)
     for room in spec.rooms:
-        wall = spec.materials[room.wall_material].name
         for feat in room.features:
             if feat.kind != BOULDER:
                 continue
@@ -71,8 +73,17 @@ def _boulders(spec, ter):
             inside = _within(tri[:, :, :2].reshape(-1, 2), feat.plan).reshape(-1, 3).all(axis=1)
             level = (tri[:, :, 2] >= room.floor_z - ON).all(axis=1) & (tri[:, :, 2] <= top + ON).all(axis=1)
             floor = (np.abs(tri[:, :, 2] - room.floor_z) <= ON).all(axis=1) & (normal[:, 2] > 0)
-            mine = inside & level & ~floor & (names == wall)
-            out.append((room, feat, tri[mine], normal[mine]))
+            yield room, feat, inside & level & ~floor
+
+
+def _boulders(spec, ter):
+    """Each boulder of ``spec`` with the faces built for it, those in its own material:
+    (room, feature, triangles, normals)."""
+    tri, normal, names = _arrays(ter)
+    out = []
+    for room, feat, over in _over_outlines(spec, ter):
+        mine = over & (names == rubble_material(room))
+        out.append((room, feat, tri[mine], normal[mine]))
     return out
 
 
@@ -170,6 +181,37 @@ def test_the_gate_refuses_a_row_of_boulders_between_two_doors():
     assert not refused.ok and "cut off" in refused.reason, refused.reason
     middle.features = row[:2]
     assert verdict().ok, "two of them leave a way through"
+
+
+def test_a_boulder_in_a_room_of_laid_stone_wears_rock():
+    """S-500-Req-13: a sunken ruin's fallen rock is not papered in its brick."""
+    plan = ZonePlan(name="t", zone_type="dungeon", room_count=8, layout="graph", features="dense",
+                    dungeon_theme="sunken_ruin")
+    spec = plan_to_spec(plan.validate(), seed=3)
+    ter = TerFile.from_bytes(build_mesh(spec).to_ter("f").to_bytes(), "f")
+    names = _arrays(ter)[2]
+    rocks = list(_over_outlines(spec, ter))
+    assert any(resolve(room.wall_material).family not in NATURAL for room, _feat, _over in rocks), \
+        "a boulder in a room of laid stone"
+    for room, _feat, over in rocks:
+        assert {resolve(name).family for name in names[over]} == {"cave_rock"}, room.id
+
+
+@pytest.mark.parametrize("form", ("", "abandoned_", "ruined_"))
+@pytest.mark.parametrize("theme", sorted(t.name for t in themes()))
+def test_the_rock_a_boulder_asks_for_is_rock(theme, form):
+    for tex_set in (f"{theme}_{form}".rstrip("_"), f"gnoll_{theme}_{form}".rstrip("_")):
+        room = RoomSpec("a", 0.0, 0.0, wall_material=f"{tex_set}_wall")
+        natural = resolve(room.wall_material).family in NATURAL
+        assert rubble_material(room) == (room.wall_material if natural else f"{tex_set}_rock_wall")
+        assert resolve(f"{tex_set}_rock_wall").family == "cave_rock", tex_set
+
+
+def test_a_bone_rooms_fallen_rock_is_of_the_stone_under_the_bones():
+    room = RoomSpec("a", 0.0, 0.0, wall_material="craft_ossuary_wall", wall_base="tomb_wall")
+    assert rubble_material(room) == "tomb_rock_wall"
+    room.wall_base = "tomb_rock_wall"
+    assert rubble_material(room) == "tomb_rock_wall"
 
 
 @pytest.mark.parametrize("form", ("square", "cut", "rough"))

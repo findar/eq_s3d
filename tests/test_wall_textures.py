@@ -128,7 +128,7 @@ def _materials_of(holder):
 def _draw(theme, seed, race=""):
     """One plan, planned and not built, as plain data: every room, corridor and transition with
     the materials it ends with, those the style's look left it with (before the roof rule),
-    and its style's floor look."""
+    and its style's floor and wall looks."""
     seen = {}
     apply_look, race_roof = wall_styles._apply_look, wall_styles._race_roof
     race_roofed = set()
@@ -147,7 +147,8 @@ def _draw(theme, seed, race=""):
         patch.setattr(wall_styles, "_apply_look", spy)
         patch.setattr(wall_styles, "_race_roof", roof_spy)
         spec = _spec(theme, race=race, seed=seed)
-    holders = [{"now": _materials_of(h), "before": before, "floor_look": style.look["floor"]}
+    holders = [{"now": _materials_of(h), "before": before, "floor_look": style.look["floor"],
+                "wall_look": style.look["wall"]}
                for h, style, before in seen["holders"]]
     named = {getattr(h, key, "") or "" for h, _, _ in seen["holders"]
              for key in ("wall_base", "wall_trim", "wall_cap", "door_surround", "material")}
@@ -164,6 +165,14 @@ def drawn(shared_results):
     def of(theme):
         return shared_results.get(("s493-walls", theme), lambda key: [_draw(theme, seed) for seed in SEEDS])
     return of
+
+
+#: The themes whose own floor is too fine to lie under raw rock or ice (S-500-Req-11).
+ROCK_GROUND = ("ice_keep", "tomb", "wizard_lair")
+
+
+def test_the_themes_with_a_floor_too_fine_for_rock():
+    assert tuple(sorted(t.name for t in themes() if t.rock_ground)) == ROCK_GROUND
 
 
 @pytest.mark.parametrize("theme", ZONE_THEMES)
@@ -183,6 +192,13 @@ def test_a_natural_wall_brings_its_own_roof(drawn, theme):
             assert now["ceiling"] == now["wall"][: -len("wall")] + "ceiling", at
             assert resolve(now["ceiling"]).family == wall.family, at
             assert materials[now["ceiling"]] == materials[now["wall"]], at
+            floor = resolve(now["floor"]).family
+            if theme in ROCK_GROUND and h["wall_look"] in ("rock", DUG_LOOK):
+                assert floor in NATURAL, at        # raw ground under raw rock or ice (S-500)
+            elif now["floor"] != h["before"]["floor"]:
+                # elsewhere only a polished floor gives way, where the style asks for rock
+                assert resolve(h["before"]["floor"]).family == "polished", at
+                assert h["floor_look"] in ("rock", DUG_LOOK), at
         used = {m for h in plan["holders"] for m in h["now"].values()} | plan["named"]
         dropped = {m for h in plan["holders"] for m in h["before"].values()} - used
         assert not dropped & set(materials), (theme, seed)

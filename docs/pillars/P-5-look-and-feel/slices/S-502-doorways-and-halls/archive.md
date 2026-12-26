@@ -16,6 +16,8 @@
 6. Task 1 (2026-12-25): on master, without step 502, nine room recordings it doesn't touch already differ from their files (`record_rooms.py --check`). A task that records them compares its own tree with master's, and records only what it moved.
 7. 2026-12-26, for task 9: at most nine rooms in ten may have anything solid standing in them (`ALL_SOLID_CEILING`, three in four until now). It is our own number, not the game's, first set for task 1. What the recipes place keeps its ceiling of six in ten, and stock's share under it still holds. In the trial the mean went from 0.47 to 0.64 and the most in one dungeon was 0.88.
 
+8. 2026-12-26 (task 9): over 576 rooms no solid stands ahead of a doorway and rooms with a solid go from 0.47 to 0.62; where the two rules leave no place (33 rooms) the room stays bare and says `dropped`, and a recipe's own solid with no clear place is left out.
+
 ## Follow-ups
 
 ## Notes

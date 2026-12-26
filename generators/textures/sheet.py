@@ -33,7 +33,8 @@ def parse_sheet(doc: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(doc.get("tile_px"), int) or doc["tile_px"] <= 0:
         raise SheetError("tile_px: expected a positive whole number")
     for part, keys in (("frame", ("scale", "quoin_short", "draft_min", "min_strips")),
-                       ("matched", ("frieze_px", "panel_px", "min_pitch", "min_fit"))):
+                       ("matched", ("frieze_px", "panel_px", "min_pitch", "min_fit")),
+                       ("liquid", ("dungeon_repeat",))):
         sec = doc.get(part)
         if not isinstance(sec, dict):
             raise SheetError(f"{part}: expected an object")
@@ -86,6 +87,11 @@ def load_sheet(path: Optional[str] = None) -> Dict[str, Any]:
 def frame_rules() -> Dict[str, float]:
     """A laid doorway frame's numbers (``frame`` in the sheet)."""
     return load_sheet()["frame"]
+
+
+def liquid_rules() -> Dict[str, float]:
+    """A liquid's numbers where no pack gives its own (``liquid`` in the sheet)."""
+    return load_sheet()["liquid"]
 
 
 def matched_rules() -> Dict[str, float]:

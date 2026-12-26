@@ -28,6 +28,8 @@ Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/t
 9. The stretches of one wall between its openings may each start their picture elsewhere. Anything that
    places a picture by the wall's (a panel) reads the start from the face it lies on, not from the side.
 
+10. 2026-12-26 (task 11): only what stands in a room of raw rock, earth or ice has its picture run round; `_add_solid` is told by its caller, so steps, islands and door frames stay laid by the world.
+
 ## Follow-ups
 
 ## Notes

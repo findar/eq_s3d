@@ -65,7 +65,7 @@ it is::
 ``file``         its picture in the pack's folder; else ``<its name>.png``
 ``materials``    more materials the same picture fills, as ``["liquid_water_deep"]``
 ``frames``       a liquid's loop after the first picture; ``frame_ms``, each frame's time
-``repeat``       a liquid's: the units one repeat of its picture covers, at most 200; else 100
+``repeat``       a liquid's: the units one repeat covers, at most 200; else 40 in a dungeon, 100 elsewhere
 ``abandoned``    the picture of its abandoned wear variant; ``ruined``, of its ruined one. A
                  variant with none takes the plain picture
 ===============  =================================================================================

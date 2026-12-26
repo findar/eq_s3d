@@ -166,18 +166,19 @@ def _units_per_repeat_of_level_faces(ter: TerFile, material: str) -> float:
 def test_the_pool_and_the_fall_are_laid_at_their_own_pictures_sizes(built, run):
     ter, ours = built[run][2], built["ours"][2]
     # The pool is level; the column's flared foot (its water too) and the falling water are
-    # sheets, so they are measured against our own 100 u.
+    # sheets, so they are measured against our own build, which lays both at the sheet's 40 u.
     assert _units_per_repeat_of_level_faces(ter, FLOOD_MATERIAL) == pytest.approx(40, rel=1e-3)
-    assert _units_per_repeat_of_level_faces(ours, FLOOD_MATERIAL) == pytest.approx(100, rel=1e-3)
+    assert _units_per_repeat_of_level_faces(ours, FLOOD_MATERIAL) == pytest.approx(40, rel=1e-3)
     for material, repeat in ((FLOOD_MATERIAL, 40), (FALL_MATERIAL, 60)):     # ring and foot; sheet
         ratio = _uv_length(ter, material) / _uv_length(ours, material)
-        assert ratio == pytest.approx(100 / repeat, rel=1e-3), material
+        assert ratio == pytest.approx(40 / repeat, rel=1e-3), material
 
 
 def test_a_built_zone_keeps_no_size_from_the_build_before(built):
+    """Built again with our own textures, the pack's sizes are gone: both take the sheet's."""
     spec_sizes = {name: built["ours"][0].spec.materials[name].texel_density
                   for name in (FLOOD_MATERIAL, FALL_MATERIAL)}
-    assert spec_sizes == {FLOOD_MATERIAL: None, FALL_MATERIAL: None}
+    assert spec_sizes == {FLOOD_MATERIAL: 40, FALL_MATERIAL: 40}
 
 
 def test_the_eqg_and_the_sidecar_carry_the_packs_loop(built, folder):

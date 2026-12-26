@@ -1011,11 +1011,22 @@ features = [ { kind = "dais", at = "far_end", poi = "boss" },
 
 A recipe doesn't know how large the room is, so a hall can be left one empty
 box: its lines roll out, don't fit, or were never there (a passage). So a floor
-that still has a bare circle over 6.5 body heights in radius, clear of walls,
-pools and Features, takes pillars: two or four in line in a built or hewn hall,
-a rock column in a rough one. No added pillar stands round the room's lamp. A
-room drawn at structure 0 takes none, and stays bare. The room's record in the
-sidecar says how many it took (`bare_pillars`).
+that still has a wide bare circle, clear of walls, pools and Features, takes
+pillars: over 5 body heights in radius, two or four in line in a built or hewn
+hall; over 4.5 in a rough room, a rock column. A room counts as rough here when
+its finish is rough or its wall is raw rock, earth or ice. Where such a room is
+a mess (clutter 5 or more), half of what it takes is a fallen rock instead of a
+column. No added pillar stands round the room's lamp. A room drawn at structure
+0 takes none, and stays bare. The room's record in the sidecar says how many it
+took (`bare_pillars`).
+
+Two rules hold for every solid, the recipe's and these. No pillar, block or
+boulder stands within 4.2 body heights straight ahead of a doorway where it
+covers a quarter of the doorway's width or more (what stands on a platform is
+let off), and a ring of pillars is turned to where the most of them can stand.
+In a room whose wall is raw rock, earth or ice every pillar is an uneven
+column, whatever finish the room drew; blocks, boulders and platforms keep the
+room's form.
 
 A dais says a room matters, so it is decided before the room's size. The
 layout makes each room a dais room at the odds of its likeliest dais line
@@ -1138,8 +1149,8 @@ whole keep. A room changes only in this order:
 
 1. its graph node's own `look` (a replace node's `look = "pale_marble"`: a
    one-off that what grows from it doesn't inherit);
-2. else a role that an `[[ask]]` on its tags gives it (a flooded room asks
-   for wet stone);
+2. else a role that an `[[ask]]` on its tags gives it (an iced room asks
+   for frozen stone);
 3. else a role that an `[[ask]]` on its room type, kind or race gives it (a
    throne room asks for polished stone);
 4. else its District's and zone's materials stand.
@@ -1147,8 +1158,8 @@ whole keep. A room changes only in this order:
 A **role** says what a room needs; its `looks` are the textures that can fill
 it, and `[[roles.<name>.by]]` entries give other choices by theme, race,
 zone type or element. The choice is made **once per zone** (or once per
-District with `scope = "district"`) from the zone's seed. So every flooded
-room in a keep takes the same wet stone, whichever of the choices it is, and
+District with `scope = "district"`) from the zone's seed. So every iced
+room in a keep takes the same frozen stone, whichever of the choices it is, and
 the next zone may take another. A **look** names a texture set of
 `styles/texture_recipes.json` for each surface
 (`floor = "craft_pale_grey_marble"`), or a palette
@@ -1173,8 +1184,8 @@ when = { type = "throne" }
 floor = "polished"
 
 [[ask]]
-when = { tag = "water" }
-role = "wet_stone"
+when = { tag = "ice" }
+role = "frozen"
 ```
 
 A tag counts here only when a room carries it beyond its zone and District,
