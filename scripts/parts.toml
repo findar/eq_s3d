@@ -170,11 +170,13 @@ modules = [
     "generators.shapes",  # the shared planners phase 5 moves out of geometry, and the passage classifier
     "generators.shapes.boulder",
     "generators.shapes.bridges",
+    "generators.shapes.courses",
     "generators.shapes.doors",
     "generators.shapes.flights",
     "generators.shapes.measures",
     "generators.shapes.passages",
     "generators.shapes.pits",
+    "generators.shapes.plinth",
     "generators.shapes.routes",
     "generators.shapes.spirals",
     "generators.shapes.stairs",

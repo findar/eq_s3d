@@ -41,6 +41,16 @@
     "plank_units": 6.0,
     "stone_length": 2.2
   },
+  "blocks": {
+    "about": "A block or a platform of cut stone (step 497), laid from the jamb strip of a door frame's picture, at a human's size; a bigger race's stones are bigger. course is how high a course is laid, about; a stone is stretch courses long and no shorter than shortest; stone_across and stone_back are the stones of a level face; border is how far a platform's course of stone runs in from its edge and nosing how far a step's runs in from its front.",
+    "course": 2.6,
+    "stretch": 1.3,
+    "shortest": 1.8,
+    "stone_across": 3.0,
+    "stone_back": 5.0,
+    "border": 1.3,
+    "nosing": 0.7
+  },
   "slots": [
     {
       "kind": "none",

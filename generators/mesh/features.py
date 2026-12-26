@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
-    from ..room_features import BOULDER, PIT, SUNKEN
+    from ..room_features import BOULDER, PIT, PLINTH, SUNKEN
     from ..room_layouts import rubble_material
     from ..textures.recipes import NATURAL, resolve as resolve_recipe
     from .liquids import _stone_name
@@ -33,12 +33,60 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
             rock = spec.materials.get(rubble_material(room))
             _add_boulder(mb, feat, room, mb.material_id(rock) if rock else wall_mat)
             continue
+        if feat.kind == PLINTH and _shows_top(feat, room):
+            _add_plinth(mb, feat, room, spec)
+            continue
         top = feat.height if feat.height > 0 else room.height
         mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
                       floor_mat if feat.kind == "dais" else wall_mat,
                       walkable=feat.kind == "dais", shown_top=_shows_top(feat, room), runs_on=raw)
         if feat.kind == "dais":
             mb._add_dais_steps(feat, room, wall_mat, floor_mat)
+
+
+def _add_plinth(mb, feat, room: RoomSpec, spec: ZoneSpec) -> None:
+    """A block (step 497): its shape is ``shapes.plinth``'s, from the floor or the platform it
+    stands on."""
+    from ..shapes.plinth import plinth, room_rng, stands_on
+    stone, material = _stone_for(mb, room, spec)
+    faces = plinth(feat.plan, room.floor_z + stands_on(room, feat), room.floor_z + feat.height,
+                   stone, room_rng(room, feat.plan))
+    _add_stone_faces(mb, faces, material)
+
+
+def _stone_for(mb, room: RoomSpec, spec: ZoneSpec):
+    """What a shape of ``room`` is cut from (``stonework.stone_of``), as the shape reads it, and
+    its material. A zone saved before blocks had a stone keeps them in its wall's picture."""
+    from ..shapes.courses import Plain
+    from ..stonework import HEWN, stone_of
+    kind, name = stone_of(room.floor_material, room.wall_material, room.door_surround)
+    named = name in spec.materials
+    material = mb.material_id(spec.materials[name if named else room.wall_material])
+    if kind == HEWN or not named:
+        return Plain(mb._uv_scale[material], hewn=kind == HEWN), material
+    return _cut_stone(name, room, spec), material
+
+
+def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
+    """The dressed stone ``name`` draws: its picture's stones, laid at the size the room's builders
+    lay them (the numbers are the texture sheet's)."""
+    from ..semantics import room_race, texture_scale
+    from ..shapes.courses import CutStone
+    from ..textures.recipes import frame_params, resolve
+    from ..textures.sheet import load_sheet
+    recipe = resolve(name)
+    frame = recipe.params.get("frame") or frame_params(recipe.family, recipe.params)
+    numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
+    return CutStone(frame["band"], frame["along"], numbers["course"] * scale, numbers["stretch"],
+                    numbers["shortest"] * scale, numbers["stone_across"] * scale,
+                    numbers["stone_back"] * scale)
+
+
+def _add_stone_faces(mb, faces, material: int, floor: int = -1) -> None:
+    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``."""
+    for face in faces:
+        mb._add_face(list(face.corners), list(face.uv), _facing(face.corners),
+                     floor if face.on_floor else material)
 
 
 def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:

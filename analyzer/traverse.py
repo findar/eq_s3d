@@ -86,7 +86,7 @@ from generators.shapes.bridges import _bridge_slots, bridge_layout
 from generators.shapes.doors import _door_openings, drop_end
 from generators.shapes.routes import _waypoint_zs
 from generators.shapes.stairs import is_auto_stair, stair_layout
-from generators.shapes.tops import _solid_ring, boulder_faces, lid_faces
+from generators.shapes.tops import _solid_ring, boulder_faces, lid_faces, plinth_faces
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 from scene import Scene
 
@@ -1476,8 +1476,8 @@ def build_walk_surface(ter: ColumnMesh, agent: AgentModel, *,
 
     With ``spec``, its shown level Feature tops (step 43: a plinth's, a short pillar's,
     faced up so they draw) are read as the down-facing lid under each is: neither floor nor
-    solid, so the gate sees the solid as it did before they drew. A boulder's up-facing faces
-    (step 497) are no floor either, but stay solid: a rock has no other sides
+    solid, so the gate sees the solid as it did before they drew. A boulder's and a plinth's
+    up-facing faces (step 497) are no floor either, but stay solid: the shape has no lid under them
     (:func:`generators.geometry.feature_top_faces`). The floor running on inside each of
     its solid Features is cut out as a low ceiling's is (step 103, :func:`_feature_solids`).
     ``cut_solids=False`` leaves that floor in, as a stock zone's runs on under its solids:
@@ -1511,7 +1511,8 @@ def build_walk_surface(ter: ColumnMesh, agent: AgentModel, *,
     lids = rocks = np.zeros(len(faces), bool)
     if spec is not None:
         corners, up = np.stack([a, b, c], axis=1), normals[:, 2] > 0
-        lids, rocks = lid_faces(corners, up, spec), boulder_faces(corners, up, spec)
+        lids = lid_faces(corners, up, spec)
+        rocks = boulder_faces(corners, up, spec) | plinth_faces(corners, up, spec)
     standable &= ~(lids | rocks)
     # Headroom (steps 83, 103): a floor counts only where a player's height is clear over
     # it. A face a low ceiling covers drops out, and its clear pieces join the surface as

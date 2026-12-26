@@ -4,7 +4,8 @@
 Moved by S-468 task 3 from ``generators/geometry.py``, which imports every name back.
 
 A boulder has no level top: its rock's up-facing faces (``boulder_faces``, step 497) are what
-a reader of floor leaves out. ``lid_faces`` is the level tops alone.
+a reader of floor leaves out. A plinth has a shape of its own too (``plinth_faces``, step 497).
+``lid_faces`` is the level tops over a lid alone.
 """
 
 from __future__ import annotations
@@ -12,9 +13,11 @@ from __future__ import annotations
 import math
 from typing import List, Tuple
 
-from ..room_features import BOULDER
+from ..room_features import BOULDER, PLINTH
 from ..zone_spec import RoomSpec, ZoneSpec
 from .boulder import room_rock
+from .courses import corners_of, moved
+from .plinth import CAP_OUT, stands_on
 
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge), to the nearest row
 
@@ -36,12 +39,12 @@ def _shows_top(feat, room: RoomSpec) -> bool:
 
 
 def feature_tops(spec: ZoneSpec) -> List[Tuple[float, List[Tuple[float, float]]]]:
-    """Each level Feature top shown in ``spec``: its height and its corners (the centre first),
-    as ``_add_solid`` places them. A boulder has none."""
+    """Each level Feature top shown in ``spec`` over a lid: its height and its corners (the centre
+    first), as ``_add_solid`` places them. A boulder and a plinth have none."""
     out = []
     for room in spec.rooms:
         for feat in room.features:
-            if feat.kind != BOULDER and _shows_top(feat, room):
+            if feat.kind not in (BOULDER, PLINTH) and _shows_top(feat, room):
                 pts = _solid_ring(feat.plan)
                 cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
                 out.append((room.floor_z + feat.height, [(cx, cy)] + pts))
@@ -50,10 +53,49 @@ def feature_tops(spec: ZoneSpec) -> List[Tuple[float, List[Tuple[float, float]]]
 
 def feature_top_faces(tri, up, spec: ZoneSpec):
     """(M,) bool: which of the triangles ``tri`` ((M, 3, 3), ``up`` (M,) bool where one faces
-    up) are the top of a Feature of ``spec``: a shown level top (step 43) or an up-facing face
-    of a boulder (step 497). Such a face draws, but it isn't floor: the walk gate, the room
-    context and decor leave it out."""
-    return lid_faces(tri, up, spec) | boulder_faces(tri, up, spec)
+    up) are the top of a Feature of ``spec``: a shown level top (step 43), or an up-facing face
+    of a boulder or a plinth (step 497). Such a face draws, but it isn't floor: the walk gate, the
+    room context and decor leave it out."""
+    return lid_faces(tri, up, spec) | boulder_faces(tri, up, spec) | plinth_faces(tri, up, spec)
+
+
+def plinth_faces(tri, up, spec: ZoneSpec):
+    """(M,) bool: which of the triangles are an up-facing face of one of ``spec``'s plinths: its
+    top, the ledge of its foot, its leaning sides where they look up. By place, since a reader
+    does not know what a plinth is cut from: every corner lies over the outline or its cap's
+    edge, above what the plinth stands on and no higher than its top. The plinth has other faces
+    there, so the walk gate keeps these as walls."""
+    import numpy as np
+    tri = np.asarray(tri, dtype=np.float64).reshape(-1, 3, 3)
+    out = np.zeros(len(tri), bool)
+    ups = np.nonzero(np.asarray(up, bool))[0]
+    if not len(ups):
+        return out
+    low, high = tri[ups].min(axis=1), tri[ups].max(axis=1)
+    for room in spec.rooms:
+        for feat in room.features:
+            if feat.kind != PLINTH or not _shows_top(feat, room):
+                continue
+            ring = np.array(moved(corners_of(feat.plan), CAP_OUT + 0.05))
+            (x0, y0), (x1, y1) = ring.min(axis=0), ring.max(axis=0)
+            base, top = room.floor_z + stands_on(room, feat), room.floor_z + feat.height
+            at = ups[(low[:, 0] >= x0) & (high[:, 0] <= x1) & (low[:, 1] >= y0) & (high[:, 1] <= y1)
+                     & (low[:, 2] >= base - 0.01) & (high[:, 2] <= top + 0.01)
+                     & (high[:, 2] > base + 0.05)]
+            if len(at):
+                out[at] |= _all_inside(tri[at][:, :, :2], ring)
+    return out
+
+
+def _all_inside(points, ring):
+    """(K,) bool: which of the triangles ``points`` (K, 3, 2) have every corner inside ``ring``."""
+    import numpy as np
+    a, b = ring, np.roll(ring, -1, axis=0)
+    x, y = points[:, :, 0:1], points[:, :, 1:2]
+    spans = (a[:, 1] > y) != (b[:, 1] > y)
+    rise = np.where(b[:, 1] == a[:, 1], 1.0, b[:, 1] - a[:, 1])
+    inside = (spans & (x < a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / rise)).sum(axis=2) % 2 == 1
+    return inside.all(axis=1)
 
 
 def lid_faces(tri, up, spec: ZoneSpec):
