@@ -10,6 +10,7 @@ slope starts at the plane, level with the room's floor there.
 from __future__ import annotations
 
 import functools
+import math
 
 import pytest
 
@@ -21,6 +22,10 @@ from generators.geometry import MeshBuilder, _corridor_openings, _ensure_materia
 #: The card's sweep (S-252 task 1): dungeon seeds 1-10, seed 9's stair landing among them.
 SEEDS = list(range(1, 11))
 EPS = 1e-4
+#: A face's unit normal leans at least this far from level to be a floor or a ceiling. An upright
+#: wall whose corners differ by a ten-millionth of a unit is still a wall (step 494: the doorway
+#: frames cut a wall into such a sliver, and it was read as floor 14.8 u up at the door).
+LEVEL = 1e-3
 
 
 @functools.lru_cache(maxsize=None)
@@ -45,8 +50,10 @@ def _built(seed: int):
             if p.flags & FLAG_PASSABLE:
                 continue
             a, b, c = (mb.vertices[i] for i in (p.v1, p.v2, p.v3))
-            nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
-            faces.append(("up" if nz > 1e-9 else "down" if nz < -1e-9 else "wall", (a, b, c)))
+            u, v = (b.x - a.x, b.y - a.y, b.z - a.z), (c.x - a.x, c.y - a.y, c.z - a.z)
+            normal = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+            nz = normal[2] / (math.sqrt(sum(k * k for k in normal)) or 1.0)
+            faces.append(("up" if nz > LEVEL else "down" if nz < -LEVEL else "wall", (a, b, c)))
         doors = []
         for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
             room = rooms.get(rid)
