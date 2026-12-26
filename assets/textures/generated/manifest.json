@@ -647,6 +647,15 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_abandoned_rock_floor",
+     "file": "rooms/ice_keep_abandoned_rock_floor.webp",
+     "uses": "ice_keep_abandoned_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_abandoned_wall",
      "file": "rooms/ice_keep_abandoned_wall.webp",
      "uses": "ice_keep_abandoned (abandoned District of ice_keep)",
@@ -674,10 +683,28 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_rock_floor",
+     "file": "rooms/ice_keep_rock_floor.webp",
+     "uses": "ice_keep_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_ruined_floor",
      "file": "rooms/ice_keep_ruined_floor.webp",
      "uses": "ice_keep_ruined (ruined District of ice_keep)",
      "detail": "Kenney picture floor_tiles_blue_large, tinted rgb(113, 115, 118)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_keep_ruined_rock_floor",
+     "file": "rooms/ice_keep_ruined_rock_floor.webp",
+     "uses": "ice_keep_ruined_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -696,6 +723,15 @@
      "file": "rooms/ice_keep_wall.webp",
      "uses": "ice_keep (dungeon theme)",
      "detail": "Kenney picture wall_stone, tinted rgb(160, 175, 195)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_rock_floor",
+     "file": "rooms/ice_rock_floor.webp",
+     "uses": "ice_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1914,6 +1950,15 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_abandoned_rock_floor",
+     "file": "rooms-painted/ice_keep_abandoned_rock_floor.webp",
+     "uses": "ice_keep_abandoned_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_abandoned_wall",
      "file": "rooms-painted/ice_keep_abandoned_wall.webp",
      "uses": "ice_keep_abandoned (abandoned District of ice_keep)",
@@ -1941,10 +1986,28 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_rock_floor",
+     "file": "rooms-painted/ice_keep_rock_floor.webp",
+     "uses": "ice_keep_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_ruined_floor",
      "file": "rooms-painted/ice_keep_ruined_floor.webp",
      "uses": "ice_keep_ruined (ruined District of ice_keep)",
      "detail": "recipe flagstone (by theme), in rgb(113, 115, 118)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_keep_ruined_rock_floor",
+     "file": "rooms-painted/ice_keep_ruined_rock_floor.webp",
+     "uses": "ice_keep_ruined_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1963,6 +2026,15 @@
      "file": "rooms-painted/ice_keep_wall.webp",
      "uses": "ice_keep (dungeon theme)",
      "detail": "recipe ice (by theme), in rgb(160, 175, 195)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_rock_floor",
+     "file": "rooms-painted/ice_rock_floor.webp",
+     "uses": "ice_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false

@@ -234,15 +234,6 @@
    "sha256": "69545f212258cb624c2f3c76af16d688f9563718375316727d39f648292d1d67",
    "style": "5dc861e82eba3de0"
   },
-  "ice_rock_floor.png": {
-   "accepted": "2026-12-25",
-   "candidate": 3,
-   "fingerprint": "295f03bcf7308aceca8bef629d940fdbca490548688f797b654562ddeecce2f7",
-   "method": "whole",
-   "seed": 1,
-   "sha256": "fb895d978869795d622603dd2d4533b0770468d32bfd47d2aa83105e54f832c6",
-   "style": "199c88774876d551"
-  },
   "ice_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 0,

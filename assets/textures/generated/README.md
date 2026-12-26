@@ -86,12 +86,16 @@ Every texture set's floor, wall and ceiling in the Textures mode 'library': the 
 | <img src="rooms/ice_ceiling.webp" width="96" alt="ice_ceiling"> | `ice_ceiling` | ice (elemental tint) | Kenney picture wall_stone, tinted rgb(60, 56, 52) |
 | <img src="rooms/ice_floor.webp" width="96" alt="ice_floor"> | `ice_floor` | ice (elemental tint) | Kenney picture floor_tiles_blue_large, tinted rgb(150, 165, 180) |
 | <img src="rooms/ice_keep_abandoned_floor.webp" width="96" alt="ice_keep_abandoned_floor"> | `ice_keep_abandoned_floor` | ice_keep_abandoned (abandoned District of ice_keep) | Kenney picture floor_tiles_blue_large, tinted rgb(134, 140, 147) |
+| <img src="rooms/ice_keep_abandoned_rock_floor.webp" width="96" alt="ice_keep_abandoned_rock_floor"> | `ice_keep_abandoned_rock_floor` | ice_keep_abandoned_rock (set) | Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80) |
 | <img src="rooms/ice_keep_abandoned_wall.webp" width="96" alt="ice_keep_abandoned_wall"> | `ice_keep_abandoned_wall` | ice_keep_abandoned (abandoned District of ice_keep) | Kenney picture wall_stone, tinted rgb(143, 149, 158) |
 | <img src="rooms/ice_keep_ceiling.webp" width="96" alt="ice_keep_ceiling"> | `ice_keep_ceiling` | ice_keep (dungeon theme) | Kenney picture wall_stone, tinted rgb(60, 56, 52) |
 | <img src="rooms/ice_keep_floor.webp" width="96" alt="ice_keep_floor"> | `ice_keep_floor` | ice_keep (dungeon theme) | Kenney picture floor_tiles_blue_large, tinted rgb(150, 165, 180) |
+| <img src="rooms/ice_keep_rock_floor.webp" width="96" alt="ice_keep_rock_floor"> | `ice_keep_rock_floor` | ice_keep_rock (set) | Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80) |
 | <img src="rooms/ice_keep_ruined_floor.webp" width="96" alt="ice_keep_ruined_floor"> | `ice_keep_ruined_floor` | ice_keep_ruined (ruined District of ice_keep) | Kenney picture floor_tiles_blue_large, tinted rgb(113, 115, 118) |
+| <img src="rooms/ice_keep_ruined_rock_floor.webp" width="96" alt="ice_keep_ruined_rock_floor"> | `ice_keep_ruined_rock_floor` | ice_keep_ruined_rock (set) | Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80) |
 | <img src="rooms/ice_keep_ruined_wall.webp" width="96" alt="ice_keep_ruined_wall"> | `ice_keep_ruined_wall` | ice_keep_ruined (ruined District of ice_keep) | Kenney picture wall_stone, tinted rgb(121, 123, 127) |
 | <img src="rooms/ice_keep_wall.webp" width="96" alt="ice_keep_wall"> | `ice_keep_wall` | ice_keep (dungeon theme) | Kenney picture wall_stone, tinted rgb(160, 175, 195) |
+| <img src="rooms/ice_rock_floor.webp" width="96" alt="ice_rock_floor"> | `ice_rock_floor` | ice_rock (set) | Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80) |
 | <img src="rooms/ice_wall.webp" width="96" alt="ice_wall"> | `ice_wall` | ice (elemental tint) | Kenney picture wall_stone, tinted rgb(160, 175, 195) |
 | <img src="rooms/lava_floor.webp" width="96" alt="lava_floor"> | `lava_floor` | lava (elemental tint) | Kenney picture floor_stone_pattern_depth, tinted rgb(62, 49, 42) |
 | <img src="rooms/lava_forge_abandoned_floor.webp" width="96" alt="lava_forge_abandoned_floor"> | `lava_forge_abandoned_floor` | lava_forge_abandoned (abandoned District of lava_forge) | Kenney picture floor_stone_pattern_depth, tinted rgb(48, 42, 40) |
@@ -233,12 +237,16 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/ice_ceiling.webp" width="96" alt="ice_ceiling"> | `ice_ceiling` | ice (elemental tint) | recipe ice (by theme), in rgb(60, 56, 52) |
 | <img src="rooms-painted/ice_floor.webp" width="96" alt="ice_floor"> | `ice_floor` | ice (elemental tint) | recipe flagstone (by theme), in rgb(150, 165, 180) |
 | <img src="rooms-painted/ice_keep_abandoned_floor.webp" width="96" alt="ice_keep_abandoned_floor"> | `ice_keep_abandoned_floor` | ice_keep_abandoned (abandoned District of ice_keep) | recipe flagstone (by theme), in rgb(134, 140, 147) |
+| <img src="rooms-painted/ice_keep_abandoned_rock_floor.webp" width="96" alt="ice_keep_abandoned_rock_floor"> | `ice_keep_abandoned_rock_floor` | ice_keep_abandoned_rock (set) | recipe ice (by theme), in rgb(95, 88, 80) |
 | <img src="rooms-painted/ice_keep_abandoned_wall.webp" width="96" alt="ice_keep_abandoned_wall"> | `ice_keep_abandoned_wall` | ice_keep_abandoned (abandoned District of ice_keep) | recipe ice (by theme), in rgb(143, 149, 158) |
 | <img src="rooms-painted/ice_keep_ceiling.webp" width="96" alt="ice_keep_ceiling"> | `ice_keep_ceiling` | ice_keep (dungeon theme) | recipe ice (by theme), in rgb(60, 56, 52) |
 | <img src="rooms-painted/ice_keep_floor.webp" width="96" alt="ice_keep_floor"> | `ice_keep_floor` | ice_keep (dungeon theme) | recipe flagstone (by theme), in rgb(150, 165, 180) |
+| <img src="rooms-painted/ice_keep_rock_floor.webp" width="96" alt="ice_keep_rock_floor"> | `ice_keep_rock_floor` | ice_keep_rock (set) | recipe ice (by theme), in rgb(95, 88, 80) |
 | <img src="rooms-painted/ice_keep_ruined_floor.webp" width="96" alt="ice_keep_ruined_floor"> | `ice_keep_ruined_floor` | ice_keep_ruined (ruined District of ice_keep) | recipe flagstone (by theme), in rgb(113, 115, 118) |
+| <img src="rooms-painted/ice_keep_ruined_rock_floor.webp" width="96" alt="ice_keep_ruined_rock_floor"> | `ice_keep_ruined_rock_floor` | ice_keep_ruined_rock (set) | recipe ice (by theme), in rgb(95, 88, 80) |
 | <img src="rooms-painted/ice_keep_ruined_wall.webp" width="96" alt="ice_keep_ruined_wall"> | `ice_keep_ruined_wall` | ice_keep_ruined (ruined District of ice_keep) | recipe ice (by theme), in rgb(121, 123, 127) |
 | <img src="rooms-painted/ice_keep_wall.webp" width="96" alt="ice_keep_wall"> | `ice_keep_wall` | ice_keep (dungeon theme) | recipe ice (by theme), in rgb(160, 175, 195) |
+| <img src="rooms-painted/ice_rock_floor.webp" width="96" alt="ice_rock_floor"> | `ice_rock_floor` | ice_rock (set) | recipe ice (by theme), in rgb(95, 88, 80) |
 | <img src="rooms-painted/ice_wall.webp" width="96" alt="ice_wall"> | `ice_wall` | ice (elemental tint) | recipe ice (by theme), in rgb(160, 175, 195) |
 | <img src="rooms-painted/lava_floor.webp" width="96" alt="lava_floor"> | `lava_floor` | lava (elemental tint) | recipe earth (by theme), in rgb(62, 49, 42) |
 | <img src="rooms-painted/lava_forge_abandoned_floor.webp" width="96" alt="lava_forge_abandoned_floor"> | `lava_forge_abandoned_floor` | lava_forge_abandoned (abandoned District of lava_forge) | recipe earth (by theme), in rgb(48, 42, 40) |

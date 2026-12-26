@@ -42,6 +42,10 @@
     {"theme": "rock", "surface": "floor", "family": "cave_rock", "params": {"scale": 6, "strata": 0.1, "crack": 0.25}},
     {"theme": "rock", "surface": "ceiling", "family": "cave_rock", "params": {"strata": 0.15}},
     {"set": "earth", "surface": "floor", "family": "earth"},
+    {"theme": "ice_rock", "surface": "floor", "family": "ice", "params": {"fractures": 0, "sheen": 0, "bare": 0.7, "mean": [161, 169, 179]}},
+    {"theme": "ice_keep_rock", "surface": "floor", "family": "ice", "params": {"fractures": 0, "sheen": 0, "bare": 0.7, "mean": [161, 169, 179]}},
+    {"theme": "ice_keep_abandoned_rock", "surface": "floor", "family": "ice", "params": {"fractures": 0, "sheen": 0, "bare": 0.7, "mean": [161, 169, 179]}},
+    {"theme": "ice_keep_ruined_rock", "surface": "floor", "family": "ice", "params": {"fractures": 0, "sheen": 0, "bare": 0.7, "mean": [161, 169, 179]}},
 
     {"set": "craft_statuary_white", "surface": "floor", "family": "polished", "params": {"look": "veined", "accent": [172, 172, 178], "slab": 128, "color": [218, 216, 210], "veins": 0.5}},
     {"set": "craft_gold_veined_white", "surface": "floor", "family": "polished", "params": {"look": "veined", "accent": [164, 130, 74], "slab": 128, "color": [212, 204, 188]}},
