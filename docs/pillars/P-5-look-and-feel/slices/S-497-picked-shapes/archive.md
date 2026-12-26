@@ -19,6 +19,8 @@ Task 3 merged in `bb65f66e` and `87ba719d`.
 6. **Rails are the low stone wall (c) where the floor is laid, and timber (b) where it is natural ground** (the owner's pick, 2026-12-25): cut stone looks out of place in a cave.
 7. What a shape is cut from (the lead, 2026-12-25). 67 of the 113 blocks and platforms in the twelve random zones stand on a laid floor in a room with no door frame, so "the door frame's stone" alone is no rule. One function answers it for rooms and passages, from the recipes of the floor and the wall; [task 11](cards/11-rail.md) makes it, tasks 10 and 12 use it.
 8. A boulder has no level top (task 3). `feature_top_faces` is `lid_faces` (level tops, which the walk gate also takes out of its walls) or `boulder_faces` (the up-facing faces of a rock, which stay walls). A tall one keeps a blunt top.
+9. **A boulder has a blunt top** (the lead, 2026-12-26). It is still the owner's shape d, two rocks grown together. Seven forms were drawn on twelve boulders of eight dungeons; the one taken has a wide shoulder and a low crown, for about 18 triangles more ([task 18](cards/18-blunt-boulder.md)).
+10. **A frame in an iron wall is the owner's iron casing** (the lead, 2026-12-26), laid along its bars. Timber stays in the fortress, the warren, the mine and the cave, as the owner's rule for frames has it ([task 15](cards/15-steps-posts.md)).
 
 ## Follow-ups
 

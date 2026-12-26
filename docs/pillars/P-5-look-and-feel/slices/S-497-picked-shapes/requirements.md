@@ -24,6 +24,12 @@ Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-202
 - **Step fronts.** Those of stairs and of the steps into a sunken floor are 2 u slices of the wall's picture: brick cut at another height on every step, and in rock and ice the stair melts into the wall behind it. Ten pictures. A timber doorway's posts are drawn as stacks of short plank ends: four.
 - **Built pillars and long passages.** A hall's pillar is a box of wall brick with no foot or head, its bricks cut to slivers at the corners; a built passage is one brick and one floor from end to end. Eleven pictures, three at once. There is no one right answer to these, so the owner picks.
 
+Added the same day, from [a trial of the four new themes](../../../../acceptance/RESULTS-2026-12-26-trial.md) with everything planned built in:
+
+- **Boulders again.** Task 3's come to one sharp peak each, and judges took five of them at once for folded paper or a tent.
+- **Tunnels in raw rock.** The level stretches of a passage that climbs by stairs are cut square in rock too, with nothing along them: both pictures of a mine's were marked at once.
+- **Brown timber in an iron wall.** The frame across a passage of the iron city, where every doorway has an iron casing.
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -37,6 +43,7 @@ Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-202
 | <a id="s-497-req-7"></a>S-497-Req-7 | A platform and its steps can be told from the wall behind them, seen from below, and from the floor under them, seen from on top; on paving they are cut stone, and on rock they are hewn from it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-8"></a>S-497-Req-8 | The edge of every drop in a laid floor can be seen from anywhere in the room | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-9"></a>S-497-Req-9 | The front of a step can be told from the wall behind it and shows whole stones where the floor is laid, and a timber post's grain runs along it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-10"></a>S-497-Req-10 | A frame across a passage in an iron wall is iron, like the casings of the wall's doorways | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

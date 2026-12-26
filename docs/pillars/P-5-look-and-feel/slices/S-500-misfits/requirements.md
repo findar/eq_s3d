@@ -43,6 +43,8 @@ Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-202
 - Fallen rock in a brick room is papered with brick, courses and all: four of one ruin's eight heaps, marked at once in all four pictures.
 - The liquids nobody has painted yet are drawn four times coarser than the stone beside them, 2.6 picture dots to a unit against 9 to 10: a temple's water and a mine's acid read as big loose squares.
 
+Added the same day, from [a trial of the four new themes](../../../../acceptance/RESULTS-2026-12-26-trial.md) with everything planned built in: a lava fall is a flat orange sheet with straight sides, hung from the top of the wall, and a crack in the floor hides its lava and shows a thin grey lip. Five of the seven pictures that show either were marked at once for it. The iron city's tank holds bright blue sea water with white crests, marked at once too.
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -58,9 +60,10 @@ Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-202
 | <a id="s-500-req-9"></a>S-500-Req-9 | The ice keep's walls and roof read as one ice, quiet and at a player's scale, the roof with no streaks: picked by the owner from five pairs | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-10"></a>S-500-Req-10 | Walls of laid stone, carving and bone are drawn no stronger than the real game's walls: the owner picks how strong | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-11"></a>S-500-Req-11 | In a theme whose floor is too fine for it (a tomb's marble, an ice keep's paving, a wizard's lair's marble) a room or passage of raw rock or ice stands on raw ground | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-500-req-12"></a>S-500-Req-12 | In a dungeon a liquid nobody has painted yet is drawn at the size of the painted ones | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-12"></a>S-500-Req-12 | In a dungeon a liquid nobody has painted yet is drawn at the size of the painted ones, and the iron city's is dark water | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-13"></a>S-500-Req-13 | A fallen rock looks like rock in a room of laid stone too | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-500-req-14"></a>S-500-Req-14 | A flooded room is cut from its own dungeon's stone | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-500-req-15"></a>S-500-Req-15 | Lava has a place it comes from: a fall runs out of a crack in the rock, and a crack in the floor shows the lava in it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 

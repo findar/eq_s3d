@@ -35,6 +35,8 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 18. 2026-12-25 (task 14): the refitted pictures keep a fine detail of at most 3.0, where the real middle is 3.4. Held at 3.4 while the contrast came down, the edges of the stones looked embossed; with the two free of each other, skulls lost their round shade and were only outlines. So detail may keep at most 1.3 times the share that the broad light keeps.
 19. 2026-12-25 (task 14): softening a wall holds its joints: the darkest fifth of its pixels stay the same ones. The mesh places a carved panel by them, and a first softened `fortress_wall` moved every shield half a brick, off its own carving.
 20. 2026-12-26 (task 15): nobody has painted a tomb's rock floor, so when its rock rooms lose their marble, the picture of their rock wall stands in, until the owner picks a floor from five.
+21. 2026-12-26 ([task 16](cards/16-lava-cause.md)): a lava fall stays where it was, and changes its shape: out of a crack in the rock, down in a widening flow, over the ledge. A lip of rock over it was tried and dropped: solid, it left a gap the walk check finds, and drawn it was not to be seen.
+22. 2026-12-26 (task 15): the iron city's tanks hold dark water. The blue fountain water was the generator's own choice for a city, made before the city was iron.
 
 ## Follow-ups
 

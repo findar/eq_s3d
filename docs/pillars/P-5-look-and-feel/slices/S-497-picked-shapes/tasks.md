@@ -5,7 +5,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 Tasks 1, 4, 8 and 16 draw candidates and land no code. Tasks 3 and 10 to 15 are `Behaviour:` changes, the corpus re-recorded. Task 13 shares a branch with [step 500's tasks 1 to 3](../S-500-misfits/tasks.md). The rail (task 11) comes before the rest, since it makes the rule for what a shape is cut from. Then the block and the platform on one branch (10, 12), and the rim round a drop and the step fronts on the next (14, 15). The first starts once [step 500's task 15](../S-500-misfits/tasks.md) and [step 494's task 11](../S-494-stone-edges/tasks.md) are in: they edit `_add_features` too. [Step 502's tasks 3 to 5](../S-502-doorways-and-halls/tasks.md) share `generators/stonework.py`, `generators/textures/sheet.py` and `generators/mesh/passage/route.py` with both: one branch of the three at a time.
 
-Expected merges into master: 8: the candidates three times, the boulder, the wall of skulls, the rail, the branch of tasks 10 and 12, and that of 14 and 15.
+Expected merges into master: 9: the candidates three times, the boulder twice (the second time on step 493's branch), the wall of skulls, the rail, the branch of tasks 10 and 12, and that of 14 and 15.
 
 ## Tasks
 
@@ -41,7 +41,7 @@ Expected merges into master: 8: the candidates three times, the boulder, the wal
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -83,11 +83,11 @@ Expected merges into master: 8: the candidates three times, the boulder, the wal
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_lava` in `generators/mesh/liquids.py` and what is new
   - Owns: `generators/mesh/liquids.py`, `generators/shapes/courses.py`, `generators/stonework.py`, `styles/texture_sheet.json`, `generators/textures/sheet.py` (what is new), `tests/test_rims.py` (new), `tests/test_lava_pools.py`, `tests/test_floor_cuts.py`, `tests/fixtures/material_snapshot.json`; the corpus and pins, re-recorded
 
-- [ ] 15. Steps of cut stone, posts of upright planks
+- [ ] 15. Steps of cut stone, and frames that run along their bars
   - Card: [cards/15-steps-posts.md](cards/15-steps-posts.md)
-  - Type: agent · Size: M · Depends: 14, S-493/7
+  - Type: agent · Size: M · Depends: 14, S-493/7, S-496/3, S-500/11
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_stair_riser`, `_stair_flight`, `_tower_lanes`, `_switchback_lanes` and `_add_spiral_stair` in `generators/mesh/stairs.py`, the calls in `_add_planned_stair` in `generators/mesh/passage/stair.py`, the steps in `generators/mesh/passage/straight.py`, `_add_sunken_steps` in `generators/mesh/features.py`, `_add_opening` in `generators/mesh/passage/opening.py`
-  - Owns: those five files, `generators/mesh/context.py` (a field of `PassageContext`), `generators/mesh/passage/route.py` (`add_corridor` fills it), `generators/shapes/courses.py`, `generators/stonework.py`, `styles/texture_sheet.json`, `tests/test_step_fronts.py` (new), `tests/test_floor_cuts.py`, `tests/test_wall_texel.py` (which faces it measures), `tests/fixtures/material_snapshot.json`, `tests/fixtures/brief/tomb/`; the corpus and pins, re-recorded
+  - Owns: those five files, `generators/mesh/context.py` (a field of `PassageContext`), `generators/mesh/passage/route.py` (`add_corridor` fills it), `generators/shapes/courses.py`, `generators/stonework.py`, `generators/transitions.py` (`doorway_material`, `_doorways_file` only), `rules/doors/themes.toml` (`[doorways]` only), `styles/texture_sheet.json`, `tests/test_step_fronts.py` (new), `tests/test_transition_rules.py`, `tests/test_floor_cuts.py`, `tests/test_wall_texel.py` (which faces it measures), `tests/fixtures/material_snapshot.json`, `tests/fixtures/brief/tomb/`; the corpus and pins, re-recorded
 
 - [ ] 16. Five pillars, and five ways to break up a long passage
   - Card: [cards/16-pillar-passage-sheets.md](cards/16-pillar-passage-sheets.md)
@@ -97,3 +97,9 @@ Expected merges into master: 8: the candidates three times, the boulder, the wal
 - [ ] 17. Pick a pillar and a passage
   - Card: [cards/17-pick-pillar-passage.md](cards/17-pick-pillar-passage.md)
   - Type: human · Size: S · Depends: 16
+
+- [ ] 18. A boulder with a blunt top
+  - Card: [cards/18-blunt-boulder.md](cards/18-blunt-boulder.md)
+  - Type: agent · Size: S · Depends: 3, S-493/7, S-500/16
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/shapes/boulder.py`, `tests/test_boulders.py`; the corpus and pins, re-recorded
