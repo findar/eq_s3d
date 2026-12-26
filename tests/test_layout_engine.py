@@ -88,25 +88,28 @@ def _spec_hash(spec) -> str:
 # and 42e2e1ab (frames from the wall's own picture). Its .eqg recaptured by S-483 task 11: a doorway
 # frame's two sides step alike, and a wide stone's picture is drawn across the whole stone.
 # Again by S-489 task 2 (a y-running passage's roof meets its mouth): the roof faces at the mouths alone.
+# The .eqg goldens of dungeon, dungeon_flat, outdoor_dungeon and temple_locks recaptured by
+# S-500 task 14 (the pack's laid stone softer): the build's
+# picture entries alone; the old pack rebuilds the old bytes.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "4962d33223c9be1b8128917899b1753abb66b43f2377b5fdccb2f5af9844b325",
-        "865f8f57c520b62bb123da32572061f4965100d8a85070cb6d22d49ab7ce1c2c"),
+        "0ac8eac95cdf764545c19b4748ae590b5fdae0d23f84960f528d4493fba630ff"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "a0f05b16a32b86fe07fb9a12ec90909f1538c3d2e2f403495430dc9b6af573a5",
-        "d1a1b70d203a62d88ffdbd4b46e7dafca7add20fc391113043f5b22d99c16055"),
+        "acb993f2d8f24a2df2e91e194ecf4c629a12dcd64d6ae628a2286837e6541202"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
-        "624838fd4b174b3e7e70d3efc834542da90efcbe6470ac1f0d5657f76b04ce5a"),
+        "896d048a80afecac6ab53a13b76f54731354cf2a4d24f630dc54ab8062418ad3"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -195,7 +198,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "bdd3ce551e516b7780feaedc882377b63d3746c9d8ca2e31f841f4150a6ed1a3",
-        "f88f3a5aab907e180f83a987ce7c7090753e0b344e05e54a607f600ad822e205"),
+        "1343f15eb118733e47d555189860b2386b09564ea6256f30e8d16796fd4c388a"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a

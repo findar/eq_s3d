@@ -19,75 +19,75 @@
    "style": "199c88774876d551"
   },
   "craft_ossuary_cemented_wall.png": {
-   "accepted": "2026-12-24",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "2f6d627f1faec299faa3092be64c3233b4e421a9f6763e7ae4c1b2e46cdf7030",
-   "method": "slab",
+   "method": "slab, quieted from 11.8 and 4.4 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "abaa36220ac92b2ac09d24effe826fd92392194a2b942a1680c54eeb2e63cb3f",
+   "sha256": "f65579f47710c538a7353332c270750b968424b6f31f6e0fb6824e5225be4f0e",
    "style": "53e8c104770e60e7"
   },
   "craft_ossuary_shelves_wall.png": {
-   "accepted": "2026-12-24",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "6cf3e3dfebbadcde668029f228c1d2216de02dc57f39fd08238ae3f2877ecbd6",
-   "method": "slab",
+   "method": "slab, quieted from 12.9 and 3.9 to 7.4 and 2.4",
    "seed": 1,
-   "sha256": "5268a2530c6b526a95cb9a6aa91e65b19c4155c21c6649867311e11c2bb6a002",
+   "sha256": "d67681a0328e3308d422a54000ede26a80939f845a23aacbc4edb3507286b133",
    "style": "a460661cd1c80564"
   },
   "craft_ossuary_wall.png": {
-   "accepted": "2026-12-24",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "ed056336f738957293f05d3aea64c4a8bf54498573bd68d29e2f3dad46536105",
-   "method": "slab",
+   "method": "slab, quieted from 12.9 and 4.4 to 7.4 and 2.6",
    "seed": 1,
-   "sha256": "21baeb9173cad52e48f27b55d69b335fbe0b2c9228b41fd55f69056ca6a1dc81",
+   "sha256": "61dbe4e11223ed0f889766ba92e56c328304880fd943d941aaf6afcfb55c42bc",
    "style": "53e8c104770e60e7"
   },
   "craft_trim_sill_wall.png": {
-   "accepted": "2026-12-24",
+   "accepted": "2026-12-25",
    "candidate": 3,
    "fingerprint": "221712064107ff723cfd5812b90149bf616e87c3fd366308a56064157c6f3c70",
-   "method": "ledge",
+   "method": "ledge, quieted from 11.9 and 3.6 to 7.4 and 2.6",
    "seed": 1,
-   "sha256": "acbd5fae58ca10ef6901a461ae675c7becf329798c2fdb12e53f6b4c4ef7e25d",
+   "sha256": "457b8651768fc42aac4d42e0c18e13fea5bf0c94af5dd63f8b909f6d8083b94e",
    "style": "53e8c104770e60e7"
   },
   "craft_trim_skulls_wall.png": {
-   "accepted": "2026-12-24",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "d33e0f41dfcad117e8aa1246ffab4b1fa89455509dfd15b74f124a1574e3b9d1",
-   "method": "slab",
+   "method": "slab, quieted from 13.9 and 4.6 to 7.4 and 2.6",
    "seed": 1,
-   "sha256": "f16560eaf20190c86f6c98265e3dc6fcdcb60c2e993775bae78795f3b7f03585",
+   "sha256": "552ae320296d7cff5c6100b2fd00d775a958c2b5915200f9387a8e8807e6cf55",
    "style": "a460661cd1c80564"
   },
   "doorway_floor_stone_sand_trimsheet_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "81e693a5d53bc2d38f9dbb76b7c04facc64248b9361fd60839ea17e6553d9545",
-   "method": "laid",
+   "method": "laid, quieted from 11.7 and 3.9 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "b727184fd37a10f586e857c010473e980dab37edb732f1d09087db4a2810f24c",
+   "sha256": "1591322bb40090e74e977d9235e330afff6b05ffbca8d2eec6182de0860835bf",
    "style": "5dc861e82eba3de0"
   },
   "doorway_floor_stone_trimsheet_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "68d7b919286d47bdf796ce66f2febed0af10576aef5dc233b62ef2fc9c265fe9",
-   "method": "laid",
+   "method": "laid, quieted from 11.7 and 4.0 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "70d38cd2e22b2d5db93806d1ff9af8aae1238531b2f59003bff40e9d348bb419",
+   "sha256": "883db984dcc709e68985ab180bba4d8d53ab1eb248432b7d736e092c383bb94c",
    "style": "5dc861e82eba3de0"
   },
   "doorway_wall_wood_trimsheet_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "f9e14536461b5a3275335b45b7cf998c55db8d44c4212a5fe9f81f66baa806d1",
-   "method": "laid",
+   "method": "laid, quieted from 11.4 and 4.3 to 7.4 and 3.0",
    "seed": 1,
-   "sha256": "0ef8781a22d4dfe84231b2ccbbc4fba607c2dfa4f16783054fd3fe860f279bcc",
+   "sha256": "06c0d7d3caa08999d44aed01e30887a581130fa4580d6becd2336937d6caef07",
    "style": "5dc861e82eba3de0"
   },
   "dungeon_ceiling.png": {
@@ -103,18 +103,18 @@
    "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "cce0d1f7f941e1cc262c029cd1e3d97d70ae933c0c7830c8076f4635aff9be0d",
-   "method": "slab, mended: joints tinted (13 to 0 from the stone)",
+   "method": "slab, mended: joints tinted (13 to 0 from the stone), quieted from 11.5 and 3.9 to 7.4 and 2.8, mended: 74 blue specks cleared",
    "seed": 1,
-   "sha256": "fc035ab7e37fc47d7a0bfeee0dcb731ddcda58ce31c20d1d8c8b588b8bb6e027",
+   "sha256": "73343222c109443511717461fa647c4b15295d3c58f7529104ed02d76881dc50",
    "style": "5dc861e82eba3de0"
   },
   "dungeon_frieze_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "49328b1f130a4492ad2fcad883ba50bc125a3ea50bd5298a7bd36103cf82f9bb",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 4.0 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "2c8d23f66fdd6ab03104c117383d8648b8b0f36b3b3ee58244a52b46981723c8",
+   "sha256": "2c037f977b6c6ff0f9d84cd890ca1ab154409dac55cea5eae736f06466549cec",
    "style": "5dc861e82eba3de0"
   },
   "dungeon_rock_floor.png": {
@@ -136,57 +136,57 @@
    "style": "199c88774876d551"
   },
   "dungeon_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "2775384dfd7076ae29420ca814420dd4930b5bf64e8afc9e8d52346520a1afbe",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 3.9 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "c7f83fbacc231653be06ed4c31362c0967ab7be149a4fdd1736a9856efc3494d",
+   "sha256": "5c8b4fa8ff0abaf842d1b00581f7ec66b113e0396039cd961ca5ad970e0fb8aa",
    "style": "5dc861e82eba3de0"
   },
   "fortress_ceiling.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "4a1d14cd2f1b989ed06d11126e98c6adc9edda302a72cd398675e5ddea32d54f",
-   "method": "slab",
+   "method": "slab, quieted from 12.9 and 4.1 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "410a7274ae66b730df17e30033af71022c77d820655e61d27ef3073d061b5004",
+   "sha256": "4151f6021e6ff06cdb849d6eb23770502862c7d6a9c4404072e98127200f5189",
    "style": "5dc861e82eba3de0"
   },
   "fortress_doorframe_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "66aa64f7cc2fa004534b51f6c1dc58d26b4806f008ec7ad9a038e17088dda25e",
-   "method": "slab, mended: pits filled",
+   "method": "slab, mended: pits filled, quieted from 11.6 and 4.1 to 7.4 and 2.9",
    "seed": 1,
-   "sha256": "f290fb2f293c49c98c29a8cd57113b82382e6663d8b9ee956cf6407a6a595cec",
+   "sha256": "5ab3869f7846edb62e2353b0082d46e30e5c0bb5ad76e88c1d3d622dda723dc0",
    "style": "5dc861e82eba3de0"
   },
   "fortress_floor.png": {
    "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "b367d1d0b3cf11f2e20a2fddb3f3b9bcf7c987e969062ceec4eb32f7791115d9",
-   "method": "slab, mended: joints tinted (11 to 0 from the stone)",
+   "method": "slab, mended: joints tinted (11 to 0 from the stone), quieted from 11.0 and 3.7 to 7.4 and 2.7, mended: 26 blue specks cleared",
    "seed": 1,
-   "sha256": "0f6306b48e152fdc114a4e56565ff1d86a1e46a0e64d576df0d56f5f8df10d61",
+   "sha256": "67cba2f23688ca5624d1aeba065afa158eabe05c7214db1abf48adfa577c2fce",
    "style": "b73b879f346b7ed6"
   },
   "fortress_frieze_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "c4c4c0da0beae84a4f9fc79449ae9c97106972a1f82de611905008992a6ca855",
-   "method": "slab",
+   "method": "slab, quieted from 11.6 and 4.1 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "0010810029665ff5d61fdb358ba8f30a1c7be76d465aac0601520c3325831848",
+   "sha256": "9cd29c27ee27636c0abbf68fd2646c208a2f37df01884d4f5bee235e7a629867",
    "style": "5dc861e82eba3de0"
   },
   "fortress_panel_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "5205466e3fdb8bd98e75070fade7ce2d81e367caa327c56c6bd7bacc957a44ba",
-   "method": "slab",
+   "method": "slab, quieted from 11.6 and 4.1 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "b610e28f274997c7599ff654dd23acdcee556b09f47afdddab2b857cb70ea831",
+   "sha256": "e85dd6dadd025a82d948900fdccbba86715453a2a935db582e8b0f31d9c8b992",
    "style": "5dc861e82eba3de0"
   },
   "fortress_rock_floor.png": {
@@ -211,18 +211,27 @@
    "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "0d17cd72467864de659a548cfe4bbdbd5c688cb2d485a5b2bad1fd03dabcebb5",
-   "method": "slab, mended: pits filled",
+   "method": "slab, mended: pits filled, quieted from 11.6 and 3.9 to 7.4 and 2.7, joints held",
    "seed": 1,
-   "sha256": "033ed7ab45b15e0128d6de8a6e1298879b87789e37bff8ca000d8cfe19cefc8a",
+   "sha256": "a8b55123b816990444e903e69d424f4073c35accaf6dfc27f46ca64be6f2740f",
    "style": "5dc861e82eba3de0"
+  },
+  "ice_ceiling.png": {
+   "accepted": "2026-12-25",
+   "candidate": 0,
+   "fingerprint": "d3a3f00d384bf64e6b25bb7823582227f2d14a894ab6baaaf89da265d24d3dae",
+   "method": "folds",
+   "seed": 1,
+   "sha256": "34cc4f90fcbd5f5cda290fd944c17167a05d009fb8bfed387fb94ad25d532a08",
+   "style": "2a4210c035b53b9b"
   },
   "ice_floor.png": {
    "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "3404bf0677cbd4195bdd13522cbf14cb9a853c3e7207df0abc49cf747ee1aea2",
-   "method": "slab, mended: joints tinted (15 to 0 from the stone)",
+   "method": "slab, mended: joints tinted (15 to 0 from the stone), quieted from 11.7 and 4.2 to 7.4 and 2.9",
    "seed": 1,
-   "sha256": "f8e0e094f4ada6479ac4e7469cd5028866a5034eaf4a9a4911e3bc3c30b934bd",
+   "sha256": "69545f212258cb624c2f3c76af16d688f9563718375316727d39f648292d1d67",
    "style": "5dc861e82eba3de0"
   },
   "ice_rock_floor.png": {
@@ -235,21 +244,21 @@
    "style": "199c88774876d551"
   },
   "ice_wall.png": {
-   "accepted": "2026-12-23",
-   "candidate": 1,
+   "accepted": "2026-12-25",
+   "candidate": 0,
    "fingerprint": "0d736519354590e419b3befafa8d53782b746be452acdf2430fb43d144e4d1e5",
-   "method": "whole",
+   "method": "folds",
    "seed": 1,
-   "sha256": "9f51b163003c970a4f7ecc99efd58fb8bdb7db0c2051398832c4b033d7e9b062",
-   "style": "5dc861e82eba3de0"
+   "sha256": "5bac34d2b60203819a6373e3084a5fdcb7c53c75188ae8fa4e3a6a3681e7ce2e",
+   "style": "2a4210c035b53b9b"
   },
   "lava_floor.png": {
    "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "b5cace7c26f866db291ce75e4d229294b241fcae59643c1c41659fea995cd86a",
-   "method": "slab, mended: joints tinted (10 to 0 from the stone)",
+   "method": "slab, mended: joints tinted (10 to 0 from the stone), quieted from 11.2 and 4.0 to 7.4 and 2.9, mended: 18 blue specks cleared",
    "seed": 1,
-   "sha256": "9305eafe587f7549f4d9682207286c22cd0cd5c4cb1d87f19036f4cbc31e69a9",
+   "sha256": "1a167ee20b680ac671c7c2a1301f123221ef5fa96238643e2af2008f7806949e",
    "style": "5dc861e82eba3de0"
   },
   "lava_rock_floor.png": {
@@ -271,48 +280,48 @@
    "style": "199c88774876d551"
   },
   "temple_ceiling.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "09c054b0ac9544f10ee442eab60b8fba4ad9e632834e5b735f16fe07fa4fa9ba",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 4.3 to 7.4 and 2.9",
    "seed": 1,
-   "sha256": "e26754404e9603739f0c6e9adfa49f528992611f50df2c5e1324d5d6c036e298",
+   "sha256": "dd0562b126fa28b40748e1cd6aa6e4e2e431f28b462d3f71c94daaab77323d59",
    "style": "5dc861e82eba3de0"
   },
   "temple_doorframe_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "71978085d312ea4b416ace9b98ebe83adcdc97ec2b14ed76777ac329e6df67c7",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 4.2 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "cbaa2dea6a02483383e79f521d3c07c2c2bd0f8bc9f8dd3d50a50f6d834dff90",
+   "sha256": "ce44d8c4daa121d938540f302e5bd480df985412f319b70e7491c3e9f3176c67",
    "style": "5dc861e82eba3de0"
   },
   "temple_floor.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "9db7236d6f18b8abfa0c78597c0cd65ea3e871489d4f6aa1801c9e5d1aa12108",
-   "method": "slab",
+   "method": "slab, quieted from 10.8 and 3.8 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "289835b07bb5eb3db8c07eb9163a1573836c91e121d061a7cd74be28a9342c01",
+   "sha256": "992c501e2cc6651c4808c81c3cf6f79bddc24d8dd57cb86d743d10e816814062",
    "style": "5dc861e82eba3de0"
   },
   "temple_frieze_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "19c1154bff6878efb1437a66ecce1230f3bb29ef7a78b98e6ffe19d3779ffd3b",
-   "method": "slab",
+   "method": "slab, quieted from 11.8 and 4.1 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "62a0dc2283833554a68ba254ed3a2940cfcdb1db508aaa33dbf40ea8650b5243",
+   "sha256": "f3f72c074d49dd625b80af507b81ceaa8ff4b78f2056b508ede7554ef8eb019d",
    "style": "5dc861e82eba3de0"
   },
   "temple_panel_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "00bb670db927ec747563aa2a46e40a6583a1c41b15c2514ae92d4781287c6867",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 4.0 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "d4c186e667f2ddfc909937379fca2473d2a0c45849c2059361314c4ede21457a",
+   "sha256": "a38db7593782ca2fca46dcaaea8a5be7b4c21dd9c9de05faf3b5d124cbff0b5f",
    "style": "5dc861e82eba3de0"
   },
   "temple_rock_wall.png": {
@@ -325,57 +334,57 @@
    "style": "199c88774876d551"
   },
   "temple_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "e93e04b76cdc8c0c42d9ff31d775a69f0810fc1411045c54b484559a8f0fd343",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 4.0 to 7.4 and 2.7, joints held",
    "seed": 1,
-   "sha256": "9cb07899b8125c91eddc78682e1e5e90f423eb0abd995b8f429cf0c32975fe2b",
+   "sha256": "c0b7d11e7fac61f0d431bd3fbe362dcccedaec6c5175397feee6afa815f98663",
    "style": "5dc861e82eba3de0"
   },
   "tomb_ceiling.png": {
-   "accepted": "2026-12-24",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "41389660439ab47db6a35fc81cb273e9f076e3e67e80ab79b89864be077d5ad5",
-   "method": "recolour of tomb_ceiling.png",
+   "method": "recolour of tomb_ceiling.png, quieted from 8.8 and 3.5 to 7.4 and 3.0, mended: 1 blue specks cleared",
    "seed": 1,
-   "sha256": "ea5795446bf6c778e866cfaa7c68cf79622af245438e5b04ddd3f0fb7f9d0806",
+   "sha256": "b53ca7893fc08381f61e33336da4ce6fde633d5f55f1565856588c700523e643",
    "style": "8d62ca6fee151b18"
   },
   "tomb_doorframe_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "7ad5ef5126b4713e9f2abc75c93ed6986143f1eefb249046d82dfbd641d90aef",
-   "method": "slab",
+   "method": "slab, quieted from 11.5 and 4.4 to 7.4 and 3.0",
    "seed": 1,
-   "sha256": "db14c002eb965b0c3bf5ece1d940268f6d7aa98228768e1a80f79c48ebe1f23a",
+   "sha256": "dc011f98033ef525cd82e1d79455754b9b79693b356827280dbccf5ffcf8b5b1",
    "style": "5dc861e82eba3de0"
   },
   "tomb_floor.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "0ba784d88630cf5f520cbe677b20980b7e89946ee0664a2be1892a69fe6dbe9a",
-   "method": "slab",
+   "method": "slab, quieted from 12.4 and 4.3 to 7.4 and 2.9",
    "seed": 1,
-   "sha256": "3e3d8eb5e323f64bbe84b1ebf2e827ced3621859bd6a20cbae7513e7f91ff716",
+   "sha256": "6fe85bc5581e4c1b9ef50a32e84a83dde834ea69fc5458a9cab2e415da32da86",
    "style": "5dc861e82eba3de0"
   },
   "tomb_frieze_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "fda18ac423b21a0861205204b4bd265fc82712fb8a6ca6bebd8962574b55a966",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 4.3 to 7.4 and 2.9",
    "seed": 1,
-   "sha256": "453c611b9dfdd72f20562462976d27fdc0d62c0ce3c2ce5a5f9c14dc983bb77c",
+   "sha256": "2bfca9466a4d725e3078c403da30500fe6a3c800eb8d08764c8b7d4dc09eec6a",
    "style": "5dc861e82eba3de0"
   },
   "tomb_panel_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "6bdaace950fbfd0f2ba5c059383d51fa348790bad47a5dd337fa9487aa8eaaba",
-   "method": "slab",
+   "method": "slab, quieted from 11.6 and 4.1 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "ea4ffe67bd421608af0b764024c9deb97b499d36567fa3f1e5755335109e2598",
+   "sha256": "a95185b966ba80b3b1b27ee2ae6d93da95b3ab0a5d7c10d8c013992c41203f43",
    "style": "5dc861e82eba3de0"
   },
   "tomb_rock_wall.png": {
@@ -388,48 +397,48 @@
    "style": "199c88774876d551"
   },
   "tomb_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "7d7ba097d3d409d9c5ea7ccb87f6b925ced5785795726f3c5bfc799169570197",
-   "method": "slab",
+   "method": "slab, quieted from 11.6 and 4.1 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "21a7adfd955acfd6561b2fcc8a59ca10181d1608fe31acfd04b0464f98aa20b6",
+   "sha256": "7753d65a68bc3e83eb13c92c8144170d7eaeafcb9482acee75b70f0fd60087df",
    "style": "5dc861e82eba3de0"
   },
   "water_ceiling.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "8ec4b8a0e02e9eb31bb724aee4d030146322f88348defb4d536a78d1a87685e7",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 4.4 to 7.4 and 3.0",
    "seed": 1,
-   "sha256": "a2a0152dd71e4bf3ed9d4759aa7db9355eb8d2e595384fa71de58dff93faca28",
+   "sha256": "f236fee1668ef4e4d301bfd4b26f0cbe4efc5c8d4c7f54889f2f0a36f623c3f4",
    "style": "5dc861e82eba3de0"
   },
   "water_doorframe_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "fb430896ce756948207f9daefad6996cdf7a331937b69b360ba3f8c77961b85b",
-   "method": "slab",
+   "method": "slab, quieted from 11.5 and 4.2 to 7.4 and 2.9",
    "seed": 1,
-   "sha256": "9a2592a7bd4414b030d38539c994fd37483eb39640abe0eb1fe365c7390f2f1e",
+   "sha256": "993dcdeb0d9a0a751940f35ccddeb2084b05b9f134e8da295dec76109926113a",
    "style": "5dc861e82eba3de0"
   },
   "water_floor.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "7619b0074e69575194d247875195cb0737af0fa6af3e436ede380048775f5ac8",
-   "method": "slab",
+   "method": "slab, quieted from 11.7 and 3.9 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "cc92489dcf367d5a14b2d63853489e0c6a84320a931e4237eb6fc2342dc154e0",
+   "sha256": "0c6c365b9a55644e5b20f0ebf770d4840a2b615501ec146bf252f29cab8bdb9a",
    "style": "5dc861e82eba3de0"
   },
   "water_frieze_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "abd7a26b4da26dacf8a364cdb0cded2387f4c0981d12c09b7edff1323c40d273",
-   "method": "slab",
+   "method": "slab, quieted from 11.6 and 4.1 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "d4cecd8024921914fa211110fca3e17fb8776971a4ed3b830ea33cc7d3328f06",
+   "sha256": "a7388834893cf8beecc6de302085ddc572c663ae588e229641606daea0fdff3b",
    "style": "5dc861e82eba3de0"
   },
   "water_rock_wall.png": {
@@ -442,57 +451,57 @@
    "style": "199c88774876d551"
   },
   "water_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "86500f88bd88dd454b60478b6a3eba74241f9165e7f5f8bd98d317ecfe9a80c0",
-   "method": "slab",
+   "method": "slab, quieted from 11.5 and 3.9 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "922a474a7006599531ada4fff55c876f40ed0d3d95f41d0f18c7d8eb50816964",
+   "sha256": "1bb995428760cbb3f73d97693c31be1f503e9daa442969cf2b9692ac99d84511",
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_ceiling.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "2745e9d26fcf647084e1eb11ff16bcf7bd40050a2a1cd551d563dd2b02740746",
-   "method": "slab",
+   "method": "slab, quieted from 11.6 and 4.2 to 7.4 and 3.0",
    "seed": 1,
-   "sha256": "f1909f9d86c39df31f327a846935f2736fa9eb2a07ae7c0530854d52946f4a7d",
+   "sha256": "874830e67443a7d775c68f75818cc5d2ccaed5d8bf96d8bdfd976869d77c7b10",
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_doorframe_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 2,
    "fingerprint": "c1464abce22f3c97c2ac7b4d9ba4d5367e353c18a1558314eab7fb5b3bc28629",
-   "method": "slab, mended: joints tinted (11 to 0 from the stone)",
+   "method": "slab, mended: joints tinted (11 to 0 from the stone), quieted from 11.5 and 4.0 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "fbb573692e3c82fd5fa7fc570b711398f324e2d7f2079b611444cbe19052d6a7",
+   "sha256": "24cf637aec94195f1fa4b450b0f188c8f3e4ae733475de0cac572d80216ca550",
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_floor.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "155f230eae794100834932d05c60d6b05cda5fcedebd5fab218cf287e4c199bb",
-   "method": "slab",
+   "method": "slab, quieted from 12.0 and 4.4 to 7.4 and 2.9",
    "seed": 1,
-   "sha256": "6d463e524d7149e3e777a03e1b9b6bf7d7426ba00789b0d9cfc9b1e8ec2a2e04",
+   "sha256": "56e1ff810ec2da96f010dfde71ee7a9c5ca49302a2274be0b4428f7e81732898",
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_frieze_wall.png": {
-   "accepted": "2026-12-23",
+   "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "4e19a837f4d6e4c06c3aa4559b7f41d21c753fda1447b068baf90d922fc1b544",
-   "method": "repaint",
+   "method": "repaint, quieted from 12.4 and 3.9 to 7.4 and 2.6",
    "seed": 1,
-   "sha256": "bf30ab12a2542ac9ba3ca3e1dedb30f32416a317f2ea4fb1f05ee036adea1703",
+   "sha256": "c71fbcb3a75a3e32a992e8f7a28cf8f9678c1e952bf1a0304382f28b2f4c3fca",
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_panel_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 1,
    "fingerprint": "e154bc738302e15b8b582492e941511a8f8531c5fc97ebf0b887658cd16468fc",
-   "method": "slab, mended: joints tinted (17 to 0 from the stone)",
+   "method": "slab, mended: joints tinted (17 to 0 from the stone), quieted from 11.2 and 4.0 to 7.4 and 2.7",
    "seed": 1,
-   "sha256": "6d16296f7e951ac4cc62dfc5dab1f3ac48d94eb9e44b7c48272a6a6658d9dbe2",
+   "sha256": "72e241d06dc42e5c2177a97715096d510117b33d1c1ce24110b31a7a3945be0e",
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_rock_wall.png": {
@@ -508,9 +517,9 @@
    "accepted": "2026-12-25",
    "candidate": 0,
    "fingerprint": "4307d4c98532713936ffb5de0337d4a47d684a4380ca62f6629681897cbd8df9",
-   "method": "slab, mended: joints tinted (21 to 0 from the stone)",
+   "method": "slab, mended: joints tinted (21 to 0 from the stone), quieted from 11.1 and 4.0 to 7.4 and 2.8",
    "seed": 1,
-   "sha256": "27e250608a88072480e0b91371d820121b705c30f71706c97d7dcefa24c81a85",
+   "sha256": "88eba128a1831884e55cfb36d12cfe32e09fcb717bcb8cf4c9551c4700a33756",
    "style": "5dc861e82eba3de0"
   }
  }

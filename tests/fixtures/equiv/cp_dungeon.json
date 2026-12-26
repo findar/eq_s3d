@@ -14,7 +14,7 @@
   "seed": 467,
   "export": "arena"
  },
- "seconds": 7.0,
+ "seconds": 10.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8dd0ab16c85ca28f",
  "walk": {
@@ -59,7 +59,7 @@
    "liquid_lava_f05.dds": "f7801a36cff98e37",
    "liquid_lava_f12.dds": "40883113badf78ba",
    "liquid_dark_water_f01.dds": "ec068a1a59e4f5b6",
-   "dungeon_floor.dds": "d123c6efc093fa49",
+   "dungeon_floor.dds": "32ab30b59490fe77",
    "liquid_lava_f01.dds": "76988f19cac1a5ab",
    "liquid_lava_f14.dds": "01b0af42eea1bdb5",
    "liquid_lava_f03.dds": "4fed631154d64cea",
@@ -77,12 +77,12 @@
    "obj_ladder_default_0204.mod": "aab56ca21e3d47a4",
    "ter_cp_dungeon.ter": "24bfd6b61281d68d",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
-   "dungeon_wall.dds": "466de34d8bd305cd",
+   "dungeon_wall.dds": "21dbc8bd8af08c6e",
    "ladder_slab.dds": "87a1bae81b4e74e0",
    "ladder_mine_delve.dds": "e6d84f0d1d41b166",
-   "(the archive)": "67f062cfc70ab9e1"
+   "(the archive)": "d659cd8f797eea38"
   },
-  "cp_dungeon.glb": "eda0654d154fc2cf",
+  "cp_dungeon.glb": "4d82f784df4a118f",
   "cp_dungeon.rooms.json": {
    "recipe": "7d0ef18d7154155f",
    "rooms": "4f53cda18c2baa0c",
@@ -149,7 +149,7 @@
    "liquid_lava_f05.dds": "f7801a36cff98e37",
    "liquid_lava_f12.dds": "40883113badf78ba",
    "liquid_dark_water_f01.dds": "ec068a1a59e4f5b6",
-   "dungeon_floor.dds": "d123c6efc093fa49",
+   "dungeon_floor.dds": "32ab30b59490fe77",
    "liquid_lava_f01.dds": "76988f19cac1a5ab",
    "liquid_lava_f14.dds": "01b0af42eea1bdb5",
    "liquid_lava_f03.dds": "4fed631154d64cea",
@@ -166,10 +166,10 @@
    "liquid_lava.txt": "e5777a2103322c2e",
    "obj_ladder_default_0204.mod": "aab56ca21e3d47a4",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
-   "dungeon_wall.dds": "466de34d8bd305cd",
+   "dungeon_wall.dds": "21dbc8bd8af08c6e",
    "ladder_slab.dds": "87a1bae81b4e74e0",
    "ladder_mine_delve.dds": "e6d84f0d1d41b166",
-   "(the archive)": "d06011a0dda25594"
+   "(the archive)": "1bb777545c78b7bc"
   },
   "export/arena/arena.sql": "5d779031baecad35",
   "export/arena/arena.zone.json": {

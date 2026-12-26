@@ -13,7 +13,7 @@
   },
   "seed": 5
  },
- "seconds": 2.7,
+ "seconds": 7.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "ee2bac423131096f",
  "walk": {
@@ -43,7 +43,7 @@
    "prop_fixture_barrel.mod": "d39848cdf4685801",
    "prop_fixture_chair.mod": "60a645427b416a74",
    "prop_fixture_1b2d286bed.dds": "81b6ff924910dd65",
-   "dungeon_floor.dds": "d123c6efc093fa49",
+   "dungeon_floor.dds": "32ab30b59490fe77",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
    "prop_fixture_candle_stand.mod": "3cfc53852285e608",
    "prop_fixture_table.mod": "e27c79f04d2bf0f3",
@@ -54,16 +54,16 @@
    "prop_fixture_torch.mod": "53b0f2213a70a6cb",
    "prop_fixture_a907851a01.dds": "1214bc5ccec7427d",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
-   "dungeon_wall.dds": "466de34d8bd305cd",
+   "dungeon_wall.dds": "21dbc8bd8af08c6e",
    "prop_fixture_bench.mod": "8ac4deeb35c24a6c",
    "prop_fixture_f570d88d5f.dds": "35a22c8c6103491c",
    "prop_fixture_web.mod": "b5f935acf671aa12",
    "ter_dungeon_classic.ter": "65d4ea5224547f2a",
    "prop_fixture_84ec31e5b7.dds": "76d825a71142fe0e",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "733a27fe3ca157ad"
+   "(the archive)": "62e095f4ecf05c4d"
   },
-  "dungeon_classic.glb": "c6b43ad5c70455cc",
+  "dungeon_classic.glb": "21aae0e8c688330e",
   "dungeon_classic.rooms.json": {
    "recipe": "caf7e00af33f9bfc",
    "rooms": "416c8f631508f0f9",

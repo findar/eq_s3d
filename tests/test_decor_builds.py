@@ -177,8 +177,10 @@ DECORATED = {
 # a dungeon draws the painted pictures with no setting, and its carved bands and panels lie on
 # their courses.
 # And by S-502 task 1: its bare halls take pillars.
+# And by S-500 task 14 (the pack's laid stone softer): the build's picture entries
+# alone; the old pack rebuilds the old bytes.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "4ecd597bdad2add295e13ffe44822736f2ebebf30690078755f500defcf5c121")
+        "5e1c9a1db3d5efc46d6dcc158acebe2035b782872c1dd8ca64bdb9813fb478f3")
 
 
 def _spec(fields, seed, decor, name="dec"):
