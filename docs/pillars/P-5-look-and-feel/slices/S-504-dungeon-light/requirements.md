@@ -12,7 +12,9 @@ Two things are wrong with a dungeon's light.
 
 **A room's lamp paints over its stone.** Each room has one lamp, coloured by the kind of room: orange in a barracks, violet at a shrine, cold blue in a bone room. That was chosen when every wall was grey. Each theme has a stone of its own now. An ice keep's barracks reads as tan sandstone, and a temple's white marble is orange in the hall, lilac at the altar and blue in the bone room. Over seven dungeons the lamp takes a quarter to a third of the stone from warm to cold or back.
 
-The first is put right whatever the owner picks. The second waits for a pick.
+The first is put right whatever the owner picks. For the second the owner picked one of five lights on 2026-12-26: each lamp keeps its hue and loses half its colour ([archive](archive.md), decision 4).
+
+The page adds a third. It opens a level with a wire ball round every lamp and every room's name in the air, so nobody sees the light as a player would.
 
 ## Requirements
 
@@ -20,8 +22,9 @@ The first is put right whatever the owner picks. The second waits for a pick.
 |---|---|---|
 | <a id="s-504-req-1"></a>S-504-Req-1 | In the game client a zone's lamps stand where the page shows them, and a dungeon's walls are as light and of the same colour as on the page | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-504-req-2"></a>S-504-Req-2 | The glTF gives a lamp the colour the page gives it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-504-req-3"></a>S-504-Req-3 | A dungeon's rooms have the light the owner picked, and a theme's stone reads as what it is under it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-504-req-3"></a>S-504-Req-3 | A dungeon's rooms have the light the owner picked: a lamp still tells the kind of room by its hue, at half the colour it had, so more of the theme's own stone shows | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-504-req-4"></a>S-504-Req-4 | Rooms stay as bright as they are now, which is brighter than most of the client's own dungeons ([measured](design.md#how-bright)), and a deeper room is still a little darker | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-504-req-5"></a>S-504-Req-5 | The page opens a level as a player would see it: no lamp markers and no room names in the air until a switch turns them on. A link to one room still shows that room's name | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
