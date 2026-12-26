@@ -120,10 +120,10 @@ def test_a_corridor_wall_and_ceiling_end_at_the_wall_plane(seed):
                 for v, dk, a in zip(tri, d, across):
                     if abs(dk) > EPS or not c0 - 1.0 <= a <= c1 + 1.0:
                         continue
-                    if kind == "wall":
-                        assert min(abs(a - c0), abs(a - c1)) <= 1e-3, (seed, cid, rid, a, c0, c1)
-                    else:
-                        assert abs(v.z - top) <= 0.01, (seed, cid, rid, v.z, top)
+                    # On a jamb or on the door's top: a rock door's cut corner (S-502) meets
+                    # both, and its faces lean too much to tell a wall from a roof.
+                    assert min(abs(a - c0), abs(a - c1)) <= 1e-3 or abs(v.z - top) <= 0.01, (
+                        seed, cid, rid, kind, a, v.z, c0, c1, top)
 
 
 @pytest.mark.parametrize("seed", SEEDS)

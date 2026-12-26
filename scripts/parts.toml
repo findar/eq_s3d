@@ -221,6 +221,7 @@ modules = [
     "generators.mesh.passage",  # a passage's parts and its funnel (phase 5 step 4)
     "generators.mesh.passage.bends",
     "generators.mesh.passage.bridge",
+    "generators.mesh.passage.corners",
     "generators.mesh.passage.door_ends",
     "generators.mesh.passage.end_wall",
     "generators.mesh.passage.hidden",

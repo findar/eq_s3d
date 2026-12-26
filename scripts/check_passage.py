@@ -101,6 +101,8 @@ PARTS: dict[str, Part] = {
     "door_ends": Part("door_ends", "the doors' planes (per end)",
                       ("_door_runout", "_door_at", "_trim_door_ends", "_trim_at_door"), (), (),
                       ("_trim_door_ends",)),
+    "corners": Part("corners", "a rock passage's cut top corners (per end, and along long edges)",
+                    (), (), ("cut_corners",), ("cut_corners",)),
     "reveal": Part("reveal", "a framed door's reveal (per end)", ("_wrap_reveals",), (), (),
                    ("_wrap_reveals",)),
     "opening": Part("opening", "frame or breach (per end)",
