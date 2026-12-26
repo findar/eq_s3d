@@ -15,7 +15,9 @@ from ai.schema import ZonePlan
 from ai.themes import themes
 from generators import resize
 from generators.textures.base import TextureSpec
-from generators.textures.factory import dds_rgb, generate_with_mode, pack_source, texture_packs
+from generators.textures.factory import (CUT_BLOCKS, dds_rgb, generate_with_mode, pack_found,
+                                         pack_source, texture_packs)
+from generators.textures.procedural import recipe_rgb
 from generators.textures.recipes import resolve
 from generators.transitions import DOORWAY_CUT, doorway_material, load_doorways
 
@@ -57,12 +59,22 @@ def lab(rgb) -> np.ndarray:
                      200 * (f[..., 1] - f[..., 2])], -1)
 
 
-def mean_colour(name: str, colour=(128, 128, 128)) -> np.ndarray:
-    """The mean colour of the picture a build draws material *name* with."""
+def picture(name: str, colour=(128, 128, 128)) -> np.ndarray:
+    """The picture a build draws material *name* with."""
     surface = name.rpartition("_")[2]
     data, _ = generate_with_mode(TextureSpec(name=name, base_color=tuple(colour),
                                              surface_class=surface))
-    return dds_rgb(data).reshape(-1, 3).mean(axis=0)
+    return dds_rgb(data)
+
+
+def mean_colour(name: str, colour=(128, 128, 128)) -> np.ndarray:
+    """The mean colour of the picture a build draws material *name* with."""
+    return picture(name, colour).reshape(-1, 3).mean(axis=0)
+
+
+def light_and_shade(rgb: np.ndarray) -> float:
+    """How strong a picture's light and shade are: the spread of its pixels' light, 0 to 255."""
+    return float((rgb @ np.array([0.2126, 0.7152, 0.0722])).std())
 
 
 @lru_cache(maxsize=None)
@@ -157,6 +169,12 @@ def test_a_cut_frame_is_the_colour_of_its_wall(theme, painted):
                     - lab(mean_colour(wall, spec.materials[wall].color)))
                 if apart > FRAME_LIMIT:
                     faults.append(f"{frame}: {apart:.1f} from its wall")
+                blocks = (pack_found(CUT_BLOCKS).picture.pixels[..., :3] if painted
+                          else recipe_rgb(frame, spec.materials[frame].color))
+                strength = light_and_shade(picture(frame, spec.materials[frame].color))
+                if strength > light_and_shade(blocks) + 1:
+                    faults.append(f"{frame}: light and shade {strength:.1f}, its blocks' "
+                                  f"{light_and_shade(blocks):.1f}")
     assert seen and not faults
 
 
