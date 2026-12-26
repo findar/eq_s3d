@@ -29,6 +29,8 @@ MATERIAL = re.compile(r"[a-z][a-z0-9_]*")
 VARIANTS = ("abandoned", "ruined")
 #: The room surfaces a ``[picks]`` table maps to a picture.
 SURFACES = ("floor", "wall", "ceiling")
+#: The most world units a liquid's ``repeat`` may say one repeat of its picture covers.
+MOST_REPEAT = 200
 _PICKS = "picks"
 _MATERIALS = ("a material's name: lower-case letters, digits and _, from a letter, as the brief "
               "names its file")
@@ -58,6 +60,7 @@ class Named:
     frames: Tuple[Picture, ...] = ()    # a liquid's loop after ``picture``
     frame_ms: int = 0
     variants: Dict[str, Picture] = field(default_factory=dict)     # by a VARIANTS name
+    repeat: Optional[float] = None      # a liquid's: the units one repeat of its picture covers
 
     @property
     def fills(self) -> Tuple[str, ...]:
@@ -154,6 +157,10 @@ def _named(folder: Path, key: str, entry: Table, limits: Limits) -> Optional[Nam
                          lambda v: isinstance(v, int) and not isinstance(v, bool) and 0 < v < 1e6)
     if "frame_ms" in entry.data and not frames:
         entry.fault("frame_ms", "only a loop has a frame time: write its frames too")
+    repeat = entry.get("repeat", 0, "the units one repeat of the picture covers, a number over "
+                                    f"0 and at most {MOST_REPEAT}, as in repeat = 40",
+                       lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+                       and 0 < v <= MOST_REPEAT)
     variants = {v: entry.text(v, "its file in the pack's folder") for v in VARIANTS
                 if v in entry.data}
     entry.rest()
@@ -173,7 +180,7 @@ def _named(folder: Path, key: str, entry: Table, limits: Limits) -> Optional[Nam
     if len(entry.faults) > before or picture is None:
         return None
     return Named(key, slot, picture, materials, tuple(f for f in loop if f), frame_ms or 0,
-                 {v: p for v, p in worn.items() if p})
+                 {v: p for v, p in worn.items() if p}, float(repeat) or None)
 
 
 def _picks(folder: Path, table: Table, limits: Limits) -> Picks:

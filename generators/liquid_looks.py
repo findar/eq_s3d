@@ -11,6 +11,9 @@ rules are unchanged; only its picture differs.
 
 A water column's falling water is its own material (``FALL_MATERIAL``,
 ``liquid_<look>_fall.dds``): the same liquid running down, at its own speed.
+
+A sheet pack is asked for a liquid by what it is drawn as (``name_for_packs``), and may say
+how large its picture is laid (``liquid_repeat``, step 503).
 """
 from __future__ import annotations
 
@@ -53,6 +56,40 @@ def _stem(texture: str) -> str:
     return t[:-4] if t.endswith(".dds") else t
 
 
+def paint_name(name: str, texture: str = "") -> str:
+    """The name material *name* is painted by: its texture's stem when that names a painted
+    liquid (step 421: a zone's water drawn as ``liquid_swamp_water.dds``), else its own."""
+    from .textures.recipes import painted
+
+    stem = _stem(texture)
+    return stem if stem and stem != name and painted(stem) is not None else name
+
+
+def name_for_packs(name: str, texture: str = "") -> str:
+    """The name the sheet packs are asked for material *name* by (step 503), *texture* its
+    file: what it is drawn as (``paint_name``: a sanctum's slime is ``liquid_blood``). Where
+    no pack has that, the material's own name, but only where that name is no liquid of its
+    own: ``liquid_water`` may stand for any water, while ``liquid_slime`` is green slime and
+    nothing else. Call it inside the build, which reads the packs."""
+    from .textures.factory import pack_found
+    from .textures.recipes import painted
+
+    drawn = paint_name(name, texture)
+    if pack_found(drawn) is None and painted(name) is None:
+        return name
+    return drawn
+
+
+def liquid_repeat(name: str, texture: str) -> Optional[float]:
+    """The world units one repeat of liquid material *name*'s picture covers, as the pack
+    that draws it in this build says (``repeat``, step 503). ``None``, the mesh's 100 u,
+    where no pack draws it or the pack gives no size. Nothing is drawn to find out."""
+    from .textures.factory import pack_found
+
+    found = pack_found(name_for_packs(name, texture))
+    return None if found is None else found.named.repeat
+
+
 def apply_liquid_looks(spec: ZoneSpec) -> None:
     """Point *spec*'s water and slime textures at their zone's liquid. A material whose
     texture is no longer its own default (set by hand, or by an earlier build) keeps it. Any
@@ -71,8 +108,9 @@ def apply_liquid_looks(spec: ZoneSpec) -> None:
 
 def fall_material(spec: ZoneSpec) -> Optional[MaterialSpec]:
     """The falling form of *spec*'s water (``FALL_MATERIAL``), added to its materials the
-    first time it is asked for: its water's liquid, ``_fall``, at the water's scale. None
-    when the zone has no water, or its water is not a painted liquid."""
+    first time it is asked for: its water's liquid, ``_fall``, at the size of its own picture
+    (``liquid_repeat``), not the pool's. None when the zone has no water, or its
+    water is not a painted liquid."""
     from .semantics import FLOOD_MATERIAL
     from .textures.recipes import painted
 
@@ -87,6 +125,6 @@ def fall_material(spec: ZoneSpec) -> Optional[MaterialSpec]:
         return None
     fall = MaterialSpec(name=FALL_MATERIAL, texture=f"{stem}.dds", shader=water.shader,
                         description=f"{water.description} falling".strip(), color=water.color,
-                        texel_density=water.texel_density)
+                        texel_density=liquid_repeat(FALL_MATERIAL, f"{stem}.dds"))
     spec.materials[FALL_MATERIAL] = fall
     return fall
