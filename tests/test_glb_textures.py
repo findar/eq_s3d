@@ -17,7 +17,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.paths import OutputRoot
 from core.pfs import PfsArchive
-from core.ter import TerFile
+from core.ter import Material, TerFile
 from exporters.gltf import preview
 from exporters.gltf.preview import BLEND_ATTRIBUTE, CLEAR, GLOW, NEAREST_SAMPLER, WATER
 from generators.builder import ZoneBuilder, _diffuse_of, pixel_art
@@ -25,6 +25,7 @@ from generators.textures.dds import blend_textures, dds_alpha, dds_to_rgb
 from generators.textures.factory import texture_mode
 from generators.textures.procedural import painted_frames
 from generators.textures.recipes import frame_count, frame_ms
+from generators.to_scene import _material
 
 SPECS = {
     "dungeon": lambda: plan_to_spec(ZonePlan(
@@ -287,6 +288,14 @@ def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
             assert mat["emissiveFactor"] == GLOW
         else:
             assert "emissiveTexture" not in mat and "emissiveFactor" not in mat, mat["name"]
+
+
+@pytest.mark.parametrize("name, glows", [
+    ("liquid_lava", True), ("wild_lava", True),
+    ("lava_wall", False), ("giant_lava_wall", False), ("hidden_lava_wall", False)])
+def test_only_the_lava_itself_glows(name, glows):
+    """A giant's forge and a hidden door name their rock ``<word>_lava_wall``: it was drawn lit."""
+    assert _material(Material(0, name), {}).glows is glows
 
 
 def test_vegetation_node_keeps_base_colours(built):
