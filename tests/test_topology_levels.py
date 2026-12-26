@@ -236,9 +236,11 @@ GOLDENS = {
 # hashes are 1e80d950 (temple) and 90d3ceba (ogre) again.
 # temple recaptured for 5a33a152 (the sacred wing back on the temple): the wing claims its branch
 # again, so the graph and every room move (32bbec4a at eea315e2, before it).
+# temple recaptured by S-500 task 6 (its floor is the picked ochre sandstone): temple_floor's
+# colour and words move, and nothing else.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "30b5af5f7dd41abcade214be5f0b2581abf11540c3daca4fe5477d0a18ae63c2"),
+               "79a3c030d3ed3c2ce852b19d291186421878b1a798545dd983a1a3dfb4385992"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole

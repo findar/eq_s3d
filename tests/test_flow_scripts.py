@@ -140,6 +140,15 @@ def test_each_depends_form(docs, capsys):
     assert roadmap_slices.derive(slice_, docs) == "in flight"
 
 
+@pytest.mark.parametrize("close, status", [("1, 2", "waiting on the user's look"),
+                                           ("1, S-2/2", "in flight")])
+def test_a_slice_waits_on_the_user_only_when_every_task_does(docs, close, status):
+    """One that waits on another slice's work is still in flight, whatever look is open."""
+    _slice(docs, "S-8-look", _entry(1, "x"), _entry(2, kind="human"), _entry(3, depends=close),
+           _entry(4, depends="3"))
+    assert roadmap_slices.derive(task_status.find("look", docs), docs) == status
+
+
 def test_ready_is_ordered_by_priority_then_step(docs):
     _slice(docs, "S-10-late", _entry(1, owns="`scripts/b.py`"), priority=2)
     _slice(docs, "S-9-early", _entry(1, owns="`scripts/b.py`"), priority=2)

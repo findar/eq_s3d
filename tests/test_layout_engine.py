@@ -108,8 +108,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "266a73d9ba7b84f3f18bcc8a9ffb68aa31297607b69964fb09544d8996494ac2",
-        "dfb8c706f300db85a6b9f973e33bab7eb52b245f79f3b4510c5ec39f4ff9663c"),
+        "2a251367f3311ced1ded7a89895a832d415f1704856de27b33d909547fe32cda",
+        "e53b786d82cd2adea41f446bf5b463df61530d03ab4ca8cf3dcfc65994da4a20"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -278,6 +278,8 @@ _GOLDENS = {
 # city, dungeon, dungeon_flat, outdoor_dungeon and temple_locks (.eqg only) recaptured by S-494
 # task 2: a door the grid jumps at takes a threshold of its frame's stone, or with no stone frame
 # no sill at all. temple_locks moves once more by S-493 task 6 (its laid roofs' UVs).
+# temple_locks (Zone_Spec, .eqg) recaptured by S-500 task 6: the temple's floor is the picked ochre
+# sandstone, so troll_temple_floor's colour, words and picture move, and nothing else.
 # Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
 # light (.lit); with both turned off the old pin is built.
 #: Since S-465 a build reads nothing from an install, so a build with one is the build without

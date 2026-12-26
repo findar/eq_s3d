@@ -33,7 +33,7 @@ Expected merges into master: 5: tasks 1 to 3; the sheets; the picked colours; an
   - Card: [cards/05-pick.md](cards/05-pick.md)
   - Type: human · Size: S · Depends: 4
 
-- [ ] 6. The picked floors, and a temple's water
+- [x] 6. The picked floors, and a temple's water
   - Card: [cards/06-colours.md](cards/06-colours.md)
   - Type: agent · Size: M · Depends: 5, 14, S-501/1
   - Owns: `generators/textures/procedural.py` (`recipe_rgb` and one new function), `generators/textures/recipes.py` (`parse_recipes` only), `generators/wall_styles.py` (`DUG_GROUND` only), `analyzer/look_faults.py` (`LAID_FLOORS` only), `generators/textures/painters/stone.py` (`flagstone` only), `generators/textures/painters/natural.py` (`ice` only), `rules/themes/temple.toml`, `rules/themes/sunken_ruin.toml`, `rules/themes/lava_forge.toml`, `rules/_templates/themes.toml`, `styles/texture_recipes.json`, `packs/painted_all/` (five pictures out), `tests/test_theme_colours.py` (new), `tests/test_texture_conformance.py`, `tests/test_texture_recipes.py`, `tests/test_liquid_looks.py`, `tests/test_pack_textures.py`, `tests/test_pack_setting.py`, `tests/fixtures/material_snapshot.json`; the texture gallery, the corpus and pins, made again

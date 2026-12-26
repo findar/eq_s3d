@@ -10,9 +10,9 @@
   },
   "seed": 6
  },
- "seconds": 2.9,
+ "seconds": 5.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "754cf427d3f05734",
+ "planned": "4fbd54a63bcbc1ca",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -87,7 +87,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "c7f689d81921e79b",
-   "materials": "3d30f5e3db6698f8",
+   "materials": "a86d0083e0107086",
    "rooms": "2438b63b12ee9ca7",
    "corridors": "e6bce3bf7636988c",
    "lights": "c4f92598f4d384e7",

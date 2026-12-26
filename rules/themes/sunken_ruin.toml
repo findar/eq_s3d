@@ -11,8 +11,8 @@ beside = ["warren", "temple", "tomb", "corrupted_sanctum", "cave"]
 against = ["lava_forge", "ice_keep"]
 
 [colours.floor]
-rgb = [74, 82, 78]
-words = "water-stained flagstone, algae"
+rgb = [42, 53, 49]
+words = "dark wet slate slabs"
 
 [colours.wall]
 rgb = [86, 96, 92]
@@ -37,8 +37,8 @@ params = { jitter = 0.25, grain = 0.6, frieze = "guilloche" }
 
 [[surfaces]]
 surface = "floor"
-family = "polished"
-params = { look = "bedded", accent = [146, 108, 74], color = [172, 136, 98], layout = "running", block = [72, 48] }
+family = "flagstone"
+params = { slab = [128, 64], grain = 0.2, jitter = 0.1, relief = 0.1, joint = 4, damp = 0.35, mean = [42, 53, 49] }
 
 [[surfaces]]
 surface = "ceiling"

@@ -31,9 +31,9 @@
    }
   ]
  },
- "seconds": 4.1,
+ "seconds": 5.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "c98b29b13e509964",
+ "planned": "cbd6f9954f6700f0",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -61,15 +61,15 @@
    "temple_rock_wall.dds": "95717dcb972142db",
    "edit_replay.zon": "df6a3955c5bf4367",
    "ter_edit_replay.lit": "a5374b14e5878f59",
-   "temple_floor.dds": "7dd875294c47e8fb",
+   "temple_floor.dds": "24d64e04672ed630",
    "temple_panel_wall.dds": "b2811ff27c530bdd",
    "temple_wall.dds": "8af4de02f98d2a74",
    "temple_frieze_wall.dds": "b025f156d78c7bdc",
    "eqs_door_temple.dds": "b4116eaeb41e1607",
    "temple_rock_floor.dds": "95717dcb972142db",
-   "(the archive)": "0e98f490d53e98d2"
+   "(the archive)": "36944ee436e68ee5"
   },
-  "edit_replay.glb": "edb59e2e83adb0a7",
+  "edit_replay.glb": "dfac556f72e871c5",
   "edit_replay.rooms.json": {
    "recipe": "811c251bd11f87ea",
    "rooms": "4f53cda18c2baa0c",
@@ -85,7 +85,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "f2d5533af984676a",
-   "materials": "ec990bc73b327b9c",
+   "materials": "a9779b08033b394f",
    "rooms": "5b81847b9285bb55",
    "corridors": "51901f1be62b0be9",
    "lights": "6b0e5135ee37a6ba",
@@ -116,7 +116,7 @@
    "gates": "f5943c556620c2e0",
    "content": "16287b5d0ca74618",
    "zone_type": "fa91629af8d2220d",
-   "textures": "eb10fff7c2946086",
+   "textures": "1aeb1bc58febb3bf",
    "sockets": "a960a631a76b0041",
    "seeds": "e87d6135f79efdda",
    "layout": "ca93ca3666a1747a"

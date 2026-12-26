@@ -7,8 +7,8 @@ never edited by hand (``AGENTS.md``, "Closing a slice").
 Each slice's status comes from its checkboxes:
 
 - every box ticked or dropped (``[~]``): ``done <date>`` (the date of the last commit to its ``tasks.md``);
-- an agent task that can start now, or in progress: ``in flight``;
-- every open agent task waits on an open human task: ``waiting on the user's look``.
+- every open agent task waits on an open human task: ``waiting on the user's look``;
+- anything else (one can start, is in progress, or waits on another slice): ``in flight``.
 
 A row whose status already says the same thing keeps its words. A status set by a decision
 rather than by checkboxes (``parked``, ``stopped``, ``retired``, ``queued``, ``done except``)
@@ -67,12 +67,11 @@ def derive(s: ts.Slice, root: Path) -> str | None:
         return None
     if all(t.state in ts.SETTLED for t in tasks):
         return f"done {_last_date(path, root)}"
-    done = {t.num for t in tasks if t.state in ts.SETTLED}
     open_ = [t for t in tasks if t.state not in ts.SETTLED]
-    ready = [t for t in open_ if t.kind != "human" and set(t.depends) <= done]
-    if ready or not any(t.kind == "human" for t in open_):
-        return "in flight"
-    return "waiting on the user's look"
+    held = {t.num for t in open_ if t.kind == "human"}
+    while more := {t.num for t in open_ if t.num not in held and held & set(t.depends)}:
+        held |= more
+    return "waiting on the user's look" if len(held) == len(open_) else "in flight"
 
 
 def _step_key(step: str) -> tuple:

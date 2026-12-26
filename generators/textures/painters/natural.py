@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import SIZE, cells, fbm, per_cell, register, shade, speckle, to_uint8
+from .stone import cave_rock
 
 
 def _noise_xy(rng: np.random.Generator, period_x: int, period_y: int) -> np.ndarray:
@@ -102,6 +103,10 @@ def plaster(params, base_color, seed):
     return to_uint8(shade(np.clip(tone, 0, 1), base_color, 0.5))
 
 
+#: The rock under packed snow, as a share of the snow's colour: darker, and a little blue.
+ROCK_UNDER_SNOW = (0.36, 0.44, 0.54)
+
+
 @register("ice")
 def ice(params, base_color, seed):
     rng = np.random.default_rng(seed)
@@ -117,7 +122,21 @@ def ice(params, base_color, seed):
     band = np.sin((xx + yy) * 2 * np.pi / SIZE * 2) * 0.5 + 0.5
     tone = tone + (band - 0.5) * 0.25 * params["sheen"]
     tone = tone + speckle(rng) * 0.05
-    return to_uint8(shade(np.clip(tone, 0, 1), base_color, 0.45))
+    rgb = to_uint8(shade(np.clip(tone, 0, 1), base_color, 0.45))
+    bare = float(params.get("bare", 0))
+    return _bare_rock(rgb, bare, base_color, seed) if bare else rgb
+
+
+def _bare_rock(rgb, bare, base_color, seed):
+    """Ice or packed snow *rgb* with dark cracked rock showing through in patches, *bare*
+    of it at most (S-500). The patches and the rock have generators of their own, so the
+    ice round them is the same with them and without."""
+    drift = fbm(np.random.default_rng(seed + 1), base_period=5, octaves=5)
+    share = np.clip((0.40 - drift) * 3.5, 0, 1)[..., None] * bare
+    stone = tuple(channel * dim for channel, dim in zip(base_color, ROCK_UNDER_SNOW))
+    rock = cave_rock({"scale": 10, "strata": 0.1, "crack": 0.6, "grain": 0.5},
+                                 stone, seed + 2)
+    return to_uint8(rgb.astype(np.float64) * (1 - share) + rock * share)
 
 
 @register("sky")
